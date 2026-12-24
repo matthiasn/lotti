@@ -677,13 +677,12 @@ shadow**. This matches the task-list item surface, so the detail page reads as
 part of the same system. `LinkedTasksWidget` does not use the shared widget — it
 replicates the same treatment inline.
 
-**The AI Summary card is the deliberate exception.** It draws on a dedicated dark
-AI surface defined in `tokens.json` under `color.aiCard.*`: a `#0E1A22`
-background, a teal-at-14%-alpha border, a 14 px radius and a subtle teal outer
-glow. Proposal-kind chips draw from `color.proposalKind.*` so chip colours stay
-tokenized, and all accents route through `color.aiCard.accent`. **The card is
-dark-only by design**, and its hex values are set up to read consistently in both
-themes.
+**The AI Summary card is the deliberate exception.** It is
+[`AgentCardShell`](../agents/ui-surfaces.md#the-shared-card): the page's own
+`dsCardSurface` fill inside a violet `aiCard.edge` outline with a flat
+`aiCard.edgeHalo` ring. Proposal-kind chips draw from `color.proposalKind.*` so
+chip colours stay tokenized, and all accents route through
+`color.aiCard.accent`.
 
 Some text styles inside the card override the base token's line-height to hit the
 spec's tighter rhythm. **That gap is a documented follow-up** — the eventual fix

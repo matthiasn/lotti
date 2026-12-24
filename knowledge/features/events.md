@@ -252,20 +252,12 @@ stands in for it.
 
 **The recap is the task agent's card, on the page.** With an agent attached,
 `EventAiSummaryCard` renders it in place — no link, no sheet — on
-`AgentSummaryCardSurface` — the shared `aiCardDecoration` fill, hairline and
-radius, with no shadow — in the task card's reading order: `TldrHeader` (the
-agent's name opens `AgentInternalsPanel`, the read-aloud disc
-`SummaryReadAloudButton` on its trailing edge, speaking in the event's
-language through `SummaryReadAloudButton.taskVoice`), `TldrBody` folded to
-the TLDR (its disclosure opens the full recap), then the compact
-`AgentAutomationRow` whose *Update now* re-wakes the agent through
-`EventAgentService.triggerReanalysis`. Header, body and strip sit in the
-shared `CompanionReportScaffold`, so while the companion's flag is on and the
-recap can be read aloud she wears the card exactly as on a task: her bust in
-the header's badge tile on a narrow card, her full figure beside the recap on
-a wide one, and a tap on her opens `openCompanionStage` speaking this event's
-utterance. The card watches its providers, so a recap the agent finishes in
-the background lands in place.
+[`AgentCardShell`](agents/ui-surfaces.md#the-shared-card): `TldrBody` folded to
+the TLDR (its disclosure opens the full recap), Listen speaking in the event's
+language through `SummaryReadAloudButton.taskVoice`, and the freshness pill,
+whose *Update* re-wakes the agent through `EventAgentService.triggerReanalysis`.
+The menu opens the agent's details. The card watches its providers, so a recap
+the agent finishes in the background lands in place.
 The agent's open proposals follow inside the same surface, their history
 only with the full recap: `EventSuggestionsBand` reads
 `eventSuggestionListProvider` (pending items deduped, the proposal ledger as
@@ -280,10 +272,10 @@ context for the image from …* for a photo whose automatic analysis never ran
 (likewise a recording's transcript or summary) — which queue that run on ✓
 and hide on ✕; nothing runs because the card is shown. Before the first recap
 the body is the awaiting hint; a failed load says so instead; a first load in
-flight shows the header alone. Without an agent, the passive summary (the
+flight shows the card without words. Without an agent, the passive summary (the
 event note or the newest linked AI response) sits on the plain
-`EventPassiveSummaryCard` — the design-system section card with a `plain`
-`TldrHeader`, since no agent wrote it — and offers no refresh. Below it (or on
+`EventPassiveSummaryCard` — the design-system section card under a
+`PlainCardHeader`, since no agent wrote it — and offers no refresh. Below it (or on
 its own, when there is no passive summary) sits the task page's *Assign Agent*
 row, `AssignAgentCta.event`, so an event created before its category had a
 default event agent can still be given one; it appears only once

@@ -520,17 +520,14 @@ rather than after a lookup. On a project host that sheet leaves out the timer â€
 project's tasks â€” and the linked task, which would not be one of them (the
 tasks panel adds those), and its own note opens on its page too. The four
 round buttons fit a phone's width, so none gives way.
-`ProjectAgentSummaryCard` reads **verdict first**. The `TldrHeader` subtitle
-carries the health band tag and the report's age ("updated 2 h ago", from
-`ProjectRecord.reportUpdatedAt` against `projectDetailNowProvider`); the agent
-is named by Agent details, not in the header. The summary is the headline, set
-through `TldrBody.headlineStyle` in `bodyLarge` and capped at
-`kProseMeasureWidth`. A blocked task is a chip that names the first blocked
+`ProjectAgentSummaryCard` is
+[`AgentCardShell`](agents/ui-surfaces.md#the-shared-card), and reads **verdict
+first**: the health band is the pill on the card's border. The summary is set
+as on every agent card. A blocked task is a chip that names the first blocked
 task in the page's order ("Blocked: title +N more") with the task list's own
 blocked glyph, and opens it; the health rationale and confidence sit behind
-Read more through `TldrBody.expandedDetail`, which earns the disclosure on its
-own. Without a report the rationale is the headline instead, so it is never
-shown twice.
+Read more, which they earn on their own. Without a report the rationale is the
+summary instead, so it is never shown twice.
 
 `ProjectRecommendationsPanel`
 renders two bands inside the card, each a `ProjectCardBand` whose rows sit in

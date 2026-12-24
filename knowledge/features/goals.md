@@ -1348,41 +1348,31 @@ handler would retract it; that wiring is a follow-up.
   than being named twice. Legends center under the charts they annotate. Chip shape encodes affordance on every goal
   surface: clickable elements are fully rounded (`radii.badgesPills`);
   informative chips — status/trend/verdict/cost — take the fixed
-  `radii.smallChips` corner. The read card wears the SAME
-  "intelligence" panel as the task agent section on Task Details — the
-  shared `aiCardDecoration` chrome and `TldrHeader`, the shared
-  `AgentAutomationRow` reload affordances, and only the freshness caption
-  on its header rail — one panel language, changed in one place for both.
-  The read and its sections are set in `bodySmall`, the size of every other
-  AI card and of the check-ins in the timeline. What the agent has cost
-  is not on the card: it lives in Agent internals
-  (`AgentTokenUsageSection`) with the rest of its bookkeeping. Down its leading side
-  it wears the goal's status as a band (`DsLeadingBand`, inside the card's
-  clip) in the `unifiedGoalStatusColor` the goal's card has in the Goals
-  list, by that list's rule (`unifiedGoalStatusChip`): none until the
-  health has resolved, and none for "no data". With `enable_companion`
-  on it wears the companion as the task card does, through the same
-  `CompanionReportScaffold` (`agents/ui/ai_summary_card/companion_report_layout.dart`):
-  head to toe beside header, read and automation row on a wide card, her
-  bust in the header badge tile on a narrow one, a tap on her at either
-  width opening her stage (a dialog beside the read on a wide window). She holds the goal's pose (`goalCompanionPose`, as on
-  the Goals list) and speaks the read under `goalReportSpeechSourceId`; the
-  header rail gains the shared read-aloud disc (`SummaryReadAloudButton`)
-  while read-aloud is on and the device has a voice. It reads what the card
+  `radii.smallChips` corner. The read card is
+  [`AgentCardShell`](agents/ui-surfaces.md#the-shared-card), the card of every
+  other agent, so its look changes in one place for all of them. The goal's
+  status is its verdict pill, by the Goals list's rule and glyph
+  (`unifiedGoalStatusChip`, `unifiedGoalStatusGlyph`): none until the health
+  has resolved, and none for "no data". The read and its sections are set in
+  `bodySmall`, the size of every other AI card and of the check-ins in the
+  timeline. What the agent has cost is not on the card: it lives in Agent
+  internals (`AgentTokenUsageSection`) with the rest of its bookkeeping. The
+  companion holds the goal's pose (`goalCompanionPose`, as on the Goals list)
+  and speaks the read under `goalReportSpeechSourceId`. It reads what the card
   shows (`goalReportSpokenText`, `goals/ui/pages/goal_report_sections.dart`):
   the read's blocks, the TL;DR (else the full text, else the health
-  one-liner) and the first action under *What's next*, and — while *Show
+  one-liner) and the first action under *What's next*, and — while *Read
   more* is open — the other actions, *From your check-ins* with the
   reflection and the sections under their headings (or the full text of a
   report without sections), each heading spoken as a sentence of its own
-  (ADR 0201; [the compact read](#the-compact-read)). The read card holds the *Show more* state so the
+  (ADR 0201; [the compact read](#the-compact-read)). The read card holds the *Read more* state so the
   voice and the body never disagree; the same parsers
   (`goalReportSections`, `goalReportExpandable`) drive both. A refresh that DIES
   (provider out of credits, network down, the executor timeout) says so on
   the card: it watches `goalReportWakeOutcomeProvider` — report-refresh and
   escalation wakes only, so a failed chat run or a passing Phase A
   subscription tick can neither raise nor clear the line — and renders the
-  last failure's reason in an error line above the automation row. The line
+  last failure's reason in an error line under the read. The line
   hides while a report wake runs (`goalReportWakeInFlightProvider`: the
   refresh workspace or any `goal-escalation:` workspace — never the
   agent-wide flag, which every chat and subscription tick flips). The
@@ -1613,15 +1603,14 @@ handler would retract it; that wiring is a follow-up.
   The resulting local journal signal wakes Phase A immediately. When the
   register changes, Phase A marks the report stale and joins the shared
   two-minute fact-grounded refresh countdown; the progress evidence therefore
-  updates immediately while model work remains coalesced. The shared controls
-  keep Update now available beside the countdown, offer Skip once without
-  disabling later automatic updates, and show the running state while the
-  active agent works. They are absent after the goal leaves the active
+  updates immediately while model work remains coalesced. The card's menu
+  keeps *Update now* available beside *Skip next update*, which leaves later
+  automatic updates on, and the freshness pill shows the running state while
+  the active agent works. They are absent after the goal leaves the active
   lifecycle.
   The detail page groups the agent's voice at the top: the standing report
   and this goal's active banners (`_AgentSayingSection`) sit directly under
-  the goal definition header, with the automation controls BELOW the report
-  they describe, then — only while active and only when something waits —
+  the goal definition header, then — only while active and only when something waits —
   the agent's proposals (a revision, a habit check-off for a named day) as
   rows inside the read card itself (`GoalSuggestionsBand`), so a decision
   the agent asks for is not below the fold, and the progress evidence —

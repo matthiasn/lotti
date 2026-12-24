@@ -210,7 +210,7 @@ sources:
     last_modified: 2026-09-13
   - id: ai-card-chrome
     resource: ../../lib/features/agents/ui/widgets/ai_card_chrome.dart
-    title: aiCardDecoration — the chrome every agent report card shares
+    title: aiCardDecoration — the violet panel of the agent's open question
     last_modified: 2026-12-04
   - id: transcript-wait
     resource: ../../lib/features/relationships/service/check_in_transcription_service.dart
@@ -966,7 +966,7 @@ sequenceDiagram
 | Hero | [`PersonHeroAppBar`](../../lib/features/relationships/ui/widgets/person_header.dart) | A pinned `SliverPersistentHeader`: the avatar hangs half its diameter below it, inside the sliver's own extent so all of it is tappable. Back, *Talk to agent* (labelled, the agent's violet) and the ⋮ menu — Edit, contact linking, the agent's internals, Delete. The avatar is gone by half the fold; the folded bar names the person by `shortName`. |
 | Header block | `PersonHeaderBlock` (same file) | Category · name · one-liner — the category a selector ([`CategoryCrumb`](../../lib/features/categories/ui/widgets/category_crumb.dart), the one the goal page carries too: its icon, name and a down chevron on a touch-height target, *Set category* when there is none) that opens the shared `showCategoryPicker`, moves the person through `EntryCategoryMove` as the editor does, and confirms *Moved to …* with an Undo — then one row of actions: [`PersonContactRow`](../../lib/features/relationships/ui/widgets/person_contact_row.dart) — Call, Message, Email as dense labelled buttons, a call always confirming first — with `personHeaderPills` flowing after them: the cadence fact, [`PersonRemindersPill`](../../lib/features/relationships/ui/widgets/person_reminders_pill.dart) and the next due day. A lapsed cadence shows its overdue pill whether or not a meeting is booked — the list says it either way, and one rule serves both; here the pill is also the way out, a trailing chevron saying so: a tap opens the meeting sheet (`onPlanMeeting`). A person without reminders shows none, the offer card says it once. |
 | Callouts | `PostInteractionPrompt`, the paused-reminder callout | Where the user lands coming back from a call. |
-| Before you talk | [`PersonBriefCard`](../../lib/features/relationships/ui/widgets/person_brief_card.dart), `RelationshipBriefingCard`, [`PersonAboutSection`](../../lib/features/relationships/ui/widgets/person_timeline_view.dart) | One card with one thing that leads: the note to bring up, from the newest check-in that has notes (`PersonBriefCard.sourceOf`), set as a `heading3` headline; what to avoid under it in the quiet ink, marked by its glyph rather than a second label; a link into that check-in; and on a phone the next meeting as a row that opens it. With a meeting booked the label over the headline names its day — *Bring up before Sun 18 Oct* — on every width, rail included. Then the agent's briefing, then what the user pinned *About* the person. On a phone, when the user's notes lead, the briefing's calm faces (current, writing) fold to their header row (`RelationshipBriefingCard.folded`) and *About* to its heading — each opening in place — so the timeline starts on the first screen; a face that asks something is never folded. A wide pane shows the first three *About* notes, the rest behind `personDisclosure`. |
+| Before you talk | [`PersonBriefCard`](../../lib/features/relationships/ui/widgets/person_brief_card.dart), `RelationshipBriefingCard`, [`PersonAboutSection`](../../lib/features/relationships/ui/widgets/person_timeline_view.dart) | One card with one thing that leads: the note to bring up, from the newest check-in that has notes (`PersonBriefCard.sourceOf`), set as a `heading3` headline; what to avoid under it in the quiet ink, marked by its glyph rather than a second label; a link into that check-in; and on a phone the next meeting as a row that opens it. With a meeting booked the label over the headline names its day — *Bring up before Sun 18 Oct* — on every width, rail included. Then the agent's briefing, then what the user pinned *About* the person. On a phone, when the user's notes lead, *About* folds to its heading and opens in place. A wide pane shows the first three *About* notes, the rest behind `personDisclosure`. |
 | Timeline | [`PersonTimelineSliver`](../../lib/features/relationships/ui/widgets/person_timeline_view.dart) | The heading, the filter pills once there is enough to filter (a filter that matches nothing says *Nothing under this filter yet.* with *Show all*, never a blank space), then a card per section — its heading on [`DesignSystemTimelineCardHeader`](../../lib/features/design_system/components/timeline/design_system_timeline_card.dart), the task page's section material drawn a slice per slot (`DesignSystemTimelineCardSlice`: the rounded top on the heading, the rounded bottom on the section's last row), because the lazy list builds one row at a time and no one widget can hold a section — and in it the section's rows on [`DesignSystemTimelineRow`](../../lib/features/design_system/components/timeline/design_system_timeline_row.dart): a tile on a continuous rail, the meta line (when · what · how long) shedding segments from the end on a narrow width, the words capped at the prose measure, and for a check-in a caption line of how it felt and its topics. A task row unlinks on a long press. Lazily built: the history grows without bound. |
 | Bar | [`RelationshipActionBar`](../../lib/features/relationships/ui/widgets/relationship_action_bar.dart) — the bar a task's, an event's, a project's and a goal's page dock | The round mic ([`GlassRecordButton`](../../lib/features/speech/ui/widgets/recording/glass_record_button.dart)) records about the person in place: the take starts through `RecordingSession.start` (linked to the person, in their category, `transcriptionHandledByCaller`), and while it runs the mic becomes the Stop of [`ActionBarRecording`](../../lib/features/speech/ui/widgets/recording/action_bar_recording.dart)'s row. When the take is saved — wherever it was stopped — *Speak about Pip* opens on it (`showPersonCaptureSheet(recordedAudioId:)`), see *Speak your mind*; a page left before then still puts it on the timeline, marks it for the sort and starts its words (`placePersonCapture`). Then **+**, whose [menu](../../lib/features/relationships/ui/widgets/person_create_menu.dart) offers a check-in, a meeting, a note, a task and photos, each naming the person. A meeting is planned in [its own sheet](../../lib/features/relationships/ui/widgets/person_meeting_sheet.dart): a title prefilled *Meet {name}*, then when and how long as the composer's own fact tags (`FactTag`) — tomorrow at the next full hour for an hour until changed — each opening its picker (`pickMeetingStart`, which looks ahead from today and moves a time already past to the next full hour, and the check-in duration picker). While the meeting is being written the sheet holds — Cancel off, and a `PopScope` the modal's close respects — so it never closes on a write that then lands anyway. |
 
@@ -1714,46 +1714,28 @@ removed:
   repair runs independently before the configuration check. Configuration read
   exceptions also re-arm the episode; an unreadable failure counter uses the
   initial one-hour delay rather than discarding the retry.
-- **The provider is named on the card, not confirmed per tap** (ADR 0061,
-  refining ADR 0037 Decision 3). The card's model row — `{model} · via
-  {provider}`, on every enrolled face before and during a run — is the
-  disclosure; *Update now* calls `requestBriefing` at once,
-  with no consent sheet and no acknowledgement toast (the running face is the
-  acknowledgement). A failure to enqueue still toasts. There is no pre-tap
+- **The provider is named in Agent details, not confirmed per tap** (ADR
+  0061, ADR 0216). Its profile section, one menu entry away on every enrolled
+  face, names the model and the provider and changes them; *Update* calls
+  `requestBriefing` at once, with no consent sheet and no acknowledgement
+  toast (*Thinking…* is the acknowledgement). A failure to enqueue still toasts. There is no pre-tap
   route resolution any more: a wake whose route resolves to nothing is
-  stamped failed, and the failed face points at the model row, which opens
+  stamped failed, and the failed face offers *Choose a model*, which opens
   `AgentModelSheet`.
 
-## The briefing wears the shared AI panel
+## The briefing wears the shared card
 
-`RelationshipBriefingCard` is not a relationship-shaped card; it is the
-**same "intelligence" panel** as the task agent's section on Task Details and
-the goal agent's read — `aiCardDecoration` chrome, `TldrHeader` identity
-(sparkle badge, title, agent display name, tap → `AgentInternalsPanel`), and
-`TldrBody` for the report prose. Three consequences follow from that reuse
-rather than from any relationship-specific code:
+`RelationshipBriefingCard` is [`AgentCardShell`](agents/ui-surfaces.md#the-shared-card),
+the card of every other agent: `TldrBody` for the prose, *Read more* at its
+end, the freshness pill on the border, *Agent details* in the menu. The prose
+is Markdown (`AgentMarkdownView`), since Phase B writes headings, bold and
+lists. `resolveReportTldr` and `resolveReportAdditional` answer "what is the
+summary" and "what goes behind Read more" once, for every report card.
 
-* The briefing renders as **Markdown** (`AgentMarkdownView` → `GptMarkdown`).
-  Phase B writes headings, bold and lists; before the panel was shared, the
-  card printed them as literal `##` and `**`. The card passes `TldrBody` its
-  own body tier (`bodyMedium`), so the reading faces sit at the same size as
-  the waiting faces' prose; the task and goal cards keep the compact
-  default.
-* *Read more* / *Show less* and *Agent details* are the same control,
-  in the same place, with the same behaviour as on a task. `TldrBody` takes a
-  `disclosureKey` so a failing expectation still names the surface it fired
-  on; everything else is shared verbatim.
-* Retuning the fill, border or radius happens once in `ai_card_chrome.dart`
-  and lands on all three surfaces together.
-
-The footer is the task card's one line on every enrolled face:
-`AgentAutomationRow.compact` with the shared model identity row
-(`model · via provider`, opening `AgentModelSheet`) in its `leading` slot and
-the shared *Update now* trigger on the trailing edge. Above the large-text bar
-(`TextScales.large`) the model row takes its own line over the trigger. The
-card shows no token count; usage lives in the agent internals. Report freshness
-describes the stored report; model availability describes the current
-configuration and is a separate signal.
+**Listen uses the device's own voice only.** The shell is given no cloud
+route, whatever the agent's profile names: a briefing about a person is not
+sent to a voice provider
+([ADR 0216](../../docs/adr/0216-an-agent-card-names-its-provider-in-agent-details.md)).
 
 New relationship reports carry `ReportInferenceProvenance`, captured from the
 resolved route used by the wake, alongside health and consumption metadata.
@@ -1762,95 +1744,28 @@ Older reports without that snapshot honestly retain "Attribution unavailable"
 until a new briefing is generated; changing the current setup cannot identify
 which model authored historical text.
 
-The health band has no pill anywhere (design 2026-09-13, revised
-2026-09-20): it is the first word on the card's own status line — `Thriving ·
-as of 3 h ago`, the judgement before its timestamp. The person header above
-the card used to carry an undated copy of the same word, which is the less
-truthful form — a band keeps reading as current long after the briefing it
-came from stopped being so — so the header now carries the cadence fact
-alone and the page no longer watches the report at all. The band's colour
-rides the design system's presence dot (`DesignSystemBadge.dot`, toned by
-`relationshipHealthBandTone`) in the status line's glyph slot, so the
-judgement is carried by more than its word (*steady* is the hueless
-`neutral` tone, never the accent that means pressable on the same card);
-every status glyph — icon, spinner, or the dot in an `IconSizes.s` box — is
-centred on the first line by a computed offset, so at 1.6× it still sits on
-the words, and the status word starts at one x on every face.
-
-**The band says why.** Inside the expanded reading of a current briefing, a
-meta footnote above *Show less* renders `RelationshipHealthMetrics.rationale` — the one sentence the contract
-requires of the model ("One sentence tracing the band to specific check-in
-evidence"), stored as report provenance under
-`relationship_health_rationale`. It had been required, produced and persisted
-since the band existed, and read by nothing, so a verdict on a person arrived
-with no way to check it. It sits with the sources line, through `TldrBody`'s
-`trailing` slot, as one footnote block a paragraph below the prose, and is
-capped at three lines so a model that writes an essay cannot push the
-briefing itself off the card. Only
-the current face carries it: out of date, the status line drops the band for
-its warning, so the sentence would explain something no longer on screen. The not-enrolled
-face wears `TldrHeader`'s plain badge — a neutral tile, not the AI accent it
-disclaims — and its privacy note rides the action row's leading slot. An out-of-date
-briefing a day old or more says its age as the status line's last segment
-(`Out of date · new check-in Wed 12 Aug · 6 days old`), not in a tag beside
-it. The status line is
-a `DsTieredText` that is a live region on the transitions only — running,
-failed and out of date, announced as the state word without the age behind
-it, so a resting "as of" never re-reads its own ticking — and one that
-survives the shared header, which excludes only its badge and title from
-semantics so the status can speak for itself. Every face uses one ink
-grammar: the state word in reading ink, the detail after the separator
-(`· 20 min ago`, `· new check-in Thursday`) in the meta ink through
-`DsTieredText.tailStyle`, and an alert colour only on the glyph — as the task
-card's freshness cluster does.
-It sheds its date or time before it
-wraps (`Out of date · new check-in Thursday` → `Out of date · new check-in`
-→ `Out of date`; `Last run failed · 19 min ago` → `Last run failed` — a past
-event in the same relative grammar as *as of*, never a clock time that
-reads as an appointment), and only
-the narrowest wording may take a second line, glyph top-aligned, so the
-state's non-colour carrier never clips.
-
-Three small seams made the reuse possible rather than a fork:
-
-* `TldrHeader` grew an optional `title` — the briefing is the same panel
-  wearing a different noun, not a second header widget — and its trailing
-  slot is named `trailing`, since two of its three hosts put meta there
-  rather than a TTS control.
-* `TldrHeader` also takes a `subtitle` widget in place of the agent-name
-  caption, and an `icon` for the badge: the briefing's status line carries a
-  glyph or a spinner and a semantic colour the plain caption cannot, and the
-  unenrolled person's plain card wears the people glyph rather than the
-  sparkle. The `agentName` string is then only what the semantics announce.
-* `resolveReportTldr` / `resolveReportAdditional` live beside `TldrBody` and
-  answer "what is the summary" and "what goes behind Read more" once, for
-  every report card. They were duplicated per card before, and the copies had
-  already drifted: only one of them suppressed a Read more whose full text
-  merely repeated the TLDR.
-
-The briefing agent is **named after the person it watches**
-(`RelationshipAgentService` sets `displayName` to the relationship title and
-keeps it in sync on rename), and the card sits under an app bar already
-carrying that name — so the header suppresses the subtitle when the two are
-equal. A name that has diverged is still shown: there it carries information
-the app bar does not.
+**The band and its reason are part of the opened reading.** Behind *Read more*
+a current briefing names the health band, renders
+`RelationshipHealthMetrics.rationale` — the one sentence the contract requires
+of the model ("One sentence tracing the band to specific check-in evidence"),
+stored as report provenance under `relationship_health_rationale` — and says
+how many check-ins it was read from. A band keeps reading as current long
+after the briefing it came from stopped being so, so neither the header nor
+the folded card shows it, and an out-of-date briefing drops it: the count
+would include the check-in it missed. The rationale is capped at three lines,
+so a model that writes an essay cannot push the briefing off the card. The
+band's colour rides the presence dot (`DesignSystemBadge.dot`, toned by
+`relationshipHealthBandTone`); *steady* is the hueless `neutral` tone.
 
 ## The relationship agent card
 
-The card on the person page (design 2026-09-06 §4, rebuilt to the
-2026-09-13 state matrix) is the same AI panel as the task agent's section
-and the goal agent's read — `aiCardDecoration`, `TldrHeader` (tapping it
-opens the internals), `TldrBody` for the prose — in one of six faces, on
-one skeleton: header with **one status line** under the title and an
-optional pill on the trailing rail, body, the proposals band, then a footer
-with one quiet text action on the leading edge, one primary on the trailing
-edge, and the meta lines beneath (model · provider · tokens; sources where
-there is a briefing). The face is a pure function of the runtime's own
+The card on the person page is in one of six faces.
+The face is a pure function of the runtime's own
 signals,
 [`relationshipAgentCardStateOf`](../../lib/features/relationships/ui/widgets/relationship_briefing_card_relationship_briefing_card_state_part.dart),
 so the decision is a table rather than a widget tree:
 
-| Face | When | Status line · body · footer |
+| Face | When | What the card shows |
 |---|---|---|
 | Not enrolled | not `important`, or dormant/archived | plain section card, people glyph · `No reminders` — the band's and the pill's own words — (or the status word while paused) · what reminders turn on · the *How often?* interval pills (not while paused) · **Remind me about {name}** |
 
@@ -1861,30 +1776,21 @@ briefings without being asked each time — so the one privacy claim on the
 surface described the state the reader was one tap from leaving and said
 nothing about the one they were entering. What the agent sends belongs
 somewhere it can be explained, not in a caption that expires on tap.
-| No briefing | enrolled, no current report | `Agent watching · next look {day}` · how many check-ins *Update now* would read, and that it never sees a channel · the footer line |
-| Running | `agentIsRunningProvider` | with a briefing on file, the current face's `{band} · as of {ago}` and that briefing, still readable; before the first — and on a folded card, whose footer is not on screen — a spinner and `Writing the briefing…` — never a duration estimate · the footer line, its trigger reading *Thinking…*, disabled |
-| Failed | `lastWakeFailed` — the state row's failed watermark is newer than its completed one — and newer than the report | error glyph · `Last run failed · {ago}` · the provider returned an error, your check-ins are unchanged — or that no model is set up, choose one in the model row — as a caption above the briefing it failed to replace, if there is one, which keeps its age · the footer line |
-| Current | report, not stale | band dot · `{band} · as of {ago}` · TL;DR + *Read more* + *Agent details* · the footer line · the band's reason and the sources line as one footnote with the full briefing: behind *Read more*, or at once when the TL;DR is the whole of it |
-| Out of date | `AgentStateEntity.isReportStale` | warning glyph · `Out of date · new check-in {day}`, ` · {n} days old` once a day old · body · the footer line — no sources line, since the count would include the check-in it missed |
+| No briefing | enrolled, no current report | *Agent watching · next look {day}* · how many check-ins an update would read, and that it never sees a channel · *Update* |
+| Running | `agentIsRunningProvider` | the briefing on file, still readable, or *Writing the briefing…* before the first — never a duration estimate · *Thinking…* |
+| Failed | `lastWakeFailed` — the state row's failed watermark is newer than its completed one — and newer than the report | *Last run failed · {ago}* · the provider returned an error, your check-ins are unchanged — or that no model is set up, with *Choose a model* — above the briefing it failed to replace, which says its age · *Update* |
+| Current | report, not stale | TL;DR, with the band, its reason and the sources line behind *Read more* · no pill; the age heads the menu |
+| Out of date | `AgentStateEntity.isReportStale` | TL;DR · *Out of date · Update* |
 
-**The footer line** is the same on every enrolled face, the task card's:
-`AgentAutomationRow.compact`, the model row (`model · via provider`, ADR 0061)
-leading where the task card has its freshness word, and *Update now*
-(tertiary, dense, refresh glyph) trailing — *Thinking…* while a briefing is
-written, disabled while no model is set up. The proposals band follows it, as
-on the task card.
+The status line above the prose appears only where the edge has no words for
+the state: watching, writing the first briefing, and failed. It sheds its date
+or time before it wraps, and is a live region on a failure. The other
+transitions are announced by the pill. *Update* is disabled while no model is
+set up.
 
-Open task proposals are counted once, by the proposals band beneath the
-body (`2 pending`), never again in the header: a state said twice is a
-state said badly, and the band is where the proposals are acted on. The
-sources line (`Sources: 6 check-ins · contact details never sent`) is part
-of the full reading — it appears with the whole briefing, behind *Read more*
-or at once when the TL;DR is all there is — so the folded card stays status ·
-TL;DR · one next step. Logging a check-in and calling are the page's verbs,
-held by its sticky action bar, not the card's. No face has a menu or a
-*See activity* button: the header and *Agent details* beside *Read
-more* open the agent's activity, as on the task card, and the model row opens
-the model setup.
+Open task proposals follow the summary as a band, counted once, by the band
+itself (`2 pending`), and stay when a later wake fails. Logging a check-in and
+calling are the page's verbs, held by its sticky action bar, not the card's.
 
 ![The relationship agent card](diagrams/relationships-10.svg)
 
@@ -1899,7 +1805,7 @@ stateDiagram-v2
   NoBriefing --> Running: Update now / wake
   Running --> Current: report written
   Running --> Failed: wake failed
-  Failed --> Running: Update now / a model chosen in the model row, then wake
+  Failed --> Running: Update now / Choose a model, then wake
   Current --> OutOfDate: check-in newer than the report (reportStaleAt)
   OutOfDate --> Running: Update now / refresh wake
   note right of OutOfDate : unreachable today — nothing writes reportStaleAt for a relationship agent
@@ -1920,7 +1826,7 @@ cadence window — are set by the task, goal and project services only. A new
 check-in therefore shows as a refresh wake and then a new briefing, never as
 the warning face between the two. The running face, on the other hand, shows
 more than briefings: a Phase A tick holds the same device-local run lock, so
-a €0 tick wears *Writing the briefing…* on the device running it.
+a €0 tick wears *Thinking…* on the device running it.
 
 Two runtime details keep the faces honest. Every briefing run — the LLM
 tier's wake, once it has its person and has not stood down — stamps its
@@ -1946,9 +1852,9 @@ the maintenance pass and the sync handler's re-offer
 (`lastWakeMayHaveFailed`), which only shorten a retry's deadline. A row
 written before the watermark existed (1.1.35) therefore shows no failure
 until its next wake, but a config repair still brings its retry forward.
-And the card arms one timer at the next minute/hour/day boundary of the
-briefing's age (`untilNextAgeBucket`, shared with the goal page), so "as of
-just now" does not stay on screen for hours. *Remind me about {name}* on the plain
+While a failed run's age is on screen the card arms one timer at its next
+minute/hour/day boundary (`untilNextAgeBucket`), so it does not stand still
+for hours. *Remind me about {name}* on the plain
 card also mints the agent through `ensureRelationshipAgentInBackground`, the
 same lazy-create call the edit form and contact import make — and stores the
 interval its pills show as selected, so the one tap never schedules a rhythm
@@ -1972,17 +1878,14 @@ out of its status line: its band already says *No reminders*.
 
 The chat entry lives in the page's hero. There is no *Automatic updates*
 switch, because the relationship runtime never reads
-`AgentConfig.automaticUpdatesEnabled`. Task proposals appear below the TL;DR
-and above the footer, including when a later wake fails. Their scope and
+`AgentConfig.automaticUpdatesEnabled`. Task proposals appear below the TL;DR,
+including when a later wake fails. Their scope and
 confirmation path are described below.
 
 The header's pills are its own: [`relationshipCadencePill`](../../lib/features/relationships/ui/widgets/person_header.dart)
-renders the list model's cadence fact, and the next-due day follows it. The
-card names the band on its status line (its dot through the badge tones of
-`relationshipHealthBandTone`) and draws no pill for it; nor does the header.
-The token cost sums
-`agentTokenUsageSummariesProvider` onto the model row; the "as of" status
-uses the shared [`relativeAgoLabel`](../../lib/utils/relative_age_label.dart).
+renders the list model's cadence fact, and the next-due day follows it. It
+draws no pill for the band, which the card names behind *Read more*. Ages use
+the shared [`relativeAgoLabel`](../../lib/utils/relative_age_label.dart).
 
 ## Deferred task suggestions
 
