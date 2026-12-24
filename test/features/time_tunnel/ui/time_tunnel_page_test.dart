@@ -11,9 +11,7 @@ import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/audio_player_state.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
-import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
@@ -210,12 +208,12 @@ void main() {
     );
   }
 
-  /// How much of the switch between the two times shows.
+  /// How much of the controls shows.
   double controls(WidgetTester tester) => tester
       .widget<FadeTransition>(
         find
             .ancestor(
-              of: find.byType(DsSegmentedToggle<TunnelTimeMode>),
+              of: find.byType(TunnelHint),
               matching: find.byType(FadeTransition),
             )
             .first,
@@ -235,8 +233,6 @@ void main() {
 
     expect(find.text('Dec 21, 2026'), findsOneWidget);
     expect(find.text('This week'), findsOneWidget);
-    expect(find.text('Memory'), findsWidgets);
-    expect(find.text('Calendar'), findsWidgets);
     expect(find.text('Pull down to drift back'), findsOneWidget);
     expect(find.byType(TunnelYearStrip), findsOneWidget);
     expect(closeButton, findsOneWidget);
@@ -257,19 +253,6 @@ void main() {
     );
     expect(find.semantics.byLabel('Time tunnel'), findsAny);
     // On a phone the scene fills the screen.
-    expect(find.byType(AspectRatio), findsNothing);
-  });
-
-  testWidgets("the switch shares the readout's line when both fit", (
-    tester,
-  ) async {
-    // Wide enough for both in the test font, still an upright phone shape.
-    await pump(tester, size: const Size(720, 1200));
-    final toggle = tester.getRect(
-      find.byType(DsSegmentedToggle<TunnelTimeMode>),
-    );
-    expect(toggle.top, tester.getRect(find.byType(TunnelReadout)).top);
-    expect(toggle.right, 720 - 16);
     expect(find.byType(AspectRatio), findsNothing);
   });
 
@@ -363,26 +346,6 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
     await tester.pump();
     expect(date(), now);
-  });
-
-  testWidgets('switches between memory time and calendar time', (tester) async {
-    await pump(tester);
-    DsSegmentedToggle<TunnelTimeMode> toggle() => tester.widget(
-      find.byType(DsSegmentedToggle<TunnelTimeMode>),
-    );
-    expect(toggle().selected, TunnelTimeMode.memory);
-
-    await tester.tap(find.text('Calendar').hitTestable().first);
-    await tester.pump();
-    expect(toggle().selected, TunnelTimeMode.calendar);
-    // The depths ease over; the date in focus stays.
-    expect(tester.hasRunningAnimations, isTrue);
-    await tester.pumpAndSettle();
-    expect(find.text('This week'), findsOneWidget);
-
-    await tester.tap(find.text('Memory').hitTestable().first);
-    await tester.pumpAndSettle();
-    expect(toggle().selected, TunnelTimeMode.memory);
   });
 
   testWidgets('a card opens to its full text, and a mark is saved', (
@@ -524,17 +487,14 @@ void main() {
     // Something is in front to open.
     await tester.drag(find.byType(TimeTunnelPage), const Offset(0, 380));
     await tester.pumpAndSettle();
-    Focus.of(
-      tester.element(find.text('Calendar').hitTestable().first),
-    ).requestFocus();
+    final motion = layer(tester).motion;
+    expect(motion.calm, isFalse);
+    Focus.of(tester.element(find.byIcon(LottiIcons.eco))).requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(find.byType(TunnelOpenedCard), findsNothing);
-    expect(
-      tester.widget<TunnelCardLayer>(find.byType(TunnelCardLayer)).motion.mode,
-      TunnelTimeMode.calendar,
-    );
+    expect(motion.calm, isTrue);
   });
 
   testWidgets('an open card follows the mark the year has', (tester) async {
@@ -1064,16 +1024,7 @@ void main() {
       tester.getSize(find.text('Dec 21, 2026')).height,
       greaterThan(before.height),
     );
-    // Regression: the header used to overflow. The switch now sits under
-    // the readout, inside the screen.
-    final toggle = tester.getRect(
-      find.byType(DsSegmentedToggle<TunnelTimeMode>),
-    );
-    expect(
-      toggle.top,
-      greaterThan(tester.getRect(find.byType(TunnelReadout)).top + 20),
-    );
-    expect(toggle.right, lessThanOrEqualTo(_phone.width));
+    // Regression: the header used to overflow.
     expect(tester.takeException(), isNull);
   });
 

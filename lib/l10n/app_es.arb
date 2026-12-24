@@ -7340,8 +7340,6 @@
   "timeTunnelLightTitle": "Lo que ilumina el año",
   "timeTunnelLoadError": "No se pudo leer el año en este dispositivo.",
   "timeTunnelMattered": "Esto importó",
-  "timeTunnelModeCalendar": "Calendario",
-  "timeTunnelModeMemory": "Memoria",
   "timeTunnelMonthBannerCta": "Mirar atrás",
   "timeTunnelMonthBannerHeadline": "Tu {month} está listo.",
   "timeTunnelMonthBannerSemanticLabel": "Banner sobre tu {month}",

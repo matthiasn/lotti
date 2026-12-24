@@ -6,12 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/tunnel_view.dart';
-import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
@@ -742,7 +740,6 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                             ? _toggleQuiet
                             : null,
                         showsQuiet: _showsQuiet,
-                        trailing: _modeSwitch(context),
                       ),
                     ),
                   ),
@@ -831,30 +828,6 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       ),
     );
   }
-
-  /// Scaled down sooner than cut off, at the largest text.
-  Widget _modeSwitch(BuildContext context) => _fading(
-    FittedBox(
-      fit: BoxFit.scaleDown,
-      child: ListenableBuilder(
-        listenable: _motion,
-        builder: (context, _) => DsSegmentedToggle<TunnelTimeMode>(
-          segments: [
-            DsSegment(
-              TunnelTimeMode.memory,
-              context.messages.timeTunnelModeMemory,
-            ),
-            DsSegment(
-              TunnelTimeMode.calendar,
-              context.messages.timeTunnelModeCalendar,
-            ),
-          ],
-          selected: _motion.mode,
-          onChanged: (mode) => _motion.mode = mode,
-        ),
-      ),
-    ),
-  );
 
   /// Names what the year is narrowed to and how it came to that, and widens it
   /// again.

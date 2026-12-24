@@ -72,7 +72,6 @@ class TunnelMotionController extends ChangeNotifier {
   Duration _lastTick = Duration.zero;
   List<TunnelWeek> _weeks = const [];
   List<double> _edges = const [0];
-  TunnelTimeMode _mode = TunnelTimeMode.memory;
   TunnelDepths _depths = TunnelDepths(const []);
   TunnelDepths _target = TunnelDepths(const []);
   double _tau = 0;
@@ -102,8 +101,6 @@ class TunnelMotionController extends ChangeNotifier {
   /// The week depths as drawn right now, mid-animation included.
   TunnelDepths get depths => _depths;
 
-  TunnelTimeMode get mode => _mode;
-
   double get cameraZ => _depths.zOf(_tau);
 
   /// The furthest back the camera goes: a fixed depth short of the year's
@@ -112,8 +109,8 @@ class TunnelMotionController extends ChangeNotifier {
     math.max(0, _depths.total - _farMargin * tunnelCalendarWeekDepth),
   );
 
-  /// Where travel stops. A mode switch can bring [maxTau] nearer than the
-  /// date in focus; that date then stays reachable until it is left.
+  /// Where travel stops. A mark taken off can bring [maxTau] nearer than
+  /// the date in focus; that date then stays reachable until it is left.
   double get _limit => math.max(maxTau, _tau);
 
   /// Whether the traveller has moved yet; the hint leaves once they have.
@@ -240,14 +237,8 @@ class TunnelMotionController extends ChangeNotifier {
     _retarget(snap: first);
   }
 
-  set mode(TunnelTimeMode mode) {
-    if (_mode == mode) return;
-    _mode = mode;
-    _retarget();
-  }
-
   void _retarget({bool snap = false}) {
-    _target = TunnelDepths(tunnelWeekDepths(_weeks, _mode));
+    _target = TunnelDepths(tunnelWeekDepths(_weeks));
     if (snap || _reduceMotion) {
       _depths = _target;
       if (snap) _tau = _tau.clamp(0.0, maxTau);

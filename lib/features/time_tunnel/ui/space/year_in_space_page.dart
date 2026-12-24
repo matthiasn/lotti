@@ -60,7 +60,7 @@ class _YearInSpacePageState extends ConsumerState<YearInSpacePage>
         final scene = TunnelScene(year, freeMomentColor: light);
         final memories = yearSpaceMemories(
           scene.moments,
-          TunnelDepths(tunnelWeekDepths(year.weeks, _motion.mode)),
+          TunnelDepths(tunnelWeekDepths(year.weeks)),
         );
         _motion.setWeeks(year.weeks, moments: memories);
         setState(() {

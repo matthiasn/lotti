@@ -117,12 +117,10 @@ void main() {
       expect(after.weeks, hasLength(loaded + 52));
 
       // The weeks, how deep they are, and what goes on in them.
-      for (final mode in TunnelTimeMode.values) {
-        expect(
-          tunnelWeekDepths(after.weeks, mode).take(loaded),
-          tunnelWeekDepths(before.weeks, mode),
-        );
-      }
+      expect(
+        tunnelWeekDepths(after.weeks).take(loaded),
+        tunnelWeekDepths(before.weeks),
+      );
       expect(
         [for (final week in after.weeks.take(loaded)) week.goalLevel],
         [for (final week in before.weeks) week.goalLevel],
@@ -217,22 +215,20 @@ void main() {
       ], lifeWeeks: 208),
       freeMomentColor: _blue,
     );
-    for (final mode in TunnelTimeMode.values) {
-      final depths = TunnelDepths(tunnelWeekDepths(scene.year.weeks, mode));
-      for (var tau = 0.0; tau < 208; tau += 1.3) {
-        final cameraZ = depths.zOf(tau);
-        final projection = TunnelProjection(
-          size: const Size(390, 844),
-          cameraZ: cameraZ,
-        );
-        final near = scene.momentsInSight(depths, cameraZ);
-        expect(near.length, lessThan(scene.moments.length / 2));
-        expect(
-          tunnelLayout(near, projection, depths),
-          tunnelLayout(scene.moments, projection, depths),
-          reason: '$mode at $tau',
-        );
-      }
+    final depths = TunnelDepths(tunnelWeekDepths(scene.year.weeks));
+    for (var tau = 0.0; tau < 208; tau += 1.3) {
+      final cameraZ = depths.zOf(tau);
+      final projection = TunnelProjection(
+        size: const Size(390, 844),
+        cameraZ: cameraZ,
+      );
+      final near = scene.momentsInSight(depths, cameraZ);
+      expect(near.length, lessThan(scene.moments.length / 2));
+      expect(
+        tunnelLayout(near, projection, depths),
+        tunnelLayout(scene.moments, projection, depths),
+        reason: 'at $tau',
+      );
     }
   });
 

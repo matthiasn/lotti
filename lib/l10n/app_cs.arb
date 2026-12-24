@@ -7347,8 +7347,6 @@
   "timeTunnelLightTitle": "Co rozsvěcuje rok",
   "timeTunnelLoadError": "Rok se na tomto zařízení nepodařilo načíst.",
   "timeTunnelMattered": "Tohle bylo důležité",
-  "timeTunnelModeCalendar": "Kalendář",
-  "timeTunnelModeMemory": "Paměť",
   "timeTunnelMonthBannerCta": "Ohlédnout se",
   "timeTunnelMonthBannerHeadline": "Tvůj měsíc {month} je připravený.",
   "timeTunnelMonthBannerSemanticLabel": "Banner o tvém měsíci {month}",

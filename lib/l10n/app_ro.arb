@@ -7340,8 +7340,6 @@
   "timeTunnelLightTitle": "Ce luminează anul",
   "timeTunnelLoadError": "Anul nu a putut fi citit pe acest dispozitiv.",
   "timeTunnelMattered": "Aceasta a contat",
-  "timeTunnelModeCalendar": "Calendar",
-  "timeTunnelModeMemory": "Memorie",
   "timeTunnelMonthBannerCta": "Priviți înapoi",
   "timeTunnelMonthBannerHeadline": "Luna dumneavoastră {month} este gata.",
   "timeTunnelMonthBannerSemanticLabel": "Banner despre luna dumneavoastră {month}",

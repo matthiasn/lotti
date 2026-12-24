@@ -20016,12 +20016,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelMattered => 'Tohle bylo důležité';
 
   @override
-  String get timeTunnelModeCalendar => 'Kalendář';
-
-  @override
-  String get timeTunnelModeMemory => 'Paměť';
-
-  @override
   String get timeTunnelMonthBannerCta => 'Ohlédnout se';
 
   @override

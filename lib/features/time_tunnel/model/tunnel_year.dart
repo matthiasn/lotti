@@ -91,10 +91,10 @@ class TunnelWeek {
     required this.goalValue,
   });
 
-  /// Memory-time weight with the owner's marks applied, 0.18 to 3.6.
+  /// The weight of the week with the owner's marks applied, 0.18 to 3.6.
   final double weight;
 
-  /// The same weight before any mark. The memory-time scale is taken from
+  /// The same weight before any mark. The scale of a year is taken from
   /// these, so marking a moment stretches its week instead of squeezing every
   /// other one.
   final double unmarkedWeight;

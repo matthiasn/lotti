@@ -20127,12 +20127,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelMattered => 'Aceasta a contat';
 
   @override
-  String get timeTunnelModeCalendar => 'Calendar';
-
-  @override
-  String get timeTunnelModeMemory => 'Memorie';
-
-  @override
   String get timeTunnelMonthBannerCta => 'Priviți înapoi';
 
   @override

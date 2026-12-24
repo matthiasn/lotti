@@ -55,7 +55,7 @@ List<int> tunnelWeekSeconds(
   return seconds;
 }
 
-/// The room an event gives its week in memory time: how new it was. One the
+/// The room an event gives its week: how new it was. One the
 /// owner has not rated counts as slightly less than a bit different. What went
 /// deep has more room than how new it was gives it.
 double tunnelEventWeight(EventNovelty? novelty, [EventIntensity? intensity]) =>
@@ -83,7 +83,7 @@ double tunnelEventEdge({int peopleCount = 0, int mediaCount = 0}) =>
 /// Builds one year of the tunnel. Pure: the same sources give the same year on
 /// every device.
 ///
-/// With [filter] only what matches it is in the scene, and memory time counts
+/// With [filter] only what matches it is in the scene, and the depth of a week counts
 /// nothing else; [around] is what there is about the event it is narrowed to. The
 /// chart keeps the whole year. [alsoWeek] brings back all
 /// that happened in that one week. [showQuiet] lets the memories the owner keeps

@@ -204,7 +204,7 @@ class _YearInSpaceProbeState extends State<YearInSpaceProbe>
     final weeks = scene.year.weeks;
     final memories = yearSpaceMemories(
       scene.moments,
-      TunnelDepths(tunnelWeekDepths(weeks, _motion.mode)),
+      TunnelDepths(tunnelWeekDepths(weeks)),
     );
     _motion.setWeeks(weeks, moments: memories);
     return YearSpaceView(

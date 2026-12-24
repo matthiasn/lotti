@@ -19767,12 +19767,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeTunnelMattered => 'Det här betydde något';
 
   @override
-  String get timeTunnelModeCalendar => 'Kalender';
-
-  @override
-  String get timeTunnelModeMemory => 'Minne';
-
-  @override
   String get timeTunnelMonthBannerCta => 'Se tillbaka';
 
   @override

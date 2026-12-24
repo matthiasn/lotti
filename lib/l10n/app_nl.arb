@@ -8014,8 +8014,6 @@
   "timeTunnelLightTitle": "Wat het jaar verlicht",
   "timeTunnelLoadError": "Het jaar kon op dit apparaat niet worden gelezen.",
   "timeTunnelMattered": "Dit deed ertoe",
-  "timeTunnelModeCalendar": "Kalender",
-  "timeTunnelModeMemory": "Herinnering",
   "timeTunnelMonthBannerCta": "Terugkijken",
   "timeTunnelMonthBannerHeadline": "Je {month} staat klaar.",
   "timeTunnelMonthBannerSemanticLabel": "Banner over je {month}",

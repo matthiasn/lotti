@@ -19807,12 +19807,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeTunnelMattered => 'Dit deed ertoe';
 
   @override
-  String get timeTunnelModeCalendar => 'Kalender';
-
-  @override
-  String get timeTunnelModeMemory => 'Herinnering';
-
-  @override
   String get timeTunnelMonthBannerCta => 'Terugkijken';
 
   @override

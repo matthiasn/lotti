@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:collection/collection.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
-/// Depth of one week in calendar time.
+/// Depth of a week that holds as much as the average one of its year.
 const double tunnelCalendarWeekDepth = 0.75;
 
 /// A routine week with nothing in it.
@@ -18,8 +18,6 @@ const double tunnelTripWeekBonus = 0.25;
 
 /// The room each moment marked "This one mattered" adds to its week.
 const double tunnelMatteredBonus = 1.2;
-
-enum TunnelTimeMode { memory, calendar }
 
 double tunnelSmoothStep(double x) {
   final t = x.clamp(0.0, 1.0);
@@ -40,7 +38,7 @@ double tunnelMomentRank(TunnelMoment moment) =>
     (moment.photoPath == null ? 0 : 0.3) +
     (moment.mark == TunnelMark.mattered ? _matteredRank : 0);
 
-/// Memory-time weight of a week from the weights of its moments.
+/// The weight of a week from the weights of its moments.
 ///
 /// The heaviest counts in full and each further one half as much as the one
 /// before, so a week of routine never outgrows one that held something new.
@@ -60,17 +58,14 @@ double tunnelWeekWeight({
   return math.min(tunnelMaxWeekWeight, weight);
 }
 
-/// Depth of each week in [mode]. With no marks, both modes span the same
-/// total depth; a mark makes memory time longer by what it adds. Every year has
+/// Depth of each week by its weight. With no marks, every year spans the same
+/// total depth; a mark makes its year longer by what it adds. Every year has
 /// its own scale, so an older one changes nothing in those after it.
-List<double> tunnelWeekDepths(List<TunnelWeek> weeks, TunnelTimeMode mode) => [
-  for (final year in weeks.slices(tunnelWeekCount)) ..._yearDepths(year, mode),
+List<double> tunnelWeekDepths(List<TunnelWeek> weeks) => [
+  for (final year in weeks.slices(tunnelWeekCount)) ..._yearDepths(year),
 ];
 
-List<double> _yearDepths(List<TunnelWeek> weeks, TunnelTimeMode mode) {
-  if (mode == TunnelTimeMode.calendar) {
-    return List.filled(weeks.length, tunnelCalendarWeekDepth);
-  }
+List<double> _yearDepths(List<TunnelWeek> weeks) {
   var unmarked = 0.0;
   for (final week in weeks) {
     unmarked += week.unmarkedWeight;

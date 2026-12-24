@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -15,7 +14,7 @@ TunnelWeek _week(double weight, [double? unmarked]) => TunnelWeek(
   goalValue: null,
 );
 
-/// Fifty-two equal weeks: 0.75 deep each in either mode.
+/// Fifty-two equal weeks: 0.75 deep each.
 final List<TunnelWeek> _even = List.filled(52, _week(1));
 
 /// A year whose first week is three times as heavy as the others.
@@ -76,7 +75,6 @@ void main() {
     expect(motion.tau, 0);
     expect(motion.cameraZ, 0);
     expect(motion.fraction, 1);
-    expect(motion.mode, TunnelTimeMode.memory);
     expect(motion.depths.total, closeTo(39, 1e-9));
     // The camera stops a little short of the far end.
     expect(motion.maxTau, 51.6);
@@ -104,8 +102,8 @@ void main() {
     final oldest = motion.depths.zOf(51.99) - motion.cameraZ;
     expect(TunnelProjection.scaleAt(oldest), greaterThan(0.56));
 
-    // Calendar time keeps its 0.4 of a week.
-    motion.mode = TunnelTimeMode.calendar;
+    // In an even year that is 0.4 of a week.
+    motion.setWeeks(_even);
     await tester.pumpAndSettle();
     expect(motion.maxTau, closeTo(51.6, 1e-9));
   });
@@ -273,7 +271,7 @@ void main() {
     expect(motion.isAnimating, isFalse);
   });
 
-  testWidgets('switching time eases the depths while the date stays put', (
+  testWidgets('new weights ease the depths while the date stays put', (
     tester,
   ) async {
     create(tester, _uneven);
@@ -281,27 +279,20 @@ void main() {
       ..travel(39 * 3 / 54)
       ..stop();
     expect(motion.tau, closeTo(1, 1e-9));
-    final memoryZ = motion.cameraZ;
+    final before = motion.cameraZ;
 
-    motion.mode = TunnelTimeMode.calendar;
-    expect(motion.mode, TunnelTimeMode.calendar);
+    motion.setWeeks(_even);
     expect(motion.isAnimating, isTrue);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     // Part of the way from 2.17 deep to 0.75 deep, on the same date.
     expect(motion.tau, closeTo(1, 1e-9));
-    expect(motion.cameraZ, inExclusiveRange(0.75, memoryZ));
+    expect(motion.cameraZ, inExclusiveRange(0.75, before));
 
     await tester.pumpAndSettle();
     expect(motion.isAnimating, isFalse);
     expect(motion.cameraZ, closeTo(0.75, 1e-9));
     expect(motion.depths.total, closeTo(39, 1e-9));
-
-    // Choosing the mode already shown changes nothing.
-    final before = notifications;
-    motion.mode = TunnelTimeMode.calendar;
-    expect(notifications, before);
-    expect(motion.isAnimating, isFalse);
   });
 
   testWidgets('a mark eases its week deeper; a new year snaps in', (
@@ -337,7 +328,7 @@ void main() {
     final tau = motion.tau;
 
     // Depth changes apply at once.
-    motion.mode = TunnelTimeMode.calendar;
+    motion.setWeeks(_even);
     expect(motion.isAnimating, isFalse);
     expect(motion.depths.zOf(1), 0.75);
     expect(motion.tau, tau);
@@ -349,11 +340,11 @@ void main() {
     expect(notifications, before);
   });
 
-  testWidgets('a time switch keeps the date in focus, past the new end too', (
+  testWidgets('new weights keep the date in focus, past the new end too', (
     tester,
   ) async {
-    // Regression: the last week is deep in memory time, so the camera gets
-    // further into it than calendar time allows, and switching moved it.
+    // Regression: the camera gets further into a last week that is deep than
+    // into one that is not, and losing that depth moved it.
     final deepEnd = [...List.filled(51, _week(0.18)), _week(3.6, 0.18)];
     for (final reduceMotion in [true, false]) {
       create(tester, deepEnd);
@@ -362,7 +353,7 @@ void main() {
         ..travel(1000)
         ..stop();
       final tau = motion.tau;
-      motion.mode = TunnelTimeMode.calendar;
+      motion.setWeeks(_even);
       await tester.pumpAndSettle();
       expect(motion.maxTau, lessThan(tau));
       expect(motion.tau, tau);
@@ -395,7 +386,7 @@ void main() {
   ) async {
     create(tester, _uneven);
     motion
-      ..mode = TunnelTimeMode.calendar
+      ..setWeeks(_even)
       ..dragStart()
       ..dragEnd(2000);
     await tester.pump();
@@ -412,7 +403,7 @@ void main() {
     // Off again: flings and easing are back.
     motion
       ..setReduceMotion(value: false)
-      ..mode = TunnelTimeMode.memory;
+      ..setWeeks(_uneven);
     expect(motion.isAnimating, isTrue);
     await tester.pumpAndSettle();
   });
@@ -791,7 +782,7 @@ void main() {
       create(tester, _uneven)
         ..setWeeks(_uneven, moments: moments)
         ..jumpToFraction(1 - 39 * 3 / 54 / 39)
-        ..mode = TunnelTimeMode.calendar;
+        ..setWeeks(_even, moments: moments);
       expect(motion.tau, closeTo(1, 1e-9));
       motion
         ..play(onEnd: () {})

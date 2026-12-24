@@ -106,18 +106,15 @@ void main() {
   });
 
   group('tunnelWeekDepths', () {
-    test('calendar time gives every week the same depth', () {
-      expect(
-        tunnelWeekDepths([_week(0.18), _week(3.6)], TunnelTimeMode.calendar),
-        [0.75, 0.75],
-      );
+    test('weeks that weigh the same are as deep as each other', () {
+      expect(tunnelWeekDepths([_week(3.6), _week(3.6)]), [0.75, 0.75]);
     });
 
-    test('memory time shares the same total by weight', () {
+    test('weeks share the depth of a year by weight', () {
       final depths = tunnelWeekDepths([
         _week(1),
         _week(3),
-      ], TunnelTimeMode.memory);
+      ]);
       expect(depths[0], closeTo(0.375, 1e-12));
       expect(depths[1], closeTo(1.125, 1e-12));
     });
@@ -126,17 +123,17 @@ void main() {
       final plain = tunnelWeekDepths([
         _week(1),
         _week(3),
-      ], TunnelTimeMode.memory);
+      ]);
       final marked = tunnelWeekDepths([
         _week(2.2, 1),
         _week(3),
-      ], TunnelTimeMode.memory);
+      ]);
       expect(marked[1], plain[1]);
       expect(marked[0], closeTo(plain[0] * 2.2, 1e-12));
     });
 
-    test('weightless weeks fall back to calendar depth', () {
-      expect(tunnelWeekDepths([_week(0), _week(0)], TunnelTimeMode.memory), [
+    test('weightless weeks fall back to an even depth', () {
+      expect(tunnelWeekDepths([_week(0), _week(0)]), [
         0.75,
         0.75,
       ]);
@@ -219,10 +216,10 @@ void main() {
       _anyWeights,
       glados.any.intInRange(0, 1001),
       glados.ExploreConfig(numRuns: 200),
-    ).test('z and tau are inverses in memory time', (weights, step) {
+    ).test('z and tau are inverses', (weights, step) {
       final weeks = [for (final w in weights) _week(w / 100)];
       final depths = TunnelDepths(
-        tunnelWeekDepths(weeks, TunnelTimeMode.memory),
+        tunnelWeekDepths(weeks),
       );
       final tau = weeks.length * step / 1000;
       expect(depths.tauOf(depths.zOf(tau)), closeTo(tau, 1e-9));
@@ -235,40 +232,38 @@ void main() {
       glados.ExploreConfig(numRuns: 200),
     ).test('depth never decreases going back in time', (weights) {
       final weeks = [for (final w in weights) _week(w / 100)];
-      for (final mode in TunnelTimeMode.values) {
-        final depths = TunnelDepths(tunnelWeekDepths(weeks, mode));
-        var previous = depths.zOf(0);
-        for (var i = 1; i <= weeks.length * 4; i++) {
-          final z = depths.zOf(i / 4);
-          expect(z, greaterThanOrEqualTo(previous));
-          previous = z;
-        }
-        for (var i = 1; i < depths.boundaries.length; i++) {
-          expect(depths.boundaries[i], greaterThan(depths.boundaries[i - 1]));
-        }
+      final depths = TunnelDepths(tunnelWeekDepths(weeks));
+      var previous = depths.zOf(0);
+      for (var i = 1; i <= weeks.length * 4; i++) {
+        final z = depths.zOf(i / 4);
+        expect(z, greaterThanOrEqualTo(previous));
+        previous = z;
+      }
+      for (var i = 1; i < depths.boundaries.length; i++) {
+        expect(depths.boundaries[i], greaterThan(depths.boundaries[i - 1]));
       }
     }, tags: 'glados');
 
     glados.Glados(
       _anyWeights,
       glados.ExploreConfig(numRuns: 200),
-    ).test('with no marks both modes span the same total depth', (weights) {
-      final weeks = [for (final w in weights) _week(w / 100)];
-      final memory = TunnelDepths(
-        tunnelWeekDepths(weeks, TunnelTimeMode.memory),
-      );
-      final calendar = TunnelDepths(
-        tunnelWeekDepths(weeks, TunnelTimeMode.calendar),
-      );
-      expect(memory.total, closeTo(calendar.total, 1e-9));
-      expect(calendar.total, closeTo(weeks.length * 0.75, 1e-9));
-    }, tags: 'glados');
+    ).test(
+      'with no marks the total depth depends only on the number of weeks',
+      (weights) {
+        final weeks = [for (final w in weights) _week(w / 100)];
+        expect(
+          TunnelDepths(tunnelWeekDepths(weeks)).total,
+          closeTo(weeks.length * 0.75, 1e-9),
+        );
+      },
+      tags: 'glados',
+    );
 
     glados.Glados2(
       _anyWeights,
       glados.any.intInRange(0, 1000),
       glados.ExploreConfig(numRuns: 200),
-    ).test('a mark makes memory time longer by what it adds', (weights, pick) {
+    ).test('a mark makes the year longer by what it adds', (weights, pick) {
       final plain = [for (final w in weights) _week(w / 100)];
       final index = pick % plain.length;
       final marked = [
@@ -278,8 +273,8 @@ void main() {
           else
             plain[i],
       ];
-      final before = tunnelWeekDepths(plain, TunnelTimeMode.memory);
-      final after = tunnelWeekDepths(marked, TunnelTimeMode.memory);
+      final before = tunnelWeekDepths(plain);
+      final after = tunnelWeekDepths(marked);
       for (var i = 0; i < plain.length; i++) {
         if (i == index) {
           expect(after[i], greaterThan(before[i]));

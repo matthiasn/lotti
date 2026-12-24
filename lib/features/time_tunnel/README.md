@@ -87,12 +87,11 @@ its own once **Time tunnel** is on under Settings → Sections.
   its events, the people met, and per category the tasks worked on, each a way
   to the original. Under a task stands one line on what was done on it that
   day, written by Daily OS once the day is over.
-- **Stretches the weeks that held more.** In memory time a full week takes
-  more room than an empty one; calendar time gives every week the same room.
-  The date in focus stays put when switching.
+- **Stretches the weeks that held more.** A full week takes more room than
+  an empty one.
 - **Lets the user say what mattered.** A memory can be marked *This one
-  mattered*, which gives its week more room in memory time and puts it first
-  among the stops. *Keep this quiet*, also a long press on the card, leaves it
+  mattered*, which gives its week more room and puts it first among the
+  stops. *Keep this quiet*, also a long press on the card, leaves it
   a point of light with no words or photo until it is tapped. The eye beside
   the date shows the quiet ones as cards again, until the tunnel is left; a ride
   still passes them by. The mark
@@ -109,9 +108,8 @@ its own once **Time tunnel** is on under Settings → Sections.
   weight or hours in a category. The readout gives the week's average, without
   today.
 
-With **reduce motion** on, travel stops when the finger lifts, the switch
-between memory and calendar time applies at once, and a card opens with a
-plain fade. With that or a screen reader on, the year is not flown but walked:
+With **reduce motion** on, travel stops when the finger lifts, a week that a
+mark makes deeper is so at once, and a card opens with a plain fade. With that or a screen reader on, the year is not flown but walked:
 *Next memory* goes to the next stop through a moment of dark and says where it
 is. Every card is a button, read in date order by a screen reader, and
 the year strip is a slider whose value is a date.

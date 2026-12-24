@@ -13674,8 +13674,6 @@
   },
   "timeTunnelLoadError": "The year could not be read on this device.",
   "timeTunnelMattered": "This one mattered",
-  "timeTunnelModeCalendar": "Calendar",
-  "timeTunnelModeMemory": "Memory",
   "timeTunnelMonthBannerCta": "Look back",
   "@timeTunnelMonthBannerCta": {
     "description": "Button on that banner."

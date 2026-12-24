@@ -1,11 +1,11 @@
 ---
 type: Feature Module
 title: Time tunnel
-description: The journal back to its first entry as a scene to travel through. Where each drawn thing comes from in the schema, how older years are read and hung behind the last one, how a date becomes a depth in memory time and calendar time, what is painted and what is a widget, and how a memory mark and the place of a thread are stored.
+description: The journal back to its first entry as a scene to travel through. Where each drawn thing comes from in the schema, how older years are read and hung behind the last one, how a date becomes a depth by what its week held, what is painted and what is a widget, and how a memory mark and the place of a thread are stored.
 resource: ../../lib/features/time_tunnel
 tags: [time-tunnel, timeline, visualization, custom-painter, memory-mark]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-24T03:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-24T12:30:00Z }
 stale_after: 2027-04-03
 sources:
   - id: builder
@@ -51,7 +51,7 @@ sources:
   - id: depth
     resource: ../../lib/features/time_tunnel/logic/tunnel_depth.dart
     title: TunnelDepths — weeks to depth and back
-    last_modified: 2026-12-22
+    last_modified: 2026-12-24
   - id: projection
     resource: ../../lib/features/time_tunnel/logic/tunnel_projection.dart
     title: TunnelProjection — depth to screen
@@ -59,11 +59,11 @@ sources:
   - id: motion
     resource: ../../lib/features/time_tunnel/state/tunnel_motion_controller.dart
     title: TunnelMotionController — travel, fling and the depth ease
-    last_modified: 2026-12-22
+    last_modified: 2026-12-24
   - id: page
     resource: ../../lib/features/time_tunnel/ui/time_tunnel_page.dart
     title: TimeTunnelPage — the layers of the screen
-    last_modified: 2026-12-22
+    last_modified: 2026-12-24
   - id: around
     resource: ../../lib/features/time_tunnel/repository/tunnel_around_reader.dart
     title: TunnelAroundReader — all there is about one event, and its closed report
@@ -183,7 +183,7 @@ stateDiagram-v2
 - **What was seen does not move.** `buildTunnelYear` builds each block on its own
   and `_join` hangs it behind the newer ones. The scales of a block (thread
   widths, the brightness of a project, the light of the goal, the depth of
-  memory time) come from its own 52 weeks, and `placeTunnelMoments` places it by
+  its weeks) come from its own 52 weeks, and `placeTunnelMoments` places it by
   itself. A line that is there already keeps its spot, since `_TunnelHomes.after`
   starts from the lines placed before. A person who joins a project in an older
   block does so within that block (`_easedIn`).
@@ -257,7 +257,7 @@ stateDiagram-v2
 
 `tunnelMatching` decides what belongs. On a person every check-in has the room of
 an unrated event and shows its words, since they are what the view is about; hard
-ones still wait for a tap. Memory time counts only what is shown. The times of a
+ones still wait for a tap. The depth of a week counts only what is shown. The times of a
 day keep all categories (`TunnelYear.categories`), and so does the year strip,
 which dims the weeks that hold nothing of the view (`TunnelYear.litWeeks`).
 
@@ -282,7 +282,7 @@ tunnel. What is older than the tunnel makes this view of it longer.
 Recordings, notes and photos sit at their own dates and the report at its
 last `closedAt`. They are `TunnelCheckInSource`s of kinds of their own, which take the
 place of the year's check-ins, so they show and open like those. Of the photos two
-a week are cards. The event's project stays away: memory time counts the event
+a week are cards. The event's project stays away: the depth of a week counts the event
 alone.
 
 **It widens in steps** ([ADR 0211](../../docs/adr/0211-a-narrowed-year-widens-in-steps.md)).
@@ -438,7 +438,6 @@ Time is measured in weeks back from now, `tau`. Depth `z` is where a `tau`
 sits in the scene. `TunnelDepths` converts both ways and is piecewise linear
 per week.
 
-- **Calendar time** gives every week `tunnelCalendarWeekDepth`.
 - **An event weighs how new it was** (`tunnelEventWeight`), in the user's own
   word: a routine little, a first time the most, an unrated one in between. How
   strongly it was felt, asked when its report is closed, adds to that. A
@@ -446,15 +445,15 @@ per week.
 - **Its stars are its light** (`tunnelEventGlow`), not its room. The two are
   independent: a loved habit is bright and short, a dull first time long and
   dim.
-- **Memory time** gives a week room in proportion to its weight:
+- **A week has room in proportion to its weight**:
   `tunnelWeekWeight` starts from a small base, adds the heaviest moment in
   full and each further one half as much as the one before, adds a bonus while
   a trip is under way, and caps the result. So forty routine events do not
   outgrow one first time. A mark always counts in full.
-- **Both modes span the same depth in every 52 weeks.** The scale that ensures
-  it is computed from the weights *without* marks. So *This one mattered* makes the
-  year longer in memory time, instead of quietly taking room from every other
-  week. A quiet memory keeps its room.
+- **Every 52 weeks span the same depth**, `tunnelCalendarWeekDepth` for the
+  average week. The scale that ensures it is computed from the weights *without*
+  marks. So *This one mattered* makes the year longer, instead of quietly taking
+  room from every other week. A quiet memory keeps its room.
 
 `TunnelProjection` is a pinhole camera with the eye `tunnelEyeDistance` in
 front of the plane in focus, so that plane projects at scale 1. The whole scene
@@ -467,14 +466,15 @@ currents and memories take part of the extra width (`project`).
 
 The property tests in `tunnel_depth_test.dart` and
 `tunnel_projection_test.dart` hold the invariants: `zOf` and `tauOf` are
-inverses, depth never decreases with time, both modes have the same total, and
+inverses, depth never decreases with time, a year without marks has the same total
+however it is filled, and
 the plane in focus projects at scale 1.
 
 # Travel
 
-`TunnelMotionController` keeps `tau`, not `z`. Switching the time mode eases
-the week depths from one set to the other while `tau` stays, so the date in
-focus does not move. A drag moves `tau` directly; on release the velocity
+`TunnelMotionController` keeps `tau`, not `z`. When the weights of the weeks
+change, such as after a mark, their depths ease over while `tau` stays, so the
+date in focus does not move. A drag moves `tau` directly; on release the velocity
 decays. A frame step is capped, so a stalled frame cannot throw the scene.
 
 **One ranking decides what matters**: `tunnelMomentRank`, the weight of a
@@ -564,10 +564,10 @@ card in front. Enter and Space open the
 pick. With no pick, or one that has left the scene, they open
 `tunnelFrontCard`: the most legible card, and of two alike the nearer.
 
-A mode switch can bring `maxTau` nearer than the date in focus. The date then
+A mark taken off can bring `maxTau` nearer than the date in focus. The date then
 stays where it is until the traveller leaves it.
 
-With reduced motion the release velocity is dropped and a mode switch applies
+With reduced motion the release velocity is dropped and new week depths apply
 at once. With reduced motion or a screen reader the page does not fly:
 the play button is *Next memory* and goes to `nextStop` behind a dark veil, and the
 memory is announced. The stops are the ones of the ride.
