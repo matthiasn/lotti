@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_status.dart';
@@ -103,6 +104,34 @@ void main() {
         DateTime(2026, 6, 9),
       ),
     ).called(1);
+  });
+
+  test('tomorrow becomes today at midnight', () {
+    fakeAsync((async) {
+      final subscription = container.listen(
+        dayEventsProvider(DateTime(2026, 6, 9)),
+        (_, _) {},
+      );
+      async.flushMicrotasks();
+      verify(
+        () => mocks.journalDb.getEventsBetween(
+          DateTime(2026, 6, 9),
+          DateTime(2026, 6, 10),
+        ),
+      ).called(1);
+
+      async
+        ..elapse(const Duration(hours: 3))
+        ..flushMicrotasks();
+      verify(
+        () => mocks.journalDb.getEventsBetween(
+          DateTime(2026, 6, 7),
+          DateTime(2026, 6, 10),
+        ),
+      ).called(1);
+      subscription.close();
+      async.flushMicrotasks();
+    }, initialTime: _now);
   });
 
   test('another day has only its own', () async {

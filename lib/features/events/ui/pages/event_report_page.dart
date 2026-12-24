@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -39,6 +40,7 @@ import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:material_ui/material_ui.dart';
@@ -208,15 +210,24 @@ class _EventReportPageState extends ConsumerState<EventReportPage> {
     );
     if (rating == null || !mounted) return;
     // The page may be left while the closing is stored.
-    final entry = ref.read(entryControllerProvider(_eventId).notifier);
+    final journal = ref.read(journalRepositoryProvider);
     var status = await ref
         .read(taskDocumentRepositoryProvider)
         .close(documentId: widget.documentId, versionId: version.id);
     if (status == TaskDocumentWriteStatus.written &&
-        !await entry.completeEvent(
-          novelty: rating.novelty,
-          intensity: rating.intensity,
-        )) {
+        !await journal.changeEventData(_eventId, (stored) {
+          final completed = stored.copyWith(
+            status: EventStatus.completed,
+            // An answer left as it was does not undo one synced meanwhile.
+            novelty: rating.novelty == before.novelty
+                ? stored.novelty
+                : rating.novelty,
+            intensity: rating.intensity == before.intensity
+                ? stored.intensity
+                : rating.intensity,
+          );
+          return completed == stored ? null : completed;
+        })) {
       status = TaskDocumentWriteStatus.failed;
     }
     _report(status);

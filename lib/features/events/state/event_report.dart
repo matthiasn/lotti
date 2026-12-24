@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -37,6 +40,18 @@ final ProviderFamily<TaskDocumentEntry?, String> eventReportProvider = Provider
           .lastOrNull,
       name: 'eventReportProvider',
     );
+
+/// Whether an event that starts at `start` has started, said again when it
+/// does: no notification comes for that.
+final ProviderFamily<bool, DateTime> eventHasStartedProvider = Provider
+    .autoDispose
+    .family<bool, DateTime>((ref, start) {
+      final wait = start.difference(clock.now());
+      if (wait <= Duration.zero) return true;
+      final timer = Timer(wait, ref.invalidateSelf);
+      ref.onDispose(timer.cancel);
+      return false;
+    }, name: 'eventHasStartedProvider');
 
 /// What an event has to write a report from, read again when an entry is
 /// added to it or changes, a transcript or a photo's analysis lands. A future,

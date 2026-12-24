@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_events_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_events_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamedOverride;
 import 'package:lotti/themes/event_status_colors.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../test_data/test_data.dart';
@@ -32,11 +34,20 @@ JournalEvent _event(
 /// What the section shows; a test changes it and reads the provider again.
 typedef _Load = Future<List<JournalEvent>> Function();
 
-Future<void> _pump(WidgetTester tester, _Load load) async {
+Future<void> _pump(
+  WidgetTester tester,
+  _Load load, {
+  Stream<bool>? showsPrivate,
+}) async {
   await tester.pumpWidget(
     makeTestableWidgetNoScroll(
       SingleChildScrollView(child: DayEventsSection(date: _day)),
-      overrides: [dayEventsProvider.overrideWith((ref, date) => load())],
+      overrides: [
+        dayEventsProvider.overrideWith((ref, date) => load()),
+        configFlagProvider(
+          privateFlag,
+        ).overrideWith((ref) => showsPrivate ?? Stream.value(true)),
+      ],
       mediaQueryData: const MediaQueryData(
         size: Size(1280, 900),
         alwaysUse24HourFormat: true,
@@ -112,6 +123,30 @@ void main() {
   testWidgets('is not there without events', (tester) async {
     await _pump(tester, () async => const []);
     expect(tester.getSize(find.byType(DayEventsSection)).height, 0);
+  });
+
+  testWidgets('hides private ones as soon as they are not to be shown', (
+    tester,
+  ) async {
+    final showsPrivate = StreamController<bool>();
+    addTearDown(showsPrivate.close);
+    final gala = _event('gala', DateTime(2026, 6, 8, 14), EventStatus.planned);
+    final secret = _event('secret', DateTime(2026, 6, 8, 15), .planned);
+    await _pump(
+      tester,
+      () async => [
+        gala,
+        secret.copyWith(meta: secret.meta.copyWith(private: true)),
+      ],
+      showsPrivate: showsPrivate.stream,
+    );
+    expect(find.text('secret'), findsOneWidget);
+
+    showsPrivate.add(false);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('secret'), findsNothing);
+    expect(find.text('gala'), findsOneWidget);
   });
 
   testWidgets('keeps its rows through a reload, also one that fails', (

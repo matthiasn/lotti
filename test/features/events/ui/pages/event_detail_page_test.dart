@@ -911,6 +911,26 @@ void main() {
       });
     }
 
+    testWidgets('offers the report when it starts under an open page', (
+      tester,
+    ) async {
+      var now = DateTime(2026, 5, 11);
+      await withClock(Clock(() => now), () async {
+        await pumpResolved(
+          tester,
+          linked: const [],
+          controllerBuilder: () =>
+              FakeEntryController(_event(EventStatus.planned, 0)),
+        );
+        expect(find.byType(EventReportSection), findsNothing);
+
+        now = DateTime(2026, 5, 12);
+        await tester.pump(const Duration(days: 1));
+        await tester.pump();
+        expect(find.byType(EventReportSection), findsOneWidget);
+      });
+    });
+
     testWidgets('re-picking the current status writes nothing', (
       tester,
     ) async {

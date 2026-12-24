@@ -631,19 +631,6 @@ class EntryController extends AsyncNotifier<EntryState?> {
   Future<bool> updateEventNovelty(EventNovelty? novelty) =>
       _updateEventData((data) => data.copyWith(novelty: novelty));
 
-  /// Completes an event whose report was closed, with how new it was and how
-  /// strongly it was felt, as answered then (ADR 0218).
-  Future<bool> completeEvent({
-    required EventNovelty? novelty,
-    required EventIntensity? intensity,
-  }) => _updateEventData(
-    (data) => data.copyWith(
-      status: EventStatus.completed,
-      novelty: novelty,
-      intensity: intensity,
-    ),
-  );
-
   /// Renames an event inline.
   Future<bool> updateEventTitle(String title) =>
       _updateEventData((data) => data.copyWith(title: title.trim()));

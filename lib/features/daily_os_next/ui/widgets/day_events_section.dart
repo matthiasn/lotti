@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/recorded_time.dart';
 import 'package:lotti/features/daily_os_next/state/day_events_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
@@ -12,6 +13,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamed;
 import 'package:lotti/themes/event_status_colors.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/date_utils_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,8 +32,15 @@ class DayEventsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final events = ref.watch(dayEventsProvider(date)).value;
-    if (events == null || events.isEmpty) return const SizedBox.shrink();
+    // The rows kept through a reload can hold private ones: hidden at once.
+    final hidesPrivate =
+        ref.watch(configFlagProvider(privateFlag)).value == false;
+    final events = [
+      for (final event
+          in ref.watch(dayEventsProvider(date)).value ?? const <JournalEvent>[])
+        if (!hidesPrivate || event.meta.private != true) event,
+    ];
+    if (events.isEmpty) return const SizedBox.shrink();
     // One that was called off is not to be completed.
     final toComplete = events.where(eventTookPlace);
     return Column(

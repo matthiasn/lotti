@@ -754,8 +754,8 @@ keyed by item id.
   title and a chevron to the event's page; one that started on another day names the
   weekday. None are folded, as their status is what the group is there to say. The
   "N of M done" leaves out those that were called off. With the Events feature off, or
-  without events, the section is absent. It reloads on any event change or private flip
-  and keeps the shown rows meanwhile.
+  without events, the section is absent. It reloads on any event change, private flip
+  or new day and keeps the shown rows meanwhile, but for private ones, which go at once.
 - **Then the goals.** `DayGoalsSection`
   ([day_goals_section.dart](../../../lib/features/daily_os_next/ui/widgets/day_goals_section.dart))
   reads `dayGoalsProvider(day)`

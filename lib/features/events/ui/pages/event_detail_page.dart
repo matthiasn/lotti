@@ -103,6 +103,7 @@ class EventDetailPage extends ConsumerWidget {
 
     final linked = ref.watch(resolvedOutgoingLinkedEntriesProvider(eventId));
     final report = ref.watch(eventReportProvider(eventId));
+    final hasStarted = ref.watch(eventHasStartedProvider(entry.meta.dateFrom));
     // When each entry was linked to the event — what orders the default
     // cover, since a photo's own entry can be older than its link here.
     final linkedAt = earliestLinkTimes([
@@ -162,6 +163,7 @@ class EventDetailPage extends ConsumerWidget {
           project: project,
           projectsReachable: projectsReachable,
           report: report,
+          hasStarted: hasStarted,
         ),
       ),
     );
@@ -199,6 +201,7 @@ class EventDetailPage extends ConsumerWidget {
     required ProjectEntry? project,
     required bool projectsReachable,
     required TaskDocumentEntry? report,
+    required bool hasStarted,
   }) {
     final category = getIt<EntitiesCacheService>().getCategoryById(
       entry.meta.categoryId,
@@ -452,9 +455,7 @@ class EventDetailPage extends ConsumerWidget {
       ),
       // Once it has started: a report tells what happened, and completes it.
       report:
-          data.card.canBeRated ||
-              (entry.data.status.tookPlace &&
-                  !entry.meta.dateFrom.isAfter(clock.now()))
+          data.card.canBeRated || (entry.data.status.tookPlace && hasStarted)
           ? EventReportSection(event: entry)
           : null,
       onBack: () => Navigator.of(context).maybePop(),

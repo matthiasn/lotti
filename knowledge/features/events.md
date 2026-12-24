@@ -470,7 +470,7 @@ stateDiagram-v2
 
 </details>
 
-- **It is offered once the event has started**, unless that was cancelled, missed or
+- **It is offered once the event has started** (`eventHasStartedProvider`), unless that was cancelled, missed or
   postponed: it cannot wait for the event to be completed, as it is what completes it.
 - **Only the user starts a draft.** `EventReportWriter.write` reads the voice memos,
   notes and photo analyses on the event, numbers them, and asks the model of the
@@ -496,7 +496,8 @@ stateDiagram-v2
 - **Confirming and closing** (`showEventReportClosing`) names what is still open and
   asks how new the event was and how strongly it was felt (`EventData.intensity`).
   Both can stay open. The closing goes on the version on show and completes the event
-  (`EntryController.completeEvent`); when the report changed meanwhile, nothing is
+  on the event as stored
+  (`JournalRepository.changeEventData`); when the report changed meanwhile, nothing is
   closed, rated or completed. An event stays completed while its report is changed or
   deleted later.
 - **The agent does not write to a closed report by itself.** The user can edit it, or
