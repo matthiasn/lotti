@@ -65,6 +65,7 @@ class DocumentReviewView extends ConsumerStatefulWidget {
     required this.reviewKey,
     required this.title,
     required this.onClose,
+    this.hasAgentChat = true,
     super.key,
   });
 
@@ -73,6 +74,10 @@ class DocumentReviewView extends ConsumerStatefulWidget {
   /// The document's title, for the header.
   final String title;
   final VoidCallback onClose;
+
+  /// Whether the document's holder has a chat to ask for changes in: a task
+  /// has, an event has not.
+  final bool hasAgentChat;
 
   @override
   ConsumerState<DocumentReviewView> createState() => _DocumentReviewViewState();
@@ -129,7 +134,7 @@ class _DocumentReviewViewState extends ConsumerState<DocumentReviewView> {
         ? () => _undo(base)
         : null;
     final canUndo = review.isCurrent && base != null;
-    final canAsk = ref.watch(queryChatEnabledProvider);
+    final canAsk = widget.hasAgentChat && ref.watch(queryChatEnabledProvider);
     final hasBar = canUndo || canAsk;
 
     return AppCommandScope(

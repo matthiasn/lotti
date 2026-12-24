@@ -8,17 +8,15 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
-import 'package:lotti/features/ai/state/consts.dart';
-import 'package:lotti/features/ai/state/inference_status_controller.dart';
-import 'package:lotti/features/ai/ui/animation/ai_running_animation.dart';
-import 'package:lotti/features/ai/ui/animation/ai_running_label.dart';
 import 'package:lotti/features/categories/ui/widgets/category_picker_sheet.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/events/state/event_view_mapping.dart';
+import 'package:lotti/features/events/ui/widgets/event_ai_running.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
+import 'package:lotti/features/events/ui/widgets/event_chapters_section.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_analysis_sheet.dart';
@@ -289,10 +287,7 @@ class EventDetailPage extends ConsumerWidget {
     // linked photo — so the picker always has something to choose from.
     final linkedImages = linked.whereType<JournalImage>().toList();
 
-    // Whose runs the action bar shows: each entry on the timeline — a
-    // recording's transcription is reported on the recording alone — then
-    // the event, which an image analysis framed by it reports on too.
-    final aiRunIds = [for (final item in linked) item.meta.id, eventId];
+    final entryIds = [for (final item in linked) item.meta.id];
 
     // Opens a sheet to pick a different linked photo as the cover (or add a new
     // one).
@@ -404,6 +399,10 @@ class EventDetailPage extends ConsumerWidget {
         categoryId: entry.meta.categoryId,
         fallbackSummary: data.summary,
       ),
+      // Once it is over: a chapter tells what happened.
+      chapters: data.card.canBeRated
+          ? EventChaptersSection(event: entry)
+          : null,
       onBack: () => Navigator.of(context).maybePop(),
       onRenameTitle: controller.updateEventTitle,
       onTapCategory: pickCategory,
@@ -429,46 +428,13 @@ class EventDetailPage extends ConsumerWidget {
         entry: entry,
         // The task bar's AI bars and their caption, for a run on anything
         // the event holds: a photo analysed, a voice memo transcribed.
-        topSlot: Consumer(
-          builder: (context, ref, _) => AiRunningDecoderBars(
-            entryId: _runningEntryId(ref, aiRunIds),
-            isInteractive: true,
-            responseTypes: _aiRunningTypes,
-          ),
-        ),
-        bottomSlot: Consumer(
-          builder: (context, ref, _) => AiRunningLabel(
-            entryId: _runningEntryId(ref, aiRunIds),
-            responseTypes: _aiRunningTypes,
-          ),
+        topSlot: EventAiRunning(eventId: eventId, entryIds: entryIds),
+        bottomSlot: EventAiRunning(
+          eventId: eventId,
+          entryIds: entryIds,
+          isLabel: true,
         ),
       ),
     );
   }
-
-  /// The first of [ids] with a run in flight, else the event's own id, so
-  /// the bars and their caption follow whichever entry is being worked on.
-  /// Every id is watched on every build, so the subscriptions never depend
-  /// on which one runs.
-  String _runningEntryId(WidgetRef ref, List<String> ids) {
-    final running = [
-      for (final id in ids)
-        if (ref.watch(
-          inferenceRunningControllerProvider((
-            id: id,
-            responseTypes: _aiRunningTypes,
-          )),
-        ))
-          id,
-    ];
-    return running.firstOrNull ?? eventId;
-  }
 }
-
-/// The runs the event's action bar shows: what its photos and voice memos
-/// are put through.
-const Set<AiResponseType> _aiRunningTypes = {
-  AiResponseType.imageAnalysis,
-  AiResponseType.audioTranscription,
-  AiResponseType.audioSummary,
-};

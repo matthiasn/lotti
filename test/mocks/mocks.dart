@@ -145,6 +145,7 @@ import 'package:lotti/features/demo/state/demo_mode_gateway.dart';
 import 'package:lotti/features/demo/state/live_world_services.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/service/task_document_summarizer.dart';
+import 'package:lotti/features/events/service/chapter_writer.dart';
 import 'package:lotti/features/front_agent/service/front_agent_service.dart';
 import 'package:lotti/features/front_agent/service/front_chat_service.dart';
 import 'package:lotti/features/front_agent/service/front_conversation_service.dart';
@@ -2063,6 +2064,8 @@ class MockGitHubClient extends Mock implements GitHubClient;
 class MockGitHubTokenStorage extends Mock implements GitHubTokenStorage;
 
 class MockPullRequestRepository extends Mock implements PullRequestRepository;
+
+class MockChapterWriter extends Mock implements ChapterWriter;
 
 class MockTaskDocumentRepository extends Mock implements TaskDocumentRepository;
 

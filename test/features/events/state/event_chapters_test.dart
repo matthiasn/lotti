@@ -1,0 +1,121 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/features/documents/state/task_document_providers.dart';
+import 'package:lotti/features/events/service/chapter_writer.dart';
+import 'package:lotti/features/events/state/event_chapters.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../classes/task_document_fixtures.dart';
+import '../../../mocks/mocks.dart';
+
+void main() {
+  const eventId = 'event';
+
+  TaskDocumentEntry chapter(String id, {int? sealedSecond, bool text = true}) =>
+      taskDocumentEntry(
+        clock: const {'a': 1},
+        id: id,
+        current: text ? taskDocumentRef(1, id: '$id-1') : null,
+        seal: sealedSecond == null
+            ? null
+            : TaskDocumentSeal(
+                versionId: '$id-1',
+                sealedAt: taskDocFixtureEpoch.add(
+                  Duration(seconds: sealedSecond),
+                ),
+              ),
+      );
+
+  test('chapters come in the order they were sealed, the draft last, and an '
+      'empty one is none', () {
+    expect(
+      inChapterOrder([
+        chapter('draft'),
+        chapter('later', sealedSecond: 20),
+        chapter('empty', text: false),
+        chapter('b', sealedSecond: 10),
+        chapter('a', sealedSecond: 10),
+      ]).map((it) => it.id),
+      ['a', 'b', 'later', 'draft'],
+    );
+  });
+
+  group('writing', () {
+    late MockChapterWriter writer;
+    late ProviderContainer container;
+
+    setUp(() {
+      writer = MockChapterWriter();
+      container = ProviderContainer(
+        overrides: [
+          chapterWriterProvider.overrideWithValue(writer),
+          taskDocumentsProvider(
+            eventId,
+          ).overrideWith((ref) => [chapter('one', sealedSecond: 1)]),
+        ],
+      );
+      addTearDown(container.dispose);
+    });
+
+    ChapterWriting state() => container.read(chapterWritingProvider(eventId));
+    ChapterWritingController controller() =>
+        container.read(chapterWritingProvider(eventId).notifier);
+
+    test('hands the earlier chapters over, once at a time, and returns the '
+        'new one', () async {
+      container.listen(chapterWritingProvider(eventId), (_, _) {});
+      final written = Completer<ChapterWriteResult>();
+      when(
+        () => writer.write(eventId, earlier: any(named: 'earlier')),
+      ).thenAnswer((_) => written.future);
+
+      final first = controller().write();
+      expect(state().isWriting, isTrue);
+      expect(await controller().write(), isNull);
+      written.complete((documentId: 'two', problem: null, detail: null));
+
+      expect(await first, 'two');
+      expect(state(), (isWriting: false, problem: null, detail: null));
+      final earlier =
+          verify(
+                () => writer.write(
+                  eventId,
+                  earlier: captureAny(named: 'earlier'),
+                ),
+              ).captured.single
+              as List<TaskDocumentEntry>;
+      expect(earlier.map((it) => it.id), ['one']);
+    });
+
+    test('goes on when its page is left, and tells the next one what went '
+        'wrong', () async {
+      final written = Completer<ChapterWriteResult>();
+      when(
+        () => writer.addTo(eventId, 'one'),
+      ).thenAnswer((_) => written.future);
+      final page = container.listen(chapterWritingProvider(eventId), (_, _) {});
+      final adding = controller().addTo('one');
+      page.close();
+      await container.pump();
+      expect(state().isWriting, isTrue);
+
+      container.listen(chapterWritingProvider(eventId), (_, _) {});
+      written.complete((
+        documentId: null,
+        problem: ChapterWriteProblem.failed,
+        detail: 'Out of credit',
+      ));
+      await adding;
+
+      expect(state(), (
+        isWriting: false,
+        problem: ChapterWriteProblem.failed,
+        detail: 'Out of credit',
+      ));
+    });
+  });
+}

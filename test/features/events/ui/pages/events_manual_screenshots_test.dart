@@ -29,6 +29,8 @@ import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
@@ -41,11 +43,17 @@ import 'package:lotti/features/design_system/components/chips/active_filter_chip
 import 'package:lotti/features/design_system/components/task_filters/design_system_filter_selection_modal.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
+import 'package:lotti/features/documents/state/task_document_providers.dart';
+import 'package:lotti/features/documents/ui/task_document_page.dart';
+import 'package:lotti/features/events/state/event_chapters.dart';
 import 'package:lotti/features/events/state/events_controller.dart';
 import 'package:lotti/features/events/state/events_overview_controller.dart';
+import 'package:lotti/features/events/ui/pages/chapter_page.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
 import 'package:lotti/features/events/ui/pages/events_overview_page.dart';
+import 'package:lotti/features/events/ui/widgets/chapter_sentence_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
+import 'package:lotti/features/events/ui/widgets/event_chapters_section.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_analysis_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
@@ -591,13 +599,13 @@ void main() {
     ),
   ];
 
-  List<Override> detailOverrides() => [
+  List<Override> detailOverrides({List<JournalEntity>? linked}) => [
     entryControllerProvider(
       _detailEventId,
     ).overrideWith(() => FakeEntryController(detailEvent)),
     resolvedOutgoingLinkedEntriesProvider(
       _detailEventId,
-    ).overrideWithValue(detailLinkedEntries),
+    ).overrideWithValue(linked ?? detailLinkedEntries),
     // Resolve the event agent synchronously so the hero shows its recap
     // on the first frame.
     eventAgentProvider(_detailEventId).overrideWith(
@@ -736,6 +744,206 @@ void main() {
       StubAudioRecorderController.new,
     ),
   ];
+
+  /// The gala's draft, its sentences and the memo two of them rest on.
+  final memo = JournalAudio(
+    meta: Metadata(
+      id: demoUuid('event-gala-memo'),
+      createdAt: DateTime(2026, 7, 16, 20, 40),
+      updatedAt: DateTime(2026, 7, 16, 20, 40),
+      dateFrom: DateTime(2026, 7, 16, 20, 40),
+      dateTo: DateTime(2026, 7, 16, 20, 44),
+    ),
+    data: AudioData(
+      dateFrom: DateTime(2026, 7, 16, 20, 40),
+      dateTo: DateTime(2026, 7, 16, 20, 44),
+      audioFile: 'gala.m4a',
+      audioDirectory: '/audio/2026-07-16/',
+      duration: const Duration(minutes: 4),
+    ),
+  );
+  final passages = [
+    DocumentPassage(
+      text: _t(
+        'We opened the habitat at half past six, and all 37 emperor penguins '
+            'saluted, roughly in the same direction.',
+        'Um halb sieben haben wir das Habitat eröffnet, und alle 37 '
+            'Kaiserpinguine haben salutiert, grob in dieselbe Richtung.',
+      ),
+      sourceIds: [_detailEventId, memo.meta.id],
+    ),
+    DocumentPassage(
+      text: _t(
+        'Nobody had slept much the night before.',
+        'In der Nacht davor hatte niemand viel geschlafen.',
+      ),
+    ),
+    DocumentPassage(
+      text: _t(
+        'Oona counted the oxygen packs twice, and I counted them again when '
+            'she was not looking.',
+        'Oona hat die Sauerstoffpacks zweimal gezählt, und ich noch einmal, '
+            'als sie nicht hinsah.',
+      ),
+      sourceIds: [memo.meta.id],
+    ),
+    DocumentPassage(
+      text: _t(
+        'Then the cargo pods from Europa docked, the sardines were still '
+            'cold, and for a moment it was completely quiet. I want to '
+            'remember that.',
+        'Dann dockten die Frachtkapseln von Europa an, die Sardinen waren '
+            'noch kalt, und einen Moment lang war es ganz still. Das will '
+            'ich behalten.',
+      ),
+      sourceIds: [memo.meta.id, manualSardineCargoCoverImageId],
+    ),
+  ];
+  final draftId = demoUuid('event-gala-chapter');
+  final firstId = demoUuid('event-gala-first-chapter');
+
+  TaskDocumentVersionEntry chapterText(
+    String documentId,
+    int number, {
+    required TaskDocumentAuthor author,
+    List<DocumentPassage> passages = const [],
+    String? text,
+  }) => TaskDocumentVersionEntry(
+    meta: Metadata(
+      id: '$documentId-$number',
+      createdAt: DateTime(2026, 7, 16, 21, number),
+      updatedAt: DateTime(2026, 7, 16, 21, number),
+      dateFrom: DateTime(2026, 7, 16, 21, number),
+      dateTo: DateTime(2026, 7, 16, 21, number),
+    ),
+    data: TaskDocumentVersionData(
+      documentId: documentId,
+      number: number,
+      markdown:
+          text ??
+          '${passages[0].text} ${passages[1].text} ${passages[2].text}\n\n'
+              '${passages[3].text}',
+      author: author,
+      baseVersionId: number == 1 ? null : '$documentId-${number - 1}',
+      passages: passages.isEmpty ? null : passages,
+      sourceIds: passages.isEmpty
+          ? null
+          : [_detailEventId, memo.meta.id, manualSardineCargoCoverImageId],
+    ),
+  );
+
+  TaskDocumentEntry chapter(
+    TaskDocumentVersionEntry current, {
+    String? title,
+    String? sealed,
+  }) => TaskDocumentEntry(
+    meta: Metadata(
+      id: current.data.documentId,
+      createdAt: DateTime(2026, 7, 16, 21),
+      updatedAt: DateTime(2026, 7, 16, 21),
+      dateFrom: DateTime(2026, 7, 16, 21),
+      dateTo: DateTime(2026, 7, 16, 21),
+    ),
+    data: TaskDocumentData(
+      title: title ?? detailEvent.data.title,
+      current: current.ref,
+      seal: sealed == null
+          ? null
+          : TaskDocumentSeal(
+              versionId: sealed,
+              sealedAt: DateTime(2026, 7, 16, 22, 5),
+            ),
+    ),
+  );
+
+  /// The gala with its chapters: a draft, or with [sealed] one that was
+  /// sealed and had a word changed since.
+  List<Override> chapterOverrides({
+    bool sealed = false,
+    bool withFirst = false,
+    bool none = false,
+  }) {
+    final draft = chapterText(
+      draftId,
+      1,
+      author: TaskDocumentAuthor.agent,
+      passages: passages,
+    );
+    final edited = chapterText(
+      draftId,
+      2,
+      author: TaskDocumentAuthor.user,
+      passages: [
+        passages[0],
+        passages[1].copyWith(confirmed: true),
+        passages[2],
+        passages[3],
+      ],
+      text: draft.data.markdown.replaceFirst('37', '36'),
+    );
+    final first = chapterText(
+      firstId,
+      1,
+      author: TaskDocumentAuthor.user,
+      text: _t(
+        'The ribbon is up, the sardines are on their way and I am more '
+            'nervous than the penguins.',
+        'Das Band hängt, die Sardinen sind unterwegs, und ich bin nervöser '
+            'als die Pinguine.',
+      ),
+    );
+    final versions = sealed ? [edited, draft] : [draft];
+    final documents = [
+      if (withFirst)
+        chapter(
+          first,
+          title: _t('The evening before', 'Der Abend davor'),
+          sealed: first.id,
+        ),
+      if (!none) chapter(versions.first, sealed: sealed ? draft.id : null),
+    ];
+    return [
+      ...detailOverrides(linked: [...detailLinkedEntries, memo]),
+      taskDocumentRepositoryProvider.overrideWithValue(
+        MockTaskDocumentRepository(),
+      ),
+      taskDocumentsProvider(_detailEventId).overrideWith((ref) => documents),
+      for (final document in documents) ...[
+        taskDocumentGoneProvider((
+          taskId: _detailEventId,
+          documentId: document.id,
+        )).overrideWith((ref) => false),
+        taskDocumentCurrentVersionProvider((
+          taskId: _detailEventId,
+          documentId: document.id,
+        )).overrideWith(
+          (ref) async => document.id == firstId ? first : versions.first,
+        ),
+        taskDocumentVersionsProvider((
+          taskId: _detailEventId,
+          documentId: document.id,
+        )).overrideWith((ref) async => versions),
+      ],
+      eventMaterialProvider(_detailEventId).overrideWith(
+        (ref) async => (
+          entries: [
+            for (final (id, isSpoken) in [
+              (memo.meta.id, true),
+              (manualSardineCargoCoverImageId, false),
+            ])
+              (
+                id: id,
+                at: DateTime(2026, 7, 16, 20),
+                createdAt: DateTime(2026, 7, 16, 20),
+                isSpoken: isSpoken,
+                text: 'said',
+              ),
+          ],
+          withheld: 0,
+        ),
+      ),
+    ];
+  }
 
   Future<void> pumpSurface(
     WidgetTester tester, {
@@ -1062,6 +1270,71 @@ void main() {
         await captureScreenshot(
           tester,
           'events_timeline_${viewport}_$theme',
+          subdir: _subdir,
+        );
+      });
+
+      for (final (name, overrides) in [
+        ('offer', () => chapterOverrides(none: true)),
+        ('chapters', () => chapterOverrides(withFirst: true)),
+      ]) {
+        pinnedTestWidgets('$viewport event $name — $theme', (tester) async {
+          await pumpSurface(
+            tester,
+            device: device,
+            brightness: brightness,
+            home: EventDetailPage(eventId: _detailEventId),
+            overrides: overrides(),
+          );
+          expect(find.byType(EventChaptersSection), findsOneWidget);
+          await captureScreenshot(
+            tester,
+            'events_${name}_${viewport}_$theme',
+            subdir: _subdir,
+          );
+        });
+      }
+
+      Future<void> openChapter(WidgetTester tester, {bool sealed = false}) =>
+          pumpSurface(
+            tester,
+            device: device,
+            brightness: brightness,
+            home: ChapterPage(eventId: _detailEventId, documentId: draftId),
+            overrides: chapterOverrides(sealed: sealed),
+          );
+
+      for (final (name, sealed, open) in <(String, bool, Finder?)>[
+        ('draft', false, null),
+        ('seal', false, find.byKey(ChapterPage.sealKey)),
+        ('sealed', true, null),
+        ('history', true, find.byKey(TaskDocumentPageKeys.history)),
+      ]) {
+        pinnedTestWidgets('$viewport chapter $name — $theme', (tester) async {
+          await openChapter(tester, sealed: sealed);
+          if (open != null) {
+            await tester.tap(open);
+            await settleFrames(tester, 12);
+          }
+          expect(find.byType(ChapterPage), findsOneWidget);
+          await captureScreenshot(
+            tester,
+            'events_chapter_${name}_${viewport}_$theme',
+            subdir: _subdir,
+          );
+        });
+      }
+
+      pinnedTestWidgets('$viewport chapter sentence — $theme', (tester) async {
+        await openChapter(tester);
+        await tester.tapOnText(
+          find.textRange.ofSubstring(passages[2].text.substring(0, 20)),
+        );
+        await settleFrames(tester, 12);
+        expect(find.byType(ChapterSentence), findsOneWidget);
+        await captureScreenshot(
+          tester,
+          'events_chapter_sentence_${viewport}_$theme',
           subdir: _subdir,
         );
       });

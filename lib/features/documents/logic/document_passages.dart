@@ -57,3 +57,41 @@ List<DocumentTextPiece> documentPieces(
 /// that it is right.
 bool isUnsourced(DocumentPassage passage) =>
     passage.sourceIds.isEmpty && !passage.confirmed;
+
+/// [markdown] and its [passages] with the piece at [index] of `documentPieces`
+/// put as [replacement], which is the user's own from then on — or taken out,
+/// with the space it leaves, when that is empty.
+({String markdown, List<DocumentPassage> passages}) replacePiece(
+  String markdown,
+  List<DocumentPassage> passages,
+  int index,
+  String replacement,
+) {
+  final pieces = documentPieces(markdown, passages);
+  final before = pieces.take(index).map((it) => it.text).join();
+  final after = pieces.skip(index + 1).map((it) => it.text).join();
+  final words = replacement.trim();
+  final text = words.isEmpty
+      ? '${before.replaceFirst(RegExp(r'[ \t]+$'), '')}'
+            '${before.trim().isEmpty ? after.trimLeft() : after}'
+      : '$before$words$after';
+  return (
+    markdown: text.replaceAll(RegExp(r'\n[ \t]*\n\s*\n'), '\n\n').trim(),
+    passages: [
+      for (final (at, piece) in pieces.indexed)
+        if (at != index) ?piece.passage,
+    ],
+  );
+}
+
+/// [passages] of [markdown] with the piece at [index] of `documentPieces`
+/// confirmed by the user.
+List<DocumentPassage> confirmPiece(
+  String markdown,
+  List<DocumentPassage> passages,
+  int index,
+) => [
+  for (final (at, piece) in documentPieces(markdown, passages).indexed)
+    if (piece.passage case final passage?)
+      passage.copyWith(confirmed: passage.confirmed || at == index),
+];

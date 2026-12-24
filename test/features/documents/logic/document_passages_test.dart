@@ -59,4 +59,53 @@ void main() {
     expect(isUnsourced(rowed), isFalse);
     expect(isUnsourced(rain.copyWith(confirmed: true)), isFalse);
   });
+
+  group('changing one sentence', () {
+    const text = 'Early! We rowed out at six. It rained.\n\nWhat a day.';
+    const passages = [rowed, rain];
+    // The pieces: 'Early! ', rowed, ' ', rain, the second paragraph.
+    const rainAt = 3;
+
+    test("its new words are the user's own: they rest on nothing", () {
+      final changed = replacePiece(text, passages, rainAt, ' It poured. ');
+      expect(
+        changed.markdown,
+        'Early! We rowed out at six. It poured.\n\nWhat a day.',
+      );
+      expect(changed.passages, [rowed]);
+    });
+
+    test('taking it out leaves no gap', () {
+      expect(
+        replacePiece(text, passages, rainAt, '').markdown,
+        'Early! We rowed out at six.\n\nWhat a day.',
+      );
+      expect(
+        replacePiece(
+          'It rained. We rowed out at six.',
+          passages,
+          0,
+          '',
+        ).markdown,
+        'We rowed out at six.',
+      );
+      // The only one of its paragraph takes the paragraph with it.
+      expect(
+        replacePiece(
+          'Early!\n\nIt rained.\n\nWhat a day.',
+          [rain],
+          1,
+          '',
+        ).markdown,
+        'Early!\n\nWhat a day.',
+      );
+    });
+
+    test('confirming it leaves the text and the others alone', () {
+      expect(confirmPiece(text, passages, rainAt), [
+        rowed,
+        rain.copyWith(confirmed: true),
+      ]);
+    });
+  });
 }

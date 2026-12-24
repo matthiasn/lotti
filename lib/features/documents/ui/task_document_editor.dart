@@ -18,15 +18,17 @@ abstract final class TaskDocumentEditorKeys {
   static const save = Key('task-document-editor-save');
 }
 
-/// Opens the editor for [document] of task [taskId]. A new document is added
-/// through `showNewDocumentSheet`.
+/// Opens the editor for [document] of task [taskId], or of an event, whose
+/// chapter names the sheet with [title]. A task's new document is added through
+/// `showNewDocumentSheet`.
 Future<void> showTaskDocumentEditor(
   BuildContext context, {
   required String taskId,
   required TaskDocumentEntry document,
+  String? title,
 }) => ModalUtils.showSinglePageModal<void>(
   context: context,
-  title: context.messages.taskDocumentsEdit,
+  title: title ?? context.messages.taskDocumentsEdit,
   // The Save button is part of the form, not a sticky bar: the sheet's
   // default bottom inset would add a second gap below it.
   padding: EdgeInsets.all(context.designTokens.spacing.step5),

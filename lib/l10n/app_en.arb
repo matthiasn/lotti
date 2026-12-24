@@ -4439,6 +4439,81 @@
       }
     }
   },
+  "documentHistoryAddedSources": "Added from {count, plural, =1{1 entry} other{{count} entries}}",
+  "@documentHistoryAddedSources": {
+    "description": "History row of a chapter: how many recordings, notes or photos this version took in.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentHistoryConfirmed": "{count, plural, =1{1 sentence confirmed} other{{count} sentences confirmed}}",
+  "@documentHistoryConfirmed": {
+    "description": "History row of a chapter: sentences without a source that the user said are right.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentHistoryFirst": "First version",
+  "@documentHistoryFirst": {
+    "description": "History row: the version a document began with."
+  },
+  "documentHistoryParagraphsAdded": "{count, plural, =1{1 paragraph added} other{{count} paragraphs added}}",
+  "@documentHistoryParagraphsAdded": {
+    "description": "History row: how many paragraphs this version added.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentHistoryParagraphsRemoved": "{count, plural, =1{1 paragraph removed} other{{count} paragraphs removed}}",
+  "@documentHistoryParagraphsRemoved": {
+    "description": "History row: how many paragraphs this version removed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentHistoryParagraphsRewritten": "{count, plural, =1{1 paragraph rewritten} other{{count} paragraphs rewritten}}",
+  "@documentHistoryParagraphsRewritten": {
+    "description": "History row: how many paragraphs this version rewritten.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentHistoryRenamed": "Renamed to “{title}”",
+  "@documentHistoryRenamed": {
+    "description": "History row: this version gave the document a new title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "documentHistoryRestored": "Back to v{number}",
+  "@documentHistoryRestored": {
+    "description": "History row: this version has the text of an earlier one again.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "documentHistorySealed": "Sealed",
+  "@documentHistorySealed": {
+    "description": "Mark on the version of a chapter that the user sealed: approved as it was then."
+  },
+  "documentHistoryUnchanged": "No changes",
+  "@documentHistoryUnchanged": {
+    "description": "History row: this version has the same text as the one before it."
+  },
   "documentProposalChooseModel": "Choose a model",
   "@documentProposalChooseModel": {
     "description": "Shown when no model resolves for a proposed document"
@@ -4861,6 +4936,201 @@
   "@eventAgentAssignHint": {
     "description": "Subtitle of the Assign Agent row on an event without an agent: what an event agent does."
   },
+  "eventChaptersAdd": "Add it",
+  "@eventChaptersAdd": {
+    "description": "Button beside the number of new entries: works them into the open chapter."
+  },
+  "eventChaptersAdding": "Adding it to the chapter…",
+  "@eventChaptersAdding": {
+    "description": "While new recordings are worked into the open chapter."
+  },
+  "eventChaptersChange": "Change",
+  "@eventChaptersChange": {
+    "description": "Button under a sentence of a chapter: edit it."
+  },
+  "eventChaptersChanged": "The chapter changed in the meantime. Try again.",
+  "@eventChaptersChanged": {
+    "description": "Nothing was written because the chapter was edited or sealed while the agent wrote."
+  },
+  "eventChaptersConfirmedByYou": "You said this is right.",
+  "@eventChaptersConfirmedByYou": {
+    "description": "Under a sentence of a chapter that no recording holds but the user confirmed."
+  },
+  "eventChaptersDeleteMessage": "The chapter and its history are removed on every device. Your recordings stay.",
+  "@eventChaptersDeleteMessage": {
+    "description": "Asks before a chapter about an event is deleted."
+  },
+  "eventChaptersDeleteTitle": "Delete this chapter?",
+  "@eventChaptersDeleteTitle": {
+    "description": "Title of the question before a chapter is deleted."
+  },
+  "eventChaptersDraft": "Draft",
+  "@eventChaptersDraft": {
+    "description": "A chapter about an event that is not sealed yet."
+  },
+  "eventChaptersEdit": "Edit chapter",
+  "@eventChaptersEdit": {
+    "description": "Title of the sheet with a chapter's title and text."
+  },
+  "eventChaptersFailed": "That didn't work. Try again.",
+  "@eventChaptersFailed": {
+    "description": "Writing a chapter failed."
+  },
+  "eventChaptersFromEvent": "The event itself",
+  "@eventChaptersFromEvent": {
+    "description": "A source of a sentence: the event's own time and people."
+  },
+  "eventChaptersGone": "This chapter was deleted.",
+  "@eventChaptersGone": {
+    "description": "Shown in place of a chapter that was deleted while open."
+  },
+  "eventChaptersKeep": "Keep it",
+  "@eventChaptersKeep": {
+    "description": "Button under a sentence no recording holds: the user says it is right."
+  },
+  "eventChaptersNew": "Write another chapter",
+  "@eventChaptersNew": {
+    "description": "Button in the head of the chapters section: starts an empty chapter to write by hand."
+  },
+  "eventChaptersNoModel": "No AI model is set up for this event's category. You can write it yourself.",
+  "@eventChaptersNoModel": {
+    "description": "Nothing was written because no model is configured."
+  },
+  "eventChaptersNoSource": "Nothing you recorded says this.",
+  "@eventChaptersNoSource": {
+    "description": "Under a sentence of a chapter that has no source."
+  },
+  "eventChaptersNothingNew": "There is nothing new to write from.",
+  "@eventChaptersNothingNew": {
+    "description": "Nothing was written because every recording is in a chapter already."
+  },
+  "eventChaptersNothingYet": "Record a voice memo about it, and a chapter can be written from it.",
+  "@eventChaptersNothingYet": {
+    "description": "Offer on an event without any recording or note."
+  },
+  "eventChaptersOffer": "Turn what you recorded into a chapter, in your own words.",
+  "@eventChaptersOffer": {
+    "description": "Offer on an event that has recordings but no chapter yet."
+  },
+  "eventChaptersPending": "{count, plural, =1{1 new entry isn't in here yet.} other{{count} new entries aren't in here yet.}}",
+  "@eventChaptersPending": {
+    "description": "On an open chapter: recordings, notes and photos it was not written from.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventChaptersRemove": "Remove",
+  "@eventChaptersRemove": {
+    "description": "Button under a sentence of a chapter: takes it out."
+  },
+  "eventChaptersSeal": "Seal this chapter",
+  "@eventChaptersSeal": {
+    "description": "Button and sheet title: the user approves the chapter's text, which is then kept as it is for good."
+  },
+  "eventChaptersSealAction": "Seal it",
+  "@eventChaptersSealAction": {
+    "description": "Button that seals the chapter."
+  },
+  "eventChaptersSealComplete": "Nothing is missing",
+  "@eventChaptersSealComplete": {
+    "description": "First-person check before sealing a chapter."
+  },
+  "eventChaptersSealedOn": "Sealed on {date}",
+  "@eventChaptersSealedOn": {
+    "description": "A chapter's status: when the user approved it.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "eventChaptersSealedOnChanged": "Sealed on {date}, changed since",
+  "@eventChaptersSealedOnChanged": {
+    "description": "A chapter's status: the user approved it on that date and edited it later.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "eventChaptersSealHint": "This version is kept for good. You can still change the chapter later; every change stays in its history.",
+  "@eventChaptersSealHint": {
+    "description": "What sealing a chapter means."
+  },
+  "eventChaptersSealRight": "This is how it was",
+  "@eventChaptersSealRight": {
+    "description": "Check before sealing a chapter: the text is right."
+  },
+  "eventChaptersSentenceTitle": "Where this comes from",
+  "@eventChaptersSentenceTitle": {
+    "description": "Title of the sheet on one sentence of a chapter."
+  },
+  "eventChaptersShowSealed": "Read the sealed version",
+  "@eventChaptersShowSealed": {
+    "description": "Button on a chapter that was changed after it was sealed."
+  },
+  "eventChaptersSinceSealed": "{count, plural, =1{1 new entry since your last chapter.} other{{count} new entries since your last chapter.}}",
+  "@eventChaptersSinceSealed": {
+    "description": "Offer to write a further chapter about an event.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventChaptersSourceGone": "No longer on this event",
+  "@eventChaptersSourceGone": {
+    "description": "A source of a sentence that was deleted or taken off the event."
+  },
+  "eventChaptersTapSentence": "Tap a sentence to see where it comes from.",
+  "@eventChaptersTapSentence": {
+    "description": "Hint under the head of a chapter the agent wrote."
+  },
+  "eventChaptersTitle": "Chapters",
+  "@eventChaptersTitle": {
+    "description": "Section on an event's page: the stories the user approved about it."
+  },
+  "eventChaptersToCheck": "{count, plural, =1{1 sentence to check} other{{count} sentences to check}}",
+  "@eventChaptersToCheck": {
+    "description": "On an open chapter: sentences that no recording holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventChaptersUnsourced": "{count, plural, =1{1 sentence doesn't come from anything you recorded. Tap it to keep, change or remove it.} other{{count} sentences don't come from anything you recorded. Tap one to keep, change or remove it.}}",
+  "@eventChaptersUnsourced": {
+    "description": "On an open chapter, above its text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventChaptersWithheld": "{count, plural, =1{1 private entry stays out, because this event isn't private.} other{{count} private entries stay out, because this event isn't private.}}",
+  "@eventChaptersWithheld": {
+    "description": "Under the offer to write a chapter.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventChaptersWrite": "Write a chapter",
+  "@eventChaptersWrite": {
+    "description": "Button: the agent drafts a chapter from what was recorded at the event."
+  },
+  "eventChaptersWriteByHand": "Write it yourself",
+  "@eventChaptersWriteByHand": {
+    "description": "Button: starts an empty chapter."
+  },
+  "eventChaptersWriting": "Writing the chapter…",
+  "@eventChaptersWriting": {
+    "description": "While the agent drafts a chapter."
+  },
   "eventNameLabel": "Event:",
   "eventsAddCoverPhoto": "Add cover photo",
   "eventsAutomaticInferenceNoProfile": "This event's category has no AI profile that analyzes photos or transcribes voice memos automatically, so its photos and voice memos aren't processed on their own.",
@@ -4874,6 +5144,22 @@
   "eventsChangeCover": "Change cover",
   "eventsDeleteEvent": "Delete event",
   "eventsFilterTooltip": "Filter events",
+  "eventsIntensityClear": "Clearly",
+  "@eventsIntensityClear": {
+    "description": "Answer to how strongly an event was felt: the middle one."
+  },
+  "eventsIntensityDeep": "Deeply",
+  "@eventsIntensityDeep": {
+    "description": "Answer to how strongly an event was felt: the strongest."
+  },
+  "eventsIntensityLight": "Lightly",
+  "@eventsIntensityLight": {
+    "description": "Answer to how strongly an event was felt: the weakest."
+  },
+  "eventsIntensityQuestion": "How strongly did you feel it?",
+  "@eventsIntensityQuestion": {
+    "description": "Asked once when a chapter about an event is sealed; good or bad."
+  },
   "eventsLanguageLabel": "Language",
   "@eventsLanguageLabel": {
     "description": "Placeholder chip on an event's header for picking the language its AI-written record is kept in."
@@ -13352,6 +13638,10 @@
   "timeTunnelChooseQuote": "Choose a passage",
   "timeTunnelChooseQuoteHint": "Tap the words worth hearing again.",
   "timeTunnelEmpty": "This year is still open dark space. Events you record, time you log on a project and check-ins with people will light it up.",
+  "timeTunnelEventStory": "Its whole story",
+  "@timeTunnelEventStory": {
+    "description": "Button on an event's card in the time tunnel: narrows the tunnel to this event, its chapters and its recordings."
+  },
   "timeTunnelGoalAverage": "{goal}: avg. {value}",
   "@timeTunnelGoalAverage": {
     "description": "The average of a goal's readings in one week, e.g. 'Weight: avg. 72.4 kg'.",
@@ -13449,6 +13739,15 @@
   "@timeTunnelStepsPerDay": {
     "placeholders": {
       "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTunnelStoryOf": "The story of {title}",
+  "@timeTunnelStoryOf": {
+    "description": "What the time tunnel is narrowed to: one event, its lead-up and its chapters.",
+    "placeholders": {
+      "title": {
         "type": "String"
       }
     }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
@@ -63,6 +64,11 @@ void main() {
     stubRestore(TaskDocumentWriteStatus.written);
     listed = [v2, v1];
   });
+
+  /// When the fixtures were written, on this machine's clock.
+  final writtenAt = DateFormat(
+    'M/d/yyyy h:mm a',
+  ).format(taskDocFixtureEpoch.toLocal());
 
   /// A widget test two hours after the fixtures were written, for as long
   /// as it runs — every rebuild reads the same "2 h ago".
@@ -127,13 +133,15 @@ void main() {
     testAtTwoHours('lists the versions newest first', (tester) async {
       await openHistory(tester);
 
-      // Which and when lead each row.
-      final newer = tester.getTopLeft(find.text('v2 · 2 h ago')).dy;
-      final older = tester.getTopLeft(find.text('v1 · 2 h ago')).dy;
+      // Which version, and what it did, lead each row.
+      final newer = tester
+          .getTopLeft(find.text('v2 · 1 paragraph rewritten'))
+          .dy;
+      final older = tester.getTopLeft(find.text('v1 · First version')).dy;
       expect(newer, lessThan(older));
     });
 
-    testAtTwoHours('says who wrote each version under its number', (
+    testAtTwoHours('says who wrote each version, and exactly when, under it', (
       tester,
     ) async {
       await openHistory(tester);
@@ -141,14 +149,14 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(TaskDocumentHistoryKeys.row('version-2')),
-          matching: find.text('Written by the agent'),
+          matching: find.text('Written by the agent · $writtenAt'),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
           of: find.byKey(TaskDocumentHistoryKeys.row('version-1')),
-          matching: find.text('Written by you'),
+          matching: find.text('Written by you · $writtenAt'),
         ),
         findsOneWidget,
       );
@@ -204,8 +212,8 @@ void main() {
       );
       expect(find.byIcon(LottiIcons.aiSpark), findsOneWidget);
       expect(
-        tester.getTopLeft(find.text('v1 · 2 h ago')).dx,
-        tester.getTopLeft(find.text('v2 · 2 h ago')).dx,
+        tester.getTopLeft(find.text('v1 · First version')).dx,
+        tester.getTopLeft(find.textContaining('v2 · ')).dx,
       );
     });
 
@@ -253,7 +261,7 @@ void main() {
       await openHistory(tester);
       await openVersion(tester, 'version-2');
 
-      expect(openVersionLine(tester), 'v2 · Written by the agent · 2 h ago');
+      expect(openVersionLine(tester), 'v2 · Written by the agent · $writtenAt');
     });
 
     testAtTwoHours('back returns to the list, and another version can be '

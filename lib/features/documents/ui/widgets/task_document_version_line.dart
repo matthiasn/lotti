@@ -23,6 +23,7 @@ class TaskDocumentVersionLine extends StatelessWidget {
   const new({
     required this.version,
     this.current = false,
+    this.exactTime = false,
     super.key,
   });
 
@@ -32,6 +33,10 @@ class TaskDocumentVersionLine extends StatelessWidget {
   /// tag — where that is not already plain, as in a review, which asks
   /// nothing but leaves "is this one live?" open without it.
   final bool current;
+
+  /// Names the date and time it was written instead of how long ago that is,
+  /// for the history.
+  final bool exactTime;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +55,9 @@ class TaskDocumentVersionLine extends StatelessWidget {
         SizedBox(width: tokens.spacing.step3),
         Flexible(
           child: Text(
-            taskDocumentAuthorLine(messages, version, now: clock.now()),
+            exactTime
+                ? taskDocumentAuthorAndTime(context, version)
+                : taskDocumentAuthorLine(messages, version, now: clock.now()),
             key: TaskDocumentVersionLineKeys.author,
             style: tokens.typography.styles.body.bodySmall.copyWith(
               color: ink,
