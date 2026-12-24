@@ -1234,7 +1234,7 @@ the section says time is tracked, or when it says none is and the agent proposes
 `create_time_entry` in the same wake. It holds off when the task log says the
 work is blocked, waiting or on hold. Without the section, tracked time is no
 reason to change the status. Like every `set_task_status` proposal, this one
-shows in the card's status band and never in Confirm all (see
+shows in the card's *Status changes* band and never in Confirm all (see
 [UI surfaces](ui-surfaces.md)).
 
 The one-call-per-wake rule stops a small model burning its turns on one tool.

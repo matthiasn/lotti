@@ -96,9 +96,6 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       canRefresh: isActive,
       healthAsync: healthAsync,
       report: latestReport,
-      isStale:
-          (agentState is AgentStateEntity ? agentState : null)?.isReportStale ??
-          false,
     );
     final sections = <Widget>[
       _GoalHeader(

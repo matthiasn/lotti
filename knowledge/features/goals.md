@@ -613,9 +613,9 @@ handler would retract it; that wiring is a follow-up.
   escalation in the register's own transaction (below); evidence that leaves
   the status alone queues one local `goal-report-refresh` job behind the shared
   120-second agent countdown instead. Bursts merge into the first job and keep
-  its original deadline; they cannot postpone inference forever. The detail
-  page uses the shared automation control to expose that deadline, Update now,
-  Skip once (which skips only the countdown), and the persisted
+  its original deadline; they cannot postpone inference forever. The read
+  card's menu exposes that deadline, *Update now* and *Skip next update* (which
+  skips only the countdown); the page's menu holds the persisted
   automatic-updates switch. The first
   tick of a day is not "new data" (the window slid), and identical
   recomputation keeps the report fresh.
@@ -1348,56 +1348,40 @@ handler would retract it; that wiring is a follow-up.
   than being named twice. Legends center under the charts they annotate. Chip shape encodes affordance on every goal
   surface: clickable elements are fully rounded (`radii.badgesPills`);
   informative chips — status/trend/verdict/cost — take the fixed
-  `radii.smallChips` corner. The read card wears the SAME
-  "intelligence" panel as the task agent section on Task Details — the
-  shared `aiCardDecoration` chrome and `TldrHeader`, the shared
-  `AgentAutomationRow` reload affordances, and only the freshness caption
-  on its header rail — one panel language, changed in one place for both.
-  The read and its sections are set in `bodySmall`, the size of every other
-  AI card and of the check-ins in the timeline. What the agent has cost
-  is not on the card: it lives in Agent internals
-  (`AgentTokenUsageSection`) with the rest of its bookkeeping. Down its leading side
-  it wears the goal's status as a band (`DsLeadingBand`, inside the card's
-  clip) in the `unifiedGoalStatusColor` the goal's card has in the Goals
-  list, by that list's rule (`unifiedGoalStatusChip`): none until the
-  health has resolved, and none for "no data". With `enable_companion`
-  on it wears the companion as the task card does, through the same
-  `CompanionReportScaffold` (`agents/ui/ai_summary_card/companion_report_layout.dart`):
-  head to toe beside header, read and automation row on a wide card, her
-  bust in the header badge tile on a narrow one, a tap on her at either
-  width opening her stage (a dialog beside the read on a wide window). She holds the goal's pose (`goalCompanionPose`, as on
-  the Goals list) and speaks the read under `goalReportSpeechSourceId`; the
-  header rail gains the shared read-aloud disc (`SummaryReadAloudButton`)
-  while read-aloud is on and the device has a voice. It reads what the card
+  `radii.smallChips` corner. The read card is
+  [`AgentCardShell`](agents/ui-surfaces.md#the-shared-card), the card of every
+  other agent, so its look changes in one place for all of them. The goal's
+  status is its verdict pill, by the Goals list's rule and glyph
+  (`unifiedGoalStatusChip`, `unifiedGoalStatusGlyph`): none until the health
+  has resolved, and none for "no data". The read and its sections are set in
+  `bodySmall`, the size of every other AI card and of the check-ins in the
+  timeline. What the agent has cost is not on the card: it lives in Agent
+  internals (`AgentTokenUsageSection`) with the rest of its bookkeeping. The
+  companion holds the goal's pose (`goalCompanionPose`, as on the Goals list)
+  and speaks the read under `goalReportSpeechSourceId`. It reads what the card
   shows (`goalReportSpokenText`, `goals/ui/pages/goal_report_sections.dart`):
   the read's blocks, the TL;DR (else the full text, else the health
-  one-liner) and the first action under *What's next*, and — while *Show
+  one-liner) and the first action under *What's next*, and — while *Read
   more* is open — the other actions, *From your check-ins* with the
   reflection and the sections under their headings (or the full text of a
   report without sections), each heading spoken as a sentence of its own
-  (ADR 0201; [the compact read](#the-compact-read)). The read card holds the *Show more* state so the
+  (ADR 0201; [the compact read](#the-compact-read)). The read card holds the *Read more* state so the
   voice and the body never disagree; the same parsers
   (`goalReportSections`, `goalReportExpandable`) drive both. A refresh that DIES
   (provider out of credits, network down, the executor timeout) says so on
   the card: it watches `goalReportWakeOutcomeProvider` — report-refresh and
   escalation wakes only, so a failed chat run or a passing Phase A
   subscription tick can neither raise nor clear the line — and renders the
-  last failure's reason in an error line above the automation row. The line
+  last failure's reason in an error line under the read. The line
   hides while a report wake runs (`goalReportWakeInFlightProvider`: the
   refresh workspace or any `goal-escalation:` workspace — never the
-  agent-wide flag, which every chat and subscription tick flips). The
-  automation row's freshness word reads that same scoped flag
-  (`AgentAutomationRow.isRefreshingReport`): a report refresh in flight
-  reads *Out of date* until it lands, while a chat reply that keeps the
-  trigger on "Thinking…" leaves a fresh read fresh. The line clears on
+  agent-wide flag, which every chat and subscription tick flips). The line clears on
   the next completed report wake, and yields to durable evidence newer than
   the failure's start: a `reportFreshAt` watermark (a successful refresh,
   local or synced) or a displayed report published later — a timed-out
   executor is allowed to finish late, and its report must not sit beside
   its own stale timeout error. Fourteen silent 429s once read
-  as a dead button. On phones the footer collapses to freshness plus Update
-  now, while the set-once automatic-update preference moves into the overflow;
-  desktop keeps the full one-row footer. The page has ONE time
+  as a dead button. The page has ONE time
   range: a picker on the first evidence heading (Habits, or Signals for a
   signal-only goal; backed by the habits controller's shared
   `timeSpanDays`) keys `goalAgentProgressViewForSpanProvider`, which
@@ -1613,33 +1597,25 @@ handler would retract it; that wiring is a follow-up.
   The resulting local journal signal wakes Phase A immediately. When the
   register changes, Phase A marks the report stale and joins the shared
   two-minute fact-grounded refresh countdown; the progress evidence therefore
-  updates immediately while model work remains coalesced. The shared controls
-  keep Update now available beside the countdown, offer Skip once without
-  disabling later automatic updates, and show the running state while the
-  active agent works. They are absent after the goal leaves the active
+  updates immediately while model work remains coalesced. The card's menu
+  keeps *Update now* available beside *Skip next update*, which leaves later
+  automatic updates on, and the freshness pill shows the running state while
+  the active agent works. They are absent after the goal leaves the active
   lifecycle.
   The detail page groups the agent's voice at the top: the standing report
   and this goal's active banners (`_AgentSayingSection`) sit directly under
-  the goal definition header, with the automation controls BELOW the report
-  they describe, then — only while active and only when something waits —
+  the goal definition header, then — only while active and only when something waits —
   the agent's proposals (a revision, a habit check-off for a named day) as
   rows inside the read card itself (`GoalSuggestionsBand`), so a decision
   the agent asks for is not below the fold, and the progress evidence —
   habit cards first, then charts — further down.
 
-  The read card carries ONE caption-tier text action under the summary —
-  Show more — with the hover fill suppressed
-  (`DesignSystemButton.suppressHoverFill`): a pill fading in mid-paragraph
-  reads as a phantom button, and the accent ink already says it is an action.
-  "Ask why" is gone: the page already offers its bar's mic for a check-in and a
+  *Read more* is the last words of the summary, the card's only control
+  inside the prose. "Ask why" is gone: the page already offers its bar's mic for a check-in and a
   chat doorway, so a third entrance set mid-paragraph was the least
-  discoverable of the three. The automation band drops the settled
-  "Updates on changes" caption
-  (`AgentAutomationRow.showsIdleScheduleLabel: false`) — the switch beside it
-  IS that promise; a pending run's countdown still takes the slot. Staleness
-  is stated ONCE, in that band beside the action that resolves it; the header
-  rail says only how old the read is.
-  The report card hides its Show more toggle when the full text is identical
+  discoverable of the three. The set-once automatic-update preference lives
+  in the page's own menu and in Agent details.
+  The report card hides its Read more when the full text is identical
   to the TLDR **and** the report carries no renderable structured sections.
   Sections live in provenance rather than in `content`, so a report whose
   flat text happens to equal its TLDR would otherwise lose the toggle and
@@ -2261,7 +2237,7 @@ check-ins are. Four mechanisms follow the weight:
   summaries per wake, newest first; a check-in with no summary is always read.
 - **The reflection.** `update_goal_report` has a `reflection` slot — the one
   prose slot that is not a restatement of FACTS — rendered with its own
-  heading behind the card's *Show more* (ADR 0201 moved it off the first
+  heading behind the card's *Read more* (ADR 0201 moved it off the first
   screen).
 - **What is new.** `goalCheckInReflection` compares the wake's verbatim
   check-ins against the standing report's record under
@@ -2797,9 +2773,9 @@ on a Monday does not hold the days before it.
 block that does not parse refuses the report with the reason. Persistence
 builds the A2UI v1.0 surface with `goalReportSurface` and stores its message
 under `GoalReportProvenanceKeys.surface`, the callout line sanitized like
-the rest of the read. `_GoalReportCard` draws it through `GoalSurfaceView`
+the rest of the read. `_GoalReportSummary` draws it through `GoalSurfaceView`
 above the summary. The card then shows the summary and the first action.
-The other actions, the reflection and the sections are behind *Show more*.
+The other actions, the reflection and the sections are behind *Read more*.
 A report without blocks stores no surface, and a surface the A2UI processor
 refuses draws nothing, so the words are the fallback either way.
 

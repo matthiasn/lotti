@@ -16,7 +16,7 @@ import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
-import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
+import 'package:lotti/features/agents/ui/widgets/agent_card_shell.dart';
 import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/ai/ui/animation/ai_running_animation.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -503,8 +503,8 @@ void main() {
         // hero — not behind a link.
         expect(
           find.descendant(
-            of: find.byType(AgentSummaryCardSurface, skipOffstage: false),
-            matching: find.text(
+            of: find.byType(AgentCardShell, skipOffstage: false),
+            matching: find.textContaining(
               'Everyone stayed until the last song.',
               skipOffstage: false,
             ),

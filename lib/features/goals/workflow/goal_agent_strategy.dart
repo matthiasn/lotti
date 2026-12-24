@@ -561,7 +561,7 @@ class GoalAgentStrategy extends ConversationStrategy
     _reportOneLiner = oneLiner;
     _reportTldr = tldr;
     // A structured report supplies both tiers: `tldr` is the collapsed view
-    // above, and the composed sections are the body behind "Show more". Any
+    // above, and the composed sections are the body behind "Read more". Any
     // free-form `content` alongside it is ignored, so it cannot reintroduce
     // an action the deterministic current-action filter removed.
     //

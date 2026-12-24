@@ -64,7 +64,6 @@
     "lib/features/goals/runtime/goal_runtime_maintenance.dart": 1,
     "lib/features/goals/service/goal_health_refresh_service.dart": 1,
     "lib/features/goals/ui/checkins/goal_checkin_timeline.dart": 1,
-    "lib/features/goals/ui/pages/goal_agent_detail_page_cards_part.dart": 1,
     "lib/features/goals/ui/pages/unified_goals_page.dart": 2,
     "lib/features/habits/state/habit_signal_status_controller.dart": 1,
     "lib/features/habits/state/habits_controller.dart": 2,

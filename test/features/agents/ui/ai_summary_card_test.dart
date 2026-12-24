@@ -3,12 +3,10 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
-import 'package:lotti/features/agents/ui/agent_automation_row.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card.dart';
-import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
+import 'package:lotti/features/agents/ui/widgets/agent_card_shell.dart';
 
 import '../../../test_helper.dart';
-import '../test_data/entity_factories.dart';
 import 'ai_summary_card/test_bench.dart';
 
 /// Root-shell routing of [AiSummaryCard]: the four `taskAgentProvider`
@@ -42,7 +40,7 @@ void main() {
     await pumpCard(tester, taskAgent: () => never.future);
 
     expect(find.text('Assign Agent'), findsNothing);
-    expect(find.text('AI summary'), findsNothing);
+    expect(find.byType(AgentCardShell), findsNothing);
   });
 
   testWidgets('error: says the agent could not load, and tries again', (
@@ -60,7 +58,7 @@ void main() {
 
     // Never the CTA: the task may well have an agent we failed to read.
     expect(find.text('Assign Agent'), findsNothing);
-    expect(find.text('AI summary'), findsNothing);
+    expect(find.byType(AgentCardShell), findsNothing);
     expect(find.text("Couldn't load this task's agent"), findsOneWidget);
 
     await tester.tap(find.text('Try again'));
@@ -76,7 +74,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Assign Agent'), findsOneWidget);
-    expect(find.text('AI summary'), findsNothing);
+    expect(find.byType(AgentCardShell), findsNothing);
   });
 
   testWidgets(
@@ -99,23 +97,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('AI summary'), findsOneWidget);
+    expect(find.byType(AgentCardShell), findsOneWidget);
     expect(find.text('Assign Agent'), findsNothing);
-  });
-
-  testWidgets('the status row follows the disclosure links with no gap of '
-      'its own: their tap target already leaves the air the prose above them '
-      'has', (tester) async {
-    await tester.pumpWidget(
-      AgentTestBench(
-        report: makeTestReport(tldr: 'Summary line.', content: 'Full report.'),
-      ).build(),
-    );
-    await tester.pump();
-    await tester.pump();
-
-    final body = tester.getRect(find.byType(TldrBody));
-    final status = tester.getRect(find.byType(AgentAutomationRow));
-    expect(status.top, body.bottom);
   });
 }

@@ -18,10 +18,10 @@ import 'package:lotti/features/agents/ui/agent_maintenance_section.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
 import 'package:lotti/features/agents/ui/query/query_ask_button.dart';
 import 'package:lotti/features/agents/ui/task_agent_identity_region.dart';
-import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
+import 'package:lotti/features/agents/ui/widgets/agent_card_shell.dart';
+import 'package:lotti/features/agents/ui/widgets/agent_card_status_pill.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_ai_disc_button.dart';
-import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/projects/state/project_detail_record_provider.dart';
 import 'package:lotti/features/projects/state/project_health_metrics.dart';
@@ -33,6 +33,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
+import '../../../agents/agent_card_test_utils.dart';
 import '../../../agents/test_utils.dart';
 import '../../test_utils.dart';
 
@@ -113,11 +114,10 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byType(AgentSummaryCardSurface), findsOneWidget);
-    expect(find.byType(TldrHeader), findsOneWidget);
+    expect(find.byType(AgentCardShell), findsOneWidget);
     expect(find.byType(TldrBody), findsOneWidget);
-    // The verdict leads the header; the agent is named by Agent details,
-    // not repeated there.
+    // The verdict stands on the card's edge; the agent is named by Agent
+    // details, not there.
     expect(find.text('Project Planner'), findsNothing);
     expect(find.text('At Risk'), findsOneWidget);
     expect(find.text('Project agent decisions'), findsOneWidget);
@@ -130,7 +130,8 @@ void main() {
       findsNothing,
     );
 
-    tester.widget<TldrHeader>(find.byType(TldrHeader)).onAgentTap!();
+    await openAgentCardMenu(tester);
+    await tester.tap(agentCardMenuRow('details'));
     await tester.pumpAndSettle();
     final panel = tester.widget<AgentInternalsPanel>(
       find.byType(AgentInternalsPanel),
@@ -199,10 +200,13 @@ void main() {
       TldrBody body() => tester.widget(find.byType(TldrBody));
       expect(body().tldr, 'Launch summary.');
       expect(body().expanded, isFalse);
-      body().onToggle();
+      body().onToggle!();
       await tester.pump();
       expect(body().expanded, isTrue);
-      expect(body().additionalReport, contains('Detailed launch plan.'));
+      expect(
+        tester.widget<AgentReportDetail>(find.byType(AgentReportDetail)).report,
+        contains('Detailed launch plan.'),
+      );
       expect(find.text('The feeder needs calibration.'), findsOneWidget);
       expect(find.text('Review proposed changes'), findsOneWidget);
       final blocker = find.text('1 task blocked');
@@ -224,7 +228,7 @@ void main() {
 
   for (final stale in [false, true]) {
     testWidgets(
-      'the freshness strip speaks only while the report is behind '
+      'the edge speaks of freshness only while the report is behind '
       '(stale: $stale)',
       (tester) async {
         var refreshes = 0;
@@ -274,30 +278,20 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final context = tester.element(find.byType(ProjectAgentSummaryCard));
-        final trigger = find.byKey(const ValueKey('taskAgentWakeButton'));
-        // A current report is worth no row at all — not even a
-        // confirmation that nothing needs doing.
-        expect(
-          find.text(context.messages.taskAgentStatusUpToDate),
-          findsNothing,
-        );
-        expect(
-          find.text(context.messages.taskAgentStatusOutOfDate),
-          stale ? findsOneWidget : findsNothing,
-        );
-        expect(trigger, stale ? findsOneWidget : findsNothing);
-
+        // A current report says nothing about itself — not even that nothing
+        // needs doing.
+        expect(agentCardStatus, stale ? findsOneWidget : findsNothing);
         if (stale) {
-          await tester.tap(trigger);
+          expect(find.text('Out of date · Update'), findsOneWidget);
+          await tester.tap(agentCardStatus);
           expect(refreshes, 1);
         }
       },
     );
   }
 
-  testWidgets('a stale report counts down to its next update slot beside '
-      'Update now', (tester) async {
+  testWidgets('a stale report counts down to its next update slot on Update '
+      'now in the menu', (tester) async {
     final now = DateTime(2026, 10, 2, 10, 25);
     await withClock(Clock.fixed(now), () async {
       await tester.pumpWidget(
@@ -346,8 +340,15 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.text('Out of date'), findsOneWidget);
-      expect(find.text('Update now · 35:00'), findsOneWidget);
+      expect(find.text('Out of date · Update'), findsOneWidget);
+      await openAgentCardMenu(tester);
+      expect(
+        find.descendant(
+          of: agentCardMenuRow('update'),
+          matching: find.text('in 35:00'),
+        ),
+        findsOneWidget,
+      );
     });
   });
 
@@ -402,15 +403,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final context = tester.element(find.byType(ProjectAgentSummaryCard));
-      expect(
-        find.text(context.messages.taskAgentStatusOutOfDate),
-        findsOneWidget,
-      );
+      expect(find.text('Out of date · Update'), findsOneWidget);
     },
   );
 
-  testWidgets('offers chat as the header disc, as a task card does', (
+  testWidgets("offers chat in the card's menu, as a task card does", (
     tester,
   ) async {
     final record = makeTestProjectRecord(
@@ -437,18 +434,11 @@ void main() {
     );
     await tester.pump();
 
-    // One chat entry, and it is the header's trailing disc — not a labelled
-    // button under the summary.
-    expect(find.byType(QueryAskButton), findsOneWidget);
-    final header = tester.widget<TldrHeader>(find.byType(TldrHeader));
-    final ask = header.trailing! as QueryAskButton;
-    expect(ask.disc, isTrue);
-    expect(ask.scope, scope);
+    expect(find.byType(QueryAskButton), findsNothing);
+    await openAgentCardMenu(tester);
+    await tester.tap(find.text('Ask about this project'));
+    await tester.pump(const Duration(milliseconds: 300));
     final context = tester.element(find.byType(ProjectAgentSummaryCard));
-    expect(find.text(context.messages.queryAskProject), findsNothing);
-
-    await tester.tap(find.byType(DsAiDiscButton));
-    await tester.pump();
     expect(
       ProviderScope.containerOf(context).read(queryPaneOpenProvider(scope)),
       isTrue,
@@ -583,9 +573,8 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('the header leads with the verdict and the report age', (
-      tester,
-    ) async {
+    testWidgets("the verdict stands on the card's edge, and the report's age "
+        'waits in the menu', (tester) async {
       await pumpBrief(
         tester,
         makeTestProjectRecord(
@@ -596,32 +585,27 @@ void main() {
         ),
       );
 
-      final header = find.byType(TldrHeader);
-      final verdict = find.descendant(
-        of: header,
-        matching: find.text('Blocked'),
-      );
-      final age = find.descendant(
-        of: header,
-        matching: find.text('updated 2 h ago'),
-      );
-      expect(verdict, findsOneWidget);
-      expect(age, findsOneWidget);
+      final pill = find.byKey(const ValueKey('project-brief-health'));
       expect(
-        tester.getTopLeft(verdict).dx,
-        lessThan(tester.getTopLeft(age).dx),
-        reason: 'The verdict comes first on the line.',
+        find.descendant(of: pill, matching: find.text('Blocked')),
+        findsOneWidget,
       );
+      expect(
+        tester.getRect(pill).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(TldrBody)).top),
+      );
+      expect(find.textContaining('ago'), findsNothing);
     });
 
-    testWidgets('without a verdict, a name or an age the header keeps only '
-        'its title', (tester) async {
+    testWidgets('without a verdict the card says so and shows no pill', (
+      tester,
+    ) async {
       await pumpBrief(
         tester,
         makeTestProjectRecord(hasReportTimestamp: false),
       );
 
-      expect(find.textContaining('updated'), findsNothing);
+      expect(find.byType(AgentCardTagPill), findsNothing);
       final context = tester.element(find.byType(ProjectAgentSummaryCard));
       expect(
         find.text(context.messages.projectHealthEmptyTitle),
@@ -641,7 +625,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Launch is on track.'), findsOneWidget);
+      expect(find.textContaining('Launch is on track.'), findsOneWidget);
       expect(find.text('Telemetry is stable.'), findsNothing);
       expect(find.textContaining('91%'), findsNothing);
 
@@ -666,10 +650,10 @@ void main() {
         ),
       );
 
-      expect(find.text('Telemetry is stable.'), findsOneWidget);
+      expect(find.textContaining('Telemetry is stable.'), findsOneWidget);
       await tester.tap(find.text('Read more'));
       await tester.pump();
-      expect(find.text('Telemetry is stable.'), findsOneWidget);
+      expect(find.textContaining('Telemetry is stable.'), findsOneWidget);
       expect(find.text('Project health · 50% confidence'), findsOneWidget);
     });
 
@@ -685,7 +669,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Launch is on track.'), findsOneWidget);
+      expect(find.textContaining('Launch is on track.'), findsOneWidget);
       expect(find.text('Read more'), findsNothing);
       expect(find.byIcon(LottiIcons.warning), findsNothing);
     });
@@ -754,29 +738,6 @@ void main() {
 
       expect(find.text('1 task blocked'), findsOneWidget);
       expect(find.textContaining('Blocked:'), findsNothing);
-    });
-
-    testWidgets('the summary is the headline, set at the prose measure', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(1600, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await pumpBrief(
-        tester,
-        makeTestProjectRecord(aiSummary: 'Launch is on track.'),
-      );
-
-      final body = tester.widget<TldrBody>(find.byType(TldrBody));
-      final context = tester.element(find.byType(TldrBody));
-      expect(
-        body.headlineStyle?.fontSize,
-        context.designTokens.typography.styles.body.bodyLarge.fontSize,
-      );
-      expect(
-        tester.getSize(find.byType(TldrBody)).width,
-        lessThanOrEqualTo(kProseMeasureWidth),
-      );
     });
 
     testWidgets("the chip wears the task list's blocked glyph", (

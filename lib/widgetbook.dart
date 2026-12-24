@@ -1,4 +1,5 @@
 import 'package:flutter_quill/flutter_quill.dart';
+import 'package:lotti/features/agents/widgetbook/agent_card_widgetbook.dart';
 import 'package:lotti/features/ai/widgetbook/ai_shader_animations_widgetbook.dart';
 import 'package:lotti/features/companion/widgetbook/companion_widgetbook.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
@@ -74,6 +75,7 @@ class WidgetbookApp extends StatelessWidget {
         ),
       ),
       directories: [
+        buildAgentsWidgetbookFolder(),
         buildAiWidgetbookFolder(),
         buildCompanionWidgetbookFolder(),
         buildDesignSystemWidgetbookFolder(),

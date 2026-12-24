@@ -162,13 +162,13 @@ recorded only when the user accepts it. *Earlier day* on the card at the top of 
 marks one of the last three days done by hand through the same write.
 The agent's read may open with up to two blocks, a one-line callout and the
 week's progress, drawn from an A2UI v1.0 surface the app builds. The card
-then shows the summary and the first action, with the rest behind Show more
+then shows the summary and the first action, with the rest behind Read more
 ([ADR 0201](../../../docs/adr/0201-a-check-in-is-about-a-day-and-the-agent-offers-to-mark-it.md)).
 Asking the agent in chat to change its report — shorter, sectioned, less
 repetitive — rewrites the standing report itself rather than only answering in
 chat, and an explicit refusal to change it is respected.
 The report answers what the user said: a "From your check-ins" reflection
-sits behind the card's Show more, names the days of the check-ins it answers, and a
+sits behind the card's Read more, names the days of the check-ins it answers, and a
 wake that has check-ins the report never answered must answer at least one
 of them by name; the rest stay waiting for the next report (ADR 0152). For
 a goal whose check-ins are the point — a journal, whether measured by

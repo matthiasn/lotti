@@ -70,8 +70,8 @@ project agent is attached — a summary and health read that the agent maintains
 - **Makes room to focus on one project.** On desktop, the project list can be
   hidden after a project is selected and restored without losing its filters,
   search or scroll position. The embedded detail has no misleading Back action.
-- **Reads verdict first.** The AI card's header carries the health verdict
-  and how long ago the agent reported; the summary is the headline, a blocked
+- **Reads verdict first.** The AI card carries the health verdict on its
+  border and the agent's summary under it, with Listen; a blocked
   task is a chip with the task list's own blocked glyph that names it and
   opens it, and the health reasoning and confidence wait behind Read more.
 - **Keeps agent output actionable.** When the agent wants to change the

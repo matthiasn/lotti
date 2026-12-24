@@ -6,10 +6,9 @@
 /// content, viewport, and state every time.
 ///
 /// Beyond the core matrix it also renders the states that stress the card's
-/// lower half: the narrowest supported phone, German at large text scale, and
-/// the header hover — driven with a real mouse pointer, because `tester.tap`
-/// never fires `InkWell.onHover` — and the card with the companion beside the
-/// summary (`enable_companion`).
+/// lower half: the narrowest supported phone, German at large text scale, the
+/// open menu, and the card with the companion on its edge
+/// (`enable_companion`).
 ///
 /// A social clip names its story in `LOTTI_CLIP_STORY` (see
 /// `tools/social_clips`): the summary and the agent's name are then shown in
@@ -34,7 +33,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:clock/clock.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
@@ -51,7 +49,6 @@ import 'package:lotti/features/companion/animation/text_lip_sync.dart';
 import 'package:lotti/features/companion/model/mouth_shape.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
-import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
 import 'package:lotti/features/tts/model/read_along_passage.dart';
 import 'package:lotti/features/tts/model/tts_playback_state.dart';
@@ -62,6 +59,7 @@ import '../../../../helpers/clip_story.dart';
 import '../../../../test_utils/material_ui_finders.dart';
 import '../../../companion/companion_overrides.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
+import '../../agent_card_test_utils.dart';
 import '../../test_data/entity_factories.dart';
 import 'test_bench.dart';
 
@@ -128,9 +126,6 @@ final _resolvedSetup = ResolvedAgentSetup(
 
 /// Which interaction state the capture renders.
 enum _Mode { manual, scheduled, running, proposals }
-
-/// Which element the mouse rests on, if any.
-enum _Hover { none, header }
 
 AgentTemplateEntity _template() => AgentDomainEntity.agentTemplate(
   id: 'template-laura',
@@ -323,23 +318,12 @@ class _ClipPlayback extends TtsPlaybackController {
   Future<void> stop({String? sourceId}) async => rest();
 }
 
-/// Rests a real mouse pointer on [target] and lets the ink overlay settle.
-/// A synthetic tap does not produce a hover state — only a
-/// [PointerDeviceKind.mouse] gesture does.
-Future<void> _hoverOver(WidgetTester tester, Finder target) async {
-  final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
-  await gesture.addPointer(location: Offset.zero);
-  addTearDown(gesture.removePointer);
-  await gesture.moveTo(tester.getCenter(target));
-  await settleFrames(tester, 6);
-}
-
 Future<void> _capture(
   WidgetTester tester, {
   required ScreenshotDevice device,
   required Brightness brightness,
   required _Mode mode,
-  _Hover hover = _Hover.none,
+  bool menu = false,
   Locale? locale,
   TextScaler textScaler = TextScaler.noScaling,
   bool companion = false,
@@ -435,12 +419,7 @@ Future<void> _capture(
     );
     await settleFrames(tester);
 
-    switch (hover) {
-      case _Hover.none:
-        break;
-      case _Hover.header:
-        await _hoverOver(tester, find.byIcon(LottiIcons.aiSpark));
-    }
+    if (menu) await openAgentCardMenu(tester);
     if (expanded) {
       await tester.tap(find.text('Read more'));
       await settleFrames(tester, 6);
@@ -507,15 +486,15 @@ Future<void> _capture(
     // dialog's barrier on a wide window.
     expect(find.byType(CompanionStagePage), findsOneWidget);
   } else {
-    // Expanded, the full report opens with the summary again.
-    expect(find.text(shown), expanded ? findsNWidgets(2) : findsOneWidget);
+    // Expanded, the full report opens with the summary again. The summary's
+    // own paragraph also holds its Read more, so match it by its words.
+    expect(
+      find.textContaining(shown),
+      expanded ? findsNWidgets(2) : findsOneWidget,
+    );
   }
   if (unmetRequest) {
     expect(find.text("I couldn't do what you asked"), findsOneWidget);
-  }
-  if (locale == null && !stage) {
-    expect(find.text('AI summary'), findsOneWidget);
-    expect(find.text(_agentName), findsOneWidget);
   }
 
   final theme = brightness == Brightness.dark ? 'dark' : 'light';
@@ -617,22 +596,26 @@ void main() {
       }
     }
 
-    // Hover: dark only — the state layer's extent, not its hue, is the
-    // subject. The model identity it used to include moved to the agent
-    // internals panel with the rest of the maintenance band.
-    testWidgets('desktop manual hover header dark', (tester) async {
-      await _capture(
-        tester,
-        device: desktopDevice,
-        brightness: Brightness.dark,
-        mode: _Mode.manual,
-        hover: _Hover.header,
-        nameSuffix: 'hover-header',
-      );
-    });
+    // The menu, on the state that fills it: an update is scheduled.
+    for (final device in [desktopDevice, proDevice]) {
+      for (final brightness in [Brightness.dark, Brightness.light]) {
+        final theme = brightness == Brightness.dark ? 'dark' : 'light';
+        testWidgets('${device.name} scheduled menu $theme', (tester) async {
+          await _capture(
+            tester,
+            device: device,
+            brightness: brightness,
+            mode: _Mode.scheduled,
+            menu: true,
+            companion: true,
+            nameSuffix: 'menu',
+          );
+        });
+      }
+    }
   });
 
-  // The companion beside the summary, on the out-of-date state the core
+  // The companion on the card's edge, on the out-of-date state the core
   // matrix leads with, so each capture pairs with its `manual` twin.
   group('companion', () {
     for (final device in [desktopDevice, proDevice, miniDevice]) {

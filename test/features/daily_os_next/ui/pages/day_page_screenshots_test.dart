@@ -1624,22 +1624,23 @@ void main() {
         'day_${device.name}_briefing_${brightness.name}',
       );
 
-      // The written briefing waits folded at the foot of the Agenda.
-      final fold = find.byKey(const ValueKey('day_briefing_fold'));
-      await tester.ensureVisible(fold);
+      // The written briefing at the foot of the Agenda, opened.
+      final disclosure = find.byKey(
+        const ValueKey('day_briefing_disclosure'),
+      );
+      await tester.ensureVisible(disclosure);
       await tester.pump();
-      expect(find.text(_writtenBriefing.headline), findsNothing);
-      await tester.tap(fold);
+      await tester.tap(disclosure);
       await tester.pump();
       await tester.ensureVisible(
-        find.byKey(const ValueKey('day_briefing_update')),
+        find.byKey(const ValueKey('day_briefing_remaining')),
       );
       await tester.pump();
       // The written briefing, not the hint an unwritten card shows.
       expect(
         find.descendant(
           of: find.byType(DayBriefingCard),
-          matching: find.text(_writtenBriefing.headline),
+          matching: find.textContaining(_writtenBriefing.headline),
         ),
         findsOneWidget,
       );

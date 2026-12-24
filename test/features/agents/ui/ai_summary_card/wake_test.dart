@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -13,22 +12,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
+import '../../agent_card_test_utils.dart';
 import '../../test_data/entity_factories.dart';
 import 'test_bench.dart';
 
-/// What the card still says about freshness now that the schedule, the
-/// automatic-updates switch and the model identity live in the agent
-/// internals panel: a word and a trigger, and only while the summary is
-/// behind. Everything the band used to carry is covered by
-/// `test/features/agents/ui/agent_maintenance_section_test.dart`.
+/// How current the summary is, and what the reader can do about it: a pill
+/// on the card's edge while it is behind, its age in the menu otherwise. The
+/// schedule, the automatic-updates switch and the model identity live in the
+/// agent internals panel, covered by `agent_maintenance_section_test.dart`;
+/// the pill's and the menu's own behaviour by the card shell's tests.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  /// The manual trigger while a run is in flight — scoped to the button so a
-  /// "Thinking…" elsewhere on the card could never satisfy it.
-  Finder thinkingTrigger() => find.descendant(
-    of: find.byKey(const ValueKey('taskAgentWakeButton')),
+  Finder thinking() => find.descendant(
+    of: agentCardStatus,
     matching: find.text('Thinking…'),
+  );
+
+  Finder outOfDate() => find.descendant(
+    of: agentCardStatus,
+    matching: find.text('Out of date · Update'),
   );
 
   /// A report that has been overtaken by a task change.
@@ -37,82 +40,41 @@ void main() {
     reportFreshAt: DateTime(2026, 5, 4, 11),
   );
 
-  group('AiSummaryCard – freshness strip', () {
-    testWidgets(
-      'a current summary shows its age and the trigger, and none of the '
-      'settings',
-      (tester) async {
-        final writtenAt = DateTime(2026, 5, 4, 12);
-        await withClock(
-          Clock.fixed(writtenAt.add(const Duration(minutes: 20))),
-          () async {
-            final bench = AgentTestBench(
-              report: makeTestReport(tldr: 'Tldr line.', createdAt: writtenAt),
-              state: makeTestState(),
-            );
-
-            await tester.pumpWidget(bench.build());
-            await tester.pumpAndSettle();
-          },
-        );
-
-        expect(find.text('Tldr line.'), findsOneWidget);
-        // The age says more than "Up to date" could: a summary from this
-        // morning and one from last month are not equally current.
-        expect(find.text('20 min ago'), findsOneWidget);
-        expect(find.text('Up to date'), findsNothing);
-        final tooltip = tester.widget<Tooltip>(
-          find.ancestor(
-            of: find.byKey(const ValueKey('taskAgentFreshGlyph')),
-            matching: find.byType(Tooltip),
-          ),
-        );
-        expect(tooltip.message, 'Summary is up to date');
-        // The trigger is always where the reader looks for it.
-        expect(
-          find.descendant(
-            of: find.byKey(const ValueKey('taskAgentWakeButton')),
-            matching: find.text('Update now'),
-          ),
-          findsOneWidget,
-        );
-        // And none of the settings that moved to the internals panel.
-        expect(find.text('Automatic updates'), findsNothing);
-        expect(find.text('Updates on changes'), findsNothing);
-        expect(find.text('test-model · via Test Provider'), findsNothing);
-      },
-    );
-
-    testWidgets('the age advances in place and becomes a date after a week', (
-      tester,
-    ) async {
+  group('AiSummaryCard – freshness', () {
+    testWidgets('a current summary shows no state; its age and Update now are '
+        'in the menu', (tester) async {
+      final taskAgentService = MockTaskAgentService();
+      when(() => taskAgentService.triggerReanalysis(any())).thenAnswer((_) {});
       final writtenAt = DateTime(2026, 5, 4, 12);
-      var current = writtenAt.add(const Duration(minutes: 59, seconds: 30));
-      await withClock(Clock(() => current), () async {
-        await tester.pumpWidget(
-          AgentTestBench(
+      await withClock(
+        Clock.fixed(writtenAt.add(const Duration(minutes: 20))),
+        () async {
+          final bench = AgentTestBench(
             report: makeTestReport(tldr: 'Tldr line.', createdAt: writtenAt),
             state: makeTestState(),
-          ).build(),
-        );
-        await tester.pumpAndSettle();
-        expect(find.text('59 min ago'), findsOneWidget);
+            taskAgentService: taskAgentService,
+          );
 
-        // One timer for the next bucket, not a tick per second.
-        current = current.add(const Duration(seconds: 31));
-        await tester.pump(const Duration(seconds: 31));
-        expect(find.text('1 h ago'), findsOneWidget);
+          await tester.pumpWidget(bench.build());
+          await tester.pumpAndSettle();
 
-        current = writtenAt.add(const Duration(days: 6, hours: 23));
-        await tester.pump(const Duration(hours: 1));
-        await tester.pump(const Duration(days: 1));
-        current = writtenAt.add(const Duration(days: 7, minutes: 1));
-        await tester.pump(const Duration(days: 1));
-        expect(find.text('May 4'), findsOneWidget);
-      });
+          expect(find.textContaining('Tldr line.'), findsOneWidget);
+          expect(agentCardStatus, findsNothing);
+          expect(find.textContaining('ago'), findsNothing);
+          // None of the settings that live in the internals panel.
+          expect(find.text('Automatic updates'), findsNothing);
+          expect(find.textContaining('Test Provider'), findsNothing);
+
+          await openAgentCardMenu(tester);
+          expect(find.text('Summary updated 20 min ago'), findsOneWidget);
+          await tester.tap(agentCardMenuRow('update'));
+          await tester.pumpAndSettle();
+          verify(() => taskAgentService.triggerReanalysis(any())).called(1);
+        },
+      );
     });
 
-    testWidgets('a stale summary says so, with the trigger beside it', (
+    testWidgets('a stale summary says so, and updates on a tap', (
       tester,
     ) async {
       final taskAgentService = MockTaskAgentService();
@@ -129,24 +91,15 @@ void main() {
       await tester.pumpWidget(bench.build());
       await tester.pumpAndSettle();
 
-      expect(find.text('Out of date'), findsOneWidget);
-      // The glyph carries the full sentence in its tooltip; the word beside
-      // it stays quiet ink.
-      final tooltip = tester.widget<Tooltip>(
-        find.ancestor(
-          of: find.byKey(const ValueKey('taskAgentStaleGlyph')),
-          matching: find.byType(Tooltip),
-        ),
-      );
-      expect(tooltip.message, 'This summary is out of date');
+      expect(outOfDate(), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('taskAgentWakeButton')));
+      await tester.tap(agentCardStatus);
       verify(() => taskAgentService.triggerReanalysis(any())).called(1);
     });
 
     testWidgets(
-      'a change waiting out its countdown reads Out of date, with the time '
-      'to the next update',
+      'a change waiting out its countdown reads Out of date, until it is '
+      'due',
       (tester) async {
         // A task change arms the throttle deadline without moving the stale
         // watermark, so before the fix the card stayed silent — looking
@@ -181,38 +134,15 @@ void main() {
             await tester.pump(const Duration(milliseconds: 300));
           });
 
-          final reason = 'behind=$behind';
           expect(
-            find.text('Out of date'),
+            outOfDate(),
             behind ? findsOneWidget : findsNothing,
-            reason: reason,
-          );
-          expect(
-            find.byKey(const ValueKey('taskAgentStaleGlyph')),
-            behind ? findsOneWidget : findsNothing,
-            reason: reason,
-          );
-          // Out of date says when it will fix itself; a deadline already
-          // behind `now` promises nothing.
-          expect(
-            find.text('Update now · 1:30'),
-            behind ? findsOneWidget : findsNothing,
-            reason: reason,
+            reason: 'behind=$behind',
           );
           if (behind) {
             // The reader can act on it straight away instead of waiting.
-            await tester.tap(find.byKey(const ValueKey('taskAgentWakeButton')));
+            await tester.tap(agentCardStatus);
             verify(() => taskAgentService.triggerReanalysis(any())).called(1);
-          } else {
-            // Current again: the trigger stays, without a time.
-            expect(
-              find.descendant(
-                of: find.byKey(const ValueKey('taskAgentWakeButton')),
-                matching: find.text('Update now'),
-              ),
-              findsOneWidget,
-              reason: reason,
-            );
           }
         }
       },
@@ -235,19 +165,19 @@ void main() {
       await tester.pumpWidget(bench.build());
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('taskAgentStaleGlyph')), findsNothing);
-      expect(find.byKey(const ValueKey('taskAgentFreshGlyph')), findsNothing);
-      expect(find.byKey(const ValueKey('taskAgentWakeButton')), findsOneWidget);
+      expect(outOfDate(), findsNothing);
+      expect(
+        find.descendant(of: agentCardStatus, matching: find.text('Update')),
+        findsOneWidget,
+      );
     });
 
     testWidgets(
-      'a running wake reads Out of date, whichever way it was started',
+      'a running wake reads Thinking…, whichever way it was started, over the '
+      'summary it is replacing',
       (tester) async {
-        // The summary on screen is the one the run is replacing, and the
-        // fresh watermark is written only once the wake succeeds — so a
-        // state that is not (yet) stale must still not read as current
-        // beside "Thinking…". Both ways a run starts: a scheduled wake
-        // firing, and Update now on a report the card already had.
+        // Both ways a run starts: a scheduled wake firing, and Update now on
+        // a report the card already had.
         for (final scheduled in [true, false]) {
           await withClock(Clock.fixed(DateTime(2026, 5, 4, 12)), () async {
             final bench = AgentTestBench(
@@ -267,21 +197,18 @@ void main() {
           });
 
           final reason = 'scheduled=$scheduled';
-          expect(thinkingTrigger(), findsOneWidget, reason: reason);
-          expect(find.text('Out of date'), findsOneWidget, reason: reason);
-          expect(find.text('Up to date'), findsNothing, reason: reason);
+          expect(thinking(), findsOneWidget, reason: reason);
           expect(
-            find.byKey(const ValueKey('taskAgentStaleGlyph')),
+            find.textContaining('Old summary.'),
             findsOneWidget,
             reason: reason,
           );
-          // The countdown is the panel's business; the card never shows it.
           expect(find.textContaining('0:30'), findsNothing, reason: reason);
         }
       },
     );
 
-    testWidgets('Out of date lasts until the run has ended', (
+    testWidgets('Thinking… lasts until the run has ended', (
       tester,
     ) async {
       final runningController = StreamController<bool>.broadcast();
@@ -305,60 +232,67 @@ void main() {
       await tester.pumpAndSettle();
 
       // Not stale, not running: current.
-      expect(find.text('Out of date'), findsNothing);
-      expect(find.byKey(const ValueKey('taskAgentFreshGlyph')), findsOneWidget);
-      expect(thinkingTrigger(), findsNothing);
+      expect(agentCardStatus, findsNothing);
 
-      // A run starts: the card admits the summary on screen is being
-      // replaced. This is the frame that used to read "Up to date".
       runningController.add(true);
       await tester.pump();
       await tester.pump();
-      expect(thinkingTrigger(), findsOneWidget);
-      expect(find.text('Out of date'), findsOneWidget);
+      expect(thinking(), findsOneWidget);
 
-      // The run ends with a state that is not stale: current again, told by
-      // the summary's age rather than a bare confirmation.
+      // The run ends with a state that is not stale: current again.
       runningController.add(false);
       await tester.pump();
       await tester.pump();
-      expect(thinkingTrigger(), findsNothing);
-      expect(find.text('Out of date'), findsNothing);
-      expect(find.text('Up to date'), findsNothing);
-      expect(find.byKey(const ValueKey('taskAgentFreshGlyph')), findsOneWidget);
+      expect(agentCardStatus, findsNothing);
     });
 
-    testWidgets('without a setup the trigger is dead rather than absent', (
-      tester,
-    ) async {
-      final taskAgentService = MockTaskAgentService();
-      final bench = AgentTestBench(
-        taskAgentService: taskAgentService,
-        state: staleState(),
-        resolvedSetup: const ResolvedAgentSetup(
-          status: AgentSetupResolutionStatus.disabled,
-        ),
-        report: makeTestReport(tldr: 'Existing report.'),
-      );
+    testWidgets(
+      'without a setup the card says it is behind but offers no update',
+      (
+        tester,
+      ) async {
+        final taskAgentService = MockTaskAgentService();
+        final bench = AgentTestBench(
+          taskAgentService: taskAgentService,
+          state: staleState(),
+          resolvedSetup: const ResolvedAgentSetup(
+            status: AgentSetupResolutionStatus.disabled,
+          ),
+          report: makeTestReport(tldr: 'Existing report.'),
+        );
 
-      await tester.pumpWidget(bench.build());
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(bench.build());
+        await tester.pumpAndSettle();
 
-      expect(find.text('Out of date'), findsOneWidget);
-      final wakeButton = tester.widget<DesignSystemButton>(
-        find.byKey(const ValueKey('taskAgentWakeButton')),
-      );
-      expect(wakeButton.onPressed, isNull);
-      verifyNever(() => taskAgentService.triggerReanalysis(any()));
-      // The explanation lives with the setup row, in the internals panel.
-      expect(find.byIcon(LottiIcons.info), findsNothing);
-    });
+        expect(
+          find.descendant(
+            of: agentCardStatus,
+            matching: find.text('Out of date'),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(agentCardStatus, warnIfMissed: false);
+        verifyNever(() => taskAgentService.triggerReanalysis(any()));
+        // The explanation lives with the setup row, in the internals panel.
+        expect(find.byIcon(LottiIcons.info), findsNothing);
+      },
+    );
   });
 
-  group('AiSummaryCard – skip once beside the countdown', () {
+  group('AiSummaryCard – skip next update', () {
     final now = DateTime(2026, 5, 4, 12);
-    Finder skipAction() =>
-        find.byKey(const ValueKey('taskAgentSkipScheduledUpdate'));
+    Finder timeOnSkip() => find.descendant(
+      of: agentCardMenuRow('skip'),
+      matching: find.text('in 1:30'),
+    );
+
+    Future<void> skip(WidgetTester tester) async {
+      await openAgentCardMenu(tester);
+      expect(timeOnSkip(), findsOneWidget);
+      await tester.tap(agentCardMenuRow('skip'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
 
     /// A card whose summary is behind a change still waiting out its
     /// 90-second countdown.
@@ -386,8 +320,8 @@ void main() {
     }
 
     testWidgets(
-      'the countdown offers Skip once, which cancels just that run and '
-      'keeps the summary out of date',
+      'the menu offers to skip a scheduled update, which cancels just that '
+      'run and keeps the summary out of date',
       (tester) async {
         final taskAgentService = MockTaskAgentService();
         when(
@@ -397,11 +331,14 @@ void main() {
         await withClock(Clock.fixed(now), () async {
           await pumpCounting(tester, taskAgentService: taskAgentService);
 
-          expect(find.text('Update now · 1:30'), findsOneWidget);
-          expect(find.text('Skip once'), findsOneWidget);
+          await skip(tester);
 
-          await tester.tap(skipAction());
-          await tester.pump();
+          // The offer leaves; the warning does not — the summary is still
+          // behind.
+          expect(outOfDate(), findsOneWidget);
+          await openAgentCardMenu(tester);
+          expect(agentCardMenuRow('skip'), findsNothing);
+          expect(agentCardMenuRow('update'), findsOneWidget);
         });
 
         verify(
@@ -410,22 +347,11 @@ void main() {
           ),
         ).called(1);
         verifyNever(() => taskAgentService.triggerReanalysis(any()));
-        // The time leaves; the word does not — the summary is still behind.
-        expect(find.text('Update now · 1:30'), findsNothing);
-        expect(skipAction(), findsNothing);
-        expect(find.text('Out of date'), findsOneWidget);
-        expect(
-          find.descendant(
-            of: find.byKey(const ValueKey('taskAgentWakeButton')),
-            matching: find.text('Update now'),
-          ),
-          findsOneWidget,
-        );
       },
     );
 
     testWidgets(
-      'a skip that failed is logged, toasted, and gives the countdown back',
+      'a skip that failed is logged, toasted, and gives the offer back',
       (tester) async {
         final taskAgentService = MockTaskAgentService();
         final logger = MockDomainLogger();
@@ -439,9 +365,12 @@ void main() {
             taskAgentService: taskAgentService,
             logger: logger,
           );
-          await tester.tap(skipAction());
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 300));
+          await skip(tester);
+
+          // The wake is still scheduled, so the reader can try again.
+          expect(find.text('Error'), findsOneWidget);
+          await openAgentCardMenu(tester);
+          expect(timeOnSkip(), findsOneWidget);
         });
 
         verify(
@@ -453,10 +382,6 @@ void main() {
             message: 'Failed to cancel scheduled wake',
           ),
         ).called(1);
-        expect(find.text('Error'), findsOneWidget);
-        // The wake is still scheduled, so the reader can try again.
-        expect(find.text('Update now · 1:30'), findsOneWidget);
-        expect(skipAction(), findsOneWidget);
       },
     );
 
@@ -475,8 +400,7 @@ void main() {
           taskAgentService: taskAgentService,
           logger: MockDomainLogger(),
         );
-        await tester.tap(skipAction());
-        await tester.pump();
+        await skip(tester);
       });
       await tester.pumpWidget(const SizedBox.shrink());
 

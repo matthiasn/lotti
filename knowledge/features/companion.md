@@ -176,9 +176,9 @@ sources:
 
 # Companion
 
-A drawn character, alive in a widget. In the app she stands beside the task
-agent's AI summary, behind `enable_companion` (on by default), and speaks it with
-the on-device voice ([agents UI surfaces](agents/ui-surfaces.md)); the
+A drawn character, alive in a widget. In the app she stands on the border of every
+agent's card, behind `enable_companion` (on by default) and read-aloud, and
+speaks the summary ([agents UI surfaces](agents/ui-surfaces.md)); the
 widgetbook (`lib/widgetbook.dart`) shows all of her. Her
 [README](../../lib/features/companion/README.md) covers what she looks like
 and how to try her; this concept is how a frame of her is made, and how she
@@ -511,16 +511,14 @@ sequenceDiagram
   utterance gets a fresh clock: two clips both open at zero, and a clock that
   still held the first one's zero would start the second at its full lead.
 
-She has six hosts, each with its own framing:
+She has five kinds of host, each with its own framing:
 
 | Host | Framing | Box | Utterance (`sourceId`) |
 |---|---|---|---|
-| AI summary card (`agents/ui/ai_summary_card.dart`, placed by `agents/ui/ai_summary_card/companion_report_layout.dart`) | `full` beside the summary on a card body at least `CompanionPlacement.besideMinWidth` wide; `bust` in the header's badge tile below that | `ControlSizes.companionCard` high in a `CompanionSlot` as wide as the `bust` window, the rest of the `full` frame overhanging into the gutters; the badge tile at `ControlSizes.avatar`; a tap on the bust or on the wide card's figure opens her stage (`agents/ui/ai_summary_card/companion_stage_page.dart`) — on a phone a full-screen read-along under her bust, on a wider window a dialog with her `full` framing beside the read-along | the task id |
+| Every agent card ([`AgentCardShell`](agents/ui-surfaces.md#the-shared-card)): task, goal, person, day briefing, project, event | `bust`, on the card's top border, in the goal's pose on a goal | `ControlSizes.companionEdge` square; a tap on her opens her stage (`agents/ui/ai_summary_card/companion_stage_page.dart`) — on a phone a full-screen read-along under her bust, on a wider window a dialog with her `full` framing beside the read-along | the host's: the id of the task, person, project or event, `goal-report:<agentId>` (`goalReportSpeechSourceId`), `day-briefing-report:<yyyy-MM-dd>` |
 | Day page header ([Daily OS](daily_os_next/ui-surfaces.md#the-day-briefing)) | `bust` | `ControlSizes.avatar` square | `day-briefing:<yyyy-MM-dd>` |
 | Onboarding welcome and first task ([onboarding](onboarding.md#the-companion)) | `full` in the welcome hero, `bust` on the first task | the hero frame's height; `ControlSizes.avatarHero` square | `onboarding-companion` |
 | Coach's card on the Goals list and at the head of today's Agenda (`CoachCard`, `goals/ui/unified/goal_coach_card.dart`) | `bust` | `ControlSizes.avatar` tile; a tap on her opens her stage, dressed as on the card, whose play control says her line and the rows that wait | `goals-coach` (`goalsCoachSpeechSourceId`) on Goals, `day-coach:<yyyy-MM-dd>` on the Agenda |
-| Goal agent's read card (`goals/ui/pages/goal_agent_detail_page_cards_part.dart`, placed by the shared `CompanionReportScaffold`) | as the AI summary card: `full` beside the read on a wide card, `bust` in the header's badge tile below that, in the goal's pose | as the AI summary card; a tap on her opens her stage | `goal-report:<agentId>` (`goalReportSpeechSourceId`) |
-| Event agent's recap card (`events/ui/widgets/event_ai_summary_card.dart`, placed by the shared `CompanionReportScaffold`) | as the AI summary card | as the AI summary card; a tap on her opens her stage | the event id |
 | [Front agent](front_agent.md#her-voice)'s surface (`front_agent/ui/front_companion_figure.dart`) | `bust` | a `ControlSizes.avatarCompact` rounded tile in the header, whose tap shows her `full` framing in a `CompanionFloatingCard` over the thread, in place, moved and resized by the user — or, beside a desktop's list, docked under it, collapsed to her `bust` until expanded — the tile hidden while the card is out, Hide in the card's menu putting it away ([front agent](front_agent.md#her-voice)) | `front-chat:<conversation>` (`frontVoiceSourceId`), her spoken reply in the voice of her own profile |
 
 On the goal card and the goal agent's read card her pose carries the

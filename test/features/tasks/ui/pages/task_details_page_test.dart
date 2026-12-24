@@ -1274,7 +1274,7 @@ void main() {
       WidgetTester tester,
       ProviderContainer container,
     ) async {
-      tester.view.physicalSize = const Size(800, 400);
+      tester.view.physicalSize = const Size(800, 360);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       container

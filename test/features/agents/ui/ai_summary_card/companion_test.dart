@@ -3,14 +3,12 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/features/agents/ui/agent_automation_row.dart';
-import 'package:lotti/features/agents/ui/ai_summary_card/companion_report_layout.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
 import 'package:lotti/features/companion/animation/mouth_track.dart';
 import 'package:lotti/features/companion/rig/companion_painter.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
-import 'package:lotti/features/companion/ui/companion_view.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tts/ui/widgets/tts_transport.dart';
 
@@ -24,8 +22,7 @@ const _tldr = 'Two items left: the review and the release notes.';
 /// What the card reads: the TL;DR, then the test report's default content.
 const _fullReport = '$_tldr\n\n# Test Report\n\nEverything is fine.';
 
-/// A phone's card: below [CompanionPlacement.besideMinWidth] once the
-/// card padding is taken off.
+/// A phone's card.
 const _narrowCard = 360.0;
 
 /// Her ticker runs for as long as she is on screen, so these tests pump a
@@ -87,21 +84,25 @@ void main() {
       expect(find.byType(CompanionSpeaker), findsNothing);
     });
 
-    testWidgets('is not shown where the device has no voice', (tester) async {
-      await _pumpCard(tester, engineSupported: false);
+    testWidgets("stands on the card for this task's utterance, as a bust, at "
+        'every width', (tester) async {
+      for (final width in [null, _narrowCard]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await _pumpCard(tester, width: width);
 
-      expect(find.byType(TtsTransport), findsNothing);
-      expect(find.byType(CompanionSpeaker), findsNothing);
-    });
-
-    testWidgets("speaks this task's utterance, framed head to toe", (
-      tester,
-    ) async {
-      await _pumpCard(tester);
-
-      final speaker = _speaker(tester);
-      expect(speaker.sourceId, AgentTestBench.taskId);
-      expect(speaker.framing, CompanionFraming.full);
+        final speaker = _speaker(tester);
+        expect(speaker.sourceId, AgentTestBench.taskId);
+        expect(speaker.framing, CompanionFraming.bust);
+        expect(
+          tester.getSize(find.byType(CompanionSpeaker)).height,
+          ControlSizes.companionEdge,
+        );
+        // Above the summary, which keeps the card's own edge.
+        final her = tester.getRect(find.byType(CompanionSpeaker));
+        final summary = tester.getRect(find.byType(TldrBody));
+        expect(summary.left, lessThan(her.right));
+        expect(summary.top, greaterThanOrEqualTo(her.bottom));
+      }
     });
 
     testWidgets('mouths the full report without its Markdown, collapsed', (
@@ -114,7 +115,7 @@ void main() {
         loads: loads,
       );
 
-      await tester.tap(find.byKey(const ValueKey('taskAgentReadAloud')));
+      await tester.tap(find.byKey(const ValueKey('agent-card-listen')));
       await _pumpFrames(tester);
 
       expect(loads, [
@@ -138,9 +139,9 @@ void main() {
         pendingSynthesis: synthesis.future,
       );
 
-      await tester.tap(find.byKey(const ValueKey('taskAgentReadAloud')));
+      await tester.tap(find.byKey(const ValueKey('agent-card-listen')));
       await _pumpFrames(tester);
-      await tester.tap(find.text('Read more'));
+      await tester.tap(find.byKey(const ValueKey('taskAgentReportDisclosure')));
       await _pumpFrames(tester);
       synthesis.complete(File('/tmp/fake_tts_output.wav'));
       await _pumpFrames(tester);
@@ -151,66 +152,6 @@ void main() {
           text: '$_tldr\n\nGoal\nShip the card.',
         ),
       ]);
-    });
-
-    testWidgets('stands head to toe beside the summary on a wide card', (
-      tester,
-    ) async {
-      await _pumpCard(tester);
-
-      // She is the identity mark: no badge beside her.
-      expect(find.byIcon(LottiIcons.aiSpark), findsNothing);
-
-      final her = tester.getRect(find.byType(CompanionView));
-      expect(her.height, ControlSizes.companionCard);
-      expect(
-        her.width,
-        closeTo(
-          ControlSizes.companionCard * CompanionFraming.full.aspectRatio,
-          0.01,
-        ),
-      );
-      final summary = tester.getRect(find.text(_tldr));
-      final overhang = CompanionSlot.overhang(ControlSizes.companionCard);
-      final title = tester.getRect(find.text('AI summary'));
-      // Title and summary share one edge, one card padding past her slot.
-      final padding = tester
-          .element(find.byType(CompanionSpeaker))
-          .designTokens
-          .spacing
-          .cardPadding;
-      expect(title.left, summary.left);
-      expect(title.left, closeTo(her.right - overhang + padding, 0.01));
-      expect(her.top, lessThan(title.top));
-      // The freshness row joins the column, on the same edge.
-      expect(
-        tester.getRect(find.byType(AgentAutomationRow)).left,
-        summary.left,
-      );
-    });
-
-    testWidgets('stands in the header as a bust on a narrow card, in place '
-        'of the badge', (tester) async {
-      await _pumpCard(tester, width: _narrowCard);
-
-      expect(_speaker(tester).framing, CompanionFraming.bust);
-      expect(find.byIcon(LottiIcons.aiSpark), findsNothing);
-      final her = tester.getRect(find.byType(CompanionView));
-      // Inside the badge tile, which grows to the avatar size around her.
-      final tile = tester.getRect(
-        find
-            .ancestor(
-              of: find.byType(CompanionView),
-              matching: find.byType(Container),
-            )
-            .first,
-      );
-      expect(tile.size, const Size.square(ControlSizes.avatar));
-      expect(her.center, tile.center);
-      expect(her.width, lessThan(tile.width));
-      final title = tester.getRect(find.text('AI summary'));
-      expect(her.right, lessThan(title.left));
-      expect(her.bottom, lessThan(tester.getRect(find.text(_tldr)).top));
     });
 
     testWidgets('on a narrow card her bust opens her full screen, head to toe, '
@@ -228,7 +169,7 @@ void main() {
       expect(stage.spokenText, _fullReport);
     });
 
-    testWidgets('on a wide card a click on her figure opens her stage in a '
+    testWidgets('on a wide window a click on her opens her stage in a '
         'dialog, reading this summary beside her', (tester) async {
       await _pumpCard(tester);
 
@@ -250,7 +191,7 @@ void main() {
       final loads = <({String clip, String text})>[];
       await _pumpCard(tester, loads: loads);
 
-      await tester.tap(find.byKey(const ValueKey('taskAgentReadAloud')));
+      await tester.tap(find.byKey(const ValueKey('agent-card-listen')));
       await _pumpFrames(tester);
 
       expect(loads, [
@@ -260,37 +201,5 @@ void main() {
         ),
       ]);
     });
-  });
-
-  testWidgets('on a wide card the summary gives way to her slot and one gap', (
-    tester,
-  ) async {
-    await _pumpCard(tester, enableCompanion: false);
-    final alone = tester.getRect(find.text(_tldr)).left;
-
-    // A fresh scope, so the flag is read again.
-    await tester.pumpWidget(const SizedBox.shrink());
-    await _pumpCard(tester);
-    final beside = tester.getRect(find.text(_tldr)).left;
-
-    final context = tester.element(find.byType(CompanionSpeaker));
-    final gap = context.designTokens.spacing.step5;
-    final slot = tester.getSize(find.byType(CompanionSlot)).width;
-    expect(beside - alone, closeTo(slot + gap, 0.01));
-  });
-
-  testWidgets('on a narrow card the summary keeps the full width', (
-    tester,
-  ) async {
-    await _pumpCard(tester, enableCompanion: false, width: _narrowCard);
-    final alone = tester.getRect(find.text(_tldr));
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await _pumpCard(tester, width: _narrowCard);
-
-    expect(find.byType(CompanionView), findsOneWidget);
-    final beside = tester.getRect(find.text(_tldr));
-    expect(beside.left, alone.left);
-    expect(beside.width, alone.width);
   });
 }

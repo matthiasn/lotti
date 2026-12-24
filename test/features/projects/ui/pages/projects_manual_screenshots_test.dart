@@ -44,7 +44,6 @@ import 'package:lotti/features/projects/ui/model/project_list_detail_models.dart
 import 'package:lotti/features/projects/ui/pages/project_detail_page.dart';
 import 'package:lotti/features/projects/ui/pages/project_details_page.dart';
 import 'package:lotti/features/projects/ui/pages/projects_tab_page.dart';
-import 'package:lotti/features/projects/ui/widgets/next_steps/project_next_steps_summary.dart';
 import 'package:lotti/features/projects/ui/widgets/project_create_modal.dart';
 import 'package:lotti/features/projects/ui/widgets/project_mobile_detail_content.dart';
 import 'package:lotti/features/tasks/ui/cover_art_thumbnail.dart';
@@ -68,6 +67,7 @@ import '../../../../helpers/task_progress_test_controller.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../categories/test_utils.dart';
+import '../../../companion/companion_overrides.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
 import '../../test_utils.dart';
 
@@ -157,7 +157,10 @@ Widget _app({
   return RepaintBoundary(
     key: screenshotBoundaryKey,
     child: ProviderScope(
-      overrides: withServiceOverrides(overrides),
+      overrides: withServiceOverrides([
+        ...companionVoiceOverrides(),
+        ...overrides,
+      ]),
       child: MediaQuery(
         data: MediaQueryData(size: device.size),
         child: MaterialApp(
@@ -727,7 +730,7 @@ void main() {
         );
         expect(find.text('Project Waddle'), findsWidgets);
         expect(
-          find.text(_messages(tester).aiCardTitle),
+          find.bySemanticsLabel(_messages(tester).aiCardTitle),
           findsOneWidget,
           reason: 'The project detail leads with the AI summary.',
         );
@@ -856,17 +859,6 @@ void main() {
         await settleFrames(tester, 4);
         expect(
           find.text(_messages(tester).projectHealthBandOnTrack),
-          findsOneWidget,
-        );
-        // Built the way the card builds it, so every manual locale matches;
-        // the fixed clock puts the report exactly two hours back.
-        final messages = _messages(tester);
-        expect(
-          find.text(
-            messages.projectBriefUpdated(
-              formatProjectNextStepsAge(messages, const Duration(hours: 2)),
-            ),
-          ),
           findsOneWidget,
         );
         await captureScreenshot(

@@ -1,7 +1,7 @@
 ---
 type: Feature Module
 title: Agent UI surfaces
-description: The AI summary card and its proposal choreography, the internals panel, stopping a running wake, the settings tabs, and the sidebar wake queue.
+description: The card all six agents share, the task summary card's proposal choreography, the internals panel, stopping a running wake, the settings tabs, and the sidebar wake queue.
 resource: ../../../lib/features/agents/ui
 tags: [agents, ui, motion, accessibility]
 status: stable
@@ -39,7 +39,19 @@ sources:
   - id: card
     resource: ../../../lib/features/agents/ui/ai_summary_card.dart
     title: AiSummaryCard
-    last_modified: 2026-10-15
+    last_modified: 2026-12-24
+  - id: card-shell
+    resource: ../../../lib/features/agents/ui/widgets/agent_card_shell.dart
+    title: AgentCardShell — the card all six agents share
+    last_modified: 2026-12-24
+  - id: card-status
+    resource: ../../../lib/features/agents/ui/widgets/agent_card_status_pill.dart
+    title: AgentCardFreshness and the freshness pill
+    last_modified: 2026-12-24
+  - id: card-menu
+    resource: ../../../lib/features/agents/ui/widgets/agent_card_menu.dart
+    title: AgentCardMenu — the card's overflow menu
+    last_modified: 2026-12-24
   - id: automation-row
     resource: ../../../lib/features/agents/ui/agent_automation_row.dart
     title: Shared agent report automation controls
@@ -89,6 +101,68 @@ pass `buildBlockedMarkdownImage`, which shows the image's host in its place, so
 a prompt-injected image URL cannot leak data the moment the text is shown.
 What's New keeps loading images: they are the project's own release art.
 
+# The shared card
+
+`AgentCardShell` (`ui/widgets/agent_card_shell.dart`) draws every card that
+shows what an agent wrote: the task's `AiSummaryCard`, `GoalAgentReadCard`,
+`RelationshipBriefingCard`, `DayBriefingCard`, `ProjectAgentSummaryCard` and
+`EventAiSummaryCard`. **The summary is the card.** There is no title, no agent
+name and no footer; the `name` a host passes is read by a screen reader only.
+Everything around the summary stands on the card's top border or waits in the
+menu ([ADR 0216](../../../docs/adr/0216-an-agent-card-names-its-provider-in-agent-details.md)).
+
+| Part | Widget | When it shows |
+|---|---|---|
+| Companion's bust, leading on the border | `_EdgeCompanion` | `enable_companion` **and** read-aloud are on; otherwise a sparkle disc |
+| Listen pill, with the length | `SummaryReadAloudTransport` | there is text, read-aloud is on, and the device or the host's cloud route has a voice |
+| Verdict pill (goal status, project health) | `AgentCardTag` | the host passes one |
+| Freshness pill, trailing | `AgentCardStatusPill` | see below |
+| Overflow menu, top trailing corner | `AgentCardMenu` | it would hold at least one row |
+| Bands, full width under the summary | the host's | suggestions first, the opened report after them, so opening it moves no suggestion |
+
+**The freshness pill is a function of `AgentCardFreshness`**, decided in this
+order:
+
+1. no freshness given: no pill
+2. `isRunning`: *Thinking…*
+3. no report yet: *Update*
+4. `isStale`, an update scheduled, or one just skipped: *Out of date · Update*
+5. `alwaysOffersUpdate`: *Update*
+6. otherwise the summary is current: no pill
+
+A current summary says nothing: its age heads the menu (*Summary updated 20
+min ago*). `alwaysOffersUpdate` is for a card that cannot tell when it falls
+behind (the day briefing) or whose last run failed (the person card). While
+`onUpdate` is null the action stays, disabled, rather than leaving. The whole
+pill is one button.
+
+**The menu** opens under the age with *Ask about this …* (task and project,
+while query chat is on), *Update now*, *Skip next update* and *Agent details*.
+A scheduled run says when it comes, counting down on the skip row, or on
+*Update now* where a skip would not stick. Only the task and goal cards pass
+`onSkip`: a project's or person's next slot would be armed again by the next
+change. *Skip next update* latches the **deadline** it was tapped against, so
+a run rescheduled meanwhile counts again, and a skip that is refused or throws
+brings the row back.
+
+**Layout rules that are easy to break:**
+
+- Flutter drops taps outside a widget's box, so the room her head and the
+  pills need above the border belongs to the shell and the bordered surface is
+  inset below it. The surface clips its bands to its corners; the edge row is
+  outside that clip.
+- The edge row sheds words, never controls. When the trailing pills do not fit
+  beside Listen, *Out of date* goes first and leaves its glyph and *Update*,
+  then the verdict's word. While the summary is read aloud on a card narrower
+  than `AgentCardEdgeRow.roomyWidth`, the trailing pills and the speed step
+  aside for the transport.
+- Above `TextScales.large` the pills move into a wrapping row inside the card.
+- The card's order for a screen reader is summary and bands, edge, menu,
+  companion (`OrdinalSortKey`), whatever the paint order is.
+
+`EventPassiveSummaryCard` and the person who has no agent yet are not agent
+cards: they are `DsSectionCard`s under a `PlainCardHeader`.
+
 # `AiSummaryCard` — the task-details AI surface
 
 The single AI surface on the task detail page, replacing the earlier
@@ -118,9 +192,12 @@ flowchart LR
 
 Contents:
 
-- **TLDR header** (`AgentReportEntity.tldr`, falling back to the report's full
-  content when there is no separate TLDR — `resolveReportTldr`) plus the
-  full report under a quiet *Read more / Show less* text link. A report the
+- **The summary** (`AgentReportEntity.tldr`, falling back to the report's full
+  content when there is no separate TLDR — `resolveReportTldr`) through
+  `TldrBody`, with *Read more* set inline as its last words, or on a line of
+  its own after a list or a code block. The full report opens as a band below
+  the suggestions (`AgentReportDetail`), and *Show less* takes the link's
+  place. A report the
   agent wrote as sections (ADR 0166) expands into `AgentReportSectionsView`:
   each title over a bulleted list, a read-only checklist (checkbox glyphs,
   announced as checked or not) or a paragraph. Its `openTodoAction` slot puts
@@ -129,64 +206,28 @@ Contents:
   checklist*, or a mark when the checklist holds it), which reaches the card
   through `AiSummaryCard.reportTodoAction`, since agents may not import tasks.
   A report without sections
-  expands as Markdown through `AgentMarkdownView`. *Chat* (`QueryAskButton(disc: true)`,
-  a glyph-only `DsAiDiscButton` announced as *Ask about this task*) leads the
-  header's trailing rail, left of the read-aloud `TtsPlayButton`, which wears
-  the same disc. It stands there whether or not a summary exists, and is
-  absent while query chat is off; the task page's app bar carries no chat
-  entry of its own. The subtitle under *AI summary* is the agent's template
-  name when it has one (e.g. *Task Laura*), otherwise the agent's display
-  name; it is never the task title.
-- **The companion** — with `enable_companion` on, the drawn character of
-  [the companion feature](../companion.md) is the card's identity mark in
-  place of the sparkle badge (`CompanionSpeaker`). Where she stands is a
-  `CompanionPlacement`, chosen from the card body's width rather than the
-  window's, by `CompanionReportScaffold` — the header/body/footer block the
-  goal agent's read card shares, so both report cards place her alike:
-  - **beside** (body at least `besideMinWidth`, 480): head to toe, `full`
-    framing, `ControlSizes.companionCard` (168) high, as a leading rail
-    (`CompanionBesideReport`) beside a column holding the badge-less
-    `TldrHeader`, the report body and the freshness row, so the title, agent
-    name, summary, links and *Out of date* share one edge. Her slot is the
-    `bust` window's width; the rest of her `full` frame hangs into the card
-    padding and the column's leading inset, never further than either. The
-    column is at least her rail's height with the freshness row at its foot,
-    and a `step4` floor under her shoes matches that row's bottom inset, so
-    under a short summary her feet and the status band end on one line.
-  - **header** (narrower): her `bust` drawn inside the header's badge tile
-    (`TldrHeader.figure`), grown to `ControlSizes.avatar`, with the tile's
-    accent fill with the quiet decorative hairline (a portrait, not the
-    badge's accent border), as far below the card's top as in from its side;
-    the summary keeps the full card width.
-    A tap on that tile (`TldrHeader.onFigureTap`, its own control apart from
-    the title's tap-to-internals ink) opens `CompanionStagePage`: her `full`
-    framing head to toe on the dark stage, with a control that changes her
-    outfit for the session, a close control, and the same read-aloud control (`SummaryReadAloudButton`) for the words the card
-    showed. She speaks the task's utterance there too, so a summary being
-    read aloud carries on in her mouth. `openCompanionStage` picks the
-    route by window width: below `WoltModalConfig.pageBreakpoint` a
-    full-screen page; from it up a `Dialog` capped at
-    `ControlSizes.companionStageDialogWidth` × `companionStageDialogHeight`,
-    her figure in the leading half and the words she speaks
-    (`AgentMarkdownView`) scrolling in the trailing half
-    (`CompanionStagePage.withSummary`). Escape, a barrier click and the
-    close control dismiss it, unmounting her ticker with it.
+  expands as Markdown through `AgentMarkdownView`.
+- **The companion** — the drawn character of [the companion
+  feature](../companion.md), as a `bust` `ControlSizes.companionEdge` high on
+  the card's border (`CompanionSpeaker`). She is the face of the voice: shown
+  only while both switches are on, and speaking the card's utterance — the
+  task id as `sourceId`, in the words the voice was given at the tap — so a
+  tap on Listen is what makes her talk.
 
-  Her tile stands outside the header's tap-to-internals ink at either
-  width, so only the title and agent name (and the *Agent details*
-  link) open the internals; on a wide card her figure itself
-  (`CompanionBesideReport.onCompanionTap`) opens the same stage, since at
-  `ControlSizes.companionCard` her mouth is too small to follow; with no badge border in
-  that ink, the agent name takes the accent on hover and the ink draws its
-  focus ring.
-
-  She is the read-aloud control's face: shown only while that control is,
-  and speaking its utterance — the task id as `sourceId`, in the words the
-  voice was given at the tap — so a tap on the control is what makes her
-  talk.
+  A tap on her opens `CompanionStagePage`, since at this size her mouth is too
+  small to follow: her `full` framing head to toe, with a control that changes
+  her outfit for the session, a close control, and the same read-aloud control
+  (`SummaryReadAloudButton`) for the words the card showed, so a summary being
+  read aloud carries on in her mouth. `openCompanionStage` picks the route by
+  window width: below `WoltModalConfig.pageBreakpoint` a full-screen page;
+  from it up a `Dialog` capped at `ControlSizes.companionStageDialogWidth` ×
+  `companionStageDialogHeight`, her figure in the leading half and the words
+  she speaks (`AgentMarkdownView`) scrolling in the trailing half
+  (`CompanionStagePage.withSummary`). Escape, a barrier click and the close
+  control dismiss it, unmounting her ticker with it.
 - **The unmet-request callout** — while the agent's
   `flag_unmet_request` stands, a warning callout leads the card body, above
-  the summary. See *The unmet-request callout* below.
+  the summary, with a gap of its own. See *The unmet-request callout* below.
 - **Proposed changes** — rows from `unifiedSuggestionListProvider`, each a
   `PendingSuggestion`, confirmable or rejectable by tap or swipe (`> 70px` →
   confirm, `< -70px` → reject; in between snaps back). Change-set confirms
@@ -267,31 +308,21 @@ Contents:
   decisions still open and nothing else. A report with no *Read more* — no
   tldr/content split, so no expanded state to gate on — shows history
   unconditionally rather than stranding it behind a control that never renders.
-- **The freshness strip** — `AgentAutomationRow.compact`, always present: the
-  summary's age or *Out of date*, with *Update now* beside it. See *What the
-  card says about freshness* below. Its optional `leading` widget takes the
-  freshness word's place: the person briefing card, whose header already
-  dates its report, puts its model row there.
 
-`AgentAutomationRow` is also the goal detail report control, and the body of
-the maintenance band in the internals panel. Task, project and goal agents
-therefore share the same freshness, manual update, countdown, Skip once, and
-automatic-update interaction rather than maintaining parallel responsive
-implementations (a project band offers no Skip once: its countdown is to a
-synced update slot, which the next change would arm again). Each feature supplies its own scheduling service and state;
-the widget owns only the presentation and countdown expiry callback.
+`AgentAutomationRow` is the body of the maintenance band in the internals
+panel, for task and project agents alike. Each feature supplies its own
+scheduling service and state; the widget owns only the presentation and the
+countdown expiry callback.
 
 ## Reading column and information grouping
 
 Report reading and agent controls sit in separate information groups. The report
-is the hero: header, TLDR (reading measure capped at `TldrBody.maxReadingWidth`,
+is the hero: summary (reading measure capped at `TldrBody.maxReadingWidth`,
 900 logical px, even when the card is wider, rendered with the editor-aligned `body.bodySmall` token),
-disclosure and proposals form one linear reading column at every width. With no
+proposals and the opened report form one linear reading column at every width. With no
 open proposals there is no *Proposed changes* section at all — the header, its
 divider and its padding go with the rows, because an empty band said nothing the
-missing rows had not already said. The disclosure row carries the summary's
-trailing gap inside its own 48-high (`TapTargets.minimum`) tap target, so the card adds no bottom inset
-under the report body. Proposal prose uses the same unmodified `body.bodySmall` metrics as the
+missing rows had not already said. Proposal prose uses the same unmodified `body.bodySmall` metrics as the
 report rather than a separate line height.
 
 Each proposal is a neutral hairline row leading with its content: the change kind
@@ -303,71 +334,19 @@ vertically centred, capped at the summary's reading measure. The per-row ✕
 each in a 48×48 hit zone (`RowActions.buttonSize`) around a `step7` disc, with a
 `step2` dead band between them.
 
-## What the card says about freshness
+## What the task card counts as behind
 
-**The strip is always there on the task card**, with *Update now* on its
-trailing edge. An earlier revision rendered a zero-height box while the summary
-was current, on the grounds that a permanent *Up to date* line said nothing;
-but the trigger then only existed once the summary was behind, so the reader
-could not find it when they wanted a fresh read anyway.
+`AiSummaryCard` passes `AgentStateEntity.isReportBehindAt(now)` as `isStale` —
+the stale watermark, or a `nextWakeAt` still ahead — and `nextWakeAt` itself as
+the deadline while the agent has a model to run on. A task change arms that
+deadline without touching `reportStaleAt`; reading the watermark alone left the
+card silent for the whole countdown. The shell
+arms one timer for the deadline, not a tick per second: only the open menu
+counts.
 
-**Current reads as an age, not a verdict.** The word is the report's age —
-*20 min ago*, *2 days ago*, and the date from a week on (*Sep 18*, with the year
-once it is not this year's) — from `relativeAgeOrDateLabel` over the report's
-`createdAt`. A bare *Up to date* could not tell a summary from this morning
-from one from last month. The check glyph and its tooltip (*Summary is up to
-date*) still carry the state. The row arms one timer for the label's next
-change (`untilNextAgeBucket`), not a tick per second; a dated label waits for
-the next local midnight, so *Dec 20* gains its year on New Year's Day. Dates are
-the viewer's: `relativeAgeOrDateLabel` reads both instants in local time. A caller that passes no timestamp still gets *Up to date*; a card
-with no report shows the trigger alone, which is how the first summary gets
-written. The strip pays its own bottom inset from the card, because the dense
-trigger and the bare word bring no air of their own.
-
-When the summary *is* behind — the caller's stale watermark, a change queued
-behind the throttle countdown, or a run rewriting the report — the word becomes
-*Out of date*, which outranks the age. State and its remedy stay adjacent.
-
-The compact row does not derive staleness from the countdown, so the task card
-folds it into `isStale` itself: it passes `AgentStateEntity.isReportBehindAt(now)`,
-which is the stale watermark OR a `nextWakeAt` still ahead of `now`. A task
-change arms that deadline without touching `reportStaleAt`, so reading the
-watermark alone left the card silent — looking current — for the whole
-countdown.
-
-The task card also hands the compact row that `nextWakeAt`, and while the
-strip reads *Out of date* and no run is in flight, the countdown rides **in the
-trigger**: *Update now · 1:30*. *Out of date* alone looked like a summary left
-to rot, and the remedy is where the reader looks for what happens next. The
-label keeps *now* because a tap still runs the update immediately; the time is
-when it runs by itself. Screen readers hear *Update now, Next update in 1:30*
-rather than the separator. At zero the plain *Update now* returns, and a
-current summary or a run in flight (*Thinking…*) never shows a time.
-
-Ticking digits move nothing here either: the label uses tabular figures
-(`DesignSystemButton.tabularFigures`), and the button holds the widest width it
-has shown for the current deadline, so `10:00` → `9:59` cannot pull its leading
-edge in.
-
-A task card also puts *Skip once* beside that counting trigger
-(`AgentAutomationRow.compact(onSkipScheduledUpdate: …)`): the countdown is
-where a paid run is announced, so it is where the reader can decline it,
-without first opening the internals panel. It is offered only while the
-trigger counts, and leaves with the time when the deadline passes. The row
-measures the freshness word, *Skip once* and the counting trigger at the live
-locale and text scale; when the three cannot share a line, *Skip once* takes
-its own line under the trigger rather than squeezing the word or truncating
-the time. The full schedule sentence and the switch stay in the internals
-panel. The project card reads the watermark alone for `isStale` and
-passes its next update slot (`projectNextUpdateProvider`) as the deadline, so
-a stale project summary reads *Out of date* beside *Update now · 34:59*; it
-keeps `showsFreshConfirmation: false`, so its strip still takes no height
-while its report is current.
-
-Everything else that used to sit in a footer under the summary — the schedule
+Everything that used to sit in a footer under the summary — the schedule
 sentence, the automatic-updates switch, the model identity and the setup
-chevron — is **agent plumbing**, and lives behind *Agent details*. That
-is six controls the primary reading surface no longer carries.
+chevron — is **agent plumbing**, and lives behind *Agent details*.
 
 ## The unmet-request callout
 
@@ -446,10 +425,10 @@ the agent, and `TaskAgentService` is where that write lives.
 *Skip once* latches the **deadline** it was tapped against, not a boolean, so a
 wake rescheduled while the panel is open counts down again instead of staying
 hidden behind a cancellation of the run before it. The latch lives in
-`AgentAutomationRow`, so the band and the task card share it: the countdown
-withdraws on the tap, the row keeps reading *Out of date* until the caller's
-state catches up, and a skip callback that completes `false` (the band's and
-the card's both log and toast the failure) or throws gives the countdown and its
+`AgentAutomationRow` (the card's menu has its own, in `AgentCardShell`): the
+countdown withdraws on the tap, the row keeps reading *Out of date* until the caller's
+state catches up, and a skip callback that completes `false` (the host logs
+and toasts the failure) or throws gives the countdown and its
 action back for a retry; a throw is reported through `FlutterError.reportError`
 rather than lost.
 
@@ -594,15 +573,7 @@ to date" only after the run has ended, and a failed run leaves it reading
 whatever the watermark says. The band hides the countdown while a run is in
 flight, which is exactly when the caller's flag is most likely still `false`:
 without the running term, that frame read "Up to date" with the spinner beside
-it. On the **project** card, which passes `showsFreshConfirmation: false`, the
-same flag decides whether the strip speaks at all, so a card that says nothing
-is a card whose summary is genuinely current — never one that has simply not
-caught up; the task card's compact strip always speaks. Which runs count is the caller's to say: `isRunning` (agent-wide, and what
-keeps the trigger busy) is the default, right for task agents whose every
-completed wake advances the watermark; the goal page passes
-`goalReportWakeInFlightProvider` as `isRefreshingReport`, because a goal
-agent's chat replies and Phase A subscription ticks hold the same lock without
-touching the read, and must not declare a fresh one out of date. With
+it. With
 automation on and nothing pending
 the line reads "Updates on changes", so flipping the switch never leaves a
 hole that resizes the panel. The whole switch row is the interaction target — tapping the label
@@ -913,13 +884,8 @@ window a right-anchored panel over the shared scrim (half the window, clamped
 way — task and project cards, the goal page, the person page's menu and chat
 header, and the sidebar's wake rows for agents whose wake has no subject page of
 its own (a goal's or a person's), which used to jump to the Settings instance
-page instead. On the task and project cards it is reachable two ways: the header
-(its whole badge, title and name block is the tap target, from the shared
-`TldrHeader`) and the quiet *Agent details* text link under the report,
-which `TldrBody` shows whenever the host passes `onOpenInternals` — not only
-when the report is expanded. The goal agent's read uses `TldrHeader` plus an
-overflow-menu item; the relationship briefing shows the same link beside
-*Read more*. It is a thin shell —
+page instead. From an agent's card it is the menu's *Agent details*, on every one
+of the six. It is a thin shell —
 header and close button; the sheet owns width, edge and scrim, and shows no
 drag handle on a phone, whose opaque strip would otherwise sit over the close
 button — hosting the host's optional

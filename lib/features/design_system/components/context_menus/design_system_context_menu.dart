@@ -23,6 +23,8 @@ class DesignSystemContextMenuItem {
     this.isSelected = false,
     this.checked,
     this.startsGroup = false,
+    this.trailing,
+    this.semanticsLabel,
   });
 
   final String label;
@@ -42,6 +44,14 @@ class DesignSystemContextMenuItem {
   /// actions apart from its agent's, delete apart from the rest. Ignored on
   /// the first row.
   final bool startsGroup;
+
+  /// A short detail at the row's trailing edge, such as the time left until
+  /// what the row acts on. A widget, so that it can tick while the menu is
+  /// open. Give the row a [semanticsLabel] that says it too.
+  final Widget? trailing;
+
+  /// What a screen reader hears instead of [label].
+  final String? semanticsLabel;
 }
 
 enum DesignSystemContextMenuSize {
@@ -234,7 +244,7 @@ class DesignSystemContextMenu extends StatelessWidget {
       enabled: item.onTap != null,
       selected: item.isSelected ? true : null,
       checked: item.checked,
-      label: item.label,
+      label: item.semanticsLabel ?? item.label,
       onTap: item.onTap,
       child: ExcludeSemantics(
         child: InkWell(
@@ -278,6 +288,15 @@ class DesignSystemContextMenu extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    if (item.trailing case final trailing?) ...[
+                      SizedBox(width: tokens.spacing.step4),
+                      DefaultTextStyle.merge(
+                        style: tokens.typography.styles.others.caption.copyWith(
+                          color: tokens.colors.text.mediumEmphasis,
+                        ),
+                        child: trailing,
+                      ),
+                    ],
                   ],
                 ),
               ),

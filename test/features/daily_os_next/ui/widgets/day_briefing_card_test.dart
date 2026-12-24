@@ -10,9 +10,10 @@ import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
-import 'package:lotti/features/agents/ui/agent_automation_row.dart';
+import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
+import 'package:lotti/features/agents/ui/widgets/agent_card_status_pill.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/companion/animation/mouth_track.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
@@ -35,7 +36,6 @@ import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
-import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -43,8 +43,8 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
-import '../../../../test_utils/material_ui_finders.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../agents/agent_card_test_utils.dart';
 import '../../../agents/test_data/ai_config_factories.dart';
 import '../../../tts/test_utils.dart';
 
@@ -119,8 +119,6 @@ void main() {
     String? focusTaskId,
     ResolvedAgentSetup? setup,
     List<Override> extra = const [],
-    // The card opens folded; the tests of what it holds unfold it first.
-    bool open = true,
   }) async {
     dueTasks = due;
     await tester.pumpWidget(
@@ -169,11 +167,19 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    if (!open) return;
-    await tester.tap(find.byKey(const ValueKey('day_briefing_fold')));
-    await tester.pump();
+  }
+
+  Future<void> unfold(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('day_briefing_disclosure')));
     await tester.pump();
   }
+
+  /// Whether the pill on the card's edge would write a briefing.
+  bool canUpdate(WidgetTester tester) =>
+      tester
+          .widget<AgentCardStatusPill>(find.byType(AgentCardStatusPill))
+          .onUpdate !=
+      null;
 
   testWidgets('a day with nothing due, planned, recorded or aimed at says '
       'so, and sends nothing', (tester) async {
@@ -181,13 +187,13 @@ void main() {
     final messages = tester.element(find.byType(DayBriefingCard)).messages;
 
     expect(find.text(messages.dailyOsBriefingEmpty), findsOneWidget);
-    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.tap(agentCardStatus);
     await tester.pump();
     expect(briefed, isEmpty);
   });
 
   testWidgets('Update writes the briefing from the day as it stands, and the '
-      'card shows it section by section', (tester) async {
+      'card shows its headline, the sections behind Read more', (tester) async {
     await pump(
       tester,
       due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
@@ -195,16 +201,15 @@ void main() {
     final messages = tester.element(find.byType(DayBriefingCard)).messages;
 
     expect(find.text(messages.dailyOsBriefingIntro), findsOneWidget);
-    // The route the facts go to is named before they are sent.
-    expect(find.textContaining('DeepSeek V4.1 Flash'), findsOneWidget);
-    expect(find.textContaining('Melious'), findsOneWidget);
 
-    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.tap(agentCardStatus);
     await tester.pump();
     await tester.pump();
 
     expect(briefed.single.tasks.single.title, 'Confirm pods');
-    expect(find.text(_written.headline), findsOneWidget);
+    expect(find.textContaining(_written.headline), findsOneWidget);
+    expect(find.text(messages.dailyOsBriefingTimeLabel), findsNothing);
+    await unfold(tester);
     expect(find.text(messages.dailyOsBriefingTimeLabel), findsOneWidget);
     expect(find.text(_written.time!), findsOneWidget);
     expect(find.text(messages.dailyOsBriefingProgressLabel), findsOneWidget);
@@ -229,11 +234,12 @@ void main() {
     );
     final messages = tester.element(find.byType(DayBriefingCard)).messages;
 
-    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.tap(agentCardStatus);
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('Nothing recorded yet.'), findsOneWidget);
+    expect(find.textContaining('Nothing recorded yet.'), findsOneWidget);
+    await unfold(tester);
     expect(find.text(messages.dailyOsBriefingTimeLabel), findsNothing);
     expect(find.text(messages.dailyOsBriefingProgressLabel), findsNothing);
     expect(find.text(messages.dailyOsBriefingRemainingLabel), findsOneWidget);
@@ -245,17 +251,16 @@ void main() {
       tester,
       due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
     );
-    final messages = tester.element(find.byType(DayBriefingCard)).messages;
-    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.tap(agentCardStatus);
     await tester.pump();
     await tester.pump();
 
     answer = () async => throw Exception('quota exceeded');
-    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.tap(agentCardStatus);
     await tester.pump();
     await tester.pump();
 
-    expect(find.text(_written.headline), findsOneWidget);
+    expect(find.textContaining(_written.headline), findsOneWidget);
     expect(find.textContaining('quota exceeded'), findsOneWidget);
   });
 
@@ -265,8 +270,7 @@ void main() {
       tester,
       due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
     );
-    final messages = tester.element(find.byType(DayBriefingCard)).messages;
-    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.tap(agentCardStatus);
     await tester.pump();
     await tester.pump();
 
@@ -277,17 +281,12 @@ void main() {
     await tester.pump();
     await tester.pump();
     // Nothing to brief: Update is off, not merely ignored downstream.
-    expect(
-      tester
-          .widget<AgentAutomationRow>(find.byType(AgentAutomationRow))
-          .onRunNow,
-      isNull,
-    );
-    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    expect(canUpdate(tester), isFalse);
+    await tester.tap(agentCardStatus);
     await tester.pump();
 
     expect(briefed, hasLength(1));
-    expect(find.text(_written.headline), findsOneWidget);
+    expect(find.textContaining(_written.headline), findsOneWidget);
   });
 
   testWidgets('a day whose only content is its focus can be briefed', (
@@ -297,12 +296,7 @@ void main() {
     final messages = tester.element(find.byType(DayBriefingCard)).messages;
 
     expect(find.text(messages.dailyOsBriefingIntro), findsOneWidget);
-    expect(
-      tester
-          .widget<AgentAutomationRow>(find.byType(AgentAutomationRow))
-          .onRunNow,
-      isNotNull,
-    );
+    expect(canUpdate(tester), isTrue);
   });
 
   testWidgets('a day whose only recorded time is still ahead has nothing '
@@ -331,23 +325,13 @@ void main() {
       final messages = tester.element(find.byType(DayBriefingCard)).messages;
 
       expect(find.text(messages.dailyOsBriefingEmpty), findsOneWidget);
-      expect(
-        tester
-            .widget<AgentAutomationRow>(find.byType(AgentAutomationRow))
-            .onRunNow,
-        isNull,
-      );
+      expect(canUpdate(tester), isFalse);
 
       // Once the meeting begins it counts, and Update turns on unprompted.
       now = DateTime(2026, 6, 8, 15, 1);
       await tester.pump(const Duration(hours: 3));
       expect(find.text(messages.dailyOsBriefingIntro), findsOneWidget);
-      expect(
-        tester
-            .widget<AgentAutomationRow>(find.byType(AgentAutomationRow))
-            .onRunNow,
-        isNotNull,
-      );
+      expect(canUpdate(tester), isTrue);
     });
   });
 
@@ -359,9 +343,8 @@ void main() {
       due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
       actual: null,
     );
-    final messages = tester.element(find.byType(DayBriefingCard)).messages;
 
-    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.tap(agentCardStatus);
     await tester.pump();
 
     expect(briefed, isEmpty);
@@ -378,7 +361,7 @@ void main() {
     );
     final messages = tester.element(find.byType(DayBriefingCard)).messages;
 
-    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.tap(agentCardStatus);
     await tester.pump();
     await tester.pump();
 
@@ -396,23 +379,42 @@ void main() {
     );
     final messages = tester.element(find.byType(DayBriefingCard)).messages;
 
-    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.tap(agentCardStatus);
     await tester.pump();
     await tester.pump();
 
     expect(find.text(messages.dailyOsBriefingNoModel), findsOneWidget);
   });
 
-  testWidgets('the model row opens Daily OS settings', (tester) async {
-    final beamed = <String>[];
-    beamToNamedOverride = beamed.add;
-    addTearDown(() => beamToNamedOverride = null);
+  testWidgets('a planner whose model is switched off says so before the '
+      'first tap, and offers no update', (tester) async {
+    await pump(
+      tester,
+      due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
+      setup: const ResolvedAgentSetup(
+        status: AgentSetupResolutionStatus.disabled,
+      ),
+    );
+    final messages = tester.element(find.byType(DayBriefingCard)).messages;
+
+    expect(find.text(messages.dailyOsBriefingNoModel), findsOneWidget);
+    expect(canUpdate(tester), isFalse);
+  });
+
+  testWidgets("the menu opens the planner's details", (tester) async {
     await pump(tester);
 
-    await tester.tap(find.textContaining('DeepSeek V4.1 Flash'));
-    await tester.pump();
-
-    expect(beamed, ['/settings/daily-os']);
+    await openAgentCardMenu(tester);
+    await tester.tap(agentCardMenuRow('details'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(
+      tester
+          .widget<AgentInternalsPanel>(find.byType(AgentInternalsPanel))
+          .agentId,
+      dailyOsPlannerAgentId,
+    );
   });
 
   testWidgets('written, she speaks the briefing, dressed as the header '
@@ -441,15 +443,14 @@ void main() {
         ),
       ],
     );
-    final messages = tester.element(find.byType(DayBriefingCard)).messages;
-    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.tap(agentCardStatus);
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
 
     final sourceId = DayBriefingCard.sourceIdFor(_day);
-    final control = tester.widget<SummaryReadAloudButton>(
-      find.byType(SummaryReadAloudButton),
+    final control = tester.widget<SummaryReadAloudTransport>(
+      find.byType(SummaryReadAloudTransport),
     );
     expect(control.sourceId, sourceId);
     expect(control.text, spokenDayBriefing(_written));
@@ -471,44 +472,27 @@ void main() {
     expect(stage.spokenText, spokenDayBriefing(_written));
   });
 
-  testWidgets('opens folded to its header: no text, no model row, no figure, '
-      'nothing to play; Read more unfolds it and Show less folds it again', (
-    tester,
-  ) async {
-    answer = () async => _written;
+  testWidgets('opens on its headline; Read more unfolds the rest and Show '
+      'less folds it again', (tester) async {
     await pump(
       tester,
-      open: false,
       due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
-      extra: [
-        configFlagProvider.overrideWith(
-          (ref, flagName) => Stream.value(switch (flagName) {
-            enableAiSummaryTtsFlag || enableCompanionFlag => true,
-            _ => false,
-          }),
-        ),
-        ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
-        dayBriefingControllerProvider(_day).overrideWith(_Written.new),
-      ],
+      extra: [dayBriefingControllerProvider(_day).overrideWith(_Written.new)],
     );
-    final messages = tester.element(find.byType(DayBriefingCard)).messages;
 
-    expect(find.text(messages.dailyOsBriefingTitle), findsOneWidget);
-    expect(find.text(_written.headline), findsNothing);
-    expect(find.byType(AgentAutomationRow), findsNothing);
-    expect(find.byType(CompanionSpeaker), findsNothing);
-    expect(find.byType(SummaryReadAloudButton), findsNothing);
+    expect(find.textContaining(_written.headline), findsOneWidget);
+    expect(find.text(_written.time!), findsNothing);
+    // A briefing cannot tell when it is behind, so Update stays, plain.
+    expect(find.text('Update'), findsOneWidget);
+    expect(find.textContaining('Out of date'), findsNothing);
 
-    await tester.tap(findMaterialTooltip(messages.aiCardReadMore));
-    await tester.pump();
-    expect(find.text(_written.headline), findsOneWidget);
-    expect(find.byType(AgentAutomationRow), findsOneWidget);
-    expect(find.byType(SummaryReadAloudButton), findsOneWidget);
+    await unfold(tester);
+    expect(find.text(_written.time!), findsOneWidget);
+    expect(find.text('Show less'), findsOneWidget);
 
-    await tester.tap(findMaterialTooltip(messages.aiCardShowLess));
-    await tester.pump();
-    expect(find.text(_written.headline), findsNothing);
-    expect(find.byType(AgentAutomationRow), findsNothing);
+    await unfold(tester);
+    expect(find.text(_written.time!), findsNothing);
+    expect(find.text('Read more'), findsOneWidget);
   });
 
   testWidgets('unfolded and written, it stays unfolded with its text mounted '
@@ -517,12 +501,12 @@ void main() {
       tester,
       due: [TestTaskFactory.create(id: 'pods', title: 'Confirm pods')],
     );
-    final messages = tester.element(find.byType(DayBriefingCard)).messages;
-    await tester.tap(find.text(messages.taskAgentUpdateNow));
+    await tester.tap(agentCardStatus);
     await tester.pump();
     await tester.pump();
-    final headline = tester.element(find.text(_written.headline));
-    final row = tester.element(find.byType(AgentAutomationRow));
+    await unfold(tester);
+    final headline = tester.element(find.textContaining(_written.headline));
+    final time = tester.element(find.text(_written.time!));
 
     // The due tasks are read again and do not answer yet.
     holdDue = Completer<void>();
@@ -531,13 +515,19 @@ void main() {
     ).invalidate(dayDueTasksProvider(_day));
     await tester.pump();
 
-    expect(tester.element(find.text(_written.headline)), same(headline));
-    expect(tester.element(find.byType(AgentAutomationRow)), same(row));
+    expect(
+      tester.element(find.textContaining(_written.headline)),
+      same(headline),
+    );
+    expect(tester.element(find.text(_written.time!)), same(time));
 
     holdDue!.complete();
     await tester.pump();
     await tester.pump();
-    expect(tester.element(find.text(_written.headline)), same(headline));
+    expect(
+      tester.element(find.textContaining(_written.headline)),
+      same(headline),
+    );
   });
 
   test('reads the briefing aloud in the order the card shows it', () {

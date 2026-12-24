@@ -93,47 +93,31 @@ RelationshipAgentCardState relationshipAgentCardStateOf({
   return RelationshipAgentCardState.current;
 }
 
-/// The relationship agent's card on the person's page (plan v2 phase 5,
-/// design 2026-09-06 §4): the same AI panel as the task agent's section and
-/// the goal agent's read — [aiCardDecoration] chrome, [TldrHeader] identity
-/// (tapping it opens the agent internals), [TldrBody] for the briefing prose
-/// — with the cadence fact and the health band as pills, and a footer that
-/// says what the agent is doing and offers the one thing to do about it:
-/// *Brief now* before the first briefing, *Update now* once there is one to
-/// update, and *Choose a model* or *Try again* after a failure. An
-/// unenrolled person gets a plain card explaining what *important* turns
-/// on, with the switch as the action.
+/// The relationship agent's card on the person's page (plan v2 phase 5): the
+/// agents' shared card with the briefing prose, the agent's proposals under
+/// it, and what the briefing was read from behind Read more. The pill on its
+/// edge offers the one thing to do about it: writing the first briefing,
+/// updating one that is out of date, or trying again after a failure. An
+/// unenrolled person gets a plain card explaining what *important* turns on,
+/// with the switch as the action.
 ///
-/// The footer carries only the agent's own verbs. Logging a check-in and
-/// calling are the page's verbs, and the sticky action bar holds both on
-/// every viewport — offering them here too put the same two actions on
-/// screen twice, loud in one place and quiet in the other.
-///
-/// The chat entry lives in the page's hero, not here. Automatic updates are
-/// not offered as a switch because the relationship runtime does not read
-/// that flag; the model row opens the same setup sheet as on a task.
+/// Logging a check-in and calling are the page's verbs, and its action bar
+/// holds both on every viewport. The chat entry lives in the page's hero.
+/// Automatic updates are not offered as a switch because the relationship
+/// runtime does not read that flag; the model is named and changed in Agent
+/// details (ADR 0216).
 class RelationshipBriefingCard extends ConsumerStatefulWidget {
   const new({
     required this.relationship,
     required this.checkIns,
     this.lastMeeting,
-    this.folded = false,
     super.key,
   });
 
   final RelationshipEntry relationship;
 
-  /// Starts a calm face — a current briefing, or one being written — as its
-  /// header row alone, opening in place on a tap. The person page asks for
-  /// it on a phone when the user's own notes already lead *Before you talk*:
-  /// the briefing's sentence then said the same thing a second time and kept
-  /// the timeline off the first screen. A face that asks something of the
-  /// reader is never folded.
-  final bool folded;
-
-  /// Newest first. The latest one drives the cadence pill and names the day
-  /// of the "new check-in" that made a briefing out of date; the count feeds
-  /// the empty and running states.
+  /// Newest first. The latest one drives the next look; the count says what a
+  /// briefing is written from.
   final List<CheckInEntry> checkIns;
 
   /// The newest event with the person that happened: contact the cadence
@@ -148,7 +132,6 @@ class RelationshipBriefingCard extends ConsumerStatefulWidget {
 class _RelationshipBriefingCardState
     extends ConsumerState<RelationshipBriefingCard> {
   bool _expanded = false;
-  bool _opened = false;
   bool _requesting = false;
   bool _marking = false;
 
@@ -164,24 +147,14 @@ class _RelationshipBriefingCardState
         widget.relationship.data.checkInCadenceDays,
       );
 
-  /// Re-renders the "as of" meta when its displayed bucket next changes:
-  /// computed only at build, a briefing rendered "just now" would keep that
-  /// label for hours. One wake per visible change, not a per-second tick.
+  /// Re-renders a failed run's age when its displayed bucket next changes:
+  /// computed only at build, "just now" would stand for hours. One wake per
+  /// visible change, not a per-second tick.
   Timer? _ageTick;
 
   /// The timestamp [_ageTick] was armed against, so a rebuild that changes
   /// nothing about the age leaves the running timer alone.
   DateTime? _ageTickFor;
-
-  /// The face last rendered, so a change of face can be told from a rebuild
-  /// of the same one.
-  RelationshipAgentCardState? _shownState;
-
-  /// Whether the current face has just arrived from a running or failed
-  /// one — a briefing finishing, a failure clearing — and should be
-  /// announced. Cleared when
-  /// the age next ticks, so "as of 3 h ago" becoming "4 h ago" stays quiet.
-  bool _arrivedCurrent = false;
 
   String get _agentId => relationshipAgentIdFor(widget.relationship.meta.id);
 
@@ -191,7 +164,7 @@ class _RelationshipBriefingCardState
     super.dispose();
   }
 
-  /// Arms one timer for the instant the "as of" line would read differently.
+  /// Arms one timer for the instant the age would read differently.
   ///
   /// Armed from `build`, which this card runs on any of six watched providers
   /// — an agent tick, a token-usage update, an identity arriving. Re-arming
@@ -209,7 +182,7 @@ class _RelationshipBriefingCardState
     _ageTick = Timer(untilNextAgeBucket(clock.now().difference(writtenAt)), () {
       _ageTick = null;
       _ageTickFor = null;
-      if (mounted) setState(() => _arrivedCurrent = false);
+      if (mounted) setState(() {});
     });
   }
 
@@ -236,9 +209,8 @@ class _RelationshipBriefingCardState
     final messages = context.messages;
     final logger = ref.read(domainLoggerProvider);
     setState(() => _requesting = true);
-    // No confirmation and no toast: the card's model row already names the
-    // model and provider before anything is sent (ADR 0061), and the
-    // running face's spinner is the acknowledgement.
+    // No confirmation and no toast: the edge's Thinking… is the
+    // acknowledgement.
     try {
       await ref
           .read(relationshipAgentServiceProvider)
@@ -344,16 +316,6 @@ class _RelationshipBriefingCardState
       report: report,
       state: state,
     );
-    if (cardState != _shownState) {
-      // Only from a wake's own faces: the providers' first load passes
-      // through noBriefing, and that is a card appearing, not news.
-      _arrivedCurrent =
-          cardState == RelationshipAgentCardState.current &&
-          (_shownState == RelationshipAgentCardState.running ||
-              _shownState == RelationshipAgentCardState.failed);
-      _shownState = cardState;
-    }
-
     if (cardState == RelationshipAgentCardState.notEnrolled) {
       return _NotEnrolledCard(
         item: item,
@@ -367,13 +329,9 @@ class _RelationshipBriefingCardState
     final health = report == null
         ? null
         : relationshipHealthMetricsFromReport(report);
-    // The status line ages from whichever timestamp it is showing: the
-    // briefing's on the reading faces, the last wake's on the failed face —
-    // armed from the other one, "just now" would outlive its minute.
-    final aged = switch (cardState) {
-      RelationshipAgentCardState.failed => state?.lastWakeFailedAt,
-      _ => report?.createdAt,
-    };
+    final aged = cardState == RelationshipAgentCardState.failed
+        ? state?.lastWakeFailedAt
+        : null;
     if (aged != null) {
       _armAgeTick(aged);
     } else {
@@ -393,26 +351,20 @@ class _RelationshipBriefingCardState
         identityData.presentation == TaskAgentIdentityPresentation.broken;
     final identity = ref.watch(agentIdentityProvider(agentId)).value;
     // The relationship agent is NAMED after the person it watches, and this
-    // card sits under a hero already carrying that name — so the internals
-    // panel gets the name, and the header's subtitle line says what the
-    // agent is doing instead.
+    // card sits under a hero already carrying that name — so only the
+    // internals panel gets the name.
     final agentName = identity is AgentIdentityEntity
         ? identity.displayName.trim()
         : null;
     return _AgentCard(
       state: cardState,
-      announceArrival: _arrivedCurrent,
       item: item,
-      checkInCount: widget.checkIns.length,
       checkIns: widget.checkIns,
       report: report,
       agentState: state,
       health: health,
-      identityData: identityData,
       modelMissing: modelMissing,
       expanded: _expanded,
-      folded: widget.folded && !_opened,
-      onOpen: () => setState(() => _opened = true),
       onToggleExpanded: () => setState(() => _expanded = !_expanded),
       onOpenInternals: () => _openInternals(agentName),
       onBrief: _requesting ? null : _briefMe,
@@ -426,8 +378,7 @@ class _RelationshipBriefingCardState
 }
 
 /// The plain card for a person without an agent (design 2026-09-13, option
-/// 3f): the same skeleton as the agent's card — badge, title, one status
-/// line, body, footer — in the section card's own tint rather than the AI
+/// 3f): badge, title, one status line and body in the section card's own tint rather than the AI
 /// chrome, because nothing here is the agent's. The switch is the action;
 /// the meta line says the one thing that matters about AI until then.
 class _NotEnrolledCard extends StatelessWidget {
@@ -465,11 +416,10 @@ class _NotEnrolledCard extends StatelessWidget {
         children: [
           // Named for what it turns on. The header pill already says *No
           // reminders*; a status line here said it a second time.
-          _BriefingHeader(
+          PlainCardHeader(
             icon: LottiIcons.notification,
-            plain: true,
             title: messages.relationshipRemindersOfferTitle,
-            status: paused
+            subtitle: paused
                 ? _StatusLine(
                     tiers: [relationshipStatusLabel(context, data.status)],
                     color: tokens.colors.text.lowEmphasis,
@@ -567,43 +517,51 @@ class _NotEnrolledCard extends StatelessWidget {
   }
 }
 
-/// The card's header: the badge, *Briefing*, the status line, and the
-/// optional pill on the trailing rail. The shared [TldrHeader] underneath,
-/// so the badge tier and the tap-to-internals target stay the agent
-/// cards' own.
-class _BriefingHeader extends StatelessWidget {
-  const new({
-    this.status,
-    this.title,
-    this.trailing,
-    this.onTap,
-    this.icon,
-    this.plain = false,
-  });
+/// What an opened briefing says about itself: the band it read, the sentence
+/// behind it, and what it was written from.
+class _BriefingAbout extends StatelessWidget {
+  const new({required this.health, required this.checkInCount});
 
-  /// What the agent is doing; none on the offer, whose body says it.
-  final _StatusLine? status;
-
-  /// The card's title; *Briefing* unless the face is about something else.
-  final String? title;
-  final Widget? trailing;
-  final VoidCallback? onTap;
-  final IconData? icon;
-
-  /// The unenrolled card: no internals to open, and the neutral badge.
-  final bool plain;
+  final RelationshipHealthMetrics? health;
+  final int checkInCount;
 
   @override
   Widget build(BuildContext context) {
-    final messages = context.messages;
-    return TldrHeader(
-      title: title ?? messages.relationshipBriefingTitle,
-      agentName: null,
-      subtitle: status,
-      plain: plain,
-      trailing: trailing,
-      icon: icon,
-      onAgentTap: plain ? null : onTap,
+    final tokens = context.designTokens;
+    final ai = tokens.colors.aiCard;
+    final health = this.health;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: tokens.spacing.step1,
+      children: [
+        if (health != null) ...[
+          // The band as a colour as well as a word.
+          _StatusLine(
+            leading: SizedBox.square(
+              dimension: IconSizes.s,
+              child: Center(
+                child: DesignSystemBadge.dot(
+                  key: const ValueKey('relationship-agent-band-dot'),
+                  tone: relationshipHealthBandTone(health.band),
+                  excludeFromSemantics: true,
+                ),
+              ),
+            ),
+            tiers: [relationshipHealthBandLabel(context, health.band)],
+            color: ai.bodyText,
+          ),
+          _BandRationale(text: health.rationale, color: ai.metaText),
+        ],
+        Text(
+          context.messages.relationshipAgentSources(checkInCount),
+          key: const ValueKey('relationship-agent-meta'),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: tokens.typography.styles.others.caption.copyWith(
+            color: ai.metaText,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -621,15 +579,12 @@ class _BandRationale extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    return Padding(
-      padding: EdgeInsets.only(top: tokens.spacing.step4),
-      child: Text(
-        text,
-        key: const ValueKey('relationship-agent-band-rationale'),
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
-        style: tokens.typography.styles.others.caption.copyWith(color: color),
-      ),
+    return Text(
+      text,
+      key: const ValueKey('relationship-agent-band-rationale'),
+      maxLines: 3,
+      overflow: TextOverflow.ellipsis,
+      style: tokens.typography.styles.others.caption.copyWith(color: color),
     );
   }
 }

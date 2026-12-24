@@ -304,18 +304,17 @@ stateDiagram-v2
 `DayBriefingCard` (`ui/widgets/day_briefing_card.dart`) is the last thing on
 the Agenda: the planner's model says where the day stands and what remains,
 on request only — a morning briefing before any time is recorded, an update
-report after. It is the long read of the page, so it opens **folded** to its
-header (title, "Planner", a chevron whose tooltip is *Read more* / *Show
-less*); the text, the play control, the companion and the model row appear
-only once unfolded. The fold is the card's own state: it stays as the user
-left it through reloads and is folded again on the next visit.
+report after. It is [`AgentCardShell`](../agents/ui-surfaces.md#the-shared-card)
+and opens on the headline; the time, what got done and what remains are behind
+*Read more*. The opened state is the card's own: it stays as the user left it
+through reloads and is folded again on the next visit.
 
-- **Asked, never unasked.** The card's footer is `AgentAutomationRow.compact`:
-  *Update now* writes, and the leading model row
-  (`TaskAgentIdentityRegion`, `alwaysNameProvider`) names the planner
-  profile's thinking model and provider before the tap (ADR 0061); its tap
-  opens Daily OS settings. The briefing has no model or provider of its own:
-  it runs as the planner's profile does. A day with nothing due, planned,
+- **Asked, never unasked.** *Update* on the card's edge writes, and it stays
+  under a current briefing (`alwaysOffersUpdate`), because the card cannot tell
+  when the day has moved on. The briefing has no model or provider of its own:
+  it runs as the planner's profile does, which *Agent details* in the menu
+  names and changes (ADR 0216). Without a model the card says so before the
+  first tap. A day with nothing due, planned,
   recorded or aimed at says so and offers no tap; a briefing already written
   stays shown, and the controller checks the gathered facts again, so a day
   emptied since the tap sends nothing either. The tap also waits for the
@@ -346,11 +345,9 @@ left it through reloads and is folded again on the next visit.
   keep-alive family per day: the briefing stays through reloads and day
   switches, and a failed write keeps it and says why in the provider's words.
   It is not stored: a restart, or another device, starts unwritten.
-- **The companion briefs it.** With `enable_companion` on she stands beside it
-  at `ControlSizes.companionCard` on a wide card, or as a bust in its header
-  on a narrow one (`CompanionReportScaffold`), dressed as the header's bust
-  is for the day. With read-aloud on she speaks it through the planner's
-  voice, as `day-briefing-report:<yyyy-MM-dd>`.
+- **The companion briefs it.** She stands on the card's border as on every
+  agent card, dressed as the header's bust is for the day, and speaks it
+  through the planner's voice, as `day-briefing-report:<yyyy-MM-dd>`.
 
 ## Tracked time
 

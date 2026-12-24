@@ -121,6 +121,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agentBinaryChoiceYes => 'Yes';
 
   @override
+  String agentCardListenMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get agentCardSkipNextUpdate => 'Skip next update';
+
+  @override
+  String agentCardSummaryAge(String age) {
+    return 'Summary updated $age';
+  }
+
+  @override
+  String get agentCardUpdate => 'Update';
+
+  @override
   String get agentCategoryRatingsScaleMax => 'Fix first';
 
   @override
@@ -9121,6 +9137,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalFormYourMeasurables => 'Your measurables';
 
   @override
+  String get goalHabitAdd => 'Add a habit';
+
+  @override
   String get goalHabitCheckOffAction => 'Mark done';
 
   @override
@@ -9129,9 +9148,72 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get goalHabitChecksOff => 'Checked off by';
+
+  @override
+  String get goalHabitDays => 'Days already done';
+
+  @override
+  String goalHabitDaysDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days already done',
+      one: '1 day already done',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalHabitDaysEarlier => 'Show earlier days';
+
+  @override
+  String get goalHabitDaysHelp =>
+      'Tap a day to add it or take it out. Days you already recorded stay as they are.';
+
+  @override
+  String goalHabitDaysSaid(String words) {
+    return 'Worked out from “$words”. Please check.';
+  }
+
+  @override
   String goalHabitDoneProposalSummary(String title, String day) {
     return 'Mark done: $title, $day';
   }
+
+  @override
+  String get goalHabitEveryDay => 'Every day';
+
+  @override
+  String get goalHabitExisting => 'Already in your habits';
+
+  @override
+  String get goalHabitMakeNew => 'Make a new habit';
+
+  @override
+  String goalHabitMatchDone(int count) {
+    return 'Done on $count of the last 28 days';
+  }
+
+  @override
+  String goalHabitMayBe(String name) {
+    return 'You may already have it: $name';
+  }
+
+  @override
+  String get goalHabitMayExist => 'You may already have this one';
+
+  @override
+  String get goalHabitName => 'What you do';
+
+  @override
+  String get goalHabitPickSignals => 'Choose measurements';
+
+  @override
+  String get goalHabitReview => 'Check and change';
+
+  @override
+  String get goalHabitTitle => 'Habit';
 
   @override
   String get goalHealthTrendDown => 'Trending down';
@@ -9571,6 +9653,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get goalSetupAlsoRemember => 'I will also remember';
+
+  @override
   String goalSetupAtLeast(String measure, String target) {
     return '$measure: at least $target';
   }
@@ -9607,11 +9692,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'I could not put it together just now. Your answers are still here.';
 
   @override
+  String get goalSetupFinish => 'That\'s all';
+
+  @override
+  String get goalSetupHabits => 'What you will do';
+
+  @override
   String get goalSetupHeardRight =>
       'Did I hear you right? Change the words if not, then send.';
 
   @override
   String get goalSetupLessOften => 'Less often';
+
+  @override
+  String get goalSetupMakeHabit => 'Make it a habit';
+
+  @override
+  String get goalSetupMeasurablesHelp =>
+      'Only the ones you pick are sent, by name and unit. Your recorded values stay here.';
 
   @override
   String get goalSetupMedicineCaution =>
@@ -9622,6 +9720,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalSetupMySuggestion => 'My suggestion';
+
+  @override
+  String get goalSetupNextThinking => 'Let me think what to ask next.';
 
   @override
   String get goalSetupNoModel =>
@@ -9660,6 +9761,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalSetupSaveFailed => 'That did not work. Nothing is lost.';
+
+  @override
+  String get goalSetupShowMeasurables => 'Show the coach my measurements';
 
   @override
   String get goalSetupSkip => 'Skip this question';
@@ -12235,6 +12339,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mediaShowInFinderAction => 'Show in Finder';
 
   @override
+  String get medicationChoose => 'Choose in Apple Health';
+
+  @override
+  String get medicationDose => 'Usual dose a day';
+
+  @override
+  String get medicationFailed =>
+      'The medicines could not be read. Please try again.';
+
+  @override
+  String get medicationHelp =>
+      'Pick the medicines this habit is about and set your usual dose. The habit is checked off once each of them was taken that day.';
+
+  @override
+  String get medicationNone =>
+      'Lotti sees no medicines yet. Choose in Apple Health which ones it may read.';
+
+  @override
+  String get medicationTitle => 'Medicines from Apple Health';
+
+  @override
   String get modalityAudioDescription => 'Audio processing capabilities';
 
   @override
@@ -13094,11 +13219,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String projectBriefBlockedMore(int count) {
     return '+$count more';
-  }
-
-  @override
-  String projectBriefUpdated(String age) {
-    return 'updated $age';
   }
 
   @override
@@ -14434,17 +14554,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String relationshipAgentAsOfBand(String age, String band) {
-    return '$band · as of $age';
-  }
-
-  @override
   String get relationshipAgentFailedBody =>
       'The provider returned an error before the briefing was written. Your check-ins are unchanged.';
 
   @override
   String get relationshipAgentFailedNoModel =>
-      'No model is set up for briefings. Choose one in the model row below, or add one in AI Settings.';
+      'No model is set up for briefings. Choose one, or add one in AI Settings.';
 
   @override
   String get relationshipAgentFailedPlain => 'Last run failed';
@@ -14471,15 +14586,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String relationshipAgentNotEnrolledBody(String name) {
     return 'Turn on reminders for $name to get a reminder when it has been a while, a briefing and a chat.';
   }
-
-  @override
-  String relationshipAgentOutOfDateNewCheckIn(String day) {
-    return 'Out of date · new check-in $day';
-  }
-
-  @override
-  String get relationshipAgentOutOfDateNewCheckInShort =>
-      'Out of date · new check-in';
 
   @override
   String get relationshipAgentPausedBody =>
@@ -14520,17 +14626,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relationshipBirthdayLabel => 'Birthday';
-
-  @override
-  String relationshipBriefingAge(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '$days days old',
-      one: '1 day old',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get relationshipBriefingRequestFailed =>
@@ -18254,11 +18349,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskAgentUpdateNow => 'Update now';
 
   @override
-  String taskAgentUpdateNowCountdown(String countdown) {
-    return 'Update now · $countdown';
-  }
-
-  @override
   String get taskAgentUpdatesOnChange => 'Updates on changes';
 
   @override
@@ -19609,6 +19699,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewMenuZoomReset => 'Actual Size';
 
   @override
+  String get voiceAutoSend => 'Send when I finish speaking';
+
+  @override
   String get voiceNoteInboxDismiss => 'Keep as note';
 
   @override
@@ -19649,118 +19742,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'The year in space needs 3D graphics, which did not start on this device.';
-
-  @override
-  String get goalHabitAdd => 'Add a habit';
-
-  @override
-  String get goalHabitChecksOff => 'Checked off by';
-
-  @override
-  String get goalHabitDays => 'Days already done';
-
-  @override
-  String goalHabitDaysDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days already done',
-      one: '1 day already done',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get goalHabitDaysEarlier => 'Show earlier days';
-
-  @override
-  String get goalHabitDaysHelp =>
-      'Tap a day to add it or take it out. Days you already recorded stay as they are.';
-
-  @override
-  String goalHabitDaysSaid(String words) {
-    return 'Worked out from “$words”. Please check.';
-  }
-
-  @override
-  String get goalHabitEveryDay => 'Every day';
-
-  @override
-  String get goalHabitExisting => 'Already in your habits';
-
-  @override
-  String get goalHabitMakeNew => 'Make a new habit';
-
-  @override
-  String goalHabitMatchDone(int count) {
-    return 'Done on $count of the last 28 days';
-  }
-
-  @override
-  String goalHabitMayBe(String name) {
-    return 'You may already have it: $name';
-  }
-
-  @override
-  String get goalHabitMayExist => 'You may already have this one';
-
-  @override
-  String get goalHabitName => 'What you do';
-
-  @override
-  String get goalHabitPickSignals => 'Choose measurements';
-
-  @override
-  String get goalHabitReview => 'Check and change';
-
-  @override
-  String get goalHabitTitle => 'Habit';
-
-  @override
-  String get goalSetupAlsoRemember => 'I will also remember';
-
-  @override
-  String get goalSetupFinish => 'That\'s all';
-
-  @override
-  String get goalSetupHabits => 'What you will do';
-
-  @override
-  String get goalSetupMakeHabit => 'Make it a habit';
-
-  @override
-  String get goalSetupMeasurablesHelp =>
-      'Only the ones you pick are sent, by name and unit. Your recorded values stay here.';
-
-  @override
-  String get goalSetupNextThinking => 'Let me think what to ask next.';
-
-  @override
-  String get goalSetupShowMeasurables => 'Show the coach my measurements';
-
-  @override
-  String get medicationChoose => 'Choose in Apple Health';
-
-  @override
-  String get medicationDose => 'Usual dose a day';
-
-  @override
-  String get medicationFailed =>
-      'The medicines could not be read. Please try again.';
-
-  @override
-  String get medicationHelp =>
-      'Pick the medicines this habit is about and set your usual dose. The habit is checked off once each of them was taken that day.';
-
-  @override
-  String get medicationNone =>
-      'Lotti sees no medicines yet. Choose in Apple Health which ones it may read.';
-
-  @override
-  String get medicationTitle => 'Medicines from Apple Health';
-
-  @override
-  String get voiceAutoSend => 'Send when I finish speaking';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).

@@ -200,6 +200,9 @@ abstract final class LottiIcons {
   /// Advance to the next screen or step.
   static const IconData forward = LucideIcons.arrowRight;
 
+  /// Skip the one that comes next, such as a scheduled update.
+  static const IconData skipNext = LucideIcons.skipForward;
+
   /// Step back within a set — a previous day, a previous page.
   static const IconData chevronLeft = LucideIcons.chevronLeft;
 

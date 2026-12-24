@@ -186,8 +186,8 @@ class _AgendaViewState extends State<AgendaView> {
                 // Where the day's time went, a total per task; the Activity
                 // tab keeps the session-by-session list.
                 DayTaskTotalsCard(blocks: widget.actualBlocks),
-                // The planner's written word on the day, when asked: last
-                // and folded, the long form of what the page already shows.
+                // The planner's written word on the day, when asked: last,
+                // the long form of what the page already shows.
                 Padding(
                   padding: EdgeInsets.only(top: tokens.spacing.sectionGap),
                   child: DayBriefingCard(draft: draft),

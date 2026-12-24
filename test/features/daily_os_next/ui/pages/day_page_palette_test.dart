@@ -114,6 +114,8 @@ Set<int> _allowedTokens(DsTokens tokens) {
       c.aiCard.borderSoft,
       c.aiCard.accent,
       c.aiCard.accentSoft,
+      c.aiCard.edge,
+      c.aiCard.edgeHalo,
       c.alert.success.defaultColor,
       c.alert.success.ink,
       c.alert.error.defaultColor,

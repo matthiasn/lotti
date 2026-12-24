@@ -27,15 +27,12 @@ import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
-import 'package:lotti/features/agents/ui/agent_automation_row.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
-import 'package:lotti/features/agents/ui/ai_summary_card/companion_report_layout.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_part.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposals_section_part.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
-import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
 import 'package:lotti/features/agents/wake/wake_orchestrator.dart'
     show WakeRunCompletion;
 import 'package:lotti/features/agents/workflow/wake_result.dart';
@@ -47,7 +44,6 @@ import 'package:lotti/features/companion/animation/mouth_track.dart';
 import 'package:lotti/features/companion/rig/companion_painter.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
-import 'package:lotti/features/companion/ui/companion_view.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
@@ -117,6 +113,7 @@ import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../test_utils/material_ui_finders.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../agents/agent_card_test_utils.dart';
 import '../../../agents/test_data/change_set_factories.dart';
 import '../../../ai_consumption/test_utils.dart';
 import '../../../habits/test_utils.dart';
@@ -243,12 +240,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // App bar + detail header + the read card's persona subtitle.
-    expect(find.text('Move more'), findsNWidgets(3));
+    // App bar + detail header.
+    expect(find.text('Move more'), findsNWidgets(2));
     // The SAME four-pill vocabulary as the unified Goals list: runtime
     // atRisk reads "At risk" here exactly as it does on the list row — and
     // the detail surface never displays a percentage.
-    expect(find.text('At risk'), findsOneWidget);
+    expect(find.text('At risk'), findsNWidgets(2));
     expect(find.text('Trending up'), findsOneWidget);
     expect(find.byIcon(LottiIcons.trendingUp), findsOneWidget);
     expect(find.textContaining('% of target'), findsNothing);
@@ -268,31 +265,24 @@ void main() {
     );
     // The narrative hero card wears the task agent section's shared panel
     // (same title, same chrome) with the one-line fallback.
-    expect(find.text('Your coach'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('goal-agent-read-card')),
+      findsOneWidget,
+    );
     expect(
       find.text('Two short days this week.'),
       findsOneWidget,
     );
     expect(find.text('Interactions'), findsNothing);
-    expect(
-      find.byKey(const ValueKey('agentAutomationRowCompact')),
-      findsOneWidget,
-    );
     expect(find.text('Automatic updates'), findsNothing);
-
-    // The reload affordances ride the read card itself, exactly like the
-    // task agent section — no expander in between.
     expect(find.text('About this agent'), findsNothing);
-    await tester.ensureVisible(
-      find.widgetWithText(DesignSystemButton, 'Update now'),
-    );
-    final refreshButton = tester.widget<DesignSystemButton>(
-      find.widgetWithText(DesignSystemButton, 'Update now'),
-    );
-    expect(refreshButton.leadingIcon, LottiIcons.refresh);
-    expect(refreshButton.isLoading, isFalse);
-    expect(refreshButton.onPressed, isNotNull);
-    await tester.tap(find.widgetWithText(DesignSystemButton, 'Update now'));
+
+    // The read's own menu updates it.
+    final update = find.byKey(const ValueKey('goal-agent-read-card'));
+    await tester.ensureVisible(update);
+    await openAgentCardMenu(tester);
+    await tester.tap(agentCardMenuRow('update'));
+    await tester.pumpAndSettle();
     verify(
       () => completionService.requestReportRefresh('goal-1'),
     ).called(1);
@@ -302,7 +292,7 @@ void main() {
       tester.widget(find.byKey(const ValueKey('goal-menu'))),
       isA<AgentSurfaceMenuButton>(),
     );
-    await tester.tap(find.byIcon(LottiIcons.moreVertical));
+    await tester.tap(find.byKey(const ValueKey('goal-menu-trigger')));
     await tester.pumpAndSettle();
     expect(find.text('Automatic updates'), findsOneWidget);
     // Over a dimmed page, not floating on an undimmed one.
@@ -908,8 +898,8 @@ void main() {
       expect(failureLine, findsNothing);
     });
 
-    testWidgets('the freshness word follows the report refresh, not the '
-        'agent-wide running flag — a chat reply must not read Out of date', (
+    testWidgets('a run says the coach is thinking, a chat reply too, and never '
+        'that the read is out of date', (
       tester,
     ) async {
       final running = StreamController<bool>.broadcast();
@@ -962,36 +952,31 @@ void main() {
       );
       await tester.pumpAndSettle();
       final thinking = find.descendant(
-        of: find.byKey(const ValueKey('taskAgentWakeButton')),
+        of: agentCardStatus,
         matching: find.text('Thinking…'),
       );
-      expect(find.text('Up to date'), findsOneWidget);
 
       // An UNRELATED wake — a chat reply, a Phase A subscription tick —
-      // holds the agent lock. The trigger is rightly busy, but the read on
-      // screen is not being replaced, so it must not be declared out of
-      // date. Bounded pumps: the trigger's progress affordance animates.
+      // holds the agent lock: the read cannot be updated meanwhile, but it is
+      // not being replaced either, so it must not be declared out of date.
+      // Bounded pumps: the pill's spinner animates.
       running.add(true);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(thinking, findsOneWidget);
-      expect(find.text('Up to date'), findsOneWidget);
-      expect(find.text('Out of date'), findsNothing);
+      expect(find.textContaining('Out of date'), findsNothing);
 
-      // A report refresh: now the read IS being replaced.
+      // A report refresh, whether or not the lock is reported beside it.
+      running.add(false);
       refreshRunning.add(true);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(thinking, findsOneWidget);
-      expect(find.text('Out of date'), findsOneWidget);
-      expect(find.text('Up to date'), findsNothing);
 
       // It lands with nothing stale: fresh again, and only now.
-      running.add(false);
       refreshRunning.add(false);
       await tester.pumpAndSettle();
-      expect(thinking, findsNothing);
-      expect(find.text('Up to date'), findsOneWidget);
+      expect(agentCardStatus, findsNothing);
     });
 
     testWidgets('a timed-out run that publishes LATE clears its own timeout '
@@ -1042,7 +1027,7 @@ void main() {
         ) as GoalSpecVersionEntity,
       );
       await tester.pumpAndSettle();
-      expect(find.text('Late but landed.'), findsOneWidget);
+      expect(find.textContaining('Late but landed.'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('goal-agent-update-failed')),
         findsNothing,
@@ -1344,15 +1329,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Seven for seven. Keep coasting.'), findsOneWidget);
-    // ONCE, in the automation band, beside the action that resolves it.
-    // The header rail says only how old the read is; printing the warning
-    // in both places made one state look like two problems.
-    expect(find.text('Out of date'), findsOneWidget);
+    expect(find.text('Out of date · Update'), findsOneWidget);
     expect(find.textContaining('No report yet'), findsNothing);
-    // The shared AI panel chrome: same header widget as the task agent
-    // section. The cost pill is not on the card — it lives in Agent
-    // internals with the rest of the agent's bookkeeping.
-    expect(find.byType(TldrHeader), findsOneWidget);
+    // The cost pill is not on the card — it lives in Agent internals with
+    // the rest of the agent's bookkeeping.
     expect(find.byType(ConsumptionSummaryPill), findsNothing);
   });
 
@@ -1519,7 +1499,7 @@ void main() {
     );
     expect(find.text('Update to see this goal in full'), findsOneWidget);
 
-    await tester.tap(find.byIcon(LottiIcons.moreVertical));
+    await tester.tap(find.byKey(const ValueKey('goal-menu-trigger')));
     await tester.pumpAndSettle();
     // Editing rebuilds the criteria from what this build decoded, which for
     // the unknown leaf is its id alone.
@@ -1643,27 +1623,28 @@ void main() {
     // The header sits directly above a report that assesses the goal, so it
     // must not also claim there is not enough data to have written one.
     expect(find.text('Not enough data'), findsNothing);
-    expect(find.text('Two days in.'), findsOneWidget);
+    expect(find.textContaining('Two days in.'), findsOneWidget);
 
     // No sections persisted — a report written before they existed — so the
     // composed flat text remains the fallback rendering.
-    await tester.tap(find.text('Show more'));
+    await tester.tap(find.text('Read more'));
     await tester.pumpAndSettle();
     expect(
       find.textContaining('The rolling window is still filling up.'),
       findsOneWidget,
     );
     expect(find.text('Where things stand'), findsNothing);
-    // No verdict, no status band: the read card stands with its outline
-    // alone, as the goal's card in the list stands without an edge.
+    // No verdict, no pill on the card's edge.
     expect(
-      find.byKey(const ValueKey('goal-agent-read-status-band')),
+      find.byKey(const ValueKey('goal-agent-read-status')),
       findsNothing,
     );
   });
 
-  testWidgets('a stale goal report uses the shared countdown, skip, toggle, '
-      'and manual refresh controls', (tester) async {
+  testWidgets('a stale goal report updates from its edge and skips its '
+      'scheduled update from the menu; the switch is in the page menu', (
+    tester,
+  ) async {
     tester.view
       ..physicalSize = const Size(1200, 900)
       ..devicePixelRatio = 1;
@@ -1695,7 +1676,8 @@ void main() {
     ).thenAnswer((_) async {});
     when(() => goalService.skipPendingReportRefresh('goal-1')).thenReturn(null);
 
-    await withClock(Clock.fixed(now), () async {
+    var fakeNow = now;
+    await withClock(Clock(() => fakeNow), () async {
       await tester.pumpWidget(
         makeTestableWidgetNoScroll(
           const GoalAgentDetailPage(agentId: 'goal-1'),
@@ -1743,25 +1725,23 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // The read card self-demotes — its header slot carries the
-      // out-of-date notice — and the automation row on the same card
-      // echoes the verdict, exactly like the task agent section.
-      expect(find.text('Out of date'), findsOneWidget);
-      expect(find.textContaining('1:30'), findsOneWidget);
-      expect(find.text('Skip once'), findsOneWidget);
-      expect(find.text('Automatic updates'), findsOneWidget);
-
-      await tester.tap(find.text('Update now'));
+      expect(find.text('Out of date · Update'), findsOneWidget);
+      await tester.tap(agentCardStatus);
       verify(
         () => completionService.requestReportRefresh('goal-1'),
       ).called(1);
 
-      await tester.tap(find.text('Skip once'));
-      await tester.pump();
+      await openAgentCardMenu(tester);
+      expect(find.text('in 1:30'), findsOneWidget);
+      await tester.tap(agentCardMenuRow('skip'));
+      await tester.pumpAndSettle();
       verify(() => goalService.skipPendingReportRefresh('goal-1')).called(1);
-      expect(find.textContaining('1:30'), findsNothing);
+      await openAgentCardMenu(tester);
+      expect(agentCardMenuRow('skip'), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
 
-      // A later evidence change can schedule fresh work after Skip once. The
+      // A later evidence change can schedule fresh work after a skip. The
       // local cancellation must not hide that new persisted deadline.
       agentState = agentState.copyWith(
         nextWakeAt: now.add(const Duration(minutes: 2)),
@@ -1772,25 +1752,20 @@ void main() {
       ).invalidate(agentStateProvider('goal-1'));
       await tester.pump();
       await tester.pump();
-      expect(find.textContaining('2:00'), findsOneWidget);
+      await openAgentCardMenu(tester);
+      expect(find.text('in 2:00'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
 
-      // Countdown expiry must re-read persisted state so the row can leave
-      // its scheduled state once the wake runner clears nextWakeAt.
+      // The deadline passing must re-read persisted state, so the card can
+      // leave its scheduled state once the wake runner clears nextWakeAt.
       final readsBeforeExpiry = stateReads;
-      // Non-null on the full band: only the compact strip, which renders no
-      // countdown, leaves the callback out.
-      tester
-          .widget<AgentAutomationRow>(find.byType(AgentAutomationRow))
-          .onCountdownExpired!();
+      fakeNow = now.add(const Duration(minutes: 2, seconds: 1));
+      await tester.pump(const Duration(minutes: 2, seconds: 1));
       await tester.pump();
       expect(stateReads, greaterThan(readsBeforeExpiry));
 
-      await tester.tap(
-        find.byKey(const Key('taskAgentAutomaticUpdatesCheckbox')),
-      );
-      await tester.pump();
-
-      await tester.tap(find.byIcon(LottiIcons.moreVertical));
+      await tester.tap(find.byKey(const ValueKey('goal-menu-trigger')));
       await tester.pumpAndSettle();
       await tester.tap(
         find.text('Automatic updates').last,
@@ -1802,7 +1777,7 @@ void main() {
           agentId: 'goal-1',
           enabled: false,
         ),
-      ).called(2);
+      ).called(1);
 
       when(
         () => goalService.updateAutomaticUpdates(
@@ -1810,7 +1785,7 @@ void main() {
           enabled: false,
         ),
       ).thenThrow(StateError('write failed'));
-      await tester.tap(find.byIcon(LottiIcons.moreVertical));
+      await tester.tap(find.byKey(const ValueKey('goal-menu-trigger')));
       await tester.pumpAndSettle();
       await tester.tap(
         find.text('Automatic updates').last,
@@ -2078,7 +2053,7 @@ void main() {
     expect(find.byType(NudgeBannerExposureTracker), findsNWidgets(3));
     expect(find.textContaining('Three walks'), findsOneWidget);
     expect(find.textContaining('Delayed historical report'), findsNothing);
-    expect(find.text('Show more'), findsOneWidget);
+    expect(find.text('Read more'), findsOneWidget);
     expect(find.textContaining('The current routine needs'), findsNothing);
     // ...but the action is already on screen, unexpanded, under the
     // heading that names it: the briefing leads with what comes next.
@@ -2097,7 +2072,7 @@ void main() {
       lessThan(tester.getTopLeft(find.textContaining('Three walks')).dy),
     );
     // Collapsed, the card is a glance: only the first thing that comes
-    // next, and what the coach made of the check-ins waits behind Show more.
+    // next, and what the coach made of the check-ins waits behind Read more.
     expect(find.textContaining('Stretch after.'), findsNothing);
     final reflectionHeading = find.byKey(
       const ValueKey('goal-report-reflection-heading'),
@@ -2107,7 +2082,7 @@ void main() {
     expect(reflection, findsNothing);
     final rulesCollapsed = find.byType(DesignSystemDivider).evaluate().length;
     expect(rulesCollapsed, greaterThanOrEqualTo(1));
-    await tester.tap(find.text('Show more'));
+    await tester.tap(find.text('Read more'));
     await tester.pumpAndSettle();
     // Nothing the coach wrote is dropped: the other actions carry on the
     // list, then what the user said, answered, under its own heading.
@@ -2156,7 +2131,7 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Where things stand')).dy),
     );
     // The first action sits with the summary in the COLLAPSED card, because
-    // an action reachable only behind "Show more" is one most readers never
+    // an action reachable only behind "Read more" is one most readers never
     // see. Expanding adds no second "What's next" heading of its own.
     expect(find.text("What's next"), findsOneWidget);
     // Nor is the reflection repeated among the expanded sections.
@@ -2170,7 +2145,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Where things stand'), findsNothing);
     expect(reflectionHeading, findsNothing);
-    expect(find.text('Show more'), findsOneWidget);
+    expect(find.text('Read more'), findsOneWidget);
     // The flat composed text is the fallback, not the rendering.
     expect(find.textContaining('The current routine needs'), findsNothing);
     expect(find.text('The stairs filed a complaint.'), findsOneWidget);
@@ -2201,7 +2176,7 @@ void main() {
     expect(find.text('Third day on the couch.'), findsOneWidget);
   });
 
-  testWidgets('the read card offers Show more alone, with no hover fill and '
+  testWidgets('the read card offers Read more alone, with no hover fill and '
       'no caption restating the automatic-updates switch', (tester) async {
     final report = AgentDomainEntity.agentReport(
       id: 'report-goal-1',
@@ -2268,39 +2243,24 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Show more is the summary's only action now. "Ask why" was a third
+    // Read more is the summary's only action now. "Ask why" was a third
     // doorway into a conversation the header already offers twice — a mic
     // for a check-in and a chat button — and it was the least discoverable
     // of the three, set in the middle of a paragraph.
-    final showMore = find.text('Show more');
+    final showMore = find.text('Read more');
     expect(showMore, findsOneWidget);
     expect(find.byKey(const ValueKey('goal-detail-ask-why')), findsNothing);
     expect(find.text('Ask why'), findsNothing);
 
-    // No hover fill: a pill fading in mid-paragraph reads as a phantom
-    // button.
-    expect(
-      tester
-          .widget<DesignSystemButton>(
-            find.ancestor(
-              of: showMore,
-              matching: find.byType(DesignSystemButton),
-            ),
-          )
-          .suppressHoverFill,
-      isTrue,
-    );
-
     // "Updates on changes" only restates the switch that governs it.
     expect(find.text('Updates on changes'), findsNothing);
-    expect(find.text('Up to date'), findsOneWidget);
-    expect(find.text('Update now'), findsOneWidget);
+    expect(agentCardStatus, findsNothing);
 
     // The summary reads at the size of the check-ins in the timeline, not
     // a step larger than every other AI card.
     final summary = tester.widget<AgentMarkdownView>(
       find.byWidgetPredicate(
-        (w) => w is AgentMarkdownView && w.text == report.tldr,
+        (w) => w is AgentMarkdownView && w.text.startsWith(report.tldr!),
       ),
     );
     expect(
@@ -2388,7 +2348,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final readTop = tester.getTopLeft(find.text('Your coach')).dy;
+    final readTop = tester
+        .getTopLeft(find.byKey(const ValueKey('goal-agent-read-card')))
+        .dy;
     final progressTop = tester.getTopLeft(find.byType(GoalProgressCard)).dy;
     expect(
       readTop,
@@ -2497,20 +2459,18 @@ void main() {
     final measure = tester.getSize(find.byType(GoalProgressCard)).width;
     expect(tester.getSize(weekCard).width, moreOrLessEquals(measure));
     expect(tester.getSize(readCard).width, moreOrLessEquals(measure));
-    // The read wears the goal's status down its leading side, the full
-    // height of the card, in the colour the goal's card has in the Goals
-    // list — this goal is on track.
-    final band = find.byKey(const ValueKey('goal-agent-read-status-band'));
-    expect(find.descendant(of: readCard, matching: band), findsOneWidget);
-    final cardRect = tester.getRect(readCard);
-    final bandRect = tester.getRect(band);
-    expect(bandRect.left, cardRect.left);
-    expect(bandRect.top, cardRect.top);
-    expect(bandRect.bottom, cardRect.bottom);
+    // The goal's status stands on the card's edge, in the colour the goal's
+    // card has in the Goals list — this goal is on track.
+    final status = find.byKey(const ValueKey('goal-agent-read-status'));
+    expect(find.descendant(of: readCard, matching: status), findsOneWidget);
+    expect(
+      find.descendant(of: status, matching: find.text('On track')),
+      findsOneWidget,
+    );
     expect(
       tester
-          .widget<ColoredBox>(
-            find.descendant(of: band, matching: find.byType(ColoredBox)),
+          .widget<Icon>(
+            find.descendant(of: status, matching: find.byType(Icon)),
           )
           .color,
       unifiedGoalStatusColor(
@@ -3692,7 +3652,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Move more'), findsNWidgets(3));
+    expect(find.text('Move more'), findsNWidgets(2));
     // No Edit doorway on a dormant goal, so the header keeps the statement
     // visible — otherwise the goal's definition has no surface at all.
     expect(find.text('Walk three times a week.'), findsOneWidget);
@@ -3700,7 +3660,7 @@ void main() {
     expect(find.text('Talk to your coach'), findsNothing);
     // A dormant goal takes nothing new: no capture bar.
     expect(find.byType(GoalActionBar), findsNothing);
-    expect(find.text('Update now'), findsNothing);
+    expect(agentCardStatus, findsNothing);
     expect(find.byType(PopupMenuButton<HabitCompletionType>), findsNothing);
     expect(find.byType(GoalSuggestionsBand), findsNothing);
 
@@ -3909,7 +3869,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(LottiIcons.moreVertical));
+    await tester.tap(find.byKey(const ValueKey('goal-menu-trigger')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete goal'));
     await tester.pumpAndSettle();
@@ -3922,7 +3882,7 @@ void main() {
     expect(find.text('Delete this goal?'), findsNothing);
     verifyNever(() => service.deleteGoalAgent(any()));
 
-    await tester.tap(find.byIcon(LottiIcons.moreVertical));
+    await tester.tap(find.byKey(const ValueKey('goal-menu-trigger')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete goal'));
     await tester.pumpAndSettle();
@@ -3935,7 +3895,7 @@ void main() {
     expect(find.text("That didn't save — please try again."), findsOneWidget);
     expect(navigated, isEmpty);
 
-    await tester.tap(find.byIcon(LottiIcons.moreVertical));
+    await tester.tap(find.byKey(const ValueKey('goal-menu-trigger')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete goal'));
     await tester.pumpAndSettle();
@@ -3989,7 +3949,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(LottiIcons.moreVertical));
+    await tester.tap(find.byKey(const ValueKey('goal-menu-trigger')));
     await tester.pumpAndSettle();
     // The same entry, in the same words, as the person page's menu — and
     // the title of the panel it opens.
@@ -4047,12 +4007,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(TldrHeader),
-        matching: find.text('Your coach'),
-      ),
-    );
+    await openAgentCardMenu(tester);
+    await tester.tap(agentCardMenuRow('details'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AgentInternalsPanel), findsOneWidget);
@@ -4138,22 +4094,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Update read: the §4b overflow shortcut to the same refresh the
-    // automation row offers.
-    await tester.tap(find.byIcon(LottiIcons.moreVertical));
+    // Update read: the §4b overflow shortcut to the refresh the read card's
+    // own menu offers.
+    await tester.tap(find.byKey(const ValueKey('goal-menu-trigger')));
     await tester.pumpAndSettle();
-    // `.last`: the automation row on the read card shares the label with
-    // the overflow entry; the menu overlay renders last.
-    await tester.tap(find.text('Update now').last);
+    await tester.tap(find.text('Update now'));
     await tester.pumpAndSettle();
     verify(() => completionService.requestReportRefresh('goal-1')).called(1);
-
-    // The reload affordances live on the read card itself now — no
-    // expander, matching the task agent section.
-    expect(
-      find.widgetWithText(DesignSystemButton, 'Update now'),
-      findsOneWidget,
-    );
     expect(find.text('About this agent'), findsNothing);
   });
 
@@ -4365,99 +4312,6 @@ void main() {
     progressV2.complete(progressFor(7));
     await tester.pumpAndSettle();
     expect(find.textContaining('0 of 7 · rolling 7 days'), findsOneWidget);
-  });
-
-  testWidgets("the read's age ticks across its bucket boundary without any "
-      'provider update', (tester) async {
-    var current = DateTime(2026, 8, 13, 12, 59, 30);
-    final generatedAt = DateTime(2026, 8, 13, 12);
-    // The report only counts as the standing read while it matches the
-    // ACTIVE spec version.
-    final spec = AgentDomainEntity.goalSpecVersion(
-      id: 'goal-1:spec-v1',
-      agentId: 'goal-1',
-      version: 1,
-      status: GoalSpecVersionStatus.active,
-      authoredBy: 'user',
-      title: 'Move more',
-      statement: 'Walk this week.',
-      criteria: const GoalCriterion.habit(
-        criterionId: 'walk',
-        habitId: 'walk',
-        window: GoalWindow.rollingDays(count: 7),
-        targetCount: 3,
-      ),
-      createdAt: DateTime(2026, 8),
-      vectorClock: null,
-    ) as GoalSpecVersionEntity;
-    await withClock(Clock(() => current), () async {
-      await tester.pumpWidget(
-        makeTestableWidgetNoScroll(
-          const GoalAgentDetailPage(agentId: 'goal-1'),
-          overrides: [
-            habitsControllerProvider.overrideWith(
-              () => FakeHabitsController(
-                HabitsState.initial(now: DateTime(2026, 8, 11)),
-              ),
-            ),
-            agentIdentityProvider(
-              'goal-1',
-            ).overrideWith((ref) async => goalIdentity),
-            goalAgentHealthProvider('goal-1').overrideWith(
-              (ref) async => (
-                trackStatus: GoalTrackStatus.onTrack,
-                attainment: 1.0,
-                reportOneLiner: 'Seven for seven.',
-                pendingProposals: 0,
-                spec: spec,
-                direction: null,
-                deficit: null,
-                buffer: null,
-              ),
-            ),
-            goalAgentProgressViewForSpanProvider((
-              agentId: 'goal-1',
-              historyDays: 14,
-            )).overrideWith(
-              (ref) async => GoalProgressView(today: DateTime.utc(2026, 8, 13)),
-            ),
-            selfTargetedSuggestionListProvider(
-              'goal-1',
-            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
-            agentMessagesByThreadProvider(
-              'goal-1',
-            ).overrideWith((ref) async => {}),
-            agentReportProvider('goal-1').overrideWith(
-              (ref) async => AgentDomainEntity.agentReport(
-                id: 'report-1',
-                agentId: 'goal-1',
-                scope: AgentReportScopes.current,
-                createdAt: generatedAt,
-                vectorClock: null,
-                oneLiner: 'Seven for seven.',
-                tldr: 'Seven for seven.',
-                content: 'Seven for seven.',
-                provenance: const {
-                  'specVersionId': 'goal-1:spec-v1',
-                },
-              ) as AgentReportEntity,
-            ),
-          ],
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('as of 59 min ago'), findsOneWidget);
-
-      // Nothing rebuilds the page — only the boundary timer may. Rendered
-      // once at build, "59 min ago" would sit there for hours.
-      current = current.add(const Duration(seconds: 40));
-      await tester.pump(const Duration(seconds: 40));
-      expect(find.text('as of 1 h ago'), findsOneWidget);
-
-      // Drain the re-armed hourly timer so the test ends clean.
-      current = current.add(const Duration(hours: 1, seconds: 2));
-      await tester.pump(const Duration(hours: 1, seconds: 2));
-    });
   });
 
   group('a completion rate is only shown for a goal that is one habit', () {
@@ -4748,7 +4602,7 @@ void main() {
         find.byKey(const ValueKey('goal-agent-read-card')),
         findsNothing,
       );
-      expect(find.text('Out of date'), findsNothing);
+      expect(find.textContaining('Out of date'), findsNothing);
     });
   });
 
@@ -4843,10 +4697,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // The read card demotes to the notice (a report IS displayed) and
-      // the automation row on the same card echoes it: a legacy report
-      // with content but no one-liner still counts as report content.
-      expect(find.text('Out of date'), findsOneWidget);
+      expect(find.text('Out of date · Update'), findsOneWidget);
     });
   });
 
@@ -5118,12 +4969,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final closedCenter = tester.getCenter(find.text('Your coach')).dx;
+    final closedCenter = tester
+        .getCenter(find.byKey(const ValueKey('goal-agent-read-card')))
+        .dx;
     await tester.tap(find.byKey(const ValueKey('goal-detail-talk-to')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(
-      tester.getCenter(find.text('Your coach')).dx,
+      tester.getCenter(find.byKey(const ValueKey('goal-agent-read-card'))).dx,
       moreOrLessEquals(closedCenter, epsilon: 1),
       reason:
           'below the fold width the drawer overlays instead of shifting '
@@ -5502,7 +5355,11 @@ void main() {
     );
     expect(
       tester.getTopLeft(find.byType(GoalCharterCard)).dy,
-      greaterThan(tester.getTopLeft(find.text('Your coach')).dy),
+      greaterThan(
+        tester
+            .getTopLeft(find.byKey(const ValueKey('goal-agent-read-card')))
+            .dy,
+      ),
     );
     // An active goal's charter is edited from here.
     expect(
@@ -5678,17 +5535,17 @@ void main() {
     CompanionSpeaker speaker(WidgetTester tester) =>
         tester.widget<CompanionSpeaker>(find.byType(CompanionSpeaker));
 
-    testWidgets('stands head to toe beside the read on a wide card, in place '
-        "of the badge, in the goal's own pose", (tester) async {
+    testWidgets("stands on the read's edge in the goal's own pose", (
+      tester,
+    ) async {
       await pump(tester, size: const Size(1440, 1000));
 
       final her = speaker(tester);
-      expect(her.framing, CompanionFraming.full);
+      expect(her.framing, CompanionFraming.bust);
       expect(her.sourceId, goalReportSpeechSourceId('goal-1'));
       final pose = goalCompanionPose(GoalTrackStatus.atRisk, resolved: true);
       expect(her.mood, pose.mood);
       expect(her.holding, pose.gesture);
-      expect(find.byType(CompanionBesideReport), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('goal-agent-read-card')),
@@ -5696,30 +5553,13 @@ void main() {
         ),
         findsNothing,
       );
-      // Title, read and footer on one edge beside her.
-      final title = tester.getRect(find.text('Your coach'));
-      expect(
-        tester.getRect(find.byType(AgentAutomationRow)).left,
-        title.left,
-      );
-      expect(
-        tester.getRect(find.byType(CompanionView)).left,
-        lessThan(title.left),
-      );
-      // Card-sized she is still too small to watch her mouth: her figure
-      // itself opens the larger stage.
-      expect(
-        findMaterialTooltip('View companion full screen'),
-        findsOneWidget,
-      );
     });
 
-    testWidgets('on a narrow card her bust opens her full screen, reading '
+    testWidgets('on a narrow window her bust opens her full screen, reading '
         "this goal's report", (tester) async {
       await pump(tester, size: const Size(390, 1600));
 
       expect(speaker(tester).framing, CompanionFraming.bust);
-      expect(find.byType(CompanionBesideReport), findsNothing);
       await tester.tap(findMaterialTooltip('View companion full screen'));
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 50));
@@ -5736,19 +5576,20 @@ void main() {
       expect(stage.holding, pose.gesture);
     });
 
-    testWidgets('offers the read-aloud disc for the read while there is a '
-        'voice', (tester) async {
+    testWidgets('offers to read the report aloud while there is a voice', (
+      tester,
+    ) async {
       await pump(tester, size: const Size(1440, 1000));
 
-      final readAloud = tester.widget<SummaryReadAloudButton>(
-        find.byType(SummaryReadAloudButton),
+      final readAloud = tester.widget<SummaryReadAloudTransport>(
+        find.byType(SummaryReadAloudTransport),
       );
       expect(readAloud.sourceId, goalReportSpeechSourceId('goal-1'));
       expect(readAloud.text, tldr);
     });
 
-    testWidgets('the read-aloud disc speaks the whole report the card shows, '
-        'and the sections behind Show more once it is open', (tester) async {
+    testWidgets('read-aloud speaks the whole report the card shows, '
+        'and the sections behind Read more once it is open', (tester) async {
       await pump(
         tester,
         size: const Size(1440, 1000),
@@ -5760,7 +5601,9 @@ void main() {
         },
       );
       String spoken() => tester
-          .widget<SummaryReadAloudButton>(find.byType(SummaryReadAloudButton))
+          .widget<SummaryReadAloudTransport>(
+            find.byType(SummaryReadAloudTransport),
+          )
           .text;
 
       // Collapsed: the summary and what comes next — everything on the
@@ -5770,7 +5613,7 @@ void main() {
           "What's next.\n\nStretch before lunch.";
       expect(spoken(), collapsed);
 
-      await tester.tap(find.text('Show more'));
+      await tester.tap(find.text('Read more'));
       await tester.pump(const Duration(milliseconds: 500));
       expect(
         spoken(),
@@ -5784,16 +5627,20 @@ void main() {
       expect(spoken(), collapsed);
     });
 
-    testWidgets('read-aloud off: no disc, and she still stands for the goal', (
-      tester,
-    ) async {
-      await pump(tester, size: const Size(1440, 1000), readAloud: false);
+    testWidgets(
+      'read-aloud off: no control and no companion, who would only stand '
+      'there',
+      (
+        tester,
+      ) async {
+        await pump(tester, size: const Size(1440, 1000), readAloud: false);
 
-      expect(find.byType(SummaryReadAloudButton), findsNothing);
-      expect(find.byType(CompanionSpeaker), findsOneWidget);
-    });
+        expect(find.byType(SummaryReadAloudTransport), findsNothing);
+        expect(find.byType(CompanionSpeaker), findsNothing);
+      },
+    );
 
-    testWidgets('her flag off keeps the sparkle badge and no companion', (
+    testWidgets('her flag off puts the sparkle in her place', (
       tester,
     ) async {
       await pump(tester, size: const Size(1440, 1000), companion: false);

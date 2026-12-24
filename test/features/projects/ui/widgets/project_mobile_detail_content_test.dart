@@ -7,7 +7,7 @@ import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
-import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
+import 'package:lotti/features/agents/ui/widgets/agent_card_shell.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu_button.dart';
@@ -100,7 +100,7 @@ void main() {
         find.byType(ProjectAgentSummaryCard),
       );
       expect(card.actions, isA<Text>());
-      expect(find.byType(AgentSummaryCardSurface), findsOneWidget);
+      expect(find.byType(AgentCardShell), findsOneWidget);
       expect(
         tester.getTopLeft(find.byType(ProjectAgentSummaryCard)).dy,
         lessThan(tester.getTopLeft(find.text('Project Tasks')).dy),
@@ -415,8 +415,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(AgentSummaryCardSurface), findsOneWidget);
-      expect(find.byType(TldrHeader), findsOneWidget);
+      expect(find.byType(AgentCardShell), findsOneWidget);
       expect(find.text('No health assessment yet'), findsOneWidget);
     });
 
@@ -494,7 +493,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(AgentSummaryCardSurface), findsOneWidget);
+      expect(find.byType(AgentCardShell), findsOneWidget);
       expect(find.text('No health assessment yet'), findsOneWidget);
       expect(find.text('Health Score'), findsNothing);
     });
@@ -520,7 +519,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.byType(AgentSummaryCardSurface), findsNothing);
+      expect(find.byType(AgentCardShell), findsNothing);
     });
 
     testWidgets('renders the user-authored project description', (
@@ -1152,10 +1151,9 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(AgentSummaryCardSurface), findsOneWidget);
-      expect(find.byType(TldrHeader), findsOneWidget);
+      expect(find.byType(AgentCardShell), findsOneWidget);
       expect(find.byType(TldrBody), findsOneWidget);
-      expect(find.text('Short project read.'), findsOneWidget);
+      expect(find.textContaining('Short project read.'), findsOneWidget);
       expect(find.text('Read more'), findsOneWidget);
     });
 

@@ -170,6 +170,8 @@ class _AgentSurfaceMenuRoute extends PopupRoute<void> {
             isSelected: item.isSelected,
             checked: item.checked,
             startsGroup: item.startsGroup,
+            trailing: item.trailing,
+            semanticsLabel: item.semanticsLabel,
             // A null callback is a disabled row and must stay one; a real
             // one closes the menu first, so what it opens is not stacked
             // under a scrim nobody can see the reason for.

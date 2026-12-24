@@ -1,10 +1,9 @@
 part of 'goal_agent_detail_page.dart';
 
-/// The §4b "About this agent" expander: the plumbing — lifetime cost pills
-/// and the automatic-updates controls — folded behind one quiet row at the
-/// foot of the dashboard, so what the agent SAYS outranks how it is kept
-/// fresh everywhere above the fold.
-class _GoalReportCard extends StatefulWidget {
+/// The goal's report at a glance (ADR 0201): the blocks the coach chose, its
+/// summary, and the first thing that comes next. The rest of what it wrote is
+/// one tap away in [_GoalReportDetail], never dropped.
+class _GoalReportSummary extends StatelessWidget {
   const new({
     required this.report,
     required this.fallback,
@@ -17,78 +16,19 @@ class _GoalReportCard extends StatefulWidget {
   final String fallback;
   final bool fallbackMuted;
 
-  /// Whether "Show more" is open. Held by the read card, whose read-aloud
-  /// control speaks what this body shows ([goalReportSpokenText]).
+  /// Whether Read more is open. Held by the read card, whose read-aloud
+  /// control speaks what the card shows ([goalReportSpokenText]).
   final bool expanded;
   final VoidCallback onToggle;
 
   @override
-  State<_GoalReportCard> createState() => _GoalReportCardState();
-}
-
-class _GoalReportCardState extends State<_GoalReportCard>
-    with SingleTickerProviderStateMixin {
-  /// Matches the task-details agent section: the body eases open rather than
-  /// appearing, so the card reads as one surface revealing more of itself.
-  late final AnimationController _reveal = AnimationController(
-    vsync: this,
-    duration: MotionDurations.medium2,
-    value: widget.expanded ? 1 : 0,
-  );
-  late final Animation<double> _revealCurve = CurvedAnimation(
-    parent: _reveal,
-    curve: MotionCurves.emphasizedDecelerate,
-  );
-
-  @override
-  void dispose() {
-    _reveal.dispose();
-    super.dispose();
-  }
-
-  @override
-  void didUpdateWidget(covariant _GoalReportCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.expanded == oldWidget.expanded) return;
-    if (widget.expanded) {
-      _reveal.forward();
-    } else {
-      _reveal.reverse();
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final report = widget.report;
-    final tldr = report?.tldr?.trim();
-    final content = report?.content.trim();
-    final hasTldr = tldr != null && tldr.isNotEmpty;
-    final hasContent = content != null && content.isNotEmpty;
-    final sections = goalReportSections(report);
-    final expandable = goalReportExpandable(report);
+    final report = this.report;
+    final tldr = report?.tldr?.trim() ?? '';
+    final content = report?.content.trim() ?? '';
     final surface = goalReportStoredSurface(report);
-    final reflection = goalReportReflection(sections);
-    final actions = goalReportActions(sections);
-    final primary = hasTldr
-        ? tldr
-        : hasContent
-        ? content
-        : widget.fallback;
-    final body = tokens.typography.styles.body.bodySmall.copyWith(
-      color: tokens.colors.text.highEmphasis,
-    );
-    final heading = tokens.typography.styles.subtitle.subtitle2.copyWith(
-      color: tokens.colors.text.highEmphasis,
-    );
-
-    // No card wrapper of its own: this body renders INSIDE the
-    // Agent's-read hero card, which owns the surface, title and freshness
-    // caption.
-    //
-    // Collapsed, the read is what fits a glance (ADR 0201): the blocks the
-    // coach chose, its summary, and the first thing that comes next. The
-    // rest of what it wrote is one tap away, never dropped.
+    final actions = goalReportActions(goalReportSections(report));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -102,19 +42,24 @@ class _GoalReportCardState extends State<_GoalReportCard>
           ),
           SizedBox(height: tokens.spacing.step3),
         ],
-        // Selectable, like the task-details agent section: a standing
-        // report carries exact readings a user may well want to copy.
-        SelectionArea(
-          child: AgentMarkdownView(
-            primary,
-            style: body.copyWith(
-              color: report == null && widget.fallbackMuted
-                  ? tokens.colors.text.lowEmphasis
-                  : null,
+        if (tldr.isEmpty && content.isEmpty && fallbackMuted)
+          Text(
+            fallback,
+            style: agentReportBodyStyle(
+              context,
+            ).copyWith(color: tokens.colors.aiCard.metaText),
+          )
+        else
+          TldrBody(
+            disclosureKey: const ValueKey('goal-report-disclosure'),
+            tldr: [tldr, content, fallback].firstWhere(
+              (text) => text.isNotEmpty,
+              orElse: () => '',
             ),
+            expanded: expanded,
+            onToggle: goalReportExpandable(report) ? onToggle : null,
           ),
-        ),
-        // The first action sits with the summary, not behind Show more: the
+        // The first action sits with the summary, not behind Read more: the
         // one part of a standing report that asks something of you is not
         // gated behind the part that only informs.
         if (actions != null) ...[
@@ -124,113 +69,97 @@ class _GoalReportCardState extends State<_GoalReportCard>
           Text(
             context.messages.goalReportSectionNext,
             key: const ValueKey('goal-report-next-heading'),
-            style: heading,
+            style: _goalReportHeading(tokens),
           ),
           SizedBox(height: tokens.spacing.step1),
           SelectionArea(
-            child: AgentMarkdownView('- ${actions.first}', style: body),
-          ),
-        ],
-        if (expandable)
-          AnimatedBuilder(
-            animation: _revealCurve,
-            builder: (context, child) => _revealCurve.value == 0
-                ? const SizedBox.shrink()
-                : ClipRect(
-                    child: Align(
-                      alignment: Alignment.topLeft,
-                      heightFactor: _revealCurve.value,
-                      child: child,
-                    ),
-                  ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // The list goes on where the first action left off.
-                if (actions != null && actions.length > 1)
-                  SelectionArea(
-                    child: AgentMarkdownView(
-                      [
-                        for (final action in actions.skip(1)) '- $action',
-                      ].join('\n'),
-                      key: const ValueKey('goal-report-more-actions'),
-                      style: body,
-                    ),
-                  ),
-                // What the user said, answered: the part of the report
-                // written about the person's own words instead of the
-                // numbers, and the first thing Show more opens on.
-                if (reflection != null) ...[
-                  const _GoalReportRule(),
-                  Text(
-                    context.messages.goalReportSectionReflection,
-                    key: const ValueKey('goal-report-reflection-heading'),
-                    style: heading,
-                  ),
-                  // Which of their words it answers, so "From your
-                  // check-ins" is checkable rather than taken on trust.
-                  if (_answeredOf(report) case final answered?) ...[
-                    Text(
-                      context.messages.goalReportReflectionAnswers(
-                        answered
-                            .map(
-                              DateFormat.MMMd(
-                                context.messages.localeName,
-                              ).format,
-                            )
-                            .join(', '),
-                      ),
-                      key: const ValueKey('goal-report-reflection-answers'),
-                      style: tokens.typography.styles.others.caption.copyWith(
-                        color: tokens.colors.text.mediumEmphasis,
-                      ),
-                    ),
-                  ],
-                  SizedBox(height: tokens.spacing.step1),
-                  SelectionArea(
-                    child: AgentMarkdownView(reflection, style: body),
-                  ),
-                ],
-                const _GoalReportRule(),
-                // Sections when the report carries them, the flat text when
-                // it does not. The sentences are model-authored in the
-                // user's own language, so the composer cannot wrap them in
-                // headings without injecting English — the headings are
-                // added here instead, which also means they follow the app
-                // language rather than whichever one the report was
-                // written in.
-                SelectionArea(
-                  child: sections != null
-                      ? _GoalReportSections(sections: sections)
-                      // Non-null by construction: with no sections,
-                      // `expandable` is only true when there IS content.
-                      : AgentMarkdownView(content!, style: body),
-                ),
-              ],
+            child: AgentMarkdownView(
+              '- ${actions.first}',
+              style: agentReportBodyStyle(context),
             ),
-          ),
-        // The one action the summary offers. "Ask why" used to ride this
-        // row too, but the header already carries a mic for a check-in and a
-        // chat doorway — a third way into the same conversation, set in the
-        // middle of a paragraph, was the least discoverable of the three and
-        // the easiest to lose.
-        if (expandable) ...[
-          SizedBox(height: tokens.spacing.step1),
-          DesignSystemButton(
-            label: widget.expanded
-                ? context.messages.aiResponseShowLess
-                : context.messages.aiResponseShowMore,
-            onPressed: widget.onToggle,
-            variant: DesignSystemButtonVariant.tertiary,
-            size: DesignSystemButtonSize.dense,
-            trailingIcon: widget.expanded
-                ? LottiIcons.collapse
-                : LottiIcons.expand,
-            alignsLabelToLeadingEdge: true,
-            suppressHoverFill: true,
           ),
         ],
       ],
+    );
+  }
+}
+
+TextStyle _goalReportHeading(DsTokens tokens) => tokens
+    .typography
+    .styles
+    .subtitle
+    .subtitle2
+    .copyWith(color: tokens.colors.text.highEmphasis);
+
+/// What Read more opens on a goal: the other actions, what the agent made of
+/// the user's check-ins, and the sections behind the numbers.
+class _GoalReportDetail extends StatelessWidget {
+  const new({required this.report});
+
+  final AgentReportEntity report;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final messages = context.messages;
+    final sections = goalReportSections(report);
+    final reflection = goalReportReflection(sections);
+    final more = goalReportActions(sections)?.skip(1).toList() ?? const [];
+    final body = agentReportBodyStyle(context);
+    return AgentCardBand(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // The list goes on where the first action left off.
+          if (more.isNotEmpty) ...[
+            SelectionArea(
+              child: AgentMarkdownView(
+                [for (final action in more) '- $action'].join('\n'),
+                key: const ValueKey('goal-report-more-actions'),
+                style: body,
+              ),
+            ),
+            const _GoalReportRule(),
+          ],
+          // What the user said, answered: the part of the report written
+          // about the person's own words instead of the numbers.
+          if (reflection != null) ...[
+            Text(
+              messages.goalReportSectionReflection,
+              key: const ValueKey('goal-report-reflection-heading'),
+              style: _goalReportHeading(tokens),
+            ),
+            // Which of their words it answers, so "From your check-ins" is
+            // checkable rather than taken on trust.
+            if (_answeredOf(report) case final answered?)
+              Text(
+                messages.goalReportReflectionAnswers(
+                  answered
+                      .map(DateFormat.MMMd(messages.localeName).format)
+                      .join(', '),
+                ),
+                key: const ValueKey('goal-report-reflection-answers'),
+                style: tokens.typography.styles.others.caption.copyWith(
+                  color: tokens.colors.text.mediumEmphasis,
+                ),
+              ),
+            SizedBox(height: tokens.spacing.step1),
+            SelectionArea(child: AgentMarkdownView(reflection, style: body)),
+            const _GoalReportRule(),
+          ],
+          // Sections when the report carries them, the flat text when it
+          // does not. The sentences are model-authored in the user's own
+          // language, so the composer cannot wrap them in headings without
+          // injecting English — the headings are added here instead, which
+          // also means they follow the app language rather than whichever
+          // one the report was written in.
+          SelectionArea(
+            child: sections != null
+                ? _GoalReportSections(sections: sections)
+                : AgentMarkdownView(report.content.trim(), style: body),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -261,9 +190,9 @@ class _GoalActionsMenuButton extends ConsumerWidget {
   final VoidCallback? onUpdateRead;
 
   /// Current automatic-updates preference, or null while the goal is not
-  /// active (the item is then omitted). The AI card's footer deliberately
-  /// carries only freshness + the manual trigger; this menu is where the
-  /// standing preference lives.
+  /// active (the item is then omitted). The AI card carries
+  /// only freshness and the manual trigger; this menu is where the standing
+  /// preference lives.
   final bool? automaticUpdatesEnabled;
 
   @override

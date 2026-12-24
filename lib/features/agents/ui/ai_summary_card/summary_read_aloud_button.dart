@@ -130,7 +130,8 @@ class SummaryReadAloudTransport extends StatelessWidget {
     required this.sourceId,
     required this.text,
     this.cloudRoute,
-    this.layout = TtsTransportLayout.rail,
+    this.layout = TtsTransportLayout.edge,
+    this.showsSpeed = true,
     super.key,
   });
 
@@ -139,11 +140,15 @@ class SummaryReadAloudTransport extends StatelessWidget {
   final TtsCloudRoute? cloudRoute;
   final TtsTransportLayout layout;
 
+  /// See [TtsTransport.showsSpeed].
+  final bool showsSpeed;
+
   @override
   Widget build(BuildContext context) {
     return TtsTransport(
       sourceId: sourceId,
       layout: layout,
+      showsSpeed: showsSpeed,
       estimate: estimatedSpeechLength(ReadAlongPassage.fromMarkdown(text).text),
       onPlay: (controller) => _speak(
         context,

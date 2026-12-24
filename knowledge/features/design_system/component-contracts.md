@@ -595,9 +595,9 @@ resting design deliberately does not have.
 
 `DesignSystemIconAction` takes an optional `tone` — the glyph's ink while
 live, the error ink for a destructive delete — and always drops to the
-low-emphasis step when disabled. `TldrHeader` takes `plain` for a card that
-is not an AI surface yet: a neutral badge tile, hairline border and
-medium-emphasis glyph instead of the accent it would otherwise disclaim.
+low-emphasis step when disabled. `PlainCardHeader` heads a card that sits where
+an agent's card will be but is not one yet: a neutral badge tile with a
+medium-emphasis glyph, never the accent it would otherwise disclaim.
 `DesignSystemModalActionBar`'s stacked layout (above `TextScales.large`)
 leads with the primary and centres the secondaries beneath it: a stacked
 bar must never put its exit above its one filled action.
@@ -606,9 +606,7 @@ bar must never put its exit above its one filled action.
 `BorderWidths.emphasis` for a glyph-sized spinner, the wide default for the
 standalone one — so no call site reaches for a spacing step as a stroke;
 `DesignSystemTextInput`'s rounded shell is `radii.l`, the narrative field's
-own radius. `TldrHeader` excludes only its badge and title from semantics
-and leaves the `subtitle` slot to speak for itself, so a host's status line
-can be a live region.
+own radius.
 
 `DesignSystemInlineCallout` also takes an optional `title` (subtitle above
 the message) and `actions` (buttons in a trailing-aligned wrap under the

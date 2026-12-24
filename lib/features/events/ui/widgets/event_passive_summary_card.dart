@@ -1,4 +1,4 @@
-import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
+import 'package:lotti/features/agents/ui/widgets/plain_card_header.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -8,11 +8,9 @@ import 'package:material_ui/material_ui.dart';
 /// or the newest AI response linked to it.
 ///
 /// It is the user's text (or an older one-off response), not an agent's
-/// living recap, so it does not wear the AI card's violet hairline: it is the
-/// flat design-system section card with a *plain* report header — the same
-/// header grammar as the agent card that replaces it once an agent is
-/// attached, minus the claim to be an AI surface. The relationship
-/// briefing's non-agent face is built the same way.
+/// living recap, so it does not wear the agent card's violet outline: it is
+/// the flat design-system section card with a [PlainCardHeader]. The
+/// relationship briefing's non-agent face is built the same way.
 class EventPassiveSummaryCard extends StatelessWidget {
   const new({required this.summary, super.key});
 
@@ -26,9 +24,7 @@ class EventPassiveSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TldrHeader(
-            agentName: null,
-            plain: true,
+          PlainCardHeader(
             icon: LottiIcons.note,
             title: context.messages.eventsSummaryTitle,
           ),

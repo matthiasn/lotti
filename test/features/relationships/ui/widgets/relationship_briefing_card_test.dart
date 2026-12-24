@@ -4,10 +4,10 @@ import 'package:clock/clock.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/change_set.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/relationship_data.dart';
@@ -17,15 +17,13 @@ import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
-import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
-import 'package:lotti/features/agents/ui/task_agent_identity_region.dart';
-import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
+import 'package:lotti/features/agents/ui/widgets/agent_card_shell.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/design_system/components/badges/design_system_badge.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
-import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/relationships/model/relationship_health_metrics.dart';
 import 'package:lotti/features/relationships/repository/relationship_repository.dart';
@@ -44,9 +42,11 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../agents/agent_card_test_utils.dart';
 import '../../../agents/test_data/ai_config_factories.dart';
 import '../../../agents/test_data/change_set_factories.dart';
 import '../../../agents/test_data/entity_factories.dart';
+import '../../../companion/companion_overrides.dart';
 
 class _FakeContactLauncher implements ContactLauncher {
   new({required this.launchable});
@@ -238,6 +238,7 @@ void main() {
     AgentStateEntity? state,
     bool running = false,
     bool modelResolved = true,
+    ResolvedAgentSetup? setup,
     int totalTokens = 0,
     TextScaler textScaler = TextScaler.noScaling,
     List<Override> additionalOverrides = const [],
@@ -247,7 +248,6 @@ void main() {
       providers: [],
     ),
     Set<ContactAction> launchable = const {ContactAction.call},
-    bool folded = false,
   }) async {
     final launcher = _FakeContactLauncher(launchable: launchable);
     await withClock(Clock.fixed(now), () async {
@@ -258,7 +258,6 @@ void main() {
               ? RelationshipBriefingCard(
                   relationship: entry ?? relationship(),
                   checkIns: checkIns,
-                  folded: folded,
                 )
               : ValueListenableBuilder<RelationshipEntry>(
                   valueListenable: entryNotifier,
@@ -282,7 +281,7 @@ void main() {
             ),
             taskAgentResolvedSetupProvider.overrideWith(
               (ref, id) async => modelResolved
-                  ? resolvedSetup()
+                  ? setup ?? resolvedSetup()
                   : const ResolvedAgentSetup(
                       status: AgentSetupResolutionStatus.disabled,
                     ),
@@ -321,6 +320,7 @@ void main() {
   Text statusWidget(WidgetTester tester) => tester.widget<Text>(
     find.byKey(const ValueKey('relationship-agent-status')),
   );
+  final statusLine = find.byKey(const ValueKey('relationship-agent-status'));
   // A two-ink status renders as rich text; either way, the words.
   String statusText(WidgetTester tester) {
     final text = statusWidget(tester);
@@ -330,179 +330,28 @@ void main() {
   SemanticsNode statusNode(WidgetTester tester) => tester.getSemantics(
     find.byKey(const ValueKey('relationship-agent-status')),
   );
-  final briefMe = find.byKey(const ValueKey('relationship-brief-me'));
-  // A calm face's trigger: the task card's own Update now.
-  final updateNow = find.byKey(const ValueKey('taskAgentWakeButton'));
-  final updateStrip = find.byKey(const ValueKey('relationship-update-strip'));
 
-  group('relationshipAgentCardStateOf', () {
-    final at = DateTime(2026, 8, 13, 13, 41);
+  Finder pillText(String text) =>
+      find.descendant(of: agentCardStatus, matching: find.text(text));
 
-    test('not enrolled beats everything', () {
-      expect(
-        relationshipAgentCardStateOf(
-          enrolled: false,
-          isRunning: true,
-          report: report(),
-          state: agentState(failures: 2, failedAt: at),
-        ),
-        RelationshipAgentCardState.notEnrolled,
+  /// Under the fixed clock: a rebuild on the real one would find the fixture
+  /// overdue.
+  Future<void> expand(WidgetTester tester) => withClock(
+    Clock.fixed(now),
+    () async {
+      await tester.tap(
+        find.byKey(const ValueKey('relationship-briefing-expand')),
       );
-    });
-
-    test('running beats a failure and a stale briefing', () {
-      expect(
-        relationshipAgentCardStateOf(
-          enrolled: true,
-          isRunning: true,
-          report: report(),
-          state: agentState(failures: 1, failedAt: at, staleAt: at),
-        ),
-        RelationshipAgentCardState.running,
-      );
-    });
-
-    test('a failure counts while nothing newer succeeded', () {
-      expect(
-        relationshipAgentCardStateOf(
-          enrolled: true,
-          isRunning: false,
-          report: null,
-          state: agentState(failedAt: at),
-        ),
-        RelationshipAgentCardState.failed,
-      );
-      expect(
-        relationshipAgentCardStateOf(
-          enrolled: true,
-          isRunning: false,
-          report: report(createdAt: at.subtract(const Duration(hours: 2))),
-          state: agentState(
-            lastWakeAt: at.subtract(const Duration(hours: 2)),
-            failedAt: at,
-          ),
-        ),
-        RelationshipAgentCardState.failed,
-      );
-    });
-
-    test('a failure older than the last completed wake, or than the '
-        'briefing, is history, not a state', () {
-      // The outcome watermarks decide it, on every device alike: a wake
-      // completed after the failure, so the agent is fine.
-      expect(
-        relationshipAgentCardStateOf(
-          enrolled: true,
-          isRunning: false,
-          report: report(createdAt: at.subtract(const Duration(hours: 2))),
-          state: agentState(
-            failedAt: at,
-            lastWakeAt: at.add(const Duration(minutes: 1)),
-          ),
-        ),
-        RelationshipAgentCardState.current,
-      );
-      // A success whose state write was lost still wrote its briefing.
-      expect(
-        relationshipAgentCardStateOf(
-          enrolled: true,
-          isRunning: false,
-          report: report(createdAt: at.add(const Duration(hours: 1))),
-          state: agentState(failures: 3, failedAt: at),
-        ),
-        RelationshipAgentCardState.current,
-      );
-    });
-
-    test('the failure count alone never decides the face — it is '
-        "last-writer-wins with the row, and showed one device's stale count "
-        "beside another's good briefing", () {
-      expect(
-        relationshipAgentCardStateOf(
-          enrolled: true,
-          isRunning: false,
-          report: report(),
-          state: agentState(failures: 3, lastWakeAt: at),
-        ),
-        RelationshipAgentCardState.current,
-      );
-    });
-
-    test('no briefing, out of date, current', () {
-      expect(
-        relationshipAgentCardStateOf(
-          enrolled: true,
-          isRunning: false,
-          report: null,
-          state: null,
-        ),
-        RelationshipAgentCardState.noBriefing,
-      );
-      expect(
-        relationshipAgentCardStateOf(
-          enrolled: true,
-          isRunning: false,
-          report: report(),
-          state: agentState(staleAt: at),
-        ),
-        RelationshipAgentCardState.outOfDate,
-      );
-      expect(
-        relationshipAgentCardStateOf(
-          enrolled: true,
-          isRunning: false,
-          report: report(),
-          state: agentState(
-            staleAt: at,
-            freshAt: at.add(const Duration(minutes: 1)),
-          ),
-        ),
-        RelationshipAgentCardState.current,
-      );
-    });
-
-    glados.Glados3<bool, bool, int>(
-      glados.any.bool,
-      glados.any.bool,
-      glados.any.intInRange(0, 4),
-    ).test('enrolment and running are decided before anything else, and a '
-        'briefing is a precondition of current and out of date', (
-      enrolled,
-      running,
-      failures,
-    ) {
-      for (final hasReport in [true, false]) {
-        final state = relationshipAgentCardStateOf(
-          enrolled: enrolled,
-          isRunning: running,
-          report: hasReport ? report() : null,
-          state: agentState(
-            failures: failures,
-            failedAt: failures > 0 ? now : null,
-          ),
-        );
-        expect(state == RelationshipAgentCardState.notEnrolled, !enrolled);
-        if (enrolled) {
-          expect(state == RelationshipAgentCardState.running, running);
-        }
-        if (state == RelationshipAgentCardState.current ||
-            state == RelationshipAgentCardState.outOfDate) {
-          expect(hasReport, isTrue);
-        }
-        if (enrolled && !running && failures > 0) {
-          // The wake is newer than any report here, so it is the state.
-          expect(state, RelationshipAgentCardState.failed);
-        }
-      }
-    }, tags: 'glados');
-  });
+      await tester.pumpAndSettle();
+    },
+  );
 
   group('not enrolled', () {
     testWidgets('is a plain section card, no AI chrome, saying what '
         'important turns on', (tester) async {
       await pump(tester, entry: relationship(important: false));
 
-      expect(find.byType(AgentSummaryCardSurface), findsNothing);
+      expect(find.byType(AgentCardShell), findsNothing);
       expect(find.byType(DesignSystemSectionCard), findsOneWidget);
       // Named for what it turns on, with no status line: *No reminders* is
       // the absence the title already offers to fix.
@@ -575,40 +424,6 @@ void main() {
         findsNothing,
       );
       expect(find.textContaining('uses AI'), findsNothing);
-    });
-
-    // Codex review on #4346: Brief now starts without asking because this
-    // row names the provider (ADR 0061), so no width or text size may shed
-    // the provider from it.
-    testWidgets('a narrow card at large text still names the provider', (
-      tester,
-    ) async {
-      tester.view
-        ..physicalSize = const Size(320, 4000)
-        ..devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await pump(
-        tester,
-        checkIns: onTrackCheckIns,
-        current: report(),
-        // Out of date: the face whose footer offers the update beside the
-        // model row that discloses where it goes.
-        state: agentState(staleAt: DateTime(2026, 8, 12, 19, 6)),
-        textScaler: const TextScaler.linear(2.5),
-      );
-
-      final identity = find.descendant(
-        of: find.byType(TaskAgentIdentityRegion),
-        matching: find.byType(Text),
-      );
-      expect(
-        tester
-            .widgetList<Text>(identity)
-            .map((text) => text.data ?? text.textSpan?.toPlainText() ?? '')
-            .first,
-        startsWith('Gemini · '),
-        reason: 'the narrowest tier leads with the provider',
-      );
     });
 
     testWidgets('Mark important switches the person on through the '
@@ -822,21 +637,11 @@ void main() {
   });
 
   group('enrolled, no briefing', () {
-    testWidgets('wears the AI chrome, names the watching agent, counts the '
-        'check-ins it would read, and offers the one Update now next to the '
-        'next look', (tester) async {
+    testWidgets('says when the agent looks next, counts the check-ins it '
+        'would read, and offers the one Update', (tester) async {
       await pump(tester, checkIns: onTrackCheckIns);
 
-      final card = tester.widget<DecoratedBox>(
-        find
-            .descendant(
-              of: find.byKey(const ValueKey('relationship-briefing-card')),
-              matching: find.byType(DecoratedBox),
-            )
-            .first,
-      );
-      final context = tester.element(find.byType(RelationshipBriefingCard));
-      expect(card.decoration, aiCardDecoration(context));
+      expect(find.byType(AgentCardShell), findsOneWidget);
       expect(statusText(tester), 'Agent watching · next look Wed 19 Aug');
       expect(
         find.text(
@@ -845,12 +650,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(updateNow, findsOneWidget);
-      expect(tester.widget<DesignSystemButton>(updateNow).label, 'Update now');
-      expect(
-        find.byKey(const ValueKey('relationship-chat-button')),
-        findsNothing,
-      );
+      expect(pillText('Update'), findsOneWidget);
     });
 
     testWidgets('with no check-in yet the body says what to do first and the '
@@ -864,14 +664,14 @@ void main() {
       expect(statusText(tester), startsWith('Agent watching · next look'));
     });
 
-    // Sending to the configured provider is what the app is for; the card's
-    // model row already names it. No confirmation, and no toast — the
-    // running face's spinner is the acknowledgement.
+    // Sending to the configured provider is what the app is for; Agent
+    // details names it. No confirmation, and no toast — Thinking… on the
+    // card's edge is the acknowledgement.
     testWidgets('Update now requests a first briefing at once — no dialog, '
         'no toast', (tester) async {
       await pump(tester, checkIns: onTrackCheckIns);
 
-      await tester.tap(updateNow);
+      await tester.tap(agentCardStatus);
       await tester.pumpAndSettle();
 
       verify(
@@ -888,7 +688,7 @@ void main() {
       ).thenThrow(StateError('no model'));
       await pump(tester, checkIns: onTrackCheckIns);
 
-      await tester.tap(updateNow);
+      await tester.tap(agentCardStatus);
       await tester.pumpAndSettle();
 
       expect(find.text('Could not request the briefing.'), findsOneWidget);
@@ -912,26 +712,13 @@ void main() {
         find.byKey(const ValueKey('relationship-agent-body')),
         findsNothing,
       );
-      // A calm face: no footer band. The task card's trigger stays in its
-      // slot, reading Thinking… and disabled while the agent writes, with
-      // the model row naming where the briefing goes (ADR 0061).
-      expect(
-        find.byKey(const ValueKey('relationship-agent-footer')),
-        findsNothing,
-      );
-      expect(briefMe, findsNothing);
-      expect(
-        find.descendant(of: updateStrip, matching: find.text('Thinking…')),
-        findsOneWidget,
-      );
-      expect(tester.widget<DesignSystemButton>(updateNow).onPressed, isNull);
-      expect(find.textContaining('Gemini'), findsOneWidget);
+      expect(pillText('Thinking…'), findsOneWidget);
     });
 
     // An update must not blank the card: the briefing being replaced stays
     // readable under the spinner until the new one lands.
     testWidgets('a refresh keeps the briefing on file in view while it '
-        'writes, still dated — the footer Thinking… is the one busy signal', (
+        'writes — Thinking… on the edge is the one busy signal', (
       tester,
     ) async {
       await pump(
@@ -941,18 +728,8 @@ void main() {
         running: true,
       );
 
-      expect(statusText(tester), 'Thriving · as of 1 h ago');
-      expect(
-        find.descendant(
-          of: find.byType(TldrHeader),
-          matching: find.byType(DesignSystemSpinner),
-        ),
-        findsNothing,
-      );
-      expect(
-        find.descendant(of: updateStrip, matching: find.text('Thinking…')),
-        findsOneWidget,
-      );
+      expect(statusLine, findsNothing);
+      expect(pillText('Thinking…'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('relationship-briefing-body')),
         findsOneWidget,
@@ -965,8 +742,8 @@ void main() {
   group('failed', () {
     final failedAt = DateTime(2026, 8, 13, 13, 41);
 
-    testWidgets('with no model set up, the model row is the fix and Update '
-        'now waits for it', (tester) async {
+    testWidgets('with no model set up, choosing one is the fix and no '
+        'update is offered', (tester) async {
       await pump(
         tester,
         checkIns: onTrackCheckIns,
@@ -995,12 +772,12 @@ void main() {
         find.textContaining('No model is set up for briefings.'),
         findsOneWidget,
       );
-      expect(find.byType(TaskAgentIdentityRegion), findsOneWidget);
-      expect(tester.widget<DesignSystemButton>(updateNow).onPressed, isNull);
-      expect(find.text('See activity'), findsNothing);
+      expect(find.text('Choose a model'), findsOneWidget);
+      await tester.tap(agentCardStatus, warnIfMissed: false);
+      verifyNever(() => agentService.requestBriefing(any()));
     });
 
-    testWidgets('the model row opens the agent setup sheet', (tester) async {
+    testWidgets('choosing a model opens the agent setup sheet', (tester) async {
       await pump(
         tester,
         checkIns: onTrackCheckIns,
@@ -1008,7 +785,9 @@ void main() {
         state: agentState(failures: 1, failedAt: failedAt),
       );
 
-      await tester.tap(find.byType(TaskAgentIdentityRegion));
+      await tester.tap(
+        find.byKey(const ValueKey('relationship-agent-choose-model')),
+      );
       await tester.pumpAndSettle();
 
       final context = tester.element(find.byType(RelationshipBriefingCard));
@@ -1068,8 +847,9 @@ void main() {
       final briefing = tester.getRect(
         find.byKey(const ValueKey('relationship-briefing-body')),
       );
-      expect(briefing.top - age.bottom, lessThan(age.top - error.bottom));
-      expect(updateNow, findsOneWidget);
+      expect(error.bottom, lessThanOrEqualTo(age.top));
+      expect(age.bottom, lessThanOrEqualTo(briefing.top));
+      expect(pillText('Update'), findsOneWidget);
     });
 
     testWidgets('with no model and a briefing kept, the no-model reason sits '
@@ -1090,7 +870,8 @@ void main() {
         find.byKey(const ValueKey('relationship-briefing-body')),
         findsOneWidget,
       );
-      expect(tester.widget<DesignSystemButton>(updateNow).onPressed, isNull);
+      await tester.tap(agentCardStatus, warnIfMissed: false);
+      verifyNever(() => agentService.requestBriefing(any()));
     });
 
     testWidgets('a first briefing that failed has nothing to keep', (
@@ -1112,9 +893,8 @@ void main() {
       );
     });
 
-    testWidgets('Agent details, beside Read more, opens the panel', (
-      tester,
-    ) async {
+    testWidgets('Agent details in the menu opens the panel, which names the '
+        'model and its provider', (tester) async {
       await pump(
         tester,
         checkIns: onTrackCheckIns,
@@ -1122,13 +902,20 @@ void main() {
         state: agentState(failures: 1, failedAt: failedAt),
       );
 
-      await tester.tap(find.text('Agent details'));
+      await openAgentCardMenu(tester);
+      await tester.tap(agentCardMenuRow('details'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(AgentInternalsPanel), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AgentInternalsPanel),
+          matching: find.textContaining('Gemini'),
+        ),
+        findsWidgets,
+      );
     });
 
-    testWidgets('with a model, the same Update now retries', (tester) async {
+    testWidgets('with a model, the same Update retries', (tester) async {
       await pump(
         tester,
         checkIns: onTrackCheckIns,
@@ -1142,7 +929,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(updateNow);
+      await tester.tap(agentCardStatus);
       await tester.pumpAndSettle();
 
       verify(() => agentService.requestBriefing(any())).called(1);
@@ -1150,11 +937,8 @@ void main() {
   });
 
   group('current', () {
-    testWidgets('the status line says when and which band; no cost even '
-        'with usage on file; the sources line closes the reading; one quiet '
-        "Update now on the model row's line, with no doing verbs", (
-      tester,
-    ) async {
+    testWidgets('is the briefing alone: no status line, band, pill, cost or '
+        'doing verb', (tester) async {
       await pump(
         tester,
         checkIns: onTrackCheckIns,
@@ -1163,234 +947,84 @@ void main() {
         totalTokens: 38200,
       );
 
-      expect(statusText(tester), 'Thriving · as of 1 h ago');
+      expect(
+        find.textContaining('Pip is in good spirits.'),
+        findsOneWidget,
+      );
+      expect(statusLine, findsNothing);
+      expect(agentCardStatus, findsNothing);
       expect(find.byType(DsPill), findsNothing);
-      // Update now and the model row close the card the way the task card's
-      // strip does, so the update never goes anywhere unshown (ADR 0061).
-      // Usage lives in the agent internals, not on the card (owner,
-      // 2026-11-15).
-      expect(find.textContaining('Gemini'), findsOneWidget);
+      expect(find.byType(DesignSystemButton), findsNothing);
+      // Usage and the model live in the agent's details, not on the card.
+      expect(find.textContaining('Gemini'), findsNothing);
       expect(find.textContaining('tokens'), findsNothing);
+      expect(find.textContaining('38.2K'), findsNothing);
       // Provenance waits behind Read more: collapsed, the summary outweighs
-      // its sources. Under the fixed clock: a rebuild on the real one would
-      // find the fixture overdue and swap the footer to Call.
+      // its sources.
       expect(find.textContaining('Sources:'), findsNothing);
-      await withClock(Clock.fixed(now), () async {
-        await tester.tap(
-          find.byKey(const ValueKey('relationship-briefing-expand')),
-        );
-        await tester.pumpAndSettle();
-      });
+      await expand(tester);
       expect(
         find.text('Sources: 2 check-ins · contact channels never sent'),
         findsOneWidget,
       );
-      // The card carries the agent's verbs and only those: logging a
-      // check-in is the page's verb and lives on the sticky action bar. The
-      // worded door to the internals is the task card's, beside Read more.
-      expect(find.text('Agent details'), findsOneWidget);
+      // Logging a check-in is the page's verb and lives on its action bar.
       expect(
         find.byKey(const ValueKey('relationship-agent-log-check-in')),
         findsNothing,
       );
-      // One button: the refresh, as quiet as the task card's.
-      expect(find.byType(DesignSystemButton), findsOneWidget);
-      final update = tester.widget<DesignSystemButton>(updateNow);
-      expect(update.label, 'Update now');
-      expect(update.leadingIcon, LottiIcons.refresh);
-      expect(update.variant, DesignSystemButtonVariant.tertiary);
-      // No freshness word beside it: the status line already dates the
-      // briefing.
-      expect(
-        find.byKey(const ValueKey('taskAgentStatusCluster')),
-        findsNothing,
+    });
+
+    testWidgets('the menu says how old it is and updates it', (tester) async {
+      await pump(tester, checkIns: onTrackCheckIns, current: report());
+
+      await withClock(Clock.fixed(now), () async {
+        await openAgentCardMenu(tester);
+        expect(find.text('Summary updated 1 h ago'), findsOneWidget);
+        await tester.tap(agentCardMenuRow('update'));
+        await tester.pumpAndSettle();
+      });
+      verify(() => agentService.requestBriefing(any())).called(1);
+    });
+
+    testWidgets('is read aloud on the device, never by the cloud voice its '
+        'profile names', (tester) async {
+      final model = testAiModel();
+      final voiced = ResolvedAgentSetup(
+        status: AgentSetupResolutionStatus.resolved,
+        profile: ResolvedProfile(
+          thinkingModelId: model.providerModelId,
+          thinkingProvider: testInferenceProvider(),
+          thinkingModel: model,
+          speechModelId: 'voxtral-mini-tts-3-0',
+          speechProvider: testInferenceProvider(
+            inferenceProviderType: InferenceProviderType.mistral,
+          ),
+          speechModel: testAiModel(providerModelId: 'voxtral-mini-tts-3-0'),
+        ),
       );
-      // One line, as on the task card: the model row on the leading edge,
-      // the trigger on the trailing one.
-      final identity = tester.getRect(find.byType(TaskAgentIdentityRegion));
-      final trigger = tester.getRect(updateNow);
-      expect(identity.center.dy, closeTo(trigger.center.dy, 1));
-      expect(identity.right, lessThan(trigger.left));
-    });
-
-    testWidgets('the "as of" line moves on its own once the displayed bucket '
-        'changes — a briefing is not "just now" for hours', (tester) async {
-      var current = now;
-      final written = now.subtract(const Duration(seconds: 58));
-      await withClock(Clock(() => current), () async {
-        await tester.pumpWidget(
-          makeTestableWidgetWithScaffold(
-            RelationshipBriefingCard(
-              relationship: relationship(),
-              checkIns: onTrackCheckIns,
-            ),
-            overrides: [
-              agentReportProvider(agentId).overrideWith(
-                (ref) async => report(createdAt: written),
-              ),
-              agentStateProvider(agentId).overrideWith((ref) async => null),
-              agentIsRunningProvider(
-                agentId,
-              ).overrideWith((ref) => Stream.value(false)),
-              agentIdentityProvider(agentId).overrideWith((ref) async => null),
-              taskAgentResolvedSetupProvider(
-                agentId,
-              ).overrideWith((ref) async => resolvedSetup()),
-              agentTokenUsageSummariesProvider(
-                agentId,
-              ).overrideWith((ref) async => const []),
-              relationshipAgentServiceProvider.overrideWithValue(agentService),
-              relationshipRepositoryProvider.overrideWithValue(repository),
-              contactLauncherProvider.overrideWithValue(
-                _FakeContactLauncher(launchable: const {}),
-              ),
-              pendingInteractionStoreProvider.overrideWithValue(store),
-            ],
+      for (final onDevice in [true, false]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await pump(
+          tester,
+          checkIns: onTrackCheckIns,
+          current: report(),
+          setup: voiced,
+          additionalOverrides: companionVoiceOverrides(
+            companion: false,
+            ttsSupported: onDevice,
           ),
         );
-        await tester.pumpAndSettle();
-        expect(statusText(tester), 'Thriving · as of just now');
-        // A resting age is not news: the line is not a live region here.
-        expect(statusNode(tester).flagsCollection.isLiveRegion, isFalse);
-
-        // Nobody rebuilds the card; the clock crosses the minute.
-        current = now.add(const Duration(seconds: 5));
-        await tester.pump(const Duration(seconds: 5));
-
-        expect(statusText(tester), 'Thriving · as of 1 min ago');
-      });
-    });
-
-    // The age tick is armed from `build`, and this card's build watches six
-    // providers — an agent tick, a token-usage update, an identity arriving
-    // all re-arm it. The churn has to stop before the boundary for this to
-    // test anything: while the card is rebuilding, the line is re-read from
-    // the clock on every build and would look right even with a dead timer.
-    // So it rebuilds, then goes quiet, and the boundary is crossed with
-    // nothing but the timer left to move it.
-    testWidgets('a card that has been rebuilding still ages once it goes '
-        'quiet', (tester) async {
-      var current = now;
-      final written = now.subtract(const Duration(seconds: 30));
-      final entry = ValueNotifier<RelationshipEntry>(relationship());
-      addTearDown(entry.dispose);
-      await withClock(Clock(() => current), () async {
-        await tester.pumpWidget(
-          makeTestableWidgetWithScaffold(
-            ValueListenableBuilder<RelationshipEntry>(
-              valueListenable: entry,
-              builder: (context, value, child) => RelationshipBriefingCard(
-                relationship: value,
-                checkIns: onTrackCheckIns,
-              ),
-            ),
-            overrides: [
-              agentReportProvider(agentId).overrideWith(
-                (ref) async => report(createdAt: written),
-              ),
-              agentStateProvider(agentId).overrideWith((ref) async => null),
-              agentIsRunningProvider(
-                agentId,
-              ).overrideWith((ref) => Stream.value(false)),
-              agentIdentityProvider(agentId).overrideWith((ref) async => null),
-              taskAgentResolvedSetupProvider(
-                agentId,
-              ).overrideWith((ref) async => resolvedSetup()),
-              agentTokenUsageSummariesProvider(
-                agentId,
-              ).overrideWith((ref) async => const []),
-              relationshipAgentServiceProvider.overrideWithValue(agentService),
-              relationshipRepositoryProvider.overrideWithValue(repository),
-              contactLauncherProvider.overrideWithValue(
-                _FakeContactLauncher(launchable: const {}),
-              ),
-              pendingInteractionStoreProvider.overrideWithValue(store),
-            ],
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(statusText(tester), 'Thriving · as of just now');
-
-        // Five rebuilds, each one passing through the arming code.
-        for (var second = 1; second <= 5; second++) {
-          current = now.add(Duration(seconds: second));
-          entry.value = relationship(cadenceDays: 7 + second);
-          await tester.pump(const Duration(seconds: 1));
+        final listen = find.byType(SummaryReadAloudTransport);
+        if (onDevice) {
+          expect(
+            tester.widget<SummaryReadAloudTransport>(listen).cloudRoute,
+            isNull,
+          );
+        } else {
+          // Without a voice on the device there is nothing to listen to.
+          expect(listen, findsNothing);
         }
-        expect(statusText(tester), 'Thriving · as of just now');
-
-        // Now nothing rebuilds it, and the age crosses a minute. Only the
-        // armed timer can move the line.
-        current = now.add(const Duration(seconds: 31));
-        await tester.pump(const Duration(seconds: 26));
-
-        expect(
-          statusText(tester),
-          'Thriving · as of 1 min ago',
-          reason:
-              'the tick a rebuilding card armed still fires on the '
-              'boundary, rather than being pushed a whole bucket out',
-        );
-      });
-    });
-
-    testWidgets('a briefing finishing is announced as it arrives, and the '
-        'age ticking afterwards is not', (tester) async {
-      var current = now;
-      final running = StreamController<bool>();
-      addTearDown(running.close);
-      final written = now.subtract(const Duration(seconds: 58));
-      await withClock(Clock(() => current), () async {
-        await tester.pumpWidget(
-          makeTestableWidgetWithScaffold(
-            RelationshipBriefingCard(
-              relationship: relationship(),
-              checkIns: onTrackCheckIns,
-            ),
-            overrides: [
-              agentReportProvider(agentId).overrideWith(
-                (ref) async => report(createdAt: written),
-              ),
-              agentStateProvider(agentId).overrideWith((ref) async => null),
-              agentIsRunningProvider(
-                agentId,
-              ).overrideWith((ref) => running.stream),
-              agentIdentityProvider(agentId).overrideWith((ref) async => null),
-              taskAgentResolvedSetupProvider(
-                agentId,
-              ).overrideWith((ref) async => resolvedSetup()),
-              agentTokenUsageSummariesProvider(
-                agentId,
-              ).overrideWith((ref) async => const []),
-              relationshipAgentServiceProvider.overrideWithValue(agentService),
-              relationshipRepositoryProvider.overrideWithValue(repository),
-              contactLauncherProvider.overrideWithValue(
-                _FakeContactLauncher(launchable: const {}),
-              ),
-              pendingInteractionStoreProvider.overrideWithValue(store),
-            ],
-          ),
-        );
-        running.add(true);
-        await tester.pump();
-        await tester.pump();
-        // An update keeps the briefing's dated line while it runs.
-        expect(statusText(tester), 'Thriving · as of just now');
-        expect(statusNode(tester).flagsCollection.isLiveRegion, isFalse);
-
-        // The run finishes: the current face arrives, and that is news.
-        running.add(false);
-        await tester.pump();
-        await tester.pump();
-        expect(statusText(tester), 'Thriving · as of just now');
-        expect(statusNode(tester).flagsCollection.isLiveRegion, isTrue);
-
-        // The age ticks over on its own: the same face, not news.
-        current = now.add(const Duration(seconds: 5));
-        await tester.pump(const Duration(seconds: 5));
-        expect(statusText(tester), 'Thriving · as of 1 min ago');
-        expect(statusNode(tester).flagsCollection.isLiveRegion, isFalse);
-      });
+      }
     });
 
     testWidgets('the failed face ages from its last wake, not from a '
@@ -1437,54 +1071,9 @@ void main() {
       });
     });
 
-    testWidgets('a report written by another route adds its own row to the '
-        'model line, which then sits over the trigger', (tester) async {
-      await pump(
-        tester,
-        checkIns: onTrackCheckIns,
-        current: report(attributed: false),
-      );
-
-      expect(find.text('Attribution unavailable'), findsOneWidget);
-      final action = tester.getRect(updateNow);
-      final identity = tester.getRect(find.byType(TaskAgentIdentityRegion));
-      expect(identity.bottom, lessThanOrEqualTo(action.top));
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets("the model row shares the trigger's line, and above the "
-        'large-text bar takes its own line over it', (tester) async {
-      for (final (scale, stacked) in [(1.0, false), (1.6, true)]) {
-        await pump(
-          tester,
-          checkIns: onTrackCheckIns,
-          current: report(),
-          state: agentState(staleAt: DateTime(2026, 8, 12, 19, 6)),
-          textScaler: TextScaler.linear(scale),
-        );
-        final action = tester.getRect(updateNow);
-        final identity = tester.getRect(find.byType(TaskAgentIdentityRegion));
-        if (stacked) {
-          expect(identity.bottom, lessThanOrEqualTo(action.top));
-        } else {
-          expect(identity.center.dy, closeTo(action.center.dy, 1));
-        }
-      }
-    });
-
-    // The contract requires a rationale, the workflow stores it, and
-    // nothing rendered it: the verdict on a person was unfalsifiable by
-    // inspection. "Why does it say that about her?" is the question a
-    // briefing has to be able to answer.
-    Future<void> expand(WidgetTester tester) async {
-      await withClock(Clock.fixed(now), () async {
-        await tester.tap(
-          find.byKey(const ValueKey('relationship-briefing-expand')),
-        );
-        await tester.pumpAndSettle();
-      });
-    }
-
+    // The contract requires a rationale and the workflow stores it: "Why does
+    // it say that about her?" is the question a briefing has to be able to
+    // answer.
     testWidgets('the band says why, in the words the briefing wrote — once '
         'the reader opens it', (tester) async {
       await pump(tester, checkIns: onTrackCheckIns, current: report());
@@ -1533,10 +1122,9 @@ void main() {
       );
     });
 
-    // Out of date, the status line drops the band for the warning — so the
-    // sentence explaining that band would be explaining something no
-    // longer on screen.
-    testWidgets('an out-of-date briefing drops it with the band', (
+    // Its count would include the check-in the briefing missed, and its band
+    // was decided without it.
+    testWidgets('an out-of-date briefing opens to the report alone', (
       tester,
     ) async {
       await pump(
@@ -1545,16 +1133,21 @@ void main() {
         current: report(),
         state: agentState(staleAt: DateTime(2026, 8, 12, 19, 6)),
       );
+      expect(pillText('Out of date · Update'), findsOneWidget);
 
+      await expand(tester);
+      expect(find.text('Show less'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('relationship-agent-band-rationale')),
         findsNothing,
       );
+      expect(find.textContaining('Sources:'), findsNothing);
     });
 
     testWidgets('the band wears its colour as a dot beside its word, centred '
         'on the first line', (tester) async {
       await pump(tester, checkIns: onTrackCheckIns, current: report());
+      await expand(tester);
       final dotFinder = find.byKey(
         const ValueKey('relationship-agent-band-dot'),
       );
@@ -1594,6 +1187,7 @@ void main() {
         checkIns: onTrackCheckIns,
         current: report(tldr: null, band: null),
       );
+      await expand(tester);
 
       expect(
         find.text('Sources: 2 check-ins · contact channels never sent'),
@@ -1605,49 +1199,23 @@ void main() {
       );
     });
 
-    testWidgets('with nothing to expand, the sources line is not hidden '
-        'behind a Read more that does not exist', (tester) async {
-      await pump(
-        tester,
-        checkIns: onTrackCheckIns,
-        current: report(tldr: null),
-      );
-      expect(
-        find.byKey(const ValueKey('relationship-briefing-expand')),
-        findsNothing,
-      );
-      expect(
-        find.text('Sources: 2 check-ins · contact channels never sent'),
-        findsOneWidget,
-      );
-      // …and neither is why the band says what it does.
-      expect(
-        find.byKey(const ValueKey('relationship-agent-band-rationale')),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('no face shows the cost, even with usage on file', (
+    testWidgets('a briefing without more to read still opens to its sources', (
       tester,
     ) async {
       await pump(
         tester,
         checkIns: onTrackCheckIns,
-        current: report(),
-        state: agentState(staleAt: DateTime(2026, 8, 12, 19, 6)),
-        totalTokens: 38200,
+        current: report(tldr: null),
       );
-
-      expect(find.textContaining('38.2K'), findsNothing);
-    });
-
-    testWidgets('Update now requests a briefing', (tester) async {
-      await pump(tester, checkIns: onTrackCheckIns, current: report());
-
-      await tester.tap(updateNow);
-      await tester.pumpAndSettle();
-
-      verify(() => agentService.requestBriefing(any())).called(1);
+      await expand(tester);
+      expect(
+        find.text('Sources: 2 check-ins · contact channels never sent'),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('relationship-agent-band-rationale')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('renders the briefing as Markdown, and Read more reveals the '
@@ -1664,11 +1232,12 @@ void main() {
           .widgetList<AgentMarkdownView>(find.byType(AgentMarkdownView))
           .map((v) => v.text)
           .toList();
-      expect(views, ['Pip is in good spirits.', 'The **long** version.']);
+      expect(views.first, startsWith('Pip is in good spirits.'));
+      expect(views.last, 'The **long** version.');
       expect(find.text('Show less'), findsOneWidget);
     });
 
-    testWidgets('every band reads as its own label on the status line', (
+    testWidgets('every band reads as its own label over its reason', (
       tester,
     ) async {
       const bands = {
@@ -1682,26 +1251,15 @@ void main() {
           checkIns: onTrackCheckIns,
           current: report(band: entry.key),
         );
+        await expand(tester);
         final context = tester.element(find.byType(RelationshipBriefingCard));
         expect(
           statusText(tester),
-          '${relationshipHealthBandLabel(context, entry.value)} · as of 1 h ago',
+          relationshipHealthBandLabel(context, entry.value),
           reason: entry.key,
         );
         await tester.pumpWidget(const SizedBox.shrink());
       }
-    });
-
-    testWidgets('a report with no parseable band says only when', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        checkIns: onTrackCheckIns,
-        current: report(band: null),
-      );
-
-      expect(statusText(tester), 'as of 1 h ago');
     });
 
     testWidgets('open proposals are counted once — by the band, not the '
@@ -1752,195 +1310,20 @@ void main() {
       );
       expect(find.text('2 pending'), findsOneWidget);
     });
-
-    testWidgets('tapping the identity opens the internals panel', (
-      tester,
-    ) async {
-      await pump(tester, checkIns: onTrackCheckIns, current: report());
-
-      await tester.tap(find.text('Briefing'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(AgentInternalsPanel), findsOneWidget);
-    });
   });
 
-  group('out of date', () {
-    testWidgets('names the new check-in beside a warning glyph, and offers '
-        'the same quiet Update now', (tester) async {
-      await pump(
-        tester,
-        checkIns: onTrackCheckIns,
-        current: report(),
-        state: agentState(staleAt: DateTime(2026, 8, 12, 19, 6)),
-      );
-
-      expect(statusText(tester), 'Out of date · new check-in Wed 12 Aug');
-      final tokens = tester
-          .element(find.byType(RelationshipBriefingCard))
-          .designTokens;
-      // The glyph carries the alert colour; the word stays in reading ink.
-      expect(
-        tester.widget<Icon>(find.byIcon(LottiIcons.warning)).color,
-        tokens.colors.alert.warning.ink,
-      );
-      expect(
-        tester
-            .widget<Text>(
-              find.byKey(const ValueKey('relationship-agent-status')),
-            )
-            .style
-            ?.color,
-        tokens.colors.aiCard.bodyText,
-      );
-      final update = tester.widget<DesignSystemButton>(updateNow);
-      expect(update.label, 'Update now');
-      expect(update.variant, DesignSystemButtonVariant.tertiary);
-      expect(
-        statusText(tester),
-        isNot(contains('days old')),
-        reason: 'an hour-old briefing is not old enough to count in days',
-      );
-      expect(
-        find.textContaining('Sources:'),
-        findsNothing,
-        reason: 'the count would include the check-in the briefing missed',
-      );
-    });
-
-    testWidgets('a briefing days old says its age on the status line', (
+  testWidgets('being overdue does not change who owns the doing verbs: the '
+      'card offers no call or check-in', (tester) async {
+    await pump(
       tester,
-    ) async {
-      await pump(
-        tester,
-        checkIns: onTrackCheckIns,
-        current: report(createdAt: now.subtract(const Duration(days: 6))),
-        state: agentState(staleAt: DateTime(2026, 8, 12, 19, 6)),
-      );
+      entry: relationship(channels: const [mobile]),
+      checkIns: lapsedCheckIns,
+      current: report(),
+    );
 
-      expect(
-        statusText(tester),
-        'Out of date · new check-in Wed 12 Aug · 6 days old',
-      );
-      expect(find.byType(DsPill), findsNothing);
-    });
-  });
-
-  group('out of date without a check-in on file', () {
-    testWidgets('says only that it is out of date', (tester) async {
-      await pump(
-        tester,
-        current: report(),
-        state: agentState(staleAt: DateTime(2026, 8, 13, 13)),
-      );
-
-      expect(statusText(tester), 'Out of date');
-    });
-  });
-
-  group('due', () {
-    testWidgets('being overdue does not change who owns the doing verbs: '
-        'the card offers no call or check-in, only Update now', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        entry: relationship(channels: const [mobile]),
-        checkIns: lapsedCheckIns,
-        current: report(),
-      );
-
-      // A lapsed cadence changes what the sticky bar's primary is *for*,
-      // not who owns it. The card used to answer it with its own filled
-      // "Call Pip" beside the bar's filled "Log check-in" — two teal
-      // primaries for two different acts in one viewport.
-      expect(find.text('Call Pip'), findsNothing);
-      expect(
-        find.byKey(const ValueKey('relationship-agent-call')),
-        findsNothing,
-      );
-      expect(
-        find.byKey(const ValueKey('relationship-agent-log-check-in')),
-        findsNothing,
-      );
-      expect(
-        find.byKey(const ValueKey('relationship-agent-log-check-in-primary')),
-        findsNothing,
-      );
-
-      expect(find.byType(DesignSystemButton), findsOneWidget);
-      expect(updateNow, findsOneWidget);
-      expect(
-        statusText(tester),
-        'Thriving · as of 1 h ago',
-        reason: 'the status stays in the header',
-      );
-    });
-  });
-
-  group("folded (a phone, the user's own notes leading)", () {
-    testWidgets('a current briefing is its header row alone — the band and '
-        'its age — and opens in place to the whole card', (tester) async {
-      await pump(
-        tester,
-        checkIns: onTrackCheckIns,
-        current: report(),
-        folded: true,
-      );
-
-      expect(statusText(tester), 'Thriving · as of 1 h ago');
-      expect(find.byType(AgentMarkdownView), findsNothing);
-      expect(updateNow, findsNothing);
-
-      await withClock(Clock.fixed(now), () async {
-        await tester.tap(
-          find.byKey(const ValueKey('relationship-briefing-open')),
-        );
-        await tester.pumpAndSettle();
-      });
-
-      expect(find.byType(AgentMarkdownView), findsOneWidget);
-      expect(find.text('Pip is in good spirits.'), findsOneWidget);
-      expect(updateNow, findsOneWidget);
-    });
-
-    testWidgets('an update running behind a folded card says so in its header '
-        '— the footer and its Thinking… are not on screen', (tester) async {
-      await pump(
-        tester,
-        checkIns: onTrackCheckIns,
-        current: report(),
-        running: true,
-        folded: true,
-      );
-
-      expect(statusText(tester), 'Writing the briefing…');
-      expect(
-        find.descendant(
-          of: find.byType(TldrHeader),
-          matching: find.byType(DesignSystemSpinner),
-        ),
-        findsOneWidget,
-      );
-      expect(updateStrip, findsNothing);
-    });
-
-    testWidgets('a face that asks something of the reader is never folded', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        checkIns: onTrackCheckIns,
-        current: report(),
-        state: agentState(staleAt: DateTime(2026, 8, 12, 19, 6)),
-        folded: true,
-      );
-
-      expect(
-        find.byKey(const ValueKey('relationship-briefing-open')),
-        findsNothing,
-      );
-      expect(updateNow, findsOneWidget);
-    });
+    // The sticky bar owns both: two primaries for two different acts would
+    // share one viewport otherwise.
+    expect(find.text('Call Pip'), findsNothing);
+    expect(find.byType(DesignSystemButton), findsNothing);
   });
 }

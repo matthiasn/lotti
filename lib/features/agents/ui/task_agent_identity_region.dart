@@ -23,16 +23,11 @@ class TaskAgentIdentityRegion extends StatelessWidget {
   const new({
     required this.data,
     required this.onSetupTap,
-    this.alwaysNameProvider = false,
     super.key,
   });
 
   final TaskAgentModelIdentityViewData data;
   final VoidCallback onSetupTap;
-
-  /// Keeps the serving provider in every width tier of the setup row; see
-  /// [inferenceRouteIdentityTiers].
-  final bool alwaysNameProvider;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +37,6 @@ class TaskAgentIdentityRegion extends StatelessWidget {
         : inferenceRouteIdentityTiers(
             data.currentRoute!,
             viaLabel: messages.taskAgentRouteVia,
-            alwaysNameProvider: alwaysNameProvider,
           );
     final currentIdentity = currentTiers?.first;
     final combined =

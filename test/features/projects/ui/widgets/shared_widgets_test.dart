@@ -5,7 +5,6 @@ import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/projects/state/project_health_metrics.dart';
 import 'package:lotti/features/projects/ui/widgets/shared_widgets.dart';
 import 'package:lotti/features/projects/ui/widgets/showcase/showcase_palette.dart';
 import 'package:material_ui/material_ui.dart';
@@ -164,22 +163,6 @@ void main() {
         tester.getSize(find.byType(OutlinedMetaTag).first).width,
         lessThan(200),
       );
-    });
-  });
-
-  group('ProjectHealthBandTag', () {
-    testWidgets('renders the health band label', (tester) async {
-      await tester.pumpWidget(
-        wrap(
-          const ProjectHealthBandTag(
-            band: ProjectHealthBand.atRisk,
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(find.text('At Risk'), findsOneWidget);
-      expect(find.byIcon(LottiIcons.warning), findsOneWidget);
     });
   });
 
@@ -553,23 +536,6 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Open'), findsOneWidget);
-    });
-  });
-
-  group('ProjectHealthBandTag - borderColor', () {
-    testWidgets('renders with border color for all health bands', (
-      tester,
-    ) async {
-      for (final band in ProjectHealthBand.values) {
-        await tester.pumpWidget(
-          wrap(ProjectHealthBandTag(band: band)),
-        );
-        await tester.pump();
-
-        // Each band tag should render with a Container that has a border
-        final containers = find.byType(Container);
-        expect(containers, findsWidgets);
-      }
     });
   });
 

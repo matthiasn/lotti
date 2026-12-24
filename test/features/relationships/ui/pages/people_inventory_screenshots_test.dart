@@ -139,6 +139,7 @@ import '../../../agents/test_data/ai_config_factories.dart';
 import '../../../agents/test_data/change_set_factories.dart';
 import '../../../agents/test_data/entity_factories.dart';
 import '../../../categories/test_utils.dart';
+import '../../../companion/companion_overrides.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
 import '../../helpers/check_in_speech_fakes.dart';
 import '../../helpers/person_timeline_fakes.dart';
@@ -385,7 +386,10 @@ Widget _app({
 }) => RepaintBoundary(
   key: screenshotBoundaryKey,
   child: ProviderScope(
-    overrides: withServiceOverrides(overrides),
+    overrides: withServiceOverrides([
+      ...companionVoiceOverrides(),
+      ...overrides,
+    ]),
     child: MediaQuery(
       data: _mediaQueryFor(device, textScaler: textScaler),
       child: MaterialApp(
@@ -1146,7 +1150,7 @@ void main() {
     await open();
     final size = tester.getSize(measure);
     await close();
-    await tester.pumpAndSettle();
+    await settleFrames(tester);
     final key = keyFor(size);
     final context = tester.element(find.byKey(const ValueKey('open-modal')));
     await tester.runAsync(() async {
@@ -1191,7 +1195,7 @@ void main() {
         ),
       );
       if (settle) {
-        await tester.pumpAndSettle();
+        await settleFrames(tester);
       } else {
         // A surface with a spinner on it never settles; pump it by hand.
         await tester.pump();
@@ -1237,7 +1241,7 @@ void main() {
   Future<void> openModal(WidgetTester tester) async {
     await withClock(Clock.fixed(_now), () async {
       await tester.tap(find.byKey(const ValueKey('open-modal')));
-      await tester.pumpAndSettle();
+      await settleFrames(tester);
     });
   }
 
@@ -1394,7 +1398,7 @@ void main() {
             ),
             query,
           );
-          await tester.pumpAndSettle();
+          await settleFrames(tester);
         });
         await captureScreenshot(
           tester,
@@ -1530,7 +1534,7 @@ void main() {
 
     expect(
       // The task card's own Update now asks for the first briefing (#5126).
-      find.byKey(const ValueKey('taskAgentWakeButton')),
+      find.byKey(const ValueKey('agent-card-status')),
       findsOneWidget,
       reason: 'an enrolled person without a report is offered the first one',
     );
@@ -1552,7 +1556,7 @@ void main() {
     );
 
     await tester.tap(find.byKey(const ValueKey('person-pill-reminders')));
-    await tester.pumpAndSettle();
+    await settleFrames(tester);
     // The timeline's own filter (All) is a selected pill on the page under
     // the sheet; the sheet's choice is the interval.
     expect(
@@ -1605,7 +1609,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await Scrollable.ensureVisible(tester.element(row), alignment: 0.15);
-    await tester.pumpAndSettle();
+    await settleFrames(tester);
   }
 
   // The timeline is the page (ADR 0138): what is ahead, then today, this
@@ -1657,10 +1661,10 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await Scrollable.ensureVisible(tester.element(about), alignment: 0.05);
-    await tester.pumpAndSettle();
+    await settleFrames(tester);
     // On a phone About is its heading until opened.
     await tester.tap(about);
-    await tester.pumpAndSettle();
+    await settleFrames(tester);
 
     expect(find.textContaining('thermal scarf'), findsOneWidget);
     await captureScreenshot(
@@ -1684,7 +1688,7 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.pumpAndSettle();
+    await settleFrames(tester);
     await captureScreenshot(
       tester,
       'person_timeline_empty_mobile_dark',
@@ -1708,7 +1712,7 @@ void main() {
         ),
       );
       await tester.tap(find.byKey(const ValueKey('person-action-add')));
-      await tester.pumpAndSettle();
+      await settleFrames(tester);
 
       expect(
         find.byKey(const ValueKey('person-create-note')),
@@ -1736,7 +1740,7 @@ void main() {
         ),
       );
       await tester.tap(find.byKey(const ValueKey('person-menu-trigger')));
-      await tester.pumpAndSettle();
+      await settleFrames(tester);
 
       expect(find.byKey(const ValueKey('person-menu-edit')), findsOneWidget);
       await captureScreenshot(
@@ -1758,9 +1762,9 @@ void main() {
         ),
       );
       await tester.tap(find.byKey(const ValueKey('person-action-add')));
-      await tester.pumpAndSettle();
+      await settleFrames(tester);
       await tester.tap(find.byKey(const ValueKey('person-create-note')));
-      await tester.pumpAndSettle();
+      await settleFrames(tester);
       await tester.enterText(
         find.descendant(
           of: find.byKey(const ValueKey('person-note-text')),
@@ -1768,7 +1772,7 @@ void main() {
         ),
         'Collects antique sextants — the brass ones.',
       );
-      await tester.pumpAndSettle();
+      await settleFrames(tester);
 
       await captureScreenshot(
         tester,
@@ -1791,11 +1795,11 @@ void main() {
         ),
       );
       await tester.tap(find.byKey(const ValueKey('person-action-add')));
-      await tester.pumpAndSettle();
+      await settleFrames(tester);
       // The sheet's default start is read off the clock: the rig's own day.
       await withClock(Clock.fixed(_now), () async {
         await tester.tap(find.byKey(const ValueKey('person-create-meeting')));
-        await tester.pumpAndSettle();
+        await settleFrames(tester);
       });
 
       expect(find.text('Meet Pip'), findsOneWidget);
@@ -1828,7 +1832,7 @@ void main() {
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: tester.getCenter(row));
     addTearDown(mouse.removePointer);
-    await tester.pumpAndSettle();
+    await settleFrames(tester);
 
     await captureScreenshot(
       tester,
@@ -2053,7 +2057,7 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.pumpAndSettle();
+    await settleFrames(tester);
 
     expect(
       find.textContaining('about 11 min'),
@@ -2118,7 +2122,7 @@ void main() {
         find.byType(CustomScrollView).first,
         const Offset(0, -320),
       );
-      await tester.pumpAndSettle();
+      await settleFrames(tester);
     });
 
     expect(
@@ -2155,11 +2159,14 @@ void main() {
       running: true,
     ),
     'failed': () => personOverrides(
-      state: makeTestState(
-        agentId: agentId,
-        consecutiveFailureCount: 2,
-        lastWakeAt: _now.subtract(const Duration(minutes: 20)),
-      ),
+      state:
+          makeTestState(
+            agentId: agentId,
+            consecutiveFailureCount: 2,
+            lastWakeAt: _now.subtract(const Duration(minutes: 20)),
+          ).copyWith(
+            lastWakeFailedAt: _now.subtract(const Duration(minutes: 20)),
+          ),
     ),
     'current': () => personOverrides(
       report: briefing(),
@@ -2327,9 +2334,9 @@ void main() {
         subdir: _subdir,
       );
       await tester.tap(find.byKey(const ValueKey('check-in-started')));
-      await tester.pumpAndSettle();
+      await settleFrames(tester);
       await tester.tap(find.text('Done'));
-      await tester.pumpAndSettle();
+      await settleFrames(tester);
       await captureScreenshot(
         tester,
         'check_in_time_${viewport}_dark',
@@ -2490,7 +2497,7 @@ void main() {
           'Krill contract before the freeze.',
         );
         FocusManager.instance.primaryFocus?.unfocus();
-        await tester.pumpAndSettle();
+        await settleFrames(tester);
         await tester.tap(find.byKey(const ValueKey('check-in-dictate')));
         // By hand: the recorder's orb breathes for as long as the take is
         // live, so the tree never settles until Stop.
@@ -2548,7 +2555,7 @@ void main() {
           'week; Pip is calm about it but wants the krill contract signed '
           'before the freeze.',
         );
-        await tester.pumpAndSettle();
+        await settleFrames(tester);
         expect(
           find.byWidgetPredicate(
             (w) =>
@@ -2572,7 +2579,7 @@ void main() {
 
         // Removed: the offer to put it back stands in the take's slot.
         await tester.tap(find.byKey(const ValueKey('check-in-take-remove')));
-        await tester.pumpAndSettle();
+        await settleFrames(tester);
         expect(find.byKey(const ValueKey('check-in-take-undo')), findsOne);
         await captureScreenshot(
           tester,
@@ -2619,7 +2626,7 @@ void main() {
         for (var i = 0; i < 4; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
-        await tester.pumpAndSettle();
+        await settleFrames(tester);
         expect(
           find.byWidgetPredicate(
             (w) =>
@@ -2663,7 +2670,7 @@ void main() {
       await openModal(tester);
       await withClock(Clock.fixed(_now), () async {
         await tester.tap(find.byKey(const ValueKey('check-in-dictate')));
-        await tester.pumpAndSettle();
+        await settleFrames(tester);
         expect(find.text('Allow microphone access'), findsOne);
         // The callout owns the failure; the header stays at rest.
         expect(find.text('Microphone unavailable'), findsNothing);
@@ -2684,7 +2691,7 @@ void main() {
         recorder.tick(progress: const Duration(seconds: 23));
         await tester.pump();
         await tester.tap(find.byKey(const ValueKey('stop_recording')));
-        await tester.pumpAndSettle();
+        await settleFrames(tester);
         expect(find.text('Not transcribed'), findsOneWidget);
         expect(find.widgetWithText(DesignSystemButton, 'Retry'), findsOne);
         expect(
@@ -2848,12 +2855,12 @@ void main() {
       // exists in this state, so a capture with the switch off cannot show
       // whether it is honest.
       await tester.ensureVisible(find.byType(DesignSystemToggle));
-      await tester.pumpAndSettle();
+      await settleFrames(tester);
       await tester.tap(find.byType(DesignSystemToggle));
-      await tester.pumpAndSettle();
+      await settleFrames(tester);
       expect(_selectedPillLabels(tester), ['Monthly']);
       await tester.ensureVisible(find.text('Quarterly'));
-      await tester.pumpAndSettle();
+      await settleFrames(tester);
       await captureScreenshot(
         tester,
         'person_form_add_reminders_on_${viewport}_dark',
@@ -2909,7 +2916,7 @@ void main() {
       // The form's close: the agent's section, as the goal editor ends.
       final agent = find.byKey(const ValueKey('person-form-agent-section'));
       await tester.ensureVisible(agent);
-      await tester.pumpAndSettle();
+      await settleFrames(tester);
       await captureScreenshot(
         tester,
         'person_form_edit_${viewport}_agent_dark',
@@ -3230,9 +3237,9 @@ void main() {
 
     await tester.tap(find.text('Commander Pip Frostbeak'));
     await tester.tap(find.text('Dr. Skua Brightwing'));
-    await tester.pumpAndSettle();
+    await settleFrames(tester);
     await tester.tap(find.text('Review 2'));
-    await tester.pumpAndSettle();
+    await settleFrames(tester);
 
     expect(
       find.byKey(const ValueKey('contact-import-review-c1')),
@@ -3260,7 +3267,7 @@ void main() {
     // …and with reminders switched on for the first of them, which is the
     // only state the interval choice appears in.
     await tester.tap(find.byType(DesignSystemToggle).first);
-    await tester.pumpAndSettle();
+    await settleFrames(tester);
     expect(_selectedPillLabels(tester), ['Monthly']);
     await captureScreenshot(
       tester,

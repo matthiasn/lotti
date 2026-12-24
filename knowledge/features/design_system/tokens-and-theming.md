@@ -299,6 +299,11 @@ the accent, which made the agent's panel the loudest block on every page that
 had one; fully neutral with a 14–32 % hairline it no longer read as the
 agent's (product owner, both 2026-12-04). So the `border` carries the hue: 60 %
 of the accent in dark and 50 % in light, up from 14 % and 22 %.
+An agent's **card** goes one step further
+([the shared card](../agents/ui-surfaces.md#the-shared-card)): it takes the
+page's own `dsCardSurface` fill and carries the hue in `aiCard.edge` (`#8F75FF`
+dark, `#5A4BD1` light, both opaque) with a flat `aiCard.edgeHalo` ring around
+it. `ControlSizes.companionEdge` (72) is the height of the bust on it.
 `ai_card_chrome_test.dart` pins the fill's 5 %, the outline's strength and
 the two neutral inner fills in both themes; retune them there and here
 together.

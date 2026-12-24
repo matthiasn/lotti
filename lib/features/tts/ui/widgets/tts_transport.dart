@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_ai_disc_button.dart';
+import 'package:lotti/features/design_system/components/chips/ds_edge_pill.dart';
 import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/components/progress_bars/audio_progress_bar.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -14,9 +15,10 @@ import 'package:material_ui/material_ui.dart';
 /// How far the skip controls jump.
 const ttsSkipStep = Duration(seconds: 15);
 
-/// Where a [TtsTransport] stands: [rail] fits a card's header, [dock] sits
-/// under the read-along text on the companion's stage with a scrub bar.
-enum TtsTransportLayout { rail, dock }
+/// Where a [TtsTransport] stands: [edge] is a pill on an agent card's top
+/// border, [dock] sits under the read-along text on the companion's stage with
+/// a scrub bar.
+enum TtsTransportLayout { edge, dock }
 
 /// The controls for reading [sourceId] aloud, bound to the app-wide
 /// [TtsPlaybackController].
@@ -33,7 +35,8 @@ class TtsTransport extends ConsumerWidget {
     required this.sourceId,
     required this.onPlay,
     required this.estimate,
-    this.layout = TtsTransportLayout.rail,
+    this.layout = TtsTransportLayout.edge,
+    this.showsSpeed = true,
     super.key,
   });
 
@@ -46,6 +49,13 @@ class TtsTransport extends ConsumerWidget {
   final Duration estimate;
 
   final TtsTransportLayout layout;
+
+  /// Whether the running [TtsTransportLayout.edge] pill offers the speed; a
+  /// narrow card's edge has no room for it.
+  final bool showsSpeed;
+
+  /// The visible height of the running pill: the ring with a hair of air.
+  static const double edgeHeight = 38;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,7 +72,7 @@ class TtsTransport extends ConsumerWidget {
       onPlay(controller);
     }
 
-    if (!active && layout == TtsTransportLayout.rail) {
+    if (!active && layout == TtsTransportLayout.edge) {
       return _StartPill(
         again: playback.finishedSourceId == sourceId,
         estimate: estimate,
@@ -126,17 +136,23 @@ class TtsTransport extends ConsumerWidget {
     const speed = TtsSpeedChip();
     final spacing = context.designTokens.spacing;
 
-    if (layout == TtsTransportLayout.rail) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: spacing.step1,
-        children: [
-          back,
-          main,
-          forward,
-          speed,
-          _TimeText(playback: playback, active: canSkip),
-        ],
+    if (layout == TtsTransportLayout.edge) {
+      return DsEdgePill(
+        height: edgeHeight,
+        padding: EdgeInsetsDirectional.only(
+          start: spacing.step2,
+          end: spacing.step4,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            back,
+            main,
+            forward,
+            if (showsSpeed) speed,
+            _TimeText(playback: playback, active: canSkip),
+          ],
+        ),
       );
     }
     final style = context.designTokens.typography.styles.others.caption
@@ -237,7 +253,7 @@ class _SteadyText extends StatelessWidget {
   );
 }
 
-/// "0:42 / 2:10" on the rail, with "~" before an estimated length.
+/// "0:42 / 2:10" on the edge, with "~" before an estimated length.
 class _TimeText extends StatelessWidget {
   const new({required this.playback, required this.active});
 
@@ -269,8 +285,8 @@ class _TimeText extends StatelessWidget {
   }
 }
 
-/// The idle rail: "Listen · about 2 min", or "Play again" right after the
-/// reading finished.
+/// The idle edge pill: a speaker and "2 min", or a replay glyph right after
+/// the reading finished. A screen reader hears the action in full.
 class _StartPill extends StatelessWidget {
   const new({
     required this.again,
@@ -285,59 +301,28 @@ class _StartPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final ai = tokens.colors.aiCard;
+    final messages = context.messages;
+    final ink = tokens.colors.aiCard.bodyText;
     final minutes = (estimate.inSeconds / 60).ceil().clamp(1, 999);
-    final label = again
-        ? context.messages.readAloudPlayAgain
-        : context.messages.readAloudListen(minutes);
-    return Semantics(
-      button: true,
-      label: label,
-      // Its own tap: the excluded ink would otherwise take it along.
+    return DsEdgePill(
       onTap: onTap,
-      excludeSemantics: true,
-      child: DsQuietInk(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        builder: (context, highlighted) => ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: DsAiDiscButton.hitSize),
-          child: Center(
-            widthFactor: 1,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: ai.subtleWash,
-                shape: StadiumBorder(
-                  side: BorderSide(
-                    color: highlighted ? ai.border : ai.subtleBorder,
-                  ),
-                ),
-              ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: tokens.spacing.step3,
-                  vertical: tokens.spacing.step2,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: tokens.spacing.step2,
-                  children: [
-                    Icon(
-                      again ? LottiIcons.replay : LottiIcons.volume,
-                      size: IconSizes.s,
-                      color: highlighted ? ai.bodyText : ai.metaText,
-                    ),
-                    Text(
-                      label,
-                      style: tokens.typography.styles.others.caption.copyWith(
-                        color: highlighted ? ai.bodyText : ai.metaText,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+      semanticsLabel: again
+          ? messages.readAloudPlayAgain
+          : messages.readAloudListen(minutes),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: tokens.spacing.step2,
+        children: [
+          Icon(
+            again ? LottiIcons.replay : LottiIcons.volume,
+            size: IconSizes.s,
+            color: ink,
           ),
-        ),
+          Text(
+            messages.agentCardListenMinutes(minutes),
+            style: tokens.typography.styles.others.caption.copyWith(color: ink),
+          ),
+        ],
       ),
     );
   }
@@ -362,7 +347,7 @@ class _PlayPause extends StatelessWidget {
   final double? progress;
   final VoidCallback onPressed;
 
-  /// The stage's play control, larger than the 44 px rail so it leads.
+  /// The stage's play control, larger than the 44 px edge one so it leads.
   static const double _largeSize = 60;
 
   @override
@@ -382,6 +367,7 @@ class _PlayPause extends StatelessWidget {
         label: label,
         onPressed: onPressed,
         active: true,
+        compact: true,
         ring: ring,
       );
     }

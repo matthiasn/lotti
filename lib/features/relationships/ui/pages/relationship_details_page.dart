@@ -493,7 +493,6 @@ class _RelationshipDetailsPageState
         relationship: relationship,
         checkIns: checkIns,
         lastMeeting: lastMeeting,
-        folded: compact && hasNotes,
       ),
       // On a phone the folded rows under the card are one list of doors,
       // not sections of their own: they sit a step apart, not a section gap.

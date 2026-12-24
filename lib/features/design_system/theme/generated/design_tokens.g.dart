@@ -71,6 +71,8 @@ const DsTokens dsTokensLight = DsTokens(
       row: Color(0xB3FFFFFF),
       border: Color(0x805A4BD1),
       borderSoft: Color(0x245A4BD1),
+      edge: Color(0xFF5A4BD1),
+      edgeHalo: Color(0x1F5A4BD1),
       accent: Color(0xFF5A4BD1),
       accentSoft: Color(0x245A4BD1),
       footerWash: Color(0x0A000000),
@@ -490,6 +492,8 @@ const DsTokens dsTokensDark = DsTokens(
       row: Color(0xB8181818),
       border: Color(0x99A99BFF),
       borderSoft: Color(0x1AA99BFF),
+      edge: Color(0xFF8F75FF),
+      edgeHalo: Color(0x298F75FF),
       accent: Color(0xFFA99BFF),
       accentSoft: Color(0x29A99BFF),
       footerWash: Color(0x0DFFFFFF),
@@ -1453,6 +1457,8 @@ class DsColorsAiCard {
   final Color row;
   final Color border;
   final Color borderSoft;
+  final Color edge;
+  final Color edgeHalo;
   final Color accent;
   final Color accentSoft;
   final Color footerWash;
@@ -1473,6 +1479,8 @@ class DsColorsAiCard {
     required this.row,
     required this.border,
     required this.borderSoft,
+    required this.edge,
+    required this.edgeHalo,
     required this.accent,
     required this.accentSoft,
     required this.footerWash,
@@ -1494,6 +1502,8 @@ class DsColorsAiCard {
     Color? row,
     Color? border,
     Color? borderSoft,
+    Color? edge,
+    Color? edgeHalo,
     Color? accent,
     Color? accentSoft,
     Color? footerWash,
@@ -1514,6 +1524,8 @@ class DsColorsAiCard {
       row: row ?? this.row,
       border: border ?? this.border,
       borderSoft: borderSoft ?? this.borderSoft,
+      edge: edge ?? this.edge,
+      edgeHalo: edgeHalo ?? this.edgeHalo,
       accent: accent ?? this.accent,
       accentSoft: accentSoft ?? this.accentSoft,
       footerWash: footerWash ?? this.footerWash,
@@ -1542,6 +1554,8 @@ class DsColorsAiCard {
       row: Color.lerp(row, other.row, t) ?? row,
       border: Color.lerp(border, other.border, t) ?? border,
       borderSoft: Color.lerp(borderSoft, other.borderSoft, t) ?? borderSoft,
+      edge: Color.lerp(edge, other.edge, t) ?? edge,
+      edgeHalo: Color.lerp(edgeHalo, other.edgeHalo, t) ?? edgeHalo,
       accent: Color.lerp(accent, other.accent, t) ?? accent,
       accentSoft: Color.lerp(accentSoft, other.accentSoft, t) ?? accentSoft,
       footerWash: Color.lerp(footerWash, other.footerWash, t) ?? footerWash,
@@ -1575,6 +1589,8 @@ class DsColorsAiCard {
         row == other.row &&
         border == other.border &&
         borderSoft == other.borderSoft &&
+        edge == other.edge &&
+        edgeHalo == other.edgeHalo &&
         accent == other.accent &&
         accentSoft == other.accentSoft &&
         footerWash == other.footerWash &&
@@ -1597,6 +1613,8 @@ class DsColorsAiCard {
     row,
     border,
     borderSoft,
+    edge,
+    edgeHalo,
     accent,
     accentSoft,
     footerWash,
