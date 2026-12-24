@@ -1458,6 +1458,19 @@ void main() {
         });
       }
 
+      testWidgets('the picker opens a project without picking it', (
+        tester,
+      ) async {
+        await pumpWith(tester);
+        await tester.tap(find.text('Add to project'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('project-open-shelf')));
+        await tester.pumpAndSettle();
+        verify(() => nav.beamToNamed('/projects/shelf')).called(1);
+        expect(saved, isEmpty);
+        expect(find.text('Project Waddle'), findsNothing);
+      });
+
       testWidgets('a pick that was not saved keeps the picker open and says '
           'so', (tester) async {
         stored = false;

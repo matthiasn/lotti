@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/event_data.dart';
@@ -5,13 +6,16 @@ import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/logic/repositories/event_project_repository.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/logic/repositories/project_event_lookup.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../features/projects/test_utils.dart';
 import '../../helpers/fallbacks.dart';
 import '../../helpers/real_journal_persistence.dart';
+import '../../helpers/service_overrides.dart';
 import '../../mocks/mocks.dart';
 
 void main() {
@@ -187,6 +191,25 @@ void main() {
 
     await showPrivate(true);
     expect((await repository.getProjectOf('liftoff'))?.meta.id, 'secret');
+  });
+
+  test('is there for the app, and the journal tells the same of many '
+      'events', () async {
+    final container = ProviderContainer(
+      overrides: withServiceOverrides([
+        journalDbProvider.overrideWithValue(bench.journalDb),
+        journalRepositoryProvider.overrideWithValue(bench.journalRepository()),
+        persistenceLogicProvider.overrideWithValue(bench.persistenceLogic),
+      ]),
+    );
+    addTearDown(container.dispose);
+
+    final provided = container.read(eventProjectRepositoryProvider);
+    expect(await provided.setProjectOf('liftoff', 'waddle'), isTrue);
+    expect(
+      await bench.journalRepository().getProjectsOfEvents({'liftoff', 'none'}),
+      {'liftoff': 'waddle'},
+    );
   });
 
   test('offers the projects of the category first', () async {
