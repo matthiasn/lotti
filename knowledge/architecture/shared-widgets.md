@@ -64,6 +64,7 @@ widget has no shared home just because it is absent.
 [event's places](../features/events.md#where-it-was). It pins each distinct
 place, fits the camera to them (zoom 13 for one, never closer than 17) and
 refits only when the places change, so a rebuild leaves the user's view alone.
+On desktop the fit leaves the strip free where the zoom buttons come up.
 
 Tiles come from `tile.openstreetmap.org`, under its
 [usage policy](https://operations.osmfoundation.org/policies/tiles/):
@@ -86,6 +87,25 @@ the device (`darkModeTileBuilder`), so changing the theme requests nothing.
 
 A mounted map tells the tile server roughly which area it shows. Mount it only
 with something to show.
+
+## Scrolling is the page's
+
+Every map sits in a page that scrolls, so it is moved the way a map embedded in
+a web page is. `MapGestures`, a layer of the map, decides by the kind of
+pointer, which `flutter_map`'s own flags cannot:
+
+| | The page | The map |
+|---|----------|---------|
+| Mouse, and a trackpad's click | wheel | drag moves; Cmd or Ctrl with the wheel zooms at the pointer; `+` and `-` show while it is pointed at |
+| Trackpad | two fingers sliding, whichever way | pinch zooms at the pointer |
+| Touch | one finger | two fingers move and zoom |
+
+A double click or double tap zooms in; that one is `flutter_map`'s. Nothing
+turns the map, since nothing on it would turn it back.
+
+**A second finger claims the map when it lands, not when it moves.** A page
+starts to scroll after half the movement a two-finger drag needs to be told
+apart, so waiting loses every vertical one to the page.
 
 # Day indicators are the one cross-feature data figure
 

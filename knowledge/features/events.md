@@ -431,8 +431,8 @@ decides which is which, and leans towards hiding:
   requested.
 - Without any usable location there is no section.
 
-The page scrolls over the map: only a pinch moves it, since a drag or the wheel
-would be swallowed by it.
+The page scrolls over the map; how the map itself is moved is
+[the same everywhere](../architecture/shared-widgets.md#scrolling-is-the-pages).
 
 # What a photo shows
 
