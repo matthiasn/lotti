@@ -185,8 +185,8 @@ class TaskDocumentRepository {
   /// comes without a one-liner is handed to [onHandWritten] once the
   /// document shows it.
   ///
-  /// [title] is the document's title from this version on, so a renaming is in
-  /// the history too. [passages] and [sourceIds] say what a chapter rests on;
+  /// [title] is the document's title from this version on; a new title alone is
+  /// [rename]'s. [passages] and [sourceIds] say what a chapter rests on;
   /// without them the version keeps those of its base, less the sentences that
   /// [markdown] no longer holds. The agent never writes over a sealed chapter:
   /// that comes back [TaskDocumentWriteStatus.stale].
@@ -473,6 +473,49 @@ class TaskDocumentRepository {
       },
     );
     return stored && shown;
+  }
+
+  /// Renames document [documentId] to [title]. The title is on the document's own
+  /// row, built on the stored one, so a version written meanwhile here or on
+  /// another device is kept. A sealed chapter gets a version for it instead: there
+  /// the history has to hold every change.
+  Future<TaskDocumentWriteStatus> rename(
+    String documentId,
+    String title,
+  ) async {
+    final document = await this.document(documentId);
+    if (document == null) return TaskDocumentWriteStatus.missing;
+    if (document.data.seal != null) {
+      final shown = await currentVersion(document);
+      if (shown == null) return TaskDocumentWriteStatus.failed;
+      return (await writeVersion(
+        documentId: documentId,
+        markdown: shown.data.markdown,
+        author: TaskDocumentAuthor.user,
+        baseVersionId: shown.id,
+        title: title,
+      )).status;
+    }
+    var found = true;
+    final stored = await writeOnStored(
+      journalDb: _db,
+      persistenceLogic: _persistence,
+      id: documentId,
+      build: (current) async {
+        found = current is TaskDocumentEntry;
+        if (current is! TaskDocumentEntry || current.data.title == title) {
+          return null;
+        }
+        return current.copyWith(
+          meta: await _persistence.updateMetadata(current.meta),
+          data: current.data.copyWith(title: title),
+        );
+      },
+    );
+    if (!found) return TaskDocumentWriteStatus.missing;
+    return stored
+        ? TaskDocumentWriteStatus.written
+        : TaskDocumentWriteStatus.failed;
   }
 
   /// Deletes document [documentId] and every version of it, like any other

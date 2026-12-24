@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/ai/repository/ai_tool_call_processor.dart';
@@ -50,7 +51,7 @@ String numberedChapter(ChapterText text) =>
         .join('\n');
 
 /// Works the changes of the model's [answer] into [text]; null when the answer
-/// cannot be read. Only sentences are added, and only a sentence the model
+/// cannot be read, or asks for changes of which none can be made. Only sentences are added, and only a sentence the model
 /// wrote is ever replaced: the user's own words and the sentences they
 /// confirmed stay, whatever the answer says.
 ChapterText? reviseChapter(
@@ -63,19 +64,26 @@ ChapterText? reviseChapter(
   final before = <int, StringBuffer>{};
   final replaced = <int, String>{};
   final added = <DocumentPassage>[];
+  final kept = [...text.passages];
   final parts = chapterParts(text);
-  for (final change in _list(json['changes'])) {
+  final changes = _list(json['changes']);
+  for (final change in changes) {
     if (change is! Map) continue;
     final sentences = _sentences(change['sentences'], sources);
     if (sentences.isEmpty) continue;
     final prose = sentences.map((it) => it.text).join(' ');
     final replace = _number(change['replace']);
-    final after = _number(change['after']) ?? replace;
-    if (after == null || after < 0 || after > parts.length) continue;
-    final target = replace == null || replace < 1 ? null : parts[replace - 1];
+    final asked = _number(change['after']) ?? replace;
+    if (asked == null || asked < 0) continue;
+    // Past the end is at the end: what is said there is not lost.
+    final after = math.min(asked, parts.length);
+    final target = replace == null || replace < 1
+        ? null
+        : parts.elementAtOrNull(replace - 1);
     if (target?.passage case final passage?
         when !passage.confirmed && !replaced.containsKey(replace)) {
       replaced[replace!] = prose;
+      kept.remove(passage);
     } else {
       final breaks = change['newParagraph'] == true;
       before
@@ -88,6 +96,7 @@ ChapterText? reviseChapter(
     }
     added.addAll(sentences);
   }
+  if (added.isEmpty && changes.isNotEmpty) return null;
 
   final result = StringBuffer(before[0] ?? '');
   var number = 0;
@@ -106,7 +115,7 @@ ChapterText? reviseChapter(
   final markdown = result.toString();
   return (
     markdown: markdown,
-    passages: passagesStillIn(markdown, [...text.passages, ...added]),
+    passages: passagesStillIn(markdown, [...kept, ...added]),
   );
 }
 

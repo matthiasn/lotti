@@ -625,6 +625,15 @@ void main() {
       // The paragraph written to be read again, before the short recap.
       expect(liftoff.summary, 'A Wednesday in May. The hatch stuck twice.');
       expect(liftoff.isSummaryByAgent, isTrue);
+      // The card shows the one line when there is no more, and it is as much
+      // the agent's.
+      stubReports(
+        eventAgents: {'liftoff': 'agent-l'},
+        reports: {'agent-l': _report('agent-l', oneLiner: 'All pods home.')},
+      );
+      final short = event(await repository.load(_today), 'liftoff');
+      expect(short.summary, isNull);
+      expect(short.isSummaryByAgent, isTrue);
       final quiet = event(sources, 'quiet');
       expect(quiet.projectId, isNull);
       expect(quiet.color, isNull);

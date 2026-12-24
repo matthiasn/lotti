@@ -1021,6 +1021,49 @@ void main() {
     });
   });
 
+  group('rename', () {
+    test('renames the document and keeps the version it shows', () async {
+      final document = await created();
+      final v1 = await written(document, 'one');
+
+      expect(
+        await repository.rename(document.id, 'Meeting summary'),
+        TaskDocumentWriteStatus.written,
+      );
+
+      final stored = await repository.document(document.id);
+      expect(stored?.data.title, 'Meeting summary');
+      expect(stored?.data.current?.id, v1.id);
+      expect(await repository.versions(document.id), hasLength(1));
+    });
+
+    test('of a sealed chapter is a version, so its history has it', () async {
+      final document = await created();
+      final v1 = await written(document, 'one');
+      await repository.seal(documentId: document.id, versionId: v1.id);
+
+      expect(
+        await repository.rename(document.id, 'The regatta'),
+        TaskDocumentWriteStatus.written,
+      );
+
+      final stored = (await repository.document(document.id))!;
+      final shown = (await repository.currentVersion(stored))!;
+      expect(stored.data.title, 'The regatta');
+      expect(stored.data.seal?.versionId, v1.id);
+      expect(shown.data.number, 2);
+      expect(shown.data.title, 'The regatta');
+      expect(shown.data.markdown, 'one');
+    });
+
+    test('renames nothing that does not exist', () async {
+      expect(
+        await repository.rename('no-such-document', 'Notes'),
+        TaskDocumentWriteStatus.missing,
+      );
+    });
+  });
+
   group('a new title', () {
     test('is on the document and on the version that brought it, and what was '
         'said of the same text is said again without asking a model', () async {

@@ -130,6 +130,14 @@ void main() {
     return (document, (await documents.currentVersion(document))!);
   }
 
+  Future<void> setPrivate(bool private) async {
+    final stored = (await harness.journalDb.journalEntityById(eventId))!;
+    await harness.persistenceLogic.updateJournalEntity(
+      stored,
+      stored.meta.copyWith(private: private),
+    );
+  }
+
   group('a new chapter', () {
     test('is written from the memos, notes and photos in the order they '
         'happened, after the facts of the event', () async {
@@ -243,6 +251,27 @@ transcript
       expect(hidden.withheld, 0);
     });
 
+    test('does not hand on what an earlier one said while the event was '
+        'private', () async {
+      await setPrivate(true);
+      final (first, version) = await drafted();
+      expect(first.meta.private, isTrue);
+      await documents.seal(documentId: first.id, versionId: version.id);
+      await setPrivate(false);
+      await store(memo('later', 23, text: 'And I still think of it.'));
+      final sealed = (await documents.document(first.id))!;
+
+      expect(
+        (await writer.write(eventId, earlier: [sealed])).problem,
+        isNull,
+      );
+
+      final (message, _) = sent();
+      expect(message, contains('And I still think of it.'));
+      expect(message, isNot(contains('It rained.')));
+      expect(message, isNot(contains('So we rowed out at two.')));
+    });
+
     test(
       'tells what the sealed ones before it were not written from',
       () async {
@@ -352,6 +381,31 @@ transcript
         );
       },
     );
+
+    test('keeps what is private out of a chapter from before the event was '
+        'private', () async {
+      final (document, _) = await drafted();
+      await setPrivate(true);
+      await store(memo('secret', 23, text: 'My secret.', private: true));
+
+      expect(
+        (await writer.addTo(eventId, document.id)).problem,
+        ChapterWriteProblem.nothingNew,
+      );
+    });
+
+    test('stays unread when none of its changes can be made', () async {
+      final (document, first) = await drafted();
+      await store(memo('later', 23, text: 'Skipper lost an oar!'));
+      answer('{"changes": [{"sentences": [{"text": "Lost."}]}]}');
+
+      expect(
+        (await writer.addTo(eventId, document.id)).problem,
+        ChapterWriteProblem.failed,
+      );
+      final stored = (await documents.document(document.id))!;
+      expect(stored.data.current?.id, first.id);
+    });
 
     test('never goes into a sealed one, also when it is sealed while the model '
         'writes', () async {

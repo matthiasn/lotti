@@ -59,6 +59,9 @@ void main() {
     when(() => repository.currentVersion(document)).thenAnswer(
       (_) async => version3,
     );
+    when(
+      () => repository.rename(any(), any()),
+    ).thenAnswer((_) async => TaskDocumentWriteStatus.written);
     stubWrite(
       result(TaskDocumentWriteStatus.written, version: version3),
     );
@@ -121,8 +124,9 @@ void main() {
       expect(find.text('Old text'), findsOneWidget);
     });
 
-    testWidgets('with only a new title writes a version with it, so the '
-        'history has the renaming', (tester) async {
+    testWidgets('with only a new title is renamed, and no version is written', (
+      tester,
+    ) async {
       await open(tester, editing: document);
 
       await tester.enterText(
@@ -133,15 +137,36 @@ void main() {
       await save(tester);
 
       verify(
-        () => repository.writeVersion(
-          documentId: 'doc-brief',
-          markdown: 'Old text',
-          author: TaskDocumentAuthor.user,
-          baseVersionId: 'version-3',
-          title: 'Launch brief, final',
-        ),
+        () => repository.rename('doc-brief', 'Launch brief, final'),
       ).called(1);
+      verifyNever(
+        () => repository.writeVersion(
+          documentId: any(named: 'documentId'),
+          markdown: any(named: 'markdown'),
+          author: any(named: 'author'),
+          baseVersionId: any(named: 'baseVersionId'),
+          title: any(named: 'title'),
+        ),
+      );
       expect(find.byType(TaskDocumentEditor), findsNothing);
+    });
+
+    testWidgets('a rename that does not store says to try again and stays '
+        'open', (tester) async {
+      when(
+        () => repository.rename(any(), any()),
+      ).thenAnswer((_) async => TaskDocumentWriteStatus.failed);
+      await open(tester, editing: document);
+
+      await tester.enterText(
+        field(TaskDocumentEditorKeys.titleField),
+        'Launch brief, final',
+      );
+      await tester.pump();
+      await save(tester);
+
+      expect(find.text("That didn't save — please try again."), findsWidgets);
+      expect(find.byType(TaskDocumentEditor), findsOneWidget);
     });
 
     testWidgets(
@@ -162,7 +187,6 @@ void main() {
             markdown: 'New text',
             author: TaskDocumentAuthor.user,
             baseVersionId: 'version-3',
-            title: 'Launch brief',
           ),
         ).called(1);
         expect(find.byType(TaskDocumentEditor), findsNothing);
@@ -230,14 +254,12 @@ void main() {
             markdown: 'My edit',
             author: TaskDocumentAuthor.user,
             baseVersionId: 'version-3',
-            title: 'Launch brief',
           ),
           () => repository.writeVersion(
             documentId: 'doc-brief',
             markdown: 'My edit',
             author: TaskDocumentAuthor.user,
             baseVersionId: 'version-4',
-            title: 'Launch brief',
           ),
         ]);
         expect(find.byType(TaskDocumentEditor), findsNothing);

@@ -75,6 +75,7 @@ class ChapterPage extends ConsumerStatefulWidget {
   static const sealKey = Key('chapter-page-seal');
   static const recordKey = Key('chapter-page-record');
   static const showSealedKey = Key('chapter-page-show-sealed');
+  static const unsourcedKey = Key('chapter-unsourced');
   static const addKey = Key('chapter-page-add');
 
   @override
@@ -194,16 +195,18 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
       reminders: reminders,
     );
     if (rating == null || !mounted) return;
-    final status = await ref
+    // The page may be left while the seal is stored.
+    final entry = ref.read(entryControllerProvider(_eventId).notifier);
+    var status = await ref
         .read(taskDocumentRepositoryProvider)
         .seal(documentId: widget.documentId, versionId: version.id);
-    if (status == TaskDocumentWriteStatus.written && rating != before) {
-      await ref
-          .read(entryControllerProvider(_eventId).notifier)
-          .updateEventRatings(
-            novelty: rating.novelty,
-            intensity: rating.intensity,
-          );
+    if (status == TaskDocumentWriteStatus.written &&
+        rating != before &&
+        !await entry.updateEventRatings(
+          novelty: rating.novelty,
+          intensity: rating.intensity,
+        )) {
+      status = TaskDocumentWriteStatus.failed;
     }
     _report(status);
   }
@@ -405,12 +408,32 @@ class _ChapterPageState extends ConsumerState<ChapterPage> {
                 ],
                 if (passages.isNotEmpty) ...[
                   SizedBox(height: tokens.spacing.step4),
-                  Text(
-                    isDraft && unsourced > 0
-                        ? messages.eventChaptersUnsourced(unsourced)
-                        : messages.eventChaptersTapSentence,
-                    style: caption,
-                  ),
+                  if (isDraft && unsourced > 0 && version != null)
+                    // Leads to the first of them, also from a keyboard.
+                    Semantics(
+                      button: true,
+                      child: InkWell(
+                        key: ChapterPage.unsourcedKey,
+                        borderRadius: BorderRadius.circular(tokens.radii.s),
+                        onTap: () => _openSentence(
+                          version,
+                          documentPieces(
+                            version.data.markdown,
+                            passages,
+                          ).indexWhere(
+                            (piece) =>
+                                piece.passage != null &&
+                                isUnsourced(piece.passage!),
+                          ),
+                        ),
+                        child: Text(
+                          messages.eventChaptersUnsourced(unsourced),
+                          style: caption,
+                        ),
+                      ),
+                    )
+                  else
+                    Text(messages.eventChaptersTapSentence, style: caption),
                 ],
                 SizedBox(height: tokens.spacing.step6),
                 if (version != null)

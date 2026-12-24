@@ -114,18 +114,20 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
 
     String? error;
     final document = widget.document;
-    if (title != document.data.title || text != _loadedText) {
-      final result = await repository.writeVersion(
-        documentId: document.id,
-        markdown: text,
-        author: TaskDocumentAuthor.user,
-        baseVersionId: _baseVersionId,
-        title: title,
-      );
-      switch (result.status) {
+    final newTitle = title == document.data.title ? null : title;
+    if (newTitle != null || text != _loadedText) {
+      final status = text == _loadedText
+          ? await repository.rename(document.id, title)
+          : (await repository.writeVersion(
+              documentId: document.id,
+              markdown: text,
+              author: TaskDocumentAuthor.user,
+              baseVersionId: _baseVersionId,
+              title: newTitle,
+            )).status;
+      switch (status) {
         case TaskDocumentWriteStatus.written:
-          _baseVersionId = result.version?.id;
-          _loadedText = text;
+          break;
         case TaskDocumentWriteStatus.stale:
           // The text stays in the form, and the next save is written over
           // the version that landed meanwhile — which stays in the history —

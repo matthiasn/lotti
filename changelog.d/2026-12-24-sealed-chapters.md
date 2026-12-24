@@ -13,5 +13,5 @@
 
 ### Changed
 - **The history of a document says what changed.** Every version now shows what
-  it did, such as "1 paragraph added" or "Renamed", who wrote it and exactly when,
+  it did, such as "1 paragraph added", who wrote it and exactly when,
   instead of only its age.

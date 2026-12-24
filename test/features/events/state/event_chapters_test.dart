@@ -7,10 +7,18 @@ import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/events/service/chapter_writer.dart';
 import 'package:lotti/features/events/state/event_chapters.dart';
+import 'package:lotti/features/journal/state/linked_entries_controller.dart';
+import 'package:lotti/get_it.dart';
+import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
+import 'package:lotti/services/editor_state_service.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../classes/task_document_fixtures.dart';
+import '../../../helpers/fake_entry_controller.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_data/test_data.dart';
+import '../../../widget_test_utils.dart';
 
 void main() {
   const eventId = 'event';
@@ -42,6 +50,54 @@ void main() {
       ]).map((it) => it.id),
       ['a', 'b', 'later', 'draft'],
     );
+  });
+
+  test('what there is to write from is read again when an analysis of one of '
+      'its photos lands, and for nothing else', () async {
+    await setUpTestGetIt(
+      additionalSetup: () => getIt
+        ..registerSingleton<PersistenceLogic>(MockPersistenceLogic())
+        ..registerSingleton<EditorStateService>(MockEditorStateService()),
+    );
+    addTearDown(tearDownTestGetIt);
+    final writer = MockChapterWriter();
+    final updates = StreamController<Set<String>>.broadcast();
+    addTearDown(updates.close);
+    final notifications = MockUpdateNotifications();
+    when(() => notifications.updateStream).thenAnswer((_) => updates.stream);
+    final event = testRehearsalEvent;
+    final id = event.meta.id;
+    registerFallbackValue(event);
+    when(
+      () => writer.materialOf(any()),
+    ).thenAnswer(
+      (_) async => (entries: const <ChapterMaterial>[], withheld: 0),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        chapterWriterProvider.overrideWithValue(writer),
+        updateNotificationsProvider.overrideWithValue(notifications),
+        entryControllerProvider(
+          id,
+        ).overrideWith(() => FakeEntryController(event)),
+        resolvedOutgoingLinkedEntriesProvider(
+          id,
+        ).overrideWithValue([testImageEntry]),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(eventMaterialProvider(id), (_, _) {});
+    await container.read(entryControllerProvider(id).future);
+    await container.read(eventMaterialProvider(id).future);
+    clearInteractions(writer);
+
+    updates.add({'another-entry'});
+    await pumpEventQueue();
+    verifyNever(() => writer.materialOf(any()));
+
+    updates.add({'an-analysis', testImageEntry.meta.id});
+    await pumpEventQueue();
+    verify(() => writer.materialOf(event)).called(1);
   });
 
   group('writing', () {

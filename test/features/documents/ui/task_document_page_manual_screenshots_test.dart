@@ -184,8 +184,8 @@ void main() {
         );
         expect(find.byKey(TaskDocumentHistoryKeys.current), findsOneWidget);
         // Ages, not the date the harness happens to run on.
-        expect(find.text('v2 · 30 min ago'), findsOneWidget);
-        expect(find.text('v1 · 2 h ago'), findsOneWidget);
+        expect(find.textContaining('30 min ago'), findsWidgets);
+        expect(find.textContaining('2 h ago'), findsWidgets);
         await capture(tester, 'history');
       });
 

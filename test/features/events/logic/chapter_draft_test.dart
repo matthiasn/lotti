@@ -127,19 +127,50 @@ Here you go:
       }
     });
 
-    test('leaves the chapter as it is when nothing usable is asked for, and is '
-        'null when the answer cannot be read', () {
+    test('puts what is asked for past the end at the end', () {
+      for (final place in ['"after": 99', '"after": 1, "replace": 99']) {
+        final text = revise(
+          '[{$place, "sentences": [{"text": "Not lost.", "sources": [2]}]}]',
+        )!;
+        expect(text.markdown, contains('Not lost.'), reason: place);
+      }
+      expect(
+        revise('[{"after": 99, "sentences": [{"text": "Not lost."}]}]')!
+            .markdown,
+        endsWith('We went home. Not lost.'),
+      );
+    });
+
+    test('gives a sentence that stays word for word the source it lacked', () {
+      const alone = (
+        markdown: 'It poured.',
+        passages: [DocumentPassage(text: 'It poured.')],
+      );
+      final text = reviseChapter(
+        alone,
+        '{"changes": [{"replace": 1, "sentences": '
+        '[{"text": "It poured.", "sources": [2]}]}]}',
+        sources,
+      )!;
+
+      expect(text.markdown, 'It poured.');
+      expect(text.passages, const [
+        DocumentPassage(text: 'It poured.', sourceIds: ['memo']),
+      ]);
+    });
+
+    test('leaves the chapter as it is when no change is asked for, and is null '
+        'when none of those asked for can be made or the answer cannot be '
+        'read', () {
       for (final changes in [
-        '[]',
-        '[{"after": 99, "sentences": [{"text": "Lost."}]}]',
         '[{"after": -1, "sentences": [{"text": "Lost."}]}]',
-        '[{"replace": 77, "sentences": [{"text": "Lost."}]}]',
         '[{"sentences": [{"text": "Lost."}]}, 3, {"after": 1}]',
       ]) {
-        final text = revise(changes)!;
-        expect(text.markdown, chapter.markdown, reason: changes);
-        expect(text.passages, chapter.passages, reason: changes);
+        expect(revise(changes), isNull, reason: changes);
       }
+      final text = revise('[]')!;
+      expect(text.markdown, chapter.markdown);
+      expect(text.passages, chapter.passages);
       expect(reviseChapter(chapter, 'Nothing to add.', sources), isNull);
     });
   });

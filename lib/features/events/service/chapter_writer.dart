@@ -109,13 +109,17 @@ class ChapterWriter {
     String eventId, {
     List<TaskDocumentEntry> earlier = const [],
   }) => _guarded(eventId, (event, profile) async {
-    final told = <TaskDocumentVersionData>[
-      for (final chapter in earlier)
-        ?(await _documents.currentVersion(chapter))?.data,
-    ];
-    final fresh = await _unread(event, {
-      for (final version in told) ...?version.sourceIds,
-    });
+    final isPrivate = event.meta.private ?? false;
+    final told = <TaskDocumentVersionData>[];
+    final read = <String>{};
+    for (final chapter in earlier) {
+      final version = (await _documents.currentVersion(chapter))?.data;
+      if (version == null) continue;
+      read.addAll(version.sourceIds ?? const []);
+      // One written while the event was private stays out, as its sources do.
+      if (isPrivate || !(chapter.meta.private ?? false)) told.add(version);
+    }
+    final fresh = await _unread(event, read);
     if (fresh.isEmpty) return _problem(ChapterWriteProblem.nothingNew);
     final sources = await _sources(event, fresh);
     final input = _versionInput();
@@ -149,7 +153,7 @@ class ChapterWriter {
 
   /// Works what was recorded since into the unsealed chapter [documentId].
   Future<ChapterWriteResult> addTo(String eventId, String documentId) =>
-      _guarded(eventId, (event, profile) async {
+      _guarded(eventId, (stored, profile) async {
         final document = await _documents.document(documentId);
         final version = document == null
             ? null
@@ -157,6 +161,14 @@ class ChapterWriter {
         if (document == null || version == null || document.data.seal != null) {
           return _problem(ChapterWriteProblem.changed);
         }
+        // A chapter from before the event was private does not hide what is.
+        final event = stored.copyWith(
+          meta: stored.meta.copyWith(
+            private:
+                (stored.meta.private ?? false) &&
+                (document.meta.private ?? false),
+          ),
+        );
         final read = version.data.sourceIds ?? const <String>[];
         final fresh = await _unread(event, read.toSet());
         if (fresh.isEmpty) return _problem(ChapterWriteProblem.nothingNew);

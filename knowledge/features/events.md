@@ -476,7 +476,9 @@ stateDiagram-v2
   only, so the rest stays word for word, and it may not touch what the user wrote.
   A recording made on the chapter's page goes in by itself; others are offered.
 - **A private entry stays out of a chapter of an event that is not private**
-  (`materialOf`), and the page says how many were left out.
+  (`materialOf`), and the page says how many were left out. The same holds for what an
+  earlier chapter said while the event was private, and for a chapter that is itself
+  not private in an event that became so.
 - **Sealing** (`showChapterSeal`) waits for two confirmations: this is how it was,
   and nothing is missing. It also asks how new the event was and how strongly it
   was felt (`EventData.intensity`). The seal goes on the version on show; when the

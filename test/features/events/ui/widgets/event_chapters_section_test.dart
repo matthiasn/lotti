@@ -149,6 +149,22 @@ void main() {
       await settle(tester);
     }
 
+    testWidgets('one that cannot be made says so', (tester) async {
+      when(
+        () => repository.create(
+          taskId: any(named: 'taskId'),
+          title: any(named: 'title'),
+        ),
+      ).thenAnswer((_) async => null);
+      await pump(tester);
+      await tester.tap(find.byKey(EventChaptersSection.writeByHandKey));
+      await settle(tester);
+
+      expect(find.text("That didn't save — please try again."), findsOneWidget);
+      expect(find.byType(TaskDocumentEditor), findsNothing);
+      await tester.pump(const Duration(seconds: 10));
+    });
+
     testWidgets('one left empty is taken away again', (tester) async {
       when(() => repository.document(any())).thenAnswer((_) async => empty);
       await openAndLeave(tester);

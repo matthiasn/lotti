@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/logic/document_passages.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -101,6 +102,13 @@ class _ChapterProseState extends State<ChapterProse> {
                   for (final run in paragraph)
                     TextSpan(
                       text: run.text,
+                      semanticsLabel:
+                          widget.isDraft &&
+                              run.passage != null &&
+                              isUnsourced(run.passage!)
+                          ? '${run.text} '
+                                '(${context.messages.eventChaptersNoSource})'
+                          : null,
                       recognizer: run.passage == null
                           ? null
                           : _tapOf(run.piece),

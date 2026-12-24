@@ -353,7 +353,8 @@ class TimeTunnelRepository {
       summary:
           story ??
           (oneLiner == null ? _text(event.entryText?.plainText) : null),
-      isSummaryByAgent: story != null,
+      // Without a story the card falls back to the one line.
+      isSummaryByAgent: story != null || oneLiner != null,
       chapters: chapters,
       hasStory:
           media > 0 ||

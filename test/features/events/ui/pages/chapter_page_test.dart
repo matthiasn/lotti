@@ -33,7 +33,9 @@ import '../../chapter_fixtures.dart';
 /// Records the ratings the seal stores on the event.
 class _RatedEventController extends FakeEntryController {
   // ignore: use_super_parameters, parent uses a private `_entity` field
-  new(JournalEvent event, this.ratings) : super(event);
+  new(JournalEvent event, this.ratings, {this.stores = true}) : super(event);
+
+  final bool stores;
 
   final List<(EventNovelty?, EventIntensity?)> ratings;
 
@@ -43,7 +45,7 @@ class _RatedEventController extends FakeEntryController {
     required EventIntensity? intensity,
   }) async {
     ratings.add((novelty, intensity));
-    return true;
+    return stores;
   }
 }
 
@@ -109,6 +111,7 @@ void main() {
     EventMaterial? material,
     DateTime? now,
     JournalEvent? event,
+    bool storesRatings = true,
   }) async {
     tester.view
       ..physicalSize = const Size(500, 1200)
@@ -126,7 +129,11 @@ void main() {
             ],
             versions: versions,
             material: material,
-            event: () => _RatedEventController(event ?? chapterEvent, ratings),
+            event: () => _RatedEventController(
+              event ?? chapterEvent,
+              ratings,
+              stores: storesRatings,
+            ),
           ),
           child: makeTestableWidget2(
             ChapterPage(
@@ -208,6 +215,26 @@ void main() {
       expect(routes, [
         '${chapterRoute(chapterEventId, chapterDocumentId)}/entries/${chapterMemo.meta.id}',
       ]);
+    });
+
+    testWidgets('the line that counts them leads to the first one without a '
+        'source, which is read out as such', (tester) async {
+      await pump(tester, versions: [chapterVersion()]);
+      expect(
+        find.semantics.byLabel(
+          RegExp(
+            '${RegExp.escape(chapterPassages[1].text)} '
+            r'\(Nothing you recorded says this\.\)',
+          ),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(ChapterPage.unsourcedKey));
+      await settle(tester);
+
+      expect(find.byType(ChapterSentence), findsOneWidget);
+      expect(find.text('Nothing you recorded says this.'), findsOneWidget);
     });
 
     testWidgets('keeping a sentence stores that the user stands for it', (
@@ -418,6 +445,26 @@ void main() {
         find.text('The chapter changed in the meantime. Try again.'),
         findsOneWidget,
       );
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('a rating that is not stored is said', (tester) async {
+      await pump(tester, versions: [chapterVersion()], storesRatings: false);
+      await tester.tap(find.byKey(ChapterPage.sealKey));
+      await settle(tester);
+      for (final label in [
+        'This is how it was',
+        'Nothing is missing',
+        'Deeply',
+      ]) {
+        await tester.tap(find.text(label));
+      }
+      await tester.pump();
+      await tester.tap(find.byKey(ChapterSeal.sealKey));
+      await settle(tester);
+
+      expect(ratings, hasLength(1));
+      expect(find.text("That didn't save — please try again."), findsOneWidget);
       await tester.pump(const Duration(seconds: 10));
     });
 

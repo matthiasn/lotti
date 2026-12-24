@@ -4,6 +4,8 @@ import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
+import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
+import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/logic/document_passages.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
@@ -129,7 +131,17 @@ class EventChaptersSection extends ConsumerWidget {
       taskId: _eventId,
       title: event.data.title,
     );
-    if (document == null || !context.mounted) return;
+    if (!context.mounted) {
+      if (document != null) await documents.delete(document.id);
+      return;
+    }
+    if (document == null) {
+      context.showToast(
+        tone: DesignSystemToastTone.error,
+        title: context.messages.saveFailedRetry,
+      );
+      return;
+    }
     await showTaskDocumentEditor(
       context,
       taskId: _eventId,

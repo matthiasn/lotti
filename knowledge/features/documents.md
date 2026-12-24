@@ -337,7 +337,8 @@ recorded as such.
   refused as `stale` when the chapter shows another one by now, and changes nothing
   on one that is sealed already.
 - **`rename`** is built on the stored row, so a version written meanwhile
-  is kept.
+  is kept. On a sealed chapter it writes a version with the new title instead,
+  as its history has to hold every change.
 - **`delete`** deletes the document and every version of it, like the pull
   request feature deletes an entry's summaries: nothing reaches a version
   once its document is gone.
@@ -700,7 +701,7 @@ A device on an older build skips both variants as undeserializable.
   [`TaskDocumentEditor`](../../lib/features/documents/ui/task_document_editor.dart),
   a modal with the title and a plain markdown text box. It opens on the
   current version, read again rather than taken from the row. Save writes
-  only what changed: a new title renames, new text is `writeVersion` over
+  only what changed: a new title alone renames, new text is `writeVersion` over
   the version it opened on, by the user. A `stale` result keeps the modal
   open with the typed text and says the document changed meanwhile; the
   form then takes the version that landed as its base, so saving again is

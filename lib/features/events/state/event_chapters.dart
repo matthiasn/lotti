@@ -6,10 +6,10 @@ import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/events/service/chapter_writer.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
-import 'package:lotti/features/journal/state/linked_ai_responses_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
 
 final Provider<ChapterWriter> chapterWriterProvider = Provider<ChapterWriter>(
   (ref) => ChapterWriter(
@@ -57,13 +57,21 @@ final FutureProviderFamily<EventMaterial, String> eventMaterialProvider =
       ref,
       eventId,
     ) async {
-      for (final entry in ref.watch(
-        resolvedOutgoingLinkedEntriesProvider(eventId),
-      )) {
-        if (entry is JournalImage) {
-          ref.watch(linkedAiResponsesControllerProvider(entry.meta.id));
-        }
-      }
+      final photoIds = {
+        for (final entry in ref.watch(
+          resolvedOutgoingLinkedEntriesProvider(eventId),
+        ))
+          if (entry is JournalImage) entry.meta.id,
+      };
+      // An analysis names its photo when it lands. One subscription, as an event
+      // can have hundreds of them; before the read, so none is missed.
+      final subscription = ref
+          .watch(updateNotificationsProvider)
+          .updateStream
+          .listen((ids) {
+            if (ids.any(photoIds.contains)) ref.invalidateSelf();
+          });
+      ref.onDispose(subscription.cancel);
       final event = ref.watch(entryControllerProvider(eventId)).value?.entry;
       if (event is! JournalEvent) {
         return (entries: const <ChapterMaterial>[], withheld: 0);
