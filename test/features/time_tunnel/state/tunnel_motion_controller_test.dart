@@ -948,13 +948,13 @@ void main() {
     String focus() => motion.track!.nearest(motion.step).id;
 
     /// Rests on a memory, exactly.
-    void expectAt(String id) {
+    void expectAt(String id, {bool isIdle = true}) {
       final at = motion.track![id]!;
       expect(motion.step, at.step);
       expect(motion.tau, at.tau);
       expect(motion.pace, 0);
       expect(motion.speed, 0);
-      expect(motion.isAnimating, isFalse);
+      expect(motion.isAnimating, isNot(isIdle));
     }
 
     testWidgets('opens at the newest memory', (tester) async {
@@ -1311,6 +1311,24 @@ void main() {
       expect(came.length, lessThanOrEqualTo(tunnelMostClose));
       motion.dragEnd(0);
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('one that takes the place of a memory that went counts too', (
+      tester,
+    ) async {
+      final all = memories(9);
+      flight(tester, moments: all).setReduceMotion(value: true);
+      await tester.pumpAndSettle();
+      setMemories(all.sublist(1));
+      expectAt('m2', isIdle: false);
+      motion
+        ..press(1)
+        ..press(1)
+        ..press(1);
+      // Three have shown since: the last press waits.
+      expectAt('m4', isIdle: false);
+      await tester.pumpAndSettle();
+      expect(motion.isAnimating, isFalse);
     });
 
     testWidgets('a flick with calm flight always goes on by one, and the one '

@@ -382,6 +382,11 @@ class TunnelMotionController extends ChangeNotifier {
     };
     _stepBefore += _step - was;
     if (before != null) _track = track.keepingLevels(before, _step);
+    if (here != null && track[here.id] == null) {
+      // Another memory shows now. It counts like one that was flown to.
+      _closeLimit.advance(_track!, step: _step, pace: _pace, seconds: 0);
+      _start();
+    }
     final flight = _flight;
     if (flight == null) return;
     final to = track[flight.to.id];
