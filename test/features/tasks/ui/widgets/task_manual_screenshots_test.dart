@@ -108,6 +108,7 @@ import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_utils/fake_journal_page_controller.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../agents/agent_card_test_utils.dart';
 import '../../../agents/test_data/change_set_factories.dart';
 import '../../../agents/test_data/entity_factories.dart';
 import '../../../ai/test_utils.dart'
@@ -719,12 +720,12 @@ void main() {
           'Pinguin-Habitat im Orbit inspizieren',
         );
         expect(find.text(title), findsWidgets);
-        expect(find.text(_manualTaskAgentName), findsOneWidget);
+        expect(_taskAgentTldr, findsOneWidget);
         // The record itself has to be on screen, not merely in the tree.
         _expectVisible(tester, device, find.text(title).last);
         // The AI summary leads the page right below the header, so the
         // agent's card is part of the fold on every viewport.
-        _expectVisible(tester, device, find.text(_manualTaskAgentName));
+        _expectVisible(tester, device, _taskAgentTldr);
         // The phone capture is intentionally anchored on the page header and
         // AI summary; the checklist and linked-task rows sit below its
         // viewport. The desktop capture scrolls the whole task form into
@@ -796,12 +797,7 @@ void main() {
         final messages = AppLocalizations.of(
           tester.element(find.byType(TaskDetailsPage)),
         )!;
-        expect(
-          find.text(messages.aiCardTitle),
-          findsOneWidget,
-        );
-        expect(find.text(_manualTaskAgentName), findsOneWidget);
-        expect(find.text(_manualTaskAgentTldr), findsOneWidget);
+        expect(_taskAgentTldr, findsOneWidget);
         // The card is a reading surface: the automatic-updates switch and the
         // model route are in the agent internals panel, and a current summary
         // is not even told it is current.
@@ -1080,10 +1076,6 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(
-          find.text(messages.aiInternalsTitle),
-          findsOneWidget,
-        );
         expect(find.text(messages.aiCardShowLess), findsOneWidget);
         if (clipStoryActive) {
           // A clip's narrator says what has been ticked off, so its
@@ -1168,23 +1160,17 @@ void main() {
         final messages = AppLocalizations.of(
           tester.element(find.byType(TaskDetailsPage)),
         )!;
-        // The automation row shows the short status word next to the stale
-        // glyph; the long outdated sentence lives in the glyph's tooltip.
+        // A stale summary says so on the card's edge and offers the update.
         expect(
-          find.text(messages.taskAgentStatusOutOfDate),
+          find.descendant(
+            of: agentCardStatus,
+            matching: find.textContaining(
+              messages.agentCardUpdate,
+              findRichText: true,
+            ),
+          ),
           findsOneWidget,
         );
-        expect(
-          find.byKey(const ValueKey('taskAgentStaleGlyph')),
-          findsOneWidget,
-        );
-        // The automation row keeps the worded Update-now button on every
-        // viewport; the icon-only phone variant no longer exists.
-        expect(
-          find.byKey(const ValueKey('taskAgentWakeButton')),
-          findsOneWidget,
-        );
-        expect(find.text(messages.taskAgentUpdateNow), findsOneWidget);
         await captureScreenshot(
           tester,
           'task_agent_manual_${viewport}_$theme',
@@ -2115,14 +2101,16 @@ void _expectVisible(
   );
 }
 
+final Finder _taskAgentTldr = find.textContaining(
+  _manualTaskAgentTldr,
+  findRichText: true,
+);
+
 Future<void> _focusTaskAgentCard(
   WidgetTester tester, {
   required ScreenshotDevice device,
 }) async {
-  final messages = AppLocalizations.of(
-    tester.element(find.byType(TaskDetailsPage)),
-  )!;
-  final summary = find.text(messages.aiCardTitle);
+  final summary = find.byKey(const ValueKey('taskAgentReportBody'));
   final scrollable = find.byType(Scrollable).first;
   await tester.scrollUntilVisible(
     summary,
