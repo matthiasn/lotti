@@ -9287,6 +9287,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get goalFormYourMeasurables => 'Tus mensurables';
 
   @override
+  String get goalHabitAdd => 'Añadir un hábito';
+
+  @override
   String get goalHabitCheckOffAction => 'Marcar hecho';
 
   @override
@@ -9295,9 +9298,72 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get goalHabitChecksOff => 'Se marca con';
+
+  @override
+  String get goalHabitDays => 'Días ya hechos';
+
+  @override
+  String goalHabitDaysDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días ya hechos',
+      one: '1 día ya hecho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalHabitDaysEarlier => 'Ver días anteriores';
+
+  @override
+  String get goalHabitDaysHelp =>
+      'Toca un día para añadirlo o quitarlo. Los días ya registrados no cambian.';
+
+  @override
+  String goalHabitDaysSaid(String words) {
+    return 'Deducido de «$words». Compruébalo.';
+  }
+
+  @override
   String goalHabitDoneProposalSummary(String title, String day) {
     return 'Marcar como hecho: $title, $day';
   }
+
+  @override
+  String get goalHabitEveryDay => 'Todos los días';
+
+  @override
+  String get goalHabitExisting => 'Ya está en tus hábitos';
+
+  @override
+  String get goalHabitMakeNew => 'Crear un hábito nuevo';
+
+  @override
+  String goalHabitMatchDone(int count) {
+    return 'Hecho $count de los últimos 28 días';
+  }
+
+  @override
+  String goalHabitMayBe(String name) {
+    return 'Puede que ya lo tengas: $name';
+  }
+
+  @override
+  String get goalHabitMayExist => 'Puede que ya lo tengas';
+
+  @override
+  String get goalHabitName => 'Lo que haces';
+
+  @override
+  String get goalHabitPickSignals => 'Elegir medidas';
+
+  @override
+  String get goalHabitReview => 'Revisar y cambiar';
+
+  @override
+  String get goalHabitTitle => 'Hábito';
 
   @override
   String get goalHealthTrendDown => 'A la baja';
@@ -9739,6 +9805,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get goalSetupAlsoRemember => 'También recordaré';
+
+  @override
   String goalSetupAtLeast(String measure, String target) {
     return '$measure: al menos $target';
   }
@@ -9775,11 +9844,24 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ahora no he podido prepararlo. Tus respuestas siguen aquí.';
 
   @override
+  String get goalSetupFinish => 'Eso es todo';
+
+  @override
+  String get goalSetupHabits => 'Lo que harás';
+
+  @override
   String get goalSetupHeardRight =>
       '¿Te he oído bien? Si no, cambia las palabras y envía.';
 
   @override
   String get goalSetupLessOften => 'Menos veces';
+
+  @override
+  String get goalSetupMakeHabit => 'Convertir en hábito';
+
+  @override
+  String get goalSetupMeasurablesHelp =>
+      'Solo se envían las que elijas, con nombre y unidad. Los valores que registraste se quedan aquí.';
 
   @override
   String get goalSetupMedicineCaution =>
@@ -9790,6 +9872,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goalSetupMySuggestion => 'Mi sugerencia';
+
+  @override
+  String get goalSetupNextThinking => 'Déjame pensar la siguiente pregunta.';
 
   @override
   String get goalSetupNoModel =>
@@ -9828,6 +9913,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goalSetupSaveFailed => 'No ha funcionado. No se ha perdido nada.';
+
+  @override
+  String get goalSetupShowMeasurables => 'Mostrar mis medidas al coach';
 
   @override
   String get goalSetupSkip => 'Saltar esta pregunta';
@@ -12460,6 +12548,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mediaShowInFinderAction => 'Mostrar en Finder';
+
+  @override
+  String get medicationChoose => 'Elegir en Apple Salud';
+
+  @override
+  String get medicationDose => 'Dosis diaria habitual';
+
+  @override
+  String get medicationFailed =>
+      'No se pudieron leer los medicamentos. Inténtalo de nuevo.';
+
+  @override
+  String get medicationHelp =>
+      'Elige los medicamentos de este hábito e indica tu dosis habitual. El hábito se marca cuando los hayas tomado todos ese día.';
+
+  @override
+  String get medicationNone =>
+      'Lotti aún no ve medicamentos. Elige en Apple Salud cuáles puede leer.';
+
+  @override
+  String get medicationTitle => 'Medicamentos de Apple Salud';
 
   @override
   String get modalityAudioDescription =>
@@ -19934,6 +20043,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get viewMenuZoomReset => 'Tamaño real';
 
   @override
+  String get voiceAutoSend => 'Enviar cuando termine de hablar';
+
+  @override
   String get voiceNoteInboxDismiss => 'Dejar como nota';
 
   @override
@@ -19974,116 +20086,4 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'El año en el espacio necesita gráficos 3D, que no se han iniciado en este dispositivo.';
-
-  @override
-  String get goalHabitAdd => 'Añadir un hábito';
-
-  @override
-  String get goalHabitChecksOff => 'Se marca con';
-
-  @override
-  String get goalHabitDays => 'Días ya hechos';
-
-  @override
-  String goalHabitDaysDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count días ya hechos',
-      one: '1 día ya hecho',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get goalHabitDaysEarlier => 'Ver días anteriores';
-
-  @override
-  String get goalHabitDaysHelp =>
-      'Toca un día para añadirlo o quitarlo. Los días ya registrados no cambian.';
-
-  @override
-  String goalHabitDaysSaid(String words) {
-    return 'Deducido de «$words». Compruébalo.';
-  }
-
-  @override
-  String get goalHabitEveryDay => 'Todos los días';
-
-  @override
-  String get goalHabitExisting => 'Ya está en tus hábitos';
-
-  @override
-  String get goalHabitMakeNew => 'Crear un hábito nuevo';
-
-  @override
-  String goalHabitMatchDone(int count) {
-    return 'Hecho $count de los últimos 28 días';
-  }
-
-  @override
-  String goalHabitMayBe(String name) {
-    return 'Puede que ya lo tengas: $name';
-  }
-
-  @override
-  String get goalHabitMayExist => 'Puede que ya lo tengas';
-
-  @override
-  String get goalHabitName => 'Lo que haces';
-
-  @override
-  String get goalHabitPickSignals => 'Elegir medidas';
-
-  @override
-  String get goalHabitReview => 'Revisar y cambiar';
-
-  @override
-  String get goalHabitTitle => 'Hábito';
-
-  @override
-  String get goalSetupAlsoRemember => 'También recordaré';
-
-  @override
-  String get goalSetupFinish => 'Eso es todo';
-
-  @override
-  String get goalSetupHabits => 'Lo que harás';
-
-  @override
-  String get goalSetupMakeHabit => 'Convertir en hábito';
-
-  @override
-  String get goalSetupMeasurablesHelp =>
-      'Solo se envían las que elijas, con nombre y unidad. Los valores que registraste se quedan aquí.';
-
-  @override
-  String get goalSetupNextThinking => 'Déjame pensar la siguiente pregunta.';
-
-  @override
-  String get goalSetupShowMeasurables => 'Mostrar mis medidas al coach';
-
-  @override
-  String get medicationChoose => 'Elegir en Apple Salud';
-
-  @override
-  String get medicationDose => 'Dosis diaria habitual';
-
-  @override
-  String get medicationFailed =>
-      'No se pudieron leer los medicamentos. Inténtalo de nuevo.';
-
-  @override
-  String get medicationHelp =>
-      'Elige los medicamentos de este hábito e indica tu dosis habitual. El hábito se marca cuando los hayas tomado todos ese día.';
-
-  @override
-  String get medicationNone =>
-      'Lotti aún no ve medicamentos. Elige en Apple Salud cuáles puede leer.';
-
-  @override
-  String get medicationTitle => 'Medicamentos de Apple Salud';
-
-  @override
-  String get voiceAutoSend => 'Enviar cuando termine de hablar';
 }

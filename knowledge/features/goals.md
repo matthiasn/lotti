@@ -613,9 +613,9 @@ handler would retract it; that wiring is a follow-up.
   escalation in the register's own transaction (below); evidence that leaves
   the status alone queues one local `goal-report-refresh` job behind the shared
   120-second agent countdown instead. Bursts merge into the first job and keep
-  its original deadline; they cannot postpone inference forever. The detail
-  page uses the shared automation control to expose that deadline, Update now,
-  Skip once (which skips only the countdown), and the persisted
+  its original deadline; they cannot postpone inference forever. The read
+  card's menu exposes that deadline, *Update now* and *Skip next update* (which
+  skips only the countdown); the page's menu holds the persisted
   automatic-updates switch. The first
   tick of a day is not "new data" (the window slid), and identical
   recomputation keeps the report fresh.
@@ -1375,19 +1375,13 @@ handler would retract it; that wiring is a follow-up.
   last failure's reason in an error line under the read. The line
   hides while a report wake runs (`goalReportWakeInFlightProvider`: the
   refresh workspace or any `goal-escalation:` workspace — never the
-  agent-wide flag, which every chat and subscription tick flips). The
-  automation row's freshness word reads that same scoped flag
-  (`AgentAutomationRow.isRefreshingReport`): a report refresh in flight
-  reads *Out of date* until it lands, while a chat reply that keeps the
-  trigger on "Thinking…" leaves a fresh read fresh. The line clears on
+  agent-wide flag, which every chat and subscription tick flips). The line clears on
   the next completed report wake, and yields to durable evidence newer than
   the failure's start: a `reportFreshAt` watermark (a successful refresh,
   local or synced) or a displayed report published later — a timed-out
   executor is allowed to finish late, and its report must not sit beside
   its own stale timeout error. Fourteen silent 429s once read
-  as a dead button. On phones the footer collapses to freshness plus Update
-  now, while the set-once automatic-update preference moves into the overflow;
-  desktop keeps the full one-row footer. The page has ONE time
+  as a dead button. The page has ONE time
   range: a picker on the first evidence heading (Habits, or Signals for a
   signal-only goal; backed by the habits controller's shared
   `timeSpanDays`) keys `goalAgentProgressViewForSpanProvider`, which
@@ -1616,19 +1610,12 @@ handler would retract it; that wiring is a follow-up.
   the agent asks for is not below the fold, and the progress evidence —
   habit cards first, then charts — further down.
 
-  The read card carries ONE caption-tier text action under the summary —
-  Show more — with the hover fill suppressed
-  (`DesignSystemButton.suppressHoverFill`): a pill fading in mid-paragraph
-  reads as a phantom button, and the accent ink already says it is an action.
-  "Ask why" is gone: the page already offers its bar's mic for a check-in and a
+  *Read more* is the last words of the summary, the card's only control
+  inside the prose. "Ask why" is gone: the page already offers its bar's mic for a check-in and a
   chat doorway, so a third entrance set mid-paragraph was the least
-  discoverable of the three. The automation band drops the settled
-  "Updates on changes" caption
-  (`AgentAutomationRow.showsIdleScheduleLabel: false`) — the switch beside it
-  IS that promise; a pending run's countdown still takes the slot. Staleness
-  is stated ONCE, in that band beside the action that resolves it; the header
-  rail says only how old the read is.
-  The report card hides its Show more toggle when the full text is identical
+  discoverable of the three. The set-once automatic-update preference lives
+  in the page's own menu and in Agent details.
+  The report card hides its Read more when the full text is identical
   to the TLDR **and** the report carries no renderable structured sections.
   Sections live in provenance rather than in `content`, so a report whose
   flat text happens to equal its TLDR would otherwise lose the toggle and
@@ -2250,7 +2237,7 @@ check-ins are. Four mechanisms follow the weight:
   summaries per wake, newest first; a check-in with no summary is always read.
 - **The reflection.** `update_goal_report` has a `reflection` slot — the one
   prose slot that is not a restatement of FACTS — rendered with its own
-  heading behind the card's *Show more* (ADR 0201 moved it off the first
+  heading behind the card's *Read more* (ADR 0201 moved it off the first
   screen).
 - **What is new.** `goalCheckInReflection` compares the wake's verbatim
   check-ins against the standing report's record under
@@ -2786,9 +2773,9 @@ on a Monday does not hold the days before it.
 block that does not parse refuses the report with the reason. Persistence
 builds the A2UI v1.0 surface with `goalReportSurface` and stores its message
 under `GoalReportProvenanceKeys.surface`, the callout line sanitized like
-the rest of the read. `_GoalReportCard` draws it through `GoalSurfaceView`
+the rest of the read. `_GoalReportSummary` draws it through `GoalSurfaceView`
 above the summary. The card then shows the summary and the first action.
-The other actions, the reflection and the sections are behind *Show more*.
+The other actions, the reflection and the sections are behind *Read more*.
 A report without blocks stores no surface, and a surface the A2UI processor
 refuses draws nothing, so the words are the fallback either way.
 

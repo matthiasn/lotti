@@ -9344,6 +9344,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalFormYourMeasurables => 'Elementele dvs. măsurabile';
 
   @override
+  String get goalHabitAdd => 'Adăugați un obicei';
+
+  @override
   String get goalHabitCheckOffAction => 'Marcați ca făcut';
 
   @override
@@ -9352,9 +9355,73 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get goalHabitChecksOff => 'Bifat de';
+
+  @override
+  String get goalHabitDays => 'Zile deja făcute';
+
+  @override
+  String goalHabitDaysDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de zile deja făcute',
+      few: '$count zile deja făcute',
+      one: '1 zi deja făcută',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalHabitDaysEarlier => 'Afișați zilele anterioare';
+
+  @override
+  String get goalHabitDaysHelp =>
+      'Atingeți o zi pentru a o adăuga sau a o scoate. Zilele deja înregistrate rămân neschimbate.';
+
+  @override
+  String goalHabitDaysSaid(String words) {
+    return 'Dedus din „$words”. Vă rugăm să verificați.';
+  }
+
+  @override
   String goalHabitDoneProposalSummary(String title, String day) {
     return 'Marcați ca făcut: $title, $day';
   }
+
+  @override
+  String get goalHabitEveryDay => 'În fiecare zi';
+
+  @override
+  String get goalHabitExisting => 'Există deja în obiceiurile dumneavoastră';
+
+  @override
+  String get goalHabitMakeNew => 'Creați un obicei nou';
+
+  @override
+  String goalHabitMatchDone(int count) {
+    return 'Făcut în $count din ultimele 28 de zile';
+  }
+
+  @override
+  String goalHabitMayBe(String name) {
+    return 'Poate îl aveți deja: $name';
+  }
+
+  @override
+  String get goalHabitMayExist => 'Poate îl aveți deja';
+
+  @override
+  String get goalHabitName => 'Ce faceți';
+
+  @override
+  String get goalHabitPickSignals => 'Alegeți măsurătorile';
+
+  @override
+  String get goalHabitReview => 'Verificați și modificați';
+
+  @override
+  String get goalHabitTitle => 'Obicei';
 
   @override
   String get goalHealthTrendDown => 'În scădere';
@@ -9803,6 +9870,9 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get goalSetupAlsoRemember => 'Voi ține minte și';
+
+  @override
   String goalSetupAtLeast(String measure, String target) {
     return '$measure: cel puțin $target';
   }
@@ -9839,11 +9909,24 @@ class AppLocalizationsRo extends AppLocalizations {
       'Nu am reușit acum. Răspunsurile dumneavoastră sunt încă aici.';
 
   @override
+  String get goalSetupFinish => 'Asta este tot';
+
+  @override
+  String get goalSetupHabits => 'Ce veți face';
+
+  @override
   String get goalSetupHeardRight =>
       'Am auzit bine? Dacă nu, schimbați cuvintele și trimiteți.';
 
   @override
   String get goalSetupLessOften => 'Mai rar';
+
+  @override
+  String get goalSetupMakeHabit => 'Transformați în obicei';
+
+  @override
+  String get goalSetupMeasurablesHelp =>
+      'Se trimit doar cele alese, cu nume și unitate. Valorile înregistrate rămân aici.';
 
   @override
   String get goalSetupMedicineCaution =>
@@ -9854,6 +9937,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalSetupMySuggestion => 'Sugestia mea';
+
+  @override
+  String get goalSetupNextThinking => 'Mă gândesc la următoarea întrebare.';
 
   @override
   String get goalSetupNoModel =>
@@ -9892,6 +9978,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalSetupSaveFailed => 'Nu a funcționat. Nu s-a pierdut nimic.';
+
+  @override
+  String get goalSetupShowMeasurables => 'Arătați antrenorului măsurătorile';
 
   @override
   String get goalSetupSkip => 'Săriți peste întrebare';
@@ -12549,6 +12638,27 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get mediaShowInFinderAction => 'Afișați în Finder';
+
+  @override
+  String get medicationChoose => 'Alegeți în Apple Sănătate';
+
+  @override
+  String get medicationDose => 'Doza zilnică obișnuită';
+
+  @override
+  String get medicationFailed =>
+      'Medicamentele nu au putut fi citite. Încercați din nou.';
+
+  @override
+  String get medicationHelp =>
+      'Alegeți medicamentele pentru acest obicei și setați doza obișnuită. Obiceiul se bifează după ce toate au fost luate în ziua respectivă.';
+
+  @override
+  String get medicationNone =>
+      'Lotti nu vede încă niciun medicament. Alegeți în Apple Sănătate pe care le poate citi.';
+
+  @override
+  String get medicationTitle => 'Medicamente din Apple Sănătate';
 
   @override
   String get modalityAudioDescription => 'Capacități de procesare audio';
@@ -20084,6 +20194,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get viewMenuZoomReset => 'Dimensiune reală';
 
   @override
+  String get voiceAutoSend => 'Trimiteți când termin de vorbit';
+
+  @override
   String get voiceNoteInboxDismiss => 'Păstrați ca notă';
 
   @override
@@ -20124,117 +20237,4 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Anul în spațiu are nevoie de grafică 3D, care nu a pornit pe acest dispozitiv.';
-
-  @override
-  String get goalHabitAdd => 'Adăugați un obicei';
-
-  @override
-  String get goalHabitChecksOff => 'Bifat de';
-
-  @override
-  String get goalHabitDays => 'Zile deja făcute';
-
-  @override
-  String goalHabitDaysDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count de zile deja făcute',
-      few: '$count zile deja făcute',
-      one: '1 zi deja făcută',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get goalHabitDaysEarlier => 'Afișați zilele anterioare';
-
-  @override
-  String get goalHabitDaysHelp =>
-      'Atingeți o zi pentru a o adăuga sau a o scoate. Zilele deja înregistrate rămân neschimbate.';
-
-  @override
-  String goalHabitDaysSaid(String words) {
-    return 'Dedus din „$words”. Vă rugăm să verificați.';
-  }
-
-  @override
-  String get goalHabitEveryDay => 'În fiecare zi';
-
-  @override
-  String get goalHabitExisting => 'Există deja în obiceiurile dumneavoastră';
-
-  @override
-  String get goalHabitMakeNew => 'Creați un obicei nou';
-
-  @override
-  String goalHabitMatchDone(int count) {
-    return 'Făcut în $count din ultimele 28 de zile';
-  }
-
-  @override
-  String goalHabitMayBe(String name) {
-    return 'Poate îl aveți deja: $name';
-  }
-
-  @override
-  String get goalHabitMayExist => 'Poate îl aveți deja';
-
-  @override
-  String get goalHabitName => 'Ce faceți';
-
-  @override
-  String get goalHabitPickSignals => 'Alegeți măsurătorile';
-
-  @override
-  String get goalHabitReview => 'Verificați și modificați';
-
-  @override
-  String get goalHabitTitle => 'Obicei';
-
-  @override
-  String get goalSetupAlsoRemember => 'Voi ține minte și';
-
-  @override
-  String get goalSetupFinish => 'Asta este tot';
-
-  @override
-  String get goalSetupHabits => 'Ce veți face';
-
-  @override
-  String get goalSetupMakeHabit => 'Transformați în obicei';
-
-  @override
-  String get goalSetupMeasurablesHelp =>
-      'Se trimit doar cele alese, cu nume și unitate. Valorile înregistrate rămân aici.';
-
-  @override
-  String get goalSetupNextThinking => 'Mă gândesc la următoarea întrebare.';
-
-  @override
-  String get goalSetupShowMeasurables => 'Arătați antrenorului măsurătorile';
-
-  @override
-  String get medicationChoose => 'Alegeți în Apple Sănătate';
-
-  @override
-  String get medicationDose => 'Doza zilnică obișnuită';
-
-  @override
-  String get medicationFailed =>
-      'Medicamentele nu au putut fi citite. Încercați din nou.';
-
-  @override
-  String get medicationHelp =>
-      'Alegeți medicamentele pentru acest obicei și setați doza obișnuită. Obiceiul se bifează după ce toate au fost luate în ziua respectivă.';
-
-  @override
-  String get medicationNone =>
-      'Lotti nu vede încă niciun medicament. Alegeți în Apple Sănătate pe care le poate citi.';
-
-  @override
-  String get medicationTitle => 'Medicamente din Apple Sănătate';
-
-  @override
-  String get voiceAutoSend => 'Trimiteți când termin de vorbit';
 }

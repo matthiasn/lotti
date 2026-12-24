@@ -573,12 +573,7 @@ to date" only after the run has ended, and a failed run leaves it reading
 whatever the watermark says. The band hides the countdown while a run is in
 flight, which is exactly when the caller's flag is most likely still `false`:
 without the running term, that frame read "Up to date" with the spinner beside
-it. Which runs count is the caller's to say: `isRunning` (agent-wide, and what
-keeps the trigger busy) is the default, right for task agents whose every
-completed wake advances the watermark; the goal page passes
-`goalReportWakeInFlightProvider` as `isRefreshingReport`, because a goal
-agent's chat replies and Phase A subscription ticks hold the same lock without
-touching the read, and must not declare a fresh one out of date. With
+it. With
 automation on and nothing pending
 the line reads "Updates on changes", so flipping the switch never leaves a
 hole that resizes the panel. The whole switch row is the interaction target — tapping the label
