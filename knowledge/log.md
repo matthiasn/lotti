@@ -1,5 +1,9 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-24
+* **Update**: [Shared widgets](architecture/shared-widgets.md) — how a map in a
+  scrolling page is moved with a mouse, a trackpad and fingers.
+
 ## 2026-12-23
 * **Update**: [Time tunnel](features/time_tunnel.md) — it goes back to the first
   entry, a year at a time, with scales of its own for each, and a switch shows

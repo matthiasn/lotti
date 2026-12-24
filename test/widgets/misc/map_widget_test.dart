@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/map/cached_tile_provider.dart';
+import 'package:lotti/utils/platform.dart';
 import 'package:lotti/widgets/misc/map_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -28,14 +29,12 @@ Future<void> _pumpMap(
   WidgetTester tester,
   List<(double, double)> places, {
   ThemeData? theme,
-  int interactionFlags = InteractiveFlag.all,
 }) async {
   await tester.pumpWidget(
     makeTestableWidget2(
       Scaffold(
         body: MapWidget(
           locations: [for (final (lat, lon) in places) _at(lat, lon)],
-          interactionFlags: interactionFlags,
         ),
       ),
       theme: theme,
@@ -198,56 +197,6 @@ void main() {
       );
     });
 
-    testWidgets('handles scroll events for zooming', (tester) async {
-      final geolocation = Geolocation(
-        createdAt: DateTime(2024, 3, 15, 10, 30),
-        latitude: 37.7749,
-        longitude: -122.4194,
-        geohashString: '9q8yy',
-      );
-
-      await tester.pumpWidget(
-        createTestWidget(
-          geolocation: geolocation,
-        ),
-      );
-
-      final controller = tester
-          .widget<FlutterMap>(find.byType(FlutterMap))
-          .mapController!;
-      final initialZoom = controller.camera.zoom;
-
-      final listener = find
-          .descendant(
-            of: find.byType(SizedBox),
-            matching: find.byType(Listener),
-          )
-          .first;
-
-      // Simulate scroll up (zoom in)
-      await tester.sendEventToBinding(
-        PointerScrollEvent(
-          position: tester.getCenter(listener),
-          scrollDelta: const Offset(0, -100),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // The widget adds one level; the map's own wheel handling adds to that.
-      expect(controller.camera.zoom, greaterThanOrEqualTo(initialZoom + 1));
-      final zoomedIn = controller.camera.zoom;
-
-      // Simulate scroll down (zoom out)
-      await tester.sendEventToBinding(
-        PointerScrollEvent(
-          position: tester.getCenter(listener),
-          scrollDelta: const Offset(0, 100),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(controller.camera.zoom, lessThanOrEqualTo(zoomedIn - 1));
-    });
-
     testWidgets('map is centered on provided location', (tester) async {
       const testLatitude = 40.7128;
       const testLongitude = -74.0060;
@@ -363,6 +312,27 @@ void main() {
       }
     });
 
+    testWidgets('on desktop no pin is under the zoom buttons', (tester) async {
+      final wasDesktop = isDesktop;
+      isDesktop = true;
+      addTearDown(() => isDesktop = wasDesktop);
+      await _pumpMap(tester, [_brandenburgGate, _alexanderplatz]);
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.byType(FlutterMap)));
+      await tester.pump();
+
+      final buttons = tester
+          .getRect(find.byTooltip('Zoom In'))
+          .expandToInclude(tester.getRect(find.byTooltip('Zoom Out')));
+      for (var i = 0; i < 2; i++) {
+        final pin = tester.getRect(find.byType(Image).at(i));
+        expect(pin.overlaps(buttons), isFalse);
+      }
+    });
+
     testWidgets('one place, however often recorded, is one pin at city zoom', (
       tester,
     ) async {
@@ -466,24 +436,6 @@ void main() {
           any(),
         ),
       ).called(1);
-    });
-
-    testWidgets('leaves the wheel to the page when told to', (tester) async {
-      await _pumpMap(
-        tester,
-        [_brandenburgGate],
-        interactionFlags: InteractiveFlag.pinchZoom,
-      );
-
-      await tester.sendEventToBinding(
-        PointerScrollEvent(
-          position: tester.getCenter(find.byType(FlutterMap)),
-          scrollDelta: const Offset(0, -100),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(_camera(tester).zoom, 13);
     });
   });
 }

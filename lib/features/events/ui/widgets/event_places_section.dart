@@ -1,4 +1,3 @@
-import 'package:flutter_map/flutter_map.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/features/design_system/components/action_modal/ds_action_modal.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
@@ -75,12 +74,7 @@ class _EventPlacesSectionState extends State<EventPlacesSection> {
                   ),
                 );
               }
-              return MapWidget(
-                locations: shown,
-                // The page scrolls over the map; only a pinch is its own.
-                interactionFlags:
-                    InteractiveFlag.pinchZoom | InteractiveFlag.pinchMove,
-              );
+              return MapWidget(locations: shown);
             },
           ),
         ),
