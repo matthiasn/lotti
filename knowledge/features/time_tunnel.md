@@ -623,9 +623,11 @@ stateDiagram-v2
 - **Each memory has a level**, 0 to 7: the strongest of every 2, 4, 8 … steps. `tunnelUpClose`
   compares it with the pace. Of each level there is at most one memory in a block, so at a
   steady pace at most three come up close in a second.
-- **`TunnelCloseLimit` holds that limit while the pace changes.** It counts the memories that
-  came up close in the last second, and holds one too many back at half of the way until there
-  is room. A key held down with calm flight waits in the same way. **Do not loosen this**: it is a
+- **`TunnelCloseLimit` holds that limit while the pace changes.** It counts each memory
+  as it is drawn more than half of the way up close, also before it is in focus
+  (`tunnelCloseShare` says how far), and holds one too many back at half of the way until there
+  is room. With calm flight a key held down stays where it is meanwhile, while a flick goes on
+  and its memory waits at half. **Do not loosen this**: it is a
   limit for people sensitive to flashing. `TunnelMotionController.closenessOf` is what is drawn.
 - **`tunnelFlightLayout` stands in for `tunnelLayout`.** `TunnelMotionController.layoutOf`
   picks one of the two, and `inSight` what it has to look at. A memory comes

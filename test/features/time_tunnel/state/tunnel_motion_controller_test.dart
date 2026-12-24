@@ -27,6 +27,7 @@ TunnelPlacedMoment _memory(
   double tau, {
   double weight = 0.5,
   bool isSummary = false,
+  bool hasPhoto = false,
 }) => TunnelPlacedMoment(
   moment: TunnelMoment(
     id: id,
@@ -35,6 +36,7 @@ TunnelPlacedMoment _memory(
     cue: '',
     weight: weight,
     isSummary: isSummary,
+    photoPath: hasPhoto ? '/nowhere/$id.jpg' : null,
   ),
   tau: tau,
   anchor: Offset.zero,
@@ -1120,15 +1122,19 @@ void main() {
         await tester.pumpAndSettle();
         expectAt('m7');
 
-        // Three in one second are enough: the next one has to wait, and nobody
-        // is left between two memories.
+        // Three in one second are enough: a key has to wait then, and nobody is
+        // left between two memories. The wheel goes on all the same.
         motion
           ..press(1)
           ..press(1)
           ..press(1)
-          ..scrollBy(60);
+          ..dragStart()
+          ..dragBy(30)
+          ..press(1);
+        expect(motion.step, 9);
+        motion.scrollBy(60);
         await tester.pumpAndSettle();
-        expectAt('m10');
+        expectAt('m11');
       }
     });
 
@@ -1166,36 +1172,82 @@ void main() {
       expect(notifications, before);
     });
 
-    /// Lives of 60 to 460 memories of every rank, thrown and dragged both ways,
-    /// again before they have slowed down.
+    /// Counts what is drawn more than half of the way up close, however it got
+    /// there: every photo around the traveller, not only the one in focus.
+    late double clock;
+    late List<double> came;
+    late Set<String> close;
+    late int held;
+
+    void startCounting() {
+      clock = 0;
+      came = [];
+      close = {};
+      held = 0;
+    }
+
+    void look(List<TunnelPlacedMoment> moments) {
+      final track = motion.track!;
+      final near = track.nearestIndex(motion.step);
+      final around = moments.sublist(
+        math.max(0, near - 2),
+        math.min(moments.length, near + 3),
+      );
+      final layout = motion.layoutOf(
+        around,
+        TunnelProjection(size: const Size(390, 844), cameraZ: motion.cameraZ),
+      );
+      final now = {
+        for (final MapEntry(:key, :value) in layout.entries)
+          if (value.takeover > 0.5 + 1e-9) key,
+      };
+      came.addAll([for (final _ in now.difference(close)) clock]);
+      close = now;
+      final focused = track.steps[near];
+      if (motion.closenessOf(focused) <= 0.5 &&
+          tunnelUpClose(focused.level, motion.pace) > 0.5) {
+        held++;
+      }
+    }
+
+    void expectNoFlashing(String reason) {
+      for (var i = tunnelMostClose; i < came.length; i++) {
+        expect(
+          came[i] - came[i - tunnelMostClose],
+          greaterThan(1 - 1e-9),
+          reason: reason,
+        );
+      }
+    }
+
+    /// Lives of 60 to 460 photos of every rank, thrown, dragged and stepped
+    /// through both ways, again before they have slowed down.
     testWidgets(
       'at most three memories come up close in any second, however it '
       'is flown',
       (tester) async {
-        var held = 0;
+        var total = 0;
         for (var seed = 0; seed < 120; seed++) {
           final random = math.Random(seed);
           final count = 60 + random.nextInt(400);
-          flight(
-            tester,
-            moments: [
-              for (var i = 0; i < count; i++)
-                _memory('m$i', i * 0.2, weight: random.nextDouble()),
-            ],
-            years: 2,
-          ).jumpToWeek(random.nextInt(count) * 0.2);
-          // The jump shows the first one.
-          final passed = <double>[0];
-          String? shown = motion.track!.nearest(motion.step).id;
-          var time = 0.0;
+          final moments = [
+            for (var i = 0; i < count; i++)
+              _memory(
+                'm$i',
+                i * 0.2,
+                weight: random.nextDouble(),
+                hasPhoto: true,
+              ),
+          ];
+          flight(tester, moments: moments, years: 2)
+            ..calm = seed % 4 == 0
+            ..jumpToWeek(random.nextInt(count) * 0.2);
+          startCounting();
+          look(moments);
           void frame() {
             motion.advance(0.016);
-            time += 0.016;
-            final at = motion.track!.nearest(motion.step);
-            final isClose = motion.closenessOf(at) > 0.5;
-            if (!isClose && tunnelUpClose(at.level, motion.pace) > 0.5) held++;
-            if (isClose && at.id != shown) passed.add(time);
-            shown = isClose ? at.id : null;
+            clock += 0.016;
+            look(moments);
           }
 
           for (var flick = 0; flick < 6; flick++) {
@@ -1210,22 +1262,77 @@ void main() {
               frame();
             }
             motion.dragEnd(pace * TunnelMotionController.dragPixelsPerStep);
+            look(moments);
             for (var i = 5 + random.nextInt(150); i > 0; i--) {
+              if (random.nextInt(20) == 0) {
+                motion.press(random.nextBool() ? 1 : -1);
+                look(moments);
+              }
               frame();
             }
           }
-          for (var i = tunnelMostClose; i < passed.length; i++) {
-            expect(
-              passed[i] - passed[i - tunnelMostClose],
-              greaterThan(1),
-              reason: 'seed $seed',
-            );
-          }
+          expectNoFlashing('seed $seed');
+          total += held;
           await tester.pumpAndSettle();
         }
-        expect(held, greaterThan(0), reason: 'the limit was never reached');
+        expect(total, greaterThan(0), reason: 'the limit was never reached');
       },
     );
+
+    testWidgets('three quick steps and a drag do not bring up a fourth', (
+      tester,
+    ) async {
+      final moments = [
+        for (var i = 1; i <= 9; i++)
+          _memory('m$i', i * 1.0, weight: i == 4 ? 1 : 0.5, hasPhoto: true),
+      ];
+      flight(tester, moments: moments).calm = true;
+      await tester.pumpAndSettle();
+      motion.jumpTo(moments.first);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
+      startCounting();
+      motion
+        ..press(1)
+        ..press(1);
+      look(moments);
+      motion
+        ..press(1)
+        ..press(-1)
+        ..dragStart();
+      look(moments);
+      for (var i = 0; i < 30; i++) {
+        motion
+          ..dragBy(3)
+          ..advance(0.016);
+        clock += 0.016;
+        look(moments);
+      }
+      expect(came.length, lessThanOrEqualTo(tunnelMostClose));
+      motion.dragEnd(0);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a flick with calm flight always goes on by one, and the one '
+        'too many waits at half of the way', (tester) async {
+      flight(tester).calm = true;
+      await tester.pumpAndSettle();
+      Future<void> flick() async {
+        motion
+          ..dragStart()
+          ..dragEnd(900);
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+
+      for (var i = 2; i <= 6; i++) {
+        await flick();
+        expect(focus(), 'm$i');
+      }
+      expect(motion.closenessOf(motion.track!.nearest(motion.step)), 0.5);
+      await tester.pumpAndSettle();
+      expectAt('m6');
+      expect(motion.closenessOf(motion.track!.nearest(motion.step)), 1);
+    });
 
     testWidgets('a key held down with calm flight does not make memories '
         'flash', (tester) async {

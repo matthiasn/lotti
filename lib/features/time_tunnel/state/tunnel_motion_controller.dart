@@ -152,7 +152,6 @@ class TunnelMotionController extends ChangeNotifier {
   /// How far [it] comes up close right now, 0 to 1.
   double closenessOf(TunnelStep it) => _closeLimit.closeness(
     it,
-    isFocused: it.id == _track?.nearest(_step).id,
     step: _step,
     pace: _pace,
   );
@@ -418,17 +417,8 @@ class TunnelMotionController extends ChangeNotifier {
     _wheel = 0;
     if (at.step != _step) _hasTravelled = true;
     _pace = _trackSpeed = 0;
-    // Nobody sees what a jump leaves out.
-    final from = _track!.nearestIndex(_step);
-    final to = _track!.nearestIndex(at.step);
-    _closeLimit.advance(
-      _track!,
-      from: to - (to - from).sign,
-      to: to,
-      pace: 0,
-      seconds: 0,
-    );
     _step = _stepBefore = at.step;
+    _closeLimit.advance(_track!, step: _step, pace: 0, seconds: 0);
     _start();
     _updateFast();
     _followTrack();
@@ -445,9 +435,7 @@ class TunnelMotionController extends ChangeNotifier {
   void _flyTo(TunnelStep to, {double? decay}) {
     final distance = to.step - _step;
     if (_reduceMotion || _calm || distance == 0) {
-      // A key that is held down must not make the memories flash either: it
-      // stays where it is.
-      _jumpToStep(_closeLimit.isFull ? _track!.nearest(_step) : to);
+      _jumpToStep(to);
       return;
     }
     _wheel = 0;
@@ -530,6 +518,10 @@ class TunnelMotionController extends ChangeNotifier {
 
   /// [count] presses of an arrow key; positive goes back in time.
   void press(int count) => switch (_track) {
+    // One that is held down must not make the memories flash where each is
+    // there at once: it stays where it is.
+    final track? when (_calm || _reduceMotion) && _closeLimit.isFull =>
+      _jumpToStep(track.nearest(_step)),
     final track? => _goBy(track, count),
     null => travel(count * depthPerKey),
   };
@@ -940,7 +932,6 @@ class TunnelMotionController extends ChangeNotifier {
         : (track.depthAt(_step, _depths) - track.depthAt(_stepBefore, _depths))
                   .abs() /
               seconds;
-    final from = track.nearestIndex(_stepBefore);
     _stepBefore = _step;
     final wasMoving = _pace != 0;
     _pace += (speed - _pace) * math.min(1, _paceEase * seconds);
@@ -948,8 +939,7 @@ class TunnelMotionController extends ChangeNotifier {
     final wasHolding = _closeLimit.isHolding;
     _closeLimit.advance(
       track,
-      from: from,
-      to: track.nearestIndex(_step),
+      step: _step,
       pace: _pace,
       seconds: seconds,
     );

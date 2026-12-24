@@ -32,6 +32,15 @@ const double _sideScale = 0.72;
 /// How far above the path they fly, one after the other.
 const List<double> _heights = [-215, -150, -190, -120];
 
+/// How far a memory is up close, 0 to 1, that the traveller is [u] steps past,
+/// or not yet at when that is negative: it settles in its place, and fades as
+/// it passes.
+double tunnelCloseShare(double u) => u > 0
+    ? 1 - tunnelSmoothStep(u / _passing)
+    : tunnelSmoothStep(
+        1 - _appearDepth * math.pow(-u / tunnelFlightAhead, 1.5) / _settleDepth,
+      );
+
 /// Where every moment is drawn while flying from memory to memory, by id: the
 /// counterpart of [tunnelLayout].
 ///
@@ -122,7 +131,7 @@ TunnelPlacement? _onItsWay(
   final full =
       tunnelTakeoverScale(projection, placed.moment) * projection.unitX;
   final middle = tunnelTakeoverCentre(projection);
-  final settled = tunnelSmoothStep(1 - r / _settleDepth);
+  final settled = tunnelCloseShare(math.min(0, u));
   final scale = lerpDouble(q.scale * projection.unitX, full, settled)!;
   // It grows inside its place, not past its edges.
   final roomX = math.max<double>(0, (full - scale) * size.width / 2);
@@ -136,7 +145,7 @@ TunnelPlacement? _onItsWay(
     ),
     scale: scale * (1 + 0.5 * past * past),
     opacity: placed.moment.photoPath != null
-        ? appears * (1 - tunnelSmoothStep(past))
+        ? appears * tunnelCloseShare(math.max(0, u))
         // Words come and go in a shorter time, so they never cross words.
         : tunnelSmoothStep((u + 0.62) / 0.26) *
               (1 - tunnelSmoothStep(u / 0.34)),
@@ -172,6 +181,6 @@ TunnelPlacement? _onItsWay(
     card: u < 0 ? opacity : 1,
     opacity: opacity,
     depth: depth,
-    takeover: near * settled,
+    takeover: near * tunnelCloseShare(u),
   );
 }
