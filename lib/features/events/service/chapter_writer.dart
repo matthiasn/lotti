@@ -54,7 +54,7 @@ typedef ChapterWriteResult = ({
 });
 
 /// Writes the chapters about an event from what the user recorded there
-/// (ADR 0216), and works later recordings into one that is not sealed yet.
+/// (ADR 0217), and works later recordings into one that is not sealed yet.
 ///
 /// Only the user starts it. Each call reads the event anew, asks the model
 /// once, and stores the answer as the agent's version of the document, each

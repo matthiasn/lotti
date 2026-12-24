@@ -23,7 +23,7 @@ final Provider<ChapterWriter> chapterWriterProvider = Provider<ChapterWriter>(
   name: 'chapterWriterProvider',
 );
 
-/// The chapters about an event (ADR 0216) — every document it holds, once it
+/// The chapters about an event (ADR 0217) — every document it holds, once it
 /// has a text — in the order they were sealed, the one still open last.
 final ProviderFamily<List<TaskDocumentEntry>, String> eventChaptersProvider =
     Provider.autoDispose.family<List<TaskDocumentEntry>, String>(

@@ -50,7 +50,7 @@ Future<Map<String, List<TunnelChapter>>> readTunnelChapters(
 
 /// Reads all there is about one event, whenever it was: what was recorded on the
 /// way to it, there, and since, each at its own date, and every sealed chapter
-/// at the date it was sealed (ADR 0216).
+/// at the date it was sealed (ADR 0217).
 class TunnelStoryReader {
   const new({required this._db, required this._photoOnDevice});
 

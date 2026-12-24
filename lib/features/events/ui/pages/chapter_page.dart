@@ -45,7 +45,7 @@ import 'package:material_ui/material_ui.dart';
 String chapterRoute(String eventId, String documentId) =>
     '/events/$eventId/chapters/$documentId';
 
-/// One chapter about an event (ADR 0216): a document the event holds, for
+/// One chapter about an event (ADR 0217): a document the event holds, for
 /// reading, for putting right and for sealing.
 ///
 /// Until it is sealed it is a draft. Each sentence the agent wrote opens the

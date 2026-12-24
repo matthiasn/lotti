@@ -5,7 +5,7 @@ part 'task_document_data.g.dart';
 
 /// Payload of a `JournalEntity.taskDocument`: a markdown document a task
 /// holds, linked to that task by an `EntryLink` (ADR 0167). One an event
-/// holds is a chapter about it (ADR 0216).
+/// holds is a chapter about it (ADR 0217).
 ///
 /// The text is not stored here. It lives in append-only
 /// [TaskDocumentVersionData] rows, and this row only names the [title] and

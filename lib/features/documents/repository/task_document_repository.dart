@@ -45,7 +45,7 @@ typedef TaskDocumentWriteResult = ({
 });
 
 /// The documents of tasks (ADR 0167), and the chapters about an event
-/// (ADR 0216): creating them, writing their versions, sealing, restoring and
+/// (ADR 0217): creating them, writing their versions, sealing, restoring and
 /// deleting.
 ///
 /// A document is a [TaskDocumentEntry] linked from its task; its text lives

@@ -5,7 +5,7 @@ import 'package:lotti/features/ai/state/consts.dart';
 /// The id of [eventChapterSkill].
 const eventChapterSkillId = 'skill-event-chapter-001';
 
-/// What writes the chapter about an event (ADR 0216) from what the user
+/// What writes the chapter about an event (ADR 0217) from what the user
 /// recorded there, in their own voice. It is no writing skill of the library:
 /// nobody edits it, since every sentence has to come back with what it rests
 /// on; it exists so the call is attributed like any other skill's.

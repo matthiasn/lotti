@@ -19,7 +19,7 @@ import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The chapters about an event, on its page (ADR 0216): each with the date it
+/// The chapters about an event, on its page (ADR 0217): each with the date it
 /// was sealed and its first lines, one that is still a draft last. Before the
 /// first, and again once something was recorded that no sealed chapter tells,
 /// it offers to write one. There is one draft at a time.
