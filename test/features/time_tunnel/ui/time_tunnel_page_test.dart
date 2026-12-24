@@ -37,6 +37,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_year_labels.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -1530,8 +1531,13 @@ void main() {
       when(
         () => settings.saveSettingsItem(any(), any()),
       ).thenAnswer((_) async => 1);
+      final notifications = MockUpdateNotifications();
+      when(
+        () => notifications.updateStream,
+      ).thenAnswer((_) => const Stream.empty());
       providers = ProviderContainer(
         overrides: [
+          updateNotificationsProvider.overrideWithValue(notifications),
           timeTunnelRepositoryProvider.overrideWithValue(repository),
           loggingServiceProvider.overrideWithValue(MockLoggingService()),
           tunnelMonthBannersProvider.overrideWithValue(month),
@@ -2137,7 +2143,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Report · May 14, 2026'), findsOneWidget);
       await tester.tap(find.text('Open the report'));
-      expect(went, ['/events/liftoff/entries/report']);
+      expect(went, ['/events/liftoff/report/report']);
     });
 
     testWidgets('of a category says which one, with its sign', (tester) async {

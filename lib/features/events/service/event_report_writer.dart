@@ -95,7 +95,7 @@ class EventReportWriter {
     final report = await _documents.reportOf(event.meta.id);
     final hasReport = report?.data.current != null;
     final isPrivate =
-        (hasReport ? _asPrivateAs(event, report!) : event).meta.private ??
+        (report == null ? event : _asPrivateAs(event, report)).meta.private ??
         false;
     final readable = [
       for (final entry in linked)
@@ -117,9 +117,12 @@ class EventReportWriter {
 
   /// Writes the report on [eventId] from everything recorded there.
   Future<EventReportWriteResult> write(String eventId) => _guarded(eventId, (
-    event,
+    stored,
     profile,
   ) async {
+    // One without a text yet is there already when storing that failed.
+    final report = await _documents.reportOf(eventId);
+    final event = report == null ? stored : _asPrivateAs(stored, report);
     final held = await materialOf(event);
     if (held.hasReport) return _problem(EventReportWriteProblem.changed);
     final material = held.entries;
@@ -145,6 +148,11 @@ class EventReportWriter {
       title: event.data.title,
     );
     if (document == null) return _problem(EventReportWriteProblem.failed);
+    // The event can still be opened to others until the report is there, which
+    // is then as open.
+    if ((event.meta.private ?? false) && !(document.meta.private ?? false)) {
+      return _problem(EventReportWriteProblem.changed);
+    }
     return _store(
       document,
       text,

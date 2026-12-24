@@ -8,6 +8,8 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -141,7 +143,22 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
     });
 
     String? error;
-    final document = widget.document ?? await widget.create!();
+    var document = widget.document;
+    if (document == null) {
+      final logger = ref.read(domainLoggerProvider);
+      try {
+        document = await widget.create!();
+      } catch (exception, stackTrace) {
+        // The text stays in the form, to be saved again.
+        logger.error(
+          LogDomain.persistence,
+          exception,
+          stackTrace: stackTrace,
+          subDomain: 'TaskDocumentEditor',
+          message: 'Making a document for a written text failed',
+        );
+      }
+    }
     final newTitle = title == document?.data.title ? null : title;
     if (document == null) {
       error = messages.saveFailedRetry;

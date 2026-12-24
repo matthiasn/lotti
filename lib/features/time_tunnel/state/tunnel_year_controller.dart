@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/audio_highlight.dart';
@@ -15,6 +17,7 @@ import 'package:lotti/features/time_tunnel/repository/tunnel_goal_reader.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_goal_controller.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
 
 final timeTunnelRepositoryProvider = Provider<TimeTunnelRepository>(
   (ref) => TimeTunnelRepository(
@@ -132,6 +135,9 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   /// What there is about the event the tunnel is narrowed to, once it is read.
   TunnelAround? _around;
 
+  /// Where the tunnel ends on this visit, as the year before cannot be read.
+  int? _endsAt;
+
   /// Counts the reads of [_around]: only the last one asked for is shown.
   int _aroundReads = 0;
   int? _alsoWeek;
@@ -152,6 +158,11 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     // What the visit before changed is stored before the year is read.
     await ref.watch(tunnelSavesProvider).last;
     ref.listen(tunnelGoalProvider, (_, id) => _lightBy(id));
+    final changes = ref
+        .read(updateNotificationsProvider)
+        .updateStream
+        .listen(_refreshAround);
+    ref.onDispose(changes.cancel);
     _today = clock.now();
     // Waited for below; until then its failure is nobody's.
     final life = repository.life(_today)..ignore();
@@ -161,6 +172,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     _stored = year.marks;
     _lifeWeeks = tunnelLifeWeeks(first, year.now);
     _lifeYears = lifeYears;
+    _endsAt = null;
     return _build();
   }
 
@@ -205,7 +217,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
       } on Object catch (error, stackTrace) {
         if (!ref.mounted || today != _today) return;
         _log('reach', error, stackTrace);
-        _lifeWeeks = built.weeks.length;
+        _endsAt = built.weeks.length;
       }
       _show(_years);
     }
@@ -242,6 +254,24 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
       if (_years.isNotEmpty) _show(_years);
     } on Object catch (error, stackTrace) {
       if (ref.mounted) _log('readAround', error, stackTrace);
+    }
+  }
+
+  /// Reads what there is about the event again when [ids] name some of it: a
+  /// report can be changed on the page over the tunnel. What is shown stays
+  /// until the answer is there.
+  void _refreshAround(Set<String> ids) {
+    final around = _around;
+    final shown = _filter?.kind == TunnelFilterKind.event ? _filter!.id : null;
+    final isAround =
+        around != null &&
+        (ids.contains(around.eventId) ||
+            around.sources.any((source) => ids.contains(source.id)));
+    if (shown != null &&
+        (ids.contains(shown) || isAround && around.eventId == shown)) {
+      _readAround(shown).ignore();
+    } else if (isAround) {
+      _around = null;
     }
   }
 
@@ -390,13 +420,26 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     state = AsyncData(_build());
   }
 
-  TunnelYear _build() => buildTunnelYears(
-    _years,
-    lifeWeeks: _lifeWeeks,
-    lifeYears: _lifeYears,
-    filter: _filter,
-    alsoWeek: _alsoWeek,
-    showQuiet: _showQuiet,
-    around: _aroundSources,
-  );
+  TunnelYear _build() {
+    final around = _aroundSources;
+    // A photo or a note does not count for the length of a life, but what led up
+    // to an event has to be reached.
+    final first = around.map((source) => source.at).minOrNull;
+    final lifeWeeks = [
+      math.max(_lifeWeeks, tunnelLifeWeeks(first, _years.first.now)),
+      ?_endsAt,
+    ].min;
+    return buildTunnelYears(
+      _years.take((lifeWeeks / tunnelWeekCount).ceil()).toList(),
+      lifeWeeks: lifeWeeks,
+      lifeYears: {
+        ..._lifeYears,
+        for (final source in around) source.at.year,
+      }.sorted((a, b) => b.compareTo(a)),
+      filter: _filter,
+      alsoWeek: _alsoWeek,
+      showQuiet: _showQuiet,
+      around: around,
+    );
+  }
 }

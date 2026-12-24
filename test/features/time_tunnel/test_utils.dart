@@ -628,7 +628,9 @@ TunnelAround penguinAround() {
     checkIn: TunnelCheckIn(
       kind: kind,
       name: 'Liftoff',
-      path: '/events/liftoff/entries/$id',
+      path: kind == TunnelCheckInKind.report
+          ? '/events/liftoff/report/$id'
+          : '/events/liftoff/entries/$id',
       summary: summary,
       ownWords: words,
       recording: recording,

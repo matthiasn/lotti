@@ -27,7 +27,7 @@ abstract class TaskDocumentData with _$TaskDocumentData {
     TaskDocumentDescription? description,
 
     /// An event's report: every version the user confirmed, in the order they
-    /// did. The last one counts: the report is closed while it shows that one.
+    /// did. The report is closed while it shows one of them.
     @JsonKey(includeIfNull: false) List<TaskDocumentClosing>? closings,
   }) = _TaskDocumentData;
 
@@ -37,10 +37,14 @@ abstract class TaskDocumentData with _$TaskDocumentData {
 
 /// Whether a document is closed. Only an event's report ever is.
 extension TaskDocumentClosed on TaskDocumentData {
-  /// The last version the user confirmed, and when; null before the first.
-  TaskDocumentClosing? get closing => closings?.lastOrNull;
+  /// When the user confirmed the version on show, or else the last one they
+  /// confirmed; null before the first. After a merge the one on show need not
+  /// be the one confirmed last.
+  TaskDocumentClosing? get closing =>
+      closings?.where((it) => it.versionId == current?.id).firstOrNull ??
+      closings?.lastOrNull;
 
-  /// Whether the version on show is the one confirmed last.
+  /// Whether the user confirmed the version on show.
   bool get isClosed => closing != null && closing!.versionId == current?.id;
 }
 

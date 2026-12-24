@@ -412,6 +412,29 @@ void main() {
       }
     });
 
+    test('a report stays closed when the version it shows was confirmed, also '
+        'where another one was confirmed later', () {
+      TaskDocumentClosing at(int second, int version) => TaskDocumentClosing(
+        versionId: taskDocumentRef(version).id,
+        closedAt: taskDocFixtureEpoch.add(Duration(seconds: second)),
+      );
+      final a = taskDocumentEntry(clock: {'a': 1}, closings: [at(20, 1)]);
+      final b = taskDocumentEntry(
+        clock: {'b': 1},
+        current: taskDocumentRef(2),
+        editedSecond: 9,
+        closings: [at(10, 2)],
+      );
+      final merged = mergeConcurrentTaskDocumentVersions(a, b);
+      expect(merged.data.isClosed, isTrue);
+      expect(merged.data.closing, at(10, 2));
+
+      // Changed since: the one confirmed last is what was closed.
+      final changed = merged.data.copyWith(current: taskDocumentRef(3));
+      expect(changed.isClosed, isFalse);
+      expect(changed.closing, at(20, 1));
+    });
+
     test('two deletions keep the earlier time, in either order', () {
       final early = taskDocumentEntry(clock: {'a': 1}, deleted: true);
       final late = taskDocumentEntry(

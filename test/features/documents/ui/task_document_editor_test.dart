@@ -8,7 +8,9 @@ import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/task_focus_controller.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -71,7 +73,9 @@ void main() {
   /// returns the provider container.
   Future<ProviderContainer> open(
     WidgetTester tester, {
-    required TaskDocumentEntry editing,
+    required TaskDocumentEntry? editing,
+    Future<TaskDocumentEntry?> Function()? create,
+    MockDomainLogger? logger,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -82,6 +86,7 @@ void main() {
                 context,
                 taskId: taskId,
                 document: editing,
+                create: create,
               ),
             ),
             child: const Text('open'),
@@ -89,6 +94,7 @@ void main() {
         ),
         overrides: [
           taskDocumentRepositoryProvider.overrideWithValue(repository),
+          domainLoggerProvider.overrideWithValue(logger ?? MockDomainLogger()),
         ],
       ),
     );
@@ -114,6 +120,39 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
   }
+
+  testWidgets('one that could not be made keeps its text, to be saved '
+      'again', (tester) async {
+    final logger = MockDomainLogger();
+    final error = StateError('disk full');
+    var tries = 0;
+    await open(
+      tester,
+      editing: null,
+      logger: logger,
+      create: () async => tries++ == 0 ? throw error : document,
+    );
+    await tester.enterText(field(TaskDocumentEditorKeys.titleField), 'Brief');
+    await tester.enterText(field(TaskDocumentEditorKeys.textField), 'My text');
+    await tester.pump();
+
+    await save(tester);
+    expect(find.text('My text'), findsOneWidget);
+    expect(find.text("That didn't save — please try again."), findsOneWidget);
+    verify(
+      () => logger.error(
+        LogDomain.persistence,
+        error,
+        message: any(named: 'message'),
+        stackTrace: any(named: 'stackTrace'),
+        subDomain: 'TaskDocumentEditor',
+      ),
+    ).called(1);
+
+    await save(tester);
+    expect(tries, 2);
+    expect(find.byType(TaskDocumentEditor), findsNothing);
+  });
 
   group('an existing document', () {
     testWidgets('opens on its current text', (tester) async {

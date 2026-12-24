@@ -12179,7 +12179,7 @@ abstract class AppLocalizations {
   /// **'Read the closed version'**
   String get eventReportShowClosed;
 
-  /// A source of a sentence that was deleted or taken off the event.
+  /// A source of a sentence that was deleted.
   ///
   /// In en, this message translates to:
   /// **'No longer there'**

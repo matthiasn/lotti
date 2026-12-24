@@ -277,6 +277,8 @@ lands in an empty scene.
 can lie years before or after it, so it is not read with the years:
 `TunnelAroundReader` reads all of it at once when the view is asked for
 (`TunnelYearController._readAround`), and the event stands alone until it is there.
+It is read again when some of it changes, as a report can be on the page over the
+tunnel. What is older than the tunnel makes this view of it longer.
 Recordings, notes and photos sit at their own dates and the report at its
 last `closedAt`. They are `TunnelCheckInSource`s of kinds of their own, which take the
 place of the year's check-ins, so they show and open like those. Of the photos two

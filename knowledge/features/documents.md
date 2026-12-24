@@ -263,8 +263,8 @@ flowchart LR
   until the first one). The ref repeats the version's `number` and
   `createdAt` so the merge never has to read version rows. The document is
   linked to exactly one task or event. A report's `closings` name each version
-  the user confirmed, and when; it is closed (`isClosed`) while it shows the last
-  of them ([ADR 0217](../../docs/adr/0217-an-event-has-one-closed-report.md)). Its `description`, a
+  the user confirmed, and when; it is closed (`isClosed`) while it shows one of
+  them ([ADR 0217](../../docs/adr/0217-an-event-has-one-closed-report.md)). Its `description`, a
   `TaskDocumentDescription`, holds the one-liner and summary of a version
   the user wrote by hand, with that version's id: it is said after the
   version is stored, and a version row never changes

@@ -30,7 +30,7 @@ ten years, nobody could tell what they had said themselves.
    says how many, while private entries are shown in the app. A report is as private
    as its event was when it was first written.
 5. **The user confirms and closes it.** A closing names one version and a date. The
-   report is closed while it shows that version. The agent never writes to a closed
+   report is closed while it shows a version that was confirmed. The agent never writes to a closed
    report by itself.
 6. **A closed report can still be changed**, by the user, or by the agent when they
    ask it to add what was recorded since. Every change is a version of its own, the
@@ -47,7 +47,8 @@ ten years, nobody could tell what they had said themselves.
 ## Consequences
 
 - A report syncs, merges and hides like any document. The closings of two devices
-  are joined, one for each version; the latest decides.
+  are joined, one for each version. The report is closed when the version it then
+  shows is one of them.
 - A device can hold two for a moment, when the report was deleted on one device
   and written again. The newer one is shown.
 - A deletion wins over what another device wrote before the two synced, as for any

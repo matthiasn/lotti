@@ -5062,7 +5062,7 @@
   },
   "eventReportSourceGone": "No longer there",
   "@eventReportSourceGone": {
-    "description": "A source of a sentence that was deleted or taken off the event."
+    "description": "A source of a sentence that was deleted."
   },
   "eventReportTapSentence": "Tap a sentence to see where it comes from.",
   "@eventReportTapSentence": {

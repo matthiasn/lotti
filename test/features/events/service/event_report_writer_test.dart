@@ -19,6 +19,28 @@ import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../../agents/test_data/ai_config_factories.dart';
 
+/// Lets something happen once, just before the row of a report is stored.
+class _SlowDocuments extends TaskDocumentRepository {
+  new(RealJournalPersistence harness, this._meanwhile)
+    : super(
+        journalDb: harness.journalDb,
+        persistenceLogic: harness.persistenceLogic,
+        journalRepository: harness.journalRepository(),
+      );
+
+  Future<void> Function()? _meanwhile;
+
+  @override
+  Future<TaskDocumentEntry?> createReport({
+    required String eventId,
+    required String title,
+  }) async {
+    await _meanwhile?.call();
+    _meanwhile = null;
+    return super.createReport(eventId: eventId, title: title);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(registerAllFallbackValues);
@@ -71,6 +93,14 @@ void main() {
       output: any(named: 'output'),
     ),
   ).thenAnswer((_) async => text);
+
+  EventReportWriter newWriter() => EventReportWriter(
+    runner: runner,
+    documents: documents,
+    journal: journal,
+    resolveProfile: (_) async => profile,
+    logger: MockDomainLogger(),
+  );
 
   /// Answers with [text] once [change] happened, as if it did while the model
   /// was writing.
@@ -125,13 +155,7 @@ void main() {
       thinkingModelId: 'models/thinking',
       thinkingProvider: testInferenceProvider(),
     );
-    writer = EventReportWriter(
-      runner: runner,
-      documents: documents,
-      journal: journal,
-      resolveProfile: (_) async => profile,
-      logger: MockDomainLogger(),
-    );
+    writer = newWriter();
     answer(firstDraft);
     await harness.persistenceLogic.createDbEntity(event);
   });
@@ -322,6 +346,31 @@ Sore arms.
         expect(await documents.forTask(eventId), isEmpty);
       });
     }
+
+    test('is dropped when the event is opened to others just before it is '
+        'stored, and then rests only on what all may read', () async {
+      await store(memo('memo', 20, text: 'So we rowed out at two.'));
+      await setPrivate(true);
+      await store(memo('secret', 21, text: 'My secret.', private: true));
+      documents = _SlowDocuments(harness, () => setPrivate(false));
+      writer = newWriter();
+
+      expect(
+        (await writer.write(eventId)).problem,
+        EventReportWriteProblem.changed,
+      );
+      final report = (await documents.reportOf(eventId))!;
+      expect(report.data.current, isNull);
+
+      // That one stays as open as it was made.
+      await setPrivate(true);
+      expect((await writer.write(eventId)).problem, isNull);
+      expect(sent().$1, isNot(contains('My secret.')));
+      final version = (await documents.currentVersion(
+        (await documents.document(report.id))!,
+      ))!;
+      expect(version.data.sourceIds, ['memo']);
+    });
 
     test('is not written over one that is hidden as private', () async {
       await setPrivate(true);
