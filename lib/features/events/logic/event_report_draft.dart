@@ -54,9 +54,11 @@ String numberedEventReport(EventReportText text) =>
         .join('\n');
 
 /// Works the changes of the model's [answer] into [text]; null when the answer
-/// cannot be read, or asks for changes of which none can be made. Only sentences are added, and only a sentence the model
-/// wrote is ever replaced: the user's own words and the sentences they
-/// confirmed stay, whatever the answer says.
+/// cannot be read, or asks for changes of which none can be made. Only
+/// sentences are added, and only a sentence the model wrote is ever replaced:
+/// the user's own words and the sentences they confirmed stay, whatever the
+/// answer says. What the user wrote is not said a second time, as nothing would
+/// tell the two apart afterwards.
 EventReportText? reviseEventReport(
   EventReportText text,
   String answer,
@@ -69,17 +71,27 @@ EventReportText? reviseEventReport(
   final added = <DocumentPassage>[];
   final kept = [...text.passages];
   final parts = eventReportParts(text);
+  final own = [
+    for (final part in parts)
+      if (part.passage == null) part.text,
+  ];
+  var isRepeating = false;
   final changes = _list(json['changes']);
   for (final change in changes) {
     if (change is! Map) continue;
-    final sentences = _sentences(change['sentences'], sources);
+    final asked = _sentences(change['sentences'], sources);
+    final sentences = [
+      for (final sentence in asked)
+        if (!own.any((words) => words.contains(sentence.text))) sentence,
+    ];
+    isRepeating |= sentences.length < asked.length;
     if (sentences.isEmpty) continue;
     final prose = sentences.map((it) => it.text).join(' ');
     final replace = _number(change['replace']);
-    final asked = _number(change['after']) ?? replace;
-    if (asked == null || asked < 0) continue;
+    final place = _number(change['after']) ?? replace;
+    if (place == null || place < 0) continue;
     // Past the end is at the end: what is said there is not lost.
-    final after = math.min(asked, parts.length);
+    final after = math.min(place, parts.length);
     final target = replace == null || replace < 1
         ? null
         : parts.elementAtOrNull(replace - 1);
@@ -99,7 +111,7 @@ EventReportText? reviseEventReport(
     }
     added.addAll(sentences);
   }
-  if (added.isEmpty && changes.isNotEmpty) return null;
+  if (added.isEmpty && changes.isNotEmpty && !isRepeating) return null;
 
   final result = StringBuffer(before[0] ?? '');
   var number = 0;

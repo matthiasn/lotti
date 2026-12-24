@@ -723,6 +723,30 @@ void main() {
       },
     );
 
+    test('of a text that rests on nothing recorded says so, whatever the one '
+        'it replaces rests on', () async {
+      final document = await created();
+      final v1 = await written(document, 'We rowed.');
+      final v2 = await repository.writeVersion(
+        documentId: document.id,
+        markdown: 'We rowed. We sang.',
+        author: TaskDocumentAuthor.agent,
+        baseVersionId: v1.id,
+        passages: const [
+          DocumentPassage(text: 'We sang.', sourceIds: ['memo']),
+        ],
+        sourceIds: ['memo'],
+      );
+
+      final restored = await repository.restore(
+        versionId: v1.id,
+        baseVersionId: v2.version!.id,
+      );
+
+      expect(restored.version?.data.sourceIds, isEmpty);
+      expect(restored.version?.data.passages, isEmpty);
+    });
+
     test('reports a version that does not exist as missing', () async {
       final result = await repository.restore(
         versionId: 'no-such-version',
@@ -1057,6 +1081,22 @@ void main() {
       expect(shown.data.markdown, 'one');
     });
 
+    test('of a report that is closed meanwhile is a version too', () async {
+      final document = await created();
+      final v1 = await written(document, 'one');
+
+      final (_, renamed) = await (
+        repository.close(documentId: document.id, versionId: v1.id),
+        repository.rename(document.id, 'The regatta'),
+      ).wait;
+
+      expect(renamed, TaskDocumentWriteStatus.written);
+      expect(await repository.versions(document.id), hasLength(2));
+      final stored = (await repository.document(document.id))!;
+      expect(stored.data.title, 'The regatta');
+      expect(stored.data.isClosed, isFalse);
+    });
+
     test('renames nothing that does not exist', () async {
       expect(
         await repository.rename('no-such-document', 'Notes'),
@@ -1190,6 +1230,37 @@ void main() {
         expect(next, isNotNull);
         expect(next, isNot(report.id));
         expect(await again(), next);
+      },
+    );
+
+    test(
+      'is linked to its event again when only storing it had worked',
+      () async {
+        final eventId = testRehearsalEvent.meta.id;
+        Future<void> unlinked() async {
+          for (final link in await harness.journalDb.linksBetween(
+            eventId,
+            (await repository.reportOf(eventId))!.id,
+          )) {
+            await harness.journalDb.upsertEntryLink(
+              link.copyWith(deletedAt: DateTime(2024, 7, 3), hidden: true),
+            );
+          }
+        }
+
+        await repository.delete(report.id);
+        await repository.createReport(eventId: eventId, title: 'Again');
+        await unlinked();
+        expect(await repository.forTask(eventId), isEmpty);
+
+        final again = await repository.createReport(
+          eventId: eventId,
+          title: 'Again',
+        );
+        expect(
+          (await repository.forTask(eventId)).map((it) => it.id),
+          [again!.id],
+        );
       },
     );
 

@@ -4,14 +4,15 @@ import 'package:lotti/classes/task_document_data.dart';
 /// `passage`, the user's own words.
 typedef DocumentTextPiece = ({String text, DocumentPassage? passage});
 
-/// The [passages] whose sentence still stands in [markdown] word for word. A
-/// sentence the user changed is theirs from then on.
+/// The [passages] whose sentence still stands in [markdown] word for word, in
+/// the order they stand there. A sentence the user changed is theirs from then
+/// on. One that is only left as a part of another sentence is gone as well, so
+/// that each passage kept has a place of its own in `documentPieces`.
 List<DocumentPassage> passagesStillIn(
   String markdown,
   List<DocumentPassage> passages,
 ) => [
-  for (final passage in passages)
-    if (markdown.contains(passage.text)) passage,
+  for (final piece in documentPieces(markdown, passages)) ?piece.passage,
 ];
 
 /// [text] cut into the sentences of [passages] and what stands between them.

@@ -26,8 +26,9 @@ ten years, nobody could tell what they had said themselves.
    on. One that rests on nothing is marked, until the user keeps, changes or
    removes it. A sentence naming a source it was not given counts as resting on
    nothing.
-4. **Private recordings stay out of the report on an event that is not private**,
-   and the page says how many.
+4. **Private recordings stay out of a report that is not private**, and the page
+   says how many, while private entries are shown in the app. A report is as private
+   as its event was when it was first written.
 5. **The user confirms and closes it.** A closing names one version and a date. The
    report is closed while it shows that version. The agent never writes to a closed
    report by itself.
@@ -49,6 +50,9 @@ ten years, nobody could tell what they had said themselves.
   are joined, one for each version; the latest decides.
 - A device can hold two for a moment, when the report was deleted on one device
   and written again. The newer one is shown.
+- A deletion wins over what another device wrote before the two synced, as for any
+  document. As both wrote the same report, one written offline elsewhere goes with
+  the one that was deleted. The user writes it again.
 - A sentence keeps its sources only while it stands in the text word for word.
   Typed over, it is the user's own.
 - The history has to say what changed, not only that something did, since it is the

@@ -6,7 +6,7 @@ import 'package:lotti/features/design_system/components/lists/design_system_list
 import 'package:lotti/features/design_system/components/textareas/design_system_textarea.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/logic/document_passages.dart';
-import 'package:lotti/features/journal/state/linked_entries_controller.dart';
+import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/device_datetime.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
@@ -86,12 +86,6 @@ class _EventReportSentenceState extends ConsumerState<EventReportSentence> {
     final tokens = context.designTokens;
     final messages = context.messages;
     final passage = widget.passage;
-    final linked = {
-      for (final entry in ref.watch(
-        resolvedOutgoingLinkedEntriesProvider(widget.eventId),
-      ))
-        entry.meta.id: entry,
-    };
     final quiet = tokens.typography.styles.body.bodyMedium.copyWith(
       color: tokens.colors.text.mediumEmphasis,
     );
@@ -119,7 +113,7 @@ class _EventReportSentenceState extends ConsumerState<EventReportSentence> {
                 : messages.eventReportNoSource,
             style: quiet,
           ),
-        for (final id in passage.sourceIds) _source(context, id, linked[id]),
+        for (final id in passage.sourceIds) _source(context, id),
         SizedBox(height: tokens.spacing.step5),
         Wrap(
           alignment: WrapAlignment.end,
@@ -169,10 +163,16 @@ class _EventReportSentenceState extends ConsumerState<EventReportSentence> {
     );
   }
 
-  Widget _source(BuildContext context, String id, JournalEntity? entry) {
+  Widget _source(BuildContext context, String id) {
     final tokens = context.designTokens;
     final messages = context.messages;
     final isEvent = id == widget.eventId;
+    // The entry itself: it is a source also once it is off the event.
+    final source = ref.watch(entryControllerProvider(id));
+    if (!isEvent && source.isLoading && !source.hasValue) {
+      return const SizedBox.shrink();
+    }
+    final entry = source.value?.entry;
     final (icon, title, at) = switch (entry) {
       _ when isEvent => (
         LottiIcons.eventConfirmed,

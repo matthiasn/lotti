@@ -131,6 +131,9 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
 
   /// What there is about the event the tunnel is narrowed to, once it is read.
   TunnelAround? _around;
+
+  /// Counts the reads of [_around]: only the last one asked for is shown.
+  int _aroundReads = 0;
   int? _alsoWeek;
   bool _showQuiet = false;
 
@@ -224,11 +227,17 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   /// Reads what there is about the event [id]. Without it the tunnel shows the
   /// event alone.
   Future<void> _readAround(String id) async {
+    final read = ++_aroundReads;
     try {
       final around = await ref
           .read(timeTunnelRepositoryProvider)
           .loadAround(id);
-      if (!ref.mounted || around == null || _filter?.id != id) return;
+      if (!ref.mounted ||
+          around == null ||
+          read != _aroundReads ||
+          _filter?.id != id) {
+        return;
+      }
       _around = around;
       if (_years.isNotEmpty) _show(_years);
     } on Object catch (error, stackTrace) {

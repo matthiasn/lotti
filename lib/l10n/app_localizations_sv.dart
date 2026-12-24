@@ -7251,8 +7251,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count nya poster är inte med än.',
-      one: '1 ny post är inte med än.',
+      other: '$count poster är inte med än.',
+      one: '1 post är inte med än.',
     );
     return '$_temp0';
   }
@@ -7267,8 +7267,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get eventReportShowClosed => 'Läs den avslutade versionen';
 
   @override
-  String get eventReportSourceGone =>
-      'Finns inte längre på det här evenemanget';
+  String get eventReportSourceGone => 'Finns inte längre';
 
   @override
   String get eventReportTapSentence =>
@@ -7306,8 +7305,8 @@ class AppLocalizationsSv extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count privata poster hålls utanför, eftersom evenemanget inte är privat.',
-      one: '1 privat post hålls utanför, eftersom evenemanget inte är privat.',
+          '$count privata poster hålls utanför, eftersom rapporten inte är privat.',
+      one: '1 privat post hålls utanför, eftersom rapporten inte är privat.',
     );
     return '$_temp0';
   }

@@ -474,12 +474,16 @@ stateDiagram-v2
   it out. A sentence the user typed or changed is no passage any more.
 - **What is recorded later is worked in** (`EventReportWriter.addTo`). The model
   answers with changes to numbered sentences only, so the rest stays word for word,
-  and it may not touch what the user wrote. While the report is open, a recording
-  made on its page goes in by itself; others are offered. On a closed one all are
-  offered.
-- **A private entry stays out of the report on an event that is not private**
-  (`materialOf`), and the page says how many were left out. The same holds for a
-  report that is itself not private in an event that became so.
+  and it may not touch what the user wrote, nor say it a second time. While the
+  report is open, a recording made on its page (`takeEnded` of the recorder) goes in
+  by itself, and only that one; others are offered. On a closed one all are offered,
+  and an answer that changes nothing leaves it closed.
+- **A private entry stays out of a report that is not private** (`materialOf`), also
+  when the event became private later, and the page says how many were left out while
+  it is open. While private entries are hidden in the app it says nothing of them. A
+  report that is hidden itself is not written over (`hasReport`). When an entry is
+  made private or deleted, or the event opened to others, while the model writes, the
+  answer is dropped (`_mayStillShow`).
 - **Confirming and closing** (`showEventReportClosing`) names what is still open and
   asks how new the event was and how strongly it was felt (`EventData.intensity`).
   Both can stay open. The closing goes on the version on show; when the report

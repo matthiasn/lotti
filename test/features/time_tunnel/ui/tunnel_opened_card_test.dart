@@ -195,7 +195,7 @@ void main() {
         isBodyByAgent: true,
         report: (
           document: taskDocumentEntry(
-            title: 'What the light did',
+            title: 'Not confirmed yet',
             clock: const {'a': 1},
             // Changed since: what shows is the text that was confirmed.
             current: taskDocumentRef(2, id: 'now'),
@@ -206,6 +206,7 @@ void main() {
               ),
             ],
           ),
+          title: 'What the light did',
           text: 'The light came up behind the seals.',
         ),
       ),
@@ -252,6 +253,7 @@ void main() {
               ),
             ],
           ),
+          title: 'The far shelf at sunrise',
           text: 'The light came up behind the seals.',
         ),
       ),
@@ -447,6 +449,9 @@ void main() {
       (TunnelCheckInKind.goal, 'Open check-in', true),
       (TunnelCheckInKind.person, 'Open check-in', true),
       (TunnelCheckInKind.day, 'Open day', false),
+      (TunnelCheckInKind.recording, 'Open entry', false),
+      (TunnelCheckInKind.note, 'Open entry', false),
+      (TunnelCheckInKind.photo, 'Open entry', false),
     ]) {
       var gone = 0;
       await open(

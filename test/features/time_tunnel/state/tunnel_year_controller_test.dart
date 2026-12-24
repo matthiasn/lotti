@@ -763,9 +763,35 @@ void main() {
       expect(ids(), before);
     });
 
+    test('asked for twice shows the last answer, not the older one that came '
+        'later', () async {
+      final readings = [Completer<TunnelAround?>(), Completer<TunnelAround?>()];
+      var asked = 0;
+      when(
+        () => repository.loadAround('liftoff'),
+      ).thenAnswer((_) => readings[asked++].future);
+      when(
+        () => repository.setHighlight('memo', _chosen),
+      ).thenAnswer((_) async => true);
+      await load();
+      controller()
+        ..narrow(liftoff)
+        ..narrow(null)
+        ..narrow(liftoff);
+      readings[1].complete(penguinAround());
+      await pumpEventQueue();
+      await controller().setHighlight('memo', _chosen);
+      readings[0].complete(penguinAround());
+      await pumpEventQueue();
+
+      expect(moment('memo').title, _chosen.quote);
+    });
+
     test('that cannot be read leaves the event, and says so', () async {
       final error = StateError('damaged');
-      when(() => repository.loadAround('liftoff')).thenThrow(error);
+      when(
+        () => repository.loadAround('liftoff'),
+      ).thenAnswer((_) async => throw error);
       await load();
       controller().narrow(liftoff);
       await pumpEventQueue();

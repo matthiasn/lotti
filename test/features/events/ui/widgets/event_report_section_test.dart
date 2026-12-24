@@ -98,6 +98,20 @@ void main() {
       expect(routes, isEmpty);
     });
 
+    testWidgets('a report that is still on its way is not offered to be '
+        'written', (tester) async {
+      await pump(
+        tester,
+        material: (
+          entries: [eventReportMaterial('memo')],
+          withheld: 0,
+          hasReport: true,
+        ),
+      );
+      expect(find.byKey(EventReportSection.writeKey), findsNothing);
+      expect(find.byKey(EventReportSection.writeByHandKey), findsNothing);
+    });
+
     testWidgets('without a model it says so and leaves writing by hand', (
       tester,
     ) async {
@@ -117,7 +131,10 @@ void main() {
 
     testWidgets('with nothing recorded only the hand is offered, and what '
         'stays out is said', (tester) async {
-      await pump(tester, material: (entries: const [], withheld: 2));
+      await pump(
+        tester,
+        material: (entries: const [], withheld: 2, hasReport: false),
+      );
 
       expect(find.byKey(EventReportSection.writeKey), findsNothing);
       expect(find.byKey(EventReportSection.writeByHandKey), findsOneWidget);
@@ -222,6 +239,18 @@ void main() {
       ]);
     });
 
+    testWidgets('one that is stored after the user went elsewhere does not '
+        'pull them back', (tester) async {
+      when(() => repository.document(any())).thenAnswer((_) async {
+        route = '/tasks';
+        return eventReportDocument(eventReportVersion());
+      });
+      await open(tester);
+      await save(tester);
+
+      expect(routes, isEmpty);
+    });
+
     testWidgets('one that cannot be made says so and keeps the text', (
       tester,
     ) async {
@@ -274,12 +303,13 @@ void main() {
             eventReportMaterial('later'),
           ],
           withheld: 0,
+          hasReport: true,
         ),
       );
 
       expect(find.text('Closed on Mar 16, 2026'), findsOneWidget);
       expect(find.text('The countdown'), findsOneWidget);
-      expect(find.text("1 new entry isn't in here yet."), findsOneWidget);
+      expect(find.text("1 entry isn't in here yet."), findsOneWidget);
       expect(find.byKey(EventReportSection.writeKey), findsNothing);
     });
 

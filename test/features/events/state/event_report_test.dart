@@ -63,7 +63,11 @@ void main() {
     when(
       () => writer.materialOf(any()),
     ).thenAnswer(
-      (_) async => (entries: const <EventReportMaterial>[], withheld: 0),
+      (_) async => (
+        entries: const <EventReportMaterial>[],
+        withheld: 0,
+        hasReport: false,
+      ),
     );
     final container = ProviderContainer(
       overrides: [
@@ -96,8 +100,6 @@ void main() {
     EventReportMaterial entry(String id) => (
       id: id,
       at: taskDocFixtureEpoch,
-      createdAt: taskDocFixtureEpoch,
-      isSpoken: true,
       text: id,
     );
     TaskDocumentVersionEntry version(String id, List<String> sourceIds) {
@@ -118,8 +120,11 @@ void main() {
           documentId: 'draft',
         )).overrideWith((ref) => draft.future),
         eventMaterialProvider(eventId).overrideWith(
-          (ref) async =>
-              (entries: [entry('a'), entry('b'), entry('c')], withheld: 0),
+          (ref) async => (
+            entries: [entry('a'), entry('b'), entry('c')],
+            withheld: 0,
+            hasReport: true,
+          ),
         ),
       ],
     );
@@ -135,6 +140,30 @@ void main() {
       container.read(eventUntoldProvider(eventId))?.map((it) => it.id),
       ['c'],
     );
+  });
+
+  test('nothing counts as untold while the report is on its way', () async {
+    for (final hasReport in [true, false]) {
+      final container = ProviderContainer(
+        overrides: [
+          taskDocumentsProvider(eventId).overrideWith((ref) => const []),
+          eventMaterialProvider(eventId).overrideWith(
+            (ref) async => (
+              entries: [(id: 'a', at: taskDocFixtureEpoch, text: 'a')],
+              withheld: 0,
+              hasReport: hasReport,
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(eventUntoldProvider(eventId), (_, _) {});
+      await pumpEventQueue();
+      expect(
+        container.read(eventUntoldProvider(eventId))?.length,
+        hasReport ? null : 1,
+      );
+    }
   });
 
   group('writing', () {

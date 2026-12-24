@@ -1,4 +1,5 @@
-import 'package:clock/clock.dart';
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
@@ -34,6 +35,7 @@ import 'package:lotti/features/events/ui/widgets/event_report_sentence_sheet.dar
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
+import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -83,13 +85,30 @@ class EventReportPage extends ConsumerStatefulWidget {
 }
 
 class _EventReportPageState extends ConsumerState<EventReportPage> {
-  final DateTime _openedAt = clock.now();
-
   /// Under the page's own messenger, so a toast lands above its bar.
   final _scaffold = GlobalKey<ScaffoldState>();
 
-  /// The recordings that were put into the draft on their own, each tried once.
-  final Set<String> _takenIn = {};
+  /// What was recorded here while the page is open and is not in the draft yet.
+  /// Each goes in by itself once; what comes from elsewhere waits for a tap.
+  final Set<String> _recorded = {};
+  late final StreamSubscription<String?> _takeEnded;
+
+  @override
+  void initState() {
+    super.initState();
+    _takeEnded = ref
+        .read(audioRecorderControllerProvider.notifier)
+        .takeEnded
+        .listen((id) {
+          if (id != null) setState(() => _recorded.add(id));
+        });
+  }
+
+  @override
+  void dispose() {
+    _takeEnded.cancel();
+    super.dispose();
+  }
 
   String get _eventId => widget.eventId;
   TaskDocumentKey get _key =>
@@ -97,26 +116,34 @@ class _EventReportPageState extends ConsumerState<EventReportPage> {
 
   /// Puts what was said while the page is open into the draft.
   void _takeIn(List<EventReportMaterial> pending) {
-    final said = [
+    final said = {
       for (final entry in pending)
-        if (entry.isSpoken &&
-            entry.createdAt.isAfter(_openedAt) &&
-            !_takenIn.contains(entry.id))
-          entry.id,
-    ];
+        if (_recorded.contains(entry.id)) entry.id,
+    };
     if (said.isEmpty ||
         ref.read(eventReportWritingProvider(_eventId)).isWriting) {
       return;
     }
-    _takenIn.addAll(said);
+    _recorded.removeAll(said);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _add();
+      if (mounted) _add(only: said);
     });
   }
 
-  Future<void> _add() => ref
-      .read(eventReportWritingProvider(_eventId).notifier)
-      .addTo(widget.documentId);
+  Future<void> _add({Set<String>? only}) {
+    // What goes in on a tap does not go in by itself a second time.
+    if (only == null) {
+      _recorded.removeAll([
+        for (final entry
+            in ref.read(eventUntoldProvider(_eventId)) ??
+                const <EventReportMaterial>[])
+          entry.id,
+      ]);
+    }
+    return ref
+        .read(eventReportWritingProvider(_eventId).notifier)
+        .addTo(widget.documentId, only: only);
+  }
 
   /// Stores [markdown] over [version], which it was made from.
   Future<void> _write(
@@ -205,8 +232,18 @@ class _EventReportPageState extends ConsumerState<EventReportPage> {
       confirmLabel: messages.deleteButton,
     );
     if (!confirmed) return;
-    await ref.read(taskDocumentRepositoryProvider).delete(widget.documentId);
-    if (mounted) await Navigator.of(context).maybePop();
+    final deleted = await ref
+        .read(taskDocumentRepositoryProvider)
+        .delete(widget.documentId);
+    if (!mounted) return;
+    if (deleted) {
+      await Navigator.of(context).maybePop();
+    } else {
+      _scaffold.currentContext?.showToast(
+        tone: DesignSystemToastTone.error,
+        title: messages.journalDeleteFailed,
+      );
+    }
   }
 
   @override
@@ -216,6 +253,8 @@ class _EventReportPageState extends ConsumerState<EventReportPage> {
     final gone = ref.watch(taskDocumentGoneProvider(_key));
     final version = ref.watch(taskDocumentCurrentVersionProvider(_key)).value;
     final untold = ref.watch(eventUntoldProvider(_eventId));
+    final withheld =
+        ref.watch(eventMaterialProvider(_eventId)).value?.withheld ?? 0;
     final event = ref.watch(entryControllerProvider(_eventId)).value?.entry;
     final writing = ref.watch(eventReportWritingProvider(_eventId));
     final review = ref.read(documentReviewOpenProvider(_eventId).notifier);
@@ -288,7 +327,7 @@ class _EventReportPageState extends ConsumerState<EventReportPage> {
                           onCopy: version == null
                               ? null
                               : () => copyTaskDocumentMarkdown(
-                                  context,
+                                  _scaffold.currentContext!,
                                   version.data.markdown,
                                 ),
                           onHistory: version == null
@@ -317,6 +356,7 @@ class _EventReportPageState extends ConsumerState<EventReportPage> {
                             version,
                             writing: writing,
                             pending: pending.length,
+                            withheld: withheld,
                             unsourced: unsourced,
                           ),
                         ),
@@ -335,6 +375,7 @@ class _EventReportPageState extends ConsumerState<EventReportPage> {
     TaskDocumentVersionEntry? version, {
     required EventReportWriting writing,
     required int pending,
+    required int withheld,
     required int unsourced,
   }) {
     final tokens = context.designTokens;
@@ -383,6 +424,10 @@ class _EventReportPageState extends ConsumerState<EventReportPage> {
                       onPressed: _add,
                     ),
                   ),
+                ],
+                if (isOpen && withheld > 0) ...[
+                  SizedBox(height: tokens.spacing.step4),
+                  Text(messages.eventReportWithheld(withheld), style: caption),
                 ],
                 if (problem != null) ...[
                   SizedBox(height: tokens.spacing.step4),

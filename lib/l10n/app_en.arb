@@ -4955,7 +4955,7 @@
   },
   "eventReportClose": "Close the report",
   "@eventReportClose": {
-    "description": "Button and sheet title: the user approves the report's text, which is then kept as it is for good."
+    "description": "Button and sheet title: the user confirms the report's text, which the agent then no longer changes by itself. The user still can."
   },
   "eventReportClosedOn": "Closed on {date}",
   "@eventReportClosedOn": {
@@ -5039,7 +5039,7 @@
   "@eventReportOffer": {
     "description": "Offer on an event that has recordings but no report yet."
   },
-  "eventReportPending": "{count, plural, =1{1 new entry isn't in here yet.} other{{count} new entries aren't in here yet.}}",
+  "eventReportPending": "{count, plural, =1{1 entry isn't in here yet.} other{{count} entries aren't in here yet.}}",
   "@eventReportPending": {
     "description": "On an open report: recordings, notes and photos it was not written from.",
     "placeholders": {
@@ -5060,7 +5060,7 @@
   "@eventReportShowClosed": {
     "description": "Button on the report that was changed after it was closed."
   },
-  "eventReportSourceGone": "No longer on this event",
+  "eventReportSourceGone": "No longer there",
   "@eventReportSourceGone": {
     "description": "A source of a sentence that was deleted or taken off the event."
   },
@@ -5070,7 +5070,7 @@
   },
   "eventReportTitle": "Report",
   "@eventReportTitle": {
-    "description": "Section on an event's page: the stories the user approved about it."
+    "description": "Section on an event's page: the report about it."
   },
   "eventReportToCheck": "{count, plural, =1{1 sentence to check} other{{count} sentences to check}}",
   "@eventReportToCheck": {
@@ -5090,9 +5090,9 @@
       }
     }
   },
-  "eventReportWithheld": "{count, plural, =1{1 private entry stays out, because this event isn't private.} other{{count} private entries stay out, because this event isn't private.}}",
+  "eventReportWithheld": "{count, plural, =1{1 private entry stays out, because the report isn't private.} other{{count} private entries stay out, because the report isn't private.}}",
   "@eventReportWithheld": {
-    "description": "Under the offer to write the report.",
+    "description": "Under the offer to write the report, and on its page while it is open.",
     "placeholders": {
       "count": {
         "type": "int"

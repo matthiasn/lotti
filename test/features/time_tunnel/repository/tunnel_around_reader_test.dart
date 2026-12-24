@@ -64,12 +64,18 @@ void main() {
     String text, {
     DateTime? closedAt,
     String title = 'Launch day',
+    String? confirmedTitle,
     bool isChanged = false,
     int createdSecond = 0,
   }) async {
     final version = '$id-v1';
+    final first = taskDocumentVersionEntry(
+      id: version,
+      documentId: id,
+      markdown: text,
+    );
     await save(
-      taskDocumentVersionEntry(id: version, documentId: id, markdown: text),
+      first.copyWith(data: first.data.copyWith(title: confirmedTitle)),
     );
     final report = taskDocumentEntry(
       id: id,
@@ -224,6 +230,36 @@ void main() {
       (await reader.read(_event))!.sources.single.checkIn.summary,
       'The countdown',
     );
+
+    // A new title is the user's to confirm first, like a new text.
+    final second = taskDocumentVersionEntry(
+      number: 2,
+      id: 'report-v2',
+      documentId: 'report',
+    );
+    await save(
+      second.copyWith(data: second.data.copyWith(title: 'The countdown')),
+    );
+    expect((await read())!.title, isEmpty);
+    await saveReport(
+      'report-named',
+      'We lined up.',
+      closedAt: DateTime(2026, 5, 14),
+      title: 'The countdown',
+      confirmedTitle: 'Launch log',
+      isChanged: true,
+      createdSecond: 5,
+    );
+    await save(
+      second.copyWith(
+        meta: second.meta.copyWith(id: 'report-named-v2'),
+        data: second.data.copyWith(
+          documentId: 'report-named',
+          title: 'The countdown',
+        ),
+      ),
+    );
+    expect((await read())!.title, 'Launch log');
 
     // Two for a moment, as after a deletion on another device.
     await saveReport(

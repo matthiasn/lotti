@@ -37,8 +37,10 @@ class EventReportSection extends ConsumerWidget {
     final report = ref.watch(eventReportProvider(_eventId));
     final material = ref.watch(eventMaterialProvider(_eventId)).value;
     // Not before the event's entries are read: an offer that turns into
-    // another one a frame later is noise.
-    if (report == null && material == null) return const SizedBox.shrink();
+    // another one a frame later is noise. Nor while its report is on its way.
+    if (report == null && (material == null || material.hasReport)) {
+      return const SizedBox.shrink();
+    }
     final untold = ref.watch(eventUntoldProvider(_eventId))?.length ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -76,6 +78,8 @@ class EventReportSection extends ConsumerWidget {
   /// Opens an empty report in the editor. It is stored with its first text.
   Future<void> _writeByHand(BuildContext context, WidgetRef ref) async {
     final documents = ref.read(taskDocumentRepositoryProvider);
+    final navigation = ref.read(navServiceProvider);
+    final route = navigation.currentPath;
     String? id;
     await showTaskDocumentEditor(
       context,
@@ -93,7 +97,8 @@ class EventReportSection extends ConsumerWidget {
       },
     );
     if (id == null) return;
-    if ((await documents.document(id!))?.data.current != null) {
+    if ((await documents.document(id!))?.data.current != null &&
+        navigation.currentPath == route) {
       beamToNamed(eventReportRoute(_eventId, id!));
     }
   }

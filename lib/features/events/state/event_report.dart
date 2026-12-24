@@ -63,13 +63,18 @@ final FutureProviderFamily<EventMaterial, String> eventMaterialProvider =
       ref.onDispose(subscription.cancel);
       final event = ref.watch(entryControllerProvider(eventId)).value?.entry;
       if (event is! JournalEvent) {
-        return (entries: const <EventReportMaterial>[], withheld: 0);
+        return (
+          entries: const <EventReportMaterial>[],
+          withheld: 0,
+          hasReport: false,
+        );
       }
       return ref.watch(eventReportWriterProvider).materialOf(event);
     }, name: 'eventMaterialProvider');
 
 /// What of an event's material its report was not written from. Null until both
-/// are read, as nothing is known to be missing before.
+/// are read, as nothing is known to be missing before: also while the event is
+/// known to have a report that is not there yet.
 final ProviderFamily<List<EventReportMaterial>?, String> eventUntoldProvider =
     Provider.autoDispose.family<List<EventReportMaterial>?, String>((
       ref,
@@ -77,7 +82,9 @@ final ProviderFamily<List<EventReportMaterial>?, String> eventUntoldProvider =
     ) {
       final material = ref.watch(eventMaterialProvider(eventId)).value;
       final report = ref.watch(eventReportProvider(eventId));
-      if (report == null) return material?.entries;
+      if (report == null) {
+        return material == null || material.hasReport ? null : material.entries;
+      }
       final version = ref.watch(
         taskDocumentCurrentVersionProvider((
           taskId: eventId,
@@ -132,9 +139,10 @@ class EventReportWritingController extends Notifier<EventReportWriting> {
   /// written.
   Future<String?> write() => _run((writer) => writer.write(_eventId));
 
-  /// Works what was recorded since into report [documentId].
-  Future<void> addTo(String documentId) =>
-      _run((writer) => writer.addTo(_eventId, documentId));
+  /// Works what was recorded since into report [documentId], or [only] those
+  /// entries of it.
+  Future<void> addTo(String documentId, {Set<String>? only}) =>
+      _run((writer) => writer.addTo(_eventId, documentId, only: only));
 
   Future<String?> _run(
     Future<EventReportWriteResult> Function(EventReportWriter writer) write,

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_data.dart';
@@ -7,6 +10,7 @@ import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
+import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
@@ -15,7 +19,10 @@ import 'package:lotti/features/events/service/event_report_writer.dart';
 import 'package:lotti/features/events/state/event_report.dart';
 import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/events/ui/widgets/event_report_closing_sheet.dart';
+import 'package:lotti/features/events/ui/widgets/event_report_prose.dart';
 import 'package:lotti/features/events/ui/widgets/event_report_sentence_sheet.dart';
+import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
+import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/services/editor_state_service.dart';
@@ -26,6 +33,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../classes/task_document_fixtures.dart';
 import '../../../../helpers/fake_entry_controller.dart';
 import '../../../../helpers/fallbacks.dart';
+import '../../../../helpers/stub_audio_recorder_controller.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../event_report_fixtures.dart';
@@ -57,6 +65,7 @@ void main() {
 
   late MockTaskDocumentRepository repository;
   late MockEventReportWriter writer;
+  late MockEntryCreationService creation;
   late List<(EventNovelty?, EventIntensity?)> ratings;
   late List<String> routes;
 
@@ -68,11 +77,12 @@ void main() {
     );
     repository = MockTaskDocumentRepository();
     writer = MockEventReportWriter();
+    creation = MockEntryCreationService();
     ratings = [];
     routes = [];
     beamToNamedOverride = routes.add;
     when(
-      () => writer.addTo(any(), any()),
+      () => writer.addTo(any(), any(), only: any(named: 'only')),
     ).thenAnswer((_) async => (documentId: null, problem: null, detail: null));
     when(
       () => repository.writeVersion(
@@ -108,6 +118,7 @@ void main() {
     WidgetTester tester, {
     required List<TaskDocumentVersionEntry> versions,
     int? closedNumber,
+    List<TaskDocumentEntry>? documents,
     EventMaterial? material,
     DateTime? now,
     JournalEvent? event,
@@ -123,20 +134,28 @@ void main() {
       Clock.fixed(now ?? taskDocFixtureEpoch.add(const Duration(hours: 2))),
       () => tester.pumpWidget(
         ProviderScope(
-          overrides: eventReportOverrides(
-            repository: repository,
-            writer: writer,
-            documents: [
-              eventReportDocument(versions.first, closedNumber: closedNumber),
-            ],
-            versions: versions,
-            material: material,
-            event: () => _RatedEventController(
-              event ?? eventReportEvent,
-              ratings,
-              stores: storesRatings,
+          overrides: [
+            entryCreationServiceProvider.overrideWithValue(creation),
+            ...eventReportOverrides(
+              repository: repository,
+              writer: writer,
+              documents:
+                  documents ??
+                  [
+                    eventReportDocument(
+                      versions.first,
+                      closedNumber: closedNumber,
+                    ),
+                  ],
+              versions: versions,
+              material: material,
+              event: () => _RatedEventController(
+                event ?? eventReportEvent,
+                ratings,
+                stores: storesRatings,
+              ),
             ),
-          ),
+          ],
           child: makeTestableWidget2(
             EventReportPage(
               eventId: eventReportEventId,
@@ -164,6 +183,10 @@ void main() {
     );
     await settle(tester);
   }
+
+  void endTake(ProviderContainer container, String id) => (container.read(
+    audioRecorderControllerProvider.notifier,
+  ) as StubAudioRecorderController).endTake(id);
 
   /// What the last write stored: its text and what is known of its sentences.
   (String, List<DocumentPassage>) written() {
@@ -330,14 +353,15 @@ void main() {
         material: (
           entries: [
             eventReportMaterial(eventReportMemo.meta.id),
-            eventReportMaterial('photo', isSpoken: false),
+            eventReportMaterial('photo'),
           ],
           withheld: 0,
+          hasReport: true,
         ),
       );
 
-      expect(find.text("1 new entry isn't in here yet."), findsOneWidget);
-      verifyNever(() => writer.addTo(any(), any()));
+      expect(find.text("1 entry isn't in here yet."), findsOneWidget);
+      verifyNever(() => writer.addTo(any(), any(), only: any(named: 'only')));
       await tester.tap(find.byKey(EventReportPage.addKey));
       await settle(tester);
       verify(() => writer.addTo(eventReportEventId, eventReportDocumentId))
@@ -347,45 +371,107 @@ void main() {
     testWidgets('what is said while the page is open goes in by itself, once', (
       tester,
     ) async {
-      final openedAt = taskDocFixtureEpoch.add(const Duration(hours: 2));
       final container = await pump(
         tester,
         versions: [eventReportVersion()],
-        now: openedAt,
         material: (
           entries: [
             eventReportMaterial(eventReportMemo.meta.id),
-            eventReportMaterial(
-              'just-said',
-              createdAt: openedAt.add(const Duration(minutes: 1)),
-            ),
+            eventReportMaterial('just-said'),
+            eventReportMaterial('synced'),
           ],
           withheld: 0,
+          hasReport: true,
         ),
       );
 
-      verify(() => writer.addTo(eventReportEventId, eventReportDocumentId))
-          .called(1);
+      // Nothing recorded elsewhere is sent without a tap, however new.
+      verifyNever(() => writer.addTo(any(), any(), only: any(named: 'only')));
+      endTake(container, 'just-said');
+      await settle(tester);
+
+      verify(
+        () => writer.addTo(
+          eventReportEventId,
+          eventReportDocumentId,
+          only: {'just-said'},
+        ),
+      ).called(1);
       // The page builds again with the memo still outside, as after a
       // failure: the button is there, but it does not try on its own again.
       container.invalidate(eventMaterialProvider(eventReportEventId));
       await settle(tester);
-      verifyNever(() => writer.addTo(any(), any()));
+      verifyNever(() => writer.addTo(any(), any(), only: any(named: 'only')));
       expect(find.byKey(EventReportPage.addKey), findsOneWidget);
     });
 
-    testWidgets("a failed try shows the provider's own words", (tester) async {
-      when(() => writer.addTo(any(), any())).thenAnswer(
-        (_) async => (
-          documentId: null,
-          problem: EventReportWriteProblem.failed,
-          detail: 'Out of credit',
+    testWidgets('what went in on a tap does not go in by itself afterwards', (
+      tester,
+    ) async {
+      final documents = [
+        eventReportDocument(eventReportVersion(), closedNumber: 1),
+      ];
+      final container = await pump(
+        tester,
+        versions: [eventReportVersion()],
+        documents: documents,
+        material: (
+          entries: [eventReportMaterial('later')],
+          withheld: 0,
+          hasReport: true,
         ),
       );
+      endTake(container, 'later');
+      await settle(tester);
+      await tester.tap(find.byKey(EventReportPage.addKey));
+      await settle(tester);
+      // Open again, with the entry still counted as outside for a moment.
+      documents[0] = eventReportDocument(eventReportVersion());
+      container.invalidate(taskDocumentsProvider(eventReportEventId));
+      await settle(tester);
+      expect(find.text('Report · Draft'), findsOneWidget);
+      expect(find.byKey(EventReportPage.addKey), findsOneWidget);
+
+      verify(
+        () => writer.addTo(any(), any(), only: any(named: 'only')),
+      ).called(1);
+    });
+
+    testWidgets('an open one says how many private entries stay out', (
+      tester,
+    ) async {
+      for (final closedNumber in [null, 1]) {
+        await pump(
+          tester,
+          versions: [eventReportVersion()],
+          closedNumber: closedNumber,
+          material: (entries: const [], withheld: 1, hasReport: true),
+        );
+        expect(
+          find.textContaining('1 private entry stays out'),
+          closedNumber == null ? findsOneWidget : findsNothing,
+        );
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets("a failed try shows the provider's own words", (tester) async {
+      when(() => writer.addTo(any(), any(), only: any(named: 'only')))
+          .thenAnswer(
+            (_) async => (
+              documentId: null,
+              problem: EventReportWriteProblem.failed,
+              detail: 'Out of credit',
+            ),
+          );
       await pump(
         tester,
         versions: [eventReportVersion()],
-        material: (entries: [eventReportMaterial('later')], withheld: 0),
+        material: (
+          entries: [eventReportMaterial('later')],
+          withheld: 0,
+          hasReport: true,
+        ),
       );
       await tester.tap(find.byKey(EventReportPage.addKey));
       await settle(tester);
@@ -483,20 +569,16 @@ void main() {
       (
         tester,
       ) async {
-        final openedAt = taskDocFixtureEpoch.add(const Duration(hours: 2));
-        await pump(
+        final container = await pump(
           tester,
           versions: [eventReportVersion()],
           closedNumber: 1,
-          now: openedAt,
           material: (
             entries: [
-              eventReportMaterial(
-                'later',
-                createdAt: openedAt.add(const Duration(minutes: 1)),
-              ),
+              eventReportMaterial('later'),
             ],
             withheld: 0,
+            hasReport: true,
           ),
         );
 
@@ -505,7 +587,9 @@ void main() {
         expect(find.byKey(EventReportPage.closeKey), findsNothing);
         expect(find.byKey(EventReportPage.recordKey), findsNothing);
         expect(find.byKey(EventReportPage.showClosedKey), findsNothing);
-        verifyNever(() => writer.addTo(any(), any()));
+        endTake(container, 'later');
+        await settle(tester);
+        verifyNever(() => writer.addTo(any(), any(), only: any(named: 'only')));
 
         await tester.tap(find.byKey(EventReportPage.addKey));
         await settle(tester);
@@ -582,13 +666,14 @@ void main() {
       tester,
       versions: [eventReportVersion(number: 2), eventReportVersion()],
     );
-    container
+    void compare() => container
         .read(documentReviewOpenProvider(eventReportEventId).notifier)
         .open((
           taskId: eventReportEventId,
           documentId: eventReportDocumentId,
           versionId: 'report-version-2',
         ));
+    compare();
     await settle(tester);
 
     expect(
@@ -600,6 +685,14 @@ void main() {
     await tester.tap(find.byKey(TaskDocumentPageKeys.closeReview));
     await settle(tester);
     expect(find.byType(DocumentReviewView), findsNothing);
+
+    // The system's own way back leads to the report as well.
+    compare();
+    await settle(tester);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.byType(DocumentReviewView), findsNothing);
+    expect(find.byType(EventReportPage), findsOneWidget);
   });
 
   testWidgets('its state fits a small phone with large text', (tester) async {
@@ -616,6 +709,87 @@ void main() {
     }
   });
 
+  testWidgets('the event it rests on opens the event', (tester) async {
+    await pump(tester, versions: [eventReportVersion()]);
+    await tapSentence(tester, 0);
+    await tester.tap(find.text('The event itself'));
+    await settle(tester);
+    expect(routes, ['/events/$eventReportEventId']);
+  });
+
+  testWidgets('its mic records for the event, in its category', (tester) async {
+    when(
+      () => creation.startRecording(
+        linkedId: any(named: 'linkedId'),
+        categoryId: any(named: 'categoryId'),
+      ),
+    ).thenAnswer((_) async => null);
+    await pump(tester, versions: [eventReportVersion()]);
+    await tester.tap(find.byKey(EventReportPage.recordKey));
+    await settle(tester);
+    verify(
+      () => creation.startRecording(
+        linkedId: eventReportEventId,
+        categoryId: eventReportEvent.meta.categoryId,
+      ),
+    ).called(1);
+  });
+
+  testWidgets('its text is copied, and its history opens', (tester) async {
+    final copied = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await pump(tester, versions: [eventReportVersion()]);
+    await tester.tap(find.byKey(TaskDocumentPageKeys.copy));
+    await settle(tester);
+    expect(copied, [eventReportText(eventReportPassages)]);
+
+    await tester.tap(find.byKey(TaskDocumentPageKeys.history));
+    await settle(tester);
+    expect(find.byType(TaskDocumentHistory), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('one that was deleted says so', (tester) async {
+    await pump(tester, versions: [eventReportVersion()], documents: const []);
+    expect(find.text('This report was deleted.'), findsOneWidget);
+  });
+
+  testWidgets('it says when something is being added, and keeps its text', (
+    tester,
+  ) async {
+    final adding = Completer<EventReportWriteResult>();
+    when(
+      () => writer.addTo(any(), any(), only: any(named: 'only')),
+    ).thenAnswer((_) => adding.future);
+    await pump(
+      tester,
+      versions: [eventReportVersion()],
+      material: (
+        entries: [eventReportMaterial('later')],
+        withheld: 0,
+        hasReport: true,
+      ),
+    );
+    await tester.tap(find.byKey(EventReportPage.addKey));
+    await tester.pump();
+    expect(find.text('Adding it to the report…'), findsOneWidget);
+    expect(find.byKey(EventReportPage.addKey), findsNothing);
+    expect(find.byType(EventReportProse), findsOneWidget);
+
+    adding.complete((documentId: null, problem: null, detail: null));
+    await settle(tester);
+    expect(find.text('Adding it to the report…'), findsNothing);
+  });
+
   testWidgets('deleting asks first, naming what stays', (tester) async {
     await pump(tester, versions: [eventReportVersion()]);
     await tester.tap(find.byKey(TaskDocumentPageKeys.delete));
@@ -626,5 +800,19 @@ void main() {
     await tester.tap(find.text('Delete').last);
     await settle(tester);
     verify(() => repository.delete(eventReportDocumentId)).called(1);
+  });
+
+  testWidgets('one that could not be deleted stays open and says so', (
+    tester,
+  ) async {
+    when(() => repository.delete(any())).thenAnswer((_) async => false);
+    await pump(tester, versions: [eventReportVersion()]);
+    await tester.tap(find.byKey(TaskDocumentPageKeys.delete));
+    await settle(tester);
+    await tester.tap(find.text('Delete').last);
+    await settle(tester);
+
+    expect(find.text("Couldn't delete the entry — try again"), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
   });
 }

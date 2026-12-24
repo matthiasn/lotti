@@ -44,6 +44,7 @@ import 'package:lotti/features/design_system/components/task_filters/design_syst
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
+import 'package:lotti/features/documents/ui/task_document_history.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/events/state/event_report.dart';
 import 'package:lotti/features/events/state/events_controller.dart';
@@ -55,7 +56,7 @@ import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_analysis_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
-import 'package:lotti/features/events/ui/widgets/event_report_section.dart';
+import 'package:lotti/features/events/ui/widgets/event_report_closing_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_report_sentence_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_timeline.dart';
 import 'package:lotti/features/events/ui/widgets/events_overview_view.dart';
@@ -65,6 +66,7 @@ import 'package:lotti/features/relationships/state/entry_people_providers.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
@@ -891,6 +893,9 @@ void main() {
     ];
     return [
       ...detailOverrides(linked: [...detailLinkedEntries, memo]),
+      entryControllerProvider(memo.meta.id).overrideWith(
+        () => FakeEntryController(memo),
+      ),
       taskDocumentRepositoryProvider.overrideWithValue(
         MockTaskDocumentRepository(),
       ),
@@ -914,19 +919,11 @@ void main() {
       eventMaterialProvider(_detailEventId).overrideWith(
         (ref) async => (
           entries: [
-            for (final (id, isSpoken) in [
-              (memo.meta.id, true),
-              (manualSardineCargoCoverImageId, false),
-            ])
-              (
-                id: id,
-                at: DateTime(2026, 7, 16, 20),
-                createdAt: DateTime(2026, 7, 16, 20),
-                isSpoken: isSpoken,
-                text: 'said',
-              ),
+            for (final id in [memo.meta.id, manualSardineCargoCoverImageId])
+              (id: id, at: DateTime(2026, 7, 16, 20), text: 'said'),
           ],
           withheld: 0,
+          hasReport: !none,
         ),
       ),
     ];
@@ -1273,7 +1270,15 @@ void main() {
             home: EventDetailPage(eventId: _detailEventId),
             overrides: overrides(),
           );
-          expect(find.byType(EventReportSection), findsOneWidget);
+          final messages = _messages(tester);
+          expect(
+            find.text(
+              name == 'offer'
+                  ? messages.eventReportWrite
+                  : messages.eventReportTitle,
+            ),
+            findsOneWidget,
+          );
           await captureScreenshot(
             tester,
             'events_${name}_${viewport}_$theme',
@@ -1311,7 +1316,22 @@ void main() {
             await tester.tap(open);
             await settleFrames(tester, 12);
           }
-          expect(find.byType(EventReportPage), findsOneWidget);
+          final messages = tester
+              .element(find.byType(EventReportPage))
+              .messages;
+          expect(
+            switch (name) {
+              'closing' => find.byType(EventReportClosing),
+              'history' => find.byType(TaskDocumentHistory),
+              'draft' => find.textContaining(messages.eventReportDraft),
+              _ => find.textContaining(messages.eventReportTitle),
+            },
+            findsWidgets,
+          );
+          expect(find.byKey(EventReportPage.closeKey), switch (name) {
+            'closed' => findsNothing,
+            _ => findsOneWidget,
+          });
           await captureScreenshot(
             tester,
             'events_report_${name}_${viewport}_$theme',
@@ -1326,7 +1346,18 @@ void main() {
           find.textRange.ofSubstring(passages[2].text.substring(0, 20)),
         );
         await settleFrames(tester, 12);
-        expect(find.byType(EventReportSentence), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(EventReportSentence),
+            matching: find.text(
+              tester
+                  .element(find.byType(EventReportSentence))
+                  .messages
+                  .eventsVoiceNote,
+            ),
+          ),
+          findsOneWidget,
+        );
         await captureScreenshot(
           tester,
           'events_report_sentence_${viewport}_$theme',

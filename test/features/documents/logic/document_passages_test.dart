@@ -16,6 +16,15 @@ void main() {
     );
   });
 
+  test('a sentence left only inside another one is gone', () {
+    const longer = DocumentPassage(text: 'I remember: It rained.');
+    expect(passagesStillIn(longer.text, [longer, rain]), [longer]);
+    expect(
+      passagesStillIn('It rained. ${longer.text}', [longer, rain]),
+      [rain, longer],
+    );
+  });
+
   test('a text is cut into its sentences and the words between them, and '
       'nothing is lost', () {
     const text = 'Early! We rowed out at six. It rained. What a day.';

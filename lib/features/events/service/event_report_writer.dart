@@ -17,18 +17,21 @@ import 'package:uuid/uuid.dart';
 
 /// Something recorded at an event that has words a report can be written
 /// from: a voice memo with its transcript, a note, a photo with a caption or
-/// an analysis. `isSpoken` tells a voice memo or note from a photo.
+/// an analysis.
 typedef EventReportMaterial = ({
   String id,
   DateTime at,
-  DateTime createdAt,
-  bool isSpoken,
   String text,
 });
 
-/// What an event has to write from, in the order it happened, and how many of
-/// its private entries are left out because the event itself is not private.
-typedef EventMaterial = ({List<EventReportMaterial> entries, int withheld});
+/// What an event has to write from, in the order it happened, how many of its
+/// private entries are left out because its report is not private, and whether
+/// it has a report with a text already, be it hidden as private.
+typedef EventMaterial = ({
+  List<EventReportMaterial> entries,
+  int withheld,
+  bool hasReport,
+});
 
 /// Why no report was written.
 enum EventReportWriteProblem {
@@ -74,20 +77,26 @@ class EventReportWriter {
   final Future<ResolvedProfile?> Function(String eventId) _resolveProfile;
   final DomainLogger _logger;
 
-  /// What [event] has to write from. A private entry is left out of an event
-  /// that is not private itself, as its report would show what the entry hides.
+  /// What [event] has to write from. A private entry is left out of a report
+  /// that is not private itself, as that would show what the entry hides: the
+  /// report is as private as the event was when it was written first.
+  /// While private entries are hidden in the app they are not counted either,
+  /// as the count would say that they exist.
   Future<EventMaterial> materialOf(JournalEvent event) async {
+    final held = await _journal.getLinkedEntities(linkedTo: event.meta.id);
     final linked = [
-      for (final entry in await _journal.getLinkedEntities(
-        linkedTo: event.meta.id,
-      ))
+      for (final entry in held)
         if (entry.meta.deletedAt == null &&
             (entry is JournalAudio ||
                 entry is JournalEntry ||
                 entry is JournalImage))
           entry,
     ];
-    final isPrivate = event.meta.private ?? false;
+    final report = await _documents.reportOf(event.meta.id);
+    final hasReport = report?.data.current != null;
+    final isPrivate =
+        (hasReport ? _asPrivateAs(event, report!) : event).meta.private ??
+        false;
     final readable = [
       for (final entry in linked)
         if (isPrivate || !(entry.meta.private ?? false)) entry,
@@ -99,7 +108,11 @@ class EventReportWriter {
     final entries = [
       for (final entry in readable) ?_material(entry, analyses[entry.meta.id]),
     ]..sort((a, b) => a.at.compareTo(b.at));
-    return (entries: entries, withheld: linked.length - readable.length);
+    return (
+      entries: entries,
+      withheld: linked.length - readable.length,
+      hasReport: hasReport,
+    );
   }
 
   /// Writes the report on [eventId] from everything recorded there.
@@ -107,7 +120,9 @@ class EventReportWriter {
     event,
     profile,
   ) async {
-    final material = (await materialOf(event)).entries;
+    final held = await materialOf(event);
+    if (held.hasReport) return _problem(EventReportWriteProblem.changed);
+    final material = held.entries;
     if (material.isEmpty) return _problem(EventReportWriteProblem.nothingNew);
     final sources = await _sources(event, material);
     final input = _versionInput();
@@ -122,6 +137,9 @@ class EventReportWriter {
     );
     final text = parseEventReport(answer, sources);
     if (text == null) return _problem(EventReportWriteProblem.failed);
+    if (!await _mayStillShow(event, material)) {
+      return _problem(EventReportWriteProblem.changed);
+    }
     final document = await _documents.createReport(
       eventId: eventId,
       title: event.data.title,
@@ -138,57 +156,100 @@ class EventReportWriter {
   });
 
   /// Works what was recorded since into report [documentId]. A closed one is open
-  /// again with that, until the user confirms the new version.
-  Future<EventReportWriteResult> addTo(String eventId, String documentId) =>
-      _guarded(eventId, (stored, profile) async {
-        final document = await _documents.document(documentId);
-        final version = document == null
-            ? null
-            : await _documents.currentVersion(document);
-        if (document == null || version == null) {
-          return _problem(EventReportWriteProblem.changed);
-        }
-        // A report from before the event was private does not hide what is.
-        final event = stored.copyWith(
-          meta: stored.meta.copyWith(
-            private:
-                (stored.meta.private ?? false) &&
-                (document.meta.private ?? false),
-          ),
-        );
-        final read = version.data.sourceIds ?? const <String>[];
-        final fresh = [
-          for (final entry in (await materialOf(event)).entries)
-            if (!read.contains(entry.id)) entry,
-        ];
-        if (fresh.isEmpty) return _problem(EventReportWriteProblem.nothingNew);
-        final sources = await _sources(event, fresh);
-        final input = _versionInput();
-        final current = (
-          markdown: version.data.markdown,
-          passages: version.data.passages ?? const <DocumentPassage>[],
-        );
-        final answer = await _runner.writeEventReport(
-          profile: profile,
-          event: event,
-          sources: [
-            _languageLine(event),
-            '<report>\n${numberedEventReport(current)}\n</report>',
-            ..._rendered(sources),
-          ].join('\n\n'),
-          output: _output(input),
-        );
-        final text = reviseEventReport(current, answer, sources);
-        if (text == null) return _problem(EventReportWriteProblem.failed);
-        return _store(
-          document,
-          text,
-          base: version.id,
-          overClosing: document.data.closing,
-          readIds: [...read, for (final entry in fresh) entry.id],
-          input: input,
-        );
-      });
+  /// again with that, until the user confirms the new version. With [only],
+  /// nothing but those entries is read, and the others stay for later.
+  Future<EventReportWriteResult> addTo(
+    String eventId,
+    String documentId, {
+    Set<String>? only,
+  }) => _guarded(eventId, (stored, profile) async {
+    final document = await _documents.document(documentId);
+    final version = document == null
+        ? null
+        : await _documents.currentVersion(document);
+    if (document == null || version == null) {
+      return _problem(EventReportWriteProblem.changed);
+    }
+    final event = _asPrivateAs(stored, document);
+    final read = version.data.sourceIds ?? const <String>[];
+    final fresh = [
+      for (final entry in (await materialOf(event)).entries)
+        if (!read.contains(entry.id) &&
+            (only == null || only.contains(entry.id)))
+          entry,
+    ];
+    if (fresh.isEmpty) return _problem(EventReportWriteProblem.nothingNew);
+    final sources = await _sources(event, fresh);
+    final input = _versionInput();
+    final current = (
+      markdown: version.data.markdown,
+      passages: version.data.passages ?? const <DocumentPassage>[],
+    );
+    final answer = await _runner.writeEventReport(
+      profile: profile,
+      event: event,
+      sources: [
+        _languageLine(event),
+        '<report>\n${numberedEventReport(current)}\n</report>',
+        ..._rendered(sources),
+      ].join('\n\n'),
+      output: _output(input),
+    );
+    final text = reviseEventReport(current, answer, sources);
+    if (text == null) return _problem(EventReportWriteProblem.failed);
+    // The same text again is nothing the user should have to confirm.
+    if (document.data.isClosed && text.markdown == current.markdown) {
+      return _problem(EventReportWriteProblem.nothingNew);
+    }
+    if (!await _mayStillShow(event, fresh, document.id)) {
+      return _problem(EventReportWriteProblem.changed);
+    }
+    return _store(
+      document,
+      text,
+      base: version.id,
+      overClosing: document.data.closing,
+      readIds: [...read, for (final entry in fresh) entry.id],
+      input: input,
+    );
+  });
+
+  /// [event] as private as its report [document] is: one from before the event
+  /// was private does not hide what is.
+  static JournalEvent _asPrivateAs(
+    JournalEvent event,
+    TaskDocumentEntry document,
+  ) => event.copyWith(
+    meta: event.meta.copyWith(
+      private:
+          (event.meta.private ?? false) && (document.meta.private ?? false),
+    ),
+  );
+
+  /// Whether what the model read of [event] may still stand in its report
+  /// [documentId]: the call takes a while, and an entry can be made private or
+  /// deleted, or the event be opened to others, before the answer is there.
+  Future<bool> _mayStillShow(
+    JournalEvent event,
+    List<EventReportMaterial> material, [
+    String? documentId,
+  ]) async {
+    final stored = await _journal.getJournalEntityById(event.meta.id);
+    final document = documentId == null
+        ? null
+        : await _documents.document(documentId);
+    if (stored is! JournalEvent || documentId != null && document == null) {
+      return false;
+    }
+    final now = document == null ? stored : _asPrivateAs(stored, document);
+    if ((event.meta.private ?? false) && !(now.meta.private ?? false)) {
+      return false;
+    }
+    final readable = {
+      for (final entry in (await materialOf(now)).entries) entry.id,
+    };
+    return material.every((entry) => readable.contains(entry.id));
+  }
 
   Future<EventReportWriteResult> _guarded(
     String eventId,
@@ -310,8 +371,6 @@ class EventReportWriter {
     return (
       id: entry.meta.id,
       at: at,
-      createdAt: entry.meta.createdAt,
-      isSpoken: entry is! JournalImage,
       text: '$kind, ${_time(at)}:\n$text',
     );
   }

@@ -5,7 +5,9 @@
   sentence that comes from nothing you recorded is underlined until you keep,
   change or remove it. Say what is missing, and it is worked in. When it is right,
   confirm and close it: nothing changes it after that but you. You can still edit
-  it or add what you recorded later, and then confirm it again.
+  it or add what you recorded later, and then confirm it again. Update all your
+  devices together: an older version drops what a report keeps about its sentences
+  and when it was closed.
 - **An event has its own time tunnel.** "Show in time tunnel" on an event now
   opens everything around it: what led up to it, the event, what you recorded about
   it since, and its report on the day you closed it. On an event's card in the

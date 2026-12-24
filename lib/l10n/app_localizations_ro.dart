@@ -7371,9 +7371,9 @@ class AppLocalizationsRo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count de înregistrări noi nu sunt încă aici.',
-      few: '$count înregistrări noi nu sunt încă aici.',
-      one: '1 înregistrare nouă nu este încă aici.',
+      other: '$count de înregistrări nu sunt încă aici.',
+      few: '$count înregistrări nu sunt încă aici.',
+      one: '1 înregistrare nu este încă aici.',
     );
     return '$_temp0';
   }
@@ -7388,7 +7388,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventReportShowClosed => 'Citiți versiunea închisă';
 
   @override
-  String get eventReportSourceGone => 'Nu mai este la acest eveniment';
+  String get eventReportSourceGone => 'Nu mai există';
 
   @override
   String get eventReportTapSentence =>
@@ -7429,10 +7429,10 @@ class AppLocalizationsRo extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count de înregistrări private rămân în afară, deoarece acest eveniment nu este privat.',
+          '$count de înregistrări private rămân în afară, deoarece raportul nu este privat.',
       few:
-          '$count înregistrări private rămân în afară, deoarece acest eveniment nu este privat.',
-      one: '1 înregistrare privată rămâne în afară, deoarece acest eveniment nu este privat.',
+          '$count înregistrări private rămân în afară, deoarece raportul nu este privat.',
+      one: '1 înregistrare privată rămâne în afară, deoarece raportul nu este privat.',
     );
     return '$_temp0';
   }

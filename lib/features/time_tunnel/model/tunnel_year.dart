@@ -204,8 +204,13 @@ const double tunnelUnratedGlow = 0.7;
 /// can be narrowed to.
 typedef TunnelAbout = ({TunnelFilter filter, String name, Color? color});
 
-/// The report on an event, and its text as the user confirmed it last.
-typedef TunnelReport = ({TaskDocumentEntry document, String text});
+/// The report on an event, and its title and text as the user confirmed them
+/// last. The title is empty where it is the event's own.
+typedef TunnelReport = ({
+  TaskDocumentEntry document,
+  String title,
+  String text,
+});
 
 /// One thing worth remembering: an event, the summary of a finished project
 /// or trip, or something the owner said.

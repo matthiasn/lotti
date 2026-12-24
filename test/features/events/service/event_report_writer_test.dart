@@ -72,6 +72,21 @@ void main() {
     ),
   ).thenAnswer((_) async => text);
 
+  /// Answers with [text] once [change] happened, as if it did while the model
+  /// was writing.
+  void answerAfter(Future<void> Function() change, String text) =>
+      when(
+        () => runner.writeEventReport(
+          profile: any(named: 'profile'),
+          event: any(named: 'event'),
+          sources: any(named: 'sources'),
+          output: any(named: 'output'),
+        ),
+      ).thenAnswer((_) async {
+        await change();
+        return text;
+      });
+
   /// What the model was sent last, and the version it was attributed to.
   (String, AiArtifactReference) sent() {
     final captured = verify(
@@ -173,7 +188,20 @@ void main() {
         silent.copyWith(data: silent.data.copyWith(transcripts: const [])),
       );
       await store(testTask);
-      await harness.persistenceLogic.createDbEntity(testRelationship);
+      await store(
+        testTextEntry.copyWith(
+          meta: testTextEntry.meta.copyWith(
+            id: 'note',
+            dateFrom: day.add(const Duration(hours: 22)),
+          ),
+          entryText: const EntryText(plainText: 'Sore arms.'),
+        ),
+      );
+      await harness.persistenceLogic.createDbEntity(
+        testRelationship.copyWith(
+          data: testRelationship.data.copyWith(nickname: 'Skipper'),
+        ),
+      );
       await harness.journalDb.upsertEntryLink(
         EntryLinkType.relationship.buildLink(
           id: 'with',
@@ -194,7 +222,7 @@ void main() {
 <source number="1">
 The event itself: ${event.data.title}
 From Saturday 2024-07-06 14:00 to Saturday 2024-07-06 18:00
-With: ${testRelationship.data.title}''',
+With: ${testRelationship.data.title} (Skipper)''',
         '''
 <source number="2">
 Photo, Saturday 2024-07-06 15:00:
@@ -211,11 +239,16 @@ So we rowed out at two.
 Voice memo, Saturday 2024-07-06 21:00:
 transcript
 </source>''',
+        '''
+<source number="5">
+Note, Saturday 2024-07-06 22:00:
+Sore arms.
+</source>''',
       ];
       final order = parts.map(message.indexOf).toList();
       expect(order, everyElement(isNonNegative));
       expect(order, [...order]..sort());
-      expect(message, isNot(contains('number="5"')));
+      expect(message, isNot(contains('number="6"')));
 
       final document = (await documents.document(result.documentId!))!;
       final version = (await documents.currentVersion(document))!;
@@ -223,7 +256,7 @@ transcript
       expect(output.id, version.id);
       expect(version.data.author, TaskDocumentAuthor.agent);
       expect(version.data.markdown, 'We rowed out at two. It rained.');
-      expect(version.data.sourceIds, ['photo', 'memo', 'late']);
+      expect(version.data.sourceIds, ['photo', 'memo', 'late', 'note']);
       expect(version.data.passages, [
         DocumentPassage(
           text: 'We rowed out at two.',
@@ -241,30 +274,74 @@ transcript
       final material = await writer.materialOf(event);
       expect(material.entries.map((it) => it.id), ['memo']);
       expect(material.withheld, 1);
-      await writer.write(eventId);
-      expect(sent().$1, isNot(contains('My secret.')));
-
+      expect(material.hasReport, isFalse);
       final hidden = await writer.materialOf(
         event.copyWith(meta: event.meta.copyWith(private: true)),
       );
       expect(hidden.entries.map((it) => it.id), ['memo', 'secret']);
       expect(hidden.withheld, 0);
+
+      await writer.write(eventId);
+      expect(sent().$1, isNot(contains('My secret.')));
     });
 
     test(
       'is one for each event: a second one is not written over it',
       () async {
         final (document, version) = await drafted();
+        sent();
 
         expect(
           (await writer.write(eventId)).problem,
           EventReportWriteProblem.changed,
         );
+        verifyNothingSent();
         final held = await documents.forTask(eventId);
         expect(held.map((it) => it.id), [document.id]);
         expect(held.single.data.current?.id, version.id);
       },
     );
+
+    for (final (name, change) in <(String, Future<void> Function())>[
+      ('an event opened to others', () => setPrivate(false)),
+      (
+        'a deleted recording',
+        () async => journal.deleteJournalEntity('secret'),
+      ),
+    ]) {
+      test('is dropped when what it was written from may not be shown any '
+          'more: $name', () async {
+        await setPrivate(true);
+        await store(memo('secret', 21, text: 'My secret.', private: true));
+        answerAfter(change, firstDraft);
+
+        expect(
+          (await writer.write(eventId)).problem,
+          EventReportWriteProblem.changed,
+        );
+        expect(await documents.forTask(eventId), isEmpty);
+      });
+    }
+
+    test('is not written over one that is hidden as private', () async {
+      await setPrivate(true);
+      final (document, version) = await drafted();
+      sent();
+      await setPrivate(false);
+      final flag = (await harness.journalDb.getConfigFlagByName('private'))!;
+      await harness.journalDb.upsertConfigFlag(flag.copyWith(status: false));
+      expect(await documents.forTask(eventId), isEmpty);
+
+      expect(
+        (await writer.write(eventId)).problem,
+        EventReportWriteProblem.changed,
+      );
+      verifyNothingSent();
+      expect(
+        (await documents.document(document.id))!.data.current?.id,
+        version.id,
+      );
+    });
 
     test('is not written without a model, without anything recorded or for an '
         'event that is gone, and then nothing is sent', () async {
@@ -348,8 +425,8 @@ transcript
           version.data.passages?.map((it) => it.sourceIds),
           [
             [eventId, 'memo'],
-            isEmpty,
             ['later'],
+            isEmpty,
           ],
         );
       },
@@ -361,6 +438,12 @@ transcript
       await setPrivate(true);
       await store(memo('secret', 23, text: 'My secret.', private: true));
 
+      // Nor is it said to be missing: it is one that stays out.
+      final material = await writer.materialOf(
+        (await journal.getJournalEntityById(eventId))! as JournalEvent,
+      );
+      expect(material.entries.map((it) => it.id), ['memo']);
+      expect(material.withheld, 1);
       expect(
         (await writer.addTo(eventId, document.id)).problem,
         EventReportWriteProblem.nothingNew,
@@ -388,6 +471,64 @@ transcript
       },
     );
 
+    test('that adds nothing leaves a closed one closed', () async {
+      final (document, first) = await drafted();
+      await documents.close(documentId: document.id, versionId: first.id);
+      await store(memo('later', 23, text: 'As I said, we rowed.'));
+      answer('{"changes": []}');
+
+      expect(
+        (await writer.addTo(eventId, document.id)).problem,
+        EventReportWriteProblem.nothingNew,
+      );
+      expect((await documents.document(document.id))!.data.isClosed, isTrue);
+    });
+
+    test('is dropped when it is made private while the model writes', () async {
+      final (document, first) = await drafted();
+      await store(memo('later', 23, text: 'Skipper lost an oar!'));
+      answerAfter(() async {
+        final later = (await harness.journalDb.journalEntityById('later'))!;
+        await harness.persistenceLogic.updateJournalEntity(
+          later,
+          later.meta.copyWith(private: true),
+        );
+      }, addition);
+
+      expect(
+        (await writer.addTo(eventId, document.id)).problem,
+        EventReportWriteProblem.changed,
+      );
+      expect(
+        (await documents.document(document.id))!.data.current?.id,
+        first.id,
+      );
+    });
+
+    test('goes in alone when only it was asked for', () async {
+      final (document, _) = await drafted();
+      await store(memo('waiting', 22, text: 'Not asked for.'));
+      await store(memo('later', 23, text: 'Skipper lost an oar!'));
+      answer(addition);
+
+      await writer.addTo(eventId, document.id, only: {'later'});
+
+      expect(sent().$1, isNot(contains('Not asked for.')));
+      final version = (await documents.currentVersion(
+        (await documents.document(document.id))!,
+      ))!;
+      expect(version.data.sourceIds, ['memo', 'later']);
+    });
+
+    test('is not sent for a report that is gone', () async {
+      await store(memo('later', 23, text: 'Skipper lost an oar!'));
+      expect(
+        (await writer.addTo(eventId, 'gone')).problem,
+        EventReportWriteProblem.changed,
+      );
+      verifyNothingSent();
+    });
+
     test('stays unread when none of its changes can be made', () async {
       final (document, first) = await drafted();
       await store(memo('later', 23, text: 'Skipper lost an oar!'));
@@ -406,17 +547,10 @@ transcript
       () async {
         final (document, first) = await drafted();
         await store(memo('later', 23, text: 'Skipper lost an oar!'));
-        when(
-          () => runner.writeEventReport(
-            profile: any(named: 'profile'),
-            event: any(named: 'event'),
-            sources: any(named: 'sources'),
-            output: any(named: 'output'),
-          ),
-        ).thenAnswer((_) async {
-          await documents.close(documentId: document.id, versionId: first.id);
-          return addition;
-        });
+        answerAfter(
+          () => documents.close(documentId: document.id, versionId: first.id),
+          addition,
+        );
 
         expect(
           (await writer.addTo(eventId, document.id)).problem,

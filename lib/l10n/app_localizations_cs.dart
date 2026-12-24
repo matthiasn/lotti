@@ -7347,9 +7347,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count nových záznamů tu ještě není.',
-      few: '$count nové záznamy tu ještě nejsou.',
-      one: '1 nový záznam tu ještě není.',
+      other: '$count záznamů tu ještě není.',
+      few: '$count záznamy tu ještě nejsou.',
+      one: '1 záznam tu ještě není.',
     );
     return '$_temp0';
   }
@@ -7364,7 +7364,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventReportShowClosed => 'Přečíst uzavřenou verzi';
 
   @override
-  String get eventReportSourceGone => 'Už není u této události';
+  String get eventReportSourceGone => 'Už neexistuje';
 
   @override
   String get eventReportTapSentence => 'Klepni na větu a uvidíš, odkud je.';
@@ -7404,10 +7404,10 @@ class AppLocalizationsCs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count soukromých záznamů zůstává stranou, protože tato událost není soukromá.',
+          '$count soukromých záznamů zůstává stranou, protože zpráva není soukromá.',
       few:
-          '$count soukromé záznamy zůstávají stranou, protože tato událost není soukromá.',
-      one: '1 soukromý záznam zůstává stranou, protože tato událost není soukromá.',
+          '$count soukromé záznamy zůstávají stranou, protože zpráva není soukromá.',
+      one: '1 soukromý záznam zůstává stranou, protože zpráva není soukromá.',
     );
     return '$_temp0';
   }

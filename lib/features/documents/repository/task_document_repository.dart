@@ -172,11 +172,35 @@ class TaskDocumentRepository {
     required String eventId,
     required String title,
   }) async {
+    final (existing, input) = await _reportOf(eventId);
+    if (existing == null) {
+      return create(taskId: eventId, title: title, uuidV5Input: input);
+    }
+    if (existing.data.current == null) {
+      // Storing it may have ended before its link was: without one no page
+      // finds it. A link that is there stays as it is.
+      try {
+        await _persistence.createLink(fromId: eventId, toId: existing.id);
+      } on Object {
+        return null;
+      }
+    }
+    return existing;
+  }
+
+  /// The report about event [eventId], or null when there is none. Also one
+  /// that is hidden as private, so not for showing it.
+  Future<TaskDocumentEntry?> reportOf(String eventId) async =>
+      (await _reportOf(eventId)).$1;
+
+  /// The report about event [eventId] that was not deleted, and what its id is
+  /// derived from, or would be.
+  Future<(TaskDocumentEntry?, String)> _reportOf(String eventId) async {
     for (var number = 1; ; number++) {
       final input = 'event-report|$eventId|$number';
       final existing = await _byDerivedId(input);
       if (existing == null || !existing.isDeleted) {
-        return create(taskId: eventId, title: title, uuidV5Input: input);
+        return (existing is TaskDocumentEntry ? existing : null, input);
       }
     }
   }
@@ -385,8 +409,10 @@ class TaskDocumentRepository {
       restoredFromVersionId: older.id,
       summary: said.summary,
       oneLiner: said.oneLiner,
-      passages: older.data.passages,
-      sourceIds: older.data.sourceIds,
+      // What it does not say is said as such, as null keeps what the text it
+      // replaces rests on.
+      passages: older.data.passages ?? const [],
+      sourceIds: older.data.sourceIds ?? const [],
     );
   }
 
@@ -514,9 +540,31 @@ class TaskDocumentRepository {
     String documentId,
     String title,
   ) async {
-    final document = await this.document(documentId);
-    if (document == null) return TaskDocumentWriteStatus.missing;
-    if (document.data.closings != null) {
+    var found = false;
+    // Of the stored row, as a closing can arrive while this one is written.
+    TaskDocumentEntry? closed;
+    final stored = await writeOnStored(
+      journalDb: _db,
+      persistenceLogic: _persistence,
+      id: documentId,
+      build: (current) async {
+        found = current is TaskDocumentEntry;
+        closed = null;
+        if (current is! TaskDocumentEntry || current.data.title == title) {
+          return null;
+        }
+        if (current.data.closings != null) {
+          closed = current;
+          return null;
+        }
+        return current.copyWith(
+          meta: await _persistence.updateMetadata(current.meta),
+          data: current.data.copyWith(title: title),
+        );
+      },
+    );
+    if (!found) return TaskDocumentWriteStatus.missing;
+    if (closed case final document?) {
       final shown = await currentVersion(document);
       if (shown == null) return TaskDocumentWriteStatus.failed;
       return (await writeVersion(
@@ -527,23 +575,6 @@ class TaskDocumentRepository {
         title: title,
       )).status;
     }
-    var found = true;
-    final stored = await writeOnStored(
-      journalDb: _db,
-      persistenceLogic: _persistence,
-      id: documentId,
-      build: (current) async {
-        found = current is TaskDocumentEntry;
-        if (current is! TaskDocumentEntry || current.data.title == title) {
-          return null;
-        }
-        return current.copyWith(
-          meta: await _persistence.updateMetadata(current.meta),
-          data: current.data.copyWith(title: title),
-        );
-      },
-    );
-    if (!found) return TaskDocumentWriteStatus.missing;
     return stored
         ? TaskDocumentWriteStatus.written
         : TaskDocumentWriteStatus.failed;

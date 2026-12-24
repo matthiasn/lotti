@@ -109,15 +109,9 @@ TaskDocumentEntry eventReportDocument(
         ],
 );
 
-EventReportMaterial eventReportMaterial(
-  String id, {
-  bool isSpoken = true,
-  DateTime? createdAt,
-}) => (
+EventReportMaterial eventReportMaterial(String id) => (
   id: id,
   at: DateTime(2026, 3, 15, 13),
-  createdAt: createdAt ?? DateTime(2026, 3, 15, 13),
-  isSpoken: isSpoken,
   text: 'What was said.',
 );
 
@@ -134,7 +128,14 @@ List<Override> eventReportOverrides({
 }) => [
   taskDocumentRepositoryProvider.overrideWithValue(repository),
   eventReportWriterProvider.overrideWithValue(writer),
-  taskDocumentsProvider(eventReportEventId).overrideWith((ref) => documents),
+  taskDocumentsProvider(eventReportEventId).overrideWith(
+    (ref) => [...documents],
+  ),
+  if (documents.isEmpty)
+    taskDocumentGoneProvider((
+      taskId: eventReportEventId,
+      documentId: eventReportDocumentId,
+    )).overrideWith((ref) => true),
   for (final document in documents) ...[
     taskDocumentGoneProvider((
       taskId: eventReportEventId,
@@ -156,7 +157,11 @@ List<Override> eventReportOverrides({
   eventMaterialProvider(eventReportEventId).overrideWith(
     (ref) async =>
         material ??
-        (entries: [eventReportMaterial(eventReportMemo.meta.id)], withheld: 0),
+        (
+          entries: [eventReportMaterial(eventReportMemo.meta.id)],
+          withheld: 0,
+          hasReport: documents.isNotEmpty,
+        ),
   ),
   entryControllerProvider(eventReportEventId).overrideWith(
     event ?? () => FakeEntryController(eventReportEvent),
@@ -164,6 +169,10 @@ List<Override> eventReportOverrides({
   resolvedOutgoingLinkedEntriesProvider(
     eventReportEventId,
   ).overrideWithValue(linked ?? [eventReportMemo]),
+  for (final entry in [...?linked, if (linked == null) eventReportMemo])
+    entryControllerProvider(entry.meta.id).overrideWith(
+      () => FakeEntryController(entry),
+    ),
   audioRecorderControllerProvider.overrideWith(
     StubAudioRecorderController.new,
   ),

@@ -35,8 +35,34 @@ Future<Map<String, TunnelReport>> readTunnelReports(
     for (final MapEntry(:key, value: report) in closed.entries)
       if (texts[report.data.closing!.versionId] case final text?
           when text.isNotEmpty)
-        key: (document: report, text: text),
+        key: (
+          document: report,
+          title: await _confirmedTitle(db, report),
+          text: text,
+        ),
   };
+}
+
+/// The title of [report] as it was closed: a version names one only when it
+/// brought it.
+Future<String> _confirmedTitle(JournalDb db, TaskDocumentEntry report) async {
+  final shown = report.data.title.trim();
+  if (report.data.isClosed) return shown;
+  final versions = await db.getTaskDocumentVersions(report.meta.id);
+  final closed = versions.indexWhere(
+    (version) => version.meta.id == report.data.closing!.versionId,
+  );
+  if (closed < 0 ||
+      versions.take(closed).every((it) => it.data.title == null)) {
+    return shown;
+  }
+  return versions
+          .skip(closed)
+          .map((it) => it.data.title)
+          .nonNulls
+          .firstOrNull
+          ?.trim() ??
+      '';
 }
 
 /// Reads all there is about one event, whenever it was: what was recorded on the
@@ -93,15 +119,13 @@ class TunnelAroundReader {
       eventId: eventId,
       title: title,
       sources: [
-        if (report case (:final document, :final text))
+        if (report case (:final document, title: final name, :final text))
           source(
             document,
             kind: TunnelCheckInKind.report,
             at: document.data.closing!.closedAt.toLocal(),
             // Named only where that says more than the event does.
-            summary: _text(document.data.title) == title.trim()
-                ? null
-                : _text(document.data.title),
+            summary: name == title.trim() ? null : _text(name),
             words: text,
           ),
         for (final entry in entries)

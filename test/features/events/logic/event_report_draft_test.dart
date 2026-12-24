@@ -73,6 +73,7 @@ Here you go:
   group('reviseEventReport', () {
     EventReportText? revise(String changes) =>
         reviseEventReport(report, '{"changes": $changes}', sources);
+    const own = 'Best day ever!';
 
     test('adds sentences where they belong and keeps every other word', () {
       final text = revise('''
@@ -88,11 +89,11 @@ Here you go:
         'broke.\n\nMy own paragraph.\n\nWe went home.\n\nWhat a night.',
       );
       expect(text.passages, const [
+        DocumentPassage(text: 'Up at five.', sourceIds: ['memo']),
         rowed,
         rained,
-        home,
-        DocumentPassage(text: 'Up at five.', sourceIds: ['memo']),
         DocumentPassage(text: 'Even the oars broke.', sourceIds: ['memo']),
+        home,
         DocumentPassage(text: 'What a night.'),
       ]);
     });
@@ -106,9 +107,9 @@ Here you go:
 
       expect(text.markdown, startsWith('We sailed out. It rained.'));
       expect(text.passages, const [
+        DocumentPassage(text: 'We sailed out.', sourceIds: ['memo']),
         rained,
         home,
-        DocumentPassage(text: 'We sailed out.', sourceIds: ['memo']),
       ]);
     });
 
@@ -125,6 +126,24 @@ Here you go:
         )!;
         expect(text.markdown, contains(kept));
       }
+    });
+
+    test("does not say the user's own words again, which would then pass for "
+        "the model's", () {
+      final text = revise(
+        '[{"after": 5, "sentences": [{"text": "Best day ever!", '
+        '"sources": [2]}, {"text": "Skipper sang.", "sources": [2]}]}]',
+      )!;
+      expect(text.markdown, endsWith('We went home. Skipper sang.'));
+      expect('Best day ever!'.allMatches(text.markdown), hasLength(1));
+      expect(text.passages.map((it) => it.text), isNot(contains(own)));
+
+      // Nothing else to say: read, and left as it is.
+      final same = revise(
+        '[{"after": 5, "sentences": [{"text": "$own", "sources": [2]}]}]',
+      )!;
+      expect(same.markdown, report.markdown);
+      expect(same.passages, report.passages);
     });
 
     test('puts what is asked for past the end at the end', () {

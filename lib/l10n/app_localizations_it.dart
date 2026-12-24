@@ -7332,8 +7332,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count nuove voci non sono ancora qui.',
-      one: '1 nuova voce non è ancora qui.',
+      other: '$count voci non sono ancora qui.',
+      one: '1 voce non è ancora qui.',
     );
     return '$_temp0';
   }
@@ -7348,7 +7348,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventReportShowClosed => 'Leggi la versione chiusa';
 
   @override
-  String get eventReportSourceGone => 'Non è più in questo evento';
+  String get eventReportSourceGone => 'Non esiste più';
 
   @override
   String get eventReportTapSentence =>
@@ -7386,8 +7386,8 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count voci private restano fuori, perché questo evento non è privato.',
-      one: '1 voce privata resta fuori, perché questo evento non è privato.',
+          '$count voci private restano fuori, perché il resoconto non è privato.',
+      one: '1 voce privata resta fuori, perché il resoconto non è privato.',
     );
     return '$_temp0';
   }

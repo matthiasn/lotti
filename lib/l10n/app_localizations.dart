@@ -12041,7 +12041,7 @@ abstract class AppLocalizations {
   /// **'The report changed in the meantime. Try again.'**
   String get eventReportChanged;
 
-  /// Button and sheet title: the user approves the report's text, which is then kept as it is for good.
+  /// Button and sheet title: the user confirms the report's text, which the agent then no longer changes by itself. The user still can.
   ///
   /// In en, this message translates to:
   /// **'Close the report'**
@@ -12158,7 +12158,7 @@ abstract class AppLocalizations {
   /// On an open report: recordings, notes and photos it was not written from.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 new entry isn\'t in here yet.} other{{count} new entries aren\'t in here yet.}}'**
+  /// **'{count, plural, =1{1 entry isn\'t in here yet.} other{{count} entries aren\'t in here yet.}}'**
   String eventReportPending(int count);
 
   /// Button under a sentence of the report: takes it out.
@@ -12182,7 +12182,7 @@ abstract class AppLocalizations {
   /// A source of a sentence that was deleted or taken off the event.
   ///
   /// In en, this message translates to:
-  /// **'No longer on this event'**
+  /// **'No longer there'**
   String get eventReportSourceGone;
 
   /// Hint under the head of the report the agent wrote.
@@ -12191,7 +12191,7 @@ abstract class AppLocalizations {
   /// **'Tap a sentence to see where it comes from.'**
   String get eventReportTapSentence;
 
-  /// Section on an event's page: the stories the user approved about it.
+  /// Section on an event's page: the report about it.
   ///
   /// In en, this message translates to:
   /// **'Report'**
@@ -12209,10 +12209,10 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 sentence doesn\'t come from anything you recorded. Tap it to keep, change or remove it.} other{{count} sentences don\'t come from anything you recorded. Tap one to keep, change or remove it.}}'**
   String eventReportUnsourced(int count);
 
-  /// Under the offer to write the report.
+  /// Under the offer to write the report, and on its page while it is open.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 private entry stays out, because this event isn\'t private.} other{{count} private entries stay out, because this event isn\'t private.}}'**
+  /// **'{count, plural, =1{1 private entry stays out, because the report isn\'t private.} other{{count} private entries stay out, because the report isn\'t private.}}'**
   String eventReportWithheld(int count);
 
   /// Button: the agent drafts the report from what was recorded at the event.

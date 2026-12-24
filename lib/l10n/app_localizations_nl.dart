@@ -7263,8 +7263,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count nieuwe items staan hier nog niet in.',
-      one: '1 nieuw item staat hier nog niet in.',
+      other: '$count items staan hier nog niet in.',
+      one: '1 item staat hier nog niet in.',
     );
     return '$_temp0';
   }
@@ -7279,7 +7279,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get eventReportShowClosed => 'Lees de afgesloten versie';
 
   @override
-  String get eventReportSourceGone => 'Niet meer bij deze gebeurtenis';
+  String get eventReportSourceGone => 'Bestaat niet meer';
 
   @override
   String get eventReportTapSentence =>
@@ -7317,9 +7317,8 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count privé-items blijven erbuiten, omdat deze gebeurtenis niet privé is.',
-      one:
-          '1 privé-item blijft erbuiten, omdat deze gebeurtenis niet privé is.',
+          '$count privé-items blijven erbuiten, omdat het verslag niet privé is.',
+      one: '1 privé-item blijft erbuiten, omdat het verslag niet privé is.',
     );
     return '$_temp0';
   }

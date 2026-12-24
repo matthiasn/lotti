@@ -7207,8 +7207,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count new entries aren\'t in here yet.',
-      one: '1 new entry isn\'t in here yet.',
+      other: '$count entries aren\'t in here yet.',
+      one: '1 entry isn\'t in here yet.',
     );
     return '$_temp0';
   }
@@ -7223,7 +7223,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventReportShowClosed => 'Read the closed version';
 
   @override
-  String get eventReportSourceGone => 'No longer on this event';
+  String get eventReportSourceGone => 'No longer there';
 
   @override
   String get eventReportTapSentence =>
@@ -7261,8 +7261,8 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count private entries stay out, because this event isn\'t private.',
-      one: '1 private entry stays out, because this event isn\'t private.',
+          '$count private entries stay out, because the report isn\'t private.',
+      one: '1 private entry stays out, because the report isn\'t private.',
     );
     return '$_temp0';
   }

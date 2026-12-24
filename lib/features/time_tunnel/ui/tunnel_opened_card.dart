@@ -404,7 +404,7 @@ class _TunnelReport extends StatelessWidget {
     final tokens = context.designTokens;
     final styles = tokens.typography.styles;
     final data = report.document.data;
-    final title = data.title.trim();
+    final title = report.title;
     return Padding(
       padding: EdgeInsets.only(top: tokens.spacing.step4),
       child: Column(
