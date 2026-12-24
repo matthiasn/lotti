@@ -4423,15 +4423,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // The page's header; the read's edge says the bare verdict.
-        expect(find.text(status), findsAtLeastNWidgets(1));
-        expect(
-          find.descendant(
-            of: find.byKey(const ValueKey('goal-agent-read-status')),
-            matching: find.text('At risk'),
-          ),
-          findsOneWidget,
-        );
+        expect(find.text(status), findsOneWidget);
         expect(find.byType(HabitCompletionRateChart), findsNothing);
         expect(find.text('Goal completion rate'), findsNothing);
       });

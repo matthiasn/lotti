@@ -106,7 +106,7 @@ class AgentCardStatusPill extends StatelessWidget {
     final caption = tokens.typography.styles.others.caption;
     final action = TextSpan(
       text: messages.agentCardUpdate,
-      style: TextStyle(
+      style: caption.copyWith(
         color: canUpdate ? tokens.colors.interactive.enabled : ai.faintMeta,
         fontWeight: tokens.typography.weight.semiBold,
       ),
@@ -125,7 +125,7 @@ class AgentCardStatusPill extends StatelessWidget {
           if (!compact && canUpdate)
             TextSpan(
               text: ' · ',
-              style: TextStyle(color: ai.metaText),
+              style: caption.copyWith(color: ai.metaText),
             ),
           if (canUpdate) action,
         ],

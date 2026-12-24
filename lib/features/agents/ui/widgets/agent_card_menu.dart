@@ -10,6 +10,7 @@ import 'package:lotti/features/design_system/components/context_menus/design_sys
 import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/themes/theme.dart' show numericBadgeFontFeatures;
 import 'package:lotti/utils/relative_age_label.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -173,6 +174,8 @@ class _TimeLeftState extends State<_TimeLeft>
           context.messages.taskAgentNextUpdateInShort(
             formatCountdown(countdownSeconds),
           ),
-          style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+          style: DefaultTextStyle.of(context).style.copyWith(
+            fontFeatures: numericBadgeFontFeatures,
+          ),
         );
 }
