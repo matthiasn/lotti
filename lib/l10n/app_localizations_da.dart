@@ -7421,6 +7421,16 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventsPlacesShowAll => 'Vis alle tilknyttede poster';
 
   @override
+  String get eventsProjectAdd => 'Føj til projekt';
+
+  @override
+  String get eventsProjectEdit => 'Skift projekt';
+
+  @override
+  String get eventsProjectSaveFailed =>
+      'Kunne ikke ændre projektet for denne begivenhed.';
+
+  @override
   String eventsRatingStarLabel(int starIndex, int totalStars) {
     return 'Giv $starIndex af $totalStars stjerner';
   }

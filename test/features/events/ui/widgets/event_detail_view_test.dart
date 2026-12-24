@@ -16,6 +16,7 @@ import 'package:lotti/features/events/ui/widgets/event_passive_summary_card.dart
 import 'package:lotti/features/events/ui/widgets/event_people_row.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
 import 'package:lotti/features/events/ui/widgets/event_places_section.dart';
+import 'package:lotti/features/events/ui/widgets/event_project_row.dart';
 import 'package:lotti/features/events/ui/widgets/event_star_rating.dart';
 import 'package:lotti/features/events/ui/widgets/event_timeline.dart';
 import 'package:lotti/features/journal/ui/widgets/time_span_bar.dart';
@@ -135,6 +136,51 @@ void main() {
       );
 
       expect(heroTexts(), withoutRecap);
+    });
+
+    group('project', () {
+      testWidgets('follows the people, under a title of its own', (
+        tester,
+      ) async {
+        await pumpEventScreen(
+          tester,
+          EventDetailView(
+            data: buildEventDetailData(),
+            people: const [EventPerson(id: 'pip', name: 'Pip Penguin')],
+            onEditPeople: () {},
+            project: (id: 'waddle', title: 'Project Waddle'),
+            onEditProject: () {},
+          ),
+          size: _tallMobile,
+        );
+        final title = tester.getRect(find.text('Project'));
+        final people = tester.getRect(find.byType(EventPeopleRow));
+        expect(title.top, greaterThan(people.bottom));
+        expect(
+          tester.getRect(find.byType(EventProjectRow)).bottom,
+          lessThan(tester.getRect(find.text('Timeline')).top),
+        );
+        expect(find.text('Add to project'), findsNothing);
+      });
+
+      testWidgets('with neither, the two chips that add them share a row', (
+        tester,
+      ) async {
+        await pumpEventScreen(
+          tester,
+          EventDetailView(
+            data: buildEventDetailData(),
+            onEditPeople: () {},
+            onEditProject: () {},
+          ),
+          size: const Size(800, 2400),
+        );
+        expect(find.text('Project'), findsNothing);
+        expect(
+          tester.getRect(find.text('Add to project')).top,
+          tester.getRect(find.text('Add people')).top,
+        );
+      });
     });
 
     group('people', () {

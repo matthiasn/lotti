@@ -3105,6 +3105,27 @@ void main() {
         expect(await affected('to-task', linkNotification), {'project-001'});
         expect(await affected('from-task', eventNotification), {'project-001'});
         expect(await affected('alone', eventNotification), isEmpty);
+
+        // Linked with the project itself, and changed.
+        await link('project-001', 'alone');
+        expect(await affected('alone', linkNotification), {'project-001'});
+        expect(await affected('alone', eventNotification), {'project-001'});
+
+        // Taken off: nothing links them any more, but the write names both.
+        final removed = (await db.entryLinkById('project-001-alone'))!;
+        final later = DateTime(2026, 5, 21);
+        await db.upsertEntryLink(
+          removed.copyWith(updatedAt: later, deletedAt: later),
+        );
+        expect(await affected('alone', eventNotification), isEmpty);
+        expect(
+          await repository.resolveAffectedProjectIds({
+            removed.fromId,
+            removed.toId,
+            linkNotification,
+          }),
+          {'project-001'},
+        );
       },
     );
 

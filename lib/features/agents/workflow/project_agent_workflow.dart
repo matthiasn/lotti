@@ -313,10 +313,10 @@ class ProjectAgentWorkflow with AgentErrorLogging {
 
   /// Whether what the agent remembers of [project], which others may read, can
   /// hold something private, shown right now or hidden: an entry that is linked,
-  /// an event of its tasks or somebody who was there, or anything it captured
-  /// before, the analysis of a photo included. What was taken off or deleted is
-  /// what it was; once it is purged nothing says so, and it counts too. So does
-  /// what cannot be read.
+  /// an event of its tasks, somebody who was at one of its events, or anything
+  /// it captured before, the analysis of a photo included. What was taken off or
+  /// deleted is what it was; once it is purged nothing says so, and it counts
+  /// too. So does what cannot be read.
   Future<bool> _mayRememberPrivate(
     String agentId,
     JournalEntity project,
@@ -331,7 +331,10 @@ class ProjectAgentWorkflow with AgentErrorLogging {
     try {
       final told = {
         for (final link in await links({project.meta.id}))
-          if (link.fromId == project.meta.id) link.toId,
+          if (link.fromId == project.meta.id)
+            link.toId
+          else if (link is BasicLink)
+            link.fromId,
         for (final link in await agentRepository.getLinksFrom(agentId))
           if (link is MessagePayloadLink) ?link.contentEntryId,
       };
@@ -347,7 +350,7 @@ class ProjectAgentWorkflow with AgentErrorLogging {
       // A purged event is a plain entry. A note on a task is not told.
       final onTasksRead = await read(onTasks);
       final events = {
-        for (final entry in onTasksRead)
+        for (final entry in [...entries, ...onTasksRead])
           if (entry is JournalEvent) entry.meta.id,
       };
       if (onTasksRead.length < onTasks.length ||

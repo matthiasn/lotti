@@ -151,6 +151,10 @@ TunnelYear buildTunnelYear(
     (event) => matching.events.contains(event) || isAlso(event.at),
   );
 
+  final withEvents = {
+    for (final event in matching.events) ?eventProject[event.id],
+  };
+
   // A trip is under way from its first event to its last.
   final tripSpans = <String, ({DateTime from, DateTime to})>{};
   for (final event in matching.events) {
@@ -181,7 +185,7 @@ TunnelYear buildTunnelYear(
         for (final project in matching.projects)
           if (total(project) > 0 ||
               summaries.contains(project.id) ||
-              tripSpans.containsKey(project.id))
+              withEvents.contains(project.id))
             project,
       ]..sort((a, b) {
         final byTime = total(b).compareTo(total(a));
@@ -200,8 +204,7 @@ TunnelYear buildTunnelYear(
             .followedBy(
               sources.projects.where((project) => !shown.contains(project)),
             ))
-      if (known.containsKey(project.id) && project.createdAt.isBefore(now))
-        project,
+      if (known.containsKey(project.id) && project.start.isBefore(now)) project,
   ];
   final shownProjectIds = {for (final p in projects) p.id};
 
@@ -267,7 +270,7 @@ TunnelYear buildTunnelYear(
         ? now
         : ended;
     final near = end == null ? double.negativeInfinity : weeksBack(end);
-    final far = weeksBack(project.createdAt);
+    final far = weeksBack(project.start);
     final thread = threads[project.categoryId];
     final home = known.containsKey(project.id)
         ? known[project.id]!.home
@@ -280,7 +283,7 @@ TunnelYear buildTunnelYear(
         name: project.title,
         kind: kind,
         color: project.color,
-        start: project.createdAt,
+        start: project.start,
         end: end,
         home: home,
         threadId: thread?.id,
@@ -414,7 +417,7 @@ TunnelYear buildTunnelYear(
           isAlso(project.endedAt!))
         project,
   ]) {
-    final start = project.createdAt;
+    final start = project.start;
     moments.add(
       TunnelMoment(
         id: project.id,

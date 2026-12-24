@@ -1,6 +1,10 @@
 # Knowledge Bundle Update Log
 
 ## 2026-12-24
+* **Update**: [Events](features/events.md) — an event belongs to a project without
+  a task in between (ADR 0219). The [time tunnel](features/time_tunnel.md) hangs it
+  on that project, and [the project's agent](features/agents/project-and-event-agents.md)
+  tells it in the closing paragraph.
 * **Update**: [Shared widgets](architecture/shared-widgets.md) — how a map in a
   scrolling page is moved with a mouse, a trackpad and fingers.
 * **Update**: [Events](features/events.md) — the report: the user's own account of

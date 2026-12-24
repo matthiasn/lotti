@@ -7469,6 +7469,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventsPlacesShowAll => 'Alle verknüpften Einträge anzeigen';
 
   @override
+  String get eventsProjectAdd => 'Zu Projekt hinzufügen';
+
+  @override
+  String get eventsProjectEdit => 'Projekt ändern';
+
+  @override
+  String get eventsProjectSaveFailed =>
+      'Das Projekt dieses Ereignisses konnte nicht geändert werden.';
+
+  @override
   String eventsRatingStarLabel(int starIndex, int totalStars) {
     return '$starIndex von $totalStars Sternen vergeben';
   }

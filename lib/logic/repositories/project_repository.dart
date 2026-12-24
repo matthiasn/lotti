@@ -125,7 +125,8 @@ class ProjectRepository {
   /// This includes:
   /// - project IDs that were updated directly
   /// - project IDs linked to any updated task IDs
-  /// - finished projects with a task that is linked with an updated event
+  /// - finished projects that an updated event is linked with, or a task of
+  ///   theirs is
   ///
   /// The task lookup relies on the denormalized `project_id` column, so child
   /// entry updates that bubble up to their parent task IDs also mark the owning
@@ -144,7 +145,7 @@ class ProjectRepository {
     return {
       ...directProjectIds,
       ...taskProjectIds,
-      // A link changes who was there, and which task the event belongs to.
+      // A link changes who was there, and where the event belongs.
       if (normalized.contains(eventNotification) ||
           normalized.contains(linkNotification))
         ...await finishedProjectsWithEvent(

@@ -1154,19 +1154,21 @@ void main() {
                     statusHistory: const [],
                   ),
                 ),
-                JournalEntity.event(
-                  meta: meta('choir'),
-                  data: const EventData(
-                    title: 'Choir',
-                    status: EventStatus.completed,
-                    stars: 0,
+                for (final id in ['choir', 'gala'])
+                  JournalEntity.event(
+                    meta: meta(id),
+                    data: EventData(
+                      title: id,
+                      status: EventStatus.completed,
+                      stars: 0,
+                    ),
                   ),
-                ),
                 // Notes of a task are not told to the agent.
                 JournalEntity.journalEntry(
                   meta: meta('jotting', private: true),
                 ),
                 project.copyWith(meta: meta('pip')),
+                project.copyWith(meta: meta('flaps')),
               ])
                 entry.id: ?(changed[entry.id] ?? (it) => it)(entry),
             };
@@ -1187,6 +1189,9 @@ void main() {
                 ('choir', 'rocket', EntryLinkType.basic),
                 ('rocket', 'jotting', EntryLinkType.basic),
                 ('pip', 'choir', EntryLinkType.relationship),
+                // An event of the project itself, from the other side.
+                ('gala', projectId, EntryLinkType.basic),
+                ('flaps', 'gala', EntryLinkType.relationship),
               ])
                 type.buildLink(
                   id: '$from-$to',
@@ -1243,7 +1248,15 @@ void main() {
           JournalEntity deleted(JournalEntity it) => it.copyWith(
             meta: it.meta.copyWith(deletedAt: DateTime(2024, 7)),
           );
-          for (final id in ['e1', 'note', 'rocket', 'choir', 'pip']) {
+          for (final id in [
+            'e1',
+            'note',
+            'rocket',
+            'choir',
+            'pip',
+            'gala',
+            'flaps',
+          ]) {
             for (final takenOff in [false, true]) {
               for (final (reason, change, expected) in [
                 ('private', hidden, nothing),
@@ -2884,6 +2897,19 @@ void main() {
             ),
           ),
         );
+        // No event is linked with it.
+        when(
+          () => mockJournalRepository.getTypedLinksForTaskIds(
+            any(),
+            linkTypes: any(named: 'linkTypes'),
+          ),
+        ).thenAnswer((_) async => []);
+        when(
+          () => mockJournalRepository.getJournalEntitiesByIds(any()),
+        ).thenAnswer((_) async => []);
+        when(
+          () => mockJournalRepository.getProjectsOfEvents(any()),
+        ).thenAnswer((_) async => {});
         respondWithReport();
         final respond = mockConversationRepository.sendMessageDelegate!;
         String? told;

@@ -34,6 +34,9 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   to an event; each one is a chip that opens their page, and the event
   appears on each person's timeline — adding someone to an event and
   putting the event on their timeline are the same thing.
+- **Knows what it was part of.** An event can be put into a project of any
+  category, a finished one included, without a task in between. Its page shows
+  the project, which opens on a tap and can be changed or taken off.
 - **Shows where it was.** A map pins the places its photos, notes and voice
   memos were recorded. It opens on what was recorded between the event's start
   and end, so a memo recorded at home afterwards does not put home on the map;

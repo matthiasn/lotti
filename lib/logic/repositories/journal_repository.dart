@@ -16,6 +16,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/blocks_cycle_guard.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/journal_repository_services.dart';
+import 'package:lotti/logic/repositories/project_event_lookup.dart';
 import 'package:lotti/logic/repositories/relationship_cascade.dart';
 import 'package:lotti/logic/write_on_stored.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -921,16 +922,15 @@ class JournalRepository {
     return sortedToIds.map((id) => linksByToId[id]).nonNulls.toList();
   }
 
-  /// Returns typed links (e.g. `blocks`, `followsUp`) touching any of [ids] in
-  /// either direction, restricted to [linkTypes] (the `linked_entries.type`
-  /// column values, e.g. `'BlocksLink'`). Thin pass-through to
-  /// [JournalDb.typedLinksForTaskIds].
+  /// See [JournalDb.typedLinksForTaskIds].
   Future<List<EntryLink>> getTypedLinksForTaskIds(
     Set<String> ids, {
     required Set<String> linkTypes,
-  }) {
-    return _journalDb.typedLinksForTaskIds(ids, types: linkTypes);
-  }
+  }) => _journalDb.typedLinksForTaskIds(ids, types: linkTypes);
+
+  /// See [projectsOfEvents].
+  Future<Map<String, String>> getProjectsOfEvents(Set<String> eventIds) =>
+      projectsOfEvents(eventIds, journalDb: _journalDb);
 
   /// Every link touching any of [ids], removed ones included.
   Future<List<EntryLink>> getLinksIncludingRemoved(Set<String> ids) =>

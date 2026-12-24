@@ -31,6 +31,7 @@ import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
@@ -46,6 +47,7 @@ import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
+import 'package:lotti/features/events/state/event_project_providers.dart';
 import 'package:lotti/features/events/state/event_report.dart';
 import 'package:lotti/features/events/state/events_controller.dart';
 import 'package:lotti/features/events/state/events_overview_controller.dart';
@@ -67,9 +69,11 @@ import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -85,6 +89,7 @@ import '../../../agents/test_utils.dart';
 import '../../../categories/test_utils.dart';
 import '../../../companion/companion_overrides.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
+import '../../../projects/test_utils.dart';
 import '../../../relationships/helpers/test_people.dart';
 
 const _subdir = 'events';
@@ -327,6 +332,7 @@ void main() {
   setUpAll(loadScreenshotFonts);
 
   late ManualDemoWorld world;
+  late MockNavService nav;
   late Directory documentsDirectory;
   late List<CategoryDefinition> categories;
   late List<ResolvedEvent> overviewEvents;
@@ -573,6 +579,15 @@ void main() {
       world.sardineCargoTask,
     ];
 
+    nav = MockNavService();
+    final projectsTab = MockBeamerDelegate();
+    final route = ValueNotifier('/events/$_detailEventId');
+    addTearDown(route.dispose);
+    when(() => nav.projectsDelegate).thenReturn(projectsTab);
+    when(() => nav.isDelegateAllowed(projectsTab)).thenReturn(true);
+    when(() => nav.activeRoute).thenReturn(route.value);
+    when(() => nav.activeRouteChanges).thenReturn(route);
+
     final cache = MockEntitiesCacheService();
     when(() => cache.sortedCategories).thenReturn(categories);
     when(() => cache.getCategoryById(any())).thenAnswer((invocation) {
@@ -618,6 +633,14 @@ void main() {
         displayName: _t('Gala recap', 'Gala-Rückblick'),
       ),
     ),
+    // The project the gala was part of, whose page can be reached.
+    projectOfEventProvider(
+      _detailEventId,
+    ).overrideWith((ref) => makeTestProject(title: 'Project Waddle')),
+    configFlagProvider(
+      enableProjectsFlag,
+    ).overrideWith((ref) => Stream.value(true)),
+    navServiceProvider.overrideWithValue(nav),
     // Who the gala was with: two of the penguin world's People, so the
     // page shows its People row.
     peopleOnEntryProvider(_detailEventId).overrideWith(

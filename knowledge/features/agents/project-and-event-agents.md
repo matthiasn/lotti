@@ -617,16 +617,20 @@ shows it on the opened card; no other page does.
   Context already has the time, the people and the notes.
 - **A project** gets it once it is completed or archived. `ProjectEpisodeFacts`
   then adds *How it went* to the project context: its start and end, the time
-  tracked on its tasks (overlaps count once), and up to 40 events linked to
-  those tasks from either side, each with its people and its agent's one-liner.
-  While the project runs nothing is
+  tracked on its tasks (overlaps count once), and up to 40 events, each with its
+  people and its agent's one-liner. An event counts when it is linked with the
+  project itself or with one of its tasks, from either side, and once when it is
+  both. One that is linked with another project directly belongs there
+  ([ADR 0219](../../../docs/adr/0219-an-event-belongs-to-a-project-directly.md)).
+  A project without tasks tells its events all the same, and one that was added
+  after its first event starts with that event. While the project runs nothing is
   read, and `ProjectAgentStrategy` drops an episode the model wrote anyway.
 - **Nothing private gets in**, unless the project itself is private. That goes for
   an event, a note, tracked time and a person: an event one of whose people is
   private is named without its one-liner, which could tell who was there.
   What the agent captured, noted, reported and proposed earlier may hold something
   private too (`_mayRememberPrivate`): an entry that is linked or was captured,
-  an event of its tasks, or somebody who was there. It counts while it is hidden,
+  an event of its tasks, or somebody who was at one of its events. It counts while it is hidden,
   and after it, or the task or event that led to it, was taken off or deleted; a
   purged or missing one always counts, as nothing says what it was. The project is then told without its log, its observations,
   its previous report, its proposals and `search_memory`, and the log is not
@@ -634,7 +638,9 @@ shows it on the opened card; no other page does.
   are hidden at the moment stay out of a private project as well, as they do of
   everything a model reads.
 - **A finished project is told anew when one of its events changes**
-  (`_finishedProjectsWithEvent`), or when an event is linked to it or taken off.
+  (`finishedProjectsWithEvent`), or when an event is linked to it or to a task of
+  it, or taken off. A link that was removed is no longer read, but its write names
+  both ends, so the project is still in the batch.
 - **An episode that would be lost is asked for once more.** When the last report
   had one and the new one leaves it out (`lostEpisode`), the workflow sends one
   more request with the report tool alone (`episodeMissingPrompt`), with a turn of

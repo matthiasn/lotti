@@ -5,6 +5,7 @@ import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/tunnel_view.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
@@ -28,6 +29,7 @@ TunnelProjectSource _project(
   String id, {
   Map<int, int> seconds = const {0: _hour},
   DateTime? createdAt,
+  DateTime? firstEventAt,
   DateTime? endedAt,
   bool completed = false,
   bool isTrip = false,
@@ -39,6 +41,7 @@ TunnelProjectSource _project(
   title: 'Project $id',
   color: _blue,
   createdAt: createdAt ?? DateTime(2026, 6),
+  firstEventAt: firstEventAt,
   endedAt: endedAt,
   completed: completed,
   isTrip: isTrip,
@@ -400,6 +403,13 @@ void main() {
               completed: true,
             ),
           ],
+        );
+        expect(year.currents, isEmpty);
+      });
+
+      test('an event is enough to draw one', () {
+        final year = _build(
+          projects: [_project('idle', seconds: const {})],
           people: [_person('pebble')],
           events: [
             _event(
@@ -410,9 +420,27 @@ void main() {
             ),
           ],
         );
-        expect(year.currents.map((c) => c.id), ['pebble']);
-        // With its project not drawn, the event hangs on the person, and
-        // the person has no current to run alongside.
+        expect(year.currents.map((c) => c.id), ['idle', 'pebble']);
+        expect(_moment(year, 'meeting').currentId, 'idle');
+        expect(_current(year, 'pebble').joins.single.hostId, 'idle');
+      });
+
+      test('an event whose project is not drawn hangs on the person', () {
+        final year = _build(
+          projects: [
+            for (var i = 0; i < tunnelMaxProjectCurrents; i++) _project('p$i'),
+            _project('idle', seconds: const {}),
+          ],
+          people: [_person('pebble')],
+          events: [
+            _event(
+              'meeting',
+              DateTime(2026, 12, 10),
+              projectId: 'idle',
+              personIds: ['pebble'],
+            ),
+          ],
+        );
         expect(_moment(year, 'meeting').currentId, 'pebble');
         expect(_current(year, 'pebble').joins, isEmpty);
       });
@@ -535,6 +563,51 @@ void main() {
         }
         expect(_current(year, 'ice-shelf').kind, TunnelCurrentKind.trip);
         expect(_moment(year, 'ice-shelf').summaryKind, TunnelCurrentKind.trip);
+      });
+
+      test('the project of an event wins over the trip', () {
+        final year = _build(
+          projects: [trip('ice-shelf'), _project('waddle')],
+          events: [
+            _event(
+              'ridge',
+              DateTime(2026, 10, 28),
+              categoryId: 'expeditions',
+              projectId: 'waddle',
+            ),
+          ],
+        );
+        expect(_moment(year, 'ridge').currentId, 'waddle');
+      });
+
+      test('one added afterwards begins with its first event', () {
+        final first = DateTime(2026, 7, 10);
+        final year = _build(
+          projects: [
+            _project(
+              'ice-shelf',
+              seconds: const {},
+              isTrip: true,
+              createdAt: DateTime(2026, 12, 20),
+              firstEventAt: first,
+            ),
+          ],
+          events: [
+            _event('last', DateTime(2026, 7, 24), projectId: 'ice-shelf'),
+            _event('first', first, projectId: 'ice-shelf'),
+          ],
+        );
+        for (final id in ['first', 'last']) {
+          expect(_moment(year, id).currentId, 'ice-shelf', reason: id);
+        }
+        final current = _current(year, 'ice-shelf');
+        expect(current.start, first);
+        // The stream is lit where the memory hangs on it.
+        final tau = year.weeksBack(DateTime(2026, 7, 24));
+        expect(
+          TunnelCurrentPath.forYear(year)['ice-shelf']!.presenceAt(tau),
+          1,
+        );
       });
 
       test('are under way from their first event to their last', () {

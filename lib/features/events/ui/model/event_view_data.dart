@@ -188,6 +188,9 @@ class EventTimelineEntry {
   final JournalAudio? recording;
 }
 
+/// The project the event belongs to.
+typedef EventProject = ({String id, String title});
+
 /// A person the event was with: someone on the People page whose timeline
 /// holds the event. Carries what the face and the chip need, nothing more —
 /// the page maps it from the relationship entry.

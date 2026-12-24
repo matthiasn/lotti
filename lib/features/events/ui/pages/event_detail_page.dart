@@ -13,12 +13,14 @@ import 'package:lotti/features/design_system/components/toasts/design_system_toa
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
+import 'package:lotti/features/events/state/event_project_providers.dart';
 import 'package:lotti/features/events/state/event_view_mapping.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_running.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_analysis_sheet.dart';
+import 'package:lotti/features/events/ui/widgets/event_project_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_report_section.dart';
 import 'package:lotti/features/events/ui/widgets/event_status_picker.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
@@ -34,6 +36,7 @@ import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dar
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/event_cover.dart';
+import 'package:lotti/providers/project_lookup_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
@@ -131,6 +134,10 @@ class EventDetailPage extends ConsumerWidget {
         ref.watch(peopleOnEntryProvider(eventId)).value ??
         const <RelationshipEntry>[];
 
+    // What it was part of; kept on screen through a re-read like the people.
+    final project = ref.watch(projectOfEventProvider(eventId)).value;
+    final projectsReachable = watchProjectsReachable(ref);
+
     // Every provider the page depends on is watched above, in its own build.
     // The Builder exists only to hand the resolved view — and the toasts its
     // callbacks raise — a context beneath the nested messenger.
@@ -147,6 +154,8 @@ class EventDetailPage extends ConsumerWidget {
           imageAnalyses: imageAnalyses,
           recapOneLiner: _recapOneLiner(ref),
           people: people,
+          project: project,
+          projectsReachable: projectsReachable,
         ),
       ),
     );
@@ -181,6 +190,8 @@ class EventDetailPage extends ConsumerWidget {
     required Map<String, AiResponseEntry?> imageAnalyses,
     required String? recapOneLiner,
     required List<RelationshipEntry> people,
+    required ProjectEntry? project,
+    required bool projectsReachable,
   }) {
     final category = getIt<EntitiesCacheService>().getCategoryById(
       entry.meta.categoryId,
@@ -394,6 +405,22 @@ class EventDetailPage extends ConsumerWidget {
       people: [for (final person in people) eventPersonFor(person)],
       onOpenPerson: (personId) => beamToNamed('/people/$personId'),
       onEditPeople: editPeople,
+      project: project == null
+          ? null
+          : (id: project.meta.id, title: project.data.title),
+      onOpenProject: project != null && projectsReachable
+          ? () => beamToNamed('/projects/${project.meta.id}')
+          : null,
+      // Without the Projects tab there is nothing to put it into, but it can
+      // still be taken out.
+      onEditProject: project == null && !projectsReachable
+          ? null
+          : () => showEventProjectPicker(
+              context: context,
+              eventId: eventId,
+              categoryId: entry.meta.categoryId,
+              currentProjectId: project?.meta.id,
+            ),
       recapOneLiner: recapOneLiner,
       // The agent's recap on the summary card tasks, projects and goals
       // share, with its proposals below.
