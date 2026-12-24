@@ -114,17 +114,20 @@ the loop: `manual_screenshots_shard` captures **one** locale and converts only
 that locale to WebP, and `manual_screenshots_manifest` writes and validates the
 manifest over whatever complete media tree exists. CI runs one shard job per
 locale and merges them, because a locale takes about twelve minutes and the
-full catalog does not fit in a single job's timeout — nightly and on dispatch
-only, four at a time, because eleven runners per merge is more than a catalog
-that rarely changes is worth. **A UI change therefore ships before its manual
-media does**; dispatch the workflow when a screenshot needs to be current
+full catalog does not fit in a single job's timeout — on a release tag and on
+dispatch only, four at a time, because eleven runners per merge is more than a
+catalog that rarely changes is worth. **A UI change therefore ships before its
+manual media does**; dispatch the workflow when a screenshot needs to be current
 sooner.
 
-No pull request lane runs these suites: they are opt-in, so the unit shards
-skip them, and a per-PR capture cost more runner time than the breakages it
-caught were worth. A UI change that breaks the harness is found by the nightly
-capture instead, which reports every broken locale at once. Before merging a
-change to a captured surface, run one locale locally — **German** rather than
+A release tag sets `MANUAL_FALLBACK_URL`, so a failed capture publishes the
+`development` catalog's image instead and the run's issue lists it. A captured
+tag then refreshes `development`.
+
+No pull request or scheduled lane runs these suites: they are opt-in, so the
+unit shards skip them. A UI change that breaks the harness is found at the next
+tag, which reports every broken locale at once. Before merging a change to a
+captured surface, run one locale locally — **German** rather than
 the authoring locale: every other locale falls back to English, so a rendering
 that only breaks once a translation is involved stays green there. That is not
 hypothetical — a proposal row whose quotation marks come from the locale

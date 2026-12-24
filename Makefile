@@ -313,10 +313,10 @@ manual_screenshots: manual_deps
 # locales in sequence takes over two hours, more than a single job can spend.
 .PHONY: manual_screenshots_shard
 manual_screenshots_shard: docs-site/node_modules
-	$(MAKE) manual_screenshots_locale \
+	$(MAKE) $(if $(MANUAL_FALLBACK_URL),-i) manual_screenshots_locale \
 		MANUAL_LOCALE="$(MANUAL_LOCALE)" \
 		MANUAL_CAPTURE_DIR="$(MANUAL_CAPTURE_DIR)/$(MANUAL_LOCALE)"
-	npm --prefix docs-site run manifest -- --capture-dir "$(MANUAL_CAPTURE_DIR)" --output-root "$(MANUAL_MEDIA_DIR)" --version "$(MANUAL_VERSION)" --locales "$(MANUAL_LOCALE)" --skip-manifest
+	npm --prefix docs-site run manifest -- --capture-dir "$(MANUAL_CAPTURE_DIR)" --output-root "$(MANUAL_MEDIA_DIR)" --version "$(MANUAL_VERSION)" --locales "$(MANUAL_LOCALE)" --skip-manifest $(if $(MANUAL_FALLBACK_URL),--fallback-url "$(MANUAL_FALLBACK_URL)" --stale-report "$(MANUAL_STALE_REPORT)")
 
 # Write and validate the manifest over an already-materialized media tree.
 # Every locale's WebP files must be present, whether one machine produced them

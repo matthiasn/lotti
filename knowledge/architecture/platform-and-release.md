@@ -143,7 +143,7 @@ Two more run on **every** branch push despite looking scoped:
 
 Genuinely path-filtered, both on pushes *and* pull requests to `main`:
 `python-tools-ci.yml` (the Python tools) and `manual.yml` (docs-site) — the latter
-also runs on a nightly cron (`23 2 * * *`) and on manual dispatch.
+also runs on manual dispatch.
 
 `flutter-linux-appimage.yml` does **not** run on pull requests or branch
 pushes. It builds on a tag (see [Release](#release)) and on manual dispatch,
@@ -152,15 +152,15 @@ the way to check a packaging change before it ships.
 
 No pull request lane runs the screenshot harnesses. They render real
 production widgets, so app code is what usually breaks them, but `manual.yml`
-does not watch `lib/` and captures only nightly and on dispatch. A harness
-broken by a merge therefore surfaces in the next nightly capture — as an
-issue: `manual.yml`'s `report` job opens `CI red: Manual (nightly)` (or
-`… (release tag)`), labelled `ci-failure`, when an unattended run fails,
-comments on it while it stays red, and closes it on the next green run of
-that kind that did real work (a skipped, already-published tag proves
-nothing) and is not older than the last failure it reported (each report
-carries its `run-id`; a successful re-run of the failed run itself closes it); a per-PR
-one-locale capture used to close that gap, and was dropped because it ran on
+does not watch `lib/` and captures only on a release tag and on dispatch. A
+harness broken by a merge therefore surfaces at the next tag: the manual still
+publishes with the previous image (see below) and `manual.yml`'s `report` job
+opens `CI red: Manual (release tag)`, labelled `ci-failure`. It comments on the
+issue while tags stay red, and closes it on the next green tag run that did
+real work (a skipped, already-published tag proves nothing) and is not older
+than the last failure it reported (each report carries its `run-id`; a
+successful re-run of the failed run itself closes it). A per-PR one-locale
+capture used to close that gap, and was dropped because it ran on
 nearly every pull request for about twenty minutes and rarely failed.
 
 `manual.yml` is also the manual's **publishing** lane, built around a
@@ -249,11 +249,12 @@ The capture itself is **sharded one job per manual locale**, with the matrix
 read from the screenshot registry so a newly registered locale cannot go
 uncaptured. A locale takes roughly twelve minutes, so the eleven-locale
 catalog needs over two hours in sequence — as a single job it was killed at
-its timeout every night and published nothing. Capture runs **nightly, on
-dispatch and on a release tag whose manual sources changed — never on a branch
-push**, at `max-parallel: 4`: eleven runners is too large a share of the pool
-to spend per merge when almost nothing that lands changes a screenshot. The site itself still builds and deploys per push, so the two
-cadences differ — prose is immediate, media is at most a day behind. Each shard converts only its
+its timeout every night and published nothing. Capture runs **on dispatch and on
+a release tag whose manual sources changed — never on a branch push or on a
+schedule**, at `max-parallel: 4`: eleven runners is too large a share of the
+pool to spend per merge when almost nothing that lands changes a screenshot. The
+site still builds and deploys per push, so prose is immediate while the
+`development` media is as old as the last captured release. Each shard converts only its
 own locale to WebP (`make manual_screenshots_shard`); a following
 `screenshot_catalog` job merges the slices, writes the manifest across all of
 them and validates the complete matrix (`make manual_screenshots_manifest`)
