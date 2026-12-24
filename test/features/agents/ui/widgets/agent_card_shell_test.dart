@@ -271,6 +271,18 @@ void main() {
       });
     });
 
+    testWidgets('the summary stays out of date once the skipped run would '
+        'have come', (tester) async {
+      var now = _now;
+      await withClock(Clock(() => now), () async {
+        await tapSkip(tester);
+        skipped.complete(true);
+        now = wake.add(const Duration(seconds: 1));
+        await tester.pump(const Duration(minutes: 2, seconds: 1));
+        expect(find.textContaining('Out of date'), findsOneWidget);
+      });
+    });
+
     testWidgets('a refused skip gives the row back', (tester) async {
       await withClock(Clock.fixed(_now), () async {
         await tapSkip(tester);
@@ -448,13 +460,15 @@ void main() {
       expect(find.byType(DsEdgePill), findsNWidgets(2));
     });
 
-    testWidgets('the menu keeps its full target inside a one-line card', (
+    testWidgets('the menu keeps its full target inside a one-line card, in '
+        'text set smaller too', (
       tester,
     ) async {
       var opened = 0;
       await withClock(Clock.fixed(_now), () async {
         await pump(
           tester,
+          textScale: 0.8,
           freshness: _freshness(),
           onOpenDetails: () => opened++,
         );
