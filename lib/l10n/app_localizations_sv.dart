@@ -7247,7 +7247,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get eventReportOffer =>
-      'Hur var det? Säg det i en mening eller i tio. Rapporten blir så lång som det du säger.';
+      'Hur var det? Säg det i en mening eller i tio. Ju mer du säger, desto längre blir rapporten.';
 
   @override
   String eventReportPending(int count) {

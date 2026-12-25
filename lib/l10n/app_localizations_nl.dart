@@ -7260,7 +7260,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get eventReportOffer =>
-      'Hoe was het? Zeg het in één zin of in tien. Het verslag wordt zo lang als wat je zegt.';
+      'Hoe was het? Zeg het in één zin of in tien. Hoe meer je zegt, hoe langer het verslag.';
 
   @override
   String eventReportPending(int count) {

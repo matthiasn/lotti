@@ -7320,7 +7320,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get eventReportOffer =>
-      'Como foi? Diz numa frase ou em dez. O relato fica tão longo como o que disseres.';
+      'Como foi? Diz numa frase ou em dez. Quanto mais disseres, mais longo fica o relato.';
 
   @override
   String eventReportPending(int count) {

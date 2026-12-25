@@ -3265,7 +3265,7 @@
   "eventReportNoModel": "Não há um modelo de IA configurado para a categoria deste evento. Podes escrevê-lo tu.",
   "eventReportNoSource": "Nada do que gravaste diz isto.",
   "eventReportNothingNew": "Não há nada de novo a partir do qual escrever.",
-  "eventReportOffer": "Como foi? Diz numa frase ou em dez. O relato fica tão longo como o que disseres.",
+  "eventReportOffer": "Como foi? Diz numa frase ou em dez. Quanto mais disseres, mais longo fica o relato.",
   "eventReportPending": "{count, plural, =1{1 entrada ainda não está aqui.} other{{count} entradas ainda não estão aqui.}}",
   "eventReportRemove": "Remover",
   "eventReportSay": "Dizer como foi",

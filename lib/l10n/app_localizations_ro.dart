@@ -7368,7 +7368,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get eventReportOffer =>
-      'Cum a fost? Spuneți într-o propoziție sau în zece. Raportul va fi atât de lung cât spuneți.';
+      'Cum a fost? Spuneți într-o propoziție sau în zece. Cu cât spuneți mai mult, cu atât raportul va fi mai lung.';
 
   @override
   String eventReportPending(int count) {

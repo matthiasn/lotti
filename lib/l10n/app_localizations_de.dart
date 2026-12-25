@@ -7281,7 +7281,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get eventReportOffer =>
-      'Wie war es? Sag es in einem Satz oder in zehn. Der Bericht wird so lang wie das, was du sagst.';
+      'Wie war es? Sag es in einem Satz oder in zehn. Je mehr du sagst, desto länger wird der Bericht.';
 
   @override
   String eventReportPending(int count) {

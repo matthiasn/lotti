@@ -2993,7 +2993,7 @@
   "eventReportNoModel": "Pro kategorii této události není nastaven žádný model AI. Můžeš to napsat vlastními slovy.",
   "eventReportNoSource": "V tvých záznamech to není.",
   "eventReportNothingNew": "Není nic nového, z čeho psát.",
-  "eventReportOffer": "Jaké to bylo? Řekni to jednou větou, nebo třeba deseti. Zpráva bude tak dlouhá, kolik toho řekneš.",
+  "eventReportOffer": "Jaké to bylo? Řekni to jednou větou, nebo třeba deseti. Čím víc řekneš, tím delší bude zpráva.",
   "eventReportPending": "{count, plural, =1{1 záznam tu ještě není.} few{{count} záznamy tu ještě nejsou.} other{{count} záznamů tu ještě není.}}",
   "eventReportRemove": "Odebrat",
   "eventReportSay": "Říct, jaké to bylo",

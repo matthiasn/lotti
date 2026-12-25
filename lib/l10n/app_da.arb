@@ -3266,7 +3266,7 @@
   "eventReportNoModel": "Der er ikke sat en AI-model op for denne begivenheds kategori. Du kan skrive det selv.",
   "eventReportNoSource": "Det står ikke i noget, du har optaget.",
   "eventReportNothingNew": "Der er intet nyt at skrive ud fra.",
-  "eventReportOffer": "Hvordan var det? Sig det i en sætning eller i ti. Rapporten bliver så lang som det, du siger.",
+  "eventReportOffer": "Hvordan var det? Sig det i en sætning eller i ti. Jo mere du siger, jo længere bliver rapporten.",
   "eventReportPending": "{count, plural, =1{1 post er ikke med endnu.} other{{count} poster er ikke med endnu.}}",
   "eventReportRemove": "Fjern",
   "eventReportSay": "Sig, hvordan det var",

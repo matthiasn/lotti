@@ -7344,7 +7344,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get eventReportOffer =>
-      'Jaké to bylo? Řekni to jednou větou, nebo třeba deseti. Zpráva bude tak dlouhá, kolik toho řekneš.';
+      'Jaké to bylo? Řekni to jednou větou, nebo třeba deseti. Čím víc řekneš, tím delší bude zpráva.';
 
   @override
   String eventReportPending(int count) {

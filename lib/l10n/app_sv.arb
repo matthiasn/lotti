@@ -3266,7 +3266,7 @@
   "eventReportNoModel": "Ingen AI-modell är inställd för evenemangets kategori. Du kan skriva det själv.",
   "eventReportNoSource": "Inget du har spelat in säger det här.",
   "eventReportNothingNew": "Det finns inget nytt att skriva utifrån.",
-  "eventReportOffer": "Hur var det? Säg det i en mening eller i tio. Rapporten blir så lång som det du säger.",
+  "eventReportOffer": "Hur var det? Säg det i en mening eller i tio. Ju mer du säger, desto längre blir rapporten.",
   "eventReportPending": "{count, plural, =1{1 post är inte med än.} other{{count} poster är inte med än.}}",
   "eventReportRemove": "Ta bort",
   "eventReportSay": "Säg hur det var",

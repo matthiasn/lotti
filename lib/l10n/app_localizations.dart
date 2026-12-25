@@ -12158,7 +12158,7 @@ abstract class AppLocalizations {
   /// Asks how the event was, on one that has no report yet.
   ///
   /// In en, this message translates to:
-  /// **'How was it? Say it in one sentence or in ten. The report gets as long as what you say.'**
+  /// **'How was it? Say it in one sentence or in ten. The more you say, the longer the report.'**
   String get eventReportOffer;
 
   /// On an open report: recordings, notes and photos it was not written from.

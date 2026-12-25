@@ -2986,7 +2986,7 @@
   "eventReportNoModel": "Niciun model AI nu este configurat pentru categoria acestui eveniment. Îl puteți scrie dumneavoastră.",
   "eventReportNoSource": "Nimic din ce ați înregistrat nu spune acest lucru.",
   "eventReportNothingNew": "Nu există nimic nou din care să se scrie.",
-  "eventReportOffer": "Cum a fost? Spuneți într-o propoziție sau în zece. Raportul va fi atât de lung cât spuneți.",
+  "eventReportOffer": "Cum a fost? Spuneți într-o propoziție sau în zece. Cu cât spuneți mai mult, cu atât raportul va fi mai lung.",
   "eventReportPending": "{count, plural, =1{1 înregistrare nu este încă aici.} few{{count} înregistrări nu sunt încă aici.} other{{count} de înregistrări nu sunt încă aici.}}",
   "eventReportRemove": "Eliminați",
   "eventReportSay": "Spuneți cum a fost",

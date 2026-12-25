@@ -3265,7 +3265,7 @@
   "eventReportNoModel": "Er is geen AI-model ingesteld voor de categorie van deze gebeurtenis. Je kunt het zelf schrijven.",
   "eventReportNoSource": "Niets wat je hebt opgenomen zegt dit.",
   "eventReportNothingNew": "Er is niets nieuws om uit te schrijven.",
-  "eventReportOffer": "Hoe was het? Zeg het in één zin of in tien. Het verslag wordt zo lang als wat je zegt.",
+  "eventReportOffer": "Hoe was het? Zeg het in één zin of in tien. Hoe meer je zegt, hoe langer het verslag.",
   "eventReportPending": "{count, plural, =1{1 item staat hier nog niet in.} other{{count} items staan hier nog niet in.}}",
   "eventReportRemove": "Verwijderen",
   "eventReportSay": "Zeg hoe het was",

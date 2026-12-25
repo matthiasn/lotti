@@ -7203,7 +7203,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventReportOffer =>
-      'How was it? Say it in one sentence or in ten. The report gets as long as what you say.';
+      'How was it? Say it in one sentence or in ten. The more you say, the longer the report.';
 
   @override
   String eventReportPending(int count) {
