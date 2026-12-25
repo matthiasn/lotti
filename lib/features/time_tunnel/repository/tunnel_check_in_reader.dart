@@ -3,6 +3,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/classes/day_plan.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
@@ -13,6 +14,7 @@ import 'package:lotti/features/goals/service/goal_checkin_compactor.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/utils/date_utils_extension.dart';
 import 'package:lotti/utils/goal_routes.dart';
 
 /// The owner's mark on [entry].
@@ -21,6 +23,18 @@ TunnelMark tunnelMarkOf(JournalEntity entry) => switch (entry.meta.memoryMark) {
   MemoryMark.mattered => TunnelMark.mattered,
   MemoryMark.quiet => TunnelMark.quiet,
 };
+
+/// Where [entry] was recorded, when that was on the day it stands on in the tunnel,
+/// [at]. What was filed under another day was said somewhere else than it was.
+Geolocation? tunnelPlaceOf(JournalEntity? entry, DateTime at) =>
+    switch (entry?.geolocation) {
+      final place?
+          when place.isPlottable &&
+              place.createdAt.toLocal().dayAtMidnight ==
+                  at.toLocal().dayAtMidnight =>
+        place,
+      _ => null,
+    };
 
 /// Reads the check-ins of a year with what is stored about them. It writes
 /// nothing and asks no model: a summary or a best moment is there because an
@@ -114,6 +128,7 @@ class TunnelCheckInReader {
         TunnelCheckInSource(
           id: checkIn.id,
           at: _shownAt(checkIn),
+          place: tunnelPlaceOf(checkIn.entity, _shownAt(checkIn)),
           mark: tunnelMarkOf(checkIn.entity),
           checkIn: TunnelCheckIn(
             kind: TunnelCheckInKind.goal,
@@ -168,6 +183,9 @@ class TunnelCheckInReader {
           TunnelCheckInSource(
             id: checkIn.meta.id,
             at: checkIn.meta.dateFrom,
+            place:
+                tunnelPlaceOf(recording, checkIn.meta.dateFrom) ??
+                tunnelPlaceOf(checkIn, checkIn.meta.dateFrom),
             personId: checkIn.data.relationshipId,
             sentiment: checkIn.data.sentiment,
             mark: tunnelMarkOf(checkIn),
@@ -232,6 +250,7 @@ class TunnelCheckInReader {
         TunnelCheckInSource(
           id: recording?.meta.id ?? dayAgentSummaryEntityId(dayId),
           at: _eveningOf(day),
+          place: tunnelPlaceOf(recording, day),
           mark: recording == null ? TunnelMark.none : tunnelMarkOf(recording),
           // Not a word of the owner's: it says so once it is tapped.
           staysLight: recording == null,

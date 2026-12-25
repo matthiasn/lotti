@@ -55,6 +55,13 @@ its own once **Time tunnel** is on under Settings → Sections.
   everybody and everything to fly through, and *View options* holds calm flight, the
   tick, quiet memories, tracked time and what lights the year. This takes the place of
   the year strip, the ride, the readout and the day panel described below.
+- **Shows where it was, on a map** beside the flight, once a memory has a known place.
+  A white dot is the traveller. On the way it moves along a line from the one place to the
+  next, while the map goes out until both show and in again; a long flick stays far out. On
+  a phone the map lies across the screen above the controls, on a very small one it is a
+  stamp beside *View options*. It is drawn from OpenStreetMap's vector tiles, whose server
+  so learns roughly which areas are flown over. Without a connection there are the areas
+  seen before, and coastlines from the app. A memory without a known place gets no dot.
 - **Plays the year.** *Play my year* glides through it by itself in about three
   quarters of a minute. It stops at up to eight memories, spread over the
   year; everything else stays a point of light. It rests on the oldest and
@@ -170,13 +177,14 @@ or the day's planner.
 ```text
 lib/features/time_tunnel/
 ├── model/        the year as the screen needs it
-├── logic/        depth, projection, threads, currents, cards, the ride, the builder, a month
+├── logic/        depth, projection, threads, currents, cards, the ride, the map's route, the builder,
+│                 a month
 ├── repository/   reads a year, the check-ins and the goal, saves a mark or a best moment
 ├── service/      the banner of a month that is over
 ├── state/        the loaded years, travel through them, the Calm choice, the picked goal,
 │                 the notes on a month
 └── ui/           page, light painter, cards, photo, opened card, a check-in's words and voice,
-    │             day panel, controls, the pages of the months
+    │             day panel, mini map, controls, the pages of the months
     └── space/    the year in space: page, view, world, companion, meshes, card faces
 ```
 

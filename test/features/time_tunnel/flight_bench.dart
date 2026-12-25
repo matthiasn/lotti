@@ -1,5 +1,9 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
@@ -13,6 +17,7 @@ import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_map_tiles.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/utils/consts.dart';
@@ -113,6 +118,8 @@ class FlightBench {
     this.textScale = 1,
     this.isFlight = true,
     this.photoOf,
+    this.placeOf,
+    this.loadTile,
     this.insets = EdgeInsets.zero,
     this.locale,
     this.showsFilter = true,
@@ -148,6 +155,7 @@ class FlightBench {
             intensity: event.intensity,
             color: event.color,
             photoPath: photoOf?.call(event.id) ?? event.photoPath,
+            place: placeOf?.call(event.id) ?? event.place,
           ),
       ],
       checkIns: it.checkIns,
@@ -230,6 +238,14 @@ class FlightBench {
         configFlagProvider(
           enableTimeTunnelFlightFlag,
         ).overrideWith((_) => Stream.value(isFlight)),
+        tunnelMapTilesProvider.overrideWith((ref) {
+          final tiles = TunnelMapTiles(
+            loadTile ?? (_) => throw const SocketException('offline'),
+            MockDomainLogger(),
+          );
+          ref.onDispose(tiles.dispose);
+          return tiles;
+        }),
         dayTaskNotesProvider.overrideWith((ref, day) => const {}),
       ],
     );
@@ -243,6 +259,10 @@ class FlightBench {
   final double textScale;
   final bool isFlight;
   final String? Function(String id)? photoOf;
+  final Geolocation? Function(String id)? placeOf;
+
+  /// The map server. There is no connection without it.
+  final Future<Uint8List> Function(String url)? loadTile;
   final EdgeInsets insets;
   final Locale? locale;
 
@@ -274,6 +294,7 @@ class FlightBench {
           onFilter: showsFilter
               ? (filter) => _view.value = (filter: filter, months: null)
               : null,
+          onMonths: (_) {},
         ),
       ),
       locale: locale,

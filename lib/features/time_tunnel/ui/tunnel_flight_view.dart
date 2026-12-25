@@ -8,8 +8,10 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_flight.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_rest.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_route.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_mini_map.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_rail.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_rest_view.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
@@ -74,6 +76,9 @@ class TunnelFlightView extends StatefulWidget {
 class _TunnelFlightViewState extends State<TunnelFlightView> {
   late Map<String, TunnelPlacedMoment> _byId = _placed();
 
+  /// Null while no place is known, and then there is no map.
+  late TunnelRoute? _route = _routed();
+
   /// The memory in focus, and whether it is seen at rest.
   String? _focusId;
   bool _rests = false;
@@ -87,6 +92,9 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
     for (final placed in widget.scene.moments) placed.moment.id: placed,
   };
 
+  TunnelRoute? _routed() =>
+      TunnelRoute.through(widget.scene.moments, widget.motion.track);
+
   @override
   void initState() {
     super.initState();
@@ -97,7 +105,10 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
   @override
   void didUpdateWidget(TunnelFlightView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.scene != widget.scene) _byId = _placed();
+    if (oldWidget.scene != widget.scene) {
+      _byId = _placed();
+      _route = _routed();
+    }
     _look();
   }
 
@@ -144,6 +155,22 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
     final isWide = size.width >= tunnelWideRest;
     final footer = spacing.step9 + spacing.step3 + tunnelRailHeight(context);
     final bottom = inset.bottom + spacing.step3;
+    final gap = isWide ? spacing.step6 : spacing.step5;
+    var free = Rect.fromLTRB(
+      0,
+      inset.top + spacing.step10 + spacing.step4,
+      size.width,
+      size.height - bottom - footer - spacing.step5,
+    );
+    final mapPlace = _route == null ? null : tunnelMapPlace(free, size);
+    if (mapPlace != null) {
+      free = Rect.fromLTRB(
+        free.left,
+        free.top,
+        isWide ? mapPlace.left : free.right,
+        isWide ? free.bottom : mapPlace.top - gap,
+      );
+    }
     TunnelRestWords? words;
     TunnelRestLayout? layout;
     if (placed != null) {
@@ -151,14 +178,9 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
       final said = words = TunnelRestWords(context, scene, placed);
       layout = TunnelRestLayout(
         space: (
-          free: Rect.fromLTRB(
-            0,
-            inset.top + spacing.step10 + spacing.step4,
-            size.width,
-            size.height - bottom - footer - spacing.step5,
-          ),
+          free: free,
           edge: spacing.step6,
-          gap: isWide ? spacing.step6 : spacing.step5,
+          gap: gap,
           between: spacing.step4,
           leastRow: rows.least,
           fullRow: rows.full,
@@ -168,14 +190,19 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
       );
     }
     motion.rest = _slots(layout);
+    TunnelMiniMap? mapOf(Size size) => switch (_route) {
+      final route? => TunnelMiniMap(
+        route: route,
+        motion: motion,
+        size: size,
+      ),
+      _ => null,
+    };
     // Large text begins higher, so that the month and two lines have room.
     final line = tokens.typography.lineHeight;
     final wordsTop = math.min(
       tunnelFlightWordsTop(size),
-      size.height -
-          bottom -
-          footer -
-          spacing.step5 -
+      free.bottom -
           MediaQuery.textScalerOf(context).scale(
             line.heading1 + 2 * line.bodyMedium,
           ),
@@ -202,17 +229,22 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
               isWide ? spacing.step13 : spacing.step6,
               wordsTop,
               isWide ? spacing.step13 : spacing.step6,
-              bottom + footer,
+              size.height - free.bottom,
             ),
           ),
           if (layout != null && _rests)
             Positioned.fill(
+              // It goes and comes. Without a key what follows it would start
+              // over then, and the map in the middle of its flight.
+              key: const ValueKey('timeTunnelRest'),
               child: _Faded(
                 motion: motion,
                 shown: tunnelRestShown,
                 child: _rest(context, placed!, words!, layout),
               ),
             ),
+          if (mapPlace != null)
+            Positioned.fromRect(rect: mapPlace, child: mapOf(mapPlace.size)!),
           Positioned(
             left: spacing.step5,
             right: spacing.step5,
@@ -254,6 +286,7 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
             child: _Ordered(
               order: _controlsFrom + 1,
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (widget.onClose case final onClose?)
                     IconButton(
@@ -277,6 +310,7 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
                       },
                     ),
                   ),
+                  if (mapPlace == null) ?mapOf(tunnelMapStamp),
                   IconButton(
                     key: const ValueKey('timeTunnelOptions'),
                     icon: const Icon(LottiIcons.tune),

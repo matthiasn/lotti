@@ -519,9 +519,12 @@ class TunnelRecordingCanvas implements Canvas {
   /// The blend mode of each mesh of light: walls, strands, month rings and
   /// one ribbon per lit stretch of a current.
   final List<BlendMode> meshes = [];
-  final List<({Offset centre, double radius, BlendMode blendMode})> circles =
-      [];
+  final List<({Offset centre, double radius, BlendMode blendMode, Color color})>
+  circles = [];
   final List<({Rect rect, Color color, bool shaded})> rects = [];
+
+  /// Where each image was painted.
+  final List<Rect> images = [];
   final List<({Offset from, Offset to, Color color, double width})> lines = [];
 
   /// Where each piece of text was painted, as moved by [translate].
@@ -543,8 +546,12 @@ class TunnelRecordingCanvas implements Canvas {
       meshes.add(paint.blendMode);
 
   @override
-  void drawCircle(Offset c, double radius, Paint paint) =>
-      circles.add((centre: c, radius: radius, blendMode: paint.blendMode));
+  void drawCircle(Offset c, double radius, Paint paint) => circles.add((
+    centre: c,
+    radius: radius,
+    blendMode: paint.blendMode,
+    color: paint.color,
+  ));
 
   @override
   void drawRect(Rect rect, Paint paint) => rects.add((
@@ -552,6 +559,10 @@ class TunnelRecordingCanvas implements Canvas {
     color: paint.color,
     shaded: paint.shader != null,
   ));
+
+  @override
+  void drawImageRect(Image image, Rect src, Rect dst, Paint paint) =>
+      images.add(dst);
 
   /// A bar of the year strip counts as its rectangle.
   @override

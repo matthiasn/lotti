@@ -1,6 +1,9 @@
 # Knowledge Bundle Update Log
 
 ## 2026-12-25
+* **Update**: [Time tunnel](features/time_tunnel.md) — a map beside the flight shows
+  where each memory was, and the traveller on the way between them. The app draws it from
+  OpenStreetMap's vector tiles, and from its own coastlines where there are none.
 * **Update**: [Events](features/events.md) — a report is made of what the user says
   about the event, about as long as that, and changed by what they say of it; nothing
   else that was recorded goes in, and no photo (ADR 0221).

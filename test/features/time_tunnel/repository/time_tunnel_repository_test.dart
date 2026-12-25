@@ -13,6 +13,7 @@ import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/relationship_data.dart';
@@ -155,6 +156,13 @@ AgentReportEntity _report(
   tldr: tldr,
   episode: episode,
 ) as AgentReportEntity;
+
+Geolocation _located(DateTime at, double latitude) => Geolocation(
+  createdAt: at,
+  latitude: latitude,
+  longitude: 30,
+  geohashString: '',
+);
 
 int _plus(int a, int b) => a + b;
 
@@ -639,6 +647,34 @@ void main() {
       expect(quiet.personIds, isEmpty);
       expect(quiet.mediaCount, 0);
       expect(quiet.oneLiner, isNull);
+    });
+
+    test('know where they were by what was recorded there', () async {
+      final start = DateTime(2026, 5, 13, 9);
+      final after = DateTime(2026, 5, 13, 22);
+      await save(
+        _event('liftoff', start).copyWith(
+          meta: _meta('liftoff', start, to: DateTime(2026, 5, 13, 17)),
+        ),
+      );
+      await save(_event('unknown', start));
+      for (final (id, at, latitude) in [
+        ('at-home', after, 1.0),
+        ('there', DateTime(2026, 5, 13, 12), 2.0),
+      ]) {
+        await save(
+          testImageEntry.copyWith(
+            meta: _meta(id, at),
+            geolocation: _located(at, latitude),
+          ),
+        );
+        await link('liftoff', id);
+        await link('unknown', id);
+      }
+
+      final sources = await repository.load(_today);
+      expect(event(sources, 'liftoff').place?.latitude, 2);
+      expect(event(sources, 'unknown').place, isNull);
     });
 
     group('project', () {

@@ -389,6 +389,7 @@ TunnelYear buildTunnelYear(
         ),
         color: event.color,
         photoPath: event.photoPath,
+        place: event.place,
         mark: sources.marks[event.id] ?? TunnelMark.none,
         showsQuiet: showQuiet,
         about: [
@@ -662,6 +663,7 @@ List<TunnelMoment> _checkIns(
         showsQuiet: showQuiet,
         checkIn: it.checkIn,
         photoPath: it.photoPath,
+        place: it.place,
         isLight: isHeldBack || !isFull && (place ?? 0) >= tunnelCheckInsPerWeek,
         leadsWeek: place == 0,
         about: aboutPerson(it.personId),

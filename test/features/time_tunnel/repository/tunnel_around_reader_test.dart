@@ -4,6 +4,7 @@ import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
@@ -189,6 +190,28 @@ void main() {
     expect(byId['report']!.checkIn.path, '/events/$_event/report/report');
     // Nothing here can be marked: the event is what counts.
     expect(around.sources.any((it) => it.checkIn.canMark), isFalse);
+  });
+
+  test('knows where each thing was recorded, but not where the report was '
+      'closed', () async {
+    Geolocation located(DateTime at) => Geolocation(
+      createdAt: at,
+      latitude: 20,
+      longitude: 30,
+      geohashString: '',
+    );
+    final note = _note('there', _launched, 'We lined up.');
+    await save(note.copyWith(geolocation: located(_launched)), under: _event);
+    final closedAt = DateTime(2026, 5, 13, 22);
+    await saveReport('report', 'We lined up.', closedAt: closedAt);
+    final report = await bench.journalDb.journalEntityById('report');
+    await save(report!.copyWith(geolocation: located(closedAt)));
+
+    final sources = (await reader.read(_event))!.sources;
+    expect(
+      {for (final it in sources) it.id: it.place?.latitude},
+      {'there': 20, 'report': null},
+    );
   });
 
   test('says nothing of what is private while that is hidden', () async {

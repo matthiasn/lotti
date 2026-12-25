@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -127,6 +128,7 @@ class TunnelEventSource {
     this.intensity,
     this.color,
     this.photoPath,
+    this.place,
     this.report,
     this.isSummaryByAgent = false,
     this.hasAround = false,
@@ -170,6 +172,9 @@ class TunnelEventSource {
 
   /// The event's cover photo on this device.
   final String? photoPath;
+
+  /// Where it was, when something was recorded there; see `eventPlace`.
+  final Geolocation? place;
 }
 
 /// A check-in with a goal, a person or the day.
@@ -184,6 +189,7 @@ class TunnelCheckInSource {
     this.mark = TunnelMark.none,
     this.staysLight = false,
     this.photoPath,
+    this.place,
   });
 
   final String id;
@@ -194,6 +200,9 @@ class TunnelCheckInSource {
 
   /// The photo it is, on this device.
   final String? photoPath;
+
+  /// Where it was recorded, if that was on the day it is about.
+  final Geolocation? place;
 
   /// The person it is about, whose line it sits beside.
   final String? personId;
@@ -227,6 +236,7 @@ class TunnelCheckInSource {
       mark: mark,
       staysLight: staysLight,
       photoPath: photoPath,
+      place: place,
     );
   }
 }

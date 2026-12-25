@@ -28,6 +28,22 @@ sources:
     resource: ../../lib/features/time_tunnel/ui/tunnel_flight_view.dart
     title: TunnelFlightView — the words and controls over a flight
     last_modified: 2026-12-24
+  - id: route
+    resource: ../../lib/features/time_tunnel/logic/tunnel_route.dart
+    title: TunnelRoute — the places of a flight, and what the mini map shows of them
+    last_modified: 2026-12-25
+  - id: outline
+    resource: ../../lib/map/world_outline.dart
+    title: WorldOutline — coastlines and borders where there are no tiles
+    last_modified: 2026-12-25
+  - id: map-tiles
+    resource: ../../lib/features/time_tunnel/ui/tunnel_map_tiles.dart
+    title: TunnelMapTiles — which tiles are asked for, kept and let go
+    last_modified: 2026-12-25
+  - id: vector-tile
+    resource: ../../lib/map/vector_tile.dart
+    title: VectorTile — what is read of a tile of OpenStreetMap's vector map
+    last_modified: 2026-12-25
   - id: years
     resource: ../../lib/features/time_tunnel/logic/tunnel_years.dart
     title: buildTunnelYears — one year behind the other, and where each begins
@@ -772,6 +788,68 @@ card. It holds everything that is read or pressed while travel goes by memory:
   white photos, so the shades and the ground of the small cards cannot get lighter.
 - **The list behind the middle button** (`showTunnelPlaces`) has the years, the trail and
   `TunnelYearController.places`: who and what there is, the memory in view first.
+
+### The mini map
+
+`TunnelMiniMap` is there once a stop of the flight has a place (`TunnelMoment.place`), at
+rest and on the way. `tunnelMapPlace` takes its room out of what the resting view gets:
+
+- On a wide screen up to 320 × 272 px at the top right, beside the cards and the photo that
+  is up close in a flight; the cards stand in the middle of what is left.
+- On a phone a strip above the controls. The rows of cards give way to it as they do to a
+  photo, and the month and the title end above it.
+- Where a photo and its words would no longer fit, a stamp in the top bar
+  (`tunnelMapStamp`).
+
+How it works:
+
+- **It follows the tunnel as if on a spring** (`TunnelMapTraveller.follow`), so it sets off
+  and arrives softly, and turns without a jerk when a drag or a key changes the way. In a
+  town it arrives half a second after the tunnel, as the large card does, and later on a
+  long way. With animations off, or when other memories are chosen, it is there at once.
+- **What it shows follows from the traveller's step and pace alone** (`TunnelRoute.viewAt`).
+  Between two stops that is the path of van Wijk and Nuij (`wayAt`), which goes out, on and
+  in as one movement that is as even to the eye across an ocean as across a town. The map
+  leads the dot a little, and on a long way lingers where the whole of it shows. At speed it
+  is a whole stretch (`reachAt`), or the map would pump in and out with every memory.
+- **It has to stay mounted while the cards around it go and come**, or the flight starts
+  over in the middle: hence the key of the resting view in `TunnelFlightView`.
+- **At rest it shows 1 to 8 km**, less the closer the nearest other place is. That one is
+  just out of view, so a flight across a town goes out and in too.
+- **A place is never guessed.** An event was where the first thing was recorded while it ran
+  (`eventPlace`, the rule of the [event's own map](events.md#where-it-was)). A check-in was
+  where it was recorded, if that was on the day it stands on (`tunnelPlaceOf`). A closed
+  report, a finished project and a day only the planner summed up have none. The map passes
+  such a memory between the stops around it, and at rest there is no dot.
+- **The dot is where the traveller is**, on a curve from the stop they were at last
+  (`TunnelMapTraveller`) to the one ahead. The part behind them is bright. The line is
+  there on the way only.
+- **What the flight does not stop at is not on it**, so a quiet memory gives no place away.
+- **The app draws the map itself**, from OpenStreetMap's vector tiles
+  (`vector.openstreetmap.org`, the Shortbread schema): water, parks, streets, rails and
+  the names of places, in the colours of the tunnel. `VectorTile` reads them, and
+  `TunnelMapTiles` draws each once into an image. Names show once the map all but stands,
+  six at most.
+- **The server learns roughly which areas are flown over**, and when: a request names the
+  tiles and the app and comes from the address of the device. It carries no coordinates,
+  titles or dates of a memory. The server is run by those who run the server of
+  [every other map](../architecture/shared-widgets.md#the-map-asks-openstreetmap). Its
+  [usage policy](https://operations.osmfoundation.org/policies/vector/) asks for the same:
+  the name of the app, an attribution in sight, its cache headers honoured
+  (`tunnelMapTileFrom`), and no more than is looked at.
+- **What is asked for** is what is in view and the next place, from the start of the way
+  (`TunnelRoute.viewsAround`), so that it is there on arrival. On a long way that is
+  some of the scales it rushes through, not every one. A traveller who stands still asks
+  only for what is in view. In a long flick it is only what is
+  in view, which is far out, and not the places rushed past.
+- **Where a tile is missing**, those further out or closer up stand in. Without any there is
+  `WorldOutline`, Natural Earth's 1:50m coastlines and borders from
+  `assets/map/world_outline.lines`, which `tool/world_outline/build_world_outline.py`
+  writes. They are true to a few kilometres, so they fade out below 100 km: offline, a town
+  that was never seen is an empty ground with the dot on it. A tile that failed is asked for
+  again within a minute, also at rest.
+- **The way across the date line is the short one**: `TunnelStop.at` goes on past the edge
+  of the world, and the painter draws the turn of it that is in view.
 
 The ride, the year strip, the readout, the legend and the line of the day are not there.
 `TunnelReadout`, `TunnelActions` and `TunnelRide` stay for the year in space.

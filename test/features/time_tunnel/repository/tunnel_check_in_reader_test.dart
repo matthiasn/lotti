@@ -6,6 +6,7 @@ import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_data.dart';
 import 'package:lotti/classes/goal_window.dart';
@@ -82,6 +83,13 @@ AiResponseEntry _line(String id, String oneLiner, DateTime at) {
   );
   return entry.copyWith(data: entry.data.copyWith(oneLiner: oneLiner));
 }
+
+Geolocation _located(DateTime at, double latitude) => Geolocation(
+  createdAt: at,
+  latitude: latitude,
+  longitude: 30,
+  geohashString: '',
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -455,6 +463,59 @@ void main() {
       expect(only.checkIn.recording, isNull);
       expect(only.checkIn.canMark, isFalse);
     });
+  });
+
+  test('know where they were said, unless that was on another day', () async {
+    await save(_goal('goal'));
+    final spoken = penguinRecording('spoken', _day, 'It snowed.');
+    await save(
+      spoken.copyWith(geolocation: _located(_day, 1)),
+      under: 'goal',
+    );
+    // Said on the 16th about the 13th.
+    await save(
+      spoken.copyWith(
+        meta: spoken.meta.copyWith(id: 'later'),
+        data: spoken.data.copyWith(referencedDay: DateTime(2026, 12, 13)),
+        geolocation: _located(_day, 2),
+      ),
+      under: 'goal',
+    );
+    await save(_typed('nowhere', _day, 'Too much krill.'), under: 'goal');
+    await save(
+      penguinRecording('day', _day, 'A long day.').copyWith(
+        geolocation: _located(_day, 3),
+      ),
+      under: 'dayplan-2026-12-16',
+    );
+    // The recording says where a talk was, else the check-in itself.
+    final call = _met('call', 'pebble', _day, text: 'She is well.');
+    final visit = _met('visit', 'pebble', _day);
+    await save(
+      penguinRecording('memo', _day, 'We talked.').copyWith(
+        geolocation: _located(_day, 5),
+      ),
+      under: 'visit',
+    );
+
+    final all = await read(
+      withPeople: [
+        call.copyWith(geolocation: _located(_day, 4)),
+        visit.copyWith(geolocation: _located(_day, 6)),
+      ],
+      names: {'pebble': 'Pebble'},
+    );
+    expect(
+      {for (final it in all.values) it.id: it.place?.latitude},
+      {
+        'spoken': 1,
+        'later': null,
+        'nowhere': null,
+        'day': 3,
+        'call': 4,
+        'visit': 5,
+      },
+    );
   });
 
   test('reading asks for nothing to be written', () async {
