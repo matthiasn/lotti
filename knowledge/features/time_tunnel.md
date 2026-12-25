@@ -5,7 +5,7 @@ description: The journal back to its first entry as a scene to travel through. W
 resource: ../../lib/features/time_tunnel
 tags: [time-tunnel, timeline, visualization, custom-painter, memory-mark]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-25T16:31:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-25T20:50:00Z }
 stale_after: 2027-04-03
 sources:
   - id: builder
@@ -79,6 +79,18 @@ sources:
   - id: month-notes
     resource: ../../lib/features/time_tunnel/state/tunnel_month_notes.dart
     title: tunnelMonthNotesProvider — the notes on a month
+    last_modified: 2026-12-25
+  - id: biographer
+    resource: ../../lib/features/time_tunnel/service/month_biographer.dart
+    title: MonthBiographer — one turn of the conversation, and what it stores
+    last_modified: 2026-12-25
+  - id: month-facts
+    resource: ../../lib/features/time_tunnel/logic/month_facts.dart
+    title: monthFacts — what the biographer is told of a month, and what never
+    last_modified: 2026-12-25
+  - id: biographer-prompt
+    resource: ../../lib/features/time_tunnel/logic/month_biographer_prompt.dart
+    title: The biographer's instructions, tools and length limit
     last_modified: 2026-12-25
   - id: view
     resource: ../../lib/classes/tunnel_view.dart
@@ -457,6 +469,62 @@ stateDiagram-v2
 - **`TunnelTab` resets a route with a month to the root** when the tab is left: it is
   where one visit starts.
 
+## The chapter of a month
+
+After the events stands the chapter (`TunnelMonthChapterSection`,
+[ADR 0223](../../docs/adr/0223-a-biographer-helps-with-the-chapter-of-a-month.md)).
+Without one it offers to talk or to write. `MonthBiographerPane` is the conversation,
+over the shared `AgentChatView`. With 820 px it stands beside the page, which shows the
+chapter. Otherwise it covers the page, which stays mounted, and shows the chapter under
+the latest reply. Back closes it.
+
+<details>
+<summary>Mermaid source</summary>
+
+![The chapter of a month](diagrams/time_tunnel-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> None
+  None --> Asking: Talk about it
+  Asking --> Asking: an answer, up to three questions
+  Asking --> Draft: enough was said, or Write it now
+  None --> Draft: Write it yourself
+  Draft --> Draft: a change asked for or typed
+  Draft --> Confirmed: Confirm
+  Confirmed --> Draft: a change asked for or typed
+  Draft --> None: Delete
+  Confirmed --> None: Delete
+```
+
+</details>
+
+</details>
+
+- **The chapter is a document** of `tunnelMonthNotesId(month)`, made with
+  `createChapter` and found with `chapterOf`
+  ([Task documents](documents.md)). Its id is derived from the month, so two
+  devices make the same one. It is a draft while its shown version is not the one
+  in its latest closing.
+- **The conversation is an agent of its own**, `biographer_agent:2026-11`, kind
+  `biographer_agent`. It is never woken: `open` and `say` run one turn while the user
+  waits. The profile is the default one of Settings.
+- **`monthFacts` decides what is told.** It checks each entry, its category, the
+  people, the goal or person of a check-in and its recording against a strict
+  snapshot (`QueryAccessSnapshot` with `showPrivate: false`). It takes the 40
+  strongest memories, leaves out text that an agent wrote on an event, and has the
+  full words only for the first question (`withWords`).
+- **What was said sets the length.** `wordsMadeOf` counts the words of the user, their
+  notes on the month included, and gives the limit. A chapter more than a quarter
+  over it is asked for once more.
+- **Nothing is stored from a stale answer.** After the call the facts and notes
+  are read again; when they differ, or the chapter was changed by hand, the turn fails
+  as `changed`. The user's message stays, and `answer` runs the turn again. The id of
+  a reply comes from the message it answers, so it is stored once.
+
 # What each drawn thing reads
 
 | Drawn | Read from |
@@ -610,7 +678,7 @@ The ride ends on the oldest memory of the year it is in and rests there. The pag
 then fades to dark and jumps to the last day of that year, now in this one.
 *Today* goes to now the same way.
 
-![Travel](diagrams/time_tunnel-7.svg)
+![Travel](diagrams/time_tunnel-8.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -681,7 +749,7 @@ Behind the `enable_time_tunnel_flight` flag travel moves by memory instead of de
 page gives `TunnelMotionController.setWeeks` a `TunnelTrack`; without one, as in
 the year in space, everything above holds.
 
-![From memory to memory](diagrams/time_tunnel-8.svg)
+![From memory to memory](diagrams/time_tunnel-9.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -931,7 +999,7 @@ saved.
 
 # The memory mark
 
-![The memory mark](diagrams/time_tunnel-9.svg)
+![The memory mark](diagrams/time_tunnel-10.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -955,7 +1023,7 @@ carry one, so its card offers none. Unset is stored as an absent key, and *quiet
 1.1.145. A long press on a card, or its
 semantics action, sets *quiet* straight away with an undo in the toast.
 
-![The memory mark](diagrams/time_tunnel-10.svg)
+![The memory mark](diagrams/time_tunnel-11.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -993,7 +1061,7 @@ flowchart LR
 
 # The day in focus
 
-![The day in focus](diagrams/time_tunnel-11.svg)
+![The day in focus](diagrams/time_tunnel-12.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -1029,7 +1097,7 @@ graphics card with the companion riding along. It is a prototype with its own
 flag, `enable_year_in_space`, and its own Settings row.
 Neither needs the other, and the canvas tunnel does not know about it.
 
-![The year in space](diagrams/time_tunnel-12.svg)
+![The year in space](diagrams/time_tunnel-13.svg)
 
 <details>
 <summary>Mermaid source</summary>

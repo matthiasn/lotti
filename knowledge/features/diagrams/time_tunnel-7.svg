@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 484 584" width="484" height="584" role="img" aria-labelledby="time-tunnel-7-title time-tunnel-7-desc" data-source-hash="350be8b712d3d949">
-<title id="time-tunnel-7-title">Travel</title>
-<desc id="time-tunnel-7-desc">State machine covering Resting, Gliding, Riding, Fading.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 576" width="612" height="576" role="img" aria-labelledby="time-tunnel-7-title time-tunnel-7-desc" data-source-hash="e43399a8d247a8a3">
+<title id="time-tunnel-7-title">The chapter of a month</title>
+<desc id="time-tunnel-7-desc">State machine covering None, Asking, Draft, Confirmed.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,27 +83,29 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="484" height="584" rx="10"/>
-<path class="edge" d="M445,286 L445,326 Q445,334 437,334 L290,334 Q282,334 282,342 L282,354" marker-end="url(#ah)"/>
-<path class="edge" d="M238,354 L238,240 Q238,232 246,232 L339,232 Q347,232 347,224 L347,212" marker-end="url(#ah)"/>
-<path class="edge" d="M368,212 L368,238 Q368,246 360,246 L355,246 Q347,246 347,254 L347,298 Q347,306 339,306 L261,306 Q253,306 253,314 L253,354" marker-end="url(#ah)"/>
-<path class="edge" d="M389,212 L389,224 Q389,232 397,232 L404,232 Q412,232 412,240 L412,312 Q412,320 404,320 L276,320 Q268,320 268,328 L268,354" marker-end="url(#ah)"/>
-<path class="edge" d="M224,354 L224,314 Q224,306 216,306 L183,306 Q175,306 175,298 L175,64" marker-end="url(#ah)"/>
-<path class="edge" d="M155,64 L155,83.5 Q155,84 154.5,84 L154.5,84 Q154,84 154,84.5 L154,486 Q154,494 162,494 L209,494 Q217,494 217,502 L217,518" marker-end="url(#ah)"/>
-<path class="edge" d="M238,394 L238,518" marker-end="url(#ah)"/>
-<path class="edge" d="M259,518 L259,418.5 Q259,414 263.5,414 L263.5,414 Q268,414 268,409.5 L268,394" marker-end="url(#ah)"/>
-<path class="edge" d="M195,64 L195,76 Q195,84 203,84 L360,84 Q368,84 368,92 L368,172" marker-end="url(#ah)"/>
-<rect class="mask" x="196" y="266" width="36" height="20" rx="3"/><text class="label" x="214" y="279.2" text-anchor="middle">flick</text>
-<rect class="mask" x="253" y="266" width="88" height="20" rx="3"/><text class="label" x="297" y="279.2" text-anchor="middle">on a memory</text>
-<rect class="mask" x="362" y="266" width="44" height="20" rx="3"/><text class="label" x="384" y="279.2" text-anchor="middle">touch</text>
-<rect class="mask" x="182" y="182" width="120" height="20" rx="3"/><text class="label" x="242" y="195.2" text-anchor="middle">play, from here on</text>
-<rect class="mask" x="24" y="266" width="124" height="20" rx="3"/><text class="label" x="86" y="279.2" text-anchor="middle">rests on the oldest</text>
-<rect class="mask" x="184" y="446" width="48" height="20" rx="3"/><text class="label" x="208" y="459.2" text-anchor="middle">Today</text>
-<rect class="mask" x="266" y="438" width="132" height="36" rx="3"/><text class="label" x="332" y="451.2" text-anchor="middle">at now, or the year's</text><text class="label" x="332" y="467.2" text-anchor="middle">last day</text>
-<rect class="mask" x="375" y="108" width="84" height="20" rx="3"/><text class="label" x="417" y="121.2" text-anchor="middle">touch or key</text>
-<circle class="dot" cx="445" cy="278" r="7"/>
-<rect class="node" x="209" y="354" width="88" height="40" rx="6"/><text class="name" x="253" y="377.8" text-anchor="middle">Resting</text>
-<rect class="node" x="326" y="172" width="84" height="40" rx="6"/><text class="name" x="368" y="195.8" text-anchor="middle">Gliding</text>
-<rect class="node" x="135" y="24" width="80" height="40" rx="6"/><text class="name" x="175" y="47.8" text-anchor="middle">Riding</text>
-<rect class="node" x="196" y="518" width="84" height="40" rx="6"/><text class="name" x="238" y="541.8" text-anchor="middle">Fading</text>
+<rect class="bg" x="0" y="0" width="612" height="576" rx="10"/>
+<path class="edge" d="M523,128 L523,172" marker-end="url(#ah)"/>
+<path class="edge" d="M495,212 L495,304 Q495,312 487,312 L344,312 Q336,312 336,320 L336,336" marker-end="url(#ah)"/>
+<path class="edge" d="M294,349.3 L282.7,349.3 Q276,349.3 276,356 L276,356 Q276,362.7 282.7,362.7 L294,362.7" marker-end="url(#ah)"/>
+<path class="edge" d="M336,376 L336,510" marker-end="url(#ah)"/>
+<path class="edge" d="M512,212 L512,230 Q512,232 514,232 L514,232 Q516,232 516,234 L516,468 Q516,476 508,476 L357,476 Q349,476 349,484 L349,510" marker-end="url(#ah)"/>
+<path class="edge" d="M296,523.3 L284.7,523.3 Q278,523.3 278,530 L278,530 Q278,536.7 284.7,536.7 L296,536.7" marker-end="url(#ah)"/>
+<path class="edge" d="M309,510 L309,498 Q309,490 301,490 L98,490 Q90,490 90,482 L90,64" marker-end="url(#ah)"/>
+<path class="edge" d="M117,64 L117,78 Q117,84 111,84 L111,84 Q105,84 105,90 L105,468 Q105,476 113,476 L315,476 Q323,476 323,484 L323,510" marker-end="url(#ah)"/>
+<path class="edge" d="M363,510 L363,498 Q363,490 371,490 L523,490 Q531,490 531,482 L531,233 Q531,232 530,232 L530,232 Q529,232 529,231 L529,212" marker-end="url(#ah)"/>
+<path class="edge" d="M144,64 L144,76 Q144,84 152,84 L482,84 Q490,84 490,92 L490,142.5 Q490,148 495.5,148 L495.5,148 Q501,148 501,153.5 L501,172" marker-end="url(#ah)"/>
+<rect class="mask" x="401" y="264" width="88" height="20" rx="3"/><text class="label" x="445" y="277.2" text-anchor="middle">Talk about it</text>
+<rect class="mask" x="126" y="338" width="144" height="36" rx="3"/><text class="label" x="198" y="351.2" text-anchor="middle">an answer, up to three</text><text class="label" x="198" y="367.2" text-anchor="middle">questions</text>
+<rect class="mask" x="202" y="420" width="128" height="36" rx="3"/><text class="label" x="266" y="433.2" text-anchor="middle">enough was said, or</text><text class="label" x="266" y="449.2" text-anchor="middle">Write it now</text>
+<rect class="mask" x="402" y="346" width="108" height="20" rx="3"/><text class="label" x="456" y="359.2" text-anchor="middle">Write it yourself</text>
+<rect class="mask" x="132" y="512" width="140" height="36" rx="3"/><text class="label" x="202" y="525.2" text-anchor="middle">a change asked for or</text><text class="label" x="202" y="541.2" text-anchor="middle">typed</text>
+<rect class="mask" x="24" y="264" width="60" height="20" rx="3"/><text class="label" x="54" y="277.2" text-anchor="middle">Confirm</text>
+<rect class="mask" x="112" y="256" width="140" height="36" rx="3"/><text class="label" x="182" y="269.2" text-anchor="middle">a change asked for or</text><text class="label" x="182" y="285.2" text-anchor="middle">typed</text>
+<rect class="mask" x="538" y="346" width="48" height="20" rx="3"/><text class="label" x="562" y="359.2" text-anchor="middle">Delete</text>
+<rect class="mask" x="436" y="108" width="48" height="20" rx="3"/><text class="label" x="460" y="121.2" text-anchor="middle">Delete</text>
+<circle class="dot" cx="523" cy="120" r="7"/>
+<rect class="node" x="478" y="172" width="68" height="40" rx="6"/><text class="name" x="512" y="195.8" text-anchor="middle">None</text>
+<rect class="node" x="294" y="336" width="84" height="40" rx="6"/><text class="name" x="336" y="359.8" text-anchor="middle">Asking</text>
+<rect class="node" x="296" y="510" width="80" height="40" rx="6"/><text class="name" x="336" y="533.8" text-anchor="middle">Draft</text>
+<rect class="node" x="63" y="24" width="108" height="40" rx="6"/><text class="name" x="117" y="47.8" text-anchor="middle">Confirmed</text>
 </svg>

@@ -292,6 +292,7 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
                   child: MonthBiographerPane(
                     key: ValueKey(month),
                     month: book[month],
+                    isBeside: isBeside,
                     onClose: close,
                   ),
                 ),

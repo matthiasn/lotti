@@ -5,7 +5,7 @@ description: The persisted agent runtime — agent kinds, their startup wiring, 
 resource: ../../../lib/features/agents
 tags: [agents, runtime, wake, ai]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T00:24:14Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-25T20:50:00Z }
 stale_after: 2027-03-13
 sources:
   - id: agents-src
@@ -66,6 +66,7 @@ verifiable saved quotations, gated by the source's current privacy metadata.
 | `goal_agent` | goal spec head (no single slot) | `GoalAgentWorkflow` | deterministic cadence, signal subscriptions, escalation wakes |
 | `relationship_agent` | relationship context | `RelationshipAgentWorkflow` | conversation and relationship activity |
 | `category_agent` | deterministic category ID | query conversation only | explicit user question; no wake subscription |
+| `biographer_agent` | deterministic id per month (`biographer_agent:2026-11`) | `MonthBiographer`, called directly ([Time tunnel](../time_tunnel.md#the-chapter-of-a-month)) | the user opens the conversation or writes in it; never woken |
 | `front_agent` | the fixed id `front_agent`, one per user | `FrontAgentWorkflow` | a durable user turn (`front-chat-message:<id>` token) only; any other token is a no-op |
 
 The day agent is the single long-lived Daily OS planner (ADR 0022). Its workflow

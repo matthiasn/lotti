@@ -5,7 +5,7 @@ description: Markdown documents a task holds, written and revised by its agent w
 resource: ../../lib/features/documents
 tags: [documents, tasks, agents, markdown, versions, review]
 status: draft
-generated: { by: claude-code/fable-5.2, at: 2026-12-24T03:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-25T20:50:00Z }
 stale_after: 2027-04-03
 sources:
   - id: skill-sheet
@@ -229,7 +229,8 @@ the document's text at once, with no confirmation: every earlier version is
 kept, and going back is one action. The user can also edit by hand, and
 copies the markdown out.
 
-An event holds a document too, its [report](events.md#the-report). It is the
+A month holds a document too, its
+[chapter](time_tunnel.md#the-chapter-of-a-month), and so does an event, its [report](events.md#the-report). It is the
 same entity behind the same repository; what is said below of a task's agent,
 its chat and the writing skills does not reach it.
 
@@ -333,7 +334,8 @@ recorded as such.
 - **`describe`** records a version's one-liner and summary on the document
   row, through `writeOnStored`, only while the document still shows that
   version. **`taskIdOf`** names the live task that links to a document.
-- **`createReport`** gives an event its one report. The id comes from the event's,
+- **`createReport`** gives an event its one report, and **`createChapter`** a month its
+  one chapter. The id comes from the event's or the month's,
   so two devices that write it make the same one; after a deletion the next id in
   the row is taken, on every device alike.
 - **`close`** adds a closing for the version the report shows. It is

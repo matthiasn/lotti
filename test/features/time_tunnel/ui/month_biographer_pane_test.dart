@@ -50,11 +50,16 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     List<AgentChatMessage> chat = const [],
+    bool isBeside = false,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         Scaffold(
-          body: MonthBiographerPane(month: month, onClose: () => closed++),
+          body: MonthBiographerPane(
+            month: month,
+            isBeside: isBeside,
+            onClose: () => closed++,
+          ),
         ),
         overrides: biographerOverrides(
           biographer: biographer,
@@ -75,8 +80,13 @@ void main() {
     await pump(tester);
     verify(() => biographer.open(month, words)).called(1);
     expect(find.text('Your chapter on November 2026'), findsOneWidget);
-    await tester.tap(find.byTooltip('Close'));
+    // It covers the page, whose own X is right above it.
+    await tester.tap(find.byTooltip('Back'));
     expect(closed, 1);
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester, isBeside: true);
+    await tester.tap(find.byTooltip('Close'));
+    expect(closed, 2);
   });
 
   testWidgets('sends what is typed or tapped', (tester) async {
@@ -125,6 +135,19 @@ void main() {
     verify(
       () => documents.close(documentId: 'chapter', versionId: 'version-2'),
     ).called(1);
+  });
+
+  testWidgets('leaves the chapter to the page beside it', (tester) async {
+    chapter = penguinChapter('Eleven seals.');
+    await pump(
+      tester,
+      isBeside: true,
+      chat: [
+        biographerTurn('one', 'Here.', chapters: ['chapter']),
+      ],
+    );
+    expect(find.text('Here.'), findsOneWidget);
+    expect(find.byType(MonthChapterView), findsNothing);
   });
 
   testWidgets('asks what should be different in a chapter written by hand', (

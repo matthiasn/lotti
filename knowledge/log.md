@@ -7,6 +7,9 @@
 * **Update**: [Events](features/events.md) — a report is made of what the user says
   about the event, about as long as that, and changed by what they say of it; nothing
   else that was recorded goes in, and no photo (ADR 0221).
+* **Update**: [Time tunnel](features/time_tunnel.md) — a biographer asks about a month
+  and makes a short chapter of what the user says; it counts once they confirm it
+  (ADR 0223).
 
 ## 2026-12-24
 * **Update**: [Time tunnel](features/time_tunnel.md) — behind a flag, travel goes from

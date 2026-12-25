@@ -24,9 +24,18 @@ import 'package:material_ui/material_ui.dart';
 /// app's own chat. Opening it is what lets the biographer begin. The chapter
 /// stands under the reply that wrote it, to be confirmed there.
 class MonthBiographerPane extends ConsumerStatefulWidget {
-  const new({required this.month, required this.onClose, super.key});
+  const new({
+    required this.month,
+    required this.isBeside,
+    required this.onClose,
+    super.key,
+  });
 
   final TunnelMonth month;
+
+  /// Whether the page of the month stands beside this and shows the chapter.
+  /// Otherwise this covers the page, and shows the chapter itself.
+  final bool isBeside;
   final VoidCallback onClose;
 
   @override
@@ -77,16 +86,28 @@ class _MonthBiographerPaneState extends ConsumerState<MonthBiographerPane> {
         .lastWhereOrNull((it) => it.role == AgentChatRole.agent)
         ?.id;
     final failure = composer.failure;
+    final locale = MaterialLocalizations.of(context);
+    final close = IconButton(
+      key: const ValueKey('monthBiographerClose'),
+      tooltip: widget.isBeside
+          ? locale.closeButtonTooltip
+          : locale.backButtonTooltip,
+      icon: Icon(widget.isBeside ? LottiIcons.close : LottiIcons.chevronLeft),
+      onPressed: widget.onClose,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: EdgeInsetsDirectional.only(
-            start: tokens.spacing.step5,
-            end: tokens.spacing.step2,
+            start: widget.isBeside
+                ? tokens.spacing.step5
+                : tokens.spacing.step2,
+            end: widget.isBeside ? tokens.spacing.step2 : tokens.spacing.step5,
           ),
           child: Row(
             children: [
+              if (!widget.isBeside) close,
               Expanded(
                 child: Semantics(
                   header: true,
@@ -100,12 +121,7 @@ class _MonthBiographerPaneState extends ConsumerState<MonthBiographerPane> {
                   ),
                 ),
               ),
-              IconButton(
-                key: const ValueKey('monthBiographerClose'),
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                icon: const Icon(LottiIcons.close),
-                onPressed: widget.onClose,
-              ),
+              if (widget.isBeside) close,
             ],
           ),
         ),
@@ -155,7 +171,8 @@ class _MonthBiographerPaneState extends ConsumerState<MonthBiographerPane> {
                           !composer.isSending && message.id == latestReplyId,
                       // Only once, with the text as it reads now.
                       proposal: (id) =>
-                          message.id == latestReplyId &&
+                          !widget.isBeside &&
+                              message.id == latestReplyId &&
                               chapter?.document.id == id
                           ? DesignSystemSectionCard(
                               child: MonthChapterView(
