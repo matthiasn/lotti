@@ -117,3 +117,7 @@ const kActionBarRecordingRowMaxWidth = 360.0;
 /// whole form is on screen without scrolling. Like [kAgentChatSheetWidth], a
 /// reviewed layout width rather than a token — a panel is not a component.
 const kHabitEditorPanelWidth = 800.0;
+
+/// The narrowest pane that shows the map of a day beside its entries instead of over
+/// them: a list a phone wide, and a map as wide as two thirds of it.
+const kDayMapBesideMinWidth = 640.0;

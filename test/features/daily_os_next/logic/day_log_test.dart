@@ -1,0 +1,131 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/entry_link.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/daily_os_next/logic/day_log.dart';
+
+import '../../../helpers/entity_factories.dart';
+import '../../../helpers/fallbacks.dart';
+import '../../../helpers/real_journal_persistence.dart';
+import '../day_log_fixtures.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(registerAllFallbackValues);
+
+  group('loadDayLog', () {
+    final bench = RealJournalPersistence();
+    setUp(bench.setUp);
+    tearDown(bench.tearDown);
+
+    Future<void> save(JournalEntity entity) =>
+        bench.journalDb.updateJournalEntity(entity);
+
+    Future<List<DayLogEntry>> load({bool showPrivate = false}) =>
+        loadDayLog(bench.journalDb, logDay, showPrivate: showPrivate);
+
+    test('has the four kinds of the day in the order they happened', () async {
+      for (final entity in [
+        logNote('late', logAt(23, 59), 'Good night'),
+        logPhoto('photo', logAt(9)),
+        logAudio('audio', logAt(12)),
+        logTime('time', logAt(9), minutes: 30),
+        logNote('early', logAt(0), 'Up early'),
+        logNote('before', logAt(-1, 59), 'The day before'),
+        logNote('after', logAt(24), 'The day after'),
+        // Opened, and nothing written.
+        logNote('empty', logAt(10), ' '),
+        logTime('gone', logAt(11), minutes: 5, deleted: true),
+      ]) {
+        await save(entity);
+      }
+      expect(
+        [for (final it in await load()) (it.id, it.kind)],
+        const [
+          ('early', DayLogKind.note),
+          // As the time began first of the two.
+          ('time', DayLogKind.time),
+          ('photo', DayLogKind.photo),
+          ('audio', DayLogKind.recording),
+          ('late', DayLogKind.note),
+        ],
+      );
+    });
+
+    test('has private entries only while they are shown', () async {
+      await save(logAudio('secret', logAt(9), isPrivate: true));
+      expect(await load(), isEmpty);
+      expect((await load(showPrivate: true)).single.id, 'secret');
+    });
+
+    test(
+      'names the task an entry is on, which can give it a category',
+      () async {
+        await save(logAudio('audio', logAt(9)));
+        await save(
+          JournalEntity.task(
+            meta: logMeta('menu', logAt(8), category: 'kitchen'),
+            data: TestTaskFactory.create(
+              id: 'menu',
+              title: 'Plan the menu',
+            ).data,
+          ),
+        );
+        await bench.journalDb.upsertEntryLink(
+          EntryLink.basic(
+            id: 'link',
+            fromId: 'menu',
+            toId: 'audio',
+            createdAt: logDay,
+            updatedAt: logDay,
+            vectorClock: null,
+          ),
+        );
+        final entry = (await load()).single;
+        expect(entry.task?.data.title, 'Plan the menu');
+        expect(entry.categoryId, 'kitchen');
+      },
+    );
+  });
+
+  test('a place is only one that was saved and can be on a map', () {
+    expect(DayLogEntry(logAudio('a', logAt(9))).place, isNull);
+    expect(
+      DayLogEntry(logAudio('a', logAt(9), place: (0, 0))).place,
+      isNull,
+      reason: 'what a source without a fix reports',
+    );
+    expect(
+      DayLogEntry(logAudio('a', logAt(9), place: brandenburgGate)).place,
+      isNotNull,
+    );
+  });
+
+  test('the day has a morning, an afternoon and an evening', () {
+    DayPart part(int hour) => DayLogEntry(logPhoto('p', logAt(hour))).part;
+    expect([part(0), part(11)], everyElement(DayPart.morning));
+    expect([part(12), part(17)], everyElement(DayPart.afternoon));
+    expect([part(18), part(23)], everyElement(DayPart.evening));
+  });
+
+  test('tracked time runs along what was recorded during it', () {
+    final during = trackedDuring([
+      DayLogEntry(logAudio('before', logAt(8))),
+      DayLogEntry(logTime('long', logAt(9), minutes: 120)),
+      DayLogEntry(logAudio('in-long', logAt(9))),
+      DayLogEntry(logTime('short', logAt(10), minutes: 10)),
+      DayLogEntry(logPhoto('in-both', logAt(10, 5))),
+      DayLogEntry(logPhoto('in-long-again', logAt(10, 10))),
+      DayLogEntry(logPhoto('after', logAt(11))),
+    ]);
+    expect(
+      {for (final MapEntry(:key, :value) in during.entries) key: value.id},
+      {
+        'long': 'long',
+        'in-long': 'long',
+        'short': 'short',
+        'in-both': 'short',
+        'in-long-again': 'long',
+      },
+    );
+  });
+}

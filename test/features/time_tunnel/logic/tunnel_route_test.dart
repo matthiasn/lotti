@@ -59,14 +59,14 @@ TunnelRoute? _trails(List<List<_Spot>> trails, {double aspect = 1}) {
 Offset _pointOf(_Spot spot) => worldPoint(spot.$1, spot.$2);
 
 /// Whether a map of this [aspect] has [at] on it at [view].
-bool _shows(TunnelMapView view, Offset at, {double aspect = 1}) =>
+bool _shows(MapView view, Offset at, {double aspect = 1}) =>
     Rect.fromCenter(
       center: view.centre,
       width: view.span * math.max(1, aspect),
       height: view.span * math.max(1, 1 / aspect),
     ).contains(at);
 
-double _kilometres(_Spot spot, TunnelMapView view) =>
+double _kilometres(_Spot spot, MapView view) =>
     view.span * 40075 * _cosine(spot.$1);
 
 double _cosine(double latitude) {

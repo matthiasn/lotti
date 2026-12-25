@@ -60,15 +60,17 @@ class DayActivityView extends ConsumerWidget {
       skipError: true,
       data: (entries) {
         if (entries.isEmpty && actualBlocks.isEmpty) {
-          final header = this.header;
-          return header == null
-              ? const _ActivityEmptyState()
-              : Column(
-                  children: [
-                    header,
-                    const Expanded(child: _ActivityEmptyState()),
-                  ],
-                );
+          return Column(
+            children: [
+              ?header,
+              Expanded(
+                child: DayEmptyState(
+                  icon: LottiIcons.viewRows,
+                  label: context.messages.dailyOsNextActivityEmpty,
+                ),
+              ),
+            ],
+          );
         }
         // What can be used now leads what is still waiting.
         final open = [
@@ -156,7 +158,7 @@ class DayActivityView extends ConsumerWidget {
           ),
         );
       },
-      error: (_, _) => _ActivityErrorState(
+      error: (_, _) => DayLoadFailedState(
         onRetry: () => ref.invalidate(dayActivityProvider(date)),
       ),
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -197,8 +199,9 @@ class DayActivityView extends ConsumerWidget {
   }
 }
 
-class _ActivityErrorState extends StatelessWidget {
-  const new({required this.onRetry});
+/// A tab of the day whose entries could not be read.
+class DayLoadFailedState extends StatelessWidget {
+  const new({required this.onRetry, super.key});
 
   final VoidCallback onRetry;
 
@@ -230,8 +233,12 @@ class _ActivityErrorState extends StatelessWidget {
   }
 }
 
-class _ActivityEmptyState extends StatelessWidget {
-  const new();
+/// A tab of the day with nothing on it, under the glyph it has on the view toggle.
+class DayEmptyState extends StatelessWidget {
+  const new({required this.icon, required this.label, super.key});
+
+  final IconData icon;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -242,14 +249,13 @@ class _ActivityEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Activity's own glyph on the view toggle.
             Icon(
-              LottiIcons.viewRows,
+              icon,
               color: tokens.colors.text.lowEmphasis,
             ),
             SizedBox(height: tokens.spacing.step3),
             Text(
-              context.messages.dailyOsNextActivityEmpty,
+              label,
               textAlign: TextAlign.center,
               style: tokens.typography.styles.body.bodyMedium.copyWith(
                 color: tokens.colors.text.lowEmphasis,

@@ -5665,6 +5665,25 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get dailyOsNextMapAfternoon => 'Odpoledne';
+
+  @override
+  String get dailyOsNextMapEmpty => 'Tento den nebylo nic zaznamenáno.';
+
+  @override
+  String get dailyOsNextMapEvening => 'Večer';
+
+  @override
+  String get dailyOsNextMapMorning => 'Dopoledne';
+
+  @override
+  String get dailyOsNextMapNoPosition =>
+      'Poloha není uložená, mapa proto zůstává, kde byla';
+
+  @override
+  String get dailyOsNextMapWholeDay => 'Celý den';
+
+  @override
   String get dailyOsNextPlanViewActivity => 'Aktivita';
 
   @override
@@ -5672,6 +5691,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dailyOsNextPlanViewDay => 'Den';
+
+  @override
+  String get dailyOsNextPlanViewMap => 'Mapa';
 
   @override
   String get dailyOsNextRefineAccept => 'Přijmout';

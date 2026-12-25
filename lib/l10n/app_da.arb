@@ -2557,9 +2557,16 @@
       }
     }
   },
+  "dailyOsNextMapAfternoon": "Eftermiddag",
+  "dailyOsNextMapEmpty": "Der blev ikke optaget noget denne dag.",
+  "dailyOsNextMapEvening": "Aften",
+  "dailyOsNextMapMorning": "Formiddag",
+  "dailyOsNextMapNoPosition": "Ingen position gemt, så kortet bliver, hvor det var",
+  "dailyOsNextMapWholeDay": "Hele dagen",
   "dailyOsNextPlanViewActivity": "Aktivitet",
   "dailyOsNextPlanViewAgenda": "Dagsorden",
   "dailyOsNextPlanViewDay": "Dag",
+  "dailyOsNextPlanViewMap": "Kort",
   "dailyOsNextRefineAccept": "Accepter",
   "dailyOsNextRefineDiffAdded": "Tilføjet",
   "dailyOsNextRefineDiffDropped": "Fjernet",

@@ -2327,9 +2327,16 @@
       }
     }
   },
+  "dailyOsNextMapAfternoon": "După-amiază",
+  "dailyOsNextMapEmpty": "Nu s-a înregistrat nimic în această zi.",
+  "dailyOsNextMapEvening": "Seară",
+  "dailyOsNextMapMorning": "Dimineață",
+  "dailyOsNextMapNoPosition": "Nicio poziție salvată, așa că harta rămâne unde era",
+  "dailyOsNextMapWholeDay": "Toată ziua",
   "dailyOsNextPlanViewActivity": "Activitate",
   "dailyOsNextPlanViewAgenda": "Agenda",
   "dailyOsNextPlanViewDay": "Ziua",
+  "dailyOsNextPlanViewMap": "Hartă",
   "dailyOsNextRefineAccept": "Acceptă",
   "dailyOsNextRefineDiffAdded": "Adăugat",
   "dailyOsNextRefineDiffDropped": "Eliminat",

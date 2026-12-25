@@ -15,25 +15,13 @@ typedef DayTrackedEntry = ({
 });
 
 /// The time entries of [day], over midnight cut to it.
-///
-/// An entry on several tasks goes to the one that gives it its category: the
-/// newest that has any, as in the query of the rows.
 Future<List<DayTrackedEntry>> loadDayTracked(JournalDb db, DateTime day) async {
   final end = nextLocalMidnight(day);
   final rows = await db.insightsTimeRows(start: day, end: end);
   if (rows.isEmpty) return const [];
-  final (:links, :tasks) = await linkedTasksOf(db, {
+  final taskByEntry = await taskOfEach(db, {
     for (final row in rows) row.entryId,
   });
-  final taskByEntry = <String, Task>{};
-  for (final link in links) {
-    final task = tasks[link.fromId];
-    if (task == null) continue;
-    final current = taskByEntry[link.toId];
-    if (current == null || _comesFirst(task, current)) {
-      taskByEntry[link.toId] = task;
-    }
-  }
   return [
     for (final row in rows)
       (
@@ -46,6 +34,22 @@ Future<List<DayTrackedEntry>> loadDayTracked(JournalDb db, DateTime day) async {
         task: taskByEntry[row.entryId],
       ),
   ];
+}
+
+/// The task each of the entries is on. One on several goes to the one that gives it
+/// its category: the newest that has any, as in the query of the time rows.
+Future<Map<String, Task>> taskOfEach(JournalDb db, Set<String> entryIds) async {
+  final (:links, :tasks) = await linkedTasksOf(db, entryIds);
+  final taskByEntry = <String, Task>{};
+  for (final link in links) {
+    final task = tasks[link.fromId];
+    if (task == null) continue;
+    final current = taskByEntry[link.toId];
+    if (current == null || _comesFirst(task, current)) {
+      taskByEntry[link.toId] = task;
+    }
+  }
+  return taskByEntry;
 }
 
 bool _comesFirst(Task a, Task b) {

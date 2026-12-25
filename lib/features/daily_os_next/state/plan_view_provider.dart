@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/plan_view_toggle.dart';
 
-/// The projection (Agenda / Day / Activity) the user last picked on the
+/// The projection (Agenda / Day / Activity / Map) the user last picked on the
 /// Daily OS surface.
 ///
 /// Lives outside the day page's `State` because the route-level root re-keys

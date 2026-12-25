@@ -5674,6 +5674,25 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get dailyOsNextMapAfternoon => 'După-amiază';
+
+  @override
+  String get dailyOsNextMapEmpty => 'Nu s-a înregistrat nimic în această zi.';
+
+  @override
+  String get dailyOsNextMapEvening => 'Seară';
+
+  @override
+  String get dailyOsNextMapMorning => 'Dimineață';
+
+  @override
+  String get dailyOsNextMapNoPosition =>
+      'Nicio poziție salvată, așa că harta rămâne unde era';
+
+  @override
+  String get dailyOsNextMapWholeDay => 'Toată ziua';
+
+  @override
   String get dailyOsNextPlanViewActivity => 'Activitate';
 
   @override
@@ -5681,6 +5700,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dailyOsNextPlanViewDay => 'Ziua';
+
+  @override
+  String get dailyOsNextPlanViewMap => 'Hartă';
 
   @override
   String get dailyOsNextRefineAccept => 'Acceptă';

@@ -20,6 +20,28 @@ void main() {
     expect(worldPoint(-90, 0).dy, closeTo(1, 1e-6));
   });
 
+  test('places are where they are, near ones as one, the short way around', () {
+    final [gate, besideIt, tokyo, hawaii, alone] = placesOnMap([
+      (latitude: 52.5163, longitude: 13.3777),
+      (latitude: 52.51632, longitude: 13.37768),
+      (latitude: 35.68, longitude: 139.69),
+      (latitude: 21.31, longitude: -157.86),
+      (latitude: 21.32, longitude: -157.86),
+    ]);
+    expect(gate, worldPoint(52.5163, 13.3777));
+    expect(besideIt, gate);
+    // Eastward over the date line, not back across the whole world.
+    expect(hawaii.dx, closeTo(worldPoint(0, -157.86).dx + 1, 1e-9));
+    expect(hawaii.dx, greaterThan(tokyo.dx));
+    expect(alone, isNot(hawaii));
+    expect(placesOnMap(const []), isEmpty);
+  });
+
+  test('the world is smaller around toward the poles', () {
+    expect(kilometresAround(worldPoint(0, 0)), closeTo(40075, 1));
+    expect(kilometresAround(worldPoint(60, 0)), closeTo(40075 / 2, 1));
+  });
+
   test('land is closed and borders are lines, in the order of the file', () {
     final numbers = [
       1, 3, 0, 0, 65535, 0, 0, 65535, // one triangle of land

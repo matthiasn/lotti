@@ -20,7 +20,7 @@ Finder _visibleLabel(String label) => find.text(label).last;
 
 void main() {
   group('PlanViewToggle', () {
-    testWidgets('renders Agenda, Day, and Activity labels', (tester) async {
+    testWidgets('renders Agenda, Day, Activity and Map labels', (tester) async {
       await tester.pumpWidget(
         _wrap(
           PlanViewToggle(
@@ -37,6 +37,7 @@ void main() {
         _visibleLabel(messages.dailyOsNextPlanViewActivity),
         findsOneWidget,
       );
+      expect(_visibleLabel(messages.dailyOsNextPlanViewMap), findsOneWidget);
     });
 
     testWidgets('a narrow pane shows glyphs that name their view: the '
@@ -63,10 +64,31 @@ void main() {
         PlanView.agenda: LottiIcons.list,
         PlanView.day: LottiIcons.timeline,
         PlanView.activity: LottiIcons.viewRows,
+        PlanView.map: LottiIcons.map,
       });
       for (final segment in toggle.segments) {
         expect(segment.activeIcon, segment.icon, reason: '${segment.value}');
       }
+    });
+
+    testWidgets('words a little too wide for a phone get smaller', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          Center(
+            child: SizedBox(
+              width: 343,
+              child: PlanViewToggle(selected: PlanView.map, onChanged: (_) {}),
+            ),
+          ),
+        ),
+      );
+      // The test font is wider than the app's.
+      final toggle = find.byType(DsSegmentedToggle<PlanView>);
+      expect(tester.getSize(toggle).width, greaterThan(343));
+      expect(tester.getRect(toggle).width, closeTo(343, 0.01));
+      expect(find.byType(Icon), findsNothing);
     });
 
     testWidgets('width is selection-invariant (header placement relies '

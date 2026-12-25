@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/daily_os_next/logic/day_log.dart';
+import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
@@ -17,10 +19,10 @@ import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
-import 'package:lotti/features/time_tunnel/ui/tunnel_map_tiles.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/utils/consts.dart';
+import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -121,6 +123,7 @@ class FlightBench {
     this.placeOf,
     this.placesOf,
     this.loadTile,
+    List<DayLogEntry> dayLog = const [],
     this.insets = EdgeInsets.zero,
     this.locale,
     this.showsFilter = true,
@@ -241,10 +244,12 @@ class FlightBench {
         configFlagProvider(
           enableTimeTunnelFlightFlag,
         ).overrideWith((_) => Stream.value(isFlight)),
-        tunnelMapTilesProvider.overrideWith((ref) {
-          final tiles = TunnelMapTiles(
+        dayLogProvider.overrideWith((ref, _) => dayLog),
+        mapTilesProvider.overrideWith((ref, brightness) {
+          final tiles = MapTiles(
             loadTile ?? (_) => throw const SocketException('offline'),
             MockDomainLogger(),
+            MapColors.of(brightness),
           );
           ref.onDispose(tiles.dispose);
           return tiles;

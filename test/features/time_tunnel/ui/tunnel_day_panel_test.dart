@@ -1,7 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/daily_os_next/logic/day_log.dart';
+import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_map.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
@@ -13,9 +17,12 @@ import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dar
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_day_panel.dart';
+import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/test_app.dart';
+import '../../../mocks/mocks.dart';
+import '../../daily_os_next/day_log_fixtures.dart';
 import '../test_utils.dart';
 
 const _blue = Color(0xFF7FA8FF);
@@ -115,6 +122,7 @@ void main() {
     TunnelYear? year,
     List<TunnelDayEntry> entries = const [],
     ValueNotifier<Future<Map<String, String>>>? notes,
+    List<DayLogEntry> log = const [],
     double width = 358,
   }) async {
     scene = TunnelScene(year ?? busy, freeMomentColor: _blue);
@@ -153,6 +161,15 @@ void main() {
           tunnelDayEntriesProvider.overrideWith(
             (ref, of) async => of == day ? entries : const [],
           ),
+          dayLogProvider.overrideWith((ref, of) => of == day ? log : const []),
+          mapTilesProvider.overrideWith((ref, _) {
+            final tiles = MapTiles(
+              (_) => throw const SocketException('offline'),
+              MockDomainLogger(),
+            );
+            ref.onDispose(tiles.dispose);
+            return tiles;
+          }),
           dayTaskNotesProvider.overrideWith((ref, day) async {
             notes?.addListener(ref.invalidateSelf);
             ref.onDispose(() => notes?.removeListener(ref.invalidateSelf));
@@ -441,6 +458,40 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('timeTunnelDayLess')));
       expect(asked, [TunnelDayDetail.summary]);
     });
+
+    for (final (name, place) in [
+      ('has a map of where the day was', brandenburgGate),
+      ('needs no map for a day without a place', null),
+    ]) {
+      testWidgets('as a sheet $name', (tester) async {
+        await pump(
+          tester,
+          TunnelDayDetail.line,
+          log: [
+            DayLogEntry(logAudio('song', logAt(9), place: place)),
+            DayLogEntry(logAudio('nowhere', logAt(10))),
+          ],
+        );
+        expect(find.byType(DayMap), findsNothing);
+        showTunnelDay(
+          tester.element(find.byType(TunnelDayPanel)),
+          scene: scene,
+          day: day,
+          onOpenMoment: (_) {},
+          goTo: (_) => null,
+        ).ignore();
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(DayMap),
+          place == null ? findsNothing : findsOneWidget,
+        );
+        if (place == null) return;
+        final map = tester.widget<DayMap>(find.byType(DayMap));
+        // All of the day, as there is no list for it to follow.
+        expect(map.focus.value, isNull);
+        expect(dayMapStops(map.entries).single.id, 'song');
+      });
+    }
 
     testWidgets('as a sheet has all of it too, and closes before it leads '
         'anywhere', (tester) async {

@@ -5653,13 +5653,36 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get dailyOsNextMapAfternoon => 'Pomeriggio';
+
+  @override
+  String get dailyOsNextMapEmpty =>
+      'In questo giorno non è stato registrato nulla.';
+
+  @override
+  String get dailyOsNextMapEvening => 'Sera';
+
+  @override
+  String get dailyOsNextMapMorning => 'Mattina';
+
+  @override
+  String get dailyOsNextMapNoPosition =>
+      'Nessuna posizione salvata, quindi la mappa resta dov’era';
+
+  @override
+  String get dailyOsNextMapWholeDay => 'Tutto il giorno';
+
+  @override
   String get dailyOsNextPlanViewActivity => 'Attività';
 
   @override
-  String get dailyOsNextPlanViewAgenda => 'Ordine del giorno';
+  String get dailyOsNextPlanViewAgenda => 'Agenda';
 
   @override
   String get dailyOsNextPlanViewDay => 'Giorno';
+
+  @override
+  String get dailyOsNextPlanViewMap => 'Mappa';
 
   @override
   String get dailyOsNextRefineAccept => 'Accettare';

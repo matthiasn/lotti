@@ -11,12 +11,12 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_track.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_flight_view.dart';
-import 'package:lotti/features/time_tunnel/ui/tunnel_map_tiles.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_mini_map.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_rail.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_rest_view.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_switch.dart';
 import 'package:lotti/map/world_outline.dart';
+import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
@@ -154,7 +154,7 @@ void main() {
         }
       }
       expect(tester.takeException(), isNull);
-      expect(painter(tester).outline, isNotNull);
+      expect(painter(tester).ground.outline, isNotNull);
       expect(
         find.descendant(
           of: map,
@@ -243,8 +243,8 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
-              tunnelMapTilesProvider.overrideWith((ref) {
-                final tiles = TunnelMapTiles((url) async {
+              mapTilesProvider.overrideWith((ref, _) {
+                final tiles = MapTiles((url) async {
                   asked.add(url);
                   if (answer != null && !answer()) {
                     throw const SocketException('offline');
@@ -370,16 +370,14 @@ void main() {
       placeOf: placeOf,
     ).pump(tester);
     final (:motion, asked: _, show: _) = alone(tester);
-    final TunnelMapPainter(:tiles, :outline) = painter(tester);
+    final TunnelMapPainter(:ground) = painter(tester);
     final route = through([13.4, 88.6], north: 42);
     final canvas = _LandCanvas();
     TunnelMapPainter(
       route: route,
       motion: motion,
       traveller: TunnelMapTraveller(route, 0.5),
-      tiles: tiles,
-      outline: outline,
-      textScaler: TextScaler.noScaling,
+      ground: ground,
     ).paint(canvas, const Size(300, 300));
     bool isLand(double latitude, double longitude) => canvas.land
         .where((it) => it.contains(worldPoint(latitude, longitude)))

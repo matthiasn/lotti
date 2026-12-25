@@ -76,6 +76,18 @@ sources:
     resource: ../../../lib/features/daily_os_next/logic/recorded_time.dart
     title: What counts as recorded time, shared by the lane and the planner lookback
     last_modified: 2026-09-03
+  - id: day-log
+    resource: ../../../lib/features/daily_os_next/logic/day_log.dart
+    title: What was recorded on a day, in order, for the Map tab
+    last_modified: 2026-12-26
+  - id: day-log-view
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_log_view.dart
+    title: The Map tab's list, and what of it is in view
+    last_modified: 2026-12-26
+  - id: day-map
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_map.dart
+    title: The day's map, its camera and its markers
+    last_modified: 2026-12-26
   - id: overlap-layout
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_timeline_overlap.dart
     title: How blocks that share a stretch of the day divide the lane
@@ -801,6 +813,42 @@ three lines of transcript at most; the recording, the editable transcript,
 Retry, Open setup and *Use* (secondary, so the footer's next step stays the
 page's one filled action); *Delete* quiet at the row's end.
 
+## The Map tab
+
+`DayLogView` lists all that was recorded on the day, in the order it happened, with a map
+that goes where the entries on the screen were made. Activity is about what the planner was
+told; this is about what the day was.
+
+- **What is in it** (`loadDayLog`): audio recordings, tracked time, photos and written
+  notes that began on that day, under Morning, Afternoon (from 12:00) and Evening (from
+  18:00). Tracked time comes before what was recorded while it ran, and its category's
+  colour runs along all of that (`trackedDuring`). Private entries follow the private
+  switch, and in a lockdown only its categories are there (`dayLogProvider`).
+- **Filters**: a chip per kind that the day has, with its count or its hours. None chosen
+  shows all. The map has what the list has.
+- **A place is never guessed.** It is the position saved with the entry itself. One without
+  keeps its row, which says so, and is not on the map. A day or a filter without any
+  position has no map.
+- **In view is half in view** (`_look`): at least half of the row, or half of the screen
+  for a taller one, and on a phone not what is under the pinned map. It is measured from
+  where the rows are after each frame that scrolled, inside the scroll view, whose end
+  stretches the rows on some platforms.
+- **The map** (`DayMap`) shows the whole day while the list is at its top, and then only
+  the places in view. Those are lit and the others dimmed. While nothing in view has a
+  place it stays as it is. *Whole day* scrolls back up.
+- **Its camera** (`DayMapCamera`) is a spring that is limited in speed and in how fast that
+  builds up, for the way and the zoom alike, so it sets off as softly as it arrives. It
+  can be sent elsewhere at any moment without a jerk. It zooms out for a way that is long
+  for the view. With animations off it is there at once.
+- **On a phone** the map is a third of the height and stays pinned under the header once
+  the briefing has gone up. From `kDayMapBesideMinWidth` it stands beside the list.
+- **Only this tab asks OpenStreetMap** for the tiles of where the day was
+  ([what the server learns](../../architecture/shared-widgets.md#the-map-the-app-draws)).
+  The chosen tab is kept while the app runs, so with Map chosen every day that is opened
+  asks for its own.
+
+The [time tunnel](../time_tunnel.md) shows the same map in the sheet of a day.
+
 ## Task-linked versus standalone
 
 **Task-linked is the marked case on the Agenda; standalone is the unmarked
@@ -911,7 +959,7 @@ the plan and shows a countdown Undo toast.
 
 `DayBriefingStrip`
 ([day_briefing_strip.dart](../../../lib/features/daily_os_next/ui/widgets/day_briefing_strip.dart))
-sits under the header on all three tabs and is the page's one agent
+sits under the header on all four tabs and is the page's one agent
 (`aiCard`) surface — the card fill with a trace of violet, inside the violet
 outline — inset as the rows below it are.
 

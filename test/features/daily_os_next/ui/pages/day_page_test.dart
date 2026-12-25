@@ -11,11 +11,13 @@ import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.da
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
     show dayPlannerChatServiceProvider;
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/logic/day_log.dart';
 import 'package:lotti/features/daily_os_next/services/day_activity_repository.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page.dart';
@@ -24,6 +26,7 @@ import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_block_task_picker.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_log_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_timeline.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_week_strip.dart';
@@ -45,6 +48,7 @@ import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/entity_factories.dart';
 import '../../../categories/test_utils.dart';
+import '../../day_log_fixtures.dart';
 import '../../test_utils.dart';
 import 'day_page_test_helpers.dart';
 
@@ -1292,6 +1296,31 @@ void main() {
         expect(routes, isEmpty);
       },
     );
+
+    testWidgets('Map has what was recorded that day', (tester) async {
+      _setSurface(tester);
+      await tester.pumpWidget(
+        _wrap(
+          DayPage(draft: _drafted()),
+          overrides: [
+            dayLogProvider.overrideWith(
+              (ref, date) => [
+                DayLogEntry(logNote('ramp', date, 'Ask about the ramp.')),
+              ],
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+      tester
+          .widget<PlanViewToggle>(find.byType(PlanViewToggle))
+          .onChanged(PlanView.map);
+      await tester.pump();
+      await tester.pump();
+      expect(tester.widget<DayLogView>(find.byType(DayLogView)).header, isNull);
+      expect(find.text('Ask about the ramp.'), findsOneWidget);
+      expect(find.byType(DayTimeline), findsNothing);
+    });
 
     for (final view in PlanView.values) {
       testWidgets('the briefing strip sits under the header on '

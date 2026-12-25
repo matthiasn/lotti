@@ -9209,6 +9209,42 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 thing I noticed — review} other{{count} things I noticed — review}}'**
   String dailyOsNextKnowledgeNudge(int count);
 
+  /// No description provided for @dailyOsNextMapAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get dailyOsNextMapAfternoon;
+
+  /// No description provided for @dailyOsNextMapEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was recorded on this day.'**
+  String get dailyOsNextMapEmpty;
+
+  /// No description provided for @dailyOsNextMapEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get dailyOsNextMapEvening;
+
+  /// No description provided for @dailyOsNextMapMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get dailyOsNextMapMorning;
+
+  /// No description provided for @dailyOsNextMapNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'No position saved, so the map stays where it was'**
+  String get dailyOsNextMapNoPosition;
+
+  /// No description provided for @dailyOsNextMapWholeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole day'**
+  String get dailyOsNextMapWholeDay;
+
   /// No description provided for @dailyOsNextPlanViewActivity.
   ///
   /// In en, this message translates to:
@@ -9226,6 +9262,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Day'**
   String get dailyOsNextPlanViewDay;
+
+  /// No description provided for @dailyOsNextPlanViewMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get dailyOsNextPlanViewMap;
 
   /// No description provided for @dailyOsNextRefineAccept.
   ///

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' show Brightness;
 
 import 'package:clock/clock.dart';
 import 'package:flutter/painting.dart';
@@ -9,15 +10,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:lotti/features/time_tunnel/ui/tunnel_map_tiles.dart';
 import 'package:lotti/map/world_outline.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../../../helpers/fallbacks.dart';
-import '../../../map/vector_tile_bytes.dart';
-import '../../../mocks/mocks.dart';
+import '../../helpers/fallbacks.dart';
+import '../../map/vector_tile_bytes.dart';
+import '../../mocks/mocks.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -37,10 +38,10 @@ void main() {
 
   group('which tiles', () {
     test('are those of the scale the map is at, 256 to 512 px wide', () {
-      expect(tunnelMapLevel(berlin(4), size), 12);
+      expect(mapLevel(berlin(4), size), 12);
       for (final kilometres in [2.0, 5.0, 40.0, 300.0]) {
         final view = berlin(kilometres);
-        final level = tunnelMapLevel(view, size)!;
+        final level = mapLevel(view, size)!;
         final side = size.shortestSide / view.span / (1 << level);
         expect(side, inInclusiveRange(256, 512));
       }
@@ -48,12 +49,12 @@ void main() {
 
     test('stop where the server has none closer up, and where the outline of '
         'the world does', () {
-      expect(tunnelMapLevel(berlin(0.01), size), 14);
-      expect(tunnelMapLevel(berlin(4000), size), isNull);
+      expect(mapLevel(berlin(0.01), size), 14);
+      expect(mapLevel(berlin(4000), size), isNull);
     });
 
     test('are all that show, and no other', () {
-      final tiles = tunnelMapTilesIn(berlin(3), size, 14);
+      final tiles = mapTilesIn(berlin(3), size, 14);
       final around = Rect.fromCenter(
         center: gate,
         width: 3 / 24380 * size.width / size.height,
@@ -70,7 +71,7 @@ void main() {
     });
 
     test('go on across the date line, and end at the poles', () {
-      final tiles = tunnelMapTilesIn(
+      final tiles = mapTilesIn(
         (centre: const Offset(1, 0), span: 1 / 32),
         const Size.square(100),
         5,
@@ -82,11 +83,11 @@ void main() {
     });
   });
 
-  group('TunnelMapTiles', () {
+  group('MapTiles', () {
     late MockDomainLogger logger;
     late List<String> asked;
     late Future<Uint8List> Function(String url) load;
-    late TunnelMapTiles tiles;
+    late MapTiles tiles;
     var told = 0;
 
     setUp(() {
@@ -94,7 +95,7 @@ void main() {
       asked = [];
       told = 0;
       load = (_) async => bytes;
-      tiles = TunnelMapTiles((url) {
+      tiles = MapTiles((url) {
         asked.add(url);
         return load(url);
       }, logger)..addListener(() => told++);
@@ -150,7 +151,7 @@ void main() {
           LogDomain.general,
           any<Object>(),
           stackTrace: any(named: 'stackTrace'),
-          subDomain: 'tunnelMapTile',
+          subDomain: 'mapTile',
         ),
       ).called(1);
     });
@@ -190,14 +191,14 @@ void main() {
       overrides: [domainLoggerProvider.overrideWithValue(MockDomainLogger())],
     );
     addTearDown(container.dispose);
-    final map = container.listen(tunnelMapTilesProvider, (_, _) {});
+    final map = container.listen(mapTilesProvider(Brightness.dark), (_, _) {});
     final tiles = map.read();
     map.close();
     await container.pump();
     expect(() => tiles.addListener(() {}), throwsFlutterError);
   });
 
-  group('tunnelMapTileFrom', () {
+  group('mapTileFrom', () {
     const url = 'https://vector.openstreetmap.org/shortbread_v1/14/1/2.mvt';
     late List<http.Request> requests;
     late Directory folder;
@@ -235,7 +236,7 @@ void main() {
     });
 
     test('says which app it is, and nothing of the entry', () async {
-      expect(await tunnelMapTileFrom(cache, url), bytes);
+      expect(await mapTileFrom(cache, url), bytes);
       final request = requests.single;
       expect(request.url.toString(), url);
       expect(request.headers['User-Agent'], 'com.matthiasn.lotti');
@@ -246,8 +247,8 @@ void main() {
     });
 
     test('asks only once while the server says it is fresh', () async {
-      await tunnelMapTileFrom(cache, url);
-      expect(await tunnelMapTileFrom(cache, url), bytes);
+      await mapTileFrom(cache, url);
+      expect(await mapTileFrom(cache, url), bytes);
       expect(requests, hasLength(1));
     });
 
@@ -255,17 +256,17 @@ void main() {
       maxAge = -1;
       await withClock(
         Clock.fixed(DateTime(2020)),
-        () => tunnelMapTileFrom(cache, url),
+        () => mapTileFrom(cache, url),
       );
       isOnline = false;
-      expect(await tunnelMapTileFrom(cache, url), bytes);
+      expect(await mapTileFrom(cache, url), bytes);
       expect(requests, hasLength(2));
     });
 
     test('without one the error is told', () async {
       isOnline = false;
       await expectLater(
-        tunnelMapTileFrom(cache, url),
+        mapTileFrom(cache, url),
         throwsA(isA<SocketException>()),
       );
     });
