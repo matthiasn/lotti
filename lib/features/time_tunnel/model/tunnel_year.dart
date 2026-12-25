@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
@@ -234,6 +235,7 @@ class TunnelMoment {
     this.span,
     this.color,
     this.photoPath,
+    this.place,
     this.glow = tunnelUnratedGlow,
     this.edge = 0,
     this.mark = TunnelMark.none,
@@ -279,6 +281,9 @@ class TunnelMoment {
 
   /// The event's cover photo on this device. Null without one.
   final String? photoPath;
+
+  /// Where it was, for the map. Null when that is not known.
+  final Geolocation? place;
 
   /// The room it gives its week before the owner's mark, 0.2 to 1.4: how new
   /// it was, and how strongly the owner felt it.

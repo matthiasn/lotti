@@ -23,6 +23,7 @@ import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_around_reader.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_check_in_reader.dart';
 import 'package:lotti/logic/event_cover.dart';
+import 'package:lotti/logic/event_places.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/project_event_lookup.dart';
 import 'package:lotti/utils/color.dart';
@@ -403,6 +404,7 @@ class TimeTunnelRepository {
       intensity: event.data.intensity,
       color: category?.color == null ? null : colorFromCssHex(category!.color),
       photoPath: cover == null ? null : _photoOnDevice(cover),
+      place: eventPlace(event, linked),
     );
   }
 

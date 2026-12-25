@@ -60,9 +60,10 @@ widget has no shared home just because it is absent.
 
 # The map asks OpenStreetMap
 
-`MapWidget` is the one map: an entry's own location and an
-[event's places](../features/events.md#where-it-was). It pins each distinct
-place, fits the camera to them (zoom 13 for one, never closer than 17) and
+`MapWidget` is the map of a page: an entry's own location and an
+[event's places](../features/events.md#where-it-was). The
+[time tunnel's](../features/time_tunnel.md#the-mini-map) is another one, drawn by the app
+from OpenStreetMap's vector tiles. `MapWidget` pins each distinct place, fits the camera to them (zoom 13 for one, never closer than 17) and
 refits only when the places change, so a rebuild leaves the user's view alone.
 On desktop the fit leaves the strip free where the zoom buttons come up.
 
@@ -90,7 +91,7 @@ with something to show.
 
 ## Scrolling is the page's
 
-Every map sits in a page that scrolls, so it is moved the way a map embedded in
+Every `MapWidget` sits in a page that scrolls, so it is moved the way a map embedded in
 a web page is. `MapGestures`, a layer of the map, decides by the kind of
 pointer, which `flutter_map`'s own flags cannot:
 

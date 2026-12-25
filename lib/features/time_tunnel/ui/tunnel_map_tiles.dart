@@ -1,0 +1,217 @@
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_route.dart';
+import 'package:lotti/map/vector_tile.dart';
+import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/domain_logging.dart';
+
+/// A tile of the world map: 2^z by 2^z of them cover it.
+typedef MapTile = ({int z, int x, int y});
+
+/// A tile on the screen. The world goes on past its edge: `turn` is which one.
+typedef MapTilePlace = ({MapTile tile, int turn});
+
+/// The scale of the map's tiles in a [view] of this [size]: one is 256 to 512 px
+/// wide on the screen. Null further out than [tunnelMapFurthestLevel], where the outline
+/// of the world does.
+int? tunnelMapLevel(TunnelMapView view, Size size) {
+  final level = (math.log(size.shortestSide / view.span / 256) / math.ln2)
+      .floor();
+  return level < tunnelMapFurthestLevel ? null : math.min(level, _closestLevel);
+}
+
+const int tunnelMapFurthestLevel = 5;
+const int _closestLevel = 14;
+
+/// The tiles of [level] that a [view] of this [size] shows.
+List<MapTilePlace> tunnelMapTilesIn(TunnelMapView view, Size size, int level) {
+  final count = 1 << level;
+  final half = size / (2 * size.shortestSide) * view.span;
+  int at(double share) => (share * count).floor();
+  final Offset(:dx, :dy) = view.centre;
+  return [
+    for (
+      var y = math.max(0, at(dy - half.height));
+      y <= math.min(count - 1, at(dy + half.height));
+      y++
+    )
+      for (var x = at(dx - half.width); x <= at(dx + half.width); x++)
+        (
+          tile: (z: level, x: x % count, y: y),
+          turn: (x / count).floor(),
+        ),
+  ];
+}
+
+/// The tiles the mini map has, drawn in the colours of the tunnel.
+///
+/// They come from OpenStreetMap's vector tile server, whose usage policy asks for a
+/// name of the app, for its cache headers to be honoured, and for no more than is
+/// looked at. It so learns roughly which areas are.
+class TunnelMapTiles extends ChangeNotifier {
+  new(this._load, this._logger);
+
+  final Future<Uint8List> Function(String url) _load;
+  final DomainLogger _logger;
+
+  /// Several screens full, at some 2 MB each.
+  static const int _most = 24;
+
+  /// Without a connection every tile fails. It is asked for again after this.
+  static const Duration patience = Duration(seconds: 30);
+
+  /// The one used last at the end.
+  final Map<MapTile, ({ui.Image image, List<VectorTileLabel> labels})> _ready =
+      {};
+  final Set<MapTile> _asked = {};
+  Set<MapTile> _wanted = {};
+  final Map<MapTile, DateTime> _failed = {};
+  bool _isDisposed = false;
+
+  ({ui.Image image, List<VectorTileLabel> labels})? operator [](MapTile tile) {
+    final ready = _ready.remove(tile);
+    return ready == null ? null : _ready[tile] = ready;
+  }
+
+  /// Loads those of [tiles] that are not here yet, and tells the listeners as
+  /// each comes. It never fails: a tile that does is asked for again later.
+  Future<void> want(Iterable<MapTile> tiles) {
+    _wanted = tiles.toSet();
+    final now = clock.now();
+    return Future.wait([
+      for (final tile in _wanted)
+        if (!_ready.containsKey(tile) && !_isRecent(_failed[tile], now))
+          if (_asked.add(tile)) _get(tile),
+    ]);
+  }
+
+  static bool _isRecent(DateTime? failed, DateTime now) =>
+      failed != null && now.difference(failed) < patience;
+
+  Future<void> _get(MapTile tile) async {
+    final (:z, :x, :y) = tile;
+    try {
+      final bytes = await _load(
+        'https://vector.openstreetmap.org/shortbread_v1/$z/$x/$y.mvt',
+      );
+      if (_isDisposed) return;
+      final VectorTile(:paths, :labels) = VectorTile.decode(bytes);
+      _ready[tile] = (image: _drawn(paths, z), labels: labels);
+      _failed.remove(tile);
+      _forget();
+      notifyListeners();
+    } on Object catch (error, stackTrace) {
+      _failed[tile] = clock.now();
+      // Being offline is no error: the outline of the world stays.
+      if (error is SocketException) return;
+      _logger.error(
+        LogDomain.general,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'tunnelMapTile',
+      );
+    } finally {
+      _asked.remove(tile);
+    }
+  }
+
+  /// Those in view stay, however many: they would only be asked for again.
+  void _forget() {
+    final others = _ready.keys.where((it) => !_wanted.contains(it)).toList();
+    for (final tile in others.take(math.max(0, _ready.length - _most))) {
+      _ready.remove(tile)!.image.dispose();
+    }
+  }
+
+  /// An image, because a town has too many streets to draw them for every frame.
+  static ui.Image _drawn(Map<VectorTileKind, Path> paths, int level) {
+    const side = 768.0;
+    const tokens = dsTokensDark;
+    final line = tokens.colors.text.highEmphasis;
+    // Further out there are more of them.
+    final near = ((level - 8) / 5).clamp(0.4, 1.0);
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)
+      ..scale(side)
+      ..drawRect(
+        Offset.zero & const Size(1, 1),
+        Paint()..color = tunnelMapLand,
+      );
+    for (final MapEntry(key: kind, value: path) in paths.entries) {
+      final (Color color, double width) = switch (kind) {
+        VectorTileKind.green => (
+          tokens.colors.interactive.enabled.withValues(alpha: 0.09),
+          0,
+        ),
+        VectorTileKind.water => (tunnelMapWater, 0),
+        VectorTileKind.minorRoad => (line.withValues(alpha: 0.1 * near), 1.4),
+        VectorTileKind.rail => (line.withValues(alpha: 0.1 * near), 1.4),
+        VectorTileKind.road => (line.withValues(alpha: 0.2 * near), 2.2),
+        VectorTileKind.mainRoad => (line.withValues(alpha: 0.34), 3.2 * near),
+      };
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..style = width == 0 ? PaintingStyle.fill : PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..strokeWidth = width / 512,
+      );
+    }
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync(side.toInt(), side.toInt());
+    picture.dispose();
+    return image;
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    for (final (:image, labels: _) in _ready.values) {
+      image.dispose();
+    }
+    super.dispose();
+  }
+}
+
+/// The ground of the map, and the water on it.
+const Color tunnelMapLand = TunnelSceneHues.space;
+final Color tunnelMapWater = Color.alphaBlend(
+  dsTokensDark.colors.alert.info.defaultColor.withValues(alpha: 0.34),
+  tunnelMapLand,
+);
+
+final Provider<TunnelMapTiles> tunnelMapTilesProvider =
+    Provider.autoDispose<TunnelMapTiles>((ref) {
+      final tiles = TunnelMapTiles(
+        (url) => tunnelMapTileFrom(DefaultCacheManager(), url),
+        ref.watch(domainLoggerProvider),
+      );
+      ref.onDispose(tiles.dispose);
+      return tiles;
+    });
+
+/// The tile at [url], from [cache] for as long as the server says.
+Future<Uint8List> tunnelMapTileFrom(BaseCacheManager cache, String url) async {
+  try {
+    final file = await cache.getSingleFile(
+      url,
+      headers: {'User-Agent': 'com.matthiasn.lotti'},
+    );
+    return await file.readAsBytes();
+  } on Object {
+    // An old tile is better than none.
+    final old = await cache.getFileFromCache(url);
+    if (old == null) rethrow;
+    return old.file.readAsBytes();
+  }
+}

@@ -4,6 +4,7 @@ import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/logic/event_cover.dart';
+import 'package:lotti/logic/event_places.dart';
 import 'package:lotti/utils/entry_tools.dart';
 
 String? _trimmedNote(JournalEntity entity) {
@@ -127,21 +128,6 @@ EventPerson eventPersonFor(RelationshipEntry person) => EventPerson(
   avatarImageId: person.data.avatarImageId,
   avatarCrop: person.data.avatarCrop,
 );
-
-/// Whether [entity] and its location were both recorded while [event] ran, its
-/// first and last instant included.
-///
-/// Both times count because either alone can put the user's home on the event:
-/// a note typed at home afterwards can be dated back into it, and keeps the
-/// location, and the time, of where it was typed. An event without a span — a
-/// new one starts and ends at the same instant — holds nothing.
-bool _wasRecordedDuring(JournalEvent event, JournalEntity entity) {
-  final Metadata(dateFrom: start, dateTo: end) = event.meta;
-  if (!end.isAfter(start)) return false;
-  return [entity.meta.dateFrom, ?entity.geolocation?.createdAt].every(
-    (moment) => !moment.isBefore(start) && !moment.isAfter(end),
-  );
-}
 
 /// Builds the full [EventDetailData] for the detail page from a resolved event
 /// and its outgoing linked entries. Pure: the documents-directory-dependent
@@ -269,7 +255,7 @@ EventDetailData eventDetailDataFromEntities({
     places: [for (final entity in located) entity.geolocation!],
     placesDuringEvent: [
       for (final entity in located)
-        if (_wasRecordedDuring(event, entity)) entity.geolocation!,
+        if (wasRecordedDuring(event, entity)) entity.geolocation!,
     ],
   );
 }

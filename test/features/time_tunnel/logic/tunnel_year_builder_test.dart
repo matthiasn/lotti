@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
@@ -1326,6 +1327,49 @@ void main() {
         expect(all['two']!.title, 'It snowed.');
       });
     });
+
+    test(
+      'a memory keeps its place, also once another best moment is chosen',
+      () {
+        final place = Geolocation(
+          createdAt: DateTime(2026),
+          latitude: 20,
+          longitude: 30,
+          geohashString: '',
+        );
+        final said = _said('said', DateTime(2026, 12, 19));
+        final year = buildTunnelYear(
+          TunnelSources(
+            now: _now,
+            events: [
+              TunnelEventSource(
+                id: 'event',
+                at: DateTime(2026, 12, 20),
+                title: 'Snow',
+                place: place,
+              ),
+            ],
+            checkIns: [
+              TunnelCheckInSource(
+                id: said.id,
+                at: said.at,
+                checkIn: said.checkIn,
+                place: place,
+              ),
+            ],
+          ).withHighlight(
+            'said',
+            const AudioHighlight(
+              source: AudioHighlightSource.user,
+              quote: 'We stayed.',
+            ),
+          ),
+        );
+        expect(_moment(year, 'event').place, place);
+        expect(_moment(year, 'said').title, 'We stayed.');
+        expect(_moment(year, 'said').place, place);
+      },
+    );
 
     test('builds a shorter year when asked', () {
       final year = buildTunnelYear(

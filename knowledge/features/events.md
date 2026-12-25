@@ -425,8 +425,9 @@ The event's own location is not on it: that is where the event was typed in.
 (`EventDetailData.placesDuringEvent`), because an entry linked afterwards can
 hold the user's home. *Show all linked entries* adds the rest
 (`EventDetailData.places`): a switch in the `DsActionModal` behind the section
-header's `⋮`, off on every visit and never stored. `eventDetailDataFromEntities`
-decides which is which, and leans towards hiding:
+header's `⋮`, off on every visit and never stored. `wasRecordedDuring`
+(`lib/logic/event_places.dart`) decides which is which, and leans towards hiding. The
+[time tunnel's mini map](time_tunnel.md#the-mini-map) follows it too:
 
 - **Both times must fall in the event**, its first and last instant included:
   the entry's `dateFrom` and its location's `createdAt`. A note typed at home

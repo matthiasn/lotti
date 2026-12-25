@@ -5,6 +5,7 @@ import 'package:lotti/database/database.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/repository/tunnel_check_in_reader.dart';
 
 /// The closed report among the entries [linked] to each event, with the text the
 /// user confirmed last. What was written after that is theirs to confirm first.
@@ -80,6 +81,8 @@ class TunnelAroundReader {
       id: entry.meta.id,
       at: at,
       photoPath: photoPath,
+      // A report is about the event, wherever it was closed.
+      place: kind == TunnelCheckInKind.report ? null : tunnelPlaceOf(entry, at),
       checkIn: TunnelCheckIn(
         kind: kind,
         name: title,
