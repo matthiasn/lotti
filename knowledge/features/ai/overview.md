@@ -5,28 +5,28 @@ description: The shared inference plumbing — configuration objects, the skill/
 resource: ../../../lib/features/ai
 tags: [ai, inference, configuration, profiles, skills]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-09-26T13:00:00Z }
-stale_after: 2026-12-26
+generated: { by: claude-code/sonnet-5.6, at: 2026-12-25T13:46:53Z }
+stale_after: 2027-03-13
 sources:
   - id: ai-src
     resource: ../../../lib/features/ai
     title: AI feature source
-    last_modified: 2026-07-26
+    last_modified: 2026-12-24
   - id: config
     resource: ../../../lib/classes/ai/ai_config.dart
     title: AiConfig variants
-    last_modified: 2026-07-25
+    last_modified: 2026-12-17
   - id: skills
     resource: ../../../lib/features/ai/skills/built_in_skills.dart
     title: Built-in skill registry
-    last_modified: 2026-06-27
+    last_modified: 2026-12-22
   - id: runtime-settings
     resource: ../../../lib/features/ai/model/ai_runtime_settings.dart
     title: AiRuntimeSettings
-    last_modified: 2026-07-15
+    last_modified: 2026-12-05
 ---
 
-The `ai` feature is the shared AI plumbing behind manual prompts, skill-driven
+The `ai` feature is the shared AI plumbing behind skill-driven
 flows, agent conversations and semantic search. It owns configuration
 persistence, prompt assembly, provider routing, conversation state and
 embeddings.
@@ -44,26 +44,36 @@ like** — that boundary sits in [`features/agents`](../agents/).
 ```mermaid
 flowchart TD
   %% draw: {"focal":["Registry"]}
-  Start["App start"] --> AIInit["aiConfigInitialization"]
-  AIInit --> BackfillModels["ModelPrepopulationService.backfillNewModels()"]
-  AIInit --> SeedProfiles["ProfileSeedingService.seedDefaults()<br/>(gated on usable providers)"]
-  AIInit --> UpgradeProfilesAI["ProfileSeedingService.upgradeExisting()"]
-  AIInit --> RemoveOrphans["ProfileSeedingService.removeOrphanedDefaultSeeds()"]
+  Entry["First entry view<br/>(EntryController)"] --> AIInit["aiConfigInitialization"]
+  AIInit --> Tombstones["SeedTombstoneMigration"]
+  Tombstones --> Renames["ModelPrepopulationService.migrateRenamedModelIds()"]
+  Renames --> BackfillModels["ModelPrepopulationService.backfillNewModels()"]
+  BackfillModels --> SeedProfiles["ProfileSeedingService.seedDefaults()<br/>(gated on usable providers)"]
+  SeedProfiles --> UpgradeProfilesAI["ProfileSeedingService.upgradeExisting()"]
+  UpgradeProfilesAI --> SummaryMigration["AudioSummaryAutomationMigration"]
+  SummaryMigration --> RemoveOrphans["ProfileSeedingService.removeOrphanedDefaultSeeds()"]
 
-  Start --> AgentInit["agentInitialization"]
-  AgentInit --> SeedTemplates["AgentTemplateService.seedDefaults()"]
-  AgentInit --> SeedProfilesAgain["ProfileSeedingService.seedDefaults()"]
-  AgentInit --> UpgradeProfiles["ProfileSeedingService.upgradeExisting()"]
+  Start["App start"] --> AgentInit["agentInitialization"]
+  AgentInit --> TombstonesAgain["SeedTombstoneMigration"]
+  TombstonesAgain --> SeedTemplates["AgentTemplateService.seedDefaults()"]
+  TombstonesAgain --> SeedProfilesAgain["ProfileSeedingService.seedDefaults()"]
+  SeedTemplates --> UpgradeProfiles["ProfileSeedingService.upgradeExisting()"]
+  SeedProfilesAgain --> UpgradeProfiles
 
   Skills["skills/built_in_skills.dart<br/>(code, not DB)"] -.read.-> Registry["skillRegistryProvider"]
 ```
 
 </details>
 
-Both paths always run; neither is flag-gated.
+Neither path is flag-gated. The agent path starts with the app; the config path
+starts with the first entry view. Both convert the legacy seed tombstones before
+seeding, and the config path skips backfill and seeding if that fails.
 
-**Skills do not participate in seeding.** They live as code and are read from
-`skillRegistryProvider` at runtime. The DB-backed `SkillSeedingService` was
+**Skills do not participate in seeding.** Built-in skills live as code and are
+read from `skillRegistryProvider` at runtime. Writing skills for task Documents
+have shipped defaults in `skills/document_skills.dart`; `DocumentSkillLibrary`
+stores the user's own skills and versions of defaults as synced `AiConfig.skill`
+rows. The DB-backed `SkillSeedingService` was
 removed; a future skill-management feature will add a per-user override layer
 rather than re-introducing seeding.
 
@@ -82,9 +92,9 @@ value is written to secure storage first, then removed from the row. Migration
 is retry-safe when secure storage is unavailable. Keys are scoped by world and
 removed when a provider is deleted, whose tombstone carries no key. A live
 provider that arrives by sync without a key keeps the key this device holds,
-since an empty key on the wire only means the sender could not read its own —
-unless the revision moves the base URL or changes the provider kind. Then the
-key stays behind, so a peer cannot point a stored key at a host of its
+since an empty key on the wire usually means the sender could not read its own.
+Two cases drop it: the user removed the key on purpose (`apiKeyCleared`), or the
+revision moves the base URL or changes the provider kind. In the second case the key stays behind, so a peer cannot point a stored key at a host of its
 choosing, and the user enters it again. A base URL must be exactly `http` or
 `https` with a host and no embedded credentials (`isWellFormedInferenceBaseUrl`).
 How config revisions converge is in
@@ -95,15 +105,19 @@ How config revisions converge is in
 | Provider | `AiConfig.inferenceProvider` | Base URL, API key, provider type |
 | Model | `AiConfig.model` | Provider model id, modalities, function-calling support, whether it can think, saved thinking level |
 | Prompt | `AiConfig.prompt` | Legacy/manual prompt execution |
-| Profile | `AiConfig.inferenceProfile` | Capability slots for thinking, transcription, vision, image generation; a thinking level per slot |
-| Skill | `AiConfig.skill` — **defined in code** | Capability contract plus `ContextPolicy`. Not persisted |
+| Profile | `AiConfig.inferenceProfile` | Capability slots for thinking,
+high-end thinking, chat, transcription, audio post-processing, vision, speech,
+image generation; a thinking level per slot |
+| Skill | `AiConfig.skill` — built-ins **defined in code**; the user's writing skills persisted | Capability contract plus `ContextPolicy` |
 | Resolved profile | `ResolvedProfile` | Runtime profile with providers hydrated from configured model ids |
-| Runtime settings | `SettingsDb`, device-local | Bounded agent-wake concurrency (1–8, default 3) |
+| Runtime settings | `SettingsDb`, device-local | Bounded agent-wake concurrency (1–8, default 3); default task-agent wake cadence (hourly) |
 
 ## The split that matters
 
 - **A skill** defines the instructions and how much context to inject.
-- **A profile** defines which configured model/provider slot executes that skill.
+- **A profile** defines which configured model/provider slot executes that
+  skill. A writing skill may instead name a preferred model; without one it
+  writes on the task profile's high-end model.
 
 That split is what lets the same skill move between providers without rewriting
 the prompt contract.
@@ -145,8 +159,9 @@ longer ship — a user who wants one writes it in the skill library (ADR 0191) �
 and prompts they stored keep their cards under their own titles
 (`retiredDesignPromptSkillId`, `retiredResearchPromptSkillId`).
 
-Image-generation skills accept any text-bearing entry — both `JournalAudio`
-(via its transcript) and `JournalEntry` — through the same
+Image-generation skills accept any text-bearing entry — both `JournalAudio` (via
+its edited text, else its latest transcript) and `JournalEntry` — through the
+same
 `_resolveEntryContent` resolver.
 
 # Configuration selection UI
@@ -172,8 +187,9 @@ feature-specific modal rows:
 ```mermaid
 flowchart LR
   %% draw: {"focal":["ProfilePicker"]}
-  Profiles["Category / template / agent creation / task agent / Daily OS"] --> ProfilePicker["InferenceProfilePickerModal or list"]
-  Slots["Profile slots / agent override / one-run override"] --> ModelPicker["InferenceProviderModelPickerModal"]
+  Profiles["Category / template / agent creation / front chat / Daily OS"] --> ProfilePicker["InferenceProfilePickerModal or list"]
+  Slots["Profile slots / document model / one-run override"] --> ModelPicker["InferenceProviderModelPickerModal"]
+    Agent["Task agent setup"] --> Sheet["AgentModelSheet<br/>(shared selection rows)"]
   ModelPicker --> Providers{"provider count"}
   Providers -->|one| Models["model rows"]
   Providers -->|many| ProviderRows["provider rows"]
@@ -183,12 +199,16 @@ flowchart LR
 </details>
 
 `InferenceProfilePickerModal` (and its embeddable list) renders named profiles
-for category defaults, template settings, agent creation, task-agent setup and
+for category defaults, template settings, agent creation, front-agent chats and
 Daily OS defaults, using the profile description as secondary text and marking
-the persisted selection **without exposing internal model ids**.
+the persisted selection **without exposing internal model ids**. Task-agent
+setup (`AgentModelSheet`) has its own profile page, built from the same
+selection rows, with the profile's model route as secondary text.
 
 `InferenceProviderModelPickerModal` renders model choices for profile slots,
-task-agent overrides, Daily OS overrides and per-invocation skill overrides. With
+writing-skill and document models, Daily OS overrides, system-health analysis
+and per-invocation skill overrides. `AgentModelSheet` pages through the same
+provider and model rows itself for task-agent overrides. With
 multiple providers it drills provider → model; with one it opens the model list
 directly. Its pages are `SheetPages`: opened from a field inside such a sheet
 (the New document sheet), they slide in as that sheet's next pages. `selectedModelId` identifies the active choice while `defaultModelId`
@@ -220,16 +240,19 @@ an established picker with a full loading shell.
 
 # Sharp edges
 
-- **The prompt system and the skill/profile system coexist.** Both are active.
-- **Automatic profile-driven handling covers only transcription and image
-  analysis.** The direct path covers considerably more.
+- **The prompt system's code coexists with the skill/profile system.** Stored
+  prompts and their runner remain, but no menu starts a new prompt run.
+- **Automatic profile-driven handling covers transcription, recording summaries
+  and image analysis.** The direct path covers considerably more.
 - **Image generation is implemented only for Gemini, Alibaba and Melious.**
-- **Data residency is not enforced by code.** Request destinations are whatever
+- **Data residency is not enforced by code**, apart from the synced-audio
+  trigger, which refuses a profile with a non-local provider type. Request
+  destinations are whatever
   `baseUrl` the selected provider carries.
 
 # Reading guide
 
-`model/ai_config.dart` → `repository/ai_config_repository.dart` →
+`lib/classes/ai/ai_config.dart` → `repository/ai_config_repository.dart` →
 `state/ai_config_initialization.dart` → `util/profile_seeding_service.dart` →
 `skills/built_in_skills.dart` → `util/profile_resolver.dart` →
 `services/profile_automation_service.dart` →
@@ -237,6 +260,6 @@ an established picker with a full loading shell.
 `conversation/` → `repository/cloud_inference_repository.dart` →
 `service/embedding_service.dart` → `repository/vector_search_repository.dart`.
 
-`ui/settings/` holds provider and model editors; `ui/` holds the
-inference-profile editors. **Skills are code-only — there is no prompt or skill
-editor page.**
+`ui/settings/` holds the provider and model editors and `DocumentSkillEditPage`
+for writing skills; `ui/` holds the inference-profile editors. **There is no
+prompt editor page, and the automation built-ins have no editor.**

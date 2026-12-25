@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 632 552" width="632" height="552" role="img" aria-labelledby="overview-3-title overview-3-desc" data-source-hash="4c1d2973653293b9">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 828 552" width="828" height="552" role="img" aria-labelledby="overview-3-title overview-3-desc" data-source-hash="3ffdd1b733b397cb">
 <title id="overview-3-title">Configuration selection UI</title>
-<desc id="overview-3-desc">Flowchart covering Category / template / agent creation / task agent / Daily OS, InferenceProfilePickerModal or list, Profile slots / agent override / one-run override, InferenceProviderModelPickerModal, provider count, model rows and more.</desc>
+<desc id="overview-3-desc">Flowchart covering Category / template / agent creation / front chat / Daily OS, InferenceProfilePickerModal or list, Profile slots / document model / one-run override, InferenceProviderModelPickerModal, Task agent setup, AgentModelSheet and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,19 +83,22 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="632" height="552" rx="10"/>
+<rect class="bg" x="0" y="0" width="828" height="552" rx="10"/>
 <path class="edge" d="M146,104 L146,148" marker-end="url(#ah)"/>
 <path class="edge" d="M450,104 L450,158" marker-end="url(#ah)"/>
+<path class="edge" d="M718,104 L718,148" marker-end="url(#ah)"/>
 <path class="edge" d="M450,198 L450,252" marker-end="url(#ah)"/>
 <path class="edge" d="M423,296 L423,308 Q423,316 415,316 L398,316 Q390,316 390,324 L390,456 Q390,464 398,464 L429,464 Q437,464 437,472 L437,488" marker-end="url(#ah)"/>
 <path class="edge" d="M477,296 L477,404" marker-end="url(#ah)"/>
 <path class="edge" d="M477,444 L477,488" marker-end="url(#ah)"/>
 <rect class="mask" x="352" y="340" width="32" height="20" rx="3"/><text class="label" x="368" y="353.2" text-anchor="middle">one</text>
 <rect class="mask" x="484" y="340" width="44" height="20" rx="3"/><text class="label" x="506" y="353.2" text-anchor="middle">many</text>
-<rect class="node" x="32" y="24" width="228" height="80" rx="6"/><text class="name" x="146" y="48.8" text-anchor="middle">Category / template /</text><text class="name" x="146" y="67.8" text-anchor="middle">agent creation / task agent</text><text class="name" x="146" y="86.8" text-anchor="middle">/ Daily OS</text>
+<rect class="node" x="34" y="24" width="224" height="80" rx="6"/><text class="name" x="146" y="48.8" text-anchor="middle">Category / template /</text><text class="name" x="146" y="67.8" text-anchor="middle">agent creation / front chat</text><text class="name" x="146" y="86.8" text-anchor="middle">/ Daily OS</text>
 <rect class="node focal" x="24" y="148" width="244" height="60" rx="6"/><text class="name" x="146" y="172.3" text-anchor="middle">InferenceProfilePickerModal</text><text class="name" x="146" y="191.3" text-anchor="middle">or list</text>
-<rect class="node" x="338" y="44" width="224" height="60" rx="6"/><text class="name" x="450" y="68.3" text-anchor="middle">Profile slots / agent</text><text class="name" x="450" y="87.3" text-anchor="middle">override / one-run override</text>
+<rect class="node" x="346" y="44" width="208" height="60" rx="6"/><text class="name" x="450" y="68.3" text-anchor="middle">Profile slots / document</text><text class="name" x="450" y="87.3" text-anchor="middle">model / one-run override</text>
 <rect class="node" x="292" y="158" width="316" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="450" y="181.8" text-anchor="middle">InferenceProviderModelPickerModal</text>
+<rect class="node" x="638" y="64" width="160" height="40" rx="6"/><text class="name" x="718" y="87.8" text-anchor="middle">Task agent setup</text>
+<rect class="node" x="632" y="148" width="172" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="718" y="171.8" text-anchor="middle">AgentModelSheet</text><text class="sub" x="718" y="188.7" text-anchor="middle">(shared selection rows)</text>
 <path class="node" d="M390,252 L510,252 L530,274 L510,296 L390,296 L370,274 z"/><text class="name" x="450" y="277.8" text-anchor="middle">provider count</text>
 <rect class="node" x="397" y="488" width="120" height="40" rx="6"/><text class="name" x="457" y="511.8" text-anchor="middle">model rows</text>
 <rect class="node" x="411" y="404" width="132" height="40" rx="6"/><text class="name" x="477" y="427.8" text-anchor="middle">provider rows</text>

@@ -5,13 +5,13 @@ description: "A pure, deterministic fold over an event *set* — proving that pr
 resource: ../../../lib/features/agents/projection
 tags: [agents, projection, determinism, convergence]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-09-24T18:00:00Z }
-stale_after: 2026-12-24
+generated: { by: claude-code/sonnet-5.6, at: 2026-12-25T13:45:52Z }
+stale_after: 2027-03-13
 sources:
   - id: sync-service
     resource: ../../../lib/features/agents/sync/agent_sync_service.dart
     title: reconciledAgentState and head recovery
-    last_modified: 2026-09-24
+    last_modified: 2026-12-05
   - id: spec-message-log
     resource: ../../../specs/tla/AgentMessageLog.tla
     title: TLA+ model of the message DAG
@@ -23,7 +23,7 @@ sources:
   - id: message-dag
     resource: ../../../lib/features/agents/sync/agent_message_dag.dart
     title: AgentMessageDag — head order and tip walks over the local message DAG
-    last_modified: 2026-09-24
+    last_modified: 2026-12-05
   - id: adr-0076
     resource: ../../../docs/adr/0076-model-checked-agent-head.md
     title: ADR 0076 — The agent head is a register over the message DAG
@@ -31,7 +31,7 @@ sources:
   - id: src
     resource: ../../../lib/features/agents/projection
     title: Projection kernel source
-    last_modified: 2026-07-26
+    last_modified: 2026-12-12
 ---
 
 A **pure, deterministic** projection over an event-set view of the agent log:
@@ -120,14 +120,14 @@ is the **storage-coupled composite** built on top of it, and the fold **is** on 
 wake critical path today:
 
 `AgentSyncService.reconciledAgentState` — called at the start of every task,
-project, event, improver and day-agent wake — loads the `system` milestone markers
+project, event, improver and day-agent wake — loads the `system` messages (milestone markers among them)
 and the agent's outbound links, runs `reconcileAgentState` (which calls
 `deriveAgentState`) over the cached row, and returns the reconciled value. So a
 watermark or active slot the cache lost to last-writer-wins under a partition
 **self-heals before the agent decides anything**, and the healed row is persisted
 only when something actually diverged.
 
-Two boundaries make that precise:
+Three boundaries make that precise:
 
 - **The reconcile is not a blind "log wins".** Watermarks take `max(derived,
   cache)` because they are monotonic; active slots take `derived ?? cache`. Fields
@@ -137,12 +137,14 @@ Two boundaries make that precise:
   via `AgentRepository.getAgentState`, which is eventual and self-healing.
 - **It loads markers, not the whole log — but it is not free.**
   `getMessagesByKind(agentId, system)` passes no limit, and a milestone marker is
-  appended on every completed wake (plus retractions and fork joins), so the read
-  and the fold **grow with the number of wakes**. Far smaller than the full message
+  appended on every completed wake (plus retractions, fork joins and the task
+  agent's system-prompt row on each of its wakes), so the read and the fold **grow with the number of wakes**. Far smaller than the full message
   log, and still linear in history — worth knowing before adding work to this path.
 
-A malformed synced log (a duplicate id or a cycle from a peer) makes the fold
-throw; the wake falls back to the cached row and logs, rather than aborting.
+The wake's fold sees no `messagePrev` edges — `getLinksFrom(agentId)` returns the
+agent's own links, and those edges start at message ids — so a cycle synced from
+a peer cannot reach it. Should the fold throw anyway, the wake falls back to the
+cached row and logs, rather than aborting.
 
 One piece of history worth knowing, because it misled this concept twice: the
 composite's header used to read *"drives no production read; B6 flips reads onto
@@ -151,7 +153,9 @@ the shipped state, and `agent_sync_service.dart` remains the authority for the r
 path:
 
 - It calls `project(canonicalOrder(...))` for the structural part — heads and the
-  latest report — and aggregates the rest **directly off the messages and links**:
+  latest report, neither of which the reconcile reads (and the message log holds
+  no report events, so `latestReportId` is null here) — and aggregates the rest
+  **directly off the messages and links**:
   milestone watermarks as `max(createdAt)`, active slots from the agent's
   association links.
 - Every field is a pure function of the log's *set*, so the convergence property

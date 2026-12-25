@@ -5,8 +5,8 @@ description: Two durable synced entities instead of RPC — binding day directiv
 resource: ../../../lib/features/daily_os_next/agents/service/day_agent_directive_service.dart
 tags: [daily-os, coordination, directives, digest, rollups]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-09-24T14:00:00Z }
-stale_after: 2026-12-24
+generated: { by: claude-code/sonnet-5.6, at: 2026-12-25T13:47:11Z }
+stale_after: 2027-03-18
 sources:
   - id: digest-recovery-spec
     resource: ../../../specs/tla/DigestRecovery.tla
@@ -19,27 +19,27 @@ sources:
   - id: agents
     resource: ../../../lib/features/daily_os_next/agents
     title: Directive, status and digest services
-    last_modified: 2026-09-24
+    last_modified: 2026-12-23
   - id: runtime-maintenance
     resource: ../../../lib/features/daily_os_next/agents/state/daily_os_runtime_maintenance.dart
     title: DailyOsRuntimeMaintenance — the beforeWakeScan contributor
-    last_modified: 2026-08-07
+    last_modified: 2026-12-05
   - id: adr-0032
     resource: ../../../docs/adr/0032-hierarchical-day-agent-coordination.md
     title: ADR 0032 — Hierarchical day-agent coordination
-    last_modified: 2026-07-24
+    last_modified: 2026-08-02
   - id: adr-0048
     resource: ../../../docs/adr/0048-one-device-runs-the-coordinator-digest.md
     title: ADR 0048 — One device runs the coordinator digest
-    last_modified: 2026-08-01
+    last_modified: 2026-08-02
   - id: scheduled-wake-manager
     resource: ../../../lib/features/agents/wake/scheduled_wake_manager.dart
     title: ScheduledWakeManager — lease, fire and consume
-    last_modified: 2026-09-24
+    last_modified: 2026-12-13
   - id: tla-lease
     resource: ../../../specs/tla/ScheduledWakeLease.tla
     title: TLA+ model of the scheduled-wake lease
-    last_modified: 2026-09-24
+    last_modified: 2026-09-25
   - id: adr-0069
     resource: ../../../docs/adr/0069-model-checked-scheduled-wake-leases.md
     title: ADR 0069 — Model-checked scheduled-wake leases and chat recovery
@@ -47,7 +47,7 @@ sources:
   - id: adr-0019
     resource: ../../../docs/adr/0019-attention-negotiation-protocol.md
     title: ADR 0019 — Attention negotiation protocol
-    last_modified: 2026-06-06
+    last_modified: 2026-07-29
 ---
 
 The coordinator and per-day agents coordinate through **two durable, synced
@@ -57,8 +57,9 @@ last-write-wins register that converges on its own.
 ## A per-day agent is retired when its day is done
 
 A `day_agent:<dayId>` is created for the day it plans and stays active for
-that day plus a **one-day handover**, so it can wake the morning after and give
-the coordinator anything its day left unreported. Then
+that day plus a **one-day handover**, so a chat turn or an already armed
+pre-warm the morning after can still give the coordinator anything its day left
+unreported. Then
 `DayAgentService.retirePastDayAgents` sets it dormant and clears its
 `scheduledWakeAt`.
 
@@ -92,8 +93,13 @@ agent active for exactly the pass that should have retired it.
 
 `restoreSubscriptions` retires as well, before it takes its snapshot of active
 agents — otherwise start-up would re-hydrate runtime state for agents it is
-about to retire. Retirement and digest repair are isolated pre-checks: either
-failure is logged without suppressing the other repair or the due-record scan.
+about to retire. Retirement, stale planner-record expiry and digest repair are
+isolated pre-checks: a failure in one is logged without suppressing the others
+or the due-record scan. The expiry (`expireStalePlannerWakeRecords`) covers what
+retirement cannot: the coordinator is never retired, so its pending
+`day:<dayId>` records for days past the handover are marked consumed here. A
+pre-inference gate (`isStalePlannerDay`; digest and chat wakes excepted) and
+`set_next_wake` apply the same cutoff.
 Stale retirement costs one wake, while skipping the pass would strand every
 genuinely due record behind it.
 
@@ -125,8 +131,10 @@ retirement apart from a deliberate pause — `AgentService.pauseAgent` writes th
 same `dormant` — so it would silently resume an agent the user switched off.
 
 **Both wake paths are guarded, not just one.** `set_next_wake` persists a
-*standalone* `ScheduledWakeEntity`, not `AgentStateEntity.scheduledWakeAt`, and
-that record path is the one per-day agents actually use for pre-warms. Since
+*standalone* `ScheduledWakeEntity`, not `AgentStateEntity.scheduledWakeAt`, Chat
+wakes, the only wakes now started directly for a per-day agent, are not offered
+the tool, but per-day records armed earlier or synced in still arrive on this
+path. Since
 `getDueScheduledWakeRecords` also filters on the deadline alone, the manager
 checks lifecycle in **both** loops and marks a non-active agent's due record
 consumed. Clearing only the state field would have left retirement doing
@@ -152,8 +160,8 @@ sequenceDiagram
   participant Status as DayStatusEventEntity
 
   SWM->>Coord: due digest record fires (06:00, workspace coordinator:digest)
-  Coord->>Coord: ensureWeekRollups (last 4 complete weeks) -> <recent_weeks>
   Coord->>Coord: <digest> = status events since last digest + directives + attention window
+  Coord->>Coord: ensureWeekRollups (last 4 complete weeks) -> <recent_weeks>
   Coord->>Dir: issue_day_directive (today + tomorrow, revisable register)
   Coord->>Coord: dailyWakeCompleted milestone + re-arm tomorrow's digest record
   Day->>Dir: read newest revision at wake start -> <day_directive> section
@@ -174,8 +182,9 @@ It carries distilled commitments (source, window, minutes, evidence refs), a
 capacity budget (available and already-scheduled minutes, energy bands),
 carry-over items, bounded constraints and attention notes — **never transcripts**.
 
-Bounded by validation: ≤12 commitments and carry-over items, ≤8 notes and
-constraints, 280-character strings, windows inside the day. Revisions upsert the
+Bounded by validation: ≤12 commitments and carry-over items, ≤8 notes and ≤8
+constraints, 280 characters per note, constraint and carry-over reason (titles
+are not length-bounded), windows inside the day. Revisions upsert the
 deterministic id with a fresh `directiveRevisionId` under last-write-wins,
 preserving `createdAt`.
 
@@ -218,6 +227,10 @@ tomorrow's current directives, and the two-day attention window.
 
 **Digest rules: react by revising directives — never by drafting plans.**
 
+Every coordinator digest wake, successful or not, also starts yesterday's per-task
+notes without waiting for them (`onDayOver` → `DayTaskNotesService.ensure`; see
+[task lines](task-lines.md)).
+
 Completion writes the watermark milestone and deterministically re-arms
 tomorrow's digest record. `DayAgentService.restoreSubscriptions` bootstraps the
 first record, and recovers a missed re-arm, whenever the coordinator identity is
@@ -232,8 +245,9 @@ source), so this was spend and battery rather than correctness, but it recurred
 every window forever.
 
 `ScheduledWakeManager` leases any record its `requiresLease` predicate marks as
-shared work: the coordinator digest, goal and relationship escalations, and the
-recovery of an unanswered goal chat message (see
+shared work: the coordinator digest, goal and relationship escalations, the
+recovery of an unanswered goal or front-agent chat message, and project update
+slots (which also pass a sync gate) (see
 [goal agents](../goals.md)). The predicate is wired in `agent_providers.dart`.
 The cycle is claim → settle → confirm:
 
@@ -297,8 +311,8 @@ A record the lease *deferred* is deliberately left unmarked. It armed the very
 one-shot re-check the coalesced re-run is answering, so treating it as handled
 would make the re-run skip the record it was woken for — and confirmation or
 takeover would wait for the next hourly tick, which is the delay this whole
-mechanism exists to remove. Only records actually fired, or consumed as stale,
-are marked.
+mechanism exists to remove. Only records actually fired, or consumed as stale or
+already owed, are marked.
 
 Generations bound the loop at both ends. A `stop()` mid-pass cancels the queued
 re-run, since the schedule it belonged to is gone. A trigger raised by a
@@ -409,8 +423,8 @@ Every ambiguous same-day consumed row is preserved, not overwritten. Queued,
 running, or detached local work, another host's claim, an unreadable message
 log, or an unreadable local host all answer "leave it alone" — because of the
 two failure modes, the duplicate digest is the one that bills. A proven
-completion advances during startup restoration; a record from an older local
-day also advances during the periodic repair so a long-running session does not
+completion, like a record from an older local day, advances both during startup
+restoration and during the periodic repair, so a long-running session does not
 lose the cadence.
 
 **The lease bounds cost, not correctness.** Devices partitioned from sync while
@@ -458,9 +472,9 @@ which is what lets it see the owed wake first.
 None of this applies to the digest. Its wake is never an intent, so the flush
 has nothing to wait for, the window tag lands nowhere, and `owesWake` is
 always false for it: its consumed record is its single recovery path, as
-above. The owed-wake guard covers the records whose wakes are intents — goal
-and relationship escalations, goal chat recovery, and the per-day agents'
-device-local records.
+above. The owed-wake guard covers the records whose wakes are intents, among
+them goal and relationship escalations, goal and front-agent chat recovery,
+project update slots, and the per-day agents' device-local records.
 
 A later window of the same record id — a second goal escalation the same day
 — causally follows the consumed one and is due a millisecond after it; see
@@ -580,8 +594,9 @@ read on one device, beside a timeline lane that uses elapsed time, so switching
 it too would make a DST-crossing entry read as 120 minutes in `<recent_days>`
 and 60 in the timeline.
 
-`Metadata.utcOffset` is deliberately **not** consulted. It records the offset at
-*creation*, not at `dateFrom`, so a backfilled or cross-DST entry carries an
+`Metadata.utcOffset` is deliberately **not** consulted. It records the offset of
+the entry's *latest stamp* (`createdAt`, then each `updatedAt`, ADR 0114), not
+of `dateFrom`, so a backfilled, cross-DST or cross-zone-touched entry carries an
 offset that does not apply to its own timestamp — and it is absent on older
 entries, which would put them on a different rule from everything else. The
 components need neither.
@@ -664,7 +679,9 @@ stateDiagram-v2
   %% draw: {"focal":["attention"]}
   [*] --> idle
   idle --> working: wake for this day starts
-  working --> idle: wake ends, no newer status event
+  working --> idle: wake ends, newest event onTrack or none
+  idle --> attention: attentionNeeded event arrives
+  idle --> celebrating: dayClosed event arrives
   working --> attention: wake ends, newest event attentionNeeded
   working --> celebrating: wake ends, newest event dayClosed
   attention --> working: wake for this day starts

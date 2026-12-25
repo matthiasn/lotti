@@ -5,49 +5,49 @@ description: Single-user multi-device replication over end-to-end encrypted Matr
 resource: ../../../lib/features/sync
 tags: [sync, matrix, replication, outbox, queue]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-09-27T21:00:00Z }
-stale_after: 2026-12-27
+generated: { by: claude-code/sonnet-5.6, at: 2026-12-25T13:48:57Z }
+stale_after: 2027-03-13
 sources:
   - id: sync-src
     resource: ../../../lib/features/sync
     title: Sync feature source
-    last_modified: 2026-08-05
+    last_modified: 2026-12-23
   - id: get-it
     resource: ../../../lib/get_it.dart
     title: Default bootstrap wiring
-    last_modified: 2026-08-02
+    last_modified: 2026-12-23
   - id: tuning
     resource: ../../../lib/features/sync/tuning.dart
     title: SyncTuning constants
-    last_modified: 2026-08-02
+    last_modified: 2026-10-20
   - id: historical-sync
     resource: ../../../lib/features/sync/services/historical_sync_service.dart
     title: Historical sync staging and failed-row retry
-    last_modified: 2026-08-05
+    last_modified: 2026-12-05
   - id: current-architecture
     resource: ../../../docs/architecture/sync_current_architecture.md
     title: Failure history, log-backed investigations, tuning context
-    last_modified: 2026-07-26
+    last_modified: 2026-12-13
   - id: domain-logging
     resource: ../../../lib/services/domain_logging.dart
     title: DomainLogger counted sampling
-    last_modified: 2026-08-01
+    last_modified: 2026-12-05
   - id: provisioner-cli
     resource: ../../../tools/matrix_provisioner
     title: Self-hosting provisioning CLI
-    last_modified: 2026-10-03
+    last_modified: 2026-12-17
   - id: app-subscription
     resource: ../../../lib/features/sync/subscription
     title: In-app web checkout, claim and rotation proof
-    last_modified: 2026-10-17
+    last_modified: 2026-12-05
   - id: bundle-attestation
     resource: ../../../lib/features/sync/state/bundle_attestation.dart
     title: Signed provisioning bundle verification
-    last_modified: 2026-10-17
+    last_modified: 2026-12-05
   - id: verification-launch-model
     resource: ../../../specs/tla/VerificationLaunch.tla
     title: VerificationLaunch — TLA+ model of opening the emoji ceremony, and crossing requests
-    last_modified: 2026-10-10
+    last_modified: 2026-10-12
   - id: device-pairing-model
     resource: ../../../specs/tla/DevicePairing.tla
     title: DevicePairing — TLA+ model of the inviting sheet's baseline, join and target
@@ -83,11 +83,17 @@ coverage, and asks peers for counters it never received.
 flowchart LR
   %% draw: {"focal":["Outbox","Worker"]}
   Local["Local repositories and services"] --> Outbox["OutboxService"]
-  Outbox --> Sender["MatrixService.sendMatrixMsg()"]
+  Outbox --> Proxy["IsolateSyncService (UI isolate)"]
+  subgraph SyncIsolate["Sync isolate"]
+    Sender["MatrixService.sendMatrixMsg()"]
+    QueueCoord["QueuePipelineCoordinator"]
+    Bridge["BridgeCoordinator (anchored catch-up via /context + /messages)"]
+  end
+  Proxy --> Sender
   Sender --> Room["Encrypted Matrix room"]
 
-  Room --> QueueCoord["QueuePipelineCoordinator"]
-  QueueCoord --> Bridge["BridgeCoordinator (anchored catch-up via /context + /messages)"]
+  Room --> QueueCoord
+  QueueCoord --> Bridge
   QueueCoord --> Queue["InboundQueue (Drift-backed)"]
   Bridge --> Queue
   Queue --> Worker["InboundWorker (per-room drain, one entry per batch)"]
@@ -103,9 +109,13 @@ flowchart LR
 
 </details>
 
-The default bootstrap in `lib/get_it.dart` wires `MatrixService`,
-`OutboxService`, `SyncEventProcessor`, `SyncSequenceLogService`,
-`BackfillRequestService` and `BackfillResponseHandler`. That is the path these
+For a real profile the bootstrap in `lib/get_it.dart` (`get_it_sync.dart`,
+`get_it_sync_isolate.dart`) runs the Matrix stack — `MatrixService`, the queue
+coordinator, its bridge and the sender — in the [sync isolate](isolate.md). The
+UI isolate holds `IsolateSyncService` as `SyncService`, `MatrixOutboxService`,
+the apply loop (`InboundWorker` → `SyncEventProcessor`),
+`SyncSequenceLogService`, `BackfillRequestService` and
+`BackfillResponseHandler`. That is the path these
 concepts describe. Construction order matters and is documented in
 [bootstrap and dependency injection](../../architecture/bootstrap-and-di.md).
 
@@ -142,7 +152,13 @@ full journal, agent or attachment payloads.
 | `backfill/` | Send missing-counter requests; answer peer requests with resend, deleted, unresolvable or covering-payload hints |
 | `state/`, `ui/` | Riverpod controllers and the settings, stats, diagnostics, provisioning and maintenance screens; `state/bundle_attestation.dart` verifies signed bundles |
 | `subscription/` | Paid Lotti Sync from the app: checkout sessions, claim, rotation proof, portal link ([below](#paid-sync-web-checkout-and-signed-bundles)) |
-| `services/`, `repository/` | Node capability probe, profile broadcaster, node-profile persistence, maintenance repository, synced-audio inference listener and dispatcher |
+| `services/`, `repository/` | Node capability probe, profile broadcaster, node-profile persistence, maintenance repository, synced-audio inference listener and dispatcher, historical sync, clock stampers |
+| `isolate/` | The worker isolate that hosts the Matrix stack, and its UI-side proxy and apply loop ([sync isolate](isolate.md)) |
+| `deep_backfill/` | Manual record-by-record comparison with peers |
+| `media/` | Requests and answers for missing media files |
+| `embedding_vectors/` | Sharing embedding vectors between devices |
+| `onboarding/` | Initial-onboarding suppression rounds |
+| `instrumentation/` | Sync cost meter |
 
 # Provisioned access
 
@@ -157,9 +173,9 @@ whoever runs the homeserver:
   and hands the app a signed (v3) bundle over HTTP — [below](#paid-sync-web-checkout-and-signed-bundles).
 
 Either way the bundle carries a one-time bootstrap password. Importing it
-rotates that password to 32 random bytes the server never sees, so a copy of
-the bundle stops working as soon as it is used, and from then on the account's
-credential lives only in the devices' keystores. What the app does with a
+rotates that password to 32 random bytes generated on the device, so a copy of
+the bundle stops working as soon as it is used. The new password goes only to
+the homeserver, to set it. What the app does with a
 bundle is in [Pairing a new device](#pairing-a-new-device).
 
 The hosted service suspends an account whose subscription lapses — reversibly,
@@ -224,7 +240,12 @@ stateDiagram-v2
   AwaitingPayment --> Idle: cancel
   Claiming --> Connecting: bundle accepted
   Claiming --> Failed: claim refused, already set up or bundle invalid
-  Connecting --> Done: provisioning ready and proof confirmed
+  Idle --> Claiming: resume finds a paid or unclaimed subscription
+  Idle --> AwaitingPayment: resume finds a pending session
+  Idle --> Failed: resume error
+  Opening --> Claiming: already paid (409)
+  Claiming --> Idle: resume finds it unpaid
+  Connecting --> Done: provisioning ready (an unconfirmed proof is retried later)
   CheckoutExpired --> Opening: subscribe(plan)
   Failed --> Opening: subscribe(plan)
 ```
@@ -245,9 +266,9 @@ Rules the code keeps:
   same plan, and once a Paddle subscription grants access the service refuses
   a new checkout (409); the app then claims instead of paying again.
 - **A paid claim outlives its session.** The session id is kept until the
-  connect succeeds; without it, `resume` still claims when a proof is owed or
-  the device does not sync yet, so a failed connect or a late payment is
-  picked up on the next visit.
+  connect succeeds; without it, `resume` claims when the device does not sync
+  yet, so a failed connect or a late payment is picked up on the next visit. A
+  device that already syncs and owes a proof only finishes the confirmation.
 - **A paid bundle goes through the pairing flow.** The subscription controller
   only obtains the bundle; verification, login, room join and rotation are
   `ProvisioningController`'s, unchanged.
@@ -271,7 +292,9 @@ service signs; a test vector produced by the service's signer is pinned in
 `BundleAttestationVerifier` runs at the start of `configureFromBundle`,
 **before the current session is touched**. A present attestation is always
 checked; a homeserver in `kLottiSyncBundleTrust.signedHomeservers` additionally
-requires one; an expired attestation refuses only a `provisioned` bundle. A
+requires one; an expired attestation refuses only a `provisioned` bundle. Both
+sets are still empty, so until the production key is filled in this build
+refuses every signed bundle and requires a signature from no homeserver. A
 refusal ends in `ProvisioningError.untrustedBundle`. Unsigned v2 bundles keep
 working for every other homeserver, so self-hosting is unaffected. The
 signature protects users from forged or phishing bundles; payment itself is
@@ -382,8 +405,9 @@ Five properties are deliberate:
 - **The handover code is a live credential, so it is never ambient.** It is
   minted on demand inside `ui/provisioned/add_device_page.dart` and only while
   that sheet is open — it used to render unconditionally at the bottom of the
-  status page on desktop. It is hidden until revealed, and the sheet states
-  that the code unlocks the account. "Never ambient" is about *display*, not
+  status page on desktop. The QR shows as soon as the sheet opens; the text form
+  is hidden until revealed, and the sheet states that the code unlocks the
+  account. "Never ambient" is about *display*, not
   secrecy: *Copy pairing code* puts it on the clipboard by design, both as a
   fallback when camera access is unavailable and as the primary Windows path.
   See the check-code bullet below for what that means for the threat model.
@@ -482,10 +506,10 @@ Five properties are deliberate:
   switches to manual entry and records the payload in `_rejectedCodes`.
   Returning to the camera contradicts the button's label *and* re-decodes the
   QR still displayed on the other device on the very next frame, so the reject
-  button used to bounce the user straight back into what they had refused. For
-  the same reason the mismatch copy names the account, not a fresh code: the
-  check code is a pure function of account, room and server, so regenerating a
-  handover produces a byte-identical one and cannot resolve a mismatch.
+  button used to bounce the user straight back into what they had refused. The
+  mismatch copy says the code is not from the user's device and asks for a fresh
+  one from their own device. Regenerating on the same account, room and server
+  yields the same check code, so only a code from the right device resolves it.
 
 **Configuring has two endings, and they are not interchangeable.**
 `ProvisioningState.ready` follows a `provisioned` bundle — or, on Linux, a
@@ -499,7 +523,13 @@ peer demonstrably exists; that is the state `_PairedView` serves, with its two
 outstanding steps. Collapsing them told a first device to wait on a device that
 did not exist.
 
-Pairing does **not** bring data across by itself. Config entities (categories, habits, dashboards, measurables, AI settings) and the synced preferences (theme, greeting name, the companion's customization, config flags) only arrive when an existing device runs the entity push (`ui/sync_modal.dart`). Entries that predate the
+Pairing does **not** bring data across by itself. Config entities (categories,
+labels, speech dictionary, habits, dashboards, measurables, AI settings, saved
+task filters) and the synced preferences (theme, greeting name, the companion's
+customization, config flags) do not come with pairing: an existing device runs
+the entity push (`ui/sync_modal.dart`), or a manual [deep
+backfill](sequence-and-backfill.md#deep-backfill) round later repairs the record
+types it covers. Entries that predate the
 join are not gap-detected either — a counter from a never-seen host is recorded
 without becoming a gap (see
 [sequence and backfill](sequence-and-backfill.md)). After emoji verification,
@@ -510,7 +540,8 @@ and re-enqueues that device's local history. The latter defaults to *All*,
 with *Last 30 days* and a validated custom interval available. Custom start
 and end dates use the shared design-system calendar, including year selection,
 and the selected end date is inclusive. The modal reports journal,
-agent-entity and agent-link enqueue phases before summarizing the result. A
+agent-entity and agent-link enqueue phases before summarizing the result; a full
+onboarding send adds an embedding-vectors phase after the End barrier. A
 device consuming the handover
 persists an automatic-backfill preflight before its Matrix login can start
 timeline processing. The full *All* action then replaces that blanket,
@@ -538,7 +569,13 @@ persisted before enqueue, and the failed-row retry retains that stamped value
 so an enqueue-only failure does not increment the clock again.
 `SyncMaintenanceRepository.backfillAgentEntityClocks` /
 `backfillAgentLinkClocks` remain the whole-database version of the same repair,
-reachable from *Sync health* as the **Vector clocks** recovery action, which also runs `backfillEntryLinkClocks` for entry links saved before links carried a clock. The entry-link and definition stamps also run once at every device's startup ([ADR 0130](../../../docs/adr/0130-legacy-sync-rows-are-repaired-without-asking.md)); the agent stamps stay manual. That step keeps each link's `updatedAt`: links order by `updatedAt`
+reachable from *Sync health* as the **Vector clocks** recovery action, which
+also runs `backfillDefinitionClocks` and `backfillEntryLinkClocks` for
+definitions and entry links saved before they carried a clock. The entry-link
+and definition stamps also run once at every device's startup ([ADR
+0130](../../../docs/adr/0130-legacy-sync-rows-are-repaired-without-asking.md));
+the agent stamps stay manual. That step keeps each link's `updatedAt`: links
+order by `updatedAt`
 before their clocks, so a stamp dated now would outrank a genuine edit.
 The historical sweep fetches undecoded journal and agent rows, then isolates
 every journal entity, entry link, agent entity and agent link: decode,
@@ -594,11 +631,10 @@ passed.
 The last screen is state-driven throughout, for one reason worth stating: a
 device that has completed the SAS ceremony leaves `getUnverifiedDevices()`
 exactly as an unpaired one does, so absence from that set cannot mean "done".
-`_PairedView` reads success off the roster instead and passes it down, which
-flips the gate checklist — step 1 closes to a checked row, step 2 unlocks —
-and swaps the bar's accent from *Show the emoji* to *Go to Devices*.
-Computed in two places, they contradicted each other on the terminal screen
-of the entire flow. *Show the emoji* stays disabled while
+`_PairedView` and the bar both read success off the roster with the same test:
+`_PairedView` flips the gate checklist — step 1 closes to a checked row, step 2
+unlocks — and the bar swaps its accent from *Show the emoji* to *Go to Devices*.
+*Show the emoji* stays disabled while
 `matrixUnverifiedControllerProvider` is empty: right after the handover the
 peer's device keys are often still in flight, and a relaunch request fired
 then would vanish into a launcher with nothing to relaunch —
@@ -611,8 +647,9 @@ and completes its ceremony while the device list is open — the reopened-sheet
 case that used to dead-end in Maintenance — `SyncDevicesList` shows a
 one-time banner offering *Send settings* and *Send message history* directly.
 
-The three modal pages share `SyncStickyBar` and
-`WoltModalConfig.stickyActionBarClearance`: the bar draws a top hairline so
+The connect, roster and Add Device sheets share `SyncStickyBar`; the first two
+also share `WoltModalConfig.stickyActionBarClearance`, while Add Device reserves
+its own, taller padding: the bar draws a top hairline so
 content scrolling underneath reads as continuing rather than truncated, and the
 clearance is named rather than copy-pasted as a bare `80` into every page that
 has one.
@@ -728,7 +765,7 @@ returns ([ADR 0134](../../../docs/adr/0134-sessions-rooms-and-trust-recover.md))
 
 The SDK's `KeyVerification.isDone` is `canceled || state in {error, done}` —
 true for a ceremony that was refused just as loudly as for one that verified
-(matrix 10.0.0, `encryption/utils/key_verification.dart`). Every SDK path that
+(matrix 19.0.0, `encryption/utils/key_verification.dart`). Every SDK path that
 sets `error` also sets `canceled`, so failure is not separable from
 cancellation; there are two terminal outcomes, not three.
 
@@ -833,7 +870,8 @@ clean it up:
   in order: cancel any in-flight emoji verification against the device (a
   dead peer can never answer), delete the session on the homeserver
   (UIA-gated with the stored account password), then a **best-effort,
-  bounded** recovery — refresh cached device keys, reconcile the lifecycle,
+  bounded** recovery — refresh cached device keys, readmit events held as
+  untrusted, reconcile the lifecycle,
   trigger a catch-up rescan — shared with post-verification recovery
   (`refreshDeviceKeysAndResumeSync`). Recovery failures are logged and
   swallowed, and the whole recovery is capped by
@@ -854,8 +892,10 @@ clean it up:
   tracks the outcome itself and awaits the in-flight call rather than reading
   the modal's result.
 - **Credential repair.** **A delete the homeserver actually performed repairs
-  the stored config** — accepting the password proves it is the account's —
-  so later interactive operations no longer prompt. Two conditions bound it.
+  the worker's in-memory config**, so later removals in the same run no longer
+  prompt. The repair does not reach the keychain, which `IsolateSyncService`
+  owns, so after a restart, and in handover codes, the old password is still
+  used. Two conditions bound it.
   The repair requires the *delete* to have succeeded, not merely the method:
   `M_NOT_FOUND` is treated as success but can come from a peer's concurrent
   deletion without the password ever being validated, so it must not
@@ -895,6 +935,8 @@ clean it up:
 * [Receive path](receive-path.md) - the inbound queue pipeline, catch-up bridge, and marker advancement.
 * [Sequence log and backfill](sequence-and-backfill.md) - causal accounting and gap repair.
 * [Node profiles and auto-trigger](node-profiles-and-auto-trigger.md) - capability advertisement and local-only inference on synced audio.
+* [The sync isolate](isolate.md) - the worker isolate sync runs in, and its supervision.
+* [Definition clocks](definition-clocks.md) - vector clocks on entity definitions.
 
 # Standing constraints
 
@@ -924,6 +966,9 @@ The correctness of the whole feature rests on a few sharp assumptions:
 | `PersistenceLogic.setConfigFlag(...)` | `configFlag` — only on explicit user change |
 | Theming | `themingSelection` |
 | `ai_consumption` | `consumptionEvent` |
+| `GitHubAccountSync` | `gitHubAccount` |
+| `EmbeddingVectorsSync` | `embeddingVectors` |
+| `NotificationRepository` | notifications and their state updates |
 
 Startup flag seeding deliberately uses `JournalDb.insertFlagIfNotExists(...)`
 and does **not** broadcast, so a device only pushes a flag state when the user
