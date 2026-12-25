@@ -993,6 +993,36 @@ void main() {
     TunnelYearController controller() =>
         container.read(tunnelYearControllerProvider.notifier);
 
+    test('count among what one can go to', () async {
+      when(
+        () => repository.load(any(), yearsBack: any(named: 'yearsBack')),
+      ).thenAnswer((call) async {
+        final back = call.namedArguments[#yearsBack] as int;
+        final year = yearOf(back);
+        final now = penguinTunnelSources();
+        return TunnelSources(
+          now: year.now,
+          people: now.people,
+          events: [
+            for (final event in year.events)
+              TunnelEventSource(
+                id: event.id,
+                at: event.at,
+                title: event.title,
+                personIds: ['krill', if (back == 2) 'flaps'],
+              ),
+          ],
+        );
+      });
+      List<(String, int)> places() => [
+        for (final (:about, :count) in controller().places) (about.name, count),
+      ];
+      await load();
+      expect(places(), [('Captain Krill', 1)]);
+      await controller().reach(150);
+      expect(places(), [('Captain Krill', 3), ('Sir Flaps-a-Lot', 1)]);
+    });
+
     test('are read once they are asked for, and no further', () async {
       final year = await load();
       expect(year.weeks, hasLength(52));

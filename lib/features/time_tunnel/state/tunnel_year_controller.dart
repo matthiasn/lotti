@@ -306,7 +306,11 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   List<({TunnelAbout about, int count})> get places {
     if (_years.isEmpty) return const [];
     final counts = <TunnelFilter, ({TunnelAbout about, int count})>{};
-    final all = buildTunnelYears(_years, showQuiet: _showQuiet).moments;
+    final all = buildTunnelYears(
+      _years,
+      lifeWeeks: _years.length * tunnelWeekCount,
+      showQuiet: _showQuiet,
+    ).moments;
     for (final moment in all) {
       if (moment.isPerson || moment.isHushed) continue;
       for (final it in moment.about) {
