@@ -8041,7 +8041,7 @@
   "timeTunnelMonthBannerCta": "Terugkijken",
   "timeTunnelMonthBannerHeadline": "Je {month} staat klaar.",
   "timeTunnelMonthBannerSemanticLabel": "Banner over je {month}",
-  "timeTunnelMonthEmpty": "Nog niets bewaard",
+  "timeTunnelMonthEmpty": "Geen herinneringen",
   "timeTunnelMonthNoteFailed": "De notitie kon niet worden opgeslagen. Je woorden staan er nog.",
   "timeTunnelMonthNoteHint": "Hoe was {month}?",
   "timeTunnelMonthNotes": "Je notities",

@@ -32702,7 +32702,7 @@ abstract class AppLocalizations {
   /// In place of the number of memories, for a month that holds none.
   ///
   /// In en, this message translates to:
-  /// **'Nothing kept yet'**
+  /// **'No memories'**
   String get timeTunnelMonthEmpty;
 
   /// Under the field for a note on a month, when saving it failed.

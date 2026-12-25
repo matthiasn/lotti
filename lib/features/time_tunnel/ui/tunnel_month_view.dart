@@ -110,10 +110,23 @@ class TunnelMonthView extends StatelessWidget {
           _Hero(moment: hero, goTo: goTo),
           SizedBox(height: gap),
         ],
+        // What is read meanwhile comes in above the notes, which keep the
+        // focus of somebody who is typing.
         if (!isWide)
-          column([...happened, notes, ...rest])
+          KeyedSubtree(
+            key: const ValueKey('tunnelMonthContent'),
+            child: column([
+              ...happened,
+              KeyedSubtree(
+                key: const ValueKey('tunnelMonthNotes'),
+                child: notes,
+              ),
+              ...rest,
+            ]),
+          )
         else
           Row(
+            key: const ValueKey('tunnelMonthContent'),
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: spacing.step7,
             children: [

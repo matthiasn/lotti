@@ -57,7 +57,8 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        return tester.getSize(find.byType(DsSegmentedToggle<_Mode>)).height;
+        // The frame around the segments does not answer a tap.
+        return tester.getSize(find.byType(InkWell).first).height;
       }
 
       expect(

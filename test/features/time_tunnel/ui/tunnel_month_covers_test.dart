@@ -70,7 +70,7 @@ void main() {
       if (i > 0) expect(places[i].dy, greaterThan(places[i - 1].dy));
     }
     expect(find.text('4 memories'), findsWidgets);
-    expect(find.text('Nothing kept yet'), findsOneWidget);
+    expect(find.text('No memories'), findsOneWidget);
     await tester.tap(find.text('July'));
     expect(asked, [DateTime(2026, 7)]);
   });
@@ -94,7 +94,7 @@ void main() {
     await pump(tester, isList: false, year: 2024);
     expect(find.text('October'), findsOneWidget);
     expect(find.text('September'), findsNothing);
-    expect(find.text('Nothing kept yet'), findsNothing);
+    expect(find.text('No memories'), findsNothing);
   });
 
   testWidgets('beside the page the shown month is marked, and the arrows go '

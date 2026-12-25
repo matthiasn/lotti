@@ -19919,7 +19919,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get timeTunnelMonthEmpty => 'Nog niets bewaard';
+  String get timeTunnelMonthEmpty => 'Geen herinneringen';
 
   @override
   String get timeTunnelMonthNoteFailed =>

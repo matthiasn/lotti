@@ -10,6 +10,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
+import 'package:lotti/services/db_notification.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -56,6 +57,11 @@ void main() {
 
     expect(await read(), ['spoken', 'later']);
     updates.add({'another'});
+    await pumpEventQueue();
+    verify(() => db.getLinkedEntities(id)).called(1);
+
+    // Private entries may be shown or hidden from here on.
+    updates.add({privateToggleNotification});
     await pumpEventQueue();
     verify(() => db.getLinkedEntities(id)).called(1);
 

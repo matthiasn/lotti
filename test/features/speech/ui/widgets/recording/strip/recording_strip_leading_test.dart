@@ -163,10 +163,20 @@ void main() {
         () => bench.db.journalEntityById(monthId),
       ).thenAnswer((_) async => null);
       await pump(tester);
-      await bench.startTake(tester, subjectId: monthId);
+      const november = '/tunnel?months=2026-11';
+      await bench.startTake(tester, subjectId: monthId, route: november);
 
       expect(back(), findsOneWidget);
       expect(find.text('Voice note'), findsNothing);
+
+      // All months have one path, and only one of them is where it started.
+      bench.route = '/tunnel?months=2026-10';
+      await tester.pump();
+      expect(back(), findsOneWidget);
+      bench.route = november;
+      await tester.pump();
+      expect(back(), findsNothing);
+      expect(find.text('Recording here'), findsOneWidget);
     });
 
     testWidgets('a subject with no words to name it by still has its way '

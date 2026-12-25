@@ -424,14 +424,17 @@ stateDiagram-v2
 - **An older year is read when it is asked for** (`reach`). Until then its months
   have no number and do not say that they are empty (`isRead`). Where a year
   cannot be read there are no pages for it, and its covers say so (`isCut`).
+  Beside the list, a year opens at its latest month with a memory (`openingOf`), once
+  enough is read to know which.
 - **The notes** (`tunnelMonthNotesProvider`) are the text entries and recordings that
   are linked from `tunnelMonthNotesId(month)`, `tunnel-month-2026-11`. No entry has
   that id, like the id of a day plan, so `createDbEntity` makes the link although it
   finds no entry; for any other id that means the entry was deleted. A recording is
   started with it as its `linkedId`, and `AutomaticPromptTrigger` transcribes it
   without asking a category or an agent.
-- **What is being typed** (`tunnelMonthDraftsProvider`) outlives the page, not the
-  app.
+- **What is being typed** and how saving it goes (`TunnelMonthDraft`) outlive the page,
+  not the app. So a note on its way is not sent twice by somebody who went away and
+  came back.
 - **A narrowed month** (`TunnelFilter.month`) is built like the whole year and loses
   the other moments last, so weights, threads and what shows as a card stay the
   same. It opens on its last day, marked on the year strip.

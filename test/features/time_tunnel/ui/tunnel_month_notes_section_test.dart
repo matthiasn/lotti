@@ -40,7 +40,7 @@ void main() {
 
   late MockPersistenceLogic persistence;
   late MockRecordingSession session;
-  late TextEditingController draft;
+  late TunnelMonthDraft draft;
   late List<String> went;
   late List<JournalEntity> notes;
 
@@ -58,7 +58,7 @@ void main() {
         ..allowReassignment = true
         ..registerSingleton<PersistenceLogic>(persistence),
     );
-    draft = TextEditingController();
+    draft = TunnelMonthDraft(november);
     went = [];
     notes = [typed, spoken];
   });
@@ -74,7 +74,6 @@ void main() {
           body: SingleChildScrollView(
             child: TunnelMonthNotesSection(
               month: november,
-              draft: draft,
               goTo: (path) =>
                   () => went.add(path),
             ),
@@ -82,6 +81,7 @@ void main() {
         ),
         overrides: [
           tunnelMonthNotesProvider(november).overrideWith((_) async => notes),
+          tunnelMonthDraftProvider(november).overrideWithValue(draft),
           recordingSessionProvider.overrideWithValue(session),
           subjectTakeLiveProvider(id).overrideWithValue(isRecording),
         ],
@@ -130,7 +130,7 @@ void main() {
             ).captured.single
             as JournalEntry;
     expect(entry.entryText!.plainText.trim(), 'Long nights.');
-    expect(draft.text, isEmpty);
+    expect(draft.text.text, isEmpty);
     expect(find.byKey(DesignSystemChatInputKeys.error), findsNothing);
   });
 
@@ -144,13 +144,13 @@ void main() {
     await tester.tap(send);
     await tester.pump();
     await tester.pump();
-    expect(draft.text, 'Long nights.');
+    expect(draft.text.text, 'Long nights.');
     expect(find.textContaining('could not be saved'), findsOneWidget);
     works = true;
     await tester.tap(send);
     await tester.pump();
     await tester.pump();
-    expect(draft.text, isEmpty);
+    expect(draft.text.text, isEmpty);
     expect(find.textContaining('could not be saved'), findsNothing);
   });
 
@@ -168,7 +168,7 @@ void main() {
     saving.complete(true);
     await tester.pump();
     await tester.pump();
-    expect(draft.text, 'Long nights. And stars.');
+    expect(draft.text.text, 'Long nights. And stars.');
     verify(() => persistence.createDbEntity(any(), linkedId: id)).called(1);
   });
 
@@ -181,10 +181,15 @@ void main() {
     await tester.pump();
     await tester.tap(send);
     await tester.pumpWidget(const SizedBox());
+    // Back before that, it cannot be sent a second time either.
+    await pump(tester);
+    expect(find.text('Long nights.'), findsOneWidget);
+    await tester.tap(send, warnIfMissed: false);
+    verify(() => persistence.createDbEntity(any(), linkedId: id)).called(1);
     saving.complete(true);
     await tester.pump();
     await tester.pump();
-    expect(draft.text, isEmpty);
+    expect(draft.text.text, isEmpty);
   });
 
   testWidgets('speaking one starts a recording on the month, once', (

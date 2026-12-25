@@ -5,7 +5,6 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_month.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
-import 'package:lotti/features/time_tunnel/state/tunnel_month_notes.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_moment_opening.dart';
@@ -239,12 +238,7 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
           isWide: isWide,
           goTo: widget.goTo,
           onAll: isWide ? null : () => _goToYear(month.year),
-          notes: TunnelMonthNotesSection(
-            month: month,
-            draft: ref.read(tunnelMonthDraftsProvider)[month] ??=
-                TextEditingController(),
-            goTo: widget.goTo,
-          ),
+          notes: TunnelMonthNotesSection(month: month, goTo: widget.goTo),
         ),
       ),
       _footer(context, book, month),

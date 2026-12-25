@@ -19846,7 +19846,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get timeTunnelMonthEmpty => 'Intet gemt endnu';
+  String get timeTunnelMonthEmpty => 'Ingen minder';
 
   @override
   String get timeTunnelMonthNoteFailed =>

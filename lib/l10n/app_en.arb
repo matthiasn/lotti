@@ -13811,7 +13811,7 @@
       }
     }
   },
-  "timeTunnelMonthEmpty": "Nothing kept yet",
+  "timeTunnelMonthEmpty": "No memories",
   "@timeTunnelMonthEmpty": {
     "description": "In place of the number of memories, for a month that holds none."
   },

@@ -20239,7 +20239,7 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get timeTunnelMonthEmpty => 'Nimic păstrat încă';
+  String get timeTunnelMonthEmpty => 'Nicio amintire';
 
   @override
   String get timeTunnelMonthNoteFailed =>

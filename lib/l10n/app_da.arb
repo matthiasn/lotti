@@ -8042,7 +8042,7 @@
   "timeTunnelMonthBannerCta": "Se tilbage",
   "timeTunnelMonthBannerHeadline": "Din {month} er klar.",
   "timeTunnelMonthBannerSemanticLabel": "Banner om din {month}",
-  "timeTunnelMonthEmpty": "Intet gemt endnu",
+  "timeTunnelMonthEmpty": "Ingen minder",
   "timeTunnelMonthNoteFailed": "Noten kunne ikke gemmes. Dine ord er her stadig.",
   "timeTunnelMonthNoteHint": "Hvordan var {month}?",
   "timeTunnelMonthNotes": "Dine noter",

@@ -7367,7 +7367,7 @@
   "timeTunnelMonthBannerCta": "Regarder en arrière",
   "timeTunnelMonthBannerHeadline": "Ton mois est prêt : {month}.",
   "timeTunnelMonthBannerSemanticLabel": "Bannière sur ton mois : {month}",
-  "timeTunnelMonthEmpty": "Rien de gardé pour l’instant",
+  "timeTunnelMonthEmpty": "Aucun souvenir",
   "timeTunnelMonthNoteFailed": "La note n’a pas pu être enregistrée. Tes mots sont toujours là.",
   "timeTunnelMonthNoteHint": "Comment s’est passé ce mois ({month}) ?",
   "timeTunnelMonthNotes": "Tes notes",

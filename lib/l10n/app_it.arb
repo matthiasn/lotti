@@ -8042,7 +8042,7 @@
   "timeTunnelMonthBannerCta": "Guarda indietro",
   "timeTunnelMonthBannerHeadline": "Il tuo {month} è pronto.",
   "timeTunnelMonthBannerSemanticLabel": "Banner sul tuo {month}",
-  "timeTunnelMonthEmpty": "Ancora niente di conservato",
+  "timeTunnelMonthEmpty": "Nessun ricordo",
   "timeTunnelMonthNoteFailed": "Non è stato possibile salvare la nota. Le tue parole sono ancora qui.",
   "timeTunnelMonthNoteHint": "Com’è andato {month}?",
   "timeTunnelMonthNotes": "Le tue note",

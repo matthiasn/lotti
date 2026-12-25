@@ -16,56 +16,20 @@ import 'package:material_ui/material_ui.dart';
 
 /// What the user says about a month, whenever they look back on it: typed or
 /// spoken, and shown as it was. No model rewrites it.
-class TunnelMonthNotesSection extends ConsumerStatefulWidget {
-  const new({
-    required this.month,
-    required this.draft,
-    required this.goTo,
-    super.key,
-  });
+class TunnelMonthNotesSection extends ConsumerWidget {
+  const new({required this.month, required this.goTo, super.key});
 
   final DateTime month;
-
-  /// What is being typed. It outlives this.
-  final TextEditingController draft;
   final TunnelGoTo goTo;
 
   @override
-  ConsumerState<TunnelMonthNotesSection> createState() =>
-      _TunnelMonthNotesSectionState();
-}
-
-class _TunnelMonthNotesSectionState
-    extends ConsumerState<TunnelMonthNotesSection> {
-  bool _saving = false;
-  bool _failed = false;
-
-  Future<void> _save() async {
-    final draft = widget.draft;
-    final text = draft.text;
-    setState(() {
-      _saving = true;
-      _failed = false;
-    });
-    final saved = await addTunnelMonthNote(widget.month, text);
-    // Only what was saved goes, and not what was typed since. Also when the
-    // user is on another month by now: it must not be there to send again.
-    if (saved && draft.text == text) draft.clear();
-    if (!mounted) return;
-    setState(() {
-      _saving = false;
-      _failed = !saved;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final monthId = tunnelMonthNotesId(widget.month);
-    final notes =
-        ref.watch(tunnelMonthNotesProvider(widget.month)).value ?? const [];
+    final monthId = tunnelMonthNotesId(month);
+    final notes = ref.watch(tunnelMonthNotesProvider(month)).value ?? const [];
     final isRecording = ref.watch(subjectTakeLiveProvider(monthId));
+    final draft = ref.watch(tunnelMonthDraftProvider(month));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.spacing.step4,
@@ -75,25 +39,30 @@ class _TunnelMonthNotesSectionState
           _Note(
             key: ValueKey(note.meta.id),
             note: note,
-            goTo: widget.goTo,
+            goTo: goTo,
           ),
-        DesignSystemChatInput(
-          controller: widget.draft,
-          hintText: messages.timeTunnelMonthNoteHint(
-            DateFormat(
-              'LLLL',
-              Localizations.localeOf(context).toString(),
-            ).format(widget.month),
+        ValueListenableBuilder(
+          valueListenable: draft.save,
+          builder: (context, save, _) => DesignSystemChatInput(
+            controller: draft.text,
+            hintText: messages.timeTunnelMonthNoteHint(
+              DateFormat(
+                'LLLL',
+                Localizations.localeOf(context).toString(),
+              ).format(month),
+            ),
+            errorText: save == TunnelNoteSave.failed
+                ? messages.timeTunnelMonthNoteFailed
+                : null,
+            onSend: save == TunnelNoteSave.saving ? null : draft.send,
+            // The recording strip has the take from here on.
+            onStartRecording: isRecording
+                ? null
+                : () => ref
+                      .read(recordingSessionProvider)
+                      .start(linkedId: monthId)
+                      .ignore(),
           ),
-          errorText: _failed ? messages.timeTunnelMonthNoteFailed : null,
-          onSend: _saving ? null : _save,
-          // The recording strip has the take from here on.
-          onStartRecording: isRecording
-              ? null
-              : () => ref
-                    .read(recordingSessionProvider)
-                    .start(linkedId: monthId)
-                    .ignore(),
         ),
       ],
     );

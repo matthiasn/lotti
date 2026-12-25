@@ -20150,7 +20150,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get timeTunnelMonthEmpty => 'Rien de gardé pour l’instant';
+  String get timeTunnelMonthEmpty => 'Aucun souvenir';
 
   @override
   String get timeTunnelMonthNoteFailed =>

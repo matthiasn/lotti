@@ -8042,7 +8042,7 @@
   "timeTunnelMonthBannerCta": "Se tillbaka",
   "timeTunnelMonthBannerHeadline": "Din {month} är klar.",
   "timeTunnelMonthBannerSemanticLabel": "Banner om din {month}",
-  "timeTunnelMonthEmpty": "Inget sparat än",
+  "timeTunnelMonthEmpty": "Inga minnen",
   "timeTunnelMonthNoteFailed": "Anteckningen kunde inte sparas. Dina ord finns kvar här.",
   "timeTunnelMonthNoteHint": "Hur var {month}?",
   "timeTunnelMonthNotes": "Dina anteckningar",

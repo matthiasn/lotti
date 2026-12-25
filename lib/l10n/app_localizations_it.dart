@@ -20090,7 +20090,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get timeTunnelMonthEmpty => 'Ancora niente di conservato';
+  String get timeTunnelMonthEmpty => 'Nessun ricordo';
 
   @override
   String get timeTunnelMonthNoteFailed =>

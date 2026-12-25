@@ -20086,7 +20086,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get timeTunnelMonthEmpty => 'Aún no hay nada guardado';
+  String get timeTunnelMonthEmpty => 'Sin recuerdos';
 
   @override
   String get timeTunnelMonthNoteFailed =>

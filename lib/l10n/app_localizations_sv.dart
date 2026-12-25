@@ -19877,7 +19877,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get timeTunnelMonthEmpty => 'Inget sparat än';
+  String get timeTunnelMonthEmpty => 'Inga minnen';
 
   @override
   String get timeTunnelMonthNoteFailed =>

@@ -189,10 +189,10 @@ void main() {
   testWidgets('says that it is empty once it is read, and takes notes all '
       'the same', (tester) async {
     await pump(tester, const [], isRead: false);
-    expect(find.text('Nothing kept yet'), findsNothing);
+    expect(find.text('No memories'), findsNothing);
     expect(find.text('the notes'), findsOneWidget);
     await pump(tester, const []);
-    expect(find.text('Nothing kept yet'), findsOneWidget);
+    expect(find.text('No memories'), findsOneWidget);
   });
 
   testWidgets('leads back to all months where they are not beside it', (

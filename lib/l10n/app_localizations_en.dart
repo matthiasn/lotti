@@ -19744,7 +19744,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get timeTunnelMonthEmpty => 'Nothing kept yet';
+  String get timeTunnelMonthEmpty => 'No memories';
 
   @override
   String get timeTunnelMonthNoteFailed =>

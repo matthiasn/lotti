@@ -20128,7 +20128,7 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get timeTunnelMonthEmpty => 'Zatím nic uloženého';
+  String get timeTunnelMonthEmpty => 'Žádné vzpomínky';
 
   @override
   String get timeTunnelMonthNoteFailed =>

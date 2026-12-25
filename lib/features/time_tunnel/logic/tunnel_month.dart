@@ -167,9 +167,13 @@ class TunnelMonthBook {
       TunnelMonth(_monthOf(month), const [], const []);
 
   /// Where [year] opens when no month is asked for: its latest with a memory.
+  /// Null until enough is read to know, so that it does not change later.
   DateTime? openingOf(int year) {
     final months = monthsOf(year);
-    return months.firstWhereOrNull((it) => this[it].count > 0) ??
-        months.firstOrNull;
+    for (final it in months) {
+      if (!isRead(it)) return null;
+      if (this[it].count > 0) return it;
+    }
+    return months.firstOrNull;
   }
 }

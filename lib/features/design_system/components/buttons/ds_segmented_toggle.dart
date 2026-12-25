@@ -119,7 +119,7 @@ class _DsSegmentItem extends StatelessWidget {
   /// equal-width segments leave little room per label.
   final bool dense;
 
-  /// As high as a touch target, with the frame around it.
+  /// As high as a touch target, without the frame around it.
   final bool touch;
 
   @override
@@ -198,9 +198,7 @@ class _DsSegmentItem extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 120),
             constraints: touch
-                ? BoxConstraints(
-                    minHeight: kMinInteractiveDimension - tokens.spacing.step3,
-                  )
+                ? const BoxConstraints(minHeight: kMinInteractiveDimension)
                 : null,
             padding: EdgeInsets.symmetric(
               horizontal: dense ? tokens.spacing.step2 : tokens.spacing.step4,

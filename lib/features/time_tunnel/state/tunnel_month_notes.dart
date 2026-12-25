@@ -8,6 +8,7 @@ import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
+import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/utils/entry_utils.dart';
 
 /// The notes on a month, typed and spoken, the first one first. They are
@@ -17,7 +18,7 @@ tunnelMonthNotesProvider = FutureProvider.autoDispose
     .family<List<JournalEntity>, DateTime>((ref, month) async {
       final monthId = tunnelMonthNotesId(month);
       // One that changes while they are read counts too.
-      final watched = {monthId};
+      final watched = {monthId, privateToggleNotification};
       final changes = ref
           .watch(updateNotificationsProvider)
           .updateStream
@@ -43,15 +44,38 @@ Future<bool> addTunnelMonthNote(DateTime month, String text) async =>
     ) !=
     null;
 
-/// What is being typed on each month. It is still there on the way back from
-/// another month, the flight or another tab.
-final tunnelMonthDraftsProvider =
-    Provider<Map<DateTime, TextEditingController>>((ref) {
-      final drafts = <DateTime, TextEditingController>{};
-      ref.onDispose(() {
-        for (final draft in drafts.values) {
-          draft.dispose();
-        }
-      });
-      return drafts;
-    }, name: 'tunnelMonthDraftsProvider');
+/// What is being typed on a month, and how saving it goes.
+class TunnelMonthDraft {
+  new(this.month);
+
+  final DateTime month;
+  final text = TextEditingController();
+  final ValueNotifier<TunnelNoteSave> save = ValueNotifier(TunnelNoteSave.idle);
+
+  /// Keeps what is typed as a note, once: not again while that is under way.
+  Future<void> send() async {
+    if (save.value == TunnelNoteSave.saving) return;
+    final sent = text.text;
+    save.value = TunnelNoteSave.saving;
+    final isSaved = await addTunnelMonthNote(month, sent);
+    // Only what was saved goes, and not what was typed since.
+    if (isSaved && text.text == sent) text.clear();
+    save.value = isSaved ? TunnelNoteSave.idle : TunnelNoteSave.failed;
+  }
+
+  void dispose() {
+    text.dispose();
+    save.dispose();
+  }
+}
+
+enum TunnelNoteSave { idle, saving, failed }
+
+/// The draft of each month. It is still there on the way back from another
+/// month, the flight or another tab.
+final ProviderFamily<TunnelMonthDraft, DateTime> tunnelMonthDraftProvider =
+    Provider.family<TunnelMonthDraft, DateTime>((ref, month) {
+      final draft = TunnelMonthDraft(month);
+      ref.onDispose(draft.dispose);
+      return draft;
+    }, name: 'tunnelMonthDraftProvider');

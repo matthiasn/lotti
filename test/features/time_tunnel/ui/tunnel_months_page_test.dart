@@ -158,7 +158,7 @@ void main() {
     tester,
   ) async {
     await show(tester, (year: 2026, month: 7));
-    expect(find.text('Nothing kept yet'), findsOneWidget);
+    expect(find.text('No memories'), findsOneWidget);
     expect(find.byKey(const ValueKey('tunnelMonthFly')), findsNothing);
   });
 
@@ -213,6 +213,26 @@ void main() {
 
   group('an older year', () {
     late Completer<TunnelSources> older;
+    // Something for above and for below the notes.
+    final summer = TunnelSources(
+      now: penguinTunnelNow.subtract(const Duration(days: 364)),
+      daySeconds: {
+        DateTime(2025, 9, 8): const {null: 3600},
+      },
+      events: [
+        TunnelEventSource(
+          id: 'regatta',
+          at: DateTime(2025, 9, 6, 12),
+          title: 'Ice floe regatta',
+          photoPath: 'regatta.jpg',
+        ),
+        TunnelEventSource(
+          id: 'dive',
+          at: DateTime(2025, 9, 9, 12),
+          title: 'First dive',
+        ),
+      ],
+    );
 
     setUp(() {
       when(() => years.life(any())).thenAnswer(
@@ -231,22 +251,38 @@ void main() {
       verify(() => years.load(any(), yearsBack: 1)).called(1);
       // Its page is there meanwhile, and does not say that it is empty.
       expect(find.text('September 2025'), findsOneWidget);
-      expect(find.text('Nothing kept yet'), findsNothing);
+      // Nor does what comes in take the keyboard from somebody who types.
+      await tester.showKeyboard(find.byType(TextField));
+      final typing = tester.state(find.byType(EditableText));
+      expect(find.text('No memories'), findsNothing);
       older.complete(
-        TunnelSources(
-          now: penguinTunnelNow.subtract(const Duration(days: 364)),
-          events: [
-            TunnelEventSource(
-              id: 'regatta',
-              at: DateTime(2025, 9, 6, 12),
-              title: 'Ice floe regatta',
-            ),
-          ],
-        ),
+        summer,
       );
       await tester.pump();
       await tester.pumpAndSettle();
       expect(find.text('Ice floe regatta'), findsOneWidget);
+      expect(find.text('First dive'), findsOneWidget);
+      expect(find.textContaining('Where the time went'), findsOneWidget);
+      expect(tester.state(find.byType(EditableText)), same(typing));
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).focusNode,
+        isA<FocusNode>().having((it) => it.hasFocus, 'hasFocus', isTrue),
+      );
+    });
+
+    testWidgets('opens at a month once it is known which, and stays there', (
+      tester,
+    ) async {
+      older = Completer();
+      await show(tester, (year: 2025, month: null), isWide: true);
+      expect(find.byType(TunnelMonthList), findsOneWidget);
+      expect(find.byType(TunnelMonthView), findsNothing);
+      older.complete(
+        summer,
+      );
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(find.text('September 2025'), findsOneWidget);
     });
 
     testWidgets('that cannot be read says so, in place of an empty page', (

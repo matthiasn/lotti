@@ -27,9 +27,11 @@ String _normalisedRoute(String route) {
 bool isOnRecordingOrigin(String activeRoute, RecordingOrigin? origin) =>
     origin != null && isSameRecordingRoute(activeRoute, origin.route);
 
-/// Whether [a] and [b] name the same page, without query or trailing slash.
+/// Whether [a] and [b] name the same page, without trailing slash. A query
+/// makes no other page, except where it names the month looked back on.
 bool isSameRecordingRoute(String a, String b) =>
-    _normalisedRoute(a) == _normalisedRoute(b);
+    _normalisedRoute(a) == _normalisedRoute(b) &&
+    tunnelViewOf(Uri.parse(a)).months == tunnelViewOf(Uri.parse(b)).months;
 
 /// What the leading part of the strip says, decided once for the strip and
 /// the tray's header.

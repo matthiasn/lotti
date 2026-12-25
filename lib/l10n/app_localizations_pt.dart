@@ -20030,7 +20030,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get timeTunnelMonthEmpty => 'Ainda nada guardado';
+  String get timeTunnelMonthEmpty => 'Sem memórias';
 
   @override
   String get timeTunnelMonthNoteFailed =>

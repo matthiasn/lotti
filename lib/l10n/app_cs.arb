@@ -7374,7 +7374,7 @@
   "timeTunnelMonthBannerCta": "Ohlédnout se",
   "timeTunnelMonthBannerHeadline": "Tvůj měsíc {month} je připravený.",
   "timeTunnelMonthBannerSemanticLabel": "Banner o tvém měsíci {month}",
-  "timeTunnelMonthEmpty": "Zatím nic uloženého",
+  "timeTunnelMonthEmpty": "Žádné vzpomínky",
   "timeTunnelMonthNoteFailed": "Poznámku se nepodařilo uložit. Tvá slova tu zůstala.",
   "timeTunnelMonthNoteHint": "Jaký byl měsíc {month}?",
   "timeTunnelMonthNotes": "Tvoje poznámky",
