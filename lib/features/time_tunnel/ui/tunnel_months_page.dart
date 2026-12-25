@@ -55,9 +55,8 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
   /// From here on the months stand beside the page.
   static const double _wide = 760;
 
-  /// The least width of a page with the conversation beside it, and of that.
-  static const double _pageWidth = 420;
-  static const double _talkWidth = 400;
+  /// From here on the conversation has room beside the page.
+  static const double _wideTalk = 820;
 
   TunnelYear? _year;
   TunnelMonthBook? _book;
@@ -240,8 +239,7 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
     builder: (context, constraints) {
       final isTalking = _talksAbout == month;
       // Without room for both, the conversation takes the page's place.
-      final isBeside =
-          isWide && constraints.maxWidth >= _pageWidth + _talkWidth;
+      final isBeside = isWide && constraints.maxWidth >= _wideTalk;
       final isCovered = isTalking && !isBeside;
       void close() => setState(() => _talksAbout = null);
       return PopScope<void>(
@@ -249,12 +247,14 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) close();
         },
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Stack(
           children: [
             // Stays where it was while it is covered.
-            Expanded(
-              flex: isCovered ? 0 : 1,
+            PositionedDirectional(
+              start: 0,
+              end: isTalking && isBeside ? constraints.maxWidth / 2 : 0,
+              top: 0,
+              bottom: 0,
               child: Offstage(
                 offstage: isCovered,
                 child: ExcludeFocus(
@@ -264,25 +264,38 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
                     book,
                     month,
                     isWide: isWide,
-                    isNarrowed: isTalking,
+                    isTalking: isTalking,
                   ),
                 ),
               ),
             ),
-            if (isTalking) ...[
-              if (isBeside)
-                VerticalDivider(
-                  width: 1,
-                  color: context.designTokens.colors.decorative.level01,
-                ),
-              Expanded(
-                child: MonthBiographerPane(
-                  key: ValueKey(month),
-                  month: book[month],
-                  onClose: close,
+            if (isTalking)
+              PositionedDirectional(
+                start: isBeside ? constraints.maxWidth / 2 : 0,
+                end: 0,
+                top: 0,
+                bottom: 0,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: isBeside
+                        ? BorderDirectional(
+                            start: BorderSide(
+                              color: context
+                                  .designTokens
+                                  .colors
+                                  .decorative
+                                  .level01,
+                            ),
+                          )
+                        : null,
+                  ),
+                  child: MonthBiographerPane(
+                    key: ValueKey(month),
+                    month: book[month],
+                    onClose: close,
+                  ),
                 ),
               ),
-            ],
           ],
         ),
       );
@@ -294,7 +307,7 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
     TunnelMonthBook book,
     DateTime month, {
     required bool isWide,
-    required bool isNarrowed,
+    required bool isTalking,
   }) => Column(
     children: [
       Expanded(
@@ -303,13 +316,13 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
           key: ValueKey(month),
           month: book[month],
           isRead: book.isRead(month),
-          isWide: isWide && !isNarrowed,
+          isWide: isWide && !isTalking,
           goTo: widget.goTo,
           onAll: isWide ? null : () => _goToYear(month.year),
           chapter: TunnelMonthChapterSection(
             month: month,
             // It is told of all of the month, or of none.
-            onTalk: isNarrowed || !book.isRead(month)
+            onTalk: isTalking || !book.isRead(month)
                 ? null
                 : () => setState(() => _talksAbout = month),
           ),

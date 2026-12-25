@@ -23,6 +23,7 @@ import 'package:lotti/features/documents/repository/task_document_repository.dar
 import 'package:lotti/features/time_tunnel/logic/month_biographer_prompt.dart';
 import 'package:lotti/features/time_tunnel/logic/month_facts.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_month.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:uuid/uuid.dart';
 
 /// The agent that holds the conversation about [month], the same on every
@@ -85,6 +86,7 @@ class MonthBiographer {
     required this._access,
     required this._inference,
     required this._resolveProfile,
+    required this._logger,
     required this._onChanged,
   });
 
@@ -96,6 +98,7 @@ class MonthBiographer {
   final QuerySourceAccess _access;
   final CloudInferenceRepository _inference;
   final Future<ResolvedProfile?> Function() _resolveProfile;
+  final DomainLogger _logger;
   final void Function(String agentId) _onChanged;
 
   static const _uuid = Uuid();
@@ -172,9 +175,8 @@ class MonthBiographer {
 
       final chat = await loadAgentChatMessages(_repository, agentId);
       final chapter = await _chapterOf(month.month);
-      final known = await _knownOf(month);
-      final earlier = await _earlierThan(month.month);
       final isOpening = messageId == null;
+      final known = await _knownOf(month, withWords: isOpening);
       final asked = chat.where(
         (it) => it.operationId == monthQuestionOperation,
       );
@@ -182,55 +184,58 @@ class MonthBiographer {
           isOpening ||
           asked.length < monthQuestionLimit &&
               chat.lastOrNull?.text != words.writeNow;
-      final tools = monthBiographerTools(mayAsk: mayAsk, mayWrite: !isOpening);
-      final response = await _inference.generateToolCalls(
-        prompt: monthBiographerPrompt(
-          month: _nameOf(month.month),
-          facts: known.facts,
-          notes: known.notes,
-          earlier: earlier,
-          chapter: chapter?.version.data.markdown,
-          turns: [
-            for (final it in chat)
-              (isUser: it.role == AgentChatRole.user, text: it.text),
-          ],
-        ),
-        systemMessage: monthBiographerSystemMessage(words.languageCode),
-        model: profile.thinkingModelId,
-        provider: profile.thinkingProvider,
-        temperature: 0.3,
-        maxCompletionTokens: null,
-        tools: tools,
-        toolChoice: tools.length > 1
-            ? null
-            : forcedToolChoiceFor(
-                modelId: profile.thinkingModelId,
-                toolName: tools.single.function.name,
-              ),
-        attribution: const OneShotGenerationAttribution(
-          workType: AiWorkType.textGeneration,
-        ),
+      final turns = [
+        for (final it in chat)
+          (isUser: it.role == AgentChatRole.user, text: it.text),
+      ];
+      final text = chapter?.version.data.markdown;
+      final prompt = monthBiographerPrompt(
+        month: _nameOf(month.month),
+        languageCode: words.languageCode,
+        facts: known.facts,
+        notes: known.notes,
+        earlier: await _earlierThan(month.month),
+        chapter: text,
+        turns: turns,
       );
-      final answer = parseMonthBiographerAnswer(
-        response.toolCalls,
-        response.content,
+      Future<MonthBiographerAnswer?> ask(
+        String prompt, {
+        required bool mayAsk,
+      }) => _ask(
+        profile,
+        prompt,
         mayAsk: mayAsk,
+        mayWrite: !isOpening,
         hasChapter: chapter != null,
       );
+      var answer = await ask(prompt, mayAsk: mayAsk);
+      final limit = monthChapterLimit(
+        notes: known.notes,
+        chapter: text,
+        turns: turns,
+      );
+      if (answer?.chapter case final written?
+          when isMonthChapterTooLong(written, limit)) {
+        final again = await ask(
+          '$prompt\n\n${monthChapterTooLong(written, limit)}',
+          mayAsk: false,
+        );
+        answer = again?.chapter == null ? answer : again;
+      }
       if (answer == null) fail(MonthBiographerProblem.failed);
 
       // The call takes a while: something of the month can be private or gone
       // by now.
-      final now = await _knownOf(month);
+      final now = await _knownOf(month, withWords: isOpening);
       if (!now.facts.toSet().containsAll(known.facts) ||
           !now.notes.toSet().containsAll(known.notes)) {
         fail(MonthBiographerProblem.changed);
       }
       var chapterId = chapter?.document.id;
-      if (answer.chapter case final text?) {
+      if (answer.chapter case final written?) {
         final (:status, :documentId) = await _write(
           month.month,
-          text,
+          written,
           words,
           over: chapter,
           input: '$replyId:chapter',
@@ -245,7 +250,7 @@ class MonthBiographer {
         }
       }
       final question = answer.question;
-      final text =
+      final reply =
           question ?? (answer.reply.isEmpty ? words.ready : answer.reply);
       await _store(
         agentId: agentId,
@@ -254,10 +259,10 @@ class MonthBiographer {
         toolName: AgentConversationToolNames.replyToUser,
         operationId: question == null ? messageId : monthQuestionOperation,
         content: {
-          'text': text,
+          'text': reply,
           'surface': AgentReplySurface.compose(
             surfaceId: replyId,
-            text: text,
+            text: reply,
             // Shown with what decides it: the user confirms it, or not.
             proposalIds: [if (question == null) ?chapterId],
             quickReplies: [
@@ -271,16 +276,62 @@ class MonthBiographer {
       );
     } on MonthBiographerException {
       rethrow;
-    } on Object catch (error) {
+    } on Object catch (error, stackTrace) {
+      _logger.error(
+        LogDomain.ai,
+        error,
+        message: 'The biographer could not answer',
+        stackTrace: stackTrace,
+        subDomain: 'monthBiographer',
+      );
       fail(MonthBiographerProblem.failed, error);
     }
   }
 
+  Future<MonthBiographerAnswer?> _ask(
+    ResolvedProfile profile,
+    String prompt, {
+    required bool mayAsk,
+    required bool mayWrite,
+    required bool hasChapter,
+  }) async {
+    final tools = monthBiographerTools(mayAsk: mayAsk, mayWrite: mayWrite);
+    final response = await _inference.generateToolCalls(
+      prompt: prompt,
+      systemMessage: monthBiographerSystemMessage,
+      model: profile.thinkingModelId,
+      provider: profile.thinkingProvider,
+      temperature: 0.3,
+      maxCompletionTokens: null,
+      tools: tools,
+      toolChoice: tools.length > 1
+          ? null
+          : forcedToolChoiceFor(
+              modelId: profile.thinkingModelId,
+              toolName: tools.single.function.name,
+            ),
+      attribution: const OneShotGenerationAttribution(
+        workType: AiWorkType.textGeneration,
+      ),
+    );
+    return parseMonthBiographerAnswer(
+      response.toolCalls,
+      response.content,
+      mayAsk: mayAsk,
+      hasChapter: hasChapter,
+    );
+  }
+
   /// What may be told of [month] now.
   Future<({List<String> facts, List<String> notes})> _knownOf(
-    TunnelMonth month,
-  ) async => (
-    facts: monthFacts(month, await _access.load(monthFactIds(month))),
+    TunnelMonth month, {
+    required bool withWords,
+  }) async => (
+    facts: monthFacts(
+      month,
+      await _access.load(monthFactIds(month)),
+      withWords: withWords,
+    ),
     notes: monthNotes(
       await _journal.getLinkedEntities(tunnelMonthNotesId(month.month)),
     ),
@@ -411,5 +462,5 @@ class MonthBiographer {
 
   /// In English, as everything else it is told.
   static String _nameOf(DateTime month) =>
-      DateFormat('MMMM y', 'en').format(month);
+      DateFormat('MMMM y', 'en_US').format(month);
 }

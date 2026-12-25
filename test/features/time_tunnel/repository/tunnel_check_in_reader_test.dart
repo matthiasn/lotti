@@ -205,6 +205,7 @@ void main() {
         final spoken = all['spoken']!.checkIn;
         expect(spoken.kind, TunnelCheckInKind.goal);
         expect(spoken.name, 'Ice journal');
+        expect(spoken.subjectId, 'goal');
         expect(spoken.path, '/goals/details/coach/entries/spoken');
         expect(spoken.quote, 'It snowed.');
         expect(all['spoken']!.at, _day);
@@ -407,6 +408,7 @@ void main() {
         expect(said.checkIn.kind, TunnelCheckInKind.person);
         expect(said.checkIn.name, 'Sir Flaps-a-Lot');
         expect(said.checkIn.path, '/people/flaps/check-ins/spoken');
+        expect(said.checkIn.subjectId, 'flaps');
         expect(said.checkIn.recording!.meta.id, 'second');
         expect(said.checkIn.ownWords, 'We did not agree about the shuttle.');
         expect(said.checkIn.summary, 'A hard talk.');

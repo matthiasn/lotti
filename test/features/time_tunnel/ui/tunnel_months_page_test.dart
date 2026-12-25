@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/tunnel_view.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_month.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -12,6 +13,7 @@ import 'package:lotti/features/time_tunnel/service/tunnel_month_banners.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_month_notes.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
+import 'package:lotti/features/time_tunnel/ui/month_biographer_pane.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_month_covers.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_month_view.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_months_page.dart';
@@ -22,6 +24,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/test_app.dart';
 import '../../../mocks/mocks.dart';
+import '../biographer_fixtures.dart';
 import '../test_utils.dart';
 
 class _MockRepository extends Mock implements TimeTunnelRepository;
@@ -33,10 +36,21 @@ class _MockBanners extends Mock implements TunnelMonthBanners;
 void main() {
   late _MockRepository years;
   late _MockBanners banners;
+  late MockMonthBiographer biographer;
   late ProviderContainer container;
   late List<Object> asked;
 
-  setUpAll(() => registerFallbackValue(DateTime(2026)));
+  setUpAll(() {
+    registerFallbackValue(DateTime(2026));
+    registerFallbackValue(TunnelMonth(DateTime(2026), const [], const []));
+    registerFallbackValue((
+      languageCode: '',
+      monthName: '',
+      writeNow: '',
+      shorter: '',
+      ready: '',
+    ));
+  });
 
   setUp(() {
     asked = [];
@@ -61,6 +75,8 @@ void main() {
       () => notifications.updateStream,
     ).thenAnswer((_) => const Stream.empty());
     banners = _MockBanners();
+    biographer = MockMonthBiographer();
+    when(() => biographer.open(any(), any())).thenAnswer((_) async {});
     when(() => banners.opened(any())).thenAnswer((_) async {});
     container = ProviderContainer(
       retry: (_, _) => null,
@@ -69,6 +85,10 @@ void main() {
         tunnelGoalReaderProvider.overrideWithValue(goals),
         tunnelMonthBannersProvider.overrideWithValue(banners),
         tunnelMonthNotesProvider.overrideWith((ref, month) async => const []),
+        ...biographerOverrides(
+          biographer: biographer,
+          documents: MockTaskDocumentRepository(),
+        ),
         settingsDbProvider.overrideWithValue(settings),
         updateNotificationsProvider.overrideWithValue(notifications),
         loggingServiceProvider.overrideWithValue(MockLoggingService()),
@@ -210,6 +230,55 @@ void main() {
     await show(tester, (year: 2026, month: 7));
     expect(find.text('We rested.'), findsOneWidget);
   });
+
+  testWidgets(
+    'the conversation covers the page of a month on a phone, and back '
+    'uncovers it where it was',
+    (tester) async {
+      await show(tester, november);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      final talk = find.byKey(const ValueKey('monthChapterTalk'));
+      final where = tester.getTopLeft(talk);
+      await tester.tap(talk);
+      await tester.pumpAndSettle();
+      expect(find.byType(MonthBiographerPane), findsOneWidget);
+      expect(find.text('Your notes'), findsNothing);
+      // With all the month holds, whatever is shown of it.
+      final told =
+          verify(() => biographer.open(captureAny(), any())).captured.single
+              as TunnelMonth;
+      expect(told.month, DateTime(2026, 11));
+      expect(told.events, isNotEmpty);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(MonthBiographerPane), findsNothing);
+      expect(tester.getTopLeft(talk), where);
+    },
+  );
+
+  testWidgets(
+    'with room the conversation stands beside the page, and goes with '
+    'it',
+    (tester) async {
+      await show(tester, november, isWide: true);
+      await tester.tap(find.byKey(const ValueKey('monthChapterTalk')));
+      await tester.pumpAndSettle();
+      expect(find.byType(MonthBiographerPane), findsOneWidget);
+      expect(find.text('Your notes'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byType(MonthBiographerPane)).dx,
+        greaterThan(tester.getTopRight(find.text('Your notes')).dx),
+      );
+      await show(tester, (year: 2026, month: 10), isWide: true);
+      expect(find.byType(MonthBiographerPane), findsNothing);
+      await show(tester, november, isWide: true);
+      await tester.tap(find.byKey(const ValueKey('monthBiographerClose')));
+      await tester.pumpAndSettle();
+      expect(find.byType(MonthBiographerPane), findsNothing);
+    },
+  );
 
   group('an older year', () {
     late Completer<TunnelSources> older;

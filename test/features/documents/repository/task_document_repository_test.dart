@@ -4,6 +4,7 @@ import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
@@ -1167,6 +1168,36 @@ void main() {
 
       expect(result.version!.data.title, isNull);
     });
+  });
+
+  test('a month has one chapter, found by its link, with an earlier month left '
+      'alone (ADR 0223)', () async {
+    final november = tunnelMonthNotesId(DateTime(2024, 11));
+    final chapter = (await repository.createChapter(
+      monthId: november,
+      title: 'November 2024',
+    ))!;
+    await repository.writeVersion(
+      documentId: chapter.id,
+      markdown: 'Eleven seals.',
+      author: TaskDocumentAuthor.agent,
+      baseVersionId: null,
+    );
+
+    expect((await repository.chapterOf(november))!.id, chapter.id);
+    expect(
+      (await repository.forTask(november)).map((it) => it.id),
+      [chapter.id],
+    );
+    expect(chapter.meta.categoryId, isNull);
+    expect(
+      (await repository.createChapter(monthId: november, title: 'Again'))!.id,
+      chapter.id,
+    );
+    expect(
+      await repository.chapterOf(tunnelMonthNotesId(DateTime(2024, 10))),
+      isNull,
+    );
   });
 
   group('a report (ADR 0217)', () {

@@ -32,6 +32,7 @@ final monthBiographerProvider = Provider<MonthBiographer>((ref) {
       aiConfigRepository: ref.watch(aiConfigRepositoryProvider),
       domainLogger: ref.watch(domainLoggerProvider),
     ).resolveDefaultProfile,
+    logger: ref.watch(domainLoggerProvider),
     onChanged: (agentId) =>
         notifications.notifyUiOnly({agentId, agentNotification}),
   );

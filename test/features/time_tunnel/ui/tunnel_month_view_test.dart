@@ -85,6 +85,7 @@ void main() {
             isRead: isRead,
             isWide: isWide,
             goTo: (path) => path == shut ? null : () => went.add(path),
+            chapter: const Text('the chapter'),
             notes: const Text('the notes'),
             onAll: onAll,
           ),

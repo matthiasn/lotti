@@ -27,15 +27,23 @@ Set<String> monthFactIds(TunnelMonth month) => {
   ],
 };
 
-/// What the biographer knows about [month] before anybody says a word: one line
-/// for each memory, in order, and where the time went.
+/// What the biographer knows about [month]: one line for each memory, in order,
+/// and where the time went.
+///
+/// What was written or said about a memory at the time is in here only
+/// [withWords]. It helps to ask a good question, but a chapter is made of what
+/// the user says now, and a model that sees the rest works it in.
 ///
 /// A chapter is not private, so [access] decides without the user's switch:
 /// nothing private is in here, nor anything of a private category or with a
 /// private person. Quiet memories are not in a [TunnelMonth] at all. What an
 /// agent wrote about an event is left out, as it may tell what is on a photo;
 /// the report the user confirmed is theirs.
-List<String> monthFacts(TunnelMonth month, QueryAccessSnapshot access) {
+List<String> monthFacts(
+  TunnelMonth month,
+  QueryAccessSnapshot access, {
+  required bool withWords,
+}) {
   final open = QueryAccessSnapshot(
     showPrivate: false,
     categories: access.categories,
@@ -69,8 +77,8 @@ List<String> monthFacts(TunnelMonth month, QueryAccessSnapshot access) {
     final (what, words) = switch (it.checkIn) {
       final checkIn? => (
         checkIn.subjectId == null
-            ? 'They said'
-            : 'They said about ${checkIn.name}',
+            ? 'They said something'
+            : 'They said something about ${checkIn.name}',
         checkIn.quote ?? checkIn.ownWords ?? checkIn.summary,
       ),
       null when it.isSummary => ('Ended: ${it.title}', null),
@@ -88,7 +96,7 @@ List<String> monthFacts(TunnelMonth month, QueryAccessSnapshot access) {
     };
     return [
       '- ${monthDay(it.at)}: $what',
-      if (words != null && words.trim().isNotEmpty) _short(words),
+      if (withWords && words != null && words.trim().isNotEmpty) _short(words),
     ].join('. ');
   }
 
