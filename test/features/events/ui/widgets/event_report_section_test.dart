@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
@@ -6,6 +8,7 @@ import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/events/service/event_report_writer.dart';
 import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/events/ui/widgets/event_report_section.dart';
+import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -25,6 +28,7 @@ void main() {
   late MockTaskDocumentRepository repository;
   late MockEventReportWriter writer;
   late MockNavService navigation;
+  late MockEntryCreationService creation;
   late List<String> routes;
   late String route;
 
@@ -32,6 +36,13 @@ void main() {
     repository = MockTaskDocumentRepository();
     writer = MockEventReportWriter();
     navigation = MockNavService();
+    creation = MockEntryCreationService();
+    when(
+      () => creation.startRecording(
+        linkedId: any(named: 'linkedId'),
+        categoryId: any(named: 'categoryId'),
+      ),
+    ).thenAnswer((_) async => 'answer');
     route = '/events/$eventReportEventId';
     when(() => navigation.currentPath).thenAnswer((_) => route);
     routes = [];
@@ -71,7 +82,54 @@ void main() {
   ).thenAnswer((_) async => result);
 
   group('before there is one', () {
-    testWidgets('it can be written from the recordings, and opens', (
+    testWidgets('it asks how the event was, and writes the report from the '
+        'answer once that has a transcript', (tester) async {
+      answer((documentId: 'new', problem: null, detail: null));
+      final said = StateProvider((_) => false);
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          EventReportSection(event: eventReportEvent),
+          overrides: [
+            entryCreationServiceProvider.overrideWithValue(creation),
+            ...eventReportOverrides(
+              repository: repository,
+              writer: writer,
+              navigation: navigation,
+              documents: const [],
+              versions: const [],
+              readMaterial: (ref) => (
+                entries: [
+                  eventReportMaterial('earlier'),
+                  if (ref.watch(said)) eventReportMaterial('answer'),
+                ],
+                withheld: 0,
+                hasReport: false,
+              ),
+            ),
+          ],
+        ),
+      );
+      await settle(tester);
+      await tester.tap(find.byKey(EventReportSection.sayKey));
+      await settle(tester);
+      verify(
+        () => creation.startRecording(
+          linkedId: eventReportEventId,
+          categoryId: eventReportEvent.meta.categoryId,
+        ),
+      ).called(1);
+      verifyNever(() => writer.write(any()));
+
+      ProviderScope.containerOf(
+        tester.element(find.byType(EventReportSection)),
+      ).read(said.notifier).state = true;
+      await settle(tester);
+
+      verify(() => writer.write(eventReportEventId)).called(1);
+      expect(routes, [eventReportRoute(eventReportEventId, 'new')]);
+    });
+
+    testWidgets('it can be written from what was said last, and opens', (
       tester,
     ) async {
       answer((documentId: 'new', problem: null, detail: null));
@@ -129,14 +187,15 @@ void main() {
       expect(routes, isEmpty);
     });
 
-    testWidgets('with nothing recorded only the hand is offered, and what '
-        'stays out is said', (tester) async {
+    testWidgets('with nothing said yet only saying or writing it is offered, '
+        'and what stays out is said', (tester) async {
       await pump(
         tester,
         material: (entries: const [], withheld: 2, hasReport: false),
       );
 
       expect(find.byKey(EventReportSection.writeKey), findsNothing);
+      expect(find.byKey(EventReportSection.sayKey), findsOneWidget);
       expect(find.byKey(EventReportSection.writeByHandKey), findsOneWidget);
       expect(find.textContaining('2 private entries stay out'), findsOneWidget);
     });

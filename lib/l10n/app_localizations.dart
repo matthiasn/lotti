@@ -12035,10 +12035,10 @@ abstract class AppLocalizations {
   /// **'Add it'**
   String get eventReportAdd;
 
-  /// While new recordings are worked into the open report.
+  /// While the report is changed by what the user said.
   ///
   /// In en, this message translates to:
-  /// **'Adding it to the report…'**
+  /// **'Changing the report…'**
   String get eventReportAdding;
 
   /// Button under a sentence of the report: edit it.
@@ -12155,16 +12155,10 @@ abstract class AppLocalizations {
   /// **'There is nothing new to write from.'**
   String get eventReportNothingNew;
 
-  /// Offer on an event without any recording or note.
+  /// Asks how the event was, on one that has no report yet.
   ///
   /// In en, this message translates to:
-  /// **'Record a voice memo about it, and the report can be written from it.'**
-  String get eventReportNothingYet;
-
-  /// Offer on an event that has recordings but no report yet.
-  ///
-  /// In en, this message translates to:
-  /// **'Have what you recorded written up as a report, in your own words.'**
+  /// **'How was it? Say it in one sentence or in ten. The more you say, the longer the report.'**
   String get eventReportOffer;
 
   /// On an open report: recordings, notes and photos it was not written from.
@@ -12178,6 +12172,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove'**
   String get eventReportRemove;
+
+  /// On an event without a report: starts a recording of how it was, from which the report is written
+  ///
+  /// In en, this message translates to:
+  /// **'Say how it was'**
+  String get eventReportSay;
+
+  /// On an open report: what can be said into its record button
+  ///
+  /// In en, this message translates to:
+  /// **'Say what should change: shorter, something left out, or something added.'**
+  String get eventReportSayChange;
 
   /// Title of the sheet on one sentence of the report.
   ///
@@ -12227,10 +12233,10 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 private entry stays out, because the report isn\'t private.} other{{count} private entries stay out, because the report isn\'t private.}}'**
   String eventReportWithheld(int count);
 
-  /// Button: the agent drafts the report from what was recorded at the event.
+  /// On an event without a report: writes it from the newest voice memo or note on the event
   ///
   /// In en, this message translates to:
-  /// **'Write the report'**
+  /// **'Use what I said last'**
   String get eventReportWrite;
 
   /// Button: starts an empty report.
@@ -12496,6 +12502,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Completed'**
   String get eventsStatusCompleted;
+
+  /// Under the status Completed in the event status picker, and said when it is picked while the event's report is not closed: closing the report is what completes the event.
+  ///
+  /// In en, this message translates to:
+  /// **'An event is completed by closing its report.'**
+  String get eventsStatusCompletedByReport;
 
   /// No description provided for @eventsStatusMissed.
   ///

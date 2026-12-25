@@ -12,26 +12,37 @@ import 'package:lotti/features/events/state/event_report.dart';
 import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/events/ui/widgets/event_report_labels.dart';
 import 'package:lotti/features/events/ui/widgets/event_section_header.dart';
+import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The report on an event, on its page (ADR 0217): whether it is closed, its first
-/// lines, and what was recorded that is not in it. Before there is one, it offers
-/// to write it.
-class EventReportSection extends ConsumerWidget {
+/// lines, and what was recorded that is not in it. Before there is one, it asks
+/// how the event was, and writes the report from the answer (ADR 0221).
+class EventReportSection extends ConsumerStatefulWidget {
   const new({required this.event, super.key});
 
   final JournalEvent event;
 
+  static const sayKey = Key('event-report-say');
   static const writeKey = Key('event-report-write');
   static const writeByHandKey = Key('event-report-write-by-hand');
 
+  @override
+  ConsumerState<EventReportSection> createState() => _EventReportSectionState();
+}
+
+class _EventReportSectionState extends ConsumerState<EventReportSection> {
+  /// The answer to how it was, until it has a transcript.
+  String? _said;
+
+  JournalEvent get event => widget.event;
   String get _eventId => event.meta.id;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final messages = context.messages;
     final tokens = context.designTokens;
     final report = ref.watch(eventReportProvider(_eventId));
@@ -41,7 +52,14 @@ class EventReportSection extends ConsumerWidget {
     if (report == null && (material == null || material.hasReport)) {
       return const SizedBox.shrink();
     }
-    final untold = ref.watch(eventUntoldProvider(_eventId))?.length ?? 0;
+    final pending = ref.watch(eventUntoldProvider(_eventId));
+    final untold = pending?.length ?? 0;
+    if (report == null && (pending?.any((it) => it.id == _said) ?? false)) {
+      _said = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _write();
+      });
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -50,20 +68,30 @@ class EventReportSection extends ConsumerWidget {
           _EventReportCard(event: event, report: report, untold: untold),
         ] else
           _EventReportOffer(
-            text: untold > 0
-                ? messages.eventReportOffer
-                : messages.eventReportNothingYet,
             withheld: material!.withheld,
             writing: ref.watch(eventReportWritingProvider(_eventId)),
-            onWrite: untold > 0 ? () => _write(ref) : null,
-            onWriteByHand: () => _writeByHand(context, ref),
+            onSay: _say,
+            onWrite: untold > 0 ? _write : null,
+            onWriteByHand: _writeByHand,
           ),
         SizedBox(height: tokens.spacing.step4),
       ],
     );
   }
 
-  Future<void> _write(WidgetRef ref) async {
+  /// Records how it was. The report is written from it once it has a
+  /// transcript; when the user has left by then, it waits for them here.
+  Future<void> _say() async {
+    final id = await ref
+        .read(entryCreationServiceProvider)
+        .startRecording(
+          linkedId: _eventId,
+          categoryId: event.meta.categoryId,
+        );
+    if (id != null && mounted) setState(() => _said = id);
+  }
+
+  Future<void> _write() async {
     final navigation = ref.read(navServiceProvider);
     final route = navigation.currentPath;
     final id = await ref
@@ -76,7 +104,7 @@ class EventReportSection extends ConsumerWidget {
   }
 
   /// Opens an empty report in the editor. It is stored with its first text.
-  Future<void> _writeByHand(BuildContext context, WidgetRef ref) async {
+  Future<void> _writeByHand() async {
     final documents = ref.read(taskDocumentRepositoryProvider);
     final navigation = ref.read(navServiceProvider);
     final route = navigation.currentPath;
@@ -191,18 +219,18 @@ class _EventReportCard extends ConsumerWidget {
 
 class _EventReportOffer extends StatelessWidget {
   const new({
-    required this.text,
     required this.withheld,
     required this.writing,
+    required this.onSay,
     required this.onWrite,
     required this.onWriteByHand,
   });
 
-  final String text;
   final int withheld;
   final EventReportWriting writing;
+  final VoidCallback onSay;
 
-  /// Null when nothing was recorded to write from.
+  /// Null when nothing was said yet to write from.
   final VoidCallback? onWrite;
   final VoidCallback onWriteByHand;
 
@@ -220,7 +248,9 @@ class _EventReportOffer extends StatelessWidget {
         spacing: tokens.spacing.step3,
         children: [
           Text(
-            writing.isWriting ? messages.eventReportWriting : text,
+            writing.isWriting
+                ? messages.eventReportWriting
+                : messages.eventReportOffer,
             style: tokens.typography.styles.body.bodyMedium.copyWith(
               color: tokens.colors.text.highEmphasis,
             ),
@@ -243,20 +273,24 @@ class _EventReportOffer extends StatelessWidget {
               DesignSystemButton(
                 key: EventReportSection.writeByHandKey,
                 label: messages.eventReportWriteByHand,
-                variant: onWrite == null
-                    ? DesignSystemButtonVariant.secondary
-                    : DesignSystemButtonVariant.quiet,
+                variant: DesignSystemButtonVariant.quiet,
                 onPressed: writing.isWriting ? null : onWriteByHand,
               ),
               if (onWrite != null)
                 DesignSystemButton(
                   key: EventReportSection.writeKey,
                   label: messages.eventReportWrite,
-                  leadingIcon: LottiIcons.aiSpark,
-                  variant: DesignSystemButtonVariant.secondary,
-                  isLoading: writing.isWriting,
+                  variant: DesignSystemButtonVariant.quiet,
                   onPressed: writing.isWriting ? null : onWrite,
                 ),
+              DesignSystemButton(
+                key: EventReportSection.sayKey,
+                label: messages.eventReportSay,
+                leadingIcon: LottiIcons.mic,
+                variant: DesignSystemButtonVariant.secondary,
+                isLoading: writing.isWriting,
+                onPressed: writing.isWriting ? null : onSay,
+              ),
             ],
           ),
         ],

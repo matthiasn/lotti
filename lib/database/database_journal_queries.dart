@@ -369,6 +369,34 @@ mixin _JournalDbJournalQueries on _$JournalDb, _JournalDbConfigFlags {
     );
   }
 
+  /// The events that touch [start] to [end] (exclusive), the first to start
+  /// first; private ones only while they are shown.
+  Future<List<JournalEvent>> getEventsBetween(
+    DateTime start,
+    DateTime end,
+  ) async {
+    final privateStatuses = await _visiblePrivateStatuses();
+    final rows =
+        await (select(journal)
+              ..where(
+                (t) =>
+                    t.type.equals('JournalEvent') &
+                    t.deleted.equals(false) &
+                    t.private.isIn(privateStatuses) &
+                    t.dateFrom.isSmallerThanValue(end) &
+                    // One that ends as the range starts is not in it, one
+                    // without a length at that moment is.
+                    (t.dateTo.isBiggerThanValue(start) |
+                        t.dateFrom.isBiggerOrEqualValue(start)),
+              )
+              ..orderBy([
+                (t) => OrderingTerm.asc(t.dateFrom),
+                (t) => OrderingTerm.asc(t.id),
+              ]))
+            .get();
+    return rows.map(fromDbEntity).whereType<JournalEvent>().toList();
+  }
+
   Future<List<JournalEntity>> getJournalEntitiesForIds(
     Set<String> ids,
   ) async {

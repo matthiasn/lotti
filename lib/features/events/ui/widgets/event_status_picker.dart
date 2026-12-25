@@ -10,20 +10,6 @@ import 'package:material_ui/material_ui.dart';
 String eventStatusLabel(BuildContext context, EventStatus status) =>
     status.localizedLabel(context);
 
-/// The icon that stands for an [EventStatus] in the status picker, drawn in
-/// the status's [EventStatusColors.colorForBrightness] the way the task and
-/// project pickers draw theirs.
-IconData eventStatusIcon(EventStatus status) => switch (status) {
-  EventStatus.tentative => LottiIcons.help,
-  EventStatus.planned => LottiIcons.calendar,
-  EventStatus.ongoing => LottiIcons.playCircled,
-  EventStatus.completed => LottiIcons.confirmCircled,
-  EventStatus.cancelled => LottiIcons.closeCircled,
-  EventStatus.postponed => LottiIcons.pauseCircled,
-  EventStatus.rescheduled => LottiIcons.replay,
-  EventStatus.missed => LottiIcons.warning,
-};
-
 /// Opens the adaptive event-status picker and resolves to the chosen status,
 /// or `null` when it is dismissed or the already-current status is tapped —
 /// so re-picking the current status writes nothing.
@@ -35,12 +21,16 @@ IconData eventStatusIcon(EventStatus status) => switch (status) {
 Future<EventStatus?> showEventStatusPicker({
   required BuildContext context,
   required EventStatus current,
+  required bool isReportClosed,
 }) {
   return ModalUtils.showSinglePageModal<EventStatus>(
     context: context,
     title: context.messages.eventsStatusPickerTitle,
     padding: EdgeInsets.zero,
-    builder: (modalContext) => EventStatusModalContent(current: current),
+    builder: (modalContext) => EventStatusModalContent(
+      current: current,
+      isReportClosed: isReportClosed,
+    ),
   );
 }
 
@@ -48,9 +38,13 @@ Future<EventStatus?> showEventStatusPicker({
 /// trailing check on [current]. Tapping a row pops the route with that status,
 /// or with `null` when it is [current], which leaves nothing to change.
 class EventStatusModalContent extends StatelessWidget {
-  const new({required this.current, super.key});
+  const new({required this.current, required this.isReportClosed, super.key});
 
   final EventStatus current;
+
+  /// Whether the event's report is closed. Until it is, the row for
+  /// [EventStatus.completed] says that this is what completes the event.
+  final bool isReportClosed;
 
   @override
   Widget build(BuildContext context) {
@@ -65,10 +59,13 @@ class EventStatusModalContent extends StatelessWidget {
             DesignSystemSelectionRow(
               key: ValueKey('event-status-${status.name}'),
               title: eventStatusLabel(context, status),
+              subtitle: status == EventStatus.completed && !isReportClosed
+                  ? context.messages.eventsStatusCompletedByReport
+                  : null,
               type: DesignSystemSelectionRowType.singleSelect,
               selected: status == current,
               leading: Icon(
-                eventStatusIcon(status),
+                status.icon,
                 color: status.colorForBrightness(brightness),
                 size: tokens.spacing.step6,
               ),

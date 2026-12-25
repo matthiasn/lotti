@@ -7163,7 +7163,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventReportAdd => 'Tilføj';
 
   @override
-  String get eventReportAdding => 'Føjes til rapporten…';
+  String get eventReportAdding => 'Rapporten ændres…';
 
   @override
   String get eventReportChange => 'Ret';
@@ -7231,12 +7231,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventReportNothingNew => 'Der er intet nyt at skrive ud fra.';
 
   @override
-  String get eventReportNothingYet =>
-      'Optag et talememo om det, så kan rapporten skrives ud fra det.';
-
-  @override
   String get eventReportOffer =>
-      'Få det, du har optaget, skrevet som en rapport med dine egne ord.';
+      'Hvordan var det? Sig det i en sætning eller i ti. Jo mere du siger, jo længere bliver rapporten.';
 
   @override
   String eventReportPending(int count) {
@@ -7251,6 +7247,13 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get eventReportRemove => 'Fjern';
+
+  @override
+  String get eventReportSay => 'Sig, hvordan det var';
+
+  @override
+  String get eventReportSayChange =>
+      'Sig, hvad der skal ændres: kortere, noget væk eller noget til.';
 
   @override
   String get eventReportSentenceTitle => 'Hvor det kommer fra';
@@ -7304,7 +7307,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get eventReportWrite => 'Skriv rapporten';
+  String get eventReportWrite => 'Brug det, jeg sagde sidst';
 
   @override
   String get eventReportWriteByHand => 'Skriv det selv';
@@ -7460,6 +7463,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get eventsStatusCompleted => 'Færdiggjort';
+
+  @override
+  String get eventsStatusCompletedByReport =>
+      'En begivenhed færdiggøres, når du afslutter dens rapport.';
 
   @override
   String get eventsStatusMissed => 'Missede';

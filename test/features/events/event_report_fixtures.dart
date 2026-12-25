@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_status.dart';
@@ -123,6 +124,7 @@ List<Override> eventReportOverrides({
   required List<TaskDocumentVersionEntry> versions,
   required EventReportWriter writer,
   EventMaterial? material,
+  EventMaterial Function(Ref ref)? readMaterial,
   FakeEntryController Function()? event,
   MockNavService? navigation,
   List<JournalEntity>? linked,
@@ -157,6 +159,7 @@ List<Override> eventReportOverrides({
   ],
   eventMaterialProvider(eventReportEventId).overrideWith(
     (ref) async =>
+        readMaterial?.call(ref) ??
         material ??
         (
           entries: [eventReportMaterial(eventReportMemo.meta.id)],

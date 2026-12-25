@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -39,6 +40,7 @@ import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,8 +54,8 @@ String eventReportRoute(String eventId, String documentId) =>
 ///
 /// Each sentence the agent wrote opens the recordings it rests on. While the
 /// report is open, one that rests on none is tinted until the user keeps, changes
-/// or removes it, and what is recorded from this page's bar goes in as soon as it
-/// has a transcript. The bar ends in the way to close it. Anything else recorded
+/// or removes it, and what is said into this page's bar, a wish or something to
+/// add, changes the text as soon as it has a transcript. The bar ends in the way to close it. Anything else recorded
 /// since is offered, also on a closed report.
 ///
 /// A closed report can still be edited: every change is a version in its history,
@@ -114,7 +116,7 @@ class _EventReportPageState extends ConsumerState<EventReportPage> {
   TaskDocumentKey get _key =>
       (taskId: widget.eventId, documentId: widget.documentId);
 
-  /// Puts what was said while the page is open into the draft.
+  /// Changes the draft by what was said while the page is open.
   void _takeIn(List<EventReportMaterial> pending) {
     final said = {
       for (final entry in pending)
@@ -208,16 +210,24 @@ class _EventReportPageState extends ConsumerState<EventReportPage> {
     );
     if (rating == null || !mounted) return;
     // The page may be left while the closing is stored.
-    final entry = ref.read(entryControllerProvider(_eventId).notifier);
+    final journal = ref.read(journalRepositoryProvider);
     var status = await ref
         .read(taskDocumentRepositoryProvider)
         .close(documentId: widget.documentId, versionId: version.id);
     if (status == TaskDocumentWriteStatus.written &&
-        rating != before &&
-        !await entry.updateEventRatings(
-          novelty: rating.novelty,
-          intensity: rating.intensity,
-        )) {
+        !await journal.changeEventData(_eventId, (stored) {
+          final completed = stored.copyWith(
+            status: EventStatus.completed,
+            // An answer left as it was does not undo one synced meanwhile.
+            novelty: rating.novelty == before.novelty
+                ? stored.novelty
+                : rating.novelty,
+            intensity: rating.intensity == before.intensity
+                ? stored.intensity
+                : rating.intensity,
+          );
+          return completed == stored ? null : completed;
+        })) {
       status = TaskDocumentWriteStatus.failed;
     }
     _report(status);
@@ -466,6 +476,10 @@ class _EventReportPageState extends ConsumerState<EventReportPage> {
                     )
                   else
                     Text(messages.eventReportTapSentence, style: caption),
+                ],
+                if (isOpen && version != null) ...[
+                  SizedBox(height: tokens.spacing.step2),
+                  Text(messages.eventReportSayChange, style: caption),
                 ],
                 SizedBox(height: tokens.spacing.step6),
                 if (version != null)

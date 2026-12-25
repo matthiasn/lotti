@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -25,6 +26,7 @@ import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,35 +40,21 @@ import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../event_report_fixtures.dart';
 
-/// Records the ratings that closing stores on the event.
-class _RatedEventController extends FakeEntryController {
-  // ignore: use_super_parameters, parent uses a private `_entity` field
-  new(JournalEvent event, this.ratings, {this.stores = true}) : super(event);
-
-  final bool stores;
-
-  final List<(EventNovelty?, EventIntensity?)> ratings;
-
-  @override
-  Future<bool> updateEventRatings({
-    required EventNovelty? novelty,
-    required EventIntensity? intensity,
-  }) async {
-    ratings.add((novelty, intensity));
-    return stores;
-  }
-}
-
 void main() {
   setUpAll(() {
     registerAllFallbackValues();
+    registerFallbackValue((EventData data) => null as EventData?);
     registerFallbackValue(eventReportDocument(eventReportVersion()));
   });
 
   late MockTaskDocumentRepository repository;
   late MockEventReportWriter writer;
   late MockEntryCreationService creation;
-  late List<(EventNovelty?, EventIntensity?)> ratings;
+  late MockJournalRepository journal;
+
+  /// The event as stored, which a sync can change under the page.
+  late EventData stored;
+  late List<EventData?> completions;
   late List<String> routes;
 
   setUp(() async {
@@ -78,7 +66,9 @@ void main() {
     repository = MockTaskDocumentRepository();
     writer = MockEventReportWriter();
     creation = MockEntryCreationService();
-    ratings = [];
+    journal = MockJournalRepository();
+    stored = eventReportEvent.data.copyWith(status: EventStatus.planned);
+    completions = [];
     routes = [];
     beamToNamedOverride = routes.add;
     when(
@@ -102,6 +92,14 @@ void main() {
       ),
     ).thenAnswer((_) async => TaskDocumentWriteStatus.written);
     when(() => repository.delete(any())).thenAnswer((_) async => true);
+    when(() => journal.changeEventData(eventReportEventId, any())).thenAnswer((
+      call,
+    ) async {
+      final change =
+          call.positionalArguments[1] as EventData? Function(EventData);
+      completions.add(change(stored));
+      return true;
+    });
   });
 
   tearDown(() async {
@@ -122,7 +120,6 @@ void main() {
     EventMaterial? material,
     DateTime? now,
     JournalEvent? event,
-    bool storesRatings = true,
     Size size = const Size(500, 1200),
     double textScale = 1,
   }) async {
@@ -136,6 +133,7 @@ void main() {
         ProviderScope(
           overrides: [
             entryCreationServiceProvider.overrideWithValue(creation),
+            journalRepositoryProvider.overrideWithValue(journal),
             ...eventReportOverrides(
               repository: repository,
               writer: writer,
@@ -149,11 +147,7 @@ void main() {
                   ],
               versions: versions,
               material: material,
-              event: () => _RatedEventController(
-                event ?? eventReportEvent,
-                ratings,
-                stores: storesRatings,
-              ),
+              event: () => FakeEntryController(event ?? eventReportEvent),
             ),
           ],
           child: makeTestableWidget2(
@@ -208,6 +202,7 @@ void main() {
       await pump(tester, versions: [eventReportVersion()]);
 
       expect(find.text('Report · Draft'), findsOneWidget);
+      expect(find.textContaining('Say what should change'), findsOneWidget);
       expect(
         find.textContaining("1 sentence doesn't come from anything"),
         findsOneWidget,
@@ -502,11 +497,51 @@ void main() {
           versionId: 'report-version-1',
         ),
       ).called(1);
-      expect(ratings, [(EventNovelty.firstTime, EventIntensity.deep)]);
+      expect(completions, [
+        stored.copyWith(
+          status: EventStatus.completed,
+          novelty: EventNovelty.firstTime,
+          intensity: EventIntensity.deep,
+        ),
+      ]);
+    });
+
+    testWidgets(
+      'completes the event as stored also with no question answered',
+      (
+        tester,
+      ) async {
+        await pump(tester, versions: [eventReportVersion()]);
+        // Synced while the page was open.
+        stored = stored.copyWith(
+          title: 'Renamed elsewhere',
+          novelty: EventNovelty.different,
+          intensity: EventIntensity.deep,
+        );
+        await tester.tap(find.byKey(EventReportPage.closeKey));
+        await settle(tester);
+        await tester.tap(find.byKey(EventReportClosing.closeKey));
+        await settle(tester);
+
+        expect(completions, [stored.copyWith(status: EventStatus.completed)]);
+      },
+    );
+
+    testWidgets('writes nothing to an event that is completed already', (
+      tester,
+    ) async {
+      stored = stored.copyWith(status: EventStatus.completed);
+      await pump(tester, versions: [eventReportVersion()]);
+      await tester.tap(find.byKey(EventReportPage.closeKey));
+      await settle(tester);
+      await tester.tap(find.byKey(EventReportClosing.closeKey));
+      await settle(tester);
+
+      expect(completions, [null]);
     });
 
     testWidgets('a report that changed meanwhile is not closed, and the '
-        'event keeps its ratings', (tester) async {
+        'event is not completed', (tester) async {
       when(
         () => repository.close(
           documentId: any(named: 'documentId'),
@@ -521,7 +556,7 @@ void main() {
       await tester.tap(find.byKey(EventReportClosing.closeKey));
       await settle(tester);
 
-      expect(ratings, isEmpty);
+      expect(completions, isEmpty);
       expect(
         find.text('The report changed in the meantime. Try again.'),
         findsOneWidget,
@@ -529,12 +564,11 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
     });
 
-    testWidgets('a rating that is not stored is said', (tester) async {
-      await pump(
-        tester,
-        versions: [eventReportVersion()],
-        storesRatings: false,
-      );
+    testWidgets('a completion that is not stored is said', (tester) async {
+      when(
+        () => journal.changeEventData(any(), any()),
+      ).thenAnswer((_) async => false);
+      await pump(tester, versions: [eventReportVersion()]);
       await tester.tap(find.byKey(EventReportPage.closeKey));
       await settle(tester);
       await tester.tap(find.text('Deeply'));
@@ -542,7 +576,6 @@ void main() {
       await tester.tap(find.byKey(EventReportClosing.closeKey));
       await settle(tester);
 
-      expect(ratings, hasLength(1));
       expect(find.text("That didn't save — please try again."), findsOneWidget);
       await tester.pump(const Duration(seconds: 10));
     });
@@ -590,6 +623,9 @@ void main() {
         endTake(container, 'later');
         await settle(tester);
         verifyNever(() => writer.addTo(any(), any(), only: any(named: 'only')));
+
+        // There is no button to say it into.
+        expect(find.textContaining('Say what should change'), findsNothing);
 
         await tester.tap(find.byKey(EventReportPage.addKey));
         await settle(tester);
@@ -781,13 +817,13 @@ void main() {
     );
     await tester.tap(find.byKey(EventReportPage.addKey));
     await tester.pump();
-    expect(find.text('Adding it to the report…'), findsOneWidget);
+    expect(find.text('Changing the report…'), findsOneWidget);
     expect(find.byKey(EventReportPage.addKey), findsNothing);
     expect(find.byType(EventReportProse), findsOneWidget);
 
     adding.complete((documentId: null, problem: null, detail: null));
     await settle(tester);
-    expect(find.text('Adding it to the report…'), findsNothing);
+    expect(find.text('Changing the report…'), findsNothing);
   });
 
   testWidgets('deleting asks first, naming what stays', (tester) async {

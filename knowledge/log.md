@@ -1,5 +1,10 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-25
+* **Update**: [Events](features/events.md) — a report is made of what the user says
+  about the event, about as long as that, and changed by what they say of it; nothing
+  else that was recorded goes in, and no photo (ADR 0221).
+
 ## 2026-12-24
 * **Update**: [Time tunnel](features/time_tunnel.md) — behind a flag, travel goes from
   memory to memory, through all years, and at speed only the strongest come up
@@ -8,6 +13,10 @@
   a task in between (ADR 0219). The [time tunnel](features/time_tunnel.md) hangs it
   on that project, and [the project's agent](features/agents/project-and-event-agents.md)
   tells it in the closing paragraph.
+* **Update**: [Events](features/events.md) and
+  [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — closing its report is
+  what completes an event, and the Agenda lists the day's events with their status
+  (ADR 0218).
 * **Update**: [Shared widgets](architecture/shared-widgets.md) — how a map in a
   scrolling page is moved with a mouse, a trackpad and fingers.
 * **Update**: [Events](features/events.md) — the report: the user's own account of

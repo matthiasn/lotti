@@ -7210,7 +7210,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventReportAdd => 'Ergänzen';
 
   @override
-  String get eventReportAdding => 'Wird im Bericht ergänzt…';
+  String get eventReportAdding => 'Bericht wird geändert…';
 
   @override
   String get eventReportChange => 'Ändern';
@@ -7280,12 +7280,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Es gibt nichts Neues, woraus sich etwas schreiben ließe.';
 
   @override
-  String get eventReportNothingYet =>
-      'Nimm eine Sprachnotiz dazu auf, dann kann daraus der Bericht geschrieben werden.';
-
-  @override
   String get eventReportOffer =>
-      'Lass aus dem, was du aufgenommen hast, einen Bericht in deinen eigenen Worten schreiben.';
+      'Wie war es? Sag es in einem Satz oder in zehn. Je mehr du sagst, desto länger wird der Bericht.';
 
   @override
   String eventReportPending(int count) {
@@ -7300,6 +7296,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get eventReportRemove => 'Entfernen';
+
+  @override
+  String get eventReportSay => 'Sagen, wie es war';
+
+  @override
+  String get eventReportSayChange =>
+      'Sag, was anders werden soll: kürzer, etwas weg oder etwas dazu.';
 
   @override
   String get eventReportSentenceTitle => 'Woher das kommt';
@@ -7353,7 +7356,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get eventReportWrite => 'Bericht schreiben';
+  String get eventReportWrite => 'Nimm, was ich zuletzt gesagt habe';
 
   @override
   String get eventReportWriteByHand => 'Selbst schreiben';
@@ -7510,6 +7513,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get eventsStatusCompleted => 'Abgeschlossen';
+
+  @override
+  String get eventsStatusCompletedByReport =>
+      'Ein Ereignis ist abgeschlossen, sobald du seinen Bericht abschließt.';
 
   @override
   String get eventsStatusMissed => 'Verpasst';

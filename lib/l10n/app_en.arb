@@ -4943,9 +4943,9 @@
   "@eventReportAdd": {
     "description": "Button beside the number of new entries: works them into the open report."
   },
-  "eventReportAdding": "Adding it to the report…",
+  "eventReportAdding": "Changing the report…",
   "@eventReportAdding": {
-    "description": "While new recordings are worked into the open report."
+    "description": "While the report is changed by what the user said."
   },
   "eventReportChange": "Change",
   "@eventReportChange": {
@@ -5033,13 +5033,9 @@
   "@eventReportNothingNew": {
     "description": "Nothing was written because every recording is in the report already."
   },
-  "eventReportNothingYet": "Record a voice memo about it, and the report can be written from it.",
-  "@eventReportNothingYet": {
-    "description": "Offer on an event without any recording or note."
-  },
-  "eventReportOffer": "Have what you recorded written up as a report, in your own words.",
+  "eventReportOffer": "How was it? Say it in one sentence or in ten. The more you say, the longer the report.",
   "@eventReportOffer": {
-    "description": "Offer on an event that has recordings but no report yet."
+    "description": "Asks how the event was, on one that has no report yet."
   },
   "eventReportPending": "{count, plural, =1{1 entry isn't in here yet.} other{{count} entries aren't in here yet.}}",
   "@eventReportPending": {
@@ -5053,6 +5049,14 @@
   "eventReportRemove": "Remove",
   "@eventReportRemove": {
     "description": "Button under a sentence of the report: takes it out."
+  },
+  "eventReportSay": "Say how it was",
+  "@eventReportSay": {
+    "description": "On an event without a report: starts a recording of how it was, from which the report is written"
+  },
+  "eventReportSayChange": "Say what should change: shorter, something left out, or something added.",
+  "@eventReportSayChange": {
+    "description": "On an open report: what can be said into its record button"
   },
   "eventReportSentenceTitle": "Where this comes from",
   "@eventReportSentenceTitle": {
@@ -5101,9 +5105,9 @@
       }
     }
   },
-  "eventReportWrite": "Write the report",
+  "eventReportWrite": "Use what I said last",
   "@eventReportWrite": {
-    "description": "Button: the agent drafts the report from what was recorded at the event."
+    "description": "On an event without a report: writes it from the newest voice memo or note on the event"
   },
   "eventReportWriteByHand": "Write it yourself",
   "@eventReportWriteByHand": {
@@ -5234,6 +5238,10 @@
   "eventsSectionUpcoming": "Upcoming",
   "eventsStatusCancelled": "Cancelled",
   "eventsStatusCompleted": "Completed",
+  "eventsStatusCompletedByReport": "An event is completed by closing its report.",
+  "@eventsStatusCompletedByReport": {
+    "description": "Under the status Completed in the event status picker, and said when it is picked while the event's report is not closed: closing the report is what completes the event."
+  },
   "eventsStatusMissed": "Missed",
   "eventsStatusOngoing": "Ongoing",
   "eventsStatusPickerTitle": "Status",

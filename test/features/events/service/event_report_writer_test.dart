@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai_attribution.dart';
-import 'package:lotti/classes/ai_response_type.dart';
-import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -197,36 +195,19 @@ void main() {
   }
 
   group('a new report', () {
-    test('is written from the memos, notes and photos in the order they '
-        'happened, after the facts of the event', () async {
-      final photo = testImageEntry.copyWith(
-        meta: testImageEntry.meta.copyWith(id: 'photo'),
-        data: testImageEntry.data.copyWith(
-          capturedAt: day.add(const Duration(hours: 15)),
-        ),
-        entryText: const EntryText(plainText: 'The jetty'),
-      );
-      await store(photo);
+    test('is written from the last thing the user said about the event, with '
+        "the event's own facts and nothing else that was recorded", () async {
       await store(
-        AiResponseEntry(
-          meta: testTextEntry.meta.copyWith(id: 'analysis'),
-          data: const AiResponseData(
-            model: 'm',
-            systemMessage: '',
-            prompt: '',
-            thoughts: '',
-            response: 'A long description.',
-            tldr: 'A boat at a jetty.',
-            type: AiResponseType.imageAnalysis,
-          ),
+        testImageEntry.copyWith(
+          meta: testImageEntry.meta.copyWith(id: 'photo'),
+          entryText: const EntryText(plainText: 'The jetty'),
         ),
-        on: 'photo',
       );
+      await store(memo('memo', 20, text: 'Fish soup for everyone.'));
       // Only a transcript, no text of its own yet.
-      await store(memo('late', 21));
-      await store(memo('memo', 20, text: 'So we rowed out at two.'));
+      await store(memo('late', 23));
       // Nothing to read in it.
-      final silent = memo('silent', 22, text: '  ');
+      final silent = memo('silent', 24, text: '  ');
       await store(
         silent.copyWith(data: silent.data.copyWith(transcripts: const [])),
       );
@@ -245,39 +226,21 @@ void main() {
       final result = await writer.write(eventId);
 
       final (message, output) = sent();
-      expect(message, startsWith('Language: German'));
-      final parts = [
-        '''
+      expect(message, '''
 <source number="1">
 The event itself: ${event.data.title}
 From Saturday 2024-07-06 14:00 to Saturday 2024-07-06 18:00
-With: ${testRelationship.data.title} (Skipper)''',
-        '''
-<source number="2">
-Photo, Saturday 2024-07-06 15:00:
-Caption: The jetty
-It shows: A boat at a jetty.
-</source>''',
-        '''
-<source number="3">
-Voice memo, Saturday 2024-07-06 20:00:
-So we rowed out at two.
-</source>''',
-        '''
-<source number="4">
-Voice memo, Saturday 2024-07-06 21:00:
+With: ${testRelationship.data.title} (Skipper)
+</source>
+
+<said number="2">
+Saturday 2024-07-06 23:00:
 transcript
-</source>''',
-        '''
-<source number="5">
-Note, Saturday 2024-07-06 22:00:
-Sore arms.
-</source>''',
-      ];
-      final order = parts.map(message.indexOf).toList();
-      expect(order, everyElement(isNonNegative));
-      expect(order, [...order]..sort());
-      expect(message, isNot(contains('number="6"')));
+</said>
+
+Language: German
+
+Length: 21 words at most.''');
 
       final document = (await documents.document(result.documentId!))!;
       final version = (await documents.currentVersion(document))!;
@@ -285,16 +248,25 @@ Sore arms.
       expect(output.id, version.id);
       expect(version.data.author, TaskDocumentAuthor.agent);
       expect(version.data.markdown, 'We rowed out at two. It rained.');
-      expect(version.data.sourceIds, ['photo', 'memo', 'late', 'note']);
+      // The rest was there, so it is not missing. The photo never is.
+      expect(version.data.sourceIds, ['memo', 'note', 'late']);
       expect(version.data.passages, [
         DocumentPassage(
           text: 'We rowed out at two.',
-          sourceIds: [eventId, 'photo'],
+          sourceIds: [eventId, 'late'],
         ),
         const DocumentPassage(text: 'It rained.'),
       ]);
       expect(await documents.forTask(eventId), hasLength(1));
     });
+
+    for (final (words, limit) in [(3, 23), (60, 62), (180, 86), (900, 230)]) {
+      test('has $limit words at most when $words were said', () async {
+        await store(memo('memo', 20, text: 'so ' * words));
+        await writer.write(eventId);
+        expect(sent().$1, endsWith('Length: $limit words at most.'));
+      });
+    }
 
     test('leaves what is private out of an event that is not', () async {
       await store(memo('memo', 20, text: 'So we rowed out at two.'));
@@ -471,8 +443,8 @@ Sore arms.
 
   group('what was recorded since', () {
     const addition =
-        '{"changes": [{"after": 1, "sentences": [{"text": "Skipper lost an '
-        'oar.", "sources": [2]}]}]}';
+        '{"paragraphs": [[{"keep": 1}, {"text": "Skipper lost an oar.", '
+        '"sources": [3]}, {"keep": 2}]]}';
 
     test(
       'goes into the open report, over the version it was read from',
@@ -490,7 +462,6 @@ Sore arms.
         expect(result.problem, isNull);
         final (message, _) = sent();
         expect(message, contains('1. We rowed out at two.\n2. It rained.'));
-        expect(message, isNot(contains('So we rowed out at two.')));
         final version = (await documents.currentVersion(
           (await documents.document(document.id))!,
         ))!;
@@ -554,7 +525,7 @@ Sore arms.
       final (document, first) = await drafted();
       await documents.close(documentId: document.id, versionId: first.id);
       await store(memo('later', 23, text: 'As I said, we rowed.'));
-      answer('{"changes": []}');
+      answer('{"paragraphs": [[{"keep": 1}, {"keep": 2}]]}');
 
       expect(
         (await writer.addTo(eventId, document.id)).problem,
@@ -584,19 +555,50 @@ Sore arms.
       );
     });
 
-    test('goes in alone when only it was asked for', () async {
+    test('can be a wish: it goes in alone, and what was said before is there '
+        'to be asked for', () async {
       final (document, _) = await drafted();
+      sent();
       await store(memo('waiting', 22, text: 'Not asked for.'));
-      await store(memo('later', 23, text: 'Skipper lost an oar!'));
-      answer(addition);
+      await store(memo('wish', 23, text: 'Shorter.'));
+      answer(
+        '{"paragraphs": [[{"text": "We rowed.", "from": [1], '
+        '"sources": [3]}]]}',
+      );
 
-      await writer.addTo(eventId, document.id, only: {'later'});
+      await writer.addTo(eventId, document.id, only: {'wish'});
 
-      expect(sent().$1, isNot(contains('Not asked for.')));
+      final (message, _) = sent();
+      expect(message, isNot(contains('Not asked for.')));
+      expect(
+        message,
+        endsWith(
+          '''
+<source number="2">
+Saturday 2024-07-06 20:00:
+So we rowed out at two.
+</source>
+
+<said number="3">
+Saturday 2024-07-06 23:00:
+Shorter.
+</said>
+
+Language: German
+
+Length: the report has 7 words now. Asked to be shorter, it has 3 at most, or fewer if they say so. Else it has 28 at most, and only gets longer by what they tell or ask for.''',
+        ),
+      );
       final version = (await documents.currentVersion(
         (await documents.document(document.id))!,
       ))!;
-      expect(version.data.sourceIds, ['memo', 'later']);
+      expect(version.data.markdown, 'We rowed.');
+      expect(version.data.sourceIds, ['memo', 'wish']);
+      expect(version.data.passages?.single.sourceIds, [
+        eventId,
+        'memo',
+        'wish',
+      ]);
     });
 
     test('is not sent for a report that is gone', () async {
@@ -608,10 +610,10 @@ Sore arms.
       verifyNothingSent();
     });
 
-    test('stays unread when none of its changes can be made', () async {
+    test('stays unread when the answer holds no sentence', () async {
       final (document, first) = await drafted();
       await store(memo('later', 23, text: 'Skipper lost an oar!'));
-      answer('{"changes": [{"sentences": [{"text": "Lost."}]}]}');
+      answer('{"paragraphs": [[{"keep": 99}]]}');
 
       expect(
         (await writer.addTo(eventId, document.id)).problem,

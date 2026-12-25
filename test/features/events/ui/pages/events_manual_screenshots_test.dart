@@ -60,6 +60,7 @@ import 'package:lotti/features/events/ui/widgets/event_photo_analysis_sheet.dart
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
 import 'package:lotti/features/events/ui/widgets/event_report_closing_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_report_sentence_sheet.dart';
+import 'package:lotti/features/events/ui/widgets/event_status_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_timeline.dart';
 import 'package:lotti/features/events/ui/widgets/events_overview_view.dart';
 import 'package:lotti/features/journal/state/linked_ai_responses_controller.dart';
@@ -821,7 +822,7 @@ void main() {
             'noch kalt, und einen Moment lang war es ganz still. Das will '
             'ich behalten.',
       ),
-      sourceIds: [memo.meta.id, manualSardineCargoCoverImageId],
+      sourceIds: [memo.meta.id],
     ),
   ];
   final draftId = demoUuid('event-gala-report');
@@ -850,9 +851,7 @@ void main() {
       author: author,
       baseVersionId: number == 1 ? null : '$documentId-${number - 1}',
       passages: passages.isEmpty ? null : passages,
-      sourceIds: passages.isEmpty
-          ? null
-          : [_detailEventId, memo.meta.id, manualSardineCargoCoverImageId],
+      sourceIds: passages.isEmpty ? null : [_detailEventId, memo.meta.id],
     ),
   );
 
@@ -943,8 +942,7 @@ void main() {
       eventMaterialProvider(_detailEventId).overrideWith(
         (ref) async => (
           entries: [
-            for (final id in [memo.meta.id, manualSardineCargoCoverImageId])
-              (id: id, at: DateTime(2026, 7, 16, 20), text: 'said'),
+            (id: memo.meta.id, at: DateTime(2026, 7, 16, 20), text: 'said'),
           ],
           withheld: 0,
           hasReport: !none,
@@ -1287,6 +1285,15 @@ void main() {
         ('report', () => eventReportOverrides(closed: true)),
       ]) {
         pinnedTestWidgets('$viewport event $name — $theme', (tester) async {
+          // Over, and still as it was planned: its report completes it.
+          if (name == 'offer') {
+            detailEvent = detailEvent.copyWith(
+              data: detailEvent.data.copyWith(
+                status: EventStatus.planned,
+                stars: 0,
+              ),
+            );
+          }
           await pumpSurface(
             tester,
             device: device,
@@ -1298,7 +1305,7 @@ void main() {
           expect(
             find.text(
               name == 'offer'
-                  ? messages.eventReportWrite
+                  ? messages.eventReportSay
                   : messages.eventReportTitle,
             ),
             findsOneWidget,
@@ -1310,6 +1317,30 @@ void main() {
           );
         });
       }
+
+      pinnedTestWidgets('$viewport event status — $theme', (tester) async {
+        detailEvent = detailEvent.copyWith(
+          data: detailEvent.data.copyWith(
+            status: EventStatus.planned,
+            stars: 0,
+          ),
+        );
+        await pumpSurface(
+          tester,
+          device: device,
+          brightness: brightness,
+          home: EventDetailPage(eventId: _detailEventId),
+          overrides: eventReportOverrides(none: true),
+        );
+        await tester.tap(find.text(_messages(tester).eventsStatusPlanned));
+        await settleFrames(tester, 12);
+        expect(find.byType(EventStatusModalContent), findsOneWidget);
+        await captureScreenshot(
+          tester,
+          'events_status_${viewport}_$theme',
+          subdir: _subdir,
+        );
+      });
 
       Future<void> openReport(
         WidgetTester tester, {

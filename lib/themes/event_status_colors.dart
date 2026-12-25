@@ -1,4 +1,5 @@
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/themes/colors.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +12,19 @@ import 'package:material_ui/material_ui.dart';
 /// apart. Presentation, so it lives with the palette rather than on the
 /// model: `lib/classes` ranks below the shared UI layer and may not import it.
 extension EventStatusColors on EventStatus {
+  /// The icon that stands for the status, drawn in [colorForBrightness] the
+  /// way the task and project pickers draw theirs.
+  IconData get icon => switch (this) {
+    EventStatus.tentative => LottiIcons.help,
+    EventStatus.planned => LottiIcons.calendar,
+    EventStatus.ongoing => LottiIcons.playCircled,
+    EventStatus.completed => LottiIcons.confirmCircled,
+    EventStatus.cancelled => LottiIcons.closeCircled,
+    EventStatus.postponed => LottiIcons.pauseCircled,
+    EventStatus.rescheduled => LottiIcons.replay,
+    EventStatus.missed => LottiIcons.warning,
+  };
+
   Color colorForBrightness(Brightness brightness) {
     final isLight = brightness == Brightness.light;
     return switch (this) {

@@ -58,12 +58,15 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   so and offers **Edit category** — nothing runs until that changes.
   While anything on the event is being analysed or transcribed, the bar at
   the bottom shows the same AI running animation as a task's.
-- **Has one report, which the user closes.** Once an event has happened, its page
-  offers to write up what was recorded there, in the user's own voice, or they
+- **Has one report, which the user closes.** Once an event has started, its page
+  asks how it was: said in one sentence or in ten, the report is about as long,
+  in the user's own voice, and holds nothing else that was recorded there. Or they
   write it themselves. A tap on a sentence shows the recordings it comes from; one
   that comes from nothing is underlined until it is kept, changed or removed. What
-  is said into the report's record button is worked in. *Confirm and close* makes
-  it final, and asks how new the event was and how strongly it was felt. A closed
+  is said into the report's record button changes it: shorter, something left out,
+  something added. *Confirm and close* makes
+  it final and the event completed, which nothing else does, and asks how new the
+  event was and how strongly it was felt. A closed
   report can still be edited, and what was recorded later can be added; the user
   then confirms it again. Its history always leads back to what they confirmed.
 - **Describes a photo for what it shows.** A photo added to an event is

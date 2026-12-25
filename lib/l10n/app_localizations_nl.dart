@@ -7191,7 +7191,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get eventReportAdd => 'Toevoegen';
 
   @override
-  String get eventReportAdding => 'Wordt aan het verslag toegevoegd…';
+  String get eventReportAdding => 'Verslag wordt aangepast…';
 
   @override
   String get eventReportChange => 'Wijzigen';
@@ -7259,12 +7259,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get eventReportNothingNew => 'Er is niets nieuws om uit te schrijven.';
 
   @override
-  String get eventReportNothingYet =>
-      'Neem er een spraakmemo over op, dan kan het verslag daaruit worden geschreven.';
-
-  @override
   String get eventReportOffer =>
-      'Laat van wat je hebt opgenomen een verslag maken, in je eigen woorden.';
+      'Hoe was het? Zeg het in één zin of in tien. Hoe meer je zegt, hoe langer het verslag.';
 
   @override
   String eventReportPending(int count) {
@@ -7279,6 +7275,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get eventReportRemove => 'Verwijderen';
+
+  @override
+  String get eventReportSay => 'Zeg hoe het was';
+
+  @override
+  String get eventReportSayChange =>
+      'Zeg wat er anders moet: korter, iets weg of iets erbij.';
 
   @override
   String get eventReportSentenceTitle => 'Waar dit vandaan komt';
@@ -7332,7 +7335,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get eventReportWrite => 'Schrijf het verslag';
+  String get eventReportWrite => 'Gebruik wat ik het laatst zei';
 
   @override
   String get eventReportWriteByHand => 'Zelf schrijven';
@@ -7488,6 +7491,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get eventsStatusCompleted => 'Voltooid';
+
+  @override
+  String get eventsStatusCompletedByReport =>
+      'Een gebeurtenis is voltooid zodra je het verslag afsluit.';
 
   @override
   String get eventsStatusMissed => 'Gemiste';

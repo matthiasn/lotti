@@ -10,6 +10,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_events_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
@@ -32,6 +33,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/fake_entry_controller.dart';
 import '../../../../mocks/mocks.dart';
+import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../categories/test_utils.dart';
 
@@ -107,6 +109,30 @@ void main() {
       await tester.pump();
 
       expect(openedPath, '/tasks/t1');
+    });
+
+    testWidgets("lists the day's events after its plan", (tester) async {
+      final days = <DateTime>[];
+      await tester.pumpWidget(
+        _wrap(
+          AgendaView(draft: _draft()),
+          overrides: [
+            dayEventsProvider.overrideWith((ref, date) async {
+              days.add(date);
+              return [testRehearsalEvent];
+            }),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      expect(days, [DateTime(2026, 5, 26)]);
+      expect(
+        tester.getTopLeft(find.text(testRehearsalEvent.data.title)).dy,
+        greaterThan(
+          tester.getBottomLeft(find.text('Complete client animation')).dy,
+        ),
+      );
     });
 
     testWidgets('leaves standalone agenda items inert', (tester) async {

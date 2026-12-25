@@ -72,7 +72,9 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   due on the shown day, from every category, by priority — the done ones
   folded into one row. A task that is the due next step of a goal in today's
   briefing is shown once, as that goal's row. On a day gone by the ones still open say they are
-  overdue; a day ahead shows what falls due on it. The active goals follow as
+  overdue; a day ahead shows what falls due on it. The day's events follow the plan,
+  each with its status, and today also those of the two days before that are
+  not completed yet. Then come the active goals as
   they stand on that day, those whose part is done folded the same way. Then
   the day's recorded time adds up per task, each row opening its task;
   Activity keeps the session-by-session list.
