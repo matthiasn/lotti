@@ -267,6 +267,24 @@ void main() {
         expect(bench.ready.decision.pair.remote, next);
         expect(bench.ready.isSaving, isFalse);
       });
+
+      test('and saved then, is followed by the newest version that '
+          'arrived', () async {
+        final (bench, read) = await between();
+        final written = Completer<bool>();
+        bench.onWrite = () => written.future;
+        final save = bench.page.save();
+        final newest = _version('latest', {'d': 1});
+        bench.rows.add([conflictOf(newest)]);
+        await pumpEventQueue();
+        read.complete(local);
+        await pumpEventQueue();
+
+        written.complete(false);
+        await save;
+        await pumpEventQueue();
+        expect(bench.ready.decision.pair.remote, newest);
+      });
     });
 
     test('outlives the deletion of the entry, when it is kept', () async {

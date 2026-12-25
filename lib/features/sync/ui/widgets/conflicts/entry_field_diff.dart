@@ -424,13 +424,9 @@ bool sameEntryText(EntryText? a, EntryText? b) {
   );
 }
 
-/// What a run inserts, with the JSON of its attributes; `null` when it has
-/// none. An embed is a run of its own, its JSON marked with the character that
-/// stands for an object in a text, so that it never equals text that reads
-/// like it.
-typedef _FormattedRun = (String insert, String? attributes);
-
-const _embedMark = '\uFFFC';
+/// What a run inserts — text, or the JSON of an embed, which is a run of its
+/// own — with the JSON of its attributes; `null` when it has none.
+typedef _FormattedRun = (String insert, String? attributes, {bool isEmbed});
 
 /// [text] as the page draws it — its Quill document, or else its Markdown —
 /// in runs of one formatting, so that two documents which look the same are
@@ -450,7 +446,7 @@ List<_FormattedRun> _readRuns(EntryText text) {
       text.quill ?? markdownToDelta(text.markdown ?? text.plainText),
     ) as List<dynamic>;
   } on FormatException {
-    return [(text.plainText.trimRight(), null)];
+    return [(text.plainText.trimRight(), null, isEmbed: false)];
   }
   final runs = <_FormattedRun>[];
   for (final op in ops.cast<Map<String, dynamic>>()) {
@@ -462,20 +458,20 @@ List<_FormattedRun> _readRuns(EntryText text) {
       _ => null,
     };
     final isEmbed = insert is! String;
-    final value = isEmbed ? '$_embedMark${jsonEncode(insert)}' : insert;
-    if (!isEmbed &&
-        runs.isNotEmpty &&
-        runs.last.$2 == attributes &&
-        !runs.last.$1.startsWith(_embedMark)) {
-      runs.last = (runs.last.$1 + value, attributes);
+    final value = isEmbed ? jsonEncode(insert) : insert;
+    final last = runs.lastOrNull;
+    if (!isEmbed && last != null && !last.isEmbed && last.$2 == attributes) {
+      runs.last = (last.$1 + value, attributes, isEmbed: false);
     } else {
-      runs.add((value, attributes));
+      runs.add((value, attributes, isEmbed: isEmbed));
     }
   }
   // Quill closes every document with a line break, Markdown does not.
-  if (runs.isNotEmpty && runs.last.$2 == null) {
-    final end = runs.removeLast().$1.trimRight();
-    if (end.isNotEmpty) runs.add((end, null));
+  final last = runs.lastOrNull;
+  if (last != null && !last.isEmbed && last.$2 == null) {
+    runs.removeLast();
+    final end = last.$1.trimRight();
+    if (end.isNotEmpty) runs.add((end, null, isEmbed: false));
   }
   return runs;
 }

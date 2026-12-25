@@ -170,9 +170,10 @@ class ConflictPageController extends Notifier<ConflictPageState> {
       final stored = await _db.journalEntityByIdIncludingDeleted(_key.entryId);
       if (!ref.mounted || !identical(_shown, row)) return;
       if (_isSaving || _isSettled) {
-        // The page shown is being saved: this one's turn comes after.
+        // The page shown is being saved: this one's turn comes after, unless
+        // newer rows arrived since.
         _shown = shown;
-        _missed = rows;
+        _missed ??= rows;
         return;
       }
       if (stored == null) {
