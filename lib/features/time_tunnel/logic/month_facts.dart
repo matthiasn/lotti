@@ -44,22 +44,20 @@ List<String> monthFacts(
   QueryAccessSnapshot access, {
   required bool withWords,
 }) {
-  final open = QueryAccessSnapshot(
-    showPrivate: false,
-    categories: access.categories,
-    entries: access.entries,
-    lockdown: access.lockdown,
-  );
+  final open = _withoutPrivate(access);
   bool allows(String id) => switch (open.entries[id]) {
     final entry? => open.allowsEntry(entry),
     null => false,
   };
   // A check-in is about its goal or its person and its recording as a whole.
-  bool isOpen(TunnelMoment it) => [
-    it.id,
-    ?it.checkIn?.subjectId,
-    ?it.checkIn?.recording?.meta.id,
-  ].every(allows);
+  // The month was read a while ago: a memory can have been made quiet since.
+  bool isOpen(TunnelMoment it) =>
+      open.entries[it.id]?.meta.memoryMark != MemoryMark.quiet &&
+      [
+        it.id,
+        ?it.checkIn?.subjectId,
+        ?it.checkIn?.recording?.meta.id,
+      ].every(allows);
 
   final memories = _memoriesOf(month)
       .where(isOpen)
@@ -112,13 +110,24 @@ List<String> monthFacts(
   ];
 }
 
-/// What the user wrote or said about the month themselves, in order. A private
-/// note stays out, as in [monthFacts].
-List<String> monthNotes(Iterable<JournalEntity> linked) => [
+/// [access] as it is while nothing private shows.
+QueryAccessSnapshot _withoutPrivate(QueryAccessSnapshot access) =>
+    QueryAccessSnapshot(
+      showPrivate: false,
+      categories: access.categories,
+      entries: access.entries,
+      lockdown: access.lockdown,
+    );
+
+/// What the user wrote or said about the month themselves, in order. What is
+/// private stays out, as in [monthFacts], also by its category.
+List<String> monthNotes(
+  Iterable<JournalEntity> linked,
+  QueryAccessSnapshot access,
+) => [
   for (final it in linked.sortedBy((it) => it.meta.dateFrom))
     if ((it is JournalEntry || it is JournalAudio) &&
-        it.meta.deletedAt == null &&
-        !(it.meta.private ?? false))
+        _withoutPrivate(access).allowsEntry(it))
       if (_wordsOf(it) case final words when words.isNotEmpty) words,
 ];
 

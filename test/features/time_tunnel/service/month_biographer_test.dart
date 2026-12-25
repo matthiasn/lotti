@@ -82,12 +82,12 @@ void main() {
         meta: testTextEntry.meta.copyWith(id: id, private: private),
         entryText: EntryText(plainText: text),
       );
-  Future<void> setPrivate(String id) async {
+  Future<void> edit(String id, Metadata Function(Metadata) change) async {
     final stored = (await harness.journalDb.journalEntityById(id))!;
     await harness.persistenceLogic.updateDbEntity(
       stored.copyWith(
         meta: await harness.persistenceLogic.updateMetadata(
-          stored.meta.copyWith(private: true),
+          change(stored.meta),
         ),
       ),
     );
@@ -369,11 +369,32 @@ void main() {
     expect(await repliesOffered(), ['Write it now']);
   });
 
-  for (final (name, id) in [('a note', 'open'), ('an event', 'seals')]) {
-    test('keeps nothing when $name became private meanwhile', () async {
+  for (final (name, id, change)
+      in <(String, String, Metadata Function(Metadata))>[
+        ('a note became private', 'open', (it) => it.copyWith(private: true)),
+        (
+          'a note moved to a private category',
+          'open',
+          (it) => it.copyWith(categoryId: 'hidden'),
+        ),
+        (
+          'an event became private',
+          'seals',
+          (it) => it.copyWith(private: true),
+        ),
+        (
+          'an event was made quiet',
+          'seals',
+          (it) => it.copyWith(memoryMark: MemoryMark.quiet),
+        ),
+      ]) {
+    test('keeps nothing when $name meanwhile', () async {
+      await harness.journalDb.upsertCategoryDefinition(
+        categoryMindfulness.copyWith(id: 'hidden', private: true),
+      );
       await store(note('open', 'Cold.'), on: notesId);
       answers = [chapter('Cold.')];
-      meanwhile = () => setPrivate(id);
+      meanwhile = () => edit(id, change);
       await expectLater(
         biographer.say(month, 'Cold.', words),
         fails(MonthBiographerProblem.changed),

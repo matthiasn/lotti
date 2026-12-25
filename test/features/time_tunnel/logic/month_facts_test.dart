@@ -197,6 +197,19 @@ void main() {
     );
   });
 
+  test('leaves out what was made quiet since the month was read', () {
+    final month = monthOf([event('seals', 5), event('feast', 11)]);
+    final open = access(month);
+    open.entries['feast'] = open.entries['feast']!.copyWith(
+      meta: open.entries['feast']!.meta.copyWith(
+        memoryMark: MemoryMark.quiet,
+      ),
+    );
+    expect(monthFacts(month, open, withWords: true), [
+      '- Thursday 5: Event: The seals',
+    ]);
+  });
+
   test('leaves out private categories, their entries and their time', () {
     CategoryDefinition definition(String id, {required bool private}) =>
         categoryMindfulness.copyWith(id: id, private: private);
@@ -245,30 +258,48 @@ void main() {
   });
 
   test('the notes are what was typed and said, in order, but for private '
-      'ones', () {
-    JournalEntity note(String text, int day, {bool? private}) =>
-        testTextEntry.copyWith(
-          meta: testTextEntry.meta.copyWith(
-            id: text,
-            dateFrom: DateTime(2026, 12, day),
-            private: private,
-          ),
-          entryText: EntryText(plainText: text),
-        );
+      'ones and those in a private category', () {
+    JournalEntity note(
+      String text,
+      int day, {
+      bool? private,
+      String? categoryId,
+    }) => testTextEntry.copyWith(
+      meta: testTextEntry.meta.copyWith(
+        id: text,
+        dateFrom: DateTime(2026, 12, day),
+        private: private,
+        categoryId: categoryId,
+      ),
+      entryText: EntryText(plainText: text),
+    );
     expect(
-      monthNotes([
-        note('Second.', 3),
-        note('Hush.', 1, private: true),
-        note('First.', 2),
-        note('  ', 4),
-        testAudioEntryWithTranscripts.copyWith(
-          meta: testAudioEntryWithTranscripts.meta.copyWith(
-            dateFrom: DateTime(2026, 12, 5),
+      monthNotes(
+        [
+          note('Second.', 3),
+          note('Hush.', 1, private: true),
+          note('First.', 2),
+          note('Moved.', 3, categoryId: 'hidden'),
+          note('  ', 4),
+          testAudioEntryWithTranscripts.copyWith(
+            meta: testAudioEntryWithTranscripts.meta.copyWith(
+              dateFrom: DateTime(2026, 12, 5),
+            ),
+            entryText: null,
           ),
-          entryText: null,
+          testTask,
+        ],
+        QueryAccessSnapshot(
+          showPrivate: true,
+          categories: {
+            'hidden': categoryMindfulness.copyWith(id: 'hidden', private: true),
+            categoryMindfulness.id: categoryMindfulness.copyWith(
+              private: false,
+            ),
+          },
+          entries: const {},
         ),
-        testTask,
-      ]),
+      ),
       [
         'First.',
         'Second.',

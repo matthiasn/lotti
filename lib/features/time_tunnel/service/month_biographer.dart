@@ -326,16 +326,16 @@ class MonthBiographer {
   Future<({List<String> facts, List<String> notes})> _knownOf(
     TunnelMonth month, {
     required bool withWords,
-  }) async => (
-    facts: monthFacts(
-      month,
-      await _access.load(monthFactIds(month)),
-      withWords: withWords,
-    ),
-    notes: monthNotes(
-      await _journal.getLinkedEntities(tunnelMonthNotesId(month.month)),
-    ),
-  );
+  }) async {
+    final notes = await _journal.getLinkedEntities(
+      tunnelMonthNotesId(month.month),
+    );
+    final access = await _access.load(monthFactIds(month));
+    return (
+      facts: monthFacts(month, access, withWords: withWords),
+      notes: monthNotes(notes, access),
+    );
+  }
 
   Future<({TaskDocumentEntry document, TaskDocumentVersionEntry version})?>
   _chapterOf(DateTime month) async {
