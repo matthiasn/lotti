@@ -16,6 +16,10 @@ abstract final class AgentKinds {
   /// each request to the task, goal, project or person agent that owns it
   /// (`docs/implementation_plans/2026-10-23_single_agent_entry_point.md`).
   static const frontAgent = 'front_agent';
+
+  /// Helps the user write the chapter of one month (ADR 0223). There is one for
+  /// each month, and it only holds that conversation: it is never woken.
+  static const biographerAgent = 'biographer_agent';
 }
 
 /// Notification scopes that carry meaning beyond a single agent entity ID.

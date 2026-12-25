@@ -32532,6 +32532,66 @@ abstract class AppLocalizations {
   /// **'Where it begins'**
   String get timeTunnelBegins;
 
+  /// The name of the agent that helps the user write the chapter of a month. No gender.
+  ///
+  /// In en, this message translates to:
+  /// **'Biographer'**
+  String get timeTunnelBiographer;
+
+  /// While the biographer thinks or writes.
+  ///
+  /// In en, this message translates to:
+  /// **'One moment…'**
+  String get timeTunnelBiographerBusy;
+
+  /// Shown when the chapter or the month changed while the biographer was writing or the user confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something changed in the meantime. Try again.'**
+  String get timeTunnelBiographerChanged;
+
+  /// In an empty conversation about a chapter the user wrote themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'What should be different in the chapter?'**
+  String get timeTunnelBiographerEmpty;
+
+  /// In the empty text field of the conversation with the biographer.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it in your own words'**
+  String get timeTunnelBiographerHint;
+
+  /// Shown when the biographer cannot answer because no model is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'No AI model is set up. Choose one in the settings, or write the chapter yourself.'**
+  String get timeTunnelBiographerNoModel;
+
+  /// What the biographer says above a chapter it wrote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how it could read.'**
+  String get timeTunnelBiographerReady;
+
+  /// A reply the user can tap below a chapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it shorter'**
+  String get timeTunnelBiographerShorter;
+
+  /// The heading of the conversation about a chapter. month is month and year, such as November 2026.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chapter on {month}'**
+  String timeTunnelBiographerTitle(String month);
+
+  /// A reply the user can tap instead of answering another question.
+  ///
+  /// In en, this message translates to:
+  /// **'Write it now'**
+  String get timeTunnelBiographerWriteNow;
+
   /// No description provided for @timeTunnelCalm.
   ///
   /// In en, this message translates to:
@@ -32549,6 +32609,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Straight to the next memory, without rushing'**
   String get timeTunnelCalmHint;
+
+  /// The heading above the chapter of a month.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter'**
+  String get timeTunnelChapter;
+
+  /// Below a chapter that was changed after the user confirmed it.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed on {date}, changed since'**
+  String timeTunnelChapterChangedSince(String date);
+
+  /// Confirms the chapter as the user's own.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get timeTunnelChapterConfirm;
+
+  /// Below a chapter the user confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed on {date}'**
+  String timeTunnelChapterConfirmedOn(String date);
+
+  /// Asked before a chapter is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The chapter and its earlier versions are removed on every device. Your notes and the conversation stay.'**
+  String get timeTunnelChapterDeleteMessage;
+
+  /// Asked before a chapter is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this chapter?'**
+  String get timeTunnelChapterDeleteTitle;
+
+  /// Opens the chapter in the editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the chapter'**
+  String get timeTunnelChapterEdit;
+
+  /// Opens the conversation about a month that was begun before.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on talking'**
+  String get timeTunnelChapterGoOn;
+
+  /// The biographer's offer on the page of a month. month is its name, such as November.
+  ///
+  /// In en, this message translates to:
+  /// **'What was {month} like for you? Tell me about it, and I\'ll help you make a short chapter of it.'**
+  String timeTunnelChapterOffer(String month);
+
+  /// Opens the conversation about a month.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk about it'**
+  String get timeTunnelChapterTalk;
 
   /// No description provided for @timeTunnelChooseQuote.
   ///

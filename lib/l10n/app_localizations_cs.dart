@@ -19985,6 +19985,40 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelBegins => 'Kde to začíná';
 
   @override
+  String get timeTunnelBiographer => 'Životopis';
+
+  @override
+  String get timeTunnelBiographerBusy => 'Okamžik…';
+
+  @override
+  String get timeTunnelBiographerChanged =>
+      'Mezitím se něco změnilo. Zkus to znovu.';
+
+  @override
+  String get timeTunnelBiographerEmpty => 'Co má být v kapitole jinak?';
+
+  @override
+  String get timeTunnelBiographerHint => 'Řekni to vlastními slovy';
+
+  @override
+  String get timeTunnelBiographerNoModel =>
+      'Není nastavený žádný model AI. Vyber nějaký v nastavení, nebo napiš kapitolu vlastní rukou.';
+
+  @override
+  String get timeTunnelBiographerReady => 'Takhle by to mohlo znít.';
+
+  @override
+  String get timeTunnelBiographerShorter => 'Zkrať to';
+
+  @override
+  String timeTunnelBiographerTitle(String month) {
+    return 'Tvoje kapitola: $month';
+  }
+
+  @override
+  String get timeTunnelBiographerWriteNow => 'Napiš to hned';
+
+  @override
   String get timeTunnelCalm => 'Klidně';
 
   @override
@@ -19992,6 +20026,43 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelCalmHint => 'Rovnou k další vzpomínce, beze spěchu';
+
+  @override
+  String get timeTunnelChapter => 'Kapitola';
+
+  @override
+  String timeTunnelChapterChangedSince(String date) {
+    return 'Potvrzeno $date, od té doby změněno';
+  }
+
+  @override
+  String get timeTunnelChapterConfirm => 'Potvrdit';
+
+  @override
+  String timeTunnelChapterConfirmedOn(String date) {
+    return 'Potvrzeno $date';
+  }
+
+  @override
+  String get timeTunnelChapterDeleteMessage =>
+      'Kapitola a její dřívější verze se odstraní na všech zařízeních. Tvoje poznámky a rozhovor zůstanou.';
+
+  @override
+  String get timeTunnelChapterDeleteTitle => 'Smazat tuto kapitolu?';
+
+  @override
+  String get timeTunnelChapterEdit => 'Upravit kapitolu';
+
+  @override
+  String get timeTunnelChapterGoOn => 'Mluvit dál';
+
+  @override
+  String timeTunnelChapterOffer(String month) {
+    return 'Jaký pro tebe byl $month? Povídej mi o něm a já ti z toho pomůžu udělat krátkou kapitolu.';
+  }
+
+  @override
+  String get timeTunnelChapterTalk => 'Mluvit o tom';
 
   @override
   String get timeTunnelChooseQuote => 'Vybrat úryvek';

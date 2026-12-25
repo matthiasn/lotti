@@ -12,6 +12,7 @@ class TunnelCheckIn {
     required this.kind,
     required this.name,
     required this.path,
+    this.subjectId,
     this.summary,
     this.ownWords,
     this.recording,
@@ -22,6 +23,9 @@ class TunnelCheckIn {
 
   /// The goal's title, the person's name, or the event's title. Empty for a day.
   final String name;
+
+  /// The entry of the goal or the person. Null for the others.
+  final String? subjectId;
 
   /// The page of the original.
   final String path;
@@ -60,6 +64,7 @@ class TunnelCheckIn {
     kind: kind,
     name: name,
     path: path,
+    subjectId: subjectId,
     summary: summary,
     ownWords: ownWords,
     recording: recording,

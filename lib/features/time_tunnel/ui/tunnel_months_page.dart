@@ -7,7 +7,9 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_month.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
+import 'package:lotti/features/time_tunnel/ui/month_biographer_pane.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_moment_opening.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_month_chapter_section.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_month_covers.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_month_notes_section.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_month_view.dart';
@@ -53,8 +55,15 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
   /// From here on the months stand beside the page.
   static const double _wide = 760;
 
+  /// The least width of a page with the conversation beside it, and of that.
+  static const double _pageWidth = 420;
+  static const double _talkWidth = 400;
+
   TunnelYear? _year;
   TunnelMonthBook? _book;
+
+  /// The month whose conversation is open.
+  DateTime? _talksAbout;
 
   @override
   void initState() {
@@ -227,6 +236,65 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
     TunnelMonthBook book,
     DateTime month, {
     required bool isWide,
+  }) => LayoutBuilder(
+    builder: (context, constraints) {
+      final isTalking = _talksAbout == month;
+      // Without room for both, the conversation takes the page's place.
+      final isBeside =
+          isWide && constraints.maxWidth >= _pageWidth + _talkWidth;
+      final isCovered = isTalking && !isBeside;
+      void close() => setState(() => _talksAbout = null);
+      return PopScope<void>(
+        canPop: !isTalking,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) close();
+        },
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Stays where it was while it is covered.
+            Expanded(
+              flex: isCovered ? 0 : 1,
+              child: Offstage(
+                offstage: isCovered,
+                child: ExcludeFocus(
+                  excluding: isCovered,
+                  child: _monthPage(
+                    context,
+                    book,
+                    month,
+                    isWide: isWide,
+                    isNarrowed: isTalking,
+                  ),
+                ),
+              ),
+            ),
+            if (isTalking) ...[
+              if (isBeside)
+                VerticalDivider(
+                  width: 1,
+                  color: context.designTokens.colors.decorative.level01,
+                ),
+              Expanded(
+                child: MonthBiographerPane(
+                  key: ValueKey(month),
+                  month: book[month],
+                  onClose: close,
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    },
+  );
+
+  Widget _monthPage(
+    BuildContext context,
+    TunnelMonthBook book,
+    DateTime month, {
+    required bool isWide,
+    required bool isNarrowed,
   }) => Column(
     children: [
       Expanded(
@@ -235,9 +303,16 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
           key: ValueKey(month),
           month: book[month],
           isRead: book.isRead(month),
-          isWide: isWide,
+          isWide: isWide && !isNarrowed,
           goTo: widget.goTo,
           onAll: isWide ? null : () => _goToYear(month.year),
+          chapter: TunnelMonthChapterSection(
+            month: month,
+            // It is told of all of the month, or of none.
+            onTalk: isNarrowed || !book.isRead(month)
+                ? null
+                : () => setState(() => _talksAbout = month),
+          ),
           notes: TunnelMonthNotesSection(month: month, goTo: widget.goTo),
         ),
       ),

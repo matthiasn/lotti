@@ -19710,6 +19710,41 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelBegins => 'Hvor det begynder';
 
   @override
+  String get timeTunnelBiographer => 'Biograf';
+
+  @override
+  String get timeTunnelBiographerBusy => 'Et øjeblik…';
+
+  @override
+  String get timeTunnelBiographerChanged =>
+      'Noget har ændret sig i mellemtiden. Prøv igen.';
+
+  @override
+  String get timeTunnelBiographerEmpty =>
+      'Hvad skal være anderledes i kapitlet?';
+
+  @override
+  String get timeTunnelBiographerHint => 'Sig det med dine egne ord';
+
+  @override
+  String get timeTunnelBiographerNoModel =>
+      'Der er ikke sat nogen AI-model op. Vælg en i indstillingerne, eller skriv selv kapitlet.';
+
+  @override
+  String get timeTunnelBiographerReady => 'Sådan kunne det lyde.';
+
+  @override
+  String get timeTunnelBiographerShorter => 'Gør det kortere';
+
+  @override
+  String timeTunnelBiographerTitle(String month) {
+    return 'Dit kapitel om $month';
+  }
+
+  @override
+  String get timeTunnelBiographerWriteNow => 'Skriv det nu';
+
+  @override
   String get timeTunnelCalm => 'Rolig';
 
   @override
@@ -19717,6 +19752,43 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get timeTunnelCalmHint => 'Direkte til næste minde, uden hast';
+
+  @override
+  String get timeTunnelChapter => 'Kapitel';
+
+  @override
+  String timeTunnelChapterChangedSince(String date) {
+    return 'Bekræftet $date, ændret siden';
+  }
+
+  @override
+  String get timeTunnelChapterConfirm => 'Bekræft';
+
+  @override
+  String timeTunnelChapterConfirmedOn(String date) {
+    return 'Bekræftet $date';
+  }
+
+  @override
+  String get timeTunnelChapterDeleteMessage =>
+      'Kapitlet og dets tidligere versioner fjernes på alle enheder. Dine noter og samtalen bliver.';
+
+  @override
+  String get timeTunnelChapterDeleteTitle => 'Slet dette kapitel?';
+
+  @override
+  String get timeTunnelChapterEdit => 'Rediger kapitlet';
+
+  @override
+  String get timeTunnelChapterGoOn => 'Tal videre';
+
+  @override
+  String timeTunnelChapterOffer(String month) {
+    return 'Hvordan var $month for dig? Fortæl mig om det, så hjælper jeg dig med at gøre det til et kort kapitel.';
+  }
+
+  @override
+  String get timeTunnelChapterTalk => 'Tal om det';
 
   @override
   String get timeTunnelChooseQuote => 'Vælg et sted';

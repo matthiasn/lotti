@@ -133,6 +133,7 @@ class TunnelCheckInReader {
           checkIn: TunnelCheckIn(
             kind: TunnelCheckInKind.goal,
             name: goal.data.title,
+            subjectId: goal.meta.id,
             path: switch (agentByGoal[goal.meta.id]) {
               final agentId? => goalCheckInPath(agentId, checkIn.id),
               null => '/journal/${checkIn.id}',
@@ -192,6 +193,7 @@ class TunnelCheckInReader {
             checkIn: TunnelCheckIn(
               kind: TunnelCheckInKind.person,
               name: names[checkIn.data.relationshipId]!,
+              subjectId: checkIn.data.relationshipId,
               path:
                   '/people/${checkIn.data.relationshipId}'
                   '/check-ins/${checkIn.meta.id}',

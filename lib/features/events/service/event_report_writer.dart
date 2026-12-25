@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/supported_language.dart';
@@ -8,6 +6,7 @@ import 'package:lotti/features/agents/workflow/event_people_directory.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/util/ai_error_utils.dart';
+import 'package:lotti/features/documents/logic/document_length.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/events/logic/event_report_draft.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
@@ -130,7 +129,7 @@ class EventReportWriter {
       sources: [
         ..._rendered(sources, said: said),
         _languageLine(event, orElse: 'the same as in <said>'),
-        'Length: ${_wordsFor(_words(said.single.text))} words at most.',
+        'Length: ${wordsMadeOf(wordCount(said.single.text))} words at most.',
       ].join('\n\n'),
       output: _output(input),
     );
@@ -199,12 +198,12 @@ class EventReportWriter {
       markdown: version.data.markdown,
       passages: version.data.passages ?? const <DocumentPassage>[],
     );
-    final length = _words(current.markdown);
-    final told = fresh.fold(0, (sum, it) => sum + _words(it.text));
+    final length = wordCount(current.markdown);
+    final told = fresh.fold(0, (sum, it) => sum + wordCount(it.text));
     final limit =
         'Length: the report has $length words now. Asked to be shorter, it has '
         '${length ~/ 2} at most, or fewer if they say so. Else it has '
-        '${length + _wordsFor(told)} at most, and only gets longer by what '
+        '${length + wordsMadeOf(told)} at most, and only gets longer by what '
         'they tell or ask for.';
     final answer = await _runner.writeEventReport(
       profile: profile,
@@ -396,12 +395,6 @@ class EventReportWriter {
     };
     return text.isEmpty ? null : (id: entry.meta.id, at: at, text: text);
   }
-
-  /// How many words a report has at most that is made of [said] words: a few
-  /// more than were said, and less and less of it the longer they talked.
-  static int _wordsFor(int said) => math.min(said + 20, 50 + said ~/ 5);
-
-  static int _words(String text) => RegExp(r'\S+').allMatches(text).length;
 
   static Iterable<String> _rendered(
     List<EventReportSource> sources, {

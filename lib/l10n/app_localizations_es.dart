@@ -19948,6 +19948,41 @@ class AppLocalizationsEs extends AppLocalizations {
   String get timeTunnelBegins => 'Donde empieza';
 
   @override
+  String get timeTunnelBiographer => 'Biografía';
+
+  @override
+  String get timeTunnelBiographerBusy => 'Un momento…';
+
+  @override
+  String get timeTunnelBiographerChanged =>
+      'Algo cambió mientras tanto. Inténtalo de nuevo.';
+
+  @override
+  String get timeTunnelBiographerEmpty =>
+      '¿Qué debería ser distinto en el capítulo?';
+
+  @override
+  String get timeTunnelBiographerHint => 'Dilo con tus propias palabras';
+
+  @override
+  String get timeTunnelBiographerNoModel =>
+      'No hay ningún modelo de IA configurado. Elige uno en los ajustes o escribe tú el capítulo.';
+
+  @override
+  String get timeTunnelBiographerReady => 'Así podría quedar.';
+
+  @override
+  String get timeTunnelBiographerShorter => 'Hazlo más corto';
+
+  @override
+  String timeTunnelBiographerTitle(String month) {
+    return 'Tu capítulo sobre $month';
+  }
+
+  @override
+  String get timeTunnelBiographerWriteNow => 'Escríbelo ya';
+
+  @override
   String get timeTunnelCalm => 'Tranquilo';
 
   @override
@@ -19955,6 +19990,43 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get timeTunnelCalmHint => 'Directo al siguiente recuerdo, sin prisa';
+
+  @override
+  String get timeTunnelChapter => 'Capítulo';
+
+  @override
+  String timeTunnelChapterChangedSince(String date) {
+    return 'Confirmado el $date, cambiado desde entonces';
+  }
+
+  @override
+  String get timeTunnelChapterConfirm => 'Confirmar';
+
+  @override
+  String timeTunnelChapterConfirmedOn(String date) {
+    return 'Confirmado el $date';
+  }
+
+  @override
+  String get timeTunnelChapterDeleteMessage =>
+      'El capítulo y sus versiones anteriores se eliminan en todos los dispositivos. Tus notas y la conversación se quedan.';
+
+  @override
+  String get timeTunnelChapterDeleteTitle => '¿Eliminar este capítulo?';
+
+  @override
+  String get timeTunnelChapterEdit => 'Editar el capítulo';
+
+  @override
+  String get timeTunnelChapterGoOn => 'Seguir hablando';
+
+  @override
+  String timeTunnelChapterOffer(String month) {
+    return '¿Cómo fue $month para ti? Cuéntamelo y te ayudo a convertirlo en un capítulo corto.';
+  }
+
+  @override
+  String get timeTunnelChapterTalk => 'Hablar de ello';
 
   @override
   String get timeTunnelChooseQuote => 'Elegir un pasaje';
