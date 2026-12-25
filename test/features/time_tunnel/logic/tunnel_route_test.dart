@@ -419,6 +419,19 @@ void main() {
             walk,
             [_brandenburgGate],
           ],
+          // From about the same place, but one of them went much further.
+          [
+            [_brandenburgGate],
+            [_brandenburgGate, _cape],
+          ],
+          [
+            [_brandenburgGate, _cape],
+            [(52.5186, 13.3762)],
+          ],
+          [
+            [_brandenburgGate, _hobart],
+            [_alexanderplatz, _ushuaia],
+          ],
           [
             [_hobart, _cape],
             walk,

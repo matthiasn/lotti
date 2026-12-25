@@ -212,15 +212,14 @@ class TunnelRoute {
     final to = stops[index.ceil()];
     final t = index - index.floor();
     final far = (to.at - from.at).distance;
-    // The middle of a trail is not where the traveller rests on it.
-    Offset aside(TunnelStop stop) => stop.centre - stop.at;
     final rest = from.span * math.pow(to.span / from.span, t);
+    // The middle of a trail is not where the traveller rests on it. As a share of
+    // what shows, or the map would move on before it has gone out for it.
+    Offset asideAt(TunnelStop stop) => (stop.centre - stop.at) / stop.span;
+    final aside = Offset.lerp(asideAt(from), asideAt(to), t)!;
     if (far == 0) {
       return (
-        view: (
-          centre: from.at + Offset.lerp(aside(from), aside(to), t)!,
-          span: rest,
-        ),
+        view: (centre: from.at + aside * rest, span: rest),
         at: from.at,
         share: t,
         long: 0,
@@ -257,7 +256,7 @@ class TunnelRoute {
               (from.at + to.at) / 2,
               (1 - math.pow(rest / span, 3)).clamp(0.0, 1.0) * span / widest,
             )! +
-            Offset.lerp(aside(from), aside(to), share)!,
+            aside * math.min(rest, span),
         span: math.min(_widest, span),
       ),
       at: at,
