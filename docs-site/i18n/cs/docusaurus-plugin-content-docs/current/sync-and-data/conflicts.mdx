@@ -8,21 +8,24 @@ description: Porovnávej souběžné úpravy po jednotlivých polích a zachovej
 Konflikt vznikne, když dvě zařízení nezávisle změní stejný záznam a žádná verze
 není jednoznačně novější. Lotti místo tichého výběru jedné zachová obě.
 
-Otevři **Nastavení → Nastavení synchronizace → Konflikty synchronizace**. Karty **Nevyřešeno** a
-**Vyřešeno** oddělují otevřené konflikty od dřívějších rozhodnutí a každý řádek
-určuje typ entity a čas konfliktu.
+Otevři **Nastavení → Nastavení synchronizace → Konflikty synchronizace**.
+Karty **Nevyřešeno** a **Vyřešeno** oddělují otevřené konflikty od dřívějších
+rozhodnutí. Každý řádek uvádí název záznamu a ukazuje, co říká každé zařízení;
+řádka pod tím jmenuje, co dalšího se liší. Vyřešený konflikt ukazuje název a
+čas. Když jsou soukromé záznamy skryté, je u soukromého vidět jen to, že má
+konflikt a na kterých zařízeních.
 
 <ManualScreenshot
   caseId="sync/conflicts"
-  alt="Konflikty synchronizace v Lotti na kartě Nevyřešeno se dvěma konflikty, úkolem Project Waddle a poznámkou o sardinkách, vedle karty Vyřešeno"
+  alt="Konflikty synchronizace v Lotti na kartě Nevyřešeno se čtyřmi záznamy, mezi nimi úkol Project Waddle a poznámka o sardinkách, každý s tím, co říká které zařízení, vedle karty Vyřešeno"
   caption="Nejdřív vyřeš aktuální položky. Karta Vyřešeno uchovává dřívější rozhodnutí jako auditní historii."
 />
 
 Pokud dorazí další verze stejného záznamu dřív, než vyřešíš jeho konflikt, ze
 třetího zařízení nebo ze změny, kterou jsi tady uložil, zatímco se záznam
-měnil jinde, Lotti ji ponechá jako samostatný konflikt, místo aby nahradila
-ten první. Záznam se pak v seznamu objeví víckrát. Řeš jednu verzi po druhé;
-každé vyřešení se stane verzí, se kterou se porovná ta další.
+měnil jinde, Lotti ji ponechá také, místo aby nahradila tu první. Záznam
+zůstane v seznamu jedním řádkem, s jednou řádkou pro každé zařízení. Řeš jednu
+verzi po druhé; každé vyřešení se stane verzí, se kterou se porovná ta další.
 
 ## Porovnej obě verze
 

@@ -156,6 +156,10 @@ sources:
     resource: ../../../lib/features/sync/ui/pages/conflicts/conflict_detail_route.dart
     title: ConflictDetailRoute — the local side, deletion included, one open version at a time
     last_modified: 2026-10-04
+  - id: conflict-group
+    resource: ../../../lib/features/sync/ui/view_models/conflict_group.dart
+    title: groupConflicts / summarizeConflict / conflictHost — one row per entry, what each device says
+    last_modified: 2026-12-25
   - id: conflict-observer
     resource: ../../../lib/features/sync/state/conflict_notification_observer.dart
     title: ConflictNotificationObserver — one alert per new conflict row
@@ -455,7 +459,7 @@ Two details make it trustworthy:
   shared `diffTokens` in [`text_diff.dart`](../../../lib/utils/text_diff.dart)).
 - **A JSON completeness guard** emits a single `EntryField.other` entry whenever
   the two versions differ in a field the registry does not model. A change can
-  therefore never be silently hidden across any of the 16 entity types — which
+  therefore never be silently hidden, whatever the entity type — which
   matters because the registry will always lag new fields.
 
 ## Resolution
@@ -504,13 +508,44 @@ task again or deletes the items of one whose deletion was kept
 ([checklists](../tasks/checklists.md#which-checklist-shows-an-item)).
 
 With several versions open, the page decides one pair at a time: the stored
-row against one open version. The list shows each version as its own row and
-opens the page on it with a `version` query parameter
-(`conflictDetailPath`); without one, `pickConflictVersion` shows the oldest
-still open. The merge written for one pair does not cover another concurrent
+row against one open version. The list opens an entry without naming a version
+(`conflictDetailPath`), and `pickConflictVersion` then shows the oldest still
+open; a `version` query parameter still names another. The merge written for one pair does not cover another concurrent
 version, so that one stays open and is decided next, against the new row. In
 whatever order the user works through them, the last resolution covers them
 all.
+
+## The list
+
+The list has one row per entry, whatever the number of its open versions, and
+its count counts entries. `groupConflicts` joins the open conflict rows of an
+entry with the row this device stores
+(`journalEntityMapForIdsIncludingDeleted`, so its own deletion is a version
+too); a resolved conflict stays a row of its own. `ConflictsPage` reads the
+stored rows again when an entry it lists changes, since an edit made here
+moves this device's version without touching a conflict row.
+
+`summarizeConflict` reduces the versions to what a row shows, this device's
+first, then the newest:
+
+- **Name**: the title or the first line of the text (`historyTitleOf`) of the
+  first version that is not deleted; with neither, its type and date.
+- **Values**: up to two short fields that differ, and the names of the others
+  below. Where only text differs, the first passage that does.
+- **Device**: `conflictHost` is the one host whose counter in the version's
+  clock is ahead of every other version's. That holds on either side of a
+  refusal: a save of this device that was refused has this device's counter
+  ahead, although it is the conflict row and the stored row is the peer's.
+  None or several hosts ahead, or a host without a
+  [node profile](../../../lib/classes/sync/sync_node_profile.dart), reads
+  "Another device"; this device goes by its kind and needs no profile.
+
+While private entries are hidden, an entry with any private version — the
+stored one included — shows only "Private entry" and its devices. Until the
+flag is read, it counts as hidden.
+
+`conflictFieldValue` words a value for the list and the page alike, a category
+by its name.
 
 ## Proactive surfacing
 
@@ -523,10 +558,10 @@ in the bell after the banner is gone. Conflicts already present at startup
 are primed silently, and a burst — a device returning from a long offline
 stretch — is coalesced into one row; the next burst retracts the previous
 one. A second concurrent version of an entry already in conflict is a new
-row, so it counts and alerts on its own. The row is [device-local](../notifications.md#two-rows-never-leave-the-device):
+conflict row, so it alerts on its own, although the list shows the entry once.
+The inbox row is [device-local](../notifications.md#two-rows-never-leave-the-device):
 a conflict is this device's disagreement with a peer, so the row must never
-reach that peer. `unresolvedConflictCountProvider` exposes the live count for
-badges.
+reach that peer.
 
 # Entry links: one version on every device
 

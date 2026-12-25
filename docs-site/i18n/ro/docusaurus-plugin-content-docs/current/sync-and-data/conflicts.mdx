@@ -7,15 +7,13 @@ description: Comparați editările concurente câmp cu câmp și păstrați sau 
 
 Un conflict apare când două dispozitive au modificat independent aceeași înregistrare și niciuna dintre versiuni nu este clar mai nouă. Lotti păstrează ambele versiuni, în loc să aleagă pe tăcute una dintre ele.
 
-Deschideți **Setări → Setări sincronizare → Sync cu conflicte**. Filele **Nerezolvat** și **Rezolvat** separă conflictele deschise de deciziile anterioare, iar fiecare rând identifică tipul entității și momentul conflictului.
+Deschideți **Setări → Setări sincronizare → Sync cu conflicte**. Filele **Nerezolvat** și **Rezolvat** separă conflictele deschise de deciziile anterioare. Fiecare rând arată numele înregistrării și ce spune fiecare dispozitiv; un rând dedesubt numește ce mai diferă. Un conflict rezolvat arată numele și momentul. Cât timp înregistrările private sunt ascunse, una privată arată doar că are un conflict și pe ce dispozitive.
 
-<ManualScreenshot caseId="sync/conflicts" alt="Sync cu conflicte în Lotti, pe fila Nerezolvat, cu două conflicte, o sarcină Project Waddle și o notă despre sardine, lângă fila Rezolvat" caption="Rezolvați mai întâi elementele curente. Fila Rezolvat păstrează deciziile anterioare ca traseu de audit." />
+<ManualScreenshot caseId="sync/conflicts" alt="Sync cu conflicte în Lotti, pe fila Nerezolvat, cu patru înregistrări, între care o sarcină Project Waddle și o notă despre sardine, fiecare cu ce spune fiecare dispozitiv, lângă fila Rezolvat" caption="Rezolvați mai întâi elementele curente. Fila Rezolvat păstrează deciziile anterioare ca traseu de audit." />
 
 Dacă o altă versiune a aceleiași intrări sosește înainte să rezolvați
 conflictul ei, de pe un al treilea dispozitiv sau dintr-o modificare pe care
-ați salvat-o aici în timp ce intrarea se schimba în altă parte, Lotti o
-păstrează ca pe un conflict separat, în loc să îl înlocuiască pe primul.
-Intrarea apare atunci de mai multe ori în listă. Rezolvați câte o versiune pe
+ați salvat-o aici în timp ce intrarea se schimba în altă parte, Lotti o păstrează și pe aceasta, în loc să o înlocuiască pe prima. Intrarea rămâne un singur rând în listă, cu câte o linie pentru fiecare dispozitiv. Rezolvați câte o versiune pe
 rând; fiecare rezolvare devine versiunea cu care este comparată următoarea.
 
 ## Comparați ambele versiuni

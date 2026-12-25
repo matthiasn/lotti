@@ -9,22 +9,26 @@ Un conflicto aparece cuando dos dispositivos cambiaron la misma entrada de forma
 independiente y ninguna versión es claramente más reciente. Lotti conserva ambas
 versiones en vez de elegir una silenciosamente.
 
-Abre **Ajustes → Ajustes de sincronización → Conflictos de Sincronización**. Las pestañas **Sin resolver** y
-**Resueltos** separan los conflictos abiertos de las decisiones anteriores, y
-cada fila identifica el tipo de entidad y la hora del conflicto.
+Abre **Ajustes → Ajustes de sincronización → Conflictos de Sincronización**.
+Las pestañas **Sin resolver** y **Resueltos** separan los conflictos abiertos
+de las decisiones anteriores. Cada fila muestra el nombre de la entrada y lo
+que dice cada dispositivo; una línea debajo nombra qué más difiere. Un
+conflicto resuelto muestra su nombre y su hora. Mientras las entradas privadas
+están ocultas, una privada solo muestra que tiene un conflicto y en qué
+dispositivos.
 
 <ManualScreenshot
   caseId="sync/conflicts"
-  alt="Conflictos de sincronización de Lotti en la pestaña Sin resolver con dos conflictos, una tarea de Project Waddle y una nota de sardinas, junto a la pestaña Resueltos"
+  alt="Conflictos de sincronización de Lotti en la pestaña Sin resolver con cuatro entradas, entre ellas una tarea de Project Waddle y una nota de sardinas, cada una con lo que dice cada dispositivo, junto a la pestaña Resueltos"
   caption="Resuelve primero los elementos actuales. La pestaña Resueltos conserva las decisiones anteriores como historial de auditoría."
 />
 
 Si llega otra versión de la misma entrada antes de que resuelvas su conflicto,
 desde un tercer dispositivo o desde un cambio que guardaste aquí mientras la
-entrada cambiaba en otro lugar, Lotti la conserva como un conflicto propio en
-lugar de sustituir el primero. La entrada aparece entonces varias veces en la
-lista. Resuelve una versión cada vez; cada resolución pasa a ser la versión
-con la que se compara la siguiente.
+entrada cambiaba en otro lugar, Lotti también la conserva en lugar de
+sustituir la primera. La entrada sigue siendo una sola fila de la lista, con
+una línea por dispositivo. Resuelve una versión cada vez; cada resolución pasa
+a ser la versión con la que se compara la siguiente.
 
 ## Compara ambas versiones
 
