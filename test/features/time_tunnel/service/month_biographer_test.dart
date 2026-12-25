@@ -336,6 +336,48 @@ void main() {
     expect(await said(), contains('agent: What about the seals?'));
   });
 
+  test('nor is a question that came from such a question', () async {
+    await harness.journalDb.upsertCategoryDefinition(
+      categoryMindfulness.copyWith(id: 'colony', private: false),
+    );
+    time = {'colony': 3600};
+    answers = [
+      question('What about the colony?'),
+      question('And who was there in the colony?'),
+      question('Well?'),
+    ];
+    await biographer.open(month, words);
+    // The month itself no longer has it when the second one is asked.
+    time = {};
+    await biographer.say(month, 'It grew.', words);
+    await harness.journalDb.upsertCategoryDefinition(
+      categoryMindfulness.copyWith(id: 'colony', private: true),
+    );
+    await biographer.say(month, 'All of them.', words);
+    expect(sent.last.prompt, isNot(contains('You: ')));
+    expect(sent.last.prompt, contains('They: It grew.'));
+  });
+
+  test('time that became private is not sent a second time, and a timer that '
+      'runs on stops nothing', () async {
+    await harness.journalDb.upsertCategoryDefinition(
+      categoryMindfulness.copyWith(id: 'colony', private: false),
+    );
+    time = {'colony': 7200};
+    answers = [chapter('word ' * 80), chapter('Cold.')];
+    meanwhile = () async => time = {'colony': 3600};
+    await expectLater(
+      biographer.say(month, 'Cold.', words),
+      fails(MonthBiographerProblem.changed),
+    );
+    expect(sent, hasLength(1));
+
+    answers = [chapter('Cold.')];
+    meanwhile = () async => time = {'colony': 3660};
+    await biographer.answer(month, (await chat()).last.id, words);
+    expect(await shown(), 'Cold.');
+  });
+
   test('one that got far too long is written again', () async {
     answers = [chapter('word ' * 60), chapter('Seals.')];
     await biographer.say(month, 'Seals.', words);

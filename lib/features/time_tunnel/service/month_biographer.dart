@@ -66,12 +66,13 @@ typedef MonthBiographerWords = ({
   String ready,
 });
 
-/// What may be told of a month: the lines, what they are made of (`open`), and
-/// the conversation so far.
+/// What may be told of a month: the lines, the conversation so far, the seconds
+/// tracked in each category, and all that these are made of (`open`).
 typedef _Known = ({
   List<String> facts,
   List<String> notes,
   Set<String> open,
+  Map<String, int> time,
   List<MonthTurn> turns,
 });
 
@@ -216,13 +217,16 @@ class MonthBiographer {
         hasChapter: chapter != null,
       );
       // A call takes a while: something of the month can be private or gone by
-      // then, or the user wrote themselves. Its answer is void then, and nothing is sent again.
+      // then, or the user wrote themselves. Its answer is void then, and nothing
+      // is sent again. Less time in a category is an entry that was closed.
       Future<void> check() async {
         final now = await _knownOf(month, chat, withWords: false);
         final shown = await _chapterOf(month.month);
         if (!now.open.containsAll(known.open) ||
             !now.notes.toSet().containsAll(known.notes) ||
-            now.turns.length != turns.length ||
+            known.time.entries.any(
+              (it) => (now.time[it.key] ?? 0) < it.value,
+            ) ||
             shown?.version.id != chapter?.version.id ||
             shown?.document.data.closing != chapter?.document.data.closing) {
           fail(MonthBiographerProblem.changed);
@@ -366,14 +370,22 @@ class MonthBiographer {
       for (final it in told.values) ...it,
     });
     bool isOpen(String id) => isOpenToBiographer(id, access);
+    final sent = [
+      for (final it in chat)
+        if (told[it.id]?.every(isOpen) ?? true) it,
+    ];
     return (
       facts: monthFacts(month, access, time: time, withWords: withWords),
       notes: monthNotes(notes, access),
-      open: ids.where(isOpen).toSet(),
+      // What an earlier question knew of can come back in the next one.
+      open: {
+        ...ids.where(isOpen),
+        for (final it in sent) ...?told[it.id],
+      },
+      time: time,
       turns: [
-        for (final it in chat)
-          if (told[it.id]?.every(isOpen) ?? true)
-            (isUser: it.role == AgentChatRole.user, text: it.text),
+        for (final it in sent)
+          (isUser: it.role == AgentChatRole.user, text: it.text),
       ],
     );
   }

@@ -520,7 +520,8 @@ stateDiagram-v2
   agent wrote on an event, and has the full words only for the first question
   (`withWords`). The tracked time is read again without private entries (`loadOpenTime`),
   as that of the scene follows the private switch.
-- **A reply remembers what it was made from** (`told` in its payload, ids alone). Once
+- **A reply remembers what it was made from** (`told` in its payload, ids alone), with
+  what the earlier replies it was sent with were made from. Once
   one of these is private, quiet or gone, the reply is not sent again. The user still
   sees it in the conversation.
 - **What was said sets the length.** `wordsMadeOf` counts the words of the user, their
