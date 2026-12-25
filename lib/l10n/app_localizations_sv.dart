@@ -1795,10 +1795,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get aiCardProposalKindUpdate => 'Uppdatering';
 
   @override
-  String get aiCardReadMore => 'Läs mer';
+  String get aiCardReadMore => 'mer';
 
   @override
-  String get aiCardShowLess => 'Visa mindre';
+  String get aiCardShowLess => 'mindre';
 
   @override
   String get aiCardStatusChangesHint =>

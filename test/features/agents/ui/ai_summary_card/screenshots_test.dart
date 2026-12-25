@@ -421,7 +421,7 @@ Future<void> _capture(
 
     if (menu) await openAgentCardMenu(tester);
     if (expanded) {
-      await tester.tap(find.text('Read more'));
+      await tester.tap(find.text('more'));
       await settleFrames(tester, 6);
     }
     if (stage) {

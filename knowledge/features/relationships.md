@@ -1726,11 +1726,11 @@ removed:
 ## The briefing wears the shared card
 
 `RelationshipBriefingCard` is [`AgentCardShell`](agents/ui-surfaces.md#the-shared-card),
-the card of every other agent: `TldrBody` for the prose, *Read more* at its
+the card of every other agent: `TldrBody` for the prose, *more* at its
 end, the freshness pill on the border, *Agent details* in the menu. The prose
 is Markdown (`AgentMarkdownView`), since Phase B writes headings, bold and
 lists. `resolveReportTldr` and `resolveReportAdditional` answer "what is the
-summary" and "what goes behind Read more" once, for every report card.
+summary" and "what goes behind *more*" once, for every report card.
 
 **Listen uses the device's own voice only.** The shell is given no cloud
 route, whatever the agent's profile names: a briefing about a person is not
@@ -1744,7 +1744,7 @@ Older reports without that snapshot honestly retain "Attribution unavailable"
 until a new briefing is generated; changing the current setup cannot identify
 which model authored historical text.
 
-**The band and its reason are part of the opened reading.** Behind *Read more*
+**The band and its reason are part of the opened reading.** Behind *more*
 a current briefing names the health band, renders
 `RelationshipHealthMetrics.rationale` — the one sentence the contract requires
 of the model ("One sentence tracing the band to specific check-in evidence"),
@@ -1779,7 +1779,7 @@ somewhere it can be explained, not in a caption that expires on tap.
 | No briefing | enrolled, no current report | *Agent watching · next look {day}* · how many check-ins an update would read, and that it never sees a channel · *Update* |
 | Running | `agentIsRunningProvider` | the briefing on file, still readable, or *Writing the briefing…* before the first — never a duration estimate · *Thinking…* |
 | Failed | `lastWakeFailed` — the state row's failed watermark is newer than its completed one — and newer than the report | *Last run failed · {ago}* · the provider returned an error, your check-ins are unchanged — or that no model is set up, with *Choose a model* — above the briefing it failed to replace, which says its age · *Update* |
-| Current | report, not stale | TL;DR, with the band, its reason and the sources line behind *Read more* · no pill; the age heads the menu |
+| Current | report, not stale | TL;DR, with the band, its reason and the sources line behind *more* · no pill; the age heads the menu |
 | Out of date | `AgentStateEntity.isReportStale` | TL;DR · *Out of date · Update* |
 
 The status line above the prose appears only where the edge has no words for
@@ -1884,7 +1884,7 @@ confirmation path are described below.
 
 The header's pills are its own: [`relationshipCadencePill`](../../lib/features/relationships/ui/widgets/person_header.dart)
 renders the list model's cadence fact, and the next-due day follows it. It
-draws no pill for the band, which the card names behind *Read more*. Ages use
+draws no pill for the band, which the card names behind *more*. Ages use
 the shared [`relativeAgoLabel`](../../lib/utils/relative_age_label.dart).
 
 ## Deferred task suggestions

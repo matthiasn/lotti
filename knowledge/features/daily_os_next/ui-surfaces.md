@@ -310,7 +310,7 @@ the Agenda: the planner's model says where the day stands and what remains,
 on request only — a morning briefing before any time is recorded, an update
 report after. It is [`AgentCardShell`](../agents/ui-surfaces.md#the-shared-card)
 and opens on the headline; the time, what got done and what remains are behind
-*Read more*. The opened state is the card's own: it stays as the user left it
+*more*. The opened state is the card's own: it stays as the user left it
 through reloads and is folded again on the next visit.
 
 - **Asked, never unasked.** *Update* on the card's edge writes, and it stays

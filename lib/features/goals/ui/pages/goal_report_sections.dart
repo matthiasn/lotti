@@ -37,7 +37,7 @@ AgentReplySurface? goalReportStoredSurface(AgentReportEntity? report) =>
 /// The report's current actions, or null when it has none.
 ///
 /// The card shows the first with the summary rather than inside the
-/// expandable body: an action reachable only behind "Read more" is an action
+/// expandable body: an action reachable only behind "more" is an action
 /// most readers never see.
 List<String>? goalReportActions(Map<String, Object?>? sections) {
   if (sections == null) return null;
@@ -51,14 +51,14 @@ List<String>? goalReportActions(Map<String, Object?>? sections) {
 /// The report's reflection on what the user said in their check-ins, or null
 /// when it has none.
 ///
-/// The first thing "Read more" opens on, and never among the expanded
+/// The first thing "more" opens on, and never among the expanded
 /// sections, so it is not repeated below.
 String? goalReportReflection(Map<String, Object?>? sections) =>
     _text(sections?[GoalReportSectionKeys.reflection]);
 
-/// Whether the report has more than its summary to show behind "Read more".
+/// Whether the report has more than its summary to show behind "more".
 ///
-/// A full text identical to the TLDR would make Read more a no-op that merely
+/// A full text identical to the TLDR would make *more* a no-op that merely
 /// repeats the same paragraph, so it does not count. A renderable sections
 /// payload is expandable even when the flat text happens to equal the TLDR:
 /// without that the toggle vanished and the sections became unreachable.
@@ -93,7 +93,7 @@ List<(String heading, String body)> goalReportExpandedSections(
 ///
 /// What its blocks say ([surfaceSpoken]), the summary ([fallback] while
 /// there is no report) and the first thing that comes next — always on the
-/// card — and, while the card is [expanded], what is behind "Read more": the
+/// card — and, while the card is [expanded], what is behind "more": the
 /// other actions, what the agent made of the user's check-ins, and the
 /// sections (or the full text, for a report without sections). Collapsed
 /// again, the voice reads what the card shows collapsed, as the task card's
@@ -138,7 +138,7 @@ String goalReportSpokenText({
   ].join('\n\n');
 }
 
-/// The keys of the sections behind "Read more".
+/// The keys of the sections behind "more".
 const List<String> _expandedSectionKeys = [
   GoalReportSectionKeys.currentPeriod,
   GoalReportSectionKeys.rollingWindow,

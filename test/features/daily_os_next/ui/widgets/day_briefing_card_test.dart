@@ -488,11 +488,11 @@ void main() {
 
     await unfold(tester);
     expect(find.text(_written.time!), findsOneWidget);
-    expect(find.text('Show less'), findsOneWidget);
+    expect(find.text('less'), findsOneWidget);
 
     await unfold(tester);
     expect(find.text(_written.time!), findsNothing);
-    expect(find.text('Read more'), findsOneWidget);
+    expect(find.text('more'), findsOneWidget);
   });
 
   testWidgets('unfolded and written, it stays unfolded with its text mounted '

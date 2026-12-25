@@ -70,7 +70,7 @@ overdue person's warning pill opens the same meeting sheet.
 The agent card has six states: not enrolled, no briefing, running, failed,
 current and out of date — the last not reached today, since nothing yet
 marks a relationship briefing stale. It is the card every agent shares: the
-briefing, with *Read more* at its end, and a pill on the border that offers the
+briefing, with *more* at its end, and a pill on the border that offers the
 one thing to do — *Update*, or *Thinking…* while a briefing is written. A line
 above the briefing says what the pill cannot: that the agent is watching, or
 that the last run failed and why, with *Choose a model* when none is set up.

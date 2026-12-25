@@ -1808,10 +1808,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get aiCardProposalKindUpdate => 'Actualizați';
 
   @override
-  String get aiCardReadMore => 'Citiți mai mult';
+  String get aiCardReadMore => 'mai mult';
 
   @override
-  String get aiCardShowLess => 'Afișați mai puțin';
+  String get aiCardShowLess => 'mai puțin';
 
   @override
   String get aiCardStatusChangesHint =>

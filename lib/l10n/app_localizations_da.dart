@@ -1787,10 +1787,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get aiCardProposalKindUpdate => 'Opdatering';
 
   @override
-  String get aiCardReadMore => 'Læs mere';
+  String get aiCardReadMore => 'mere';
 
   @override
-  String get aiCardShowLess => 'Vis mindre';
+  String get aiCardShowLess => 'mindre';
 
   @override
   String get aiCardStatusChangesHint =>

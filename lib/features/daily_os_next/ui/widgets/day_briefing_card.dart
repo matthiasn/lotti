@@ -30,7 +30,7 @@ import 'package:material_ui/material_ui.dart';
 /// update report after.
 ///
 /// It wears the agents' shared card ([AgentCardShell]): the headline is
-/// always on it, and Read more opens where the time went, what got done and
+/// always on it, and *more* opens where the time went, what got done and
 /// what is still open. The Update pill is always there, since a briefing
 /// cannot tell when the day has moved on from it.
 ///

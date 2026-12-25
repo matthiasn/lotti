@@ -150,7 +150,7 @@ void main() {
         expect(link.bottom, lessThanOrEqualTo(body.bottom + 1));
         expect(link.left, greaterThan(body.left + 50));
 
-        await tester.tap(find.text('Read more'));
+        await tester.tap(find.text('more'));
         expect(toggles(), 1);
       });
     }
@@ -175,7 +175,7 @@ void main() {
           'The feeder is fixed.',
           expanded: expanded,
         );
-        final label = expanded ? 'Show less' : 'Read more';
+        final label = expanded ? 'less' : 'more';
         final node = tester.getSemantics(find.byKey(linkKey));
         expect(node.label, label);
         expect(node.flagsCollection.isButton, isTrue);
@@ -196,8 +196,8 @@ void main() {
       testWidgets('$name: the link wears the primary colour, legible on the '
           'card', (tester) async {
         for (final (expanded, label) in [
-          (false, 'Read more'),
-          (true, 'Show less'),
+          (false, 'more'),
+          (true, 'less'),
         ]) {
           await pump(
             tester,
@@ -220,7 +220,7 @@ void main() {
     testWidgets('with nothing more to read there is no link', (tester) async {
       await pump(tester, 'The feeder is fixed.', hasMore: false);
       expect(find.byKey(linkKey), findsNothing);
-      expect(find.text('Read more'), findsNothing);
+      expect(find.text('more'), findsNothing);
     });
 
     testWidgets('without a summary the link still opens the detail', (

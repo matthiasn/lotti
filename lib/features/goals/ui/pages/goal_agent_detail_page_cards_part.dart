@@ -261,7 +261,7 @@ class _AgentReadCard extends ConsumerStatefulWidget {
 }
 
 class _AgentReadCardState extends ConsumerState<_AgentReadCard> {
-  /// Whether the report's Read more is open: the card shows the sections
+  /// Whether the report's *more* is open: the card shows the sections
   /// behind it, and the read-aloud control speaks them.
   bool _reportExpanded = false;
 
@@ -360,7 +360,7 @@ class _AgentReadCardState extends ConsumerState<_AgentReadCard> {
     final sourceId = goalReportSpeechSourceId(widget.agentId);
     // The whole report the card shows, not its first paragraph: the
     // summary, what it made of the check-ins, what comes next, and — while
-    // Read more is open — the sections behind it.
+    // *more* is open — the sections behind it.
     final spokenText = goalReportSpokenText(
       report: report,
       fallback: oneLiner,

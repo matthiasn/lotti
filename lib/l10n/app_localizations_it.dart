@@ -1806,10 +1806,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get aiCardProposalKindUpdate => 'Aggiornamento';
 
   @override
-  String get aiCardReadMore => 'Leggi tutto';
+  String get aiCardReadMore => 'di più';
 
   @override
-  String get aiCardShowLess => 'Mostra di meno';
+  String get aiCardShowLess => 'di meno';
 
   @override
   String get aiCardStatusChangesHint =>

@@ -194,10 +194,10 @@ Contents:
 
 - **The summary** (`AgentReportEntity.tldr`, falling back to the report's full
   content when there is no separate TLDR — `resolveReportTldr`) through
-  `TldrBody`, with *Read more* set inline as its last words, or on a line of
+  `TldrBody`, with *more* set inline as its last words, or on a line of
   its own after a list or a code block, in the theme's primary colour
   (`interactive.enabled`) so it reads as a link. The full report opens as a band below
-  the suggestions (`AgentReportDetail`), and *Show less* takes the link's
+  the suggestions (`AgentReportDetail`), and *less* takes the link's
   place. A report the
   agent wrote as sections (ADR 0166) expands into `AgentReportSectionsView`:
   each title over a bulleted list, a read-only checklist (checkbox glyphs,
@@ -306,7 +306,7 @@ Contents:
   through and dimmed, confirmed ones are not. It is a section of its
   own (`ProposalHistorySection`), not a rail inside *Proposed changes*, and it
   rides with the expanded report: collapsed, the card shows the summary and the
-  decisions still open and nothing else. A report with no *Read more* — no
+  decisions still open and nothing else. A report with no *more* — no
   tldr/content split, so no expanded state to gate on — shows history
   unconditionally rather than stranding it behind a control that never renders.
 
@@ -668,7 +668,7 @@ Invariants:
   gets a fresh wrapper (`_proposalsGeneration`) so it stands at full height at
   once and only its new rows reveal themselves.
 - **The history band waits for the sweep.** The first confirm already writes a
-  ledger entry, and a report with nothing behind Read more shows history
+  ledger entry, and a report with nothing behind *more* shows history
   unconditionally — so the band is latched (`_showHistory`) while any row is
   still collapsing and reveals afterwards through a `SizeFadeEntrance`, animated
   only when it appears after the initial load.

@@ -95,7 +95,7 @@ RelationshipAgentCardState relationshipAgentCardStateOf({
 
 /// The relationship agent's card on the person's page (plan v2 phase 5): the
 /// agents' shared card with the briefing prose, the agent's proposals under
-/// it, and what the briefing was read from behind Read more. The pill on its
+/// it, and what the briefing was read from behind *more*. The pill on its
 /// edge offers the one thing to do about it: writing the first briefing,
 /// updating one that is out of date, or trying again after a failure. An
 /// unenrolled person gets a plain card explaining what *important* turns on,

@@ -1472,11 +1472,11 @@ void main() {
 
         // Collapsed, the card is the summary and nothing else: no history
         // disclosure competing with the two words the reader came for.
-        expect(find.text('Read more'), findsOneWidget);
+        expect(find.text('more'), findsOneWidget);
         expect(find.byType(ProposalHistorySection), findsNothing);
         expect(find.textContaining('History · 1'), findsNothing);
 
-        await tester.tap(find.text('Read more'));
+        await tester.tap(find.text('more'));
         await tester.pumpAndSettle();
 
         // Expanding is the move that says "show me the rest" — the record
@@ -1489,7 +1489,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.textContaining('OPEN → GROOMED'), findsOneWidget);
 
-        await tester.tap(find.text('Show less'));
+        await tester.tap(find.text('less'));
         await tester.pumpAndSettle();
         expect(find.byType(ProposalHistorySection), findsNothing);
         expect(find.textContaining('OPEN → GROOMED'), findsNothing);
@@ -1519,7 +1519,7 @@ void main() {
         await tester.pumpWidget(bench.build());
         await tester.pumpAndSettle();
 
-        expect(find.text('Read more'), findsNothing);
+        expect(find.text('more'), findsNothing);
         expect(find.textContaining('History · 1'), findsOneWidget);
       },
     );
