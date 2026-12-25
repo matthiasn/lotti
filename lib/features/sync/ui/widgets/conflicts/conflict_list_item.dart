@@ -17,7 +17,7 @@ import 'package:lotti/utils/device_datetime.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// From this width on, what the devices say stands beside the entry's name.
-const _compactBreakpoint = 600.0;
+const conflictListWideBreakpoint = 600.0;
 
 /// Above this text size a device stands over what it says, not beside it.
 const _stackedTextScale = 1.3;
@@ -65,7 +65,7 @@ class ConflictListItem extends ConsumerWidget {
                 group: group,
                 hidden: hidden,
                 nodes: nodes,
-                isWide: constraints.maxWidth >= _compactBreakpoint,
+                isWide: constraints.maxWidth >= conflictListWideBreakpoint,
                 hasTap: onTap != null,
               ),
             ),

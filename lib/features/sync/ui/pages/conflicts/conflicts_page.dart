@@ -122,15 +122,20 @@ class _ConflictsPageState extends ConsumerState<ConflictsPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             item,
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: tokens.spacing.step5,
-                vertical: tokens.spacing.step4,
-              ),
-              child: Text(
-                ctx.messages.conflictListKept,
-                style: tokens.typography.styles.others.caption.copyWith(
-                  color: colors.text.lowEmphasis,
+            LayoutBuilder(
+              builder: (context, constraints) => Padding(
+                // In line with the text of the cards above.
+                padding: EdgeInsets.symmetric(
+                  horizontal: constraints.maxWidth >= conflictListWideBreakpoint
+                      ? tokens.spacing.step6
+                      : tokens.spacing.step5,
+                  vertical: tokens.spacing.step4,
+                ),
+                child: Text(
+                  ctx.messages.conflictListKept,
+                  style: tokens.typography.styles.others.caption.copyWith(
+                    color: colors.text.lowEmphasis,
+                  ),
                 ),
               ),
             ),
