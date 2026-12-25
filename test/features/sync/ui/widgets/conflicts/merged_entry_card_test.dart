@@ -70,6 +70,7 @@ void main() {
     JournalEntity remote, {
     bool isWide = false,
     double textScale = 1,
+    Locale locale = const Locale('en'),
   }) async {
     final cache = MockEntitiesCacheService();
     when(() => cache.getCategoryById(any())).thenReturn(null);
@@ -81,15 +82,21 @@ void main() {
       makeTestableWidgetNoScroll(
         Scaffold(
           body: SingleChildScrollView(
-            child: MergedEntryCard(
-              decision: ConflictDecision.of(
-                ConflictPair(local: local, remote: remote),
-              ).startFrom(ConflictSide.local),
-              sources: _sources,
-              isWide: isWide,
-              regions: SeenRegions(),
-              onPick: (field, side) => picks.add((field, side)),
-              onSeen: (_) {},
+            child: Builder(
+              builder: (context) => Localizations.override(
+                context: context,
+                locale: locale,
+                child: MergedEntryCard(
+                  decision: ConflictDecision.of(
+                    ConflictPair(local: local, remote: remote),
+                  ).startFrom(ConflictSide.local),
+                  sources: _sources,
+                  isWide: isWide,
+                  regions: SeenRegions(),
+                  onPick: (field, side) => picks.add((field, side)),
+                  onSeen: (_) {},
+                ),
+              ),
             ),
           ),
         ),
@@ -348,22 +355,16 @@ void main() {
     expect(blocks[1].right - blocks[0].left, 304);
     expect(blocks[0].left, greaterThan(values.last.right));
   });
+
   testWidgets('wide, a value with a word too long for half the column gives '
       'every other value a line of its own', (tester) async {
     await pump(
       tester,
-      taskOf(),
-      remote(
-        taskOf(
-          status: TaskStatus.inProgress(
-            id: 'status',
-            createdAt: DateTime(2024, 3, 15),
-            utcOffset: 0,
-          ),
-          priority: TaskPriority.p1High,
-        ),
-      ),
+      taskOf(due: DateTime(2024, 3, 20)),
+      remote(taskOf(priority: TaskPriority.p1High)),
       isWide: true,
+      // "Kein Fälligkeitsdatum" does not fit, in the app's font either.
+      locale: const Locale('de'),
     );
 
     final blocks = [
