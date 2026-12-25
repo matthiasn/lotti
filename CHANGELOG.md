@@ -4,6 +4,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.150]
+
+### Added
+
+- **Put an event into a project.** An event's page now shows the project it
+  was part of, beside the people who were there. Add it to one, open it,
+  change it or take it out again. The project can be of any category, and it
+  can be finished already, so last summer's trip can still get its events.
+- **The time tunnel can fly from memory to memory.** One step of your thumb
+  is one memory: a full October takes longer than a quiet July, and memories
+  of the same day come one after the other. A flick goes on through all your
+  years to your first entry, and only the strongest memories come up close
+  while it is fast. This is a first part, off by default: turn on *Fly from
+  memory to memory* in the settings to try it.
+
+### Changed
+
+- **A project tells its own events.** An event you added from a project's
+  page, or put into it, now shows on that project in the time tunnel, and the
+  closing paragraph of a finished project mentions it. Before, only events
+  linked to one of its tasks counted. A trip you add after it is over begins
+  with its first event.
+
+### Removed
+
+- **The time tunnel no longer switches between Memory and Calendar.** A week
+  takes as much room as what happened in it, as *Memory* did. *Calendar* gave
+  every week the same room, however little it held.
+
 ## [1.1.149]
 
 ### Added
