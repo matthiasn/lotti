@@ -15,7 +15,7 @@ import 'package:lotti/utils/entry_tools.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What the user says about a month, whenever they look back on it: typed or
-/// spoken, and shown as it was. No model rewrites it.
+/// spoken, and shown as it was. A chapter can be made from it, beside it.
 class TunnelMonthNotesSection extends ConsumerWidget {
   const new({required this.month, required this.goTo, super.key});
 

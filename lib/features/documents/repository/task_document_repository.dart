@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/documents/logic/document_passages.dart';
 import 'package:lotti/logic/persistence_logic.dart';
@@ -44,9 +45,9 @@ typedef TaskDocumentWriteResult = ({
   TaskDocumentVersionEntry? version,
 });
 
-/// The documents of tasks (ADR 0167), and the reports about an event
-/// (ADR 0217): creating them, writing their versions, closing, restoring and
-/// deleting.
+/// The documents of tasks (ADR 0167), the reports about an event (ADR 0217) and
+/// the chapters of the months (ADR 0223): creating them, writing their versions,
+/// closing, restoring and deleting.
 ///
 /// A document is a [TaskDocumentEntry] linked from its task; its text lives
 /// in append-only [TaskDocumentVersionEntry] rows, and the document only
@@ -119,12 +120,12 @@ class TaskDocumentRepository {
     return entry is TaskDocumentVersionEntry ? entry : null;
   }
 
-  /// Creates a document titled [title] on [taskId], a task or an event, with no
-  /// version yet, and returns it; null when neither exists by that id or storing
-  /// failed.
+  /// Creates a document titled [title] on [taskId], a task, an event or a month
+  /// ([tunnelMonthNotesId]), with no version yet, and returns it; null when none
+  /// of them exists by that id or storing failed.
   ///
   /// The document takes its holder's category and private flag, so it syncs,
-  /// filters and hides with it.
+  /// filters and hides with it. A month has neither.
   ///
   /// [uuidV5Input] derives the document's id, for a creation that must
   /// happen once however often it is applied — a write from task chat
@@ -144,7 +145,11 @@ class TaskDocumentRepository {
       }
     }
     final holder = await _db.journalEntityById(taskId);
-    if (holder is! Task && holder is! JournalEvent) return null;
+    if (holder is! Task &&
+        holder is! JournalEvent &&
+        !isTunnelMonthNotesId(taskId)) {
+      return null;
+    }
     final meta = await _persistence.createMetadata(
       categoryId: holder?.meta.categoryId,
       private: holder?.meta.private,
@@ -158,55 +163,83 @@ class TaskDocumentRepository {
       document,
       linkedId: taskId,
       shouldAddGeolocation: false,
+      // A deletion that came in since the look above must not be undone.
+      precondition: uuidV5Input == null
+          ? null
+          : () async => await _byDerivedId(uuidV5Input) == null,
     );
     return (created ?? false) ? document : null;
   }
 
   /// The one report of event [eventId] (ADR 0217), created without a text when
   /// there is none; null when that failed.
-  ///
-  /// Its id comes from the event's, so two devices that write it before they
-  /// synced write the same report. One that was deleted is not brought back: the
-  /// next one has an id of its own, the same on every device again.
   Future<TaskDocumentEntry?> createReport({
     required String eventId,
     required String title,
-  }) async {
-    final (existing, input) = await _reportOf(eventId);
-    if (existing?.data.current != null) return existing;
-    final report =
-        existing ??
-        await create(taskId: eventId, title: title, uuidV5Input: input);
-    if (report == null) return null;
-    // Without a link no page finds it, and storing that can fail on its own. It
-    // gets no text then, so the next try starts here again.
-    if (!await _isLinked(eventId, report.id)) {
-      try {
-        await _persistence.createLink(fromId: eventId, toId: report.id);
-      } on Object {
-        return null;
-      }
-      if (!await _isLinked(eventId, report.id)) return null;
-    }
-    return report;
-  }
+  }) => _createOnly(_report, eventId, title);
 
-  Future<bool> _isLinked(String eventId, String documentId) async =>
-      (await _db.linksBetween(
-        eventId,
-        documentId,
-      )).any((link) => link.deletedAt == null && !(link.hidden ?? false));
+  /// The one chapter of the month [monthId] (ADR 0223), created without a text
+  /// when there is none; null when that failed.
+  Future<TaskDocumentEntry?> createChapter({
+    required String monthId,
+    required String title,
+  }) => _createOnly(_chapter, monthId, title);
 
   /// The report about event [eventId], or null when there is none. Also one
   /// that is hidden as private, so not for showing it.
   Future<TaskDocumentEntry?> reportOf(String eventId) async =>
-      (await _reportOf(eventId)).$1;
+      (await _onlyOf(_report, eventId)).$1;
 
-  /// The report about event [eventId] that was not deleted, and what its id is
-  /// derived from, or would be.
-  Future<(TaskDocumentEntry?, String)> _reportOf(String eventId) async {
+  /// The chapter of the month [monthId], or null when there is none.
+  Future<TaskDocumentEntry?> chapterOf(String monthId) async =>
+      (await _onlyOf(_chapter, monthId)).$1;
+
+  static const _report = 'event-report';
+  static const _chapter = 'month-chapter';
+
+  /// The one document of its [kind] on [holderId].
+  ///
+  /// Its id comes from the holder's, so two devices that write it before they
+  /// synced write the same one. One that was deleted is not brought back: the
+  /// next one has an id of its own, the same on every device again.
+  Future<TaskDocumentEntry?> _createOnly(
+    String kind,
+    String holderId,
+    String title,
+  ) async {
+    final (existing, input) = await _onlyOf(kind, holderId);
+    if (existing?.data.current != null) return existing;
+    final document =
+        existing ??
+        await create(taskId: holderId, title: title, uuidV5Input: input);
+    if (document == null) return null;
+    // Without a link no page finds it, and storing that can fail on its own. It
+    // gets no text then, so the next try starts here again.
+    if (!await _isLinked(holderId, document.id)) {
+      try {
+        await _persistence.createLink(fromId: holderId, toId: document.id);
+      } on Object {
+        return null;
+      }
+      if (!await _isLinked(holderId, document.id)) return null;
+    }
+    return document;
+  }
+
+  Future<bool> _isLinked(String holderId, String documentId) async =>
+      (await _db.linksBetween(
+        holderId,
+        documentId,
+      )).any((link) => link.deletedAt == null && !(link.hidden ?? false));
+
+  /// The document of its [kind] on [holderId] that was not deleted, and what its
+  /// id is derived from, or would be.
+  Future<(TaskDocumentEntry?, String)> _onlyOf(
+    String kind,
+    String holderId,
+  ) async {
     for (var number = 1; ; number++) {
-      final input = 'event-report|$eventId|$number';
+      final input = '$kind|$holderId|$number';
       final existing = await _byDerivedId(input);
       if (existing == null || !existing.isDeleted) {
         return (existing is TaskDocumentEntry ? existing : null, input);
@@ -595,7 +628,8 @@ class TaskDocumentRepository {
   /// Nothing reaches a version once its document is gone, so none is kept.
   Future<bool> delete(String documentId) async {
     for (final version in await versions(documentId)) {
-      await _journal.deleteJournalEntity(version.id);
+      // With the document gone nobody could try again.
+      if (!await _journal.deleteJournalEntity(version.id)) return false;
     }
     return _journal.deleteJournalEntity(documentId);
   }

@@ -7,7 +7,9 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_month.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
+import 'package:lotti/features/time_tunnel/ui/month_biographer_pane.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_moment_opening.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_month_chapter_section.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_month_covers.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_month_notes_section.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_month_view.dart';
@@ -53,8 +55,14 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
   /// From here on the months stand beside the page.
   static const double _wide = 760;
 
+  /// From here on the conversation has room beside the page.
+  static const double _wideTalk = 820;
+
   TunnelYear? _year;
   TunnelMonthBook? _book;
+
+  /// The month whose conversation is open.
+  DateTime? _talksAbout;
 
   @override
   void initState() {
@@ -227,6 +235,83 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
     TunnelMonthBook book,
     DateTime month, {
     required bool isWide,
+  }) => LayoutBuilder(
+    builder: (context, constraints) {
+      final isTalking = _talksAbout == month;
+      // Without room for both, the conversation takes the page's place.
+      final isBeside = isWide && constraints.maxWidth >= _wideTalk;
+      final isCovered = isTalking && !isBeside;
+      void close() => setState(() => _talksAbout = null);
+      return PopScope<void>(
+        canPop: !isTalking,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) close();
+        },
+        child: Stack(
+          children: [
+            // Stays where it was while it is covered.
+            PositionedDirectional(
+              start: 0,
+              end: isTalking && isBeside ? constraints.maxWidth / 2 : 0,
+              top: 0,
+              bottom: 0,
+              child: Offstage(
+                offstage: isCovered,
+                child: ExcludeFocus(
+                  excluding: isCovered,
+                  child: _monthPage(
+                    context,
+                    book,
+                    month,
+                    // Covered it stays as it is, too.
+                    hasNotesBeside: isWide && !(isTalking && isBeside),
+                    isWide: isWide,
+                    isTalking: isTalking,
+                  ),
+                ),
+              ),
+            ),
+            if (isTalking)
+              PositionedDirectional(
+                start: isBeside ? constraints.maxWidth / 2 : 0,
+                end: 0,
+                top: 0,
+                bottom: 0,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: isBeside
+                        ? BorderDirectional(
+                            start: BorderSide(
+                              color: context
+                                  .designTokens
+                                  .colors
+                                  .decorative
+                                  .level01,
+                            ),
+                          )
+                        : null,
+                  ),
+                  child: MonthBiographerPane(
+                    key: ValueKey(month),
+                    month: book[month],
+                    isBeside: isBeside,
+                    onClose: close,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    },
+  );
+
+  Widget _monthPage(
+    BuildContext context,
+    TunnelMonthBook book,
+    DateTime month, {
+    required bool hasNotesBeside,
+    required bool isWide,
+    required bool isTalking,
   }) => Column(
     children: [
       Expanded(
@@ -235,9 +320,21 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
           key: ValueKey(month),
           month: book[month],
           isRead: book.isRead(month),
-          isWide: isWide,
+          isWide: hasNotesBeside,
           goTo: widget.goTo,
           onAll: isWide ? null : () => _goToYear(month.year),
+          chapter: TunnelMonthChapterSection(
+            month: month,
+            // It is told of all of the month, or of none.
+            onTalk: isTalking || !book.isRead(month)
+                ? null
+                : () {
+                    setState(() => _talksAbout = month);
+                    // Beside the list it can be shown without having been asked
+                    // for, and would be gone in a narrower window.
+                    if (_month == null) _goToMonth(month);
+                  },
+          ),
           notes: TunnelMonthNotesSection(month: month, goTo: widget.goTo),
         ),
       ),

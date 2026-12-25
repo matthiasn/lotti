@@ -13872,9 +13872,114 @@
   "@timeTunnelBegins": {
     "description": "Heading beside the oldest memory of a life in the time tunnel."
   },
+  "timeTunnelBiographer": "Biographer",
+  "@timeTunnelBiographer": {
+    "description": "The name of the agent that helps the user write the chapter of a month. No gender."
+  },
+  "timeTunnelBiographerBusy": "One moment…",
+  "@timeTunnelBiographerBusy": {
+    "description": "While the biographer thinks or writes."
+  },
+  "timeTunnelBiographerChanged": "Something changed in the meantime. Try again.",
+  "@timeTunnelBiographerChanged": {
+    "description": "Shown when the chapter or the month changed while the biographer was writing or the user confirmed."
+  },
+  "timeTunnelBiographerEmpty": "What should be different?",
+  "@timeTunnelBiographerEmpty": {
+    "description": "In an empty conversation about a chapter the user wrote themselves."
+  },
+  "timeTunnelBiographerHint": "Say it in your own words",
+  "@timeTunnelBiographerHint": {
+    "description": "In the empty text field of the conversation with the biographer."
+  },
+  "timeTunnelBiographerNoModel": "There is no AI model to use yet. Choose a default profile in the settings, or write it yourself.",
+  "@timeTunnelBiographerNoModel": {
+    "description": "Shown when the biographer cannot answer because no model is chosen."
+  },
+  "timeTunnelBiographerReady": "This is how it could read.",
+  "@timeTunnelBiographerReady": {
+    "description": "What the biographer says above a chapter it wrote."
+  },
+  "timeTunnelBiographerShorter": "Make it shorter",
+  "@timeTunnelBiographerShorter": {
+    "description": "A reply the user can tap below a chapter."
+  },
+  "timeTunnelBiographerTitle": "About {month}",
+  "@timeTunnelBiographerTitle": {
+    "description": "The heading of the conversation about a chapter. month is month and year, such as November 2026.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTunnelBiographerWriteNow": "Write it now",
+  "@timeTunnelBiographerWriteNow": {
+    "description": "A reply the user can tap instead of answering another question."
+  },
   "timeTunnelCalm": "Calm",
   "timeTunnelCalmFlight": "Calm flight",
   "timeTunnelCalmHint": "Straight to the next memory, without rushing",
+  "timeTunnelChapter": "Your {month}",
+  "@timeTunnelChapter": {
+    "description": "The heading above the text the user makes with the biographer about a month. month is the name of the month alone, such as November. The text is called a chapter in the code, not on the screen.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTunnelChapterChangedSince": "Confirmed on {date}, changed since",
+  "@timeTunnelChapterChangedSince": {
+    "description": "Below a chapter that was changed after the user confirmed it.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTunnelChapterConfirm": "Confirm",
+  "@timeTunnelChapterConfirm": {
+    "description": "Confirms the chapter as the user's own."
+  },
+  "timeTunnelChapterConfirmedOn": "Confirmed on {date}",
+  "@timeTunnelChapterConfirmedOn": {
+    "description": "Below a chapter the user confirmed.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTunnelChapterDeleteMessage": "The text and its earlier versions are removed on every device. Your notes and the conversation stay.",
+  "@timeTunnelChapterDeleteMessage": {
+    "description": "Asked before a chapter is deleted."
+  },
+  "timeTunnelChapterDeleteTitle": "Delete this text?",
+  "@timeTunnelChapterDeleteTitle": {
+    "description": "Asked before a chapter is deleted."
+  },
+  "timeTunnelChapterEdit": "Edit the text",
+  "@timeTunnelChapterEdit": {
+    "description": "Opens the chapter in the editor."
+  },
+  "timeTunnelChapterGoOn": "Go on talking",
+  "@timeTunnelChapterGoOn": {
+    "description": "Opens the conversation about a month that was begun before."
+  },
+  "timeTunnelChapterOffer": "What was {month} like for you? Tell me about it, and I'll help you put it into a few sentences.",
+  "@timeTunnelChapterOffer": {
+    "description": "The biographer's offer on the page of a month. month is its name, such as November.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTunnelChapterTalk": "Talk about it",
+  "@timeTunnelChapterTalk": {
+    "description": "Opens the conversation about a month."
+  },
   "timeTunnelChooseQuote": "Choose a passage",
   "timeTunnelChooseQuoteHint": "Tap the words worth hearing again.",
   "timeTunnelChooseSpan": "{shown}, choose what to fly through",

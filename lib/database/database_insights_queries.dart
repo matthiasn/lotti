@@ -95,14 +95,17 @@ mixin _JournalDbInsightsQueries on _$JournalDb {
   ///   mode is hidden, private entries' durations never reach the
   ///   dashboard. The linked-task subquery applies the same gate so a
   ///   hidden private task can't leak its category into attribution.
+  ///
+  /// Without [withPrivate] private entries stay out whatever the mode is.
   Future<List<InsightsTimeRowRecord>> insightsTimeRows({
     required DateTime start,
     required DateTime end,
+    bool withPrivate = true,
   }) async {
     final rows = await customSelect(
       '''
         WITH private_flag AS (
-          SELECT COALESCE(
+          SELECT ? AND COALESCE(
             (SELECT status FROM config_flags WHERE name = 'private'),
             FALSE
           ) AS visible
@@ -122,7 +125,11 @@ mixin _JournalDbInsightsQueries on _$JournalDb {
           AND COALESCE(j.private, FALSE) IN (FALSE, pf.visible)
         ORDER BY j.date_from
       ''',
-      variables: [Variable<DateTime>(start), Variable<DateTime>(end)],
+      variables: [
+        Variable<bool>(withPrivate),
+        Variable<DateTime>(start),
+        Variable<DateTime>(end),
+      ],
       readsFrom: {journal, linkedEntries, configFlags},
     ).get();
 

@@ -19908,6 +19908,40 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeTunnelBegins => 'Waar het begint';
 
   @override
+  String get timeTunnelBiographer => 'Biograaf';
+
+  @override
+  String get timeTunnelBiographerBusy => 'Een moment…';
+
+  @override
+  String get timeTunnelBiographerChanged =>
+      'Er is intussen iets veranderd. Probeer het opnieuw.';
+
+  @override
+  String get timeTunnelBiographerEmpty => 'Wat moet er anders?';
+
+  @override
+  String get timeTunnelBiographerHint => 'Zeg het in je eigen woorden';
+
+  @override
+  String get timeTunnelBiographerNoModel =>
+      'Er is nog geen AI-model om te gebruiken. Kies een standaardprofiel in de instellingen, of schrijf het zelf.';
+
+  @override
+  String get timeTunnelBiographerReady => 'Zo zou het kunnen klinken.';
+
+  @override
+  String get timeTunnelBiographerShorter => 'Maak het korter';
+
+  @override
+  String timeTunnelBiographerTitle(String month) {
+    return 'Over $month';
+  }
+
+  @override
+  String get timeTunnelBiographerWriteNow => 'Schrijf het nu';
+
+  @override
   String get timeTunnelCalm => 'Rustig';
 
   @override
@@ -19916,6 +19950,45 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get timeTunnelCalmHint =>
       'Rechtstreeks naar de volgende herinnering, zonder haast';
+
+  @override
+  String timeTunnelChapter(String month) {
+    return 'Jouw $month';
+  }
+
+  @override
+  String timeTunnelChapterChangedSince(String date) {
+    return 'Bevestigd op $date, sindsdien gewijzigd';
+  }
+
+  @override
+  String get timeTunnelChapterConfirm => 'Bevestigen';
+
+  @override
+  String timeTunnelChapterConfirmedOn(String date) {
+    return 'Bevestigd op $date';
+  }
+
+  @override
+  String get timeTunnelChapterDeleteMessage =>
+      'De tekst en eerdere versies worden op elk apparaat verwijderd. Je notities en het gesprek blijven.';
+
+  @override
+  String get timeTunnelChapterDeleteTitle => 'Deze tekst verwijderen?';
+
+  @override
+  String get timeTunnelChapterEdit => 'Tekst bewerken';
+
+  @override
+  String get timeTunnelChapterGoOn => 'Verder praten';
+
+  @override
+  String timeTunnelChapterOffer(String month) {
+    return 'Hoe was $month voor jou? Vertel het me, dan help ik je het in een paar zinnen te zeggen.';
+  }
+
+  @override
+  String get timeTunnelChapterTalk => 'Erover praten';
 
   @override
   String get timeTunnelChooseQuote => 'Fragment kiezen';

@@ -15,8 +15,9 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_quote_player.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The page of one month. It starts with its events, then has the user's own
-/// [notes] on it, what came to an end, what was said, and where the time went.
+/// The page of one month. It starts with its events, then has its [chapter], the
+/// user's own [notes] on it, what came to an end, what was said, and where the
+/// time went.
 /// Every memory leads to its original.
 class TunnelMonthView extends StatelessWidget {
   const new({
@@ -24,6 +25,7 @@ class TunnelMonthView extends StatelessWidget {
     required this.isRead,
     required this.isWide,
     required this.goTo,
+    required this.chapter,
     required this.notes,
     this.onAll,
     super.key,
@@ -37,6 +39,7 @@ class TunnelMonthView extends StatelessWidget {
   /// Whether there is room for two columns.
   final bool isWide;
   final TunnelGoTo goTo;
+  final Widget chapter;
   final Widget notes;
 
   /// Goes to all months. Null where they stand beside the page.
@@ -111,29 +114,31 @@ class TunnelMonthView extends StatelessWidget {
           SizedBox(height: gap),
         ],
         // What is read meanwhile comes in above the notes, which keep the
-        // focus of somebody who is typing.
-        if (!isWide)
-          KeyedSubtree(
-            key: const ValueKey('tunnelMonthContent'),
-            child: column([
-              ...happened,
-              KeyedSubtree(
-                key: const ValueKey('tunnelMonthNotes'),
-                child: notes,
-              ),
-              ...rest,
-            ]),
-          )
-        else
-          Row(
-            key: const ValueKey('tunnelMonthContent'),
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: spacing.step7,
-            children: [
-              Expanded(child: column([...happened, ...rest])),
-              Expanded(child: notes),
-            ],
-          ),
+        // focus of somebody who is typing. The same row with and without them
+        // beside it, so that a list that was opened stays open.
+        Row(
+          key: const ValueKey('tunnelMonthContent'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: spacing.step7,
+          children: [
+            Expanded(
+              child: column([
+                ...happened,
+                KeyedSubtree(
+                  key: const ValueKey('tunnelMonthChapter'),
+                  child: chapter,
+                ),
+                if (!isWide)
+                  KeyedSubtree(
+                    key: const ValueKey('tunnelMonthNotes'),
+                    child: notes,
+                  ),
+                ...rest,
+              ]),
+            ),
+            if (isWide) Expanded(child: notes),
+          ],
+        ),
       ],
     );
   }

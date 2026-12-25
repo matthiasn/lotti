@@ -321,6 +321,27 @@ void main() {
     },
   );
 
+  testWidgets('a delete that did not work stays on the page and says so', (
+    tester,
+  ) async {
+    when(() => repository.delete(any())).thenAnswer((_) async => false);
+    var closed = 0;
+    await pump(tester, onClose: () => closed++);
+
+    await tester.tap(find.byKey(TaskDocumentPageKeys.delete));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Delete').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(closed, 0);
+    expect(
+      find.text("Couldn't delete the entry — try again"),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('pushed without onClose, a confirmed delete pops back to '
       'where the page was opened from', (tester) async {
     await pump(tester, pushed: true);

@@ -4,6 +4,8 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
+import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
@@ -155,8 +157,18 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
         confirmLabel: messages.deleteButton,
       );
       if (!confirmed) return;
-      await ref.read(taskDocumentRepositoryProvider).delete(documentId);
-      if (context.mounted) close();
+      final deleted = await ref
+          .read(taskDocumentRepositoryProvider)
+          .delete(documentId);
+      if (!context.mounted) return;
+      if (deleted) {
+        close();
+      } else {
+        context.showToast(
+          tone: DesignSystemToastTone.error,
+          title: messages.journalDeleteFailed,
+        );
+      }
     }
 
     final showingReview = reviewing != null && document != null;

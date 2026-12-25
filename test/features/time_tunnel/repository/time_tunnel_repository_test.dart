@@ -1161,6 +1161,34 @@ void main() {
       expect(buildTunnelYear(sources).daySeconds, sources.daySeconds);
     });
 
+    test('counts for its month by category, without private time', () async {
+      await bench.journalDb.upsertConfigFlag(
+        const ConfigFlag(name: privateFlag, description: '', status: true),
+      );
+      await save(note('a', 8, 10, categoryId: 'colony'));
+      await save(note('b', 9, 11, categoryId: 'colony'));
+      await save(note('loose', 9, 10));
+      await save(
+        JournalEntity.journalEntry(
+          meta: _meta(
+            'hidden',
+            at(12),
+            to: at(20),
+            categoryId: 'colony',
+            private: true,
+          ),
+        ),
+      );
+      // The hour after midnight is January's.
+      await save(note('eve', 11 * 24 + 23, 12 * 24 + 1, categoryId: 'choir'));
+
+      expect(await repository.loadOpenTime(DateTime(2026, 12)), {
+        'colony': 3 * 3600,
+        'choir': 3600,
+      });
+      expect(await repository.loadOpenTime(DateTime(2026, 11)), isEmpty);
+    });
+
     test('says what its time was tracked on, the most first', () async {
       await save(task('old', categoryId: 'colony'));
       await save(task('new', categoryId: 'choir', month: 5));

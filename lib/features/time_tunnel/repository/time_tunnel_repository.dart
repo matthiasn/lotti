@@ -526,6 +526,24 @@ class TimeTunnelRepository {
     };
   }
 
+  /// The seconds tracked in each category in [month], without private entries
+  /// whatever the app shows.
+  Future<Map<String, int>> loadOpenTime(DateTime month) async {
+    final end = DateTime(month.year, month.month + 1);
+    final rows = await _db.insightsTimeRows(
+      start: month,
+      end: end,
+      withPrivate: false,
+    );
+    final sums = <String, int>{};
+    for (final day in _secondsByDay(rows, month, end).values) {
+      for (final MapEntry(key: id, value: seconds) in day.entries) {
+        if (id != null) sums[id] = (sums[id] ?? 0) + seconds;
+      }
+    }
+    return sums;
+  }
+
   /// What the time of [day] was tracked on, the most first: its tasks, and
   /// the entries on none that have words of their own.
   Future<List<TunnelDayEntry>> loadDay(DateTime day) async {
