@@ -278,6 +278,22 @@ void main() {
     );
   });
 
+  testWidgets('keeps its rows when an earlier part of the day appears', (
+    tester,
+  ) async {
+    final afternoon = DayLogEntry(logNote('late', logAt(14), 'Afternoon.'));
+    var log = [afternoon];
+    await pump(tester, () => log);
+    final row = tester.state(rowOf('late'));
+    log = [DayLogEntry(logNote('early', logAt(9), 'Came by sync.')), afternoon];
+    ProviderScope.containerOf(
+      tester.element(find.byType(DayLogView)),
+    ).invalidate(dayLogProvider(logDay));
+    await tester.pumpAndSettle();
+    expect(find.text('Morning'), findsOneWidget);
+    expect(tester.state(rowOf('late')), same(row));
+  });
+
   testWidgets('says that nothing was recorded, or offers to try again', (
     tester,
   ) async {

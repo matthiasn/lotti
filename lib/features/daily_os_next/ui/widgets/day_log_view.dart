@@ -282,6 +282,7 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
         if (entries.where((it) => it.part == part).toList() case final ofPart
             when ofPart.isNotEmpty) ...[
           SliverPadding(
+            key: ValueKey('$part'),
             padding: EdgeInsets.only(
               left: tokens.spacing.step5,
               top: tokens.spacing.sectionGap,
@@ -298,6 +299,8 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
             ),
           ),
           SliverPadding(
+            // Or a part that appears before it would take over its rows.
+            key: ValueKey(part),
             padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step5),
             // The card of the other tabs, but built as it scrolls in: a day can
             // hold dozens of recordings, each with a player.
