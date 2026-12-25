@@ -4,7 +4,7 @@ The time tunnel shows a life, back to its first entry, as a place to travel
 through instead of a list to scroll. Categories run through dark space as threads of light, with
 projects and trips branching off them and people alongside. The events that
 happened along them float past as cards, with their photo where they have one. The walls
-glow in the colours of the season. It is read-only, works offline, and is a tab of
+glow in the colours of the season. It works offline, and is a tab of
 its own once **Time tunnel** is on under Settings → Sections.
 
 ## What it does for the user
@@ -34,8 +34,15 @@ its own once **Time tunnel** is on under Settings → Sections.
 - **Ends a shared time in today.** *Our time* opens on how things are with that
   person, as their agent keeps it, and offers to plan the next meeting.
 - **Says when a month is ready.** Once a month is over, one banner invites to look
-  back on it, if it holds memories. It opens the tunnel on the last day of that
-  month, with the month marked on the year strip, and plays nothing by itself.
+  back on it, if it holds memories. It opens the page of that month.
+- **Has a page for every month**, back to the first entry. It starts with the events
+  of the month, the strongest photo as a large picture. Then come the notes, the trip
+  or project that ended, the user's own best words, what else was said, and where the
+  time went. Each memory opens its original, and *Fly through* narrows the tunnel to
+  that month. Before it stand all months of the year as covers; on a wide window they
+  are a list beside the page. It follows the theme of the app.
+- **Takes notes on a month**, typed or spoken, whenever the user looks back on it. They
+  are shown as they were typed or said.
 - **Flies from memory to memory**, once **Fly from memory to memory** is on in
   the config flags. One step of the thumb is one memory, also where many are of
   the same days, and a flick goes on through all years to the first entry. When it
@@ -150,6 +157,8 @@ It stores five values: the memory mark on an entry's metadata, the best moment
 the user chose on a recording, the place of a category's thread on the category,
 and the *Calm* choice and the goal that lights the year, which stay on the device.
 
+The notes on a month are ordinary journal entries.
+
 It does not write summaries. The cue and the full text on a card come from the
 reports the event, project and relationship agents already keep; without one, an event shows what
 the user wrote on it, or its title alone. The summary and the best moment of a
@@ -161,12 +170,13 @@ or the day's planner.
 ```text
 lib/features/time_tunnel/
 ├── model/        the year as the screen needs it
-├── logic/        depth, projection, threads, currents, cards, the ride, the builder
+├── logic/        depth, projection, threads, currents, cards, the ride, the builder, a month
 ├── repository/   reads a year, the check-ins and the goal, saves a mark or a best moment
 ├── service/      the banner of a month that is over
-├── state/        the loaded years, travel through them, the Calm choice, the picked goal
+├── state/        the loaded years, travel through them, the Calm choice, the picked goal,
+│                 the notes on a month
 └── ui/           page, light painter, cards, photo, opened card, a check-in's words and voice,
-    │             day panel, controls
+    │             day panel, controls, the pages of the months
     └── space/    the year in space: page, view, world, companion, meshes, card faces
 ```
 

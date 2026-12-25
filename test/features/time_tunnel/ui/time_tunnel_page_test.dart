@@ -21,9 +21,7 @@ import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_goal_reader.dart';
-import 'package:lotti/features/time_tunnel/service/tunnel_month_banners.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_goal_controller.dart';
-import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
@@ -34,6 +32,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_day_panel.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_rest_view.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_switch.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_year_labels.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
@@ -118,8 +117,6 @@ const List<TunnelDayEntry> _dayEntries = [
 
 class _MockRepository extends Mock implements TimeTunnelRepository;
 
-class _MockMonth extends Mock implements TunnelMonthBanners;
-
 class _MockGoals extends Mock implements TunnelGoalReader;
 
 const _phone = Size(390, 844);
@@ -147,16 +144,18 @@ void main() {
   Widget tunnel({
     TunnelView view = (
       filter: null,
-      month: null,
+      months: null,
     ),
     VoidCallback? onShowAll,
     ValueChanged<TunnelFilter>? onFilter,
+    ValueChanged<TunnelMonths>? onMonths,
   }) => TimeTunnelPage(
     view: view,
     goTo: (path) => path == shut ? null : () => went.add(path),
     onClose: () => closed++,
     onShowAll: onShowAll,
     onFilter: onFilter,
+    onMonths: onMonths,
   );
 
   Future<void> pump(
@@ -1568,7 +1567,6 @@ void main() {
   group('a view of the year', () {
     late ProviderContainer providers;
     late _MockRepository year;
-    late _MockMonth month;
     late List<String> planned;
 
     /// Whether travel goes from memory to memory.
@@ -1588,8 +1586,6 @@ void main() {
       registerFallbackValue(TunnelMark.none);
       planned = [];
       flies = false;
-      month = _MockMonth();
-      when(() => month.opened(any())).thenAnswer((_) async {});
       final repository = year = _MockRepository();
       when(() => repository.load(any())).thenAnswer(
         (_) async => penguinTunnelSources(checkIns: penguinCheckIns()),
@@ -1620,7 +1616,6 @@ void main() {
           updateNotificationsProvider.overrideWithValue(notifications),
           timeTunnelRepositoryProvider.overrideWithValue(repository),
           loggingServiceProvider.overrideWithValue(MockLoggingService()),
-          tunnelMonthBannersProvider.overrideWithValue(month),
           // As wired in the app: known only a moment after it is first asked.
           tunnelPlannerProvider.overrideWith(
             (ref) => ref.watch(_peopleOn).value ?? false
@@ -1653,7 +1648,7 @@ void main() {
     TunnelView narrowed(
       TunnelFilterKind kind,
       String id,
-    ) => (filter: TunnelFilter(kind, id), month: null);
+    ) => (filter: TunnelFilter(kind, id), months: null);
 
     Set<String> memories(WidgetTester tester) => {
       for (final placed in layer(tester).scene.moments) placed.moment.id,
@@ -1665,7 +1660,7 @@ void main() {
         tunnel(
           view: (
             filter: const TunnelFilter(TunnelFilterKind.event, 'summit'),
-            month: null,
+            months: null,
           ),
         ),
       );
@@ -1872,7 +1867,7 @@ void main() {
         tunnel(
           view: (
             filter: const TunnelFilter(TunnelFilterKind.event, 'choir-3'),
-            month: null,
+            months: null,
           ),
         ),
       );
@@ -1890,24 +1885,23 @@ void main() {
       tester,
     ) async {
       livedLonger(fails: [2]);
+      final all = <void>[];
       await show(
         tester,
         tunnel(
+          onShowAll: () => all.add(null),
           view: (
-            filter: null,
-            month: DateTime(2023, 11),
+            filter: TunnelFilter.month(DateTime(2023, 11)),
+            months: null,
           ),
         ),
       );
       await tester.pumpAndSettle();
       expect(layer(tester).motion.tau, 0);
       expect(layer(tester).scene.weekCount, 104);
-      // Out of the dark again.
-      await tester.tap(find.bySemanticsLabel('Play my year'));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(layer(tester).motion.isRiding, isTrue);
-      await tester.tapAt(const Offset(195, 60));
-      await tester.pumpAndSettle();
+      // Out of the dark again, with the way to all that is there.
+      await tester.tap(find.byKey(const ValueKey('timeTunnelFilter')));
+      expect(all, hasLength(1));
     });
 
     testWidgets('does not go to a year when something else was asked for '
@@ -1925,7 +1919,7 @@ void main() {
           tunnel(
             view: (
               filter: const TunnelFilter(TunnelFilterKind.event, 'liftoff'),
-              month: null,
+              months: null,
             ),
           ),
         ),
@@ -2075,40 +2069,77 @@ void main() {
         expect(layer(tester).motion.tau, closeTo(start.tau, 0.3));
       });
     }
-    testWidgets('of a month opens on its last day, marks it, and takes its '
-        'banner down', (tester) async {
+    testWidgets('of a month holds all of it and nothing else, opens on its '
+        'last day and marks it', (tester) async {
+      TunnelView november(int month) =>
+          (filter: TunnelFilter.month(DateTime(2026, month)), months: null);
+      final all = <void>[];
       await show(
         tester,
-        tunnel(
-          view: (filter: null, month: DateTime(2026, 11)),
-        ),
+        tunnel(view: november(11), onShowAll: () => all.add(null)),
       );
       final it = layer(tester);
+      expect(it.scene.year.dayAt(it.motion.tau), DateTime(2026, 11, 30));
       expect(
-        it.scene.year.dayAt(it.motion.tau),
-        DateTime(2026, 11, 30),
+        [for (final placed in it.scene.moments) placed.moment.at.month],
+        everyElement(11),
       );
+      expect(memories(tester), containsAll(['snow', 'feast']));
       TunnelYearStrip strip() => tester.widget(find.byType(TunnelYearStrip));
       expect(strip().month, DateTime(2026, 11));
-      verify(() => month.opened(DateTime(2026, 11))).called(1);
       // It never starts by itself.
       await tester.pump(const Duration(seconds: 5));
       expect(it.scene.year.dayAt(it.motion.tau), DateTime(2026, 11, 30));
 
+      // Its weeks are whole already, so the one step out is all of it.
+      final chip = find.byKey(const ValueKey('timeTunnelFilter'));
+      expect(
+        find.descendant(of: chip, matching: find.text('November 2026')),
+        findsOneWidget,
+      );
+      await tester.tap(chip);
+      expect(all, hasLength(1));
+
       await show(tester, tunnel());
       expect(strip().month, isNull);
-      verifyNever(() => month.opened(any()));
 
-      // Also with the tunnel open already.
-      await show(
-        tester,
-        tunnel(
-          view: (filter: null, month: DateTime(2026, 10)),
-        ),
-      );
+      // Also with the tunnel open already, and for one that is not over.
+      await show(tester, tunnel(view: november(10)));
       expect(it.scene.year.dayAt(it.motion.tau), DateTime(2026, 10, 31));
-      verify(() => month.opened(DateTime(2026, 10))).called(1);
+      await show(tester, tunnel(view: november(12)));
+      expect(layer(tester).motion.tau, 0);
     });
+
+    for (final isFlight in [false, true]) {
+      testWidgets('leads to the pages of the months, from the '
+          '${isFlight ? 'flight' : 'tunnel'}', (tester) async {
+        flies = isFlight;
+        final asked = <TunnelMonths>[];
+        final way = isFlight
+            ? find.byType(TunnelSwitch)
+            : find.byTooltip('Months');
+        final target = isFlight ? find.text('Months').last : way;
+        await show(tester, tunnel(onMonths: asked.add));
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await show(
+          tester,
+          tunnel(
+            view: (
+              filter: TunnelFilter.month(DateTime(2026, 11)),
+              months: null,
+            ),
+            onMonths: asked.add,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        expect(asked, [(year: 2026, month: null), (year: 2026, month: 11)]);
+
+        await show(tester, tunnel());
+        expect(way, findsNothing);
+      });
+    }
 
     testWidgets('of a person opens at now, with how things are with '
         'them', (tester) async {
@@ -2201,7 +2232,7 @@ void main() {
       TunnelFilter? asked;
       final all = <void>[];
       Widget page(TunnelFilter? filter) => tunnel(
-        view: (filter: filter, month: null),
+        view: (filter: filter, months: null),
         onFilter: (it) => asked = it,
         onShowAll: () => all.add(null),
       );
@@ -2285,7 +2316,7 @@ void main() {
         tunnel(
           view: (
             filter: const TunnelFilter(TunnelFilterKind.event, 'summit'),
-            month: null,
+            months: null,
           ),
         ),
       );

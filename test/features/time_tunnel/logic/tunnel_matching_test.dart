@@ -103,6 +103,16 @@ void main() {
     expect(kitchen.checkInsOf, {'krill': 0});
   });
 
+  test('of a month, all of it: its moments are picked later', () {
+    final it = kept(TunnelFilterKind.month, '2026-11');
+    expect(it.events, {for (final event in sources.events) event.id});
+    expect(it.projects, {for (final it in sources.projects) it.id});
+    expect(it.checkInsOf, {
+      for (final it in sources.people) it.id: it.checkIns.length,
+    });
+    expect(it.categories, {for (final it in sources.categories) it.id});
+  });
+
   test('around an event, it stands alone with what is told of it', () {
     final it = kept(TunnelFilterKind.event, 'dive');
     expect(it.events, {'dive'});

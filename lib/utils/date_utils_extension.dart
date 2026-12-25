@@ -3,6 +3,10 @@ import 'package:timezone/timezone.dart' as tz;
 extension DateUtilsExtension on DateTime {
   DateTime get dayAtMidnight => DateTime(year, month, day);
 
+  /// Whether this is in the calendar month that [other] is a day of.
+  bool isInMonthOf(DateTime other) =>
+      year == other.year && month == other.month;
+
   /// Removes the time while retaining this value's timezone semantics.
   DateTime get dateOnly {
     if (this is tz.TZDateTime) {

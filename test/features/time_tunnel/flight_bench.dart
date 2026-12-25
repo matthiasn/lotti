@@ -272,7 +272,7 @@ class FlightBench {
           // As the router does it.
           onShowAll: () => _view.value = tunnelWholeYear,
           onFilter: showsFilter
-              ? (filter) => _view.value = (filter: filter, month: null)
+              ? (filter) => _view.value = (filter: filter, months: null)
               : null,
         ),
       ),

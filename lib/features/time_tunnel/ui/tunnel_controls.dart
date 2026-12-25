@@ -669,3 +669,26 @@ class _Toggle extends StatelessWidget {
     );
   }
 }
+
+/// A control that leaves while there is nothing to read or press, but stays
+/// where a keyboard and a screen reader find it.
+class TunnelFading extends StatelessWidget {
+  const new({required this.shown, required this.child, super.key});
+
+  final Animation<double> shown;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: shown,
+    builder: (context, child) => IgnorePointer(
+      ignoring: !shown.isForwardOrCompleted,
+      child: child,
+    ),
+    child: FadeTransition(
+      opacity: shown,
+      alwaysIncludeSemantics: true,
+      child: child,
+    ),
+  );
+}

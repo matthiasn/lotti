@@ -328,7 +328,8 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   }
 
   /// The name of the person, project, category or event the tunnel is narrowed to.
-  /// Null for one it does not know.
+  /// Null for one it does not know, and for a month, whose name the screen
+  /// writes.
   String? nameOf(TunnelFilter filter) {
     final sources = _years.firstOrNull;
     if (sources == null) return null;
@@ -347,6 +348,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
             .where((it) => it.id == id)
             .firstOrNull
             ?.title,
+      TunnelFilterKind.month => null,
     };
   }
 

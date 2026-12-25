@@ -19,7 +19,6 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_track.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
-import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_tick_controller.dart';
@@ -56,10 +55,11 @@ class TimeTunnelPage extends ConsumerStatefulWidget {
     this.onClose,
     this.onShowAll,
     this.onFilter,
+    this.onMonths,
     super.key,
   });
 
-  /// What it is narrowed to, and the event it opens at.
+  /// What it is narrowed to, and with that where it opens.
   final TunnelView view;
 
   /// Leads to the originals. Without it their cards have no way there.
@@ -73,6 +73,9 @@ class TimeTunnelPage extends ConsumerStatefulWidget {
 
   /// Narrows the year to someone or something else.
   final ValueChanged<TunnelFilter>? onFilter;
+
+  /// Shows the page of a month, or of all months of a year.
+  final ValueChanged<TunnelMonths>? onMonths;
 
   @override
   ConsumerState<TimeTunnelPage> createState() => _TimeTunnelPageState();
@@ -156,7 +159,6 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     } else {
       open();
     }
-    _monthSeen();
     ref
       ..listenManual(
         configFlagProvider(enableTimeTunnelFlightFlag),
@@ -217,13 +219,6 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     );
   }
 
-  /// Its banner has done its work, wherever the user came from.
-  void _monthSeen() {
-    if (widget.view.month case final month?) {
-      ref.read(tunnelMonthBannersProvider).opened(month).ignore();
-    }
-  }
-
   /// Whether the view asked for is still to be gone to, once its year is there.
   bool _arrives = true;
 
@@ -258,6 +253,9 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   /// Whether all of one week shows beside what the year is narrowed to.
   bool _withWeek = false;
 
+  /// Whether the year is narrowed to a month, which holds its weeks whole.
+  bool get _isMonth => widget.view.filter?.asMonth != null;
+
   void _showWeek(bool shows) {
     setState(() => _withWeek = shows);
     ref
@@ -287,11 +285,9 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       final filter => [..._trail.takeWhile((it) => it != filter), filter],
     };
     // Narrowed or widened from here, the traveller stays at the same date. A
-    // month, and a view asked for elsewhere, is a place to go to.
-    _arrives =
-        view.month != null || (view.filter != null && view.filter != _asked);
+    // view asked for elsewhere is a place to go to.
+    _arrives = view.filter != null && view.filter != _asked;
     _asked = null;
-    _monthSeen();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(tunnelYearControllerProvider.notifier).narrow(view.filter);
@@ -417,12 +413,23 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       filter: _withWeek ? null : widget.view.filter,
       onFilter: widget.onFilter == null ? null : _narrowTo,
       onAll: _showAll,
-      onWeek: steps.isEmpty || _withWeek ? null : () => _showWeek(true),
+      onWeek: steps.isEmpty || _withWeek || _isMonth
+          ? null
+          : () => _showWeek(true),
       trail: steps.isEmpty ? null : (close) => _trailOf(steps, onLeave: close),
     );
   }
 
   void _showAll() => widget.onShowAll?.call();
+
+  /// The page of the month it is narrowed to, or the year the traveller is in.
+  VoidCallback? get _showMonths => switch (widget.onMonths) {
+    null => null,
+    final show => () => show(switch (widget.view.filter?.asMonth) {
+      final month? => (year: month.year, month: month.month),
+      null => (year: _scene!.year.dayAt(_motion.tau).year, month: null),
+    }),
+  };
 
   void _showDay(TunnelDayDetail detail) {
     if (_day != detail) setState(() => _day = detail);
@@ -793,7 +800,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
               Positioned(
                 top: inset.top + tokens.spacing.step3,
                 left: tokens.spacing.step2,
-                right: edge,
+                right: tokens.spacing.step2,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -831,6 +838,16 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                         ),
                       ),
                     ),
+                    if (_showMonths case final onMonths?)
+                      _fading(
+                        IconButton(
+                          key: const ValueKey('timeTunnelMonths'),
+                          icon: const Icon(LottiIcons.calendar),
+                          color: tokens.colors.text.highEmphasis,
+                          tooltip: context.messages.timeTunnelMonths,
+                          onPressed: onMonths,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -889,7 +906,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                         style: _style,
                         labels: labels,
                         mayJump: () => !_tookOver,
-                        month: widget.view.month,
+                        month: widget.view.filter?.asMonth,
                       ),
                     ),
                     if (scene.year.lifeWeeks > tunnelWeekCount)
@@ -931,7 +948,8 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       onPlaces: _showPlaces,
       onOptions: () =>
           showTunnelViewOptions(context, quiet: _quiet, hours: _hours),
-      onWiden: _withWeek ? _showAll : () => _showWeek(true),
+      onWiden: _withWeek || _isMonth ? _showAll : () => _showWeek(true),
+      onMonths: _showMonths,
       onClose: widget.onClose,
       narrowed: steps.isEmpty
           ? null
@@ -947,7 +965,9 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     final controller = ref.read(tunnelYearControllerProvider.notifier);
     final steps = [
       for (final filter in _trail)
-        if (controller.nameOf(filter) case final name?)
+        if (filter.asMonth case final month?)
+          (filter: filter, name: tunnelMonthName(context, month))
+        else if (controller.nameOf(filter) case final name?)
           (filter: filter, name: name),
     ];
     return steps.lastOrNull?.filter == widget.view.filter ? steps : const [];
@@ -969,22 +989,9 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
             filter == widget.view.filter ? _showWeek(false) : _narrowTo(filter),
       ),
       onAll: () => then(_showAll),
-      onWeek: () => then(() => _showWeek(true)),
+      onWeek: () => then(_isMonth ? _showAll : () => _showWeek(true)),
     );
   }
 
-  /// A control that leaves while there is nothing to read or press, but stays
-  /// where a keyboard and a screen reader find it.
-  Widget _fading(Widget child) => ListenableBuilder(
-    listenable: _controls,
-    builder: (context, child) => IgnorePointer(
-      ignoring: !_controls.isForwardOrCompleted,
-      child: child,
-    ),
-    child: FadeTransition(
-      opacity: _controls,
-      alwaysIncludeSemantics: true,
-      child: child,
-    ),
-  );
+  Widget _fading(Widget child) => TunnelFading(shown: _controls, child: child);
 }

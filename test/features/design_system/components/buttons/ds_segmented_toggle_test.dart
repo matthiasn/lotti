@@ -39,6 +39,34 @@ void main() {
       expect(_visible('Running total'), findsOneWidget);
     });
 
+    testWidgets('is as high as a finger needs when it is for touch', (
+      tester,
+    ) async {
+      Future<double> height({required bool touch}) async {
+        await tester.pumpWidget(
+          _wrap(
+            DsSegmentedToggle<_Mode>(
+              selected: _Mode.first,
+              touch: touch,
+              onChanged: (_) {},
+              segments: const [
+                DsSegment(_Mode.first, 'Flight'),
+                DsSegment(_Mode.second, 'Months'),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return tester.getSize(find.byType(DsSegmentedToggle<_Mode>)).height;
+      }
+
+      expect(
+        await height(touch: true),
+        greaterThanOrEqualTo(kMinInteractiveDimension),
+      );
+      expect(await height(touch: false), lessThan(kMinInteractiveDimension));
+    });
+
     testWidgets('selected segment uses teal + semibold; others stay quiet', (
       tester,
     ) async {

@@ -20094,6 +20094,9 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelAllMonths => 'Toate lunile';
+
+  @override
   String get timeTunnelAllOfDay => 'Totul din acea zi';
 
   @override
@@ -20149,7 +20152,15 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelFlight => 'Zbor';
+
+  @override
   String get timeTunnelFlyThrough => 'Zburați prin';
+
+  @override
+  String timeTunnelFlyThroughMonth(String month) {
+    return 'Zburați prin $month';
+  }
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -20226,6 +20237,30 @@ class AppLocalizationsRo extends AppLocalizations {
   String timeTunnelMonthBannerSemanticLabel(String month) {
     return 'Banner despre luna dumneavoastră $month';
   }
+
+  @override
+  String get timeTunnelMonthEmpty => 'Nimic păstrat încă';
+
+  @override
+  String get timeTunnelMonthNoteFailed =>
+      'Nota nu a putut fi salvată. Cuvintele dumneavoastră sunt încă aici.';
+
+  @override
+  String timeTunnelMonthNoteHint(String month) {
+    return 'Cum a fost luna $month?';
+  }
+
+  @override
+  String get timeTunnelMonthNotes => 'Notele dumneavoastră';
+
+  @override
+  String get timeTunnelMonthOthers => 'Tot în această lună';
+
+  @override
+  String get timeTunnelMonths => 'Luni';
+
+  @override
+  String get timeTunnelMonthTime => 'Unde s-a dus timpul';
 
   @override
   String get timeTunnelNewerMemory => 'Amintire mai nouă';

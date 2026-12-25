@@ -494,7 +494,6 @@ class JournalRepository {
   }) async {
     try {
       final persistenceLogic = getIt<PersistenceLogic>();
-
       final journalEntity = JournalEntity.journalEntry(
         entryText: entryText,
         meta: await persistenceLogic.createMetadata(
@@ -503,10 +502,11 @@ class JournalRepository {
           categoryId: categoryId,
         ),
       );
-
-      await persistenceLogic.createDbEntity(journalEntity, linkedId: linkedId);
-
-      return journalEntity;
+      final isStored = await persistenceLogic.createDbEntity(
+        journalEntity,
+        linkedId: linkedId,
+      );
+      return isStored ?? false ? journalEntity : null;
     } catch (exception, stackTrace) {
       getIt<DomainLogger>().error(
         LogDomain.persistence,

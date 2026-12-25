@@ -1411,6 +1411,25 @@ void main() {
       expect(expeditions, isNot(contains('rehearsal')));
     });
 
+    test('to a month: what the whole year holds of it, and no more', () {
+      final sources = penguinTunnelSources(checkIns: penguinCheckIns());
+      final all = buildTunnelYear(sources);
+      for (final month in [DateTime(2026, 11), DateTime(2026, 12)]) {
+        final year = buildTunnelYear(
+          sources,
+          filter: TunnelFilter.month(month),
+        );
+        String look(TunnelMoment it) =>
+            '${it.id} ${it.staysLight} ${it.weight} ${it.leadsWeek}';
+        expect(year.moments, isNotEmpty);
+        expect(year.moments.map(look), [
+          for (final it in all.moments)
+            if (it.at.month == month.month && it.at.year == month.year)
+              look(it),
+        ]);
+      }
+    });
+
     test('keeps the chart and the light of the whole year', () {
       final sources = penguinTunnelSources();
       final all = buildTunnelYear(sources);

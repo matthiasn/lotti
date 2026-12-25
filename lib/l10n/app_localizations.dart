@@ -32495,6 +32495,12 @@ abstract class AppLocalizations {
   /// **'After: {memory}'**
   String timeTunnelAfter(String memory);
 
+  /// Goes from the page of one month back to all months of its year.
+  ///
+  /// In en, this message translates to:
+  /// **'All months'**
+  String get timeTunnelAllMonths;
+
   /// No description provided for @timeTunnelAllOfDay.
   ///
   /// In en, this message translates to:
@@ -32585,11 +32591,23 @@ abstract class AppLocalizations {
   /// **'First entry, {date}'**
   String timeTunnelFirstEntry(String date);
 
+  /// One of two ways to look back in the time tunnel: flying from memory to memory. The other is timeTunnelMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight'**
+  String get timeTunnelFlight;
+
   /// Heading over the people, projects and categories the time tunnel can be narrowed to.
   ///
   /// In en, this message translates to:
   /// **'Fly through'**
   String get timeTunnelFlyThrough;
+
+  /// Button: flies through the memories of one month. month is its name, such as November.
+  ///
+  /// In en, this message translates to:
+  /// **'Fly through {month}'**
+  String timeTunnelFlyThroughMonth(String month);
 
   /// The average of a goal's readings in one week, e.g. 'Weight: avg. 72.4 kg'.
   ///
@@ -32680,6 +32698,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Banner about your {month}'**
   String timeTunnelMonthBannerSemanticLabel(String month);
+
+  /// In place of the number of memories, for a month that holds none.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing kept yet'**
+  String get timeTunnelMonthEmpty;
+
+  /// Under the field for a note on a month, when saving it failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The note could not be saved. Your words are still here.'**
+  String get timeTunnelMonthNoteFailed;
+
+  /// In the empty field for a note on a month. month is its name, such as November.
+  ///
+  /// In en, this message translates to:
+  /// **'How was {month}?'**
+  String timeTunnelMonthNoteHint(String month);
+
+  /// Heading over what the user wrote or said about a month.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes'**
+  String get timeTunnelMonthNotes;
+
+  /// Heading over memories of a month beside its events.
+  ///
+  /// In en, this message translates to:
+  /// **'Also this month'**
+  String get timeTunnelMonthOthers;
+
+  /// One of two ways to look back in the time tunnel: month by month. The other is timeTunnelFlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get timeTunnelMonths;
+
+  /// Heading over the tracked time of a month. The total follows after a comma: Where the time went, 142h tracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the time went'**
+  String get timeTunnelMonthTime;
 
   /// No description provided for @timeTunnelNewerMemory.
   ///

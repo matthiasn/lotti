@@ -41,6 +41,15 @@ String tunnelWhenLine(BuildContext context, TunnelMoment moment) {
       : messages.timeTunnelSummaryProjectWeeks(weeks);
 }
 
+/// [month] with its year, as a heading.
+String tunnelMonthName(BuildContext context, DateTime month) =>
+    toBeginningOfSentenceCase(
+      DateFormat(
+        'LLLL y',
+        Localizations.localeOf(context).toString(),
+      ).format(month),
+    );
+
 /// How far back [tau] weeks are, in words.
 String tunnelDistance(BuildContext context, double tau) =>
     switch (tau.round()) {
@@ -76,6 +85,16 @@ Future<void> announceTunnelMoment(BuildContext context, TunnelMoment moment) =>
       Directionality.of(context),
     );
 
+/// The page of the original of [moment].
+String tunnelOriginalPath(TunnelMoment moment) {
+  final root = moment.isPerson
+      ? 'people'
+      : moment.isSummary
+      ? 'projects'
+      : 'events';
+  return moment.checkIn?.path ?? '/$root/${moment.id}';
+}
+
 /// The way to the page at a path, or null while its tab is off.
 typedef TunnelGoTo = VoidCallback? Function(String path);
 
@@ -102,12 +121,7 @@ void openTunnelMoment(
         ).format(moment.at);
   final current = placed.current;
   final checkIn = moment.checkIn;
-  final root = moment.isPerson
-      ? 'people'
-      : moment.isSummary
-      ? 'projects'
-      : 'events';
-  final path = checkIn?.path ?? '/$root/${moment.id}';
+  final path = tunnelOriginalPath(moment);
   final planner = moment.isPerson ? ref.read(tunnelPlannerProvider) : null;
   final closed = showTunnelOpenedCard(
     context,

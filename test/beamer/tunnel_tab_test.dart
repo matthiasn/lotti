@@ -5,9 +5,11 @@ import 'package:lotti/beamer/tunnel_tab.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/service/tunnel_month_banners.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_month_notes.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_months_page.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -90,6 +92,7 @@ void main() {
           tunnelYearControllerProvider.overrideWith(_Year.new),
           journalDbProvider.overrideWithValue(MockJournalDb()),
           tunnelMonthBannersProvider.overrideWithValue(_Month()),
+          tunnelMonthNotesProvider.overrideWith((ref, month) async => const []),
         ],
       ),
     );
@@ -127,7 +130,7 @@ void main() {
       'stays', (tester) async {
     nav.go('/tunnel?month=2026-11');
     await pump(tester);
-    expect(page(tester).view.month, DateTime(2026, 11));
+    expect(page(tester).view.filter?.asMonth, DateTime(2026, 11));
     // Looking at an original is part of the visit.
     page(tester).goTo!('/calendar/plan/2026-11-18')!();
     await tester.pump();
@@ -136,6 +139,8 @@ void main() {
 
     for (final (left, next) in [
       ('/tunnel?month=2026-11', '/tunnel'),
+      ('/tunnel?months=2026', '/tunnel'),
+      ('/tunnel?months=2026-11', '/tunnel'),
       ('/tunnel?event=feast', '/tunnel?event=feast'),
       ('/tunnel?person=pebble', '/tunnel?person=pebble'),
     ]) {
@@ -207,6 +212,37 @@ void main() {
     await tester.pump();
     expect(nav.activeRoute, '/tunnel?project=ice-shelf');
     expect(page(tester).view.filter?.id, 'ice-shelf');
+  });
+
+  testWidgets('goes to the pages of the months and back, and flies through '
+      'one', (tester) async {
+    TunnelMonthsPage months() => tester.widget(find.byType(TunnelMonthsPage));
+    await pump(tester);
+    page(tester).onMonths!((year: 2026, month: null));
+    await tester.pump();
+    expect(nav.activeRoute, '/tunnel?months=2026');
+    expect(find.byType(TimeTunnelPage), findsNothing);
+    months().onMonths((year: 2026, month: 11));
+    await tester.pump();
+    expect(nav.activeRoute, '/tunnel?months=2026-11');
+    // An original lies over the page, which stays as it was.
+    final before = tester.state(find.byType(TunnelMonthsPage));
+    months().goTo('/events/feast')!();
+    await tester.pump();
+    await tester.pump();
+    expect(nav.activeRoute, '/tunnel/events/feast?months=2026-11');
+    expect(tester.state(find.byType(TunnelMonthsPage)), same(before));
+
+    months().onFilter(TunnelFilter.month(DateTime(2026, 11)));
+    await tester.pump();
+    expect(nav.activeRoute, '/tunnel?month=2026-11');
+    expect(page(tester).view.filter?.asMonth, DateTime(2026, 11));
+    page(tester).onMonths!((year: 2026, month: 11));
+    await tester.pump();
+    months().onFlight();
+    await tester.pump();
+    expect(nav.activeRoute, '/tunnel');
+    expect(page(tester).view, tunnelWholeYear);
   });
 
   testWidgets('taking the filter away shows the whole year', (tester) async {

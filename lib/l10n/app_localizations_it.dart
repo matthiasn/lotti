@@ -19947,6 +19947,9 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelAllMonths => 'Tutti i mesi';
+
+  @override
   String get timeTunnelAllOfDay => 'Tutto quel giorno';
 
   @override
@@ -20002,7 +20005,15 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelFlight => 'Volo';
+
+  @override
   String get timeTunnelFlyThrough => 'Vola attraverso';
+
+  @override
+  String timeTunnelFlyThroughMonth(String month) {
+    return 'Vola attraverso $month';
+  }
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -20077,6 +20088,30 @@ class AppLocalizationsIt extends AppLocalizations {
   String timeTunnelMonthBannerSemanticLabel(String month) {
     return 'Banner sul tuo $month';
   }
+
+  @override
+  String get timeTunnelMonthEmpty => 'Ancora niente di conservato';
+
+  @override
+  String get timeTunnelMonthNoteFailed =>
+      'Non è stato possibile salvare la nota. Le tue parole sono ancora qui.';
+
+  @override
+  String timeTunnelMonthNoteHint(String month) {
+    return 'Com’è andato $month?';
+  }
+
+  @override
+  String get timeTunnelMonthNotes => 'Le tue note';
+
+  @override
+  String get timeTunnelMonthOthers => 'Anche questo mese';
+
+  @override
+  String get timeTunnelMonths => 'Mesi';
+
+  @override
+  String get timeTunnelMonthTime => 'Dove è andato il tempo';
 
   @override
   String get timeTunnelNewerMemory => 'Ricordo più recente';

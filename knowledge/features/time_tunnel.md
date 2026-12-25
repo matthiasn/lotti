@@ -5,7 +5,7 @@ description: The journal back to its first entry as a scene to travel through. W
 resource: ../../lib/features/time_tunnel
 tags: [time-tunnel, timeline, visualization, custom-painter, memory-mark]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-24T18:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-25T16:31:00Z }
 stale_after: 2027-04-03
 sources:
   - id: builder
@@ -56,6 +56,18 @@ sources:
     resource: ../../lib/features/time_tunnel/service/tunnel_month_banners.dart
     title: TunnelMonthBanners — one banner per month, for all devices
     last_modified: 2026-12-23
+  - id: month-pages
+    resource: ../../lib/features/time_tunnel/logic/tunnel_month.dart
+    title: TunnelMonth and TunnelMonthBook — what a month held, and which months there are
+    last_modified: 2026-12-25
+  - id: month-notes
+    resource: ../../lib/features/time_tunnel/state/tunnel_month_notes.dart
+    title: tunnelMonthNotesProvider — the notes on a month
+    last_modified: 2026-12-25
+  - id: view
+    resource: ../../lib/classes/tunnel_view.dart
+    title: TunnelView — what the route asks for
+    last_modified: 2026-12-25
   - id: threads
     resource: ../../lib/features/time_tunnel/logic/tunnel_threads.dart
     title: tunnelPlaces and tunnelThreadHome — where a category runs
@@ -116,11 +128,11 @@ sources:
 
 # What it is
 
-A full-screen, read-only view of the user's life, from the current week back to
+A full-screen view of the user's life, from the current week back to
 the first entry. It is a tab of its own, `/tunnel`, while the `enable_time_tunnel` flag is
 on. On a phone the menu row leaves for it, and its close button leads back to
 where the user was; on a desktop the sidebar stays. The scene is always dark,
-whatever the app theme. How it is entered and left is
+whatever the app theme; the [pages of the months](#the-pages-of-the-months) follow it. How it is entered and left is
 [ADR 0210](../../docs/adr/0210-the-time-tunnel-is-a-place-in-the-app.md).
 
 Product behaviour is in the
@@ -243,8 +255,9 @@ stateDiagram-v2
 
 - **The route says what the tunnel shows.** `tunnelViewOf` reads it:
   `/tunnel?person=<id>`, `?project=<id>`, `?category=<id>` and `?event=<id>`
-  narrow the year, and `?month=2026-11` opens it at the end of that
-  month. `tunnelFilterPath` and `tunnelMonthPath` write it,
+  narrow the year, and so does `?month=2026-11`. `?months=2026` shows the covers
+  of a year in place of the scene, and `?months=2026-11` the page of a month.
+  `tunnelFilterPath` and `tunnelMonthsPath` write it,
   and `watchTunnelWayIn` gives a page its way in, or null while the tunnel is
   off. An event offers one only when `tunnelHolds` says that it took place, and
   a private one only while private entries are shown.
@@ -270,6 +283,7 @@ stateDiagram-v2
 | Project or trip | its events and its end | its category; its people as beads where they took part |
 | Category | its events and the ends of its projects | its projects; people as beads |
 | Around an event | the event, all that is linked to it, its closed report | who was there, as beads |
+| Month | what the whole year holds of that month, unchanged | everything |
 
 `tunnelMatching` decides what belongs. On a person every check-in has the room of
 an unrated event and shows its words, since they are what the view is about; hard
@@ -329,6 +343,8 @@ stateDiagram-v2
   finished project of the week in focus beside the view. It is state of the page, not part of the route.
 - **`TunnelMoment.about`** holds who and what a memory is about. The opened card
   shows each as a chip, except what the year is narrowed to already.
+- **A month has no such step.** Its weeks are whole already, so its chip goes
+  straight to `Whole` (`_isMonth`).
 - **The trail** (`TunnelTrail`) is the list of views this visit went through.
   Going back to one drops those after it. Only its last step is in the route.
 
@@ -348,7 +364,7 @@ Once a month has ended, one banner says so in the
 ```mermaid
 stateDiagram-v2
   [*] --> Speaking: month ended and holds a memory
-  Speaking --> Dismissed: tunnel opened at that month
+  Speaking --> Dismissed: page of that month opened
   Speaking --> Quiet: seven days since the month ended
 ```
 
@@ -363,15 +379,61 @@ stateDiagram-v2
   month turns, on a change to the row and when a memory arrives or changes. `TimeTunnelRepository.holdsMemories`
   says whether it holds an event that took place or a check-in with words. It is
   asked again while the banner speaks, and when private entries are hidden.
-- **The way in** jumps to the last day of the month, without playing, and marks
-  the month behind the bars of the year strip. The mark belongs to the route:
-  narrowing the year leaves it, and so does leaving the tunnel. `TunnelTab` then
-  resets a route with a month or an event to the root, as those are where one
-  visit starts.
+- **The way in** is the page of the month
+  ([ADR 0222](../../docs/adr/0222-a-month-has-a-page.md)).
 - **`Quiet` is no stored status.** The row stays active with its `staleAt` in the
   past, and the source leaves it out. So it does with a snoozed one and one put off
   for the day, until a timer of its own brings it back: the dock does not redraw
   for an unchanged list.
+
+## The pages of the months
+
+`TunnelMonthsPage` stands in place of the scene while the route has `months`
+([ADR 0222](../../docs/adr/0222-a-month-has-a-page.md)). `TunnelSwitch` at the top of
+the flight and of these pages leads from one to the other; the tunnel without the
+flight has a button instead.
+
+![The pages of the months](diagrams/time_tunnel-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Month: banner
+  Scene --> Covers: Months
+  Covers --> Month: a cover
+  Month --> Covers: All months
+  Month --> Month: the month before or after
+  Month --> OneMonth: Fly through
+  OneMonth --> Month: Months
+  OneMonth --> Scene: chip
+  Covers --> Scene: Flight
+  Month --> Scene: Flight
+```
+
+</details>
+
+- **`TunnelMonthBook` reads the `TunnelYear` that is there**, so the pages and the
+  scene agree, and going from one to the other reads nothing. The page takes any
+  narrowing off first (`narrow(null)`). What is kept quiet, and a check-in
+  that stays a point of light, are not in it.
+- **`TunnelMonth` sorts what a month held**: `hero`, `events`, `ended`, `voice`,
+  `others`, `times`. Each memory is in one of them only. `tunnelMomentRank` picks the
+  hero, and which five of many show before *Show all*.
+- **An older year is read when it is asked for** (`reach`). Until then its months
+  have no number and do not say that they are empty (`isRead`). Where a year
+  cannot be read there are no pages for it, and its covers say so (`isCut`).
+- **The notes** (`tunnelMonthNotesProvider`) are the text entries and recordings that
+  are linked from `tunnelMonthNotesId(month)`, `tunnel-month-2026-11`. No entry has
+  that id, like the id of a day plan. A recording is started with it as its
+  `linkedId`, and `AutomaticPromptTrigger` transcribes one with such an id without
+  asking a category or an agent.
+- **A narrowed month** (`TunnelFilter.month`) is built like the whole year and loses
+  the other moments last, so weights, threads and what shows as a card stay the
+  same. It opens on its last day, marked on the year strip.
+- **`TunnelTab` resets a route with a month to the root** when the tab is left: it is
+  where one visit starts.
 
 # What each drawn thing reads
 
@@ -526,7 +588,7 @@ The ride ends on the oldest memory of the year it is in and rests there. The pag
 then fades to dark and jumps to the last day of that year, now in this one.
 *Today* goes to now the same way.
 
-![Travel](diagrams/time_tunnel-6.svg)
+![Travel](diagrams/time_tunnel-7.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -597,7 +659,7 @@ Behind the `enable_time_tunnel_flight` flag travel moves by memory instead of de
 page gives `TunnelMotionController.setWeeks` a `TunnelTrack`; without one, as in
 the year in space, everything above holds.
 
-![From memory to memory](diagrams/time_tunnel-7.svg)
+![From memory to memory](diagrams/time_tunnel-8.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -785,7 +847,7 @@ saved.
 
 # The memory mark
 
-![The memory mark](diagrams/time_tunnel-8.svg)
+![The memory mark](diagrams/time_tunnel-9.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -809,7 +871,7 @@ carry one, so its card offers none. Unset is stored as an absent key, and *quiet
 1.1.145. A long press on a card, or its
 semantics action, sets *quiet* straight away with an undo in the toast.
 
-![The memory mark](diagrams/time_tunnel-9.svg)
+![The memory mark](diagrams/time_tunnel-10.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -847,7 +909,7 @@ flowchart LR
 
 # The day in focus
 
-![The day in focus](diagrams/time_tunnel-10.svg)
+![The day in focus](diagrams/time_tunnel-11.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -883,7 +945,7 @@ graphics card with the companion riding along. It is a prototype with its own
 flag, `enable_year_in_space`, and its own Settings row.
 Neither needs the other, and the canvas tunnel does not know about it.
 
-![The year in space](diagrams/time_tunnel-11.svg)
+![The year in space](diagrams/time_tunnel-12.svg)
 
 <details>
 <summary>Mermaid source</summary>

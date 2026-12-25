@@ -19736,6 +19736,9 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelAllMonths => 'Alla månader';
+
+  @override
   String get timeTunnelAllOfDay => 'Allt från den dagen';
 
   @override
@@ -19790,7 +19793,15 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelFlight => 'Flygning';
+
+  @override
   String get timeTunnelFlyThrough => 'Flyg genom';
+
+  @override
+  String timeTunnelFlyThroughMonth(String month) {
+    return 'Flyg genom $month';
+  }
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -19864,6 +19875,30 @@ class AppLocalizationsSv extends AppLocalizations {
   String timeTunnelMonthBannerSemanticLabel(String month) {
     return 'Banner om din $month';
   }
+
+  @override
+  String get timeTunnelMonthEmpty => 'Inget sparat än';
+
+  @override
+  String get timeTunnelMonthNoteFailed =>
+      'Anteckningen kunde inte sparas. Dina ord finns kvar här.';
+
+  @override
+  String timeTunnelMonthNoteHint(String month) {
+    return 'Hur var $month?';
+  }
+
+  @override
+  String get timeTunnelMonthNotes => 'Dina anteckningar';
+
+  @override
+  String get timeTunnelMonthOthers => 'Också den här månaden';
+
+  @override
+  String get timeTunnelMonths => 'Månader';
+
+  @override
+  String get timeTunnelMonthTime => 'Vart tiden tog vägen';
 
   @override
   String get timeTunnelNewerMemory => 'Nyare minne';

@@ -30,7 +30,7 @@ void main() {
     expect(page.key, const ValueKey('tunnel'));
     expect((page.child as TunnelTab).view, (
       filter: const TunnelFilter(TunnelFilterKind.person, _id),
-      month: null,
+      months: null,
     ));
   });
 

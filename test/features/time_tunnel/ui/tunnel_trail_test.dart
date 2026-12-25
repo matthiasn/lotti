@@ -72,6 +72,20 @@ void main() {
     expect(find.byIcon(LottiIcons.calendar), findsOneWidget);
   });
 
+  testWidgets('a month has no wider week: it widens to everything', (
+    tester,
+  ) async {
+    await pump(tester, [
+      (filter: TunnelFilter.month(DateTime(2026, 11)), name: 'November 2026'),
+    ]);
+    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.byIcon(LottiIcons.calendar), findsOneWidget);
+    expect(
+      tester.getSemantics(chip).label,
+      contains('November 2026, Show everything'),
+    );
+  });
+
   testWidgets('every step before leads back to it', (tester) async {
     await pump(tester, const [
       (filter: pebble, name: 'Pebble'),

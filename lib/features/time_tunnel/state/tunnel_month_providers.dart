@@ -107,7 +107,7 @@ final FutureProvider<List<NudgeBannerEntry>> activeTunnelMonthNudgesProvider =
             nudge: view,
             subjectTitle: _nameOf(month, messages),
             kind: NudgeBannerKind.month,
-            tapRoute: tunnelMonthPath(month),
+            tapRoute: tunnelMonthsPath((year: month.year, month: month.month)),
           ));
         }
       }
