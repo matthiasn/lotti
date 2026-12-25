@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_close_limit.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_flight.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_track.dart';
@@ -1347,9 +1348,12 @@ void main() {
         expect(focus(), 'm$i');
       }
       expect(motion.closenessOf(motion.track!.nearest(motion.step)), 0.5);
+      // Its large card has to wait as well.
+      expect(motion.away, 1);
       await tester.pumpAndSettle();
       expectAt('m6');
       expect(motion.closenessOf(motion.track!.nearest(motion.step)), 1);
+      expect(motion.away, 0);
     });
 
     testWidgets('a key held down with calm flight does not make memories '
@@ -1540,6 +1544,12 @@ void main() {
       ]);
       await tester.pumpAndSettle();
       expectAt('m11');
+      // None behind it any more within months, but one a few days ago.
+      setMemories([_memory('soon', 10.5), _memory('long ago', 40)]);
+      expect(focus(), 'soon');
+      setMemories(all);
+      motion.jumpTo(all[10]);
+      await tester.pumpAndSettle();
 
       // On the way to one that goes.
       motion.press(3);
@@ -1675,6 +1685,146 @@ void main() {
       expect(motion.inSight(all).$2, 5);
       expect(motion.inSight(const []), (0, 0));
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('comes to rest on a memory, and lifts off with the finger', (
+      tester,
+    ) async {
+      flight(tester);
+      expect(motion.away, 0);
+      expect(motion.focused!.id, 'm1');
+      motion.dragStart();
+      for (var i = 0; i < 12; i++) {
+        motion.dragBy(4);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(motion.away, greaterThan(0.5));
+      final seen = <double>[motion.away];
+      motion.dragEnd(0);
+      while (motion.isAnimating) {
+        await tester.pump(const Duration(milliseconds: 16));
+        seen.add(motion.away);
+      }
+      // It comes back in small steps, and only then stops.
+      for (var i = 1; i < seen.length; i++) {
+        expect((seen[i] - seen[i - 1]).abs(), lessThan(0.3));
+      }
+      expect(motion.away, 0);
+
+      // A jump is there at once.
+      motion
+        ..dragStart()
+        ..dragBy(50);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(motion.away, greaterThan(0));
+      motion
+        ..setReduceMotion(value: true)
+        ..flyTo('m9');
+      expect(motion.away, 0);
+      expect(motion.focused!.id, 'm9');
+      await tester.pumpAndSettle();
+      expectAt('m9');
+    });
+
+    testWidgets('has no resting view off the track', (tester) async {
+      create(tester, List.filled(52, _week(1)));
+      motion
+        ..dragStart()
+        ..dragBy(80);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(motion.away, 0);
+      expect(motion.focused, isNull);
+      expect(motion.flyToWeek(1), isFalse);
+      motion
+        ..flyTo('m1')
+        ..dragEnd(0);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('flies to a memory over hundreds of others, with at most three '
+        'of them up close in a second', (tester) async {
+      flight(tester, moments: memories(500, apart: 0.2), years: 2);
+      final passed = <String>[];
+      motion
+        ..onPass = ((it) => passed.add(it.id))
+        ..flyTo('m400');
+      await tester.pump();
+      final close = <String, List<double>>{};
+      var clock = 0.0;
+      while (motion.isAnimating) {
+        await tester.pump(const Duration(milliseconds: 16));
+        clock += 0.016;
+        final near = motion.focused!;
+        if (motion.closenessOf(near) > 0.5) {
+          (close[near.id] ??= []).add(clock);
+        }
+      }
+      expectAt('m400');
+      final arrivals = [for (final it in close.values) it.first]..sort();
+      for (var i = 3; i < arrivals.length; i++) {
+        expect(arrivals[i] - arrivals[i - 3], greaterThanOrEqualTo(0.98));
+      }
+      expect(passed.last, 'm400');
+      expect(clock, lessThan(8));
+    });
+
+    testWidgets('flies to a week only where it has been read', (tester) async {
+      flight(tester);
+      expect(motion.flyToWeek(60), isFalse);
+      await tester.pumpAndSettle();
+      expectAt('m1');
+      expect(motion.flyToWeek(12.5), isTrue);
+      expect(motion.isAnimating, isTrue);
+      await tester.pumpAndSettle();
+      expectAt('m13');
+    });
+
+    testWidgets('tells of a memory once it is drawn more than half up close, '
+        'whichever way it is flown to', (tester) async {
+      flight(tester);
+      motion.jumpToWeek(20);
+      await tester.pumpAndSettle();
+      final shares = <double>[];
+      motion.onPass = (it) => shares.add(
+        motion.closenessOf(it) * tunnelCloseShare(motion.step - it.step),
+      );
+      for (final way in [-1, 1]) {
+        motion.press(way);
+        await tester.pumpAndSettle();
+      }
+      expect(shares, hasLength(2));
+      expect(shares, everyElement(greaterThan(0.5)));
+    });
+
+    testWidgets('tells of each memory that comes up close in focus, once, and '
+        'of none after a jump', (tester) async {
+      flight(tester);
+      final passed = <String>[];
+      motion
+        ..onPass = ((it) => passed.add(it.id))
+        ..dragStart();
+      for (var i = 0; i < 52 * 3; i++) {
+        motion.dragBy(2);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      motion.dragEnd(0);
+      await tester.pumpAndSettle();
+      expect(passed, ['m2', 'm3', 'm4']);
+
+      motion.press(-1);
+      await tester.pumpAndSettle();
+      expect(passed, ['m2', 'm3', 'm4', 'm3']);
+
+      motion.jumpToWeek(20);
+      await tester.pumpAndSettle();
+      setMemories(memories(35));
+      await tester.pumpAndSettle();
+      expect(passed, hasLength(4));
+      motion.press(1);
+      await tester.pumpAndSettle();
+      expect(passed.last, 'm21');
     });
   });
 }

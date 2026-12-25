@@ -133,3 +133,36 @@ class TunnelLabels {
     }
   }
 }
+
+/// Soft dark over the scene behind the controls at its top or its bottom, for
+/// a stack. Drags go through it.
+class TunnelShade extends StatelessWidget {
+  const new({required this.top, required this.height, super.key});
+
+  final bool top;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    top: top ? 0 : null,
+    bottom: top ? null : 0,
+    left: 0,
+    right: 0,
+    height: height,
+    child: IgnorePointer(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: top ? Alignment.topCenter : Alignment.bottomCenter,
+            end: top ? Alignment.bottomCenter : Alignment.topCenter,
+            colors: [
+              TunnelSceneHues.space.withValues(alpha: 0.92),
+              TunnelSceneHues.space.withValues(alpha: 0),
+            ],
+            stops: const [0.4, 1],
+          ),
+        ),
+      ),
+    ),
+  );
+}

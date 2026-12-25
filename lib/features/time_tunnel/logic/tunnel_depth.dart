@@ -24,6 +24,12 @@ double tunnelSmoothStep(double x) {
   return t * t * (3 - 2 * t);
 }
 
+/// [value] a [share] nearer to [target], and there once nobody sees more.
+double tunnelEased(double value, double target, double share) {
+  final gap = target - value;
+  return gap.abs() < 0.001 ? target : value + gap * math.min(1, share);
+}
+
 /// What the owner's "This one mattered" adds to the rank of a memory: more
 /// than all the rest together can, so it always comes first.
 const double _matteredRank = 3;

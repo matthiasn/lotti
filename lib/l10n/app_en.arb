@@ -13634,6 +13634,16 @@
   "@timelineTranscriptMissing": {
     "description": "Timeline label for a recording that was never picked up for transcription — no job ran and none failed"
   },
+  "timeTunnelAfter": "After: {memory}",
+  "@timeTunnelAfter": {
+    "description": "Read out for the card of a memory just after the one in focus.",
+    "placeholders": {
+      "memory": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTunnelAllOfDay": "All of that day",
   "timeTunnelAround": "Around {title}",
   "@timeTunnelAround": {
     "description": "What the time tunnel is narrowed to: one event, its lead-up and its report.",
@@ -13644,13 +13654,50 @@
     }
   },
   "timeTunnelBackToToday": "Back to today",
+  "timeTunnelBefore": "Before: {memory}",
+  "@timeTunnelBefore": {
+    "description": "Read out for the card of a memory just before the one in focus.",
+    "placeholders": {
+      "memory": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTunnelBegins": "Where it begins",
+  "@timeTunnelBegins": {
+    "description": "Heading beside the oldest memory of a life in the time tunnel."
+  },
   "timeTunnelCalm": "Calm",
+  "timeTunnelCalmFlight": "Calm flight",
+  "timeTunnelCalmHint": "Straight to the next memory, without rushing",
   "timeTunnelChooseQuote": "Choose a passage",
   "timeTunnelChooseQuoteHint": "Tap the words worth hearing again.",
+  "timeTunnelChooseSpan": "{shown}, choose what to fly through",
+  "@timeTunnelChooseSpan": {
+    "description": "Read out for the button that names the year or what the time tunnel is narrowed to, and opens a sheet to choose.",
+    "placeholders": {
+      "shown": {
+        "type": "String"
+      }
+    }
+  },
   "timeTunnelEmpty": "This year is still open dark space. Events you record, time you log on a project and check-ins with people will light it up.",
   "timeTunnelEventAround": "Everything around it",
   "@timeTunnelEventAround": {
     "description": "Button on an event's card in the time tunnel: narrows the tunnel to this event, its report and its recordings."
+  },
+  "timeTunnelEverything": "Everything",
+  "timeTunnelFirstEntry": "First entry, {date}",
+  "@timeTunnelFirstEntry": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTunnelFlyThrough": "Fly through",
+  "@timeTunnelFlyThrough": {
+    "description": "Heading over the people, projects and categories the time tunnel can be narrowed to."
   },
   "timeTunnelGoalAverage": "{goal}: avg. {value}",
   "@timeTunnelGoalAverage": {
@@ -13688,14 +13735,43 @@
       }
     }
   },
+  "timeTunnelGoTo": "Go to",
+  "@timeTunnelGoTo": {
+    "description": "Title of the sheet to choose a year, a person, a project or a category in the time tunnel."
+  },
+  "timeTunnelGoToYear": "Go to {year}",
+  "@timeTunnelGoToYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
   "timeTunnelHint": "Pull down to drift back",
   "timeTunnelKeepQuiet": "Keep this quiet",
+  "timeTunnelLightHint": "{goal}: warmer in its good weeks",
+  "@timeTunnelLightHint": {
+    "description": "What the goal that lights the time tunnel does to its light.",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
   "timeTunnelLightTitle": "What lights the year",
   "@timeTunnelLightTitle": {
     "description": "Title of the sheet that picks the goal whose good weeks make the time tunnel brighter."
   },
   "timeTunnelLoadError": "The year could not be read on this device.",
   "timeTunnelMattered": "This one mattered",
+  "timeTunnelMemories": "{count, plural, =1{One memory} other{{count} memories}}",
+  "@timeTunnelMemories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "timeTunnelMonthBannerCta": "Look back",
   "@timeTunnelMonthBannerCta": {
     "description": "Button on that banner."
@@ -13718,8 +13794,10 @@
       }
     }
   },
+  "timeTunnelNewerMemory": "Newer memory",
   "timeTunnelNextMemory": "Next memory",
   "timeTunnelNothingTracked": "No time tracked",
+  "timeTunnelOlderMemory": "Older memory",
   "timeTunnelOpenCheckIn": "Open check-in",
   "timeTunnelOpenDay": "Open day",
   "timeTunnelOpenEvent": "Open event",
@@ -13738,6 +13816,14 @@
   "timeTunnelPlayRecording": "Play the whole recording",
   "timeTunnelQuieted": "Kept quiet. It stays a point of light until you tap it.",
   "timeTunnelQuietMemory": "Quiet memory",
+  "timeTunnelRailLabel": "Memories of {year}",
+  "@timeTunnelRailLabel": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
   "timeTunnelRemoveQuote": "Remove this quote",
   "timeTunnelReport": "Report",
   "@timeTunnelReport": {
@@ -13750,7 +13836,10 @@
     "description": "Menu item of an event, a project or a category: opens the time tunnel at it."
   },
   "timeTunnelShowQuiet": "Show quiet memories",
+  "timeTunnelShowQuietHint": "Until you leave the tunnel",
   "timeTunnelShowThatWeek": "Show all of that week",
+  "timeTunnelShowTime": "Show tracked time",
+  "timeTunnelShowTimeHint": "The hours of each week, with the memories",
   "timeTunnelStepsPerDay": "Avg. {steps} steps a day",
   "@timeTunnelStepsPerDay": {
     "placeholders": {
@@ -13796,6 +13885,11 @@
     "description": "Last step of the path that shows how the time tunnel was narrowed, after a person, project or category: everything of the week in focus shows too."
   },
   "timeTunnelThisWeek": "This week",
+  "timeTunnelTick": "Light tick",
+  "@timeTunnelTick": {
+    "description": "Switch: the phone gives a light haptic tick for each memory that is passed in the time tunnel."
+  },
+  "timeTunnelTickHint": "A short tap for each memory you pass",
   "timeTunnelTitle": "Time tunnel",
   "timeTunnelTogetherToday": "The two of you, today",
   "@timeTunnelTogetherToday": {
@@ -13813,6 +13907,7 @@
   "@timeTunnelTrailAll": {
     "description": "First step of the path that shows how the time tunnel was narrowed: the whole year."
   },
+  "timeTunnelViewOptions": "View options",
   "timeTunnelWeeksBack": "{count, plural, =1{One week back} other{{count} weeks back}}",
   "@timeTunnelWeeksBack": {
     "placeholders": {

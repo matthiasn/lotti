@@ -21,7 +21,6 @@ import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
-import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
@@ -1076,30 +1075,14 @@ void main() {
       await save(_event('first', DateTime(2021, 5, 6), private: true));
       await save(_event('second', DateTime(2023, 5, 6)));
       await save(_event('ahead', DateTime(2027, 5, 6)));
-      // As early as something said that day can have been about.
-      DateTime about(DateTime day) => goalCheckInDayChoices(day).last;
       expect(
         (await repository.life(_today)).first,
-        about(DateTime(2023, 5, 6)),
+        DateTime(2023, 5, 6),
       );
       showPrivate = true;
       final life = await repository.life(_today);
-      expect(life.first, about(DateTime(2021, 5, 6)));
+      expect(life.first, DateTime(2021, 5, 6));
       expect(life.years, [2023, 2021]);
-    });
-
-    test('reach a first check-in that is filed under an earlier day', () async {
-      // Said in the last 52 weeks, about a day before them.
-      final now = DateTime(2026, 12, 22);
-      final said = now.subtract(const Duration(days: 363));
-      final about = goalCheckInDayChoices(said).last;
-      final first = penguinRecording('first', said, 'All of it.');
-      await save(
-        first.copyWith(data: first.data.copyWith(referencedDay: about)),
-      );
-      final weeks = tunnelLifeWeeks((await repository.life(_today)).first, now);
-      expect(weeks * 7, greaterThan(now.difference(about).inDays));
-      expect(weeks, greaterThan(52));
     });
   });
 

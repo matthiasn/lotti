@@ -24,8 +24,8 @@ import 'package:material_ui/material_ui.dart';
 /// mark as the year has it; [onMark] asks for another and answers once it is
 /// saved or taken back. [onGo] leaves for the original itself; without it
 /// there is nowhere to go. [onFilter] narrows the tunnel to one of [about],
-/// and [onPlan] plans the next time with the person the card is of. The week
-/// stretches behind the card.
+/// and [onPlan] plans the next time with the person the card is of. [onDay]
+/// shows all of its day. The week stretches behind the card.
 Future<void> showTunnelOpenedCard(
   BuildContext context, {
   required TunnelPlacedMoment placed,
@@ -37,6 +37,7 @@ Future<void> showTunnelOpenedCard(
   List<TunnelAbout> about = const [],
   ValueChanged<TunnelFilter>? onFilter,
   VoidCallback? onPlan,
+  VoidCallback? onDay,
 }) {
   final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   return showGeneralDialog<void>(
@@ -60,6 +61,7 @@ Future<void> showTunnelOpenedCard(
         about: about,
         onFilter: onFilter,
         onPlan: onPlan,
+        onDay: onDay,
       ),
     ),
     transitionBuilder: (context, animation, _, child) {
@@ -93,6 +95,7 @@ class TunnelOpenedCard extends StatefulWidget {
     this.about = const [],
     this.onFilter,
     this.onPlan,
+    this.onDay,
     super.key,
   });
 
@@ -117,6 +120,9 @@ class TunnelOpenedCard extends StatefulWidget {
 
   /// People only: plans the next time with them.
   final VoidCallback? onPlan;
+
+  /// Shows all of the day it is of.
+  final VoidCallback? onDay;
 
   @override
   State<TunnelOpenedCard> createState() => _TunnelOpenedCardState();
@@ -276,6 +282,17 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                                     onPressed: () => onFilter(filter),
                                   ),
                               ],
+                            ),
+                          ],
+                          if (widget.onDay case final onDay?) ...[
+                            SizedBox(height: tokens.spacing.step3),
+                            DesignSystemButton(
+                              key: const ValueKey('timeTunnelAllOfDay'),
+                              label: context.messages.timeTunnelAllOfDay,
+                              variant: DesignSystemButtonVariant.tertiary,
+                              leadingIcon: LottiIcons.calendar,
+                              tapTargetSize: MaterialTapTargetSize.padded,
+                              onPressed: onDay,
                             ),
                           ],
                           SizedBox(height: tokens.spacing.step5),

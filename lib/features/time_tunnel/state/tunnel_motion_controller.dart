@@ -7,6 +7,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_flight.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_rest.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_ride.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_track.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
@@ -133,9 +134,7 @@ class TunnelMotionController extends ChangeNotifier {
   /// Seconds until the wheel counts as at rest; 0 when it is.
   double _wheel = 0;
 
-  /// The memory that is flown to: how far it was when that began and how long
-  /// it takes, or how fast it slows down on the way there.
-  ({TunnelStep to, double distance, double? decay, double? seconds})? _flight;
+  TunnelLeg? _flight;
   double _flightTime = 0;
 
   /// The way from memory to memory. Null where travel moves by depth.
@@ -155,6 +154,22 @@ class TunnelMotionController extends ChangeNotifier {
     step: _step,
     pace: _pace,
   );
+
+  /// How much of the flight shows: 0 at rest on a memory, 1 on the way.
+  double get away => _away;
+  double _away = 0;
+
+  /// The memory in focus. Null without a [track].
+  TunnelStep? get focused => _track?.nearest(_step);
+
+  /// Where the memory in focus rests once the flight has stopped. The view that
+  /// shows it there sets this; without one the flight just stops.
+  TunnelRestSlots? rest;
+
+  /// Called for each memory that comes up close in focus on the way, not for the
+  /// one a jump leads to.
+  ValueChanged<TunnelStep>? onPass;
+  String? _passedId;
 
   /// How much of the [track] read so far is further back than the traveller.
   double get stepsAhead => switch (_track) {
@@ -265,6 +280,8 @@ class TunnelMotionController extends ChangeNotifier {
       track: track,
       step: _step,
       closeness: closenessOf,
+      rest: rest,
+      away: _away,
     ),
     null => tunnelLayout(moments, projection, _depths, focus: focus),
   };
@@ -371,14 +388,14 @@ class TunnelMotionController extends ChangeNotifier {
     _track = track;
     if (track == null) {
       _flight = null;
-      _wheel = _pace = _trackSpeed = 0;
+      _wheel = _pace = _trackSpeed = _away = 0;
       return;
     }
     final here = before?.nearest(_step);
     final was = _step;
     _step = switch (here == null ? null : track[here.id]) {
       final still? => still.step + _step - here!.step,
-      null => _atWeek(track, _tau).step,
+      null => track.nearestToWeek(_tau).step,
     };
     _stepBefore += _step - was;
     if (before != null) _track = track.keepingLevels(before, _step);
@@ -387,10 +404,11 @@ class TunnelMotionController extends ChangeNotifier {
       _closeLimit.advance(_track!, step: _step, pace: _pace, seconds: 0);
       _start();
     }
+    _passedId = track.nearest(_step).id;
     final flight = _flight;
     if (flight == null) return;
     final to = track[flight.to.id];
-    final left = _flightLeft(flight);
+    final left = tunnelLegLeft(flight, _flightTime);
     _flight = to == null || left == 0
         ? null
         : (
@@ -424,6 +442,8 @@ class TunnelMotionController extends ChangeNotifier {
     _pace = _trackSpeed = 0;
     _step = _stepBefore = at.step;
     _closeLimit.advance(_track!, step: _step, pace: 0, seconds: 0);
+    _away = _awayTarget;
+    _passedId = at.id;
     _start();
     _updateFast();
     _followTrack();
@@ -457,15 +477,27 @@ class TunnelMotionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The share of the way that is left on [flight].
-  double _flightLeft(
-    ({TunnelStep to, double distance, double? decay, double? seconds}) flight,
-  ) => switch (flight) {
-    (:final decay?, to: _, distance: _, seconds: _) => math.exp(
-      -decay * _flightTime,
-    ),
-    _ => 1 - tunnelSmoothStep(_flightTime / flight.seconds!),
-  };
+  /// Flies to the memory [id].
+  void flyTo(String id) {
+    if (_track?[id] case final to?) _flyTo(to);
+  }
+
+  /// Flies to the newest memory from [weeks] back on. Returns whether there is
+  /// one yet: the year may not have been read.
+  bool flyToWeek(double weeks) {
+    final track = _track;
+    if (track == null || track.steps.last.tau < weeks) return false;
+    _flyTo(_atWeek(track, weeks));
+    return true;
+  }
+
+  void _pass(TunnelTrack track) {
+    final near = track.nearest(_step);
+    if (near.id == _passedId) return;
+    final close = closenessOf(near) * tunnelCloseShare(_step - near.step);
+    _passedId = close > 0.5 ? near.id : null;
+    if (_passedId != null) onPass?.call(near);
+  }
 
   /// Goes [count] memories back in time, or toward now where it is negative: on
   /// from the one that is flown to.
@@ -819,6 +851,13 @@ class TunnelMotionController extends ChangeNotifier {
 
   double get _othersTarget => _track == null && (isRiding || _isFast) ? 0 : 1;
 
+  double get _awayTarget => switch (focused) {
+    // The large card comes once there is room for one more up close.
+    final _? when _closeLimit.isHolding => 1,
+    final at? => tunnelAway((_step - at.step).abs(), _pace),
+    null => 0,
+  };
+
   double get _swayTarget => _calm ? 0 : 1;
 
   void _start() {
@@ -831,6 +870,7 @@ class TunnelMotionController extends ChangeNotifier {
     final moving = _ride != null || _velocity != 0 || _push != 0;
     if (_flight != null || _wheel != 0 || _pace != 0) return;
     if (_track != null && _closeLimit.isBusy) return;
+    if (_away != _awayTarget) return;
     if (moving || _sway != _swayTarget || !identical(_depths, _target)) return;
     if (_others != _othersTarget) return;
     _ticker.stop();
@@ -853,17 +893,11 @@ class TunnelMotionController extends ChangeNotifier {
       changed = true;
     }
     if (_sway != _swayTarget) {
-      final gap = _swayTarget - _sway;
-      _sway = gap.abs() < 0.001
-          ? _swayTarget
-          : _sway + gap * math.min(1, seconds * depthEase);
+      _sway = tunnelEased(_sway, _swayTarget, seconds * depthEase);
       changed = true;
     }
     if (_others != _othersTarget) {
-      final gap = _othersTarget - _others;
-      _others = gap.abs() < 0.001
-          ? _othersTarget
-          : _others + gap * math.min(1, seconds * _othersEase);
+      _others = tunnelEased(_others, _othersTarget, seconds * _othersEase);
       changed = true;
     }
     if (_ride case final ride?) {
@@ -918,7 +952,7 @@ class TunnelMotionController extends ChangeNotifier {
       _step = track.stepAt(cameraZ, _depths);
     } else if (_flight case final flight?) {
       _flightTime += seconds;
-      final left = flight.distance * _flightLeft(flight);
+      final left = flight.distance * tunnelLegLeft(flight, _flightTime);
       final isThere = flight.seconds == null
           ? left.abs() < 0.004
           : _flightTime >= flight.seconds!;
@@ -948,7 +982,14 @@ class TunnelMotionController extends ChangeNotifier {
       pace: _pace,
       seconds: seconds,
     );
-    return wasMoving || wasHolding || _pace != 0 || cameraZ != before;
+    _pass(track);
+    final wasAway = _away;
+    _away = tunnelEased(_away, _awayTarget, _paceEase * seconds);
+    return wasMoving ||
+        wasHolding ||
+        _pace != 0 ||
+        cameraZ != before ||
+        _away != wasAway;
   }
 
   @override

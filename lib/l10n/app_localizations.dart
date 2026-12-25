@@ -32489,6 +32489,18 @@ abstract class AppLocalizations {
   /// **'Not transcribed'**
   String get timelineTranscriptMissing;
 
+  /// Read out for the card of a memory just after the one in focus.
+  ///
+  /// In en, this message translates to:
+  /// **'After: {memory}'**
+  String timeTunnelAfter(String memory);
+
+  /// No description provided for @timeTunnelAllOfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All of that day'**
+  String get timeTunnelAllOfDay;
+
   /// What the time tunnel is narrowed to: one event, its lead-up and its report.
   ///
   /// In en, this message translates to:
@@ -32501,11 +32513,35 @@ abstract class AppLocalizations {
   /// **'Back to today'**
   String get timeTunnelBackToToday;
 
+  /// Read out for the card of a memory just before the one in focus.
+  ///
+  /// In en, this message translates to:
+  /// **'Before: {memory}'**
+  String timeTunnelBefore(String memory);
+
+  /// Heading beside the oldest memory of a life in the time tunnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it begins'**
+  String get timeTunnelBegins;
+
   /// No description provided for @timeTunnelCalm.
   ///
   /// In en, this message translates to:
   /// **'Calm'**
   String get timeTunnelCalm;
+
+  /// No description provided for @timeTunnelCalmFlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm flight'**
+  String get timeTunnelCalmFlight;
+
+  /// No description provided for @timeTunnelCalmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight to the next memory, without rushing'**
+  String get timeTunnelCalmHint;
 
   /// No description provided for @timeTunnelChooseQuote.
   ///
@@ -32519,6 +32555,12 @@ abstract class AppLocalizations {
   /// **'Tap the words worth hearing again.'**
   String get timeTunnelChooseQuoteHint;
 
+  /// Read out for the button that names the year or what the time tunnel is narrowed to, and opens a sheet to choose.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown}, choose what to fly through'**
+  String timeTunnelChooseSpan(String shown);
+
   /// No description provided for @timeTunnelEmpty.
   ///
   /// In en, this message translates to:
@@ -32530,6 +32572,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything around it'**
   String get timeTunnelEventAround;
+
+  /// No description provided for @timeTunnelEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get timeTunnelEverything;
+
+  /// No description provided for @timeTunnelFirstEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'First entry, {date}'**
+  String timeTunnelFirstEntry(String date);
+
+  /// Heading over the people, projects and categories the time tunnel can be narrowed to.
+  ///
+  /// In en, this message translates to:
+  /// **'Fly through'**
+  String get timeTunnelFlyThrough;
 
   /// The average of a goal's readings in one week, e.g. 'Weight: avg. 72.4 kg'.
   ///
@@ -32549,6 +32609,18 @@ abstract class AppLocalizations {
   /// **'{goal}: {count, plural, =1{once that week} other{{count} times that week}}'**
   String timeTunnelGoalPerWeek(String goal, int count);
 
+  /// Title of the sheet to choose a year, a person, a project or a category in the time tunnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to'**
+  String get timeTunnelGoTo;
+
+  /// No description provided for @timeTunnelGoToYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to {year}'**
+  String timeTunnelGoToYear(String year);
+
   /// No description provided for @timeTunnelHint.
   ///
   /// In en, this message translates to:
@@ -32560,6 +32632,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep this quiet'**
   String get timeTunnelKeepQuiet;
+
+  /// What the goal that lights the time tunnel does to its light.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal}: warmer in its good weeks'**
+  String timeTunnelLightHint(String goal);
 
   /// Title of the sheet that picks the goal whose good weeks make the time tunnel brighter.
   ///
@@ -32579,6 +32657,12 @@ abstract class AppLocalizations {
   /// **'This one mattered'**
   String get timeTunnelMattered;
 
+  /// No description provided for @timeTunnelMemories.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One memory} other{{count} memories}}'**
+  String timeTunnelMemories(int count);
+
   /// Button on that banner.
   ///
   /// In en, this message translates to:
@@ -32597,6 +32681,12 @@ abstract class AppLocalizations {
   /// **'Banner about your {month}'**
   String timeTunnelMonthBannerSemanticLabel(String month);
 
+  /// No description provided for @timeTunnelNewerMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Newer memory'**
+  String get timeTunnelNewerMemory;
+
   /// No description provided for @timeTunnelNextMemory.
   ///
   /// In en, this message translates to:
@@ -32608,6 +32698,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No time tracked'**
   String get timeTunnelNothingTracked;
+
+  /// No description provided for @timeTunnelOlderMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Older memory'**
+  String get timeTunnelOlderMemory;
 
   /// No description provided for @timeTunnelOpenCheckIn.
   ///
@@ -32681,6 +32777,12 @@ abstract class AppLocalizations {
   /// **'Quiet memory'**
   String get timeTunnelQuietMemory;
 
+  /// No description provided for @timeTunnelRailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Memories of {year}'**
+  String timeTunnelRailLabel(String year);
+
   /// No description provided for @timeTunnelRemoveQuote.
   ///
   /// In en, this message translates to:
@@ -32717,11 +32819,29 @@ abstract class AppLocalizations {
   /// **'Show quiet memories'**
   String get timeTunnelShowQuiet;
 
+  /// No description provided for @timeTunnelShowQuietHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Until you leave the tunnel'**
+  String get timeTunnelShowQuietHint;
+
   /// No description provided for @timeTunnelShowThatWeek.
   ///
   /// In en, this message translates to:
   /// **'Show all of that week'**
   String get timeTunnelShowThatWeek;
+
+  /// No description provided for @timeTunnelShowTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Show tracked time'**
+  String get timeTunnelShowTime;
+
+  /// No description provided for @timeTunnelShowTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The hours of each week, with the memories'**
+  String get timeTunnelShowTimeHint;
 
   /// No description provided for @timeTunnelStepsPerDay.
   ///
@@ -32765,6 +32885,18 @@ abstract class AppLocalizations {
   /// **'This week'**
   String get timeTunnelThisWeek;
 
+  /// Switch: the phone gives a light haptic tick for each memory that is passed in the time tunnel.
+  ///
+  /// In en, this message translates to:
+  /// **'Light tick'**
+  String get timeTunnelTick;
+
+  /// No description provided for @timeTunnelTickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A short tap for each memory you pass'**
+  String get timeTunnelTickHint;
+
   /// No description provided for @timeTunnelTitle.
   ///
   /// In en, this message translates to:
@@ -32788,6 +32920,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All'**
   String get timeTunnelTrailAll;
+
+  /// No description provided for @timeTunnelViewOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'View options'**
+  String get timeTunnelViewOptions;
 
   /// No description provided for @timeTunnelWeeksBack.
   ///

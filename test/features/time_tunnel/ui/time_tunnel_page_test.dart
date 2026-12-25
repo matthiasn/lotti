@@ -33,6 +33,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_day_panel.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_rest_view.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_year_labels.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
@@ -373,10 +374,13 @@ void main() {
     testWidgets('opens at the newest one, large', (tester) async {
       final motion = await pumpFlight(tester);
       expect(motion.track!.nearest(motion.step).id, 'market');
-      final card = tester.getRect(find.text('Winter market with Pebble'));
-      expect(card.height, greaterThan(24));
       expect(
-        find.text('Winter market with Pebble').hitTestable(),
+        find
+            .descendant(
+              of: find.byType(TunnelRestCard),
+              matching: find.text('Winter market with Pebble'),
+            )
+            .hitTestable(),
         findsOneWidget,
       );
     });

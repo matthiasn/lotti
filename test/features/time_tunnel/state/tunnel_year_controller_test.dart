@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:collection/collection.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -707,6 +709,46 @@ void main() {
     verify(() => repository.load(any())).called(1);
   });
 
+  test('knows where one can go, whatever it is narrowed to', () async {
+    final controller = container.read(tunnelYearControllerProvider.notifier);
+    expect(controller.places, isEmpty);
+    when(() => repository.load(any())).thenAnswer(
+      (_) async => penguinTunnelSources(checkIns: penguinCheckIns()),
+    );
+    await load();
+    List<(String, int)> places() => [
+      for (final (:about, :count) in controller.places) (about.name, count),
+    ];
+    final all = places();
+    final counts = [for (final (_, count) in all) count];
+    expect(counts, [...counts]..sort((a, b) => b.compareTo(a)));
+    expect(all.map((it) => it.$1).toSet(), hasLength(all.length));
+    expect(
+      controller.places.map((it) => it.about.filter.kind).toSet(),
+      {
+        TunnelFilterKind.person,
+        TunnelFilterKind.project,
+        TunnelFilterKind.category,
+      },
+    );
+
+    controller.narrow(const TunnelFilter(TunnelFilterKind.person, 'krill'));
+    expect(places(), all);
+    // As many as there are to fly through then, what was said included,
+    // besides the person.
+    final krill = container.read(tunnelYearControllerProvider).value!.moments;
+    expect(
+      all.firstWhere((it) => it.$1 == 'Captain Krill').$2,
+      krill.where((it) => !it.isPerson).length,
+    );
+    controller.narrow(null);
+    // What is quiet counts only while it is shown.
+    await controller.setMark('feast', TunnelMark.quiet);
+    expect(places().map((it) => it.$2).sum, lessThan(counts.sum));
+    controller.showQuiet(value: true);
+    expect(places().map((it) => it.$2).sum, counts.sum);
+  });
+
   test('knows the name of what it is narrowed to', () async {
     final controller = container.read(tunnelYearControllerProvider.notifier);
     String? name(TunnelFilterKind kind, String id) =>
@@ -952,6 +994,53 @@ void main() {
     TunnelYearController controller() =>
         container.read(tunnelYearControllerProvider.notifier);
 
+    test('reach a first check-in that is filed under an earlier day', () async {
+      // Said in the last 52 weeks, about a day before them.
+      final said = penguinTunnelNow.subtract(const Duration(days: 363));
+      final about = goalCheckInDayChoices(said).last;
+      when(
+        () => repository.life(any()),
+      ).thenAnswer((_) async => (first: said, years: const [2026, 2025]));
+      final year = await load();
+      expect(
+        year.lifeWeeks * 7,
+        greaterThan(penguinTunnelNow.difference(about).inDays),
+      );
+      expect(year.hasOlder, isTrue);
+      // It is still the day it was said.
+      expect(year.firstEntry, said);
+    });
+
+    test('count among what one can go to', () async {
+      when(
+        () => repository.load(any(), yearsBack: any(named: 'yearsBack')),
+      ).thenAnswer((call) async {
+        final back = call.namedArguments[#yearsBack] as int;
+        final year = yearOf(back);
+        final now = penguinTunnelSources();
+        return TunnelSources(
+          now: year.now,
+          people: now.people,
+          events: [
+            for (final event in year.events)
+              TunnelEventSource(
+                id: event.id,
+                at: event.at,
+                title: event.title,
+                personIds: ['krill', if (back == 2) 'flaps'],
+              ),
+          ],
+        );
+      });
+      List<(String, int)> places() => [
+        for (final (:about, :count) in controller().places) (about.name, count),
+      ];
+      await load();
+      expect(places(), [('Captain Krill', 1)]);
+      await controller().reach(150);
+      expect(places(), [('Captain Krill', 3), ('Sir Flaps-a-Lot', 1)]);
+    });
+
     test('are read once they are asked for, and no further', () async {
       final year = await load();
       expect(year.weeks, hasLength(52));
@@ -989,6 +1078,10 @@ void main() {
 
     test('end the tunnel where one cannot be read, which is logged', () async {
       await load();
+      expect(
+        shown().firstEntry,
+        penguinTunnelNow.subtract(const Duration(days: 1200)),
+      );
       when(() => repository.load(any(), yearsBack: 2)).thenAnswer((_) async {
         asked.add(2);
         throw StateError('damaged');
@@ -998,6 +1091,8 @@ void main() {
       expect(shown().weeks, hasLength(104));
       expect(shown().hasOlder, isFalse);
       expect(shown().lifeYears, [2026, 2025, 2024]);
+      // It is not where it all began.
+      expect(shown().firstEntry, isNull);
       verify(
         () => logging.captureException(
           any<Object>(),

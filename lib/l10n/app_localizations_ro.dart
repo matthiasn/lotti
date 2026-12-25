@@ -20089,6 +20089,14 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timelineTranscriptMissing => 'Netranscris';
 
   @override
+  String timeTunnelAfter(String memory) {
+    return 'După: $memory';
+  }
+
+  @override
+  String get timeTunnelAllOfDay => 'Totul din acea zi';
+
+  @override
   String timeTunnelAround(String title) {
     return 'În jurul: $title';
   }
@@ -20097,7 +20105,21 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelBackToToday => 'Înapoi la astăzi';
 
   @override
+  String timeTunnelBefore(String memory) {
+    return 'Înainte: $memory';
+  }
+
+  @override
+  String get timeTunnelBegins => 'Unde începe';
+
+  @override
   String get timeTunnelCalm => 'Calm';
+
+  @override
+  String get timeTunnelCalmFlight => 'Zbor liniștit';
+
+  @override
+  String get timeTunnelCalmHint => 'Direct la următoarea amintire, fără grabă';
 
   @override
   String get timeTunnelChooseQuote => 'Alegeți un pasaj';
@@ -20107,11 +20129,27 @@ class AppLocalizationsRo extends AppLocalizations {
       'Atingeți cuvintele pe care doriți să le auziți din nou.';
 
   @override
+  String timeTunnelChooseSpan(String shown) {
+    return '$shown, alegeți prin ce zburați';
+  }
+
+  @override
   String get timeTunnelEmpty =>
       'Acest an este încă un spațiu întunecat și deschis. Evenimentele pe care le înregistrați, timpul dedicat unui proiect și check-in-urile cu oamenii îl vor lumina.';
 
   @override
   String get timeTunnelEventAround => 'Tot ce ține de acesta';
+
+  @override
+  String get timeTunnelEverything => 'Totul';
+
+  @override
+  String timeTunnelFirstEntry(String date) {
+    return 'Prima înregistrare, $date';
+  }
+
+  @override
+  String get timeTunnelFlyThrough => 'Zburați prin';
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -20136,10 +20174,23 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelGoTo => 'Mergeți la';
+
+  @override
+  String timeTunnelGoToYear(String year) {
+    return 'Mergeți la $year';
+  }
+
+  @override
   String get timeTunnelHint => 'Trageți în jos pentru a merge înapoi';
 
   @override
   String get timeTunnelKeepQuiet => 'Păstrați discret';
+
+  @override
+  String timeTunnelLightHint(String goal) {
+    return '$goal: mai cald în săptămânile bune';
+  }
 
   @override
   String get timeTunnelLightTitle => 'Ce luminează anul';
@@ -20150,6 +20201,18 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelMattered => 'Aceasta a contat';
+
+  @override
+  String timeTunnelMemories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de amintiri',
+      few: '$count amintiri',
+      one: 'O amintire',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get timeTunnelMonthBannerCta => 'Priviți înapoi';
@@ -20165,10 +20228,16 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelNewerMemory => 'Amintire mai nouă';
+
+  @override
   String get timeTunnelNextMemory => 'Amintirea următoare';
 
   @override
   String get timeTunnelNothingTracked => 'Niciun timp înregistrat';
+
+  @override
+  String get timeTunnelOlderMemory => 'Amintire mai veche';
 
   @override
   String get timeTunnelOpenCheckIn => 'Deschideți raportarea';
@@ -20208,6 +20277,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelQuietMemory => 'Amintire discretă';
 
   @override
+  String timeTunnelRailLabel(String year) {
+    return 'Amintiri din $year';
+  }
+
+  @override
   String get timeTunnelRemoveQuote => 'Eliminați citatul';
 
   @override
@@ -20226,7 +20300,17 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelShowQuiet => 'Afișați amintirile discrete';
 
   @override
+  String get timeTunnelShowQuietHint => 'Până când părăsiți tunelul';
+
+  @override
   String get timeTunnelShowThatWeek => 'Afișați toată săptămâna aceea';
+
+  @override
+  String get timeTunnelShowTime => 'Afișați timpul înregistrat';
+
+  @override
+  String get timeTunnelShowTimeHint =>
+      'Orele fiecărei săptămâni, lângă amintiri';
 
   @override
   String timeTunnelStepsPerDay(String steps) {
@@ -20288,6 +20372,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelThisWeek => 'Săptămâna aceasta';
 
   @override
+  String get timeTunnelTick => 'Tic ușor';
+
+  @override
+  String get timeTunnelTickHint =>
+      'O atingere scurtă pentru fiecare amintire pe lângă care treceți';
+
+  @override
   String get timeTunnelTitle => 'Tunelul timpului';
 
   @override
@@ -20300,6 +20391,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelTrailAll => 'Tot';
+
+  @override
+  String get timeTunnelViewOptions => 'Opțiuni de vizualizare';
 
   @override
   String timeTunnelWeeksBack(int count) {

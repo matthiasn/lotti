@@ -26,6 +26,7 @@ class TunnelYear {
     this.goal = const TunnelGoal(),
     int? lifeWeeks,
     this.lifeYears = const [],
+    this.firstEntry,
   }) : categories = categories ?? currents,
        lifeWeeks = lifeWeeks ?? weeks.length;
 
@@ -57,6 +58,10 @@ class TunnelYear {
 
   /// The calendar years that hold something, the newest first.
   final List<int> lifeYears;
+
+  /// The day of the first entry of all, which need not be a memory. Null without
+  /// one, and where the tunnel ends before it.
+  final DateTime? firstEntry;
 
   /// Whether years are left that have not been read.
   bool get hasOlder => lifeWeeks > weeks.length;

@@ -19700,6 +19700,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timelineTranscriptMissing => 'Ikke transskriberet';
 
   @override
+  String timeTunnelAfter(String memory) {
+    return 'Efter: $memory';
+  }
+
+  @override
+  String get timeTunnelAllOfDay => 'Alt fra den dag';
+
+  @override
   String timeTunnelAround(String title) {
     return 'Omkring $title';
   }
@@ -19708,7 +19716,21 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelBackToToday => 'Tilbage til i dag';
 
   @override
+  String timeTunnelBefore(String memory) {
+    return 'Før: $memory';
+  }
+
+  @override
+  String get timeTunnelBegins => 'Hvor det begynder';
+
+  @override
   String get timeTunnelCalm => 'Rolig';
+
+  @override
+  String get timeTunnelCalmFlight => 'Rolig flyvning';
+
+  @override
+  String get timeTunnelCalmHint => 'Direkte til næste minde, uden hast';
 
   @override
   String get timeTunnelChooseQuote => 'Vælg et sted';
@@ -19717,11 +19739,27 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelChooseQuoteHint => 'Tryk på de ord, du vil høre igen.';
 
   @override
+  String timeTunnelChooseSpan(String shown) {
+    return '$shown, vælg hvad du flyver igennem';
+  }
+
+  @override
   String get timeTunnelEmpty =>
       'Dette år er stadig åbent, mørkt rum. Begivenheder, du gemmer, tid, du bruger på et projekt, og check-ins med mennesker får det til at lyse.';
 
   @override
   String get timeTunnelEventAround => 'Alt omkring det';
+
+  @override
+  String get timeTunnelEverything => 'Alt';
+
+  @override
+  String timeTunnelFirstEntry(String date) {
+    return 'Første post, $date';
+  }
+
+  @override
+  String get timeTunnelFlyThrough => 'Flyv gennem';
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -19745,10 +19783,23 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelGoTo => 'Gå til';
+
+  @override
+  String timeTunnelGoToYear(String year) {
+    return 'Gå til $year';
+  }
+
+  @override
   String get timeTunnelHint => 'Træk nedad for at drive tilbage';
 
   @override
   String get timeTunnelKeepQuiet => 'Lad det hvile';
+
+  @override
+  String timeTunnelLightHint(String goal) {
+    return '$goal: varmere i de gode uger';
+  }
 
   @override
   String get timeTunnelLightTitle => 'Hvad der oplyser året';
@@ -19758,6 +19809,17 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get timeTunnelMattered => 'Det her betød noget';
+
+  @override
+  String timeTunnelMemories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minder',
+      one: 'Ét minde',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get timeTunnelMonthBannerCta => 'Se tilbage';
@@ -19773,10 +19835,16 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelNewerMemory => 'Nyere minde';
+
+  @override
   String get timeTunnelNextMemory => 'Næste minde';
 
   @override
   String get timeTunnelNothingTracked => 'Ingen tid registreret';
+
+  @override
+  String get timeTunnelOlderMemory => 'Ældre minde';
 
   @override
   String get timeTunnelOpenCheckIn => 'Åbn check-in';
@@ -19816,6 +19884,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelQuietMemory => 'Hvilende minde';
 
   @override
+  String timeTunnelRailLabel(String year) {
+    return 'Minder fra $year';
+  }
+
+  @override
   String get timeTunnelRemoveQuote => 'Fjern citatet';
 
   @override
@@ -19834,7 +19907,16 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelShowQuiet => 'Vis hvilende minder';
 
   @override
+  String get timeTunnelShowQuietHint => 'Indtil du forlader tunnelen';
+
+  @override
   String get timeTunnelShowThatWeek => 'Vis hele den uge';
+
+  @override
+  String get timeTunnelShowTime => 'Vis registreret tid';
+
+  @override
+  String get timeTunnelShowTimeHint => 'Timerne for hver uge, ved minderne';
 
   @override
   String timeTunnelStepsPerDay(String steps) {
@@ -19892,6 +19974,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelThisWeek => 'Denne uge';
 
   @override
+  String get timeTunnelTick => 'Let tik';
+
+  @override
+  String get timeTunnelTickHint => 'Et kort tryk for hvert minde, du passerer';
+
+  @override
   String get timeTunnelTitle => 'Tidstunnel';
 
   @override
@@ -19904,6 +19992,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get timeTunnelTrailAll => 'Alt';
+
+  @override
+  String get timeTunnelViewOptions => 'Visning';
 
   @override
   String timeTunnelWeeksBack(int count) {

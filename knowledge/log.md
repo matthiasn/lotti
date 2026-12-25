@@ -8,7 +8,8 @@
 ## 2026-12-24
 * **Update**: [Time tunnel](features/time_tunnel.md) — behind a flag, travel goes from
   memory to memory, through all years, and at speed only the strongest come up
-  close (ADR 0220).
+  close. At rest one large card holds the memory, with what came before and after
+  around it (ADR 0220).
 * **Update**: [Events](features/events.md) — an event belongs to a project without
   a task in between (ADR 0219). The [time tunnel](features/time_tunnel.md) hangs it
   on that project, and [the project's agent](features/agents/project-and-event-agents.md)

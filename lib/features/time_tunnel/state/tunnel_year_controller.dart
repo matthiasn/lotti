@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/tunnel_view.dart';
+import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
@@ -122,6 +123,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   /// How long the tunnel is, read or not, and the years with something in them.
   int _lifeWeeks = tunnelWeekCount;
   List<int> _lifeYears = const [];
+  DateTime? _firstEntry;
 
   /// The day of the visit: every year is counted back from it.
   DateTime _today = DateTime(0);
@@ -174,8 +176,11 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     final (:first, years: lifeYears) = await life;
     _years = [year];
     _stored = year.marks;
-    _lifeWeeks = tunnelLifeWeeks(first, year.now);
+    // What was said first can be about a day before.
+    final from = first == null ? null : goalCheckInDayChoices(first).last;
+    _lifeWeeks = tunnelLifeWeeks(from, year.now);
     _lifeYears = lifeYears;
+    _firstEntry = first;
     _endsAt = null;
     _shownWeeks = 0;
     return _build();
@@ -300,6 +305,27 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
           filter: _filter,
           around: _aroundSources,
         );
+
+  /// Who and what the tunnel can be narrowed to, whatever it is narrowed to now:
+  /// the one with the most memories read so far first.
+  List<({TunnelAbout about, int count})> get places {
+    if (_years.isEmpty) return const [];
+    final counts = <TunnelFilter, ({TunnelAbout about, int count})>{};
+    final all = buildTunnelYears(
+      _years,
+      lifeWeeks: _years.length * tunnelWeekCount,
+      showQuiet: _showQuiet,
+    ).moments;
+    for (final moment in all) {
+      if (moment.isPerson || moment.isHushed) continue;
+      for (final it in moment.about) {
+        if (it.filter.kind == TunnelFilterKind.event) continue;
+        final before = counts[it.filter]?.count ?? 0;
+        counts[it.filter] = (about: it, count: before + 1);
+      }
+    }
+    return counts.values.sorted((a, b) => b.count.compareTo(a.count));
+  }
 
   /// The name of the person, project, category or event the tunnel is narrowed to.
   /// Null for one it does not know.
@@ -443,6 +469,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
         ..._lifeYears,
         for (final source in around) source.at.year,
       }.sorted((a, b) => b.compareTo(a)),
+      firstEntry: _endsAt == null ? _firstEntry : null,
       filter: _filter,
       alsoWeek: _alsoWeek,
       showQuiet: _showQuiet,

@@ -39,7 +39,15 @@ its own once **Time tunnel** is on under Settings → Sections.
 - **Flies from memory to memory**, once **Fly from memory to memory** is on in
   the config flags. One step of the thumb is one memory, also where many are of
   the same days, and a flick goes on through all years to the first entry. When it
-  goes fast, only the strongest come up close and the others stream past.
+  goes fast, only the strongest come up close and the others stream past. A phone
+  gives a light tick for each that comes up close.
+- **Comes to rest on one large card**, in the flight: the photo, the date, the title and
+  what was said, with the memories just before and after and the hours of that week
+  around it. A tap opens it, with *All of that day* behind it. A rail below has a dot for
+  every memory of the year. The button in the middle leads to every year and to
+  everybody and everything to fly through, and *View options* holds calm flight, the
+  tick, quiet memories, tracked time and what lights the year. This takes the place of
+  the year strip, the ride, the readout and the day panel described below.
 - **Plays the year.** *Play my year* glides through it by itself in about three
   quarters of a minute. It stops at up to eight memories, spread over the
   year; everything else stays a point of light. It rests on the oldest and

@@ -19596,6 +19596,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timelineTranscriptMissing => 'Not transcribed';
 
   @override
+  String timeTunnelAfter(String memory) {
+    return 'After: $memory';
+  }
+
+  @override
+  String get timeTunnelAllOfDay => 'All of that day';
+
+  @override
   String timeTunnelAround(String title) {
     return 'Around $title';
   }
@@ -19604,7 +19612,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelBackToToday => 'Back to today';
 
   @override
+  String timeTunnelBefore(String memory) {
+    return 'Before: $memory';
+  }
+
+  @override
+  String get timeTunnelBegins => 'Where it begins';
+
+  @override
   String get timeTunnelCalm => 'Calm';
+
+  @override
+  String get timeTunnelCalmFlight => 'Calm flight';
+
+  @override
+  String get timeTunnelCalmHint =>
+      'Straight to the next memory, without rushing';
 
   @override
   String get timeTunnelChooseQuote => 'Choose a passage';
@@ -19613,11 +19636,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelChooseQuoteHint => 'Tap the words worth hearing again.';
 
   @override
+  String timeTunnelChooseSpan(String shown) {
+    return '$shown, choose what to fly through';
+  }
+
+  @override
   String get timeTunnelEmpty =>
       'This year is still open dark space. Events you record, time you log on a project and check-ins with people will light it up.';
 
   @override
   String get timeTunnelEventAround => 'Everything around it';
+
+  @override
+  String get timeTunnelEverything => 'Everything';
+
+  @override
+  String timeTunnelFirstEntry(String date) {
+    return 'First entry, $date';
+  }
+
+  @override
+  String get timeTunnelFlyThrough => 'Fly through';
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -19641,10 +19680,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelGoTo => 'Go to';
+
+  @override
+  String timeTunnelGoToYear(String year) {
+    return 'Go to $year';
+  }
+
+  @override
   String get timeTunnelHint => 'Pull down to drift back';
 
   @override
   String get timeTunnelKeepQuiet => 'Keep this quiet';
+
+  @override
+  String timeTunnelLightHint(String goal) {
+    return '$goal: warmer in its good weeks';
+  }
 
   @override
   String get timeTunnelLightTitle => 'What lights the year';
@@ -19655,6 +19707,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeTunnelMattered => 'This one mattered';
+
+  @override
+  String timeTunnelMemories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count memories',
+      one: 'One memory',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get timeTunnelMonthBannerCta => 'Look back';
@@ -19670,10 +19733,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelNewerMemory => 'Newer memory';
+
+  @override
   String get timeTunnelNextMemory => 'Next memory';
 
   @override
   String get timeTunnelNothingTracked => 'No time tracked';
+
+  @override
+  String get timeTunnelOlderMemory => 'Older memory';
 
   @override
   String get timeTunnelOpenCheckIn => 'Open check-in';
@@ -19713,6 +19782,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelQuietMemory => 'Quiet memory';
 
   @override
+  String timeTunnelRailLabel(String year) {
+    return 'Memories of $year';
+  }
+
+  @override
   String get timeTunnelRemoveQuote => 'Remove this quote';
 
   @override
@@ -19731,7 +19805,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelShowQuiet => 'Show quiet memories';
 
   @override
+  String get timeTunnelShowQuietHint => 'Until you leave the tunnel';
+
+  @override
   String get timeTunnelShowThatWeek => 'Show all of that week';
+
+  @override
+  String get timeTunnelShowTime => 'Show tracked time';
+
+  @override
+  String get timeTunnelShowTimeHint =>
+      'The hours of each week, with the memories';
 
   @override
   String timeTunnelStepsPerDay(String steps) {
@@ -19789,6 +19873,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelThisWeek => 'This week';
 
   @override
+  String get timeTunnelTick => 'Light tick';
+
+  @override
+  String get timeTunnelTickHint => 'A short tap for each memory you pass';
+
+  @override
   String get timeTunnelTitle => 'Time tunnel';
 
   @override
@@ -19801,6 +19891,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeTunnelTrailAll => 'All';
+
+  @override
+  String get timeTunnelViewOptions => 'View options';
 
   @override
   String timeTunnelWeeksBack(int count) {
