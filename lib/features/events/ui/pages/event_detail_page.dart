@@ -40,6 +40,7 @@ import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dar
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/event_cover.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/project_lookup_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -252,9 +253,24 @@ class EventDetailPage extends ConsumerWidget {
       if (status == null || !context.mounted) return;
       // Closing the report is what completes an event (ADR 0218).
       final current = ref.read(eventReportProvider(eventId));
-      if (status != EventStatus.completed ||
-          (current?.data.isClosed ?? false)) {
+      if (status != EventStatus.completed) {
         await controller.updateEventStatus(status);
+      } else if (current?.data.isClosed ?? false) {
+        // Left to do by hand when it was not stored with the closing. This
+        // write says so when it fails, which the controller's does not.
+        final stored = await ref
+            .read(journalRepositoryProvider)
+            .changeEventData(
+              eventId,
+              (data) =>
+                  data.status == status ? null : data.copyWith(status: status),
+            );
+        if (!stored && context.mounted) {
+          context.showToast(
+            tone: DesignSystemToastTone.error,
+            title: context.messages.saveFailedRetry,
+          );
+        }
       } else if (current != null) {
         beamToNamed(eventReportRoute(eventId, current.id));
       } else {

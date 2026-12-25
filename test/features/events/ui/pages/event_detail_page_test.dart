@@ -46,6 +46,7 @@ import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.d
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/event_project_repository.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/editor_state_service.dart';
@@ -824,9 +825,15 @@ void main() {
 
     group('completing an event', () {
       late List<String> routes;
+      late MockJournalRepository journal;
+
+      setUpAll(
+        () => registerFallbackValue((EventData data) => null as EventData?),
+      );
 
       setUp(() {
         routes = [];
+        journal = MockJournalRepository();
         beamToNamedOverride = routes.add;
       });
 
@@ -841,6 +848,7 @@ void main() {
           controllerBuilder: () => rec,
           extraOverrides: [
             eventReportProvider(_eventId).overrideWithValue(report),
+            journalRepositoryProvider.overrideWithValue(journal),
           ],
         );
         await tester.tap(find.text('Planned'));
@@ -875,18 +883,35 @@ void main() {
         expect(routes, [eventReportRoute(_eventId, report.id)]);
       });
 
-      testWidgets('with a closed report is a matter of picking it', (
-        tester,
-      ) async {
-        final rec = await pickCompleted(
+      for (final stored in [true, false]) {
+        testWidgets('with a closed report is a matter of picking it, and is '
+            '${stored ? 'done' : 'said when it is not stored'}', (
           tester,
-          eventReportDocument(eventReportVersion(), closedNumber: 1),
-        );
-        await tester.pumpAndSettle();
+        ) async {
+          final before = _event(EventStatus.planned).data;
+          EventData? written;
+          when(() => journal.changeEventData(_eventId, any())).thenAnswer((
+            call,
+          ) async {
+            final change =
+                call.positionalArguments[1] as EventData? Function(EventData);
+            written = change(before);
+            return stored;
+          });
+          await pickCompleted(
+            tester,
+            eventReportDocument(eventReportVersion(), closedNumber: 1),
+          );
 
-        expect(rec.statuses, [EventStatus.completed]);
-        expect(routes, isEmpty);
-      });
+          expect(written, before.copyWith(status: EventStatus.completed));
+          expect(routes, isEmpty);
+          expect(
+            find.text("That didn't save — please try again."),
+            stored ? findsNothing : findsOneWidget,
+          );
+          await tester.pump(const Duration(seconds: 10));
+        });
+      }
     });
 
     for (final (what, status, now, offered) in [
