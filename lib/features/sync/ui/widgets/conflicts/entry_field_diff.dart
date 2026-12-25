@@ -424,9 +424,13 @@ bool sameEntryText(EntryText? a, EntryText? b) {
   );
 }
 
-/// What a run inserts — text, or the JSON of an embed — with the JSON of its
-/// attributes; `null` when it has none.
+/// What a run inserts, with the JSON of its attributes; `null` when it has
+/// none. An embed is a run of its own, its JSON marked with the character that
+/// stands for an object in a text, so that it never equals text that reads
+/// like it.
 typedef _FormattedRun = (String insert, String? attributes);
+
+const _embedMark = '\uFFFC';
 
 /// [text] as the page draws it — its Quill document, or else its Markdown —
 /// in runs of one formatting, so that two documents which look the same are
@@ -457,8 +461,12 @@ List<_FormattedRun> _readRuns(EntryText text) {
       }),
       _ => null,
     };
-    final value = insert is String ? insert : jsonEncode(insert);
-    if (runs.isNotEmpty && runs.last.$2 == attributes) {
+    final isEmbed = insert is! String;
+    final value = isEmbed ? '$_embedMark${jsonEncode(insert)}' : insert;
+    if (!isEmbed &&
+        runs.isNotEmpty &&
+        runs.last.$2 == attributes &&
+        !runs.last.$1.startsWith(_embedMark)) {
       runs.last = (runs.last.$1 + value, attributes);
     } else {
       runs.add((value, attributes));

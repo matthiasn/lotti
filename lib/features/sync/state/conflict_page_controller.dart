@@ -113,8 +113,11 @@ class ConflictPageController extends Notifier<ConflictPageState> {
   late ConflictResolutionService _service;
   late Map<({String entryId, String versionKey}), ConflictDecision> _drafts;
 
-  /// The conflict row shown.
+  /// The conflict row shown, or about to be once the entry is read.
   Conflict? _shown;
+
+  /// The conflict row the decision in [state] is about.
+  Conflict? _decided;
   bool _isSaving = false;
 
   /// Whether the version shown was settled here: the page is being left, and
@@ -166,6 +169,12 @@ class ConflictPageController extends Notifier<ConflictPageState> {
       final ownHost = await ref.read(vectorClockServiceProvider).getHost();
       final stored = await _db.journalEntityByIdIncludingDeleted(_key.entryId);
       if (!ref.mounted || !identical(_shown, row)) return;
+      if (_isSaving || _isSettled) {
+        // The page shown is being saved: this one's turn comes after.
+        _shown = shown;
+        _missed = rows;
+        return;
+      }
       if (stored == null) {
         state = const ConflictPageEntryNotFound();
         return;
@@ -175,6 +184,7 @@ class ConflictPageController extends Notifier<ConflictPageState> {
       );
       if (isResolved) _drafts.remove(_draftKey(row));
       final draft = _drafts[_draftKey(row)];
+      _decided = row;
       state = ConflictPageReady(
         // Nothing is to be decided about a resolved one: it shows the entry
         // as this device holds it.
@@ -216,7 +226,7 @@ class ConflictPageController extends Notifier<ConflictPageState> {
       return;
     }
     final decision = change(current.decision);
-    if (_shown case final row?) _drafts[_draftKey(row)] = decision;
+    if (_decided case final row?) _drafts[_draftKey(row)] = decision;
     state = current.copyWith(decision: decision);
   }
 
@@ -253,7 +263,7 @@ class ConflictPageController extends Notifier<ConflictPageState> {
     try {
       if (await write(decision)) {
         _isSettled = true;
-        if (_shown case final row?) _drafts.remove(_draftKey(row));
+        if (_decided case final row?) _drafts.remove(_draftKey(row));
         final List<Conflict> rows;
         try {
           rows = await _db.conflictsForEntry(_key.entryId);
@@ -276,7 +286,7 @@ class ConflictPageController extends Notifier<ConflictPageState> {
         return ConflictSaveOutcome.failed;
       }
       decision = decision.rebasedOn(stored);
-      if (_shown case final row?) _drafts[_draftKey(row)] = decision;
+      if (_decided case final row?) _drafts[_draftKey(row)] = decision;
       return ConflictSaveOutcome.changed;
     } finally {
       _isSaving = false;

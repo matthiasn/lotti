@@ -75,6 +75,12 @@ class ConflictTextEditor {
       });
   }
 
+  /// Ends the writing: whatever still changes the text is heard no more.
+  void stop() {
+    _changes.cancel();
+    focusNode.unfocus();
+  }
+
   void dispose() {
     _changes.cancel();
     controller.dispose();

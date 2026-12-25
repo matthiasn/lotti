@@ -72,9 +72,15 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
   /// closes once the page moves on to another.
   ({ConflictTextEditor editor, JournalEntity remote})? _editing;
 
+  /// Every editor opened, kept to the end: the sheet with more formatting
+  /// can still be open on one that was closed.
+  final _editors = <ConflictTextEditor>[];
+
   @override
   void dispose() {
-    _editing?.editor.dispose();
+    for (final editor in _editors) {
+      editor.dispose();
+    }
     _scroll.dispose();
     super.dispose();
   }
@@ -85,27 +91,20 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
 
   void _startEditing(ConflictDecision decision) {
     final controller = ref.read(conflictPageControllerProvider(_key).notifier);
-    _editing?.editor.dispose();
-    setState(() {
-      _editing = (
-        editor: ConflictTextEditor(
-          text: decision.merged.entryText ?? const EntryText(plainText: ''),
-          onChanged: controller.edit,
-        )..focusNode.requestFocus(),
-        remote: decision.pair.remote,
-      );
-    });
+    _editing?.editor.stop();
+    final editor = ConflictTextEditor(
+      text: decision.merged.entryText ?? const EntryText(plainText: ''),
+      onChanged: controller.edit,
+    )..focusNode.requestFocus();
+    _editors.add(editor);
+    setState(() => _editing = (editor: editor, remote: decision.pair.remote));
   }
 
   void _stopEditing() {
     final editing = _editing;
     if (editing == null) return;
-    editing.editor.focusNode.unfocus();
+    editing.editor.stop();
     setState(() => _editing = null);
-    // Its field is still mounted for the rest of this frame.
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => editing.editor.dispose(),
-    );
   }
 
   /// Closes the editor when the entry was read again and the text in it is no

@@ -983,6 +983,35 @@ void main() {
       expect(_swap('Seal hatch three'), findsOneWidget);
     });
 
+    testWidgets('a formatting sheet still open on a closed editor changes '
+        'nothing', (tester) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [conflictOf(_there)]);
+      await _tap(tester, 'Edit text');
+      await _settle(tester);
+      await _type(tester, ' today');
+      await tester.tap(find.byTooltip('More formatting'));
+      await _settle(tester);
+      bench.rows.add([
+        conflictOf(
+          entryOf(
+            text: 'Seal hatch three',
+            vectorClock: const VectorClock({'own': 1, 'ipad': 1}),
+          ),
+        ),
+      ]);
+      await _settle(tester);
+      expect(_editor, findsNothing);
+
+      await tester.tap(find.byTooltip('Insert divider'));
+      await _settle(tester);
+      expect(tester.takeException(), isNull);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(_shown('Seal hatch one'), findsOneWidget);
+      expect(find.text('Edited by you'), findsNothing);
+    });
+
     testWidgets('can be written on a small phone with the keyboard open: the '
         'caret stays above it', (tester) async {
       const size = Size(320, 640);

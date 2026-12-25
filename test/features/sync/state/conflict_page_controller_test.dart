@@ -213,6 +213,62 @@ void main() {
       expect(other.container.read(conflictDraftsProvider), isEmpty);
     });
 
+    group('written while another version is being read', () {
+      final next = _version('later', {'c': 1});
+
+      /// A page on [remote] that has started to read [next].
+      Future<(_Bench, Completer<JournalEntity?>)> between() async {
+        final bench = _Bench(local);
+        await bench.open([conflictOf(remote)]);
+        final read = Completer<JournalEntity?>();
+        when(
+          () => bench.db.journalEntityByIdIncludingDeleted(any()),
+        ).thenAnswer((_) => read.future);
+        bench.rows.add([conflictOf(next)]);
+        await pumpEventQueue();
+        expect(bench.ready.decision.pair.remote, remote);
+        return (bench, read);
+      }
+
+      test('stays with the version it was written for', () async {
+        final (bench, read) = await between();
+        bench.page.edit(ours);
+        read.complete(local);
+        await pumpEventQueue();
+
+        expect(bench.ready.decision.pair.remote, next);
+        expect(bench.ready.decision.editedText, isNull);
+        expect(
+          bench.container
+              .read(conflictDraftsProvider)
+              .values
+              .single
+              .pair
+              .remote,
+          remote,
+        );
+      });
+
+      test('and saved then, is saved before the other one shows', () async {
+        final (bench, read) = await between();
+        final written = Completer<bool>();
+        bench
+          ..onWrite = (() => written.future)
+          ..page.edit(ours);
+        final save = bench.page.save();
+        read.complete(local);
+        await pumpEventQueue();
+        expect(bench.ready.isSaving, isTrue);
+        expect(bench.ready.decision.pair.remote, remote);
+
+        written.complete(false);
+        expect(await save, ConflictSaveOutcome.failed);
+        await pumpEventQueue();
+        expect(bench.ready.decision.pair.remote, next);
+        expect(bench.ready.isSaving, isFalse);
+      });
+    });
+
     test('outlives the deletion of the entry, when it is kept', () async {
       final bench = _Bench(local);
       await bench.open([conflictOf(remote)]);
