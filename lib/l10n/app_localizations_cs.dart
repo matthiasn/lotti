@@ -1799,10 +1799,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get aiCardProposalKindUpdate => 'Aktualizovat';
 
   @override
-  String get aiCardReadMore => 'Číst více';
+  String get aiCardReadMore => 'více';
 
   @override
-  String get aiCardShowLess => 'Skrýt podrobnosti';
+  String get aiCardShowLess => 'méně';
 
   @override
   String get aiCardStatusChangesHint =>

@@ -3063,13 +3063,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiCardReadMore.
   ///
   /// In en, this message translates to:
-  /// **'Read more'**
+  /// **'more'**
   String get aiCardReadMore;
 
   /// No description provided for @aiCardShowLess.
   ///
   /// In en, this message translates to:
-  /// **'Show less'**
+  /// **'less'**
   String get aiCardShowLess;
 
   /// No description provided for @aiCardStatusChangesHint.

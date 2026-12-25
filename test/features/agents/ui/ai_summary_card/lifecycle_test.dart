@@ -280,7 +280,7 @@ void main() {
 
         // There is no extra body to reveal, so the Read more control stays
         // hidden rather than offering an empty interaction.
-        expect(find.text('Read more'), findsNothing);
+        expect(find.text('more'), findsNothing);
         // Still exactly one copy of the content — no duplicated report body.
         expect(find.text('Bare content becomes the tldr.'), findsOneWidget);
       },

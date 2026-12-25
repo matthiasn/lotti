@@ -66,7 +66,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Card surface is happy.'), findsOneWidget);
-      expect(find.text('Read more'), findsOneWidget);
+      expect(find.text('more'), findsOneWidget);
       // The card's name is for screen readers; the agent's is in its details.
       expect(find.text('AI summary'), findsNothing);
       expect(find.bySemanticsLabel('AI summary'), findsOneWidget);
@@ -168,14 +168,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AgentReportDetail), findsNothing);
-      await tester.tap(find.text('Read more'));
+      await tester.tap(find.text('more'));
       await tester.pumpAndSettle();
-      expect(find.text('Show less'), findsOneWidget);
+      expect(find.text('less'), findsOneWidget);
       expect(find.byType(AgentReportDetail), findsOneWidget);
 
-      await tester.tap(find.text('Show less'));
+      await tester.tap(find.text('less'));
       await tester.pumpAndSettle();
-      expect(find.text('Read more'), findsOneWidget);
+      expect(find.text('more'), findsOneWidget);
       expect(find.byType(AgentReportDetail), findsNothing);
     });
 
@@ -186,7 +186,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AgentCardShell), findsOneWidget);
-      expect(find.text('Read more'), findsNothing);
+      expect(find.text('more'), findsNothing);
     });
   });
 
@@ -248,7 +248,7 @@ void main() {
       await tester.pumpWidget(bench.build());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Read more'));
+      await tester.tap(find.text('more'));
       await tester.pumpAndSettle();
 
       final view = tester.widget<AgentReportSectionsView>(

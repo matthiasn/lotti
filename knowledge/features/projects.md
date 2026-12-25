@@ -526,7 +526,7 @@ first**: the health band is the pill on the card's border. The summary is set
 as on every agent card. A blocked task is a chip that names the first blocked
 task in the page's order ("Blocked: title +N more") with the task list's own
 blocked glyph, and opens it; the health rationale and confidence sit behind
-Read more, which they earn on their own. Without a report the rationale is the
+*more*, which they earn on their own. Without a report the rationale is the
 summary instead, so it is never shown twice.
 
 `ProjectRecommendationsPanel`
@@ -665,7 +665,7 @@ replacement, undo and migration lifecycle lives in
 **If the latest report has no parseable health payload yet, the app shows a
 neutral unassessed state** rather than falling back to invented local
 heuristics. Once metrics exist, the card's header leads with the agent-authored band,
-and the rationale and optional confidence stand behind Read more; it never converts a categorical assessment
+and the rationale and optional confidence stand behind *more*; it never converts a categorical assessment
 into a fabricated numeric score. Task counts remain separate live rollups. Blocker navigation appears only when blocked tasks exist and opens
 the first actionable blocker. A project with no agent gets distinct
 provisioning guidance and an assignment action rather than an unavailable Run

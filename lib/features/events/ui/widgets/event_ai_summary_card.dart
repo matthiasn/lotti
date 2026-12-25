@@ -25,7 +25,7 @@ import 'package:material_ui/material_ui.dart';
 /// The event agent's living recap, on the page in the card the task,
 /// project and goal agents use ([AgentCardShell]): the recap's TLDR, the
 /// agent's proposals ([EventSuggestionsBand]) under it, and the full recap
-/// behind Read more. Before the first recap the awaiting hint stands in the
+/// behind *more*. Before the first recap the awaiting hint stands in the
 /// TLDR's place; a report that fails to load says so instead.
 ///
 /// Each piece watches its own provider, so a recap the agent finishes in the

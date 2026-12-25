@@ -1136,7 +1136,7 @@ void main() {
       expect(pillText('Out of date · Update'), findsOneWidget);
 
       await expand(tester);
-      expect(find.text('Show less'), findsOneWidget);
+      expect(find.text('less'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('relationship-agent-band-rationale')),
         findsNothing,
@@ -1234,7 +1234,7 @@ void main() {
           .toList();
       expect(views.first, startsWith('Pip is in good spirits.'));
       expect(views.last, 'The **long** version.');
-      expect(find.text('Show less'), findsOneWidget);
+      expect(find.text('less'), findsOneWidget);
     });
 
     testWidgets('every band reads as its own label over its reason', (

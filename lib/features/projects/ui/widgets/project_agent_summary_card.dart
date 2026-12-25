@@ -221,7 +221,7 @@ class _ProjectReportSummary extends StatefulWidget {
 
 /// The health band stands on the card's edge, the summary is the card, a
 /// blocked task is a chip that names it, and the health reasoning waits
-/// behind Read more — it mostly restates the summary.
+/// behind *more* — it mostly restates the summary.
 class _ProjectReportSummaryState extends State<_ProjectReportSummary> {
   bool _expanded = false;
 
@@ -331,7 +331,7 @@ class _ProjectReportSummaryState extends State<_ProjectReportSummary> {
   }
 }
 
-/// What the health verdict rests on, behind the brief's Read more: the
+/// What the health verdict rests on, behind the brief's *more*: the
 /// model's confidence and its rationale.
 class _HealthReasoning extends StatelessWidget {
   const new({required this.rationale, required this.confidence});

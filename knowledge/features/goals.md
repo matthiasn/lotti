@@ -1365,7 +1365,7 @@ handler would retract it; that wiring is a follow-up.
   more* is open — the other actions, *From your check-ins* with the
   reflection and the sections under their headings (or the full text of a
   report without sections), each heading spoken as a sentence of its own
-  (ADR 0201; [the compact read](#the-compact-read)). The read card holds the *Read more* state so the
+  (ADR 0201; [the compact read](#the-compact-read)). The read card holds the *more* state so the
   voice and the body never disagree; the same parsers
   (`goalReportSections`, `goalReportExpandable`) drive both. A refresh that DIES
   (provider out of credits, network down, the executor timeout) says so on
@@ -1610,12 +1610,12 @@ handler would retract it; that wiring is a follow-up.
   the agent asks for is not below the fold, and the progress evidence —
   habit cards first, then charts — further down.
 
-  *Read more* is the last words of the summary, the card's only control
+  *more* is the last words of the summary, the card's only control
   inside the prose. "Ask why" is gone: the page already offers its bar's mic for a check-in and a
   chat doorway, so a third entrance set mid-paragraph was the least
   discoverable of the three. The set-once automatic-update preference lives
   in the page's own menu and in Agent details.
-  The report card hides its Read more when the full text is identical
+  The report card hides its *more* when the full text is identical
   to the TLDR **and** the report carries no renderable structured sections.
   Sections live in provenance rather than in `content`, so a report whose
   flat text happens to equal its TLDR would otherwise lose the toggle and
@@ -2237,7 +2237,7 @@ check-ins are. Four mechanisms follow the weight:
   summaries per wake, newest first; a check-in with no summary is always read.
 - **The reflection.** `update_goal_report` has a `reflection` slot — the one
   prose slot that is not a restatement of FACTS — rendered with its own
-  heading behind the card's *Read more* (ADR 0201 moved it off the first
+  heading behind the card's *more* (ADR 0201 moved it off the first
   screen).
 - **What is new.** `goalCheckInReflection` compares the wake's verbatim
   check-ins against the standing report's record under
@@ -2775,7 +2775,7 @@ builds the A2UI v1.0 surface with `goalReportSurface` and stores its message
 under `GoalReportProvenanceKeys.surface`, the callout line sanitized like
 the rest of the read. `_GoalReportSummary` draws it through `GoalSurfaceView`
 above the summary. The card then shows the summary and the first action.
-The other actions, the reflection and the sections are behind *Read more*.
+The other actions, the reflection and the sections are behind *more*.
 A report without blocks stores no surface, and a surface the A2UI processor
 refuses draws nothing, so the words are the fallback either way.
 

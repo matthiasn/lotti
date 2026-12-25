@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// or its full text when the run produced no separate one.
 ///
 /// Shared with [resolveReportAdditional] by every agent card, so they cannot
-/// drift into answering "what goes behind Read more" differently.
+/// drift into answering "what goes behind *more*" differently.
 String resolveReportTldr(AgentReportEntity? report) {
   if (report == null) return '';
   final explicit = report.tldr?.trim();
@@ -20,7 +20,7 @@ String resolveReportTldr(AgentReportEntity? report) {
   return report.content.trim();
 }
 
-/// What sits behind Read more, or null when there is nothing further to
+/// What sits behind *more*, or null when there is nothing further to
 /// read: no content, no separate TLDR, or a full text that merely repeats
 /// the TLDR — all three would make the disclosure reveal the same paragraph
 /// the reader has already read.
@@ -34,11 +34,11 @@ String? resolveReportAdditional(AgentReportEntity? report) {
   return content;
 }
 
-/// The summary of an agent card, always in full, with its Read more after the
+/// The summary of an agent card, always in full, with its *more* after the
 /// last word.
 ///
 /// Shared by every agent card, so the Markdown rendering, the reading measure
-/// and the disclosure stay one implementation. What Read more opens is the
+/// and the disclosure stay one implementation. What *more* opens is the
 /// host's [AgentReportDetail], below the card's suggestions: opening it moves
 /// neither the summary nor the decisions waiting under it.
 class TldrBody extends StatelessWidget {
@@ -57,7 +57,7 @@ class TldrBody extends StatelessWidget {
   /// read.
   final VoidCallback? onToggle;
 
-  /// Key on the Read more / Show less control. Required rather than
+  /// Key on the *more* / *less* control. Required rather than
   /// defaulted: a default would hand a fourth surface the task card's key
   /// and make its failures name the wrong screen.
   final Key disclosureKey;
@@ -158,8 +158,8 @@ bool endsInProse(String text) {
       );
 }
 
-/// Read more, or Show less once the report is open, set as the next words of
-/// the summary.
+/// *more*, or *less* once the report is open, set as the next words of
+/// the summary, in the theme's primary colour so it stands out from them.
 class _ReadMoreLink extends StatelessWidget {
   const new({required this.expanded, required this.onPressed, super.key});
 
@@ -169,7 +169,7 @@ class _ReadMoreLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final ai = tokens.colors.aiCard;
+    final interactive = tokens.colors.interactive;
     final label = expanded
         ? context.messages.aiCardShowLess
         : context.messages.aiCardReadMore;
@@ -188,7 +188,7 @@ class _ReadMoreLink extends StatelessWidget {
         builder: (context, highlighted) => Text(
           label,
           style: tokens.typography.styles.body.bodySmall.copyWith(
-            color: highlighted ? ai.titleText : ai.metaText,
+            color: highlighted ? interactive.hover : interactive.enabled,
             fontWeight: tokens.typography.weight.semiBold,
           ),
         ),
@@ -197,7 +197,7 @@ class _ReadMoreLink extends StatelessWidget {
   }
 }
 
-/// The band Read more opens at the foot of an agent card, under the
+/// The band *more* opens at the foot of an agent card, under the
 /// suggestions: the full report, then whatever else the host keeps behind the
 /// disclosure.
 class AgentReportDetail extends StatelessWidget {

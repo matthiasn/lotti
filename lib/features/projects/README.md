@@ -73,7 +73,7 @@ project agent is attached — a summary and health read that the agent maintains
 - **Reads verdict first.** The AI card carries the health verdict on its
   border and the agent's summary under it, with Listen; a blocked
   task is a chip with the task list's own blocked glyph that names it and
-  opens it, and the health reasoning and confidence wait behind Read more.
+  opens it, and the health reasoning and confidence wait behind *more*.
 - **Keeps agent output actionable.** When the agent wants to change the
   project itself (its status), **Needs your OK** comes first, as a before →
   after with **Apply** and **Keep as is**. Under it, **Up next** lists the

@@ -1627,7 +1627,7 @@ void main() {
 
     // No sections persisted — a report written before they existed — so the
     // composed flat text remains the fallback rendering.
-    await tester.tap(find.text('Read more'));
+    await tester.tap(find.text('more'));
     await tester.pumpAndSettle();
     expect(
       find.textContaining('The rolling window is still filling up.'),
@@ -2053,7 +2053,7 @@ void main() {
     expect(find.byType(NudgeBannerExposureTracker), findsNWidgets(3));
     expect(find.textContaining('Three walks'), findsOneWidget);
     expect(find.textContaining('Delayed historical report'), findsNothing);
-    expect(find.text('Read more'), findsOneWidget);
+    expect(find.text('more'), findsOneWidget);
     expect(find.textContaining('The current routine needs'), findsNothing);
     // ...but the action is already on screen, unexpanded, under the
     // heading that names it: the briefing leads with what comes next.
@@ -2082,7 +2082,7 @@ void main() {
     expect(reflection, findsNothing);
     final rulesCollapsed = find.byType(DesignSystemDivider).evaluate().length;
     expect(rulesCollapsed, greaterThanOrEqualTo(1));
-    await tester.tap(find.text('Read more'));
+    await tester.tap(find.text('more'));
     await tester.pumpAndSettle();
     // Nothing the coach wrote is dropped: the other actions carry on the
     // list, then what the user said, answered, under its own heading.
@@ -2140,12 +2140,12 @@ void main() {
     expect(find.text('Data coverage'), findsNothing);
     // ...and it closes again, easing shut rather than snapping.
     // The rules lengthen the open card, so bring the toggle into view.
-    await tester.ensureVisible(find.text('Show less'));
-    await tester.tap(find.text('Show less'));
+    await tester.ensureVisible(find.text('less'));
+    await tester.tap(find.text('less'));
     await tester.pumpAndSettle();
     expect(find.text('Where things stand'), findsNothing);
     expect(reflectionHeading, findsNothing);
-    expect(find.text('Read more'), findsOneWidget);
+    expect(find.text('more'), findsOneWidget);
     // The flat composed text is the fallback, not the rendering.
     expect(find.textContaining('The current routine needs'), findsNothing);
     expect(find.text('The stairs filed a complaint.'), findsOneWidget);
@@ -2247,7 +2247,7 @@ void main() {
     // doorway into a conversation the header already offers twice — a mic
     // for a check-in and a chat button — and it was the least discoverable
     // of the three, set in the middle of a paragraph.
-    final showMore = find.text('Read more');
+    final showMore = find.text('more');
     expect(showMore, findsOneWidget);
     expect(find.byKey(const ValueKey('goal-detail-ask-why')), findsNothing);
     expect(find.text('Ask why'), findsNothing);
@@ -5613,7 +5613,7 @@ void main() {
           "What's next.\n\nStretch before lunch.";
       expect(spoken(), collapsed);
 
-      await tester.tap(find.text('Read more'));
+      await tester.tap(find.text('more'));
       await tester.pump(const Duration(milliseconds: 500));
       expect(
         spoken(),
@@ -5622,7 +5622,7 @@ void main() {
         'Where things stand.\n\nTwo of three done.\n\n'
         'Data coverage.\n\nEvery day logged.',
       );
-      await tester.tap(find.text('Show less'));
+      await tester.tap(find.text('less'));
       await tester.pump(const Duration(milliseconds: 500));
       expect(spoken(), collapsed);
     });

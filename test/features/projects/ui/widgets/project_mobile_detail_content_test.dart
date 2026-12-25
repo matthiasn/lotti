@@ -1154,7 +1154,7 @@ void main() {
       expect(find.byType(AgentCardShell), findsOneWidget);
       expect(find.byType(TldrBody), findsOneWidget);
       expect(find.textContaining('Short project read.'), findsOneWidget);
-      expect(find.text('Read more'), findsOneWidget);
+      expect(find.text('more'), findsOneWidget);
     });
 
     testWidgets('forwards report controls to the unified agent card', (

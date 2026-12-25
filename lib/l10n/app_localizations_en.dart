@@ -1779,10 +1779,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiCardProposalKindUpdate => 'Update';
 
   @override
-  String get aiCardReadMore => 'Read more';
+  String get aiCardReadMore => 'more';
 
   @override
-  String get aiCardShowLess => 'Show less';
+  String get aiCardShowLess => 'less';
 
   @override
   String get aiCardStatusChangesHint =>

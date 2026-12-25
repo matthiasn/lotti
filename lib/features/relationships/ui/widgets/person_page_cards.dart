@@ -74,7 +74,7 @@ class PersonCardHeader extends StatelessWidget {
 }
 
 /// The person page's one disclosure: a quiet line led by its chevron, the
-/// way the briefing's *Read more* is drawn, so every "there is more here"
+/// way the briefing's *more* is drawn, so every "there is more here"
 /// on the page looks and reads the same (design panel 2026-10-15). Quiet,
 /// not teal: opening a fold is not an action on the person.
 Widget personDisclosure(

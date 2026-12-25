@@ -629,7 +629,7 @@ void main() {
       expect(find.text('Telemetry is stable.'), findsNothing);
       expect(find.textContaining('91%'), findsNothing);
 
-      await tester.tap(find.text('Read more'));
+      await tester.tap(find.text('more'));
       await tester.pump();
 
       expect(find.text('Telemetry is stable.'), findsOneWidget);
@@ -651,7 +651,7 @@ void main() {
       );
 
       expect(find.textContaining('Telemetry is stable.'), findsOneWidget);
-      await tester.tap(find.text('Read more'));
+      await tester.tap(find.text('more'));
       await tester.pump();
       expect(find.textContaining('Telemetry is stable.'), findsOneWidget);
       expect(find.text('Project health · 50% confidence'), findsOneWidget);
@@ -670,7 +670,7 @@ void main() {
       );
 
       expect(find.textContaining('Launch is on track.'), findsOneWidget);
-      expect(find.text('Read more'), findsNothing);
+      expect(find.text('more'), findsNothing);
       expect(find.byIcon(LottiIcons.warning), findsNothing);
     });
 

@@ -16,7 +16,7 @@ class _GoalReportSummary extends StatelessWidget {
   final String fallback;
   final bool fallbackMuted;
 
-  /// Whether Read more is open. Held by the read card, whose read-aloud
+  /// Whether *more* is open. Held by the read card, whose read-aloud
   /// control speaks what the card shows ([goalReportSpokenText]).
   final bool expanded;
   final VoidCallback onToggle;
@@ -59,7 +59,7 @@ class _GoalReportSummary extends StatelessWidget {
             expanded: expanded,
             onToggle: goalReportExpandable(report) ? onToggle : null,
           ),
-        // The first action sits with the summary, not behind Read more: the
+        // The first action sits with the summary, not behind *more*: the
         // one part of a standing report that asks something of you is not
         // gated behind the part that only informs.
         if (actions != null) ...[
@@ -91,7 +91,7 @@ TextStyle _goalReportHeading(DsTokens tokens) => tokens
     .subtitle2
     .copyWith(color: tokens.colors.text.highEmphasis);
 
-/// What Read more opens on a goal: the other actions, what the agent made of
+/// What *more* opens on a goal: the other actions, what the agent made of
 /// the user's check-ins, and the sections behind the numbers.
 class _GoalReportDetail extends StatelessWidget {
   const new({required this.report});
