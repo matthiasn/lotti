@@ -154,7 +154,14 @@ class EntryDiff {
 ///   single [EntryField.other] entry, so a change can never be hidden.
 /// * Soft-delete-vs-edit collisions are classified via [ConflictShape]
 ///   rather than as a confusing diff against a tombstone.
-EntryDiff computeEntryDiff(JournalEntity local, JournalEntity remote) {
+///
+/// The word diff costs the product of both texts' lengths; the conflicts list,
+/// which only needs to know *that* a text differs, turns [wordDiffs] off.
+EntryDiff computeEntryDiff(
+  JournalEntity local,
+  JournalEntity remote, {
+  bool wordDiffs = true,
+}) {
   // A purge's tombstone is a JournalEntry whatever the entry was (ADR 0095).
   // Against an edit it is still a deletion, and the user keeps the edit or
   // confirms the deletion; it has no fields to compare.
@@ -188,7 +195,7 @@ EntryDiff computeEntryDiff(JournalEntity local, JournalEntity remote) {
       if (_present(l) || _present(r)) identical++;
       continue;
     }
-    fields.add(_buildFieldDiff(spec, l, r));
+    fields.add(_buildFieldDiff(spec, l, r, wordDiffs: wordDiffs));
   }
 
   if (_hasOtherDifferences(local, remote)) {
@@ -219,13 +226,18 @@ ConflictShape _shapeOf(
   return fields.isEmpty ? ConflictShape.identical : ConflictShape.edited;
 }
 
-FieldDiff _buildFieldDiff(_FieldSpec spec, String? l, String? r) {
+FieldDiff _buildFieldDiff(
+  _FieldSpec spec,
+  String? l,
+  String? r, {
+  required bool wordDiffs,
+}) {
   final kind = !_present(l)
       ? FieldDiffKind.onlyRemote
       : !_present(r)
       ? FieldDiffKind.onlyLocal
       : FieldDiffKind.changed;
-  final wordDiff = spec.isText && kind == FieldDiffKind.changed
+  final wordDiff = wordDiffs && spec.isText && kind == FieldDiffKind.changed
       ? computeTitleDiff(l!, r!)
       : null;
   return FieldDiff(

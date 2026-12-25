@@ -1,11 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/sync/ui/pages/conflicts/conflicts_page.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_list_item.dart';
 import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/services/vector_clock_service.dart';
 import 'package:lotti/widgets/app_bar/settings_header_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -13,10 +19,43 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../../mocks/mocks.dart';
 import '../../../../../test_data/test_data.dart';
 import '../../../../../widget_test_utils.dart';
+import '../../widgets/conflicts/conflict_test_entities.dart';
 
 // ---------------------------------------------------------------------------
 // Shared helpers
 // ---------------------------------------------------------------------------
+
+late MockUpdateNotifications _notifications;
+late StreamController<Set<String>> _changedIds;
+
+/// Registers [db] and the services the page reads beside it.
+void _registerServices(MockJournalDb db) {
+  _notifications = MockUpdateNotifications();
+  _changedIds = StreamController<Set<String>>.broadcast();
+  addTearDown(_changedIds.close);
+  when(
+    () => _notifications.updateStream,
+  ).thenAnswer((_) => _changedIds.stream);
+  final clocks = MockVectorClockService();
+  when(clocks.getHost).thenAnswer((_) async => 'own');
+  final settings = MockSettingsDb();
+  when(() => settings.itemByKey(any())).thenAnswer((_) async => null);
+  when(
+    () => db.journalEntityMapForIdsIncludingDeleted(any()),
+  ).thenAnswer((_) async => {});
+  when(
+    () => db.watchConfigFlag(any()),
+  ).thenAnswer((_) => Stream.value(false));
+  getIt
+    ..registerSingleton<UserActivityService>(UserActivityService())
+    ..registerSingleton<UpdateNotifications>(_notifications)
+    ..registerSingleton<VectorClockService>(clocks)
+    ..registerSingleton<SettingsDb>(settings)
+    ..registerSingleton<JournalDb>(db);
+}
+
+/// The name of [unresolvedConflict]'s entry: the first line of its text.
+final String _entryName = testTextEntry.entryText!.plainText.split('\n').first;
 
 /// Pumps a [ConflictsPage] with the given mock DB already registered in GetIt.
 Future<void> _pumpConflictsPage(WidgetTester tester) async {
@@ -39,9 +78,7 @@ void main() {
 
     setUp(() {
       mockDb = MockJournalDb();
-      getIt
-        ..registerSingleton<UserActivityService>(UserActivityService())
-        ..registerSingleton<JournalDb>(mockDb);
+      _registerServices(mockDb);
     });
 
     tearDown(getIt.reset);
@@ -257,10 +294,8 @@ void main() {
         await _pumpConflictsPage(tester);
         await tester.pumpAndSettle();
 
-        // The unresolved conflict has id == 'id' (from test data).
-        expect(find.text('id'), findsOneWidget);
-
-        final listItemFinder = find.text('id');
+        final listItemFinder = find.text(_entryName);
+        expect(listItemFinder, findsOneWidget);
         await tester.ensureVisible(listItemFinder);
         await tester.tap(listItemFinder);
         await tester.pumpAndSettle();
@@ -273,29 +308,100 @@ void main() {
     );
   });
 
-  group('conflictDetailPath', () {
-    test('names the version a row holds, so the page opens that one', () {
-      expect(
-        conflictDetailPath(
-          unresolvedConflict.copyWith(versionKey: 'hA:1,hB:2'),
-        ),
-        '/settings/advanced/conflicts/id?version=hA%3A1%2ChB%3A2',
+  group('entries, not versions', () {
+    const own = VectorClock({'own': 2, 'b': 1, 'c': 1});
+    final stored = entryOf(text: 'Recycler', starred: true, vectorClock: own);
+    final fromB = entryOf(
+      text: 'Recycler',
+      vectorClock: const VectorClock({'own': 1, 'b': 2, 'c': 1}),
+    );
+    final fromC = entryOf(
+      text: 'Recycler',
+      starred: false,
+      vectorClock: const VectorClock({'own': 1, 'b': 1, 'c': 2}),
+    );
+    late MockJournalDb db;
+    late Map<String, JournalEntity> rows;
+
+    setUp(() {
+      db = MockJournalDb();
+      _registerServices(db);
+      rows = {'e1': stored};
+      when(
+        () => db.journalEntityMapForIdsIncludingDeleted(any()),
+      ).thenAnswer((_) async => rows);
+      when(
+        () => db.watchConflicts(ConflictStatus.unresolved),
+      ).thenAnswer(
+        (_) => Stream.value([conflictOf(fromB), conflictOf(fromC)]),
       );
-      expect(
-        Uri.parse(
-          conflictDetailPath(
-            unresolvedConflict.copyWith(versionKey: 'hA:1,hB:2'),
-          ),
-        ).queryParameters['version'],
-        'hA:1,hB:2',
-      );
+      when(
+        () => db.watchConflicts(ConflictStatus.resolved),
+      ).thenAnswer((_) => Stream.value([]));
     });
 
-    test('a row from before versions were keyed links to the entry alone', () {
-      expect(
-        conflictDetailPath(unresolvedConflict),
-        '/settings/advanced/conflicts/id',
-      );
+    tearDown(getIt.reset);
+
+    testWidgets('three versions of one entry are one row, counted once', (
+      tester,
+    ) async {
+      String? path;
+      beamToNamedOverride = (to) => path = to;
+      addTearDown(() => beamToNamedOverride = null);
+      await _pumpConflictsPage(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ConflictListItem), findsOneWidget);
+      expect(find.text('Unresolved · 1 item'), findsOneWidget);
+      expect(find.text('Starred: Yes'), findsOneWidget);
+      expect(find.text('Starred: Not set'), findsOneWidget);
+      expect(find.text('Starred: No'), findsOneWidget);
+      // Resolved conflicts are looked up too: their entry may have become
+      // private since.
+      verify(
+        () => db.journalEntityMapForIdsIncludingDeleted({'e1'}),
+      ).called(1);
+
+      // No version in the link: the page starts with the oldest open one.
+      await tester.tap(find.text('Recycler'));
+      expect(path, '/settings/advanced/conflicts/e1');
+    });
+
+    testWidgets('an edit of a listed entry shows, one of another does not', (
+      tester,
+    ) async {
+      await _pumpConflictsPage(tester);
+      await tester.pumpAndSettle();
+
+      rows = {
+        'e1': entryOf(text: 'Renamed', starred: true, vectorClock: own),
+      };
+      _changedIds.add({'other'});
+      await tester.pumpAndSettle();
+      expect(find.text('Recycler'), findsOneWidget);
+
+      _changedIds.add({'e1'});
+      await tester.pumpAndSettle();
+      expect(find.text('Renamed'), findsOneWidget);
+    });
+
+    testWidgets('a private entry shows its name only with the flag on', (
+      tester,
+    ) async {
+      final flag = StreamController<bool>.broadcast();
+      addTearDown(flag.close);
+      when(() => db.watchConfigFlag(any())).thenAnswer((_) => flag.stream);
+      rows = {'e1': entryOf(text: 'Recycler', private: true, vectorClock: own)};
+      await _pumpConflictsPage(tester);
+      // Before the flag is known, too, nothing of the entry shows.
+      await tester.pumpAndSettle();
+      expect(find.text('Private entry'), findsOneWidget);
+      expect(find.text('Recycler'), findsNothing);
+
+      flag.add(true);
+      await tester.pumpAndSettle();
+      expect(find.text('Recycler'), findsOneWidget);
+      expect(find.text('Private entry'), findsNothing);
     });
   });
 
@@ -303,9 +409,7 @@ void main() {
     final mockJournalDb = MockJournalDb();
 
     setUp(() {
-      getIt
-        ..registerSingleton<UserActivityService>(UserActivityService())
-        ..registerSingleton<JournalDb>(mockJournalDb);
+      _registerServices(mockJournalDb);
       when(
         () => mockJournalDb.watchConflicts(ConflictStatus.resolved),
       ).thenAnswer(
@@ -347,18 +451,21 @@ void main() {
       expect(find.byKey(const ValueKey('syncFilter-resolved')), findsOneWidget);
 
       expect(find.text('Unresolved · 1 item'), findsOneWidget);
-      expect(find.text('Text'), findsOneWidget);
-      expect(find.text('id'), findsOneWidget);
-      // Legacy "Entity:" / "ID:" prefixes are gone.
-      expect(find.textContaining('Entity:'), findsNothing);
-      expect(find.textContaining('ID:'), findsNothing);
+      expect(find.text(_entryName), findsOneWidget);
+      expect(
+        find.text('Every version is kept until you decide.'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byKey(const ValueKey('syncFilter-resolved')));
       await tester.pumpAndSettle();
 
       expect(find.text('Resolved · 1 item'), findsOneWidget);
-      expect(find.text('Text'), findsOneWidget);
-      expect(find.text('id'), findsOneWidget);
+      expect(find.text(_entryName), findsOneWidget);
+      expect(
+        find.text('Every version is kept until you decide.'),
+        findsNothing,
+      );
     });
 
     testWidgets('segmented filters stay pinned while scrolling', (

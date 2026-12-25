@@ -7596,12 +7596,6 @@ abstract class AppLocalizations {
   /// **'Enable this to automatically resend failed attachment uploads when the connection is restored.'**
   String get configFlagResendAttachmentsDescription;
 
-  /// No description provided for @conflictApplyButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply'**
-  String get conflictApplyButton;
-
   /// No description provided for @conflictApplyFailedTitle.
   ///
   /// In en, this message translates to:
@@ -7631,18 +7625,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 min ago} other{{count} min ago}}'**
   String conflictBannerAgoMinutes(int count);
-
-  /// Conflict summary banner first line.
-  ///
-  /// In en, this message translates to:
-  /// **'{entity} · diverged {ago}'**
-  String conflictBannerDivergedAgo(String entity, String ago);
-
-  /// Conflict summary banner subline listing differing fields, e.g. 'Title · word count differ'.
-  ///
-  /// In en, this message translates to:
-  /// **'Differs in: {fields}'**
-  String conflictBannerFieldsDifferList(String fields);
 
   /// No description provided for @conflictCombineApply.
   ///
@@ -7692,6 +7674,30 @@ abstract class AppLocalizations {
   /// **'Conflict not found'**
   String get conflictDetailNotFoundTitle;
 
+  /// A device in a sync conflict that cannot be named
+  ///
+  /// In en, this message translates to:
+  /// **'Another device'**
+  String get conflictDeviceOther;
+
+  /// This device in a sync conflict, when it is a Linux or Windows computer
+  ///
+  /// In en, this message translates to:
+  /// **'This computer'**
+  String get conflictDeviceThisComputer;
+
+  /// This device in a sync conflict, when it is a Mac
+  ///
+  /// In en, this message translates to:
+  /// **'This Mac'**
+  String get conflictDeviceThisMac;
+
+  /// This device in a sync conflict, when it is a phone
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get conflictDeviceThisPhone;
+
   /// No description provided for @conflictDiffRecommended.
   ///
   /// In en, this message translates to:
@@ -7721,6 +7727,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Category'**
   String get conflictFieldCategory;
+
+  /// The text of a task, as a part that differs in a sync conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get conflictFieldDescription;
 
   /// Conflict screen: label of a task's due date when the two versions differ in it.
   ///
@@ -7800,12 +7812,6 @@ abstract class AppLocalizations {
   /// **'Title'**
   String get conflictFieldTitle;
 
-  /// No description provided for @conflictFieldWordCount.
-  ///
-  /// In en, this message translates to:
-  /// **'word count'**
-  String get conflictFieldWordCount;
-
   /// No description provided for @conflictFlagFollowUp.
   ///
   /// In en, this message translates to:
@@ -7824,76 +7830,59 @@ abstract class AppLocalizations {
   /// **'None'**
   String get conflictFlagNone;
 
-  /// No description provided for @conflictFooterHelperLocalSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'Will keep your local edit and discard the synced version.'**
-  String get conflictFooterHelperLocalSelected;
-
-  /// No description provided for @conflictFooterHelperPickASide.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a side to apply.'**
-  String get conflictFooterHelperPickASide;
-
-  /// No description provided for @conflictFooterHelperRemoteSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'Will accept the synced version and discard your local edit.'**
-  String get conflictFooterHelperRemoteSelected;
-
-  /// No description provided for @conflictHeaderPillEntries.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 entry} other{{count} entries}}'**
-  String conflictHeaderPillEntries(int count);
-
-  /// No description provided for @conflictHeaderPillFieldsDiffer.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 field differs} other{{count} fields differ}}'**
-  String conflictHeaderPillFieldsDiffer(int count);
-
   /// No description provided for @conflictKeepEdited.
   ///
   /// In en, this message translates to:
   /// **'Keep the edited version'**
   String get conflictKeepEdited;
 
-  /// Screen-reader label for a row in the conflicts list. Reads status, timestamp, entity type, and the full conflict id.
+  /// Under the name of a resolved sync conflict: when it arose
   ///
   /// In en, this message translates to:
-  /// **'{status}, {timestamp}, {entityType}, conflict {id}'**
-  String conflictListItemSemanticsLabel(
-    String status,
-    String timestamp,
-    String entityType,
-    String id,
-  );
+  /// **'Conflict from {time}'**
+  String conflictListConflictFrom(String time);
 
-  /// Tooltip on the truncated conflict id in the list row, revealing the full id.
+  /// Under a sync conflict whose values are not shown: the parts that differ
   ///
   /// In en, this message translates to:
-  /// **'Conflict ID: {id}'**
-  String conflictListItemTooltipFullId(String id);
+  /// **'{count, plural, =1{{fields} differs} other{{fields} differ}}'**
+  String conflictListFieldsDiffer(int count, String fields);
 
-  /// No description provided for @conflictMetaLocalEdit.
+  /// Under the values of a sync conflict: the other parts that differ
   ///
   /// In en, this message translates to:
-  /// **'local edit'**
-  String get conflictMetaLocalEdit;
+  /// **'{count, plural, =1{{fields} differs too} other{{fields} differ too}}'**
+  String conflictListFieldsDifferToo(int count, String fields);
 
-  /// No description provided for @conflictMetaVecPrefix.
+  /// Joins the last part that differs to the others, which are separated by commas
   ///
   /// In en, this message translates to:
-  /// **'vec'**
-  String get conflictMetaVecPrefix;
+  /// **'{fields} and {last}'**
+  String conflictListFieldsJoin(String fields, String last);
 
-  /// No description provided for @conflictMetaViaSync.
+  /// Below the list of open sync conflicts
   ///
   /// In en, this message translates to:
-  /// **'via sync'**
-  String get conflictMetaViaSync;
+  /// **'Every version is kept until you decide.'**
+  String get conflictListKept;
+
+  /// In place of the name of a private entry in the sync conflicts list, while private entries are hidden
+  ///
+  /// In en, this message translates to:
+  /// **'Private entry'**
+  String get conflictListPrivateEntry;
+
+  /// In a sync conflict, what a device says that does not have the passage another one added
+  ///
+  /// In en, this message translates to:
+  /// **'Without this text'**
+  String get conflictListTextMissing;
+
+  /// Under a sync conflict whose versions do not differ
+  ///
+  /// In en, this message translates to:
+  /// **'All versions say the same'**
+  String get conflictListVersionsAgree;
 
   /// No description provided for @conflictNotificationBody.
   ///
@@ -7907,18 +7896,6 @@ abstract class AppLocalizations {
   /// **'Sync needs your review'**
   String get conflictNotificationTitle;
 
-  /// No description provided for @conflictPageLeadDesktop.
-  ///
-  /// In en, this message translates to:
-  /// **'Differences highlighted inline. Click a side to use that version, or open Edit & merge to combine them.'**
-  String get conflictPageLeadDesktop;
-
-  /// No description provided for @conflictPageLeadMobile.
-  ///
-  /// In en, this message translates to:
-  /// **'Differences highlighted inline. Tap a side to use that version.'**
-  String get conflictPageLeadMobile;
-
   /// No description provided for @conflictPageTitle.
   ///
   /// In en, this message translates to:
@@ -7930,12 +7907,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Combine…'**
   String get conflictPickerCombine;
-
-  /// No description provided for @conflictPickerEditMerge.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit & merge…'**
-  String get conflictPickerEditMerge;
 
   /// No description provided for @conflictPickerUseFromSync.
   ///
@@ -8009,11 +7980,17 @@ abstract class AppLocalizations {
   /// **'Yes'**
   String get conflictValueYes;
 
-  /// Word count shown on the conflict detail meta row.
+  /// In a sync conflict: this device deleted the entry
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{{count} word} other{{count} words}}'**
-  String conflictWordCount(int count);
+  /// **'Deleted'**
+  String get conflictVersionDeleted;
+
+  /// In a sync conflict: this device edited the entry
+  ///
+  /// In en, this message translates to:
+  /// **'Edited'**
+  String get conflictVersionEdited;
 
   /// No description provided for @contactChannelLabelLabel.
   ///
@@ -11957,6 +11934,18 @@ abstract class AppLocalizations {
   /// **'To Do'**
   String get entryTypeLabelChecklistItem;
 
+  /// No description provided for @entryTypeLabelDayPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Day plan'**
+  String get entryTypeLabelDayPlan;
+
+  /// No description provided for @entryTypeLabelDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get entryTypeLabelDocument;
+
   /// No description provided for @entryTypeLabelHabitCompletionEntry.
   ///
   /// In en, this message translates to:
@@ -11992,6 +11981,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Measured'**
   String get entryTypeLabelMeasurementEntry;
+
+  /// No description provided for @entryTypeLabelPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get entryTypeLabelPerson;
+
+  /// No description provided for @entryTypeLabelPullRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull request'**
+  String get entryTypeLabelPullRequest;
 
   /// No description provided for @entryTypeLabelQuantitativeEntry.
   ///

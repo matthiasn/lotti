@@ -4561,9 +4561,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Povolte toto nastavení pro automatické opětovné odeslání neúspěšného nahrávání příloh po obnovení připojení.';
 
   @override
-  String get conflictApplyButton => 'Použít';
-
-  @override
   String get conflictApplyFailedTitle => 'Konflikt se nepodařilo vyřešit';
 
   @override
@@ -4604,16 +4601,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String conflictBannerDivergedAgo(String entity, String ago) {
-    return '$entity · odchýleno $ago';
-  }
-
-  @override
-  String conflictBannerFieldsDifferList(String fields) {
-    return 'Liší se: $fields';
-  }
-
-  @override
   String get conflictCombineApply => 'Použít sloučené';
 
   @override
@@ -4639,6 +4626,18 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictDetailNotFoundTitle => 'Konflikt nenalezen';
 
   @override
+  String get conflictDeviceOther => 'Jiné zařízení';
+
+  @override
+  String get conflictDeviceThisComputer => 'Tento počítač';
+
+  @override
+  String get conflictDeviceThisMac => 'Tento Mac';
+
+  @override
+  String get conflictDeviceThisPhone => 'Tento telefon';
+
+  @override
   String get conflictDiffRecommended => 'Doporučeno';
 
   @override
@@ -4662,6 +4661,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get conflictFieldCategory => 'kategorie';
+
+  @override
+  String get conflictFieldDescription => 'Popis';
 
   @override
   String get conflictFieldDueDate => 'datum splnění';
@@ -4704,9 +4706,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictFieldTitle => 'Titulek';
 
   @override
-  String get conflictFieldWordCount => 'počet slov';
-
-  @override
   String get conflictFlagFollowUp => 'Vyžaduje pozornost';
 
   @override
@@ -4716,66 +4715,52 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictFlagNone => 'Žádné';
 
   @override
-  String get conflictFooterHelperLocalSelected =>
-      'Zachová tvou místní úpravu a zahodí synchronizovanou verzi.';
-
-  @override
-  String get conflictFooterHelperPickASide => 'Vyber stranu pro použití.';
-
-  @override
-  String get conflictFooterHelperRemoteSelected =>
-      'Přijme synchronizovanou verzi a zahodí tvou místní úpravu.';
-
-  @override
-  String conflictHeaderPillEntries(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count záznamů',
-      few: '$count záznamy',
-      one: '1 záznam',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String conflictHeaderPillFieldsDiffer(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count polí se liší',
-      few: '$count pole se liší',
-      one: '1 pole se liší',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get conflictKeepEdited => 'Zachovat upravenou verzi';
 
   @override
-  String conflictListItemSemanticsLabel(
-    String status,
-    String timestamp,
-    String entityType,
-    String id,
-  ) {
-    return '$status, $timestamp, $entityType, konflikt $id';
+  String conflictListConflictFrom(String time) {
+    return 'Konflikt z $time';
   }
 
   @override
-  String conflictListItemTooltipFullId(String id) {
-    return 'ID konfliktu: $id';
+  String conflictListFieldsDiffer(int count, String fields) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Liší se: $fields',
+      one: 'Liší se: $fields',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get conflictMetaLocalEdit => 'místní úprava';
+  String conflictListFieldsDifferToo(int count, String fields) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Liší se také: $fields',
+      one: 'Liší se také: $fields',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get conflictMetaVecPrefix => 'vec';
+  String conflictListFieldsJoin(String fields, String last) {
+    return '$fields a $last';
+  }
 
   @override
-  String get conflictMetaViaSync => 'přes synchronizaci';
+  String get conflictListKept =>
+      'Všechny verze zůstanou zachované, dokud se nerozhodneš.';
+
+  @override
+  String get conflictListPrivateEntry => 'Soukromá položka';
+
+  @override
+  String get conflictListTextMissing => 'Bez tohoto textu';
+
+  @override
+  String get conflictListVersionsAgree => 'Všechny verze se shodují';
 
   @override
   String conflictNotificationBody(int count) {
@@ -4794,21 +4779,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Synchronizace vyžaduje tvou pozornost';
 
   @override
-  String get conflictPageLeadDesktop =>
-      'Rozdíly jsou zvýrazněny v textu. Klikni na stranu, kterou chceš použít, nebo otevři Upravit a sloučit pro kombinaci.';
-
-  @override
-  String get conflictPageLeadMobile =>
-      'Rozdíly jsou zvýrazněny v textu. Klepni na stranu, kterou chceš použít.';
-
-  @override
   String get conflictPageTitle => 'Konflikt synchronizace';
 
   @override
   String get conflictPickerCombine => 'Sloučit…';
-
-  @override
-  String get conflictPickerEditMerge => 'Upravit a sloučit…';
 
   @override
   String get conflictPickerUseFromSync => 'Použít ze synchronizace';
@@ -4848,16 +4822,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictValueYes => 'Ano';
 
   @override
-  String conflictWordCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count slov',
-      few: '$count slova',
-      one: '$count slovo',
-    );
-    return '$_temp0';
-  }
+  String get conflictVersionDeleted => 'Smazáno';
+
+  @override
+  String get conflictVersionEdited => 'Upraveno';
 
   @override
   String get contactChannelLabelLabel => 'Popisek (volitelný)';
@@ -7236,6 +7204,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get entryTypeLabelChecklistItem => 'Úkol';
 
   @override
+  String get entryTypeLabelDayPlan => 'Denní plán';
+
+  @override
+  String get entryTypeLabelDocument => 'Dokument';
+
+  @override
   String get entryTypeLabelHabitCompletionEntry => 'Návyk';
 
   @override
@@ -7252,6 +7226,12 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get entryTypeLabelMeasurementEntry => 'Naměřeno';
+
+  @override
+  String get entryTypeLabelPerson => 'Osoba';
+
+  @override
+  String get entryTypeLabelPullRequest => 'Pull request';
 
   @override
   String get entryTypeLabelQuantitativeEntry => 'Zdraví';

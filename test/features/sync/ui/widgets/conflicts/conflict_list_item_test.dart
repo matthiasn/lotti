@@ -1,257 +1,541 @@
-import 'dart:convert';
-
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/sync/sync_node_profile.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/database.dart';
-import 'package:lotti/features/design_system/components/badges/design_system_badge.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/sync/state/synced_audio_inference_providers.dart';
+import 'package:lotti/features/sync/ui/view_models/conflict_group.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_list_item.dart';
-import 'package:lotti/l10n/app_localizations_en.dart';
+import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/utils/platform.dart' as platform;
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
-import '../../../../../test_utils/material_ui_finders.dart';
+import '../../../../../mocks/mocks.dart';
+import '../../../../../test_data/test_data.dart';
 import '../../../../../widget_test_utils.dart';
+import 'conflict_test_entities.dart';
 
-const _wideSurface = Size(800, 600);
-const _compactSurface = Size(400, 800);
+const _wide = Size(900, 1200);
+const _compact = Size(390, 1200);
+
+const _own = VectorClock({'own': 14, 'mac': 13, 'console': 13});
+const _mac = VectorClock({'own': 13, 'mac': 14, 'console': 13});
+const _console = VectorClock({'own': 13, 'mac': 13, 'console': 14});
+
+SyncNodeProfile _node(String host, String name, String platform) =>
+    SyncNodeProfile(
+      hostId: host,
+      displayName: name,
+      platform: platform,
+      capabilities: const [],
+      updatedAt: DateTime(2024, 3, 15),
+    );
+
+ConflictGroup _group(
+  JournalEntity stored,
+  List<JournalEntity> versions, {
+  ConflictStatus status = ConflictStatus.unresolved,
+}) => groupConflicts(
+  [for (final v in versions) conflictOf(v, status: status)],
+  stored: {stored.meta.id: stored},
+  ownHost: 'own',
+).first;
+
+JournalEntity _at(JournalEntity entity, DateTime updatedAt) =>
+    entity.copyWith(meta: entity.meta.copyWith(updatedAt: updatedAt));
 
 Future<void> _pump(
-  WidgetTester tester, {
-  required Conflict conflict,
-  required Size surface,
+  WidgetTester tester,
+  ConflictGroup group, {
+  Size surface = _compact,
   VoidCallback? onTap,
+  bool showPrivate = false,
+  double textScale = 1,
+  Locale? locale,
 }) async {
-  await tester.binding.setSurfaceSize(surface);
-  addTearDown(() => tester.binding.setSurfaceSize(null));
+  tester.view
+    ..physicalSize = surface
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final cache = MockEntitiesCacheService();
+  when(() => cache.getCategoryById(any())).thenReturn(null);
+  when(
+    () => cache.getCategoryById(categoryMindfulness.id),
+  ).thenReturn(categoryMindfulness);
   await tester.pumpWidget(
-    makeTestableWidgetNoScroll(
-      Align(
-        alignment: Alignment.topLeft,
-        child: SizedBox(
-          width: surface.width,
-          child: ConflictListItem(conflict: conflict, onTap: onTap),
-        ),
+    makeTestableWidget(
+      ConflictListItem(group: group, onTap: onTap),
+      locale: locale,
+      mediaQueryData: MediaQueryData(
+        size: surface,
+        textScaler: TextScaler.linear(textScale),
       ),
+      overrides: [
+        entitiesCacheServiceProvider.overrideWithValue(cache),
+        configFlagProvider.overrideWith(
+          (ref, flag) => Stream.value(showPrivate),
+        ),
+        knownSyncNodesProvider.overrideWith(
+          (ref) => Stream.value([
+            _node('mac', 'Mission Control Mac', 'macos'),
+            _node('console', 'Orbital Habitat Console', 'linux'),
+          ]),
+        ),
+      ],
     ),
   );
   await tester.pump();
-}
-
-Conflict _buildConflict({
-  required ConflictStatus status,
-  String id = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-  JournalEntity? entity,
-}) {
-  final createdAt = DateTime(2024, 3, 15, 12, 30, 45);
-  final meta = Metadata(
-    id: id,
-    createdAt: createdAt,
-    updatedAt: createdAt,
-    dateFrom: createdAt,
-    dateTo: createdAt.add(const Duration(minutes: 5)),
-    vectorClock: const VectorClock(<String, int>{'device': 2, 'server': 7}),
-  );
-  final resolvedEntity =
-      entity ??
-      JournalEntry(
-        meta: meta,
-        entryText: const EntryText(plainText: 'Sample entry'),
-      );
-  return Conflict(
-    id: id,
-    versionKey: '',
-    createdAt: createdAt,
-    updatedAt: createdAt,
-    serialized: jsonEncode(resolvedEntity.toJson()),
-    schemaVersion: 1,
-    status: status.index,
-  );
+  await tester.pump();
 }
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-  final l10n = AppLocalizationsEn();
+  setUp(() {
+    final isMobile = platform.isMobile;
+    platform.isMobile = true;
+    addTearDown(() => platform.isMobile = isMobile);
+  });
 
-  group('ConflictListItem (wide layout)', () {
-    testWidgets('renders status, entity type, timestamp, and short id', (
+  final onHoldUrgent = taskOf(
+    title: 'Inspect the habitat',
+    text: 'a',
+    status: TaskStatus.onHold(
+      id: 'h',
+      createdAt: DateTime(2024, 3, 15),
+      utcOffset: 0,
+      reason: '',
+    ),
+    priority: TaskPriority.p0Urgent,
+    vectorClock: _own,
+  );
+  final inProgressHigh = taskOf(
+    title: 'Launch the habitat',
+    text: 'b',
+    status: TaskStatus.inProgress(
+      id: 'p',
+      createdAt: DateTime(2024, 3, 15),
+      utcOffset: 0,
+    ),
+    priority: TaskPriority.p1High,
+    vectorClock: _mac,
+  );
+
+  group('phone', () {
+    testWidgets('names the entry and shows what each device says', (
       tester,
     ) async {
-      final conflict = _buildConflict(status: ConflictStatus.unresolved);
-      await _pump(tester, conflict: conflict, surface: _wideSurface);
+      await _pump(tester, _group(onHoldUrgent, [inProgressHigh]));
 
-      // Status badge label.
-      expect(find.text('Unresolved'), findsOneWidget);
-      // Entity-type badge label (localized via en).
-      expect(find.text(l10n.entryTypeLabelJournalEntry), findsOneWidget);
-      // Mono short id (8-char prefix of UUID).
-      expect(find.text('a1b2c3d4'), findsOneWidget);
-      // No "Entity:" or "ID:" prefixes from the legacy design.
-      expect(find.textContaining('Entity:'), findsNothing);
-      expect(find.textContaining('ID:'), findsNothing);
+      expect(find.text('Inspect the habitat'), findsOneWidget);
+      expect(find.text('On Hold, urgent'), findsOneWidget);
+      expect(find.text('In progress, high'), findsOneWidget);
+      expect(find.text('Title and description differ too'), findsOneWidget);
+      // Each value stands on the line of the device that says it.
+      expect(
+        tester.getTopLeft(find.text('This phone')).dy,
+        closeTo(tester.getTopLeft(find.text('On Hold, urgent')).dy, 4),
+      );
+      expect(
+        tester.getTopLeft(find.text('Mission Control Mac')).dy,
+        closeTo(tester.getTopLeft(find.text('In progress, high')).dy, 4),
+      );
+      expect(find.byIcon(LottiIcons.laptop), findsOneWidget);
     });
 
-    testWidgets('hides the vector clock from the row', (tester) async {
-      final conflict = _buildConflict(status: ConflictStatus.unresolved);
-      await _pump(tester, conflict: conflict, surface: _wideSurface);
-
-      // Old design surfaced VectorClock.toString() like "{device: 2, server: 7}".
-      expect(find.textContaining('device:'), findsNothing);
-      expect(find.textContaining('server:'), findsNothing);
-    });
-
-    testWidgets('mono id has a tooltip revealing the full id', (tester) async {
-      final conflict = _buildConflict(status: ConflictStatus.unresolved);
-      await _pump(tester, conflict: conflict, surface: _wideSurface);
-
-      final tooltipMessage = l10n.conflictListItemTooltipFullId(conflict.id);
-      expect(findMaterialTooltip(tooltipMessage), findsOneWidget);
-    });
-
-    testWidgets('semantics label includes status, entity, and full id', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      final conflict = _buildConflict(status: ConflictStatus.unresolved);
-      await _pump(tester, conflict: conflict, surface: _wideSurface);
-
-      final node = tester.getSemantics(find.byType(ConflictListItem));
-      final label = node.getSemanticsData().label;
-      expect(label, contains('Unresolved'));
-      expect(label, contains(l10n.entryTypeLabelJournalEntry));
-      expect(label, contains(conflict.id));
-      handle.dispose();
-    });
-
-    testWidgets('tap fires the onTap callback', (tester) async {
-      var taps = 0;
-      final conflict = _buildConflict(status: ConflictStatus.unresolved);
+    testWidgets('three versions are three devices of one row', (tester) async {
+      JournalEntity recycler(TaskPriority priority, VectorClock clock) =>
+          taskOf(priority: priority, vectorClock: clock);
       await _pump(
         tester,
-        conflict: conflict,
-        surface: _wideSurface,
-        onTap: () => taps++,
+        _group(recycler(TaskPriority.p0Urgent, _own), [
+          recycler(TaskPriority.p1High, _mac),
+          recycler(TaskPriority.p3Low, _console),
+        ]),
       );
 
-      await tester.tap(find.byType(ConflictListItem));
-      await tester.pump();
+      expect(find.text('Baseline task'), findsOneWidget);
+      for (final text in [
+        'This phone',
+        'Urgent',
+        'Mission Control Mac',
+        'High',
+        'Orbital Habitat Console',
+        'Low',
+      ]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+    });
+
+    testWidgets('a deletion stands against an edit, in the error colour', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _group(entryOf(text: 'Futures', vectorClock: _own), [
+          entryOf(
+            text: 'Futures',
+            deletedAt: DateTime(2024, 3, 15, 12),
+            vectorClock: _mac,
+          ),
+        ]),
+      );
+
+      expect(find.text('Futures'), findsOneWidget);
+      expect(find.text('Edited'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('Deleted')).style?.color,
+        dsTokensLight.colors.alert.error.ink,
+      );
+    });
+
+    testWidgets('only the text differs: the passages are shown', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _group(entryOf(text: 'Cargo\n38 crates', vectorClock: _own), [
+          entryOf(text: 'Cargo\n40 crates', vectorClock: _mac),
+          entryOf(text: 'Cargo', vectorClock: _console),
+        ]),
+      );
+
+      expect(find.text('Cargo'), findsOneWidget);
+      expect(find.text('38 crates'), findsOneWidget);
+      expect(find.text('40 crates'), findsOneWidget);
+      expect(find.text('Without this text'), findsOneWidget);
+    });
+
+    testWidgets('a value that would not explain itself carries its label', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _group(
+          entryOf(
+            categoryId: categoryMindfulness.id,
+            starred: true,
+            vectorClock: _own,
+          ),
+          [entryOf(vectorClock: _mac)],
+        ),
+      );
+
+      expect(
+        find.text('${categoryMindfulness.name}, Starred: Yes'),
+        findsOneWidget,
+      );
+      expect(find.text('Category: Not set, Starred: Not set'), findsOneWidget);
+    });
+
+    testWidgets('three fields below are joined by commas and one "and"', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _group(
+          taskOf(
+            title: 'A',
+            text: 'a',
+            priority: TaskPriority.p0Urgent,
+            due: DateTime(2024, 4),
+            estimate: const Duration(hours: 1),
+            vectorClock: _own,
+          ),
+          [taskOf(title: 'B', text: 'b', vectorClock: _mac)],
+        ),
+      );
+
+      expect(
+        find.text('Title, description and estimate differ too'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('one field below is singular, and a text is no description', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _group(entryOf(text: 'a', starred: true, vectorClock: _own), [
+          entryOf(text: 'b', vectorClock: _mac),
+        ]),
+      );
+
+      expect(find.text('Text differs too'), findsOneWidget);
+    });
+
+    testWidgets('details no field covers read as edits', (tester) async {
+      await _pump(
+        tester,
+        _group(taskOf(languageCode: 'en', vectorClock: _own), [
+          taskOf(languageCode: 'de', vectorClock: _mac),
+        ]),
+      );
+
+      expect(find.text('Edited'), findsNWidgets(2));
+      expect(find.text('Other details differ'), findsOneWidget);
+    });
+
+    testWidgets('versions that agree say so', (tester) async {
+      await _pump(
+        tester,
+        _group(entryOf(vectorClock: _own), [entryOf(vectorClock: _mac)]),
+      );
+
+      expect(find.text('All versions say the same'), findsOneWidget);
+    });
+
+    testWidgets('entries of two types are told apart by them', (tester) async {
+      final audio = audioOf(duration: const Duration(minutes: 1));
+      await _pump(
+        tester,
+        _group(entryOf(vectorClock: _own), [
+          audio.copyWith(
+            meta: audio.meta.copyWith(id: 'e1', vectorClock: _mac),
+          ),
+        ]),
+      );
+
+      expect(find.text('Text'), findsOneWidget);
+      expect(find.text('Audio'), findsOneWidget);
+    });
+
+    testWidgets('an entry without a name goes by its type and date', (
+      tester,
+    ) async {
+      final audio = audioOf(duration: const Duration(minutes: 1));
+      await _pump(tester, _group(audio, [audio]));
+
+      expect(find.textContaining(RegExp('^Audio, .*2024')), findsOneWidget);
+    });
+  });
+
+  group('private entry', () {
+    final group = _group(
+      entryOf(text: 'Secret\nmine', vectorClock: _own),
+      [entryOf(text: 'Secret\ntheirs', private: true, vectorClock: _mac)],
+    );
+
+    testWidgets('shows no name and no values while hidden', (tester) async {
+      var taps = 0;
+      await _pump(tester, group, onTap: () => taps++);
+
+      expect(find.text('Private entry'), findsOneWidget);
+      expect(find.text('This phone'), findsOneWidget);
+      expect(find.text('Mission Control Mac'), findsOneWidget);
+      for (final secret in ['Secret', 'mine', 'theirs', 'Private: ', 'text']) {
+        expect(find.textContaining(secret), findsNothing, reason: secret);
+      }
+
+      await tester.tap(find.text('Private entry'));
       expect(taps, 1);
     });
 
-    testWidgets('long ids do not overflow and only the prefix is shown', (
+    testWidgets('is shown like any other when private entries are', (
       tester,
     ) async {
-      final conflict = _buildConflict(
-        status: ConflictStatus.unresolved,
-        id: 'aaaaaaaa-bbbbbbbb-cccccccc-dddddddd-eeeeeeee-ffffffff',
-      );
-      await _pump(tester, conflict: conflict, surface: _wideSurface);
+      await _pump(tester, group, showPrivate: true);
 
-      expect(tester.takeException(), isNull);
-      expect(find.text('aaaaaaaa'), findsOneWidget);
-      // The full id never appears as visible text (only inside the tooltip).
-      expect(find.text(conflict.id), findsNothing);
+      expect(find.text('Secret'), findsOneWidget);
+      expect(find.text('Private: Yes'), findsOneWidget);
+      expect(find.text('Private entry'), findsNothing);
+    });
+
+    testWidgets('stays hidden once resolved', (tester) async {
+      final private = entryOf(text: 'Secret', private: true);
+      await _pump(
+        tester,
+        _group(private, [private], status: ConflictStatus.resolved),
+      );
+
+      expect(find.text('Private entry'), findsOneWidget);
+      expect(find.textContaining('Secret'), findsNothing);
     });
   });
 
-  group('ConflictListItem (card surface)', () {
-    testWidgets(
-      'renders a level02 card with a decorative hairline border so the row '
-      'lifts off the level01 list background',
-      (tester) async {
-        final conflict = _buildConflict(status: ConflictStatus.unresolved);
-        await _pump(tester, conflict: conflict, surface: _wideSurface);
+  testWidgets('a resolved conflict shows its name and when it arose', (
+    tester,
+  ) async {
+    await withClock(Clock.fixed(DateTime(2024, 3, 15, 18)), () async {
+      await _pump(
+        tester,
+        _group(
+          entryOf(text: 'Fish feeder', vectorClock: _own),
+          [entryOf(text: 'Fish feeder', vectorClock: _mac)],
+          status: ConflictStatus.resolved,
+        ),
+        surface: _wide,
+      );
+    });
 
-        const tokens = dsTokensLight;
-        final material = tester.widget<Material>(
-          find.descendant(
-            of: find.byType(ConflictListItem),
-            matching: find.byType(Material),
-          ),
+    expect(find.text('Fish feeder'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp('^Conflict from 12:00')),
+      findsOneWidget,
+    );
+    expect(find.text('This phone'), findsNothing);
+  });
+
+  group('desktop', () {
+    setUp(() {
+      final isMacOS = platform.isMacOS;
+      platform.isMobile = false;
+      platform.isMacOS = false;
+      addTearDown(() => platform.isMacOS = isMacOS);
+    });
+
+    testWidgets('stands the devices beside the name, each with its time', (
+      tester,
+    ) async {
+      await withClock(Clock.fixed(DateTime(2024, 3, 15, 18)), () async {
+        await _pump(
+          tester,
+          _group(_at(onHoldUrgent, DateTime(2024, 3, 15, 10, 22)), [
+            _at(inProgressHigh, DateTime(2024, 3, 14, 9, 5)),
+          ]),
+          surface: _wide,
         );
+      });
 
-        expect(material.color, tokens.colors.background.level02);
-        final shape = material.shape! as RoundedRectangleBorder;
-        expect(shape.side.color, tokens.colors.decorative.level01);
-      },
+      final own = find.textContaining(RegExp('^This computer, 10:22'));
+      expect(own, findsOneWidget);
+      // Not today: with its date.
+      expect(
+        find.textContaining(RegExp('^Mission Control Mac, .*2024.* 9:05')),
+        findsOneWidget,
+      );
+      expect(
+        tester.getTopLeft(own).dx,
+        greaterThan(tester.getTopRight(find.text('Inspect the habitat')).dx),
+      );
+    });
+  });
+
+  testWidgets('one button that reads the name and every value', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(
+      tester,
+      _group(onHoldUrgent, [inProgressHigh]),
+      onTap: () {},
+    );
+
+    final data = tester
+        .getSemantics(find.byType(ConflictListItem))
+        .getSemanticsData();
+    expect(data.flagsCollection.isButton, isTrue);
+    expect(
+      data.label.split('\n'),
+      [
+        'Inspect the habitat',
+        'This phone',
+        'On Hold, urgent',
+        'Mission Control Mac',
+        'In progress, high',
+        'Title and description differ too',
+      ],
+    );
+    handle.dispose();
+  });
+
+  testWidgets('the chevron shows only on a row that opens', (tester) async {
+    final group = _group(onHoldUrgent, [inProgressHigh]);
+    await _pump(tester, group);
+    expect(find.byIcon(LottiIcons.chevronRight), findsNothing);
+
+    var taps = 0;
+    await _pump(tester, group, onTap: () => taps++);
+    expect(find.byIcon(LottiIcons.chevronRight), findsOneWidget);
+    await tester.tap(find.byType(ConflictListItem));
+    expect(taps, 1);
+  });
+
+  testWidgets('lifts off the list on a level02 card with a hairline', (
+    tester,
+  ) async {
+    await _pump(tester, _group(onHoldUrgent, [inProgressHigh]));
+
+    final material = tester.widget<Material>(
+      find.descendant(
+        of: find.byType(ConflictListItem),
+        matching: find.byType(Material),
+      ),
+    );
+    expect(material.color, dsTokensLight.colors.background.level02);
+    expect(
+      (material.shape! as RoundedRectangleBorder).side.color,
+      dsTokensLight.colors.decorative.level01,
     );
   });
 
-  group('ConflictListItem (status tone)', () {
-    testWidgets('status badge maps to success/danger by status', (
+  testWidgets('large text stands a device over what it says', (tester) async {
+    await _pump(
       tester,
-    ) async {
-      final variants = <(ConflictStatus, String, DesignSystemBadgeTone)>[
-        (ConflictStatus.unresolved, 'Unresolved', DesignSystemBadgeTone.danger),
-        (ConflictStatus.resolved, 'Resolved', DesignSystemBadgeTone.success),
-      ];
+      _group(onHoldUrgent, [inProgressHigh]),
+      surface: const Size(320, 1200),
+      textScale: 2,
+    );
 
-      for (final (status, expectedLabel, expectedTone) in variants) {
-        final conflict = _buildConflict(status: status);
-        await _pump(tester, conflict: conflict, surface: _wideSurface);
-
-        final badges = tester
-            .widgetList<DesignSystemBadge>(find.byType(DesignSystemBadge))
-            .toList();
-
-        expect(
-          badges,
-          isNotEmpty,
-          reason: 'expected at least one badge for $status',
-        );
-        final statusBadge = badges.first;
-        expect(statusBadge.tone, expectedTone, reason: 'tone for $status');
-
-        // The status label is rendered as the first badge's text.
-        expect(find.text(expectedLabel), findsOneWidget);
-      }
-    });
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(find.text('On Hold, urgent')).dy,
+      greaterThanOrEqualTo(
+        tester.getBottomLeft(find.text('This phone')).dy,
+      ),
+    );
   });
 
-  group('ConflictListItem (compact layout)', () {
-    testWidgets('mono id sits above status badge in compact width', (
+  for (final surface in [const Size(320, 1200), _wide]) {
+    testWidgets(
+      'long German names and labels fit on ${surface.width.round()} px',
+      (tester) async {
+        const name =
+            'Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichen '
+            'für die Orbitalstation nachbestellen';
+        final mine = taskOf(
+          title: name,
+          estimate: const Duration(hours: 3),
+          due: DateTime(2024, 4),
+          text: 'a',
+          vectorClock: _own,
+        );
+        final theirs = taskOf(title: 'B', text: 'b', vectorClock: _mac);
+        await _pump(
+          tester,
+          _group(mine, [theirs]),
+          surface: surface,
+          locale: const Locale('de'),
+          onTap: () {},
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.text(name), findsOneWidget);
+        expect(
+          find.text('Titel und Beschreibung weichen auch ab'),
+          findsOneWidget,
+        );
+      },
+    );
+  }
+
+  testWidgets('a text without any words is still an entry', (tester) async {
+    await _pump(
       tester,
-    ) async {
-      final conflict = _buildConflict(status: ConflictStatus.unresolved);
-      await _pump(tester, conflict: conflict, surface: _compactSurface);
+      _group(
+        JournalEntry(
+          meta: metaOf(vectorClock: _own),
+          entryText: const EntryText(plainText: '   '),
+        ),
+        [entryOf(text: '', vectorClock: _mac)],
+      ),
+    );
 
-      final monoFinder = find.text('a1b2c3d4');
-      final statusFinder = find.text('Unresolved');
-
-      expect(monoFinder, findsOneWidget);
-      expect(statusFinder, findsOneWidget);
-
-      final monoY = tester.getCenter(monoFinder).dy;
-      final statusY = tester.getCenter(statusFinder).dy;
-      // In compact mode, mono id is in the title row (above) and the status
-      // pill is in the second row (below).
-      expect(monoY, lessThan(statusY));
-    });
-
-    for (final tappable in [false, true]) {
-      testWidgets(
-        'shows the drill-in chevron only when the compact row is tappable '
-        '(tappable=$tappable)',
-        (tester) async {
-          var taps = 0;
-          await _pump(
-            tester,
-            conflict: _buildConflict(status: ConflictStatus.unresolved),
-            surface: _compactSurface,
-            onTap: tappable ? () => taps++ : null,
-          );
-
-          expect(
-            find.byIcon(LottiIcons.chevronRight),
-            tappable ? findsOneWidget : findsNothing,
-          );
-          if (tappable) {
-            await tester.tap(find.byType(ConflictListItem));
-            expect(taps, 1);
-          }
-        },
-      );
-    }
+    expect(find.textContaining(RegExp('^Text, ')), findsOneWidget);
   });
 }

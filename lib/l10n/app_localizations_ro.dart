@@ -4573,9 +4573,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Activați această opțiune pentru a retrimite automat încărcările de atașamente eșuate atunci când conexiunea este restabilită.';
 
   @override
-  String get conflictApplyButton => 'Aplicați';
-
-  @override
   String get conflictApplyFailedTitle => 'Rezoluția nu a putut fi aplicată';
 
   @override
@@ -4615,16 +4612,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String conflictBannerDivergedAgo(String entity, String ago) {
-    return '$entity · a divergat $ago';
-  }
-
-  @override
-  String conflictBannerFieldsDifferList(String fields) {
-    return 'Diferențe: $fields';
-  }
-
-  @override
   String get conflictCombineApply => 'Aplicați combinația';
 
   @override
@@ -4651,6 +4638,18 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictDetailNotFoundTitle => 'Conflict negăsit';
 
   @override
+  String get conflictDeviceOther => 'Alt dispozitiv';
+
+  @override
+  String get conflictDeviceThisComputer => 'Acest computer';
+
+  @override
+  String get conflictDeviceThisMac => 'Acest Mac';
+
+  @override
+  String get conflictDeviceThisPhone => 'Acest telefon';
+
+  @override
   String get conflictDiffRecommended => 'Recomandat';
 
   @override
@@ -4673,6 +4672,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get conflictFieldCategory => 'categorie';
+
+  @override
+  String get conflictFieldDescription => 'Descriere';
 
   @override
   String get conflictFieldDueDate => 'data scadenței';
@@ -4715,9 +4717,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictFieldTitle => 'Titlu';
 
   @override
-  String get conflictFieldWordCount => 'număr de cuvinte';
-
-  @override
   String get conflictFlagFollowUp => 'Necesită urmărire';
 
   @override
@@ -4727,65 +4726,52 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictFlagNone => 'Niciunul';
 
   @override
-  String get conflictFooterHelperLocalSelected =>
-      'Va păstra modificarea locală și va renunța la versiunea sincronizată.';
-
-  @override
-  String get conflictFooterHelperPickASide =>
-      'Alegeți o parte pentru a aplica.';
-
-  @override
-  String get conflictFooterHelperRemoteSelected =>
-      'Va accepta versiunea sincronizată și va renunța la modificarea locală.';
-
-  @override
-  String conflictHeaderPillEntries(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count intrări',
-      one: '1 intrare',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String conflictHeaderPillFieldsDiffer(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count câmpuri diferă',
-      one: '1 câmp diferă',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get conflictKeepEdited => 'Păstrați versiunea editată';
 
   @override
-  String conflictListItemSemanticsLabel(
-    String status,
-    String timestamp,
-    String entityType,
-    String id,
-  ) {
-    return '$status, $timestamp, $entityType, conflict $id';
+  String conflictListConflictFrom(String time) {
+    return 'Conflict: $time';
   }
 
   @override
-  String conflictListItemTooltipFullId(String id) {
-    return 'ID conflict: $id';
+  String conflictListFieldsDiffer(int count, String fields) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Diferențe: $fields',
+      one: 'Diferență: $fields',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get conflictMetaLocalEdit => 'modificare locală';
+  String conflictListFieldsDifferToo(int count, String fields) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alte diferențe: $fields',
+      one: 'Altă diferență: $fields',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get conflictMetaVecPrefix => 'vec';
+  String conflictListFieldsJoin(String fields, String last) {
+    return '$fields și $last';
+  }
 
   @override
-  String get conflictMetaViaSync => 'prin sincronizare';
+  String get conflictListKept =>
+      'Toate versiunile sunt păstrate până când decideți.';
+
+  @override
+  String get conflictListPrivateEntry => 'Înregistrare privată';
+
+  @override
+  String get conflictListTextMissing => 'Fără acest text';
+
+  @override
+  String get conflictListVersionsAgree => 'Toate versiunile spun același lucru';
 
   @override
   String conflictNotificationBody(int count) {
@@ -4802,21 +4788,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictNotificationTitle => 'Sincronizarea necesită atenția dvs.';
 
   @override
-  String get conflictPageLeadDesktop =>
-      'Diferențele sunt evidențiate inline. Faceți clic pe o parte pentru a folosi versiunea respectivă sau deschideți Editare și îmbinare pentru a le combina.';
-
-  @override
-  String get conflictPageLeadMobile =>
-      'Diferențele sunt evidențiate inline. Atingeți o parte pentru a folosi versiunea respectivă.';
-
-  @override
   String get conflictPageTitle => 'Conflict de sincronizare';
 
   @override
   String get conflictPickerCombine => 'Combinați…';
-
-  @override
-  String get conflictPickerEditMerge => 'Editare și îmbinare…';
 
   @override
   String get conflictPickerUseFromSync => 'Folosiți din sincronizare';
@@ -4856,16 +4831,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictValueYes => 'Da';
 
   @override
-  String conflictWordCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count de cuvinte',
-      few: '$count cuvinte',
-      one: '$count cuvânt',
-    );
-    return '$_temp0';
-  }
+  String get conflictVersionDeleted => 'Șters';
+
+  @override
+  String get conflictVersionEdited => 'Modificat';
 
   @override
   String get contactChannelLabelLabel => 'Etichetă (opțională)';
@@ -7257,6 +7226,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get entryTypeLabelChecklistItem => 'Element de verificare';
 
   @override
+  String get entryTypeLabelDayPlan => 'Plan de zi';
+
+  @override
+  String get entryTypeLabelDocument => 'Document';
+
+  @override
   String get entryTypeLabelHabitCompletionEntry => 'Obicei';
 
   @override
@@ -7273,6 +7248,12 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get entryTypeLabelMeasurementEntry => 'Măsurătoare';
+
+  @override
+  String get entryTypeLabelPerson => 'Persoană';
+
+  @override
+  String get entryTypeLabelPullRequest => 'Pull request';
 
   @override
   String get entryTypeLabelQuantitativeEntry => 'Sănătate';

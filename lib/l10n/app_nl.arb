@@ -2044,7 +2044,6 @@
   "configFlagRecordLocationDescription": "Automatisch uw locatie registreren met nieuwe items. Dit helpt bij locatie-gebaseerde organisatie en zoeken.",
   "configFlagResendAttachments": "Bijlages opnieuw versturen",
   "configFlagResendAttachmentsDescription": "Schakel dit in om mislukte bijlageuploads automatisch opnieuw te verzenden wanneer de verbinding hersteld is.",
-  "conflictApplyButton": "Toepassen",
   "conflictApplyFailedTitle": "Kon resolutie niet toepassen",
   "conflictBannerAgoDays": "{count, plural, =1{1 dag geleden} other{{count} dagen geleden}}",
   "@conflictBannerAgoDays": {
@@ -2074,30 +2073,6 @@
       }
     }
   },
-  "conflictBannerDivergedAgo": "{entity} · diversified {ago}",
-  "@conflictBannerDivergedAgo": {
-    "description": "Conflict summary banner first line.",
-    "placeholders": {
-      "entity": {
-        "type": "String",
-        "example": "Audio note"
-      },
-      "ago": {
-        "type": "String",
-        "example": "2 min ago"
-      }
-    }
-  },
-  "conflictBannerFieldsDifferList": "Verschil in: {fields}",
-  "@conflictBannerFieldsDifferList": {
-    "description": "Conflict summary banner subline listing differing fields, e.g. 'Title · word count differ'.",
-    "placeholders": {
-      "fields": {
-        "type": "String",
-        "example": "Title · word count"
-      }
-    }
-  },
   "conflictCombineApply": "Samen toepassen",
   "conflictCombineStartFrom": "Beginnen vanaf",
   "conflictConfirmDeletion": "Verwijdering bevestigen",
@@ -2106,6 +2081,10 @@
   "conflictDetailEntryNotFoundTitle": "Niet gevonden",
   "conflictDetailLoadErrorTitle": "Kon conflict niet laden",
   "conflictDetailNotFoundTitle": "Conflict niet gevonden",
+  "conflictDeviceOther": "Een ander apparaat",
+  "conflictDeviceThisComputer": "Deze computer",
+  "conflictDeviceThisMac": "Deze Mac",
+  "conflictDeviceThisPhone": "Deze telefoon",
   "conflictDiffRecommended": "Aanbevolen",
   "conflictDiffUnchanged": "{count, plural, =1{1 veld ongewijzigd} other{{count} velden ongewijzigd}}",
   "@conflictDiffUnchanged": {
@@ -2119,6 +2098,7 @@
   "conflictEntryChangedTitle": "Het item is intussen gewijzigd — bekijk het verschil opnieuw",
   "conflictFieldBody": "Lichaam",
   "conflictFieldCategory": "Categorie",
+  "conflictFieldDescription": "Beschrijving",
   "conflictFieldDueDate": "Verloopdatum",
   "conflictFieldDuration": "Duur",
   "conflictFieldEnd": "Einde",
@@ -2132,67 +2112,18 @@
   "conflictFieldStart": "Begin",
   "conflictFieldStatus": "Status",
   "conflictFieldTitle": "Titel",
-  "conflictFieldWordCount": "aantal woorden",
   "conflictFlagFollowUp": "Follow-up nodig",
   "conflictFlagImport": "Geïmporteerd",
   "conflictFlagNone": "Geen",
-  "conflictFooterHelperLocalSelected": "Houdt uw lokale bewerking en gooit de gesynchroniseerde versie weg.",
-  "conflictFooterHelperPickASide": "Kies een kant om aan te passen.",
-  "conflictFooterHelperRemoteSelected": "Zal de gesynchroniseerde versie accepteren en uw lokale bewerking verwerpen.",
-  "conflictHeaderPillEntries": "{count, plural, =1{1 vermelding} other{{count} items}}",
-  "@conflictHeaderPillEntries": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "1"
-      }
-    }
-  },
-  "conflictHeaderPillFieldsDiffer": "{count, plural, =1{1 veld verschilt} other{{count} velden verschillen}}",
-  "@conflictHeaderPillFieldsDiffer": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "conflictKeepEdited": "De bewerkte versie behouden",
-  "conflictListItemSemanticsLabel": "{status}, {timestamp}, {entityType}, conflict {id}",
-  "@conflictListItemSemanticsLabel": {
-    "description": "Screen-reader label for a row in the conflicts list. Reads status, timestamp, entity type, and the full conflict id.",
-    "placeholders": {
-      "status": {
-        "type": "String",
-        "example": "Unresolved"
-      },
-      "timestamp": {
-        "type": "String",
-        "example": "2024-03-15 12:34:56"
-      },
-      "entityType": {
-        "type": "String",
-        "example": "Task"
-      },
-      "id": {
-        "type": "String",
-        "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-      }
-    }
-  },
-  "conflictListItemTooltipFullId": "Conflict-ID: {id}",
-  "@conflictListItemTooltipFullId": {
-    "description": "Tooltip on the truncated conflict id in the list row, revealing the full id.",
-    "placeholders": {
-      "id": {
-        "type": "String",
-        "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-      }
-    }
-  },
-  "conflictMetaLocalEdit": "lokale bewerking",
-  "conflictMetaVecPrefix": "vec",
-  "conflictMetaViaSync": "via synchroniseren",
+  "conflictListConflictFrom": "Conflict van {time}",
+  "conflictListFieldsDiffer": "{count, plural, =1{{fields} verschilt} other{{fields} verschillen}}",
+  "conflictListFieldsDifferToo": "{count, plural, =1{{fields} verschilt ook} other{{fields} verschillen ook}}",
+  "conflictListFieldsJoin": "{fields} en {last}",
+  "conflictListKept": "Elke versie blijft bewaard tot je beslist.",
+  "conflictListPrivateEntry": "Privé-item",
+  "conflictListTextMissing": "Zonder deze tekst",
+  "conflictListVersionsAgree": "Alle versies zeggen hetzelfde",
   "conflictNotificationBody": "{count, plural, =1{1 ingang werd bewerkt op twee apparaten} other{{count} items werden bewerkt op twee apparaten}}",
   "@conflictNotificationBody": {
     "placeholders": {
@@ -2203,11 +2134,8 @@
     }
   },
   "conflictNotificationTitle": "Synchroniseren moet je beoordelen",
-  "conflictPageLeadDesktop": "Verschillen in lijn gemarkeerd. Klik op een kant om die versie te gebruiken, of open Bewerken & samenvoegen om ze te combineren.",
-  "conflictPageLeadMobile": "Verschillen in lijn gemarkeerd. Tik op een kant om die versie te gebruiken.",
   "conflictPageTitle": "Conflict synchroniseren",
   "conflictPickerCombine": "Combineer...",
-  "conflictPickerEditMerge": "Bewerken & samenvoegen...",
   "conflictPickerUseFromSync": "Gebruik vanuit synchronisatie",
   "conflictPickerUseThisDevice": "Gebruik dit apparaat",
   "conflictResolvedToast": "Conflict opgelost",
@@ -2220,16 +2148,8 @@
   "conflictValueAbsent": "Niet ingesteld",
   "conflictValueNo": "Nee",
   "conflictValueYes": "Ja",
-  "conflictWordCount": "{count, plural, one{{count} Woord} other{{count} woorden}}",
-  "@conflictWordCount": {
-    "description": "Word count shown on the conflict detail meta row.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "8"
-      }
-    }
-  },
+  "conflictVersionDeleted": "Verwijderd",
+  "conflictVersionEdited": "Bewerkt",
   "contactChannelLabelLabel": "Label (optioneel)",
   "contactChannelTypeEmail": "E-mail",
   "contactChannelTypeMessaging": "Berichten",
@@ -3232,12 +3152,16 @@
   "entryTypeLabelCheckIn": "Check-in",
   "entryTypeLabelChecklist": "Checklist",
   "entryTypeLabelChecklistItem": "Te doen",
+  "entryTypeLabelDayPlan": "Dagplan",
+  "entryTypeLabelDocument": "Document",
   "entryTypeLabelHabitCompletionEntry": "Gewoonte",
   "entryTypeLabelJournalAudio": "Audio",
   "entryTypeLabelJournalEntry": "Tekst",
   "entryTypeLabelJournalEvent": "Gebeurtenis",
   "entryTypeLabelJournalImage": "Foto",
   "entryTypeLabelMeasurementEntry": "Gemeten",
+  "entryTypeLabelPerson": "Persoon",
+  "entryTypeLabelPullRequest": "Pull request",
   "entryTypeLabelQuantitativeEntry": "Gezondheid",
   "entryTypeLabelSurveyEntry": "Onderzoek",
   "entryTypeLabelTask": "Taak",

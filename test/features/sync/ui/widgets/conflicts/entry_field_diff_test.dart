@@ -445,4 +445,17 @@ void main() {
       tags: 'glados',
     );
   });
+
+  test('without word diffs a text still differs, at no cost of comparing', () {
+    final field = computeEntryDiff(
+      entryOf(text: 'one two'),
+      entryOf(text: 'one three'),
+      wordDiffs: false,
+    ).fields.single;
+
+    expect(field.field, EntryField.body);
+    expect(field.kind, FieldDiffKind.changed);
+    expect((field.localValue, field.remoteValue), ('one two', 'one three'));
+    expect(field.wordDiff, isNull);
+  });
 }

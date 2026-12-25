@@ -1823,7 +1823,6 @@
   "configFlagRecordLocationDescription": "Înregistrează automat locația dvs. cu intrări noi. Acest lucru ajută la organizarea și căutarea pe baza locației.",
   "configFlagResendAttachments": "Retrimiteți atașamentele",
   "configFlagResendAttachmentsDescription": "Activați această opțiune pentru a retrimite automat încărcările de atașamente eșuate atunci când conexiunea este restabilită.",
-  "conflictApplyButton": "Aplicați",
   "conflictApplyFailedTitle": "Rezoluția nu a putut fi aplicată",
   "conflictBannerAgoDays": "{count, plural, =1{acum 1 zi} other{acum {count} zile}}",
   "@conflictBannerAgoDays": {
@@ -1853,30 +1852,6 @@
       }
     }
   },
-  "conflictBannerDivergedAgo": "{entity} · a divergat {ago}",
-  "@conflictBannerDivergedAgo": {
-    "description": "Conflict summary banner first line.",
-    "placeholders": {
-      "entity": {
-        "type": "String",
-        "example": "Audio note"
-      },
-      "ago": {
-        "type": "String",
-        "example": "2 min ago"
-      }
-    }
-  },
-  "conflictBannerFieldsDifferList": "Diferențe: {fields}",
-  "@conflictBannerFieldsDifferList": {
-    "description": "Conflict summary banner subline listing differing fields.",
-    "placeholders": {
-      "fields": {
-        "type": "String",
-        "example": "Title · word count"
-      }
-    }
-  },
   "conflictCombineApply": "Aplicați combinația",
   "conflictCombineStartFrom": "Pornire de la",
   "conflictConfirmDeletion": "Confirmați ștergerea",
@@ -1885,11 +1860,16 @@
   "conflictDetailEntryNotFoundTitle": "Intrare negăsită",
   "conflictDetailLoadErrorTitle": "Conflictul nu a putut fi încărcat",
   "conflictDetailNotFoundTitle": "Conflict negăsit",
+  "conflictDeviceOther": "Alt dispozitiv",
+  "conflictDeviceThisComputer": "Acest computer",
+  "conflictDeviceThisMac": "Acest Mac",
+  "conflictDeviceThisPhone": "Acest telefon",
   "conflictDiffRecommended": "Recomandat",
   "conflictDiffUnchanged": "{count, plural, =1{1 câmp neschimbat} other{{count} câmpuri neschimbate}}",
   "conflictEntryChangedTitle": "Intrarea s-a modificat între timp — verificați din nou diferența",
   "conflictFieldBody": "Conținut",
   "conflictFieldCategory": "categorie",
+  "conflictFieldDescription": "Descriere",
   "conflictFieldDueDate": "data scadenței",
   "conflictFieldDuration": "durată",
   "conflictFieldEnd": "Sfârșit",
@@ -1903,74 +1883,22 @@
   "conflictFieldStart": "Început",
   "conflictFieldStatus": "stare",
   "conflictFieldTitle": "Titlu",
-  "conflictFieldWordCount": "număr de cuvinte",
   "conflictFlagFollowUp": "Necesită urmărire",
   "conflictFlagImport": "Importat",
   "conflictFlagNone": "Niciunul",
-  "conflictFooterHelperLocalSelected": "Va păstra modificarea locală și va renunța la versiunea sincronizată.",
-  "conflictFooterHelperPickASide": "Alegeți o parte pentru a aplica.",
-  "conflictFooterHelperRemoteSelected": "Va accepta versiunea sincronizată și va renunța la modificarea locală.",
-  "conflictHeaderPillEntries": "{count, plural, =1{1 intrare} other{{count} intrări}}",
-  "@conflictHeaderPillEntries": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "1"
-      }
-    }
-  },
-  "conflictHeaderPillFieldsDiffer": "{count, plural, =1{1 câmp diferă} other{{count} câmpuri diferă}}",
-  "@conflictHeaderPillFieldsDiffer": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "conflictKeepEdited": "Păstrați versiunea editată",
-  "conflictListItemSemanticsLabel": "{status}, {timestamp}, {entityType}, conflict {id}",
-  "@conflictListItemSemanticsLabel": {
-    "description": "Screen-reader label for a row in the conflicts list. Reads status, timestamp, entity type, and the full conflict id.",
-    "placeholders": {
-      "status": {
-        "type": "String",
-        "example": "Nerezolvat"
-      },
-      "timestamp": {
-        "type": "String",
-        "example": "2024-03-15 12:34:56"
-      },
-      "entityType": {
-        "type": "String",
-        "example": "Sarcină"
-      },
-      "id": {
-        "type": "String",
-        "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-      }
-    }
-  },
-  "conflictListItemTooltipFullId": "ID conflict: {id}",
-  "@conflictListItemTooltipFullId": {
-    "description": "Tooltip on the truncated conflict id in the list row, revealing the full id.",
-    "placeholders": {
-      "id": {
-        "type": "String",
-        "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-      }
-    }
-  },
-  "conflictMetaLocalEdit": "modificare locală",
-  "conflictMetaVecPrefix": "vec",
-  "conflictMetaViaSync": "prin sincronizare",
+  "conflictListConflictFrom": "Conflict: {time}",
+  "conflictListFieldsDiffer": "{count, plural, =1{Diferență: {fields}} other{Diferențe: {fields}}}",
+  "conflictListFieldsDifferToo": "{count, plural, =1{Altă diferență: {fields}} other{Alte diferențe: {fields}}}",
+  "conflictListFieldsJoin": "{fields} și {last}",
+  "conflictListKept": "Toate versiunile sunt păstrate până când decideți.",
+  "conflictListPrivateEntry": "Înregistrare privată",
+  "conflictListTextMissing": "Fără acest text",
+  "conflictListVersionsAgree": "Toate versiunile spun același lucru",
   "conflictNotificationBody": "{count, plural, =1{1 intrare a fost editată pe două dispozitive} other{{count} intrări au fost editate pe două dispozitive}}",
   "conflictNotificationTitle": "Sincronizarea necesită atenția dvs.",
-  "conflictPageLeadDesktop": "Diferențele sunt evidențiate inline. Faceți clic pe o parte pentru a folosi versiunea respectivă sau deschideți Editare și îmbinare pentru a le combina.",
-  "conflictPageLeadMobile": "Diferențele sunt evidențiate inline. Atingeți o parte pentru a folosi versiunea respectivă.",
   "conflictPageTitle": "Conflict de sincronizare",
   "conflictPickerCombine": "Combinați…",
-  "conflictPickerEditMerge": "Editare și îmbinare…",
   "conflictPickerUseFromSync": "Folosiți din sincronizare",
   "conflictPickerUseThisDevice": "Folosiți acest dispozitiv",
   "conflictResolvedToast": "Conflict rezolvat",
@@ -1983,16 +1911,8 @@
   "conflictValueAbsent": "Nedefinit",
   "conflictValueNo": "Nu",
   "conflictValueYes": "Da",
-  "conflictWordCount": "{count, plural, one{{count} cuvânt} few{{count} cuvinte} other{{count} de cuvinte}}",
-  "@conflictWordCount": {
-    "description": "Word count shown on the conflict detail meta row.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "8"
-      }
-    }
-  },
+  "conflictVersionDeleted": "Șters",
+  "conflictVersionEdited": "Modificat",
   "contactChannelLabelLabel": "Etichetă (opțională)",
   "contactChannelTypeEmail": "E-mail",
   "contactChannelTypeMessaging": "Mesagerie",
@@ -2953,12 +2873,16 @@
   "entryTypeLabelCheckIn": "Contact",
   "entryTypeLabelChecklist": "Listă de verificare",
   "entryTypeLabelChecklistItem": "Element de verificare",
+  "entryTypeLabelDayPlan": "Plan de zi",
+  "entryTypeLabelDocument": "Document",
   "entryTypeLabelHabitCompletionEntry": "Obicei",
   "entryTypeLabelJournalAudio": "Audio",
   "entryTypeLabelJournalEntry": "Text",
   "entryTypeLabelJournalEvent": "Eveniment",
   "entryTypeLabelJournalImage": "Foto",
   "entryTypeLabelMeasurementEntry": "Măsurătoare",
+  "entryTypeLabelPerson": "Persoană",
+  "entryTypeLabelPullRequest": "Pull request",
   "entryTypeLabelQuantitativeEntry": "Sănătate",
   "entryTypeLabelSurveyEntry": "Sondaj",
   "entryTypeLabelTask": "Sarcină",

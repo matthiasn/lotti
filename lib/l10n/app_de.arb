@@ -1823,7 +1823,6 @@
   "configFlagRecordLocationDescription": "Zeichnet automatisch deinen Standort mit neuen Einträgen auf. Dies hilft bei der ortsbezogenen Organisation und Suche.",
   "configFlagResendAttachments": "Anhänge erneut senden",
   "configFlagResendAttachmentsDescription": "Aktiviere diese Option, um fehlgeschlagene Anlagen-Uploads automatisch erneut zu senden, wenn die Verbindung wiederhergestellt ist.",
-  "conflictApplyButton": "Übernehmen",
   "conflictApplyFailedTitle": "Konflikt konnte nicht angewendet werden",
   "conflictBannerAgoDays": "{count, plural, =1{vor 1 Tag} other{vor {count} Tagen}}",
   "@conflictBannerAgoDays": {
@@ -1853,30 +1852,6 @@
       }
     }
   },
-  "conflictBannerDivergedAgo": "{entity} · auseinandergegangen {ago}",
-  "@conflictBannerDivergedAgo": {
-    "description": "Conflict summary banner first line.",
-    "placeholders": {
-      "entity": {
-        "type": "String",
-        "example": "Audio note"
-      },
-      "ago": {
-        "type": "String",
-        "example": "2 min ago"
-      }
-    }
-  },
-  "conflictBannerFieldsDifferList": "Unterschiede: {fields}",
-  "@conflictBannerFieldsDifferList": {
-    "description": "Conflict summary banner subline listing differing fields.",
-    "placeholders": {
-      "fields": {
-        "type": "String",
-        "example": "Title · word count"
-      }
-    }
-  },
   "conflictCombineApply": "Kombiniert übernehmen",
   "conflictCombineStartFrom": "Ausgehen von",
   "conflictConfirmDeletion": "Löschen bestätigen",
@@ -1885,11 +1860,16 @@
   "conflictDetailEntryNotFoundTitle": "Eintrag nicht gefunden",
   "conflictDetailLoadErrorTitle": "Konflikt konnte nicht geladen werden",
   "conflictDetailNotFoundTitle": "Konflikt nicht gefunden",
+  "conflictDeviceOther": "Ein anderes Gerät",
+  "conflictDeviceThisComputer": "Dieser Computer",
+  "conflictDeviceThisMac": "Dieser Mac",
+  "conflictDeviceThisPhone": "Dieses Telefon",
   "conflictDiffRecommended": "Empfohlen",
   "conflictDiffUnchanged": "{count, plural, =1{1 Feld unverändert} other{{count} Felder unverändert}}",
   "conflictEntryChangedTitle": "Der Eintrag hat sich inzwischen geändert — prüf den Unterschied noch einmal",
   "conflictFieldBody": "Text",
   "conflictFieldCategory": "Kategorie",
+  "conflictFieldDescription": "Beschreibung",
   "conflictFieldDueDate": "Fälligkeitsdatum",
   "conflictFieldDuration": "Dauer",
   "conflictFieldEnd": "Ende",
@@ -1903,74 +1883,22 @@
   "conflictFieldStart": "Beginn",
   "conflictFieldStatus": "Status",
   "conflictFieldTitle": "Titel",
-  "conflictFieldWordCount": "Wortanzahl",
   "conflictFlagFollowUp": "Nachverfolgung nötig",
   "conflictFlagImport": "Importiert",
   "conflictFlagNone": "Keine",
-  "conflictFooterHelperLocalSelected": "Behält deine lokale Bearbeitung und verwirft die synchronisierte Version.",
-  "conflictFooterHelperPickASide": "Wähle eine Seite zum Übernehmen.",
-  "conflictFooterHelperRemoteSelected": "Übernimmt die synchronisierte Version und verwirft deine lokale Bearbeitung.",
-  "conflictHeaderPillEntries": "{count, plural, =1{1 Eintrag} other{{count} Einträge}}",
-  "@conflictHeaderPillEntries": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "1"
-      }
-    }
-  },
-  "conflictHeaderPillFieldsDiffer": "{count, plural, =1{1 Feld unterscheidet sich} other{{count} Felder unterscheiden sich}}",
-  "@conflictHeaderPillFieldsDiffer": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "conflictKeepEdited": "Bearbeitete Version behalten",
-  "conflictListItemSemanticsLabel": "{status}, {timestamp}, {entityType}, Konflikt {id}",
-  "@conflictListItemSemanticsLabel": {
-    "description": "Screen-reader label for a row in the conflicts list. Reads status, timestamp, entity type, and the full conflict id.",
-    "placeholders": {
-      "status": {
-        "type": "String",
-        "example": "Ungelöst"
-      },
-      "timestamp": {
-        "type": "String",
-        "example": "2024-03-15 12:34:56"
-      },
-      "entityType": {
-        "type": "String",
-        "example": "Aufgabe"
-      },
-      "id": {
-        "type": "String",
-        "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-      }
-    }
-  },
-  "conflictListItemTooltipFullId": "Konflikt-ID: {id}",
-  "@conflictListItemTooltipFullId": {
-    "description": "Tooltip on the truncated conflict id in the list row, revealing the full id.",
-    "placeholders": {
-      "id": {
-        "type": "String",
-        "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-      }
-    }
-  },
-  "conflictMetaLocalEdit": "lokale Bearbeitung",
-  "conflictMetaVecPrefix": "vec",
-  "conflictMetaViaSync": "via Sync",
+  "conflictListConflictFrom": "Konflikt vom {time}",
+  "conflictListFieldsDiffer": "{count, plural, =1{{fields} weicht ab} other{{fields} weichen ab}}",
+  "conflictListFieldsDifferToo": "{count, plural, =1{{fields} weicht auch ab} other{{fields} weichen auch ab}}",
+  "conflictListFieldsJoin": "{fields} und {last}",
+  "conflictListKept": "Jede Version bleibt erhalten, bis du entscheidest.",
+  "conflictListPrivateEntry": "Privater Eintrag",
+  "conflictListTextMissing": "Ohne diesen Text",
+  "conflictListVersionsAgree": "Alle Versionen sagen dasselbe",
   "conflictNotificationBody": "{count, plural, =1{1 Eintrag wurde auf zwei Geräten bearbeitet} other{{count} Einträge wurden auf zwei Geräten bearbeitet}}",
   "conflictNotificationTitle": "Sync braucht deine Aufmerksamkeit",
-  "conflictPageLeadDesktop": "Unterschiede sind inline hervorgehoben. Klick auf eine Seite, um diese Version zu verwenden, oder öffne Bearbeiten & zusammenführen, um sie zu kombinieren.",
-  "conflictPageLeadMobile": "Unterschiede sind inline hervorgehoben. Tippe auf eine Seite, um diese Version zu verwenden.",
   "conflictPageTitle": "Sync-Konflikt",
   "conflictPickerCombine": "Kombinieren…",
-  "conflictPickerEditMerge": "Bearbeiten & zusammenführen…",
   "conflictPickerUseFromSync": "Aus Sync verwenden",
   "conflictPickerUseThisDevice": "Dieses Gerät verwenden",
   "conflictResolvedToast": "Konflikt gelöst",
@@ -1983,16 +1911,8 @@
   "conflictValueAbsent": "Nicht gesetzt",
   "conflictValueNo": "Nein",
   "conflictValueYes": "Ja",
-  "conflictWordCount": "{count, plural, one{{count} Wort} other{{count} Wörter}}",
-  "@conflictWordCount": {
-    "description": "Word count shown on the conflict detail meta row.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "8"
-      }
-    }
-  },
+  "conflictVersionDeleted": "Gelöscht",
+  "conflictVersionEdited": "Bearbeitet",
   "contactChannelLabelLabel": "Bezeichnung (optional)",
   "contactChannelTypeEmail": "E-Mail",
   "contactChannelTypeMessaging": "Messenger",
@@ -2953,12 +2873,16 @@
   "entryTypeLabelCheckIn": "Check-in",
   "entryTypeLabelChecklist": "Checkliste",
   "entryTypeLabelChecklistItem": "Aufgabe",
+  "entryTypeLabelDayPlan": "Tagesplan",
+  "entryTypeLabelDocument": "Dokument",
   "entryTypeLabelHabitCompletionEntry": "Gewohnheit",
   "entryTypeLabelJournalAudio": "Audio",
   "entryTypeLabelJournalEntry": "Text",
   "entryTypeLabelJournalEvent": "Ereignis",
   "entryTypeLabelJournalImage": "Foto",
   "entryTypeLabelMeasurementEntry": "Messung",
+  "entryTypeLabelPerson": "Person",
+  "entryTypeLabelPullRequest": "Pull request",
   "entryTypeLabelQuantitativeEntry": "Gesundheit",
   "entryTypeLabelSurveyEntry": "Umfrage",
   "entryTypeLabelTask": "Aufgabe",

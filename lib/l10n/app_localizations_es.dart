@@ -4553,9 +4553,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Activar para reenviar automáticamente las cargas de archivos adjuntos fallidas cuando se restablezca la conexión.';
 
   @override
-  String get conflictApplyButton => 'Aplicar';
-
-  @override
   String get conflictApplyFailedTitle => 'No se pudo aplicar la resolución';
 
   @override
@@ -4595,16 +4592,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String conflictBannerDivergedAgo(String entity, String ago) {
-    return '$entity · divergió $ago';
-  }
-
-  @override
-  String conflictBannerFieldsDifferList(String fields) {
-    return 'Diferencias: $fields';
-  }
-
-  @override
   String get conflictCombineApply => 'Aplicar combinación';
 
   @override
@@ -4630,6 +4617,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get conflictDetailNotFoundTitle => 'Conflicto no encontrado';
 
   @override
+  String get conflictDeviceOther => 'Otro dispositivo';
+
+  @override
+  String get conflictDeviceThisComputer => 'Este ordenador';
+
+  @override
+  String get conflictDeviceThisMac => 'Este Mac';
+
+  @override
+  String get conflictDeviceThisPhone => 'Este teléfono';
+
+  @override
   String get conflictDiffRecommended => 'Recomendado';
 
   @override
@@ -4652,6 +4651,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get conflictFieldCategory => 'categoría';
+
+  @override
+  String get conflictFieldDescription => 'Descripción';
 
   @override
   String get conflictFieldDueDate => 'fecha de vencimiento';
@@ -4694,9 +4696,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get conflictFieldTitle => 'Título';
 
   @override
-  String get conflictFieldWordCount => 'número de palabras';
-
-  @override
   String get conflictFlagFollowUp => 'Requiere seguimiento';
 
   @override
@@ -4706,64 +4705,52 @@ class AppLocalizationsEs extends AppLocalizations {
   String get conflictFlagNone => 'Ninguna';
 
   @override
-  String get conflictFooterHelperLocalSelected =>
-      'Conserva tu edición local y descarta la versión sincronizada.';
-
-  @override
-  String get conflictFooterHelperPickASide => 'Elige un lado para aplicar.';
-
-  @override
-  String get conflictFooterHelperRemoteSelected =>
-      'Acepta la versión sincronizada y descarta tu edición local.';
-
-  @override
-  String conflictHeaderPillEntries(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count entradas',
-      one: '1 entrada',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String conflictHeaderPillFieldsDiffer(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count campos difieren',
-      one: '1 campo difiere',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get conflictKeepEdited => 'Conservar la versión editada';
 
   @override
-  String conflictListItemSemanticsLabel(
-    String status,
-    String timestamp,
-    String entityType,
-    String id,
-  ) {
-    return '$status, $timestamp, $entityType, conflicto $id';
+  String conflictListConflictFrom(String time) {
+    return 'Conflicto: $time';
   }
 
   @override
-  String conflictListItemTooltipFullId(String id) {
-    return 'ID del conflicto: $id';
+  String conflictListFieldsDiffer(int count, String fields) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hay diferencias en: $fields',
+      one: 'Hay diferencias en: $fields',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get conflictMetaLocalEdit => 'edición local';
+  String conflictListFieldsDifferToo(int count, String fields) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'También hay diferencias en: $fields',
+      one: 'También hay diferencias en: $fields',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get conflictMetaVecPrefix => 'vec';
+  String conflictListFieldsJoin(String fields, String last) {
+    return '$fields y $last';
+  }
 
   @override
-  String get conflictMetaViaSync => 'vía sync';
+  String get conflictListKept =>
+      'Todas las versiones se conservan hasta que decidas.';
+
+  @override
+  String get conflictListPrivateEntry => 'Entrada privada';
+
+  @override
+  String get conflictListTextMissing => 'Sin este texto';
+
+  @override
+  String get conflictListVersionsAgree => 'Todas las versiones dicen lo mismo';
 
   @override
   String conflictNotificationBody(int count) {
@@ -4781,21 +4768,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'La sincronización necesita tu atención';
 
   @override
-  String get conflictPageLeadDesktop =>
-      'Diferencias resaltadas en línea. Haz clic en un lado para usar esa versión, o abre Editar y combinar para fusionarlas.';
-
-  @override
-  String get conflictPageLeadMobile =>
-      'Diferencias resaltadas en línea. Toca un lado para usar esa versión.';
-
-  @override
   String get conflictPageTitle => 'Conflicto de sincronización';
 
   @override
   String get conflictPickerCombine => 'Combinar…';
-
-  @override
-  String get conflictPickerEditMerge => 'Editar y combinar…';
 
   @override
   String get conflictPickerUseFromSync => 'Usar desde sincronización';
@@ -4835,15 +4811,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get conflictValueYes => 'Sí';
 
   @override
-  String conflictWordCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count palabras',
-      one: '$count palabra',
-    );
-    return '$_temp0';
-  }
+  String get conflictVersionDeleted => 'Eliminado';
+
+  @override
+  String get conflictVersionEdited => 'Editado';
 
   @override
   String get contactChannelLabelLabel => 'Etiqueta (opcional)';
@@ -7220,6 +7191,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get entryTypeLabelChecklistItem => 'Elemento de lista';
 
   @override
+  String get entryTypeLabelDayPlan => 'Plan del día';
+
+  @override
+  String get entryTypeLabelDocument => 'Documento';
+
+  @override
   String get entryTypeLabelHabitCompletionEntry => 'Hábito';
 
   @override
@@ -7236,6 +7213,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get entryTypeLabelMeasurementEntry => 'Medición';
+
+  @override
+  String get entryTypeLabelPerson => 'Persona';
+
+  @override
+  String get entryTypeLabelPullRequest => 'Pull request';
 
   @override
   String get entryTypeLabelQuantitativeEntry => 'Salud';
