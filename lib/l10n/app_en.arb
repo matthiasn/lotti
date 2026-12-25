@@ -3254,8 +3254,8 @@
   "@conflictDeviceThisPhone": {
     "description": "This device in a sync conflict, when it is a phone"
   },
-  "conflictDifferencesBelow": "{count, plural, =1{1 more difference below} other{{count} more differences below}}",
-  "@conflictDifferencesBelow": {
+  "conflictDifferencesUnseen": "{count, plural, =1{1 more difference to look at} other{{count} more differences to look at}}",
+  "@conflictDifferencesUnseen": {
     "description": "Above the button of the sync conflict page, while differences have not been on screen",
     "placeholders": {
       "count": {

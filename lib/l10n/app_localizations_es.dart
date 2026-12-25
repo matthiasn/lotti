@@ -4645,12 +4645,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get conflictDeviceThisPhone => 'Este teléfono';
 
   @override
-  String conflictDifferencesBelow(int count) {
+  String conflictDifferencesUnseen(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count diferencias más abajo',
-      one: '1 diferencia más abajo',
+      other: 'Faltan $count diferencias por ver',
+      one: 'Falta 1 diferencia por ver',
     );
     return '$_temp0';
   }

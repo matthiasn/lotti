@@ -1872,7 +1872,7 @@
   "conflictDeviceThisComputer": "Tento počítač",
   "conflictDeviceThisMac": "Tento Mac",
   "conflictDeviceThisPhone": "Tento telefon",
-  "conflictDifferencesBelow": "{count, plural, =1{Níže je ještě 1 rozdíl} few{Níže jsou ještě {count} rozdíly} other{Níže je ještě {count} rozdílů}}",
+  "conflictDifferencesUnseen": "{count, plural, =1{Zbývá zobrazit 1 rozdíl} few{Zbývá zobrazit {count} rozdíly} other{Zbývá zobrazit {count} rozdílů}}",
   "conflictEntryChangedTitle": "Záznam se mezitím změnil — zkontroluj rozdíl znovu",
   "conflictFieldBody": "Text",
   "conflictFieldCategory": "kategorie",

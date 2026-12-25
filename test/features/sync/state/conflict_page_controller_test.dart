@@ -229,6 +229,44 @@ void main() {
       expect(bench.ready.isSaving, isFalse);
     });
 
+    test('because another device settled the conflict shows it as '
+        'resolved', () async {
+      final bench = _Bench(local);
+      await bench.open([conflictOf(remote)]);
+      final settled = _version('settled', {'a': 1, 'b': 2}, at: newer);
+      bench.onWrite = () async {
+        bench
+          ..stored = settled
+          ..rows.add([conflictOf(remote, status: ConflictStatus.resolved)]);
+        await pumpEventQueue();
+        return false;
+      };
+
+      expect(await bench.page.save(), ConflictSaveOutcome.changed);
+
+      expect(bench.ready.isResolved, isTrue);
+      expect(bench.ready.isSaving, isFalse);
+      expect(bench.ready.decision.merged.entryText?.plainText, 'settled');
+    });
+
+    test('keeps the picks when the conflict was only reported again', () async {
+      final bench = _Bench(local);
+      await bench.open([conflictOf(remote)]);
+      bench.page.pick(EntryField.body, _there);
+      bench.onWrite = () async {
+        bench
+          ..stored = _version('mine', {'a': 2}, category: 'c3', at: newer)
+          ..rows.add([conflictOf(remote)]);
+        await pumpEventQueue();
+        return false;
+      };
+
+      expect(await bench.page.save(), ConflictSaveOutcome.changed);
+      expect(bench.ready.isResolved, isFalse);
+      expect(bench.ready.decision.sideOf(EntryField.body), _there);
+      expect(bench.ready.decision.moved, isNotEmpty);
+    });
+
     test('that throws can be tried again', () async {
       final bench = _Bench(local)
         ..onWrite = () => Future.error(StateError('disk full'));
@@ -267,6 +305,17 @@ void main() {
     );
     expect(bench.ready.isSaving, isFalse);
     expect(await bench.page.save(), ConflictSaveOutcome.savedNextVersion);
+  });
+
+  test('a save stays a save when the rows cannot be read after it', () async {
+    final bench = _Bench(local);
+    await bench.open([conflictOf(remote)]);
+    when(
+      () => bench.db.conflictsForEntry(any()),
+    ).thenAnswer((_) => Future.error(StateError('locked')));
+
+    expect(await bench.page.save(), ConflictSaveOutcome.saved);
+    expect(bench.written, hasLength(1));
   });
 
   test('keeping one side of a deletion writes that side', () async {

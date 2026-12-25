@@ -4634,12 +4634,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get conflictDeviceThisPhone => 'Dieses Telefon';
 
   @override
-  String conflictDifferencesBelow(int count) {
+  String conflictDifferencesUnseen(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count weitere Unterschiede weiter unten',
-      one: '1 weiterer Unterschied weiter unten',
+      other: 'Noch $count Unterschiede anzusehen',
+      one: 'Noch 1 Unterschied anzusehen',
     );
     return '$_temp0';
   }

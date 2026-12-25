@@ -4655,13 +4655,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictDeviceThisPhone => 'Tento telefon';
 
   @override
-  String conflictDifferencesBelow(int count) {
+  String conflictDifferencesUnseen(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Níže je ještě $count rozdílů',
-      few: 'Níže jsou ještě $count rozdíly',
-      one: 'Níže je ještě 1 rozdíl',
+      other: 'Zbývá zobrazit $count rozdílů',
+      few: 'Zbývá zobrazit $count rozdíly',
+      one: 'Zbývá zobrazit 1 rozdíl',
     );
     return '$_temp0';
   }

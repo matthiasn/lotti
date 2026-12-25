@@ -111,6 +111,10 @@ class ConflictPageController extends Notifier<ConflictPageState> {
   /// stays as it was drawn until then.
   bool _isSettled = false;
 
+  /// The rows that arrived during a save. Another device may have settled the
+  /// conflict by then: looked at once the save turns out not to have.
+  List<Conflict>? _missed;
+
   @override
   ConflictPageState build() {
     _db = ref.watch(journalDbProvider);
@@ -128,8 +132,10 @@ class ConflictPageController extends Notifier<ConflictPageState> {
   void _onError(Object error) => state = ConflictPageFailed(error);
 
   Future<void> _onRows(List<Conflict> rows) async {
-    // The save resolves the row shown, and reads the rows again itself.
-    if (_isSaving || _isSettled) return;
+    if (_isSaving || _isSettled) {
+      _missed = rows;
+      return;
+    }
     if (rows.isEmpty) {
       state = const ConflictPageNotFound();
       return;
@@ -211,12 +217,19 @@ class ConflictPageController extends Notifier<ConflictPageState> {
     try {
       if (await write(decision)) {
         _isSettled = true;
-        final rows = await _db.conflictsForEntry(_key.entryId);
+        final List<Conflict> rows;
+        try {
+          rows = await _db.conflictsForEntry(_key.entryId);
+        } on Object {
+          // The entry is saved. Another open version of it stays in the list.
+          return ConflictSaveOutcome.saved;
+        }
         final isOpen = rows.any(
           (row) => row.status == ConflictStatus.unresolved.index,
         );
         if (!isOpen || !ref.mounted) return ConflictSaveOutcome.saved;
         _isSaving = _isSettled = false;
+        _missed = null;
         await _onRows(rows);
         return ConflictSaveOutcome.savedNextVersion;
       }
@@ -233,6 +246,9 @@ class ConflictPageController extends Notifier<ConflictPageState> {
       if (ref.mounted && drawn is ConflictPageReady && drawn.isSaving) {
         state = drawn.copyWith(decision: decision, isSaving: false);
       }
+      final missed = _missed;
+      _missed = null;
+      if (ref.mounted && missed != null) await _onRows(missed);
     }
   }
 }

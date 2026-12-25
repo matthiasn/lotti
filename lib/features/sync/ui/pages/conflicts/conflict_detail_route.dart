@@ -320,7 +320,7 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
 
     final unseen = decision.unseen.length;
     final summary = switch (decision.question) {
-      _ when unseen > 0 => messages.conflictDifferencesBelow(unseen),
+      _ when unseen > 0 => messages.conflictDifferencesUnseen(unseen),
       ConflictQuestion.parts => _summary(context, decision, sources),
       _ => null,
     };

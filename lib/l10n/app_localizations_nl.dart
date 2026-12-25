@@ -4619,12 +4619,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get conflictDeviceThisPhone => 'Deze telefoon';
 
   @override
-  String conflictDifferencesBelow(int count) {
+  String conflictDifferencesUnseen(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Verderop nog $count verschillen',
-      one: 'Verderop nog 1 verschil',
+      other: 'Nog $count verschillen te bekijken',
+      one: 'Nog 1 verschil te bekijken',
     );
     return '$_temp0';
   }
@@ -4667,7 +4667,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get conflictFieldPrivate => 'Privé';
 
   @override
-  String get conflictFieldStarred => 'Sterren';
+  String get conflictFieldStarred => 'Met ster';
 
   @override
   String get conflictFieldStart => 'Begin';

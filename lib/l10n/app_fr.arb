@@ -1865,7 +1865,7 @@
   "conflictDeviceThisComputer": "Cet ordinateur",
   "conflictDeviceThisMac": "Ce Mac",
   "conflictDeviceThisPhone": "Ce téléphone",
-  "conflictDifferencesBelow": "{count, plural, =1{Encore 1 différence plus bas} other{Encore {count} différences plus bas}}",
+  "conflictDifferencesUnseen": "{count, plural, =1{Encore 1 différence à voir} other{Encore {count} différences à voir}}",
   "conflictEntryChangedTitle": "L'entrée a changé entre-temps — vérifie à nouveau la différence",
   "conflictFieldBody": "Corps",
   "conflictFieldCategory": "catégorie",

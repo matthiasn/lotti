@@ -1865,7 +1865,7 @@
   "conflictDeviceThisComputer": "Acest computer",
   "conflictDeviceThisMac": "Acest Mac",
   "conflictDeviceThisPhone": "Acest telefon",
-  "conflictDifferencesBelow": "{count, plural, =1{Încă o diferență mai jos} few{Încă {count} diferențe mai jos} other{Încă {count} de diferențe mai jos}}",
+  "conflictDifferencesUnseen": "{count, plural, =1{Încă o diferență de văzut} few{Încă {count} diferențe de văzut} other{Încă {count} de diferențe de văzut}}",
   "conflictEntryChangedTitle": "Intrarea s-a modificat între timp — verificați din nou diferența",
   "conflictFieldBody": "Conținut",
   "conflictFieldCategory": "categorie",

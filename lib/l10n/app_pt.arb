@@ -2086,7 +2086,7 @@
   "conflictDeviceThisComputer": "Este computador",
   "conflictDeviceThisMac": "Este Mac",
   "conflictDeviceThisPhone": "Este telefone",
-  "conflictDifferencesBelow": "{count, plural, =1{Mais 1 diferença abaixo} other{Mais {count} diferenças abaixo}}",
+  "conflictDifferencesUnseen": "{count, plural, =1{Falta ver 1 diferença} other{Falta ver {count} diferenças}}",
   "conflictEntryChangedTitle": "A entrada mudou entretanto — verifica a diferença novamente",
   "conflictFieldBody": "Corpo",
   "conflictFieldCategory": "Categoria",

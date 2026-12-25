@@ -217,9 +217,12 @@ Finder _swap(String text) => find.byWidgetPredicate(
 /// The text of the entry on the card, not that of the other version.
 Finder _shown(String text) => find.descendant(
   of: find.byType(MergedEntryCard),
-  matching: find.byWidgetPredicate(
-    (widget) => widget is RichText && widget.text.toPlainText().trim() == text,
-  ),
+  matching: find.byElementPredicate((element) {
+    final widget = element.widget;
+    return widget is RichText &&
+        widget.text.toPlainText().trim() == text &&
+        element.findAncestorWidgetOfExactType<ConflictSwapBlock>() == null;
+  }),
 );
 
 DesignSystemToast _toast(WidgetTester tester) =>
@@ -345,7 +348,7 @@ void main() {
         conflictOf(_long(_there, 60, 'hatch two')),
       ]);
 
-      expect(find.text('1 more difference below'), findsOneWidget);
+      expect(find.text('1 more difference to look at'), findsOneWidget);
       expect(find.text('Save entry'), findsNothing);
 
       // Through a text longer than the screen, a screen at a time.

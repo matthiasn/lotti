@@ -7707,8 +7707,8 @@ abstract class AppLocalizations {
   /// Above the button of the sync conflict page, while differences have not been on screen
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 more difference below} other{{count} more differences below}}'**
-  String conflictDifferencesBelow(int count);
+  /// **'{count, plural, =1{1 more difference to look at} other{{count} more differences to look at}}'**
+  String conflictDifferencesUnseen(int count);
 
   /// Toast when a conflict resolution was not applied because the entry changed on this device while the conflict page was open; the page then shows the difference again.
   ///
