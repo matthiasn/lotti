@@ -17,8 +17,14 @@ final FutureProviderFamily<List<JournalEntity>, DateTime>
 tunnelMonthNotesProvider = FutureProvider.autoDispose
     .family<List<JournalEntity>, DateTime>((ref, month) async {
       final monthId = tunnelMonthNotesId(month);
-      // One that changes while they are read counts too.
-      final watched = {monthId, privateToggleNotification};
+      // One that changes while they are read counts too. From another device
+      // the link can come before its entry, whose id is not known here yet.
+      final watched = {
+        monthId,
+        textEntryNotification,
+        audioNotification,
+        privateToggleNotification,
+      };
       final changes = ref
           .watch(updateNotificationsProvider)
           .updateStream

@@ -65,6 +65,16 @@ void main() {
     await pumpEventQueue();
     verify(() => db.getLinkedEntities(id)).called(1);
 
+    // An entry that comes from another device after its link.
+    linked = [...linked, typed('late', DateTime(2026, 12, 7))];
+    updates.add({'late', textEntryNotification});
+    await pumpEventQueue();
+    expect(await read(), ['spoken', 'later', 'late']);
+    updates.add({'heard', audioNotification});
+    await pumpEventQueue();
+    verify(() => db.getLinkedEntities(id)).called(2);
+    linked.removeLast();
+
     // One of its own, and then a new one on the month.
     linked = [...linked, typed('new', DateTime(2026, 12, 9))];
     updates.add({'spoken'});
