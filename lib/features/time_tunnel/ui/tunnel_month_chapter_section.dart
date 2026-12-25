@@ -41,7 +41,9 @@ class TunnelMonthChapterSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.designTokens.spacing.step3,
       children: [
-        TunnelMonthHeading(context.messages.timeTunnelChapter),
+        TunnelMonthHeading(
+          context.messages.timeTunnelChapter(_monthAlone(context, month)),
+        ),
         if (chapter == null)
           _Offer(month: month, onTalk: onTalk)
         else
@@ -50,6 +52,12 @@ class TunnelMonthChapterSection extends ConsumerWidget {
     );
   }
 }
+
+/// [month] without its year, inside a sentence.
+String _monthAlone(BuildContext context, DateTime month) => DateFormat(
+  'LLLL',
+  Localizations.localeOf(context).toString(),
+).format(month);
 
 class _Offer extends ConsumerWidget {
   const new({required this.month, required this.onTalk});
@@ -72,12 +80,7 @@ class _Offer extends ConsumerWidget {
       spacing: tokens.spacing.step3,
       children: [
         Text(
-          messages.timeTunnelChapterOffer(
-            DateFormat(
-              'LLLL',
-              Localizations.localeOf(context).toString(),
-            ).format(month),
-          ),
+          messages.timeTunnelChapterOffer(_monthAlone(context, month)),
           style: tokens.typography.styles.body.bodyMedium.copyWith(
             color: tokens.colors.text.highEmphasis,
           ),

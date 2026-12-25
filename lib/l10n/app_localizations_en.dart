@@ -19615,15 +19615,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Something changed in the meantime. Try again.';
 
   @override
-  String get timeTunnelBiographerEmpty =>
-      'What should be different in the chapter?';
+  String get timeTunnelBiographerEmpty => 'What should be different?';
 
   @override
   String get timeTunnelBiographerHint => 'Say it in your own words';
 
   @override
   String get timeTunnelBiographerNoModel =>
-      'No AI model is set up. Choose one in the settings, or write the chapter yourself.';
+      'No AI model is set up. Choose one in the settings, or write it yourself.';
 
   @override
   String get timeTunnelBiographerReady => 'This is how it could read.';
@@ -19633,7 +19632,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String timeTunnelBiographerTitle(String month) {
-    return 'Your chapter on $month';
+    return 'About $month';
   }
 
   @override
@@ -19650,7 +19649,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Straight to the next memory, without rushing';
 
   @override
-  String get timeTunnelChapter => 'Chapter';
+  String timeTunnelChapter(String month) {
+    return 'Your $month';
+  }
 
   @override
   String timeTunnelChapterChangedSince(String date) {
@@ -19667,20 +19668,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeTunnelChapterDeleteMessage =>
-      'The chapter and its earlier versions are removed on every device. Your notes and the conversation stay.';
+      'The text and its earlier versions are removed on every device. Your notes and the conversation stay.';
 
   @override
-  String get timeTunnelChapterDeleteTitle => 'Delete this chapter?';
+  String get timeTunnelChapterDeleteTitle => 'Delete this text?';
 
   @override
-  String get timeTunnelChapterEdit => 'Edit the chapter';
+  String get timeTunnelChapterEdit => 'Edit the text';
 
   @override
   String get timeTunnelChapterGoOn => 'Go on talking';
 
   @override
   String timeTunnelChapterOffer(String month) {
-    return 'What was $month like for you? Tell me about it, and I\'ll help you make a short chapter of it.';
+    return 'What was $month like for you? Tell me about it, and I\'ll help you put it into a few sentences.';
   }
 
   @override

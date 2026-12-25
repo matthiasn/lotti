@@ -3,18 +3,28 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/tunnel_view.dart';
+import 'package:lotti/features/agents/service/agent_service.dart';
+import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_month.dart';
 import 'package:lotti/features/time_tunnel/service/month_biographer.dart';
 import 'package:lotti/features/time_tunnel/state/month_biographer_providers.dart';
+import 'package:lotti/providers/agent_repository_providers.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/fallbacks.dart';
+import '../../../helpers/real_journal_persistence.dart';
 import '../../../mocks/mocks.dart';
+import '../../agents/agent_test_device.dart';
 import '../biographer_fixtures.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   final month = TunnelMonth(biographerMonth, const [], const []);
   const words = (
     languageCode: 'en',
@@ -25,6 +35,7 @@ void main() {
   );
 
   setUpAll(() {
+    registerAllFallbackValues();
     registerFallbackValue(month);
     registerFallbackValue(words);
   });
@@ -123,6 +134,64 @@ void main() {
       await controller().retry(month, words);
       expect(state().failure, isNull);
     });
+  });
+
+  test('the biographer runs on the profile of Settings, and tells the app what '
+      'was said', () async {
+    final harness = RealJournalPersistence();
+    await harness.setUp();
+    final device = AgentTestDevice('here', background: false);
+    addTearDown(() async {
+      await device.close();
+      await harness.tearDown();
+    });
+    final config = MockAiConfigRepository();
+    when(config.getDefaultProfileId).thenAnswer((_) async => null);
+    final container = ProviderContainer(
+      overrides: [
+        updateNotificationsProvider.overrideWithValue(
+          harness.updateNotifications,
+        ),
+        journalDbProvider.overrideWithValue(harness.journalDb),
+        domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+        agentRepositoryProvider.overrideWithValue(device.repository),
+        agentSyncServiceProvider.overrideWithValue(device.sync),
+        agentServiceProvider.overrideWithValue(
+          AgentService(
+            repository: device.repository,
+            orchestrator: MockWakeOrchestrator(),
+            syncService: device.sync,
+            domainLogger: MockDomainLogger(),
+          ),
+        ),
+        taskDocumentRepositoryProvider.overrideWithValue(
+          MockTaskDocumentRepository(),
+        ),
+        cloudInferenceRepositoryProvider.overrideWithValue(
+          MockCloudInferenceRepository(),
+        ),
+        aiConfigRepositoryProvider.overrideWithValue(config),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await expectLater(
+      container.read(monthBiographerProvider).say(month, 'Seals.', words),
+      throwsA(
+        isA<MonthBiographerException>().having(
+          (it) => it.problem,
+          'problem',
+          MonthBiographerProblem.noModel,
+        ),
+      ),
+    );
+    verify(config.getDefaultProfileId).called(1);
+    verify(
+      () => harness.updateNotifications.notifyUiOnly({
+        monthBiographerId(biographerMonth),
+        agentNotification,
+      }),
+    ).called(1);
   });
 
   test('the chapter shows a version that comes in, and keeps the one there '

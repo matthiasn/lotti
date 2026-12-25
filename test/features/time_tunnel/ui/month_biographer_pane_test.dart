@@ -79,7 +79,7 @@ void main() {
   ) async {
     await pump(tester);
     verify(() => biographer.open(month, words)).called(1);
-    expect(find.text('Your chapter on November 2026'), findsOneWidget);
+    expect(find.text('About November 2026'), findsOneWidget);
     // It covers the page, whose own X is right above it.
     await tester.tap(find.byTooltip('Back'));
     expect(closed, 1);
@@ -156,7 +156,7 @@ void main() {
     chapter = penguinChapter('Eleven seals.');
     await pump(tester);
     expect(
-      find.text('What should be different in the chapter?'),
+      find.text('What should be different?'),
       findsOneWidget,
     );
   });
@@ -165,8 +165,8 @@ void main() {
     (
       MonthBiographerProblem.noModel,
       null,
-      'No AI model is set up. Choose one in the settings, or write the '
-          'chapter yourself.',
+      'No AI model is set up. Choose one in the settings, or write it '
+          'yourself.',
     ),
     (
       MonthBiographerProblem.changed,

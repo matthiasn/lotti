@@ -54,9 +54,6 @@ class MonthBiographerException implements Exception {
   /// The user's turn that has no answer yet, once it is stored.
   final String? messageId;
   final Object? cause;
-
-  @override
-  String toString() => 'MonthBiographerException(${problem.name})';
 }
 
 /// What the app adds to a reply in the user's language: what they can tap to

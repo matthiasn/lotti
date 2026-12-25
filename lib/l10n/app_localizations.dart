@@ -32553,7 +32553,7 @@ abstract class AppLocalizations {
   /// In an empty conversation about a chapter the user wrote themselves.
   ///
   /// In en, this message translates to:
-  /// **'What should be different in the chapter?'**
+  /// **'What should be different?'**
   String get timeTunnelBiographerEmpty;
 
   /// In the empty text field of the conversation with the biographer.
@@ -32565,7 +32565,7 @@ abstract class AppLocalizations {
   /// Shown when the biographer cannot answer because no model is chosen.
   ///
   /// In en, this message translates to:
-  /// **'No AI model is set up. Choose one in the settings, or write the chapter yourself.'**
+  /// **'No AI model is set up. Choose one in the settings, or write it yourself.'**
   String get timeTunnelBiographerNoModel;
 
   /// What the biographer says above a chapter it wrote.
@@ -32583,7 +32583,7 @@ abstract class AppLocalizations {
   /// The heading of the conversation about a chapter. month is month and year, such as November 2026.
   ///
   /// In en, this message translates to:
-  /// **'Your chapter on {month}'**
+  /// **'About {month}'**
   String timeTunnelBiographerTitle(String month);
 
   /// A reply the user can tap instead of answering another question.
@@ -32610,11 +32610,11 @@ abstract class AppLocalizations {
   /// **'Straight to the next memory, without rushing'**
   String get timeTunnelCalmHint;
 
-  /// The heading above the chapter of a month.
+  /// The heading above the text the user makes with the biographer about a month. month is the name of the month alone, such as November. The text is called a chapter in the code, not on the screen.
   ///
   /// In en, this message translates to:
-  /// **'Chapter'**
-  String get timeTunnelChapter;
+  /// **'Your {month}'**
+  String timeTunnelChapter(String month);
 
   /// Below a chapter that was changed after the user confirmed it.
   ///
@@ -32637,19 +32637,19 @@ abstract class AppLocalizations {
   /// Asked before a chapter is deleted.
   ///
   /// In en, this message translates to:
-  /// **'The chapter and its earlier versions are removed on every device. Your notes and the conversation stay.'**
+  /// **'The text and its earlier versions are removed on every device. Your notes and the conversation stay.'**
   String get timeTunnelChapterDeleteMessage;
 
   /// Asked before a chapter is deleted.
   ///
   /// In en, this message translates to:
-  /// **'Delete this chapter?'**
+  /// **'Delete this text?'**
   String get timeTunnelChapterDeleteTitle;
 
   /// Opens the chapter in the editor.
   ///
   /// In en, this message translates to:
-  /// **'Edit the chapter'**
+  /// **'Edit the text'**
   String get timeTunnelChapterEdit;
 
   /// Opens the conversation about a month that was begun before.
@@ -32661,7 +32661,7 @@ abstract class AppLocalizations {
   /// The biographer's offer on the page of a month. month is its name, such as November.
   ///
   /// In en, this message translates to:
-  /// **'What was {month} like for you? Tell me about it, and I\'ll help you make a short chapter of it.'**
+  /// **'What was {month} like for you? Tell me about it, and I\'ll help you put it into a few sentences.'**
   String timeTunnelChapterOffer(String month);
 
   /// Opens the conversation about a month.

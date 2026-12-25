@@ -43,9 +43,10 @@ its own once **Time tunnel** is on under Settings → Sections.
   are a list beside the page. It follows the theme of the app.
 - **Takes notes on a month**, typed or spoken, whenever the user looks back on it. They
   are shown as they were typed or said.
-- **Helps with the chapter of a month.** After the events of a month, a biographer
-  offers to talk about it. It asks one short question at a time, the user answers by
-  voice or in writing, and it makes a short chapter of what they said. They ask for
+- **Helps to say how a month was.** After the events of a month, under *Your
+  November*, a biographer offers to talk about it. It asks one short question at a time, the user answers by
+  voice or in writing, and it puts what they said into a few sentences, the chapter
+  of that month. They ask for
   changes or edit it, and it counts once they confirm it. It can also be written by
   hand.
 - **Flies from memory to memory**, once **Fly from memory to memory** is on in

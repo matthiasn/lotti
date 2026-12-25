@@ -19995,14 +19995,14 @@ class AppLocalizationsCs extends AppLocalizations {
       'Mezitím se něco změnilo. Zkus to znovu.';
 
   @override
-  String get timeTunnelBiographerEmpty => 'Co má být v kapitole jinak?';
+  String get timeTunnelBiographerEmpty => 'Co má být jinak?';
 
   @override
   String get timeTunnelBiographerHint => 'Řekni to vlastními slovy';
 
   @override
   String get timeTunnelBiographerNoModel =>
-      'Není nastavený žádný model AI. Vyber nějaký v nastavení, nebo napiš kapitolu vlastní rukou.';
+      'Není nastavený žádný model AI. Vyber nějaký v nastavení, nebo napiš text vlastní rukou.';
 
   @override
   String get timeTunnelBiographerReady => 'Takhle by to mohlo znít.';
@@ -20012,7 +20012,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String timeTunnelBiographerTitle(String month) {
-    return 'Tvoje kapitola: $month';
+    return 'Rozhovor: $month';
   }
 
   @override
@@ -20028,7 +20028,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelCalmHint => 'Rovnou k další vzpomínce, beze spěchu';
 
   @override
-  String get timeTunnelChapter => 'Kapitola';
+  String timeTunnelChapter(String month) {
+    return 'Tvůj měsíc: $month';
+  }
 
   @override
   String timeTunnelChapterChangedSince(String date) {
@@ -20045,20 +20047,20 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelChapterDeleteMessage =>
-      'Kapitola a její dřívější verze se odstraní na všech zařízeních. Tvoje poznámky a rozhovor zůstanou.';
+      'Text a jeho dřívější verze se odstraní na všech zařízeních. Tvoje poznámky a rozhovor zůstanou.';
 
   @override
-  String get timeTunnelChapterDeleteTitle => 'Smazat tuto kapitolu?';
+  String get timeTunnelChapterDeleteTitle => 'Smazat tento text?';
 
   @override
-  String get timeTunnelChapterEdit => 'Upravit kapitolu';
+  String get timeTunnelChapterEdit => 'Upravit text';
 
   @override
   String get timeTunnelChapterGoOn => 'Mluvit dál';
 
   @override
   String timeTunnelChapterOffer(String month) {
-    return 'Jaký pro tebe byl $month? Povídej mi o něm a já ti z toho pomůžu udělat krátkou kapitolu.';
+    return 'Jaký pro tebe byl $month? Povídej mi o něm a já ti to pomůžu říct několika větami.';
   }
 
   @override

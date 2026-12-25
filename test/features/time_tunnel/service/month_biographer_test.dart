@@ -93,6 +93,28 @@ void main() {
     );
   }
 
+  MonthBiographer biographerWith(TaskDocumentRepository documents) =>
+      MonthBiographer(
+        agents: AgentService(
+          repository: device.repository,
+          orchestrator: MockWakeOrchestrator(),
+          syncService: device.sync,
+          domainLogger: MockDomainLogger(),
+        ),
+        repository: device.repository,
+        sync: device.sync,
+        documents: documents,
+        journal: harness.journalDb,
+        access: QuerySourceAccess(
+          journal: harness.journalDb,
+          readLockdown: () => LockdownState.inactive,
+        ),
+        inference: inference,
+        resolveProfile: () async => profile,
+        logger: logger,
+        onChanged: changed.add,
+      );
+
   setUp(() async {
     await harness.setUp();
     device = AgentTestDevice('here', background: false);
@@ -167,26 +189,7 @@ void main() {
       thinkingModelId: 'models/thinking',
       thinkingProvider: testInferenceProvider(),
     );
-    biographer = MonthBiographer(
-      agents: AgentService(
-        repository: device.repository,
-        orchestrator: MockWakeOrchestrator(),
-        syncService: device.sync,
-        domainLogger: MockDomainLogger(),
-      ),
-      repository: device.repository,
-      sync: device.sync,
-      documents: documents,
-      journal: harness.journalDb,
-      access: QuerySourceAccess(
-        journal: harness.journalDb,
-        readLockdown: () => LockdownState.inactive,
-      ),
-      inference: inference,
-      resolveProfile: () async => profile,
-      logger: logger,
-      onChanged: changed.add,
-    );
+    biographer = biographerWith(documents);
   });
   tearDown(() async {
     await device.close();
@@ -421,6 +424,41 @@ void main() {
       fails(MonthBiographerProblem.changed),
     );
     expect(await shown(), 'By hand.');
+  });
+
+  test('an answer without a chapter is none where there is none', () async {
+    answers = [chapter('')];
+    await expectLater(
+      biographer.say(month, 'Seals.', words),
+      fails(MonthBiographerProblem.failed),
+    );
+    expect(await said(), ['user: Seals.']);
+  });
+
+  test('says nothing of a chapter that could not be stored', () async {
+    final refusing = MockTaskDocumentRepository();
+    when(() => refusing.chapterOf(any())).thenAnswer((_) async => null);
+    when(
+      () => refusing.createChapter(
+        monthId: any(named: 'monthId'),
+        title: any(named: 'title'),
+      ),
+    ).thenAnswer((_) async => null);
+    answers = [chapter('Seals.')];
+    await expectLater(
+      biographerWith(refusing).say(month, 'Seals.', words),
+      fails(MonthBiographerProblem.failed),
+    );
+    expect(await said(), ['user: Seals.']);
+  });
+
+  test('the same chapter again is no new version', () async {
+    answers = [chapter('Seals.'), chapter('Seals.', 'As it was.')];
+    await biographer.say(month, 'Seals.', words);
+    await biographer.say(month, 'Hm.', words);
+    final document = (await documents.chapterOf(notesId))!;
+    expect(await documents.versions(document.id), hasLength(1));
+    expect((await chat()).last.surface!.idsOf('Proposals'), [document.id]);
   });
 
   test('a turn that failed keeps the words, and is answered once', () async {

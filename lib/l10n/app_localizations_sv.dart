@@ -19751,14 +19751,14 @@ class AppLocalizationsSv extends AppLocalizations {
       'Något har ändrats under tiden. Försök igen.';
 
   @override
-  String get timeTunnelBiographerEmpty => 'Vad ska vara annorlunda i kapitlet?';
+  String get timeTunnelBiographerEmpty => 'Vad ska vara annorlunda?';
 
   @override
   String get timeTunnelBiographerHint => 'Säg det med dina egna ord';
 
   @override
   String get timeTunnelBiographerNoModel =>
-      'Ingen AI-modell är inställd. Välj en i inställningarna, eller skriv kapitlet själv.';
+      'Ingen AI-modell är inställd. Välj en i inställningarna, eller skriv själv.';
 
   @override
   String get timeTunnelBiographerReady => 'Så här skulle det kunna låta.';
@@ -19768,7 +19768,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String timeTunnelBiographerTitle(String month) {
-    return 'Ditt kapitel om $month';
+    return 'Om $month';
   }
 
   @override
@@ -19784,7 +19784,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeTunnelCalmHint => 'Rakt till nästa minne, utan brådska';
 
   @override
-  String get timeTunnelChapter => 'Kapitel';
+  String timeTunnelChapter(String month) {
+    return 'Din $month';
+  }
 
   @override
   String timeTunnelChapterChangedSince(String date) {
@@ -19801,20 +19803,20 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get timeTunnelChapterDeleteMessage =>
-      'Kapitlet och dess tidigare versioner tas bort på alla enheter. Dina anteckningar och samtalet finns kvar.';
+      'Texten och dess tidigare versioner tas bort på alla enheter. Dina anteckningar och samtalet finns kvar.';
 
   @override
-  String get timeTunnelChapterDeleteTitle => 'Radera det här kapitlet?';
+  String get timeTunnelChapterDeleteTitle => 'Radera den här texten?';
 
   @override
-  String get timeTunnelChapterEdit => 'Redigera kapitlet';
+  String get timeTunnelChapterEdit => 'Redigera texten';
 
   @override
   String get timeTunnelChapterGoOn => 'Prata vidare';
 
   @override
   String timeTunnelChapterOffer(String month) {
-    return 'Hur var $month för dig? Berätta för mig, så hjälper jag dig att göra ett kort kapitel av det.';
+    return 'Hur var $month för dig? Berätta för mig, så hjälper jag dig att säga det med några meningar.';
   }
 
   @override

@@ -20107,15 +20107,14 @@ class AppLocalizationsRo extends AppLocalizations {
       'Între timp s-a schimbat ceva. Încercați din nou.';
 
   @override
-  String get timeTunnelBiographerEmpty =>
-      'Ce ar trebui să fie diferit în capitol?';
+  String get timeTunnelBiographerEmpty => 'Ce ar trebui să fie diferit?';
 
   @override
   String get timeTunnelBiographerHint => 'Spuneți cu propriile cuvinte';
 
   @override
   String get timeTunnelBiographerNoModel =>
-      'Nu este configurat niciun model AI. Alegeți unul în setări sau scrieți capitolul singuri.';
+      'Nu este configurat niciun model AI. Alegeți unul în setări sau scrieți dumneavoastră.';
 
   @override
   String get timeTunnelBiographerReady => 'Ar putea suna așa.';
@@ -20125,7 +20124,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String timeTunnelBiographerTitle(String month) {
-    return 'Capitolul dumneavoastră despre $month';
+    return 'Despre $month';
   }
 
   @override
@@ -20141,7 +20140,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelCalmHint => 'Direct la următoarea amintire, fără grabă';
 
   @override
-  String get timeTunnelChapter => 'Capitol';
+  String timeTunnelChapter(String month) {
+    return 'Luna dumneavoastră: $month';
+  }
 
   @override
   String timeTunnelChapterChangedSince(String date) {
@@ -20158,20 +20159,20 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelChapterDeleteMessage =>
-      'Capitolul și versiunile sale anterioare sunt eliminate de pe toate dispozitivele. Notele și conversația rămân.';
+      'Textul și versiunile sale anterioare sunt eliminate de pe toate dispozitivele. Notele și conversația rămân.';
 
   @override
-  String get timeTunnelChapterDeleteTitle => 'Ștergeți acest capitol?';
+  String get timeTunnelChapterDeleteTitle => 'Ștergeți acest text?';
 
   @override
-  String get timeTunnelChapterEdit => 'Editați capitolul';
+  String get timeTunnelChapterEdit => 'Editați textul';
 
   @override
   String get timeTunnelChapterGoOn => 'Continuați discuția';
 
   @override
   String timeTunnelChapterOffer(String month) {
-    return 'Cum a fost $month pentru dumneavoastră? Povestiți-mi și vă ajut să faceți din asta un scurt capitol.';
+    return 'Cum a fost $month pentru dumneavoastră? Povestiți-mi și vă ajut să spuneți asta în câteva fraze.';
   }
 
   @override

@@ -19720,15 +19720,14 @@ class AppLocalizationsDa extends AppLocalizations {
       'Noget har ændret sig i mellemtiden. Prøv igen.';
 
   @override
-  String get timeTunnelBiographerEmpty =>
-      'Hvad skal være anderledes i kapitlet?';
+  String get timeTunnelBiographerEmpty => 'Hvad skal være anderledes?';
 
   @override
   String get timeTunnelBiographerHint => 'Sig det med dine egne ord';
 
   @override
   String get timeTunnelBiographerNoModel =>
-      'Der er ikke sat nogen AI-model op. Vælg en i indstillingerne, eller skriv selv kapitlet.';
+      'Der er ikke sat nogen AI-model op. Vælg en i indstillingerne, eller skriv selv.';
 
   @override
   String get timeTunnelBiographerReady => 'Sådan kunne det lyde.';
@@ -19738,7 +19737,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String timeTunnelBiographerTitle(String month) {
-    return 'Dit kapitel om $month';
+    return 'Om $month';
   }
 
   @override
@@ -19754,7 +19753,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelCalmHint => 'Direkte til næste minde, uden hast';
 
   @override
-  String get timeTunnelChapter => 'Kapitel';
+  String timeTunnelChapter(String month) {
+    return 'Din $month';
+  }
 
   @override
   String timeTunnelChapterChangedSince(String date) {
@@ -19771,20 +19772,20 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get timeTunnelChapterDeleteMessage =>
-      'Kapitlet og dets tidligere versioner fjernes på alle enheder. Dine noter og samtalen bliver.';
+      'Teksten og dens tidligere versioner fjernes på alle enheder. Dine noter og samtalen bliver.';
 
   @override
-  String get timeTunnelChapterDeleteTitle => 'Slet dette kapitel?';
+  String get timeTunnelChapterDeleteTitle => 'Slet denne tekst?';
 
   @override
-  String get timeTunnelChapterEdit => 'Rediger kapitlet';
+  String get timeTunnelChapterEdit => 'Rediger teksten';
 
   @override
   String get timeTunnelChapterGoOn => 'Tal videre';
 
   @override
   String timeTunnelChapterOffer(String month) {
-    return 'Hvordan var $month for dig? Fortæl mig om det, så hjælper jeg dig med at gøre det til et kort kapitel.';
+    return 'Hvordan var $month for dig? Fortæl mig om det, så hjælper jeg dig med at sige det i nogle få sætninger.';
   }
 
   @override

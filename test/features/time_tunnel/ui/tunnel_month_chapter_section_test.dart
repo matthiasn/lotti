@@ -67,7 +67,7 @@ void main() {
     tester,
   ) async {
     await pump(tester);
-    expect(find.text('Chapter'), findsOneWidget);
+    expect(find.text('Your November'), findsOneWidget);
     expect(find.textContaining('What was November like'), findsOneWidget);
     await tester.tap(find.text('Talk about it'));
     expect(talks, 1);
@@ -218,7 +218,7 @@ void main() {
     await pump(tester);
     await tester.tap(at('monthChapterDelete'));
     await tester.pumpAndSettle();
-    expect(find.text('Delete this chapter?'), findsOneWidget);
+    expect(find.text('Delete this text?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     verifyNever(() => documents.delete(any()));

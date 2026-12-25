@@ -49,4 +49,6 @@ lists what happened, and is long where nobody had anything to say.
   and can say *Make it shorter*.
 - What became private or was changed while the model answered makes the answer void.
   The user's words are kept, and they can try again.
-- "Chapter" is the word for the text on a month. The text on an event is a report.
+- On the screen the text has no name of its own: it stands under *Your November*. It
+  could become a chapter of the user's biography one day, which is what the code
+  calls it. The text on an event is a report.

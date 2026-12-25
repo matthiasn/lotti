@@ -19901,15 +19901,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Algo mudou entretanto. Tenta de novo.';
 
   @override
-  String get timeTunnelBiographerEmpty =>
-      'O que deve ser diferente no capítulo?';
+  String get timeTunnelBiographerEmpty => 'O que deve ser diferente?';
 
   @override
   String get timeTunnelBiographerHint => 'Diz com as tuas palavras';
 
   @override
   String get timeTunnelBiographerNoModel =>
-      'Não há nenhum modelo de IA configurado. Escolhe um nas definições ou escreve tu o capítulo.';
+      'Não há nenhum modelo de IA configurado. Escolhe um nas definições ou escreve tu.';
 
   @override
   String get timeTunnelBiographerReady => 'Podia ficar assim.';
@@ -19919,7 +19918,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String timeTunnelBiographerTitle(String month) {
-    return 'O teu capítulo sobre $month';
+    return 'Sobre $month';
   }
 
   @override
@@ -19935,7 +19934,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timeTunnelCalmHint => 'Direto para a próxima memória, sem pressa';
 
   @override
-  String get timeTunnelChapter => 'Capítulo';
+  String timeTunnelChapter(String month) {
+    return 'O teu $month';
+  }
 
   @override
   String timeTunnelChapterChangedSince(String date) {
@@ -19952,20 +19953,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get timeTunnelChapterDeleteMessage =>
-      'O capítulo e as versões anteriores são removidos em todos os dispositivos. As tuas notas e a conversa ficam.';
+      'O texto e as versões anteriores são removidos em todos os dispositivos. As tuas notas e a conversa ficam.';
 
   @override
-  String get timeTunnelChapterDeleteTitle => 'Eliminar este capítulo?';
+  String get timeTunnelChapterDeleteTitle => 'Eliminar este texto?';
 
   @override
-  String get timeTunnelChapterEdit => 'Editar o capítulo';
+  String get timeTunnelChapterEdit => 'Editar o texto';
 
   @override
   String get timeTunnelChapterGoOn => 'Continuar a conversa';
 
   @override
   String timeTunnelChapterOffer(String month) {
-    return 'Como foi $month para ti? Conta-me, e eu ajudo-te a fazer disso um capítulo curto.';
+    return 'Como foi $month para ti? Conta-me, e eu ajudo-te a dizê-lo em poucas frases.';
   }
 
   @override

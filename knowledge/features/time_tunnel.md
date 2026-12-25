@@ -473,7 +473,8 @@ stateDiagram-v2
 
 After the events stands the chapter (`TunnelMonthChapterSection`,
 [ADR 0223](../../docs/adr/0223-a-biographer-helps-with-the-chapter-of-a-month.md)).
-Without one it offers to talk or to write. `MonthBiographerPane` is the conversation,
+On the screen it is called *Your
+November*, never a chapter. Without one it offers to talk or to write. `MonthBiographerPane` is the conversation,
 over the shared `AgentChatView`. With 820 px it stands beside the page, which shows the
 chapter. Otherwise it covers the page, which stays mounted, and shows the chapter under
 the latest reply. Back closes it.

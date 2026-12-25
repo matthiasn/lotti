@@ -20023,14 +20023,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get timeTunnelBiographerEmpty =>
-      'Qu\'est-ce qui devrait être différent dans le chapitre ?';
+      'Qu\'est-ce qui devrait être différent ?';
 
   @override
   String get timeTunnelBiographerHint => 'Dis-le avec tes propres mots';
 
   @override
   String get timeTunnelBiographerNoModel =>
-      'Aucun modèle d\'IA n\'est configuré. Choisis-en un dans les réglages, ou écris le chapitre toi-même.';
+      'Aucun modèle d\'IA n\'est configuré. Choisis-en un dans les réglages, ou écris-le toi-même.';
 
   @override
   String get timeTunnelBiographerReady => 'Voilà ce que ça pourrait donner.';
@@ -20040,7 +20040,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String timeTunnelBiographerTitle(String month) {
-    return 'Ton chapitre sur $month';
+    return 'À propos : $month';
   }
 
   @override
@@ -20056,7 +20056,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get timeTunnelCalmHint => 'Droit au souvenir suivant, sans se presser';
 
   @override
-  String get timeTunnelChapter => 'Chapitre';
+  String timeTunnelChapter(String month) {
+    return 'Ton mois : $month';
+  }
 
   @override
   String timeTunnelChapterChangedSince(String date) {
@@ -20073,20 +20075,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get timeTunnelChapterDeleteMessage =>
-      'Le chapitre et ses versions précédentes sont supprimés sur tous les appareils. Tes notes et la conversation restent.';
+      'Le texte et ses versions précédentes sont supprimés sur tous les appareils. Tes notes et la conversation restent.';
 
   @override
-  String get timeTunnelChapterDeleteTitle => 'Supprimer ce chapitre ?';
+  String get timeTunnelChapterDeleteTitle => 'Supprimer ce texte ?';
 
   @override
-  String get timeTunnelChapterEdit => 'Modifier le chapitre';
+  String get timeTunnelChapterEdit => 'Modifier le texte';
 
   @override
   String get timeTunnelChapterGoOn => 'Continuer à en parler';
 
   @override
   String timeTunnelChapterOffer(String month) {
-    return 'Comment était $month pour toi ? Raconte-moi, et je t\'aide à en faire un court chapitre.';
+    return 'Comment était $month pour toi ? Raconte-moi, et je t\'aide à le dire en quelques phrases.';
   }
 
   @override
