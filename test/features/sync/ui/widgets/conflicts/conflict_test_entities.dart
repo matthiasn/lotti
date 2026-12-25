@@ -35,6 +35,7 @@ Metadata metaOf({
   DateTime? dateTo,
   DateTime? updatedAt,
   VectorClock? vectorClock,
+  List<String>? labelIds,
 }) => Metadata(
   id: id,
   createdAt: DateTime(2024, 3, 15, 8),
@@ -47,6 +48,7 @@ Metadata metaOf({
   flag: flag,
   deletedAt: deletedAt,
   vectorClock: vectorClock ?? const VectorClock({'a': 1}),
+  labelIds: labelIds,
 );
 
 JournalEntity entryOf({
@@ -60,6 +62,7 @@ JournalEntity entryOf({
   DateTime? dateTo,
   DateTime? updatedAt,
   VectorClock? vectorClock,
+  List<String>? labelIds,
 }) => JournalEntry(
   meta: metaOf(
     categoryId: categoryId,
@@ -71,6 +74,7 @@ JournalEntity entryOf({
     dateTo: dateTo,
     updatedAt: updatedAt,
     vectorClock: vectorClock,
+    labelIds: labelIds,
   ),
   entryText: text.isEmpty ? null : EntryText(plainText: text),
 );

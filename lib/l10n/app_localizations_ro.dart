@@ -4612,20 +4612,20 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get conflictCombineApply => 'Aplicați combinația';
+  String conflictChangedWhileDeciding(String changes) {
+    return 'Modificat în timp ce decideați: $changes. Verificați încă o dată.';
+  }
 
   @override
   String get conflictCombineStartFrom => 'Pornire de la';
 
   @override
-  String get conflictConfirmDeletion => 'Confirmați ștergerea';
+  String conflictDeletedName(String name) {
+    return 'Șters: $name';
+  }
 
   @override
-  String get conflictDeleteVsEditDescription =>
-      'Această intrare a fost editată pe un dispozitiv și ștearsă pe altul. Nimic nu este eliminat până când nu alegeți.';
-
-  @override
-  String get conflictDeleteVsEditTitle => 'Șters pe un dispozitiv';
+  String get conflictDeleteEverywhere => 'Ștergeți pe toate dispozitivele';
 
   @override
   String get conflictDetailEntryNotFoundTitle => 'Intrare negăsită';
@@ -4636,6 +4636,23 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get conflictDetailNotFoundTitle => 'Conflict negăsit';
+
+  @override
+  String conflictDetailsFollow(String differences) {
+    return '$differences. Acestea urmează versiunea de la care porniți.';
+  }
+
+  @override
+  String conflictDetailsSame(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alte $count de detalii sunt identice pe ambele.',
+      few: 'Alte $count detalii sunt identice pe ambele.',
+      one: 'Un alt detaliu este identic pe ambele.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get conflictDeviceOther => 'Alt dispozitiv';
@@ -4650,15 +4667,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictDeviceThisPhone => 'Acest telefon';
 
   @override
-  String get conflictDiffRecommended => 'Recomandat';
-
-  @override
-  String conflictDiffUnchanged(int count) {
+  String conflictDifferencesBelow(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count câmpuri neschimbate',
-      one: '1 câmp neschimbat',
+      other: 'Încă $count de diferențe mai jos',
+      few: 'Încă $count diferențe mai jos',
+      one: 'Încă o diferență mai jos',
     );
     return '$_temp0';
   }
@@ -4695,10 +4710,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictFieldOther => 'Alte detalii';
 
   @override
-  String get conflictFieldOtherDescription =>
-      'Aceste versiuni diferă prin detalii care nu sunt afișate individual aici.';
-
-  @override
   String get conflictFieldPriority => 'prioritate';
 
   @override
@@ -4726,7 +4737,46 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictFlagNone => 'Niciunul';
 
   @override
-  String get conflictKeepEdited => 'Păstrați versiunea editată';
+  String get conflictFormattingDiffers => 'Formatarea diferă';
+
+  @override
+  String get conflictKeepEntry => 'Păstrați înregistrarea';
+
+  @override
+  String get conflictKeepTask => 'Păstrați sarcina';
+
+  @override
+  String get conflictLabelUnavailable => 'Etichetă indisponibilă';
+
+  @override
+  String get conflictLeadBothDeleted =>
+      'Șters pe ambele dispozitive, nu este nimic de decis.';
+
+  @override
+  String conflictLeadDeletion(
+    String editor,
+    String edited,
+    String deleter,
+    String deleted,
+  ) {
+    return 'Modificat: $editor, $edited. Șters: $deleter, $deleted. Iată ce ați păstra.';
+  }
+
+  @override
+  String get conflictLeadParts =>
+      'Editat pe două dispozitive. Porniți de la cea mai nouă versiune și preluați părți din cealaltă.';
+
+  @override
+  String get conflictLeadResolved =>
+      'Deja rezolvat. Așa arată acum înregistrarea pe acest dispozitiv, doar pentru citire.';
+
+  @override
+  String get conflictLeadSame =>
+      'Ambele versiuni spun același lucru, nu este nimic de decis.';
+
+  @override
+  String get conflictLeadTypes =>
+      'Cele două versiuni sunt tipuri diferite de înregistrări. Alegeți-o pe cea de păstrat.';
 
   @override
   String conflictListConflictFrom(String time) {
@@ -4774,6 +4824,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictListVersionsAgree => 'Toate versiunile spun același lucru';
 
   @override
+  String get conflictNext => 'Conflictul următor';
+
+  @override
+  String get conflictNothingRemoved =>
+      'Nimic nu este eliminat până când nu alegeți.';
+
+  @override
   String conflictNotificationBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4791,16 +4848,66 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictPageTitle => 'Conflict de sincronizare';
 
   @override
-  String get conflictPickerCombine => 'Combinați…';
+  String conflictPartsAllFrom(int count, String device, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Toate cele $count părți de pe',
+      two: 'Ambele părți de pe',
+      one: 'De pe',
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'acest telefon',
+        'thisDevice': 'acest dispozitiv',
+        'thisMac': 'acest Mac',
+        'thisComputer': 'acest computer',
+        'unknown': 'alt dispozitiv',
+        'other': '$name',
+      },
+    );
+    return '$_temp0 $_temp1';
+  }
 
   @override
-  String get conflictPickerUseFromSync => 'Folosiți din sincronizare';
+  String conflictPartsFrom(int count, String device, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'acest telefon',
+        'thisDevice': 'acest dispozitiv',
+        'thisMac': 'acest Mac',
+        'thisComputer': 'acest computer',
+        'unknown': 'alt dispozitiv',
+        'other': '$name',
+      },
+    );
+    return '$count de pe $_temp0';
+  }
 
   @override
-  String get conflictPickerUseThisDevice => 'Folosiți acest dispozitiv';
+  String conflictPosition(int position, int total) {
+    return '$position din $total';
+  }
 
   @override
-  String get conflictResolvedToast => 'Conflict rezolvat';
+  String conflictSavedName(String name) {
+    return 'Salvat: $name';
+  }
+
+  @override
+  String get conflictSaveEntry => 'Salvați înregistrarea';
+
+  @override
+  String get conflictSaveTask => 'Salvați sarcina';
+
+  @override
+  String get conflictsDoneDescription =>
+      'Ce ați păstrat ajunge pe celelalte dispozitive la următoarea sincronizare.';
+
+  @override
+  String get conflictsDoneTitle => 'Nu mai sunt conflicte';
 
   @override
   String get conflictsEmptyDescription =>
@@ -4810,10 +4917,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictsEmptyTitle => 'Nu s-au detectat conflicte';
 
   @override
-  String get conflictSideFromSync => 'DIN SINCRONIZARE';
+  String get conflictSettle => 'Încheiați conflictul';
 
   @override
-  String get conflictSideThisDevice => 'ACEST DISPOZITIV';
+  String get conflictShowNextDifference => 'Arată următoarea diferență';
 
   @override
   String get conflictsResolved => 'Rezolvat';
@@ -4822,10 +4929,30 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictsUnresolved => 'Nerezolvat';
 
   @override
+  String conflictSwapSemantics(String field, String value, String device) {
+    return 'Folosiți $field: $value, $device';
+  }
+
+  @override
   String get conflictValueAbsent => 'Nedefinit';
 
   @override
   String get conflictValueNo => 'Nu';
+
+  @override
+  String get conflictValueNoCategory => 'Fără categorie';
+
+  @override
+  String get conflictValueNoFlag => 'Fără marcaj';
+
+  @override
+  String get conflictValueNoLabels => 'Fără etichete';
+
+  @override
+  String get conflictValueNotPrivate => 'Nu este privat';
+
+  @override
+  String get conflictValueNotStarred => 'Nu este favorit';
 
   @override
   String get conflictValueYes => 'Da';

@@ -747,11 +747,11 @@
     },
     {
       "id": "settings-sync-conflict-editor",
-      "title": "Sync manual merge editor",
+      "title": "Sync conflict merged entry",
       "kind": "settings-page",
-      "source": "lib/features/sync/ui/widgets/conflicts/conflict_resolution_view.dart",
-      "sourcePattern": "_buildCombining",
-      "locator": "Conflict detail → Combine",
+      "source": "lib/features/sync/ui/widgets/conflicts/merged_entry_card.dart",
+      "sourcePattern": "class MergedEntryCard",
+      "locator": "Conflict detail → the entry with the other values",
       "page": "sync-and-data/conflicts",
       "status": "documented"
     },

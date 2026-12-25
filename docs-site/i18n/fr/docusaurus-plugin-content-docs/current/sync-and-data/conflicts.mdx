@@ -30,55 +30,54 @@ au lieu de remplacer la première. L'entrée reste une seule ligne de la liste,
 avec une mention par appareil. Résous une version à la fois ; chaque
 résolution devient la version à laquelle la suivante est comparée.
 
-## Comparer les deux versions
+## Décider sur l’entrée elle-même
 
-Ouvre un conflit pour voir chaque champ différent. Les changements de texte
-comportent une mise en évidence mot par mot ; les champs inchangés sont
-résumés pour que la page ne masque pas la part de l’entrée qui reste identique.
+Ouvre un conflit pour voir l’entrée telle qu’elle sera enregistrée. Elle part
+de la version la plus récente. Chaque partie qui diffère montre à côté la
+valeur de l’autre appareil, ou en dessous sur un téléphone, et dans un texte
+les mots différents ressortent.
 
 <ManualScreenshot
   caseId="sync/conflict-detail"
-  alt="Détail de conflit Lotti comparant champ par champ les titres et descriptions locaux et synchronisés d’une tâche Project Waddle"
-  caption="Cet appareil a conservé le dernier empereur et la retenue de cargaison ; la version synchronisée a autorisé les 37 manchots et programmé la libération des sardines. Les deux faits comptent."
+  alt="Page d’un conflit de synchronisation de Lotti avec une tâche Project Waddle telle qu’elle sera enregistrée, et à chaque partie le titre, le statut, la priorité et la description de l’autre appareil"
+  caption="L’entrée part de la version la plus récente. Chaque partie qui diffère montre ce que dit l’autre appareil."
 />
 
-Les trois voies de résolution sont :
+- Touche l’autre valeur pour la reprendre. Les deux échangent leur place : un
+  second appui revient en arrière.
+- **Partir de** met toutes les parties sur la version d’un appareil. C’est le
+  plus rapide quand l’autre est simplement dépassée.
+- Les détails que la page ne montre pas un par un suivent la version dont tu
+  pars. Une ligne sous l’entrée le dit quand ils diffèrent.
 
-- **Utiliser cet appareil** conserve l’intégralité de la version locale.
-- **Utiliser la version synchronisée** conserve l’intégralité de la version
-  entrante.
-- **Combiner…** te laisse choisir une version de départ, puis le gagnant pour
-  chaque champ pouvant être fusionné indépendamment.
+## Enregistrer après avoir vu chaque différence
 
-Conserver un côté complet convient lorsque l’autre est simplement obsolète.
-**Combiner…** est plus sûr lorsque des champs distincts contiennent du travail
-valide provenant des deux appareils ; Lotti le recommande lorsque plusieurs
-champs fusionnables diffèrent.
-
-## Combiner des champs sans tout retaper
-
-Sélectionne **Combiner…**, choisis la version de départ sous **Partir de**, puis
-bascule les champs individuels vers l’autre côté. Les champs qui ne peuvent pas
-être fusionnés indépendamment suivent la version de départ sélectionnée.
+Tant qu’une différence n’est pas passée à l’écran, le bouton indique **Voir la
+différence suivante** et t’y conduit. Après la dernière, il devient
+**Enregistrer la tâche** ou **Enregistrer l’entrée**. La ligne au-dessus dit
+combien de parties viennent de quel appareil.
 
 <ManualScreenshot
   caseId="sync/conflict-combine"
-  alt="Éditeur de conflit Combiner de Lotti avec le contrôle de version de départ et des choix distincts pour le titre et le corps de la tâche"
-  caption="Pars d’une entrée structurellement complète, puis prends le meilleur titre et le meilleur corps depuis cet appareil ou depuis la synchronisation."
+  alt="La même tâche Project Waddle avec le statut et la description de l’autre appareil, le bouton d’enregistrement et le nombre de parties de chaque appareil"
+  caption="Deux parties viennent maintenant de chaque appareil, et ce qu’elles ont remplacé est à un appui."
 />
 
-Examine chaque champ listé avant de sélectionner **Appliquer la combinaison**.
-L’entrée résolue reçoit un historique de synchronisation fusionné, pour éviter
-que les deux mêmes modifications ne se heurtent de nouveau immédiatement.
+Après l’enregistrement, Lotti ouvre le conflit suivant et nomme l’entrée qui
+vient d’être enregistrée. Si l’entrée a changé sur cet appareil pendant que tu
+décidais, rien n’est écrasé : la page la montre telle qu’elle est maintenant,
+nomme ce qui a changé, garde tes choix et te demande de regarder encore une
+fois.
+
+Si les deux versions disent la même chose, **Clore le conflit** suffit.
 
 :::caution[Une résolution modifie le résultat partagé]
 
-Conserver un côté ou appliquer une version combinée écrit le résultat retenu
-localement et lui permet de se synchroniser avec les autres appareils. Lis la
-différence complète avant de confirmer. Si un côté a supprimé l’entrée tandis
-que l’autre l’a modifiée, Lotti affiche **Supprimé sur un appareil** au lieu
-d’une fusion de champs ordinaire : rien n’est retiré tant que tu n’as pas choisi
-**Garder la version modifiée** ou **Confirmer la suppression**.
+Ce que tu enregistres va sur tes autres appareils à la prochaine
+synchronisation. Si un appareil a supprimé l’entrée tandis qu’un autre l’a
+modifiée, Lotti montre l’entrée que tu garderais, et qui l’a modifiée et qui
+l’a supprimée. Rien n’est supprimé tant que tu n’as pas choisi : **Garder la
+tâche** la garde, **Supprimer sur tous les appareils** la supprime partout.
 
 :::
 

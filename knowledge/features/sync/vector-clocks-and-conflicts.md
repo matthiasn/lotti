@@ -35,11 +35,11 @@ sources:
   - id: conflict-resolution
     resource: ../../../lib/features/sync/state/conflict_resolution_service.dart
     title: ConflictResolutionService
-    last_modified: 2026-10-04
+    last_modified: 2026-12-25
   - id: entry-diff
     resource: ../../../lib/features/sync/ui/widgets/conflicts/entry_field_diff.dart
     title: computeEntryDiff
-    last_modified: 2026-06-20
+    last_modified: 2026-12-25
   - id: agent-resolver
     resource: ../../../lib/features/agents/sync/agent_concurrent_resolver.dart
     title: AgentConcurrentResolver — resolveAgentEntityVersions, resolveLocalAgentWrite, resolveConcurrent, mergeAgentStateCounters and mergeConcurrentChangeSets
@@ -154,8 +154,20 @@ sources:
     last_modified: 2026-10-04
   - id: conflict-route
     resource: ../../../lib/features/sync/ui/pages/conflicts/conflict_detail_route.dart
-    title: ConflictDetailRoute — the local side, deletion included, one open version at a time
-    last_modified: 2026-10-04
+    title: ConflictDetailRoute — the page of one conflict, and the way on through the list
+    last_modified: 2026-12-25
+  - id: conflict-decision
+    resource: ../../../lib/features/sync/state/conflict_decision.dart
+    title: ConflictDecision — start, picks and what has been seen; the entity shown is the one written
+    last_modified: 2026-12-25
+  - id: conflict-page-controller
+    resource: ../../../lib/features/sync/state/conflict_page_controller.dart
+    title: ConflictPageController — loads one open version at a time, saves, reads again when refused
+    last_modified: 2026-12-25
+  - id: merged-entry-card
+    resource: ../../../lib/features/sync/ui/widgets/conflicts/merged_entry_card.dart
+    title: MergedEntryCard — the entry as it will be saved, with the other values
+    last_modified: 2026-12-25
   - id: conflict-group
     resource: ../../../lib/features/sync/ui/view_models/conflict_group.dart
     title: groupConflicts / summarizeConflict / conflictHost — one row per entry, what each device says
@@ -421,20 +433,18 @@ stateDiagram-v2
     Superseded --> [*]: row replaced by that version's row
     Detected --> Resolved: a version that includes it is written
     Detected --> Alerted: ConflictNotificationObserver inbox row → OS banner
-    Alerted --> Reviewing: open conflict detail
-    Detected --> Reviewing: open from settings list
-    Reviewing --> Edited: shape = edited
-    Reviewing --> DeleteVsEdit: shape = deletedOnLocal/Remote
-    Edited --> KeepLocal: Keep this device
-    Edited --> KeepRemote: Keep from sync
-    Edited --> Combine: per-field merge
-    DeleteVsEdit --> KeepEdited: keep the edit (recommended)
-    DeleteVsEdit --> ConfirmDelete: confirm deletion
-    KeepLocal --> Resolved: write winner (merged clock)
-    KeepRemote --> Resolved: write winner (merged clock)
-    Combine --> Resolved: write merged entity (merged clock)
-    KeepEdited --> Resolved
-    ConfirmDelete --> Resolved
+    Alerted --> Open: opened from the list
+    Detected --> Open: opened from the list
+    Open --> Unseen: both versions live, a difference not yet on screen
+    Open --> Ready: every difference is on screen, or none is left
+    Open --> KeepOrDelete: one side deleted the entry
+    Unseen --> Ready: every difference has been on screen
+    Ready --> Ready: swap a part, or start from the other version
+    Ready --> Resolved: save the entry shown
+    KeepOrDelete --> Resolved: keep it, or delete it everywhere
+    Ready --> Reread: refused, the stored row moved on
+    KeepOrDelete --> Reread: refused, the stored row moved on
+    Reread --> Open: valid choices stay, what changed is named
     Resolved --> [*]
 ```
 
@@ -442,21 +452,25 @@ stateDiagram-v2
 
 ## Field-level diff
 
-`ConflictDetailRoute` loads both versions — the local journal row and the remote
-payload deserialized from the `Conflict` row — and renders a full field diff.
-`computeEntryDiff` walks a registry of comparable fields (title, body, category,
-start/end dates, starred, private, flag, a task's status, priority, estimate
-and due date, audio duration) and returns
-`EntryDiff{shape, fields, identicalFieldCount}`. A task's status is compared
-with the reason a blocked or on-hold status carries. What the resolution
-joins from both sides anyway — a task's status history and applied agent
-changes — is left out of the comparison, for tasks only
-([ADR 0107](../../../docs/adr/0107-a-conflict-shows-every-task-field.md)).
+`ConflictPageController` loads both versions — the local journal row and the
+remote payload deserialized from the `Conflict` row. `computeEntryDiff` walks a
+registry of comparable fields (title, body, category, start/end dates, starred,
+private, flag, labels, a task's status, priority, estimate and due date, audio
+duration) and returns `EntryDiff{shape, fields, identicalFieldCount}`. A task's
+status is compared with the reason a blocked or on-hold status carries, and the
+labels as a set. What the resolution joins from both sides anyway — a task's
+status history and applied agent changes — is left out of the comparison, for
+tasks only ([ADR 0107](../../../docs/adr/0107-a-conflict-shows-every-task-field.md)).
 
-Two details make it trustworthy:
+Three details make it trustworthy:
 
 - **Text fields carry a word-level LCS diff** (`computeTitleDiff`, over the
   shared `diffTokens` in [`text_diff.dart`](../../../lib/utils/text_diff.dart)).
+- **Formatting counts.** `_formattingDiffers` compares the two texts as the page
+  draws them — the Quill document, or else the Markdown — in runs of one
+  formatting. Equal words with a bold one are a difference of the body
+  (`isFormattingOnly`); beside other words it is said as well
+  (`formattingDiffers`).
 - **A JSON completeness guard** emits a single `EntryField.other` entry whenever
   the two versions differ in a field the registry does not model. A change can
   therefore never be silently hidden, whatever the entity type — which
@@ -464,38 +478,59 @@ Two details make it trustworthy:
 
 ## Resolution
 
-`ConflictResolutionView` offers three paths: **Keep this device**, **Keep from
-sync**, or **Combine** — a per-field merge where each independently-mergeable
-field gets a non-colour-dependent toggle and everything else follows a chosen
-base side. A *recommended* chip marks the no-data-loss option. A task's
-status, priority, estimate and due date are mergeable like its title, so
-"Combine" can keep this device's status and the other device's priority;
-`specs/tla/TaskFieldWrites.tla` checks that no resolution settles a field
-whose difference the screen did not show (`NoSilentFieldLoss`).
+The page shows the entry as it will be saved, not the two versions
+([ADR 0224](../../../docs/adr/0224-a-conflict-is-decided-on-the-entry-itself.md)).
+`ConflictDecision` holds the version the user starts from, the side picked for
+each part, and which differences have been seen. Its `merged` is the one entity
+that `MergedEntryCard` draws and that a save writes.
 
-When one side was soft-deleted while the other was edited
-(`ConflictShape.deletedOnLocal` / `deletedOnRemote`), the diff is replaced by a
-safe binary — keep the edited version or confirm the deletion — defaulting to
-keeping the edit. The page reads the local side with its deletion
+- **Start**: the side with the later `updatedAt`, ties by
+  `VectorClock.compareCanonically`, so every device starts from the same one.
+  *Start from* puts every part on either side.
+- **Swap**: every field of `mergeableFields` that differs has the other
+  version's value beside it, or below it on a pane narrower than 768 px. An
+  audio's duration and `EntryField.other` follow the version started from.
+  `specs/tla/TaskFieldWrites.tla` checks that no resolution settles a field
+  whose difference the screen did not show (`NoSilentFieldLoss`).
+- **Seen**: `SeenRegion` reports a part once its first and its last line have
+  been inside the scroll view. The save button replaces *Show next difference*
+  when none is left. The page waits for the device names before it draws the
+  entry: shorter placeholder names would let parts count as seen that the real
+  layout pushes below the edge.
+
+`ConflictQuestion` tells the other cases apart. One side deleted the entry
+(`ConflictShape.deletedOnLocal` / `deletedOnRemote`): the live version is shown
+with who edited and who deleted it, the main button keeps it, the second one
+deletes it on all devices. The page reads the local side with its deletion
 (`journalEntityByIdIncludingDeleted`), so a deletion made on this device opens
-too; before ADR 0083 it showed "entry not found".
+too; before ADR 0083 it showed "entry not found". Both say the same, or both
+are deleted: one button writes the merged clock. Two types: either version as a
+whole. A resolved conflict opens to read only, on the stored row.
 
-All three paths resolve through `ConflictResolutionService`. `resolveToSide` /
+Every save goes through `ConflictResolutionService`. `resolveToSide` /
 `buildMergedEntity` build the winner and stamp `VectorClock.merge(local,
 remote)`, so the written entity dominates both clocks;
-`PersistenceLogic.updateJournalEntity` applies it — keeping the stored row's
-labels, a deleted one's included — and the write decision marks the row
-resolved, because the written clock covers the conflict's.
+`PersistenceLogic.updateJournalEntity` applies it, and the write decision marks
+the row resolved, because the written clock covers the conflict's. That method
+otherwise keeps the stored row's labels, whatever copy its caller holds; a
+resolution passes `keepStoredLabels: false`, because the user chose them.
 
 The pair is the one the page read when it opened, so the write runs under a
 precondition, in its transaction, that the stored row (read with its
 deletion) is still that local side. A version this device stored while the
 user decided — the task agent setting a field — would otherwise be replaced
 by the merged clock without the page ever showing it. Refused, the service
-answers false and the page reads the local side again, shows the difference
-as it now is and says the entry changed meanwhile
+answers false. `ConflictDecision.rebasedOn` then takes the stored row as the
+new local side, keeps the picks that still apply, and wants every part that
+moved or is new to be seen again; a note names them
 ([ADR 0119](../../../docs/adr/0119-every-task-write-is-a-change-of-the-stored-row.md),
 `specs/tla/TaskFieldWrites.tla`, `ResolveOnStored`).
+
+After a save the page moves on: to the entry's next open version, else to the
+next entry of the list (`nextConflictAfter`), else back to the list. It
+replaces its place in the history (`beamToReplacementNamed`), so *Back* always
+leads to the list, and `lastSettledConflictProvider` carries the name of what
+was saved to the page that follows.
 
 Whichever side is kept, some fields are the union of both. A task keeps every
 applied change either side records (`appliedChangeEffects`, ADR 0098),
@@ -545,9 +580,10 @@ stored one included — shows only "Private entry" and its devices. Until the
 flag is read, it counts as hidden.
 
 `conflictFieldValue` words a value for the list and the page alike. A category
-goes by its name, live from `categoriesStreamProvider`; that leaves out deleted
-categories and, while private entries are hidden, private ones, so both read
-"Unavailable category".
+goes by its name, live from `categoriesStreamProvider`, and a label by its own,
+from `labelsStreamProvider`. Both leave out what is deleted and, while private
+entries are hidden, what is private, so either reads "Unavailable category" or
+"Unavailable label".
 
 ## Proactive surfacing
 

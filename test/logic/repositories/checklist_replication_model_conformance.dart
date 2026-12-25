@@ -157,6 +157,7 @@ class _ReplicaPersistence extends Fake implements PersistenceLogic {
     JournalEntity journalEntity,
     Metadata metadata, {
     Future<bool> Function()? precondition,
+    bool keepStoredLabels = true,
   }) async => device.write(
     journalEntity.copyWith(
       meta: metadata.copyWith(vectorClock: _next(metadata.vectorClock)),

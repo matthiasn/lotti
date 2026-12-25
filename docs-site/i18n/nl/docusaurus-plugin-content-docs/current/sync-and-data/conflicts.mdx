@@ -30,54 +30,53 @@ plaats van de eerste te vervangen. Het item blijft één rij in de lijst, met
 een regel voor elk apparaat. Los één versie tegelijk op; elke oplossing wordt
 de versie waarmee de volgende wordt vergeleken.
 
-## Vergelijk beide versies
+## Beslis op het item zelf
 
-Open een conflict om elk verschillend veld te zien. Tekstwijzigingen bevatten
-markeringen op woordniveau; ongewijzigde velden worden samengevat, zodat de pagina
-niet verbergt hoeveel van de invoer nog overeenkomt.
+Open een conflict om het item te zien zoals het wordt opgeslagen. Het begint
+met de nieuwste versie. Bij elk deel dat verschilt staat de waarde van het
+andere apparaat ernaast, op een telefoon eronder, en in een tekst vallen de
+woorden op die verschillen.
 
 <ManualScreenshot
   caseId="sync/conflict-detail"
-  alt="Lotti-conflictdetail vergelijkt lokale en gesynchroniseerde Project Waddle-taaktitels en -beschrijvingen veld voor veld"
-  caption="Dit apparaat behield de laatste keizerpinguïn en het vrachtruim; de gesynchroniseerde versie telde alle 37 pinguïns af en plande de sardinevrijgave. Beide feiten doen ertoe."
+  alt="Lotti-pagina van een synchronisatieconflict met een Project Waddle-taak zoals die wordt opgeslagen, en bij elk deel de titel, status, prioriteit en beschrijving van het andere apparaat"
+  caption="Het item begint met de nieuwste versie. Bij elk deel dat verschilt staat wat het andere apparaat zegt."
 />
 
-De drie oplossingspaden zijn:
+- Tik op de andere waarde om die over te nemen. De twee wisselen van plaats,
+  dus nog een tik maakt het ongedaan.
+- **Beginnen vanaf** zet alle delen op de versie van één apparaat. Dat is de
+  snelle weg als de andere gewoon verouderd is.
+- Details die de pagina niet afzonderlijk toont, volgen de versie waarmee je
+  begint. Een regel onder het item zegt het als ze verschillen.
 
-- **Gebruik dit apparaat** behoudt de volledige lokale versie.
-- **Gebruik vanuit synchronisatie** behoudt de volledige inkomende versie.
-- Met **Combineer...** kies je een startkant en selecteer je vervolgens de winnaar
-  voor elk onafhankelijk samenvoegbaar veld.
+## Sla op als je elk verschil hebt gezien
 
-Eén volledige kant behouden is passend wanneer de andere simpelweg verouderd is.
-**Combineer...** is de veiligere keuze wanneer afzonderlijke velden geldig werk van
-beide apparaten bevatten; Lotti markeert het als aanbevolen wanneer meerdere
-samenvoegbare velden verschillen.
-
-## Combineer velden zonder opnieuw te typen
-
-Selecteer **Combineer...**, kies bij **Beginnen vanaf** de versie waarmee je
-wilt beginnen en zet daarna afzonderlijke velden op de andere kant. Velden die
-niet los samengevoegd kunnen worden, volgen de gekozen startversie.
+Zolang een verschil nog niet op het scherm is geweest, heet de knop **Volgend
+verschil tonen** en brengt die je erheen. Na het laatste wordt het **Taak
+opslaan** of **Item opslaan**. De regel erboven zegt hoeveel delen van welk
+apparaat komen.
 
 <ManualScreenshot
   caseId="sync/conflict-combine"
-  alt="Lotti-combineerconflicteditor met startversiebesturing en aparte keuzes voor de taaktitel en de tekst"
-  caption="Begin met één structureel volledige invoer en neem daarna de betere titel en tekst van dit apparaat of van synchronisatie."
+  alt="Dezelfde Project Waddle-taak met de status en de beschrijving van het andere apparaat, de knop om op te slaan en het aantal delen van elk apparaat"
+  caption="Van elk apparaat komen nu twee delen, en wat ze vervingen is één tik weg."
 />
 
-Controleer elk vermeld veld voordat je **Samen toepassen** selecteert. De
-opgeloste invoer krijgt een samengevoegde synchronisatiegeschiedenis, zodat dezelfde
-twee bewerkingen niet meteen opnieuw in conflict raken.
+Na het opslaan opent Lotti het volgende conflict en noemt het het item dat net
+is opgeslagen. Is het item op dit apparaat gewijzigd terwijl je besliste, dan
+wordt niets overschreven: de pagina toont het zoals het nu is, noemt wat er is
+gewijzigd, behoudt je keuzes en vraagt je nog eens te kijken.
+
+Zeggen beide versies hetzelfde, dan is **Conflict afronden** genoeg.
 
 :::caution[Een oplossing verandert het gedeelde resultaat]
 
-Een kant behouden of een gecombineerde versie toepassen schrijft de winnaar lokaal
-en laat die naar de andere apparaten synchroniseren. Lees het volledige verschil
-voordat je bevestigt. Heeft de ene kant het item verwijderd terwijl de andere het
-bewerkte, dan toont Lotti **Verwijderd op één apparaat** in plaats van een gewone
-veldsamenvoeging: er wordt niets verwijderd tot je **De bewerkte versie
-behouden** of **Verwijdering bevestigen** kiest.
+Wat je opslaat, gaat bij de volgende synchronisatie naar je andere apparaten.
+Heeft één apparaat het item verwijderd terwijl een ander het bewerkte, dan
+toont Lotti het item dat je zou behouden, en wie het bewerkte en wie het
+verwijderde. Er wordt niets verwijderd tot je kiest: **Taak behouden** behoudt
+het, **Op alle apparaten verwijderen** verwijdert het overal.
 
 :::
 

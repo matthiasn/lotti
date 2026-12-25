@@ -1,658 +1,761 @@
 import 'dart:async';
-import 'dart:convert';
 
-import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/classes/checklist_data.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/sync/sync_node_profile.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/categories/state/categories_list_controller.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
+import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/labels/state/labels_list_controller.dart';
+import 'package:lotti/features/sync/state/conflict_page_controller.dart';
+import 'package:lotti/features/sync/state/synced_audio_inference_providers.dart';
 import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_route.dart';
+import 'package:lotti/features/sync/ui/pages/conflicts/conflicts_page.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_swap.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/merged_entry_card.dart';
 import 'package:lotti/get_it.dart';
-import 'package:lotti/l10n/app_localizations_en.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
-import 'package:lotti/services/entities_cache_service.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/utils/platform.dart' as platform;
+import 'package:lotti/widgets/app_bar/title_app_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../../helpers/fallbacks.dart';
 import '../../../../../mocks/mocks.dart';
 import '../../../../../widget_test_utils.dart';
+import '../../widgets/conflicts/conflict_test_entities.dart';
 
-const _conflictId = 'conflict-aaa';
-final _baseTime = DateTime(2024, 3, 15, 12, 50, 14);
+const _id = 'e1';
+const _phone = Size(390, 844);
+const _desktop = Size(1200, 900);
+final _newer = DateTime(2024, 3, 15, 10, 5);
 
-JournalEntity _entry({
-  required String title,
-  required Map<String, int> clock,
-  String? categoryId,
-  String id = _conflictId,
-}) {
-  return JournalEntry(
-    meta: Metadata(
-      id: id,
-      createdAt: _baseTime,
-      updatedAt: _baseTime,
-      dateFrom: _baseTime,
-      dateTo: _baseTime.add(const Duration(seconds: 42)),
-      categoryId: categoryId,
-      vectorClock: VectorClock(Map.unmodifiable(clock)),
-    ),
-    entryText: EntryText(plainText: title),
-  );
-}
+/// A note of this phone ('own'), edited after the Mac's.
+final JournalEntity _here = entryOf(
+  text: 'Seal hatch one',
+  starred: true,
+  updatedAt: _newer,
+  vectorClock: const VectorClock({'own': 2, 'mac': 1}),
+);
+final JournalEntity _there = entryOf(
+  text: 'Seal hatch two',
+  vectorClock: const VectorClock({'own': 1, 'mac': 2}),
+);
 
-Conflict _conflict({
-  required JournalEntity remote,
-  String id = _conflictId,
-  String versionKey = '',
-  DateTime? createdAt,
-  ConflictStatus status = ConflictStatus.unresolved,
-}) {
-  return Conflict(
-    id: id,
-    versionKey: versionKey,
-    createdAt: createdAt ?? _baseTime,
-    updatedAt: createdAt ?? _baseTime,
-    serialized: jsonEncode(remote.toJson()),
-    schemaVersion: 1,
-    status: status.index,
-  );
-}
+JournalEntity _deleted(JournalEntity entity) => entity.copyWith(
+  meta: entity.meta.copyWith(deletedAt: entity.meta.updatedAt),
+);
+
+/// A note with [lines] lines, the last of them [end].
+JournalEntity _long(JournalEntity entity, int lines, String end) =>
+    entity.copyWith(
+      entryText: EntryText(
+        plainText: [
+          for (var i = 0; i < lines; i++) 'Line $i of the log',
+          end,
+        ].join('\n'),
+      ),
+    );
 
 class _Bench {
-  new _({
-    required this.db,
-    required this.persistence,
-    required this.controller,
-    required this.settingsDelegate,
-  });
+  new({required this.stored});
 
-  final MockJournalDb db;
-  final MockPersistenceLogic persistence;
+  final db = MockJournalDb();
+  final persistence = MockPersistenceLogic();
+  final checklists = MockChecklistRepository();
+  final delegate = MockBeamerDelegate();
+  final rows = StreamController<List<Conflict>>.broadcast();
+  final written = <JournalEntity>[];
 
-  /// The settings tab's navigator, which a resolved conflict beams back.
-  final MockBeamerDelegate settingsDelegate;
-  final StreamController<List<Conflict>> controller;
+  JournalEntity? stored;
 
-  static Future<_Bench> create({
-    required JournalEntity localEntry,
-    required Conflict conflict,
+  /// The entries of the open conflicts, in the order of the list.
+  List<String> open = const [_id];
+
+  /// The entry's rows once a save is made.
+  List<Conflict> after = const [];
+  Future<bool> Function()? onWrite;
+
+  String get beamedTo =>
+      verify(() => delegate.beamToReplacementNamed(captureAny()))
+              .captured
+              .single
+          as String;
+
+  Future<void> show(
+    WidgetTester tester,
+    List<Conflict> conflicts, {
+    Size size = _phone,
+    String? versionKey,
+    double textScale = 1,
+    Stream<List<SyncNodeProfile>>? nodes,
+    SettledConflict? settled,
+    bool settles = true,
   }) async {
-    final persistence = MockPersistenceLogic();
-    final cache = MockEntitiesCacheService();
-    when(() => cache.getCategoryById(any())).thenReturn(null);
-    final settingsDelegate = MockBeamerDelegate();
-    when(settingsDelegate.beamBack).thenReturn(true);
-    final navService = MockNavService();
-    when(() => navService.settingsDelegate).thenReturn(settingsDelegate);
+    when(
+      () => db.journalEntityByIdIncludingDeleted(any()),
+    ).thenAnswer((_) async => stored);
+    when(() => db.watchConflictById(any())).thenAnswer((_) => rows.stream);
+    when(() => db.conflictsForEntry(any())).thenAnswer((_) async => after);
+    when(() => db.watchConflicts(ConflictStatus.unresolved)).thenAnswer(
+      (_) => Stream.value([
+        for (final id in open)
+          conflictOf(
+            _there.copyWith(meta: _there.meta.copyWith(id: id)),
+          ),
+      ]),
+    );
+    Future<bool> write(Invocation invocation) async {
+      written.add(invocation.positionalArguments.first as JournalEntity);
+      return await onWrite?.call() ?? true;
+    }
+
     when(
       () => persistence.updateJournalEntity(
         any(),
         any(),
         precondition: any(named: 'precondition'),
+        keepStoredLabels: false,
       ),
-    ).thenAnswer((_) async => true);
+    ).thenAnswer(write);
+    when(() => checklists.resolveConflict(any(), any())).thenAnswer(write);
+    final clocks = MockVectorClockService();
+    when(clocks.getHost).thenAnswer((_) async => 'own');
+    final cache = MockEntitiesCacheService();
+    when(() => cache.getCategoryById(any())).thenReturn(null);
+    final nav = MockNavService();
+    when(() => nav.settingsDelegate).thenReturn(delegate);
+    getIt
+      ..registerSingleton<PersistenceLogic>(persistence)
+      ..registerSingleton<NavService>(nav);
+    addTearDown(() async {
+      await rows.close();
+      await getIt.reset();
+    });
 
-    await setUpTestGetIt(
-      additionalSetup: () {
-        getIt
-          ..registerSingleton<PersistenceLogic>(persistence)
-          ..registerSingleton<EntitiesCacheService>(cache)
-          ..registerSingleton<NavService>(navService);
-      },
+    await tester.binding.setSurfaceSize(size);
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        ConflictDetailRoute(conflictId: _id, versionKey: versionKey),
+        mediaQueryData: MediaQueryData(
+          size: size,
+          textScaler: TextScaler.linear(textScale),
+        ),
+        overrides: [
+          journalDbProvider.overrideWithValue(db),
+          vectorClockServiceProvider.overrideWithValue(clocks),
+          entitiesCacheServiceProvider.overrideWithValue(cache),
+          navServiceProvider.overrideWithValue(nav),
+          checklistRepositoryProvider.overrideWithValue(checklists),
+          categoriesStreamProvider.overrideWith((ref) => Stream.value([])),
+          labelsStreamProvider.overrideWith((ref) => Stream.value([])),
+          knownSyncNodesProvider.overrideWith(
+            (ref) =>
+                nodes ??
+                Stream.value([
+                  SyncNodeProfile(
+                    hostId: 'mac',
+                    displayName: 'Penguin Mac',
+                    platform: 'macos',
+                    capabilities: const [],
+                    updatedAt: DateTime(2024, 3, 15),
+                  ),
+                ]),
+          ),
+          if (settled != null)
+            lastSettledConflictProvider.overrideWith(
+              () => _Settled(settled),
+            ),
+        ],
+      ),
     );
-
-    final db = getIt<JournalDb>() as MockJournalDb;
-    final controller = StreamController<List<Conflict>>.broadcast();
-    when(
-      () => db.watchConflictById(conflict.id),
-    ).thenAnswer((_) => controller.stream);
-    when(
-      () => db.journalEntityByIdIncludingDeleted(conflict.id),
-    ).thenAnswer((_) async => localEntry);
-
-    return _Bench._(
-      db: db,
-      persistence: persistence,
-      controller: controller,
-      settingsDelegate: settingsDelegate,
-    );
-  }
-
-  Future<void> dispose() async {
-    await controller.close();
-    await tearDownTestGetIt();
+    rows.add(conflicts);
+    // A loading page never settles: its indicator keeps turning.
+    if (settles) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   }
 }
 
-const _size = Size(1200, 900);
+class _Settled extends LastSettledConflict {
+  new(this._settled);
 
-Future<void> _pump(
-  WidgetTester tester,
-  String conflictId, {
-  String? versionKey,
-  List<Override> overrides = const [],
-}) async {
-  await tester.binding.setSurfaceSize(_size);
-  addTearDown(() => tester.binding.setSurfaceSize(null));
-  await tester.pumpWidget(
-    makeTestableWidgetNoScroll(
-      ConflictDetailRoute(conflictId: conflictId, versionKey: versionKey),
-      mediaQueryData: const MediaQueryData(size: _size),
-      overrides: overrides,
-    ),
-  );
-}
+  final SettledConflict _settled;
 
-/// Pumps the route, emits the conflict, and settles the entrance animation.
-Future<void> _showConflict(
-  WidgetTester tester,
-  _Bench bench,
-  Conflict c, {
-  List<Override> overrides = const [],
-}) async {
-  await _pump(tester, c.id, overrides: overrides);
-  bench.controller.add([c]);
-  await tester.pumpAndSettle();
+  @override
+  SettledConflict? build() => _settled;
 }
 
 Future<void> _tap(WidgetTester tester, String label) async {
-  final finder = find.widgetWithText(DesignSystemButton, label);
-  await tester.ensureVisible(finder);
-  await tester.tap(finder);
+  await tester.tap(find.widgetWithText(DesignSystemButton, label));
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 300));
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
-String _firstLineOf(JournalEntity e) {
-  final t = e.entryText?.plainText.trim() ?? '';
-  return t.isEmpty ? '' : t.split('\n').first;
-}
+/// The other value whose screen reader label holds [text].
+Finder _swap(String text) => find.byWidgetPredicate(
+  (widget) => switch (widget) {
+    ConflictSwapBlock(:final semanticsLabel) ||
+    ConflictSwapPill(:final semanticsLabel) => semanticsLabel.contains(text),
+    _ => false,
+  },
+);
+
+/// The text of the entry on the card, not that of the other version.
+Finder _shown(String text) => find.descendant(
+  of: find.byType(MergedEntryCard),
+  matching: find.byWidgetPredicate(
+    (widget) => widget is RichText && widget.text.toPlainText().trim() == text,
+  ),
+);
+
+DesignSystemToast _toast(WidgetTester tester) =>
+    tester.widget(find.byType(DesignSystemToast));
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(registerAllFallbackValues);
-  final l10n = AppLocalizationsEn();
-
-  group('loading + error scaffolds', () {
-    testWidgets('loading scaffold renders before the first stream tick', (
-      tester,
-    ) async {
-      final local = _entry(title: 'note', clock: const {'a': 9});
-      final conflict = _conflict(remote: local);
-      final bench = await _Bench.create(localEntry: local, conflict: conflict);
-      addTearDown(bench.dispose);
-      await _pump(tester, conflict.id);
-      await tester.pump();
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    });
-
-    testWidgets('not-found scaffold appears once the stream emits []', (
-      tester,
-    ) async {
-      final local = _entry(title: 'note', clock: const {'a': 1});
-      final conflict = _conflict(remote: local);
-      final bench = await _Bench.create(localEntry: local, conflict: conflict);
-      addTearDown(bench.dispose);
-      await _pump(tester, conflict.id);
-      bench.controller.add(const <Conflict>[]);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text(l10n.conflictDetailNotFoundTitle), findsOneWidget);
-    });
-
-    testWidgets('error scaffold surfaces the stream error', (tester) async {
-      final local = _entry(title: 'note', clock: const {'a': 1});
-      final conflict = _conflict(remote: local);
-      final bench = await _Bench.create(localEntry: local, conflict: conflict);
-      addTearDown(bench.dispose);
-      await _pump(tester, conflict.id);
-      bench.controller.addError(StateError('boom'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text(l10n.conflictDetailLoadErrorTitle), findsOneWidget);
-      expect(find.textContaining('boom'), findsOneWidget);
-    });
-
-    testWidgets('entry-not-found scaffold when local lookup yields null', (
-      tester,
-    ) async {
-      final local = _entry(title: 'remote', clock: const {'a': 1});
-      final conflict = _conflict(remote: local);
-      final bench = await _Bench.create(localEntry: local, conflict: conflict);
-      addTearDown(bench.dispose);
-      when(
-        () => bench.db.journalEntityByIdIncludingDeleted(conflict.id),
-      ).thenAnswer((_) async => null);
-      await _pump(tester, conflict.id);
-      bench.controller.add([conflict]);
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.conflictDetailEntryNotFoundTitle), findsOneWidget);
-    });
-
-    testWidgets('error scaffold when the local future throws', (tester) async {
-      final remote = _entry(title: 'remote', clock: const {'a': 1});
-      final conflict = _conflict(remote: remote);
-      final bench = await _Bench.create(localEntry: remote, conflict: conflict);
-      addTearDown(bench.dispose);
-      when(
-        () => bench.db.journalEntityByIdIncludingDeleted(conflict.id),
-      ).thenAnswer((_) => Future.error(StateError('db gone')));
-      await _pump(tester, conflict.id);
-      bench.controller.add([conflict]);
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.conflictDetailLoadErrorTitle), findsOneWidget);
-      expect(find.textContaining('db gone'), findsOneWidget);
+  setUp(() {
+    final (isMobile, isMacOS) = (platform.isMobile, platform.isMacOS);
+    platform.isMobile = true;
+    platform.isMacOS = false;
+    addTearDown(() {
+      platform.isMobile = isMobile;
+      platform.isMacOS = isMacOS;
     });
   });
 
-  group('resolution', () {
-    testWidgets('renders the page title and the resolution actions', (
+  group('while there is nothing to decide on', () {
+    testWidgets('an entry without a conflict says so', (tester) async {
+      await _Bench(stored: _here).show(tester, const []);
+      expect(find.text('Conflict not found'), findsOneWidget);
+    });
+
+    testWidgets('a stream or a read that fails says why', (tester) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, const []);
+      bench.rows.addError(StateError('disk gone'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('disk gone'), findsOneWidget);
+    });
+
+    testWidgets('an entry the journal does not hold is said to be missing', (
       tester,
     ) async {
-      final local = _entry(title: 'Local title', clock: const {'a': 9});
-      final remote = _entry(title: 'Remote title', clock: const {'a': 13});
-      final conflict = _conflict(remote: remote);
-      final bench = await _Bench.create(localEntry: local, conflict: conflict);
-      addTearDown(bench.dispose);
-      await _showConflict(tester, bench, conflict);
-
-      expect(find.text(l10n.conflictPageTitle), findsOneWidget);
-      expect(find.text(l10n.conflictPickerUseThisDevice), findsOneWidget);
-      expect(find.text(l10n.conflictPickerUseFromSync), findsOneWidget);
-      // The body field diverged, so the diff view shows the Body row.
-      expect(find.text(l10n.conflictFieldBody), findsOneWidget);
+      await _Bench(stored: null).show(tester, [conflictOf(_there)]);
+      expect(find.text('Entry not found'), findsOneWidget);
     });
 
-    testWidgets('Use this device writes the local side', (tester) async {
-      final local = _entry(title: 'Local title', clock: const {'a': 9});
-      final remote = _entry(title: 'Remote title', clock: const {'a': 13});
-      final conflict = _conflict(remote: remote);
-      final bench = await _Bench.create(localEntry: local, conflict: conflict);
-      addTearDown(bench.dispose);
-      await _showConflict(tester, bench, conflict);
+    testWidgets('the entry waits for the names of the devices, whose length '
+        'moves its parts', (tester) async {
+      final nodes = StreamController<List<SyncNodeProfile>>();
+      addTearDown(nodes.close);
+      final bench = _Bench(stored: _here);
+      await bench.show(
+        tester,
+        [conflictOf(_there)],
+        nodes: nodes.stream,
+        settles: false,
+      );
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(MergedEntryCard), findsNothing);
 
-      await _tap(tester, l10n.conflictPickerUseThisDevice);
+      nodes.add(const []);
+      await tester.pumpAndSettle();
+      expect(find.byType(MergedEntryCard), findsOneWidget);
+      // A device no profile names.
+      expect(find.text('Another device'), findsWidgets);
+    });
+  });
 
-      final captured = verify(
-        () => bench.persistence.updateJournalEntity(
-          captureAny(),
-          any(),
-          precondition: any(named: 'precondition'),
+  group('two edits', () {
+    testWidgets('start on the newest version, and a tap swaps in a part', (
+      tester,
+    ) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [conflictOf(_there)]);
+
+      expect(_shown('Seal hatch one'), findsOneWidget);
+      expect(find.text('Both parts from this phone'), findsOneWidget);
+
+      await tester.tap(_swap('Seal hatch two'));
+      await tester.pumpAndSettle();
+      expect(_shown('Seal hatch two'), findsOneWidget);
+      expect(
+        find.text('1 from this phone, 1 from Penguin Mac'),
+        findsOneWidget,
+      );
+
+      await _tap(tester, 'Save entry');
+      final written = bench.written.single;
+      expect(written.entryText?.plainText, 'Seal hatch two');
+      expect(written.meta.starred, isTrue);
+      expect(
+        written.meta.vectorClock,
+        const VectorClock({'own': 2, 'mac': 2}),
+      );
+    });
+
+    testWidgets('a chip puts every part on its version', (tester) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [conflictOf(_there)]);
+
+      await tester.tap(find.widgetWithText(DesignSystemChip, 'Penguin Mac'));
+      await tester.pumpAndSettle();
+
+      expect(_shown('Seal hatch two'), findsOneWidget);
+      expect(find.text('Both parts from Penguin Mac'), findsOneWidget);
+      await _tap(tester, 'Save entry');
+      expect(bench.written.single.meta.starred, isNot(isTrue));
+    });
+
+    testWidgets('a screen reader hears the part, the other value and its '
+        'device', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _Bench(stored: _here).show(tester, [conflictOf(_there)]);
+
+      expect(
+        find.bySemanticsLabel('Use text Seal hatch two from Penguin Mac'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('Use starred .* from Penguin Mac')),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('cannot be saved before every difference was on screen', (
+      tester,
+    ) async {
+      final bench = _Bench(stored: _long(_here, 60, 'hatch one'));
+      await bench.show(tester, [
+        conflictOf(_long(_there, 60, 'hatch two')),
+      ]);
+
+      expect(find.text('1 more difference below'), findsOneWidget);
+      expect(find.text('Save entry'), findsNothing);
+
+      // Through a text longer than the screen, a screen at a time.
+      var steps = 0;
+      while (find.text('Show next difference').evaluate().isNotEmpty) {
+        await _tap(tester, 'Show next difference');
+        await tester.pumpAndSettle();
+        expect(++steps, lessThan(12));
+      }
+      expect(steps, greaterThan(1));
+      expect(find.text('Save entry'), findsOneWidget);
+      expect(bench.written, isEmpty);
+    });
+
+    testWidgets('a task is saved as a task', (tester) async {
+      Task version(String title, Map<String, int> clock) {
+        final task = taskOf(title: title, vectorClock: VectorClock(clock));
+        return task.copyWith(meta: task.meta.copyWith(id: _id)) as Task;
+      }
+
+      final bench = _Bench(stored: version('Mine', {'own': 2, 'mac': 1}));
+      await bench.show(tester, [
+        conflictOf(version('Theirs', {'own': 1, 'mac': 2})),
+      ]);
+      await _tap(tester, 'Save task');
+      expect(bench.written, hasLength(1));
+    });
+
+    testWidgets('a checklist is written through its repository', (
+      tester,
+    ) async {
+      final (checklist, _) = entriesOfEveryType['Checklist']!;
+      JournalEntity version(String title, Map<String, int> clock) {
+        final entity = withTitle(checklist, title);
+        return entity.copyWith(
+          meta: entity.meta.copyWith(id: _id, vectorClock: VectorClock(clock)),
+        );
+      }
+
+      final bench = _Bench(stored: version('Mine', {'own': 2, 'mac': 1}));
+      await bench.show(tester, [
+        conflictOf(version('Theirs', {'own': 1, 'mac': 2})),
+      ]);
+      await _tap(tester, 'Save entry');
+      verify(
+        () => bench.checklists.resolveConflict(any(), any()),
+      ).called(1);
+    });
+
+    testWidgets('two devices of one name are told apart by their time', (
+      tester,
+    ) async {
+      final bench = _Bench(
+        stored: _here.copyWith(
+          meta: _here.meta.copyWith(
+            vectorClock: const VectorClock({'x': 2, 'y': 1}),
+          ),
         ),
-      ).captured;
-      expect(_firstLineOf(captured.single as JournalEntity), 'Local title');
-      // Resolved, so the settings tab goes back to the conflict list.
-      verify(bench.settingsDelegate.beamBack).called(1);
+      );
+      await bench.show(tester, [
+        conflictOf(
+          _there.copyWith(
+            meta: _there.meta.copyWith(
+              vectorClock: const VectorClock({'x': 1, 'y': 2}),
+            ),
+          ),
+        ),
+      ]);
+
+      for (final time in ['10:05', '10:00']) {
+        expect(
+          find.descendant(
+            of: find.byType(DesignSystemChip),
+            matching: find.textContaining(RegExp('Another device, .*$time')),
+          ),
+          findsOneWidget,
+        );
+      }
     });
 
-    testWidgets(
-      'a checklist conflict is resolved through the checklist repository',
-      (tester) async {
-        Checklist checklistOf(String title, Map<String, int> clock) =>
-            Checklist(
-              meta: Metadata(
-                id: _conflictId,
-                createdAt: _baseTime,
-                updatedAt: _baseTime,
-                dateFrom: _baseTime,
-                dateTo: _baseTime,
-                vectorClock: VectorClock(clock),
-              ),
-              data: ChecklistData(
-                title: title,
-                linkedChecklistItems: const [],
-                linkedTasks: const ['task-1'],
-              ),
-            );
-        final local = checklistOf('Local list', const {'a': 9});
-        final conflict = _conflict(
-          remote: checklistOf('Remote list', const {'a': 13}),
-        );
-        final bench = await _Bench.create(
-          localEntry: local,
-          conflict: conflict,
-        );
-        addTearDown(bench.dispose);
-        final checklists = MockChecklistRepository();
-        when(
-          () => checklists.resolveConflict(any(), any()),
-        ).thenAnswer((_) async => true);
+    testWidgets('details without a part of their own follow the version '
+        'started from, and are said', (tester) async {
+      await _Bench(stored: _here).show(tester, [
+        conflictOf(
+          _here.copyWith(
+            meta: _there.meta.copyWith(
+              starred: true,
+              timezone: 'Europe/Berlin',
+            ),
+          ),
+        ),
+      ]);
 
-        await _showConflict(
-          tester,
-          bench,
-          conflict,
-          overrides: [
-            checklistRepositoryProvider.overrideWithValue(checklists),
-          ],
-        );
-        await _tap(tester, l10n.conflictPickerUseThisDevice);
+      expect(
+        find.text(
+          'Other details differ. They follow the version you start '
+          'from.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Save entry'), findsOneWidget);
+    });
 
-        final resolved =
-            verify(
-                  () => checklists.resolveConflict(captureAny(), any()),
-                ).captured.single
-                as Checklist;
-        expect(resolved.data.title, 'Local list');
-      },
+    testWidgets('of two types offer the other one whole', (tester) async {
+      final task = taskOf(title: 'Seal the hatch');
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [
+        conflictOf(
+          task.copyWith(
+            meta: task.meta.copyWith(
+              id: _id,
+              vectorClock: const VectorClock({'own': 1, 'mac': 2}),
+            ),
+          ),
+        ),
+      ]);
+
+      expect(_shown('Seal hatch one'), findsOneWidget);
+      await tester.tap(_swap('Task: Seal the hatch'));
+      await tester.pumpAndSettle();
+      expect(_shown('Seal the hatch'), findsOneWidget);
+
+      await _tap(tester, 'Save task');
+      expect(bench.written.single, isA<Task>());
+    });
+  });
+
+  testWidgets('beside enough room the other values stand next to the card', (
+    tester,
+  ) async {
+    await _Bench(stored: _here).show(
+      tester,
+      [conflictOf(_there)],
+      size: _desktop,
+    );
+    final text = tester.getRect(_shown('Seal hatch one'));
+    final other = tester.getRect(_swap('Seal hatch two'));
+    expect(other.left, greaterThan(text.right));
+    expect(other.width, 304);
+
+    await tester.binding.setSurfaceSize(
+      const Size(conflictPageWideBreakpoint - 1, 900),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(_swap('Seal hatch two')).top,
+      greaterThan(tester.getRect(_shown('Seal hatch one')).top),
+    );
+  });
+
+  testWidgets('large text on a small phone fits, each value on a line of its '
+      'own', (tester) async {
+    await _Bench(stored: _here).show(
+      tester,
+      [conflictOf(_there)],
+      size: const Size(320, 640),
+      textScale: 2,
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getRect(_swap('starred')).top,
+      greaterThanOrEqualTo(tester.getRect(find.text('Starred')).bottom),
+    );
+  });
+
+  group('versions that say the same', () {
+    testWidgets('leave one button, to settle it', (tester) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [
+        conflictOf(_here.copyWith(meta: _there.meta.copyWith(starred: true))),
+      ]);
+
+      expect(find.textContaining('say the same'), findsOneWidget);
+      expect(find.byType(DesignSystemChip), findsNothing);
+      await _tap(tester, 'Settle conflict');
+      expect(bench.written.single.entryText?.plainText, 'Seal hatch one');
+    });
+
+    testWidgets('so do two deletions', (tester) async {
+      final bench = _Bench(stored: _deleted(_here));
+      await bench.show(tester, [conflictOf(_deleted(_there))]);
+
+      expect(find.textContaining('Deleted on both devices'), findsOneWidget);
+      await _tap(tester, 'Settle conflict');
+      expect(bench.written.single.isDeleted, isTrue);
+    });
+  });
+
+  // ADR 0083: an edit that arrives after this device deleted the entry is a
+  // conflict, like the deletion that arrives after an edit.
+  group('a deletion against an edit', () {
+    for (final (where, stored, incoming, lead, kept) in [
+      (
+        'made here',
+        _deleted(_here),
+        _there,
+        RegExp('^Edited: Penguin Mac, .*10:00.*Deleted: This phone, .*10:05'),
+        'Seal hatch two',
+      ),
+      (
+        'made elsewhere',
+        _here,
+        _deleted(_there),
+        RegExp('^Edited: This phone, .*10:05.*Deleted: Penguin Mac, .*10:00'),
+        'Seal hatch one',
+      ),
+    ]) {
+      testWidgets('$where shows the entry and who did what; the main button '
+          'keeps it', (tester) async {
+        final bench = _Bench(stored: stored);
+        await bench.show(tester, [conflictOf(incoming)]);
+
+        expect(find.textContaining(lead), findsOneWidget);
+        expect(_shown(kept), findsOneWidget);
+        await _tap(tester, 'Keep entry');
+        expect(bench.written.single.isDeleted, isFalse);
+        expect(bench.written.single.entryText?.plainText, kept);
+      });
+
+      testWidgets('$where can be made for all devices', (tester) async {
+        final bench = _Bench(stored: stored);
+        await bench.show(tester, [conflictOf(incoming)]);
+
+        await _tap(tester, 'Delete on all devices');
+        expect(bench.written.single.isDeleted, isTrue);
+      });
+    }
+  });
+
+  testWidgets('a resolved conflict is there to read only', (tester) async {
+    final bench = _Bench(stored: _here);
+    await bench.show(
+      tester,
+      [conflictOf(_there, status: ConflictStatus.resolved)],
+      settled: (name: 'Another entry', isDeletion: false),
     );
 
-    testWidgets('Use from sync writes the remote side', (tester) async {
-      final local = _entry(title: 'Local title', clock: const {'a': 9});
-      final remote = _entry(title: 'Remote title', clock: const {'a': 13});
-      final conflict = _conflict(remote: remote);
-      final bench = await _Bench.create(localEntry: local, conflict: conflict);
-      addTearDown(bench.dispose);
-      await _showConflict(tester, bench, conflict);
+    expect(find.textContaining('Already resolved'), findsOneWidget);
+    expect(_shown('Seal hatch one'), findsOneWidget);
+    expect(find.byType(DesignSystemButton), findsNothing);
+    expect(find.byType(DesignSystemChip), findsNothing);
+    expect(find.byIcon(LottiIcons.compare), findsNothing);
+    expect(find.byTooltip('Next conflict'), findsNothing);
+    expect(find.textContaining('Another entry'), findsNothing);
+  });
 
-      await _tap(tester, l10n.conflictPickerUseFromSync);
+  group('on through the list', () {
+    testWidgets('a save opens the next conflict of the list, which names '
+        'what was saved', (tester) async {
+      final bench = _Bench(stored: _here)..open = ['x', _id, 'y'];
+      await bench.show(tester, [conflictOf(_there)]);
+      expect(find.text('2 of 3'), findsOneWidget);
 
-      final captured = verify(
-        () => bench.persistence.updateJournalEntity(
-          captureAny(),
-          any(),
-          precondition: any(named: 'precondition'),
-        ),
-      ).captured;
-      expect(_firstLineOf(captured.single as JournalEntity), 'Remote title');
+      await _tap(tester, 'Save entry');
+
+      expect(bench.beamedTo, conflictDetailPath('y'));
+      expect(find.text('Saved: Seal hatch one'), findsOneWidget);
     });
 
-    testWidgets('Combine applies a merged entity', (tester) async {
-      final local = _entry(title: 'Local title', clock: const {'a': 9});
-      final remote = _entry(title: 'Remote title', clock: const {'a': 13});
-      final conflict = _conflict(remote: remote);
-      final bench = await _Bench.create(localEntry: local, conflict: conflict);
-      addTearDown(bench.dispose);
-      await _showConflict(tester, bench, conflict);
+    testWidgets('after the last of the list comes its first', (tester) async {
+      final bench = _Bench(stored: _here)..open = ['x', _id];
+      await bench.show(tester, [conflictOf(_there)]);
+      await _tap(tester, 'Save entry');
+      expect(bench.beamedTo, conflictDetailPath('x'));
+    });
 
-      await tester.tap(
-        find.widgetWithIcon(DesignSystemButton, LottiIcons.merge),
+    testWidgets('the only one leads back to the list', (tester) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [conflictOf(_deleted(_there))]);
+      expect(find.byTooltip('Next conflict'), findsNothing);
+
+      await _tap(tester, 'Delete on all devices');
+
+      expect(bench.beamedTo, conflictsPath);
+      expect(find.text('Deleted: Seal hatch one'), findsOneWidget);
+    });
+
+    testWidgets('one can be left undecided, and the line about the last '
+        'goes', (tester) async {
+      final bench = _Bench(stored: _here)..open = [_id, 'y'];
+      await bench.show(
+        tester,
+        [conflictOf(_there)],
+        settled: (name: 'Water recycler', isDeletion: false),
       );
+      expect(find.text('Saved: Water recycler'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Next conflict'));
       await tester.pump();
-      await _tap(tester, l10n.conflictCombineApply);
 
-      // Default combine starts from local, so the merged body is the local one.
-      final captured = verify(
-        () => bench.persistence.updateJournalEntity(
-          captureAny(),
-          any(),
-          precondition: any(named: 'precondition'),
-        ),
-      ).captured;
-      expect(_firstLineOf(captured.single as JournalEntity), 'Local title');
+      expect(bench.beamedTo, conflictDetailPath('y'));
+      expect(find.text('Saved: Water recycler'), findsNothing);
+      expect(bench.written, isEmpty);
     });
 
-    testWidgets('apply failure surfaces an error toast', (tester) async {
-      final local = _entry(title: 'Local title', clock: const {'a': 9});
-      final remote = _entry(title: 'Remote title', clock: const {'a': 13});
-      final conflict = _conflict(remote: remote);
-      final bench = await _Bench.create(localEntry: local, conflict: conflict);
-      addTearDown(bench.dispose);
-      when(
-        () => bench.persistence.updateJournalEntity(
-          any(),
-          any(),
-          precondition: any(named: 'precondition'),
+    testWidgets('Back leads to the list', (tester) async {
+      final bench = _Bench(stored: _here)..open = ['x', _id];
+      await bench.show(tester, [conflictOf(_there)]);
+      await tester.tap(find.byType(BackWidget));
+      expect(bench.beamedTo, conflictsPath);
+    });
+
+    // An entry can hold several concurrent versions, one row each (ADR 0092).
+    testWidgets('the next open version of the entry comes before the next '
+        'entry', (tester) async {
+      final other = conflictOf(
+        entryOf(
+          text: 'Seal hatch three',
+          vectorClock: const VectorClock({'own': 1, 'pad': 1}),
         ),
-      ).thenAnswer((_) => Future.error(Exception('network failure')));
-      await _showConflict(tester, bench, conflict);
-
-      await _tap(tester, l10n.conflictPickerUseThisDevice);
-
-      final toast = tester.widget<DesignSystemToast>(
-        find.byType(DesignSystemToast),
       );
-      expect(toast.tone, DesignSystemToastTone.error);
-      expect(toast.title, l10n.conflictApplyFailedTitle);
-      expect(toast.description, contains('network failure'));
+      final first = conflictOf(_there);
+      final bench = _Bench(stored: _here)
+        ..open = [_id, 'y']
+        ..after = [
+          other,
+          conflictOf(_there, status: ConflictStatus.resolved),
+        ];
+      await bench.show(tester, [other, first]);
+      expect(_swap('Seal hatch two'), findsOneWidget);
+
+      await _tap(tester, 'Save entry');
+      await tester.pumpAndSettle();
+
+      verifyNever(() => bench.delegate.beamToReplacementNamed(any()));
+      expect(_swap('Seal hatch three'), findsOneWidget);
+      expect(find.text('Saved: Seal hatch one'), findsOneWidget);
     });
 
-    testWidgets('a non-applied write surfaces an error toast', (tester) async {
-      final local = _entry(title: 'Local title', clock: const {'a': 9});
-      final remote = _entry(title: 'Remote title', clock: const {'a': 13});
-      final conflict = _conflict(remote: remote);
-      final bench = await _Bench.create(localEntry: local, conflict: conflict);
-      addTearDown(bench.dispose);
-      when(
-        () => bench.persistence.updateJournalEntity(
-          any(),
-          any(),
-          precondition: any(named: 'precondition'),
+    testWidgets('the version a link names is the one shown', (tester) async {
+      final named = conflictOf(_there);
+      final older = conflictOf(
+        entryOf(
+          text: 'Seal hatch three',
+          vectorClock: const VectorClock({'own': 1, 'pad': 1}),
         ),
-      ).thenAnswer((_) async => false);
-      await _showConflict(tester, bench, conflict);
-
-      await _tap(tester, l10n.conflictPickerUseThisDevice);
-
-      final toast = tester.widget<DesignSystemToast>(
-        find.byType(DesignSystemToast),
       );
-      expect(toast.tone, DesignSystemToastTone.error);
-      expect(toast.title, l10n.conflictApplyFailedTitle);
+      await _Bench(stored: _here).show(
+        tester,
+        [named, older],
+        versionKey: named.versionKey,
+      );
+      expect(_swap('Seal hatch two'), findsOneWidget);
+      expect(_swap('Seal hatch three'), findsNothing);
     });
+  });
 
-    // The resolution applies only over the local side shown
-    // (`specs/tla/TaskFieldWrites.tla`, ResolveOnStored): refused because
-    // this device stored another version since the page read it, the page
-    // reads it again and shows the difference as it now is.
-    testWidgets('a resolution refused because this device stored another '
-        'version meanwhile shows the difference again', (tester) async {
-      final local = _entry(title: 'Local title', clock: const {'a': 9});
-      final since = _entry(title: 'Edited since', clock: const {'a': 10});
-      final remote = _entry(title: 'Remote title', clock: const {'b': 13});
-      final conflict = _conflict(remote: remote);
-      final bench = await _Bench.create(localEntry: local, conflict: conflict);
-      addTearDown(bench.dispose);
-      when(
-        () => bench.persistence.updateJournalEntity(
-          any(),
-          any(),
-          precondition: any(named: 'precondition'),
-        ),
-      ).thenAnswer((_) async {
-        when(
-          () => bench.db.journalEntityByIdIncludingDeleted(conflict.id),
-        ).thenAnswer((_) async => since);
+  group('a save that is not made', () {
+    // The resolution applies only over the version shown
+    // (`specs/tla/TaskFieldWrites.tla`, ResolveOnStored).
+    testWidgets('because the entry changed meanwhile shows it as it now is, '
+        'names the change and keeps the choices', (tester) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [conflictOf(_there)]);
+      await tester.tap(_swap('Seal hatch two'));
+      await tester.pumpAndSettle();
+      bench.onWrite = () async {
+        bench.stored = _here.copyWith(
+          meta: _here.meta.copyWith(
+            private: true,
+            vectorClock: const VectorClock({'own': 3, 'mac': 1}),
+          ),
+        );
         return false;
-      });
-      await _showConflict(tester, bench, conflict);
-      expect(find.textContaining('Edited since'), findsNothing);
+      };
 
-      final button = find.widgetWithText(
-        DesignSystemButton,
-        l10n.conflictPickerUseThisDevice,
-      );
-      await tester.ensureVisible(button);
-      await tester.tap(button);
-      // Frame by frame: the established diff stays on screen while the side
-      // is read again — never the full-page loading scaffold.
-      var sawLoading = false;
+      await tester.tap(find.widgetWithText(DesignSystemButton, 'Save entry'));
+      // Frame by frame: the entry stays on screen while it is read again.
       for (var frame = 0; frame < 10; frame++) {
         await tester.pump();
-        if (find.byType(CircularProgressIndicator).evaluate().isNotEmpty) {
-          sawLoading = true;
-        }
+        expect(find.byType(MergedEntryCard), findsOneWidget);
       }
-      expect(sawLoading, isFalse, reason: 'a background re-read flashed');
       await tester.pumpAndSettle();
 
-      final toast = tester.widget<DesignSystemToast>(
-        find.byType(DesignSystemToast),
-      );
-      expect(toast.tone, DesignSystemToastTone.warning);
-      expect(toast.title, l10n.conflictEntryChangedTitle);
-      expect(find.textContaining('Edited since'), findsWidgets);
-      expect(find.textContaining('Local title'), findsNothing);
-    });
-
-    // ADR 0083: an edit that arrives after this device deleted the entry is
-    // a conflict, and the page must open on the deleted local side.
-    testWidgets('opens a deletion made here against an edit from sync', (
-      tester,
-    ) async {
-      final live = _entry(title: 'Local title', clock: const {'a': 9});
-      final deletedHere = live.copyWith(
-        meta: live.meta.copyWith(deletedAt: _baseTime),
-      );
-      final remote = _entry(title: 'Edited there', clock: const {'b': 1});
-      final conflict = _conflict(remote: remote);
-      final bench = await _Bench.create(
-        localEntry: deletedHere,
-        conflict: conflict,
-      );
-      addTearDown(bench.dispose);
-      await _showConflict(tester, bench, conflict);
-
-      expect(find.text(l10n.conflictDeleteVsEditTitle), findsOneWidget);
-      await _tap(tester, l10n.conflictKeepEdited);
-
-      final captured = verify(
-        () => bench.persistence.updateJournalEntity(
-          captureAny(),
-          any(),
-          precondition: any(named: 'precondition'),
-        ),
-      ).captured;
-      final written = captured.single as JournalEntity;
-      expect(_firstLineOf(written), 'Edited there');
-      expect(written.meta.deletedAt, isNull);
-    });
-
-    testWidgets('the local entry is read once and reused across ticks', (
-      tester,
-    ) async {
-      final local = _entry(title: 'Local title', clock: const {'a': 9});
-      final remote = _entry(title: 'Remote title', clock: const {'a': 13});
-      final conflict = _conflict(remote: remote);
-      final bench = await _Bench.create(localEntry: local, conflict: conflict);
-      addTearDown(bench.dispose);
-      await _showConflict(tester, bench, conflict);
-
-      verify(
-        () => bench.db.journalEntityByIdIncludingDeleted(conflict.id),
-      ).called(1);
-      bench.controller.add([conflict]);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      verifyNever(
-        () => bench.db.journalEntityByIdIncludingDeleted(conflict.id),
-      );
-    });
-  });
-
-  // An entry can hold several concurrent versions, one row each (ADR 0092).
-  group('several concurrent versions', () {
-    final local = _entry(title: 'Local title', clock: const {'a': 2});
-    final older = _conflict(
-      remote: _entry(title: 'From B', clock: const {'a': 1, 'b': 1}),
-      versionKey: 'a:1,b:1',
-    );
-    final newer = _conflict(
-      remote: _entry(title: 'From C', clock: const {'a': 1, 'c': 1}),
-      versionKey: 'a:1,c:1',
-      createdAt: _baseTime.add(const Duration(minutes: 1)),
-    );
-
-    Future<String> keptFromSync(WidgetTester tester, String? versionKey) async {
-      final bench = await _Bench.create(localEntry: local, conflict: older);
-      addTearDown(bench.dispose);
-      await _pump(tester, older.id, versionKey: versionKey);
-      bench.controller.add([newer, older]);
-      await tester.pumpAndSettle();
-      await _tap(tester, l10n.conflictPickerUseFromSync);
-      final captured = verify(
-        () => bench.persistence.updateJournalEntity(
-          captureAny(),
-          any(),
-          precondition: any(named: 'precondition'),
-        ),
-      ).captured;
-      return _firstLineOf(captured.single as JournalEntity);
-    }
-
-    testWidgets('the version the list row named is the one decided', (
-      tester,
-    ) async {
-      expect(await keptFromSync(tester, 'a:1,c:1'), 'From C');
-    });
-
-    testWidgets('without a version, the oldest open one comes first', (
-      tester,
-    ) async {
-      expect(await keptFromSync(tester, null), 'From B');
-    });
-
-    testWidgets(
-      'when the version shown is resolved elsewhere, the next one is decided '
-      'against the row that resolution wrote, not the row before',
-      (tester) async {
-        final bench = await _Bench.create(localEntry: local, conflict: older);
-        addTearDown(bench.dispose);
-        await _pump(tester, older.id);
-        bench.controller.add([newer, older]);
-        await tester.pumpAndSettle();
-
-        // Sync settles B's version: the local row is now the merge of the
-        // row and B, and C's version is the one still open.
-        final merged = _entry(
-          title: 'Local + B',
-          clock: const {'a': 3, 'b': 1},
-        );
-        when(
-          () => bench.db.journalEntityByIdIncludingDeleted(older.id),
-        ).thenAnswer((_) async => merged);
-        bench.controller.add([
-          newer,
-          older.copyWith(status: ConflictStatus.resolved.index),
-        ]);
-        await tester.pumpAndSettle();
-
-        await _tap(tester, l10n.conflictPickerUseThisDevice);
-        final written =
-            verify(
-                  () => bench.persistence.updateJournalEntity(
-                    captureAny(),
-                    any(),
-                    precondition: any(named: 'precondition'),
-                  ),
-                ).captured.single
-                as JournalEntity;
-        expect(_firstLineOf(written), 'Local + B');
-        // The merge covers the new row and C, so it settles C as well.
-        expect(
-          written.meta.vectorClock,
-          const VectorClock({'a': 3, 'b': 1, 'c': 1}),
-        );
-      },
-    );
-
-    test('pickConflictVersion falls back to the oldest unresolved row once '
-        'the named one is resolved, and to the newest when none is open', () {
-      final resolvedNewer = _conflict(
-        remote: _entry(title: 'From C', clock: const {'a': 1, 'c': 1}),
-        versionKey: 'a:1,c:1',
-        createdAt: _baseTime.add(const Duration(minutes: 1)),
-        status: ConflictStatus.resolved,
-      );
-      final resolvedOlder = _conflict(
-        remote: _entry(title: 'From B', clock: const {'a': 1, 'b': 1}),
-        versionKey: 'a:1,b:1',
-        status: ConflictStatus.resolved,
-      );
-
-      expect(pickConflictVersion([resolvedNewer, older], 'a:1,c:1'), older);
       expect(
-        pickConflictVersion([resolvedNewer, resolvedOlder], 'a:1,b:1'),
-        resolvedNewer,
+        tester
+            .widget<DesignSystemInlineCallout>(
+              find.byType(DesignSystemInlineCallout),
+            )
+            .text,
+        startsWith('Changed while you were deciding: Private: Yes.'),
       );
+      expect(_shown('Seal hatch two'), findsOneWidget);
+      expect(find.text('Private'), findsOneWidget);
+      verifyNever(() => bench.delegate.beamToReplacementNamed(any()));
+
+      bench.onWrite = null;
+      await _tap(tester, 'Save entry');
+      expect(bench.written.last.meta.private, isTrue);
+      expect(bench.written.last.entryText?.plainText, 'Seal hatch two');
+    });
+
+    testWidgets('for no reason the page can show, or with an error, says so '
+        'and can be repeated', (tester) async {
+      final bench = _Bench(stored: _here)..onWrite = () async => false;
+      await bench.show(tester, [conflictOf(_there)]);
+
+      await _tap(tester, 'Save entry');
+      expect(_toast(tester).tone, DesignSystemToastTone.error);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+
+      bench.onWrite = () => Future.error(StateError('disk full'));
+      await _tap(tester, 'Save entry');
+      expect(_toast(tester).description, contains('disk full'));
+      verifyNever(() => bench.delegate.beamToReplacementNamed(any()));
+
+      bench.onWrite = null;
+      await _tap(tester, 'Save entry');
+      expect(bench.beamedTo, conflictsPath);
     });
   });
 }

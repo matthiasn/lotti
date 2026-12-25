@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/sync/state/conflict_page_controller.dart';
 import 'package:lotti/features/sync/ui/view_models/conflict_group.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_list_item.dart';
 import 'package:lotti/features/sync/ui/widgets/sync_list_scaffold.dart';
@@ -36,10 +37,13 @@ class ConflictsPage extends ConsumerStatefulWidget {
   ConsumerState<ConflictsPage> createState() => _ConflictsPageState();
 }
 
+/// The route of the conflicts list.
+const conflictsPath = '/settings/advanced/conflicts';
+
 /// The route of an entry in conflict. The page starts with its oldest open
 /// version; a link may still name another with `?version=` (ADR 0092).
 String conflictDetailPath(String entryId) =>
-    Uri(path: '/settings/advanced/conflicts/$entryId').toString();
+    Uri(path: '$conflictsPath/$entryId').toString();
 
 class _ConflictsPageState extends ConsumerState<ConflictsPage> {
   late final JournalDb _db = ref.read(journalDbProvider);
@@ -84,6 +88,8 @@ class _ConflictsPageState extends ConsumerState<ConflictsPage> {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final colors = tokens.colors;
+    // The user has just worked through the list.
+    final hasSettled = ref.watch(lastSettledConflictProvider) != null;
     final filters = <_ConflictListFilter, SyncFilterOption<ConflictGroup>>{
       _ConflictListFilter.unresolved: SyncFilterOption<ConflictGroup>(
         labelBuilder: (ctx) => ctx.messages.conflictsUnresolved,
@@ -108,14 +114,21 @@ class _ConflictsPageState extends ConsumerState<ConflictsPage> {
       filters: filters,
       initialFilter: _ConflictListFilter.unresolved,
       emptyIcon: LottiIcons.verified,
-      emptyTitleBuilder: (ctx) => ctx.messages.conflictsEmptyTitle,
-      emptyDescriptionBuilder: (ctx) => ctx.messages.conflictsEmptyDescription,
+      emptyTitleBuilder: (ctx) => hasSettled
+          ? ctx.messages.conflictsDoneTitle
+          : ctx.messages.conflictsEmptyTitle,
+      emptyDescriptionBuilder: (ctx) => hasSettled
+          ? ctx.messages.conflictsDoneDescription
+          : ctx.messages.conflictsEmptyDescription,
       countSummaryBuilder: (ctx, label, count) =>
           ctx.messages.syncListCountSummary(label, count),
       itemBuilder: (ctx, group) {
         final item = ConflictListItem(
           group: group,
-          onTap: () => beamToNamed(conflictDetailPath(group.id)),
+          onTap: () {
+            ref.read(lastSettledConflictProvider.notifier).clear();
+            beamToNamed(conflictDetailPath(group.id));
+          },
         );
         if (!identical(group, _lastOpen)) return item;
         return Column(

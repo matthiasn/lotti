@@ -1,0 +1,294 @@
+import 'dart:async';
+
+import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/database/conversions.dart';
+import 'package:lotti/database/database.dart';
+import 'package:lotti/features/sync/state/conflict_decision.dart';
+import 'package:lotti/features/sync/state/conflict_resolution_service.dart';
+import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
+import 'package:lotti/features/sync/ui/view_models/conflict_group.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
+import 'package:lotti/logic/repositories/checklist_repository.dart';
+import 'package:lotti/providers/service_providers.dart';
+import 'package:meta/meta.dart';
+
+/// One conflict page: the entry, and the version a link names (ADR 0092).
+typedef ConflictPageKey = ({String entryId, String? versionKey});
+
+/// How a save went.
+enum ConflictSaveOutcome {
+  /// Written, and nothing else is open about the entry.
+  saved,
+
+  /// Written, and the page has moved on to the entry's next open version.
+  savedNextVersion,
+
+  /// Refused, because the stored row moved on: the page shows it as it now is.
+  changed,
+
+  /// Not written.
+  failed,
+}
+
+/// What a conflict page shows.
+@immutable
+sealed class ConflictPageState {
+  const new();
+}
+
+class ConflictPageLoading extends ConflictPageState {
+  const new();
+}
+
+class ConflictPageFailed extends ConflictPageState {
+  const new(this.error);
+
+  final Object error;
+}
+
+/// No conflict is recorded for the entry.
+class ConflictPageNotFound extends ConflictPageState {
+  const new();
+}
+
+/// The journal does not hold the entry.
+class ConflictPageEntryNotFound extends ConflictPageState {
+  const new();
+}
+
+class ConflictPageReady extends ConflictPageState {
+  const new({
+    required this.decision,
+    required this.ownHost,
+    required this.isResolved,
+    this.isSaving = false,
+  });
+
+  final ConflictDecision decision;
+
+  /// This device's host in the vector clocks.
+  final String? ownHost;
+
+  /// Whether the conflict is resolved already: the page is for reading only.
+  final bool isResolved;
+  final bool isSaving;
+
+  ConflictPageReady copyWith({
+    ConflictDecision? decision,
+    bool? isSaving,
+  }) => ConflictPageReady(
+    decision: decision ?? this.decision,
+    ownHost: ownHost,
+    isResolved: isResolved,
+    isSaving: isSaving ?? this.isSaving,
+  );
+}
+
+/// Loads one conflict and holds what the user decides about it. An entry with
+/// several open versions shows them one after the other: once the version
+/// shown is settled, the next is decided against the row that wrote.
+// ignore: specify_nonobvious_property_types
+final conflictPageControllerProvider = NotifierProvider.autoDispose
+    .family<ConflictPageController, ConflictPageState, ConflictPageKey>(
+      ConflictPageController.new,
+      name: 'conflictPageControllerProvider',
+    );
+
+class ConflictPageController extends Notifier<ConflictPageState> {
+  new(this._key);
+
+  final ConflictPageKey _key;
+
+  late JournalDb _db;
+  late ConflictResolutionService _service;
+
+  /// The conflict row shown.
+  Conflict? _shown;
+  bool _isSaving = false;
+
+  /// Whether the version shown was settled here: the page is being left, and
+  /// stays as it was drawn until then.
+  bool _isSettled = false;
+
+  @override
+  ConflictPageState build() {
+    _db = ref.watch(journalDbProvider);
+    _service = ConflictResolutionService(
+      journalDb: _db,
+      checklistRepository: () => ref.read(checklistRepositoryProvider),
+    );
+    final rows = _db
+        .watchConflictById(_key.entryId)
+        .listen(_onRows, onError: _onError);
+    ref.onDispose(rows.cancel);
+    return const ConflictPageLoading();
+  }
+
+  void _onError(Object error) => state = ConflictPageFailed(error);
+
+  Future<void> _onRows(List<Conflict> rows) async {
+    // The save resolves the row shown, and reads the rows again itself.
+    if (_isSaving || _isSettled) return;
+    if (rows.isEmpty) {
+      state = const ConflictPageNotFound();
+      return;
+    }
+    final row = pickConflictVersion(rows, _key.versionKey);
+    final isResolved = row.status == ConflictStatus.resolved.index;
+    final shown = _shown;
+    if (shown != null &&
+        row.versionKey == shown.versionKey &&
+        row.status == shown.status) {
+      return;
+    }
+    _shown = row;
+    try {
+      // With its soft deletion: an edit that arrived after this device
+      // deleted the entry is decided here.
+      final ownHost = await ref.read(vectorClockServiceProvider).getHost();
+      final stored = await _db.journalEntityByIdIncludingDeleted(_key.entryId);
+      if (!ref.mounted || !identical(_shown, row)) return;
+      if (stored == null) {
+        state = const ConflictPageEntryNotFound();
+        return;
+      }
+      final decision = ConflictDecision.of(
+        ConflictPair(local: stored, remote: fromSerialized(row.serialized)),
+      );
+      state = ConflictPageReady(
+        // Nothing is to be decided about a resolved one: it shows the entry
+        // as this device holds it.
+        decision: isResolved
+            ? decision.startFrom(ConflictSide.local)
+            : decision,
+        ownHost: ownHost,
+        isResolved: isResolved,
+      );
+    } on Object catch (e) {
+      if (ref.mounted) _onError(e);
+    }
+  }
+
+  void startFrom(ConflictSide side) => _decide((d) => d.startFrom(side));
+
+  void pick(EntryField field, ConflictSide side) =>
+      _decide((d) => d.pick(field, side));
+
+  void see(Iterable<EntryField> fields) => _decide((d) => d.see(fields));
+
+  void _decide(ConflictDecision Function(ConflictDecision) change) {
+    final current = state;
+    if (current is! ConflictPageReady || current.isResolved || _isSaving) {
+      return;
+    }
+    state = current.copyWith(decision: change(current.decision));
+  }
+
+  /// Writes the entry the page shows.
+  Future<ConflictSaveOutcome> save() => _write(
+    (decision) => _service.combine(
+      decision.pair,
+      baseSide: decision.start,
+      choices: decision.picks,
+    ),
+  );
+
+  /// Keeps one version whole: the entry or its deletion.
+  Future<ConflictSaveOutcome> keep(ConflictSide side) =>
+      _write((decision) => _service.keepSide(decision.pair, side));
+
+  Future<ConflictSaveOutcome> _write(
+    Future<bool> Function(ConflictDecision) write,
+  ) async {
+    final current = state;
+    if (current is! ConflictPageReady || _isSaving) {
+      return ConflictSaveOutcome.failed;
+    }
+    _isSaving = true;
+    state = current.copyWith(isSaving: true);
+    var decision = current.decision;
+    try {
+      if (await write(decision)) {
+        _isSettled = true;
+        final rows = await _db.conflictsForEntry(_key.entryId);
+        final isOpen = rows.any(
+          (row) => row.status == ConflictStatus.unresolved.index,
+        );
+        if (!isOpen || !ref.mounted) return ConflictSaveOutcome.saved;
+        _isSaving = _isSettled = false;
+        await _onRows(rows);
+        return ConflictSaveOutcome.savedNextVersion;
+      }
+      final stored = await _db.journalEntityByIdIncludingDeleted(_key.entryId);
+      final shown = decision.pair.local.meta.vectorClock;
+      if (stored == null || stored.meta.vectorClock == shown) {
+        return ConflictSaveOutcome.failed;
+      }
+      decision = decision.rebasedOn(stored);
+      return ConflictSaveOutcome.changed;
+    } finally {
+      _isSaving = false;
+      final drawn = state;
+      if (ref.mounted && drawn is ConflictPageReady && drawn.isSaving) {
+        state = drawn.copyWith(decision: decision, isSaving: false);
+      }
+    }
+  }
+}
+
+/// The conflict row of one entry the page shows, from [rows] ordered newest
+/// first: the one [versionKey] names while it is unresolved, else the oldest
+/// unresolved, else the newest.
+@visibleForTesting
+Conflict pickConflictVersion(List<Conflict> rows, String? versionKey) {
+  bool unresolved(Conflict c) => c.status == ConflictStatus.unresolved.index;
+  return rows.firstWhereOrNull(
+        (c) => unresolved(c) && c.versionKey == versionKey,
+      ) ??
+      rows.lastWhereOrNull(unresolved) ??
+      rows.first;
+}
+
+/// The entries with an open conflict, in the order of the conflicts list.
+final StreamProvider<List<String>> openConflictEntriesProvider =
+    StreamProvider.autoDispose<List<String>>(
+      (ref) => ref
+          .watch(journalDbProvider)
+          .watchConflicts(ConflictStatus.unresolved)
+          .map(
+            (conflicts) => [
+              for (final group in groupConflicts(conflicts, stored: const {}))
+                group.id,
+            ],
+          ),
+      name: 'openConflictEntriesProvider',
+    );
+
+/// The entry to decide after [entryId]: the next one of [open], or its first
+/// once the end is reached; `null` when no other is open.
+String? nextConflictAfter(String entryId, List<String> open) {
+  final index = open.indexOf(entryId);
+  final rest = [...open.skip(index + 1), ...open.take(index < 0 ? 0 : index)];
+  return rest.firstOrNull;
+}
+
+/// What the conflict settled last kept, for the page that follows to say.
+typedef SettledConflict = ({String name, bool isDeletion});
+
+/// The last conflict settled, until the user opens another by themselves.
+final lastSettledConflictProvider =
+    NotifierProvider<LastSettledConflict, SettledConflict?>(
+      LastSettledConflict.new,
+      name: 'lastSettledConflictProvider',
+    );
+
+class LastSettledConflict extends Notifier<SettledConflict?> {
+  @override
+  SettledConflict? build() => null;
+
+  // ignore: use_setters_to_change_properties
+  void settle(SettledConflict settled) => state = settled;
+
+  void clear() => state = null;
+}

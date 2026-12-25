@@ -19,6 +19,9 @@ class ConflictPair {
   final JournalEntity local;
   final JournalEntity remote;
 
+  JournalEntity sideOf(ConflictSide side) =>
+      side == ConflictSide.local ? local : remote;
+
   /// Field-level diff between the two versions — what the resolution UI renders.
   EntryDiff get diff => computeEntryDiff(local, remote);
 }
@@ -78,6 +81,7 @@ class ConflictResolutionService {
       resolved,
       resolved.meta,
       precondition: shown,
+      keepStoredLabels: false,
     );
     if (resolved is! Checklist) return write();
     return _checklistRepository.resolveConflict(resolved, write);

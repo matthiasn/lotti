@@ -72,10 +72,15 @@ class PersistenceUpdates extends PersistenceCollaboratorBase {
 
   /// [precondition], when given, runs inside the write's transaction; the
   /// write applies only while it holds (see `updateDbEntity`).
+  ///
+  /// The labels written are the stored row's, whatever [metadata] carries;
+  /// only a conflict's resolution, where the user chose among the labels of
+  /// two versions, turns [keepStoredLabels] off (ADR 0224).
   Future<bool> updateJournalEntity(
     JournalEntity journalEntity,
     Metadata metadata, {
     Future<bool> Function()? precondition,
+    bool keepStoredLabels = true,
   }) async {
     try {
       // Wrap the whole update chain in a VC scope so the counter reserved
@@ -88,8 +93,7 @@ class PersistenceUpdates extends PersistenceCollaboratorBase {
           // assignments. Label changes should go through LabelsRepository;
           // general updates should not override meta.labelIds based on a
           // stale in-memory entity. The stored row is read with its soft
-          // deletion: resolving a conflict with an edit over a deletion
-          // made here keeps the entry's labels too.
+          // deletion, as a resolution over a deletion made here needs it.
           JournalEntity? current;
           try {
             current = await journalDb.journalEntityByIdIncludingDeleted(
@@ -101,7 +105,9 @@ class PersistenceUpdates extends PersistenceCollaboratorBase {
             current = null;
           }
           final updatedMeta = await logic.updateMetadata(metadata);
-          final preservedLabelIds = current?.meta.labelIds;
+          final labelIds = keepStoredLabels
+              ? current?.meta.labelIds
+              : metadata.labelIds;
           // A task keeps the agent changes its stored row records as
           // applied (ADR 0098), and its pull request tracking, whatever copy
           // the caller read.
@@ -114,7 +120,7 @@ class PersistenceUpdates extends PersistenceCollaboratorBase {
             _ => journalEntity,
           };
           final entityWithUpdatedMeta = written.copyWith(
-            meta: updatedMeta.copyWith(labelIds: preservedLabelIds),
+            meta: updatedMeta.copyWith(labelIds: labelIds),
           );
           Future<void> Function()? beforeNotify;
           if (entityWithUpdatedMeta is Task) {

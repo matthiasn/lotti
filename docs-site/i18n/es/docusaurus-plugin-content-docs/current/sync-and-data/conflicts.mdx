@@ -30,54 +30,53 @@ sustituir la primera. La entrada sigue siendo una sola fila de la lista, con
 una línea por dispositivo. Resuelve una versión cada vez; cada resolución pasa
 a ser la versión con la que se compara la siguiente.
 
-## Compara ambas versiones
+## Decide sobre la propia entrada
 
-Abre un conflicto para ver cada campo diferente. Los cambios de texto incluyen
-resaltados a nivel de palabra; los campos sin cambios se resumen para que la
-página no oculte cuánto de la entrada sigue coincidiendo.
+Abre un conflicto para ver la entrada tal como se guardará. Empieza con la
+versión más reciente. Cada parte que difiere muestra al lado el valor del otro
+dispositivo, o debajo en un teléfono, y en un texto destacan las palabras
+distintas.
 
 <ManualScreenshot
   caseId="sync/conflict-detail"
-  alt="Detalle de conflicto de Lotti que compara campo por campo los títulos y descripciones de la tarea Project Waddle local y sincronizada"
-  caption="Este dispositivo conservó el emperador final y la bodega de carga; la versión sincronizada contabilizó los 37 pingüinos y programó la liberación de sardinas. Ambos hechos importan."
+  alt="Página de un conflicto de sincronización de Lotti con una tarea de Project Waddle tal como se guardará, y junto a cada parte el título, el estado, la prioridad y la descripción del otro dispositivo"
+  caption="La entrada empieza con la versión más reciente. Cada parte que difiere muestra lo que dice el otro dispositivo."
 />
 
-Las tres rutas de resolución son:
+- Toca el otro valor para usarlo. Los dos cambian de sitio, así que otro toque
+  lo deshace.
+- **Partir de** pone todas las partes en la versión de un dispositivo. Es la
+  vía rápida cuando la otra simplemente está anticuada.
+- Los detalles que la página no muestra uno a uno siguen a la versión de la
+  que partes. Una línea debajo de la entrada lo dice cuando difieren.
 
-- **Usar este dispositivo** conserva la versión local completa.
-- **Usar desde sincronización** conserva la versión entrante completa.
-- **Combinar…** te permite elegir un lado inicial y después seleccionar el
-  ganador de cada campo que se pueda fusionar de forma independiente.
+## Guarda cuando hayas visto todas las diferencias
 
-Conservar un lado completo es apropiado cuando el otro simplemente está
-obsoleto. **Combinar…** es la opción más segura cuando campos distintos contienen
-trabajo válido de ambos dispositivos; Lotti la marca como recomendada cuando
-varios campos que se pueden fusionar difieren.
-
-## Combina campos sin volver a escribir
-
-Selecciona **Combinar…**, elige la versión de partida en **Partir de** y,
-después, cambia campos concretos al otro lado. Los campos que no se pueden
-fusionar de forma independiente siguen la versión de partida seleccionada.
+Mientras alguna diferencia no haya estado en pantalla, el botón dice **Mostrar
+la siguiente diferencia** y te lleva hasta ella. Tras la última pasa a ser
+**Guardar tarea** o **Guardar entrada**. La línea de encima dice cuántas
+partes vienen de cada dispositivo.
 
 <ManualScreenshot
   caseId="sync/conflict-combine"
-  alt="Editor de combinación de conflictos de Lotti con control de versión inicial y elecciones separadas para el título y el cuerpo de la tarea"
-  caption="Empieza con una entrada estructuralmente completa y toma después el mejor título y cuerpo de este dispositivo o de Sync."
+  alt="La misma tarea de Project Waddle con el estado y la descripción del otro dispositivo, el botón para guardar y el número de partes de cada dispositivo"
+  caption="Ahora vienen dos partes de cada dispositivo, y lo que sustituyeron está a un toque."
 />
 
-Revisa cada campo de la lista antes de seleccionar **Aplicar combinación**. La
-entrada resuelta recibe un historial de sincronización fusionado para que las
-mismas dos ediciones no vuelvan a entrar en conflicto de inmediato.
+Después de guardar, Lotti abre el siguiente conflicto y nombra la entrada que
+acaba de guardar. Si la entrada cambió en este dispositivo mientras decidías,
+no se sobrescribe nada: la página la muestra como está ahora, nombra lo que
+cambió, mantiene tus elecciones y te pide que la revises otra vez.
+
+Si las dos versiones dicen lo mismo, basta con **Cerrar conflicto**.
 
 :::caution[Una resolución cambia el resultado compartido]
 
-Conservar un lado o aplicar una versión combinada escribe el ganador localmente
-y permite que se sincronice con los demás dispositivos. Lee la diferencia
-completa antes de confirmar. Si un lado eliminó la entrada mientras el otro la
-editaba, Lotti muestra **Eliminado en un dispositivo** en lugar de una fusión de
-campos normal: no se quita nada hasta que eliges **Conservar la versión
-editada** o **Confirmar eliminación**.
+Lo que guardas llega a tus otros dispositivos con la próxima sincronización.
+Si un dispositivo eliminó la entrada mientras otro la editaba, Lotti muestra
+la entrada que conservarías, y quién la editó y quién la eliminó. No se
+elimina nada hasta que elijas: **Conservar tarea** la conserva, **Eliminar en
+todos los dispositivos** la elimina en todas partes.
 
 :::
 

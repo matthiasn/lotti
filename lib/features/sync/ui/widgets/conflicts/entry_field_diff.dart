@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:collection/collection.dart';
+import 'package:delta_markdown/delta_markdown.dart';
+import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
@@ -32,6 +34,7 @@ enum EntryField {
   priority,
   estimate,
   dueDate,
+  labels,
   audioDuration,
   other,
 }
@@ -79,6 +82,7 @@ class FieldDiff {
     this.localValue,
     this.remoteValue,
     this.wordDiff,
+    this.formattingDiffers = false,
   });
 
   final EntryField field;
@@ -94,6 +98,17 @@ class FieldDiff {
   /// [EntryField.body]) when both sides are present and differ.
   final TitleDiff? wordDiff;
 
+  /// Whether the two texts of [EntryField.body] are also formatted
+  /// differently: one bold, or a list, where the other is not.
+  final bool formattingDiffers;
+
+  /// Whether both sides hold the same words, so that only the formatting, or
+  /// the white space, tells them apart.
+  bool get isFormattingOnly =>
+      field == EntryField.body &&
+      kind == FieldDiffKind.changed &&
+      _words(localValue!) == _words(remoteValue!);
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -102,10 +117,12 @@ class FieldDiff {
           other.kind == kind &&
           other.localValue == localValue &&
           other.remoteValue == remoteValue &&
+          other.formattingDiffers == formattingDiffers &&
           _wordDiffEquals(other.wordDiff, wordDiff);
 
   @override
-  int get hashCode => Object.hash(field, kind, localValue, remoteValue);
+  int get hashCode =>
+      Object.hash(field, kind, localValue, remoteValue, formattingDiffers);
 
   @override
   String toString() =>
@@ -191,11 +208,24 @@ EntryDiff computeEntryDiff(
     final r = spec.extract(remote);
     // `null` and `''` are both "absent", so don't report a field as changed
     // when one side is null and the other is empty.
-    if (l == r || (!_present(l) && !_present(r))) {
+    final formattingDiffers =
+        spec.field == EntryField.body &&
+        _present(l) &&
+        _present(r) &&
+        _formattingDiffers(local.entryText!, remote.entryText!);
+    if (!formattingDiffers && (l == r || (!_present(l) && !_present(r)))) {
       if (_present(l) || _present(r)) identical++;
       continue;
     }
-    fields.add(_buildFieldDiff(spec, l, r, wordDiffs: wordDiffs));
+    fields.add(
+      _buildFieldDiff(
+        spec,
+        l,
+        r,
+        wordDiffs: wordDiffs,
+        formattingDiffers: formattingDiffers,
+      ),
+    );
   }
 
   if (_hasOtherDifferences(local, remote)) {
@@ -231,6 +261,7 @@ FieldDiff _buildFieldDiff(
   String? l,
   String? r, {
   required bool wordDiffs,
+  required bool formattingDiffers,
 }) {
   final kind = !_present(l)
       ? FieldDiffKind.onlyRemote
@@ -246,10 +277,13 @@ FieldDiff _buildFieldDiff(
     localValue: l,
     remoteValue: r,
     wordDiff: wordDiff,
+    formattingDiffers: formattingDiffers,
   );
 }
 
 bool _present(String? value) => value != null && value.isNotEmpty;
+
+String _words(String text) => text.trim().split(RegExp(r'\s+')).join(' ');
 
 bool _wordDiffEquals(TitleDiff? a, TitleDiff? b) {
   if (a == null && b == null) return true;
@@ -289,11 +323,17 @@ final List<_FieldSpec> _specs = <_FieldSpec>[
     (e) => e is Task ? e.data.estimate?.inMicroseconds.toString() : null,
   ),
   const _FieldSpec(EntryField.dueDate, _dueDayOf),
+  const _FieldSpec(EntryField.labels, _labelsOf),
   _FieldSpec(EntryField.audioDuration, (e) {
     final d = audioDuration(e);
     return d == null ? null : formatDuration(d);
   }),
 ];
+
+/// What [entity] holds in [field], in the form [FieldDiff] carries it; `null`
+/// when it has nothing there, and for [EntryField.other].
+String? entryFieldValue(EntryField field, JournalEntity entity) =>
+    _specs.firstWhereOrNull((spec) => spec.field == field)?.extract(entity);
 
 /// The headline title for entities that carry a structured title. Text
 /// entities (journal entries, audio, images) have no separate title — their
@@ -338,6 +378,17 @@ String? _dueDayOf(JournalEntity e) {
       '${two(due.day)}';
 }
 
+/// The ids of the labels, sorted: the order they were assigned in is not a
+/// difference to show.
+String? _labelsOf(JournalEntity e) {
+  final ids = e.meta.labelIds;
+  if (ids == null || ids.isEmpty) return null;
+  return (ids.toSet().toList()..sort()).join(labelIdSeparator);
+}
+
+/// Separates the ids in [EntryField.labels] values.
+const labelIdSeparator = ',';
+
 /// Separates a status from its reason in [EntryField.status] values.
 const statusReasonSeparator = ': ';
 
@@ -345,6 +396,63 @@ String? _bodyOf(JournalEntity e) {
   final text = e.entryText?.plainText;
   if (text == null || text.trim().isEmpty) return null;
   return text;
+}
+
+// --- Formatting ------------------------------------------------------------
+
+/// Whether [a] and [b] are formatted differently. Where their words differ,
+/// only what is formatted is compared: a word more or less of plain text does
+/// not move a bold one.
+bool _formattingDiffers(EntryText a, EntryText b) {
+  if (a.quill == b.quill && a.markdown == b.markdown) return false;
+  final sameText = a.plainText.trimRight() == b.plainText.trimRight();
+  List<_FormattedRun> runsOf(EntryText text) => sameText
+      ? _formattedRuns(text)
+      : [
+          for (final run in _formattedRuns(text))
+            if (run.$2 != null) run,
+        ];
+  return !const DeepCollectionEquality().equals(runsOf(a), runsOf(b));
+}
+
+/// What a run inserts — text, or the JSON of an embed — with the JSON of its
+/// attributes; `null` when it has none.
+typedef _FormattedRun = (String insert, String? attributes);
+
+/// [text] as the page draws it — its Quill document, or else its Markdown —
+/// in runs of one formatting, so that two documents which look the same are
+/// the same however their editors cut them up.
+List<_FormattedRun> _formattedRuns(EntryText text) {
+  final List<dynamic> ops;
+  try {
+    ops = jsonDecode(
+      text.quill ?? markdownToDelta(text.markdown ?? text.plainText),
+    ) as List<dynamic>;
+  } on FormatException {
+    return [(text.plainText.trimRight(), null)];
+  }
+  final runs = <_FormattedRun>[];
+  for (final op in ops.cast<Map<String, dynamic>>()) {
+    final insert = op['insert'];
+    final attributes = switch (op['attributes']) {
+      final Map<String, dynamic> map when map.isNotEmpty => jsonEncode({
+        for (final key in map.keys.toList()..sort()) key: map[key],
+      }),
+      _ => null,
+    };
+    final value = insert is String ? insert : jsonEncode(insert);
+    if (runs.isNotEmpty && runs.last.$2 == attributes) {
+      runs.last = (runs.last.$1 + value, attributes);
+    } else {
+      runs.add((value, attributes));
+    }
+  }
+  // Quill closes every document with a line break, Markdown does not.
+  if (runs.isNotEmpty && runs.last.$2 == null) {
+    final end = runs.removeLast().$1.trimRight();
+    if (end.isNotEmpty) runs.add((end, null));
+  }
+  return runs;
 }
 
 // --- Completeness guard ----------------------------------------------------
@@ -366,6 +474,7 @@ const Set<String> _coveredPaths = <String>{
   'meta.flag',
   'meta.dateFrom',
   'meta.dateTo',
+  'meta.labelIds',
   // Body (and the text entities' title) live in entryText.
   'entryText',
   // Structured-title bearers + audio duration are modelled.

@@ -1,7 +1,11 @@
+import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/categories/state/categories_list_controller.dart';
+import 'package:lotti/features/labels/state/labels_list_controller.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -11,7 +15,7 @@ import 'package:lotti/utils/entry_tools.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Localized display label for a conflict field, shared by the conflicts list,
-/// the diff view and the combine toggles.
+/// and the conflict page.
 String conflictFieldLabel(EntryField field, AppLocalizations messages) {
   return switch (field) {
     EntryField.title => messages.conflictFieldTitle,
@@ -26,10 +30,57 @@ String conflictFieldLabel(EntryField field, AppLocalizations messages) {
     EntryField.priority => messages.conflictFieldPriority,
     EntryField.estimate => messages.conflictFieldEstimate,
     EntryField.dueDate => messages.conflictFieldDueDate,
+    EntryField.labels => messages.taskMetaLabelsLabel,
     EntryField.audioDuration => messages.conflictFieldDuration,
     EntryField.other => messages.conflictFieldOther,
   };
 }
+
+/// Which [fields] differ, as a sentence: "Title and description differ", or
+/// "differ too" where other values already stand [besidesValues].
+String conflictFieldsSentence(
+  AppLocalizations messages,
+  List<EntryField> fields, {
+  required bool isTask,
+  required bool besidesValues,
+}) {
+  // German capitalises its nouns; elsewhere only the first one opens the
+  // sentence.
+  final keepsCase = messages.localeName.startsWith('de');
+  final labels = [
+    for (final (i, field) in fields.indexed)
+      if (conflictPartLabel(field, messages, isTask: isTask) case final label)
+        if (i == 0 || keepsCase) label else lowerFirst(label),
+  ];
+  final names = labels.length == 1
+      ? labels.single
+      : messages.conflictListFieldsJoin(
+          labels.take(labels.length - 1).join(', '),
+          labels.last,
+        );
+  // "Other details" is several on its own.
+  final count = fields.length == 1 && fields.single == EntryField.other
+      ? 2
+      : fields.length;
+  return besidesValues
+      ? messages.conflictListFieldsDifferToo(count, names)
+      : messages.conflictListFieldsDiffer(count, names);
+}
+
+/// [conflictFieldLabel], with a task's text called its description and an
+/// entry's its text.
+String conflictPartLabel(
+  EntryField field,
+  AppLocalizations messages, {
+  required bool isTask,
+}) => field != EntryField.body
+    ? conflictFieldLabel(field, messages)
+    : isTask
+    ? messages.conflictFieldDescription
+    : messages.entryTypeLabelJournalEntry;
+
+String lowerFirst(String value) =>
+    value.isEmpty ? value : value[0].toLowerCase() + value.substring(1);
 
 /// Localizes/formats the canonical value strings the diff engine emits, for
 /// the conflicts list and the conflict page alike. A category follows its name;
@@ -98,10 +149,73 @@ String conflictFieldValue(
           ? ref.watch(entitiesCacheServiceProvider)?.getCategoryById(raw)
           : categories.firstWhereOrNull((category) => category.id == raw);
       return category?.name ?? messages.projectsUnavailableCategory;
+    case EntryField.labels:
+      return [
+        for (final label in conflictLabels(ref, raw))
+          label?.name ?? messages.conflictLabelUnavailable,
+      ].join(', ');
     case EntryField.title:
     case EntryField.body:
     case EntryField.audioDuration:
     case EntryField.other:
       return raw;
   }
+}
+
+/// The labels in a raw [EntryField.labels] value, by name; `null` for one that
+/// is deleted, or private while private entries are hidden.
+List<LabelDefinition?> conflictLabels(WidgetRef ref, String? raw) {
+  if (raw == null || raw.isEmpty) return const [];
+  final labels = ref.watch(labelsStreamProvider).value;
+  final cache = ref.watch(entitiesCacheServiceProvider);
+  String keyOf(LabelDefinition? label) => label?.name.toLowerCase() ?? '\uffff';
+  return [
+    for (final id in raw.split(labelIdSeparator))
+      // Not read yet: the cache spares the first frame a wrong name.
+      if (labels == null)
+        cache?.getLabelById(id)
+      else
+        labels.firstWhereOrNull((label) => label.id == id),
+  ]..sort((a, b) => keyOf(a).compareTo(keyOf(b)));
+}
+
+/// What a value of the merged entry says by itself, without the name of its
+/// field beside it: "Due today", "Not starred", "No estimate".
+String conflictPartValue(
+  BuildContext context,
+  WidgetRef ref,
+  EntryField field,
+  String? raw,
+) {
+  final messages = context.messages;
+  final isSet = raw != null && raw.isNotEmpty;
+  String value() => conflictFieldValue(context, ref, field, raw);
+  return switch (field) {
+    EntryField.starred =>
+      raw == 'true'
+          ? messages.conflictFieldStarred
+          : messages.conflictValueNotStarred,
+    EntryField.private =>
+      raw == 'true'
+          ? messages.conflictFieldPrivate
+          : messages.conflictValueNotPrivate,
+    EntryField.flag =>
+      isSet && raw != EntryFlag.none.name
+          ? value()
+          : messages.conflictValueNoFlag,
+    EntryField.category => isSet ? value() : messages.conflictValueNoCategory,
+    EntryField.estimate => isSet ? value() : messages.taskNoEstimateLabel,
+    EntryField.labels => isSet ? value() : messages.conflictValueNoLabels,
+    EntryField.dueDate => switch (DateTime.tryParse(raw ?? '')) {
+      null => messages.taskNoDueDateLabel,
+      final day when DateUtils.isSameDay(day, clock.now()) =>
+        messages.taskDueToday,
+      final day => messages.taskDueDateWithDate(deviceDateLabel(context, day)),
+    },
+    EntryField.dateFrom ||
+    EntryField.dateTo => '${conflictFieldLabel(field, messages)}: ${value()}',
+    EntryField.title ||
+    EntryField.body => isSet ? raw : messages.conflictListTextMissing,
+    _ => value(),
+  };
 }

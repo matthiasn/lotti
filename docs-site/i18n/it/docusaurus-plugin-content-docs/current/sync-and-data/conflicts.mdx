@@ -30,56 +30,52 @@ sostituire la prima. La voce resta una sola riga dell'elenco, con una riga per
 ogni dispositivo. Risolvi una versione alla volta; ogni risoluzione diventa la
 versione con cui viene confrontata la successiva.
 
-## Confronta entrambe le versioni
+## Decidi sulla voce stessa
 
-Apri un conflitto per vedere ogni campo che differisce. Le modifiche di testo
-includono evidenziazioni a livello di parola; i campi invariati sono
-riassunti, così la pagina non nasconde quanta parte della voce è ancora
-concorde.
+Apri un conflitto per vedere la voce come verrà salvata. Parte dalla versione
+più recente. Ogni parte diversa ha accanto il valore dell'altro dispositivo, o
+sotto su un telefono, e in un testo risaltano le parole diverse.
 
 <ManualScreenshot
   caseId="sync/conflict-detail"
-  alt="Dettaglio di un conflitto in Lotti che confronta campo per campo i titoli e le descrizioni locali e sincronizzati dell'attività di Project Waddle"
-  caption="Questo dispositivo ha mantenuto l'ultimo imperatore e la stiva; la versione sincronizzata ha spuntato tutti i 37 pinguini e pianificato il rilascio delle sardine. Contano entrambi i fatti."
+  alt="Pagina di un conflitto di sincronizzazione di Lotti con un'attività di Project Waddle come verrà salvata, e a ogni parte il titolo, lo stato, la priorità e la descrizione dell'altro dispositivo"
+  caption="La voce parte dalla versione più recente. Ogni parte diversa mostra che cosa dice l'altro dispositivo."
 />
 
-I tre percorsi di risoluzione sono:
+- Tocca l'altro valore per prenderlo. I due si scambiano di posto, quindi un
+  secondo tocco torna indietro.
+- **Iniziare da** mette tutte le parti sulla versione di un dispositivo. È la
+  via rapida quando l'altra è semplicemente superata.
+- I dettagli che la pagina non mostra uno per uno seguono la versione da cui
+  parti. Una riga sotto la voce lo dice quando sono diversi.
 
-- **Utilizzare questo dispositivo** mantiene la versione locale completa.
-- **Utilizzare dalla sincronizzazione** mantiene la versione completa in
-  arrivo.
-- **Combina...** ti permette di scegliere un lato di partenza e poi di
-  selezionare il vincitore per ogni campo unibile in modo indipendente.
+## Salva dopo aver visto ogni differenza
 
-Mantenere un lato completo è appropriato quando l'altro è semplicemente
-vecchio. **Combina...** è la scelta più sicura quando campi diversi contengono
-lavoro valido da entrambi i dispositivi; Lotti la segna come consigliata quando
-differiscono più campi unibili.
-
-## Combina i campi senza riscrivere
-
-Seleziona **Combina...**, scegli sotto **Iniziare da** la versione da cui
-partire, poi passa i singoli campi all'altro lato. I campi che non possono
-essere uniti in modo indipendente seguono la versione di partenza selezionata.
+Finché una differenza non è stata sullo schermo, il pulsante dice **Mostra la
+prossima differenza** e ti ci porta. Dopo l'ultima diventa **Salva attività**
+o **Salva voce**. La riga sopra dice quante parti vengono da quale
+dispositivo.
 
 <ManualScreenshot
   caseId="sync/conflict-combine"
-  alt="Editor di combinazione dei conflitti di Lotti con il controllo della versione di partenza e scelte separate per il titolo e il corpo dell'attività"
-  caption="Parti da una voce strutturalmente completa, poi prendi il titolo e il corpo migliori da questo dispositivo o dalla sincronizzazione."
+  alt="La stessa attività di Project Waddle con lo stato e la descrizione dell'altro dispositivo, il pulsante per salvare e il numero di parti di ogni dispositivo"
+  caption="Ora due parti vengono da ogni dispositivo, e ciò che hanno sostituito è a un tocco."
 />
 
-Rivedi ogni campo elencato prima di selezionare **Applicare combinato**. La
-voce risolta riceve una storia di sincronizzazione fusa, così le stesse due
-modifiche non entrano subito di nuovo in conflitto.
+Dopo il salvataggio Lotti apre il conflitto successivo e nomina la voce appena
+salvata. Se la voce è cambiata su questo dispositivo mentre decidevi, non
+viene sovrascritto nulla: la pagina la mostra com'è ora, dice che cosa è
+cambiato, mantiene le tue scelte e ti chiede di guardare ancora una volta.
+
+Se le due versioni dicono la stessa cosa, basta **Chiudi conflitto**.
 
 :::caution[Una risoluzione cambia il risultato condiviso]
 
-Mantenere un lato o applicare una versione combinata scrive il vincitore in
-locale e gli permette di sincronizzarsi sugli altri dispositivi. Leggi il diff
-completo prima di confermare. Se un lato ha eliminato la voce mentre l'altro la
-modificava, Lotti mostra **Eliminato su un dispositivo** invece di una normale
-fusione di campi: non viene rimosso nulla finché non scegli **Mantenere la
-versione modificata** o **Confermare la cancellazione**.
+Ciò che salvi arriva sugli altri tuoi dispositivi con la prossima
+sincronizzazione. Se un dispositivo ha eliminato la voce mentre un altro l'ha
+modificata, Lotti mostra la voce che terresti, e chi l'ha modificata e chi
+l'ha eliminata. Non viene rimosso nulla finché non scegli: **Tieni attività**
+la tiene, **Elimina su tutti i dispositivi** la elimina ovunque.
 
 :::
 

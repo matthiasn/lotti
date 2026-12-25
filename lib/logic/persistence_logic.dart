@@ -365,10 +365,12 @@ class PersistenceLogic implements PersistenceLogicContract {
     JournalEntity journalEntity,
     Metadata metadata, {
     Future<bool> Function()? precondition,
+    bool keepStoredLabels = true,
   }) => _updates.updateJournalEntity(
     journalEntity,
     metadata,
     precondition: precondition,
+    keepStoredLabels: keepStoredLabels,
   );
 
   @override
