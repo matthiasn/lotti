@@ -11,7 +11,6 @@ import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_device.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_field_value.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/device_datetime.dart';
 import 'package:material_ui/material_ui.dart';
@@ -254,12 +253,11 @@ class _Content extends ConsumerWidget {
     }
     if (version.values.isEmpty) return messages.conflictVersionEdited;
 
-    final definitions = ref.watch(entitiesCacheServiceProvider);
     final parts = [
       for (final (field, raw) in version.values)
         (
           field,
-          conflictFieldValue(context, field, raw, definitions: definitions),
+          conflictFieldValue(context, ref, field, raw),
           raw != null && raw.isNotEmpty,
         ),
     ];

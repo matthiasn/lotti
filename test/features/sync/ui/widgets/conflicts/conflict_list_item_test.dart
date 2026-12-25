@@ -7,16 +7,14 @@ import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/categories/state/categories_list_controller.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/sync/state/synced_audio_inference_providers.dart';
 import 'package:lotti/features/sync/ui/view_models/conflict_group.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_list_item.dart';
-import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/utils/platform.dart' as platform;
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
 
-import '../../../../../mocks/mocks.dart';
 import '../../../../../test_data/test_data.dart';
 import '../../../../../widget_test_utils.dart';
 import 'conflict_test_entities.dart';
@@ -63,11 +61,6 @@ Future<void> _pump(
     ..physicalSize = surface
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final cache = MockEntitiesCacheService();
-  when(() => cache.getCategoryById(any())).thenReturn(null);
-  when(
-    () => cache.getCategoryById(categoryMindfulness.id),
-  ).thenReturn(categoryMindfulness);
   await tester.pumpWidget(
     makeTestableWidget(
       ConflictListItem(group: group, onTap: onTap),
@@ -77,7 +70,9 @@ Future<void> _pump(
         textScaler: TextScaler.linear(textScale),
       ),
       overrides: [
-        entitiesCacheServiceProvider.overrideWithValue(cache),
+        categoriesStreamProvider.overrideWith(
+          (ref) => Stream.value([categoryMindfulness]),
+        ),
         configFlagProvider.overrideWith(
           (ref, flag) => Stream.value(showPrivate),
         ),

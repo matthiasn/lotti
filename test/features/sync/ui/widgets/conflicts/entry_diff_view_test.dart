@@ -1,14 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/features/categories/state/categories_list_controller.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_diff_view.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
-import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
 
-import '../../../../../mocks/mocks.dart';
 import '../../../../../test_data/test_data.dart';
 import '../../../../../widget_test_utils.dart';
 import 'conflict_test_entities.dart';
@@ -68,15 +66,9 @@ void main() {
     },
   );
 
-  testWidgets('a category is shown by name, a deleted one as such', (
+  testWidgets('a category is shown by name, never by its id', (
     tester,
   ) async {
-    final cache = MockEntitiesCacheService();
-    when(() => cache.getCategoryById('gone')).thenReturn(null);
-    when(
-      () => cache.getCategoryById(categoryMindfulness.id),
-    ).thenReturn(categoryMindfulness);
-
     await tester.pumpWidget(
       makeTestableWidget(
         EntryDiffView(
@@ -85,12 +77,18 @@ void main() {
             entryOf(categoryId: 'gone'),
           ),
         ),
-        overrides: [entitiesCacheServiceProvider.overrideWithValue(cache)],
+        overrides: [
+          categoriesStreamProvider.overrideWith(
+            (ref) => Stream.value([categoryMindfulness]),
+          ),
+        ],
       ),
     );
 
+    await tester.pump();
+
     expect(find.text(categoryMindfulness.name), findsOneWidget);
-    expect(find.text('Deleted category'), findsOneWidget);
+    expect(find.text('Unavailable category'), findsOneWidget);
     expect(find.text('gone'), findsNothing);
   });
 

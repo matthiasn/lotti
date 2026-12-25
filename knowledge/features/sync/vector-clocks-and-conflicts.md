@@ -544,8 +544,10 @@ While private entries are hidden, an entry with any private version — the
 stored one included — shows only "Private entry" and its devices. Until the
 flag is read, it counts as hidden.
 
-`conflictFieldValue` words a value for the list and the page alike, a category
-by its name.
+`conflictFieldValue` words a value for the list and the page alike. A category
+goes by its name, live from `categoriesStreamProvider`; that leaves out deleted
+categories and, while private entries are hidden, private ones, so both read
+"Unavailable category".
 
 ## Proactive surfacing
 

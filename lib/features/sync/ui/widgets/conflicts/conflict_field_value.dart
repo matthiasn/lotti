@@ -1,8 +1,11 @@
+import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/features/categories/state/categories_list_controller.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/services/entities_cache_service.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/utils/device_datetime.dart';
 import 'package:lotti/utils/entry_tools.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,14 +32,15 @@ String conflictFieldLabel(EntryField field, AppLocalizations messages) {
 }
 
 /// Localizes/formats the canonical value strings the diff engine emits, for
-/// the conflicts list and the conflict page alike. [definitions] names a
-/// category; one it no longer holds reads as deleted, never as its id.
+/// the conflicts list and the conflict page alike. A category follows its name;
+/// one that is deleted, or private while private entries are hidden, reads as
+/// unavailable, never as its id.
 String conflictFieldValue(
   BuildContext context,
+  WidgetRef ref,
   EntryField field,
-  String? raw, {
-  required EntitiesCacheService? definitions,
-}) {
+  String? raw,
+) {
   final messages = context.messages;
   if (raw == null || raw.isEmpty) return messages.conflictValueAbsent;
   switch (field) {
@@ -88,8 +92,12 @@ String conflictFieldValue(
       final parsed = DateTime.tryParse(raw);
       return parsed == null ? raw : deviceDateLabel(context, parsed);
     case EntryField.category:
-      return definitions?.getCategoryById(raw)?.name ??
-          messages.insightsDeletedCategory;
+      final categories = ref.watch(categoriesStreamProvider).value;
+      final category = categories == null
+          // Not read yet: the cache spares the first frame a wrong name.
+          ? ref.watch(entitiesCacheServiceProvider)?.getCategoryById(raw)
+          : categories.firstWhereOrNull((category) => category.id == raw);
+      return category?.name ?? messages.projectsUnavailableCategory;
     case EntryField.title:
     case EntryField.body:
     case EntryField.audioDuration:

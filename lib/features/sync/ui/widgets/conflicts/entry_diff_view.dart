@@ -4,7 +4,6 @@ import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_field_value.da
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/title_diff.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Renders an [EntryDiff] as a scannable field-by-field list — the core of the
@@ -114,12 +113,7 @@ class _FieldDiffRow extends ConsumerWidget {
         ? field.localValue
         : field.remoteValue;
     return Text(
-      conflictFieldValue(
-        context,
-        field.field,
-        raw,
-        definitions: ref.watch(entitiesCacheServiceProvider),
-      ),
+      conflictFieldValue(context, ref, field.field, raw),
       style: context.designTokens.typography.styles.body.bodyMedium.copyWith(
         color: context.designTokens.colors.text.highEmphasis,
       ),

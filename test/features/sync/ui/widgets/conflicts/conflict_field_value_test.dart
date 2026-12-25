@@ -1,7 +1,12 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/features/categories/state/categories_list_controller.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_field_value.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
-import 'package:lotti/services/entities_cache_service.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -9,59 +14,63 @@ import '../../../../../mocks/mocks.dart';
 import '../../../../../test_data/test_data.dart';
 import '../../../../../widget_test_utils.dart';
 
-Future<String> _valueOf(
-  WidgetTester tester,
-  EntryField field,
-  String? raw, {
-  EntitiesCacheService? definitions,
-}) async {
-  late String value;
-  await tester.pumpWidget(
-    makeTestableWidgetNoScroll(
-      Builder(
-        builder: (context) {
-          value = conflictFieldValue(
-            context,
-            field,
-            raw,
-            definitions: definitions,
-          );
-          return const SizedBox.shrink();
-        },
-      ),
-    ),
-  );
-  return value;
-}
-
 void main() {
-  testWidgets('a category goes by its name, never by its id', (tester) async {
+  late StreamController<List<CategoryDefinition>> categories;
+
+  setUp(() {
+    categories = StreamController<List<CategoryDefinition>>.broadcast();
+    addTearDown(categories.close);
+  });
+
+  Future<void> pump(WidgetTester tester, EntryField field, String? raw) {
     final cache = MockEntitiesCacheService();
     when(() => cache.getCategoryById(any())).thenReturn(null);
     when(
       () => cache.getCategoryById(categoryMindfulness.id),
     ).thenReturn(categoryMindfulness);
-
-    expect(
-      await _valueOf(
-        tester,
-        EntryField.category,
-        categoryMindfulness.id,
-        definitions: cache,
+    return tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        Consumer(
+          builder: (context, ref, _) =>
+              Text(conflictFieldValue(context, ref, field, raw)),
+        ),
+        overrides: [
+          entitiesCacheServiceProvider.overrideWithValue(cache),
+          categoriesStreamProvider.overrideWith((ref) => categories.stream),
+        ],
       ),
-      categoryMindfulness.name,
     );
-    expect(
-      await _valueOf(tester, EntryField.category, 'gone', definitions: cache),
-      'Deleted category',
-    );
-    expect(
-      await _valueOf(tester, EntryField.category, null, definitions: cache),
-      'Not set',
-    );
+  }
+
+  testWidgets('a category follows its name while it shows', (tester) async {
+    await pump(tester, EntryField.category, categoryMindfulness.id);
+    // Known from the first frame on, before the definitions are read.
+    expect(find.text(categoryMindfulness.name), findsOneWidget);
+
+    categories.add([categoryMindfulness.copyWith(name: 'Renamed')]);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Renamed'), findsOneWidget);
+
+    // Deleted, or private and hidden: either way it is not in the stream.
+    categories.add([]);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Unavailable category'), findsOneWidget);
+  });
+
+  testWidgets('a category nothing knows never shows its id', (tester) async {
+    await pump(tester, EntryField.category, 'gone');
+    expect(find.text('Unavailable category'), findsOneWidget);
+  });
+
+  testWidgets('no category reads as not set', (tester) async {
+    await pump(tester, EntryField.category, null);
+    expect(find.text('Not set'), findsOneWidget);
   });
 
   testWidgets('a title is shown as it is', (tester) async {
-    expect(await _valueOf(tester, EntryField.title, 'Ship'), 'Ship');
+    await pump(tester, EntryField.title, 'Ship');
+    expect(find.text('Ship'), findsOneWidget);
   });
 }
