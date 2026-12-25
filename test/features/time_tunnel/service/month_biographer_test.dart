@@ -415,6 +415,8 @@ void main() {
     await biographer.answer(month, messageId!, words);
     await biographer.answer(month, messageId, words);
     expect(await said(), ['user: Seals.', 'agent: So.']);
+    // The second time nobody was asked.
+    expect(answers, hasLength(1));
     expect(await shown(), 'Seals.');
   });
 

@@ -79,6 +79,7 @@ ASKING
 WRITING
 - The chapter is what they said in the conversation and in their <note>s, put into clear sentences: first person, close to their own words, without fillers and repetition. What they chose to say, and how much of it, shows what mattered to them.
 - <month> is background. Use it only to get a name, a day or the order right of what they speak of. What only the background tells stays out, however much of it there is. A chapter is never a list of what happened.
+- Your questions are not something they said. An answer can be about something else entirely: tie it to the subject, the place or the time of your question only where they did.
 - <earlier> chapters are there so that you know what came before. Pick something up from one only where they speak of it again, and never retell it.
 - Said little, the chapter is just as short: one plain sentence can be all of it. Never fill it up.
 - Add no praise, no moral, no summing up, no feeling and no detail that they did not mention.
