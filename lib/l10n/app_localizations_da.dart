@@ -4696,6 +4696,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Allerede løst. Sådan har denne enhed posten nu, kun til læsning.';
 
   @override
+  String get conflictLeadResolvedDeleted =>
+      'Allerede løst. Posten blev slettet.';
+
+  @override
   String get conflictLeadSame =>
       'Begge versioner siger det samme, så der er intet at beslutte.';
 

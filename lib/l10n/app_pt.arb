@@ -2114,6 +2114,7 @@
   "conflictLeadDeletion": "Editado: {editor}, {edited}. Excluído: {deleter}, {deleted}. É isto que você manteria.",
   "conflictLeadParts": "Editado em dois dispositivos. Você começa com a versão mais recente e aproveita partes da outra.",
   "conflictLeadResolved": "Já resolvido. Esta é a entrada como está agora neste dispositivo, só para leitura.",
+  "conflictLeadResolvedDeleted": "Já resolvido. A entrada foi excluída.",
   "conflictLeadSame": "As duas versões dizem o mesmo: não há nada a decidir.",
   "conflictLeadTypes": "As duas versões são tipos de entrada diferentes. Escolha qual manter.",
   "conflictListConflictFrom": "Conflito: {time}",

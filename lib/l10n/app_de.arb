@@ -1893,6 +1893,7 @@
   "conflictLeadDeletion": "Bearbeitet: {editor}, {edited}. Gelöscht: {deleter}, {deleted}. Das würdest du behalten.",
   "conflictLeadParts": "Auf zwei Geräten bearbeitet. Du startest mit der neuesten Version und übernimmst Teile der anderen.",
   "conflictLeadResolved": "Schon gelöst. So liegt der Eintrag jetzt auf diesem Gerät, nur zum Lesen.",
+  "conflictLeadResolvedDeleted": "Schon gelöst. Der Eintrag wurde gelöscht.",
   "conflictLeadSame": "Beide Versionen sagen dasselbe, es gibt nichts zu entscheiden.",
   "conflictLeadTypes": "Die beiden Versionen sind verschiedene Arten von Einträgen. Wähl die, die bleiben soll.",
   "conflictListConflictFrom": "Konflikt vom {time}",

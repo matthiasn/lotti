@@ -203,6 +203,11 @@ void main() {
 
       expect(next.question, ConflictQuestion.deletion);
       expect(next.seen, isEmpty);
+      expect(next.merged.isDeleted, isFalse);
+      final back = next.rebasedOn(stored(text: 'back again'));
+      expect(back.question, ConflictQuestion.parts);
+      expect(back.start, newestSide(back.pair));
+      expect(back.picks.values.toSet(), {back.start});
     });
   });
 }

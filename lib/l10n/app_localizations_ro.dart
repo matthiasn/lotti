@@ -4771,6 +4771,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Deja rezolvat. Așa arată acum înregistrarea pe acest dispozitiv, doar pentru citire.';
 
   @override
+  String get conflictLeadResolvedDeleted =>
+      'Deja rezolvat. Înregistrarea a fost ștearsă.';
+
+  @override
   String get conflictLeadSame =>
       'Ambele versiuni spun același lucru, nu este nimic de decis.';
 

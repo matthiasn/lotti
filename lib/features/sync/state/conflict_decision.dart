@@ -38,10 +38,11 @@ class ConflictDecision {
     this.moved,
   });
 
-  /// [pair] undecided: every part from the newest version, nothing seen.
+  /// [pair] undecided: every part from the newest version, or the live one of
+  /// a deletion, nothing seen.
   factory of(ConflictPair pair) {
     final diff = pair.diff;
-    final start = newestSide(pair);
+    final start = _startOf(pair, _questionOf(pair, diff));
     return ConflictDecision._(
       pair: pair,
       diff: diff,
@@ -96,8 +97,7 @@ class ConflictDecision {
       differences.where((field) => sideOf(field) == side).length;
 
   /// The live version of a [ConflictQuestion.deletion].
-  ConflictSide get liveSide =>
-      pair.local.isDeleted ? ConflictSide.remote : ConflictSide.local;
+  ConflictSide get liveSide => _liveSideOf(pair);
 
   /// Puts every part on [side].
   ConflictDecision startFrom(ConflictSide side) =>
@@ -122,15 +122,21 @@ class ConflictDecision {
       for (final field in differences)
         if (seen.contains(field) && moved.every((m) => m.field != field)) field,
     };
+    final nextQuestion = _questionOf(next, nextDiff);
+    // Keeping an entry or its deletion is no choice between parts.
+    final startsOver =
+        question == ConflictQuestion.deletion ||
+        nextQuestion == ConflictQuestion.deletion;
+    final nextStart = startsOver ? _startOf(next, nextQuestion) : start;
+    final all = _allFrom(nextStart, nextDiff);
     return ConflictDecision._(
       pair: next,
       diff: nextDiff,
-      start: start,
-      picks: {
-        for (final field in _allFrom(start, nextDiff).keys)
-          field: sideOf(field),
-      },
-      seen: _questionOf(next, nextDiff) == question ? settled : const {},
+      start: nextStart,
+      picks: startsOver
+          ? all
+          : {for (final field in all.keys) field: sideOf(field)},
+      seen: nextQuestion == question ? settled : const {},
       moved: moved,
     );
   }
@@ -153,6 +159,14 @@ Map<EntryField, ConflictSide> _allFrom(ConflictSide side, EntryDiff diff) => {
   for (final field in diff.fields)
     if (mergeableFields.contains(field.field)) field.field: side,
 };
+
+ConflictSide _liveSideOf(ConflictPair pair) =>
+    pair.local.isDeleted ? ConflictSide.remote : ConflictSide.local;
+
+ConflictSide _startOf(ConflictPair pair, ConflictQuestion question) =>
+    question == ConflictQuestion.deletion
+    ? _liveSideOf(pair)
+    : newestSide(pair);
 
 ConflictQuestion _questionOf(ConflictPair pair, EntryDiff diff) {
   // Two deletions leave nothing to choose between, whatever the rows still

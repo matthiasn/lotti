@@ -4759,6 +4759,9 @@ class AppLocalizationsCs extends AppLocalizations {
       'Už vyřešeno. Takto má záznam toto zařízení teď, jen pro čtení.';
 
   @override
+  String get conflictLeadResolvedDeleted => 'Už vyřešeno. Záznam byl smazán.';
+
+  @override
   String get conflictLeadSame => 'Obě verze se shodují, není o čem rozhodovat.';
 
   @override

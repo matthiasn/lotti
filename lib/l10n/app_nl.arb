@@ -2114,6 +2114,7 @@
   "conflictLeadDeletion": "Bewerkt: {editor}, {edited}. Verwijderd: {deleter}, {deleted}. Dit zou je behouden.",
   "conflictLeadParts": "Bewerkt op twee apparaten. Je begint met de nieuwste versie en neemt delen van de andere over.",
   "conflictLeadResolved": "Al opgelost. Zo staat het item nu op dit apparaat, alleen om te lezen.",
+  "conflictLeadResolvedDeleted": "Al opgelost. Het item is verwijderd.",
   "conflictLeadSame": "Beide versies zeggen hetzelfde, er valt niets te beslissen.",
   "conflictLeadTypes": "De twee versies zijn verschillende soorten items. Kies welke je wilt behouden.",
   "conflictListConflictFrom": "Conflict van {time}",

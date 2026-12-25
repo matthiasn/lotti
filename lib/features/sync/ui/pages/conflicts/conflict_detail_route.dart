@@ -295,9 +295,7 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
     final messages = context.messages;
     final decision = page.decision;
     final controller = ref.read(conflictPageControllerProvider(_key).notifier);
-    final entity = decision.question == ConflictQuestion.deletion
-        ? decision.pair.sideOf(decision.liveSide)
-        : decision.merged;
+    final entity = decision.merged;
     final isTask = entity is Task;
     final name = conflictEntryName(context, entity);
 
@@ -480,8 +478,7 @@ class _Body extends ConsumerWidget {
           if (canStart) _StartFrom(body: this),
         ],
         // A purge leaves nothing of an entry to show (ADR 0095).
-        if (!_decision.merged.isPurgedTombstone ||
-            question == ConflictQuestion.deletion)
+        if (!_decision.merged.isPurgedTombstone)
           MergedEntryCard(
             decision: _decision,
             sources: sources,
@@ -498,7 +495,11 @@ class _Body extends ConsumerWidget {
 
   String _lead(BuildContext context) {
     final messages = context.messages;
-    if (page.isResolved) return messages.conflictLeadResolved;
+    if (page.isResolved) {
+      return _decision.merged.isDeleted
+          ? messages.conflictLeadResolvedDeleted
+          : messages.conflictLeadResolved;
+    }
     switch (_decision.question) {
       case ConflictQuestion.parts:
         return messages.conflictLeadParts;
@@ -596,7 +597,10 @@ class _Body extends ConsumerWidget {
     final same = _decision.diff.identicalFieldCount;
     final following = [
       for (final field in _decision.differences)
-        if (!_decision.picks.containsKey(field)) field,
+        // The card shows an audio's length, though it cannot be picked.
+        if (field != EntryField.audioDuration &&
+            !_decision.picks.containsKey(field))
+          field,
     ];
     final differ = following.isEmpty
         ? null

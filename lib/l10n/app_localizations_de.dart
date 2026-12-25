@@ -4737,6 +4737,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schon gelöst. So liegt der Eintrag jetzt auf diesem Gerät, nur zum Lesen.';
 
   @override
+  String get conflictLeadResolvedDeleted =>
+      'Schon gelöst. Der Eintrag wurde gelöscht.';
+
+  @override
   String get conflictLeadSame =>
       'Beide Versionen sagen dasselbe, es gibt nichts zu entscheiden.';
 

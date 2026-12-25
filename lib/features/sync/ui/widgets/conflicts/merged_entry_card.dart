@@ -78,10 +78,7 @@ class MergedEntryCard extends ConsumerWidget {
 
   final SeenRegions<EntryField> regions;
 
-  /// The entry shown: the live version while a deletion is undecided.
-  JournalEntity get _entity => decision.question == ConflictQuestion.deletion
-      ? decision.pair.sideOf(decision.liveSide)
-      : decision.merged;
+  JournalEntity get _entity => decision.merged;
 
   FieldDiff? _diffOf(EntryField field) =>
       decision.question == ConflictQuestion.parts

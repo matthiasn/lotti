@@ -1893,6 +1893,7 @@
   "conflictLeadDeletion": "Modificat: {editor}, {edited}. Șters: {deleter}, {deleted}. Iată ce ați păstra.",
   "conflictLeadParts": "Editat pe două dispozitive. Porniți de la cea mai nouă versiune și preluați părți din cealaltă.",
   "conflictLeadResolved": "Deja rezolvat. Așa arată acum înregistrarea pe acest dispozitiv, doar pentru citire.",
+  "conflictLeadResolvedDeleted": "Deja rezolvat. Înregistrarea a fost ștearsă.",
   "conflictLeadSame": "Ambele versiuni spun același lucru, nu este nimic de decis.",
   "conflictLeadTypes": "Cele două versiuni sunt tipuri diferite de înregistrări. Alegeți-o pe cea de păstrat.",
   "conflictListConflictFrom": "Conflict: {time}",

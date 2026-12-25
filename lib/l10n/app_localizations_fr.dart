@@ -4758,6 +4758,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Déjà résolu. Voici l’entrée telle qu’elle est sur cet appareil, en lecture seule.';
 
   @override
+  String get conflictLeadResolvedDeleted =>
+      'Déjà résolu. L’entrée a été supprimée.';
+
+  @override
   String get conflictLeadSame =>
       'Les deux versions disent la même chose : il n’y a rien à décider.';
 

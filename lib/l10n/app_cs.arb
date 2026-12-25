@@ -1900,6 +1900,7 @@
   "conflictLeadDeletion": "Upraveno: {editor}, {edited}. Smazáno: {deleter}, {deleted}. Tohle by zůstalo zachováno.",
   "conflictLeadParts": "Upraveno na dvou zařízeních. Začínáš s nejnovější verzí a přebíráš části té druhé.",
   "conflictLeadResolved": "Už vyřešeno. Takto má záznam toto zařízení teď, jen pro čtení.",
+  "conflictLeadResolvedDeleted": "Už vyřešeno. Záznam byl smazán.",
   "conflictLeadSame": "Obě verze se shodují, není o čem rozhodovat.",
   "conflictLeadTypes": "Verze jsou záznamy různého druhu. Vyber tu, která má zůstat.",
   "conflictListConflictFrom": "Konflikt z {time}",

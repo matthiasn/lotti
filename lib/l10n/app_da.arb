@@ -2115,6 +2115,7 @@
   "conflictLeadDeletion": "Redigeret: {editor}, {edited}. Slettet: {deleter}, {deleted}. Det her ville du beholde.",
   "conflictLeadParts": "Redigeret på to enheder. Du starter med den nyeste version og bytter dele fra den anden ind.",
   "conflictLeadResolved": "Allerede løst. Sådan har denne enhed posten nu, kun til læsning.",
+  "conflictLeadResolvedDeleted": "Allerede løst. Posten blev slettet.",
   "conflictLeadSame": "Begge versioner siger det samme, så der er intet at beslutte.",
   "conflictLeadTypes": "De to versioner er forskellige slags poster. Vælg den, du vil beholde.",
   "conflictListConflictFrom": "Konflikt fra {time}",

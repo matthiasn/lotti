@@ -449,6 +449,33 @@ void main() {
       expect(find.text('Save entry'), findsOneWidget);
     });
 
+    for (final (where, size) in [('a phone', _phone), ('a desk', _desktop)]) {
+      testWidgets("an audio's length alone is shown once, on $where", (
+        tester,
+      ) async {
+        await _Bench(
+          stored:
+              audioOf(
+                duration: const Duration(seconds: 60),
+              ).copyWith(
+                meta: _there.meta.copyWith(vectorClock: _here.meta.vectorClock),
+              ),
+        ).show(tester, size: size, [
+          conflictOf(
+            audioOf(
+              duration: const Duration(seconds: 90),
+            ).copyWith(meta: _there.meta),
+          ),
+        ]);
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('1:00'), findsOneWidget);
+        expect(find.text('1:30'), findsOneWidget);
+        expect(find.textContaining('follow the version'), findsNothing);
+        expect(find.text('Save entry'), findsOneWidget);
+      });
+    }
+
     testWidgets('of two types offer the other one whole', (tester) async {
       final task = taskOf(title: 'Seal the hatch');
       final bench = _Bench(stored: _here);
@@ -573,6 +600,20 @@ void main() {
         expect(bench.written.single.isDeleted, isTrue);
       });
     }
+  });
+
+  testWidgets('a resolved deletion shows the deleted entry, not the edit '
+      'given up for it', (tester) async {
+    await _Bench(stored: _deleted(_here)).show(tester, [
+      conflictOf(_there, status: ConflictStatus.resolved),
+    ]);
+
+    expect(
+      find.text('Already resolved. The entry was deleted.'),
+      findsOneWidget,
+    );
+    expect(_shown('Seal hatch one'), findsOneWidget);
+    expect(_shown('Seal hatch two'), findsNothing);
   });
 
   testWidgets('a resolved conflict is there to read only', (tester) async {

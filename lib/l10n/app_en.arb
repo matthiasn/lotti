@@ -3346,6 +3346,10 @@
   "@conflictLeadResolved": {
     "description": "First line of the sync conflict page, opened from the resolved conflicts"
   },
+  "conflictLeadResolvedDeleted": "Already resolved. The entry was deleted.",
+  "@conflictLeadResolvedDeleted": {
+    "description": "First line of the sync conflict page, opened from the resolved conflicts, when the entry was deleted"
+  },
   "conflictLeadSame": "Both versions say the same, so there is nothing to decide.",
   "@conflictLeadSame": {
     "description": "First line of the sync conflict page, when the versions do not differ"

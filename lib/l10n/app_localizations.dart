@@ -7877,6 +7877,12 @@ abstract class AppLocalizations {
   /// **'Already resolved. This is the entry as this device holds it now, for reading only.'**
   String get conflictLeadResolved;
 
+  /// First line of the sync conflict page, opened from the resolved conflicts, when the entry was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Already resolved. The entry was deleted.'**
+  String get conflictLeadResolvedDeleted;
+
   /// First line of the sync conflict page, when the versions do not differ
   ///
   /// In en, this message translates to:

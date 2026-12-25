@@ -4702,6 +4702,9 @@ class AppLocalizationsSv extends AppLocalizations {
       'Redan löst. Så här ser posten ut på den här enheten nu, bara för läsning.';
 
   @override
+  String get conflictLeadResolvedDeleted => 'Redan löst. Posten raderades.';
+
+  @override
   String get conflictLeadSame =>
       'Båda versionerna säger samma sak, så det finns inget att bestämma.';
 

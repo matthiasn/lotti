@@ -4722,6 +4722,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Al opgelost. Zo staat het item nu op dit apparaat, alleen om te lezen.';
 
   @override
+  String get conflictLeadResolvedDeleted =>
+      'Al opgelost. Het item is verwijderd.';
+
+  @override
   String get conflictLeadSame =>
       'Beide versies zeggen hetzelfde, er valt niets te beslissen.';
 

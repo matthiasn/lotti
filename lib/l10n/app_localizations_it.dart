@@ -4756,6 +4756,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Già risolto. Ecco la voce com’è ora su questo dispositivo, in sola lettura.';
 
   @override
+  String get conflictLeadResolvedDeleted =>
+      'Già risolto. La voce è stata eliminata.';
+
+  @override
   String get conflictLeadSame =>
       'Le due versioni dicono la stessa cosa: non c’è nulla da decidere.';
 

@@ -2115,6 +2115,7 @@
   "conflictLeadDeletion": "Redigerad: {editor}, {edited}. Raderad: {deleter}, {deleted}. Det här skulle du behålla.",
   "conflictLeadParts": "Redigerad på två enheter. Du utgår från den nyaste versionen och byter in delar av den andra.",
   "conflictLeadResolved": "Redan löst. Så här ser posten ut på den här enheten nu, bara för läsning.",
+  "conflictLeadResolvedDeleted": "Redan löst. Posten raderades.",
   "conflictLeadSame": "Båda versionerna säger samma sak, så det finns inget att bestämma.",
   "conflictLeadTypes": "De två versionerna är olika sorters poster. Välj den som ska vara kvar.",
   "conflictListConflictFrom": "Konflikt från {time}",

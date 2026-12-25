@@ -2115,6 +2115,7 @@
   "conflictLeadDeletion": "Modificato: {editor}, {edited}. Eliminato: {deleter}, {deleted}. Ecco cosa terresti.",
   "conflictLeadParts": "Modificato su due dispositivi. Parti dalla versione più recente e prendi parti dell’altra.",
   "conflictLeadResolved": "Già risolto. Ecco la voce com’è ora su questo dispositivo, in sola lettura.",
+  "conflictLeadResolvedDeleted": "Già risolto. La voce è stata eliminata.",
   "conflictLeadSame": "Le due versioni dicono la stessa cosa: non c’è nulla da decidere.",
   "conflictLeadTypes": "Le due versioni sono tipi di voce diversi. Scegli quale tenere.",
   "conflictListConflictFrom": "Conflitto: {time}",

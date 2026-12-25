@@ -4680,6 +4680,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Already resolved. This is the entry as this device holds it now, for reading only.';
 
   @override
+  String get conflictLeadResolvedDeleted =>
+      'Already resolved. The entry was deleted.';
+
+  @override
   String get conflictLeadSame =>
       'Both versions say the same, so there is nothing to decide.';
 

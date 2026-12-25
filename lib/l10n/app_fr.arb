@@ -1893,6 +1893,7 @@
   "conflictLeadDeletion": "Modifié : {editor}, {edited}. Supprimé : {deleter}, {deleted}. Voici ce que tu garderais.",
   "conflictLeadParts": "Modifié sur deux appareils. Tu pars de la version la plus récente et tu reprends des parties de l’autre.",
   "conflictLeadResolved": "Déjà résolu. Voici l’entrée telle qu’elle est sur cet appareil, en lecture seule.",
+  "conflictLeadResolvedDeleted": "Déjà résolu. L’entrée a été supprimée.",
   "conflictLeadSame": "Les deux versions disent la même chose : il n’y a rien à décider.",
   "conflictLeadTypes": "Les deux versions sont des types d’entrée différents. Choisis celle à garder.",
   "conflictListConflictFrom": "Conflit : {time}",

@@ -4744,6 +4744,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Já resolvido. Esta é a entrada como está agora neste dispositivo, só para leitura.';
 
   @override
+  String get conflictLeadResolvedDeleted =>
+      'Já resolvido. A entrada foi excluída.';
+
+  @override
   String get conflictLeadSame =>
       'As duas versões dizem o mesmo: não há nada a decidir.';
 
