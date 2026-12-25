@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_close_limit.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_flight.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_track.dart';
@@ -1778,6 +1779,23 @@ void main() {
       expect(motion.isAnimating, isTrue);
       await tester.pumpAndSettle();
       expectAt('m13');
+    });
+
+    testWidgets('tells of a memory once it is drawn more than half up close, '
+        'whichever way it is flown to', (tester) async {
+      flight(tester);
+      motion.jumpToWeek(20);
+      await tester.pumpAndSettle();
+      final shares = <double>[];
+      motion.onPass = (it) => shares.add(
+        motion.closenessOf(it) * tunnelCloseShare(motion.step - it.step),
+      );
+      for (final way in [-1, 1]) {
+        motion.press(way);
+        await tester.pumpAndSettle();
+      }
+      expect(shares, hasLength(2));
+      expect(shares, everyElement(greaterThan(0.5)));
     });
 
     testWidgets('tells of each memory that comes up close in focus, once, and '

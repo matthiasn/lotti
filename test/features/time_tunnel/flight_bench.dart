@@ -119,6 +119,7 @@ class FlightBench {
     this.canClose = true,
     Map<String, String> stored = const {},
     List<TunnelEventSource>? older,
+    DateTime? first,
     List<TunnelCheckInSource>? checkIns,
     TunnelSources Function()? lastYear,
   }) : _view = ValueNotifier(view) {
@@ -189,7 +190,7 @@ class FlightBench {
     }
     when(() => repository.life(any())).thenAnswer(
       (_) async => (
-        first: past.lastOrNull?.at,
+        first: first ?? past.lastOrNull?.at,
         years: {
           2026,
           for (final event in past) event.at.year,

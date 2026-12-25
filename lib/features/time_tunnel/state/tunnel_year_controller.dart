@@ -122,6 +122,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   /// How long the tunnel is, read or not, and the years with something in them.
   int _lifeWeeks = tunnelWeekCount;
   List<int> _lifeYears = const [];
+  DateTime? _firstEntry;
 
   /// The day of the visit: every year is counted back from it.
   DateTime _today = DateTime(0);
@@ -176,6 +177,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     _stored = year.marks;
     _lifeWeeks = tunnelLifeWeeks(first, year.now);
     _lifeYears = lifeYears;
+    _firstEntry = first;
     _endsAt = null;
     _shownWeeks = 0;
     return _build();
@@ -464,6 +466,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
         ..._lifeYears,
         for (final source in around) source.at.year,
       }.sorted((a, b) => b.compareTo(a)),
+      firstEntry: _endsAt == null ? _firstEntry : null,
       filter: _filter,
       alsoWeek: _alsoWeek,
       showQuiet: _showQuiet,

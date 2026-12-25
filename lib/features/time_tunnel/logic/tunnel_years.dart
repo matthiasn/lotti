@@ -19,12 +19,13 @@ int tunnelLifeWeeks(DateTime? first, DateTime now) {
 /// Builds the tunnel from the [years] read so far, the last one first. Each is
 /// built on its own and hung behind the ones after it: its scales are its own,
 /// and what is there already does not move. The tunnel ends [lifeWeeks] back, and
-/// [lifeYears] are those that hold something. The rest is as for
-/// [buildTunnelYear].
+/// [lifeYears] are those that hold something, from the [firstEntry] on. The rest
+/// is as for [buildTunnelYear].
 TunnelYear buildTunnelYears(
   List<TunnelSources> years, {
   int lifeWeeks = tunnelWeekCount,
   List<int> lifeYears = const [],
+  DateTime? firstEntry,
   TunnelFilter? filter,
   int? alsoWeek,
   bool showQuiet = false,
@@ -60,6 +61,7 @@ TunnelYear buildTunnelYears(
       for (final it in lifeYears)
         if (it >= year.dateAt(lifeWeeks.toDouble()).year) it,
     ],
+    firstEntry: firstEntry,
   );
 }
 

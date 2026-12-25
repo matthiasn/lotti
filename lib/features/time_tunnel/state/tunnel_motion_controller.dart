@@ -494,7 +494,8 @@ class TunnelMotionController extends ChangeNotifier {
   void _pass(TunnelTrack track) {
     final near = track.nearest(_step);
     if (near.id == _passedId) return;
-    _passedId = closenessOf(near) > 0.5 ? near.id : null;
+    final close = closenessOf(near) * tunnelCloseShare(_step - near.step);
+    _passedId = close > 0.5 ? near.id : null;
     if (_passedId != null) onPass?.call(near);
   }
 

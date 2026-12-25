@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_rest.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
@@ -258,6 +259,35 @@ void main() {
     expect(canPress(tester, older), isTrue);
   });
 
+  testWidgets('it begins on the day of the first entry, also where that is no '
+      'memory', (tester) async {
+    final bench = FlightBench(first: DateTime(2024, 3, 2));
+    await bench.pump(tester);
+    await bench.toTheBeginning(tester);
+    expect(bench.focus(tester), 'Garden dome, opening day');
+    expect(find.text('First entry, March 2, 2024'), findsOneWidget);
+  });
+
+  testWidgets('a photo that flies is no higher than its card on a low and wide '
+      'window', (tester) async {
+    for (final (size, isLow) in [
+      (const Size(1024, 400), true),
+      (flightDesktop, false),
+    ]) {
+      final bench = FlightBench(size: size, photoOf: (_) => 'photo.jpg');
+      await bench.pump(tester);
+      bench.motion(tester).flyTo('market');
+      await tester.pumpAndSettle();
+      final wide = bench.motion(tester).rest!.photo.width;
+      final high =
+          wide * tunnelPhotoCardSize.height / tunnelPhotoCardSize.width;
+      final card = tester.getSize(find.byType(TunnelRestCard));
+      expect(high, lessThanOrEqualTo(card.height + 0.01));
+      expect(wide, isLow ? lessThan(400) : 400);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('of a person it is not the beginning, and the button carries the '
       'name', (tester) async {
     final bench = FlightBench(view: _pebble);
@@ -297,9 +327,13 @@ void main() {
     final all = find.byKey(const ValueKey('timeTunnelAllOfDay'));
     await tester.ensureVisible(all);
     await tester.pumpAndSettle();
+    // Only the day tells of all its hours.
+    expect(find.text('8h 27m tracked'), findsNothing);
     await tester.tap(all);
     await tester.pumpAndSettle();
+    expect(find.byType(TunnelOpenedCard), findsNothing);
     expect(find.textContaining('December 12'), findsWidgets);
+    expect(find.text('8h 27m tracked'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

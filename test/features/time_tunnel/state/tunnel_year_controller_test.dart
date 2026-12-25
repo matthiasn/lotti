@@ -1060,6 +1060,10 @@ void main() {
 
     test('end the tunnel where one cannot be read, which is logged', () async {
       await load();
+      expect(
+        shown().firstEntry,
+        penguinTunnelNow.subtract(const Duration(days: 1200)),
+      );
       when(() => repository.load(any(), yearsBack: 2)).thenAnswer((_) async {
         asked.add(2);
         throw StateError('damaged');
@@ -1069,6 +1073,8 @@ void main() {
       expect(shown().weeks, hasLength(104));
       expect(shown().hasOlder, isFalse);
       expect(shown().lifeYears, [2026, 2025, 2024]);
+      // It is not where it all began.
+      expect(shown().firstEntry, isNull);
       verify(
         () => logging.captureException(
           any<Object>(),

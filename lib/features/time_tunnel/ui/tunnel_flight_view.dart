@@ -291,14 +291,16 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
       width: math.min(card.width, card.height),
     );
     if (photo == null) return (photo: words, words: words);
-    final high =
-        photo.width * tunnelPhotoCardSize.height / tunnelPhotoCardSize.width;
+    final shape = tunnelPhotoCardSize.aspectRatio;
     return (
       photo: (
         centre: layout.isWide
             ? photo.center
-            : Offset(photo.center.dx, photo.top + high / 2),
-        width: photo.width,
+            : Offset(photo.center.dx, photo.top + photo.width / shape / 2),
+        // Beside the words it has no card below it to go on behind.
+        width: layout.isWide
+            ? math.min(photo.width, photo.height * shape)
+            : photo.width,
       ),
       words: words,
     );
@@ -368,10 +370,12 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
     final at = motion.track!.nearestIndex(motion.step);
     final year = placed.moment.at.year;
     final times = tunnelWeekTimesOf(scene, placed);
-    final isFirst =
+    final firstEntry =
         widget.narrowed == null &&
-        at == steps.length - 1 &&
-        !scene.year.hasOlder;
+            at == steps.length - 1 &&
+            !scene.year.hasOlder
+        ? scene.year.firstEntry
+        : null;
 
     Widget spot(Rect rect, double order, Widget child) => Positioned.fromRect(
       rect: rect,
@@ -410,12 +414,12 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
           ),
         ),
         // In the order of their dates: the oldest first.
-        if (isFirst && layout.before.isNotEmpty)
+        if (firstEntry != null && layout.before.isNotEmpty)
           spot(
             layout.before.first.expandToInclude(layout.before.last),
             1,
             TunnelBeginsCard(
-              day: placed.moment.at,
+              day: firstEntry,
               onHome: () => motion.flyTo(steps.first.id),
             ),
           )
