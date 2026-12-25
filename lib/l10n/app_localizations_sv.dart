@@ -12681,9 +12681,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get manageLinks => 'Hantera länkar…';
 
   @override
-  String get mapAttribution => '© OpenStreetMaps bidragsgivare';
-
-  @override
   String markdownRemoteImageBlocked(String host) {
     return 'Bild från $host laddades inte';
   }

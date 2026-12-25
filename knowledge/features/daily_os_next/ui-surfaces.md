@@ -851,7 +851,7 @@ told; this is about what the day was.
   device, for this tab and the tunnel's sheet of a day alike. A hidden map is not mounted,
   so it asks for no tiles, and until the choice has been read there is no map either.
 - **Only this tab asks OpenStreetMap** for the tiles of where the day was
-  ([what the server learns](../../architecture/shared-widgets.md#the-map-the-app-draws)).
+  ([what the server learns](../../architecture/shared-widgets.md#the-map-asks-openstreetmap)).
   The chosen tab is kept while the app runs, so with Map chosen every day that is opened
   asks for its own.
 

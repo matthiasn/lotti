@@ -1,15 +1,18 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/map/cached_tile_provider.dart';
+import 'package:lotti/map/world_outline.dart';
 import 'package:lotti/themes/theme.dart';
 import 'package:lotti/utils/platform.dart';
+import 'package:lotti/widgets/map/map_ground.dart';
+import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:lotti/widgets/misc/map_gestures.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// A map with a pin on each of [locations] that can be plotted
 /// ([GeolocationPlot.isPlottable]), and nothing when none can.
@@ -17,10 +20,8 @@ import 'package:url_launcher/url_launcher.dart';
 /// The camera fits the pins and follows them when they change; a rebuild with
 /// the same pins leaves the camera where the user put it.
 ///
-/// Tiles come from OpenStreetMap's own server, whose usage policy requires the
-/// attribution to stay visible on the map. It serves no dark style, so a dark
-/// theme recolours the same tiles on the device: no second provider learns
-/// where the user was, and a theme change requests nothing.
+/// The map under the pins is the one the app draws itself ([MapGround]), in the
+/// colours of the theme.
 class MapWidget extends StatefulWidget {
   const new({
     required this.locations,
@@ -39,11 +40,12 @@ class _MapWidgetState extends State<MapWidget> {
   /// The zoom for a single place, where there is no spread to fit.
   static const double _singlePlaceZoom = 13;
 
-  /// The closest a fit goes: a street block, for pins a few metres apart.
-  static const double _maxFitZoom = 17;
+  /// The closest a fit goes, for pins a few metres apart: closer up there is no
+  /// name left to tell where it is.
+  static const double _maxFitZoom = 15;
 
-  /// The closest OpenStreetMap has tiles for.
-  static const double _maxZoom = 19;
+  /// The tiles end at level 14: enlarged further than this they are only a blur.
+  static const double _maxZoom = 17;
 
   final MapController mapController = MapController();
   late Set<LatLng> _points = _pointsOf(widget.locations);
@@ -94,8 +96,8 @@ class _MapWidgetState extends State<MapWidget> {
   Widget build(BuildContext context) {
     if (_points.isEmpty) return const Center();
 
-    final tokens = context.designTokens;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final brightness = Theme.brightnessOf(context);
+    final colors = MapColors.of(brightness);
 
     return Center(
       child: ClipRRect(
@@ -107,7 +109,7 @@ class _MapWidgetState extends State<MapWidget> {
             options: MapOptions(
               initialCenter: _points.first,
               initialCameraFit: _fit,
-              backgroundColor: tokens.colors.background.level02,
+              backgroundColor: colors.land,
               minZoom: 0,
               maxZoom: _maxZoom,
               // The rest is [MapGestures].
@@ -118,15 +120,11 @@ class _MapWidgetState extends State<MapWidget> {
               ),
             ),
             children: [
-              TileLayer(
-                tileProvider: CachedTileProvider(
-                  headers: {
-                    'User-Agent': 'com.matthiasn.lotti',
-                  },
-                ),
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.matthiasn.lotti',
-                tileBuilder: isDark ? darkModeTileBuilder : null,
+              // The tiles of the other theme are other pictures.
+              _GroundLayer(
+                key: ValueKey(brightness),
+                brightness: brightness,
+                pins: _points,
               ),
               MarkerLayer(
                 markers: [
@@ -144,20 +142,9 @@ class _MapWidgetState extends State<MapWidget> {
                 ],
               ),
               const MapGestures(),
-              SimpleAttributionLayer.singleLink(
-                text: context.messages.mapAttribution,
-                onTap: () async {
-                  await launchUrl(
-                    Uri.parse('https://www.openstreetmap.org/copyright'),
-                    mode: LaunchMode.externalApplication,
-                  );
-                },
-                backgroundColor: tokens.colors.background.level02,
-                foregroundColor: tokens.colors.text.highEmphasis,
-                textStyle: tokens.typography.styles.others.caption.copyWith(
-                  color: tokens.colors.text.highEmphasis,
-                  decoration: TextDecoration.underline,
-                ),
+              Align(
+                alignment: Alignment.bottomRight,
+                child: MapCredit(colors: colors),
               ),
             ],
           ),
@@ -165,4 +152,103 @@ class _MapWidgetState extends State<MapWidget> {
       ),
     );
   }
+}
+
+/// The [MapGround] as a layer of [FlutterMap], for what its camera shows.
+class _GroundLayer extends ConsumerStatefulWidget {
+  const new({required this.brightness, required this.pins, super.key});
+
+  final Brightness brightness;
+
+  /// Names keep clear of them.
+  final Set<LatLng> pins;
+
+  @override
+  ConsumerState<_GroundLayer> createState() => _GroundLayerState();
+}
+
+class _GroundLayerState extends ConsumerState<_GroundLayer> {
+  late final MapTiles _tiles = ref.read(mapTilesProvider(widget.brightness));
+
+  /// At rest nothing else asks again for a tile that failed.
+  late final Timer _again;
+
+  @override
+  void initState() {
+    super.initState();
+    _again = Timer.periodic(MapTiles.patience, (_) => _load());
+  }
+
+  /// Also when the camera has moved.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _again.cancel();
+    _tiles.leave(this);
+    super.dispose();
+  }
+
+  static MapView _viewOf(MapCamera camera) => (
+    centre: worldPoint(camera.center.latitude, camera.center.longitude),
+    span: camera.size.shortestSide / camera.crs.scale(camera.zoom),
+  );
+
+  void _load() {
+    final camera = MapCamera.of(context);
+    final view = _viewOf(camera);
+    final level = mapLevel(view, camera.size);
+    _tiles.want([
+      if (level != null)
+        for (final (:tile, turn: _) in mapTilesIn(view, camera.size, level))
+          tile,
+    ], by: this);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final camera = MapCamera.of(context);
+    return CustomPaint(
+      size: camera.size,
+      painter: _GroundPainter(
+        ground: MapGround(
+          tiles: ref.watch(mapTilesProvider(widget.brightness)),
+          outline: ref.watch(worldOutlineProvider).value,
+          textScaler: MediaQuery.textScalerOf(context),
+          colors: MapColors.of(widget.brightness),
+        ),
+        view: _viewOf(camera),
+        pins: [
+          for (final pin in widget.pins)
+            Rect.fromCenter(
+              center: camera.latLngToScreenOffset(pin),
+              width: _MapWidgetState._markerSize,
+              height: _MapWidgetState._markerSize,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GroundPainter extends CustomPainter {
+  new({required this.ground, required this.view, required this.pins})
+    : super(repaint: ground.tiles);
+
+  final MapGround ground;
+  final MapView view;
+  final List<Rect> pins;
+
+  @override
+  void paint(Canvas canvas, Size size) => ground
+    ..paint(canvas, size, view)
+    ..paintNames(canvas, size, view, taken: pins);
+
+  /// It is only built anew when something of it has changed.
+  @override
+  bool shouldRepaint(_GroundPainter oldDelegate) => true;
 }

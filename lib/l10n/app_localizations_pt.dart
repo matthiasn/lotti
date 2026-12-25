@@ -12781,9 +12781,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get manageLinks => 'Gerenciar links…';
 
   @override
-  String get mapAttribution => '© contribuidores do OpenStreetMap';
-
-  @override
   String markdownRemoteImageBlocked(String host) {
     return 'Imagem de $host não carregada';
   }

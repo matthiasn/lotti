@@ -26,7 +26,6 @@ dependencies:
   audio_decoder: ^0.8.1
   audio_session: ^0.1.25
   beamer: ^1.7.0
-  cached_network_image: ^4.0.7
   camera: ^0.12.2
   camera_desktop: ^2.0.0
   clock: ^1.1.3

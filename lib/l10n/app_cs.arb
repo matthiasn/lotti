@@ -4565,7 +4565,6 @@
   "maintenanceSyncDefinitions": "Synchronizovat měřitelné údaje, dashboardy, návyky, kategorie, AI nastavení",
   "maintenanceSyncDefinitionsDescription": "Synchronizovat měřitelné údaje, dashboardy, návyky, kategorie a AI nastavení",
   "manageLinks": "Spravovat propojení…",
-  "mapAttribution": "© přispěvatelé OpenStreetMap",
   "markdownRemoteImageBlocked": "Obrázek z {host} nebyl načten",
   "matrixStatsConflicts": "Konflikty",
   "matrixStatsCopyDiagnostics": "Kopírovat diagnostiku",

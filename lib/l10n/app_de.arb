@@ -4558,7 +4558,6 @@
   "maintenanceSyncDefinitions": "Messgrößen, Dashboards, Gewohnheiten, Kategorien, KI-Einstellungen synchronisieren",
   "maintenanceSyncDefinitionsDescription": "Messgrößen, Dashboards, Gewohnheiten, Kategorien und KI-Einstellungen synchronisieren",
   "manageLinks": "Verknüpfungen verwalten…",
-  "mapAttribution": "© OpenStreetMap-Mitwirkende",
   "markdownRemoteImageBlocked": "Bild von {host} nicht geladen",
   "matrixStatsConflicts": "Konflikte",
   "matrixStatsCopyDiagnostics": "Diagnosen kopieren",

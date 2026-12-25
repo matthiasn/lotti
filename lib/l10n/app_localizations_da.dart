@@ -12661,9 +12661,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get manageLinks => 'Administrer links…';
 
   @override
-  String get mapAttribution => '© OpenStreetMap-bidragydere';
-
-  @override
   String markdownRemoteImageBlocked(String host) {
     return 'Billede fra $host blev ikke indlæst';
   }

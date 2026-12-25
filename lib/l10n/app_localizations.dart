@@ -20935,12 +20935,6 @@ abstract class AppLocalizations {
   /// **'Manage links…'**
   String get manageLinks;
 
-  /// No description provided for @mapAttribution.
-  ///
-  /// In en, this message translates to:
-  /// **'© OpenStreetMap contributors'**
-  String get mapAttribution;
-
   /// Shown in place of an image in AI or agent text: the app does not fetch remote images there, so a prompt-injected URL cannot leak data. host is where the image would have come from.
   ///
   /// In en, this message translates to:

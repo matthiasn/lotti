@@ -1,18 +1,24 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
-import 'package:lotti/map/cached_tile_provider.dart';
+import 'package:lotti/map/world_outline.dart';
 import 'package:lotti/utils/platform.dart';
+import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:lotti/widgets/misc/map_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
+import '../../map/vector_tile_bytes.dart';
 import '../../mocks/mocks.dart';
 import '../../widget_test_utils.dart';
+import '../map/map_tiles_override.dart';
 
 Geolocation _at(double latitude, double longitude) => Geolocation(
   createdAt: DateTime(2024, 3, 15, 10, 30),
@@ -29,6 +35,7 @@ Future<void> _pumpMap(
   WidgetTester tester,
   List<(double, double)> places, {
   ThemeData? theme,
+  Future<Uint8List> Function(String url)? load,
 }) async {
   await tester.pumpWidget(
     makeTestableWidget2(
@@ -38,6 +45,7 @@ Future<void> _pumpMap(
         ),
       ),
       theme: theme,
+      overrides: [mapTilesOverride(load)],
     ),
   );
   // The first fit lands after the frame that measured the map, and a theme
@@ -50,6 +58,11 @@ MapController _controller(WidgetTester tester) =>
     tester.widget<FlutterMap>(find.byType(FlutterMap)).mapController!;
 
 MapCamera _camera(WidgetTester tester) => _controller(tester).camera;
+
+/// The map under the pins, which fills all of it.
+Finder _ground(WidgetTester tester) => find.byWidgetPredicate(
+  (it) => it is CustomPaint && it.size == _camera(tester).size,
+);
 
 List<LatLng> _pins(WidgetTester tester) => [
   for (final marker
@@ -68,6 +81,7 @@ void main() {
     }) {
       return makeTestableWidget2(
         Scaffold(body: MapWidget(locations: [?geolocation])),
+        overrides: [mapTilesOverride()],
       );
     }
 
@@ -117,7 +131,6 @@ void main() {
       );
 
       expect(find.byType(FlutterMap), findsOneWidget);
-      expect(find.byType(TileLayer), findsOneWidget);
       expect(find.byType(MarkerLayer), findsOneWidget);
     });
 
@@ -221,55 +234,6 @@ void main() {
       expect(center.longitude, closeTo(testLongitude, 1e-6));
     });
 
-    testWidgets('uses correct tile provider URL', (tester) async {
-      final geolocation = Geolocation(
-        createdAt: DateTime(2024, 3, 15, 10, 30),
-        latitude: 37.7749,
-        longitude: -122.4194,
-        geohashString: '9q8yy',
-      );
-
-      await tester.pumpWidget(
-        createTestWidget(
-          geolocation: geolocation,
-        ),
-      );
-
-      final tileLayer = tester.widget<TileLayer>(find.byType(TileLayer));
-      expect(
-        tileLayer.urlTemplate,
-        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      );
-    });
-
-    testWidgets('TileLayer uses CachedTileProvider', (tester) async {
-      final geolocation = Geolocation(
-        createdAt: DateTime(2024, 3, 15, 10, 30),
-        latitude: 37.7749,
-        longitude: -122.4194,
-        geohashString: '9q8yy',
-      );
-
-      await tester.pumpWidget(
-        createTestWidget(
-          geolocation: geolocation,
-        ),
-      );
-
-      // Allow the widget tree to settle
-      await tester.pump();
-
-      // Find TileLayer widgets
-      final tileLayers = find.byType(TileLayer);
-      expect(tileLayers, findsOneWidget);
-
-      final tileLayer = tester.widget<TileLayer>(tileLayers);
-
-      // Verify tileProvider is CachedTileProvider
-      expect(tileLayer.tileProvider, isNotNull);
-      expect(tileLayer.tileProvider, isA<CachedTileProvider>());
-    });
-
     testWidgets('pins every usable place and leaves out the rest', (
       tester,
     ) async {
@@ -292,8 +256,8 @@ void main() {
       tester,
     ) async {
       for (final (places, minZoom, maxZoom) in [
-        // Two entries a few metres apart stop at street level.
-        ([_brandenburgGate, (52.51631, 13.37771)], 17.0, 17.0),
+        // Two entries a few metres apart stop where there still are names.
+        ([_brandenburgGate, (52.51631, 13.37771)], 15.0, 15.0),
         // Across the centre of Berlin.
         ([_brandenburgGate, _alexanderplatz], 13.0, 15.0),
         ([_brandenburgGate, _alexanderplatz, _potsdam], 9.0, 11.0),
@@ -376,41 +340,113 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a dark theme recolours the same tiles in place', (
+    testWidgets('asks the vector server for the tiles in view, and for those '
+        'the camera moves to', (tester) async {
+      final asked = <String>[];
+      Future<Uint8List> load(String url) async {
+        asked.add(url);
+        return vectorTileBytes(const {});
+      }
+
+      /// The tiles of [level] that the camera sees.
+      Set<String> inView(int level) {
+        final bounds = _camera(tester).visibleBounds;
+        final count = (1 << level).toDouble();
+        final from = worldPoint(bounds.north, bounds.west) * count;
+        final to = worldPoint(bounds.south, bounds.east) * count;
+        return {
+          for (var x = from.dx.floor(); x <= to.dx.floor(); x++)
+            for (var y = from.dy.floor(); y <= to.dy.floor(); y++)
+              'https://vector.openstreetmap.org/shortbread_v1/$level/$x/$y.mvt',
+        };
+      }
+
+      await _pumpMap(tester, [_brandenburgGate], load: load);
+      expect(asked.toSet(), inView(13));
+      expect(asked, hasLength(asked.toSet().length));
+
+      asked.clear();
+      // Closer up than the server has tiles for.
+      _controller(tester).move(_camera(tester).center, 16);
+      await tester.pump();
+      expect(asked.toSet(), inView(14));
+    });
+
+    testWidgets('a tile that failed is asked for again while the map rests', (
       tester,
     ) async {
-      TileLayer tiles() => tester.widget(find.byType(TileLayer));
-
-      await _pumpMap(tester, [
-        _brandenburgGate,
-      ], theme: DesignSystemTheme.light());
-      final light = tiles();
-      final state = tester.state(find.byType(TileLayer));
-      final lightBackground = tester
-          .widget<FlutterMap>(find.byType(FlutterMap))
-          .options
-          .backgroundColor;
-      expect(light.tileBuilder, isNull);
-
+      var asked = 0;
       await _pumpMap(
         tester,
         [_brandenburgGate],
-        theme: DesignSystemTheme.dark(),
+        load: (_) async {
+          asked++;
+          throw const SocketException('off');
+        },
       );
-      expect(tiles().tileBuilder, darkModeTileBuilder);
-      expect(tiles().urlTemplate, light.urlTemplate);
-      expect(
-        tester.state(find.byType(TileLayer)),
-        same(state),
-        reason: 'a remounted layer would ask for its tiles again',
-      );
-      expect(
-        tester
-            .widget<FlutterMap>(find.byType(FlutterMap))
-            .options
-            .backgroundColor,
-        isNot(lightBackground),
-      );
+      final first = asked;
+      expect(first, greaterThan(0));
+      await tester.pump(MapTiles.patience * 2);
+      expect(asked, greaterThan(first));
+    });
+
+    testWidgets('a name is where its place is, unless a pin is there', (
+      tester,
+    ) async {
+      final at = worldPoint(_alexanderplatz.$1, _alexanderplatz.$2) * 8192;
+      Future<Uint8List> load(String url) async => vectorTileBytes({
+        if (url.endsWith('/13/${at.dx.floor()}/${at.dy.floor()}.mvt'))
+          'place_labels': [
+            (
+              tags: {'kind': 'suburb', 'name': 'Alex'},
+              geometry: tileMove(
+                (at.dx % 1 * 4096).round(),
+                (at.dy % 1 * 4096).round(),
+              ),
+            ),
+          ],
+      });
+      await _pumpMap(tester, [_brandenburgGate], load: load);
+
+      /// From the corner of the name to the place, on the screen.
+      Offset toPlace() {
+        late Offset corner;
+        expect(
+          _ground(tester),
+          paints..something((method, arguments) {
+            if (method != #drawParagraph) return false;
+            corner = arguments[1] as Offset;
+            return true;
+          }),
+        );
+        return _camera(tester).latLngToScreenOffset(
+              LatLng(_alexanderplatz.$1, _alexanderplatz.$2),
+            ) -
+            corner;
+      }
+
+      final before = toPlace();
+      expect(before.dx, inExclusiveRange(0, 40));
+      expect(before.dy, inExclusiveRange(0, 20));
+      _controller(tester).move(const LatLng(52.519, 13.42), 13.4);
+      await tester.pump();
+      expect((toPlace() - before).distance, lessThan(0.5));
+
+      await _pumpMap(tester, [_alexanderplatz], load: load);
+      expect(_ground(tester), isNot(paints..paragraph()));
+    });
+
+    testWidgets('is drawn in the colours of the theme', (tester) async {
+      for (final (theme, brightness) in [
+        (DesignSystemTheme.light(), Brightness.light),
+        (DesignSystemTheme.dark(), Brightness.dark),
+      ]) {
+        await _pumpMap(tester, [_brandenburgGate], theme: theme);
+        expect(
+          _ground(tester),
+          paints..rect(color: MapColors.of(brightness).land),
+        );
+      }
     });
 
     testWidgets('credits OpenStreetMap on the map and links its licence', (
@@ -426,7 +462,7 @@ void main() {
       ).thenAnswer((_) async => true);
 
       await _pumpMap(tester, [_brandenburgGate]);
-      await tester.tap(find.text('© OpenStreetMap contributors'));
+      await tester.tap(find.text('© OpenStreetMap'));
       // The map waits for a second tap before it lets a single one through.
       await tester.pump(const Duration(seconds: 1));
 

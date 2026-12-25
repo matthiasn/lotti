@@ -7,6 +7,7 @@ import 'package:lotti/features/events/ui/widgets/event_places_section.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
+import '../../../../widgets/map/map_tiles_override.dart';
 
 Geolocation _at(double latitude, double longitude) => Geolocation(
   createdAt: DateTime(2026, 5, 12, 20),
@@ -45,6 +46,7 @@ void main() {
             ),
           ),
         ),
+        overrides: [mapTilesOverride()],
       ),
     );
     await tester.pump();

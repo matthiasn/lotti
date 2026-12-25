@@ -174,6 +174,20 @@ void main() {
       expect(view.where((it) => tiles[it] != null), hasLength(23));
     });
 
+    test('several maps at once each keep what they show', () async {
+      addTearDown(tiles.dispose);
+      final one = [for (var x = 0; x < 20; x++) tile(x)];
+      final other = [for (var x = 20; x < 40; x++) tile(x)];
+      await tiles.want(one, by: 'one');
+      await tiles.want(other, by: 'other');
+      expect([...one, ...other].where((it) => tiles[it] == null), isEmpty);
+
+      tiles.leave('one');
+      await tiles.want([...other, tile(50)], by: 'other');
+      expect(other.where((it) => tiles[it] == null), isEmpty);
+      expect(one.where((it) => tiles[it] != null), hasLength(3));
+    });
+
     test('a tile that comes after the tunnel is left is dropped', () async {
       final late = Completer<Uint8List>();
       load = (_) => late.future;
