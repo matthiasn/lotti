@@ -5,13 +5,21 @@ description: One row per relationship, eleven variants sharing one shape, and wh
 resource: ../../lib/classes/entry_link.dart
 tags: [domain, links, relationships]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-09-27T13:00:00Z }
-stale_after: 2026-12-27
+generated: { by: claude-code/sonnet-5.6, at: 2026-12-25T13:46:12Z }
+stale_after: 2027-07-12
 sources:
+  - id: adr-0219
+    resource: ../../docs/adr/0219-an-event-belongs-to-a-project-directly.md
+    title: ADR 0219 — an event belongs to a project directly
+    last_modified: 2026-12-24
+  - id: project-events
+    resource: ../../lib/logic/repositories/project_event_lookup.dart
+    title: projectsOfEvents — which project an event is part of
+    last_modified: 2026-12-24
   - id: entry-link
     resource: ../../lib/classes/entry_link.dart
     title: EntryLink union, EntryLinkType and linkEditTimestamp
-    last_modified: 2026-09-27
+    last_modified: 2026-12-16
   - id: link-creation
     resource: ../../lib/logic/entry_link_creation.dart
     title: entryLinkId and linkCreationBase — a new link's derived id, or the row it succeeds
@@ -19,7 +27,7 @@ sources:
   - id: adr-0042
     resource: ../../docs/adr/0042-typed-task-relationship-links.md
     title: ADR 0042 — Typed task relationship links
-    last_modified: 2026-07-24
+    last_modified: 2026-12-16
   - id: adr-0140
     resource: ../../docs/adr/0140-a-goal-is-constituted-by-its-charter-entries.md
     title: ADR 0140 — the charter link, pointing from the entry into its goal
@@ -31,19 +39,19 @@ sources:
   - id: link-upsert
     resource: ../../lib/database/database_links_ratings.dart
     title: JournalDb.upsertEntryLink, linksBetween and the live-link reads
-    last_modified: 2026-09-27
+    last_modified: 2026-12-21
   - id: link-queries
     resource: ../../lib/database/database.drift
     title: Link queries that exclude removed links
-    last_modified: 2026-09-25
+    last_modified: 2026-12-16
   - id: journal-repository
     resource: ../../lib/logic/repositories/journal_repository.dart
     title: JournalRepository — updateLink, updateLinkType, removeLink and removeTypedLink
-    last_modified: 2026-09-27
+    last_modified: 2026-12-24
   - id: create-link
     resource: ../../lib/logic/persistence_entries.dart
     title: PersistenceEntries.createLink — a derived id, or the next version of a removed link
-    last_modified: 2026-09-27
+    last_modified: 2026-12-13
   - id: adr-0078
     resource: ../../docs/adr/0078-entry-link-versions-are-ordered.md
     title: ADR 0078 — entry-link versions are ordered; 2026-09-25 addendum on removals
@@ -64,10 +72,12 @@ mirrored by `EntryLinkType`.
 **Every variant has the same shape**: id, `fromId`, `toId`, timestamps, vector
 clock. The relationship lives entirely in the **type column**.
 
-That is the load-bearing design decision: because the shape is identical, every
-existing `type = 'BasicLink'` consumer — recorded-time attribution, capture
-attachment, the generic linked-entries list — stays **structurally blind** to
-typed edges. Typed relationships were added without migrating a single consumer.
+That is the load-bearing design decision: because the shape is identical, a
+consumer that filters on `type = 'BasicLink'` stays **structurally blind** to
+typed edges, and one that wants a typed edge asks for it by name, as
+recorded-time attribution does for a meeting's `RelationshipLink`. The generic
+linked-entries list does not filter by link type; on a task it leaves tasks and
+pull requests out by the target's entity type.
 
 ![Eleven variants, one shape](diagrams/entry-links-1.svg)
 
@@ -97,11 +107,13 @@ erDiagram
 relationships while keeping each one singular.
 
 **A type does not always imply an endpoint type.** `relationship` binds a
-`RelationshipEntry` to *both* its check-ins and its linked tasks, so a
+`RelationshipEntry` to everything on its timeline: check-ins, linked tasks,
+notes, voice notes, photos and meetings (ADR 0138), so a
 `RelationshipLink` row alone does not say which it is. Consumers that want one
-of the two must resolve the endpoint's journal `type` — see
-`JournalDb.getLiveTasksByIds`, which filters on the indexed column so a
-person's whole check-in history is never deserialized just to be discarded.
+kind must resolve the endpoint's journal `type` — see
+`JournalDb.getLiveTasksByIds` and `getLiveEntitiesOfTypesByIds`, which filter on the indexed column so a person's whole history is never deserialized just to be discarded.
+
+**A `BasicLink` can also mean membership.** An event belongs to a project through a `BasicLink` from the project to the event, the one a project page's plus button writes (ADR 0219); a `ProjectLink` is for tasks. `projectsOfEvents` reads it from either side, and of several live ones the latest `updatedAt`, then the greatest id, counts. `EventProjectRepository.setProjectOf` writes the new link first, unless one already exists, then removes the event's other project links.
 
 **Direction can carry the meaning too.** A goal's check-ins are `BasicLink`s
 *from* the goal; its charter entries are `CharterLink`s *to* it (ADR 0140).
@@ -157,7 +169,8 @@ devices can always race one into existence.
 Updating a link emits `UpdateNotifications` **and** writes a sync outbox message
 with a fresh vector clock. Links are their own `SyncMessage` family
 (`entryLink`), sequence-tracked like journal entities, and every
-journal-entity message also embeds a snapshot of its entry's links.
+journal-entity message also embeds a snapshot of its entry's links, at most
+`SyncTuning.maxEmbeddedEntryLinks` of them.
 
 So the same link arrives many times, in any order. `JournalDb.upsertEntryLink`
 keeps the newest version and refuses older ones: the later `updatedAt`, then
@@ -175,7 +188,8 @@ Removing a link writes its next version with `deletedAt` set and `hidden` true,
 and sends it like any edit. Every removal path does this.
 `JournalRepository.removeTypedLink` removes one type between a pair. It backs
 the Undo on the "link created" message, unlinking a row in a task's
-relationships, and swapping a new task's plain link for the chosen type.
+relationships, swapping a new task's plain link for the chosen type, moving an
+event to another project or out of one, and taking a task off a goal.
 `removeLink` removes every type between a pair and backs the linked-entries
 list's unlink. Both go through `updateLink`. The project unlink
 (`ProjectRepository._prepareDeletedLink`) and

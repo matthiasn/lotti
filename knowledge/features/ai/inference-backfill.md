@@ -5,13 +5,13 @@ description: How the images and recordings of a task or event that never got the
 resource: ../../../lib/features/ai/backfill
 tags: [ai, backfill, image-analysis, transcription, audio-summary, suggestions, agents]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-12-21T18:00:00Z }
-stale_after: 2026-12-26
+generated: { by: claude-code/sonnet-5.6, at: 2026-12-25T13:46:24Z }
+stale_after: 2027-03-13
 sources:
   - id: rule
     resource: ../../../lib/features/ai/backfill/inference_backfill.dart
     title: The missing-inference rule
-    last_modified: 2026-10-07
+    last_modified: 2026-12-22
   - id: detector
     resource: ../../../lib/features/ai/backfill/inference_backfill_detector.dart
     title: InferenceBackfillDetector
@@ -23,19 +23,19 @@ sources:
   - id: providers
     resource: ../../../lib/features/ai/backfill/inference_backfill_providers.dart
     title: Scan, dismissals and the suggestion list
-    last_modified: 2026-10-07
+    last_modified: 2026-12-05
   - id: suggestion-list
     resource: ../../../lib/features/agents/state/unified_suggestion_providers.dart
     title: unifiedSuggestionListProvider
-    last_modified: 2026-10-06
+    last_modified: 2026-12-19
   - id: card
     resource: ../../../lib/features/agents/ui/ai_summary_card.dart
     title: AiSummaryCard Confirm all
-    last_modified: 2026-10-19
+    last_modified: 2026-12-24
   - id: backfill-actions
     resource: ../../../lib/features/agents/ui/ai_summary_card/backfill_actions.dart
     title: confirmBackfillSuggestion and dismissBackfillSuggestion
-    last_modified: 2026-10-20
+    last_modified: 2026-12-11
   - id: event-assign
     resource: ../../../lib/features/agents/ui/ai_summary_card/assign_agent_cta_part.dart
     title: showAssignEventAgentPicker, which catches an event up
@@ -43,11 +43,11 @@ sources:
   - id: gate
     resource: ../../../lib/features/ai/services/profile_automation_service.dart
     title: hasAutomatedSkillType, the try* resolvers and the transcription fallback
-    last_modified: 2026-10-08
+    last_modified: 2026-12-05
   - id: runner
     resource: ../../../lib/features/ai/services/skill_inference_runner.dart
     title: EntryRuns, and the runs a backfill dispatches to
-    last_modified: 2026-10-08
+    last_modified: 2026-12-24
 ---
 
 # What it is for
@@ -85,8 +85,9 @@ would do harm:
 - **An image with its own text counts as analysed.** The legacy analysis path
   appended its result to the image's text instead of linking a response;
   analysing those again would pay twice for the same picture.
-- **A recording without a transcript is offered transcription, never a
-  summary.** An automated transcription runs the profile's summary straight
+- **A recording with neither a transcript nor text is offered transcription,
+  never a summary.** An automated transcription runs the profile's summary
+  straight
   after it ([audio summaries](execution-paths.md#audio-summaries)), so a separate
   summary suggestion would either race the transcript or summarise twice.
 - **The summary floor is the run's own.** `hasSummarizableContent` reads the
@@ -105,9 +106,13 @@ A kind is offered only when automation would run it for the task:
 check opens with the [category consent gate](execution-paths.md#the-category-consent-gate)
 — the category's automatic inference switch — and then needs a profile the task
 resolves to that automates the skill with its model slot set. Transcription has
-one more way through, the same one automatic transcription has: with no such
-profile, a configured speech-to-text model whose provider is usable passes on
-its own. Backfill offers what the automatic triggers would have done, not more. A category with the
+one more way through, the same one automatic transcription has: when no profile
+automates it, the first of the subject's agent profile, its own profile, its
+category's default profile and the Settings default that has a transcription
+slot passes ([the transcription
+profile](profile-resolution.md#the-transcription-profile)). No model is picked
+outside a profile. Backfill offers what the automatic triggers would have done,
+not more. A category with the
 switch off gets no suggestions at all.
 
 The gate is asked once per kind present, not once per entry.
@@ -123,7 +128,7 @@ The gate is asked once per kind present, not once per entry.
 flowchart LR
   %% draw: {"focal":["Rule"]}
   Scan["InferenceBackfillDetector.scan(taskId)"] --> Links["getLinkedEntities(task)<br/>images + audio"]
-  Links --> Bulk["getBulkLinkedEntities(media ids)<br/>AI responses"]
+  Links --> Bulk["getBulkLinkedEntitiesIncludingPrivate(media ids)<br/>AI responses"]
   Bulk --> Rule["findMissingInference"]
   Rule --> Gate["hasAutomatedSkillType<br/>per kind"]
   Gate --> ScanProvider["inferenceBackfillScanProvider"]
@@ -171,8 +176,10 @@ It returns nothing until both the scan and the dismissals have loaded, so a
 dismissed row never flashes in first.
 
 **A transcript without text** is a recording whose
-[composite step](../speech/dictionary.md#correcting-a-speech-to-text-transcript) never finished: the summary run is
-what writes its text. It misses its summary at any length unless a summary
+[composite step](../speech/dictionary.md#correcting-a-speech-to-text-transcript)
+never finished, or one transcribed before the raw text was written together with
+the transcript: the summary run fills in its text. It misses its summary at any
+length unless a summary
 already exists, in which case the empty text is the user's.
 
 `unifiedSuggestionListProvider` appends the rows after the agent's own
@@ -214,7 +221,7 @@ stateDiagram-v2
   Skipped --> [*]: no longer missing
   Dispatched --> [*]: inference lands
   Dispatched --> Offered: run fails
-  Dismissed --> [*]
+  Dismissed --> Queued: event catch-up
 ```
 
 </details>
@@ -236,7 +243,8 @@ candidate, and that is what routes the row:
   change to the entry, so it rides on no synced entity.
 - **Confirm all** → every backfill row is enqueued; the persisted change sets
   beside them go to `confirmAll` as before. The button appears once the list
-  holds more than one row.
+  holds more than one row that *Confirm all* may take; status changes, confirmed
+  one by one, do not count.
 
 `InferenceBackfillQueue` runs jobs **one at a time, in acceptance order** — fifteen
 photos must not become fifteen concurrent vision calls — and its state is the
@@ -249,8 +257,9 @@ accepted and makes a second accept of the same row a no-op.
 2. If `InferenceBackfillDetector.isStillMissing` says it landed meanwhile —
    another device's result synced, an automatic run finished — skip it.
 3. Resolve the profile **now** with `tryAnalyzeImage`, `tryTranscribe` or
-   `trySummarizeAudio`; a transcription no profile automates falls back to a
-   configured speech-to-text model, as automatic transcription does. A profile
+   `trySummarizeAudio`; a transcription no profile automates falls back to the
+   transcription slot of the subject's, the category's or the Settings default
+   profile, as automatic transcription does. A profile
    switched while the job waited is the one that runs; a category whose switch
    was turned off runs nothing.
 4. Dispatch to `SkillInferenceRunner.runImageAnalysis`, `runTranscription` or
@@ -266,7 +275,9 @@ The detector and the queue take an **event** as their subject as well as a
 task. Besides the rows on its agent card, three moments are themselves the
 yes, each calling
 `InferenceBackfillQueue.enqueueAllMissing`, which scans the event and queues
-every candidate at once. That scan reads past the private filter
+every candidate at once. It reads the scan directly, so neither this device's
+dismissals nor the settling window applies: a dismissed row's run still happens
+at the next catch-up. That scan reads past the private filter
 (`scan(includePrivate: true)`): it shows nothing, and the automatic triggers
 analyse a private photo the moment it is added, so a memo marked private is
 not left out while private entries are hidden. The suggestion list still

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 1108" width="512" height="1108" role="img" aria-labelledby="overview-1-title overview-1-desc" data-source-hash="08f0251920e538f7">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 716 1112" width="716" height="1112" role="img" aria-labelledby="overview-1-title overview-1-desc" data-source-hash="42ef0bb5056adeda">
 <title id="overview-1-title">Runtime shape</title>
-<desc id="overview-1-desc">Flowchart covering Local repositories and services, OutboxService, MatrixService.sendMatrixMsg(), Encrypted Matrix room, QueuePipelineCoordinator, BridgeCoordinator (anchored catch-up via /context + /messages) and more.</desc>
+<desc id="overview-1-desc">Flowchart covering MatrixService.sendMatrixMsg(), QueuePipelineCoordinator, BridgeCoordinator (anchored catch-up via /context + /messages), Local repositories and services, OutboxService, IsolateSyncService (UI isolate) and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,33 +83,36 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="512" height="1108" rx="10"/>
-<path class="edge" d="M143,728 L143,740 Q143,748 151,748 L319,748 Q327,748 327,756 L327,772" marker-end="url(#ah)"/>
-<path class="edge" d="M327,812 L327,824 Q327,832 319,832 L281,832 Q273,832 273,840 L273,856" marker-end="url(#ah)"/>
-<path class="edge" d="M273,916 L273,960" marker-end="url(#ah)"/>
-<path class="edge" d="M207,960 L207,944 Q207,936 199,936 L32,936 Q24,936 24,928 L24,92 Q24,84 32,84 L77,84 Q85,84 85,76 L85,64" marker-end="url(#ah)"/>
-<path class="edge" d="M145,64 L145,108" marker-end="url(#ah)"/>
-<path class="edge" d="M205,64 L205,76 Q205,84 213,84 L257,84 Q265,84 265,92 L265,232" marker-end="url(#ah)"/>
-<path class="edge" d="M145,188 L145,200 Q145,208 153,208 L211,208 Q219,208 219,216 L219,232" marker-end="url(#ah)"/>
-<path class="edge" d="M242,292 L242,336" marker-end="url(#ah)"/>
-<path class="edge" d="M242,396 L242,408 Q242,416 250,416 L336,416 Q344,416 344,424 L344,440" marker-end="url(#ah)"/>
-<path class="edge" d="M313,500 L313,512 Q313,520 305,520 L167,520 Q159,520 159,528 L159,544" marker-end="url(#ah)"/>
-<path class="edge" d="M375,500 L375,564" marker-end="url(#ah)"/>
-<path class="edge" d="M375,604 L375,678" marker-end="url(#ah)"/>
-<path class="edge" d="M240,1000 L240,1012 Q240,1020 248,1020 L289,1020 Q297,1020 297,1028 L297,1044" marker-end="url(#ah)"/>
-<path class="edge" d="M375,718 L375,772" marker-end="url(#ah)"/>
-<path class="edge" d="M375,1044 L375,812" marker-end="url(#ah)"/>
-<rect class="node" x="45" y="668" width="196" height="60" rx="6"/><text class="name" x="143" y="692.3" text-anchor="middle">Local repositories and</text><text class="name" x="143" y="711.3" text-anchor="middle">services</text>
-<rect class="node focal" x="279" y="772" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="351" y="795.8" text-anchor="middle">OutboxService</text>
-<rect class="node" x="191" y="856" width="164" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="273" y="880.3" text-anchor="middle">MatrixService.</text><text class="name mono" style="font-size:13px" x="273" y="899.3" text-anchor="middle">sendMatrixMsg()</text>
-<rect class="node" x="140" y="960" width="200" height="40" rx="6"/><text class="name" x="240" y="983.8" text-anchor="middle">Encrypted Matrix room</text>
-<rect class="node" x="25" y="24" width="240" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="145" y="47.8" text-anchor="middle">QueuePipelineCoordinator</text>
-<rect class="node" x="45" y="108" width="200" height="80" rx="6"/><text class="name" x="145" y="132.8" text-anchor="middle">BridgeCoordinator</text><text class="name" x="145" y="151.8" text-anchor="middle">(anchored catch-up via</text><text class="name" x="145" y="170.8" text-anchor="middle">/context + /messages)</text>
-<rect class="node" x="172" y="232" width="140" height="60" rx="6"/><text class="name" x="242" y="256.3" text-anchor="middle">InboundQueue</text><text class="name" x="242" y="275.3" text-anchor="middle">(Drift-backed)</text>
-<rect class="node focal" x="130" y="336" width="224" height="60" rx="6"/><text class="name" x="242" y="360.3" text-anchor="middle">InboundWorker (per-room</text><text class="name" x="242" y="379.3" text-anchor="middle">drain, one entry per batch)</text>
-<rect class="node" x="250" y="440" width="188" height="60" rx="6"/><text class="name" x="344" y="464.3" text-anchor="middle">QueueApplyAdapter →</text><text class="name" x="344" y="483.3" text-anchor="middle">SyncEventProcessor</text>
-<rect class="node" x="77" y="544" width="164" height="80" rx="6"/><text class="name" x="159" y="568.8" text-anchor="middle">JournalDb /</text><text class="name" x="159" y="587.8" text-anchor="middle">AgentRepository /</text><text class="name" x="159" y="606.8" text-anchor="middle">SettingsDb</text>
-<rect class="node" x="265" y="564" width="220" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="375" y="587.8" text-anchor="middle">SyncSequenceLogService</text>
-<rect class="node" x="265" y="678" width="220" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="375" y="701.8" text-anchor="middle">BackfillRequestService</text>
-<rect class="node" x="220" y="1044" width="232" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="336" y="1067.8" text-anchor="middle">BackfillResponseHandler</text>
+<rect class="bg" x="0" y="0" width="716" height="1112" rx="10"/>
+<rect class="zone l1" x="115" y="123" width="464" height="220" rx="8"/><text class="zone-label" x="129" y="147">Sync isolate</text>
+<path class="edge" d="M214,898 L214,910 Q214,918 222,918 L402,918 Q410,918 410,926 L410,942" marker-end="url(#ah)"/>
+<path class="edge" d="M446,982 L446,994 Q446,1002 438,1002 L173,1002 Q165,1002 165,1010 L165,1026" marker-end="url(#ah)"/>
+<path class="edge" d="M95,1026 L95,92 Q95,84 103,84 L469,84 Q477,84 477,92 L477,163" marker-end="url(#ah)"/>
+<path class="edge" d="M477,223 L477,360 Q477,368 485,368 L591,368 Q599,368 599,360 L599,92 Q599,84 591,84 L571,84 Q563,84 563,76 L563,64" marker-end="url(#ah)"/>
+<path class="edge" d="M513,64 L513,90 Q513,98 505,98 L263,98 Q255,98 255,106 L255,176.3" marker-end="url(#ah)"/>
+<path class="edge" d="M295,216.3 L295,225 Q295,233 303,233 L321,233 Q326,233 326,238 L326,243" marker-end="url(#ah)"/>
+<path class="edge" d="M215,216.3 L215,360 Q215,368 223,368 L272,368 Q280,368 280,376 L280,402" marker-end="url(#ah)"/>
+<path class="edge" d="M326,323 L326,402" marker-end="url(#ah)"/>
+<path class="edge" d="M303,462 L303,506" marker-end="url(#ah)"/>
+<path class="edge" d="M303,566 L303,578 Q303,586 311,586 L407,586 Q415,586 415,594 L415,610" marker-end="url(#ah)"/>
+<path class="edge" d="M384,670 L384,682 Q384,690 376,690 L238,690 Q230,690 230,698 L230,714" marker-end="url(#ah)"/>
+<path class="edge" d="M446,670 L446,734" marker-end="url(#ah)"/>
+<path class="edge" d="M446,774 L446,848" marker-end="url(#ah)"/>
+<path class="edge" d="M613,64 L613,374 Q613,382 605,382 L584,382 Q576,382 576,390 L576,412" marker-end="url(#ah)"/>
+<path class="edge" d="M446,888 L446,942" marker-end="url(#ah)"/>
+<path class="edge" d="M576,452 L576,910 Q576,918 568,918 L490,918 Q482,918 482,926 L482,942" marker-end="url(#ah)"/>
+<rect class="node" x="395" y="163" width="164" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="477" y="187.3" text-anchor="middle">MatrixService.</text><text class="name mono" style="font-size:13px" x="477" y="206.3" text-anchor="middle">sendMatrixMsg()</text>
+<rect class="node" x="135" y="176.3" width="240" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="255" y="200.1" text-anchor="middle">QueuePipelineCoordinator</text>
+<rect class="node" x="226" y="243" width="200" height="80" rx="6"/><text class="name" x="326" y="267.8" text-anchor="middle">BridgeCoordinator</text><text class="name" x="326" y="286.8" text-anchor="middle">(anchored catch-up via</text><text class="name" x="326" y="305.8" text-anchor="middle">/context + /messages)</text>
+<rect class="node" x="116" y="838" width="196" height="60" rx="6"/><text class="name" x="214" y="862.3" text-anchor="middle">Local repositories and</text><text class="name" x="214" y="881.3" text-anchor="middle">services</text>
+<rect class="node focal" x="374" y="942" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="446" y="965.8" text-anchor="middle">OutboxService</text>
+<rect class="node" x="24" y="1026" width="212" height="60" rx="6"/><text class="name" x="130" y="1050.3" text-anchor="middle">IsolateSyncService (UI</text><text class="name" x="130" y="1069.3" text-anchor="middle">isolate)</text>
+<rect class="node" x="463" y="24" width="200" height="40" rx="6"/><text class="name" x="563" y="47.8" text-anchor="middle">Encrypted Matrix room</text>
+<rect class="node" x="233" y="402" width="140" height="60" rx="6"/><text class="name" x="303" y="426.3" text-anchor="middle">InboundQueue</text><text class="name" x="303" y="445.3" text-anchor="middle">(Drift-backed)</text>
+<rect class="node focal" x="191" y="506" width="224" height="60" rx="6"/><text class="name" x="303" y="530.3" text-anchor="middle">InboundWorker (per-room</text><text class="name" x="303" y="549.3" text-anchor="middle">drain, one entry per batch)</text>
+<rect class="node" x="321" y="610" width="188" height="60" rx="6"/><text class="name" x="415" y="634.3" text-anchor="middle">QueueApplyAdapter →</text><text class="name" x="415" y="653.3" text-anchor="middle">SyncEventProcessor</text>
+<rect class="node" x="148" y="714" width="164" height="80" rx="6"/><text class="name" x="230" y="738.8" text-anchor="middle">JournalDb /</text><text class="name" x="230" y="757.8" text-anchor="middle">AgentRepository /</text><text class="name" x="230" y="776.8" text-anchor="middle">SettingsDb</text>
+<rect class="node" x="336" y="734" width="220" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="446" y="757.8" text-anchor="middle">SyncSequenceLogService</text>
+<rect class="node" x="336" y="848" width="220" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="446" y="871.8" text-anchor="middle">BackfillRequestService</text>
+<rect class="node" x="460" y="412" width="232" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="576" y="435.8" text-anchor="middle">BackfillResponseHandler</text>
 </svg>

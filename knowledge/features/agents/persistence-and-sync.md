@@ -5,37 +5,37 @@ description: The agent.sqlite entity and link model, bulk-read chunking, and exa
 resource: ../../../lib/database/agents/agent_database.dart
 tags: [agents, persistence, sync, privacy, drift]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-11-30T12:00:00Z }
-stale_after: 2026-12-25
+generated: { by: claude-code/sonnet-5.6, at: 2026-12-25T13:47:47Z }
+stale_after: 2027-03-13
 sources:
   - id: error-logging
     resource: ../../../lib/features/agents/util/agent_error_logging.dart
     title: AgentErrorLogging — the shared content-free diagnostic path
-    last_modified: 2026-10-06
+    last_modified: 2026-12-05
   - id: carrierless-attribution
     resource: ../../../lib/features/agents/workflow/carrierless_attribution.dart
     title: prepareAgentReportAttribution and finalizeCarrierlessAgentAttribution
-    last_modified: 2026-08-07
+    last_modified: 2026-10-04
   - id: db
     resource: ../../../lib/database/agents/agent_database.dart
     title: AgentDatabase
-    last_modified: 2026-08-01
+    last_modified: 2026-12-05
   - id: repo-core
     resource: ../../../lib/database/agents/agent_repo_core.dart
     title: AgentRepoCore
-    last_modified: 2026-08-01
+    last_modified: 2026-12-05
   - id: repo-evolution
     resource: ../../../lib/database/agents/agent_repo_evolution.dart
     title: AgentRepoEvolution — the due and pending scheduled-wake reads
-    last_modified: 2026-09-25
+    last_modified: 2026-12-05
   - id: goal-chat-reply-spec
     resource: ../../../specs/tla/GoalChatReply.tla
     title: TLA+ model of who answers a goal chat message
-    last_modified: 2026-09-25
+    last_modified: 2026-09-24
   - id: link-slot
     resource: ../../../lib/classes/agents/agent_link_slot.dart
     title: AgentLinkSlot — a template's soul or improver slot
-    last_modified: 2026-09-27
+    last_modified: 2026-12-05
   - id: adr-0099
     resource: ../../../docs/adr/0099-agent-link-slots-rank-every-assignment.md
     title: ADR 0099 — agent link slots rank every assignment
@@ -43,50 +43,50 @@ sources:
   - id: repo-links
     resource: ../../../lib/database/agents/agent_repo_links.dart
     title: AgentRepoLinks
-    last_modified: 2026-08-04
+    last_modified: 2026-12-05
   - id: coalescer
     resource: ../../../lib/database/agents/agent_by_id_coalescer.dart
     title: AgentByIdCoalescer
-    last_modified: 2026-08-01
+    last_modified: 2026-12-05
   - id: ledger
     resource: ../../../lib/database/agents/agent_proposal_ledger.dart
     title: AgentProposalLedger
-    last_modified: 2026-08-01
+    last_modified: 2026-12-05
   - id: constants
     resource: ../../../lib/classes/agents/agent_constants.dart
     title: AgentLinkTypes
-    last_modified: 2026-07-24
+    last_modified: 2026-12-23
   - id: entity-model
     resource: ../../../lib/classes/agents/agent_domain_entity.dart
     title: AgentDomainEntity
-    last_modified: 2026-08-12
+    last_modified: 2026-12-24
   - id: db-conversions
     resource: ../../../lib/database/agents/agent_db_conversions.dart
     title: AgentDbConversions
-    last_modified: 2026-08-01
+    last_modified: 2026-12-23
   - id: sync-service
     resource: ../../../lib/features/agents/sync/agent_sync_service.dart
     title: AgentSyncService
-    last_modified: 2026-08-04
+    last_modified: 2026-12-05
   - id: sync-processor
     resource: ../../../lib/features/sync/matrix/sync_event_processor.dart
     title: SyncEventProcessor
-    last_modified: 2026-08-01
+    last_modified: 2026-12-05
   - id: queue-adapter
     resource: ../../../lib/features/sync/queue/queue_apply_adapter.dart
     title: QueueApplyAdapter
   - id: retention
     resource: ../../../lib/features/agents/service/agent_retention_policy.dart
     title: AgentRetentionPolicy
-    last_modified: 2026-08-04
+    last_modified: 2026-12-05
   - id: observation-prune-plan
     resource: ../../../lib/database/agents/observation_prune_plan.dart
     title: planObservationPrune
-    last_modified: 2026-08-02
+    last_modified: 2026-12-05
   - id: observation-retention
     resource: ../../../lib/database/agents/agent_repo_observation_retention.dart
     title: AgentRepoObservationRetention
-    last_modified: 2026-08-02
+    last_modified: 2026-12-05
   - id: adr-0007
     resource: ../../../docs/adr/0007-token-usage-wake-run-log-storage.md
     title: ADR 0007 — Token usage and wake run log storage
@@ -94,7 +94,7 @@ sources:
   - id: adr-0053
     resource: ../../../docs/adr/0053-goal-driven-agents-per-goal-producers.md
     title: ADR 0053 — Goal-driven agents, per-goal producers
-    last_modified: 2026-08-08
+    last_modified: 2026-10-04
   - id: adr-0068
     resource: ../../../docs/adr/0068-model-checked-agent-convergence.md
     title: ADR 0068 — Model-checked convergence of synced agent entities
@@ -102,7 +102,7 @@ sources:
   - id: replication-spec
     resource: ../../../specs/tla/AgentReplication.tla
     title: TLA+ model of agent entity replication
-    last_modified: 2026-09-24
+    last_modified: 2026-12-01
   - id: state-writes-spec
     resource: ../../../specs/tla/AgentStateWrites.tla
     title: TLA+ model of the writers of one agent-state row
@@ -110,11 +110,11 @@ sources:
   - id: agent-sync-service
     resource: ../../../lib/features/agents/sync/agent_sync_service.dart
     title: AgentSyncService — stamping, resolution and transactional state updates
-    last_modified: 2026-09-24
+    last_modified: 2026-12-05
   - id: message-dag
     resource: ../../../lib/features/agents/sync/agent_message_dag.dart
     title: AgentMessageDag — head order and tip walks over the local message DAG
-    last_modified: 2026-09-24
+    last_modified: 2026-12-05
   - id: adr-0076
     resource: ../../../docs/adr/0076-model-checked-agent-head.md
     title: ADR 0076 — The agent head is a register over the message DAG
@@ -130,20 +130,20 @@ sources:
   - id: links-spec
     resource: ../../../specs/tla/AgentLinks.tla
     title: TLA+ model of agent link versions, removals and backfill
-    last_modified: 2026-09-25
+    last_modified: 2026-09-27
   - id: entity-receive
     resource: ../../../lib/features/agents/sync/agent_entity_receive.dart
     title: resolveReceivedAgentEntity — the receive of one agent entity, tombstone included
-    last_modified: 2026-09-25
+    last_modified: 2026-10-11
   - id: lww-timestamp
     resource: ../../../lib/features/agents/sync/agent_lww_timestamp.dart
     title: effectiveUpdatedAt — a removal ranks at its deletedAt
-    last_modified: 2026-09-25
+    last_modified: 2026-12-23
 ---
 
 # One database, two shapes
 
-Agent persistence lives in `agent.sqlite` (schema version 23). Syncable domain
+Agent persistence lives in `agent.sqlite` (schema version 25). Syncable domain
 objects are modelled as **`AgentDomainEntity` variants** and **`AgentLink`
 variants**; wake-run history lives in a dedicated `wake_run_log` table outside
 that model, and `deleted_agents` records the agents this device deleted, so
@@ -166,11 +166,12 @@ sync refuses late writes about them (see
   `AttentionAwardEntity`
 - `StandingAgreementEntity`
 - `WakeTokenUsageEntity`
-- `ScheduledWakeEntity` — a day-scoped persisted scheduled wake for the Daily OS
-  planner (ADR 0022), carrying `workspaceKey`, `triggerTokens` and a
-  `pending | consumed` status. Several outstanding day pre-warms therefore
-  survive a restart with full day context, instead of sharing one clobberable
-  `AgentState.scheduledWakeAt`.
+- `ScheduledWakeEntity` — a persisted scheduled wake, one per agent and
+  workspace, carrying `workspaceKey`, `triggerTokens` and a
+  `pending | consumed` status. It began with the Daily OS planner's day
+  pre-warms (ADR 0022), which survive a restart with full day context instead
+  of sharing one clobberable `AgentState.scheduledWakeAt`; goal, relationship,
+  project and front-agent wakes and wake recovery use it too.
 - `PlannerKnowledgeEntity` — an agent's durable knowledge ("memorize what I
   tell you", ADR 0022): the day planner's, and goal agents' facts (ADR 0141).
   **Compaction-exempt**; the active Head set is a pure recency-wins
@@ -179,15 +180,20 @@ sync refuses late writes about them (see
   its providers live in `lib/features/agents/knowledge/`, the "What I've
   learned" panel in `lib/features/agents/ui/knowledge/`, keyed by agent id.
 - Daily OS capture-pipeline and planning variants: `CaptureEntity`,
-  `ParsedItemEntity`, `DayPlanEntity`, `DaySummaryEntity`,
+  `ParsedItemEntity`, `DayPlanEntity`, `DaySummaryEntity`, `EveningPlanEntity`,
+  `DayTaskNotesEntity` (ADR 0206),
   `DayDirectiveEntity`, `DayStatusEventEntity`, `WeekRollupEntity`.
 - Goal-agent variants (ADRs 0053–0058): `GoalSpecVersionEntity`,
   `GoalSpecHeadEntity`, `GoalProgressEntity`, `GoalNudgeEntity`. The spec
   version carries the immutable criteria tree; the head points at the active
   version; the progress row is the deterministic per-period register; the nudge
   is the banner ad with its CRDT exposure counters and rating history. All four
-  sync as agent-domain entities and validate through `GoalSpecValidator` at
+  sync as agent-domain entities; the spec version is validated by
+  `GoalSpecValidator`, and a nudge's histories by the shared nudge checks, at
   every decode path.
+- Relationship-agent variants (ADR 0059): `RelationshipNudgeEntity`, the
+  sibling of the goal nudge, and `RelationshipHealthEntity`, the one-per-agent
+  cadence-health register.
 - `AgentUnknownEntity` — the forward-compat fallback for variants an older
   client cannot decode. That older client stores the fallback with only its
   envelope fields but keeps the original `runtimeType`, so a newer build can
@@ -210,6 +216,8 @@ The link kinds live in `agent_constants.dart`:
   `parsed_item_to_task`, `capture_to_plan`.
 - **Attention negotiation** — `attention_request_evidence`,
   `attention_award_request`, `attention_award_plan`.
+- **Goal following** — `goal_follows`, from the follower's agent to the
+  followed goal's agent.
 - **`basic`** as the generic fallback.
 
 **`agent_day` is legacy.** It linked the old per-day day-agent identity to its
@@ -286,7 +294,11 @@ live loser keeps its serialized version but gets the SQL `deleted_at` column
 set, which hides it from every read without deleting or rewriting it. The
 partial unique indexes still admit one visible row per slot, and the natural-key
 unique index exempts the slot types, since two concurrent assignments of one
-soul share `(from_id, to_id, type)` (schema v22).
+soul share `(from_id, to_id, type)` (schema v22). The seeded soul assignment
+(`seededSoulAssignmentLinkId`) is the exception: it yields to every other
+assignment of its template. A live seed arriving beside one is not stored, and
+writing any other assignment tombstones a live seed, stamped at
+`agentSeedInstant` (ADR 0100).
 
 A writer makes a reassignment outrank what it replaced: `AgentSyncService.upsertLink`
 stamps a new slot link's `createdAt` just past the newest link of the slot this
@@ -389,8 +401,8 @@ peaking at 606 in one second at a median inter-arrival gap of 0.0 ms.
 The same coalescer, generic over its value, backs
 `AgentRepoQueries.getLatestTaskReportForTaskId`: each task-list row's
 one-liner and preview provider asks for its own task's report, and the turn's
-requests share one `getLatestTaskReportsForTaskIds` call — two batched queries
-for the screen rather than two per row.
+requests share one `getLatestTaskReportsForTaskIds` call — three batched queries
+(links, report heads, reports) for the screen rather than a set per row.
 
 Batches are keyed by `Zone` identity, and the flush is scheduled from the
 requesting zone so it runs there. This is load-bearing: drift resolves a
@@ -419,9 +431,10 @@ The three arms are deliberately not merged into a single predicate:
 The compound carries an explicit
 `ORDER BY bucket, created_at DESC, id DESC`. Each arm's inner `ORDER BY`
 decides only which rows survive that arm's `LIMIT`; the order of the *compound*
-result is otherwise unspecified. The consumers are first-wins
-(`decisionByKey.putIfAbsent`, and the duplicate-proposal collapse in
-`unifiedSuggestionList`), so an unordered compound could let an older
+result is otherwise unspecified. The consumers are first-wins (the ledger takes
+the first decision at a position that names the item, ADR 0177, and
+`unifiedSuggestionList` collapses duplicate proposals), so an unordered compound
+could let an older
 retry/audit decision override the newest one.
 
 # Latest reads exclude candidates with a newer row
@@ -617,7 +630,7 @@ precisely in the came-back-after-a-break case the collapse exists to serve.
 The sweep therefore takes the *earlier* of the age cutoff and that watermark. A
 stalled digest holds retention back rather than losing what it has yet to read,
 and a store where no digest has ever completed prunes nothing at all. Each day's
-**newest** event is kept regardless: `dayAgentPersonaProvider` reads it to decide
+**newest** event is kept regardless: `dayAgentPersonaStateProvider` reads it to decide
 how that day is presented, so clearing a day entirely would silently change what
 the user sees on scrolling back.
 
@@ -707,10 +720,12 @@ ceiling for a store where nothing is prunable at all.
 Two partial-sync states block a prune outright, because in both the sweep
 cannot see enough to be sure:
 
-- **No live head.** If the agent has no state row yet, or its
-  `recentHeadMessageId` is null, the whole chain including its tip is
-  eligible on paper — and a later state update would then install a head
-  pointing at a row that no longer exists, which `_appendMessage` chains off.
+- **No live head.** If the state row names no message at all (neither
+  `recentHeadMessageId` nor `latestSummaryMessageId`, or there is no row), or
+  names one that has not arrived, the agent is skipped: the chain including its
+  tip would be eligible on paper, and a later state update would then install a
+  head pointing at a row that no longer exists, which `_appendMessage` chains
+  off.
 - **A parent known only to the entity.** A message carries `prevMessageId` as
   well as its separately-synced `messagePrev` link, and the two are *different
   evidence* — conflating them deadlocks the sweep.
@@ -786,7 +801,10 @@ would be inserted as new, and the agent would come back.
 `hardDeleteAgent` therefore records the agent in `deleted_agents` (schema
 v23) in the transaction that deletes its rows, and the agent entity and link
 receive paths refuse any write about a recorded agent
-(`refusesWriteAboutDeletedAgent`), inside the transaction that would write,
+(`refusesWriteAboutDeletedAgent`), inside the transaction that would write (the
+one way back is a person's agent, whose id is derived from the person: marking
+them again, after the deletion or by the user's request, calls
+`forgetDeletedAgent` and recreates it),
 and drop the JSON the refused message brought
 ([ADR 0108](../../../docs/adr/0108-a-deleted-agent-stays-deleted.md);
 `specs/tla/TaskAgentAssignment.tla`, DeletedStaysDeleted). A deep backfill
@@ -803,21 +821,23 @@ its database work.
 ## Bounded, and safe to interrupt
 
 The sweep rides the once-per-start agent init — last, and **not awaited**, so
-housekeeping never sits between the user and a ready app. Each type is capped at
-`batchSize × maxBatchesPerSweep` rows, each batch is its own statement, and the
-policy is idempotent: a pass killed mid-flight leaves rows for the next start,
-and a pass that runs twice removes nothing the second time.
+housekeeping never sits between the user and a ready app. Status events are
+capped at `batchSize × maxBatchesPerSweep` rows, one transaction per batch;
+observations stop once `batchSize` rows are gone, one transaction per agent. The
+policy is idempotent: a pass killed mid-flight or stopped by its budget leaves
+rows for the next start, and nothing is removed twice.
 
 **Day-agent identities are deliberately left to accumulate** (~one per day of
 use). Each is tiny and permanently cold, and merging or archiving them would
 cost the property that makes them worth having — a day's history stays
 addressable by its own id forever.
 
-The aged-corpus benchmark gates this, and states the slope rather than claiming
+The aged-corpus benchmark gates the status events, and states the slope rather
+than claiming
 a flat one: between six and twelve simulated months the retained status events
 grow by **exactly one per additional day** — the day's preserved final event —
-against six per day unpruned. Observations are asserted to still grow at their
-full rate, so their exclusion is visible rather than assumed.
+against six per day unpruned. It does not gate the observation sweep: its corpus
+seeds no agent state, so no head exists and no observation is pruned.
 
 # Diagnostics are content-free
 
@@ -851,8 +871,8 @@ belong to, so a fix to the logging shape lands in every class at once.
 # AI consumption provenance
 
 Every agent report carrier receives AI-consumption provenance. Task agents
-publish through `WakeOutputWriter`; project and event workflows use the same
-report-carrier pattern.
+publish through `WakeOutputWriter`; project, event, goal and relationship
+workflows use the same report-carrier pattern.
 
 ![AI consumption provenance](diagrams/persistence-and-sync-4.svg)
 
@@ -904,7 +924,7 @@ close is contained on failure: bookkeeping never converts a successful wake into
 a failed one.
 
 **The pair is required to open an envelope as well as to close one.** The
-project and event workflows both open theirs through
+project, event, goal and relationship workflows open theirs through
 `prepareAgentReportAttribution` in the same file, which returns `null` — writing
 the report with no `aiAttributionV1` provenance — when there is no report or when
 `canRecordAgentConsumption` is false. Gating on `AiAttributionService` alone
