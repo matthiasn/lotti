@@ -2,9 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_close_limit.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_flight.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_ride.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_track.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
@@ -16,6 +20,9 @@ import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 /// and a deep one takes several swipes. A flick comes to rest on a memory,
 /// and [play] flies the whole year by itself. The ticker runs only while
 /// something moves.
+///
+/// With a [track] travel moves by memory instead: one step of the thumb is one
+/// memory, and [tau], [cameraZ] and [speed] follow from where it is on the way.
 class TunnelMotionController extends ChangeNotifier {
   new({required TickerProvider vsync}) {
     _ticker = vsync.createTicker(_onTick);
@@ -30,6 +37,28 @@ class TunnelMotionController extends ChangeNotifier {
   /// Depth travelled per arrow key; Page Up and Page Down go four times
   /// as far.
   static const double depthPerKey = 0.7;
+
+  /// On a [track]: how much of a drag, and how much of a wheel or a trackpad,
+  /// goes from one memory to the next.
+  static const double dragPixelsPerStep = 104;
+  static const double scrollPixelsPerStep = 208;
+
+  /// How far a drag goes beyond the newest and the oldest memory.
+  static const double _overscroll = 0.4;
+
+  /// The wheel is at rest after so many seconds without a turn. From this share
+  /// of a step on it goes on to the next memory, so that one notch is enough.
+  static const double _wheelRest = 0.17;
+  static const double _wheelStep = 0.2;
+
+  /// How quickly [pace] follows the speed, per second, and when it is over.
+  static const double _paceEase = 9;
+  static const double _restPace = 0.05;
+
+  /// On a [track], travel counts as fast from the first of these paces until it
+  /// is down to the second, in memories per second.
+  static const double _fastPace = 3;
+  static const double _slowPace = 1.5;
 
   /// A fling decays with `exp(-flingDecay * t)`, or slower when a memory it
   /// lands on is further than the top speed would carry it.
@@ -94,6 +123,44 @@ class TunnelMotionController extends ChangeNotifier {
   bool _isFast = false;
   bool _calm = false;
   double _sway = 1;
+  TunnelTrack? _track;
+  double _step = 0;
+  double _stepBefore = 0;
+  double _pace = 0;
+  double _trackSpeed = 0;
+  double _dragPixels = dragPixelsPerStep;
+
+  /// Seconds until the wheel counts as at rest; 0 when it is.
+  double _wheel = 0;
+
+  /// The memory that is flown to: how far it was when that began and how long
+  /// it takes, or how fast it slows down on the way there.
+  ({TunnelStep to, double distance, double? decay, double? seconds})? _flight;
+  double _flightTime = 0;
+
+  /// The way from memory to memory. Null where travel moves by depth.
+  TunnelTrack? get track => _track;
+
+  /// Where the traveller is on the [track].
+  double get step => _step;
+
+  /// How many memories pass in a second, evened out. 0 without a [track].
+  double get pace => _pace;
+
+  final TunnelCloseLimit _closeLimit = TunnelCloseLimit();
+
+  /// How far [it] comes up close right now, 0 to 1.
+  double closenessOf(TunnelStep it) => _closeLimit.closeness(
+    it,
+    step: _step,
+    pace: _pace,
+  );
+
+  /// How much of the [track] read so far is further back than the traveller.
+  double get stepsAhead => switch (_track) {
+    final track? => track.end - _step,
+    null => 0,
+  };
 
   /// Weeks back from now at the plane in focus.
   double get tau => _tau;
@@ -144,7 +211,11 @@ class TunnelMotionController extends ChangeNotifier {
 
   /// How fast the traveller moves, in depth per second, whatever moves them.
   /// 0 with animations disabled.
-  double get speed => _ride != null ? _rideSpeed : _velocity.abs() + _push;
+  double get speed => _ride != null
+      ? _rideSpeed
+      : _track != null
+      ? (_reduceMotion ? 0 : _trackSpeed)
+      : _velocity.abs() + _push;
 
   /// The speed the dust shows. A ride has no streaks, nor has calm travel.
   double get streakSpeed => _calm || isRiding ? 0 : speed;
@@ -160,7 +231,43 @@ class TunnelMotionController extends ChangeNotifier {
   /// on: the others are points of light meanwhile, so nothing flashes past.
   /// They ease away and back.
   TunnelFocus? get focus =>
-      _others == 1 ? null : (ids: _stops, others: _others);
+      _others == 1 || _track != null ? null : (ids: _stops, others: _others);
+
+  /// Which of [moments], newest first, a frame has to look at; see
+  /// [tunnelMomentsInSight]. On a [track] also the ones that are close by in
+  /// steps, however many weeks away.
+  (int, int) inSight(List<TunnelPlacedMoment> moments) {
+    final (from, to) = tunnelMomentsInSight(moments, _depths, cameraZ);
+    final track = _track;
+    if (track == null) return (from, to);
+    final newest = track.indexFrom(_step - tunnelFlightBehind);
+    final oldest = track.indexFrom(_step + tunnelFlightAhead) - 1;
+    if (newest > oldest) return (from, to);
+    return (
+      math.min(from, tunnelMomentsBefore(moments, track.steps[newest].tau)),
+      math.max(
+        to,
+        // Several can be of the same moment.
+        tunnelMomentsBefore(moments, track.steps[oldest].tau + 1e-6),
+      ),
+    );
+  }
+
+  /// Where [moments] are drawn right now, by id.
+  Map<String, TunnelPlacement> layoutOf(
+    List<TunnelPlacedMoment> moments,
+    TunnelProjection projection,
+  ) => switch (_track) {
+    final track? => tunnelFlightLayout(
+      moments,
+      projection,
+      _depths,
+      track: track,
+      step: _step,
+      closeness: closenessOf,
+    ),
+    null => tunnelLayout(moments, projection, _depths, focus: focus),
+  };
 
   /// Whether [play] is flying.
   bool get isRiding => _ride != null;
@@ -209,6 +316,8 @@ class TunnelMotionController extends ChangeNotifier {
         isRiding ||
         _others != 1 ||
         speed > 0 ||
+        _flight != null ||
+        _wheel != 0 ||
         !identical(_depths, _target) ||
         _sway != _swayTarget;
     _ride = null;
@@ -216,6 +325,7 @@ class TunnelMotionController extends ChangeNotifier {
     _depths = _target;
     _sway = _swayTarget;
     _others = 1;
+    if (_track case final track?) _put(track.nearest(_step));
     if (redraw) notifyListeners();
     _stopIfIdle();
   }
@@ -225,15 +335,19 @@ class TunnelMotionController extends ChangeNotifier {
   /// and an older year goes on behind them.
   /// [moments] are the memories travel can come to rest on, and [edges] where
   /// the years begin and end; see `tunnelYearEdges`.
+  /// With a [track] travel goes along it. When it changes, the traveller stays
+  /// at the same memory, and a flight under way goes on to its own.
   void setWeeks(
     List<TunnelWeek> weeks, {
     List<TunnelPlacedMoment> moments = const [],
     List<double>? edges,
+    TunnelTrack? track,
   }) {
     final first = _weeks.isEmpty || weeks.length < _weeks.length;
     _weeks = weeks;
     _edges = edges ?? [0, weeks.length.toDouble()];
     _moments = moments;
+    _rebase(track == null || track.steps.isEmpty ? null : track);
     _retarget(snap: first);
   }
 
@@ -247,8 +361,175 @@ class TunnelMotionController extends ChangeNotifier {
       _depths = _depths.toward(_target, 0);
       _start();
     }
+    _followTrack();
     notifyListeners();
   }
+
+  /// Takes [track], and the traveller to where they were on the one before.
+  void _rebase(TunnelTrack? track) {
+    final before = _track;
+    _track = track;
+    if (track == null) {
+      _flight = null;
+      _wheel = _pace = _trackSpeed = 0;
+      return;
+    }
+    final here = before?.nearest(_step);
+    final was = _step;
+    _step = switch (here == null ? null : track[here.id]) {
+      final still? => still.step + _step - here!.step,
+      null => _atWeek(track, _tau).step,
+    };
+    _stepBefore += _step - was;
+    if (before != null) _track = track.keepingLevels(before, _step);
+    if (here != null && track[here.id] == null) {
+      // Another memory shows now. It counts like one that was flown to.
+      _closeLimit.advance(_track!, step: _step, pace: _pace, seconds: 0);
+      _start();
+    }
+    final flight = _flight;
+    if (flight == null) return;
+    final to = track[flight.to.id];
+    final left = _flightLeft(flight);
+    _flight = to == null || left == 0
+        ? null
+        : (
+            to: to,
+            distance: (to.step - _step) / left,
+            decay: flight.decay,
+            seconds: flight.seconds,
+          );
+    if (_flight == null) _settle();
+  }
+
+  /// The newest memory from [tau] weeks back on, or else the oldest.
+  TunnelStep _atWeek(TunnelTrack track, double tau) =>
+      track.steps[math.min(track.indexAtWeek(tau), track.steps.length - 1)];
+
+  /// The date and the depth follow from the place on the track.
+  void _followTrack() {
+    final track = _track;
+    if (track == null || _ride != null) return;
+    final near = track.nearest(_step);
+    _tau = near.step == _step
+        ? near.tau
+        : _depths.tauOf(track.depthAt(_step, _depths));
+  }
+
+  /// Is at [at] at once.
+  void _put(TunnelStep at) {
+    _flight = null;
+    _wheel = 0;
+    if (at.step != _step) _hasTravelled = true;
+    _pace = _trackSpeed = 0;
+    _step = _stepBefore = at.step;
+    _closeLimit.advance(_track!, step: _step, pace: 0, seconds: 0);
+    _start();
+    _updateFast();
+    _followTrack();
+  }
+
+  void _jumpToStep(TunnelStep at) {
+    _halt();
+    _put(at);
+    notifyListeners();
+  }
+
+  /// Flies to [to]: slowing down by [decay], or without one in the time the way
+  /// there takes. Who is not to be flown is there at once.
+  void _flyTo(TunnelStep to, {double? decay}) {
+    final distance = to.step - _step;
+    if (_reduceMotion || _calm || distance == 0) {
+      _jumpToStep(to);
+      return;
+    }
+    _wheel = 0;
+    _flight = (
+      to: to,
+      distance: distance,
+      decay: decay,
+      seconds: decay == null ? tunnelFlightSeconds(distance) : null,
+    );
+    _flightTime = 0;
+    _hasTravelled = true;
+    _heading = distance.sign;
+    _start();
+    notifyListeners();
+  }
+
+  /// The share of the way that is left on [flight].
+  double _flightLeft(
+    ({TunnelStep to, double distance, double? decay, double? seconds}) flight,
+  ) => switch (flight) {
+    (:final decay?, to: _, distance: _, seconds: _) => math.exp(
+      -decay * _flightTime,
+    ),
+    _ => 1 - tunnelSmoothStep(_flightTime / flight.seconds!),
+  };
+
+  /// Goes [count] memories back in time, or toward now where it is negative: on
+  /// from the one that is flown to.
+  void _goBy(TunnelTrack track, int count) {
+    final at = _flight == null
+        ? track.nearestIndex(_step)
+        : track.nearestIndex(_flight!.to.step);
+    _flyTo(track.steps[(at + count).clamp(0, track.steps.length - 1)]);
+  }
+
+  /// The finger or the wheel moved [steps] along [track].
+  void _moveAlong(TunnelTrack track, double steps) {
+    final to = (_step + steps).clamp(-_overscroll, track.end + _overscroll);
+    if (to == _step) return;
+    _heading = (to - _step).sign;
+    _step = to;
+    _hasTravelled = true;
+    _followTrack();
+    _start();
+    notifyListeners();
+  }
+
+  /// The finger left at [pace] memories per second.
+  void _release(TunnelTrack track, double pace) {
+    final landing = track.landing(_step, pace);
+    if (!_calm && !_reduceMotion) {
+      _flyTo(landing.at, decay: landing.decay);
+    } else if (tunnelSettles(pace)) {
+      _jumpToStep(landing.at);
+    } else {
+      _goBy(track, pace.sign.toInt());
+    }
+  }
+
+  /// The wheel is at rest: on to the memory it was turned toward.
+  void _wheelRested(TunnelTrack track) {
+    final near = track.nearestIndex(_step);
+    final off = (_step - track.steps[near].step) * _heading;
+    final last = track.steps.length - 1;
+    final to = off > _wheelStep ? near + _heading.toInt() : near;
+    _flyTo(track.steps[to.clamp(0, last)], decay: tunnelSettleDecay);
+  }
+
+  /// A turn of the wheel by [pixels]; positive goes back in time.
+  void scrollBy(double pixels) {
+    final track = _track;
+    if (track == null) {
+      travel(pixels * depthPerScrollPixel);
+      return;
+    }
+    _halt();
+    _wheel = _wheelRest;
+    _moveAlong(track, pixels / scrollPixelsPerStep);
+  }
+
+  /// [count] presses of an arrow key; positive goes back in time.
+  void press(int count) => switch (_track) {
+    // One that is held down must not make the memories flash where each is
+    // there at once: it stays where it is.
+    final track? when (_calm || _reduceMotion) && _closeLimit.isFull =>
+      _jumpToStep(track.nearest(_step)),
+    final track? => _goBy(track, count),
+    null => travel(count * depthPerKey),
+  };
 
   /// A wheel, trackpad or key step of [depth]; positive goes back in time.
   void travel(double depth) {
@@ -259,20 +540,35 @@ class TunnelMotionController extends ChangeNotifier {
     if (wasRiding) notifyListeners();
   }
 
-  /// A step of whole [weeks], for assistive technology; positive goes back.
+  /// A step of whole [weeks], for assistive technology; positive goes back. On
+  /// a [track] it is a step to the next memory.
   void stepWeeks(int weeks) {
+    if (_track case final track?) {
+      _goBy(track, weeks.sign);
+      return;
+    }
     _halt();
     _setTau(_tau + weeks);
   }
 
-  void dragStart() => _halt();
+  void dragStart({bool isTrackpad = false}) {
+    _halt();
+    _dragPixels = isTrackpad ? scrollPixelsPerStep : dragPixelsPerStep;
+  }
 
   /// The finger moved [pixels] down the screen.
-  void dragBy(double pixels) => _move(pixels * depthPerDragPixel);
+  void dragBy(double pixels) => switch (_track) {
+    final track? => _moveAlong(track, pixels / _dragPixels),
+    null => _move(pixels * depthPerDragPixel),
+  };
 
   /// The finger left at [pixelsPerSecond]; the travel carries on, slows down
   /// and comes to rest on a memory where there is one.
   void dragEnd(double pixelsPerSecond) {
+    if (_track case final track?) {
+      _release(track, pixelsPerSecond / _dragPixels);
+      return;
+    }
     if (_reduceMotion) return;
     final speed = (pixelsPerSecond * depthPerDragPixel).clamp(
       -_maxSpeed,
@@ -296,6 +592,10 @@ class TunnelMotionController extends ChangeNotifier {
 
   /// Comes to rest on the memory next to the camera, if there is one.
   void _settle() {
+    if (_track case final track?) {
+      _flyTo(track.nearest(_step), decay: tunnelSettleDecay);
+      return;
+    }
     final z = cameraZ;
     final limit = _depths.zOf(_limit);
     final near = tunnelLanding(
@@ -368,10 +668,12 @@ class TunnelMotionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Everything stands still, such as while a memory is read.
+  /// Everything stands still, such as while a memory is read. On a [track] it
+  /// comes to rest on the memory next to it.
   void stop() {
-    if (!isRiding && speed == 0) return;
+    if (!isRiding && speed == 0 && _flight == null && _wheel == 0) return;
     _halt();
+    if (_track != null) _settle();
     notifyListeners();
   }
 
@@ -405,8 +707,14 @@ class TunnelMotionController extends ChangeNotifier {
   bool get isYearOver => _nextIn(year) == null;
 
   /// The next memory further back that [play] would stop at, in this year or in
-  /// one before it. Null past the last one.
+  /// one before it. Null past the last one. On a [track] it is the next memory.
   TunnelPlacedMoment? get nextStop {
+    if (_track case final track?) {
+      final next = track.nearestIndex(_step) + 1;
+      if (next == track.steps.length) return null;
+      final id = track.steps[next].id;
+      return _moments.firstWhere((it) => it.moment.id == id);
+    }
     for (var it = year; ; it = _yearAt(it.far)) {
       if (_nextIn(it) case final next?) return next;
       if (it.far >= _weeks.length) return null;
@@ -415,13 +723,26 @@ class TunnelMotionController extends ChangeNotifier {
 
   /// Goes to [placed] at once, or to now without one.
   void jumpTo(TunnelPlacedMoment? placed) {
+    if (_track case final track?) {
+      _jumpToStep(
+        placed == null
+            ? track.steps.first
+            : track[placed.moment.id] ?? _atWeek(track, placed.tau),
+      );
+      return;
+    }
     _halt();
     _others = 1;
     _setTau(placed == null ? 0 : _depths.tauOf(placed.depthIn(_depths)));
   }
 
-  /// Goes to [weeks] back from now at once.
+  /// Goes to [weeks] back from now at once; on a [track] to the newest memory
+  /// from there on.
   void jumpToWeek(double weeks) {
+    if (_track case final track?) {
+      _jumpToStep(_atWeek(track, weeks));
+      return;
+    }
     _halt();
     _others = 1;
     _setTau(weeks);
@@ -433,6 +754,8 @@ class TunnelMotionController extends ChangeNotifier {
     _rideSpeed = 0;
     _velocity = 0;
     _push = 0;
+    _flight = null;
+    _wheel = 0;
     _updateFast();
   }
 
@@ -450,16 +773,30 @@ class TunnelMotionController extends ChangeNotifier {
 
   void _updateFast() => _isFast = _ride != null
       ? speed > _rideSlowSpeed
+      : _track != null
+      ? _pace > (_isFast ? _slowPace : _fastPace)
       : speed > (_isFast ? _slowSpeed : _fastSpeed);
 
   /// Jumps to a place along the strip of the year the traveller is in: 1 is its
   /// last day, 0 its first. It stays in that year.
   void jumpToFraction(double fraction) {
-    _halt();
     final (:near, :far) = year;
     final from = _depths.zOf(near);
     final deep = _depths.zOf(far) - from;
     final tau = _depths.tauOf(from + (1 - fraction.clamp(0.0, 1.0)) * deep);
+    if (_track case final track?) {
+      // The memory next to that place, of the same year.
+      final ofYear = track.steps.where((it) => it.tau >= near && it.tau <= far);
+      if (ofYear.isNotEmpty) {
+        _jumpToStep(
+          ofYear.reduce(
+            (a, b) => (b.tau - tau).abs() < (a.tau - tau).abs() ? b : a,
+          ),
+        );
+      }
+      return;
+    }
+    _halt();
     _setTau(tau.clamp(near, math.max(near, far - 0.01)));
   }
 
@@ -480,7 +817,7 @@ class TunnelMotionController extends ChangeNotifier {
 
   double get _maxSpeed => _calm ? maxCalmFlingSpeed : maxFlingSpeed;
 
-  double get _othersTarget => isRiding || _isFast ? 0 : 1;
+  double get _othersTarget => _track == null && (isRiding || _isFast) ? 0 : 1;
 
   double get _swayTarget => _calm ? 0 : 1;
 
@@ -492,6 +829,8 @@ class TunnelMotionController extends ChangeNotifier {
 
   void _stopIfIdle() {
     final moving = _ride != null || _velocity != 0 || _push != 0;
+    if (_flight != null || _wheel != 0 || _pace != 0) return;
+    if (_track != null && _closeLimit.isBusy) return;
     if (moving || _sway != _swayTarget || !identical(_depths, _target)) return;
     if (_others != _othersTarget) return;
     _ticker.stop();
@@ -558,6 +897,10 @@ class TunnelMotionController extends ChangeNotifier {
       if (_tau != before) _hasTravelled = true;
       changed = true;
     }
+    if (_track case final track?) {
+      final busy = _advanceAlong(track, seconds);
+      changed = changed || busy;
+    }
     if (_push != 0) {
       _push *= math.exp(-_pushDecay * seconds);
       if (_push <= _restSpeed) _push = 0;
@@ -566,6 +909,46 @@ class TunnelMotionController extends ChangeNotifier {
     _updateFast();
     _stopIfIdle();
     if (changed) notifyListeners();
+  }
+
+  /// Moves on along [track] for a frame, and takes in how fast that was.
+  /// Returns whether anything is in motion.
+  bool _advanceAlong(TunnelTrack track, double seconds) {
+    if (_ride != null) {
+      _step = track.stepAt(cameraZ, _depths);
+    } else if (_flight case final flight?) {
+      _flightTime += seconds;
+      final left = flight.distance * _flightLeft(flight);
+      final isThere = flight.seconds == null
+          ? left.abs() < 0.004
+          : _flightTime >= flight.seconds!;
+      _step = isThere ? flight.to.step : flight.to.step - left;
+      if (isThere) _flight = null;
+    } else if (_wheel > 0) {
+      _wheel = math.max(0, _wheel - seconds);
+      if (_wheel == 0) _wheelRested(track);
+    }
+    final before = cameraZ;
+    _followTrack();
+    if (seconds <= 0) return true;
+    final speed = (_step - _stepBefore).abs() / seconds;
+    _trackSpeed = _stepBefore == _step
+        ? 0
+        : (track.depthAt(_step, _depths) - track.depthAt(_stepBefore, _depths))
+                  .abs() /
+              seconds;
+    _stepBefore = _step;
+    final wasMoving = _pace != 0;
+    _pace += (speed - _pace) * math.min(1, _paceEase * seconds);
+    if (speed == 0 && _pace < _restPace) _pace = 0;
+    final wasHolding = _closeLimit.isHolding;
+    _closeLimit.advance(
+      track,
+      step: _step,
+      pace: _pace,
+      seconds: seconds,
+    );
+    return wasMoving || wasHolding || _pace != 0 || cameraZ != before;
   }
 
   @override

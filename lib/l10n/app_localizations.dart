@@ -7482,6 +7482,18 @@ abstract class AppLocalizations {
   /// **'Drift back through your last year: projects, trips and people flow past as currents of light. Has its own place in the navigation.'**
   String get configFlagEnableTimeTunnelDescription;
 
+  /// No description provided for @configFlagEnableTimeTunnelFlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Fly from memory to memory'**
+  String get configFlagEnableTimeTunnelFlight;
+
+  /// No description provided for @configFlagEnableTimeTunnelFlightDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'In the time tunnel, one step of your thumb is one memory. A flick flies past several, and more flicks take you through all your years, back to your first entry.'**
+  String get configFlagEnableTimeTunnelFlightDescription;
+
   /// No description provided for @configFlagEnableTooltip.
   ///
   /// In en, this message translates to:

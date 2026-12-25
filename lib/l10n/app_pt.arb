@@ -2025,6 +2025,8 @@
   "configFlagEnableTaskDocumentsDescription": "As tarefas podem conter documentos Markdown; o agente da tarefa e o chat da tarefa escrevem-nos e reveem-nos quando pedes. Experimental.",
   "configFlagEnableTimeTunnel": "Túnel do tempo",
   "configFlagEnableTimeTunnelDescription": "Recua pelo teu último ano: projetos, viagens e pessoas passam como correntes de luz. Tem o seu próprio lugar na navegação.",
+  "configFlagEnableTimeTunnelFlight": "Voar de memória em memória",
+  "configFlagEnableTimeTunnelFlightDescription": "No túnel do tempo, um passo do teu polegar é uma memória. Um gesto rápido passa a voar por várias, e com mais gestos percorres todos os teus anos, até à tua primeira entrada.",
   "configFlagEnableTooltip": "Ativar dicas de ferramentas",
   "configFlagEnableTooltipDescription": "Mostre dicas úteis em todo o aplicativo para guiá-lo pelos recursos.",
   "configFlagEnableUnifiedGoals": "Ativar a página unificada de Objetivos",

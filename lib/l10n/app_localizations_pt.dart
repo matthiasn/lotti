@@ -4480,6 +4480,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Recua pelo teu último ano: projetos, viagens e pessoas passam como correntes de luz. Tem o seu próprio lugar na navegação.';
 
   @override
+  String get configFlagEnableTimeTunnelFlight => 'Voar de memória em memória';
+
+  @override
+  String get configFlagEnableTimeTunnelFlightDescription =>
+      'No túnel do tempo, um passo do teu polegar é uma memória. Um gesto rápido passa a voar por várias, e com mais gestos percorres todos os teus anos, até à tua primeira entrada.';
+
+  @override
   String get configFlagEnableTooltip => 'Ativar dicas de ferramentas';
 
   @override

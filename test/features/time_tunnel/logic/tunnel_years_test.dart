@@ -224,7 +224,8 @@ void main() {
         size: const Size(390, 844),
         cameraZ: cameraZ,
       );
-      final near = scene.momentsInSight(depths, cameraZ);
+      final (from, to) = tunnelMomentsInSight(scene.moments, depths, cameraZ);
+      final near = scene.moments.sublist(from, to);
       expect(near.length, lessThan(scene.moments.length / 2));
       expect(
         tunnelLayout(near, projection, depths),

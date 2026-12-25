@@ -4458,6 +4458,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Drijf terug door je afgelopen jaar: projecten, reizen en mensen stromen voorbij als lichtstromen. Heeft een eigen plek in de navigatie.';
 
   @override
+  String get configFlagEnableTimeTunnelFlight =>
+      'Van herinnering naar herinnering vliegen';
+
+  @override
+  String get configFlagEnableTimeTunnelFlightDescription =>
+      'In de tijdtunnel is één stap van je duim één herinnering. Een veeg vliegt langs meerdere, en met meer vegen ga je door al je jaren, terug tot je eerste notitie.';
+
+  @override
   String get configFlagEnableTooltip => 'Hulpballonnen inschakelen';
 
   @override

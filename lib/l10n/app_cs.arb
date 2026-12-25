@@ -1811,6 +1811,8 @@
   "configFlagEnableTaskDocumentsDescription": "Úkoly mohou obsahovat dokumenty v Markdownu; agent úkolu a chat úkolu je píšou a upravují, když o to požádáš. Experimentální.",
   "configFlagEnableTimeTunnel": "Tunel času",
   "configFlagEnableTimeTunnelDescription": "Vrať se zpět svým posledním rokem: projekty, cesty a lidé plynou kolem jako proudy světla. Má vlastní místo v navigaci.",
+  "configFlagEnableTimeTunnelFlight": "Létat od vzpomínky ke vzpomínce",
+  "configFlagEnableTimeTunnelFlightDescription": "V tunelu času je jeden krok palcem jedna vzpomínka. Švihnutím letíš přes několik najednou, dalšími přes všechny své roky až k prvnímu záznamu.",
   "configFlagEnableTooltip": "Povolit nápovědy",
   "configFlagEnableTooltipDescription": "Zobrazit užitečné nápovědy v celé aplikaci, které vás provedou funkcemi.",
   "configFlagEnableUnifiedGoals": "Zapnout sjednocenou stránku Cíle",

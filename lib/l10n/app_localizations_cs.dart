@@ -4493,6 +4493,14 @@ class AppLocalizationsCs extends AppLocalizations {
       'Vrať se zpět svým posledním rokem: projekty, cesty a lidé plynou kolem jako proudy světla. Má vlastní místo v navigaci.';
 
   @override
+  String get configFlagEnableTimeTunnelFlight =>
+      'Létat od vzpomínky ke vzpomínce';
+
+  @override
+  String get configFlagEnableTimeTunnelFlightDescription =>
+      'V tunelu času je jeden krok palcem jedna vzpomínka. Švihnutím letíš přes několik najednou, dalšími přes všechny své roky až k prvnímu záznamu.';
+
+  @override
   String get configFlagEnableTooltip => 'Povolit nápovědy';
 
   @override

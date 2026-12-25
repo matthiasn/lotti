@@ -5,13 +5,21 @@ description: The journal back to its first entry as a scene to travel through. W
 resource: ../../lib/features/time_tunnel
 tags: [time-tunnel, timeline, visualization, custom-painter, memory-mark]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-24T12:30:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-24T18:00:00Z }
 stale_after: 2027-04-03
 sources:
   - id: builder
     resource: ../../lib/features/time_tunnel/logic/tunnel_year_builder.dart
     title: buildTunnelYear — sources to view model
     last_modified: 2026-12-22
+  - id: track
+    resource: ../../lib/features/time_tunnel/logic/tunnel_track.dart
+    title: TunnelTrack — the way from memory to memory
+    last_modified: 2026-12-24
+  - id: close-limit
+    resource: ../../lib/features/time_tunnel/logic/tunnel_close_limit.dart
+    title: TunnelCloseLimit — at most three memories up close in any second
+    last_modified: 2026-12-24
   - id: years
     resource: ../../lib/features/time_tunnel/logic/tunnel_years.dart
     title: buildTunnelYears — one year behind the other, and where each begins
@@ -574,6 +582,64 @@ at once. With reduced motion or a screen reader the page does not fly:
 the play button is *Next memory* and goes to `nextStop` behind a dark veil, and the
 memory is announced. The stops are the ones of the ride.
 
+## From memory to memory
+
+Behind the `enable_time_tunnel_flight` flag travel moves by memory instead of depth
+([ADR 0220](../../docs/adr/0220-the-tunnel-flies-from-memory-to-memory.md)). The
+page gives `TunnelMotionController.setWeeks` a `TunnelTrack`; without one, as in
+the year in space, everything above holds.
+
+![From memory to memory](diagrams/time_tunnel-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Resting: at the newest memory
+  Resting --> Dragged: finger or trackpad
+  Resting --> Turned: wheel
+  Dragged --> Slowing: let go
+  Turned --> Slowing: no turn for a moment
+  Resting --> Flying: key
+  Slowing --> Dragged: finger
+  Slowing --> Flying: key
+  Flying --> Dragged: finger
+  Slowing --> Resting: on its memory
+  Flying --> Resting: on its memory
+```
+
+</details>
+
+- **The track is one number line of steps** (`TunnelTrack`), about one for each
+  memory. `depthAt` turns a step into a depth: a cubic curve through all memories that never turns
+  back. `tau`, `cameraZ` and `speed` follow from it, so the painter reads what it
+  always did. `TunnelMotionController.step` is the source, `tau` is derived.
+- **`tunnelFlightMoments` decides what is a stop.** Crowding is about room on one
+  canvas, so nothing is crowded here. What was said on the day of an event is, unless
+  the tunnel is narrowed: it stays a point of light that opens on a tap.
+- **`landing` chooses the memory a flick rests on**, and the decay that ends there. How
+  things are with someone now is never chosen by a long flick.
+- **Each memory has a level**, 0 to 7: the strongest of every 2, 4, 8 … steps. `tunnelUpClose`
+  compares it with the pace. Of each level there is at most one memory in a block, so at a
+  steady pace at most three come up close in a second.
+- **`TunnelCloseLimit` holds that limit while the pace changes.** It counts each memory
+  as it is drawn more than half of the way up close, also before it is in focus
+  (`tunnelCloseShare` says how far), and holds one too many back at half of the way until there
+  is room. With calm flight a key held down stays where it is meanwhile, while a flick goes on
+  and its memory waits at half. **Do not loosen this**: it is a
+  limit for people sensitive to flashing. `TunnelMotionController.closenessOf` is what is drawn.
+- **`tunnelFlightLayout` stands in for `tunnelLayout`.** `TunnelMotionController.layoutOf`
+  picks one of the two, and `inSight` what it has to look at. A memory comes
+  out of its point of light, then goes up close through the middle, or past at the side.
+  Threads to the points are not drawn, since a card is not where its thread ends.
+- **An older year moves nothing.** Steps count from now, so those already there stay, and the
+  memories in sight keep their level (`keepingLevels`). Any other change, such as a memory kept quiet, keeps the traveller at the same memory
+  (`_rebase`), and a glide under way goes on to its own.
+- **`_readAhead` keeps 48 steps ahead**, or all of it. One hard flick covers 24.
+- **The wheel has no end.** It counts as at rest after 0.17 seconds without a turn, and goes on
+  to the memory it was turned toward, so one notch is enough.
+
 # What is painted and what is a widget
 
 `TunnelLightPainter` paints space, the light at the far end, the walls, the
@@ -675,7 +741,7 @@ saved.
 
 # The memory mark
 
-![The memory mark](diagrams/time_tunnel-7.svg)
+![The memory mark](diagrams/time_tunnel-8.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -699,7 +765,7 @@ carry one, so its card offers none. Unset is stored as an absent key, and *quiet
 1.1.145. A long press on a card, or its
 semantics action, sets *quiet* straight away with an undo in the toast.
 
-![The memory mark](diagrams/time_tunnel-8.svg)
+![The memory mark](diagrams/time_tunnel-9.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -737,7 +803,7 @@ flowchart LR
 
 # The day in focus
 
-![The day in focus](diagrams/time_tunnel-9.svg)
+![The day in focus](diagrams/time_tunnel-10.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -770,7 +836,7 @@ graphics card with the companion riding along. It is a prototype with its own
 flag, `enable_year_in_space`, and its own Settings row.
 Neither needs the other, and the canvas tunnel does not know about it.
 
-![The year in space](diagrams/time_tunnel-10.svg)
+![The year in space](diagrams/time_tunnel-11.svg)
 
 <details>
 <summary>Mermaid source</summary>

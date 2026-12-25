@@ -4471,6 +4471,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Treibe durch dein letztes Jahr zurück: Projekte, Reisen und Menschen ziehen als Lichtströme vorbei. Hat einen eigenen Platz in der Navigation.';
 
   @override
+  String get configFlagEnableTimeTunnelFlight =>
+      'Von Erinnerung zu Erinnerung fliegen';
+
+  @override
+  String get configFlagEnableTimeTunnelFlightDescription =>
+      'Im Zeittunnel ist ein Schritt deines Daumens eine Erinnerung. Ein Wisch fliegt an mehreren vorbei, und mit weiteren kommst du durch alle deine Jahre, bis zu deinem ersten Eintrag.';
+
+  @override
   String get configFlagEnableTooltip => 'Tooltips aktivieren';
 
   @override

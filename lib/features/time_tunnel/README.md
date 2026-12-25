@@ -36,6 +36,10 @@ its own once **Time tunnel** is on under Settings → Sections.
 - **Says when a month is ready.** Once a month is over, one banner invites to look
   back on it, if it holds memories. It opens the tunnel on the last day of that
   month, with the month marked on the year strip, and plays nothing by itself.
+- **Flies from memory to memory**, once **Fly from memory to memory** is on in
+  the config flags. One step of the thumb is one memory, also where many are of
+  the same days, and a flick goes on through all years to the first entry. When it
+  goes fast, only the strongest come up close and the others stream past.
 - **Plays the year.** *Play my year* glides through it by itself in about three
   quarters of a minute. It stops at up to eight memories, spread over the
   year; everything else stays a point of light. It rests on the oldest and

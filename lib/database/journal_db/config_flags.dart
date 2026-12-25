@@ -265,6 +265,14 @@ Future<void> initConfigFlags(
 
   await db.insertFlagIfNotExists(
     const ConfigFlag(
+      name: enableTimeTunnelFlightFlag,
+      description: 'Fly through the time tunnel from memory to memory?',
+      status: false,
+    ),
+  );
+
+  await db.insertFlagIfNotExists(
+    const ConfigFlag(
       name: enableYearInSpaceFlag,
       description: 'Enable the year in space?',
       status: false,

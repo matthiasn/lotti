@@ -94,11 +94,15 @@ class TunnelPlacedMoment {
   Size get cardSize => _cardSize(moment);
 
   /// This memory where it has a place of its own, however full the canvas is.
-  TunnelPlacedMoment uncrowded() => TunnelPlacedMoment(
+  TunnelPlacedMoment uncrowded() => crowded(isCrowded: false);
+
+  /// This memory with or without room for a card.
+  TunnelPlacedMoment crowded({required bool isCrowded}) => TunnelPlacedMoment(
     moment: moment,
     tau: tau,
     anchor: anchor,
     color: color,
+    isCrowded: isCrowded,
     threadEnd: threadEnd,
     current: current,
   );
@@ -386,6 +390,14 @@ double tunnelTakeoverScale(TunnelProjection projection, TunnelMoment moment) {
     moment.photoPath == null ? math.min(_wordsTakeover, fits) : fits,
   );
 }
+
+/// The middle of the free part of the screen, where such a memory sits.
+Offset tunnelTakeoverCentre(TunnelProjection projection) => Offset(
+  projection.centerX,
+  (projection.size.height +
+          (tunnelTopBand - tunnelBottomBand) * math.min(1, projection.unitX)) /
+      2,
+);
 
 /// How far a memory at depth [r] has grown from a card into the whole frame,
 /// starting at [reach] ahead. It keeps its size once in focus, so it leaves
@@ -691,10 +703,7 @@ TunnelPlacement? _place(
     ),
   );
   // A memory with the whole frame sits in its middle, and passes there too.
-  final middle = Offset(
-    projection.centerX,
-    (projection.size.height + (tunnelTopBand - tunnelBottomBand) * share) / 2,
-  );
+  final middle = tunnelTakeoverCentre(projection);
   return (
     centre: Offset.lerp(Offset.lerp(at, inside, held), middle, grown)!,
     scale: scale,

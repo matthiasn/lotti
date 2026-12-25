@@ -109,13 +109,9 @@ class TunnelLightPainter extends CustomPainter {
       ..save()
       ..clipRect(Offset.zero & size)
       ..drawRect(Offset.zero & size, Paint()..color = style.space);
-    final moments = scene.momentsInSight(depths, cameraZ);
-    final layout = tunnelLayout(
-      moments,
-      projection,
-      depths,
-      focus: motion.focus,
-    );
+    final (from, to) = motion.inSight(scene.moments);
+    final moments = scene.moments.sublist(from, to);
+    final layout = motion.layoutOf(moments, projection);
     _paintGlow(canvas, size, projection, depths, tau);
     _paintWalls(canvas, projection, depths);
     _paintStrands(canvas, projection, depths);
@@ -544,7 +540,8 @@ class TunnelLightPainter extends CustomPainter {
     // In a full week the strings to the category would hide it.
     final isLoose =
         placed.isCrowded && placed.current?.kind == TunnelCurrentKind.thread;
-    if (threadEnd != null && !isLoose) {
+    // On the way from memory to memory a card is not where its thread ends.
+    if (threadEnd != null && !isLoose && motion.track == null) {
       final end = projection.project(
         threadEnd.dx,
         threadEnd.dy,

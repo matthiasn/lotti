@@ -2026,6 +2026,8 @@
   "configFlagEnableTaskDocumentsDescription": "Le attività possono contenere documenti Markdown; l'agente dell'attività e la sua chat li scrivono e li rivedono quando lo chiedi. Sperimentale.",
   "configFlagEnableTimeTunnel": "Tunnel del tempo",
   "configFlagEnableTimeTunnelDescription": "Torna indietro nel tuo ultimo anno: progetti, viaggi e persone scorrono come correnti di luce. Ha un posto tutto suo nella navigazione.",
+  "configFlagEnableTimeTunnelFlight": "Vola di ricordo in ricordo",
+  "configFlagEnableTimeTunnelFlightDescription": "Nel tunnel del tempo un passo del pollice è un ricordo. Un colpo rapido ne sorvola diversi, e con altri colpi attraversi tutti i tuoi anni, fino alla tua prima voce.",
   "configFlagEnableTooltip": "Abilitare i tooltip",
   "configFlagEnableTooltipDescription": "Mostra utili tooltips in tutta l'app per guidarti attraverso le funzionalità.",
   "configFlagEnableUnifiedGoals": "Attiva la pagina Obiettivi unificata",
