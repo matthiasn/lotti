@@ -4501,6 +4501,9 @@ class AppLocalizationsDa extends AppLocalizations {
       'Aktivér dette for automatisk at sende mislykkede vedhæftede uploads igen, når forbindelsen genoprettes.';
 
   @override
+  String get conflictAddToText => 'Føj til din tekst';
+
+  @override
   String get conflictApplyFailedTitle => 'Kunne ikke anvende opløsning';
 
   @override
@@ -4602,6 +4605,12 @@ class AppLocalizationsDa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get conflictEditedByYou => 'Redigeret af dig';
+
+  @override
+  String get conflictEditText => 'Rediger tekst';
 
   @override
   String get conflictEntryChangedTitle =>
@@ -4776,6 +4785,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get conflictPageTitle => 'Synkroniseringskonflikt';
 
   @override
+  String get conflictPartBothTexts => 'begge tekster';
+
+  @override
+  String get conflictPartEditedByYou => '1 redigeret af dig';
+
+  @override
   String conflictPartsAllFrom(int count, String device, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4860,6 +4875,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String conflictSwapSemantics(String field, String value, String device) {
     return 'Brug $field: $value, $device';
   }
+
+  @override
+  String get conflictUseBothTexts => 'Brug begge tekster';
+
+  @override
+  String get conflictUseOneText => 'Brug kun én tekst';
 
   @override
   String get conflictValueAbsent => 'Ikke sat';

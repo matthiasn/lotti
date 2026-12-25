@@ -4573,6 +4573,9 @@ class AppLocalizationsRo extends AppLocalizations {
       'Activați această opțiune pentru a retrimite automat încărcările de atașamente eșuate atunci când conexiunea este restabilită.';
 
   @override
+  String get conflictAddToText => 'Adăugați la textul dumneavoastră';
+
+  @override
   String get conflictApplyFailedTitle => 'Rezoluția nu a putut fi aplicată';
 
   @override
@@ -4677,6 +4680,12 @@ class AppLocalizationsRo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get conflictEditedByYou => 'Editat de dumneavoastră';
+
+  @override
+  String get conflictEditText => 'Editați textul';
 
   @override
   String get conflictEntryChangedTitle =>
@@ -4852,6 +4861,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictPageTitle => 'Conflict de sincronizare';
 
   @override
+  String get conflictPartBothTexts => 'ambele texte';
+
+  @override
+  String get conflictPartEditedByYou => '1 editată de dumneavoastră';
+
+  @override
   String conflictPartsAllFrom(int count, String device, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4936,6 +4951,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String conflictSwapSemantics(String field, String value, String device) {
     return 'Folosiți $field: $value, $device';
   }
+
+  @override
+  String get conflictUseBothTexts => 'Folosiți ambele texte';
+
+  @override
+  String get conflictUseOneText => 'Folosiți un singur text';
 
   @override
   String get conflictValueAbsent => 'Nedefinit';

@@ -4561,6 +4561,9 @@ class AppLocalizationsCs extends AppLocalizations {
       'Povolte toto nastavení pro automatické opětovné odeslání neúspěšného nahrávání příloh po obnovení připojení.';
 
   @override
+  String get conflictAddToText => 'Přidat k tvému textu';
+
+  @override
   String get conflictApplyFailedTitle => 'Konflikt se nepodařilo vyřešit';
 
   @override
@@ -4665,6 +4668,12 @@ class AppLocalizationsCs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get conflictEditedByYou => 'Tvoje úprava';
+
+  @override
+  String get conflictEditText => 'Upravit text';
 
   @override
   String get conflictEntryChangedTitle =>
@@ -4839,6 +4848,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictPageTitle => 'Konflikt synchronizace';
 
   @override
+  String get conflictPartBothTexts => 'oba texty';
+
+  @override
+  String get conflictPartEditedByYou => '1 upravená tebou';
+
+  @override
   String conflictPartsAllFrom(int count, String device, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4924,6 +4939,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String conflictSwapSemantics(String field, String value, String device) {
     return 'Použít $field: $value, $device';
   }
+
+  @override
+  String get conflictUseBothTexts => 'Použít oba texty';
+
+  @override
+  String get conflictUseOneText => 'Použít jen jeden text';
 
   @override
   String get conflictValueAbsent => 'Nenastaveno';

@@ -19,6 +19,7 @@ class ConflictSwapBlock extends StatelessWidget {
     required this.semanticsLabel,
     required this.onTap,
     this.note,
+    this.isAddition = false,
     super.key,
   });
 
@@ -31,6 +32,9 @@ class ConflictSwapBlock extends StatelessWidget {
 
   /// What cannot be told from [child], such as that its formatting differs.
   final String? note;
+
+  /// Whether a tap adds [child] instead of swapping it in.
+  final bool isAddition;
 
   /// What the block takes of its width beside [child].
   static double chromeWidth(BuildContext context) =>
@@ -65,7 +69,7 @@ class ConflictSwapBlock extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (onTap != null) ...[
-                    const _SwapGlyph(),
+                    _SwapGlyph(isAddition: isAddition),
                     SizedBox(width: spacing.step4),
                   ],
                   Expanded(
@@ -172,11 +176,13 @@ class ConflictSwapPill extends StatelessWidget {
 }
 
 class _SwapGlyph extends StatelessWidget {
-  const new();
+  const new({this.isAddition = false});
+
+  final bool isAddition;
 
   @override
   Widget build(BuildContext context) => Icon(
-    LottiIcons.compare,
+    isAddition ? LottiIcons.add : LottiIcons.compare,
     size: IconSizes.s,
     color: context.designTokens.colors.interactive.enabled,
   );

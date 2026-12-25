@@ -4527,6 +4527,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Schakel dit in om mislukte bijlageuploads automatisch opnieuw te verzenden wanneer de verbinding hersteld is.';
 
   @override
+  String get conflictAddToText => 'Aan jouw tekst toevoegen';
+
+  @override
   String get conflictApplyFailedTitle => 'Kon resolutie niet toepassen';
 
   @override
@@ -4628,6 +4631,12 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get conflictEditedByYou => 'Door jou bewerkt';
+
+  @override
+  String get conflictEditText => 'Tekst bewerken';
 
   @override
   String get conflictEntryChangedTitle =>
@@ -4802,6 +4811,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get conflictPageTitle => 'Conflict synchroniseren';
 
   @override
+  String get conflictPartBothTexts => 'beide teksten';
+
+  @override
+  String get conflictPartEditedByYou => '1 door jou bewerkt';
+
+  @override
   String conflictPartsAllFrom(int count, String device, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4886,6 +4901,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String conflictSwapSemantics(String field, String value, String device) {
     return 'Gebruik $field: $value, $device';
   }
+
+  @override
+  String get conflictUseBothTexts => 'Beide teksten gebruiken';
+
+  @override
+  String get conflictUseOneText => 'Eén tekst gebruiken';
 
   @override
   String get conflictValueAbsent => 'Niet ingesteld';

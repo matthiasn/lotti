@@ -415,6 +415,15 @@ bool _formattingDiffers(EntryText a, EntryText b) {
   return !const DeepCollectionEquality().equals(runsOf(a), runsOf(b));
 }
 
+/// Whether [a] and [b] read and look the same, however they are stored.
+bool sameEntryText(EntryText? a, EntryText? b) {
+  const none = EntryText(plainText: '');
+  return const DeepCollectionEquality().equals(
+    _formattedRuns(a ?? none),
+    _formattedRuns(b ?? none),
+  );
+}
+
 /// What a run inserts — text, or the JSON of an embed — with the JSON of its
 /// attributes; `null` when it has none.
 typedef _FormattedRun = (String insert, String? attributes);
@@ -422,7 +431,15 @@ typedef _FormattedRun = (String insert, String? attributes);
 /// [text] as the page draws it — its Quill document, or else its Markdown —
 /// in runs of one formatting, so that two documents which look the same are
 /// the same however their editors cut them up.
-List<_FormattedRun> _formattedRuns(EntryText text) {
+///
+/// Read once for each text: while the user writes, every key compares theirs
+/// with the versions, and a long Markdown text takes a while to read.
+List<_FormattedRun> _formattedRuns(EntryText text) =>
+    _runsOf[text] ??= _readRuns(text);
+
+final _runsOf = Expando<List<_FormattedRun>>();
+
+List<_FormattedRun> _readRuns(EntryText text) {
   final List<dynamic> ops;
   try {
     ops = jsonDecode(

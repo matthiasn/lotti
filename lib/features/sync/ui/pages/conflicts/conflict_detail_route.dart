@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
@@ -17,6 +19,7 @@ import 'package:lotti/features/sync/ui/view_models/conflict_group.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_device.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_field_value.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_swap.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_text_editing.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/merged_entry_card.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/seen_region.dart';
@@ -65,14 +68,63 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
   final _regions = SeenRegions<EntryField>();
   final _scroll = ScrollController();
 
+  /// The editor open on the text, and the version it was opened against: it
+  /// closes once the page moves on to another.
+  ({ConflictTextEditor editor, JournalEntity remote})? _editing;
+
   @override
   void dispose() {
+    _editing?.editor.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
   void _toTop() {
     if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  void _startEditing(ConflictDecision decision) {
+    final controller = ref.read(conflictPageControllerProvider(_key).notifier);
+    _editing?.editor.dispose();
+    setState(() {
+      _editing = (
+        editor: ConflictTextEditor(
+          text: decision.merged.entryText ?? const EntryText(plainText: ''),
+          onChanged: controller.edit,
+        )..focusNode.requestFocus(),
+        remote: decision.pair.remote,
+      );
+    });
+  }
+
+  void _stopEditing() {
+    final editing = _editing;
+    if (editing == null) return;
+    editing.editor.focusNode.unfocus();
+    setState(() => _editing = null);
+    // Its field is still mounted for the rest of this frame.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => editing.editor.dispose(),
+    );
+  }
+
+  ConflictTextActions _textActions(ConflictPageReady page) {
+    final controller = ref.read(conflictPageControllerProvider(_key).notifier);
+    final editing = _editing;
+    final editor =
+        editing != null && identical(editing.remote, page.decision.pair.remote)
+        ? editing.editor
+        : null;
+    editor?.isReadOnly = page.isSaving;
+    return ConflictTextActions(
+      editor: editor,
+      scrollController: _scroll,
+      onUseBoth: controller.useBothTexts,
+      onEdit: () {
+        if (!page.isSaving) _startEditing(page.decision);
+      },
+      onDone: _stopEditing,
+    );
   }
 
   void _beamTo(String path) => ref
@@ -177,6 +229,13 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
           isWide: isWide,
           regions: _regions,
           controller: ref.read(conflictPageControllerProvider(_key).notifier),
+          textActions: page.isResolved ? null : _textActions(page),
+          onStartFrom: (side) {
+            _stopEditing();
+            ref
+                .read(conflictPageControllerProvider(_key).notifier)
+                .startFrom(side);
+          },
         );
         return Scaffold(
           appBar: AppBar(
@@ -337,21 +396,14 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
         button(
           messages.conflictDeleteEverywhere,
           () => _settle(
-            () => controller.keep(
-              decision.liveSide == ConflictSide.local
-                  ? ConflictSide.remote
-                  : ConflictSide.local,
-            ),
+            controller.deleteEverywhere,
             settled: (name: name, isDeletion: true),
           ),
           variant: DesignSystemButtonVariant.dangerSecondary,
         ),
         button(
           isTask ? messages.conflictKeepTask : messages.conflictKeepEntry,
-          () => _settle(
-            () => controller.keep(decision.liveSide),
-            settled: (name: name, isDeletion: false),
-          ),
+          save,
         ),
       ],
       ConflictQuestion.none => [button(messages.conflictSettle, save)],
@@ -403,16 +455,23 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
         if (decision.countFrom(side) case final count when count > 0)
           side: count,
     };
-    return [
+    final ownText = decision.editedText != null
+        ? messages.conflictPartEditedByYou
+        : decision.usesBothTexts
+        ? messages.conflictPartBothTexts
+        : null;
+    final summary = [
       for (final MapEntry(key: side, value: count) in counts.entries)
-        (counts.length == 1
+        (counts.length == 1 && ownText == null
             ? messages.conflictPartsAllFrom
             : messages.conflictPartsFrom)(
           count,
           sources[side]!.kind.name,
           sources[side]!.name,
         ),
+      ?ownText,
     ].join(', ');
+    return toBeginningOfSentenceCase(summary, messages.localeName) ?? summary;
   }
 }
 
@@ -425,6 +484,8 @@ class _Body extends ConsumerWidget {
     required this.isWide,
     required this.regions,
     required this.controller,
+    required this.textActions,
+    required this.onStartFrom,
   });
 
   final ConflictPageReady page;
@@ -432,6 +493,8 @@ class _Body extends ConsumerWidget {
   final bool isWide;
   final SeenRegions<EntryField> regions;
   final ConflictPageController controller;
+  final ConflictTextActions? textActions;
+  final ValueChanged<ConflictSide> onStartFrom;
 
   ConflictDecision get _decision => page.decision;
 
@@ -486,6 +549,7 @@ class _Body extends ConsumerWidget {
             regions: regions,
             onPick: page.isResolved || page.isSaving ? null : controller.pick,
             onSeen: controller.see,
+            textActions: textActions,
           ),
         if (question == ConflictQuestion.type) _otherEntry(context),
         ..._details(context),
@@ -653,9 +717,7 @@ class _StartFrom extends StatelessWidget {
             size: DesignSystemChipSize.pillTouch,
             outlined: true,
             selected: body._decision.start == side,
-            onPressed: body.page.isSaving
-                ? null
-                : () => body.controller.startFrom(side),
+            onPressed: body.page.isSaving ? null : () => body.onStartFrom(side),
           ),
       ],
     );

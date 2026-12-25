@@ -175,49 +175,18 @@ class _EditorWidgetState extends ConsumerState<EditorWidget> {
                     invoke: (_) => notifier.save(),
                   ),
                 },
-                child: QuillEditor(
+                child: RichTextEditor(
                   controller: controller,
                   scrollController: _scrollController,
                   focusNode: focusNode,
-                  config: QuillEditorConfig(
-                    embedBuilders: const [
-                      DividerEmbedBuilder(),
-                      ImageEmbedBuilder(),
-                    ],
-                    unknownEmbedBuilder: const UnknownEmbedBuilder(),
-                    textSelectionThemeData: legacy.TextSelectionThemeData(
-                      cursorColor: context.colorScheme.onSurface,
-                      selectionColor: context.colorScheme.primary.withAlpha(
-                        127,
-                      ),
-                    ),
-                    // ignore: experimental_member_use
-                    spaceShortcutEvents: [
-                      formatHyphenToBulletList,
-                      formatOrderedNumberToList,
-                      formatHeaderToHeaderStyle,
-                      formatHeader2ToHeaderStyle,
-                      formatHeader3ToHeaderStyle,
-                    ],
-                    // When read-only/unfocused the editor hugs its content — no
-                    // reserved blank band beneath a short note (which left the
-                    // following value line floating over a void). The min tap
-                    // height only applies while it is being edited.
-                    minHeight: shouldShowEditorToolBar ? widget.minHeight : 0,
-                    placeholder: context.messages.editorPlaceholder,
-                    padding: contentPadding,
-                    keyboardAppearance: Theme.of(context).brightness,
-                    customStyles: customEditorStyles(
-                      themeData: Theme.of(context),
-                      tokens: context.designTokens,
-                    ),
-                    contextMenuBuilder: (context, rawEditorState) =>
-                        _buildContextMenu(
-                          context,
-                          rawEditorState,
-                          controller,
-                        ),
-                  ),
+                  // When read-only/unfocused the editor hugs its content — no
+                  // reserved blank band beneath a short note (which left the
+                  // following value line floating over a void). The min tap
+                  // height only applies while it is being edited.
+                  minHeight: shouldShowEditorToolBar ? widget.minHeight : 0,
+                  padding: contentPadding,
+                  contextMenuBuilder: (context, rawEditorState) =>
+                      _buildContextMenu(context, rawEditorState, controller),
                 ),
               ),
             ),
@@ -279,4 +248,66 @@ class _EditorWidgetState extends ConsumerState<EditorWidget> {
 
     showDictionaryResultToast(context, result, context.messages);
   }
+}
+
+/// The app's rich text editor, over a [controller] its host owns: styles,
+/// embeds, Markdown shortcuts and colours, without the frame or the toolbar.
+class RichTextEditor extends StatelessWidget {
+  const new({
+    required this.controller,
+    required this.scrollController,
+    required this.focusNode,
+    this.scrollable = true,
+    this.minHeight = 0,
+    this.padding = EdgeInsets.zero,
+    this.contextMenuBuilder,
+    super.key,
+  });
+
+  final QuillController controller;
+
+  /// The editor's own, or with [scrollable] off that of the view around it,
+  /// which it then scrolls to keep the cursor in sight.
+  final ScrollController scrollController;
+  final FocusNode focusNode;
+  final bool scrollable;
+  final double minHeight;
+  final EdgeInsets padding;
+  final QuillEditorContextMenuBuilder? contextMenuBuilder;
+
+  @override
+  Widget build(BuildContext context) => QuillEditor(
+    controller: controller,
+    scrollController: scrollController,
+    focusNode: focusNode,
+    config: QuillEditorConfig(
+      embedBuilders: const [
+        DividerEmbedBuilder(),
+        ImageEmbedBuilder(),
+      ],
+      unknownEmbedBuilder: const UnknownEmbedBuilder(),
+      textSelectionThemeData: legacy.TextSelectionThemeData(
+        cursorColor: context.colorScheme.onSurface,
+        selectionColor: context.colorScheme.primary.withAlpha(127),
+      ),
+      // ignore: experimental_member_use
+      spaceShortcutEvents: [
+        formatHyphenToBulletList,
+        formatOrderedNumberToList,
+        formatHeaderToHeaderStyle,
+        formatHeader2ToHeaderStyle,
+        formatHeader3ToHeaderStyle,
+      ],
+      scrollable: scrollable,
+      minHeight: minHeight,
+      placeholder: context.messages.editorPlaceholder,
+      padding: padding,
+      keyboardAppearance: Theme.of(context).brightness,
+      customStyles: customEditorStyles(
+        themeData: Theme.of(context),
+        tokens: context.designTokens,
+      ),
+      contextMenuBuilder: contextMenuBuilder,
+    ),
+  );
 }

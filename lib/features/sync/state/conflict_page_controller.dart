@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/database/conversions.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/sync/state/conflict_decision.dart';
@@ -85,6 +86,14 @@ class ConflictPageReady extends ConflictPageState {
   );
 }
 
+/// What the user has decided about the conflicts not settled yet, by entry and
+/// version, so that leaving a page keeps it. Lives as long as the app does.
+final conflictDraftsProvider =
+    Provider<Map<({String entryId, String versionKey}), ConflictDecision>>(
+      (ref) => {},
+      name: 'conflictDraftsProvider',
+    );
+
 /// Loads one conflict and holds what the user decides about it. An entry with
 /// several open versions shows them one after the other: once the version
 /// shown is settled, the next is decided against the row that wrote.
@@ -102,6 +111,7 @@ class ConflictPageController extends Notifier<ConflictPageState> {
 
   late JournalDb _db;
   late ConflictResolutionService _service;
+  late Map<({String entryId, String versionKey}), ConflictDecision> _drafts;
 
   /// The conflict row shown.
   Conflict? _shown;
@@ -118,6 +128,7 @@ class ConflictPageController extends Notifier<ConflictPageState> {
   @override
   ConflictPageState build() {
     _db = ref.watch(journalDbProvider);
+    _drafts = ref.watch(conflictDraftsProvider);
     _service = ConflictResolutionService(
       journalDb: _db,
       checklistRepository: () => ref.read(checklistRepositoryProvider),
@@ -162,12 +173,18 @@ class ConflictPageController extends Notifier<ConflictPageState> {
       final decision = ConflictDecision.of(
         ConflictPair(local: stored, remote: fromSerialized(row.serialized)),
       );
+      if (isResolved) _drafts.remove(_draftKey(row));
+      final draft = _drafts[_draftKey(row)];
       state = ConflictPageReady(
         // Nothing is to be decided about a resolved one: it shows the entry
         // as this device holds it.
         decision: isResolved
             ? decision.startFrom(ConflictSide.local)
-            : decision,
+            : draft == null
+            ? decision
+            : draft.pair.local.meta.vectorClock == stored.meta.vectorClock
+            ? draft
+            : draft.rebasedOn(stored),
         ownHost: ownHost,
         isResolved: isResolved,
       );
@@ -183,12 +200,24 @@ class ConflictPageController extends Notifier<ConflictPageState> {
 
   void see(Iterable<EntryField> fields) => _decide((d) => d.see(fields));
 
+  /// Keeps both texts, or only the one picked.
+  void useBothTexts({required bool useBoth}) =>
+      _decide((d) => d.useBothTexts(useBoth: useBoth));
+
+  /// Takes [text] as the user wrote it.
+  void edit(EntryText text) => _decide((d) => d.edit(text));
+
+  static ({String entryId, String versionKey}) _draftKey(Conflict row) =>
+      (entryId: row.id, versionKey: row.versionKey);
+
   void _decide(ConflictDecision Function(ConflictDecision) change) {
     final current = state;
     if (current is! ConflictPageReady || current.isResolved || _isSaving) {
       return;
     }
-    state = current.copyWith(decision: change(current.decision));
+    final decision = change(current.decision);
+    if (_shown case final row?) _drafts[_draftKey(row)] = decision;
+    state = current.copyWith(decision: decision);
   }
 
   /// Writes the entry the page shows.
@@ -197,12 +226,19 @@ class ConflictPageController extends Notifier<ConflictPageState> {
       decision.pair,
       baseSide: decision.start,
       choices: decision.picks,
+      text: decision.ownText,
     ),
   );
 
-  /// Keeps one version whole: the entry or its deletion.
-  Future<ConflictSaveOutcome> keep(ConflictSide side) =>
-      _write((decision) => _service.keepSide(decision.pair, side));
+  /// Keeps the deletion of a [ConflictQuestion.deletion].
+  Future<ConflictSaveOutcome> deleteEverywhere() => _write(
+    (decision) => _service.keepSide(
+      decision.pair,
+      decision.liveSide == ConflictSide.local
+          ? ConflictSide.remote
+          : ConflictSide.local,
+    ),
+  );
 
   Future<ConflictSaveOutcome> _write(
     Future<bool> Function(ConflictDecision) write,
@@ -217,6 +253,7 @@ class ConflictPageController extends Notifier<ConflictPageState> {
     try {
       if (await write(decision)) {
         _isSettled = true;
+        if (_shown case final row?) _drafts.remove(_draftKey(row));
         final List<Conflict> rows;
         try {
           rows = await _db.conflictsForEntry(_key.entryId);
@@ -239,6 +276,7 @@ class ConflictPageController extends Notifier<ConflictPageState> {
         return ConflictSaveOutcome.failed;
       }
       decision = decision.rebasedOn(stored);
+      if (_shown case final row?) _drafts[_draftKey(row)] = decision;
       return ConflictSaveOutcome.changed;
     } finally {
       _isSaving = false;

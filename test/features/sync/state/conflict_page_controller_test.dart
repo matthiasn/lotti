@@ -93,6 +93,8 @@ class _Bench {
 
   static const ConflictPageKey _key = (entryId: 'e1', versionKey: null);
 
+  ProviderSubscription<ConflictPageState>? _shown;
+
   ConflictPageController get page =>
       container.read(conflictPageControllerProvider(_key).notifier);
   ConflictPageState get state =>
@@ -100,8 +102,14 @@ class _Bench {
   ConflictPageReady get ready => state as ConflictPageReady;
 
   Future<void> open(List<Conflict> conflicts) async {
-    container.listen(conflictPageControllerProvider(_key), (_, _) {});
+    _shown = container.listen(conflictPageControllerProvider(_key), (_, _) {});
     rows.add(conflicts);
+    await pumpEventQueue();
+  }
+
+  /// Back to the list: nothing shows the page any more.
+  Future<void> leave() async {
+    _shown!.close();
     await pumpEventQueue();
   }
 }
@@ -120,6 +128,111 @@ void main() {
     expect(bench.ready.decision.start, _here);
     expect(bench.ready.ownHost, 'own');
     expect(bench.ready.isResolved, isFalse);
+  });
+
+  group('a text of the user', () {
+    const ours = EntryText(plainText: 'ours', markdown: 'ours\n');
+
+    test('is written as it is shown: edited, or both', () async {
+      for (final (make, text)
+          in <(void Function(ConflictPageController), String)>[
+            ((page) => page.edit(ours), 'ours'),
+            ((page) => page.useBothTexts(useBoth: true), 'mine\n\ntheirs\n'),
+          ]) {
+        final bench = _Bench(local);
+        await bench.open([conflictOf(remote)]);
+        make(bench.page);
+        final shown = bench.ready.decision.merged;
+
+        expect(await bench.page.save(), ConflictSaveOutcome.saved);
+        expect(bench.written, [shown]);
+        expect(shown.entryText?.plainText, text);
+        bench.container.dispose();
+        await getIt.reset();
+      }
+    });
+
+    test(
+      'and the picks are there again after going back to the list',
+      () async {
+        final bench = _Bench(local);
+        await bench.open([conflictOf(remote)]);
+        bench.page
+          ..pick(EntryField.category, _there)
+          ..edit(ours);
+        final left = bench.ready.decision;
+        await bench.leave();
+
+        await bench.open([conflictOf(remote)]);
+        expect(bench.ready.decision, same(left));
+
+        // Not for another version of the entry.
+        await bench.leave();
+        await bench.open([
+          conflictOf(_version('later', {'c': 1})),
+        ]);
+        expect(bench.ready.decision.editedText, isNull);
+      },
+    );
+
+    test('is shown against the entry as it is on coming back', () async {
+      final bench = _Bench(local);
+      await bench.open([conflictOf(remote)]);
+      bench.page.edit(ours);
+      await bench.leave();
+      bench.stored = _version('mine', {'a': 2}, category: 'c3', at: newer);
+
+      await bench.open([conflictOf(remote)]);
+      expect(bench.ready.decision.editedText, ours);
+      expect(bench.ready.decision.pair.local, bench.stored);
+      expect(
+        bench.ready.decision.moved!.single.field,
+        EntryField.category,
+      );
+    });
+
+    test('is forgotten once the conflict is settled, here or '
+        'elsewhere', () async {
+      final bench = _Bench(local);
+      await bench.open([conflictOf(remote)]);
+      bench.page.edit(ours);
+      final drafts = bench.container.read(conflictDraftsProvider);
+      expect(drafts, hasLength(1));
+      await bench.page.save();
+      expect(drafts, isEmpty);
+
+      bench.container.dispose();
+      await getIt.reset();
+      final other = _Bench(local);
+      await other.open([conflictOf(remote)]);
+      other.page.edit(ours);
+      other.rows.add([conflictOf(remote, status: ConflictStatus.resolved)]);
+      await pumpEventQueue();
+      expect(other.ready.isResolved, isTrue);
+      expect(other.ready.decision.merged.entryText?.plainText, 'mine');
+      expect(other.container.read(conflictDraftsProvider), isEmpty);
+    });
+
+    test('outlives the deletion of the entry, when it is kept', () async {
+      final bench = _Bench(local);
+      await bench.open([conflictOf(remote)]);
+      bench.page.edit(ours);
+      bench.onWrite = () async {
+        bench.stored = local.copyWith(
+          meta: local.meta.copyWith(
+            deletedAt: newer,
+            vectorClock: const VectorClock({'a': 2}),
+          ),
+        );
+        return false;
+      };
+      expect(await bench.page.save(), ConflictSaveOutcome.changed);
+      bench.onWrite = null;
+
+      expect(await bench.page.save(), ConflictSaveOutcome.saved);
+      expect(bench.written.last.isDeleted, isFalse);
+      expect(bench.written.last.entryText?.plainText, 'ours');
+    });
   });
 
   test('saves the picks of the page, once', () async {
@@ -322,14 +435,26 @@ void main() {
     final deleted = local.copyWith(
       meta: local.meta.copyWith(deletedAt: newer),
     );
-    for (final (side, isDeleted) in [(_here, true), (_there, false)]) {
-      final bench = _Bench(deleted);
-      await bench.open([conflictOf(remote)]);
+    for (final (stored, incoming) in [
+      (deleted, remote),
+      (remote, deleted),
+    ]) {
+      for (final isDeleted in [true, false]) {
+        final bench = _Bench(stored);
+        await bench.open([conflictOf(incoming)]);
 
-      expect(await bench.page.keep(side), ConflictSaveOutcome.saved);
-      expect(bench.written.single.isDeleted, isDeleted);
-      bench.container.dispose();
-      await getIt.reset();
+        expect(
+          await (isDeleted ? bench.page.deleteEverywhere() : bench.page.save()),
+          ConflictSaveOutcome.saved,
+        );
+        expect(bench.written.single.isDeleted, isDeleted);
+        expect(
+          bench.written.single.entryText?.plainText,
+          isDeleted ? 'mine' : 'theirs',
+        );
+        bench.container.dispose();
+        await getIt.reset();
+      }
     }
   });
 

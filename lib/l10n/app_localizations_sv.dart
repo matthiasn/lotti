@@ -4507,6 +4507,9 @@ class AppLocalizationsSv extends AppLocalizations {
       'Aktivera detta för att automatiskt skicka om misslyckade bilagor när anslutningen återställs.';
 
   @override
+  String get conflictAddToText => 'Lägg till i din text';
+
+  @override
   String get conflictApplyFailedTitle => 'Kunde inte applicera upplösning';
 
   @override
@@ -4608,6 +4611,12 @@ class AppLocalizationsSv extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get conflictEditedByYou => 'Redigerad av dig';
+
+  @override
+  String get conflictEditText => 'Redigera text';
 
   @override
   String get conflictEntryChangedTitle =>
@@ -4781,6 +4790,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get conflictPageTitle => 'Synkroniseringskonflikt';
 
   @override
+  String get conflictPartBothTexts => 'båda texterna';
+
+  @override
+  String get conflictPartEditedByYou => '1 redigerad av dig';
+
+  @override
   String conflictPartsAllFrom(int count, String device, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4865,6 +4880,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String conflictSwapSemantics(String field, String value, String device) {
     return 'Använd $field: $value, $device';
   }
+
+  @override
+  String get conflictUseBothTexts => 'Använd båda texterna';
+
+  @override
+  String get conflictUseOneText => 'Använd bara en text';
 
   @override
   String get conflictValueAbsent => 'Inte inställt';

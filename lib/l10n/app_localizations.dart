@@ -7596,6 +7596,12 @@ abstract class AppLocalizations {
   /// **'Enable this to automatically resend failed attachment uploads when the connection is restored.'**
   String get configFlagResendAttachmentsDescription;
 
+  /// On the other device's text in a sync conflict, while the user edits theirs: a tap adds it at the end. The device's name follows after a comma
+  ///
+  /// In en, this message translates to:
+  /// **'Add to your text'**
+  String get conflictAddToText;
+
   /// No description provided for @conflictApplyFailedTitle.
   ///
   /// In en, this message translates to:
@@ -7709,6 +7715,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 more difference to look at} other{{count} more differences to look at}}'**
   String conflictDifferencesUnseen(int count);
+
+  /// Below a text the user wrote themselves while deciding a sync conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Edited by you'**
+  String get conflictEditedByYou;
+
+  /// Button below the text of an entry in a sync conflict: opens it for editing in place
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text'**
+  String get conflictEditText;
 
   /// Toast when a conflict resolution was not applied because the entry changed on this device while the conflict page was open; the page then shows the difference again.
   ///
@@ -7973,6 +7991,18 @@ abstract class AppLocalizations {
   /// **'Sync conflict'**
   String get conflictPageTitle;
 
+  /// Above the save button of the sync conflict page, after how many parts come from which device: the texts of both are kept. Starts with a capital by itself when nothing precedes it
+  ///
+  /// In en, this message translates to:
+  /// **'both texts'**
+  String get conflictPartBothTexts;
+
+  /// Above the save button of the sync conflict page, after how many parts come from which device: one part, the text, was edited by the user
+  ///
+  /// In en, this message translates to:
+  /// **'1 edited by you'**
+  String get conflictPartEditedByYou;
+
   /// Above the save button of the sync conflict page, when every part that differs comes from one device. name is the name of a device that is not this one
   ///
   /// In en, this message translates to:
@@ -8062,6 +8092,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use {field} {value} from {device}'**
   String conflictSwapSemantics(String field, String value, String device);
+
+  /// Button below the text of an entry in a sync conflict: keeps the texts of both devices, one after the other
+  ///
+  /// In en, this message translates to:
+  /// **'Use both texts'**
+  String get conflictUseBothTexts;
+
+  /// Button that takes back 'Use both texts' in a sync conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Use one text'**
+  String get conflictUseOneText;
 
   /// No description provided for @conflictValueAbsent.
   ///

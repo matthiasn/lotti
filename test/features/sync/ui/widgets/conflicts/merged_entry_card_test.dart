@@ -14,6 +14,7 @@ import 'package:lotti/features/sync/state/conflict_resolution_service.dart';
 import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_device.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_swap.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_text_editing.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/merged_entry_card.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/seen_region.dart';
@@ -71,6 +72,8 @@ void main() {
     bool isWide = false,
     double textScale = 1,
     Locale locale = const Locale('en'),
+    ConflictDecision Function(ConflictDecision)? decide,
+    ConflictTextActions? textActions,
   }) async {
     final cache = MockEntitiesCacheService();
     when(() => cache.getCategoryById(any())).thenReturn(null);
@@ -87,9 +90,12 @@ void main() {
                 context: context,
                 locale: locale,
                 child: MergedEntryCard(
-                  decision: ConflictDecision.of(
-                    ConflictPair(local: local, remote: remote),
-                  ).startFrom(ConflictSide.local),
+                  decision: (decide ?? (d) => d)(
+                    ConflictDecision.of(
+                      ConflictPair(local: local, remote: remote),
+                    ).startFrom(ConflictSide.local),
+                  ),
+                  textActions: textActions,
                   sources: _sources,
                   isWide: isWide,
                   regions: SeenRegions(),
@@ -118,7 +124,27 @@ void main() {
         ],
       ),
     );
-    await tester.pumpAndSettle();
+    if (textActions?.editor == null) {
+      await tester.pumpAndSettle();
+    } else {
+      // The caret blinks for ever.
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  ConflictTextActions actions({
+    ConflictTextEditor? editor,
+    void Function({required bool useBoth})? onUseBoth,
+  }) {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    return ConflictTextActions(
+      editor: editor,
+      scrollController: scroll,
+      onUseBoth: onUseBoth ?? ({required useBoth}) {},
+      onEdit: () {},
+      onDone: () {},
+    );
   }
 
   JournalEntity remote(JournalEntity entity) => entity.copyWith(
@@ -297,6 +323,123 @@ void main() {
 
     await pump(tester, entryOf(text: 'Seal it'), remote(entryOf(text: '')));
     expect(find.text('Without this text', findRichText: true), findsOneWidget);
+  });
+
+  group('the text of the user', () {
+    final mine = entryOf(text: 'Hatch one');
+    final theirs = remote(entryOf(text: 'Hatch two'));
+    ConflictDecision edited(ConflictDecision d) =>
+        d.edit(const EntryText(plainText: 'Hatch three'));
+
+    for (final isWide in [false, true]) {
+      testWidgets('is marked as edited, and either version can replace it, '
+          '${isWide ? 'beside' : 'below'} it', (tester) async {
+        await pump(
+          tester,
+          mine,
+          theirs,
+          isWide: isWide,
+          decide: edited,
+          textActions: actions(),
+        );
+
+        expect(find.text('Edited by you'), findsOneWidget);
+        expect(find.text('Use both texts'), findsNothing);
+        final blocks = find.byType(ConflictSwapBlock);
+        expect(blocks, findsNWidgets(2));
+        final text = tester.getRect(find.text('Edited by you'));
+        final block = tester.getRect(blocks.first);
+        final button = tester.getRect(find.text('Edit text'));
+        // The label lines up with the text above it.
+        expect(button.left, moreOrLessEquals(text.left, epsilon: 1));
+        if (isWide) {
+          expect(block.left, greaterThan(text.right));
+        } else {
+          expect(block.top, greaterThan(text.bottom));
+          expect(button.top, greaterThan(tester.getRect(blocks.last).bottom));
+        }
+
+        await tester.tap(blocks.first);
+        await tester.tap(blocks.last);
+        expect(picks, [
+          (EntryField.body, ConflictSide.local),
+          (EntryField.body, ConflictSide.remote),
+        ]);
+      });
+    }
+
+    testWidgets('stands against one version once both say the same', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        mine,
+        remote(entryOf(text: 'Hatch one', starred: true)),
+        decide: edited,
+        textActions: actions(),
+      );
+      final block = find.byType(ConflictSwapBlock);
+      expect(block, findsOneWidget);
+      await tester.tap(block);
+      expect(picks.single.$1, EntryField.body);
+    });
+
+    testWidgets('while written has a version without text nowhere to add', (
+      tester,
+    ) async {
+      for (final text in [null, const EntryText(plainText: '\n')]) {
+        final editor = ConflictTextEditor(
+          text: mine.entryText!,
+          onChanged: (_) {},
+        );
+        await pump(
+          tester,
+          mine,
+          remote(entryOf()).copyWith(entryText: text),
+          textActions: actions(editor: editor),
+        );
+        expect(find.byType(ConflictTextField), findsOneWidget);
+        expect(find.byType(ConflictSwapBlock), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+        editor.dispose();
+      }
+    });
+
+    testWidgets('while written is named to a screen reader, as is adding the '
+        'other version', (tester) async {
+      final editor = ConflictTextEditor(
+        text: mine.entryText!,
+        onChanged: (_) {},
+      );
+      addTearDown(editor.dispose);
+      await pump(tester, mine, theirs, textActions: actions(editor: editor));
+
+      expect(
+        tester.widget<ConflictTextField>(find.byType(ConflictTextField)).label,
+        'Text',
+      );
+      expect(
+        find.bySemanticsLabel('Add to your text, The Mac: Hatch two'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('cannot be both where a version has none', (tester) async {
+      await pump(
+        tester,
+        mine,
+        remote(entryOf(text: '')),
+        textActions: actions(),
+      );
+      expect(find.text('Use both texts'), findsNothing);
+      expect(find.text('Edit text'), findsOneWidget);
+    });
+
+    testWidgets('has no buttons on a page for reading only', (tester) async {
+      await pump(tester, mine, theirs);
+      expect(find.text('Edit text'), findsNothing);
+      expect(find.byType(ConflictSwapBlock), findsOneWidget);
+    });
   });
 
   testWidgets('an entry with neither name nor text goes by what it is', (
