@@ -159,7 +159,7 @@ bool endsInProse(String text) {
 }
 
 /// Read more, or Show less once the report is open, set as the next words of
-/// the summary.
+/// the summary, in the theme's primary colour so it stands out from them.
 class _ReadMoreLink extends StatelessWidget {
   const new({required this.expanded, required this.onPressed, super.key});
 
@@ -169,7 +169,7 @@ class _ReadMoreLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final ai = tokens.colors.aiCard;
+    final interactive = tokens.colors.interactive;
     final label = expanded
         ? context.messages.aiCardShowLess
         : context.messages.aiCardReadMore;
@@ -188,7 +188,7 @@ class _ReadMoreLink extends StatelessWidget {
         builder: (context, highlighted) => Text(
           label,
           style: tokens.typography.styles.body.bodySmall.copyWith(
-            color: highlighted ? ai.titleText : ai.metaText,
+            color: highlighted ? interactive.hover : interactive.enabled,
             fontWeight: tokens.typography.weight.semiBold,
           ),
         ),

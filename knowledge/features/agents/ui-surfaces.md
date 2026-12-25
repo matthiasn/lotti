@@ -195,7 +195,8 @@ Contents:
 - **The summary** (`AgentReportEntity.tldr`, falling back to the report's full
   content when there is no separate TLDR — `resolveReportTldr`) through
   `TldrBody`, with *Read more* set inline as its last words, or on a line of
-  its own after a list or a code block. The full report opens as a band below
+  its own after a list or a code block, in the theme's primary colour
+  (`interactive.enabled`) so it reads as a link. The full report opens as a band below
   the suggestions (`AgentReportDetail`), and *Show less* takes the link's
   place. A report the
   agent wrote as sections (ADR 0166) expands into `AgentReportSectionsView`:

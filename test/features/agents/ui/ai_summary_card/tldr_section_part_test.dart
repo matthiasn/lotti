@@ -6,10 +6,13 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_report_section.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/agent_report_sections_view.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
+import 'package:lotti/features/design_system/theme/design_system_theme.dart';
+import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/tts/ui/widgets/tts_transport.dart';
 import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../test_utils/wcag_contrast.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../tts/test_utils.dart';
 import '../../test_data/constants.dart';
@@ -101,6 +104,7 @@ void main() {
       bool expanded = false,
       bool hasMore = true,
       double textScale = 1,
+      ThemeData? theme,
     }) async {
       var toggles = 0;
       await tester.pumpWidget(
@@ -118,6 +122,7 @@ void main() {
             size: const Size(600, 800),
             textScaler: TextScaler.linear(textScale),
           ),
+          theme: theme,
         ),
       );
       return () => toggles;
@@ -183,6 +188,34 @@ void main() {
       }
       semantics.dispose();
     });
+
+    for (final (name, theme) in [
+      ('dark', DesignSystemTheme.dark()),
+      ('light', DesignSystemTheme.light()),
+    ]) {
+      testWidgets('$name: the link wears the primary colour, legible on the '
+          'card', (tester) async {
+        for (final (expanded, label) in [
+          (false, 'Read more'),
+          (true, 'Show less'),
+        ]) {
+          await pump(
+            tester,
+            'The feeder is fixed.',
+            expanded: expanded,
+            theme: theme,
+          );
+          final context = tester.element(find.byType(TldrBody));
+          final ink = tester.widget<Text>(find.text(label)).style!.color!;
+          expect(ink, Theme.of(context).colorScheme.primary);
+          expect(ink, isNot(agentReportBodyStyle(context).color));
+          expect(
+            contrastRatio(ink, dsCardSurface(context)),
+            greaterThan(4.5),
+          );
+        }
+      });
+    }
 
     testWidgets('with nothing more to read there is no link', (tester) async {
       await pump(tester, 'The feeder is fixed.', hasMore: false);
