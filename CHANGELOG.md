@@ -4,6 +4,94 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.151]
+
+### Added
+
+- **The Day page shows your events, and which of them are completed.** The
+  Agenda lists the day's events with their time and status. Today it also
+  lists those of the last two days that you have not completed yet, unless
+  they were called off. A tap opens the event.
+- **The time tunnel comes to rest on one large memory.** With *Fly from
+  memory to memory* turned on, it shows the photo, the date and your own
+  words, with what came just before and after and the hours of that week
+  around it. A rail has a dot for every memory of the year, and one button
+  leads to any year, person, project or category.
+- **Your phone gives a light tick for each memory you pass.** Turn it off
+  under *View options* in the time tunnel, next to calm flight and quiet
+  memories.
+- **A biographer for your months.** On the page of a month, tap *Talk about
+  it*. It asks about what stood out, you answer by voice or in writing, and
+  it puts what you said into a few sentences. Tell it what to change or edit
+  the text yourself. It counts once you confirm it, and earlier versions are
+  kept.
+- **The time tunnel shows where each memory was.** With *Fly from memory to
+  memory* on, a map lies beside the flight. A dot shows you on the way from
+  one place to the next, while the map zooms out and in again. It uses
+  OpenStreetMap like the other maps in the app, so their server can tell
+  roughly which areas you fly over, but nothing about your entries. A memory
+  without a known location gets no dot.
+- **Look back on any month.** The time tunnel has a page for every month,
+  back to your first entry. It starts with that month's events and your
+  strongest photo. Then come the trip or project that ended, your own words
+  and where your time went. Tap anything to open the original.
+- **Add notes to a month.** Type or say how it was, whenever you look back. A
+  note stays just as you wrote or said it.
+- **All months of a year at a glance**, as covers with their photo, and a way
+  to travel through a single month.
+
+### Changed
+
+- **Closing its report completes an event.** You no longer set "Completed" by
+  hand: it comes with confirming and closing the event's report, which is now
+  offered as soon as the event has started, unless it was cancelled, missed
+  or postponed. Events that you completed before stay completed.
+- **An event's report is as short as what you say.** The event asks how it
+  was. Say it in one sentence or in ten, and the report is made of that,
+  without a list of everything that you recorded or that can be seen on your
+  photos. A memo or note from before can be used, too.
+- **A sync conflict is decided on the entry itself.** The page used to list
+  the fields that differ in a table, and what a choice would write was never
+  shown. It now shows the entry as it will be saved, starting from the newest
+  version, and beside every part that differs what the other device says: one
+  tap swaps it in. *Start from* puts everything on one device's version. The
+  save button comes once every difference has been on screen. After saving,
+  the next conflict opens by itself.
+- **A deletion against an edit shows the entry you would keep**, with who
+  edited and who deleted it, and when.
+- **The link to the rest of an agent's summary is easier to spot.** At the
+  end of the summary it was set in a muted grey that was easy to miss, most
+  of all on a first task. It now wears the app's primary colour, in light and
+  dark, and says just "more", or "less" once the rest is open.
+- **The list of sync conflicts tells you what it is about.** Each entry is
+  now one row, however many of your devices changed it. The row shows its
+  name and what each device says, for example "In progress" on this phone and
+  "Blocked" on your Mac, and names whatever else differs. Until now, every
+  row looked the same: a type, a time and an ID.
+- **A private entry stays private in the list of sync conflicts.** While
+  private entries are hidden, it only shows that there is a conflict, and on
+  which devices.
+- **"Your November is ready" opens the page of that month.**
+
+### Fixed
+
+- **A report can be made shorter by asking for it.** Say on the report's page
+  what should change: shorter, something left out, or something added. Until
+  now it could only get longer.
+- **Resolving a sync conflict no longer drops the other device's labels.**
+  Labels were not among the differences, and the ones on this device were
+  kept whichever version you chose. They are now a part you can take from
+  either.
+- **A text that differs only in its formatting is shown as a difference.**
+  Bold words or a list on one device were lost without a word when the other
+  version was kept.
+- **Sync conflicts show a category by its name.** Until now, the page of a
+  conflict showed the internal ID of the category.
+- **Conflicting names of people, goals and documents are shown.** When two
+  devices renamed the same one differently, the page of the conflict said
+  that nothing differs. It now shows both names, and "Combine" can take
+  either.
+
 ## [1.1.150]
 
 ### Added
