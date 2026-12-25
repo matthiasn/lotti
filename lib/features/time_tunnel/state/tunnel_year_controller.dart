@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/tunnel_view.dart';
+import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
@@ -175,7 +176,9 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     final (:first, years: lifeYears) = await life;
     _years = [year];
     _stored = year.marks;
-    _lifeWeeks = tunnelLifeWeeks(first, year.now);
+    // What was said first can be about a day before.
+    final from = first == null ? null : goalCheckInDayChoices(first).last;
+    _lifeWeeks = tunnelLifeWeeks(from, year.now);
     _lifeYears = lifeYears;
     _firstEntry = first;
     _endsAt = null;

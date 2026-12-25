@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
 import 'package:flutter/semantics.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
@@ -419,7 +420,8 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
             layout.before.first.expandToInclude(layout.before.last),
             1,
             TunnelBeginsCard(
-              day: firstEntry,
+              // What was said first can be about a day before.
+              day: [firstEntry, placed.moment.at].min,
               onHome: () => motion.flyTo(steps.first.id),
             ),
           )

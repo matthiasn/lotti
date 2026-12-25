@@ -11,6 +11,7 @@ import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -992,6 +993,23 @@ void main() {
     TunnelYear shown() => container.read(tunnelYearControllerProvider).value!;
     TunnelYearController controller() =>
         container.read(tunnelYearControllerProvider.notifier);
+
+    test('reach a first check-in that is filed under an earlier day', () async {
+      // Said in the last 52 weeks, about a day before them.
+      final said = penguinTunnelNow.subtract(const Duration(days: 363));
+      final about = goalCheckInDayChoices(said).last;
+      when(
+        () => repository.life(any()),
+      ).thenAnswer((_) async => (first: said, years: const [2026, 2025]));
+      final year = await load();
+      expect(
+        year.lifeWeeks * 7,
+        greaterThan(penguinTunnelNow.difference(about).inDays),
+      );
+      expect(year.hasOlder, isTrue);
+      // It is still the day it was said.
+      expect(year.firstEntry, said);
+    });
 
     test('count among what one can go to', () async {
       when(

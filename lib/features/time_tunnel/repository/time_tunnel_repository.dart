@@ -14,7 +14,6 @@ import 'package:lotti/database/database.dart';
 import 'package:lotti/features/daily_os_next/logic/day_tracked_work.dart';
 import 'package:lotti/features/daily_os_next/logic/recorded_time.dart';
 import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
-import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/insights/logic/time_bucketing.dart';
 import 'package:lotti/features/insights/model/insights_models.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_threads.dart';
@@ -73,18 +72,11 @@ class TimeTunnelRepository {
   final PersistenceLogic _persistence;
   final bool Function() _showPrivate;
 
-  /// How far back the tunnel opened on [today] goes: to the earliest day that the
-  /// first entry can be about.
-  Future<TunnelLife> life(DateTime today) async {
-    final (:first, :years) = await _db.getEntryYears(
-      before: _tomorrow(today),
-      showPrivate: _showPrivate(),
-    );
-    return (
-      first: first == null ? null : goalCheckInDayChoices(first).last,
-      years: years,
-    );
-  }
+  /// How far back the entries go for a tunnel opened on [today].
+  Future<TunnelLife> life(DateTime today) => _db.getEntryYears(
+    before: _tomorrow(today),
+    showPrivate: _showPrivate(),
+  );
 
   /// Everything the tunnel draws for the 52 weeks ending with [today], or for as
   /// many that end [yearsBack] times 52 weeks before, but for the goal that

@@ -266,6 +266,13 @@ void main() {
     await bench.toTheBeginning(tester);
     expect(bench.focus(tester), 'Garden dome, opening day');
     expect(find.text('First entry, March 2, 2024'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    // What was said first can be about a day before.
+    final about = FlightBench(first: DateTime(2024, 4, 23));
+    await about.pump(tester);
+    await about.toTheBeginning(tester);
+    expect(find.text('First entry, April 21, 2024'), findsOneWidget);
   });
 
   testWidgets('a photo that flies is no higher than its card on a low and wide '
