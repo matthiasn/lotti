@@ -236,11 +236,10 @@ void main() {
     },
   );
 
-  // ADR 0083: a conflict resolution that keeps an edit over a deletion made
-  // here writes over the soft-deleted row, and must keep the entry's labels.
-  test(
-    'updateJournalEntity keeps the labels of a deleted stored row',
-    () async {
+  // The user chose among the labels of two versions (ADR 0224); any other
+  // write keeps the ones the stored row has, also of a row deleted here.
+  for (final keepStoredLabels in [true, false]) {
+    test('updateJournalEntity, keepStoredLabels: $keepStoredLabels', () async {
       final deleted = testTextEntry.copyWith(
         meta: testTextEntry.meta.copyWith(
           labelIds: const ['label-a'],
@@ -266,9 +265,13 @@ void main() {
       when(() => mocks.journalDb.addLabeled(any())).thenAnswer((_) async => 1);
 
       final edited = testTextEntry.copyWith(
-        meta: testTextEntry.meta.copyWith(labelIds: null),
+        meta: testTextEntry.meta.copyWith(labelIds: ['label-b']),
       );
-      await updates.updateJournalEntity(edited, edited.meta);
+      await updates.updateJournalEntity(
+        edited,
+        edited.meta,
+        keepStoredLabels: keepStoredLabels,
+      );
 
       final written =
           verify(
@@ -278,9 +281,11 @@ void main() {
                 ),
               ).captured.single
               as JournalEntity;
-      expect(written.meta.labelIds, ['label-a']);
-    },
-  );
+      expect(written.meta.labelIds, [
+        if (keepStoredLabels) 'label-a' else 'label-b',
+      ]);
+    });
+  }
 
   test(
     'addGeolocation persists through the facade updateEntity callback',

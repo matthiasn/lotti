@@ -33,6 +33,7 @@ void main() {
               captureAny(),
               any(),
               precondition: any(named: 'precondition'),
+              keepStoredLabels: false,
             ),
           ).captured.single
           as JournalEntity;
@@ -44,6 +45,7 @@ void main() {
               any(),
               any(),
               precondition: captureAny(named: 'precondition'),
+              keepStoredLabels: false,
             ),
           ).captured.single
           as Future<bool> Function();
@@ -64,6 +66,7 @@ void main() {
         any(),
         any(),
         precondition: any(named: 'precondition'),
+        keepStoredLabels: false,
       ),
     ).thenAnswer((_) async => true);
   });
@@ -178,6 +181,7 @@ void main() {
           any(),
           any(),
           precondition: any(named: 'precondition'),
+          keepStoredLabels: false,
         ),
       ).thenAnswer((_) async => false);
 

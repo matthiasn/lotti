@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/settings_db.dart';
+import 'package:lotti/features/sync/state/conflict_page_controller.dart';
 import 'package:lotti/features/sync/ui/pages/conflicts/conflicts_page.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_list_item.dart';
 import 'package:lotti/features/user_activity/state/user_activity_service.dart';
@@ -294,6 +296,14 @@ void main() {
         await _pumpConflictsPage(tester);
         await tester.pumpAndSettle();
 
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(ConflictsPage)),
+        );
+        container.read(lastSettledConflictProvider.notifier).settle((
+          name: 'Settled before',
+          isDeletion: false,
+        ));
+
         final listItemFinder = find.text(_entryName);
         expect(listItemFinder, findsOneWidget);
         await tester.ensureVisible(listItemFinder);
@@ -304,8 +314,33 @@ void main() {
           capturedPath,
           '/settings/advanced/conflicts/${unresolvedConflict.id}',
         );
+        // Opened by hand, the page does not speak of the one before.
+        expect(container.read(lastSettledConflictProvider), isNull);
       },
     );
+
+    testWidgets('the list emptied by settling the last one says so', (
+      tester,
+    ) async {
+      for (final status in [
+        ConflictStatus.unresolved,
+        ConflictStatus.resolved,
+      ]) {
+        when(
+          () => mockDb.watchConflicts(status),
+        ).thenAnswer((_) => Stream.value(const []));
+      }
+      await _pumpConflictsPage(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('No conflicts left'), findsNothing);
+
+      ProviderScope.containerOf(tester.element(find.byType(ConflictsPage)))
+          .read(lastSettledConflictProvider.notifier)
+          .settle((name: 'Ship', isDeletion: false));
+      await tester.pumpAndSettle();
+      expect(find.text('No conflicts left'), findsOneWidget);
+      expect(find.textContaining('with the next sync'), findsOneWidget);
+    });
   });
 
   group('entries, not versions', () {

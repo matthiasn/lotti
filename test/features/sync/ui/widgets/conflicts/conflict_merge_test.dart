@@ -318,6 +318,32 @@ void main() {
       expect(bodyOf(result), 'local body');
     });
 
+    test('takes the labels of either side, also none', () {
+      final local = entryOf(labelIds: ['a'], vectorClock: localClock);
+      for (final labels in [
+        ['b', 'c'],
+        null,
+      ]) {
+        final remote = entryOf(labelIds: labels, vectorClock: remoteClock);
+        for (final (side, expected) in [
+          (ConflictSide.local, ['a']),
+          (ConflictSide.remote, labels),
+        ]) {
+          for (final base in ConflictSide.values) {
+            expect(
+              buildMergedEntity(
+                local: local,
+                remote: remote,
+                baseSide: base,
+                choices: {EntryField.labels: side},
+              ).meta.labelIds,
+              expected,
+            );
+          }
+        }
+      }
+    });
+
     test('combines fields from both sides onto the base', () {
       final result = buildMergedEntity(
         local: entryOf(text: 'local body', categoryId: 'cat-l', starred: false),

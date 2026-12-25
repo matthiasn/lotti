@@ -27,52 +27,51 @@ měnil jinde, Lotti ji ponechá také, místo aby nahradila tu první. Záznam
 zůstane v seznamu jedním řádkem, s jednou řádkou pro každé zařízení. Řeš jednu
 verzi po druhé; každé vyřešení se stane verzí, se kterou se porovná ta další.
 
-## Porovnej obě verze
+## Rozhodni se přímo na záznamu
 
-Otevři konflikt a zobraz každé rozdílné pole. Textové změny obsahují zvýraznění
-po slovech; nezměněná pole jsou shrnuta, takže stránka neskrývá, v čem záznamy
-stále souhlasí.
+Otevři konflikt a uvidíš záznam tak, jak bude uložen. Začíná nejnovější verzí.
+U každé části, která se liší, stojí vedle hodnota z druhého zařízení, na
+telefonu pod ní, a v textu vynikají slova, která se liší.
 
 <ManualScreenshot
   caseId="sync/conflict-detail"
-  alt="Podrobnosti konfliktu Lotti porovnávající místní a synchronizovaný název a popis úkolu Project Waddle po polích"
-  caption="Toto zařízení zachovalo posledního tučňáka a nákladový prostor; synchronizovaná verze odbavila všech 37 tučňáků a naplánovala vydání sardinek. Obě skutečnosti jsou důležité."
+  alt="Stránka konfliktu synchronizace v Lotti s úkolem Project Waddle tak, jak bude uložen, a u každé části s názvem, stavem, prioritou a popisem z druhého zařízení"
+  caption="Záznam začíná nejnovější verzí. U každé části, která se liší, stojí, co říká druhé zařízení."
 />
 
-Tři cesty řešení jsou:
+- Klepnutím na druhou hodnotu ji převezmeš. Obě si vymění místo, takže dalším
+  klepnutím ji vrátíš.
+- **Vyjít z** nastaví všechny části na verzi jednoho zařízení. Hodí se, když
+  je ta druhá prostě zastaralá.
+- Podrobnosti, které stránka neukazuje jednotlivě, se řídí verzí, ze které
+  vycházíš. Pokud se liší, řekne to řádek pod záznamem.
 
-- **Použít toto zařízení** zachová úplnou místní verzi.
-- **Použít ze synchronizace** zachová úplnou příchozí verzi.
-- **Sloučit…** umožní vybrat výchozí stranu a potom vítěze každého samostatně
-  slučitelného pole.
+## Ulož, až uvidíš každý rozdíl
 
-Zachování jedné úplné strany je vhodné, když je druhá jednoduše zastaralá.
-**Sloučit…** je bezpečnější, když samostatná pole obsahují platnou práci z obou
-zařízení; Lotti ho označí jako doporučené, pokud se liší více slučitelných polí.
-
-## Spoj pole bez přepisování
-
-Zvol **Sloučit…**, v **Vyjít z** vyber výchozí verzi a pak jednotlivá pole
-přepni na druhou stranu. Pole, která nejde sloučit samostatně, se řídí
-vybranou výchozí verzí.
+Dokud některý rozdíl ještě nebyl na obrazovce, tlačítko zní **Ukázat další
+rozdíl** a dovede tě k němu. Po posledním se změní na **Uložit úkol** nebo
+**Uložit záznam**. Řádek nad ním říká, kolik částí je z kterého zařízení.
 
 <ManualScreenshot
   caseId="sync/conflict-combine"
-  alt="Editor spojení konfliktu Lotti s ovládáním výchozí verze a samostatnými volbami pro název a tělo úkolu"
-  caption="Začni jedním strukturálně úplným záznamem a potom převezmi lepší název a tělo z tohoto zařízení nebo synchronizace."
+  alt="Tentýž úkol Project Waddle po převzetí stavu a popisu z druhého zařízení, s tlačítkem pro uložení a počtem částí z každého zařízení"
+  caption="Z každého zařízení jsou teď dvě části a to, co nahradily, je na jedno klepnutí."
 />
 
-Před volbou **Použít sloučené** zkontroluj každé uvedené pole. Vyřešený záznam
-získá sloučenou historii synchronizace, aby se stejné dvě úpravy okamžitě
-nestřetly znovu.
+Po uložení Lotti otevře další konflikt a uvede jméno právě uloženého záznamu.
+Pokud se záznam na tomto zařízení mezitím změnil, nic se nepřepíše: stránka ho
+ukáže v současné podobě, řekne, co se změnilo, zachová tvé volby a požádá tě o
+další pohled.
+
+Pokud se obě verze shodují, stačí **Uzavřít konflikt**.
 
 :::caution[Řešení mění sdílený výsledek]
 
-Zachování jedné strany nebo použití sloučené verze zapíše vítěze místně a umožní
-mu synchronizovat se na ostatní zařízení. Před potvrzením si přečti celý rozdíl.
-Pokud jedna strana záznam smazala a druhá ho upravila, Lotti místo běžného
-slučování polí ukáže **Smazáno na jednom zařízení**: nic se neodstraní, dokud
-nezvolíš **Zachovat upravenou verzi** nebo **Potvrdit smazání**.
+Co uložíš, se při příští synchronizaci přenese na tvá další zařízení. Pokud
+jedno zařízení záznam smazalo a druhé ho upravilo, Lotti ukáže záznam, který
+by zůstal, a kdo ho upravil a kdo smazal. Dokud si nevybereš, nic se
+neodstraní: **Ponechat úkol** ho zachová, **Smazat na všech zařízeních** ho
+odstraní všude.
 
 :::
 

@@ -16,31 +16,54 @@ conflictul ei, de pe un al treilea dispozitiv sau dintr-o modificare pe care
 ați salvat-o aici în timp ce intrarea se schimba în altă parte, Lotti o păstrează și pe aceasta, în loc să o înlocuiască pe prima. Intrarea rămâne un singur rând în listă, cu câte o linie pentru fiecare dispozitiv. Rezolvați câte o versiune pe
 rând; fiecare rezolvare devine versiunea cu care este comparată următoarea.
 
-## Comparați ambele versiuni
+## Decideți chiar pe înregistrare
 
-Deschideți un conflict pentru a vedea fiecare câmp diferit. Modificările de text includ evidențieri la nivel de cuvânt; câmpurile neschimbate sunt rezumate, astfel încât pagina nu ascunde cât de mult din înregistrare coincide în continuare.
+Deschideți un conflict pentru a vedea înregistrarea așa cum va fi salvată.
+Pornește de la cea mai nouă versiune. Lângă fiecare parte diferită, sau
+dedesubt pe telefon, stă valoarea de pe celălalt dispozitiv, iar într-un text
+ies în evidență cuvintele diferite.
 
-<ManualScreenshot caseId="sync/conflict-detail" alt="Detaliul unui conflict Lotti, care compară câmp cu câmp titlurile și descrierile locale și sincronizate ale sarcinii Project Waddle" caption="Acest dispozitiv a păstrat ultimul pinguin imperial și cala de marfă; versiunea sincronizată a numărat toți cei 37 de pinguini și a programat eliberarea sardinelor. Ambele fapte contează." />
+<ManualScreenshot
+  caseId="sync/conflict-detail"
+  alt="Pagina unui conflict de sincronizare în Lotti cu o sarcină Project Waddle așa cum va fi salvată, iar la fiecare parte titlul, starea, prioritatea și descrierea de pe celălalt dispozitiv"
+  caption="Înregistrarea pornește de la cea mai nouă versiune. La fiecare parte diferită stă ce spune celălalt dispozitiv."
+/>
 
-Există trei căi de rezolvare:
+- Atingeți cealaltă valoare pentru a o prelua. Cele două își schimbă locul,
+  deci încă o atingere revine la prima.
+- **Pornire de la** pune toate părțile pe versiunea unui dispozitiv. Este
+  calea rapidă când cealaltă este pur și simplu depășită.
+- Detaliile pe care pagina nu le arată separat urmează versiunea de la care
+  porniți. Un rând sub înregistrare spune când sunt diferite.
 
-- **Folosiți acest dispozitiv** păstrează versiunea locală completă.
-- **Folosiți din sincronizare** păstrează versiunea primită completă.
-- **Combinați…** vă permite să alegeți o parte de pornire și apoi câștigătorul pentru fiecare câmp ce poate fi îmbinat independent.
+## Salvați după ce ați văzut fiecare diferență
 
-Păstrarea unei părți complete este potrivită când cealaltă este pur și simplu depășită. **Combinați…** este opțiunea mai sigură când câmpuri distincte conțin muncă validă de pe ambele dispozitive; Lotti o marchează ca recomandată când diferă mai multe câmpuri îmbinabile.
+Cât timp o diferență nu a fost încă pe ecran, butonul spune **Arată următoarea
+diferență** și vă duce la ea. După ultima devine **Salvați sarcina** sau
+**Salvați înregistrarea**. Rândul de deasupra spune câte părți vin de pe ce
+dispozitiv.
 
-## Combinați câmpuri fără a rescrie
+<ManualScreenshot
+  caseId="sync/conflict-combine"
+  alt="Aceeași sarcină Project Waddle cu starea și descrierea de pe celălalt dispozitiv, cu butonul de salvare și numărul de părți de pe fiecare dispozitiv"
+  caption="Acum vin câte două părți de pe fiecare dispozitiv, iar ce au înlocuit este la o atingere distanță."
+/>
 
-Selectați **Combinați…**, alegeți versiunea de pornire la **Pornire de la**, apoi comutați câmpurile individuale la cealaltă parte. Câmpurile care nu pot fi îmbinate independent urmează versiunea de pornire selectată.
+După salvare, Lotti deschide conflictul următor și numește înregistrarea
+tocmai salvată. Dacă înregistrarea s-a modificat pe acest dispozitiv în timp
+ce decideați, nimic nu este suprascris: pagina o arată așa cum este acum,
+spune ce s-a modificat, păstrează alegerile și vă cere să priviți încă o dată.
 
-<ManualScreenshot caseId="sync/conflict-combine" alt="Editorul Lotti de combinare a conflictului, cu controlul versiunii de pornire și alegeri separate pentru titlul și corpul sarcinii" caption="Începeți cu o înregistrare structural completă, apoi alegeți, pentru titlu și corp, varianta mai bună de pe acest dispozitiv sau din sincronizare." />
-
-Revizuiți fiecare câmp listat înainte de a selecta **Aplicați combinația**. Înregistrarea rezolvată primește un istoric de sincronizare combinat, astfel încât aceleași două editări să nu intre imediat din nou în conflict.
+Dacă ambele versiuni spun același lucru, este suficient **Încheiați
+conflictul**.
 
 :::caution[O rezolvare schimbă rezultatul partajat]
 
-Păstrarea unei părți sau aplicarea unei versiuni combinate scrie câștigătorul local și îi permite să se sincronizeze cu celelalte dispozitive. Citiți diferența completă înainte de confirmare. Dacă o parte a șters înregistrarea în timp ce cealaltă a editat-o, Lotti afișează **Șters pe un dispozitiv** în locul unei îmbinări obișnuite de câmpuri: nu se elimină nimic până când nu alegeți **Păstrați versiunea editată** sau **Confirmați ștergerea**.
+Ce salvați ajunge pe celelalte dispozitive la următoarea sincronizare. Dacă un
+dispozitiv a șters înregistrarea în timp ce altul a modificat-o, Lotti arată
+înregistrarea pe care ați păstra-o și cine a modificat-o și cine a șters-o.
+Nimic nu este eliminat până când nu alegeți: **Păstrați sarcina** o păstrează,
+**Ștergeți pe toate dispozitivele** o elimină peste tot.
 
 :::
 

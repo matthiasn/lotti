@@ -29,53 +29,51 @@ The entry stays one row in the list, with a line for every device. Resolve one
 version at a time; each resolution becomes the version the next one is
 compared with.
 
-## Compare both versions
+## Decide on the entry itself
 
-Open a conflict to see every differing field. Text changes include word-level
-highlights; unchanged fields are summarized so the page does not hide how much
-of the entry still agrees.
+Open a conflict to see the entry as it will be saved. It starts from the
+newest version. Every part that differs has the other device's value beside
+it, or below it on a phone, and in a text the words that differ stand out.
 
 <ManualScreenshot
   caseId="sync/conflict-detail"
-  alt="Lotti conflict detail comparing local and synced Project Waddle task titles and descriptions field by field"
-  caption="This device kept the final emperor and cargo hold; the synced version cleared all 37 penguins and scheduled the sardine release. Both facts matter."
+  alt="Lotti sync conflict page showing a Project Waddle task as it will be saved, with the other device's title, status, priority and description beside each part"
+  caption="The entry starts from the newest version. Each part that differs carries what the other device says."
 />
 
-The three resolution paths are:
+- Tap the other value to take it. The two swap places, so a second tap takes
+  it back.
+- **Start from** puts every part on one device's version. That is the quick
+  way when the other one is simply out of date.
+- Details the page does not show one by one follow the version you start from.
+  A line below the entry says so when they differ.
 
-- **Use this device** keeps the complete local version.
-- **Use from sync** keeps the complete incoming version.
-- **Combine…** lets you choose a starting side and then select the winner for
-  each independently mergeable field.
+## Save once you have seen every difference
 
-Keeping one complete side is appropriate when the other is simply stale.
-**Combine…** is the safer choice when separate fields contain valid work from
-both devices; Lotti marks it as recommended when several mergeable fields
-differ.
-
-## Combine fields without retyping
-
-Select **Combine…**, choose the version to start from under **Start from**,
-then switch individual fields to the other side. Fields that cannot be merged independently follow
-the selected starting version.
+While a difference has not been on screen yet, the button reads **Show next
+difference** and takes you to it. After the last one it becomes **Save task**
+or **Save entry**. The line above it says how many parts come from which
+device.
 
 <ManualScreenshot
   caseId="sync/conflict-combine"
-  alt="Lotti Combine conflict editor with starting-version control and separate choices for the task title and body"
-  caption="Start with one structurally complete entry, then take the better title and body from either this device or sync."
+  alt="The same Project Waddle task after taking the status and the description from the other device, with the save button and the number of parts from each device"
+  caption="Two parts now come from each device, and what they replaced is one tap away."
 />
 
-Review every listed field before selecting **Apply combined**. The
-resolved entry receives a merged sync history so the same two edits do not
-immediately conflict again.
+After saving, Lotti opens the next conflict and names the entry it just saved.
+If the entry changed on this device while you were deciding, nothing is
+overwritten: the page shows it as it is now, names what changed, keeps your
+choices and asks you to look once more.
+
+If both versions say the same, **Settle conflict** is all there is to do.
 
 :::caution[A resolution changes the shared result]
 
-Keeping a side or applying a combined version writes the winner locally and
-allows it to sync to the other devices. Read the complete diff before
-confirming. If one side deleted the entry while the other edited it, Lotti
-shows **Deleted on one device** instead of a normal field merge: nothing is
-removed until you choose **Keep the edited version** or **Confirm deletion**.
+What you save goes to your other devices with the next sync. If one device
+deleted the entry while another edited it, Lotti shows the entry you would
+keep, and who edited and who deleted it. Nothing is removed until you choose:
+**Keep task** keeps it, **Delete on all devices** removes it everywhere.
 
 :::
 

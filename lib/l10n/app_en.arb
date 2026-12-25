@@ -3194,14 +3194,50 @@
       }
     }
   },
-  "conflictCombineApply": "Apply combined",
+  "conflictChangedWhileDeciding": "Changed while you were deciding: {changes}. Check it once more.",
+  "@conflictChangedWhileDeciding": {
+    "description": "Warning on the sync conflict page: the entry changed on this device before it was saved. changes lists the parts, with their values now",
+    "placeholders": {
+      "changes": {
+        "type": "String"
+      }
+    }
+  },
   "conflictCombineStartFrom": "Start from",
-  "conflictConfirmDeletion": "Confirm deletion",
-  "conflictDeleteVsEditDescription": "This entry was edited on one device and deleted on another. Nothing is removed until you choose.",
-  "conflictDeleteVsEditTitle": "Deleted on one device",
+  "conflictDeletedName": "Deleted: {name}",
+  "@conflictDeletedName": {
+    "description": "On top of the next sync conflict: the entry whose deletion was just confirmed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictDeleteEverywhere": "Delete on all devices",
+  "@conflictDeleteEverywhere": {
+    "description": "Confirms the deletion one device made, for all devices"
+  },
   "conflictDetailEntryNotFoundTitle": "Entry not found",
   "conflictDetailLoadErrorTitle": "Couldn't load conflict",
   "conflictDetailNotFoundTitle": "Conflict not found",
+  "conflictDetailsFollow": "{differences}. They follow the version you start from.",
+  "@conflictDetailsFollow": {
+    "description": "Below the merged entry of a sync conflict. differences is a sentence such as \"Other details differ too\"",
+    "placeholders": {
+      "differences": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictDetailsSame": "{count, plural, =1{1 other detail is the same on both.} other{{count} other details are the same on both.}}",
+  "@conflictDetailsSame": {
+    "description": "Below the merged entry of a sync conflict",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "conflictDeviceOther": "Another device",
   "@conflictDeviceOther": {
     "description": "A device in a sync conflict that cannot be named"
@@ -3218,13 +3254,12 @@
   "@conflictDeviceThisPhone": {
     "description": "This device in a sync conflict, when it is a phone"
   },
-  "conflictDiffRecommended": "Recommended",
-  "conflictDiffUnchanged": "{count, plural, =1{1 field unchanged} other{{count} fields unchanged}}",
-  "@conflictDiffUnchanged": {
+  "conflictDifferencesUnseen": "{count, plural, =1{1 more difference to look at} other{{count} more differences to look at}}",
+  "@conflictDifferencesUnseen": {
+    "description": "Above the button of the sync conflict page, while differences have not been on screen",
     "placeholders": {
       "count": {
-        "type": "int",
-        "example": "3"
+        "type": "int"
       }
     }
   },
@@ -3250,7 +3285,6 @@
   },
   "conflictFieldFlag": "Flag",
   "conflictFieldOther": "Other details",
-  "conflictFieldOtherDescription": "These versions differ in details not shown individually here.",
   "conflictFieldPriority": "Priority",
   "@conflictFieldPriority": {
     "description": "Conflict screen: label of a task's priority when the two versions differ in it."
@@ -3266,7 +3300,64 @@
   "conflictFlagFollowUp": "Follow-up needed",
   "conflictFlagImport": "Imported",
   "conflictFlagNone": "None",
-  "conflictKeepEdited": "Keep the edited version",
+  "conflictFormattingDiffers": "Formatting differs",
+  "@conflictFormattingDiffers": {
+    "description": "Marks a text in a sync conflict that is bold, or a list, in one version and not in the other"
+  },
+  "conflictKeepEntry": "Keep entry",
+  "@conflictKeepEntry": {
+    "description": "Keeps an entry that another device deleted"
+  },
+  "conflictKeepTask": "Keep task",
+  "@conflictKeepTask": {
+    "description": "Keeps a task that another device deleted"
+  },
+  "conflictLabelUnavailable": "Unavailable label",
+  "@conflictLabelUnavailable": {
+    "description": "In a sync conflict: a label that was deleted, or that is private while private entries are hidden"
+  },
+  "conflictLeadBothDeleted": "Deleted on both devices, so there is nothing to decide.",
+  "@conflictLeadBothDeleted": {
+    "description": "First line of the sync conflict page, when both devices deleted the entry"
+  },
+  "conflictLeadDeletion": "Edited: {editor}, {edited}. Deleted: {deleter}, {deleted}. Here is what you would keep.",
+  "@conflictLeadDeletion": {
+    "description": "First line of the sync conflict page, when one device deleted the entry: the device that edited it and when, the one that deleted it and when. The entry stands below.",
+    "placeholders": {
+      "editor": {
+        "type": "String"
+      },
+      "edited": {
+        "type": "String"
+      },
+      "deleter": {
+        "type": "String"
+      },
+      "deleted": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictLeadParts": "Edited on two devices. You start with the newest version and swap in parts of the other.",
+  "@conflictLeadParts": {
+    "description": "First line of the sync conflict page, when both devices edited the entry"
+  },
+  "conflictLeadResolved": "Already resolved. This is the entry as this device holds it now, for reading only.",
+  "@conflictLeadResolved": {
+    "description": "First line of the sync conflict page, opened from the resolved conflicts"
+  },
+  "conflictLeadResolvedDeleted": "Already resolved. The entry was deleted.",
+  "@conflictLeadResolvedDeleted": {
+    "description": "First line of the sync conflict page, opened from the resolved conflicts, when the entry was deleted"
+  },
+  "conflictLeadSame": "Both versions say the same, so there is nothing to decide.",
+  "@conflictLeadSame": {
+    "description": "First line of the sync conflict page, when the versions do not differ"
+  },
+  "conflictLeadTypes": "The two versions are different kinds of entry. Choose the one to keep.",
+  "@conflictLeadTypes": {
+    "description": "First line of the sync conflict page, when the versions are, say, a task and a note"
+  },
   "conflictListConflictFrom": "Conflict from {time}",
   "@conflictListConflictFrom": {
     "description": "Under the name of a resolved sync conflict: when it arose",
@@ -3328,6 +3419,14 @@
   "@conflictListVersionsAgree": {
     "description": "Under a sync conflict whose versions do not differ"
   },
+  "conflictNext": "Next conflict",
+  "@conflictNext": {
+    "description": "Button that opens the next sync conflict without deciding this one"
+  },
+  "conflictNothingRemoved": "Nothing is removed until you choose.",
+  "@conflictNothingRemoved": {
+    "description": "Below an entry that one device deleted and another edited"
+  },
   "conflictNotificationBody": "{count, plural, =1{1 entry was edited on two devices} other{{count} entries were edited on two devices}}",
   "@conflictNotificationBody": {
     "placeholders": {
@@ -3339,18 +3438,122 @@
   },
   "conflictNotificationTitle": "Sync needs your review",
   "conflictPageTitle": "Sync conflict",
-  "conflictPickerCombine": "Combine…",
-  "conflictPickerUseFromSync": "Use from sync",
-  "conflictPickerUseThisDevice": "Use this device",
-  "conflictResolvedToast": "Conflict resolved",
+  "conflictPartsAllFrom": "{count, plural, =1{From} =2{Both parts from} other{All {count} parts from}} {device, select, thisPhone{this phone} thisDevice{this device} thisMac{this Mac} thisComputer{this computer} unknown{another device} other{{name}}}",
+  "@conflictPartsAllFrom": {
+    "description": "Above the save button of the sync conflict page, when every part that differs comes from one device. name is the name of a device that is not this one",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "device": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictPartsFrom": "{count} from {device, select, thisPhone{this phone} thisDevice{this device} thisMac{this Mac} thisComputer{this computer} unknown{another device} other{{name}}}",
+  "@conflictPartsFrom": {
+    "description": "Above the save button of the sync conflict page: how many parts of the entry come from a device; several are joined by commas. name is the name of a device that is not this one",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "device": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictPosition": "{position} of {total}",
+  "@conflictPosition": {
+    "description": "Which of the open sync conflicts this is",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "conflictSavedName": "Saved: {name}",
+  "@conflictSavedName": {
+    "description": "On top of the next sync conflict: the entry that was just saved",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictSaveEntry": "Save entry",
+  "@conflictSaveEntry": {
+    "description": "Saves the merged entry and resolves its sync conflict"
+  },
+  "conflictSaveTask": "Save task",
+  "@conflictSaveTask": {
+    "description": "Saves the merged task and resolves its sync conflict"
+  },
+  "conflictsDoneDescription": "What you kept goes to your other devices with the next sync.",
+  "@conflictsDoneDescription": {
+    "description": "Under \"No conflicts left\""
+  },
+  "conflictsDoneTitle": "No conflicts left",
+  "@conflictsDoneTitle": {
+    "description": "The empty conflicts list, once the last conflict was settled"
+  },
   "conflictsEmptyDescription": "Everything is in sync right now. Resolved items stay available in the other filter.",
   "conflictsEmptyTitle": "No conflicts detected",
-  "conflictSideFromSync": "FROM SYNC",
-  "conflictSideThisDevice": "THIS DEVICE",
+  "conflictSettle": "Settle conflict",
+  "@conflictSettle": {
+    "description": "Resolves a sync conflict whose versions do not differ"
+  },
+  "conflictShowNextDifference": "Show next difference",
+  "@conflictShowNextDifference": {
+    "description": "Button of the sync conflict page that scrolls to the next difference; it stands in place of the save button until every difference has been on screen"
+  },
   "conflictsResolved": "Resolved",
   "conflictsUnresolved": "Unresolved",
+  "conflictSwapSemantics": "Use {field} {value} from {device}",
+  "@conflictSwapSemantics": {
+    "description": "Screen reader label of a value of the other version, which a tap takes into the entry: the part, its value and the device it comes from",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
   "conflictValueAbsent": "Not set",
   "conflictValueNo": "No",
+  "conflictValueNoCategory": "No category",
+  "@conflictValueNoCategory": {
+    "description": "In a sync conflict: a version in which the entry has no category"
+  },
+  "conflictValueNoFlag": "No flag",
+  "@conflictValueNoFlag": {
+    "description": "In a sync conflict: a version in which the entry has no flag"
+  },
+  "conflictValueNoLabels": "No labels",
+  "@conflictValueNoLabels": {
+    "description": "In a sync conflict: a version in which the entry has no labels"
+  },
+  "conflictValueNotPrivate": "Not private",
+  "@conflictValueNotPrivate": {
+    "description": "In a sync conflict: a version in which the entry is not private"
+  },
+  "conflictValueNotStarred": "Not starred",
+  "@conflictValueNotStarred": {
+    "description": "In a sync conflict: a version in which the entry is not starred"
+  },
   "conflictValueYes": "Yes",
   "conflictVersionDeleted": "Deleted",
   "@conflictVersionDeleted": {

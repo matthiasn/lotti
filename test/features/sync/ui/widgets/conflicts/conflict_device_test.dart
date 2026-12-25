@@ -64,7 +64,11 @@ void main() {
     platform.isMacOS = false;
     expect(
       await _deviceOf(tester, host: 'own'),
-      (icon: LottiIcons.phone, name: 'This phone'),
+      (
+        icon: LottiIcons.phone,
+        name: 'This phone',
+        kind: ConflictDeviceKind.thisPhone,
+      ),
     );
     expect(
       (await _deviceOf(tester, host: 'own', size: const Size(820, 1180))).name,
@@ -74,13 +78,21 @@ void main() {
     platform.isMobile = false;
     expect(
       await _deviceOf(tester, host: 'own'),
-      (icon: LottiIcons.computer, name: 'This computer'),
+      (
+        icon: LottiIcons.computer,
+        name: 'This computer',
+        kind: ConflictDeviceKind.thisComputer,
+      ),
     );
 
     platform.isMacOS = true;
     expect(
       await _deviceOf(tester, host: 'own'),
-      (icon: LottiIcons.laptop, name: 'This Mac'),
+      (
+        icon: LottiIcons.laptop,
+        name: 'This Mac',
+        kind: ConflictDeviceKind.thisMac,
+      ),
     );
   });
 
@@ -96,13 +108,17 @@ void main() {
     ]) {
       expect(
         await _deviceOf(tester, host: host),
-        (icon: icon, name: 'The $host'),
+        (icon: icon, name: 'The $host', kind: ConflictDeviceKind.named),
       );
     }
   });
 
   testWidgets('an unknown host, or none, is another device', (tester) async {
-    const another = (icon: LottiIcons.devices, name: 'Another device');
+    const another = (
+      icon: LottiIcons.devices,
+      name: 'Another device',
+      kind: ConflictDeviceKind.unknown,
+    );
     expect(await _deviceOf(tester, host: 'stranger'), another);
     expect(await _deviceOf(tester, host: null), another);
   });

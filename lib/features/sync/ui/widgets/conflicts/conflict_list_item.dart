@@ -1,4 +1,3 @@
-import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/sync/sync_node_profile.dart';
@@ -12,7 +11,6 @@ import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_field_value.da
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/consts.dart';
-import 'package:lotti/utils/device_datetime.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// From this width on, what the devices say stands beside the entry's name.
@@ -125,7 +123,7 @@ class _Content extends ConsumerWidget {
               nodes: nodes,
             ),
             time: isWide && !hidden
-                ? _time(context, version.entity.meta.updatedAt)
+                ? conflictTimeLabel(context, version.entity.meta.updatedAt)
                 : null,
             value: hidden ? null : _value(context, ref, version),
             isDeleted: version.isDeleted,
@@ -193,11 +191,7 @@ class _Content extends ConsumerWidget {
 
   String _name(BuildContext context) {
     if (hidden) return context.messages.conflictListPrivateEntry;
-    final summary = group.summary;
-    if (summary.name.isNotEmpty) return summary.name;
-    final entity = summary.named;
-    return '${conflictEntryTypeLabel(entity, context.messages)}, '
-        '${deviceTimestampLabel(context, entity.meta.dateFrom)}';
+    return conflictEntryName(context, group.summary.named);
   }
 
   /// The line below: what else differs, or when a resolved conflict arose.
@@ -206,7 +200,7 @@ class _Content extends ConsumerWidget {
     final messages = context.messages;
     if (group.status == ConflictStatus.resolved) {
       return messages.conflictListConflictFrom(
-        _time(context, group.createdAt),
+        conflictTimeLabel(context, group.createdAt),
       );
     }
     final summary = group.summary;
@@ -214,39 +208,15 @@ class _Content extends ConsumerWidget {
     final rest = summary.rest;
     if (rest.isEmpty) return null;
 
-    // German capitalises its nouns; elsewhere only the first one opens the
-    // sentence.
-    final keepsCase = messages.localeName.startsWith('de');
-    final labels = [
-      for (final (i, field) in rest.indexed)
-        if (_restLabel(context, field) case final label)
-          if (i == 0 || keepsCase) label else _lowerFirst(label),
-    ];
-    final fields = labels.length == 1
-        ? labels.single
-        : messages.conflictListFieldsJoin(
-            labels.take(labels.length - 1).join(', '),
-            labels.last,
-          );
-    // "Other details" is several on its own.
-    final count = rest.length == 1 && rest.single == EntryField.other
-        ? 2
-        : rest.length;
     final showsValues = summary.versions.any(
       (v) => v.values.isNotEmpty || v.passage != null,
     );
-    return showsValues
-        ? messages.conflictListFieldsDifferToo(count, fields)
-        : messages.conflictListFieldsDiffer(count, fields);
-  }
-
-  /// A task's text is its description; an entry's is its text.
-  String _restLabel(BuildContext context, EntryField field) {
-    final messages = context.messages;
-    if (field != EntryField.body) return conflictFieldLabel(field, messages);
-    return group.summary.named is Task
-        ? messages.conflictFieldDescription
-        : messages.entryTypeLabelJournalEntry;
+    return conflictFieldsSentence(
+      messages,
+      rest,
+      isTask: summary.named is Task,
+      besidesValues: showsValues,
+    );
   }
 
   String _value(BuildContext context, WidgetRef ref, ConflictVersion version) {
@@ -271,7 +241,7 @@ class _Content extends ConsumerWidget {
     return [
       for (final (i, (field, value, isSet)) in parts.indexed)
         switch (field) {
-          EntryField.priority when i > 0 => _lowerFirst(value),
+          EntryField.priority when i > 0 => lowerFirst(value),
           EntryField.status || EntryField.priority => value,
           EntryField.category when isSet => value,
           // A bare "Yes" or a bare date would not say what it is.
@@ -280,15 +250,6 @@ class _Content extends ConsumerWidget {
     ].join(', ');
   }
 }
-
-String _lowerFirst(String value) =>
-    value.isEmpty ? value : value[0].toLowerCase() + value.substring(1);
-
-/// The clock of a moment today; date and clock of any other.
-String _time(BuildContext context, DateTime moment) =>
-    DateUtils.isSameDay(moment.toLocal(), clock.now().toLocal())
-    ? deviceClockLabel(context, moment)
-    : deviceTimestampLabel(context, moment);
 
 class _VersionRow extends StatelessWidget {
   const new({

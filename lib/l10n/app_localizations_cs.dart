@@ -4601,20 +4601,20 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get conflictCombineApply => 'Použít sloučené';
+  String conflictChangedWhileDeciding(String changes) {
+    return 'Během rozhodování se změnilo: $changes. Zkontroluj to ještě jednou.';
+  }
 
   @override
   String get conflictCombineStartFrom => 'Vyjít z';
 
   @override
-  String get conflictConfirmDeletion => 'Potvrdit smazání';
+  String conflictDeletedName(String name) {
+    return 'Smazáno: $name';
+  }
 
   @override
-  String get conflictDeleteVsEditDescription =>
-      'Tato položka byla na jednom zařízení upravena a na jiném smazána. Dokud se nerozhodneš, nic se neodstraní.';
-
-  @override
-  String get conflictDeleteVsEditTitle => 'Smazáno na jednom zařízení';
+  String get conflictDeleteEverywhere => 'Smazat na všech zařízeních';
 
   @override
   String get conflictDetailEntryNotFoundTitle => 'Záznam nenalezen';
@@ -4624,6 +4624,23 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get conflictDetailNotFoundTitle => 'Konflikt nenalezen';
+
+  @override
+  String conflictDetailsFollow(String differences) {
+    return '$differences. Řídí se verzí, ze které vycházíš.';
+  }
+
+  @override
+  String conflictDetailsSame(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dalších podrobností je na obou stejných.',
+      few: '$count další podrobnosti jsou na obou stejné.',
+      one: '1 další podrobnost je na obou stejná.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get conflictDeviceOther => 'Jiné zařízení';
@@ -4638,16 +4655,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictDeviceThisPhone => 'Tento telefon';
 
   @override
-  String get conflictDiffRecommended => 'Doporučeno';
-
-  @override
-  String conflictDiffUnchanged(int count) {
+  String conflictDifferencesUnseen(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count polí beze změny',
-      few: '$count pole beze změny',
-      one: '1 pole beze změny',
+      other: 'Zbývá zobrazit $count rozdílů',
+      few: 'Zbývá zobrazit $count rozdíly',
+      one: 'Zbývá zobrazit 1 rozdíl',
     );
     return '$_temp0';
   }
@@ -4684,10 +4698,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictFieldOther => 'Další podrobnosti';
 
   @override
-  String get conflictFieldOtherDescription =>
-      'Tyto verze se liší v podrobnostech, které zde nejsou zobrazeny jednotlivě.';
-
-  @override
   String get conflictFieldPriority => 'priorita';
 
   @override
@@ -4715,7 +4725,48 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictFlagNone => 'Žádné';
 
   @override
-  String get conflictKeepEdited => 'Zachovat upravenou verzi';
+  String get conflictFormattingDiffers => 'Liší se formátování';
+
+  @override
+  String get conflictKeepEntry => 'Ponechat záznam';
+
+  @override
+  String get conflictKeepTask => 'Ponechat úkol';
+
+  @override
+  String get conflictLabelUnavailable => 'Nedostupný štítek';
+
+  @override
+  String get conflictLeadBothDeleted =>
+      'Smazáno na obou zařízeních, není o čem rozhodovat.';
+
+  @override
+  String conflictLeadDeletion(
+    String editor,
+    String edited,
+    String deleter,
+    String deleted,
+  ) {
+    return 'Upraveno: $editor, $edited. Smazáno: $deleter, $deleted. Tohle by zůstalo zachováno.';
+  }
+
+  @override
+  String get conflictLeadParts =>
+      'Upraveno na dvou zařízeních. Začínáš s nejnovější verzí a přebíráš části té druhé.';
+
+  @override
+  String get conflictLeadResolved =>
+      'Už vyřešeno. Takto má záznam toto zařízení teď, jen pro čtení.';
+
+  @override
+  String get conflictLeadResolvedDeleted => 'Už vyřešeno. Záznam byl smazán.';
+
+  @override
+  String get conflictLeadSame => 'Obě verze se shodují, není o čem rozhodovat.';
+
+  @override
+  String get conflictLeadTypes =>
+      'Verze jsou záznamy různého druhu. Vyber tu, která má zůstat.';
 
   @override
   String conflictListConflictFrom(String time) {
@@ -4763,6 +4814,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictListVersionsAgree => 'Všechny verze se shodují';
 
   @override
+  String get conflictNext => 'Další konflikt';
+
+  @override
+  String get conflictNothingRemoved => 'Dokud si nevybereš, nic se neodstraní.';
+
+  @override
   String conflictNotificationBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4782,16 +4839,67 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictPageTitle => 'Konflikt synchronizace';
 
   @override
-  String get conflictPickerCombine => 'Sloučit…';
+  String conflictPartsAllFrom(int count, String device, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Všech $count částí z',
+      few: 'Všechny $count části z',
+      two: 'Obě části z',
+      one: 'Z',
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'tohoto telefonu',
+        'thisDevice': 'tohoto zařízení',
+        'thisMac': 'tohoto Macu',
+        'thisComputer': 'tohoto počítače',
+        'unknown': 'jiného zařízení',
+        'other': '$name',
+      },
+    );
+    return '$_temp0 $_temp1';
+  }
 
   @override
-  String get conflictPickerUseFromSync => 'Použít ze synchronizace';
+  String conflictPartsFrom(int count, String device, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'tohoto telefonu',
+        'thisDevice': 'tohoto zařízení',
+        'thisMac': 'tohoto Macu',
+        'thisComputer': 'tohoto počítače',
+        'unknown': 'jiného zařízení',
+        'other': '$name',
+      },
+    );
+    return '$count z $_temp0';
+  }
 
   @override
-  String get conflictPickerUseThisDevice => 'Použít toto zařízení';
+  String conflictPosition(int position, int total) {
+    return '$position z $total';
+  }
 
   @override
-  String get conflictResolvedToast => 'Konflikt vyřešen';
+  String conflictSavedName(String name) {
+    return 'Uloženo: $name';
+  }
+
+  @override
+  String get conflictSaveEntry => 'Uložit záznam';
+
+  @override
+  String get conflictSaveTask => 'Uložit úkol';
+
+  @override
+  String get conflictsDoneDescription =>
+      'Co zůstalo zachováno, se při příští synchronizaci přenese na tvá další zařízení.';
+
+  @override
+  String get conflictsDoneTitle => 'Žádné další konflikty';
 
   @override
   String get conflictsEmptyDescription =>
@@ -4801,10 +4909,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictsEmptyTitle => 'Nebyly zjištěny žádné konflikty';
 
   @override
-  String get conflictSideFromSync => 'ZE SYNCHRONIZACE';
+  String get conflictSettle => 'Uzavřít konflikt';
 
   @override
-  String get conflictSideThisDevice => 'TOTO ZAŘÍZENÍ';
+  String get conflictShowNextDifference => 'Ukázat další rozdíl';
 
   @override
   String get conflictsResolved => 'Vyřešeno';
@@ -4813,10 +4921,30 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictsUnresolved => 'Nevyřešeno';
 
   @override
+  String conflictSwapSemantics(String field, String value, String device) {
+    return 'Použít $field: $value, $device';
+  }
+
+  @override
   String get conflictValueAbsent => 'Nenastaveno';
 
   @override
   String get conflictValueNo => 'Ne';
+
+  @override
+  String get conflictValueNoCategory => 'Bez kategorie';
+
+  @override
+  String get conflictValueNoFlag => 'Bez označení';
+
+  @override
+  String get conflictValueNoLabels => 'Bez štítků';
+
+  @override
+  String get conflictValueNotPrivate => 'Není soukromé';
+
+  @override
+  String get conflictValueNotStarred => 'Není oblíbené';
 
   @override
   String get conflictValueYes => 'Ano';

@@ -4580,20 +4580,20 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get conflictCombineApply => 'Kombiniert übernehmen';
+  String conflictChangedWhileDeciding(String changes) {
+    return 'Geändert, während du entschieden hast: $changes. Prüf es noch einmal.';
+  }
 
   @override
   String get conflictCombineStartFrom => 'Ausgehen von';
 
   @override
-  String get conflictConfirmDeletion => 'Löschen bestätigen';
+  String conflictDeletedName(String name) {
+    return 'Gelöscht: $name';
+  }
 
   @override
-  String get conflictDeleteVsEditDescription =>
-      'Dieser Eintrag wurde auf einem Gerät bearbeitet und auf einem anderen gelöscht. Es wird nichts entfernt, bis du dich entscheidest.';
-
-  @override
-  String get conflictDeleteVsEditTitle => 'Auf einem Gerät gelöscht';
+  String get conflictDeleteEverywhere => 'Auf allen Geräten löschen';
 
   @override
   String get conflictDetailEntryNotFoundTitle => 'Eintrag nicht gefunden';
@@ -4604,6 +4604,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get conflictDetailNotFoundTitle => 'Konflikt nicht gefunden';
+
+  @override
+  String conflictDetailsFollow(String differences) {
+    return '$differences. Sie folgen der Version, von der du ausgehst.';
+  }
+
+  @override
+  String conflictDetailsSame(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Details sind auf beiden gleich.',
+      one: '1 weiteres Detail ist auf beiden gleich.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get conflictDeviceOther => 'Ein anderes Gerät';
@@ -4618,15 +4634,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get conflictDeviceThisPhone => 'Dieses Telefon';
 
   @override
-  String get conflictDiffRecommended => 'Empfohlen';
-
-  @override
-  String conflictDiffUnchanged(int count) {
+  String conflictDifferencesUnseen(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Felder unverändert',
-      one: '1 Feld unverändert',
+      other: 'Noch $count Unterschiede anzusehen',
+      one: 'Noch 1 Unterschied anzusehen',
     );
     return '$_temp0';
   }
@@ -4663,10 +4676,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get conflictFieldOther => 'Weitere Details';
 
   @override
-  String get conflictFieldOtherDescription =>
-      'Diese Versionen unterscheiden sich in Details, die hier nicht einzeln angezeigt werden.';
-
-  @override
   String get conflictFieldPriority => 'Priorität';
 
   @override
@@ -4694,7 +4703,50 @@ class AppLocalizationsDe extends AppLocalizations {
   String get conflictFlagNone => 'Keine';
 
   @override
-  String get conflictKeepEdited => 'Bearbeitete Version behalten';
+  String get conflictFormattingDiffers => 'Formatierung weicht ab';
+
+  @override
+  String get conflictKeepEntry => 'Eintrag behalten';
+
+  @override
+  String get conflictKeepTask => 'Aufgabe behalten';
+
+  @override
+  String get conflictLabelUnavailable => 'Nicht verfügbares Label';
+
+  @override
+  String get conflictLeadBothDeleted =>
+      'Auf beiden Geräten gelöscht, es gibt nichts zu entscheiden.';
+
+  @override
+  String conflictLeadDeletion(
+    String editor,
+    String edited,
+    String deleter,
+    String deleted,
+  ) {
+    return 'Bearbeitet: $editor, $edited. Gelöscht: $deleter, $deleted. Das würdest du behalten.';
+  }
+
+  @override
+  String get conflictLeadParts =>
+      'Auf zwei Geräten bearbeitet. Du startest mit der neuesten Version und übernimmst Teile der anderen.';
+
+  @override
+  String get conflictLeadResolved =>
+      'Schon gelöst. So liegt der Eintrag jetzt auf diesem Gerät, nur zum Lesen.';
+
+  @override
+  String get conflictLeadResolvedDeleted =>
+      'Schon gelöst. Der Eintrag wurde gelöscht.';
+
+  @override
+  String get conflictLeadSame =>
+      'Beide Versionen sagen dasselbe, es gibt nichts zu entscheiden.';
+
+  @override
+  String get conflictLeadTypes =>
+      'Die beiden Versionen sind verschiedene Arten von Einträgen. Wähl die, die bleiben soll.';
 
   @override
   String conflictListConflictFrom(String time) {
@@ -4742,6 +4794,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get conflictListVersionsAgree => 'Alle Versionen sagen dasselbe';
 
   @override
+  String get conflictNext => 'Nächster Konflikt';
+
+  @override
+  String get conflictNothingRemoved =>
+      'Es wird nichts entfernt, bis du dich entscheidest.';
+
+  @override
   String conflictNotificationBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4759,16 +4818,66 @@ class AppLocalizationsDe extends AppLocalizations {
   String get conflictPageTitle => 'Sync-Konflikt';
 
   @override
-  String get conflictPickerCombine => 'Kombinieren…';
+  String conflictPartsAllFrom(int count, String device, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alle $count Teile von',
+      two: 'Beide Teile von',
+      one: 'Von',
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'diesem Telefon',
+        'thisDevice': 'diesem Gerät',
+        'thisMac': 'diesem Mac',
+        'thisComputer': 'diesem Computer',
+        'unknown': 'einem anderen Gerät',
+        'other': '$name',
+      },
+    );
+    return '$_temp0 $_temp1';
+  }
 
   @override
-  String get conflictPickerUseFromSync => 'Aus Sync verwenden';
+  String conflictPartsFrom(int count, String device, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'diesem Telefon',
+        'thisDevice': 'diesem Gerät',
+        'thisMac': 'diesem Mac',
+        'thisComputer': 'diesem Computer',
+        'unknown': 'einem anderen Gerät',
+        'other': '$name',
+      },
+    );
+    return '$count von $_temp0';
+  }
 
   @override
-  String get conflictPickerUseThisDevice => 'Dieses Gerät verwenden';
+  String conflictPosition(int position, int total) {
+    return '$position von $total';
+  }
 
   @override
-  String get conflictResolvedToast => 'Konflikt gelöst';
+  String conflictSavedName(String name) {
+    return 'Gespeichert: $name';
+  }
+
+  @override
+  String get conflictSaveEntry => 'Eintrag speichern';
+
+  @override
+  String get conflictSaveTask => 'Aufgabe speichern';
+
+  @override
+  String get conflictsDoneDescription =>
+      'Was du behalten hast, geht mit der nächsten Synchronisierung an deine anderen Geräte.';
+
+  @override
+  String get conflictsDoneTitle => 'Keine Konflikte mehr';
 
   @override
   String get conflictsEmptyDescription =>
@@ -4778,10 +4887,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get conflictsEmptyTitle => 'Keine Konflikte erkannt';
 
   @override
-  String get conflictSideFromSync => 'AUS SYNC';
+  String get conflictSettle => 'Konflikt abschließen';
 
   @override
-  String get conflictSideThisDevice => 'DIESES GERÄT';
+  String get conflictShowNextDifference => 'Nächsten Unterschied zeigen';
 
   @override
   String get conflictsResolved => 'Gelöst';
@@ -4790,10 +4899,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get conflictsUnresolved => 'Ungelöst';
 
   @override
+  String conflictSwapSemantics(String field, String value, String device) {
+    return '$field übernehmen: $value, $device';
+  }
+
+  @override
   String get conflictValueAbsent => 'Nicht gesetzt';
 
   @override
   String get conflictValueNo => 'Nein';
+
+  @override
+  String get conflictValueNoCategory => 'Keine Kategorie';
+
+  @override
+  String get conflictValueNoFlag => 'Keine Markierung';
+
+  @override
+  String get conflictValueNoLabels => 'Keine Labels';
+
+  @override
+  String get conflictValueNotPrivate => 'Nicht privat';
+
+  @override
+  String get conflictValueNotStarred => 'Kein Favorit';
 
   @override
   String get conflictValueYes => 'Ja';

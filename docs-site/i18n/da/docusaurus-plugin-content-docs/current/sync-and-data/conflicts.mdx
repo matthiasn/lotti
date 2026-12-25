@@ -30,54 +30,54 @@ den første. Posten forbliver én række på listen med en linje for hver enhed.
 Løs én version ad gangen; hver løsning bliver den version, som den næste
 sammenlignes med.
 
-## Sammenlign begge versioner
+## Tag stilling på selve posten
 
-Åbn en konflikt for at se alle felter, der afviger. Tekstændringer har
-fremhævninger på ordniveau; uændrede felter opsummeres, så siden ikke
-skjuler, hvor meget af posten der stadig stemmer overens.
+Åbn en konflikt for at se posten, som den bliver gemt. Den starter med den
+nyeste version. Ved hver del, der er forskellig, står den anden enheds værdi
+ved siden af, på en telefon nedenunder, og i en tekst træder de ord frem, der
+er forskellige.
 
 <ManualScreenshot
   caseId="sync/conflict-detail"
-  alt="Lottis konfliktdetaljer, der sammenligner lokale og synkroniserede Project Waddle-opgavetitler og -beskrivelser felt for felt"
-  caption="Denne enhed beholdt den sidste kejser og lastrummet; den synkroniserede version klarmeldte alle 37 pingviner og planlagde sardinfrigivelsen. Begge fakta betyder noget."
+  alt="Lottis side for en synkroniseringskonflikt med en Project Waddle-opgave, som den bliver gemt, og den anden enheds titel, status, prioritet og beskrivelse ved hver del"
+  caption="Posten starter med den nyeste version. Ved hver del, der er forskellig, står det, den anden enhed siger."
 />
 
-De tre løsningsveje er:
+- Tryk på den anden værdi for at bruge den. De to bytter plads, så et tryk
+  mere fører den tilbage.
+- **Start fra** sætter alle dele til én enheds version. Det er den hurtige
+  vej, når den anden bare er forældet.
+- Detaljer, som siden ikke viser enkeltvis, følger den version, du starter
+  fra. En linje under posten siger det, når de er forskellige.
 
-- **Brug denne enhed** beholder den komplette lokale version.
-- **Brug fra sync** beholder den komplette indkommende version.
-- **Kombiner...** lader dig vælge en startversion og derefter vælge vinderen
-  for hvert uafhængigt fletbart felt.
+## Gem, når du har set alle forskelle
 
-At beholde den ene komplette side er passende, når den anden blot er
-forældet. **Kombiner...** er det sikrere valg, når separate felter indeholder
-gyldigt arbejde fra begge enheder; Lotti markerer det som anbefalet, når
-flere fletbare felter afviger.
-
-## Kombiner felter uden at omskrive
-
-Vælg **Kombiner...**, vælg under **Start fra** den version, du vil starte fra,
-og skift derefter enkelte felter til den anden side. Felter, der ikke kan flettes
-hver for sig, følger den valgte startversion.
+Så længe en forskel ikke har været på skærmen, står der **Vis næste forskel**
+på knappen, og den fører dig derhen. Efter den sidste bliver den til **Gem
+opgave** eller **Gem post**. Linjen over den siger, hvor mange dele der kommer
+fra hvilken enhed.
 
 <ManualScreenshot
   caseId="sync/conflict-combine"
-  alt="Lottis Kombiner-konflikteditor med kontrol over startversionen og separate valg for opgavens titel og brødtekst"
-  caption="Start med én strukturelt komplet post, og tag derefter den bedre titel og brødtekst fra enten denne enhed eller synkroniseringen."
+  alt="Den samme Project Waddle-opgave med status og beskrivelse fra den anden enhed, med gem-knappen og antallet af dele fra hver enhed"
+  caption="Nu kommer to dele fra hver enhed, og det, de erstattede, er ét tryk væk."
 />
 
-Gennemgå alle viste felter, før du vælger **Ansøg kombineret**. Den løste
-post modtager en flettet synkroniseringshistorik, så de samme to redigeringer
-ikke straks skaber konflikt igen.
+Når du har gemt, åbner Lotti den næste konflikt og nævner den post, der lige
+blev gemt. Hvis posten blev ændret på denne enhed imens, overskrives intet:
+Siden viser den, som den er nu, nævner det ændrede, beholder dine valg og
+beder dig se efter en gang til.
+
+Hvis begge versioner siger det samme, er **Afslut konflikt** alt, der skal
+til.
 
 :::caution[En løsning ændrer det delte resultat]
 
-At beholde en side eller anvende en kombineret version skriver vinderen lokalt og
-lader den synkronisere til de andre enheder. Læs hele forskellen, før du
-bekræfter. Har den ene side slettet posten, mens den anden redigerede den, viser
-Lotti **Slettet på én enhed** i stedet for en almindelig feltfletning: intet
-fjernes, før du vælger **Behold den redigerede version** eller **Bekræft
-sletning**.
+Det, du gemmer, kommer til dine andre enheder ved næste synkronisering. Hvis
+én enhed slettede posten, mens en anden redigerede den, viser Lotti den post,
+du ville beholde, og hvem der redigerede og slettede den. Intet fjernes, før
+du vælger: **Behold opgave** beholder den, **Slet på alle enheder** fjerner
+den overalt.
 
 :::
 

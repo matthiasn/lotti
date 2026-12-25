@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' show Glados, Glados2, StringAnys, any;
+import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -216,6 +219,111 @@ void main() {
       final field = _fieldFor(diff, EntryField.audioDuration);
       expect(field.localValue, '1:00');
       expect(field.remoteValue, '1:30');
+    });
+  });
+
+  group('computeEntryDiff — labels', () {
+    test('are a field of their own, not one of the other details', () {
+      final diff = computeEntryDiff(
+        entryOf(labelIds: ['b', 'a']),
+        entryOf(labelIds: ['c']),
+      );
+
+      final field = diff.fields.single;
+      expect(field.field, EntryField.labels);
+      expect((field.localValue, field.remoteValue), ('a,b', 'c'));
+    });
+
+    test('assigned in another order, or none and an empty list, are the '
+        'same', () {
+      expect(
+        computeEntryDiff(
+          entryOf(labelIds: ['b', 'a']),
+          entryOf(labelIds: ['a', 'b']),
+        ).fields,
+        isEmpty,
+      );
+      expect(
+        computeEntryDiff(entryOf(labelIds: []), entryOf()).fields,
+        isEmpty,
+      );
+    });
+  });
+
+  group('computeEntryDiff — formatting', () {
+    final bold = jsonEncode([
+      {'insert': 'Seal'},
+      {
+        'insert': ' the',
+        'attributes': {'bold': true},
+      },
+      {'insert': ' hatch\n'},
+    ]);
+    const plain = r'[{"insert":"Seal the hatch\n"}]';
+
+    EntryDiff diffOf(EntryText a, EntryText b) => computeEntryDiff(
+      entryOf().copyWith(entryText: a),
+      entryOf().copyWith(entryText: b),
+    );
+
+    test('bold on one side only is a difference of the text', () {
+      final field = diffOf(
+        EntryText(plainText: 'Seal the hatch', quill: bold),
+        const EntryText(plainText: 'Seal the hatch', quill: plain),
+      ).fields.single;
+
+      expect(field.field, EntryField.body);
+      expect(field.kind, FieldDiffKind.changed);
+      expect(field.formattingDiffers, isTrue);
+      expect(field.isFormattingOnly, isTrue);
+    });
+
+    test('beside other words it is said as well', () {
+      final field = diffOf(
+        EntryText(plainText: 'Seal the hatch', quill: bold),
+        const EntryText(plainText: 'Seal the hatch now'),
+      ).fields.single;
+
+      expect(field.formattingDiffers, isTrue);
+      expect(field.isFormattingOnly, isFalse);
+    });
+
+    test('the same bold word beside other plain words is no difference in '
+        'formatting', () {
+      final field = diffOf(
+        EntryText(plainText: 'Seal the hatch', quill: bold),
+        EntryText(
+          plainText: 'Close the door',
+          quill: bold
+              .replaceFirst('Seal', 'Close')
+              .replaceFirst('hatch', 'door'),
+        ),
+      ).fields.single;
+
+      expect(field.formattingDiffers, isFalse);
+    });
+
+    test('the same look is the same, whoever wrote it down how', () {
+      for (final other in const [
+        EntryText(plainText: 'Seal the hatch', markdown: 'Seal the hatch'),
+        EntryText(plainText: 'Seal the hatch'),
+        // Cut up by another editor.
+        EntryText(
+          plainText: 'Seal the hatch',
+          quill: r'[{"insert":"Seal"},{"insert":" the hatch\n"}]',
+        ),
+        // Unreadable: it falls back to its plain text.
+        EntryText(plainText: 'Seal the hatch', quill: '[{'),
+      ]) {
+        expect(
+          diffOf(
+            const EntryText(plainText: 'Seal the hatch', quill: plain),
+            other,
+          ).fields,
+          isEmpty,
+          reason: '$other',
+        );
+      }
     });
   });
 

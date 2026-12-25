@@ -1,7 +1,7 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/design_system/components/task_list_items/design_system_priority_glyph.dart';
 import 'package:lotti/features/design_system/components/task_list_items/design_system_task_list_item.dart';
+import 'package:lotti/features/design_system/components/task_list_items/design_system_task_status_glyph.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_showcase_palette.dart';
 import 'package:lotti/utils/color.dart';
@@ -143,8 +143,7 @@ class TaskShowcasePriorityGlyph extends StatelessWidget {
   );
 }
 
-/// Renders the SVG status glyph for [status], tinted from the palette to match
-/// the status (e.g. info for in-progress, error for blocked), sized to [size].
+/// The design system's status glyph for [status], sized to [size].
 class TaskShowcaseStatusGlyph extends StatelessWidget {
   const new({
     required this.status,
@@ -156,31 +155,8 @@ class TaskShowcaseStatusGlyph extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) {
-    final asset = switch (status) {
-      TaskOpen() => 'assets/design_system/task_status_open.svg',
-      TaskGroomed() => 'assets/design_system/task_status_groomed.svg',
-      TaskInProgress() => 'assets/design_system/project_status_active.svg',
-      TaskBlocked() => 'assets/design_system/task_status_blocked.svg',
-      TaskOnHold() => 'assets/design_system/task_status_on_hold.svg',
-      TaskDone() => 'assets/design_system/task_status_done.svg',
-      TaskRejected() => 'assets/design_system/task_status_rejected.svg',
-    };
-    final color = switch (status) {
-      TaskOpen() => TaskShowcasePalette.mediumText(context),
-      TaskGroomed() || TaskInProgress() => TaskShowcasePalette.info(context),
-      TaskBlocked() || TaskRejected() => TaskShowcasePalette.error(context),
-      TaskOnHold() => TaskShowcasePalette.warning(context),
-      TaskDone() => TaskShowcasePalette.success(context),
-    };
-
-    return SvgPicture.asset(
-      asset,
-      width: size,
-      height: size,
-      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-    );
-  }
+  Widget build(BuildContext context) =>
+      DesignSystemTaskStatusGlyph(status: status, size: size);
 }
 
 /// Status glyph followed by the localized status name. When [expanded] it

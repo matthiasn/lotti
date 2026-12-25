@@ -7626,11 +7626,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 min ago} other{{count} min ago}}'**
   String conflictBannerAgoMinutes(int count);
 
-  /// No description provided for @conflictCombineApply.
+  /// Warning on the sync conflict page: the entry changed on this device before it was saved. changes lists the parts, with their values now
   ///
   /// In en, this message translates to:
-  /// **'Apply combined'**
-  String get conflictCombineApply;
+  /// **'Changed while you were deciding: {changes}. Check it once more.'**
+  String conflictChangedWhileDeciding(String changes);
 
   /// No description provided for @conflictCombineStartFrom.
   ///
@@ -7638,23 +7638,17 @@ abstract class AppLocalizations {
   /// **'Start from'**
   String get conflictCombineStartFrom;
 
-  /// No description provided for @conflictConfirmDeletion.
+  /// On top of the next sync conflict: the entry whose deletion was just confirmed
   ///
   /// In en, this message translates to:
-  /// **'Confirm deletion'**
-  String get conflictConfirmDeletion;
+  /// **'Deleted: {name}'**
+  String conflictDeletedName(String name);
 
-  /// No description provided for @conflictDeleteVsEditDescription.
+  /// Confirms the deletion one device made, for all devices
   ///
   /// In en, this message translates to:
-  /// **'This entry was edited on one device and deleted on another. Nothing is removed until you choose.'**
-  String get conflictDeleteVsEditDescription;
-
-  /// No description provided for @conflictDeleteVsEditTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Deleted on one device'**
-  String get conflictDeleteVsEditTitle;
+  /// **'Delete on all devices'**
+  String get conflictDeleteEverywhere;
 
   /// No description provided for @conflictDetailEntryNotFoundTitle.
   ///
@@ -7673,6 +7667,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Conflict not found'**
   String get conflictDetailNotFoundTitle;
+
+  /// Below the merged entry of a sync conflict. differences is a sentence such as "Other details differ too"
+  ///
+  /// In en, this message translates to:
+  /// **'{differences}. They follow the version you start from.'**
+  String conflictDetailsFollow(String differences);
+
+  /// Below the merged entry of a sync conflict
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other detail is the same on both.} other{{count} other details are the same on both.}}'**
+  String conflictDetailsSame(int count);
 
   /// A device in a sync conflict that cannot be named
   ///
@@ -7698,17 +7704,11 @@ abstract class AppLocalizations {
   /// **'This phone'**
   String get conflictDeviceThisPhone;
 
-  /// No description provided for @conflictDiffRecommended.
+  /// Above the button of the sync conflict page, while differences have not been on screen
   ///
   /// In en, this message translates to:
-  /// **'Recommended'**
-  String get conflictDiffRecommended;
-
-  /// No description provided for @conflictDiffUnchanged.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 field unchanged} other{{count} fields unchanged}}'**
-  String conflictDiffUnchanged(int count);
+  /// **'{count, plural, =1{1 more difference to look at} other{{count} more differences to look at}}'**
+  String conflictDifferencesUnseen(int count);
 
   /// Toast when a conflict resolution was not applied because the entry changed on this device while the conflict page was open; the page then shows the difference again.
   ///
@@ -7770,12 +7770,6 @@ abstract class AppLocalizations {
   /// **'Other details'**
   String get conflictFieldOther;
 
-  /// No description provided for @conflictFieldOtherDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'These versions differ in details not shown individually here.'**
-  String get conflictFieldOtherDescription;
-
   /// Conflict screen: label of a task's priority when the two versions differ in it.
   ///
   /// In en, this message translates to:
@@ -7830,11 +7824,76 @@ abstract class AppLocalizations {
   /// **'None'**
   String get conflictFlagNone;
 
-  /// No description provided for @conflictKeepEdited.
+  /// Marks a text in a sync conflict that is bold, or a list, in one version and not in the other
   ///
   /// In en, this message translates to:
-  /// **'Keep the edited version'**
-  String get conflictKeepEdited;
+  /// **'Formatting differs'**
+  String get conflictFormattingDiffers;
+
+  /// Keeps an entry that another device deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Keep entry'**
+  String get conflictKeepEntry;
+
+  /// Keeps a task that another device deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Keep task'**
+  String get conflictKeepTask;
+
+  /// In a sync conflict: a label that was deleted, or that is private while private entries are hidden
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable label'**
+  String get conflictLabelUnavailable;
+
+  /// First line of the sync conflict page, when both devices deleted the entry
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted on both devices, so there is nothing to decide.'**
+  String get conflictLeadBothDeleted;
+
+  /// First line of the sync conflict page, when one device deleted the entry: the device that edited it and when, the one that deleted it and when. The entry stands below.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited: {editor}, {edited}. Deleted: {deleter}, {deleted}. Here is what you would keep.'**
+  String conflictLeadDeletion(
+    String editor,
+    String edited,
+    String deleter,
+    String deleted,
+  );
+
+  /// First line of the sync conflict page, when both devices edited the entry
+  ///
+  /// In en, this message translates to:
+  /// **'Edited on two devices. You start with the newest version and swap in parts of the other.'**
+  String get conflictLeadParts;
+
+  /// First line of the sync conflict page, opened from the resolved conflicts
+  ///
+  /// In en, this message translates to:
+  /// **'Already resolved. This is the entry as this device holds it now, for reading only.'**
+  String get conflictLeadResolved;
+
+  /// First line of the sync conflict page, opened from the resolved conflicts, when the entry was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Already resolved. The entry was deleted.'**
+  String get conflictLeadResolvedDeleted;
+
+  /// First line of the sync conflict page, when the versions do not differ
+  ///
+  /// In en, this message translates to:
+  /// **'Both versions say the same, so there is nothing to decide.'**
+  String get conflictLeadSame;
+
+  /// First line of the sync conflict page, when the versions are, say, a task and a note
+  ///
+  /// In en, this message translates to:
+  /// **'The two versions are different kinds of entry. Choose the one to keep.'**
+  String get conflictLeadTypes;
 
   /// Under the name of a resolved sync conflict: when it arose
   ///
@@ -7884,6 +7943,18 @@ abstract class AppLocalizations {
   /// **'All versions say the same'**
   String get conflictListVersionsAgree;
 
+  /// Button that opens the next sync conflict without deciding this one
+  ///
+  /// In en, this message translates to:
+  /// **'Next conflict'**
+  String get conflictNext;
+
+  /// Below an entry that one device deleted and another edited
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is removed until you choose.'**
+  String get conflictNothingRemoved;
+
   /// No description provided for @conflictNotificationBody.
   ///
   /// In en, this message translates to:
@@ -7902,29 +7973,53 @@ abstract class AppLocalizations {
   /// **'Sync conflict'**
   String get conflictPageTitle;
 
-  /// No description provided for @conflictPickerCombine.
+  /// Above the save button of the sync conflict page, when every part that differs comes from one device. name is the name of a device that is not this one
   ///
   /// In en, this message translates to:
-  /// **'Combine…'**
-  String get conflictPickerCombine;
+  /// **'{count, plural, =1{From} =2{Both parts from} other{All {count} parts from}} {device, select, thisPhone{this phone} thisDevice{this device} thisMac{this Mac} thisComputer{this computer} unknown{another device} other{{name}}}'**
+  String conflictPartsAllFrom(int count, String device, String name);
 
-  /// No description provided for @conflictPickerUseFromSync.
+  /// Above the save button of the sync conflict page: how many parts of the entry come from a device; several are joined by commas. name is the name of a device that is not this one
   ///
   /// In en, this message translates to:
-  /// **'Use from sync'**
-  String get conflictPickerUseFromSync;
+  /// **'{count} from {device, select, thisPhone{this phone} thisDevice{this device} thisMac{this Mac} thisComputer{this computer} unknown{another device} other{{name}}}'**
+  String conflictPartsFrom(int count, String device, String name);
 
-  /// No description provided for @conflictPickerUseThisDevice.
+  /// Which of the open sync conflicts this is
   ///
   /// In en, this message translates to:
-  /// **'Use this device'**
-  String get conflictPickerUseThisDevice;
+  /// **'{position} of {total}'**
+  String conflictPosition(int position, int total);
 
-  /// No description provided for @conflictResolvedToast.
+  /// On top of the next sync conflict: the entry that was just saved
   ///
   /// In en, this message translates to:
-  /// **'Conflict resolved'**
-  String get conflictResolvedToast;
+  /// **'Saved: {name}'**
+  String conflictSavedName(String name);
+
+  /// Saves the merged entry and resolves its sync conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Save entry'**
+  String get conflictSaveEntry;
+
+  /// Saves the merged task and resolves its sync conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Save task'**
+  String get conflictSaveTask;
+
+  /// Under "No conflicts left"
+  ///
+  /// In en, this message translates to:
+  /// **'What you kept goes to your other devices with the next sync.'**
+  String get conflictsDoneDescription;
+
+  /// The empty conflicts list, once the last conflict was settled
+  ///
+  /// In en, this message translates to:
+  /// **'No conflicts left'**
+  String get conflictsDoneTitle;
 
   /// No description provided for @conflictsEmptyDescription.
   ///
@@ -7938,17 +8033,17 @@ abstract class AppLocalizations {
   /// **'No conflicts detected'**
   String get conflictsEmptyTitle;
 
-  /// No description provided for @conflictSideFromSync.
+  /// Resolves a sync conflict whose versions do not differ
   ///
   /// In en, this message translates to:
-  /// **'FROM SYNC'**
-  String get conflictSideFromSync;
+  /// **'Settle conflict'**
+  String get conflictSettle;
 
-  /// No description provided for @conflictSideThisDevice.
+  /// Button of the sync conflict page that scrolls to the next difference; it stands in place of the save button until every difference has been on screen
   ///
   /// In en, this message translates to:
-  /// **'THIS DEVICE'**
-  String get conflictSideThisDevice;
+  /// **'Show next difference'**
+  String get conflictShowNextDifference;
 
   /// No description provided for @conflictsResolved.
   ///
@@ -7962,6 +8057,12 @@ abstract class AppLocalizations {
   /// **'Unresolved'**
   String get conflictsUnresolved;
 
+  /// Screen reader label of a value of the other version, which a tap takes into the entry: the part, its value and the device it comes from
+  ///
+  /// In en, this message translates to:
+  /// **'Use {field} {value} from {device}'**
+  String conflictSwapSemantics(String field, String value, String device);
+
   /// No description provided for @conflictValueAbsent.
   ///
   /// In en, this message translates to:
@@ -7973,6 +8074,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No'**
   String get conflictValueNo;
+
+  /// In a sync conflict: a version in which the entry has no category
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get conflictValueNoCategory;
+
+  /// In a sync conflict: a version in which the entry has no flag
+  ///
+  /// In en, this message translates to:
+  /// **'No flag'**
+  String get conflictValueNoFlag;
+
+  /// In a sync conflict: a version in which the entry has no labels
+  ///
+  /// In en, this message translates to:
+  /// **'No labels'**
+  String get conflictValueNoLabels;
+
+  /// In a sync conflict: a version in which the entry is not private
+  ///
+  /// In en, this message translates to:
+  /// **'Not private'**
+  String get conflictValueNotPrivate;
+
+  /// In a sync conflict: a version in which the entry is not starred
+  ///
+  /// In en, this message translates to:
+  /// **'Not starred'**
+  String get conflictValueNotStarred;
 
   /// No description provided for @conflictValueYes.
   ///

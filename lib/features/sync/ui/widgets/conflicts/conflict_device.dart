@@ -1,14 +1,33 @@
+import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/sync/sync_node_profile.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/history/state/history_title_resolver.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/utils/device_datetime.dart';
 import 'package:lotti/utils/platform.dart' as platform;
 import 'package:material_ui/material_ui.dart';
 
+/// How a conflict refers to a device. The names are the cases of
+/// `conflictPartsFrom`, whose sentence inflects "this phone" where a language
+/// does.
+enum ConflictDeviceKind {
+  thisPhone,
+  thisDevice,
+  thisMac,
+  thisComputer,
+  unknown,
+  named,
+}
+
 /// A device as a conflict names it: a glyph and a name.
-typedef ConflictDevice = ({IconData icon, String name});
+typedef ConflictDevice = ({
+  IconData icon,
+  String name,
+  ConflictDeviceKind kind,
+});
 
 /// From this shortest side on, a mobile device is a tablet.
 const _tabletShortestSide = 600.0;
@@ -30,21 +49,33 @@ ConflictDevice conflictDeviceOf(
           MediaQuery.sizeOf(context).shortestSide >= _tabletShortestSide;
       return (
         icon: LottiIcons.phone,
+        kind: isTablet
+            ? ConflictDeviceKind.thisDevice
+            : ConflictDeviceKind.thisPhone,
         name: isTablet
             ? messages.settingsSyncNodeProfileTitle
             : messages.conflictDeviceThisPhone,
       );
     }
     return platform.isMacOS
-        ? (icon: LottiIcons.laptop, name: messages.conflictDeviceThisMac)
+        ? (
+            icon: LottiIcons.laptop,
+            name: messages.conflictDeviceThisMac,
+            kind: ConflictDeviceKind.thisMac,
+          )
         : (
             icon: LottiIcons.computer,
             name: messages.conflictDeviceThisComputer,
+            kind: ConflictDeviceKind.thisComputer,
           );
   }
   final node = nodes.firstWhereOrNull((node) => node.hostId == host);
   if (node == null) {
-    return (icon: LottiIcons.devices, name: messages.conflictDeviceOther);
+    return (
+      icon: LottiIcons.devices,
+      name: messages.conflictDeviceOther,
+      kind: ConflictDeviceKind.unknown,
+    );
   }
   return (
     icon: switch (node.platform) {
@@ -53,7 +84,24 @@ ConflictDevice conflictDeviceOf(
       _ => LottiIcons.computer,
     },
     name: node.displayName,
+    kind: ConflictDeviceKind.named,
   );
+}
+
+/// The clock of a [moment] today; date and clock of any other.
+String conflictTimeLabel(BuildContext context, DateTime moment) =>
+    DateUtils.isSameDay(moment.toLocal(), clock.now().toLocal())
+    ? deviceClockLabel(context, moment)
+    : deviceTimestampLabel(context, moment);
+
+/// What the page and the list call [entity]: its title, the first line of its
+/// text, or else what it is and when it was made.
+String conflictEntryName(BuildContext context, JournalEntity entity) {
+  final title = historyTitleOf(entity);
+  return title.isNotEmpty
+      ? title
+      : '${conflictEntryTypeLabel(entity, context.messages)}, '
+            '${deviceTimestampLabel(context, entity.meta.dateFrom)}';
 }
 
 /// What kind of entry [entity] is, for one that has no name of its own.

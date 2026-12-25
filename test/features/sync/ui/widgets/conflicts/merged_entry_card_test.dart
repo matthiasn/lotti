@@ -1,0 +1,377 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task.dart';
+import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/features/categories/state/categories_list_controller.dart';
+import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/labels/state/labels_list_controller.dart';
+import 'package:lotti/features/labels/ui/widgets/label_chip.dart';
+import 'package:lotti/features/sync/state/conflict_decision.dart';
+import 'package:lotti/features/sync/state/conflict_resolution_service.dart';
+import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_device.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_swap.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/merged_entry_card.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/seen_region.dart';
+import 'package:lotti/providers/service_providers.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../../mocks/mocks.dart';
+import '../../../../../test_data/test_data.dart';
+import '../../../../../widget_test_utils.dart';
+import 'conflict_test_entities.dart';
+
+const _sources = <ConflictSide, ConflictSource>{
+  ConflictSide.local: (
+    device: (
+      icon: LottiIcons.phone,
+      name: 'This phone',
+      kind: ConflictDeviceKind.thisPhone,
+    ),
+    kind: ConflictDeviceKind.thisPhone,
+    name: 'This phone',
+    time: '10:05',
+  ),
+  ConflictSide.remote: (
+    device: (
+      icon: LottiIcons.laptop,
+      name: 'The Mac',
+      kind: ConflictDeviceKind.named,
+    ),
+    kind: ConflictDeviceKind.named,
+    name: 'The Mac',
+    time: '10:00',
+  ),
+};
+
+LabelDefinition _label(String id, String name) => LabelDefinition(
+  id: id,
+  name: name,
+  color: '#ff0000',
+  createdAt: DateTime(2024, 3, 15),
+  updatedAt: DateTime(2024, 3, 15),
+  vectorClock: null,
+);
+
+void main() {
+  late List<(EntryField, ConflictSide)> picks;
+
+  setUp(() => picks = []);
+
+  /// Shows [local], the version started from, against [remote].
+  Future<void> pump(
+    WidgetTester tester,
+    JournalEntity local,
+    JournalEntity remote, {
+    bool isWide = false,
+    double textScale = 1,
+    Locale locale = const Locale('en'),
+  }) async {
+    final cache = MockEntitiesCacheService();
+    when(() => cache.getCategoryById(any())).thenReturn(null);
+    when(() => cache.getLabelById(any())).thenReturn(null);
+    final size = Size(isWide ? 1000 : 390, 1200);
+    await tester.binding.setSurfaceSize(size);
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: Builder(
+              builder: (context) => Localizations.override(
+                context: context,
+                locale: locale,
+                child: MergedEntryCard(
+                  decision: ConflictDecision.of(
+                    ConflictPair(local: local, remote: remote),
+                  ).startFrom(ConflictSide.local),
+                  sources: _sources,
+                  isWide: isWide,
+                  regions: SeenRegions(),
+                  onPick: (field, side) => picks.add((field, side)),
+                  onSeen: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+        mediaQueryData: MediaQueryData(
+          size: size,
+          textScaler: TextScaler.linear(textScale),
+        ),
+        overrides: [
+          entitiesCacheServiceProvider.overrideWithValue(cache),
+          categoriesStreamProvider.overrideWith(
+            (ref) => Stream.value([categoryMindfulness]),
+          ),
+          labelsStreamProvider.overrideWith(
+            (ref) => Stream.value([
+              _label('hull', 'Hull'),
+              _label('parts', 'Spare parts'),
+            ]),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  JournalEntity remote(JournalEntity entity) => entity.copyWith(
+    meta: entity.meta.copyWith(vectorClock: const VectorClock({'b': 1})),
+  );
+
+  DsPill pill(WidgetTester tester, String label) =>
+      tester.widget(find.widgetWithText(DsPill, label));
+
+  testWidgets('a value both share is stated, one neither has is not', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      taskOf(title: 'Mine', estimate: const Duration(hours: 2)),
+      remote(taskOf(title: 'Theirs', estimate: const Duration(hours: 2))),
+    );
+
+    // The fixture's task is starred.
+    for (final label in ['Open', 'Medium', '2h', 'Starred']) {
+      expect(pill(tester, label).variant, isNot(DsPillVariant.muted));
+    }
+    expect(find.text('No due date'), findsNothing);
+    expect(find.text('Not private'), findsNothing);
+    expect(find.byType(ConflictSwapPill), findsNothing);
+  });
+
+  testWidgets('a value only the other version has stands as missing, with '
+      'the value beside it', (tester) async {
+    await pump(
+      tester,
+      taskOf(),
+      remote(taskOf(estimate: const Duration(hours: 2))),
+    );
+
+    expect(pill(tester, 'No estimate').variant, DsPillVariant.muted);
+    final swap = find.widgetWithText(ConflictSwapPill, '2h');
+    // In line with the value it would replace, its device next to it.
+    expect(
+      tester.getCenter(swap).dy,
+      closeTo(tester.getCenter(find.text('No estimate')).dy, 1),
+    );
+    expect(find.text('The Mac'), findsOneWidget);
+
+    await tester.tap(swap);
+    expect(picks, [(EntryField.estimate, ConflictSide.remote)]);
+  });
+
+  testWidgets('above the usual text size each value has a line of its own', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      taskOf(),
+      remote(taskOf(priority: TaskPriority.p1High)),
+      textScale: 1.4,
+    );
+    expect(
+      tester.getRect(find.byType(ConflictSwapPill)).top,
+      greaterThanOrEqualTo(
+        tester.getRect(find.widgetWithText(DsPill, 'Medium')).bottom,
+      ),
+    );
+    expect(
+      tester.getRect(find.widgetWithText(DsPill, 'Medium')).top,
+      greaterThanOrEqualTo(
+        tester.getRect(find.widgetWithText(DsPill, 'Open')).bottom,
+      ),
+    );
+  });
+
+  testWidgets('a status with a reason is told in full, below the status', (
+    tester,
+  ) async {
+    TaskStatus blocked(String reason) => TaskStatus.blocked(
+      id: 's',
+      createdAt: DateTime(2024, 3, 15),
+      utcOffset: 0,
+      reason: reason,
+    );
+    await pump(
+      tester,
+      taskOf(status: blocked('No sealant left in the store')),
+      remote(taskOf(status: blocked('Waiting for the airlock crew'))),
+    );
+
+    expect(find.text('No sealant left in the store'), findsOneWidget);
+    expect(find.byType(ConflictSwapPill), findsNothing);
+    final block = find.byType(ConflictSwapBlock);
+    expect(
+      find.descendant(
+        of: block,
+        matching: find.text(
+          'Blocked: Waiting for the airlock crew',
+          findRichText: true,
+        ),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(block);
+    expect(picks, [(EntryField.status, ConflictSide.remote)]);
+  });
+
+  testWidgets('labels are told apart by name', (tester) async {
+    await pump(
+      tester,
+      entryOf(labelIds: ['hull', 'gone']),
+      remote(entryOf(labelIds: ['hull', 'parts'])),
+    );
+
+    expect(find.widgetWithText(LabelChip, 'Hull'), findsOneWidget);
+    expect(
+      pill(tester, 'Unavailable label').variant,
+      DsPillVariant.muted,
+    );
+    expect(
+      tester.widget<ConflictOtherText>(find.byType(ConflictOtherText)).runs,
+      [('Hull', false), (', ', false), ('Spare parts', true)],
+    );
+    await tester.tap(find.byType(ConflictSwapBlock));
+    expect(picks, [(EntryField.labels, ConflictSide.remote)]);
+  });
+
+  testWidgets('no labels against some is said on the card', (tester) async {
+    await pump(tester, entryOf(), remote(entryOf(labelIds: ['hull'])));
+    expect(pill(tester, 'No labels').variant, DsPillVariant.muted);
+    expect(find.text('Hull', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('the category goes by its name and colour, the missing one by '
+      'words', (tester) async {
+    await pump(
+      tester,
+      entryOf(categoryId: categoryMindfulness.id),
+      remote(entryOf()),
+    );
+    expect(find.text(categoryMindfulness.name), findsOneWidget);
+    expect(
+      find.widgetWithText(ConflictSwapPill, 'No category'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the same words formatted otherwise are drawn as they are, and '
+      'said to differ', (tester) async {
+    await pump(
+      tester,
+      entryOf().copyWith(entryText: const EntryText(plainText: 'Seal it')),
+      remote(
+        entryOf().copyWith(
+          entryText: const EntryText(
+            plainText: 'Seal it',
+            quill: r'[{"insert":"Seal","attributes":{"bold":true}},{"insert":" it\n"}]',
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Formatting differs'), findsOneWidget);
+    expect(find.byType(ConflictOtherText), findsNothing);
+    // The words are drawn twice, and a tap on them takes the version.
+    expect(
+      find.textContaining('Seal it', findRichText: true),
+      findsNWidgets(2),
+    );
+    await tester.tapAt(tester.getCenter(find.byType(ConflictSwapBlock)));
+    expect(picks, [(EntryField.body, ConflictSide.remote)]);
+  });
+
+  testWidgets('a text on one side only is missing on the other', (
+    tester,
+  ) async {
+    await pump(tester, entryOf(text: ''), remote(entryOf(text: 'Seal it')));
+    expect(find.text('Without this text'), findsOneWidget);
+    expect(find.text('Seal it', findRichText: true), findsOneWidget);
+
+    await pump(tester, entryOf(text: 'Seal it'), remote(entryOf(text: '')));
+    expect(find.text('Without this text', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('an entry with neither name nor text goes by what it is', (
+    tester,
+  ) async {
+    final (entity, _) = entriesOfEveryType['Health']!;
+    await pump(
+      tester,
+      entity,
+      remote(entity.copyWith(meta: entity.meta.copyWith(starred: true))),
+    );
+    expect(find.text('Health'), findsOneWidget);
+  });
+
+  testWidgets("an audio's length follows the version: nothing to tap", (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      audioOf(duration: const Duration(seconds: 60)),
+      remote(audioOf(duration: const Duration(seconds: 90))),
+    );
+    expect(find.text('1:00'), findsOneWidget);
+    final swap = tester.widget<ConflictSwapPill>(
+      find.byType(ConflictSwapPill),
+    );
+    expect(swap.label, '1:30');
+    expect(swap.onTap, isNull);
+    expect(swap.semanticsLabel, isNot(startsWith('Use')));
+  });
+
+  testWidgets('wide, the short values share one line, their other values two '
+      'to a line beside it', (tester) async {
+    await pump(
+      tester,
+      taskOf(),
+      remote(
+        taskOf(
+          priority: TaskPriority.p1High,
+          estimate: const Duration(hours: 2),
+        ),
+      ),
+      isWide: true,
+    );
+
+    final values = [
+      for (final label in ['Open', 'Medium', 'No estimate'])
+        tester.getRect(find.widgetWithText(DsPill, label)),
+    ];
+    expect({for (final rect in values) rect.top}, hasLength(1));
+    final blocks = [
+      for (final i in [0, 1])
+        tester.getRect(find.byType(ConflictSwapBlock).at(i)),
+    ];
+    expect(blocks[0].top, blocks[1].top);
+    expect(blocks[1].right - blocks[0].left, 304);
+    expect(blocks[0].left, greaterThan(values.last.right));
+  });
+
+  testWidgets('wide, a value with a word too long for half the column gives '
+      'every other value a line of its own', (tester) async {
+    await pump(
+      tester,
+      taskOf(due: DateTime(2024, 3, 20)),
+      remote(taskOf(priority: TaskPriority.p1High)),
+      isWide: true,
+      // "Kein Fälligkeitsdatum" does not fit, in the app's font either.
+      locale: const Locale('de'),
+    );
+
+    final blocks = [
+      for (final i in [0, 1])
+        tester.getRect(find.byType(ConflictSwapBlock).at(i)),
+    ];
+    expect(blocks[1].top, greaterThan(blocks[0].bottom));
+    expect({for (final rect in blocks) rect.width}, {304});
+  });
+}

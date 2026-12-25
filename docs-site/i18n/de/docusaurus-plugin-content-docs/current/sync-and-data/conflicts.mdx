@@ -30,54 +30,55 @@ sie, statt die erste zu ersetzen. Der Eintrag bleibt eine Zeile in der Liste,
 mit einer Angabe für jedes Gerät. Löse eine Version nach der anderen; jede
 Lösung ist die Version, mit der die nächste verglichen wird.
 
-## Beide Versionen vergleichen
+## Am Eintrag selbst entscheiden
 
-Öffne einen Konflikt, um alle abweichenden Felder zu sehen. Textänderungen
-enthalten Hervorhebungen auf Wortebene. Unveränderte Felder werden
-zusammengefasst, damit die Seite nicht verbirgt, wie viel noch übereinstimmt.
+Öffne einen Konflikt, und du siehst den Eintrag so, wie er gespeichert wird.
+Er beginnt mit der neuesten Version. An jedem Teil, der abweicht, steht der
+Wert des anderen Geräts daneben, auf dem Telefon darunter, und in einem Text
+fallen die abweichenden Wörter auf.
 
 <ManualScreenshot
   caseId="sync/conflict-detail"
-  alt="Lottis Konfliktdetail mit lokalem und synchronisiertem Titel und Beschreibung einer Project-Waddle-Aufgabe"
-  caption="Dieses Gerät behielt den letzten Kaiserpinguin und Frachtraum; die synchronisierte Version bestätigte alle 37 Tiere und plante die Sardinenfreigabe. Beides ist wichtig."
+  alt="Lottis Seite eines Sync-Konflikts mit einer Project-Waddle-Aufgabe, wie sie gespeichert wird, und an jedem Teil Titel, Status, Priorität und Beschreibung des anderen Geräts"
+  caption="Der Eintrag beginnt mit der neuesten Version. An jedem abweichenden Teil steht, was das andere Gerät sagt."
 />
 
-Drei Auflösungen stehen bereit:
+- Tippe auf den anderen Wert, um ihn zu übernehmen. Die beiden tauschen den
+  Platz, ein zweites Tippen macht es rückgängig.
+- **Ausgehen von** setzt alle Teile auf die Version eines Geräts. Das ist der
+  schnelle Weg, wenn die andere schlicht veraltet ist.
+- Details, die die Seite nicht einzeln zeigt, folgen der Version, von der du
+  ausgehst. Weichen sie ab, sagt das eine Zeile unter dem Eintrag.
 
-- **Dieses Gerät verwenden** behält die vollständige lokale Version.
-- **Aus Sync verwenden** behält die vollständige eingehende Version.
-- **Kombinieren…** lässt dich eine Ausgangsseite und dann für jedes unabhängig
-  zusammenführbare Feld die bessere Version wählen.
+## Speichern, sobald du jeden Unterschied gesehen hast
 
-Eine vollständige Seite zu behalten passt, wenn die andere schlicht veraltet
-ist. **Kombinieren…** ist sicherer, wenn beide Geräte gültige Arbeit in
-verschiedenen Feldern enthalten. Bei mehreren abweichenden, zusammenführbaren
-Feldern markiert Lotti diese Wahl als empfohlen.
-
-## Felder ohne erneutes Tippen kombinieren
-
-Wähle **Kombinieren…**, bestimme unter **Ausgehen von** die Ausgangsversion und
-schalte einzelne Felder auf die andere Seite um. Nicht unabhängig kombinierbare Felder folgen der
-gewählten Ausgangsversion.
+Solange ein Unterschied noch nicht zu sehen war, heißt die Taste **Nächsten
+Unterschied zeigen** und führt dich dorthin. Nach dem letzten wird sie zu
+**Aufgabe speichern** oder **Eintrag speichern**. Die Zeile darüber sagt, wie
+viele Teile von welchem Gerät kommen.
 
 <ManualScreenshot
   caseId="sync/conflict-combine"
-  alt="Lottis Kombinieren-Editor mit Ausgangsversion und getrennten Entscheidungen für Aufgabentitel und -text"
-  caption="Beginne mit einem strukturell vollständigen Eintrag und übernimm dann Titel und Text jeweils von diesem Gerät oder aus der Synchronisierung."
+  alt="Dieselbe Project-Waddle-Aufgabe mit Status und Beschreibung vom anderen Gerät, dazu die Taste zum Speichern und die Zahl der Teile von jedem Gerät"
+  caption="Von jedem Gerät kommen jetzt zwei Teile, und was sie ersetzt haben, ist ein Tippen entfernt."
 />
 
-Prüfe jedes aufgeführte Feld, bevor du **Kombiniert übernehmen** wählst. Der
-gelöste Eintrag erhält einen zusammengeführten Sync-Verlauf, damit dieselben
-beiden Änderungen nicht sofort wieder kollidieren.
+Nach dem Speichern öffnet Lotti den nächsten Konflikt und nennt den eben
+gespeicherten Eintrag. Hat sich der Eintrag auf diesem Gerät inzwischen
+geändert, wird nichts überschrieben: Die Seite zeigt ihn, wie er jetzt ist,
+nennt die Änderung, behält deine Auswahl und bittet dich, noch einmal
+hinzusehen.
+
+Sagen beide Versionen dasselbe, genügt **Konflikt abschließen**.
 
 :::caution[Eine Auflösung ändert das gemeinsame Ergebnis]
 
-Das Behalten einer Seite oder Anwenden einer Kombination schreibt den Gewinner
-lokal und synchronisiert ihn anschließend auf andere Geräte. Lies vor der
-Bestätigung den vollständigen Unterschied. Wenn eine Seite den Eintrag
-gelöscht und die andere ihn bearbeitet hat, zeigt Lotti statt einer normalen
-Feldzusammenführung **Auf einem Gerät gelöscht**: Nichts wird entfernt, bis du
-**Bearbeitete Version behalten** oder **Löschen bestätigen** wählst.
+Was du speicherst, geht mit der nächsten Synchronisierung an deine anderen
+Geräte. Hat ein Gerät den Eintrag gelöscht und ein anderes ihn bearbeitet,
+zeigt Lotti den Eintrag, den du behalten würdest, und wer ihn bearbeitet und
+wer ihn gelöscht hat. Nichts wird entfernt, bis du dich entscheidest:
+**Aufgabe behalten** behält ihn, **Auf allen Geräten löschen** entfernt ihn
+überall.
 
 :::
 

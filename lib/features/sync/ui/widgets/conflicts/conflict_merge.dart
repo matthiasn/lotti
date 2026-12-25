@@ -5,6 +5,25 @@ import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 
+/// The fields a resolution can take from either version. The others that
+/// differ (an audio's duration, the [EntryField.other] catch-all) follow the
+/// version it starts from.
+const Set<EntryField> mergeableFields = {
+  EntryField.title,
+  EntryField.body,
+  EntryField.category,
+  EntryField.dateFrom,
+  EntryField.dateTo,
+  EntryField.starred,
+  EntryField.private,
+  EntryField.flag,
+  EntryField.status,
+  EntryField.priority,
+  EntryField.estimate,
+  EntryField.dueDate,
+  EntryField.labels,
+};
+
 /// Assembles the resolved [JournalEntity] for a conflict. Pure: callers feed it
 /// the two versions and the user's choices, and it returns the entity to write.
 ///
@@ -29,10 +48,7 @@ JournalEntity resolveToSide({
 /// from the chosen side. Fields absent from [choices], or whose choice equals
 /// [baseSide], are left as the base's.
 ///
-/// Only independently-mergeable fields are honoured: the metadata fields
-/// (category, starred, private, flag, dateFrom, dateTo), the [EntryField.body]
-/// text, for entities that carry a structured title [EntryField.title], and
-/// a task's status, priority, estimate and due date (ADR 0107). Other
+/// Only the [mergeableFields] are honoured (ADR 0107, ADR 0224). Other
 /// differences ([EntryField.other], audio duration, …) follow [baseSide].
 JournalEntity buildMergedEntity({
   required JournalEntity local,
@@ -73,6 +89,10 @@ JournalEntity buildMergedEntity({
     (m, src) => m.copyWith(dateFrom: src.dateFrom),
   );
   overrideMeta(EntryField.dateTo, (m, src) => m.copyWith(dateTo: src.dateTo));
+  overrideMeta(
+    EntryField.labels,
+    (m, src) => m.copyWith(labelIds: src.labelIds),
+  );
 
   var result = base.copyWith(meta: meta);
 

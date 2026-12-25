@@ -17,6 +17,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:clock/clock.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,8 +39,11 @@ import 'package:lotti/database/outbox_status.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/database/sync_db.dart';
 import 'package:lotti/features/agents/state/ritual_review_providers.dart';
+import 'package:lotti/features/categories/state/categories_list_controller.dart';
+import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/labels/state/labels_list_controller.dart';
 import 'package:lotti/features/settings/ui/mobile/settings_mobile_branch_page.dart';
 import 'package:lotti/features/settings/ui/pages/settings_root_page.dart';
 import 'package:lotti/features/sync/matrix.dart';
@@ -70,6 +74,7 @@ import 'package:lotti/features/sync/ui/provisioned/bundle_import_page.dart';
 import 'package:lotti/features/sync/ui/provisioned/provisioned_status_page.dart';
 import 'package:lotti/features/sync/ui/provisioned_sync_page.dart';
 import 'package:lotti/features/sync/ui/sync_stats_page.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_swap.dart';
 import 'package:lotti/features/sync/ui/widgets/matrix/pairing_check_code_view.dart';
 import 'package:lotti/features/sync/ui/widgets/matrix/verification_modal.dart';
 import 'package:lotti/features/sync/ui/widgets/outbox/outbox_message_card.dart';
@@ -903,6 +908,11 @@ void main() {
     when(() => entitiesCache.getCategoryById(any())).thenReturn(
       _world.category,
     );
+    when(() => entitiesCache.getLabelById(any())).thenAnswer(
+      (invocation) => _world.labels.firstWhereOrNull(
+        (label) => label.id == invocation.positionalArguments.single,
+      ),
+    );
     when(
       () => persistenceLogic.updateJournalEntity(any(), any()),
     ).thenAnswer((_) async => true);
@@ -973,6 +983,10 @@ void main() {
     journalDbProvider.overrideWithValue(mocks.journalDb),
     vectorClockServiceProvider.overrideWithValue(vectorClocks),
     entitiesCacheServiceProvider.overrideWithValue(entitiesCache),
+    categoriesStreamProvider.overrideWith(
+      (ref) => Stream.value(_world.categories),
+    ),
+    labelsStreamProvider.overrideWith((ref) => Stream.value(_world.labels)),
     syncDatabaseProvider.overrideWithValue(syncDatabase),
     maintenanceProvider.overrideWithValue(maintenance),
     historicalSyncServiceProvider.overrideWithValue(historicalSyncService),
@@ -1132,14 +1146,28 @@ void main() {
         await tester.tap(find.byType(OutboxMessageCard));
         await settleFrames(tester, 4);
       case _SyncSurface.conflictCombine:
-        final messages = tester.element(find.byType(Scaffold).first).messages;
-        final context = tester.element(
-          find.text(messages.conflictFieldTitle),
-        );
-        final combine = find.text(context.messages.conflictPickerCombine);
-        await tester.ensureVisible(combine);
+        // Two parts from each device, and every difference seen.
+        final message = find.byType(ConflictSwapBlock).last;
+        await tester.ensureVisible(message);
         await tester.pump();
-        await tester.tap(combine, warnIfMissed: false);
+        await tester.tap(message);
+        await tester.pump();
+        final status = find.bySemanticsLabel(
+          RegExp(
+            RegExp.escape(
+              _remoteTask.data.status.localizedLabel(
+                tester.element(message),
+              ),
+            ),
+          ),
+        );
+        await tester.ensureVisible(status);
+        await tester.pump();
+        await tester.tap(status);
+        await tester.pump();
+        await tester.ensureVisible(find.byType(DesignSystemChip).first);
+        // The ripples of the taps.
+        await tester.pump(const Duration(seconds: 1));
         await settleFrames(tester, 4);
       case _SyncSurface.hub:
       case _SyncSurface.nodeProfile:
@@ -1298,24 +1326,25 @@ void main() {
         );
         expect(find.text(messages.conflictVersionDeleted), findsOneWidget);
       case _SyncSurface.conflictDetail:
-        expect(find.text(messages.conflictFieldTitle), findsOneWidget);
-        expect(find.text(messages.conflictFieldBody), findsOneWidget);
+        expect(find.text(messages.conflictLeadParts), findsOneWidget);
+        expect(find.text(_localTask.data.title), findsOneWidget);
         expect(
-          find.text(messages.conflictPickerUseThisDevice),
-          findsOneWidget,
-        );
-        expect(
-          find.text(messages.conflictPickerUseFromSync),
+          find.textContaining(
+            _localTask.entryText!.plainText,
+            findRichText: true,
+          ),
           findsOneWidget,
         );
       case _SyncSurface.conflictCombine:
-        expect(find.text(messages.conflictCombineStartFrom), findsOneWidget);
-        expect(find.text(messages.conflictFieldTitle), findsOneWidget);
-        expect(find.text(messages.conflictFieldBody), findsOneWidget);
+        expect(find.text(_localTask.data.title), findsOneWidget);
         expect(
-          find.text(messages.conflictCombineApply),
+          find.textContaining(
+            _remoteTask.entryText!.plainText,
+            findRichText: true,
+          ),
           findsOneWidget,
         );
+        expect(find.text(messages.conflictSaveTask), findsOneWidget);
       case _SyncSurface.maintenance:
         expect(
           find.text(messages.maintenanceReSync),
