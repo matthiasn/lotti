@@ -54,8 +54,8 @@ String eventReportRoute(String eventId, String documentId) =>
 ///
 /// Each sentence the agent wrote opens the recordings it rests on. While the
 /// report is open, one that rests on none is tinted until the user keeps, changes
-/// or removes it, and what is recorded from this page's bar goes in as soon as it
-/// has a transcript. The bar ends in the way to close it. Anything else recorded
+/// or removes it, and what is said into this page's bar, a wish or something to
+/// add, changes the text as soon as it has a transcript. The bar ends in the way to close it. Anything else recorded
 /// since is offered, also on a closed report.
 ///
 /// A closed report can still be edited: every change is a version in its history,
@@ -116,7 +116,7 @@ class _EventReportPageState extends ConsumerState<EventReportPage> {
   TaskDocumentKey get _key =>
       (taskId: widget.eventId, documentId: widget.documentId);
 
-  /// Puts what was said while the page is open into the draft.
+  /// Changes the draft by what was said while the page is open.
   void _takeIn(List<EventReportMaterial> pending) {
     final said = {
       for (final entry in pending)
@@ -476,6 +476,10 @@ class _EventReportPageState extends ConsumerState<EventReportPage> {
                     )
                   else
                     Text(messages.eventReportTapSentence, style: caption),
+                ],
+                if (isOpen && version != null) ...[
+                  SizedBox(height: tokens.spacing.step2),
+                  Text(messages.eventReportSayChange, style: caption),
                 ],
                 SizedBox(height: tokens.spacing.step6),
                 if (version != null)

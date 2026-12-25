@@ -471,7 +471,9 @@ class EventDetailPage extends ConsumerWidget {
       ),
       // Once it has started: a report tells what happened, and completes it.
       report:
-          data.card.canBeRated || (entry.data.status.tookPlace && hasStarted)
+          report != null ||
+              entry.data.status == EventStatus.completed ||
+              (entry.data.status.tookPlace && hasStarted)
           ? EventReportSection(event: entry)
           : null,
       onBack: () => Navigator.of(context).maybePop(),

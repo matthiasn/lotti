@@ -822,7 +822,7 @@ void main() {
             'noch kalt, und einen Moment lang war es ganz still. Das will '
             'ich behalten.',
       ),
-      sourceIds: [memo.meta.id, manualSardineCargoCoverImageId],
+      sourceIds: [memo.meta.id],
     ),
   ];
   final draftId = demoUuid('event-gala-report');
@@ -851,9 +851,7 @@ void main() {
       author: author,
       baseVersionId: number == 1 ? null : '$documentId-${number - 1}',
       passages: passages.isEmpty ? null : passages,
-      sourceIds: passages.isEmpty
-          ? null
-          : [_detailEventId, memo.meta.id, manualSardineCargoCoverImageId],
+      sourceIds: passages.isEmpty ? null : [_detailEventId, memo.meta.id],
     ),
   );
 
@@ -944,8 +942,7 @@ void main() {
       eventMaterialProvider(_detailEventId).overrideWith(
         (ref) async => (
           entries: [
-            for (final id in [memo.meta.id, manualSardineCargoCoverImageId])
-              (id: id, at: DateTime(2026, 7, 16, 20), text: 'said'),
+            (id: memo.meta.id, at: DateTime(2026, 7, 16, 20), text: 'said'),
           ],
           withheld: 0,
           hasReport: !none,
@@ -1308,7 +1305,7 @@ void main() {
           expect(
             find.text(
               name == 'offer'
-                  ? messages.eventReportWrite
+                  ? messages.eventReportSay
                   : messages.eventReportTitle,
             ),
             findsOneWidget,

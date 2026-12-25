@@ -70,143 +70,100 @@ Here you go:
     );
   });
 
-  group('reviseEventReport', () {
-    EventReportText? revise(String changes) =>
-        reviseEventReport(report, '{"changes": $changes}', sources);
+  group('a change of the report', () {
+    EventReportText? change(String paragraphs) => parseEventReport(
+      '{"paragraphs": $paragraphs}',
+      sources,
+      current: report,
+    );
     const own = 'Best day ever!';
 
-    test('adds sentences where they belong and keeps every other word', () {
-      final text = revise('''
-[
-  {"after": 0, "sentences": [{"text": "Up at five.", "sources": [2]}]},
-  {"after": 3, "sentences": [{"text": "Even the oars broke.", "sources": [2]}]},
-  {"after": 5, "newParagraph": true, "sentences": [{"text": "What a night.", "sources": []}]}
-]''')!;
+    test('keeps the parts it names as they are, and what it does not name is '
+        'gone', () {
+      final text = change('''
+[[{"keep": 1}, {"keep": "3"}, {"text": "Even the oars broke.", "sources": [2]}],
+ [{"keep": 4}, {"keep": 1}, {"keep": 99}]]''')!;
 
       expect(
         text.markdown,
-        'Up at five. We rowed out. It rained. Best day ever! Even the oars '
-        'broke.\n\nMy own paragraph.\n\nWe went home.\n\nWhat a night.',
+        'We rowed out. Best day ever! Even the oars broke.\n\n'
+        'My own paragraph.',
       );
       expect(text.passages, const [
-        DocumentPassage(text: 'Up at five.', sourceIds: ['memo']),
         rowed,
-        rained,
         DocumentPassage(text: 'Even the oars broke.', sourceIds: ['memo']),
-        home,
-        DocumentPassage(text: 'What a night.'),
       ]);
     });
 
-    test('puts a sentence of its own right, and forgets where the old one came '
-        'from', () {
-      final text = revise(
-        '[{"replace": 1, "sentences": [{"text": "We sailed out.", '
-        '"sources": [2]}]}]',
+    test('a sentence made from others rests on what they rested on', () {
+      final text = change(
+        '[[{"text": "Out and home again.", "from": [1, 5, 9, 0], '
+        '"sources": [2]}]]',
       )!;
-
-      expect(text.markdown, startsWith('We sailed out. It rained.'));
       expect(text.passages, const [
-        DocumentPassage(text: 'We sailed out.', sourceIds: ['memo']),
-        rained,
-        home,
+        DocumentPassage(
+          text: 'Out and home again.',
+          sourceIds: ['old', 'memo'],
+        ),
       ]);
     });
 
-    test('never takes away what the user wrote or confirmed: the correction '
-        'stands behind it', () {
-      for (final (number, kept) in [
-        (2, 'It rained. No, it poured.'),
-        (3, 'Best day ever! No, it poured.'),
-        (4, 'My own paragraph. No, it poured.'),
-      ]) {
-        final text = revise(
-          '[{"replace": $number, "sentences": [{"text": "No, it poured.", '
-          '"sources": [2]}]}]',
-        )!;
-        expect(text.markdown, contains(kept));
-      }
+    test('a sentence that comes back word for word is the one it was, with '
+        'the source it lacked', () {
+      final text = change(
+        '[[{"text": "We  rowed out.", "sources": [2]}, '
+        '{"text": "It rained.", "sources": []}, '
+        '{"text": "$own", "sources": [2]}]]',
+      )!;
+      expect(text.markdown, 'We rowed out. It rained. $own');
+      expect(text.passages, const [
+        DocumentPassage(text: 'We rowed out.', sourceIds: ['old', 'memo']),
+        rained,
+      ]);
     });
 
     test("does not say the user's own words again, which would then pass for "
         "the model's", () {
-      final text = revise(
-        '[{"after": 5, "sentences": [{"text": "Best day ever!", '
-        '"sources": [2]}, {"text": "Skipper sang.", "sources": [2]}]}]',
+      final text = change(
+        '[[{"keep": 3}, {"text": "Best day", "sources": [2]}, '
+        '{"text": "Skipper sang.", "sources": [2]}]]',
       )!;
-      expect(text.markdown, endsWith('We went home. Skipper sang.'));
-      expect('Best day ever!'.allMatches(text.markdown), hasLength(1));
-      expect(text.passages.map((it) => it.text), isNot(contains(own)));
-
-      // Nothing else to say: read, and left as it is.
-      final same = revise(
-        '[{"after": 5, "sentences": [{"text": "$own", "sources": [2]}]}]',
-      )!;
-      expect(same.markdown, report.markdown);
-      expect(same.passages, report.passages);
+      expect(text.markdown, '$own Skipper sang.');
+      expect(text.passages.map((it) => it.text), ['Skipper sang.']);
     });
 
-    test("takes out its own sentence where the user's words already say it "
-        'right', () {
-      final text = revise(
-        '[{"replace": 1, "sentences": [{"text": "$own", "sources": [2]}]}, '
-        '{"replace": 5, "sentences": [{"text": "$own", "sources": [2]}]}]',
-      )!;
-      expect(text.markdown, 'It rained. $own\n\nMy own paragraph.');
-      expect(text.passages, [rained]);
-
-      // What the user confirmed stays also then.
-      final kept = revise(
-        '[{"replace": 2, "sentences": [{"text": "$own", "sources": [2]}]}]',
-      )!;
-      expect(kept.markdown, report.markdown);
-    });
-
-    test('puts what is asked for past the end at the end', () {
-      for (final place in ['"after": 99', '"after": 1, "replace": 99']) {
-        final text = revise(
-          '[{$place, "sentences": [{"text": "Not lost.", "sources": [2]}]}]',
-        )!;
-        expect(text.markdown, contains('Not lost.'), reason: place);
-      }
-      expect(
-        revise('[{"after": 99, "sentences": [{"text": "Not lost."}]}]')!
-            .markdown,
-        endsWith('We went home. Not lost.'),
-      );
-    });
-
-    test('gives a sentence that stays word for word the source it lacked', () {
-      const alone = (
-        markdown: 'It poured.',
-        passages: [DocumentPassage(text: 'It poured.')],
-      );
-      final text = reviseEventReport(
-        alone,
-        '{"changes": [{"replace": 1, "sentences": '
-        '[{"text": "It poured.", "sources": [2]}]}]}',
+    test('is none when only the space between the sentences would differ', () {
+      EventReportText? read(String paragraphs) => parseEventReport(
+        '{"paragraphs": $paragraphs}',
         sources,
-      )!;
-
-      expect(text.markdown, 'It poured.');
-      expect(text.passages, const [
-        DocumentPassage(text: 'It poured.', sourceIds: ['memo']),
-      ]);
+        current: (markdown: 'One.  Two.\n\n\nThree.', passages: const []),
+      );
+      expect(
+        read('[[{"keep": 1}], [{"keep": 2}]]')!.markdown,
+        'One.  Two.\n\n\nThree.',
+      );
+      expect(
+        read('[[{"keep": 1}, {"keep": 2}]]')!.markdown,
+        'One.  Two. Three.',
+      );
     });
 
-    test('leaves the report as it is when no change is asked for, and is null '
-        'when none of those asked for can be made or the answer cannot be '
-        'read', () {
-      for (final changes in [
-        '[{"after": -1, "sentences": [{"text": "Lost."}]}]',
-        '[{"sentences": [{"text": "Lost."}]}, 3, {"after": 1}]',
-      ]) {
-        expect(revise(changes), isNull, reason: changes);
-      }
-      final text = revise('[]')!;
-      expect(text.markdown, report.markdown);
-      expect(text.passages, report.passages);
-      expect(reviseEventReport(report, 'Nothing to add.', sources), isNull);
+    test("leaves a heading and a list of the user's alone in their "
+        'paragraph', () {
+      final text = parseEventReport(
+        '{"paragraphs": [[{"text": "So."}, {"keep": 1}, {"keep": 2}, '
+        '{"text": "Done."}]]}',
+        sources,
+        current: (markdown: '# Oars\n\n- one\n- two', passages: const []),
+      )!;
+      expect(text.markdown, 'So.\n\n# Oars\n\n- one\n- two\n\nDone.');
+    });
+
+    test('reads one paragraph without the list around it', () {
+      expect(
+        change('[{"keep": 1}, {"keep": 5}]')!.markdown,
+        'We rowed out. We went home.',
+      );
     });
   });
 }

@@ -914,17 +914,25 @@ void main() {
       }
     });
 
-    for (final (what, status, now, offered) in [
-      ('once it started', EventStatus.planned, DateTime(2026, 5, 12), true),
-      ('not before', EventStatus.planned, DateTime(2026, 5, 11), false),
-      ('not when called off', EventStatus.missed, DateTime(2026, 6), false),
+    for (final (what, status, stars, now, offered) in [
+      ('once it started', EventStatus.planned, 0, DateTime(2026, 5, 12), true),
+      ('not before', EventStatus.planned, 0, DateTime(2026, 5, 11), false),
+      ('not when called off', EventStatus.missed, 0, DateTime(2026, 6), false),
+      (
+        'nor then for its stars',
+        EventStatus.missed,
+        4,
+        DateTime(2026, 6),
+        false,
+      ),
     ]) {
       testWidgets('offers the report $what', (tester) async {
         await withClock(Clock.fixed(now), () async {
           await pumpResolved(
             tester,
             linked: const [],
-            controllerBuilder: () => FakeEntryController(_event(status, 0)),
+            controllerBuilder: () =>
+                FakeEntryController(_event(status, stars.toDouble())),
           );
           expect(
             find.byType(EventReportSection),

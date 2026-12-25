@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-24T03:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-25T14:22:17Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -34,8 +34,8 @@ sources:
     last_modified: 2026-12-23
   - id: report-writer
     resource: ../../lib/features/events/service/event_report_writer.dart
-    title: EventReportWriter — the report from what was recorded, and later recordings worked in
-    last_modified: 2026-12-24
+    title: EventReportWriter — the report from what the user says about the event, and changed by what they say of it
+    last_modified: 2026-12-25
   - id: report-page
     resource: ../../lib/features/events/ui/pages/event_report_page.dart
     title: EventReportPage — reading, checking, closing and editing the report
@@ -447,7 +447,7 @@ The report is the user's own account of an event, confirmed and closed by them
 ([ADR 0217](../../docs/adr/0217-an-event-has-one-closed-report.md)). It is stored as a
 [document](documents.md) linked from the event, so it has versions, a history and a
 merge without a user-facing conflict. An event has one. The section
-(`EventReportSection`) shows on an event that can be rated, above the agent's recap;
+(`EventReportSection`) shows above the agent's recap;
 `eventReportProvider` is the document.
 
 ![The report](diagrams/events-3.svg)
@@ -457,11 +457,11 @@ merge without a user-facing conflict. An event has one. The section
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Draft: Write the report, or Write it yourself
-  Draft --> Draft: edited, or later recordings worked in
+  [*] --> Draft: said how it was, or written by hand
+  Draft --> Draft: edited, or changed as the user said
   Draft --> Closed: confirmed by the user
   Closed --> Changed: edited, or later recordings added on request
-  Changed --> Changed: edited, or later recordings worked in
+  Changed --> Changed: edited, or changed as the user said
   Changed --> Closed: confirmed again
   Draft --> [*]: deleted
   Closed --> [*]: deleted
@@ -470,23 +470,35 @@ stateDiagram-v2
 
 </details>
 
-- **It is offered once the event has started** (`eventHasStartedProvider`), unless that was cancelled, missed or
-  postponed: it cannot wait for the event to be completed, as it is what completes it.
-- **Only the user starts a draft.** `EventReportWriter.write` reads the voice memos,
-  notes and photo analyses on the event, numbers them, and asks the model of the
-  category's profile once. The event's own time and people are source 1. A report
+- **It is offered once the event has started** (`eventHasStartedProvider`), unless that
+  was cancelled, missed or postponed, and shown wherever there is one: it cannot wait for the event to be completed, as it is what completes it.
+- **It is made of what the user says about the event**
+  ([ADR 0221](../../docs/adr/0221-a-report-is-as-long-as-what-was-said.md)). The section asks
+  how it was. The memo recorded from there (`EntryCreationService.startRecording`) is
+  written up as soon as it has a transcript. `EventReportWriter.write` takes the newest
+  voice memo or note on the event, so *Use what I said last* does the same with one from
+  before, also after a failed try or when the user had left. The model of the category's
+  profile is asked once and gets that one entry as `<said>`, and the event's title, time
+  and people as source 1. **It does not see the other recordings**, which count as read
+  all the same. Photos, their analyses and their captions are never read. A report
   written by hand is stored with its first text, not before.
+- **Its length follows from the number of words said** (`_wordsFor`), and is named in the
+  call as a limit. Nothing cuts an answer that is longer.
 - **Every sentence names its sources.** The answer is JSON (`parseEventReport`). A
   number the model was not given is dropped, and a sentence left without one is an
   unsourced `DocumentPassage`: underlined on the page (`EventReportProse`) and listed
   as something to check, until the user keeps it (`confirmed`), changes it or takes
   it out. A sentence the user typed or changed is no passage any more.
-- **What is recorded later is worked in** (`EventReportWriter.addTo`). The model
-  answers with changes to numbered sentences only, so the rest stays word for word,
-  and it may not touch what the user wrote, nor say it a second time. While the
-  report is open, a recording made on its page (`takeEnded` of the recorder) goes in
-  by itself, and only that one; others are offered. On a closed one all are offered,
-  and an answer that changes nothing leaves it closed.
+- **What is said later is a wish or something to add** (`EventReportWriter.addTo`). The
+  model gets the numbered report, the new entries as `<said>`, and what was said before
+  as sources. It answers with the whole report: `{"keep": 4}` for a sentence that stays
+  word for word, or a new one, with the numbers of those it was made `from`, whose
+  sources it takes over. **What the answer does not name is gone**, the user's own words
+  included; the model is told to keep those unless the wish is about them. An answer
+  that only repeats them is not taken over. While the report is open, a recording made on
+  its page (`takeEnded` of the recorder) goes in by itself, and only that one; others are
+  offered. On a closed one all are offered, and an answer that changes nothing leaves it
+  closed.
 - **A private entry stays out of a report that is not private** (`materialOf`), also
   when the event became private later, and the page says how many were left out while
   it is open. While private entries are hidden in the app it says nothing of them. A

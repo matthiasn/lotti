@@ -1,5 +1,10 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-25
+* **Update**: [Events](features/events.md) — a report is made of what the user says
+  about the event, about as long as that, and changed by what they say of it; nothing
+  else that was recorded goes in, and no photo (ADR 0221).
+
 ## 2026-12-24
 * **Update**: [Time tunnel](features/time_tunnel.md) — behind a flag, travel goes from
   memory to memory, through all years, and at speed only the strongest come up

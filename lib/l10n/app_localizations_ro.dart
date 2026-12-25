@@ -7297,7 +7297,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventReportAdd => 'Adăugați';
 
   @override
-  String get eventReportAdding => 'Se adaugă în raport…';
+  String get eventReportAdding => 'Se modifică raportul…';
 
   @override
   String get eventReportChange => 'Modificați';
@@ -7367,12 +7367,8 @@ class AppLocalizationsRo extends AppLocalizations {
       'Nu există nimic nou din care să se scrie.';
 
   @override
-  String get eventReportNothingYet =>
-      'Înregistrați o notă vocală despre acesta, iar raportul poate fi scris pe baza ei.';
-
-  @override
   String get eventReportOffer =>
-      'Transformați ce ați înregistrat într-un raport, cu propriile cuvinte.';
+      'Cum a fost? Spuneți într-o propoziție sau în zece. Raportul va fi atât de lung cât spuneți.';
 
   @override
   String eventReportPending(int count) {
@@ -7388,6 +7384,13 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get eventReportRemove => 'Eliminați';
+
+  @override
+  String get eventReportSay => 'Spuneți cum a fost';
+
+  @override
+  String get eventReportSayChange =>
+      'Spuneți ce trebuie schimbat: mai scurt, ceva scos sau ceva adăugat.';
 
   @override
   String get eventReportSentenceTitle => 'De unde provine';
@@ -7446,7 +7449,7 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get eventReportWrite => 'Scrieți raportul';
+  String get eventReportWrite => 'Folosește ce am spus ultima dată';
 
   @override
   String get eventReportWriteByHand => 'Scrieți dumneavoastră';

@@ -7250,7 +7250,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get eventReportAdd => 'Acrescentar';
 
   @override
-  String get eventReportAdding => 'A acrescentar ao relato…';
+  String get eventReportAdding => 'A alterar o relato…';
 
   @override
   String get eventReportChange => 'Alterar';
@@ -7319,12 +7319,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não há nada de novo a partir do qual escrever.';
 
   @override
-  String get eventReportNothingYet =>
-      'Grava uma nota de voz sobre isto e o relato pode ser escrito a partir dela.';
-
-  @override
   String get eventReportOffer =>
-      'Transforma o que gravaste num relato, com as tuas próprias palavras.';
+      'Como foi? Diz numa frase ou em dez. O relato fica tão longo como o que disseres.';
 
   @override
   String eventReportPending(int count) {
@@ -7339,6 +7335,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get eventReportRemove => 'Remover';
+
+  @override
+  String get eventReportSay => 'Dizer como foi';
+
+  @override
+  String get eventReportSayChange =>
+      'Diz o que deve mudar: mais curto, algo a menos ou algo a mais.';
 
   @override
   String get eventReportSentenceTitle => 'De onde vem isto';
@@ -7391,7 +7394,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get eventReportWrite => 'Escrever o relato';
+  String get eventReportWrite => 'Usar o que disse por último';
 
   @override
   String get eventReportWriteByHand => 'Escrever tu';

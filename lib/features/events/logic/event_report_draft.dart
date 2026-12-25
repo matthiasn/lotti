@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/ai/repository/ai_tool_call_processor.dart';
@@ -12,37 +11,127 @@ typedef EventReportText = ({String markdown, List<DocumentPassage> passages});
 /// the number its sentences name.
 typedef EventReportSource = ({String id, String text});
 
-/// Reads a first draft out of the model's [answer], with [sources] by their
+/// Reads the report out of the model's [answer], with [sources] by their
 /// numbers; null when it holds no sentence.
+///
+/// Of the report it was given as [current], the answer keeps parts by their
+/// number, and what it does not name is gone. A sentence made from others rests
+/// on what they rested on.
 EventReportText? parseEventReport(
   String answer,
-  List<EventReportSource> sources,
-) {
-  final json = _answerObject(answer, 'paragraphs');
+  List<EventReportSource> sources, {
+  EventReportText? current,
+}) {
+  final json = _answerObject(answer);
   if (json == null) return null;
-  final passages = <DocumentPassage>[];
-  final paragraphs = <String>[];
-  for (final paragraph in _list(json['paragraphs'])) {
-    final sentences = _sentences(paragraph, sources);
-    if (sentences.isEmpty) continue;
-    passages.addAll(sentences);
-    paragraphs.add(sentences.map((it) => it.text).join(' '));
+  final parts = current == null
+      ? const <DocumentTextPiece>[]
+      : eventReportParts(current);
+  final kept = <int>{};
+
+  DocumentTextPiece? read(Object? json) {
+    if (json is! Map) return null;
+    final text = switch (json['text']) {
+      final String text => _squash(text),
+      _ => '',
+    };
+    final named = {
+      for (final value in _list(json['sources']))
+        if (_number(value) case final number?
+            when number > 0 && number <= sources.length)
+          sources[number - 1].id,
+    };
+    // One that comes back word for word is the one it was.
+    final number =
+        _number(json['keep']) ??
+        parts.indexWhere((it) => it.text.trim() == text) + 1;
+    if (number > 0 && number <= parts.length) {
+      if (!kept.add(number)) return null;
+      final (text: words, :passage) = parts[number - 1];
+      return (
+        text: words.trim(),
+        passage: passage?.copyWith(
+          sourceIds: {...passage.sourceIds, ...named}.toList(),
+        ),
+      );
+    }
+    if (text.isEmpty) return null;
+    return (
+      text: text,
+      passage: DocumentPassage(
+        text: text,
+        sourceIds: {
+          for (final value in _list(json['from']))
+            if (_number(value) case final number? when number > 0)
+              ...?parts.elementAtOrNull(number - 1)?.passage?.sourceIds,
+          ...named,
+        }.toList(),
+      ),
+    );
   }
-  return paragraphs.isEmpty
-      ? null
-      : (markdown: paragraphs.join('\n\n'), passages: passages);
+
+  final asked = _list(json['paragraphs']);
+  // One paragraph is sometimes given without the list around it.
+  final paragraphs = [
+    for (final paragraph in asked.any((it) => it is Map) ? [asked] : asked)
+      [for (final sentence in _list(paragraph)) ?read(sentence)],
+  ];
+  final own = [
+    for (final piece in paragraphs.expand((it) => it))
+      if (piece.passage == null) piece.text,
+  ];
+  final blocks = <List<DocumentTextPiece>>[];
+  for (final paragraph in paragraphs) {
+    var isNew = true;
+    for (final piece in paragraph) {
+      // What the user wrote is not said a second time, as nothing would tell
+      // the two apart afterwards.
+      if (piece.passage != null &&
+          own.any((words) => words.contains(piece.text)) &&
+          !parts.any((it) => it.passage?.text == piece.text)) {
+        continue;
+      }
+      // A heading or a list of the user's stands alone.
+      final isBlock =
+          piece.passage == null && _markdownBlock.hasMatch(piece.text);
+      if (isNew || isBlock) blocks.add([]);
+      blocks.last.add(piece);
+      isNew = isBlock;
+    }
+  }
+  if (blocks.isEmpty) return null;
+  final prose = blocks
+      .map((it) => it.map((piece) => piece.text).join(' '))
+      .join('\n\n');
+  // Nothing but the space in it would differ: that is no change.
+  final markdown =
+      current != null && _spaced(current.markdown) == _spaced(prose)
+      ? current.markdown
+      : prose;
+  return (
+    markdown: markdown,
+    passages: passagesStillIn(markdown, [
+      for (final piece in blocks.expand((it) => it)) ?piece.passage,
+    ]),
+  );
 }
 
-/// The parts of [text] a model can place a change at, in the order of their
-/// numbers: each sentence it wrote itself, and each paragraph's stretch of the
-/// user's own words.
+final _markdownBlock = RegExp(r'^\s*([#>*+|-]|\d+[.)])\s|\n');
+
+String _squash(String text) => text.replaceAll(RegExp(r'\s+'), ' ').trim();
+
+String _spaced(String markdown) =>
+    markdown.trim().split(RegExp(r'\n\s*\n')).map(_squash).join('\n\n');
+
+/// The parts of [text] a model can keep, in the order of their numbers: each
+/// sentence it wrote itself, and each paragraph's stretch of the user's words.
 List<DocumentTextPiece> eventReportParts(EventReportText text) => [
   for (final piece in _split(text))
     if (piece.text.trim().isNotEmpty) piece,
 ];
 
-/// [text] as a revising model reads it: every part with its number, and
-/// whether it may replace it.
+/// [text] as a revising model reads it: every part with its number, and whether
+/// it is the user's own.
 String numberedEventReport(EventReportText text) =>
     eventReportParts(text).indexed
         .map((it) {
@@ -53,102 +142,8 @@ String numberedEventReport(EventReportText text) =>
         })
         .join('\n');
 
-/// Works the changes of the model's [answer] into [text]; null when the answer
-/// cannot be read, or asks for changes of which none can be made. Only
-/// sentences are added, and only a sentence the model wrote is ever replaced:
-/// the user's own words and the sentences they confirmed stay, whatever the
-/// answer says. What the user wrote is not said a second time, as nothing would
-/// tell the two apart afterwards.
-EventReportText? reviseEventReport(
-  EventReportText text,
-  String answer,
-  List<EventReportSource> sources,
-) {
-  final json = _answerObject(answer, 'changes');
-  if (json == null) return null;
-  final before = <int, StringBuffer>{};
-  final replaced = <int, String>{};
-  final added = <DocumentPassage>[];
-  final kept = [...text.passages];
-  final parts = eventReportParts(text);
-  final own = [
-    for (final part in parts)
-      if (part.passage == null) part.text,
-  ];
-  var isRepeating = false;
-  final changes = _list(json['changes']);
-  for (final change in changes) {
-    if (change is! Map) continue;
-    final asked = _sentences(change['sentences'], sources);
-    final sentences = [
-      for (final sentence in asked)
-        if (!own.any((words) => words.contains(sentence.text))) sentence,
-    ];
-    isRepeating |= sentences.length < asked.length;
-    if (asked.isEmpty) continue;
-    // What the user already says takes the place of the model's sentence.
-    final prose = sentences.isEmpty
-        ? _nothing
-        : sentences.map((it) => it.text).join(' ');
-    final replace = _number(change['replace']);
-    final place = _number(change['after']) ?? replace;
-    if (place == null || place < 0) continue;
-    // Past the end is at the end: what is said there is not lost.
-    final after = math.min(place, parts.length);
-    final target = replace == null || replace < 1
-        ? null
-        : parts.elementAtOrNull(replace - 1);
-    if (target?.passage case final passage?
-        when !passage.confirmed && !replaced.containsKey(replace)) {
-      replaced[replace!] = prose;
-      kept.remove(passage);
-    } else if (sentences.isNotEmpty) {
-      final breaks = change['newParagraph'] == true;
-      before
-          .putIfAbsent(after, StringBuffer.new)
-          .write(
-            after == 0
-                ? '$prose${breaks ? '\n\n' : ' '}'
-                : '${breaks ? '\n\n' : ' '}$prose',
-          );
-    }
-    added.addAll(sentences);
-  }
-  if (added.isEmpty && changes.isNotEmpty && !isRepeating) return null;
-
-  final result = StringBuffer(before[0] ?? '');
-  var number = 0;
-  for (final piece in _split(text)) {
-    if (piece.text.trim().isEmpty) {
-      result.write(piece.text);
-      continue;
-    }
-    number++;
-    final end = piece.text.trimRight().length;
-    result
-      ..write(replaced[number] ?? piece.text.substring(0, end))
-      ..write(before[number] ?? '')
-      ..write(piece.text.substring(end));
-  }
-  final markdown = _withoutNothing(result.toString());
-  return (
-    markdown: markdown,
-    passages: passagesStillIn(markdown, [...kept, ...added]),
-  );
-}
-
-/// Stands where a sentence was taken out, until the space around it is too.
-const _nothing = '\u0000';
-
-String _withoutNothing(String markdown) => !markdown.contains(_nothing)
-    ? markdown
-    : markdown
-          .replaceAll(RegExp('[ \\t]*$_nothing'), '')
-          .replaceAll(RegExp(r'\n[ \t]*\n\s*\n'), '\n\n')
-          .trim();
-
-/// [text] in its pieces, the user's own words cut at each paragraph so that a
-/// change can go between two of them.
+/// [text] in its pieces, the user's own words cut at each paragraph so that each
+/// can be kept by itself.
 Iterable<DocumentTextPiece> _split(EventReportText text) sync* {
   for (final piece in documentPieces(text.markdown, text.passages)) {
     if (piece.passage != null) {
@@ -169,36 +164,19 @@ Iterable<DocumentTextPiece> _split(EventReportText text) sync* {
   }
 }
 
-Map<String, dynamic>? _answerObject(String answer, String key) {
+Map<String, dynamic>? _answerObject(String answer) {
   for (final candidate in extractJsonObjects(answer)) {
     try {
       final json = jsonDecode(candidate);
-      if (json is Map<String, dynamic> && json[key] is List) return json;
+      if (json is Map<String, dynamic> && json['paragraphs'] is List) {
+        return json;
+      }
     } on FormatException {
       continue;
     }
   }
   return null;
 }
-
-List<DocumentPassage> _sentences(
-  Object? json,
-  List<EventReportSource> sources,
-) => [
-  for (final sentence in _list(json))
-    if (sentence case {'text': final String text})
-      if (text.replaceAll(RegExp(r'\s+'), ' ').trim() case final prose
-          when prose.isNotEmpty)
-        DocumentPassage(
-          text: prose,
-          sourceIds: {
-            for (final value in _list(sentence['sources']))
-              if (_number(value) case final number?
-                  when number > 0 && number <= sources.length)
-                sources[number - 1].id,
-          }.toList(),
-        ),
-];
 
 List<dynamic> _list(Object? json) => json is List ? json : const [];
 

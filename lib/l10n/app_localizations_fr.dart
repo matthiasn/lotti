@@ -7272,7 +7272,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get eventReportAdd => 'Ajouter';
 
   @override
-  String get eventReportAdding => 'Ajout au compte rendu…';
+  String get eventReportAdding => 'Modification du compte rendu…';
 
   @override
   String get eventReportChange => 'Modifier';
@@ -7341,12 +7341,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get eventReportNothingNew => 'Il n’y a rien de nouveau à raconter.';
 
   @override
-  String get eventReportNothingYet =>
-      'Enregistre un mémo vocal à ce sujet, et le compte rendu pourra en être tiré.';
-
-  @override
   String get eventReportOffer =>
-      'Fais de ce que tu as enregistré un compte rendu, avec tes propres mots.';
+      'C’était comment ? Dis-le en une phrase ou en dix. Le compte rendu sera aussi long que ce que tu dis.';
 
   @override
   String eventReportPending(int count) {
@@ -7361,6 +7357,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get eventReportRemove => 'Retirer';
+
+  @override
+  String get eventReportSay => 'Dire comment c’était';
+
+  @override
+  String get eventReportSayChange =>
+      'Dis ce qui doit changer : plus court, quelque chose en moins ou quelque chose en plus.';
 
   @override
   String get eventReportSentenceTitle => 'D’où ça vient';
@@ -7414,7 +7417,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get eventReportWrite => 'Écrire le compte rendu';
+  String get eventReportWrite => 'Utiliser ce que j’ai dit en dernier';
 
   @override
   String get eventReportWriteByHand => 'L’écrire toi-même';

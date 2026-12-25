@@ -12,7 +12,6 @@ import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
-import 'package:lotti/providers/update_notifications_providers.dart';
 
 final Provider<EventReportWriter> eventReportWriterProvider =
     Provider<EventReportWriter>(
@@ -61,21 +60,7 @@ final FutureProviderFamily<EventMaterial, String> eventMaterialProvider =
       ref,
       eventId,
     ) async {
-      final photoIds = {
-        for (final entry in ref.watch(
-          resolvedOutgoingLinkedEntriesProvider(eventId),
-        ))
-          if (entry is JournalImage) entry.meta.id,
-      };
-      // An analysis names its photo when it lands. One subscription, as an event
-      // can have hundreds of them; before the read, so none is missed.
-      final subscription = ref
-          .watch(updateNotificationsProvider)
-          .updateStream
-          .listen((ids) {
-            if (ids.any(photoIds.contains)) ref.invalidateSelf();
-          });
-      ref.onDispose(subscription.cancel);
+      ref.watch(resolvedOutgoingLinkedEntriesProvider(eventId));
       final event = ref.watch(entryControllerProvider(eventId)).value?.entry;
       if (event is! JournalEvent) {
         return (
@@ -154,7 +139,7 @@ class EventReportWritingController extends Notifier<EventReportWriting> {
   /// written.
   Future<String?> write() => _run((writer) => writer.write(_eventId));
 
-  /// Works what was recorded since into report [documentId], or [only] those
+  /// Works what was said since into report [documentId], or [only] those
   /// entries of it.
   Future<void> addTo(String documentId, {Set<String>? only}) =>
       _run((writer) => writer.addTo(_eventId, documentId, only: only));

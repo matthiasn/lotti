@@ -202,6 +202,7 @@ void main() {
       await pump(tester, versions: [eventReportVersion()]);
 
       expect(find.text('Report · Draft'), findsOneWidget);
+      expect(find.textContaining('Say what should change'), findsOneWidget);
       expect(
         find.textContaining("1 sentence doesn't come from anything"),
         findsOneWidget,
@@ -623,6 +624,9 @@ void main() {
         await settle(tester);
         verifyNever(() => writer.addTo(any(), any(), only: any(named: 'only')));
 
+        // There is no button to say it into.
+        expect(find.textContaining('Say what should change'), findsNothing);
+
         await tester.tap(find.byKey(EventReportPage.addKey));
         await settle(tester);
         verify(() => writer.addTo(eventReportEventId, eventReportDocumentId))
@@ -813,13 +817,13 @@ void main() {
     );
     await tester.tap(find.byKey(EventReportPage.addKey));
     await tester.pump();
-    expect(find.text('Adding it to the report…'), findsOneWidget);
+    expect(find.text('Changing the report…'), findsOneWidget);
     expect(find.byKey(EventReportPage.addKey), findsNothing);
     expect(find.byType(EventReportProse), findsOneWidget);
 
     adding.complete((documentId: null, problem: null, detail: null));
     await settle(tester);
-    expect(find.text('Adding it to the report…'), findsNothing);
+    expect(find.text('Changing the report…'), findsNothing);
   });
 
   testWidgets('deleting asks first, naming what stays', (tester) async {

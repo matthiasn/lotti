@@ -7259,7 +7259,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventReportAdd => 'Aggiungi';
 
   @override
-  String get eventReportAdding => 'Lo aggiungo al resoconto…';
+  String get eventReportAdding => 'Modifico il resoconto…';
 
   @override
   String get eventReportChange => 'Modifica';
@@ -7327,12 +7327,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventReportNothingNew => 'Non c’è nulla di nuovo da cui scrivere.';
 
   @override
-  String get eventReportNothingYet =>
-      'Registra un memo vocale su questo e il resoconto potrà essere scritto da lì.';
-
-  @override
   String get eventReportOffer =>
-      'Trasforma quello che hai registrato in un resoconto, con le tue parole.';
+      'Com’è andata? Dillo in una frase o in dieci. Il resoconto sarà lungo quanto quello che dici.';
 
   @override
   String eventReportPending(int count) {
@@ -7347,6 +7343,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get eventReportRemove => 'Rimuovi';
+
+  @override
+  String get eventReportSay => 'Di’ com’è andata';
+
+  @override
+  String get eventReportSayChange =>
+      'Di’ cosa deve cambiare: più corto, qualcosa in meno o qualcosa in più.';
 
   @override
   String get eventReportSentenceTitle => 'Da dove viene';
@@ -7400,7 +7403,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get eventReportWrite => 'Scrivi il resoconto';
+  String get eventReportWrite => 'Usa l’ultima cosa che ho detto';
 
   @override
   String get eventReportWriteByHand => 'Scrivilo tu';
