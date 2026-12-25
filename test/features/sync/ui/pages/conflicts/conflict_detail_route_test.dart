@@ -879,6 +879,44 @@ void main() {
       expect(bench.written.last.meta.private, isTrue);
     });
 
+    testWidgets('leaves an editor nothing was typed in when it changed on '
+        'this device meanwhile', (tester) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [conflictOf(_there)]);
+      await _tap(tester, 'Edit text');
+      await _settle(tester);
+      bench.onWrite = () async {
+        bench.stored = _here.copyWith(
+          meta: _here.meta.copyWith(
+            vectorClock: const VectorClock({'own': 3, 'mac': 1}),
+          ),
+          entryText: const EntryText(plainText: 'Seal hatch nine'),
+        );
+        return false;
+      };
+      await _tap(tester, 'Save entry');
+      await tester.pumpAndSettle();
+      expect(_editor, findsNothing);
+      expect(_shown('Seal hatch nine'), findsOneWidget);
+
+      await _tap(tester, 'Edit text');
+      await _settle(tester);
+      expect(_text(tester), 'Seal hatch nine');
+      // What the user wrote is kept over any change.
+      await _type(tester, ' and ten');
+      bench.onWrite = () async {
+        bench.stored = _here.copyWith(
+          meta: _here.meta.copyWith(
+            vectorClock: const VectorClock({'own': 4, 'mac': 1}),
+          ),
+        );
+        return false;
+      };
+      await _tap(tester, 'Save entry');
+      await _settle(tester);
+      expect(_text(tester), 'Seal hatch nine and ten');
+    });
+
     testWidgets('keeps its buttons during a save, and none does '
         'anything', (tester) async {
       final bench = _Bench(stored: _here);

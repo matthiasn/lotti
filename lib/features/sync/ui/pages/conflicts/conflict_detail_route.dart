@@ -108,6 +108,17 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
     );
   }
 
+  /// Closes the editor when the entry was read again and the text in it is no
+  /// longer the one a save would write. What the user wrote is, always.
+  void _closeOverMovedText(ConflictPageState? before, ConflictPageState now) {
+    if (before is! ConflictPageReady || now is! ConflictPageReady) return;
+    final (was, next) = (before.decision, now.decision);
+    if (!identical(was.pair, next.pair) &&
+        !sameEntryText(was.merged.entryText, next.merged.entryText)) {
+      _stopEditing();
+    }
+  }
+
   ConflictTextActions _textActions(ConflictPageReady page) {
     final controller = ref.read(conflictPageControllerProvider(_key).notifier);
     final editing = _editing;
@@ -187,6 +198,7 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
   @override
   Widget build(BuildContext context) {
     final messages = context.messages;
+    ref.listen(conflictPageControllerProvider(_key), _closeOverMovedText);
     final state = ref.watch(conflictPageControllerProvider(_key));
     final nodes = ref.watch(knownSyncNodesProvider);
     // Longer device names move the parts down: what a first frame without
