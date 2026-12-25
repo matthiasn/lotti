@@ -939,7 +939,10 @@ void main() {
             offered ? findsOneWidget : findsNothing,
           );
           // How it was is asked when the report is closed.
-          expect(find.byType(EventStarRating), findsNothing);
+          expect(
+            find.byType(EventStarRating),
+            stars == 0 ? findsNothing : findsOneWidget,
+          );
         });
       });
     }
