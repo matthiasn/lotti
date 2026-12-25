@@ -2045,7 +2045,6 @@
   "configFlagRecordLocationDescription": "Registrera automatiskt din plats med nya poster. Detta hjälper till med platsbaserad organisering och sökning.",
   "configFlagResendAttachments": "Skicka bilagor på nytt",
   "configFlagResendAttachmentsDescription": "Aktivera detta för att automatiskt skicka om misslyckade bilagor när anslutningen återställs.",
-  "conflictApplyButton": "Tillämpa",
   "conflictApplyFailedTitle": "Kunde inte applicera upplösning",
   "conflictBannerAgoDays": "{count, plural, =1{1 dag sedan} other{{count} dagar sedan}}",
   "@conflictBannerAgoDays": {
@@ -2075,30 +2074,6 @@
       }
     }
   },
-  "conflictBannerDivergedAgo": "{entity} · divergerade {ago}",
-  "@conflictBannerDivergedAgo": {
-    "description": "Conflict summary banner first line.",
-    "placeholders": {
-      "entity": {
-        "type": "String",
-        "example": "Audio note"
-      },
-      "ago": {
-        "type": "String",
-        "example": "2 min ago"
-      }
-    }
-  },
-  "conflictBannerFieldsDifferList": "Skiljer sig i: {fields}",
-  "@conflictBannerFieldsDifferList": {
-    "description": "Conflict summary banner subline listing differing fields, e.g. 'Title · word count differ'.",
-    "placeholders": {
-      "fields": {
-        "type": "String",
-        "example": "Title · word count"
-      }
-    }
-  },
   "conflictCombineApply": "Ansök kombinerad",
   "conflictCombineStartFrom": "Börja från",
   "conflictConfirmDeletion": "Bekräfta borttagning",
@@ -2107,6 +2082,10 @@
   "conflictDetailEntryNotFoundTitle": "Inlägg ej hittat",
   "conflictDetailLoadErrorTitle": "Kunde inte ladda konflikt",
   "conflictDetailNotFoundTitle": "Konflikt som inte hittades",
+  "conflictDeviceOther": "En annan enhet",
+  "conflictDeviceThisComputer": "Den här datorn",
+  "conflictDeviceThisMac": "Den här Macen",
+  "conflictDeviceThisPhone": "Den här telefonen",
   "conflictDiffRecommended": "Rekommenderas",
   "conflictDiffUnchanged": "{count, plural, =1{1 fält oförändrat} other{{count} fält oförändrade}}",
   "@conflictDiffUnchanged": {
@@ -2120,6 +2099,7 @@
   "conflictEntryChangedTitle": "Posten har ändrats under tiden — kontrollera skillnaden igen",
   "conflictFieldBody": "Kaross",
   "conflictFieldCategory": "Kategori",
+  "conflictFieldDescription": "Beskrivning",
   "conflictFieldDueDate": "Förfallodatum",
   "conflictFieldDuration": "Varaktighet",
   "conflictFieldEnd": "Slut",
@@ -2133,67 +2113,18 @@
   "conflictFieldStart": "Start",
   "conflictFieldStatus": "Status",
   "conflictFieldTitle": "Titel",
-  "conflictFieldWordCount": "Ordantal",
   "conflictFlagFollowUp": "Uppföljning behövs",
   "conflictFlagImport": "Importerad",
   "conflictFlagNone": "Inga",
-  "conflictFooterHelperLocalSelected": "Behåller din lokala redigering och slänger den synkade versionen.",
-  "conflictFooterHelperPickASide": "Välj en sida att ansöka.",
-  "conflictFooterHelperRemoteSelected": "Accepterar den synkade versionen och slänger din lokala redigering.",
-  "conflictHeaderPillEntries": "{count, plural, =1{1 post} other{{count} poster}}",
-  "@conflictHeaderPillEntries": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "1"
-      }
-    }
-  },
-  "conflictHeaderPillFieldsDiffer": "{count, plural, =1{1 fält skiljer sig} other{{count} fält skiljer sig åt}}",
-  "@conflictHeaderPillFieldsDiffer": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "conflictKeepEdited": "Behåll den redigerade versionen",
-  "conflictListItemSemanticsLabel": "{status}, {timestamp}, {entityType}, konflikt {id}",
-  "@conflictListItemSemanticsLabel": {
-    "description": "Screen-reader label for a row in the conflicts list. Reads status, timestamp, entity type, and the full conflict id.",
-    "placeholders": {
-      "status": {
-        "type": "String",
-        "example": "Unresolved"
-      },
-      "timestamp": {
-        "type": "String",
-        "example": "2024-03-15 12:34:56"
-      },
-      "entityType": {
-        "type": "String",
-        "example": "Task"
-      },
-      "id": {
-        "type": "String",
-        "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-      }
-    }
-  },
-  "conflictListItemTooltipFullId": "Konflikt-ID: {id}",
-  "@conflictListItemTooltipFullId": {
-    "description": "Tooltip on the truncated conflict id in the list row, revealing the full id.",
-    "placeholders": {
-      "id": {
-        "type": "String",
-        "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-      }
-    }
-  },
-  "conflictMetaLocalEdit": "Lokal redigering",
-  "conflictMetaVecPrefix": "VEC",
-  "conflictMetaViaSync": "via synk",
+  "conflictListConflictFrom": "Konflikt från {time}",
+  "conflictListFieldsDiffer": "{count, plural, =1{{fields} skiljer sig} other{{fields} skiljer sig}}",
+  "conflictListFieldsDifferToo": "{count, plural, =1{{fields} skiljer sig också} other{{fields} skiljer sig också}}",
+  "conflictListFieldsJoin": "{fields} och {last}",
+  "conflictListKept": "Alla versioner sparas tills du bestämmer dig.",
+  "conflictListPrivateEntry": "Privat post",
+  "conflictListTextMissing": "Utan den här texten",
+  "conflictListVersionsAgree": "Alla versioner säger samma sak",
   "conflictNotificationBody": "{count, plural, =1{1 artikel redigerades på två enheter} other{{count} poster redigerades på två enheter}}",
   "@conflictNotificationBody": {
     "placeholders": {
@@ -2204,11 +2135,8 @@
     }
   },
   "conflictNotificationTitle": "Sync behöver din granskning",
-  "conflictPageLeadDesktop": "Skillnader markeras inline. Klicka på en sida för att använda den versionen, eller öppna Redigera och slå ihop för att kombinera dem.",
-  "conflictPageLeadMobile": "Skillnader markeras inline. Tryck på en sida för att använda den versionen.",
   "conflictPageTitle": "Synkroniseringskonflikt",
   "conflictPickerCombine": "Kombinera...",
-  "conflictPickerEditMerge": "Redigera och slå ihop...",
   "conflictPickerUseFromSync": "Använd från sync",
   "conflictPickerUseThisDevice": "Använd denna enhet",
   "conflictResolvedToast": "Konflikten löst",
@@ -2221,16 +2149,8 @@
   "conflictValueAbsent": "Inte inställt",
   "conflictValueNo": "Nej",
   "conflictValueYes": "Ja",
-  "conflictWordCount": "{count, plural, one{{count} ord} other{{count} ord}}",
-  "@conflictWordCount": {
-    "description": "Word count shown on the conflict detail meta row.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "8"
-      }
-    }
-  },
+  "conflictVersionDeleted": "Raderad",
+  "conflictVersionEdited": "Redigerad",
   "contactChannelLabelLabel": "Etikett (valfri)",
   "contactChannelTypeEmail": "E-post",
   "contactChannelTypeMessaging": "Meddelanden",
@@ -3233,12 +3153,16 @@
   "entryTypeLabelCheckIn": "Avstämning",
   "entryTypeLabelChecklist": "Checklista",
   "entryTypeLabelChecklistItem": "Att göra",
+  "entryTypeLabelDayPlan": "Dagsplan",
+  "entryTypeLabelDocument": "Dokument",
   "entryTypeLabelHabitCompletionEntry": "Habit",
   "entryTypeLabelJournalAudio": "Ljud",
   "entryTypeLabelJournalEntry": "Text",
   "entryTypeLabelJournalEvent": "Evenemang",
   "entryTypeLabelJournalImage": "Foto",
   "entryTypeLabelMeasurementEntry": "Uppmätt",
+  "entryTypeLabelPerson": "Person",
+  "entryTypeLabelPullRequest": "Pull request",
   "entryTypeLabelQuantitativeEntry": "Hälsa",
   "entryTypeLabelSurveyEntry": "Undersökning",
   "entryTypeLabelTask": "Uppgift",

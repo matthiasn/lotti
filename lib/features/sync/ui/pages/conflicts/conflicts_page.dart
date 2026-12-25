@@ -1,14 +1,16 @@
-import 'dart:async';
-
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/sync/ui/view_models/conflict_group.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_list_item.dart';
 import 'package:lotti/features/sync/ui/widgets/sync_list_scaffold.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rxdart/rxdart.dart';
 
 enum _ConflictListFilter {
   unresolved,
@@ -34,113 +36,71 @@ class ConflictsPage extends ConsumerStatefulWidget {
   ConsumerState<ConflictsPage> createState() => _ConflictsPageState();
 }
 
-/// The detail route of one conflict row: its entry, and which of the entry's
-/// concurrent versions it holds (ADR 0092).
-String conflictDetailPath(Conflict conflict) => Uri(
-  path: '/settings/advanced/conflicts/${conflict.id}',
-  queryParameters: conflict.versionKey.isEmpty
-      ? null
-      : {'version': conflict.versionKey},
-).toString();
+/// The route of an entry in conflict. The page starts with its oldest open
+/// version; a link may still name another with `?version=` (ADR 0092).
+String conflictDetailPath(String entryId) =>
+    Uri(path: '/settings/advanced/conflicts/$entryId').toString();
 
 class _ConflictsPageState extends ConsumerState<ConflictsPage> {
   late final JournalDb _db = ref.read(journalDbProvider);
 
-  late final Stream<List<Conflict>> _stream = _watchAllConflicts();
+  late final Stream<List<ConflictGroup>> _stream = _watchGroups();
 
-  Stream<List<Conflict>> _watchAllConflicts() {
-    final controller = StreamController<List<Conflict>>();
-    List<Conflict>? unresolved;
-    List<Conflict>? resolved;
+  /// The entries of the last list, to notice one that changes while it shows:
+  /// an edit made here moves this device's version, but no conflict row.
+  Set<String> _listed = const {};
 
-    StreamSubscription<List<Conflict>>? unresolvedSubscription;
-    StreamSubscription<List<Conflict>>? resolvedSubscription;
+  /// The last open row, which carries the line that closes the list.
+  ConflictGroup? _lastOpen;
 
-    void emitIfReady() {
-      if (unresolved == null || resolved == null) {
-        return;
-      }
-      final combined = <Conflict>[
-        ...unresolved!,
-        ...resolved!,
-      ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      controller.add(combined);
-    }
-
-    controller
-      ..onListen = () {
-        unresolvedSubscription = _db
-            .watchConflicts(ConflictStatus.unresolved)
-            .listen(
-              (value) {
-                unresolved = value;
-                emitIfReady();
-              },
-              onError: (Object error, StackTrace stackTrace) {
-                if (!controller.isClosed) {
-                  controller.addError(error, stackTrace);
-                }
-              },
-            );
-
-        resolvedSubscription = _db
-            .watchConflicts(ConflictStatus.resolved)
-            .listen(
-              (value) {
-                resolved = value;
-                emitIfReady();
-              },
-              onError: (Object error, StackTrace stackTrace) {
-                if (!controller.isClosed) {
-                  controller.addError(error, stackTrace);
-                }
-              },
-            );
-      }
-      ..onCancel = () async {
-        await unresolvedSubscription?.cancel();
-        await resolvedSubscription?.cancel();
-        unresolvedSubscription = null;
-        resolvedSubscription = null;
-        unresolved = null;
-        resolved = null;
-        if (!controller.isClosed) {
-          await controller.close();
-        }
-      };
-
-    return controller.stream;
+  Stream<List<ConflictGroup>> _watchGroups() {
+    final entryChanges = ref
+        .read(updateNotificationsProvider)
+        .updateStream
+        .where((ids) => ids.any(_listed.contains))
+        .startWith(const {});
+    return Rx.combineLatest3(
+      _db.watchConflicts(ConflictStatus.unresolved),
+      _db.watchConflicts(ConflictStatus.resolved),
+      entryChanges,
+      (unresolved, resolved, _) => [...unresolved, ...resolved],
+    ).asyncMap(_groupsOf);
   }
 
-  ConflictStatus? _statusFromIndex(int statusIndex) {
-    if (statusIndex < 0 || statusIndex >= ConflictStatus.values.length) {
-      return null;
-    }
-    return ConflictStatus.values[statusIndex];
+  Future<List<ConflictGroup>> _groupsOf(List<Conflict> conflicts) async {
+    _listed = {for (final conflict in conflicts) conflict.id};
+    final (stored, ownHost) = await (
+      _db.journalEntityMapForIdsIncludingDeleted(_listed),
+      ref.read(vectorClockServiceProvider).getHost(),
+    ).wait;
+    final groups = groupConflicts(conflicts, stored: stored, ownHost: ownHost);
+    _lastOpen = groups.lastWhereOrNull(
+      (group) => group.status == ConflictStatus.unresolved,
+    );
+    return groups;
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.designTokens.colors;
-    final filters = <_ConflictListFilter, SyncFilterOption<Conflict>>{
-      _ConflictListFilter.unresolved: SyncFilterOption<Conflict>(
+    final tokens = context.designTokens;
+    final colors = tokens.colors;
+    final filters = <_ConflictListFilter, SyncFilterOption<ConflictGroup>>{
+      _ConflictListFilter.unresolved: SyncFilterOption<ConflictGroup>(
         labelBuilder: (ctx) => ctx.messages.conflictsUnresolved,
-        predicate: (conflict) =>
-            _statusFromIndex(conflict.status) == ConflictStatus.unresolved,
+        predicate: (group) => group.status == ConflictStatus.unresolved,
         icon: LottiIcons.warning,
         hideCountWhenZero: true,
         countAccentColor: colors.alert.warning.ink,
       ),
-      _ConflictListFilter.resolved: SyncFilterOption<Conflict>(
+      _ConflictListFilter.resolved: SyncFilterOption<ConflictGroup>(
         labelBuilder: (ctx) => ctx.messages.conflictsResolved,
-        predicate: (conflict) =>
-            _statusFromIndex(conflict.status) == ConflictStatus.resolved,
+        predicate: (group) => group.status == ConflictStatus.resolved,
         icon: LottiIcons.verified,
         showCount: false,
       ),
     };
 
-    return SyncListScaffold<Conflict, _ConflictListFilter>(
+    return SyncListScaffold<ConflictGroup, _ConflictListFilter>(
       title: context.messages.settingsConflictsTitle,
       subtitle: context.messages.settingsSyncConflictsSubtitle,
       showTitle: widget.showTitle,
@@ -152,10 +112,36 @@ class _ConflictsPageState extends ConsumerState<ConflictsPage> {
       emptyDescriptionBuilder: (ctx) => ctx.messages.conflictsEmptyDescription,
       countSummaryBuilder: (ctx, label, count) =>
           ctx.messages.syncListCountSummary(label, count),
-      itemBuilder: (ctx, conflict) => ConflictListItem(
-        conflict: conflict,
-        onTap: () => beamToNamed(conflictDetailPath(conflict)),
-      ),
+      itemBuilder: (ctx, group) {
+        final item = ConflictListItem(
+          group: group,
+          onTap: () => beamToNamed(conflictDetailPath(group.id)),
+        );
+        if (!identical(group, _lastOpen)) return item;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            item,
+            LayoutBuilder(
+              builder: (context, constraints) => Padding(
+                // In line with the text of the cards above.
+                padding: EdgeInsets.symmetric(
+                  horizontal: constraints.maxWidth >= conflictListWideBreakpoint
+                      ? tokens.spacing.step6
+                      : tokens.spacing.step5,
+                  vertical: tokens.spacing.step4,
+                ),
+                child: Text(
+                  ctx.messages.conflictListKept,
+                  style: tokens.typography.styles.others.caption.copyWith(
+                    color: colors.text.lowEmphasis,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -29,6 +29,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/classes/sync/sync_node_profile.dart';
 import 'package:lotti/classes/sync_sequence_payload_type.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/backfill_stats.dart';
 import 'package:lotti/database/database.dart';
@@ -172,23 +173,56 @@ final BackfillStats _backfillStats = BackfillStats.fromHostStats([
   ),
 ]);
 
+/// One device's version of a task: [clock] is a counter per host, with
+/// [host]'s ahead of every other version's, as an edit made there leaves it.
 Task _taskVersion({
+  required String id,
   required String title,
   required String description,
-  required Map<String, int> clock,
+  required String host,
+  required Duration age,
+  required TaskStatus status,
+  TaskPriority priority = TaskPriority.p1High,
+  bool deleted = false,
 }) {
   final base = _world.orbitalHabitatTask;
+  final editedAt = _syncTime.subtract(age);
   return base.copyWith(
     meta: base.meta.copyWith(
-      vectorClock: VectorClock(Map.unmodifiable(clock)),
-      updatedAt: _syncTime,
+      id: id,
+      vectorClock: _clockOf(host),
+      updatedAt: editedAt,
+      deletedAt: deleted ? editedAt : null,
     ),
-    data: base.data.copyWith(title: title),
+    data: base.data.copyWith(title: title, status: status, priority: priority),
     entryText: EntryText(plainText: description),
   );
 }
 
+VectorClock _clockOf(String host) => VectorClock({
+  for (final node in _knownNodes) node.hostId: node.hostId == host ? 14 : 13,
+});
+
+TaskStatus _statusOf(
+  TaskStatus Function({
+    required String id,
+    required DateTime createdAt,
+    required int utcOffset,
+  })
+  status,
+) => status(id: 'status', createdAt: _syncTime, utcOffset: 0);
+
 final Task _localTask = _taskVersion(
+  id: _conflictId,
+  host: _localNode.hostId,
+  age: Duration.zero,
+  status: TaskStatus.onHold(
+    id: 'status',
+    createdAt: _syncTime,
+    utcOffset: 0,
+    reason: '',
+  ),
+  priority: TaskPriority.p0Urgent,
   title: _t(
     'Inspect orbital penguin habitat before launch',
     'Orbitales Pinguinhabitat vor dem Start inspizieren',
@@ -200,10 +234,13 @@ final Task _localTask = _taskVersion(
         'erneut prüfen und den Sardinen-Frachtbehälter zurückhalten, bis der '
         'letzte Kaiserpinguin eintrifft.',
   ),
-  clock: const {'mission-control-mac': 14, 'penguin-phone': 7},
 );
 
 final Task _remoteTask = _taskVersion(
+  id: _conflictId,
+  host: 'penguin-phone',
+  age: const Duration(minutes: 3),
+  status: _statusOf(TaskStatus.inProgress),
   title: _t(
     'Launch orbital penguin habitat after seal inspection',
     'Orbitales Pinguinhabitat nach Dichtungsprüfung starten',
@@ -215,62 +252,140 @@ final Task _remoteTask = _taskVersion(
         'freigegeben. Den Schwerelosigkeits-Sardinenbehälter um 11:20 Uhr '
         'ausklinken.',
   ),
-  clock: const {'mission-control-mac': 13, 'habitat-linux': 11},
 );
 
-Conflict _conflictFor({
-  required String id,
-  required JournalEntity remote,
-  required ConflictStatus status,
-  required DateTime createdAt,
+JournalEntry _cargoNote({
+  required String host,
+  required Duration age,
+  required String text,
+}) => JournalEntry(
+  meta: Metadata(
+    id: 'cargo-note-europa',
+    createdAt: _syncTime.subtract(const Duration(hours: 1)),
+    updatedAt: _syncTime.subtract(age),
+    dateFrom: _syncTime.subtract(const Duration(hours: 1)),
+    dateTo: _syncTime.subtract(const Duration(minutes: 55)),
+    vectorClock: _clockOf(host),
+  ),
+  entryText: EntryText(plainText: text),
+);
+
+Task _futuresTask({
+  required String host,
+  required Duration age,
+  bool deleted = false,
+}) => _taskVersion(
+  id: 'sardine-futures',
+  host: host,
+  age: age,
+  deleted: deleted,
+  status: _statusOf(TaskStatus.inProgress),
+  title: _t('Negotiate sardine futures', 'Sardinen-Futures verhandeln'),
+  description: _t(
+    'Lock the colony’s Q3 sardine price before the Europa exchange opens.',
+    'Den Sardinenpreis der Kolonie für Q3 sichern, bevor die Europa-Börse '
+        'öffnet.',
+  ),
+);
+
+Task _recyclerTask({
+  required String host,
+  required Duration age,
+  required TaskStatus status,
+}) => _taskVersion(
+  id: 'water-recycler',
+  host: host,
+  age: age,
+  status: status,
+  title: _t('Service the water recycler', 'Wasseraufbereitung warten'),
+  description: _t(
+    'Clean the filter housing and log the throughput afterwards.',
+    'Das Filtergehäuse reinigen und danach den Durchsatz notieren.',
+  ),
+);
+
+/// The version in the journal of each entry in conflict.
+final Map<String, JournalEntity> _storedVersions = {
+  for (final entity in <JournalEntity>[
+    _localTask,
+    _cargoNote(
+      host: _localNode.hostId,
+      age: const Duration(minutes: 25),
+      text: _t(
+        'Europa sardine cargo manifest\n38 crates, two of them dented.',
+        'Sardinen-Frachtmanifest für Europa\n38 Kisten, zwei davon verbeult.',
+      ),
+    ),
+    _futuresTask(host: _localNode.hostId, age: const Duration(minutes: 41)),
+    _recyclerTask(
+      host: _localNode.hostId,
+      age: const Duration(minutes: 92),
+      status: _statusOf(TaskStatus.done),
+    ),
+    _world.fishFeederTask,
+  ])
+    entity.meta.id: entity,
+};
+
+Conflict _conflictFor(
+  JournalEntity remote, {
+  ConflictStatus status = ConflictStatus.unresolved,
+  DateTime? createdAt,
 }) => Conflict(
-  id: id,
-  versionKey: '',
-  createdAt: createdAt,
-  updatedAt: createdAt,
+  id: remote.meta.id,
+  versionKey: remote.meta.vectorClock?.canonicalKey ?? '',
+  createdAt: createdAt ?? remote.meta.updatedAt,
+  updatedAt: createdAt ?? remote.meta.updatedAt,
   serialized: jsonEncode(remote.toJson()),
   schemaVersion: 1,
   status: status.index,
 );
 
-final Conflict _taskConflict = _conflictFor(
-  id: _conflictId,
-  remote: _remoteTask,
-  status: ConflictStatus.unresolved,
-  createdAt: _syncTime,
-);
-
-final JournalEntry _cargoNote = JournalEntry(
-  meta: Metadata(
-    id: 'cargo-note-europa',
-    createdAt: _syncTime.subtract(const Duration(minutes: 25)),
-    updatedAt: _syncTime.subtract(const Duration(minutes: 25)),
-    dateFrom: _syncTime.subtract(const Duration(minutes: 25)),
-    dateTo: _syncTime.subtract(const Duration(minutes: 20)),
-    vectorClock: const VectorClock({'penguin-phone': 9}),
-  ),
-  entryText: EntryText(
-    plainText: _t(
-      'Europa sardine cargo manifest revised by Admiral Pebble.',
-      'Sardinen-Frachtmanifest für Europa von Admiral Pebble überarbeitet.',
-    ),
-  ),
-);
+final Conflict _taskConflict = _conflictFor(_remoteTask);
 
 final List<Conflict> _unresolvedConflicts = [
   _taskConflict,
   _conflictFor(
-    id: 'sardines',
-    remote: _cargoNote,
-    status: ConflictStatus.unresolved,
-    createdAt: _syncTime.subtract(const Duration(minutes: 25)),
+    _cargoNote(
+      host: 'habitat-linux',
+      age: const Duration(minutes: 30),
+      text: _t(
+        'Europa sardine cargo manifest\n40 crates, pallet 14 missing.',
+        'Sardinen-Frachtmanifest für Europa\n40 Kisten, Palette 14 fehlt.',
+      ),
+    ),
+  ),
+  _conflictFor(
+    _futuresTask(
+      host: 'penguin-phone',
+      age: const Duration(minutes: 38),
+      deleted: true,
+    ),
+  ),
+  _conflictFor(
+    _recyclerTask(
+      host: 'penguin-phone',
+      age: const Duration(minutes: 96),
+      status: _statusOf(TaskStatus.inProgress),
+    ),
+  ),
+  _conflictFor(
+    _recyclerTask(
+      host: 'habitat-linux',
+      age: const Duration(minutes: 111),
+      status: TaskStatus.blocked(
+        id: 'status',
+        createdAt: _syncTime,
+        utcOffset: 0,
+        reason: '',
+      ),
+    ),
   ),
 ];
 
 final List<Conflict> _resolvedConflicts = [
   _conflictFor(
-    id: 'fish-feeder-4ab6',
-    remote: _world.fishFeederTask,
+    _world.fishFeederTask,
     status: ConflictStatus.resolved,
     createdAt: _syncTime.subtract(const Duration(hours: 3)),
   ),
@@ -667,6 +782,7 @@ void main() {
   late MockSyncNodeProfileBroadcaster nodeBroadcaster;
   late MockPersistenceLogic persistenceLogic;
   late MockEntitiesCacheService entitiesCache;
+  late MockVectorClockService vectorClocks;
   late SyncDeviceInfo unverifiedDevice;
   late SyncVerificationState verificationRunner;
   late StreamController<SyncVerificationState> verificationStream;
@@ -681,6 +797,10 @@ void main() {
     nodeBroadcaster = MockSyncNodeProfileBroadcaster();
     persistenceLogic = MockPersistenceLogic();
     entitiesCache = MockEntitiesCacheService();
+    vectorClocks = MockVectorClockService();
+    when(
+      () => vectorClocks.getHost(),
+    ).thenAnswer((_) async => _localNode.hostId);
     verificationStream = StreamController<SyncVerificationState>.broadcast();
     navService = NavService(
       tabDelegates: appTabDelegates,
@@ -701,6 +821,9 @@ void main() {
     when(
       () => mocks.journalDb.journalEntityByIdIncludingDeleted(_conflictId),
     ).thenAnswer((_) async => _localTask);
+    when(
+      () => mocks.journalDb.journalEntityMapForIdsIncludingDeleted(any()),
+    ).thenAnswer((_) async => _storedVersions);
 
     when(matrixService.isLoggedIn).thenReturn(false);
     when(() => matrixService.syncRoomId).thenReturn(null);
@@ -848,6 +971,8 @@ void main() {
     templatesPendingReviewProvider.overrideWith((ref) async => <String>{}),
     matrixServiceProvider.overrideWithValue(matrixService),
     journalDbProvider.overrideWithValue(mocks.journalDb),
+    vectorClockServiceProvider.overrideWithValue(vectorClocks),
+    entitiesCacheServiceProvider.overrideWithValue(entitiesCache),
     syncDatabaseProvider.overrideWithValue(syncDatabase),
     maintenanceProvider.overrideWithValue(maintenance),
     historicalSyncServiceProvider.overrideWithValue(historicalSyncService),
@@ -1164,10 +1289,14 @@ void main() {
           Localizations.localeOf(context).toString(),
         );
         expect(
-          find.text(messages.syncListCountSummary(label, 2)),
+          find.text(messages.syncListCountSummary(label, 4)),
           findsOneWidget,
         );
-        expect(find.text(messages.entryTypeLabelTask), findsOneWidget);
+        expect(
+          find.text(_localTask.data.title, findRichText: true),
+          findsOneWidget,
+        );
+        expect(find.text(messages.conflictVersionDeleted), findsOneWidget);
       case _SyncSurface.conflictDetail:
         expect(find.text(messages.conflictFieldTitle), findsOneWidget);
         expect(find.text(messages.conflictFieldBody), findsOneWidget);
@@ -1227,7 +1356,11 @@ void main() {
       final previousIsMobile = platform.isMobile;
       platform.isDesktop = !device.isPhone;
       platform.isMobile = device.isPhone;
+      // The desktop captures are Mission Control's Mac, as its profile says.
+      final previousIsMacOS = platform.isMacOS;
+      platform.isMacOS = !device.isPhone;
       addTearDown(() {
+        platform.isMacOS = previousIsMacOS;
         platform.isDesktop = previousIsDesktop;
         platform.isMobile = previousIsMobile;
       });

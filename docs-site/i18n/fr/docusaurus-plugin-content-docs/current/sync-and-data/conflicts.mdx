@@ -9,22 +9,26 @@ Un conflit apparaît lorsque deux appareils ont modifié la même entrée
 indépendamment et qu’aucune version n’est clairement plus récente. Lotti
 préserve les deux versions au lieu d’en choisir une silencieusement.
 
-Ouvre **Paramètres → Paramètres de synchronisation → Conflits de synchronisation**. Les onglets **Non résolu** et
-**Résolu** séparent les conflits ouverts des décisions précédentes, et chaque
-ligne indique le type d’entité et l’heure du conflit.
+Ouvre **Paramètres → Paramètres de synchronisation → Conflits de
+synchronisation**. Les onglets **Non résolu** et **Résolu** séparent les
+conflits ouverts des décisions précédentes. Chaque ligne donne le nom de
+l’entrée et montre ce que dit chaque appareil ; en dessous figure ce qui
+diffère encore. Un conflit résolu montre son nom et son heure. Tant que les
+entrées privées sont masquées, une entrée privée indique seulement qu’elle a
+un conflit, et sur quels appareils.
 
 <ManualScreenshot
   caseId="sync/conflicts"
-  alt="Conflits de synchronisation de Lotti sur l’onglet non résolu avec deux conflits, une tâche Project Waddle et une note sur les sardines, à côté de l’onglet résolu"
+  alt="Conflits de synchronisation de Lotti sur l’onglet non résolu avec quatre entrées, dont une tâche Project Waddle et une note sur les sardines, chacune avec ce que dit chaque appareil, à côté de l’onglet résolu"
   caption="Résous d’abord les éléments actuels. L’onglet résolu conserve les décisions précédentes comme piste d’audit."
 />
 
 Si une autre version de la même entrée arrive avant que tu aies résolu son
 conflit, depuis un troisième appareil ou depuis une modification que tu as
-enregistrée ici pendant que l'entrée changeait ailleurs, Lotti la garde comme
-un conflit distinct au lieu de remplacer le premier. L'entrée apparaît alors
-plusieurs fois dans la liste. Résous une version à la fois ; chaque résolution
-devient la version à laquelle la suivante est comparée.
+enregistrée ici pendant que l'entrée changeait ailleurs, Lotti la garde aussi
+au lieu de remplacer la première. L'entrée reste une seule ligne de la liste,
+avec une mention par appareil. Résous une version à la fois ; chaque
+résolution devient la version à laquelle la suivante est comparée.
 
 ## Comparer les deux versions
 

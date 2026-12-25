@@ -1,9 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/pull_request_data.dart';
 import 'package:lotti/features/history/domain/history_entry.dart';
 import 'package:lotti/features/history/state/history_title_resolver.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../classes/task_document_fixtures.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../test_data/test_data.dart';
 import '../history_test_bench.dart';
@@ -77,6 +80,18 @@ void main() {
         ),
         'Ship',
       );
+    });
+
+    test('knows a document and a pull request by their titles', () {
+      expect(
+        historyTitleOf(taskDocumentEntry(clock: {'a': 1}, title: 'Pager')),
+        'Pager',
+      );
+      final pullRequest = PullRequestEntry(
+        meta: testTextEntry.meta,
+        data: const PullRequestData(owner: 'o', repo: 'r', number: 1),
+      );
+      expect(historyTitleOf(pullRequest), '');
     });
 
     test('falls back to the first non-blank line of the text', () {

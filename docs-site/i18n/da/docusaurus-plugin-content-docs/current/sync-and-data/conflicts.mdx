@@ -9,20 +9,24 @@ En konflikt opstår, når to enheder uafhængigt ændrer den samme post, og inge
 af versionerne er entydigt nyere. Lotti bevarer begge versioner i stedet for
 at vælge én i det skjulte.
 
-Åbn **Indstillinger → Synkroniseringsindstillinger → Synkroniseringskonflikter**. Fanerne **Uløst**
-og **Løst** adskiller åbne konflikter fra tidligere beslutninger, og hver række
-identificerer entitetstypen og tidspunktet for konflikten.
+Åbn **Indstillinger → Synkroniseringsindstillinger →
+Synkroniseringskonflikter**. Fanerne **Uløst** og **Løst** adskiller åbne
+konflikter fra tidligere beslutninger. Hver række nævner posten ved navn og
+viser, hvad hver enhed siger; en linje nedenunder nævner, hvad der ellers er
+forskelligt. En løst konflikt viser navn og tidspunkt. Mens private poster er
+skjult, viser en privat post kun, at den har en konflikt, og på hvilke
+enheder.
 
 <ManualScreenshot
   caseId="sync/conflicts"
-  alt="Lottis synkroniseringskonflikter på fanen Uafklaret med to konflikter, en Project Waddle-opgave og en sardinnote, ved siden af fanen Løst"
+  alt="Lottis synkroniseringskonflikter på fanen Uløst med fire poster, blandt dem en Project Waddle-opgave og en sardinnote, hver med det, hver enhed siger, ved siden af fanen Løst"
   caption="Løs de aktuelle punkter først. Fanen Løst bevarer tidligere beslutninger som et revisionsspor."
 />
 
 Hvis en anden version af den samme post ankommer, før du har løst dens
 konflikt, fra en tredje enhed eller fra en ændring, du gemte her, mens posten
-ændrede sig et andet sted, beholder Lotti den som en selvstændig konflikt i
-stedet for at erstatte den første. Posten står så mere end én gang på listen.
+ændrede sig et andet sted, beholder Lotti også den i stedet for at erstatte
+den første. Posten forbliver én række på listen med en linje for hver enhed.
 Løs én version ad gangen; hver løsning bliver den version, som den næste
 sammenlignes med.
 

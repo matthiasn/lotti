@@ -84,6 +84,8 @@ String historyTitleOf(JournalEntity entity) {
     GoalEntry(:final data) => data.title,
     Checklist(:final data) => data.title,
     ChecklistItem(:final data) => data.title,
+    PullRequestEntry(:final data) => data.snapshot?.title ?? '',
+    TaskDocumentEntry(:final data) => data.title,
     _ => _firstLine(entity.entryText?.plainText),
   };
   return title.trim();

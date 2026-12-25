@@ -10,21 +10,24 @@ neither version is clearly newer. Lotti preserves both versions instead of
 silently choosing one.
 
 Open **Settings → Sync Settings → Sync Conflicts**. The **Unresolved** and
-**Resolved** tabs separate open conflicts from earlier decisions, and each row
-identifies the entity type and time of the conflict.
+**Resolved** tabs separate open conflicts from earlier decisions. Each row
+names the entry and shows what every device says; a line below names whatever
+else differs. A resolved conflict shows its name and time. While private
+entries are hidden, a private one shows only that it has a conflict, and on
+which devices.
 
 <ManualScreenshot
   caseId="sync/conflicts"
-  alt="Lotti Sync Conflicts on the Unresolved tab with two conflicts, a Project Waddle task and a sardine note, beside the Resolved tab"
+  alt="Lotti Sync Conflicts on the Unresolved tab with four entries, among them a Project Waddle task and a sardine note, each with what every device says, beside the Resolved tab"
   caption="Resolve current items first. The Resolved tab keeps earlier decisions as an audit trail."
 />
 
 If another version of the same entry arrives before you resolve its conflict,
 from a third device or from an edit you saved here while the entry was
-changing elsewhere, Lotti keeps it as a conflict of its own instead of
-replacing the first. The entry then appears more than once in the list.
-Resolve one version at a time; each resolution becomes the version the next
-one is compared with.
+changing elsewhere, Lotti keeps it as well, instead of replacing the first.
+The entry stays one row in the list, with a line for every device. Resolve one
+version at a time; each resolution becomes the version the next one is
+compared with.
 
 ## Compare both versions
 

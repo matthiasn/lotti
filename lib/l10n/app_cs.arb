@@ -1830,7 +1830,6 @@
   "configFlagRecordLocationDescription": "Automaticky zaznamenejte vaši polohu s novými záznamy. To pomáhá s organizací a vyhledáváním podle polohy.",
   "configFlagResendAttachments": "Odeslat přílohy znovu",
   "configFlagResendAttachmentsDescription": "Povolte toto nastavení pro automatické opětovné odeslání neúspěšného nahrávání příloh po obnovení připojení.",
-  "conflictApplyButton": "Použít",
   "conflictApplyFailedTitle": "Konflikt se nepodařilo vyřešit",
   "conflictBannerAgoDays": "{count, plural, =1{před 1 dnem} few{před {count} dny} other{před {count} dní}}",
   "@conflictBannerAgoDays": {
@@ -1860,30 +1859,6 @@
       }
     }
   },
-  "conflictBannerDivergedAgo": "{entity} · odchýleno {ago}",
-  "@conflictBannerDivergedAgo": {
-    "description": "Conflict summary banner first line.",
-    "placeholders": {
-      "entity": {
-        "type": "String",
-        "example": "Audio note"
-      },
-      "ago": {
-        "type": "String",
-        "example": "2 min ago"
-      }
-    }
-  },
-  "conflictBannerFieldsDifferList": "Liší se: {fields}",
-  "@conflictBannerFieldsDifferList": {
-    "description": "Conflict summary banner subline listing differing fields.",
-    "placeholders": {
-      "fields": {
-        "type": "String",
-        "example": "Title · word count"
-      }
-    }
-  },
   "conflictCombineApply": "Použít sloučené",
   "conflictCombineStartFrom": "Vyjít z",
   "conflictConfirmDeletion": "Potvrdit smazání",
@@ -1892,11 +1867,16 @@
   "conflictDetailEntryNotFoundTitle": "Záznam nenalezen",
   "conflictDetailLoadErrorTitle": "Konflikt se nepodařilo načíst",
   "conflictDetailNotFoundTitle": "Konflikt nenalezen",
+  "conflictDeviceOther": "Jiné zařízení",
+  "conflictDeviceThisComputer": "Tento počítač",
+  "conflictDeviceThisMac": "Tento Mac",
+  "conflictDeviceThisPhone": "Tento telefon",
   "conflictDiffRecommended": "Doporučeno",
   "conflictDiffUnchanged": "{count, plural, =1{1 pole beze změny} few{{count} pole beze změny} other{{count} polí beze změny}}",
   "conflictEntryChangedTitle": "Záznam se mezitím změnil — zkontroluj rozdíl znovu",
   "conflictFieldBody": "Text",
   "conflictFieldCategory": "kategorie",
+  "conflictFieldDescription": "Popis",
   "conflictFieldDueDate": "datum splnění",
   "conflictFieldDuration": "trvání",
   "conflictFieldEnd": "Konec",
@@ -1910,74 +1890,22 @@
   "conflictFieldStart": "Začátek",
   "conflictFieldStatus": "stav",
   "conflictFieldTitle": "Titulek",
-  "conflictFieldWordCount": "počet slov",
   "conflictFlagFollowUp": "Vyžaduje pozornost",
   "conflictFlagImport": "Importováno",
   "conflictFlagNone": "Žádné",
-  "conflictFooterHelperLocalSelected": "Zachová tvou místní úpravu a zahodí synchronizovanou verzi.",
-  "conflictFooterHelperPickASide": "Vyber stranu pro použití.",
-  "conflictFooterHelperRemoteSelected": "Přijme synchronizovanou verzi a zahodí tvou místní úpravu.",
-  "conflictHeaderPillEntries": "{count, plural, =1{1 záznam} few{{count} záznamy} other{{count} záznamů}}",
-  "@conflictHeaderPillEntries": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "1"
-      }
-    }
-  },
-  "conflictHeaderPillFieldsDiffer": "{count, plural, =1{1 pole se liší} few{{count} pole se liší} other{{count} polí se liší}}",
-  "@conflictHeaderPillFieldsDiffer": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
   "conflictKeepEdited": "Zachovat upravenou verzi",
-  "conflictListItemSemanticsLabel": "{status}, {timestamp}, {entityType}, konflikt {id}",
-  "@conflictListItemSemanticsLabel": {
-    "description": "Screen-reader label for a row in the conflicts list. Reads status, timestamp, entity type, and the full conflict id.",
-    "placeholders": {
-      "status": {
-        "type": "String",
-        "example": "Nevyřešeno"
-      },
-      "timestamp": {
-        "type": "String",
-        "example": "2024-03-15 12:34:56"
-      },
-      "entityType": {
-        "type": "String",
-        "example": "Úkol"
-      },
-      "id": {
-        "type": "String",
-        "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-      }
-    }
-  },
-  "conflictListItemTooltipFullId": "ID konfliktu: {id}",
-  "@conflictListItemTooltipFullId": {
-    "description": "Tooltip on the truncated conflict id in the list row, revealing the full id.",
-    "placeholders": {
-      "id": {
-        "type": "String",
-        "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-      }
-    }
-  },
-  "conflictMetaLocalEdit": "místní úprava",
-  "conflictMetaVecPrefix": "vec",
-  "conflictMetaViaSync": "přes synchronizaci",
+  "conflictListConflictFrom": "Konflikt z {time}",
+  "conflictListFieldsDiffer": "{count, plural, =1{Liší se: {fields}} other{Liší se: {fields}}}",
+  "conflictListFieldsDifferToo": "{count, plural, =1{Liší se také: {fields}} other{Liší se také: {fields}}}",
+  "conflictListFieldsJoin": "{fields} a {last}",
+  "conflictListKept": "Všechny verze zůstanou zachované, dokud se nerozhodneš.",
+  "conflictListPrivateEntry": "Soukromá položka",
+  "conflictListTextMissing": "Bez tohoto textu",
+  "conflictListVersionsAgree": "Všechny verze se shodují",
   "conflictNotificationBody": "{count, plural, =1{1 položka byla upravena na dvou zařízeních} few{{count} položky byly upraveny na dvou zařízeních} other{{count} položek bylo upraveno na dvou zařízeních}}",
   "conflictNotificationTitle": "Synchronizace vyžaduje tvou pozornost",
-  "conflictPageLeadDesktop": "Rozdíly jsou zvýrazněny v textu. Klikni na stranu, kterou chceš použít, nebo otevři Upravit a sloučit pro kombinaci.",
-  "conflictPageLeadMobile": "Rozdíly jsou zvýrazněny v textu. Klepni na stranu, kterou chceš použít.",
   "conflictPageTitle": "Konflikt synchronizace",
   "conflictPickerCombine": "Sloučit…",
-  "conflictPickerEditMerge": "Upravit a sloučit…",
   "conflictPickerUseFromSync": "Použít ze synchronizace",
   "conflictPickerUseThisDevice": "Použít toto zařízení",
   "conflictResolvedToast": "Konflikt vyřešen",
@@ -1990,16 +1918,8 @@
   "conflictValueAbsent": "Nenastaveno",
   "conflictValueNo": "Ne",
   "conflictValueYes": "Ano",
-  "conflictWordCount": "{count, plural, one{{count} slovo} few{{count} slova} other{{count} slov}}",
-  "@conflictWordCount": {
-    "description": "Word count shown on the conflict detail meta row.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "8"
-      }
-    }
-  },
+  "conflictVersionDeleted": "Smazáno",
+  "conflictVersionEdited": "Upraveno",
   "contactChannelLabelLabel": "Popisek (volitelný)",
   "contactChannelTypeEmail": "E-mail",
   "contactChannelTypeMessaging": "Zprávy",
@@ -2960,12 +2880,16 @@
   "entryTypeLabelCheckIn": "Kontakt",
   "entryTypeLabelChecklist": "Kontrolní seznam",
   "entryTypeLabelChecklistItem": "Úkol",
+  "entryTypeLabelDayPlan": "Denní plán",
+  "entryTypeLabelDocument": "Dokument",
   "entryTypeLabelHabitCompletionEntry": "Návyk",
   "entryTypeLabelJournalAudio": "Audio",
   "entryTypeLabelJournalEntry": "Text",
   "entryTypeLabelJournalEvent": "Událost",
   "entryTypeLabelJournalImage": "Fotografie",
   "entryTypeLabelMeasurementEntry": "Naměřeno",
+  "entryTypeLabelPerson": "Osoba",
+  "entryTypeLabelPullRequest": "Pull request",
   "entryTypeLabelQuantitativeEntry": "Zdraví",
   "entryTypeLabelSurveyEntry": "Průzkum",
   "entryTypeLabelTask": "Úkol",
