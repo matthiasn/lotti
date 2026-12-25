@@ -11,6 +11,7 @@ import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/utils/date_utils_extension.dart';
 
 /// The most projects and trips, and the most people, drawn as currents. The
 /// busiest win, so the scene keeps its open dark areas.
@@ -467,7 +468,8 @@ TunnelYear buildTunnelYear(
       shownPersonIds: shownPersonIds,
       weekOf: (at) => weeksBack(at).floor(),
       fills: {
-        if (filter != null)
+        // A month holds what the whole tunnel does.
+        if (filter != null && filter.kind != TunnelFilterKind.month)
           for (final checkIn in ownCheckIns)
             // An event can have a hundred photos: two of a week show, as ever.
             if (checkIn.checkIn.kind != TunnelCheckInKind.photo) checkIn,
@@ -476,6 +478,9 @@ TunnelYear buildTunnelYear(
       aboutPerson: (id) => about(personIds: [?id]),
     ),
   );
+  if (filter?.asMonth case final month?) {
+    moments.retainWhere((moment) => moment.at.isInMonthOf(month));
+  }
   // Before how things are with a person is added, which is no memory.
   final litWeeks = filter == null
       ? null

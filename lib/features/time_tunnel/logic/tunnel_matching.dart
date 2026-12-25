@@ -1,7 +1,8 @@
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 
-/// What [filter] leaves of [sources]: all of it without one. What there is
+/// What [filter] leaves of [sources]: all of it without one. For a month that
+/// is all too, as only its moments are picked, once they are built. What there is
 /// [around] an event takes the place of the check-ins while it is narrowed to that.
 ({
   Set<TunnelEventSource> events,
@@ -17,7 +18,7 @@ tunnelMatching(
   TunnelFilter? filter, [
   List<TunnelCheckInSource> around = const [],
 ]) {
-  if (filter == null) {
+  if (filter == null || filter.kind == TunnelFilterKind.month) {
     return (
       events: events.toSet(),
       projects: sources.projects,
@@ -36,6 +37,7 @@ tunnelMatching(
         TunnelFilterKind.category =>
           event.categoryId == id || categoryOf[eventProject[event.id]] == id,
         TunnelFilterKind.event => event.id == id,
+        TunnelFilterKind.month => true,
       })
         event,
   };
@@ -48,6 +50,7 @@ tunnelMatching(
         TunnelFilterKind.event => false,
         TunnelFilterKind.project => project.id == id,
         TunnelFilterKind.category => project.categoryId == id,
+        TunnelFilterKind.month => true,
       })
         project,
   ];

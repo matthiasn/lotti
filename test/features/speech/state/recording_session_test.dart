@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recording_homes.dart';
 import 'package:lotti/features/speech/state/recording_origin.dart';
@@ -425,6 +426,23 @@ void main() {
       expect(await bench.session.returnToOrigin(origin), isFalse);
       verifyNever(() => bench.nav.beamToNamed(any()));
       expect(bench.container.read(recordingArrivalProvider), isNull);
+    });
+
+    test('goes back to a month, which is no entry', () async {
+      final monthId = tunnelMonthNotesId(DateTime(2026, 11));
+      const route = '/tunnel?months=2026-11';
+      when(() => bench.nav.canBeamTo(route)).thenReturn(true);
+      when(
+        () => bench.db.journalEntityById(monthId),
+      ).thenAnswer((_) async => null);
+
+      expect(
+        await bench.session.returnToOrigin(
+          RecordingOrigin(route: route, subjectId: monthId),
+        ),
+        isTrue,
+      );
+      verify(() => bench.nav.beamToNamed(route)).called(1);
     });
 
     test('goes nowhere once the subject is deleted', () async {

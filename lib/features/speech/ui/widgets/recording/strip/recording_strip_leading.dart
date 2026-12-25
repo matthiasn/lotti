@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/design_system/components/badges/design_system_badge.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
@@ -26,9 +27,11 @@ String _normalisedRoute(String route) {
 bool isOnRecordingOrigin(String activeRoute, RecordingOrigin? origin) =>
     origin != null && isSameRecordingRoute(activeRoute, origin.route);
 
-/// Whether [a] and [b] name the same page, without query or trailing slash.
+/// Whether [a] and [b] name the same page, without trailing slash. A query
+/// makes no other page, except where it names the month looked back on.
 bool isSameRecordingRoute(String a, String b) =>
-    _normalisedRoute(a) == _normalisedRoute(b);
+    _normalisedRoute(a) == _normalisedRoute(b) &&
+    tunnelViewOf(Uri.parse(a)).months == tunnelViewOf(Uri.parse(b)).months;
 
 /// What the leading part of the strip says, decided once for the strip and
 /// the tray's header.
@@ -90,9 +93,13 @@ class RecordingStripLeading extends ConsumerWidget {
         : ref.watch(recordingSubjectProvider(subjectId));
     // A subject still loading keeps its place; one that is gone, or that
     // never was, is a voice note. One with no words to name it by is still
-    // somewhere to go back to.
+    // somewhere to go back to, and so is a month, which is no entry.
     final title = recordingSubjectTitle(subject?.value);
-    final gone = subject != null && subject.hasValue && subject.value == null;
+    final gone =
+        subject != null &&
+        subject.hasValue &&
+        subject.value == null &&
+        !isTunnelMonthNotesId(subjectId!);
     final nav = ref.watch(navServiceProvider);
     return ListenableBuilder(
       listenable: nav.activeRouteChanges,

@@ -13,6 +13,7 @@ import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_rail.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_rest_view.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_switch.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,6 +34,7 @@ class TunnelFlightView extends StatefulWidget {
     required this.onPlaces,
     required this.onOptions,
     required this.onWiden,
+    this.onMonths,
     this.onClose,
     this.narrowed,
     this.showsHours = false,
@@ -55,6 +57,9 @@ class TunnelFlightView extends StatefulWidget {
 
   /// Widens the tunnel by one step.
   final VoidCallback onWiden;
+
+  /// Goes to the pages of the months.
+  final VoidCallback? onMonths;
   final VoidCallback? onClose;
   final TunnelNarrowed? narrowed;
   final bool showsHours;
@@ -249,7 +254,6 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
             child: _Ordered(
               order: _controlsFrom + 1,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   if (widget.onClose case final onClose?)
                     IconButton(
@@ -261,7 +265,18 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
                       onPressed: onClose,
                     )
                   else
-                    const SizedBox.shrink(),
+                    const SizedBox(width: kMinInteractiveDimension),
+                  Expanded(
+                    child: Center(
+                      child: switch (widget.onMonths) {
+                        null => null,
+                        final onMonths => TunnelSwitch(
+                          isMonths: false,
+                          onSwitch: onMonths,
+                        ),
+                      },
+                    ),
+                  ),
                   IconButton(
                     key: const ValueKey('timeTunnelOptions'),
                     icon: const Icon(LottiIcons.tune),

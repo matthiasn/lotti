@@ -19983,6 +19983,9 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelAllMonths => 'Všechny měsíce';
+
+  @override
   String get timeTunnelAllOfDay => 'Vše z toho dne';
 
   @override
@@ -20038,7 +20041,15 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get timeTunnelFlight => 'Let';
+
+  @override
   String get timeTunnelFlyThrough => 'Proletět';
+
+  @override
+  String timeTunnelFlyThroughMonth(String month) {
+    return 'Proletět měsíc $month';
+  }
 
   @override
   String timeTunnelGoalAverage(String goal, String value) {
@@ -20115,6 +20126,30 @@ class AppLocalizationsCs extends AppLocalizations {
   String timeTunnelMonthBannerSemanticLabel(String month) {
     return 'Banner o tvém měsíci $month';
   }
+
+  @override
+  String get timeTunnelMonthEmpty => 'Žádné vzpomínky';
+
+  @override
+  String get timeTunnelMonthNoteFailed =>
+      'Poznámku se nepodařilo uložit. Tvá slova tu zůstala.';
+
+  @override
+  String timeTunnelMonthNoteHint(String month) {
+    return 'Jaký byl měsíc $month?';
+  }
+
+  @override
+  String get timeTunnelMonthNotes => 'Tvoje poznámky';
+
+  @override
+  String get timeTunnelMonthOthers => 'Také tento měsíc';
+
+  @override
+  String get timeTunnelMonths => 'Měsíce';
+
+  @override
+  String get timeTunnelMonthTime => 'Kam šel čas';
 
   @override
   String get timeTunnelNewerMemory => 'Novější vzpomínka';

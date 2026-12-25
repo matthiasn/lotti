@@ -9,7 +9,7 @@ IconData tunnelFilterIcon(TunnelFilterKind kind) => switch (kind) {
   TunnelFilterKind.person => LottiIcons.person,
   TunnelFilterKind.project => LottiIcons.folder,
   TunnelFilterKind.category => LottiIcons.category,
-  TunnelFilterKind.event => LottiIcons.calendar,
+  TunnelFilterKind.event || TunnelFilterKind.month => LottiIcons.calendar,
 };
 
 /// One step on the way to what the tunnel shows.
@@ -39,7 +39,10 @@ TunnelNarrowed tunnelNarrowed(
             _ => name,
           },
           icon: tunnelFilterIcon(filter.kind),
-          widen: messages.timeTunnelShowThatWeek,
+          // All that a week of it held is there already.
+          widen: filter.kind == TunnelFilterKind.month
+              ? messages.timeTunnelShowEverything
+              : messages.timeTunnelShowThatWeek,
         );
 }
 

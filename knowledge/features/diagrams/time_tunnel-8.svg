@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 464" width="460" height="464" role="img" aria-labelledby="time-tunnel-8-title time-tunnel-8-desc" data-source-hash="1397754d3d663dc4">
-<title id="time-tunnel-8-title">The memory mark</title>
-<desc id="time-tunnel-8-desc">State machine covering Unset, Mattered, Quiet.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 656 572" width="656" height="572" role="img" aria-labelledby="time-tunnel-8-title time-tunnel-8-desc" data-source-hash="bb8e9877eaad30ef">
+<title id="time-tunnel-8-title">From memory to memory</title>
+<desc id="time-tunnel-8-desc">State machine covering Resting, Dragged, Turned, Slowing, Flying.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,22 +83,33 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="460" height="464" rx="10"/>
-<path class="edge" d="M192,40 L192,84" marker-end="url(#ah)"/>
-<path class="edge" d="M169,124 L169,136 Q169,144 161,144 L158,144 Q150,144 150,152 L150,242" marker-end="url(#ah)"/>
-<path class="edge" d="M200,124 L200,150 Q200,158 208,158 L339,158 Q347,158 347,166 L347,358 Q347,366 339,366 L206,366 Q198,366 198,374 L198,400" marker-end="url(#ah)"/>
-<path class="edge" d="M184,242 L184,124" marker-end="url(#ah)"/>
-<path class="edge" d="M213,400 L213,388 Q213,380 221,380 L354,380 Q362,380 362,372 L362,152 Q362,144 354,144 L223,144 Q215,144 215,136 L215,124" marker-end="url(#ah)"/>
-<path class="edge" d="M150,282 L150,358 Q150,366 158,366 L161,366 Q169,366 169,374 L169,400" marker-end="url(#ah)"/>
-<path class="edge" d="M184,400 L184,282" marker-end="url(#ah)"/>
-<rect class="mask" x="24" y="178" width="120" height="20" rx="3"/><text class="label" x="84" y="191.2" text-anchor="middle">This one mattered</text>
-<rect class="mask" x="241" y="252" width="100" height="20" rx="3"/><text class="label" x="291" y="265.2" text-anchor="middle">Keep this quiet</text>
-<rect class="mask" x="191" y="178" width="64" height="20" rx="3"/><text class="label" x="223" y="191.2" text-anchor="middle">tap again</text>
-<rect class="mask" x="369" y="252" width="64" height="20" rx="3"/><text class="label" x="401" y="265.2" text-anchor="middle">tap again</text>
-<rect class="mask" x="44" y="326" width="100" height="20" rx="3"/><text class="label" x="94" y="339.2" text-anchor="middle">Keep this quiet</text>
-<rect class="mask" x="191" y="326" width="120" height="20" rx="3"/><text class="label" x="251" y="339.2" text-anchor="middle">This one mattered</text>
-<circle class="dot" cx="192" cy="32" r="7"/>
-<rect class="node" x="154" y="84" width="76" height="40" rx="6"/><text class="name" x="192" y="107.8" text-anchor="middle">Unset</text>
-<rect class="node" x="117" y="242" width="100" height="40" rx="6"/><text class="name" x="167" y="265.8" text-anchor="middle">Mattered</text>
-<rect class="node" x="155" y="400" width="72" height="40" rx="6"/><text class="name" x="191" y="423.8" text-anchor="middle">Quiet</text>
+<rect class="bg" x="0" y="0" width="656" height="572" rx="10"/>
+<path class="edge" d="M174,64 L174,150 Q174,158 182,158 L277,158 Q285,158 285,166 L285,182" marker-end="url(#ah)"/>
+<path class="edge" d="M291,222 L291,466 Q291,474 299,474 L343,474 Q351,474 351,482 L351,508" marker-end="url(#ah)"/>
+<path class="edge" d="M274,222 L274,240 Q274,242 272,242 L272,242 Q270,242 270,244 L270,322 Q270,330 262,330 L125,330 Q117,330 117,338 L117,350" marker-end="url(#ah)"/>
+<path class="edge" d="M388,508 L388,482 Q388,474 396,474 L551,474 Q559,474 559,466 L559,106 Q559,98 551,98 L511,98 Q503,98 503,90 L503,64" marker-end="url(#ah)"/>
+<path class="edge" d="M89,350 L89,324 Q89,316 97,316 L187,316 Q195,316 195,308 L195,92 Q195,84 203,84 L449,84 Q457,84 457,76 L457,64" marker-end="url(#ah)"/>
+<path class="edge" d="M309,222 L309,248 Q309,256 317,256 L342,256 Q350,256 350,264 L350,350" marker-end="url(#ah)"/>
+<path class="edge" d="M519,64 L519,76 Q519,84 527,84 L566,84 Q574,84 574,92 L574,480 Q574,488 566,488 L415,488 Q407,488 407,496 L407,508" marker-end="url(#ah)"/>
+<path class="edge" d="M488,64 L488,308 Q488,316 480,316 L398,316 Q390,316 390,324 L390,350" marker-end="url(#ah)"/>
+<path class="edge" d="M370,390 L370,508" marker-end="url(#ah)"/>
+<path class="edge" d="M473,64 L473,81 Q473,84 470,84 L470,84 Q467,84 467,87 L467,150 Q467,158 459,158 L323,158 Q315,158 315,166 L315,182" marker-end="url(#ah)"/>
+<path class="edge" d="M370,350 L370,318.5 Q370,316 367.5,316 L367.5,316 Q365,316 365,313.5 L365,250 Q365,242 357,242 L334,242 Q326,242 326,234 L326,222" marker-end="url(#ah)"/>
+<rect class="mask" x="24" y="118" width="144" height="20" rx="3"/><text class="label" x="96" y="131.2" text-anchor="middle">at the newest memory</text>
+<rect class="mask" x="169" y="360" width="116" height="20" rx="3"/><text class="label" x="227" y="373.2" text-anchor="middle">finger or trackpad</text>
+<rect class="mask" x="216" y="276" width="48" height="20" rx="3"/><text class="label" x="240" y="289.2" text-anchor="middle">wheel</text>
+<rect class="mask" x="509" y="276" width="44" height="20" rx="3"/><text class="label" x="531" y="289.2" text-anchor="middle">let go</text>
+<rect class="mask" x="53" y="192" width="136" height="20" rx="3"/><text class="label" x="121" y="205.2" text-anchor="middle">no turn for a moment</text>
+<rect class="mask" x="312" y="276" width="32" height="20" rx="3"/><text class="label" x="328" y="289.2" text-anchor="middle">key</text>
+<rect class="mask" x="581" y="276" width="48" height="20" rx="3"/><text class="label" x="605" y="289.2" text-anchor="middle">finger</text>
+<rect class="mask" x="450" y="192" width="32" height="20" rx="3"/><text class="label" x="466" y="205.2" text-anchor="middle">key</text>
+<rect class="mask" x="316" y="434" width="48" height="20" rx="3"/><text class="label" x="340" y="447.2" text-anchor="middle">finger</text>
+<rect class="mask" x="365" y="118" width="96" height="20" rx="3"/><text class="label" x="413" y="131.2" text-anchor="middle">on its memory</text>
+<rect class="mask" x="372" y="276" width="96" height="20" rx="3"/><text class="label" x="420" y="289.2" text-anchor="middle">on its memory</text>
+<circle class="dot" cx="174" cy="56" r="7"/>
+<rect class="node" x="256" y="182" width="88" height="40" rx="6"/><text class="name" x="300" y="205.8" text-anchor="middle">Resting</text>
+<rect class="node" x="333" y="508" width="92" height="40" rx="6"/><text class="name" x="379" y="531.8" text-anchor="middle">Dragged</text>
+<rect class="node" x="61" y="350" width="84" height="40" rx="6"/><text class="name" x="103" y="373.8" text-anchor="middle">Turned</text>
+<rect class="node" x="442" y="24" width="92" height="40" rx="6"/><text class="name" x="488" y="47.8" text-anchor="middle">Slowing</text>
+<rect class="node" x="330" y="350" width="80" height="40" rx="6"/><text class="name" x="370" y="373.8" text-anchor="middle">Flying</text>
 </svg>

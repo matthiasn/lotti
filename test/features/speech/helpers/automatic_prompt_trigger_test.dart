@@ -4,6 +4,7 @@ import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/agents/service/subject_agent_lookup.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/ai/services/profile_automation_service.dart';
@@ -550,6 +551,25 @@ void main() {
   // instead, and it decides HERE, on the stop path, because a recording
   // stopped from the recording strip never reports back to
   // the composer that opened the recorder.
+  test(
+    'a note on a month is transcribed: no category or agent has a say',
+    () async {
+      await trigger().triggerAutomaticPrompts(
+        entryId,
+        linkedSubjectId: tunnelMonthNotesId(DateTime(2026, 11)),
+      );
+
+      expect(skillTriggers.single.entityId, entryId);
+      expect(skillTriggers.single.skillId, skillTranscribeContextId);
+      expect(skillTriggers.single.linkedTaskId, isNull);
+      verifyNever(
+        () => mockProfileAutomationService.tryTranscribe(
+          subjectId: any(named: 'subjectId'),
+        ),
+      );
+    },
+  );
+
   group('goal check-in fallback', () {
     const goalEntryId = 'goal-entry-1';
 

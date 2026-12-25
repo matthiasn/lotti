@@ -13643,6 +13643,10 @@
       }
     }
   },
+  "timeTunnelAllMonths": "All months",
+  "@timeTunnelAllMonths": {
+    "description": "Goes from the page of one month back to all months of its year."
+  },
   "timeTunnelAllOfDay": "All of that day",
   "timeTunnelAround": "Around {title}",
   "@timeTunnelAround": {
@@ -13695,9 +13699,22 @@
       }
     }
   },
+  "timeTunnelFlight": "Flight",
+  "@timeTunnelFlight": {
+    "description": "One of two ways to look back in the time tunnel: flying from memory to memory. The other is timeTunnelMonths."
+  },
   "timeTunnelFlyThrough": "Fly through",
   "@timeTunnelFlyThrough": {
     "description": "Heading over the people, projects and categories the time tunnel can be narrowed to."
+  },
+  "timeTunnelFlyThroughMonth": "Fly through {month}",
+  "@timeTunnelFlyThroughMonth": {
+    "description": "Button: flies through the memories of one month. month is its name, such as November.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
   },
   "timeTunnelGoalAverage": "{goal}: avg. {value}",
   "@timeTunnelGoalAverage": {
@@ -13793,6 +13810,39 @@
         "type": "String"
       }
     }
+  },
+  "timeTunnelMonthEmpty": "No memories",
+  "@timeTunnelMonthEmpty": {
+    "description": "In place of the number of memories, for a month that holds none."
+  },
+  "timeTunnelMonthNoteFailed": "The note could not be saved. Your words are still here.",
+  "@timeTunnelMonthNoteFailed": {
+    "description": "Under the field for a note on a month, when saving it failed."
+  },
+  "timeTunnelMonthNoteHint": "How was {month}?",
+  "@timeTunnelMonthNoteHint": {
+    "description": "In the empty field for a note on a month. month is its name, such as November.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "timeTunnelMonthNotes": "Your notes",
+  "@timeTunnelMonthNotes": {
+    "description": "Heading over what the user wrote or said about a month."
+  },
+  "timeTunnelMonthOthers": "Also this month",
+  "@timeTunnelMonthOthers": {
+    "description": "Heading over memories of a month beside its events."
+  },
+  "timeTunnelMonths": "Months",
+  "@timeTunnelMonths": {
+    "description": "One of two ways to look back in the time tunnel: month by month. The other is timeTunnelFlight."
+  },
+  "timeTunnelMonthTime": "Where the time went",
+  "@timeTunnelMonthTime": {
+    "description": "Heading over the tracked time of a month. The total follows after a comma: Where the time went, 142h tracked."
   },
   "timeTunnelNewerMemory": "Newer memory",
   "timeTunnelNextMemory": "Next memory",

@@ -37,6 +37,7 @@ class DsSegmentedToggle<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.expand = false,
+    this.touch = false,
     super.key,
   });
 
@@ -51,6 +52,10 @@ class DsSegmentedToggle<T> extends StatelessWidget {
   /// stretch column). Defaults to false — the shrink-wrap behavior the 2–3
   /// mode switches use, where each segment hugs its label.
   final bool expand;
+
+  /// Makes the control as high as a touch target. For one that stands alone
+  /// at the edge of a phone's screen, such as the switch between two views.
+  final bool touch;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +80,7 @@ class DsSegmentedToggle<T> extends StatelessWidget {
                   isSelected: segment.value == selected,
                   onTap: () => onChanged(segment.value),
                   dense: true,
+                  touch: touch,
                 ),
               )
             else
@@ -84,6 +90,7 @@ class DsSegmentedToggle<T> extends StatelessWidget {
                 activeIcon: segment.activeIcon,
                 isSelected: segment.value == selected,
                 onTap: () => onChanged(segment.value),
+                touch: touch,
               ),
         ],
       ),
@@ -99,6 +106,7 @@ class _DsSegmentItem extends StatelessWidget {
     this.icon,
     this.activeIcon,
     this.dense = false,
+    this.touch = false,
   });
 
   final String label;
@@ -110,6 +118,9 @@ class _DsSegmentItem extends StatelessWidget {
   /// Tighter horizontal padding for fill-width (`expand`) toggles, where many
   /// equal-width segments leave little room per label.
   final bool dense;
+
+  /// As high as a touch target, without the frame around it.
+  final bool touch;
 
   @override
   Widget build(BuildContext context) {
@@ -186,6 +197,9 @@ class _DsSegmentItem extends StatelessWidget {
           borderRadius: BorderRadius.circular(tokens.radii.badgesPills),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 120),
+            constraints: touch
+                ? const BoxConstraints(minHeight: kMinInteractiveDimension)
+                : null,
             padding: EdgeInsets.symmetric(
               horizontal: dense ? tokens.spacing.step2 : tokens.spacing.step4,
               vertical: tokens.spacing.step2,
@@ -196,7 +210,9 @@ class _DsSegmentItem extends StatelessWidget {
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(tokens.radii.badgesPills),
             ),
-            child: content,
+            child: touch
+                ? Center(widthFactor: 1, heightFactor: 1, child: content)
+                : content,
           ),
         ),
       ),

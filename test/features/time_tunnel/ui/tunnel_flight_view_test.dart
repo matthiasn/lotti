@@ -28,7 +28,7 @@ import '../flight_bench.dart';
 
 const TunnelView _pebble = (
   filter: TunnelFilter(TunnelFilterKind.person, 'pebble'),
-  month: null,
+  months: null,
 );
 
 void main() {

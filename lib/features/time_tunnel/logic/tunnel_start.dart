@@ -6,12 +6,12 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 /// How many weeks back [view] starts in [scene], or null when that has not been
 /// read.
 double? tunnelStartOf(TunnelScene scene, TunnelView view) {
-  final (:filter, :month) = view;
+  final filter = view.filter;
   final year = scene.year;
   final moments = scene.moments;
   if (filter?.kind == TunnelFilterKind.event) {
     return moments.where((it) => it.moment.id == filter!.id).firstOrNull?.tau;
-  } else if (month != null) {
+  } else if (filter?.asMonth case final month?) {
     final end = year.weeksBack(DateTime(month.year, month.month + 1, 0, 12));
     return end < year.weeks.length ? end : null;
   } else if (filter == null || filter.kind == TunnelFilterKind.person) {

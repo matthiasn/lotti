@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_months_page.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +17,7 @@ const _overTunnel = {
   'goals',
 };
 
-/// The time tunnel as a tab.
+/// The time tunnel as a tab: the scene, or its pages month by month.
 ///
 /// The shell keeps every tab mounted, and the tunnel reads a whole year and
 /// opens at the current week, so it is there only while it is looked at: it
@@ -74,7 +75,8 @@ class _TunnelTabState extends ConsumerState<TunnelTab> {
       if (!mounted) return;
       setState(() {});
       // A month is where one visit starts, not the next.
-      if (!_isShown && widget.view.month != null) {
+      final (:filter, :months) = widget.view;
+      if (!_isShown && (months != null || filter?.asMonth != null)) {
         _nav.tunnelDelegate.beamToReplacementNamed(tunnelRootPath);
       }
     });
@@ -102,13 +104,30 @@ class _TunnelTabState extends ConsumerState<TunnelTab> {
   Widget build(BuildContext context) {
     _wasShown = _isShown;
     if (!_isShown) return const SizedBox.expand();
+    // The sidebar is the way out where there is one.
+    final onClose = _nav.isDesktopMode ? null : () => _nav.beamToNamed(_before);
+    void showAll() => _nav.beamToNamed(tunnelRootPath);
+    void filterBy(TunnelFilter filter) =>
+        _nav.beamToNamed(tunnelFilterPath(filter));
+    void showMonths(TunnelMonths months) =>
+        _nav.beamToNamed(tunnelMonthsPath(months));
+    if (widget.view.months case final months?) {
+      return TunnelMonthsPage(
+        months: months,
+        goTo: _goTo,
+        onClose: onClose,
+        onMonths: showMonths,
+        onFlight: showAll,
+        onFilter: filterBy,
+      );
+    }
     return TimeTunnelPage(
       view: widget.view,
       goTo: _goTo,
-      // The sidebar is the way out where there is one.
-      onClose: _nav.isDesktopMode ? null : () => _nav.beamToNamed(_before),
-      onShowAll: () => _nav.beamToNamed(tunnelRootPath),
-      onFilter: (filter) => _nav.beamToNamed(tunnelFilterPath(filter)),
+      onClose: onClose,
+      onShowAll: showAll,
+      onFilter: filterBy,
+      onMonths: showMonths,
     );
   }
 }

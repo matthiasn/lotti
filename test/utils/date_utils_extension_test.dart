@@ -173,6 +173,13 @@ void main() {
     );
   });
 
+  test('isInMonthOf compares the month and its year', () {
+    final november = DateTime(2026, 11);
+    expect(DateTime(2026, 11, 30, 23, 59).isInMonthOf(november), isTrue);
+    expect(DateTime(2026, 12).isInMonthOf(november), isFalse);
+    expect(DateTime(2025, 11, 30).isInMonthOf(november), isFalse);
+  });
+
   group('calendarDaysUntil', () {
     test('counts the 23-hour day of a spring-forward as one day', () {
       // Europe/Berlin springs forward on 2026-03-29 (the test lane's TZ).

@@ -7,6 +7,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/classes/sync_sequence_payload_type.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/logic/blocks_cycle_guard.dart';
 import 'package:lotti/logic/entry_link_creation.dart';
 import 'package:lotti/logic/persistence_collaborator_base.dart';
@@ -360,10 +361,15 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
       // Keep link creation outside the entity VC scope. A link write claims a
       // separate counter and must be finalized by createLink's own scope even
       // when the entity write above was skipped.
-      final linkedEntity = linked;
-      if (linkedEntity != null) {
+      final fromId =
+          linked?.meta.id ??
+          // A month is no entry, yet its notes hang on its id.
+          (linkedId != null && isTunnelMonthNotesId(linkedId)
+              ? linkedId
+              : null);
+      if (fromId != null) {
         await createLink(
-          fromId: linkedEntity.meta.id,
+          fromId: fromId,
           toId: journalEntity.meta.id,
           collapsed: linkCollapsed,
         );

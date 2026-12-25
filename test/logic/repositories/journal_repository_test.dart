@@ -2487,6 +2487,26 @@ void main() {
           ),
         ).called(1);
       });
+
+      for (final stored in [false, null]) {
+        test('a write that answers $stored returns no entry', () async {
+          when(
+            () => mockPersistenceLogic.createMetadata(
+              dateFrom: any(named: 'dateFrom'),
+            ),
+          ).thenAnswer((_) async => testMeta());
+          when(
+            () => mockPersistenceLogic.createDbEntity(any()),
+          ).thenAnswer((_) async => stored);
+
+          final result = await JournalRepository.createTextEntry(
+            const EntryText(plainText: 'Test content'),
+            started: DateTime(2023),
+          );
+
+          expect(result, isNull);
+        });
+      }
     });
 
     group('createImageEntry', () {

@@ -16,6 +16,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/classes/sync_sequence_payload_type.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/fts5_db.dart';
@@ -596,6 +597,36 @@ void main() {
         _verifyAndResetBadge(mockNotificationService);
       },
     );
+
+    test('a note on a month is linked to it, though a month is no entry, and '
+        'the link goes to the other devices', () async {
+      final monthId = tunnelMonthNotesId(DateTime(2026, 11));
+      final note = await JournalRepository.createTextEntry(
+        const EntryText(plainText: 'Long nights.'),
+        started: DateTime(2026, 12, 2),
+        linkedId: monthId,
+      );
+
+      final linked = await getIt<JournalDb>().getLinkedEntities(monthId);
+      expect(linked.map((it) => it.meta.id), [note!.meta.id]);
+      final sent = verify(
+        () => mockOutboxService.enqueueMessage(captureAny()),
+      ).captured.whereType<SyncEntryLink>().map((it) => it.entryLink);
+      expect(sent.map((it) => (it.fromId, it.toId)), [
+        (monthId, note.meta.id),
+      ]);
+    });
+
+    test('an entry made for one that is gone is linked to nothing', () async {
+      final entry = await JournalRepository.createTextEntry(
+        const EntryText(plainText: 'Long nights.'),
+        started: DateTime(2026, 12, 2),
+        linkedId: 'gone',
+      );
+
+      expect(entry, isNotNull);
+      expect(await getIt<JournalDb>().getLinkedEntities('gone'), isEmpty);
+    });
 
     test('create and retrieve text entry', () async {
       final testDate = DateTime(2024, 3, 15, 10, 30);

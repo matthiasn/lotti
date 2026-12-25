@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/agents/service/subject_agent_lookup.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart';
@@ -25,7 +26,8 @@ import 'package:lotti/services/domain_logging.dart';
 /// task context handed to the transcription prompt, which only a task can
 /// supply, and the consent question for a goal: when the goal's category does
 /// not answer it — a goal filed in no category, or in one whose automatic
-/// inference is off — its agent's automatic-updates switch decides instead.
+/// inference is off — its agent's automatic-updates switch decides instead. A
+/// note on a month of the time tunnel has neither, and is transcribed.
 class AutomaticPromptTrigger {
   new({
     required this.ref,
@@ -52,6 +54,13 @@ class AutomaticPromptTrigger {
           'transcription',
           subDomain: 'triggerAutomaticPrompts',
         );
+        return;
+      }
+
+      // A note on a month belongs to no category and to no agent. Speaking it
+      // is asking for its words, which are all the month shows of it.
+      if (isTunnelMonthNotesId(linkedSubjectId)) {
+        await _transcribe(entryId);
         return;
       }
 
@@ -182,22 +191,24 @@ class AutomaticPromptTrigger {
       'transcribing check-in $entryId for goal ${agent.agentId}',
       subDomain: 'triggerAutomaticPrompts',
     );
-    // The shared skill trigger — the same entry point the AI popup and the
-    // timeline's Retry use — so a check-in transcribes with the same skill,
-    // the same profile resolution (the goal agent's profile first, then the
-    // category's, then the Settings default) and the same failure reporting
-    // as every other recording.
-    await ref.read(
-      triggerSkillProvider((
-        entityId: entryId,
-        skillId: skillTranscribeContextId,
-        linkedTaskId: null,
-        referenceImages: null,
-        overrideModelId: null,
-        geminiThinkingMode: null,
-      )).future,
-    );
+    await _transcribe(entryId);
   }
+
+  /// Transcribes [entryId] through the shared skill trigger — the same entry
+  /// point the AI popup and the timeline's Retry use — so it gets the same
+  /// skill, the same profile resolution (the goal agent's profile first, then
+  /// the category's, then the Settings default) and the same failure reporting
+  /// as every other recording.
+  Future<void> _transcribe(String entryId) => ref.read(
+    triggerSkillProvider((
+      entityId: entryId,
+      skillId: skillTranscribeContextId,
+      linkedTaskId: null,
+      referenceImages: null,
+      overrideModelId: null,
+      geminiThinkingMode: null,
+    )).future,
+  );
 
   /// [subjectId] when it names a task, `null` for every other subject kind.
   ///

@@ -115,14 +115,14 @@ void main() {
     async.elapse(Duration.zero);
   }, initialTime: now);
 
-  test('says that the month is ready, and leads to its end', () {
+  test('says that the month is ready, and leads to its page', () {
     on(DateTime(2026, 12, 1, 8), (async, container, entries) {
       final entry = entries().single;
       expect(entry.kind, NudgeBannerKind.month);
       expect(entry.subjectTitle, 'November');
       expect(entry.nudge.brief.headline, 'Your November is ready.');
       expect(entry.nudge.brief.cta, 'Look back');
-      expect(entry.tapRoute, '/tunnel?month=2026-11');
+      expect(entry.tapRoute, '/tunnel?months=2026-11');
     });
   });
 

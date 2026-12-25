@@ -270,7 +270,7 @@ class _DayBoard extends StatelessWidget {
           if (total > 0)
             Padding(
               padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step5),
-              child: _DayBar(times: times),
+              child: TunnelTimeBar(times: times),
             ),
           Flexible(
             child: SingleChildScrollView(
@@ -280,7 +280,7 @@ class _DayBoard extends StatelessWidget {
                 tokens.spacing.step5,
                 tokens.spacing.step4,
               ),
-              child: rows ?? _DayCategories(times: times),
+              child: rows ?? TunnelTimeLegend(times: times),
             ),
           ),
         ],
@@ -328,7 +328,7 @@ Future<void> showTunnelDay(
       spacing: sheetContext.designTokens.spacing.step3,
       children: [
         _DayTotal(seconds: times.fold(0, (sum, it) => sum + it.seconds)),
-        if (times.isNotEmpty) _DayBar(times: times),
+        if (times.isNotEmpty) TunnelTimeBar(times: times),
         _DayRows(
           day: day,
           times: times,
@@ -350,9 +350,9 @@ Future<void> showTunnelDay(
   },
 );
 
-/// The whole day as one bar, each category as wide as its share.
-class _DayBar extends StatelessWidget {
-  const new({required this.times});
+/// The [times] of a day or a month as one bar, each category as wide as its share.
+class TunnelTimeBar extends StatelessWidget {
+  const new({required this.times, super.key});
 
   final List<TunnelTime> times;
 
@@ -384,9 +384,9 @@ class _DayBar extends StatelessWidget {
 Color _colorOf(BuildContext context, TunnelCurrent? category) =>
     category?.color ?? context.designTokens.colors.text.lowEmphasis;
 
-/// Every category of the day with its time, side by side.
-class _DayCategories extends StatelessWidget {
-  const new({required this.times});
+/// Every category of the [times] with its time, side by side.
+class TunnelTimeLegend extends StatelessWidget {
+  const new({required this.times, super.key});
 
   final List<TunnelTime> times;
 

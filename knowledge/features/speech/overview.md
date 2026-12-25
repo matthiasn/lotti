@@ -5,7 +5,7 @@ description: Audio capture, app-wide playback, waveform extraction, and the tran
 resource: ../../../lib/features/speech
 tags: [speech, audio, recording, playback, transcripts]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-26T12:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-25T16:31:00Z }
 stale_after: 2027-02-15
 sources:
   - id: src
@@ -218,6 +218,8 @@ trigger falls back to that agent's automatic-updates switch and calls
 `triggerSkillProvider` with no task context. Switched off records a visible
 decline instead of skipping. The goal side of this is in
 [goals](../goals.md).
+A note on a month of the [time tunnel](../time_tunnel.md#the-pages-of-the-months)
+has neither a category nor an agent, and is always transcribed.
 
 ## A take answers its caller at Stop
 
