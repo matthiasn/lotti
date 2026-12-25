@@ -513,18 +513,24 @@ stateDiagram-v2
 - **The conversation is an agent of its own**, `biographer_agent:2026-11`, kind
   `biographer_agent`. It is never woken: `open` and `say` run one turn while the user
   waits. The profile is the default one of Settings.
-- **`monthFacts` decides what is told.** It checks each entry, its category, the
-  people, the goal or person of a check-in and its recording against a strict
-  snapshot (`QueryAccessSnapshot` with `showPrivate: false`). It takes the 40
-  strongest memories, leaves out text that an agent wrote on an event, and has the
-  full words only for the first question (`withWords`).
+- **`monthFacts` decides what is told.** `isOpenToBiographer` checks each entry, its
+  category, the people, the goal or person of a check-in and its recording against
+  a strict snapshot (`QueryAccessSnapshot` with `showPrivate: false`), and leaves out
+  what is quiet by now. It takes the 40 strongest memories, leaves out text that an
+  agent wrote on an event, and has the full words only for the first question
+  (`withWords`). The tracked time is read again without private entries (`loadOpenTime`),
+  as that of the scene follows the private switch.
+- **A reply remembers what it was made from** (`told` in its payload, ids alone). Once
+  one of these is private, quiet or gone, the reply is not sent again. The user still
+  sees it in the conversation.
 - **What was said sets the length.** `wordsMadeOf` counts the words of the user, their
   notes on the month included, and gives the limit. A chapter more than a quarter
   over it is asked for once more.
-- **Nothing is stored from a stale answer.** After the call the facts and notes
-  are read again; when they differ, or the chapter was changed by hand, the turn fails
-  as `changed`. The user's message stays, and `answer` runs the turn again. The id of
-  a reply comes from the message it answers, so it is stored once.
+- **Nothing is stored from a stale answer.** After each call, and so before a second one,
+  what is open, the notes and the chapter are read again. When something was closed or
+  the chapter was changed or confirmed meanwhile, the turn fails as `changed`. The
+  user's message stays, and `answer` runs the turn again. The id of a reply comes from
+  the message it answers, so it is stored once.
 
 # What each drawn thing reads
 

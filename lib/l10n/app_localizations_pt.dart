@@ -19891,7 +19891,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timeTunnelBegins => 'Onde começa';
 
   @override
-  String get timeTunnelBiographer => 'Biografia';
+  String get timeTunnelBiographer => 'Assistente de biografia';
 
   @override
   String get timeTunnelBiographerBusy => 'Um momento…';
@@ -19908,7 +19908,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get timeTunnelBiographerNoModel =>
-      'Não há nenhum modelo de IA configurado. Escolhe um nas definições ou escreve tu.';
+      'Ainda não há um modelo de IA para usar. Escolhe um perfil predefinido nas definições ou escreve tu.';
 
   @override
   String get timeTunnelBiographerReady => 'Podia ficar assim.';

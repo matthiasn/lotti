@@ -20097,7 +20097,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelBegins => 'Unde începe';
 
   @override
-  String get timeTunnelBiographer => 'Biografie';
+  String get timeTunnelBiographer => 'Asistență biografică';
 
   @override
   String get timeTunnelBiographerBusy => 'Un moment…';
@@ -20114,7 +20114,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelBiographerNoModel =>
-      'Nu este configurat niciun model AI. Alegeți unul în setări sau scrieți dumneavoastră.';
+      'Nu există încă un model AI de folosit. Alegeți un profil implicit în setări sau scrieți dumneavoastră.';
 
   @override
   String get timeTunnelBiographerReady => 'Ar putea suna așa.';

@@ -12,6 +12,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/real_journal_persistence.dart';
+import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 
 /// A [PersistenceLogic] that runs [afterVersionCreated] once, right after a
@@ -21,6 +22,7 @@ class _RacingPersistenceLogic extends PersistenceLogic {
   new() : super(services: buildPersistenceServices());
 
   Future<void> Function()? afterVersionCreated;
+  Future<void> Function()? beforeDocumentCreated;
 
   /// When set, storing a version row fails, as a full disk would.
   bool refuseVersions = false;
@@ -79,6 +81,11 @@ class _RacingPersistenceLogic extends PersistenceLogic {
   }) async {
     if (refuseVersions && journalEntity is TaskDocumentVersionEntry) {
       return false;
+    }
+    if (beforeDocumentCreated case final hook?
+        when journalEntity is TaskDocumentEntry) {
+      beforeDocumentCreated = null;
+      await hook();
     }
     final created = await super.createDbEntity(
       journalEntity,
@@ -1200,6 +1207,22 @@ void main() {
     );
   });
 
+  test('a chapter deleted elsewhere while it is created is not brought '
+      'back', () async {
+    final november = tunnelMonthNotesId(DateTime(2024, 11));
+    late String id;
+    Future<TaskDocumentEntry?> create() =>
+        repository.createChapter(monthId: november, title: 'November 2024');
+    persistence.beforeDocumentCreated = () async {
+      id = (await create())!.id;
+      await repository.delete(id);
+    };
+    expect(await create(), isNull);
+    expect(await repository.document(id), isNull);
+    // The next one is another.
+    expect((await create())!.id, isNot(id));
+  });
+
   group('a report (ADR 0217)', () {
     const passages = [
       DocumentPassage(text: 'We rowed out at six.', sourceIds: ['memo']),
@@ -1424,6 +1447,25 @@ void main() {
       expect(await repository.document(document.id), isNull);
       expect(await repository.versions(document.id), isEmpty);
       expect(await repository.forTask(taskId), isEmpty);
+    });
+
+    test('a document keeps when a version of it could not be deleted, so that '
+        'it can be tried again', () async {
+      final document = await created();
+      final version = await written(document, 'one');
+      final journal = MockJournalRepository();
+      when(
+        () => journal.deleteJournalEntity(any()),
+      ).thenAnswer(
+        (call) async => call.positionalArguments.single != version.id,
+      );
+      final refusing = TaskDocumentRepository(
+        journalDb: harness.journalDb,
+        persistenceLogic: persistence,
+        journalRepository: journal,
+      );
+      expect(await refusing.delete(document.id), isFalse);
+      verifyNever(() => journal.deleteJournalEntity(document.id));
     });
 
     test('a deleted document is listed as deleted from its task, and a live '

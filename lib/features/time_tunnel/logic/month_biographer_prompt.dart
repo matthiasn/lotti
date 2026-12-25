@@ -189,11 +189,13 @@ const int _longestQuestion = 400;
 
 /// Reads the answer in [toolCalls], or in [content] where a model asks without
 /// the tool. Null when there is nothing to show: without a chapter so far
-/// ([hasChapter]) an empty one says nothing.
+/// ([hasChapter]) an empty one says nothing. A model can call a tool it was not
+/// offered, so [mayAsk] and [mayWrite] count here, too.
 MonthBiographerAnswer? parseMonthBiographerAnswer(
   List<ToolCall> toolCalls,
   String content, {
   required bool mayAsk,
+  required bool mayWrite,
   required bool hasChapter,
 }) {
   MonthBiographerAnswer? asked(Object? value) {
@@ -214,7 +216,7 @@ MonthBiographerAnswer? parseMonthBiographerAnswer(
     switch (call.function.name) {
       case askAboutMonthToolName:
         if (asked(decoded['question']) case final answer?) return answer;
-      case writeMonthChapterToolName:
+      case writeMonthChapterToolName when mayWrite:
         final chapter = _text(decoded['chapter']);
         if (chapter.isEmpty && !hasChapter) continue;
         return (

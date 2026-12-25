@@ -153,6 +153,7 @@ void main() {
           harness.updateNotifications,
         ),
         journalDbProvider.overrideWithValue(harness.journalDb),
+        persistenceLogicProvider.overrideWithValue(harness.persistenceLogic),
         domainLoggerProvider.overrideWithValue(MockDomainLogger()),
         agentRepositoryProvider.overrideWithValue(device.repository),
         agentSyncServiceProvider.overrideWithValue(device.sync),

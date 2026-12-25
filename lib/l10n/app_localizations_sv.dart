@@ -19741,7 +19741,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeTunnelBegins => 'Där det börjar';
 
   @override
-  String get timeTunnelBiographer => 'Biograf';
+  String get timeTunnelBiographer => 'Biografiassistent';
 
   @override
   String get timeTunnelBiographerBusy => 'Ett ögonblick…';
@@ -19758,7 +19758,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get timeTunnelBiographerNoModel =>
-      'Ingen AI-modell är inställd. Välj en i inställningarna, eller skriv själv.';
+      'Det finns ingen AI-modell att använda än. Välj en standardprofil i inställningarna, eller skriv själv.';
 
   @override
   String get timeTunnelBiographerReady => 'Så här skulle det kunna låta.';

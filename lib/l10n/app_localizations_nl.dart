@@ -19796,7 +19796,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get timeTunnelBiographerNoModel =>
-      'Er is geen AI-model ingesteld. Kies er een in de instellingen, of schrijf het zelf.';
+      'Er is nog geen AI-model om te gebruiken. Kies een standaardprofiel in de instellingen, of schrijf het zelf.';
 
   @override
   String get timeTunnelBiographerReady => 'Zo zou het kunnen klinken.';

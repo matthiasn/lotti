@@ -13,6 +13,7 @@ import 'package:lotti/features/ai/util/profile_resolver.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_month.dart';
 import 'package:lotti/features/time_tunnel/service/month_biographer.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
@@ -27,6 +28,7 @@ final monthBiographerProvider = Provider<MonthBiographer>((ref) {
     documents: ref.watch(taskDocumentRepositoryProvider),
     journal: ref.watch(journalDbProvider),
     access: ref.watch(querySourceAccessProvider),
+    timeOf: ref.watch(timeTunnelRepositoryProvider).loadOpenTime,
     inference: ref.watch(cloudInferenceRepositoryProvider),
     resolveProfile: ProfileResolver(
       aiConfigRepository: ref.watch(aiConfigRepositoryProvider),

@@ -107,11 +107,13 @@ They: Eleven of them.
       List<ToolCall> calls, {
       String content = '',
       bool mayAsk = true,
+      bool mayWrite = true,
       bool hasChapter = false,
     }) => parseMonthBiographerAnswer(
       calls,
       content,
       mayAsk: mayAsk,
+      mayWrite: mayWrite,
       hasChapter: hasChapter,
     );
     final question = _call(askAboutMonthToolName, {'question': ' And then? '});
@@ -149,6 +151,10 @@ They: Eleven of them.
       (
         'plain words when it may not ask',
         () => parse([], content: 'Well.', mayAsk: false),
+      ),
+      (
+        'a chapter when it may not write',
+        () => parse([write('Seals.')], mayWrite: false),
       ),
       ('nothing at all', () => parse([])),
       ('an empty chapter where there is none', () => parse([write('')])),

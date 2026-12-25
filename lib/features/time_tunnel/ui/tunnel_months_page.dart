@@ -263,6 +263,8 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
                     context,
                     book,
                     month,
+                    // Covered it stays as it is, too.
+                    hasNotesBeside: isWide && !(isTalking && isBeside),
                     isWide: isWide,
                     isTalking: isTalking,
                   ),
@@ -307,6 +309,7 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
     BuildContext context,
     TunnelMonthBook book,
     DateTime month, {
+    required bool hasNotesBeside,
     required bool isWide,
     required bool isTalking,
   }) => Column(
@@ -317,7 +320,7 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
           key: ValueKey(month),
           month: book[month],
           isRead: book.isRead(month),
-          isWide: isWide && !isTalking,
+          isWide: hasNotesBeside,
           goTo: widget.goTo,
           onAll: isWide ? null : () => _goToYear(month.year),
           chapter: TunnelMonthChapterSection(
@@ -325,7 +328,12 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
             // It is told of all of the month, or of none.
             onTalk: isTalking || !book.isRead(month)
                 ? null
-                : () => setState(() => _talksAbout = month),
+                : () {
+                    setState(() => _talksAbout = month);
+                    // Beside the list it can be shown without having been asked
+                    // for, and would be gone in a narrower window.
+                    if (_month == null) _goToMonth(month);
+                  },
           ),
           notes: TunnelMonthNotesSection(month: month, goTo: widget.goTo),
         ),

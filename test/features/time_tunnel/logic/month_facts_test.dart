@@ -7,10 +7,8 @@ import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/agents/query/query_source_access.dart';
 import 'package:lotti/features/time_tunnel/logic/month_facts.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_month.dart';
-import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../test_data/test_data.dart';
 import '../test_utils.dart';
@@ -85,14 +83,6 @@ void main() {
     ),
   );
 
-  TunnelCurrent category(String id, String name) => TunnelCurrent(
-    id: id,
-    name: name,
-    kind: TunnelCurrentKind.thread,
-    color: Colors.teal,
-    home: Offset.zero,
-  );
-
   /// All that [month] is told from is there, and open but for [closed].
   QueryAccessSnapshot access(
     TunnelMonth month, {
@@ -115,10 +105,8 @@ void main() {
     },
   );
 
-  TunnelMonth monthOf(
-    List<TunnelMoment> moments, [
-    List<TunnelTime> times = const [],
-  ]) => TunnelMonth(november, moments, times);
+  TunnelMonth monthOf(List<TunnelMoment> moments) =>
+      TunnelMonth(november, moments, const []);
 
   test('tells the memories from the first day to the last, with who was there '
       'and what the user confirmed or wrote about them', () {
@@ -143,7 +131,7 @@ void main() {
         summaryKind: TunnelCurrentKind.trip,
       ),
     ]);
-    expect(monthFacts(month, access(month), withWords: true), [
+    expect(monthFacts(month, access(month), time: const {}, withWords: true), [
       '- Thursday 5: Event: The seals, with Pebble, Krill. Eleven seals.',
       '- Friday 6: They said something about Krill. Words of talk.',
       '- Saturday 7: They said something. Words of evening.',
@@ -159,7 +147,7 @@ void main() {
       event('seals', 5, report: 'Eleven seals.'),
       said('evening', 7),
     ]);
-    expect(monthFacts(month, access(month), withWords: false), [
+    expect(monthFacts(month, access(month), time: const {}, withWords: false), [
       '- Thursday 5: Event: The seals',
       '- Saturday 7: They said something',
     ]);
@@ -191,6 +179,7 @@ void main() {
           closed: {'krill', 'feast', 'a-goal', 'recording', 'seals-report'},
           gone: {'snow'},
         ),
+        time: const {},
         withWords: true,
       ),
       ['- Thursday 5: Event: The seals, with Pebble'],
@@ -205,21 +194,20 @@ void main() {
         memoryMark: MemoryMark.quiet,
       ),
     );
-    expect(monthFacts(month, open, withWords: true), [
+    expect(monthFacts(month, open, time: const {}, withWords: true), [
       '- Thursday 5: Event: The seals',
     ]);
   });
 
   test('leaves out private categories, their entries and their time', () {
     CategoryDefinition definition(String id, {required bool private}) =>
-        categoryMindfulness.copyWith(id: id, private: private);
+        categoryMindfulness.copyWith(
+          id: id,
+          name: id == 'colony' ? 'Colony' : 'Choir',
+          private: private,
+        );
     final month = monthOf(
       [event('seals', 5), event('feast', 11)],
-      [
-        (category: category('hidden', 'Hidden'), seconds: 90000),
-        (category: category('colony', 'Colony'), seconds: 36000),
-        (category: null, seconds: 7200),
-      ],
     );
     expect(
       monthFacts(
@@ -229,12 +217,17 @@ void main() {
           categories: {
             'hidden': definition('hidden', private: true),
             'colony': definition('colony', private: false),
+            'choir': definition('choir', private: false),
           },
           categoryOf: {'seals': 'colony', 'feast': 'hidden'},
         ),
+        time: const {'choir': 7200, 'hidden': 90000, 'colony': 36000},
         withWords: true,
       ),
-      ['- Thursday 5: Event: The seals', '- Tracked time: Colony 10 h'],
+      [
+        '- Thursday 5: Event: The seals',
+        '- Tracked time: Colony 10 h, Choir 2 h',
+      ],
     );
   });
 
@@ -243,7 +236,12 @@ void main() {
       for (var it = 0; it < 300; it++)
         event('event-$it', 1 + it % 28, weight: it / 300),
     ]);
-    final facts = monthFacts(month, access(month), withWords: true);
+    final facts = monthFacts(
+      month,
+      access(month),
+      time: const {},
+      withWords: true,
+    );
     expect(facts, hasLength(40));
     expect(facts.where((it) => it.endsWith('event-299')), hasLength(1));
     expect(facts.where((it) => it.endsWith('event-259')), isEmpty);
@@ -252,7 +250,7 @@ void main() {
   test('a long text is cut', () {
     final month = monthOf([event('seals', 5, body: 'x' * 1000)]);
     expect(
-      monthFacts(month, access(month), withWords: true).single,
+      monthFacts(month, access(month), time: const {}, withWords: true).single,
       endsWith('x…'),
     );
   });

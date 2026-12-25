@@ -280,6 +280,47 @@ void main() {
     },
   );
 
+  testWidgets('a list that was opened stays open while the conversation comes '
+      'and goes', (tester) async {
+    when(() => years.load(any())).thenAnswer(
+      (_) async => TunnelSources(
+        now: penguinTunnelNow,
+        events: [
+          for (var it = 1; it <= 12; it++)
+            TunnelEventSource(
+              id: 'event-$it',
+              at: DateTime(2026, 11, it, 12),
+              title: 'Event $it',
+            ),
+        ],
+      ),
+    );
+    await show(tester, november, isWide: true);
+    await tester.tap(find.textContaining('Show all'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Show all'), findsNothing);
+    final talk = find.byKey(const ValueKey('monthChapterTalk'));
+    await tester.ensureVisible(talk);
+    await tester.pumpAndSettle();
+    await tester.tap(talk);
+    await tester.pumpAndSettle();
+    expect(find.byType(MonthBiographerPane), findsOneWidget);
+    expect(find.textContaining('Show all'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('monthBiographerClose')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Show all'), findsNothing);
+  });
+
+  testWidgets('the month beside the list is asked for once it is talked about, '
+      'so that a narrower window keeps it', (tester) async {
+    await show(tester, all, isWide: true);
+    await tester.tap(find.byKey(const ValueKey('monthChapterTalk')));
+    await tester.pumpAndSettle();
+    expect(asked, [(year: 2026, month: 12)]);
+    await show(tester, asked.single as TunnelMonths);
+    expect(find.byType(MonthBiographerPane), findsOneWidget);
+  });
+
   group('an older year', () {
     late Completer<TunnelSources> older;
     // Something for above and for below the notes.

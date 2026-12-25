@@ -19985,7 +19985,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelBegins => 'Kde to začíná';
 
   @override
-  String get timeTunnelBiographer => 'Životopis';
+  String get timeTunnelBiographer => 'Průvodce životopisem';
 
   @override
   String get timeTunnelBiographerBusy => 'Okamžik…';
@@ -20002,7 +20002,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelBiographerNoModel =>
-      'Není nastavený žádný model AI. Vyber nějaký v nastavení, nebo napiš text vlastní rukou.';
+      'Zatím není k dispozici žádný model AI. Vyber v nastavení výchozí profil, nebo napiš text vlastní rukou.';
 
   @override
   String get timeTunnelBiographerReady => 'Takhle by to mohlo znít.';

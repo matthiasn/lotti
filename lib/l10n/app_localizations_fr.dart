@@ -20030,7 +20030,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get timeTunnelBiographerNoModel =>
-      'Aucun modèle d\'IA n\'est configuré. Choisis-en un dans les réglages, ou écris-le toi-même.';
+      'Il n\'y a pas encore de modèle d\'IA à utiliser. Choisis un profil par défaut dans les réglages, ou écris-le toi-même.';
 
   @override
   String get timeTunnelBiographerReady => 'Voilà ce que ça pourrait donner.';

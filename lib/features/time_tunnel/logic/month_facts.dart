@@ -27,8 +27,22 @@ Set<String> monthFactIds(TunnelMonth month) => {
   ],
 };
 
+/// Whether [id] may be told: an entry, or a category. [access] decides without
+/// the user's switch, and a memory made quiet is not told either.
+bool isOpenToBiographer(String id, QueryAccessSnapshot access) {
+  final open = _withoutPrivate(access);
+  return access.categories.containsKey(id)
+      ? open.allowsCategory(id)
+      : switch (open.entries[id]) {
+          final entry? =>
+            open.allowsEntry(entry) &&
+                entry.meta.memoryMark != MemoryMark.quiet,
+          null => false,
+        };
+}
+
 /// What the biographer knows about [month]: one line for each memory, in order,
-/// and where the time went.
+/// and where the time went, from the seconds of each category in [time].
 ///
 /// What was written or said about a memory at the time is in here only
 /// [withWords]. It helps to ask a good question, but a chapter is made of what
@@ -42,22 +56,16 @@ Set<String> monthFactIds(TunnelMonth month) => {
 List<String> monthFacts(
   TunnelMonth month,
   QueryAccessSnapshot access, {
+  required Map<String, int> time,
   required bool withWords,
 }) {
-  final open = _withoutPrivate(access);
-  bool allows(String id) => switch (open.entries[id]) {
-    final entry? => open.allowsEntry(entry),
-    null => false,
-  };
+  bool allows(String id) => isOpenToBiographer(id, access);
   // A check-in is about its goal or its person and its recording as a whole.
-  // The month was read a while ago: a memory can have been made quiet since.
-  bool isOpen(TunnelMoment it) =>
-      open.entries[it.id]?.meta.memoryMark != MemoryMark.quiet &&
-      [
-        it.id,
-        ?it.checkIn?.subjectId,
-        ?it.checkIn?.recording?.meta.id,
-      ].every(allows);
+  bool isOpen(TunnelMoment it) => [
+    it.id,
+    ?it.checkIn?.subjectId,
+    ?it.checkIn?.recording?.meta.id,
+  ].every(allows);
 
   final memories = _memoriesOf(month)
       .where(isOpen)
@@ -98,12 +106,15 @@ List<String> monthFacts(
     ].join('. ');
   }
 
-  final times = month.times
-      .where(
-        (it) => it.category != null && open.allowsCategory(it.category!.id),
-      )
+  final times = time.entries
+      .where((it) => allows(it.key))
+      .sorted((a, b) => b.value.compareTo(a.value))
       .take(_mostTimes)
-      .map((it) => '${it.category!.name} ${(it.seconds / 3600).round()} h');
+      .map(
+        (it) =>
+            '${access.categories[it.key]!.name} '
+            '${(it.value / 3600).round()} h',
+      );
   return [
     for (final it in memories) told(it),
     if (times.isNotEmpty) '- Tracked time: ${times.join(', ')}',

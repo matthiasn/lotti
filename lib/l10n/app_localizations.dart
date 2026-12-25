@@ -32565,7 +32565,7 @@ abstract class AppLocalizations {
   /// Shown when the biographer cannot answer because no model is chosen.
   ///
   /// In en, this message translates to:
-  /// **'No AI model is set up. Choose one in the settings, or write it yourself.'**
+  /// **'There is no AI model to use yet. Choose a default profile in the settings, or write it yourself.'**
   String get timeTunnelBiographerNoModel;
 
   /// What the biographer says above a chapter it wrote.

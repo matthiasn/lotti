@@ -13689,7 +13689,7 @@
   "@timeTunnelBiographerHint": {
     "description": "In the empty text field of the conversation with the biographer."
   },
-  "timeTunnelBiographerNoModel": "No AI model is set up. Choose one in the settings, or write it yourself.",
+  "timeTunnelBiographerNoModel": "There is no AI model to use yet. Choose a default profile in the settings, or write it yourself.",
   "@timeTunnelBiographerNoModel": {
     "description": "Shown when the biographer cannot answer because no model is chosen."
   },

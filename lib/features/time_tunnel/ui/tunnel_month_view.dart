@@ -114,42 +114,31 @@ class TunnelMonthView extends StatelessWidget {
           SizedBox(height: gap),
         ],
         // What is read meanwhile comes in above the notes, which keep the
-        // focus of somebody who is typing.
-        if (!isWide)
-          KeyedSubtree(
-            key: const ValueKey('tunnelMonthContent'),
-            child: column([
-              ...happened,
-              KeyedSubtree(
-                key: const ValueKey('tunnelMonthChapter'),
-                child: chapter,
-              ),
-              KeyedSubtree(
-                key: const ValueKey('tunnelMonthNotes'),
-                child: notes,
-              ),
-              ...rest,
-            ]),
-          )
-        else
-          Row(
-            key: const ValueKey('tunnelMonthContent'),
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: spacing.step7,
-            children: [
-              Expanded(
-                child: column([
-                  ...happened,
+        // focus of somebody who is typing. The same row with and without them
+        // beside it, so that a list that was opened stays open.
+        Row(
+          key: const ValueKey('tunnelMonthContent'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: spacing.step7,
+          children: [
+            Expanded(
+              child: column([
+                ...happened,
+                KeyedSubtree(
+                  key: const ValueKey('tunnelMonthChapter'),
+                  child: chapter,
+                ),
+                if (!isWide)
                   KeyedSubtree(
-                    key: const ValueKey('tunnelMonthChapter'),
-                    child: chapter,
+                    key: const ValueKey('tunnelMonthNotes'),
+                    child: notes,
                   ),
-                  ...rest,
-                ]),
-              ),
-              Expanded(child: notes),
-            ],
-          ),
+                ...rest,
+              ]),
+            ),
+            if (isWide) Expanded(child: notes),
+          ],
+        ),
       ],
     );
   }

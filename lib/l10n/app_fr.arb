@@ -7268,7 +7268,7 @@
   "timeTunnelBiographerChanged": "Quelque chose a changé entre-temps. Réessaie.",
   "timeTunnelBiographerEmpty": "Qu'est-ce qui devrait être différent ?",
   "timeTunnelBiographerHint": "Dis-le avec tes propres mots",
-  "timeTunnelBiographerNoModel": "Aucun modèle d'IA n'est configuré. Choisis-en un dans les réglages, ou écris-le toi-même.",
+  "timeTunnelBiographerNoModel": "Il n'y a pas encore de modèle d'IA à utiliser. Choisis un profil par défaut dans les réglages, ou écris-le toi-même.",
   "timeTunnelBiographerReady": "Voilà ce que ça pourrait donner.",
   "timeTunnelBiographerShorter": "Fais plus court",
   "timeTunnelBiographerTitle": "À propos : {month}",

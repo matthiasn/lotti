@@ -507,6 +507,14 @@ void main() {
         'cat-secret',
         'cat-public',
       ]);
+
+      // Unless they are not wanted, as where the result has no private switch.
+      rows = await db.insightsTimeRows(
+        start: DateTime(2024, 3),
+        end: DateTime(2024, 4),
+        withPrivate: false,
+      );
+      expect(rows.map((r) => r.categoryId), ['cat-public']);
     });
 
     test(

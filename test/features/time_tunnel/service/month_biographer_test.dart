@@ -19,6 +19,7 @@ import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/service/month_biographer.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/real_journal_persistence.dart';
@@ -64,6 +65,7 @@ void main() {
   /// What the model answers next, and what happens while it thinks.
   late List<(String, Map<String, Object?>)> answers;
   Future<void> Function()? meanwhile;
+  late Map<String, int> time;
   ResolvedProfile? profile;
 
   (String, Map<String, Object?>) question(String text) =>
@@ -109,6 +111,7 @@ void main() {
           journal: harness.journalDb,
           readLockdown: () => LockdownState.inactive,
         ),
+        timeOf: (_) async => time,
         inference: inference,
         resolveProfile: () async => profile,
         logger: logger,
@@ -134,6 +137,7 @@ void main() {
     changed = [];
     logger = MockDomainLogger();
     meanwhile = null;
+    time = {};
     when(
       () => inference.generate(
         any(),
@@ -293,6 +297,45 @@ void main() {
     expect((await said()).last, 'agent: This is how it could read.');
   });
 
+  test('what became private is not sent a second time', () async {
+    await store(note('open', 'Cold.'), on: notesId);
+    answers = [chapter('word ' * 80), chapter('Cold.')];
+    meanwhile = () => edit('open', (it) => it.copyWith(private: true));
+    await expectLater(
+      biographer.say(month, 'Cold.', words),
+      fails(MonthBiographerProblem.changed),
+    );
+    expect(sent, hasLength(1));
+  });
+
+  test('a question of before is not sent once something it knew of is private, '
+      'the words of the user are', () async {
+    await harness.journalDb.upsertCategoryDefinition(
+      categoryMindfulness.copyWith(id: 'colony', private: false),
+    );
+    time = {'colony': 3600};
+    answers = [
+      question('What about the seals?'),
+      question('And the cold?'),
+      question('And?'),
+      question('Well?'),
+    ];
+    await biographer.open(month, words);
+    await biographer.say(month, 'They came close.', words);
+    expect(sent.last.prompt, contains('You: What about the seals?'));
+    expect(sent.last.prompt, contains('- Tracked time: '));
+
+    await harness.journalDb.upsertCategoryDefinition(
+      categoryMindfulness.copyWith(id: 'colony', private: true),
+    );
+    await biographer.say(month, 'It was cold.', words);
+    expect(sent.last.prompt, isNot(contains('You: ')));
+    expect(sent.last.prompt, isNot(contains('Tracked time')));
+    expect(sent.last.prompt, contains('They: They came close.'));
+    // They are in the conversation all the same.
+    expect(await said(), contains('agent: What about the seals?'));
+  });
+
   test('one that got far too long is written again', () async {
     answers = [chapter('word ' * 60), chapter('Seals.')];
     await biographer.say(month, 'Seals.', words);
@@ -406,6 +449,69 @@ void main() {
       expect(await said(), ['user: Cold.']);
     });
   }
+
+  test('does not ask about a chapter the user changed meanwhile', () async {
+    answers = [chapter('Seals.'), chapter('', 'It stays.')];
+    await biographer.say(month, 'Seals.', words);
+    meanwhile = () async {
+      final document = (await documents.chapterOf(notesId))!;
+      await documents.writeVersion(
+        documentId: document.id,
+        markdown: 'By hand.',
+        author: TaskDocumentAuthor.user,
+        baseVersionId: document.data.current!.id,
+      );
+    };
+    await expectLater(
+      biographer.say(month, 'Thanks.', words),
+      fails(MonthBiographerProblem.changed),
+    );
+    expect((await said()).last, 'user: Thanks.');
+  });
+
+  test('a turn that was cut off after its chapter goes on from what the user '
+      'made of that', () async {
+    await biographer.open(month, words).then((_) {}, onError: (_) {});
+    answers = [chapter('Seals.'), chapter('Eleven seals.')];
+    String? messageId;
+    meanwhile = () async {
+      messageId = (await chat()).last.id;
+      // Its reply cannot be stored, the chapter can.
+      device.failClockFor = const Uuid().v5(
+        Namespace.nil.value,
+        '$messageId:reply',
+      );
+    };
+    await expectLater(
+      biographer.say(month, 'Seals.', words),
+      fails(MonthBiographerProblem.failed),
+    );
+    expect(await shown(), 'Seals.');
+    device.failClockFor = null;
+    meanwhile = null;
+    final document = (await documents.chapterOf(notesId))!;
+    await documents.writeVersion(
+      documentId: document.id,
+      markdown: 'By hand.',
+      author: TaskDocumentAuthor.user,
+      baseVersionId: document.data.current!.id,
+    );
+    await biographer.answer(month, messageId!, words);
+    expect(await shown(), 'Eleven seals.');
+  });
+
+  test('words that are stored but not on their way to the other devices are '
+      'answered, and told to the app', () async {
+    answers = [chapter('Seals.')];
+    device.outboxFails = true;
+    // Making the agent fails the same way, once.
+    await biographer.open(month, words).then((_) {}, onError: (_) {});
+    changed.clear();
+    answers = [chapter('Seals.')];
+    await biographer.say(month, 'Seals.', words);
+    expect(await said(), ['user: Seals.', 'agent: So.']);
+    expect(changed, [agentId, agentId]);
+  });
 
   test('does not write over what the user wrote meanwhile', () async {
     answers = [chapter('Seals.'), chapter('Snow.')];

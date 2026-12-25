@@ -19858,7 +19858,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timeTunnelBegins => 'Wo es beginnt';
 
   @override
-  String get timeTunnelBiographer => 'Biografie';
+  String get timeTunnelBiographer => 'Biografie-Begleitung';
 
   @override
   String get timeTunnelBiographerBusy => 'Einen Moment…';
@@ -19875,7 +19875,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get timeTunnelBiographerNoModel =>
-      'Es ist kein KI-Modell eingerichtet. Wähle eins in den Einstellungen, oder schreib selbst.';
+      'Es gibt noch kein KI-Modell dafür. Wähle ein Standardprofil in den Einstellungen, oder schreib selbst.';
 
   @override
   String get timeTunnelBiographerReady => 'So könnte es klingen.';

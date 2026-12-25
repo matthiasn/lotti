@@ -7942,7 +7942,7 @@
   "timeTunnelBiographerChanged": "Er is intussen iets veranderd. Probeer het opnieuw.",
   "timeTunnelBiographerEmpty": "Wat moet er anders?",
   "timeTunnelBiographerHint": "Zeg het in je eigen woorden",
-  "timeTunnelBiographerNoModel": "Er is geen AI-model ingesteld. Kies er een in de instellingen, of schrijf het zelf.",
+  "timeTunnelBiographerNoModel": "Er is nog geen AI-model om te gebruiken. Kies een standaardprofiel in de instellingen, of schrijf het zelf.",
   "timeTunnelBiographerReady": "Zo zou het kunnen klinken.",
   "timeTunnelBiographerShorter": "Maak het korter",
   "timeTunnelBiographerTitle": "Over {month}",

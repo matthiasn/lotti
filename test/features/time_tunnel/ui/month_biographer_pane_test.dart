@@ -165,8 +165,8 @@ void main() {
     (
       MonthBiographerProblem.noModel,
       null,
-      'No AI model is set up. Choose one in the settings, or write it '
-          'yourself.',
+      'There is no AI model to use yet. Choose a default profile in the '
+          'settings, or write it yourself.',
     ),
     (
       MonthBiographerProblem.changed,

@@ -163,6 +163,10 @@ class TaskDocumentRepository {
       document,
       linkedId: taskId,
       shouldAddGeolocation: false,
+      // A deletion that came in since the look above must not be undone.
+      precondition: uuidV5Input == null
+          ? null
+          : () async => await _byDerivedId(uuidV5Input) == null,
     );
     return (created ?? false) ? document : null;
   }
@@ -624,7 +628,8 @@ class TaskDocumentRepository {
   /// Nothing reaches a version once its document is gone, so none is kept.
   Future<bool> delete(String documentId) async {
     for (final version in await versions(documentId)) {
-      await _journal.deleteJournalEntity(version.id);
+      // With the document gone nobody could try again.
+      if (!await _journal.deleteJournalEntity(version.id)) return false;
     }
     return _journal.deleteJournalEntity(documentId);
   }

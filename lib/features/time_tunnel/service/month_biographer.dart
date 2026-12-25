@@ -66,6 +66,15 @@ typedef MonthBiographerWords = ({
   String ready,
 });
 
+/// What may be told of a month: the lines, what they are made of (`open`), and
+/// the conversation so far.
+typedef _Known = ({
+  List<String> facts,
+  List<String> notes,
+  Set<String> open,
+  List<MonthTurn> turns,
+});
+
 /// Helps the user write the chapter of a month (ADR 0223): it asks a few
 /// questions, writes a short text from the answers, and changes that the way
 /// they ask.
@@ -81,6 +90,7 @@ class MonthBiographer {
     required this._documents,
     required this._journal,
     required this._access,
+    required this._timeOf,
     required this._inference,
     required this._resolveProfile,
     required this._logger,
@@ -93,6 +103,9 @@ class MonthBiographer {
   final TaskDocumentRepository _documents;
   final JournalDb _journal;
   final QuerySourceAccess _access;
+
+  /// The seconds of each category in a month, without private entries.
+  final Future<Map<String, int>> Function(DateTime month) _timeOf;
   final CloudInferenceRepository _inference;
   final Future<ResolvedProfile?> Function() _resolveProfile;
   final DomainLogger _logger;
@@ -173,7 +186,7 @@ class MonthBiographer {
       final chat = await loadAgentChatMessages(_repository, agentId);
       final chapter = await _chapterOf(month.month);
       final isOpening = messageId == null;
-      final known = await _knownOf(month, withWords: isOpening);
+      final known = await _knownOf(month, chat, withWords: isOpening);
       final asked = chat.where(
         (it) => it.operationId == monthQuestionOperation,
       );
@@ -181,10 +194,7 @@ class MonthBiographer {
           isOpening ||
           asked.length < monthQuestionLimit &&
               chat.lastOrNull?.text != words.writeNow;
-      final turns = [
-        for (final it in chat)
-          (isUser: it.role == AgentChatRole.user, text: it.text),
-      ];
+      final turns = known.turns;
       final text = chapter?.version.data.markdown;
       final prompt = monthBiographerPrompt(
         month: _nameOf(month.month),
@@ -205,7 +215,22 @@ class MonthBiographer {
         mayWrite: !isOpening,
         hasChapter: chapter != null,
       );
+      // A call takes a while: something of the month can be private or gone by
+      // then, or the user wrote themselves. Its answer is void then, and nothing is sent again.
+      Future<void> check() async {
+        final now = await _knownOf(month, chat, withWords: false);
+        final shown = await _chapterOf(month.month);
+        if (!now.open.containsAll(known.open) ||
+            !now.notes.toSet().containsAll(known.notes) ||
+            now.turns.length != turns.length ||
+            shown?.version.id != chapter?.version.id ||
+            shown?.document.data.closing != chapter?.document.data.closing) {
+          fail(MonthBiographerProblem.changed);
+        }
+      }
+
       var answer = await ask(prompt, mayAsk: mayAsk);
+      await check();
       final limit = monthChapterLimit(
         notes: known.notes,
         chapter: text,
@@ -217,17 +242,11 @@ class MonthBiographer {
           '$prompt\n\n${monthChapterTooLong(written, limit)}',
           mayAsk: false,
         );
+        await check();
         answer = again?.chapter == null ? answer : again;
       }
       if (answer == null) fail(MonthBiographerProblem.failed);
 
-      // The call takes a while: something of the month can be private or gone
-      // by now.
-      final now = await _knownOf(month, withWords: isOpening);
-      if (!now.facts.toSet().containsAll(known.facts) ||
-          !now.notes.toSet().containsAll(known.notes)) {
-        fail(MonthBiographerProblem.changed);
-      }
       var chapterId = chapter?.document.id;
       if (answer.chapter case final written?) {
         final (:status, :documentId) = await _write(
@@ -235,7 +254,8 @@ class MonthBiographer {
           written,
           words,
           over: chapter,
-          input: '$replyId:chapter',
+          // Written over another version it is another one, too.
+          input: '$replyId:chapter:${chapter?.version.id}',
         );
         switch (status) {
           case TaskDocumentWriteStatus.written:
@@ -257,6 +277,7 @@ class MonthBiographer {
         operationId: question == null ? messageId : monthQuestionOperation,
         content: {
           'text': reply,
+          'told': known.open.toList(),
           'surface': AgentReplySurface.compose(
             surfaceId: replyId,
             text: reply,
@@ -315,24 +336,55 @@ class MonthBiographer {
       response.toolCalls,
       response.content,
       mayAsk: mayAsk,
+      mayWrite: mayWrite,
       hasChapter: hasChapter,
     );
   }
 
-  /// What may be told of [month] now.
-  Future<({List<String> facts, List<String> notes})> _knownOf(
-    TunnelMonth month, {
+  /// What may be told of [month] now. A question was made from all of it, so
+  /// one in [chat] is left out once any of that became private or quiet.
+  Future<_Known> _knownOf(
+    TunnelMonth month,
+    List<AgentChatMessage> chat, {
     required bool withWords,
   }) async {
     final notes = await _journal.getLinkedEntities(
       tunnelMonthNotesId(month.month),
     );
-    final access = await _access.load(monthFactIds(month));
+    final time = await _timeOf(month.month);
+    final told = {
+      for (final it in chat)
+        if (it.role == AgentChatRole.agent) it.id: await _toldBefore(it.id),
+    };
+    final ids = {
+      ...monthFactIds(month),
+      ...time.keys,
+      for (final it in notes) it.meta.id,
+    };
+    final access = await _access.load({
+      ...ids,
+      for (final it in told.values) ...it,
+    });
+    bool isOpen(String id) => isOpenToBiographer(id, access);
     return (
-      facts: monthFacts(month, access, withWords: withWords),
+      facts: monthFacts(month, access, time: time, withWords: withWords),
       notes: monthNotes(notes, access),
+      open: ids.where(isOpen).toSet(),
+      turns: [
+        for (final it in chat)
+          if (told[it.id]?.every(isOpen) ?? true)
+            (isUser: it.role == AgentChatRole.user, text: it.text),
+      ],
     );
   }
+
+  /// The ids the biographer knew about when it said [messageId].
+  Future<List<String>> _toldBefore(String messageId) async =>
+      switch (await _repository.getEntity('$messageId:payload')) {
+        AgentMessagePayloadEntity(content: {'told': final List<Object?> ids}) =>
+          ids.cast(),
+        _ => const [],
+      };
 
   Future<({TaskDocumentEntry document, TaskDocumentVersionEntry version})?>
   _chapterOf(DateTime month) async {
@@ -426,32 +478,45 @@ class MonthBiographer {
   }) async {
     final now = clock.now();
     final payloadId = '$messageId:payload';
-    await _sync.runInTransaction(() async {
-      await _sync.upsertEntity(
-        AgentDomainEntity.agentMessagePayload(
-          id: payloadId,
-          agentId: agentId,
-          createdAt: now,
-          vectorClock: null,
-          content: content,
-        ),
-      );
-      await _sync.upsertEntity(
-        AgentDomainEntity.agentMessage(
-          id: messageId,
-          agentId: agentId,
-          threadId: messageId,
-          kind: kind,
-          createdAt: now,
-          vectorClock: null,
-          contentEntryId: payloadId,
-          metadata: AgentMessageMetadata(
-            toolName: toolName,
-            operationId: operationId,
+    try {
+      await _sync.runInTransaction(() async {
+        await _sync.upsertEntity(
+          AgentDomainEntity.agentMessagePayload(
+            id: payloadId,
+            agentId: agentId,
+            createdAt: now,
+            vectorClock: null,
+            content: content,
           ),
-        ),
+        );
+        await _sync.upsertEntity(
+          AgentDomainEntity.agentMessage(
+            id: messageId,
+            agentId: agentId,
+            threadId: messageId,
+            kind: kind,
+            createdAt: now,
+            vectorClock: null,
+            contentEntryId: payloadId,
+            metadata: AgentMessageMetadata(
+              toolName: toolName,
+              operationId: operationId,
+            ),
+          ),
+        );
+      });
+    } on Object catch (error, stackTrace) {
+      // Stored, but not on its way to the other devices yet, which catch up.
+      // Sending the words again would store them twice.
+      if (await _repository.getEntity(messageId) == null) rethrow;
+      _logger.error(
+        LogDomain.sync,
+        error,
+        message: 'A turn with the biographer was stored but not sent',
+        stackTrace: stackTrace,
+        subDomain: 'monthBiographer',
       );
-    });
+    }
     _onChanged(agentId);
   }
 
