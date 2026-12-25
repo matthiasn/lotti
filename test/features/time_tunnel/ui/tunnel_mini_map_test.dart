@@ -47,7 +47,7 @@ List<TunnelPlacedMoment> _memories(
         title: '$i',
         cue: '',
         weight: 1,
-        place: _at(north, east),
+        places: [_at(north, east)],
       ),
       tau: i / 7,
       anchor: Offset.zero,
@@ -62,6 +62,16 @@ class _LandCanvas extends TunnelRecordingCanvas {
   @override
   void drawPath(Path path, Paint paint) {
     if (paint.style == PaintingStyle.fill) land.add(path);
+  }
+}
+
+/// What is drawn as a line.
+class _LineCanvas extends TunnelRecordingCanvas {
+  final List<Path> ways = [];
+
+  @override
+  void drawPath(Path path, Paint paint) {
+    if (paint.style == PaintingStyle.stroke) ways.add(path);
   }
 }
 
@@ -547,6 +557,63 @@ void main() {
     await tester.pumpAndSettle();
     expect(paint(tester).circles.last.color.a, greaterThan(0.8));
   });
+
+  for (final size in [flightPhone, flightDesktop, const Size(320, 568)]) {
+    testWidgets('at rest on an event every place of it is on the map of $size, '
+        'joined in order, and gone at the next', (tester) async {
+      final walk = [
+        _at(52.5163, 13.3777), _at(52.5096, 13.3759), _at(52.5219, 13.4132), //
+      ];
+      final bench = FlightBench(
+        size: size,
+        placesOf: (id) => id.length.isEven ? walk : [walk.first],
+      );
+      await bench.pump(tester);
+      final motion = bench.motion(tester);
+      Future<List<Offset>> places({required bool isWalk}) async {
+        final step = painter(
+          tester,
+        ).route.stops.firstWhere((it) => (it.trail.length > 1) == isWalk).step;
+        motion.flyTo(
+          motion.track!.steps.firstWhere((it) => it.step == step).id,
+        );
+        await tester.pumpAndSettle();
+        // Without the light around the traveller and their dot.
+        final circles = paint(tester).circles;
+        return {
+          for (final it in circles.take(circles.length - 2)) it.centre,
+        }.toList();
+      }
+
+      final [gate, square, tower] = await places(isWalk: true);
+      final whole = Offset.zero & tester.getSize(map);
+      for (final at in [gate, square, tower]) {
+        expect(whole.contains(at), isTrue);
+      }
+      // As on the ground: south of the gate, and far to the east.
+      expect(square.dy, greaterThan(gate.dy));
+      expect(tower.dx, greaterThan(gate.dx));
+      final lines = _LineCanvas();
+      painter(tester).paint(lines, whole.size);
+      final [first, second] = lines.ways.single.computeMetrics().toList();
+      for (final (line, from, to) in [
+        (first, gate, square),
+        (second, square, tower),
+      ]) {
+        final start = line.getTangentForOffset(0)!.position;
+        final end = line.getTangentForOffset(line.length)!.position;
+        expect(start, offsetMoreOrLessEquals(from, epsilon: 0.1));
+        expect(end, offsetMoreOrLessEquals(to, epsilon: 0.1));
+      }
+      // The traveller stands on the first of them.
+      expect(
+        marks(tester).traveller,
+        offsetMoreOrLessEquals(gate, epsilon: 0.1),
+      );
+
+      expect(await places(isWalk: false), isEmpty);
+    });
+  }
 
   testWidgets('it draws the tiles over the whole map, with a few names at rest '
       'and none on the way', (tester) async {

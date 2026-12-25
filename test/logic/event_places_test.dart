@@ -44,27 +44,27 @@ void main() {
   final noon = DateTime(2026, 5, 13, 12);
   final later = DateTime(2026, 5, 13, 22);
 
-  test('an event was where the first thing was recorded while it ran', () {
-    final place = eventPlace(_event(), [
+  test('an event was where things were recorded while it ran, in order', () {
+    final places = eventPlaces(_event(), [
       _note(later, 1),
       _note(noon, 2),
       _note(_start, 3),
       _note(_start.subtract(const Duration(hours: 1)), 4),
     ]);
-    expect(place?.latitude, 3);
+    expect([for (final it in places) it.latitude], [3, 2]);
   });
 
   test('its own location is only where it was typed in', () {
-    expect(eventPlace(_event(place: _at(noon, 5)), []), isNull);
+    expect(eventPlaces(_event(place: _at(noon, 5)), []), isEmpty);
   });
 
   test('a place is never guessed', () {
     // Dated back into the event, but typed at home.
-    expect(eventPlace(_event(), [_note(noon, 1, located: later)]), isNull);
+    expect(eventPlaces(_event(), [_note(noon, 1, located: later)]), isEmpty);
     // What a source without a fix reports, and what is on no globe.
-    expect(eventPlace(_event(), [_note(noon, 0)]), isNull);
-    expect(eventPlace(_event(), [_note(noon, double.nan)]), isNull);
+    expect(eventPlaces(_event(), [_note(noon, 0)]), isEmpty);
+    expect(eventPlaces(_event(), [_note(noon, double.nan)]), isEmpty);
     // Without a span nothing was during it.
-    expect(eventPlace(_event(end: _start), [_note(_start, 1)]), isNull);
+    expect(eventPlaces(_event(end: _start), [_note(_start, 1)]), isEmpty);
   });
 }

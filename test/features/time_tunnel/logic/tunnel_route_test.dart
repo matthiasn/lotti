@@ -19,9 +19,14 @@ const _Spot _ushuaia = (-54.8, -68.3);
 
 /// A flight past one memory for each of [spots], newest first and a step apart.
 /// Null has no known place.
-TunnelRoute? _route(List<_Spot?> spots) {
+TunnelRoute? _route(List<_Spot?> spots) => _trails([
+  for (final spot in spots) [?spot],
+]);
+
+/// The same past memories that were at more than one place each.
+TunnelRoute? _trails(List<List<_Spot>> trails, {double aspect = 1}) {
   final moments = [
-    for (final (i, spot) in spots.indexed)
+    for (final (i, trail) in trails.indexed)
       TunnelPlacedMoment(
         moment: TunnelMoment(
           id: '$i',
@@ -29,31 +34,37 @@ TunnelRoute? _route(List<_Spot?> spots) {
           title: 'Memory $i',
           cue: '',
           weight: 1,
-          place: spot == null
-              ? null
-              : Geolocation(
-                  createdAt: DateTime(2026),
-                  latitude: spot.$1,
-                  longitude: spot.$2,
-                  geohashString: '',
-                ),
+          places: [
+            for (final (latitude, longitude) in trail)
+              Geolocation(
+                createdAt: DateTime(2026),
+                latitude: latitude,
+                longitude: longitude,
+                geohashString: '',
+              ),
+          ],
         ),
         tau: i / 7,
         anchor: Offset.zero,
         color: Color(0xFF000000 + i),
       ),
   ];
-  return TunnelRoute.through(moments, TunnelTrack.through(moments));
+  return TunnelRoute.through(
+    moments,
+    TunnelTrack.through(moments),
+    aspect: aspect,
+  );
 }
 
 Offset _pointOf(_Spot spot) => worldPoint(spot.$1, spot.$2);
 
-/// Whether a square map at [view] has [at] on it.
-bool _shows(TunnelMapView view, Offset at) => Rect.fromCenter(
-  center: view.centre,
-  width: view.span,
-  height: view.span,
-).contains(at);
+/// Whether a map of this [aspect] has [at] on it at [view].
+bool _shows(TunnelMapView view, Offset at, {double aspect = 1}) =>
+    Rect.fromCenter(
+      center: view.centre,
+      width: view.span * math.max(1, aspect),
+      height: view.span * math.max(1, 1 / aspect),
+    ).contains(at);
 
 double _kilometres(_Spot spot, TunnelMapView view) =>
     view.span * 40075 * _cosine(spot.$1);
@@ -82,12 +93,14 @@ void main() {
             cue: '',
             weight: 1,
             mark: mark,
-            place: Geolocation(
-              createdAt: DateTime(2026),
-              latitude: mark == TunnelMark.quiet ? 10 : 20,
-              longitude: 30,
-              geohashString: '',
-            ),
+            places: [
+              Geolocation(
+                createdAt: DateTime(2026),
+                latitude: mark == TunnelMark.quiet ? 10 : 20,
+                longitude: 30,
+                geohashString: '',
+              ),
+            ],
           ),
           tau: 0,
           anchor: Offset.zero,
@@ -327,5 +340,123 @@ void main() {
         before = view;
       }
     }
+  });
+
+  group('a memory that was at several places', () {
+    const walk = [
+      _brandenburgGate,
+      (52.5096, 13.3759), // Potsdamer Platz
+      _alexanderplatz,
+    ];
+
+    test('has all of them on the map at rest, in order, and no more room than '
+        'they need', () {
+      // As a phone and a desktop have it, and one that is upright.
+      for (final aspect in [2.85, 1.18, 1.0, 0.4]) {
+        final route = _trails([walk], aspect: aspect)!;
+        final stop = route.stops.single;
+        expect(stop.trail, walk.map(_pointOf));
+        expect(stop.at, stop.trail.first);
+        final view = route.viewAt(0, 0);
+        for (final at in stop.trail) {
+          expect(_shows(view, at, aspect: aspect), isTrue);
+        }
+        final needed = Rect.fromPoints(
+          _pointOf(walk[1]),
+          _pointOf(walk[2]),
+        ).expandToInclude(_pointOf(walk[0]) & Size.zero);
+        final width = view.span * math.max(1, aspect);
+        final height = view.span * math.max(1, 1 / aspect);
+        expect(
+          math.max(needed.width / width, needed.height / height),
+          closeTo(1 / 1.5, 1e-6),
+        );
+      }
+    });
+
+    test('shows them however far they are apart', () {
+      final route = _trails([
+        [_brandenburgGate, _cape],
+      ])!;
+      final view = route.viewAt(0, 0);
+      expect(_shows(view, _pointOf(_brandenburgGate)), isTrue);
+      expect(_shows(view, _pointOf(_cape)), isTrue);
+    });
+
+    test('has a place it stayed at once, and one it came back to twice', () {
+      final route = _trails([
+        [
+          _brandenburgGate,
+          (52.51632, 13.37772),
+          _alexanderplatz,
+          _brandenburgGate,
+        ],
+      ])!;
+      final [first, second, third] = route.stops.single.trail;
+      expect(second, _pointOf(_alexanderplatz));
+      expect(third, first);
+    });
+
+    test('goes the short way across the date line', () {
+      final [fiji, samoa] = _trails([
+        [(-17.8, 178), (-13.8, -172.1)],
+      ])!.stops.single.trail;
+      expect((samoa - fiji).dx, closeTo(9.9 / 360, 1e-9));
+    });
+
+    test('is flown to and from without a jump, with the traveller in view', () {
+      for (final aspect in [2.85, 1.0]) {
+        for (final trails in [
+          [
+            walk,
+            [_cape],
+          ],
+          [
+            walk,
+            [_alexanderplatz],
+          ],
+          [
+            walk,
+            [_brandenburgGate],
+          ],
+          [
+            [_hobart, _cape],
+            walk,
+          ],
+          [
+            walk.reversed.toList(),
+            [walk[1], _brandenburgGate],
+          ],
+        ]) {
+          final route = _trails(trails, aspect: aspect)!;
+          var before = route.wayAt(0).view;
+          for (var i = 0; i <= 1000; i++) {
+            final (:view, :at, share: _, long: _) = route.wayAt(i / 1000);
+            expect(
+              _shows(view, at, aspect: aspect),
+              isTrue,
+              reason: '$i of $trails at $aspect',
+            );
+            final moved = (view.centre - before.centre).distance / view.span;
+            expect(moved, lessThan(0.1), reason: '$i of $trails at $aspect');
+            before = view;
+          }
+          expect(before.centre, route.stops.last.centre);
+          expect(before.span, closeTo(route.stops.last.span, 1e-9));
+        }
+      }
+    });
+
+    test('has none of them lit in fast travel, nor a memory away', () {
+      final route = _trails([
+        walk,
+        <_Spot>[],
+        [_cape],
+      ])!;
+      final stop = route.stops.first;
+      expect(TunnelRoute.lightOf(stop, 0, 0), 1);
+      expect(TunnelRoute.lightOf(stop, 0, 5), 0);
+      expect(TunnelRoute.lightOf(stop, 1, 0), 0);
+    });
   });
 }

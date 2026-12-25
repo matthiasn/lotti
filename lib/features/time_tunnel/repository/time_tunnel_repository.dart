@@ -404,7 +404,7 @@ class TimeTunnelRepository {
       intensity: event.data.intensity,
       color: category?.color == null ? null : colorFromCssHex(category!.color),
       photoPath: cover == null ? null : _photoOnDevice(cover),
-      place: eventPlace(event, linked),
+      places: eventPlaces(event, linked),
     );
   }
 

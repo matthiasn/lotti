@@ -78,6 +78,7 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
 
   /// Null while no place is known, and then there is no map.
   late TunnelRoute? _route = _routed();
+  double _mapAspect = 1;
 
   /// The memory in focus, and whether it is seen at rest.
   String? _focusId;
@@ -92,8 +93,11 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
     for (final placed in widget.scene.moments) placed.moment.id: placed,
   };
 
-  TunnelRoute? _routed() =>
-      TunnelRoute.through(widget.scene.moments, widget.motion.track);
+  TunnelRoute? _routed() => TunnelRoute.through(
+    widget.scene.moments,
+    widget.motion.track,
+    aspect: _mapAspect,
+  );
 
   @override
   void initState() {
@@ -163,6 +167,11 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
       size.height - bottom - footer - spacing.step5,
     );
     final mapPlace = _route == null ? null : tunnelMapPlace(free, size);
+    final aspect = (mapPlace?.size ?? tunnelMapStamp).aspectRatio;
+    if (_mapAspect != aspect) {
+      _mapAspect = aspect;
+      _route = _routed();
+    }
     if (mapPlace != null) {
       free = Rect.fromLTRB(
         free.left,

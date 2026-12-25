@@ -16,15 +16,15 @@ bool wasRecordedDuring(JournalEvent event, JournalEntity entity) {
   );
 }
 
-/// The one place that stands for [event]: where the first of its [linked] entries
-/// was recorded while it ran. Null when none was, rather than a guess: its own
+/// Where [event] was: the places its [linked] entries were recorded at while it
+/// ran, the first one first. None when nothing was, rather than a guess: its own
 /// location is only where it was typed in.
-Geolocation? eventPlace(JournalEvent event, Iterable<JournalEntity> linked) {
-  final there = [
-    for (final entity in linked)
-      if (entity.geolocation case final place?
-          when place.isPlottable && wasRecordedDuring(event, entity))
-        place,
-  ]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-  return there.firstOrNull;
-}
+List<Geolocation> eventPlaces(
+  JournalEvent event,
+  Iterable<JournalEntity> linked,
+) => [
+  for (final entity in linked)
+    if (entity.geolocation case final place?
+        when place.isPlottable && wasRecordedDuring(event, entity))
+      place,
+]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
