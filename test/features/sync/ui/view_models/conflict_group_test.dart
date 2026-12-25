@@ -336,6 +336,10 @@ void main() {
       expect(summary.isIdentical, isFalse);
       // Deleted everywhere, the entry still goes by the name it had.
       expect(summarizeConflict([deleted]).name, 'Old name');
+      // A purge keeps no name: one that is only deleted is asked first.
+      final purged = deleted.toPurgedTombstone(DateTime(2024, 4));
+      expect(summarizeConflict([purged, deleted]).name, 'Old name');
+      expect(summarizeConflict([purged]).name, '');
     });
 
     test('versions that agree are identical', () {

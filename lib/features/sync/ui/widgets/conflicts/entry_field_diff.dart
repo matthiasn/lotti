@@ -298,13 +298,17 @@ final List<_FieldSpec> _specs = <_FieldSpec>[
 /// The headline title for entities that carry a structured title. Text
 /// entities (journal entries, audio, images) have no separate title — their
 /// first line lives in [EntryField.body], so this returns null for them and
-/// the body diff carries the change.
+/// the body diff carries the change. Every type with a `data.title` belongs
+/// here: [_coveredPaths] keeps it out of the catch-all comparison.
 String? _titleOf(JournalEntity e) => switch (e) {
   Task(:final data) => data.title,
   JournalEvent(:final data) => data.title,
   ProjectEntry(:final data) => data.title,
   Checklist(:final data) => data.title,
   ChecklistItem(:final data) => data.title,
+  RelationshipEntry(:final data) => data.title,
+  GoalEntry(:final data) => data.title,
+  TaskDocumentEntry(:final data) => data.title,
   _ => null,
 };
 

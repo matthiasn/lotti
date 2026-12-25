@@ -16,6 +16,7 @@ import 'package:lotti/utils/platform.dart' as platform;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../test_data/test_data.dart';
+import '../../../../../test_utils/screenshot_harness.dart';
 import '../../../../../widget_test_utils.dart';
 import 'conflict_test_entities.dart';
 
@@ -90,6 +91,9 @@ Future<void> _pump(
 }
 
 void main() {
+  // The layout tests measure text, so they pin its font.
+  setUpAll(loadAppFonts);
+
   setUp(() {
     final isMobile = platform.isMobile;
     platform.isMobile = true;
@@ -341,16 +345,27 @@ void main() {
       expect(find.text('Private entry'), findsNothing);
     });
 
-    testWidgets('stays hidden once resolved', (tester) async {
-      final private = entryOf(text: 'Secret', private: true);
-      await _pump(
+    for (final status in ConflictStatus.values) {
+      testWidgets('shows its devices and no time: ${status.name}, desktop', (
         tester,
-        _group(private, [private], status: ConflictStatus.resolved),
-      );
+      ) async {
+        await _pump(
+          tester,
+          _group(
+            entryOf(text: 'Secret', private: true, vectorClock: _own),
+            [entryOf(text: 'Other', private: true, vectorClock: _mac)],
+            status: status,
+          ),
+          surface: _wide,
+        );
 
-      expect(find.text('Private entry'), findsOneWidget);
-      expect(find.textContaining('Secret'), findsNothing);
-    });
+        final texts = [
+          for (final text in tester.widgetList<Text>(find.byType(Text)))
+            text.data,
+        ];
+        expect(texts, ['Private entry', 'This device', 'Mission Control Mac']);
+      });
+    }
   });
 
   testWidgets('a resolved conflict shows its name and when it arose', (

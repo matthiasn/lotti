@@ -367,6 +367,32 @@ void main() {
       expect(path, '/settings/advanced/conflicts/e1');
     });
 
+    testWidgets('the closing line stands under the text of the cards', (
+      tester,
+    ) async {
+      for (final width in [390.0, 900.0]) {
+        tester.view
+          ..physicalSize = Size(width, 900)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          makeTestableWidget(
+            SizedBox(width: width, height: 900, child: const ConflictsPage()),
+            mediaQueryData: MediaQueryData(size: Size(width, 900)),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          tester
+              .getTopLeft(find.text('Every version is kept until you decide.'))
+              .dx,
+          tester.getTopLeft(find.text('Recycler')).dx,
+          reason: '$width',
+        );
+      }
+    });
+
     testWidgets('an edit of a listed entry shows, one of another does not', (
       tester,
     ) async {

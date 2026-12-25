@@ -69,8 +69,12 @@ void main() {
     expect(find.text('Not set'), findsOneWidget);
   });
 
-  testWidgets('a title is shown as it is', (tester) async {
-    await pump(tester, EntryField.title, 'Ship');
-    expect(find.text('Ship'), findsOneWidget);
+  testWidgets('texts and other details are shown as they are', (
+    tester,
+  ) async {
+    for (final field in [EntryField.title, EntryField.body, EntryField.other]) {
+      await pump(tester, field, 'Ship ${field.name}');
+      expect(find.text('Ship ${field.name}'), findsOneWidget);
+    }
   });
 }

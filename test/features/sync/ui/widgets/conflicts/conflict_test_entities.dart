@@ -277,3 +277,10 @@ final Map<String, (JournalEntity, String)> entriesOfEveryType = {
   ),
   'Document': (taskDocumentEntry(clock: {'a': 1}), 'Client one-pager'),
 };
+
+/// [entity] with [title] as its `data.title`, whatever its type.
+JournalEntity withTitle(JournalEntity entity, String title) {
+  final json = jsonDecode(jsonEncode(entity.toJson())) as Map<String, dynamic>;
+  (json['data'] as Map<String, dynamic>)['title'] = title;
+  return JournalEntity.fromJson(json);
+}

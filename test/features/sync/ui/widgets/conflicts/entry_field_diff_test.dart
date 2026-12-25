@@ -5,6 +5,9 @@ import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/features/history/state/history_title_resolver.dart';
+import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_merge.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 
 import 'conflict_test_entities.dart';
@@ -458,4 +461,27 @@ void main() {
     expect((field.localValue, field.remoteValue), ('one two', 'one three'));
     expect(field.wordDiff, isNull);
   });
+
+  for (final MapEntry(key: type, value: (entity, name))
+      in entriesOfEveryType.entries) {
+    if (name.isEmpty || type == 'Pull request') continue;
+    test('a title-only difference of type $type is seen and combined', () {
+      final renamed = withTitle(entity, 'Renamed');
+      final field = computeEntryDiff(entity, renamed).fields.single;
+
+      expect(field.field, EntryField.title);
+      expect((field.localValue, field.remoteValue), (name, 'Renamed'));
+      expect(
+        historyTitleOf(
+          buildMergedEntity(
+            local: entity,
+            remote: renamed,
+            baseSide: ConflictSide.local,
+            choices: const {EntryField.title: ConflictSide.remote},
+          ),
+        ),
+        'Renamed',
+      );
+    });
+  }
 }

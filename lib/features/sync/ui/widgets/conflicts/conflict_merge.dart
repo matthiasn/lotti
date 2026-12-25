@@ -197,6 +197,15 @@ JournalEntity _withTitleFrom(JournalEntity base, JournalEntity source) {
     (final ChecklistItem b, final ChecklistItem s) => b.copyWith(
       data: b.data.copyWith(title: s.data.title),
     ),
+    (final RelationshipEntry b, final RelationshipEntry s) => b.copyWith(
+      data: b.data.copyWith(title: s.data.title),
+    ),
+    (final GoalEntry b, final GoalEntry s) => b.copyWith(
+      data: b.data.copyWith(title: s.data.title),
+    ),
+    (final TaskDocumentEntry b, final TaskDocumentEntry s) => b.copyWith(
+      data: b.data.copyWith(title: s.data.title),
+    ),
     _ => base,
   };
 }

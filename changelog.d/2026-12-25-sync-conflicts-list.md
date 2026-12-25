@@ -11,3 +11,6 @@
 ### Fixed
 - **Sync conflicts show a category by its name.** Until now, the page of a
   conflict showed the internal ID of the category.
+- **Conflicting names of people, goals and documents are shown.** When two
+  devices renamed the same one differently, the page of the conflict said that
+  nothing differs. It now shows both names, and "Combine" can take either.

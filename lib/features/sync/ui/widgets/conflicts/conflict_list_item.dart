@@ -22,7 +22,7 @@ const conflictListWideBreakpoint = 600.0;
 const _stackedTextScale = 1.3;
 
 /// A row of the conflicts list: the entry's name and what each device says.
-/// A private entry shows neither while private entries are hidden.
+/// A private entry shows only its devices while private entries are hidden.
 class ConflictListItem extends ConsumerWidget {
   const new({
     required this.group,
@@ -94,7 +94,7 @@ class _Content extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
     final spacing = tokens.spacing;
-    final isOpen = group.status == ConflictStatus.unresolved;
+    final showsVersions = hidden || group.status == ConflictStatus.unresolved;
     final name = Text(
       _name(context),
       style: tokens.typography.styles.subtitle.subtitle1.copyWith(
@@ -124,7 +124,9 @@ class _Content extends ConsumerWidget {
               ownHost: group.ownHost,
               nodes: nodes,
             ),
-            time: isWide ? _time(context, version.entity.meta.updatedAt) : null,
+            time: isWide && !hidden
+                ? _time(context, version.entity.meta.updatedAt)
+                : null,
             value: hidden ? null : _value(context, ref, version),
             isDeleted: version.isDeleted,
           ),
@@ -142,7 +144,7 @@ class _Content extends ConsumerWidget {
         horizontal: isWide ? spacing.step6 : spacing.step5,
         vertical: isWide ? spacing.step5 : spacing.step4,
       ),
-      child: isWide && isOpen
+      child: isWide && showsVersions
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -174,9 +176,14 @@ class _Content extends ConsumerWidget {
                     if (hasTap) ...[SizedBox(width: spacing.step3), chevron],
                   ],
                 ),
-                if (isOpen) ...[SizedBox(height: spacing.step3), versions],
+                if (showsVersions) ...[
+                  SizedBox(height: spacing.step3),
+                  versions,
+                ],
                 if (noteText != null) ...[
-                  SizedBox(height: isOpen ? spacing.step3 : spacing.step2),
+                  SizedBox(
+                    height: showsVersions ? spacing.step3 : spacing.step2,
+                  ),
                   noteText,
                 ],
               ],
@@ -195,13 +202,13 @@ class _Content extends ConsumerWidget {
 
   /// The line below: what else differs, or when a resolved conflict arose.
   String? _note(BuildContext context) {
+    if (hidden) return null;
     final messages = context.messages;
     if (group.status == ConflictStatus.resolved) {
       return messages.conflictListConflictFrom(
         _time(context, group.createdAt),
       );
     }
-    if (hidden) return null;
     final summary = group.summary;
     if (summary.isIdentical) return messages.conflictListVersionsAgree;
     final rest = summary.rest;
