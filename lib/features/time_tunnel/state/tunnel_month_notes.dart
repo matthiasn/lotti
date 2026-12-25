@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -41,3 +42,16 @@ Future<bool> addTunnelMonthNote(DateTime month, String text) async =>
       linkedId: tunnelMonthNotesId(month),
     ) !=
     null;
+
+/// What is being typed on each month. It is still there on the way back from
+/// another month, the flight or another tab.
+final tunnelMonthDraftsProvider =
+    Provider<Map<DateTime, TextEditingController>>((ref) {
+      final drafts = <DateTime, TextEditingController>{};
+      ref.onDispose(() {
+        for (final draft in drafts.values) {
+          draft.dispose();
+        }
+      });
+      return drafts;
+    }, name: 'tunnelMonthDraftsProvider');

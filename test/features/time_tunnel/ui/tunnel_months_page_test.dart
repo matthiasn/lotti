@@ -205,6 +205,10 @@ void main() {
     expect(find.text('We rested.'), findsNothing);
     await show(tester, (year: 2026, month: 7));
     expect(find.text('We rested.'), findsOneWidget);
+    // Nor does leaving the pages lose it.
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, (year: 2026, month: 7));
+    expect(find.text('We rested.'), findsOneWidget);
   });
 
   group('an older year', () {

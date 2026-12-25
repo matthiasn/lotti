@@ -26,7 +26,7 @@ class TunnelMonthNotesSection extends ConsumerStatefulWidget {
 
   final DateTime month;
 
-  /// What is being typed. It belongs to the page, so it outlives this.
+  /// What is being typed. It outlives this.
   final TextEditingController draft;
   final TunnelGoTo goTo;
 
@@ -41,14 +41,16 @@ class _TunnelMonthNotesSectionState
   bool _failed = false;
 
   Future<void> _save() async {
-    final text = widget.draft.text;
+    final draft = widget.draft;
+    final text = draft.text;
     setState(() {
       _saving = true;
       _failed = false;
     });
     final saved = await addTunnelMonthNote(widget.month, text);
-    // Only what was saved goes, and not what was typed since.
-    if (saved && mounted && widget.draft.text == text) widget.draft.clear();
+    // Only what was saved goes, and not what was typed since. Also when the
+    // user is on another month by now: it must not be there to send again.
+    if (saved && draft.text == text) draft.clear();
     if (!mounted) return;
     setState(() {
       _saving = false;

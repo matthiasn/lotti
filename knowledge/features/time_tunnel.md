@@ -426,9 +426,12 @@ stateDiagram-v2
   cannot be read there are no pages for it, and its covers say so (`isCut`).
 - **The notes** (`tunnelMonthNotesProvider`) are the text entries and recordings that
   are linked from `tunnelMonthNotesId(month)`, `tunnel-month-2026-11`. No entry has
-  that id, like the id of a day plan. A recording is started with it as its
-  `linkedId`, and `AutomaticPromptTrigger` transcribes one with such an id without
-  asking a category or an agent.
+  that id, like the id of a day plan, so `createDbEntity` makes the link although it
+  finds no entry; for any other id that means the entry was deleted. A recording is
+  started with it as its `linkedId`, and `AutomaticPromptTrigger` transcribes it
+  without asking a category or an agent.
+- **What is being typed** (`tunnelMonthDraftsProvider`) outlives the page, not the
+  app.
 - **A narrowed month** (`TunnelFilter.month`) is built like the whole year and loses
   the other moments last, so weights, threads and what shows as a card stay the
   same. It opens on its last day, marked on the year strip.

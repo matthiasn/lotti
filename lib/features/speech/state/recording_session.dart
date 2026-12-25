@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recorder_state.dart';
 import 'package:lotti/features/speech/state/recording_homes.dart';
@@ -212,7 +213,11 @@ class RecordingSession {
     final subject = subjectId == null
         ? null
         : await _ref.read(recordingSubjectProvider(subjectId).future);
-    if (subjectId != null && subject == null) return false;
+    if (subjectId != null &&
+        subject == null &&
+        !isTunnelMonthNotesId(subjectId)) {
+      return false;
+    }
     final fallback = subject == null ? null : recordingSubjectRoute(subject);
     final String target;
     if (nav.canBeamTo(origin.route)) {

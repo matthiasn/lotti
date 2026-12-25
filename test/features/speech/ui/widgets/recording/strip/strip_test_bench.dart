@@ -88,8 +88,9 @@ class StripBench {
     WidgetTester tester, {
     bool voiceNote = false,
     String? route,
+    String? subjectId,
   }) async {
-    final linkedId = voiceNote ? null : stripSubjectId;
+    final linkedId = voiceNote ? null : subjectId ?? stripSubjectId;
     await recorder.record(
       linkedId: linkedId,
       origin: RecordingOrigin(

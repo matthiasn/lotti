@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/design_system/components/badges/design_system_badge.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/speech/state/recording_origin.dart';
@@ -152,6 +153,20 @@ void main() {
 
       expect(find.text('Voice note'), findsOneWidget);
       expect(back(), findsNothing);
+    });
+
+    testWidgets('a take on a month, which is no entry, has its way back', (
+      tester,
+    ) async {
+      final monthId = tunnelMonthNotesId(DateTime(2026, 11));
+      when(
+        () => bench.db.journalEntityById(monthId),
+      ).thenAnswer((_) async => null);
+      await pump(tester);
+      await bench.startTake(tester, subjectId: monthId);
+
+      expect(back(), findsOneWidget);
+      expect(find.text('Voice note'), findsNothing);
     });
 
     testWidgets('a subject with no words to name it by still has its way '

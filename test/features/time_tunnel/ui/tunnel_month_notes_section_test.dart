@@ -172,6 +172,21 @@ void main() {
     verify(() => persistence.createDbEntity(any(), linkedId: id)).called(1);
   });
 
+  testWidgets('one that is saved after the user went on does not wait in the '
+      'field to be sent again', (tester) async {
+    final saving = Completer<bool>();
+    stores(() => saving.future);
+    await pump(tester);
+    await tester.enterText(find.byType(TextField), 'Long nights.');
+    await tester.pump();
+    await tester.tap(send);
+    await tester.pumpWidget(const SizedBox());
+    saving.complete(true);
+    await tester.pump();
+    await tester.pump();
+    expect(draft.text, isEmpty);
+  });
+
   testWidgets('speaking one starts a recording on the month, once', (
     tester,
   ) async {

@@ -5,6 +5,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_month.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_month_notes.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_moment_opening.dart';
@@ -53,10 +54,6 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
   /// From here on the months stand beside the page.
   static const double _wide = 760;
 
-  /// What is being typed on each month: it is still there on the way back from
-  /// another one.
-  final Map<DateTime, TextEditingController> _drafts = {};
-
   TunnelYear? _year;
   TunnelMonthBook? _book;
 
@@ -84,14 +81,6 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
     if (oldWidget.months == widget.months) return;
     _monthSeen();
     _reach();
-  }
-
-  @override
-  void dispose() {
-    for (final draft in _drafts.values) {
-      draft.dispose();
-    }
-    super.dispose();
   }
 
   DateTime? get _month => switch (widget.months) {
@@ -252,7 +241,8 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
           onAll: isWide ? null : () => _goToYear(month.year),
           notes: TunnelMonthNotesSection(
             month: month,
-            draft: _drafts[month] ??= TextEditingController(),
+            draft: ref.read(tunnelMonthDraftsProvider)[month] ??=
+                TextEditingController(),
             goTo: widget.goTo,
           ),
         ),

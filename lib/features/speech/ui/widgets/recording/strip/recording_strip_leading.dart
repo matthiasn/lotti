@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/design_system/components/badges/design_system_badge.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
@@ -90,9 +91,13 @@ class RecordingStripLeading extends ConsumerWidget {
         : ref.watch(recordingSubjectProvider(subjectId));
     // A subject still loading keeps its place; one that is gone, or that
     // never was, is a voice note. One with no words to name it by is still
-    // somewhere to go back to.
+    // somewhere to go back to, and so is a month, which is no entry.
     final title = recordingSubjectTitle(subject?.value);
-    final gone = subject != null && subject.hasValue && subject.value == null;
+    final gone =
+        subject != null &&
+        subject.hasValue &&
+        subject.value == null &&
+        !isTunnelMonthNotesId(subjectId!);
     final nav = ref.watch(navServiceProvider);
     return ListenableBuilder(
       listenable: nav.activeRouteChanges,
