@@ -40,6 +40,16 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.152" date="2026-12-26">
+      <description>
+        <p>Added: go through a day on the map. The Day page has a fourth tab, "Map": every recording, tracked session, photo and note of the day in the order it happened, with a map that glides to where the ones on your screen were made and lights them up. Filter it to recordings, time, photos or notes. An entry without a saved position keeps its place in the list and says so. The map can be hidden with one tap, and stays hidden until you bring it back. It comes from OpenStreetMap and loads only once you open the tab, so their server can tell roughly which area you look at, but nothing about your entries. A hidden map loads nothing.</p>
+        <p>Added: street names on the maps. The maps of an event, a day, an entry and the time tunnel name the streets along their lines: the main roads across a town, and the side streets closer up. An entry's map opens a little closer, where they show.</p>
+        <p>Added: the time tunnel shows where a day was. "All of that day" on a memory now opens with a map of the places saved with that day's entries.</p>
+        <p>Added: keep both texts of a sync conflict, or write your own. When two devices changed the text of an entry, you no longer have to give one of them up. "Use both texts" puts one after the other, with the lists, bold words and links of both. "Edit text" opens the text right there on the page, and a tap adds the other version at the end. If you go back to the list first, what you wrote is still there until you close the app.</p>
+        <p>Changed: one map everywhere. An event's "Places", the map of a day and an entry's location now look like the map of an event in the time tunnel: a dot on every place of the event or the day, joined by a line in the order it happened. The pins are gone. On the Day page's map, the places of what you have scrolled to glow white. The maps are drawn by the app itself, in light and dark, so they no longer show buildings, and you can zoom in a little less far. They still come from OpenStreetMap: their server can tell roughly which area you look at, but nothing about your entries.</p>
+        <p>Changed: the time tunnel's map shows everywhere an event was. It used to mark only the place of the first recording. Stop on an event now and each place where something was recorded while it ran is on the map, joined by a line in the order it happened, with the map just wide enough for all of them.</p>
+      </description>
+    </release>
     <release version="1.1.151" date="2026-12-25">
       <description>
         <p>Added: the Day page shows your events, and which of them are completed. The Agenda lists the day's events with their time and status. Today it also lists those of the last two days that you have not completed yet, unless they were called off. A tap opens the event.</p>
