@@ -235,7 +235,7 @@ class TunnelMoment {
     this.span,
     this.color,
     this.photoPath,
-    this.place,
+    this.places = const [],
     this.glow = tunnelUnratedGlow,
     this.edge = 0,
     this.mark = TunnelMark.none,
@@ -282,8 +282,8 @@ class TunnelMoment {
   /// The event's cover photo on this device. Null without one.
   final String? photoPath;
 
-  /// Where it was, for the map. Null when that is not known.
-  final Geolocation? place;
+  /// Where it was, for the map, the first place first. Empty when that is not known.
+  final List<Geolocation> places;
 
   /// The room it gives its week before the owner's mark, 0.2 to 1.4: how new
   /// it was, and how strongly the owner felt it.

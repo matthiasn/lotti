@@ -128,7 +128,7 @@ class TunnelEventSource {
     this.intensity,
     this.color,
     this.photoPath,
-    this.place,
+    this.places = const [],
     this.report,
     this.isSummaryByAgent = false,
     this.hasAround = false,
@@ -173,8 +173,8 @@ class TunnelEventSource {
   /// The event's cover photo on this device.
   final String? photoPath;
 
-  /// Where it was, when something was recorded there; see `eventPlace`.
-  final Geolocation? place;
+  /// Where it was, as far as something was recorded there; see `eventPlaces`.
+  final List<Geolocation> places;
 }
 
 /// A check-in with a goal, a person or the day.

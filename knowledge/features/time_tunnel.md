@@ -867,7 +867,7 @@ card. It holds everything that is read or pressed while travel goes by memory:
 
 ### The mini map
 
-`TunnelMiniMap` is there once a stop of the flight has a place (`TunnelMoment.place`), at
+`TunnelMiniMap` is there once a stop of the flight has a place (`TunnelMoment.places`), at
 rest and on the way. `tunnelMapPlace` takes its room out of what the resting view gets:
 
 - On a wide screen up to 320 × 272 px at the top right, beside the cards and the photo that
@@ -892,13 +892,20 @@ How it works:
   over in the middle: hence the key of the resting view in `TunnelFlightView`.
 - **At rest it shows 1 to 8 km**, less the closer the nearest other place is. That one is
   just out of view, so a flight across a town goes out and in too.
-- **A place is never guessed.** An event was where the first thing was recorded while it ran
-  (`eventPlace`, the rule of the [event's own map](events.md#where-it-was)). A check-in was
+- **At rest on an event it shows everywhere that was** (`TunnelStop.trail`), with a line
+  from each place to the next in the order they were recorded. The map goes as far out as
+  they need (`TunnelStop.span`, for the shape of the map: `TunnelRoute.through` takes its
+  aspect), and no less than 1 km. What was recorded within some 100 m is one place. The
+  traveller rests on the first one, so the map is centred beside them
+  (`TunnelStop.centre`). The trail fades in and out with the memory
+  (`TunnelRoute.lightOf`), and in fast travel there is none.
+- **A place is never guessed.** An event was where things were recorded while it ran
+  (`eventPlaces`, the rule of the [event's own map](events.md#where-it-was)). A check-in was
   where it was recorded, if that was on the day it stands on (`tunnelPlaceOf`). A closed
   report, a finished project and a day only the planner summed up have none. The map passes
   such a memory between the stops around it, and at rest there is no dot.
 - **The dot is where the traveller is**, on a curve from the stop they were at last
-  (`TunnelMapTraveller`) to the one ahead. The part behind them is bright. The line is
+  (`TunnelMapTraveller`) to the one ahead. The part behind them is bright. This line is
   there on the way only.
 - **What the flight does not stop at is not on it**, so a quiet memory gives no place away.
 - **The app draws the map itself**, from OpenStreetMap's vector tiles

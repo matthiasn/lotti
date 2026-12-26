@@ -312,13 +312,67 @@ class TunnelMapPainter extends CustomPainter {
     canvas.drawRect(Offset.zero & size, Paint()..color = tunnelMapLand);
     _paintWorld(canvas, size, view, scale);
     _paintTiles(canvas, size, view, scale);
-    final at = _paintWay(
-      canvas,
-      (at) => size.center(Offset.zero) + (at - view.centre) * scale,
-    );
-    if (size.shortestSide > tunnelMapStamp.shortestSide) {
-      _paintNames(canvas, size, view, scale, at);
+    Offset toScreen(Offset at) =>
+        size.center(Offset.zero) + (at - view.centre) * scale;
+    final isStamp = size.shortestSide <= tunnelMapStamp.shortestSide;
+    final marks = [
+      // On a stamp they would hide the way between them.
+      ..._paintTrails(canvas, toScreen, isStamp ? _dot / 2 : _dot),
+      _paintWay(canvas, toScreen),
+    ];
+    if (!isStamp) _paintNames(canvas, size, view, scale, marks);
+  }
+
+  /// Everywhere the memory was that the traveller is at, with a line from each place
+  /// to the next. On the way that of the memory behind them fades as the one ahead
+  /// comes up. Returns where the places are.
+  List<Offset> _paintTrails(
+    Canvas canvas,
+    Offset Function(Offset at) toScreen,
+    double dot,
+  ) {
+    final color = dsTokensDark.colors.interactive.enabled;
+    final here = route.indexAt(traveller.step);
+    final marks = <Offset>[];
+    for (final i in {here.floor(), here.ceil()}) {
+      final stop = route.stops[i];
+      final light = TunnelRoute.lightOf(stop, traveller.step, traveller.pace);
+      if (stop.trail.length < 2 || light == 0) continue;
+      // As one, so that a way gone twice is no brighter.
+      final line = Path();
+      for (final (before, at) in stop.trail.skip(1).indexed) {
+        final from = stop.trail[before];
+        final start = toScreen(from);
+        final top = toScreen(TunnelRoute.topOf(from, at));
+        final end = toScreen(at);
+        line
+          ..moveTo(start.dx, start.dy)
+          ..quadraticBezierTo(top.dx, top.dy, end.dx, end.dy);
+      }
+      canvas.drawPath(
+        line,
+        Paint()
+          ..color = color.withValues(alpha: 0.7 * light)
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = _line,
+      );
+      for (final at in stop.trail.toSet().map(toScreen)) {
+        canvas
+          ..drawCircle(
+            at,
+            dot + _line / 2,
+            Paint()..color = tunnelMapLand.withValues(alpha: light),
+          )
+          ..drawCircle(
+            at,
+            dot,
+            Paint()..color = color.withValues(alpha: light),
+          );
+        marks.add(at);
+      }
     }
+    return marks;
   }
 
   void _paintWorld(Canvas canvas, Size size, TunnelMapView view, double scale) {
@@ -510,7 +564,7 @@ class TunnelMapPainter extends CustomPainter {
     Size size,
     TunnelMapView view,
     double scale,
-    Offset dot,
+    List<Offset> marks,
   ) {
     const tokens = dsTokensDark;
     final spacing = tokens.spacing;
@@ -539,7 +593,8 @@ class TunnelMapPainter extends CustomPainter {
     ]..sort((a, b) => a.rank.compareTo(b.rank));
     final room = (Offset.zero & size).deflate(spacing.step3);
     final taken = [
-      Rect.fromCircle(center: dot, radius: spacing.step5),
+      for (final mark in marks)
+        Rect.fromCircle(center: mark, radius: spacing.step5),
       // The attribution.
       Rect.fromLTRB(
         size.width - spacing.step11 - spacing.step5,
@@ -548,8 +603,9 @@ class TunnelMapPainter extends CustomPainter {
         size.height,
       ),
     ];
+    final most = taken.length + 6;
     for (final (:at, :name, :rank) in names) {
-      if (taken.length >= 8) return;
+      if (taken.length >= most) return;
       if (!room.contains(at)) continue;
       final isTown = rank < 4;
       final color = isTown

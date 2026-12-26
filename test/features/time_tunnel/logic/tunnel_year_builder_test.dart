@@ -1337,6 +1337,7 @@ void main() {
           longitude: 30,
           geohashString: '',
         );
+        final elsewhere = place.copyWith(latitude: 21);
         final said = _said('said', DateTime(2026, 12, 19));
         final year = buildTunnelYear(
           TunnelSources(
@@ -1346,7 +1347,7 @@ void main() {
                 id: 'event',
                 at: DateTime(2026, 12, 20),
                 title: 'Snow',
-                place: place,
+                places: [place, elsewhere],
               ),
             ],
             checkIns: [
@@ -1365,9 +1366,9 @@ void main() {
             ),
           ),
         );
-        expect(_moment(year, 'event').place, place);
+        expect(_moment(year, 'event').places, [place, elsewhere]);
         expect(_moment(year, 'said').title, 'We stayed.');
-        expect(_moment(year, 'said').place, place);
+        expect(_moment(year, 'said').places, [place]);
       },
     );
 

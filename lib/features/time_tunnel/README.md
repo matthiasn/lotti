@@ -63,7 +63,8 @@ its own once **Time tunnel** is on under Settings → Sections.
   the year strip, the ride, the readout and the day panel described below.
 - **Shows where it was, on a map** beside the flight, once a memory has a known place.
   A white dot is the traveller. On the way it moves along a line from the one place to the
-  next, while the map goes out until both show and in again; a long flick stays far out. On
+  next, while the map goes out until both show and in again; a long flick stays far out. At
+  rest on an event, everywhere it was is on the map, joined in the order it happened. On
   a phone the map lies across the screen above the controls, on a very small one it is a
   stamp beside *View options*. It is drawn from OpenStreetMap's vector tiles, whose server
   so learns roughly which areas are flown over. Without a connection there are the areas

@@ -661,6 +661,7 @@ void main() {
       for (final (id, at, latitude) in [
         ('at-home', after, 1.0),
         ('there', DateTime(2026, 5, 13, 12), 2.0),
+        ('there-first', DateTime(2026, 5, 13, 10), 3.0),
       ]) {
         await save(
           testImageEntry.copyWith(
@@ -673,8 +674,11 @@ void main() {
       }
 
       final sources = await repository.load(_today);
-      expect(event(sources, 'liftoff').place?.latitude, 2);
-      expect(event(sources, 'unknown').place, isNull);
+      expect(
+        [for (final it in event(sources, 'liftoff').places) it.latitude],
+        [3, 2],
+      );
+      expect(event(sources, 'unknown').places, isEmpty);
     });
 
     group('project', () {

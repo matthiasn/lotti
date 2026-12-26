@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_track.dart';
@@ -10,10 +11,18 @@ import 'package:lotti/map/world_outline.dart';
 /// and `span`, the share of the world its shorter side covers.
 typedef TunnelMapView = ({Offset centre, double span});
 
-/// A memory on the track whose place is known. `at` can lie outside the world,
-/// so that the way there from the stop before is the short one, also across the
-/// date line. `span` is how much of the world shows at rest.
-typedef TunnelStop = ({double step, Offset at, double span});
+/// A memory on the track whose place is known. `trail` is everywhere it was, in
+/// order, and `at` the first of these, where the traveller comes to rest. They can
+/// lie outside the world, so that the way there from the one before is the short one,
+/// also across the date line. At rest the map shows `span` of the world around
+/// `centre`, with the whole trail in it.
+typedef TunnelStop = ({
+  double step,
+  Offset at,
+  List<Offset> trail,
+  Offset centre,
+  double span,
+});
 
 /// The memories of a flight on a map: where each was, and what the map shows at
 /// any point of the track.
@@ -24,33 +33,31 @@ class TunnelRoute {
   const new _(this.stops);
 
   /// Null when no place is known. A memory without one is not a stop: the map
-  /// passes it on the way between the stops around it.
+  /// passes it on the way between the stops around it. [aspect] is the width of the
+  /// map by its height, for a trail to fill it.
   static TunnelRoute? through(
     List<TunnelPlacedMoment> moments,
-    TunnelTrack? track,
-  ) {
+    TunnelTrack? track, {
+    double aspect = 1,
+  }) {
     // What was recorded within some 100 m is one place: a phone is no more
     // exact than that indoors.
     final spotByCell = <(int, int), Offset>{};
-    final found = <({double step, Offset at, double kilometre})>[];
+    final found = <({double step, Offset at, List<Offset> trail})>[];
     for (final TunnelPlacedMoment(:moment) in moments) {
       final step = track?[moment.id]?.step;
-      final place = moment.place;
-      if (step == null || place == null) continue;
-      final latitude = place.latitude;
-      final spot = spotByCell.putIfAbsent(
-        ((latitude * 1000).round(), (place.longitude * 1000).round()),
-        () => worldPoint(latitude, place.longitude),
-      );
-      final turns = found.isEmpty
-          ? 0.0
-          : (found.last.at.dx - spot.dx).roundToDouble();
-      found.add((
-        step: step,
-        at: spot.translate(turns, 0),
-        // A map of this kind is stretched toward the poles.
-        kilometre: 1 / kilometresAround(spot),
-      ));
+      if (step == null || moment.places.isEmpty) continue;
+      final trail = <Offset>[];
+      for (final Geolocation(:latitude, :longitude) in moment.places) {
+        final spot = spotByCell.putIfAbsent(
+          ((latitude * 1000).round(), (longitude * 1000).round()),
+          () => worldPoint(latitude, longitude),
+        );
+        final before = trail.lastOrNull ?? found.lastOrNull?.at ?? spot;
+        final at = spot.translate((before.dx - spot.dx).roundToDouble(), 0);
+        if (trail.lastOrNull != at) trail.add(at);
+      }
+      found.add((step: step, at: trail.first, trail: trail));
     }
     if (found.isEmpty) return null;
 
@@ -63,7 +70,7 @@ class TunnelRoute {
     ]) {
       var last = inOrder.first.$2.at;
       Offset? other;
-      for (final (i, (step: _, :at, kilometre: _)) in inOrder) {
+      for (final (i, (step: _, :at, trail: _)) in inOrder) {
         if (at != last) other = last;
         last = at;
         if (other != null) {
@@ -73,19 +80,41 @@ class TunnelRoute {
     }
 
     return TunnelRoute._([
-      for (final (i, (:step, :at, :kilometre)) in found.indexed)
-        (
-          step: step,
-          at: at,
-          span: math.min(
-            _widest,
-            (_besides * apart[i]).clamp(
-              _closest * kilometre,
-              _furthest * kilometre,
-            ),
-          ),
-        ),
+      for (final (i, (:step, :at, :trail)) in found.indexed)
+        _stopOf(step, at, trail, apart[i], aspect),
     ]);
+  }
+
+  static TunnelStop _stopOf(
+    double step,
+    Offset at,
+    List<Offset> trail,
+    double apart,
+    double aspect,
+  ) {
+    final bounds = trail.fold(
+      at & Size.zero,
+      (it, place) => it.expandToInclude(place & Size.zero),
+    );
+    // A map of this kind is stretched toward the poles.
+    final kilometre = 1 / kilometresAround(at);
+    return (
+      step: step,
+      at: at,
+      trail: trail,
+      centre: bounds.center,
+      span: math.min(
+        _widest,
+        [
+          _closest * kilometre,
+          // A trail is the scale of its own.
+          if (trail.length == 1)
+            math.min(_besides * apart, _furthest * kilometre),
+          _around * bounds.width * math.min(1, 1 / aspect),
+          _around * bounds.height * math.min(1, aspect),
+        ].reduce(math.max),
+      ),
+    );
   }
 
   static const double _equator = 40075;
@@ -96,6 +125,9 @@ class TunnelRoute {
   static const double _closest = 1;
   static const double _furthest = 8;
   static const double _besides = 1.2;
+
+  /// How much more shows than the trail of a memory needs, however long it is.
+  static const double _around = 1.5;
 
   /// How many kilometres the world is around at the height of [centre] on the map.
   static double kilometresAround(Offset centre) {
@@ -181,9 +213,13 @@ class TunnelRoute {
     final t = index - index.floor();
     final far = (to.at - from.at).distance;
     final rest = from.span * math.pow(to.span / from.span, t);
+    // The middle of a trail is not where the traveller rests on it. As a share of
+    // what shows, or the map would move on before it has gone out for it.
+    Offset asideAt(TunnelStop stop) => (stop.centre - stop.at) / stop.span;
+    final aside = Offset.lerp(asideAt(from), asideAt(to), t)!;
     if (far == 0) {
       return (
-        view: (centre: from.at, span: rest),
+        view: (centre: from.at + aside * rest, span: rest),
         at: from.at,
         share: t,
         long: 0,
@@ -214,11 +250,13 @@ class TunnelRoute {
     final at = onWay(from.at, to.at, share);
     return (
       view: (
-        centre: Offset.lerp(
-          at,
-          (from.at + to.at) / 2,
-          (1 - math.pow(rest / span, 3)).clamp(0.0, 1.0) * span / widest,
-        )!,
+        centre:
+            Offset.lerp(
+              at,
+              (from.at + to.at) / 2,
+              (1 - math.pow(rest / span, 3)).clamp(0.0, 1.0) * span / widest,
+            )! +
+            aside * math.min(rest, span),
         span: math.min(_widest, span),
       ),
       at: at,
@@ -258,7 +296,7 @@ class TunnelRoute {
       i++
     ) {
       final weight = tunnelSmoothStep(1 - (i - here).abs() / reach);
-      final (step: _, :at, :span) = stops[i];
+      final TunnelStop(:at, :span) = stops[i];
       final off = at - from;
       weights += weight;
       centre += off * weight;
@@ -296,14 +334,18 @@ class TunnelRoute {
     ];
   }
 
+  /// How much the traveller is at [stop], 0 to 1. Not at all in fast travel.
+  static double lightOf(TunnelStop stop, double step, double pace) =>
+      (1 - tunnelSmoothStep((pace - 2) / 3)) *
+      tunnelSmoothStep(1 - (stop.step - step).abs());
+
   /// The places the traveller is at, and how much so, 0 to 1. None while the
   /// memory in focus has no place, and none in fast travel.
   Map<Offset, double> litAt(double step, double pace) {
     final here = indexAt(step);
-    final slow = 1 - tunnelSmoothStep((pace - 2) / 3);
     final lit = <Offset, double>{};
     for (final i in {here.floor(), here.ceil()}) {
-      final light = slow * tunnelSmoothStep(1 - (stops[i].step - step).abs());
+      final light = lightOf(stops[i], step, pace);
       if (light <= 0) continue;
       lit.update(
         stops[i].at,

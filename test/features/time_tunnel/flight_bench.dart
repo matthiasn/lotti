@@ -119,6 +119,7 @@ class FlightBench {
     this.isFlight = true,
     this.photoOf,
     this.placeOf,
+    this.placesOf,
     this.loadTile,
     this.insets = EdgeInsets.zero,
     this.locale,
@@ -155,7 +156,9 @@ class FlightBench {
             intensity: event.intensity,
             color: event.color,
             photoPath: photoOf?.call(event.id) ?? event.photoPath,
-            place: placeOf?.call(event.id) ?? event.place,
+            places:
+                placesOf?.call(event.id) ??
+                (placeOf == null ? event.places : [?placeOf?.call(event.id)]),
           ),
       ],
       checkIns: it.checkIns,
@@ -260,6 +263,9 @@ class FlightBench {
   final bool isFlight;
   final String? Function(String id)? photoOf;
   final Geolocation? Function(String id)? placeOf;
+
+  /// The same for events that were at more than one place.
+  final List<Geolocation> Function(String id)? placesOf;
 
   /// The map server. There is no connection without it.
   final Future<Uint8List> Function(String url)? loadTile;
