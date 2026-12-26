@@ -243,7 +243,18 @@ class _GroundPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     ground.paint(canvas, size, view);
-    final taken = ground.paintTrail(canvas, trail);
+    // The world goes on past its edge, and the trail with it.
+    final world = size.shortestSide / view.span;
+    final room = trail
+        .map(ground.roomOf)
+        .reduce((a, b) => a.expandToInclude(b));
+    final last = ((size.width - room.left) / world).floor();
+    final taken = [
+      for (var turn = (-room.right / world).ceil(); turn <= last; turn++)
+        ...ground.paintTrail(canvas, [
+          for (final at in trail) at.translate(turn * world, 0),
+        ]),
+    ];
     ground.paintNames(canvas, size, view, taken: taken);
   }
 

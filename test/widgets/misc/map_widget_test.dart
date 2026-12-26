@@ -338,6 +338,27 @@ void main() {
       expect(_camera(tester).zoom, closeTo(closeZoom, 1e-6));
     });
 
+    testWidgets('its places stay in view across the date line, and on every '
+        'turn of the world that shows', (tester) async {
+      await _pumpMap(tester, [(52, 179.999)]);
+      _controller(tester).move(const LatLng(52, -179.999), 13);
+      await tester.pump();
+      // 0.002 degrees to the west, at 8192 * 256 px around the world.
+      expect(
+        dotOffsets(tester).map((it) => it.dx - _camera(tester).size.width / 2),
+        [closeTo(-0.002 / 360 * 8192 * 256, 0.1)],
+      );
+
+      // 256 px a turn.
+      _controller(tester).move(const LatLng(0, 0), 0);
+      await tester.pump();
+      final middle = _camera(tester).size.width / 2;
+      expect(middle, 400);
+      expect(dotOffsets(tester).map((it) => it.dx - middle), [
+        for (final at in [-384, -128, 128, 384]) closeTo(at, 0.01),
+      ]);
+    });
+
     testWidgets('comes and goes with its places', (tester) async {
       await _pumpMap(tester, []);
       expect(find.byType(FlutterMap), findsNothing);

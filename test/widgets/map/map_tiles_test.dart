@@ -183,9 +183,15 @@ void main() {
       expect([...one, ...other].where((it) => tiles[it] == null), isEmpty);
 
       tiles.leave('one');
-      await tiles.want([...other, tile(50)], by: 'other');
       expect(other.where((it) => tiles[it] == null), isEmpty);
-      expect(one.where((it) => tiles[it] != null), hasLength(3));
+      expect(one.where((it) => tiles[it] != null), hasLength(4));
+    });
+
+    test('a map can leave after the tiles are let go of', () async {
+      final view = [for (var x = 0; x < 30; x++) tile(x)];
+      await tiles.want(view, by: 'one');
+      tiles.dispose();
+      expect(() => tiles.leave('one'), returnsNormally);
     });
 
     test('a tile that comes after the tunnel is left is dropped', () async {

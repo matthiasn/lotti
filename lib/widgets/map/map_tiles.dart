@@ -99,8 +99,11 @@ class MapTiles extends ChangeNotifier {
     ]);
   }
 
-  /// The map [by] is gone.
-  void leave(Object by) => _wanted.remove(by);
+  /// The map [by] is gone, and what only it showed makes room.
+  void leave(Object by) {
+    _wanted.remove(by);
+    if (!_isDisposed) _forget();
+  }
 
   static bool _isRecent(DateTime? failed, DateTime now) =>
       failed != null && now.difference(failed) < patience;

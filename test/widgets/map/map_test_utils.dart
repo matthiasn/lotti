@@ -22,22 +22,26 @@ Override mapTilesOverride([Future<Uint8List> Function(String url)? load]) =>
       return tiles;
     });
 
-/// Where the page's map has its dots, each once, in the order they are painted.
-List<LatLng> mapDots(WidgetTester tester) {
-  final camera = tester
-      .widget<FlutterMap>(find.byType(FlutterMap))
-      .mapController!
-      .camera;
+MapCamera _camera(WidgetTester tester) =>
+    tester.widget<FlutterMap>(find.byType(FlutterMap)).mapController!.camera;
+
+/// Where the page's map has its dots, in the order they are painted.
+List<LatLng> mapDots(WidgetTester tester) =>
+    dotOffsets(tester).map(_camera(tester).screenOffsetToLatLng).toList();
+
+/// The same on the map, in pixels.
+List<Offset> dotOffsets(WidgetTester tester) {
+  final camera = _camera(tester);
   final teal = MapColors.of(
     Theme.brightnessOf(tester.element(find.byType(FlutterMap))),
   ).tokens.colors.interactive.enabled;
-  final dots = <LatLng>[];
+  final dots = <Offset>[];
   expect(
     find.byWidgetPredicate((it) => it is CustomPaint && it.size == camera.size),
     paints..everything((method, arguments) {
       if (method == #drawCircle &&
           (arguments[2] as Paint).color.toARGB32() == teal.toARGB32()) {
-        dots.add(camera.screenOffsetToLatLng(arguments[0] as Offset));
+        dots.add(arguments[0] as Offset);
       }
       return true;
     }),
