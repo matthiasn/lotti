@@ -18,7 +18,7 @@ import 'package:lotti/database/database.dart';
 import 'package:lotti/database/journal_db/config_flags.dart';
 import 'package:lotti/database/journal_update_result.dart';
 import 'package:lotti/database/settings_db.dart';
-import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
+import 'package:lotti/features/sync/state/conflict_resolution_service.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_merge.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/services/metadata_service.dart';

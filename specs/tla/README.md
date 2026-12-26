@@ -1888,7 +1888,10 @@ configurations that modelled it, were removed with it
 is [ADR 0083](../../docs/adr/0083-model-checked-journal-replication.md), the
 conflict table's key is
 [ADR 0092](../../docs/adr/0092-one-conflict-row-per-version.md), and the purge's
-tombstone is [ADR 0095](../../docs/adr/0095-a-purge-keeps-the-deletion.md).
+tombstone is [ADR 0095](../../docs/adr/0095-a-purge-keeps-the-deletion.md). A
+resolution settles any set of the open versions in one write, which is what
+the conflict page showed when it was read
+([ADR 0225](../../docs/adr/0225-one-save-settles-every-version-of-a-conflict.md)).
 
 | Property | Kind | Says |
 |----------|------|------|
@@ -1897,15 +1900,18 @@ tombstone is [ADR 0095](../../docs/adr/0095-a-purge-keeps-the-deletion.md).
 | `NothingDropped` | invariant | every version a device received or wrote is kept by its row or by one of its open conflicts — nothing is dropped without the user choosing so, a local save refused as concurrent included |
 | `ConflictNotStale` | invariant | no open conflict holds a version its row, or a version the device has seen, replaced: a stale copy neither re-opens a resolved conflict nor regresses an open one |
 | `ConflictResolvable` | invariant | an open conflict can be opened and resolved, a deletion made here included |
+| `OnlyShownSettled` | invariant | a resolution settles no open version the user was not shown |
 
 | Configuration | Devices | Writes | Adds | Checks | Distinct states |
 |---------------|---------|--------|------|--------|-----------------|
-| `JournalReplication` | 3 | 3 | stale reads, restores, resolutions | all five | 5,883,088 |
+| `JournalReplication` | 3 | 3 | stale reads, restores, resolutions | all six | 5,883,088 |
 | `JournalReplicationLossy` | 2 | 3 | any delivery lost and recovered by backfill | the same | 806,903 |
 | `JournalReplicationLabels` | 2 | 4 | `updateLabels` and `suppressLabelOnTask` | the same | 686,145 |
 | `JournalReplicationLegacy` | 2 | 3 | an entry created before clocks, a late copy of it in flight | the same | 134,132 |
+| `JournalReplicationVersions` | 3 | 4 | two conflicts open on one device, resolved together or one of them; without stale reads, restores and purges | the same | 646,473 |
+| `JournalReplicationUnshown` | 2 | 5 | a refused save that the clock of a resolution would cover; without restores and purges | the same | 2,028,251 |
 
-Every configuration also lets any device purge its deleted row at any point
+The first four also let any device purge its deleted row at any point
 (`Purges`), which is most of the state space: the main configuration takes
 about two and a half minutes.
 
@@ -1931,6 +1937,7 @@ The design switches are the fixes, and each has a counterexample when set to
 | `LabelsRebuild` | `setLabels` forced a refused write with `overrideComparison`; `suppressLabelOnTask` wrote under the stored row's own clock, and then forced it | `NothingDropped`, four steps: A receives B's edit while its label editor holds the version before; the label write is refused as concurrent, then forced over B's edit. `Converged`, three steps: A suppresses a label, B refuses the write as equal to what it holds, and the devices differ for good |
 | `RefuseNullClock` | a version without a clock was newer than any row | `NoLostSuccessor`, three steps: A deletes an entry created before clocks, and a late copy of that clockless version replaces the deletion |
 | `PurgeKeepsTombstone` | `purgeDeleted` removed a deleted row outright, so every reader found no row ([ADR 0095](../../docs/adr/0095-a-purge-keeps-the-deletion.md)) | In `JournalReplicationLossy`: `Converged`, four steps: A deletes and purges, B's delivery is lost, backfill answers `deleted`, and B keeps the entry for good. `NoLostSuccessor`, five steps: A edits, B receives the edit and deletes it, B purges, and a second copy of A's edit brings the entry back on B. `NothingDropped`, four steps: A deletes and purges, B edits concurrently, and B's edit replaces the deletion on A without a conflict. `ConflictResolvable`, four steps: A edits, B deletes concurrently and receives A's edit as a conflict, then purges, and the page finds no entry. `ConflictNotStale`, five steps: the same, and a second copy of A's edit lands as B's row while the conflict holding it stays open |
+| `RefuseUnshown` | a resolution was written whatever other versions were open, under the joined clock of those it was made from and this device's next counter ([ADR 0225](../../docs/adr/0225-one-save-settles-every-version-of-a-conflict.md)) | In `JournalReplicationUnshown`: `OnlyShownSettled`, eight states: A deletes the entry and restores it, B deletes it too; the two deletions merge on B; B saves an edit of the entry as it was read before both, which is refused and parked, and receives A's restore as a second conflict. Resolving that one settles B's own save, which was never sent, unseen |
 
 What the model leaves out, deliberately or as a residual:
 
@@ -3756,21 +3763,25 @@ membership, which also lives on the task (`checklistIds`), is
 Each version carries ghost state: per field, the writes its value knowingly
 derives from (the write that set it, and every write of that field it was
 built over), and the status writes its history records. A resolution records
-both sides as seen: the user chose. It keeps one side as the base and picks
-each field the conflict screen shows (`ShownFields`) from either side; a field
-the screen does not show follows the base, and where the sides differ there,
-the `silent` ghost records it.
+every version shown as seen: the user chose. It is over the stored row and
+every open version, keeps one of them as the base and picks each field the
+conflict screen shows (`ShownFields`) from any of them; a field the screen does
+not show follows the base, and where the versions differ there, the `silent`
+ghost records it.
 
 | Configuration | Devices | Agents on | Writes | Resolutions | Distinct states |
 |---------------|--------:|-----------|-------:|------------:|----------------:|
-| `TaskFieldWrites` | 2 | one device | 3 | 1 | 1,157,524 |
-| `TaskFieldWritesAgents` | 2 | both devices | 3 | 1 | 7,744,632 |
-| `TaskFieldWritesResolve` | 2 | one device | 3 | 2 | 5,932,172 |
-| `TaskFieldWritesStale` | 2 | one device, with a metadata writer and a conflict screen read on opening | 3 | 1 | 15,183,786 |
+| `TaskFieldWrites` | 2 | one device | 3 | 1 | 1,203,784 |
+| `TaskFieldWritesAgents` | 2 | both devices | 3 | 1 | 8,043,432 |
+| `TaskFieldWritesResolve` | 2 | one device | 3 | 2 | 6,461,648 |
+| `TaskFieldWritesStale` | 2 | one device, with a metadata writer and a conflict screen read on opening | 3 | 1 | 15,675,258 |
+| `TaskFieldWritesVersions` | 3 | none; one field with three values | 3 | 1 | 10,537,424 |
 
 Before resolutions picked per field (ADR 0107), four writes and two
 resolutions gave 63,121,759 distinct states and passed in ten minutes on
-eight cores; that bound is checked by hand, not in CI.
+eight cores; that bound is checked by hand, not in CI. Nor is
+`TaskFieldWritesVersions` with two fields of two values, which passes too, over
+44,775,272 distinct states in six minutes on 16 workers.
 
 The design switches are the fixes, and each has a counterexample when set to
 `FALSE` (`ShownFields` when set to `{}`). The step counts are what TLC
@@ -3795,15 +3806,15 @@ write's transaction, that the row is still the version read — the spec's
 atomic commit. An agent tool writes through `writeTaskField`, which compares
 its field on the stored row inside the same write and reports "nothing
 applied" when it moved. `TaskData.withStatus` sets a status and records it,
-for every writer, and a resolution joins both sides' histories
+for every writer, and a resolution joins the histories of all versions
 (`TaskDataOnStored.withHistoryOf`). The conflict screen shows a task's
 status (with a blocked or on-hold reason), priority, estimate and due date as
-fields of their own (`entry_field_diff.dart`), and "Combine" takes each from
-the side the user picks (`buildMergedEntity`). A metadata writer states its
+fields of their own (`entry_field_diff.dart`), and a save takes each from the
+version the user picks (`buildMergedEntity`). A metadata writer states its
 change of the stored entry (`PersistenceLogic.updateEntity`), and a
 resolution is written under a precondition that the stored row, read with its
-soft deletion, is still the local side the screen showed; refused, the screen
-reads that side again and shows the difference as it now is.
+soft deletion, is still the one the screen showed; refused, the screen reads
+the versions again and shows the differences as they now are.
 
 The conformance trace is
 `test/logic/repositories/task_field_writes_model_conformance.dart`:
@@ -3822,8 +3833,9 @@ instead of the stored one loses the other device's field (three steps); a
 resolution without the history join drops this device's status (three
 steps); and, with a task's status left out of the conflict diff, keeping a
 side settles a status the screen never showed (three steps). Every
-resolution — keep a side, or combine with per-field picks — first checks the
-real diff (`ConflictPair.diff`) shows every field the two sides differ in.
+resolution — keep a version, or combine with per-field picks — first checks the
+real differences (`ConflictDecision.values`) show every field any two versions
+differ in; a third device's version makes some of them resolutions of three.
 The metadata writers run through their real code (`task_meta_writers.dart`)
 with a screen status write armed to land inside each one's read and write;
 writing the row they read instead of the stored one puts the status back in

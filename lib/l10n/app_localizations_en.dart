@@ -4568,6 +4568,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String conflictDetailsSameAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other details are the same on all.',
+      one: '1 other detail is the same on all.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get conflictDeviceOther => 'Another device';
 
   @override
@@ -4668,21 +4679,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conflictLeadBothDeleted =>
-      'Deleted on both devices, so there is nothing to decide.';
+      'Deleted on every device that changed it, so there is nothing to decide.';
 
   @override
-  String conflictLeadDeletion(
-    String editor,
-    String edited,
-    String deleter,
-    String deleted,
-  ) {
-    return 'Edited: $editor, $edited. Deleted: $deleter, $deleted. Here is what you would keep.';
+  String conflictLeadDeletion(String edited, String deleted) {
+    return 'Edited: $edited. Deleted: $deleted. Here is what you would keep.';
   }
 
   @override
-  String get conflictLeadParts =>
-      'Edited on two devices. You start with the newest version and swap in parts of the other.';
+  String conflictLeadParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Edited on $count devices. You start with the newest version and swap in parts of the others.',
+      two: 'Edited on two devices. You start with the newest version and swap in parts of the other.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get conflictLeadResolved =>
@@ -4694,11 +4708,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conflictLeadSame =>
-      'Both versions say the same, so there is nothing to decide.';
+      'The versions say the same, so there is nothing to decide.';
 
   @override
   String get conflictLeadTypes =>
-      'The two versions are different kinds of entry. Choose the one to keep.';
+      'The versions are different kinds of entry. Choose the one to keep.';
 
   @override
   String conflictListConflictFrom(String time) {
@@ -4766,6 +4780,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conflictPageTitle => 'Sync conflict';
+
+  @override
+  String get conflictPartAllTexts => 'all texts';
 
   @override
   String get conflictPartBothTexts => 'both texts';
@@ -4860,6 +4877,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get conflictUseAllTexts => 'Use all texts';
+
+  @override
   String get conflictUseBothTexts => 'Use both texts';
 
   @override
@@ -4888,6 +4908,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conflictValueYes => 'Yes';
+
+  @override
+  String conflictVersionArrived(String devices) {
+    return 'Another version came in while you were deciding, from: $devices. Check the differences once more.';
+  }
 
   @override
   String get conflictVersionDeleted => 'Deleted';

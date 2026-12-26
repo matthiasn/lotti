@@ -2,6 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-09-27
+- Amended by: [ADR 0225](0225-one-save-settles-every-version-of-a-conflict.md),
+  which resolves every open version of an entry in one save
 
 ## Context
 

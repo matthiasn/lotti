@@ -4584,6 +4584,17 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String conflictDetailsSameAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count andre detaljer er ens på alle.',
+      one: '1 anden detalje er ens på alle.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get conflictDeviceOther => 'En anden enhed';
 
   @override
@@ -4684,21 +4695,24 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get conflictLeadBothDeleted =>
-      'Slettet på begge enheder, så der er intet at beslutte.';
+      'Slettet på alle enheder, der ændrede posten, så der er intet at beslutte.';
 
   @override
-  String conflictLeadDeletion(
-    String editor,
-    String edited,
-    String deleter,
-    String deleted,
-  ) {
-    return 'Redigeret: $editor, $edited. Slettet: $deleter, $deleted. Det her ville du beholde.';
+  String conflictLeadDeletion(String edited, String deleted) {
+    return 'Redigeret: $edited. Slettet: $deleted. Det her ville du beholde.';
   }
 
   @override
-  String get conflictLeadParts =>
-      'Redigeret på to enheder. Du starter med den nyeste version og bytter dele fra den anden ind.';
+  String conflictLeadParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Redigeret på $count enheder. Du starter med den nyeste version og bytter dele fra de andre ind.',
+      two: 'Redigeret på to enheder. Du starter med den nyeste version og bytter dele fra den anden ind.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get conflictLeadResolved =>
@@ -4710,11 +4724,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get conflictLeadSame =>
-      'Begge versioner siger det samme, så der er intet at beslutte.';
+      'Versionerne siger det samme, så der er intet at beslutte.';
 
   @override
   String get conflictLeadTypes =>
-      'De to versioner er forskellige slags poster. Vælg den, du vil beholde.';
+      'Versionerne er forskellige slags poster. Vælg den, du vil beholde.';
 
   @override
   String conflictListConflictFrom(String time) {
@@ -4783,6 +4797,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get conflictPageTitle => 'Synkroniseringskonflikt';
+
+  @override
+  String get conflictPartAllTexts => 'alle tekster';
 
   @override
   String get conflictPartBothTexts => 'begge tekster';
@@ -4877,6 +4894,9 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get conflictUseAllTexts => 'Brug alle tekster';
+
+  @override
   String get conflictUseBothTexts => 'Brug begge tekster';
 
   @override
@@ -4905,6 +4925,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get conflictValueYes => 'Ja';
+
+  @override
+  String conflictVersionArrived(String devices) {
+    return 'Mens du besluttede dig, kom der endnu en version, fra: $devices. Tjek forskellene en gang til.';
+  }
 
   @override
   String get conflictVersionDeleted => 'Slettet';

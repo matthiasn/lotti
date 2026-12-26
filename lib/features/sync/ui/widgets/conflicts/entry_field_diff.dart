@@ -6,7 +6,6 @@ import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
-import 'package:lotti/features/sync/ui/widgets/conflicts/title_diff.dart';
 import 'package:meta/meta.dart';
 
 /// Stable identity of a comparable field on a [JournalEntity]. The widget
@@ -81,7 +80,6 @@ class FieldDiff {
     required this.kind,
     this.localValue,
     this.remoteValue,
-    this.wordDiff,
     this.formattingDiffers = false,
   });
 
@@ -89,14 +87,10 @@ class FieldDiff {
   final FieldDiffKind kind;
 
   /// Canonical/display string for the local side (`null` when absent). For
-  /// free-text fields this is the raw text and [wordDiff] carries the
-  /// token-level highlighting; for enum/scalar fields the UI may localize it.
+  /// free-text fields this is the raw text; enum/scalar fields the UI may
+  /// localize.
   final String? localValue;
   final String? remoteValue;
-
-  /// Word-level diff, present only for text fields ([EntryField.title],
-  /// [EntryField.body]) when both sides are present and differ.
-  final TitleDiff? wordDiff;
 
   /// Whether the two texts of [EntryField.body] are also formatted
   /// differently: one bold, or a list, where the other is not.
@@ -117,8 +111,7 @@ class FieldDiff {
           other.kind == kind &&
           other.localValue == localValue &&
           other.remoteValue == remoteValue &&
-          other.formattingDiffers == formattingDiffers &&
-          _wordDiffEquals(other.wordDiff, wordDiff);
+          other.formattingDiffers == formattingDiffers;
 
   @override
   int get hashCode =>
@@ -171,14 +164,7 @@ class EntryDiff {
 ///   single [EntryField.other] entry, so a change can never be hidden.
 /// * Soft-delete-vs-edit collisions are classified via [ConflictShape]
 ///   rather than as a confusing diff against a tombstone.
-///
-/// The word diff costs the product of both texts' lengths; the conflicts list,
-/// which only needs to know *that* a text differs, turns [wordDiffs] off.
-EntryDiff computeEntryDiff(
-  JournalEntity local,
-  JournalEntity remote, {
-  bool wordDiffs = true,
-}) {
+EntryDiff computeEntryDiff(JournalEntity local, JournalEntity remote) {
   // A purge's tombstone is a JournalEntry whatever the entry was (ADR 0095).
   // Against an edit it is still a deletion, and the user keeps the edit or
   // confirms the deletion; it has no fields to compare.
@@ -218,11 +204,15 @@ EntryDiff computeEntryDiff(
       continue;
     }
     fields.add(
-      _buildFieldDiff(
-        spec,
-        l,
-        r,
-        wordDiffs: wordDiffs,
+      FieldDiff(
+        field: spec.field,
+        kind: !_present(l)
+            ? FieldDiffKind.onlyRemote
+            : !_present(r)
+            ? FieldDiffKind.onlyLocal
+            : FieldDiffKind.changed,
+        localValue: l,
+        remoteValue: r,
         formattingDiffers: formattingDiffers,
       ),
     );
@@ -256,55 +246,22 @@ ConflictShape _shapeOf(
   return fields.isEmpty ? ConflictShape.identical : ConflictShape.edited;
 }
 
-FieldDiff _buildFieldDiff(
-  _FieldSpec spec,
-  String? l,
-  String? r, {
-  required bool wordDiffs,
-  required bool formattingDiffers,
-}) {
-  final kind = !_present(l)
-      ? FieldDiffKind.onlyRemote
-      : !_present(r)
-      ? FieldDiffKind.onlyLocal
-      : FieldDiffKind.changed;
-  final wordDiff = wordDiffs && spec.isText && kind == FieldDiffKind.changed
-      ? computeTitleDiff(l!, r!)
-      : null;
-  return FieldDiff(
-    field: spec.field,
-    kind: kind,
-    localValue: l,
-    remoteValue: r,
-    wordDiff: wordDiff,
-    formattingDiffers: formattingDiffers,
-  );
-}
-
 bool _present(String? value) => value != null && value.isNotEmpty;
 
 String _words(String text) => text.trim().split(RegExp(r'\s+')).join(' ');
 
-bool _wordDiffEquals(TitleDiff? a, TitleDiff? b) {
-  if (a == null && b == null) return true;
-  if (a == null || b == null) return false;
-  const eq = ListEquality<TitleDiffSegment>();
-  return eq.equals(a.local, b.local) && eq.equals(a.remote, b.remote);
-}
-
 // --- Field registry --------------------------------------------------------
 
 class _FieldSpec {
-  const new(this.field, this.extract, {this.isText = false});
+  const new(this.field, this.extract);
 
   final EntryField field;
   final String? Function(JournalEntity) extract;
-  final bool isText;
 }
 
 final List<_FieldSpec> _specs = <_FieldSpec>[
-  const _FieldSpec(EntryField.title, _titleOf, isText: true),
-  const _FieldSpec(EntryField.body, _bodyOf, isText: true),
+  const _FieldSpec(EntryField.title, _titleOf),
+  const _FieldSpec(EntryField.body, _bodyOf),
   _FieldSpec(EntryField.category, (e) => e.meta.categoryId),
   _FieldSpec(EntryField.dateFrom, (e) => e.meta.dateFrom.toIso8601String()),
   _FieldSpec(EntryField.dateTo, (e) => e.meta.dateTo.toIso8601String()),

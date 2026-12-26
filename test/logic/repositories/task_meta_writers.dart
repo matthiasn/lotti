@@ -28,6 +28,8 @@ String metaWriterName(int which) => const [
   "the agent's label",
 ][which % metaWriterCount];
 
+var _labelsAssigned = 0;
+
 /// Writes the task [taskId] through metadata writer [which] — the category
 /// (`JournalRepository.updateCategoryId`), the date
 /// (`updateJournalEntityDate`), the geolocation added after creation
@@ -77,7 +79,8 @@ Future<void> runMetaWriter(
       expect(added, had ?? fix);
       expect((await stored(taskId))!.geolocation, had ?? fix);
     default:
-      final label = 'label-$which';
+      // Assigning one the task has already adds nothing.
+      final label = 'label-${++_labelsAssigned}';
       final labels = LabelsRepository(
         persistence,
         getIt<JournalDb>(),

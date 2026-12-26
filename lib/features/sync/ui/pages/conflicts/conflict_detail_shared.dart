@@ -1,10 +1,5 @@
 import 'package:lotti/classes/journal_entities.dart';
 
-/// Which side of a conflict an entry belongs to: the version currently in the
-/// journal ([local]) or the incoming version recorded on the conflict row
-/// ([remote]).
-enum ConflictSide { local, remote }
-
 // --- Pure helpers (no Flutter context) -------------------------------------
 
 Duration? audioDuration(JournalEntity entity) {

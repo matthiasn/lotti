@@ -328,7 +328,6 @@ final SettingsRouteTable settingsRoutes = SettingsRouteTable(
           '/settings/advanced/conflicts/:conflictId',
           build: (_, m) => ConflictDetailRoute(
             conflictId: m.pathParameters['conflictId']!,
-            versionKey: m.queryParameters['version'],
           ),
         ),
       ],

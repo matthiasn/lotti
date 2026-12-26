@@ -9,7 +9,7 @@ const conflictStackedTextScale = 1.3;
 bool conflictStacksValues(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(1) > conflictStackedTextScale;
 
-/// What the other version says in the place of a part of the merged entry,
+/// What another version says in the place of a part of the merged entry,
 /// one tap away: the arrows, the value and where it comes from. Without
 /// [onTap] it is there to read only.
 class ConflictSwapBlock extends StatelessWidget {
@@ -188,8 +188,8 @@ class _SwapGlyph extends StatelessWidget {
   );
 }
 
-/// A text of the other version, in runs: what the merged entry does not say is
-/// heavier than what both share.
+/// A text of another version, in runs: what the merged entry does not say is
+/// heavier than what they share.
 class ConflictOtherText extends StatelessWidget {
   const new(this.runs, {super.key});
 

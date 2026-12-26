@@ -8,10 +8,9 @@ import 'package:lotti/classes/membership_list.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/journal/ui/widgets/editor/editor_tools.dart';
-import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 
-/// The fields a resolution can take from either version. The others that
+/// The fields a resolution can take from any version. The others that
 /// differ (an audio's duration, the [EntryField.other] catch-all) follow the
 /// version it starts from.
 const Set<EntryField> mergeableFields = {
@@ -31,54 +30,44 @@ const Set<EntryField> mergeableFields = {
 };
 
 /// Assembles the resolved [JournalEntity] for a conflict. Pure: callers feed it
-/// the two versions and the user's choices, and it returns the entity to write.
+/// every version the user was shown and their choices, each a position in that
+/// list, and it returns the entity to write.
 ///
-/// Every result carries the *merged* vector clock ([VectorClock.merge]) so the
-/// written version causally dominates both sides and the conflict auto-resolves
-/// (the persistence layer applies a write only when its clock dominates).
+/// Every result carries the join of the clocks of all of them, so the written
+/// version follows every one and all their conflicts resolve at once
+/// (ADR 0225).
 
-/// "Keep this device" / "Keep other device": returns [side]'s entity stamped
-/// with the merged vector clock.
-JournalEntity resolveToSide({
-  required JournalEntity local,
-  required JournalEntity remote,
-  required ConflictSide side,
-}) {
-  final chosen = side == ConflictSide.local ? local : remote;
-  return _resolved(chosen, local, remote);
-}
+/// The version at [position] of [versions] as it is, stamped with the joined
+/// clock.
+JournalEntity resolveToVersion(List<JournalEntity> versions, int position) =>
+    _resolved(versions[position], versions);
 
-/// "Combine": starts from [baseSide]'s entity — which supplies the structural
-/// payload (typed `data`, geolocation, and any field not individually
-/// modelled) — then overrides each field named in [choices] with the value
-/// from the chosen side. Fields absent from [choices], or whose choice equals
-/// [baseSide], are left as the base's.
+/// Starts from the version at [base] — which supplies the structural payload
+/// (typed `data`, geolocation, and any field not individually modelled) — then
+/// overrides each field named in [choices] with the value of the version
+/// chosen for it.
 ///
 /// Only the [mergeableFields] are honoured (ADR 0107, ADR 0224). Other
-/// differences ([EntryField.other], audio duration, …) follow [baseSide].
+/// differences ([EntryField.other], audio duration, …) follow [base].
 ///
 /// [text] is a finished text, joined or edited: it takes the place of the one
-/// either side has.
+/// any version has.
 JournalEntity buildMergedEntity({
-  required JournalEntity local,
-  required JournalEntity remote,
-  required ConflictSide baseSide,
-  required Map<EntryField, ConflictSide> choices,
+  required List<JournalEntity> versions,
+  required int base,
+  required Map<EntryField, int> choices,
   EntryText? text,
 }) {
-  JournalEntity entityFor(ConflictSide side) =>
-      side == ConflictSide.local ? local : remote;
+  final start = versions[base];
 
-  final base = entityFor(baseSide);
-
-  var meta = base.meta;
+  var meta = start.meta;
   void overrideMeta(
     EntryField field,
     Metadata Function(Metadata current, Metadata source) apply,
   ) {
     final choice = choices[field];
-    if (choice == null || choice == baseSide) return;
-    meta = apply(meta, entityFor(choice).meta);
+    if (choice == null || choice == base) return;
+    meta = apply(meta, versions[choice].meta);
   }
 
   overrideMeta(
@@ -104,18 +93,18 @@ JournalEntity buildMergedEntity({
     (m, src) => m.copyWith(labelIds: src.labelIds),
   );
 
-  var result = base.copyWith(meta: meta);
+  var result = start.copyWith(meta: meta);
 
   final bodyChoice = choices[EntryField.body];
   if (text != null) {
     result = result.copyWith(entryText: text);
-  } else if (bodyChoice != null && bodyChoice != baseSide) {
-    result = result.copyWith(entryText: entityFor(bodyChoice).entryText);
+  } else if (bodyChoice != null && bodyChoice != base) {
+    result = result.copyWith(entryText: versions[bodyChoice].entryText);
   }
 
   final titleChoice = choices[EntryField.title];
-  if (titleChoice != null && titleChoice != baseSide) {
-    result = _withTitleFrom(result, entityFor(titleChoice));
+  if (titleChoice != null && titleChoice != base) {
+    result = _withTitleFrom(result, versions[titleChoice]);
   }
 
   if (result is Task) {
@@ -125,8 +114,8 @@ JournalEntity buildMergedEntity({
       TaskData Function(TaskData current, TaskData source) apply,
     ) {
       final choice = choices[field];
-      if (choice == null || choice == baseSide) return;
-      if (entityFor(choice) case final Task source) {
+      if (choice == null || choice == base) return;
+      if (versions[choice] case final Task source) {
         data = apply(data, source.data);
       }
     }
@@ -147,7 +136,7 @@ JournalEntity buildMergedEntity({
     result = result.copyWith(data: data);
   }
 
-  return _resolved(result, local, remote);
+  return _resolved(result, versions);
 }
 
 /// [first] and, after an empty line, [second], each with its formatting. The
@@ -210,61 +199,64 @@ Delta _withoutBlankEnd(Delta document) {
   return Delta.fromOperations(operations);
 }
 
-/// [entity] as the resolution of [local] and [remote]: the merged clock; for
-/// a task, every applied change either side records — whichever side's
-/// fields the user kept, a change that landed on either must not apply again
-/// (`TaskData.appliedChangeEffects`, ADR 0098), every status either side's
-/// history records (`TaskDataOnStored.withHistoryOf`), pull request tracking
-/// when either side turned it on (`TaskDataOnStored.withTrackingOf`), and
-/// every checklist either side lists; for a checklist, every item either
-/// side lists (ADR 0105). Keeping one side's list would drop what the other device added: a
-/// checklist nobody sees any more, or an item listed nowhere.
-JournalEntity _resolved(
-  JournalEntity entity,
-  JournalEntity local,
-  JournalEntity remote,
-) {
-  final joined = switch ((entity, local, remote)) {
-    (final Task e, final Task l, final Task r) => e.copyWith(
-      data: e.data
-          .withEffectsOf(l.data)
-          .withEffectsOf(r.data)
-          .withHistoryOf(l.data)
-          .withHistoryOf(r.data)
-          .withTrackingOf(l.data)
-          .withTrackingOf(r.data)
-          .copyWith(
-            checklistIds: _joined(
-              e.data.checklistIds,
-              l.data.checklistIds,
-              r.data.checklistIds,
+/// [entity] as the resolution of [versions]: the joined clock; for a task,
+/// every applied change any of them records — whichever version's fields the
+/// user kept, a change that landed on one must not apply again
+/// (`TaskData.appliedChangeEffects`, ADR 0098), every status any history
+/// records (`TaskDataOnStored.withHistoryOf`), pull request tracking when any
+/// turned it on (`TaskDataOnStored.withTrackingOf`), and every checklist any
+/// lists; for a checklist, every item any lists (ADR 0105). Keeping one
+/// version's list would drop what another device added: a checklist nobody
+/// sees any more, or an item listed nowhere.
+///
+/// Joined in the order of the clocks: what is appended to a list does not
+/// depend on the device the user decides on.
+JournalEntity _resolved(JournalEntity entity, List<JournalEntity> versions) {
+  VectorClock clockOf(JournalEntity version) =>
+      version.meta.vectorClock ?? const VectorClock({});
+  final ordered = [...versions]
+    ..sort(
+      (a, b) => VectorClock.compareCanonically(clockOf(a), clockOf(b)),
+    );
+  final joined = ordered.fold(
+    entity,
+    (joined, version) => switch ((joined, version)) {
+      (final Task e, final Task v) => e.copyWith(
+        data: e.data
+            .withEffectsOf(v.data)
+            .withHistoryOf(v.data)
+            .withTrackingOf(v.data)
+            .copyWith(
+              checklistIds: switch ((
+                e.data.checklistIds,
+                v.data.checklistIds,
+              )) {
+                (null, null) => null,
+                (final kept, final other) => joinMembers(
+                  kept ?? const [],
+                  other ?? const [],
+                ),
+              },
             ),
+      ),
+      (final Checklist e, final Checklist v) => e.copyWith(
+        data: e.data.copyWith(
+          linkedChecklistItems: joinMembers(
+            e.data.linkedChecklistItems,
+            v.data.linkedChecklistItems,
           ),
-    ),
-    (final Checklist e, final Checklist l, final Checklist r) => e.copyWith(
-      data: e.data.copyWith(
-        linkedChecklistItems: joinMembers(
-          joinMembers(e.data.linkedChecklistItems, l.data.linkedChecklistItems),
-          r.data.linkedChecklistItems,
         ),
       ),
+      _ => joined,
+    },
+  );
+  if (versions.every((version) => version.meta.vectorClock == null)) {
+    return joined;
+  }
+  return joined.copyWith(
+    meta: joined.meta.copyWith(
+      vectorClock: ordered.map(clockOf).reduce(VectorClock.merge),
     ),
-    _ => entity,
-  };
-  return _withMergedClock(joined, local, remote);
-}
-
-/// [kept] with every id [local] or [remote] lists appended ([joinMembers]);
-/// `null` only when all three are.
-List<String>? _joined(
-  List<String>? kept,
-  List<String>? local,
-  List<String>? remote,
-) {
-  if (kept == null && local == null && remote == null) return null;
-  return joinMembers(
-    joinMembers(kept ?? const [], local ?? const []),
-    remote ?? const [],
   );
 }
 
@@ -300,17 +292,4 @@ JournalEntity _withTitleFrom(JournalEntity base, JournalEntity source) {
     ),
     _ => base,
   };
-}
-
-JournalEntity _withMergedClock(
-  JournalEntity entity,
-  JournalEntity local,
-  JournalEntity remote,
-) {
-  final lvc = local.meta.vectorClock;
-  final rvc = remote.meta.vectorClock;
-  if (lvc == null && rvc == null) return entity;
-  return entity.copyWith(
-    meta: entity.meta.copyWith(vectorClock: VectorClock.merge(lvc, rvc)),
-  );
 }

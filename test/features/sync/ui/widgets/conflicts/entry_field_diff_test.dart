@@ -9,7 +9,6 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/history/state/history_title_resolver.dart';
-import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_merge.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 
@@ -95,7 +94,7 @@ void main() {
   });
 
   group('computeEntryDiff — text fields', () {
-    test('body change yields a changed field with a word diff', () {
+    test('body change yields a changed field', () {
       final diff = computeEntryDiff(
         entryOf(text: 'hello world'),
         entryOf(text: 'hello brave world'),
@@ -107,18 +106,16 @@ void main() {
       expect(body.kind, FieldDiffKind.changed);
       expect(body.localValue, 'hello world');
       expect(body.remoteValue, 'hello brave world');
-      expect(body.wordDiff, isNotNull);
       // dateFrom + dateTo match.
       expect(diff.identicalFieldCount, 2);
     });
 
-    test('body present on one side only is onlyLocal with no word diff', () {
+    test('body present on one side only is onlyLocal', () {
       final diff = computeEntryDiff(entryOf(text: 'hello'), entryOf(text: ''));
       final body = _fieldFor(diff, EntryField.body);
       expect(body.kind, FieldDiffKind.onlyLocal);
       expect(body.localValue, 'hello');
       expect(body.remoteValue, isNull);
-      expect(body.wordDiff, isNull);
     });
 
     test('task title is diffed from structured data, not the body', () {
@@ -131,7 +128,6 @@ void main() {
       expect(title.kind, FieldDiffKind.changed);
       expect(title.localValue, 'My task');
       expect(title.remoteValue, 'My new task');
-      expect(title.wordDiff, isNotNull);
     });
   });
 
@@ -579,19 +575,6 @@ void main() {
     );
   });
 
-  test('without word diffs a text still differs, at no cost of comparing', () {
-    final field = computeEntryDiff(
-      entryOf(text: 'one two'),
-      entryOf(text: 'one three'),
-      wordDiffs: false,
-    ).fields.single;
-
-    expect(field.field, EntryField.body);
-    expect(field.kind, FieldDiffKind.changed);
-    expect((field.localValue, field.remoteValue), ('one two', 'one three'));
-    expect(field.wordDiff, isNull);
-  });
-
   for (final MapEntry(key: type, value: (entity, name))
       in entriesOfEveryType.entries) {
     if (name.isEmpty || type == 'Pull request') continue;
@@ -604,10 +587,9 @@ void main() {
       expect(
         historyTitleOf(
           buildMergedEntity(
-            local: entity,
-            remote: renamed,
-            baseSide: ConflictSide.local,
-            choices: const {EntryField.title: ConflictSide.remote},
+            versions: [entity, renamed],
+            base: 0,
+            choices: const {EntryField.title: 1},
           ),
         ),
         'Renamed',

@@ -2093,10 +2093,13 @@ void main() {
       expect(pages[2].child, isA<ConflictsPage>());
       expect(pages[3].child, isA<ConflictDetailRoute>());
       expect(pages[3].popToNamed, '/settings/advanced/conflicts');
-      expect((pages[3].child as ConflictDetailRoute).versionKey, isNull);
+      expect(
+        (pages[3].child as ConflictDetailRoute).conflictId,
+        'conflict-123',
+      );
     });
 
-    test('buildPages hands the version query to ConflictDetailRoute', () {
+    test('buildPages opens the entry of a link that names a version', () {
       final routeInformation = RouteInformation(
         uri: Uri.parse(
           '/settings/advanced/conflicts/conflict-123?version=hA%3A1%2ChB%3A2',
@@ -2111,7 +2114,6 @@ void main() {
 
       final detail = pages.last.child as ConflictDetailRoute;
       expect(detail.conflictId, 'conflict-123');
-      expect(detail.versionKey, 'hA:1,hB:2');
       expect(
         pages.last.key,
         const ValueKey(

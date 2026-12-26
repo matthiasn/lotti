@@ -40,8 +40,8 @@ class ConflictsPage extends ConsumerStatefulWidget {
 /// The route of the conflicts list.
 const conflictsPath = '/settings/advanced/conflicts';
 
-/// The route of an entry in conflict. The page starts with its oldest open
-/// version; a link may still name another with `?version=` (ADR 0092).
+/// The route of an entry in conflict, whose page shows every open version. A
+/// `?version=` in an older link is ignored (ADR 0225).
 String conflictDetailPath(String entryId) =>
     Uri(path: '$conflictsPath/$entryId').toString();
 

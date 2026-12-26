@@ -89,12 +89,12 @@ class ConflictTextEditor {
 }
 
 /// What a page for deciding lets the user do with the text, beyond taking
-/// that of either version.
+/// that of a version.
 class ConflictTextActions {
   const new({
     required this.editor,
     required this.scrollController,
-    required this.onUseBoth,
+    required this.onUseAll,
     required this.onEdit,
     required this.onDone,
   });
@@ -104,7 +104,7 @@ class ConflictTextActions {
 
   /// Of the page around the editor, which grows with its text.
   final ScrollController scrollController;
-  final void Function({required bool useBoth}) onUseBoth;
+  final void Function({required bool useAll}) onUseAll;
   final VoidCallback onEdit;
   final VoidCallback onDone;
 }
@@ -171,14 +171,16 @@ class ConflictTextField extends StatelessWidget {
 class ConflictTextButtons extends StatelessWidget {
   const new({
     required this.actions,
-    required this.canUseBoth,
-    required this.usesBoth,
+    required this.textCount,
+    required this.usesAll,
     super.key,
   });
 
   final ConflictTextActions actions;
-  final bool canUseBoth;
-  final bool usesBoth;
+
+  /// How many texts could be kept together.
+  final int textCount;
+  final bool usesAll;
 
   @override
   Widget build(BuildContext context) {
@@ -196,12 +198,14 @@ class ConflictTextButtons extends StatelessWidget {
         if (actions.editor != null)
           button(messages.doneButton, actions.onDone)
         else ...[
-          if (canUseBoth)
+          if (textCount > 1)
             button(
-              usesBoth
+              usesAll
                   ? messages.conflictUseOneText
+                  : textCount > 2
+                  ? messages.conflictUseAllTexts
                   : messages.conflictUseBothTexts,
-              () => actions.onUseBoth(useBoth: !usesBoth),
+              () => actions.onUseAll(useAll: !usesAll),
             ),
           button(messages.conflictEditText, actions.onEdit),
         ],

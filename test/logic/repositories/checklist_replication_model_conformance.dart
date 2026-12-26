@@ -349,14 +349,14 @@ class _ReplicaChecklistBench {
     if (open.isEmpty) return;
     final (local, remote) = open[(arg ~/ 2) % open.length];
     use(device);
+    final clocks = MockVectorClockService();
+    when(clocks.getHost).thenAnswer((_) async => device.host);
     await ConflictResolutionService(
       journalDb: device.db,
+      vectorClockService: clocks,
       persistenceLogic: device.persistence,
       checklistRepository: () => device.repository,
-    ).keepSide(
-      ConflictPair(local: local, remote: remote),
-      arg.isEven ? ConflictSide.local : ConflictSide.remote,
-    );
+    ).keep(ConflictVersions(stored: local, open: [remote]), arg % 2);
   }
 
   Future<void> run(_ReplicaChecklistStep step) async {

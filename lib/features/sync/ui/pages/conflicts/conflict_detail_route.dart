@@ -13,7 +13,6 @@ import 'package:lotti/features/history/state/history_title_resolver.dart';
 import 'package:lotti/features/sync/state/conflict_decision.dart';
 import 'package:lotti/features/sync/state/conflict_page_controller.dart';
 import 'package:lotti/features/sync/state/synced_audio_inference_providers.dart';
-import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
 import 'package:lotti/features/sync/ui/pages/conflicts/conflicts_page.dart';
 import 'package:lotti/features/sync/ui/view_models/conflict_group.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_device.dart';
@@ -39,20 +38,16 @@ const conflictPageWideBreakpoint = 768.0;
 /// differs what the other version says, one tap away (ADR 0224).
 ///
 /// An entry can hold several concurrent versions at once, one conflict row
-/// each (ADR 0092). The page shows the one [versionKey] names; without it, or
-/// once that one is resolved, the oldest still unresolved.
+/// each (ADR 0092). The page shows all that are open when it opens, and one
+/// save settles them (ADR 0225).
 class ConflictDetailRoute extends ConsumerStatefulWidget {
   const new({
     required this.conflictId,
-    this.versionKey,
     super.key,
   });
 
   /// The conflicted entry's id.
   final String conflictId;
-
-  /// The conflict row's `version_key`, when a link named one.
-  final String? versionKey;
 
   @override
   ConsumerState<ConflictDetailRoute> createState() =>
@@ -60,17 +55,13 @@ class ConflictDetailRoute extends ConsumerStatefulWidget {
 }
 
 class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
-  late final ConflictPageKey _key = (
-    entryId: widget.conflictId,
-    versionKey: widget.versionKey,
-  );
+  late final String _key = widget.conflictId;
 
   final _regions = SeenRegions<EntryField>();
   final _scroll = ScrollController();
 
-  /// The editor open on the text, and the version it was opened against: it
-  /// closes once the page moves on to another.
-  ({ConflictTextEditor editor, JournalEntity remote})? _editing;
+  /// The editor open on the text.
+  ConflictTextEditor? _editing;
 
   /// Every editor opened, kept to the end: the sheet with more formatting
   /// can still be open on one that was closed.
@@ -91,28 +82,30 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
 
   void _startEditing(ConflictDecision decision) {
     final controller = ref.read(conflictPageControllerProvider(_key).notifier);
-    _editing?.editor.stop();
+    _editing?.stop();
     final editor = ConflictTextEditor(
       text: decision.merged.entryText ?? const EntryText(plainText: ''),
       onChanged: controller.edit,
     )..focusNode.requestFocus();
     _editors.add(editor);
-    setState(() => _editing = (editor: editor, remote: decision.pair.remote));
+    setState(() => _editing = editor);
   }
 
   void _stopEditing() {
     final editing = _editing;
     if (editing == null) return;
-    editing.editor.stop();
+    editing.stop();
     setState(() => _editing = null);
   }
 
-  /// Closes the editor when the entry was read again and the text in it is no
-  /// longer the one a save would write. What the user wrote is, always.
+  /// Closes the editor when another conflict of the entry came up, or the
+  /// versions were read again and the text in it is no longer the one a save
+  /// would write. What the user wrote is, always.
   void _closeOverMovedText(ConflictPageState? before, ConflictPageState now) {
     if (before is! ConflictPageReady || now is! ConflictPageReady) return;
     final (was, next) = (before.decision, now.decision);
-    if (!identical(was.pair, next.pair) &&
+    if (identical(was.versions, next.versions)) return;
+    if (!was.versions.sharesOpenWith(next.versions) ||
         !sameEntryText(was.merged.entryText, next.merged.entryText)) {
       _stopEditing();
     }
@@ -120,16 +113,12 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
 
   ConflictTextActions _textActions(ConflictPageReady page) {
     final controller = ref.read(conflictPageControllerProvider(_key).notifier);
-    final editing = _editing;
-    final editor =
-        editing != null && identical(editing.remote, page.decision.pair.remote)
-        ? editing.editor
-        : null;
+    final editor = _editing;
     editor?.isReadOnly = page.isSaving;
     return ConflictTextActions(
       editor: editor,
       scrollController: _scroll,
-      onUseBoth: controller.useBothTexts,
+      onUseAll: controller.useAllTexts,
       onEdit: () {
         if (!page.isSaving) _startEditing(page.decision);
       },
@@ -241,11 +230,11 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
           regions: _regions,
           controller: ref.read(conflictPageControllerProvider(_key).notifier),
           textActions: page.isResolved ? null : _textActions(page),
-          onStartFrom: (side) {
+          onStartFrom: (version) {
             _stopEditing();
             ref
                 .read(conflictPageControllerProvider(_key).notifier)
-                .startFrom(side);
+                .startFrom(version);
           },
         );
         return Scaffold(
@@ -320,14 +309,14 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
           child: child,
         );
 
-  Map<ConflictSide, ConflictSource> _sourcesOf(
+  /// Where each version comes from.
+  List<ConflictSource> _sourcesOf(
     BuildContext context,
     ConflictPageReady page,
   ) {
     final nodes = ref.watch(knownSyncNodesProvider).value ?? const [];
-    final pair = page.decision.pair;
-    final versions = [pair.local, pair.remote];
-    final [local, remote] = [
+    final versions = page.decision.versions.all;
+    final sources = [
       for (final version in versions)
         (
           device: conflictDeviceOf(
@@ -339,26 +328,27 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
           time: conflictTimeLabel(context, version.meta.updatedAt),
         ),
     ];
-    // Two devices that cannot be told apart by name are by their time.
-    final isAmbiguous = local.device.name == remote.device.name;
-    ConflictSource sourceOf(({ConflictDevice device, String time}) version) => (
-      device: version.device,
-      kind: isAmbiguous ? ConflictDeviceKind.named : version.device.kind,
-      name: isAmbiguous
-          ? '${version.device.name}, ${version.time}'
-          : version.device.name,
-      time: version.time,
-    );
-    return {
-      ConflictSide.local: sourceOf(local),
-      ConflictSide.remote: sourceOf(remote),
-    };
+    // Devices that cannot be told apart by name are by their time.
+    bool isAmbiguous(String name) =>
+        sources.where((source) => source.device.name == name).length > 1;
+    return [
+      for (final (:device, :time) in sources)
+        if (isAmbiguous(device.name))
+          (
+            device: device,
+            kind: ConflictDeviceKind.named,
+            name: '${device.name}, $time',
+            time: time,
+          )
+        else
+          (device: device, kind: device.kind, name: device.name, time: time),
+    ];
   }
 
   Widget _footer(
     BuildContext context,
     ConflictPageReady page,
-    Map<ConflictSide, ConflictSource> sources, {
+    List<ConflictSource> sources, {
     required bool isWide,
   }) {
     final tokens = context.designTokens;
@@ -388,6 +378,11 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
       settled: (name: name, isDeletion: entity.isDeleted),
     );
 
+    void keep() {
+      controller.keepEntry();
+      _toTop();
+    }
+
     final unseen = decision.unseen.length;
     final summary = switch (decision.question) {
       _ when unseen > 0 => messages.conflictDifferencesUnseen(unseen),
@@ -414,7 +409,7 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
         ),
         button(
           isTask ? messages.conflictKeepTask : messages.conflictKeepEntry,
-          save,
+          decision.keepingAsks ? keep : save,
         ),
       ],
       ConflictQuestion.none => [button(messages.conflictSettle, save)],
@@ -458,27 +453,29 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
   String _summary(
     BuildContext context,
     ConflictDecision decision,
-    Map<ConflictSide, ConflictSource> sources,
+    List<ConflictSource> sources,
   ) {
     final messages = context.messages;
-    final counts = {
-      for (final side in ConflictSide.values)
-        if (decision.countFrom(side) case final count when count > 0)
-          side: count,
-    };
+    final counts = [
+      for (final (i, source) in sources.indexed)
+        if (decision.countFrom(i) case final count when count > 0)
+          (source, count),
+    ];
     final ownText = decision.editedText != null
         ? messages.conflictPartEditedByYou
-        : decision.usesBothTexts
-        ? messages.conflictPartBothTexts
+        : decision.usesAllTexts
+        ? decision.textCount > 2
+              ? messages.conflictPartAllTexts
+              : messages.conflictPartBothTexts
         : null;
     final summary = [
-      for (final MapEntry(key: side, value: count) in counts.entries)
+      for (final (source, count) in counts)
         (counts.length == 1 && ownText == null
             ? messages.conflictPartsAllFrom
             : messages.conflictPartsFrom)(
           count,
-          sources[side]!.kind.name,
-          sources[side]!.name,
+          source.kind.name,
+          source.name,
         ),
       ?ownText,
     ].join(', ');
@@ -500,12 +497,12 @@ class _Body extends ConsumerWidget {
   });
 
   final ConflictPageReady page;
-  final Map<ConflictSide, ConflictSource> sources;
+  final List<ConflictSource> sources;
   final bool isWide;
   final SeenRegions<EntryField> regions;
   final ConflictPageController controller;
   final ConflictTextActions? textActions;
-  final ValueChanged<ConflictSide> onStartFrom;
+  final ValueChanged<int> onStartFrom;
 
   ConflictDecision get _decision => page.decision;
 
@@ -562,7 +559,7 @@ class _Body extends ConsumerWidget {
             onSeen: controller.see,
             textActions: textActions,
           ),
-        if (question == ConflictQuestion.type) _otherEntry(context),
+        if (question == ConflictQuestion.type) _otherEntries(context),
         ..._details(context),
       ],
     );
@@ -577,7 +574,7 @@ class _Body extends ConsumerWidget {
     }
     switch (_decision.question) {
       case ConflictQuestion.parts:
-        return messages.conflictLeadParts;
+        return messages.conflictLeadParts(_decision.candidates.length);
       case ConflictQuestion.type:
         return messages.conflictLeadTypes;
       case ConflictQuestion.none:
@@ -585,30 +582,34 @@ class _Body extends ConsumerWidget {
             ? messages.conflictLeadBothDeleted
             : messages.conflictLeadSame;
       case ConflictQuestion.deletion:
-        final live = _decision.liveSide;
-        final deleted = _otherOf(live);
+        String labels(Iterable<String> versions) => versions.join('; ');
         return messages.conflictLeadDeletion(
-          sources[live]!.device.name,
-          sources[live]!.time,
-          sources[deleted]!.device.name,
-          conflictTimeLabel(
-            context,
-            _decision.pair.sideOf(deleted).meta.deletedAt!,
+          labels(_decision.candidates.map((i) => sources[i].label)),
+          labels(
+            _decision.deletions.map((i) {
+              final deletedAt = _decision.versions[i].meta.deletedAt!;
+              final time = conflictTimeLabel(context, deletedAt);
+              return '${sources[i].device.name}, $time';
+            }),
           ),
         );
     }
   }
 
-  /// Names what moved in the stored row, with the values it holds now.
+  /// Names the versions that came in, and what moved in the stored row with
+  /// the values it holds now.
   String _changedText(
     BuildContext context,
     WidgetRef ref,
     List<FieldDiff> moved,
   ) {
     final messages = context.messages;
-    if (moved.isEmpty) return messages.conflictEntryChangedTitle;
-    final isTask = _decision.pair.local is Task;
-    return messages.conflictChangedWhileDeciding(
+    final arrived = _decision.arrived;
+    if (moved.isEmpty && arrived.isEmpty) {
+      return messages.conflictEntryChangedTitle;
+    }
+    final isTask = _decision.versions.stored is Task;
+    final changes = messages.conflictChangedWhileDeciding(
       [
         for (final FieldDiff(:field, :remoteValue) in moved)
           switch (field) {
@@ -625,26 +626,43 @@ class _Body extends ConsumerWidget {
           },
       ].join(', '),
     );
+    return [
+      if (arrived.isNotEmpty)
+        messages.conflictVersionArrived(
+          arrived.map((i) => sources[i].name).join(', '),
+        ),
+      if (moved.isNotEmpty) changes,
+    ].join(' ');
   }
 
-  /// The version of another type, which cannot be taken in parts.
-  Widget _otherEntry(BuildContext context) {
-    final messages = context.messages;
-    final other = _otherOf(_decision.start);
-    final entity = _decision.pair.sideOf(other);
-    final type = conflictEntryTypeLabel(entity, messages);
-    final title = historyTitleOf(entity);
-    final text = title.isEmpty ? type : '$type: $title';
+  /// The versions the entry could be instead, which cannot be taken in parts.
+  Widget _otherEntries(BuildContext context) {
     return regions.region(
       fields: const {EntryField.other},
       isSeen: _decision.unseen.isEmpty,
       onSeen: controller.see,
-      child: ConflictSwapBlock(
-        source: sources[other]!.label,
-        semanticsLabel: '$text, ${sources[other]!.name}',
-        onTap: page.isResolved ? null : () => controller.startFrom(other),
-        child: ConflictOtherText([(text, false)]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: context.designTokens.spacing.step3,
+        children: [
+          for (final other in _decision.candidates)
+            if (other != _decision.start) _otherEntry(context, other),
+        ],
       ),
+    );
+  }
+
+  Widget _otherEntry(BuildContext context, int version) {
+    final messages = context.messages;
+    final entity = _decision.versions[version];
+    final type = conflictEntryTypeLabel(entity, messages);
+    final title = historyTitleOf(entity);
+    final text = title.isEmpty ? type : '$type: $title';
+    return ConflictSwapBlock(
+      source: sources[version].label,
+      semanticsLabel: '$text, ${sources[version].name}',
+      onTap: page.isResolved ? null : () => controller.startFrom(version),
+      child: ConflictOtherText([(text, false)]),
     );
   }
 
@@ -669,7 +687,7 @@ class _Body extends ConsumerWidget {
     }
     if (_decision.question != ConflictQuestion.parts) return const [];
 
-    final same = _decision.diff.identicalFieldCount;
+    final same = _decision.sameCount;
     final following = [
       for (final field in _decision.differences)
         // The card shows an audio's length, though it cannot be picked.
@@ -686,7 +704,12 @@ class _Body extends ConsumerWidget {
             besidesValues: _decision.picks.isNotEmpty,
           );
     return [
-      if (same > 0) line(messages.conflictDetailsSame(same)),
+      if (same > 0)
+        line(
+          _decision.candidates.length > 2
+              ? messages.conflictDetailsSameAll(same)
+              : messages.conflictDetailsSame(same),
+        ),
       if (differ != null)
         regions.region(
           fields: following.toSet(),
@@ -699,9 +722,6 @@ class _Body extends ConsumerWidget {
     ];
   }
 }
-
-ConflictSide _otherOf(ConflictSide side) =>
-    side == ConflictSide.local ? ConflictSide.remote : ConflictSide.local;
 
 /// Puts every part on one version.
 class _StartFrom extends StatelessWidget {
@@ -722,13 +742,15 @@ class _StartFrom extends StatelessWidget {
             color: tokens.colors.text.lowEmphasis,
           ),
         ),
-        for (final MapEntry(key: side, value: source) in body.sources.entries)
+        for (final version in body._decision.candidates)
           DesignSystemChip(
-            label: source.name,
+            label: body.sources[version].name,
             size: DesignSystemChipSize.pillTouch,
             outlined: true,
-            selected: body._decision.start == side,
-            onPressed: body.page.isSaving ? null : () => body.onStartFrom(side),
+            selected: body._decision.start == version,
+            onPressed: body.page.isSaving
+                ? null
+                : () => body.onStartFrom(version),
           ),
       ],
     );

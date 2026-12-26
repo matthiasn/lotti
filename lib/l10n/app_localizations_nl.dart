@@ -4610,6 +4610,17 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String conflictDetailsSameAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count andere details zijn op alle gelijk.',
+      one: '1 ander detail is op alle gelijk.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get conflictDeviceOther => 'Een ander apparaat';
 
   @override
@@ -4710,21 +4721,24 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get conflictLeadBothDeleted =>
-      'Op beide apparaten verwijderd, er valt niets te beslissen.';
+      'Verwijderd op elk apparaat dat het item wijzigde, er valt niets te beslissen.';
 
   @override
-  String conflictLeadDeletion(
-    String editor,
-    String edited,
-    String deleter,
-    String deleted,
-  ) {
-    return 'Bewerkt: $editor, $edited. Verwijderd: $deleter, $deleted. Dit zou je behouden.';
+  String conflictLeadDeletion(String edited, String deleted) {
+    return 'Bewerkt: $edited. Verwijderd: $deleted. Dit zou je behouden.';
   }
 
   @override
-  String get conflictLeadParts =>
-      'Bewerkt op twee apparaten. Je begint met de nieuwste versie en neemt delen van de andere over.';
+  String conflictLeadParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bewerkt op $count apparaten. Je begint met de nieuwste versie en neemt delen van de andere over.',
+      two: 'Bewerkt op twee apparaten. Je begint met de nieuwste versie en neemt delen van de andere over.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get conflictLeadResolved =>
@@ -4736,11 +4750,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get conflictLeadSame =>
-      'Beide versies zeggen hetzelfde, er valt niets te beslissen.';
+      'De versies zeggen hetzelfde, er valt niets te beslissen.';
 
   @override
   String get conflictLeadTypes =>
-      'De twee versies zijn verschillende soorten items. Kies welke je wilt behouden.';
+      'De versies zijn verschillende soorten items. Kies welke je wilt behouden.';
 
   @override
   String conflictListConflictFrom(String time) {
@@ -4809,6 +4823,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get conflictPageTitle => 'Conflict synchroniseren';
+
+  @override
+  String get conflictPartAllTexts => 'alle teksten';
 
   @override
   String get conflictPartBothTexts => 'beide teksten';
@@ -4903,6 +4920,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get conflictUseAllTexts => 'Alle teksten gebruiken';
+
+  @override
   String get conflictUseBothTexts => 'Beide teksten gebruiken';
 
   @override
@@ -4931,6 +4951,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get conflictValueYes => 'Ja';
+
+  @override
+  String conflictVersionArrived(String devices) {
+    return 'Terwijl je aan het beslissen was, kwam er nog een versie binnen, van: $devices. Bekijk de verschillen nog een keer.';
+  }
 
   @override
   String get conflictVersionDeleted => 'Verwijderd';

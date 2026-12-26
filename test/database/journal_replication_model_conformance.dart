@@ -4,14 +4,15 @@ part of 'database_entity_ops_test.dart';
 // on three devices, each a real in-memory JournalDb, written by the
 // product's writers -- an edit or a deletion of the entry the live read
 // returns, an edit of an entry a screen read earlier, a restore of a deleted
-// entry, the user's resolution of an open conflict (the real
-// resolveToSide) and the real purge of deleted entries -- and exchanged in generated orders through the real write
-// decision, JournalDb.updateJournalEntity. Deliveries repeat, arrive late or
+// entry, the user's resolution of any of the open conflicts at once (the real
+// resolveToVersion, refused by the real ConflictVersions.settlesUnshown) and
+// the real purge of deleted entries -- and exchanged in generated orders
+// through the real write decision, JournalDb.updateJournalEntity. Deliveries repeat, arrive late or
 // are lost and recovered from the writer's stored row, as the backfill
 // responder serves it. Every version carries the ghost history the model's
 // properties are written in; after every step the trace checks
-// NoLostSuccessor, NothingDropped and ConflictNotStale, and once everything
-// has arrived, Converged.
+// NoLostSuccessor, NothingDropped and ConflictNotStale, after a resolution
+// OnlyShownSettled, and once everything has arrived, Converged.
 
 enum _ReplicaOp {
   edit,
@@ -38,7 +39,8 @@ class _ReplicaStep {
   final _ReplicaOp op;
   final int device;
 
-  /// Picks the delivery, the lost version to recover, or the side kept.
+  /// Picks the delivery, the lost version to recover, or the versions shown
+  /// and the one kept.
   final int arg;
 
   @override
@@ -103,6 +105,9 @@ class _ReplicaBench {
   final _snapshots = <JournalEntity?>[null, null, null];
   final _counters = [0, 0, 0];
   var _writes = 0;
+
+  /// Resolutions refused because they would settle a version not shown.
+  int refused = 0;
   var _serial = 0;
 
   Future<void> setUp() async {
@@ -250,14 +255,33 @@ class _ReplicaBench {
       case _ReplicaOp.resolve:
         final open = await _openConflicts(d);
         if (!writesLeft || open.isEmpty) return;
-        final remote = open[(step.arg ~/ 2) % open.length];
-        final local = await _stored(d);
-        final chosen = resolveToSide(
-          local: local,
-          remote: remote,
-          side: step.arg.isEven ? ConflictSide.local : ConflictSide.remote,
+        // The page shows any of the open versions: the others came in since.
+        final shown = 1 + step.arg % ((1 << open.length) - 1);
+        final versions = ConflictVersions(
+          stored: await _stored(d),
+          open: [
+            for (final (i, version) in open.indexed)
+              if (shown & (1 << i) != 0) version,
+          ],
         );
-        await _write(d, _versionOn(d, chosen), [local, remote]);
+        if (versions.settlesUnshown(open, ownHost: hosts[d])) {
+          refused++;
+          return;
+        }
+        final chosen = resolveToVersion(
+          versions.all,
+          step.arg % versions.all.length,
+        );
+        await _write(d, _versionOn(d, chosen), versions.all);
+        final left = {for (final v in await _openConflicts(d)) _keyOf(v)};
+        expect(
+          left,
+          {
+            for (final version in open)
+              if (!versions.all.contains(version)) _keyOf(version),
+          },
+          reason: 'OnlyShownSettled on ${hosts[d]}: $step',
+        );
       case _ReplicaOp.purge:
         // JournalDb.purgeDeleted: the deletion stays, as its tombstone.
         await dbs[d].purgeDeleted(backup: false).drain<void>();
@@ -364,6 +388,81 @@ class _ReplicaBench {
 }
 
 void registerJournalReplicationConformance(List<JournalDb> Function() dbs) {
+  Future<_ReplicaBench> replay(List<_ReplicaStep> trace) async {
+    final bench = _ReplicaBench(dbs());
+    await bench.setUp();
+    for (final step in trace) {
+      await bench.run(step);
+      await bench.checkStep(trace);
+    }
+    return bench;
+  }
+
+  // Everyone edits the entry, and the first device receives both others.
+  const forked = [
+    _ReplicaStep(_ReplicaOp.edit, 0, 0),
+    _ReplicaStep(_ReplicaOp.edit, 1, 0),
+    _ReplicaStep(_ReplicaOp.edit, 2, 0),
+    _ReplicaStep(_ReplicaOp.deliver, 0, 0),
+    _ReplicaStep(_ReplicaOp.deliver, 0, 1),
+  ];
+
+  test('one resolution settles every version shown, on every device '
+      '(specs/tla/JournalReplication.tla)', () async {
+    final bench = await replay(const [
+      ...forked,
+      // Bits 0 and 1: both open versions are shown.
+      _ReplicaStep(_ReplicaOp.resolve, 0, 2),
+    ]);
+    await bench.settle();
+    await bench.checkConverged(forked);
+
+    final rows = [for (var d = 0; d < 3; d++) await bench._stored(d)];
+    expect(rows.map(_keyOf).toSet(), hasLength(1));
+    for (var d = 0; d < 3; d++) {
+      expect(await bench._openConflicts(d), isEmpty);
+    }
+  });
+
+  test('a version that came in while the user decided stays open, and is '
+      'decided next', () async {
+    final bench = await replay(const [
+      ...forked,
+      _ReplicaStep(_ReplicaOp.resolve, 0, 0),
+    ]);
+    expect(bench.refused, 0);
+    expect(await bench._openConflicts(0), hasLength(1));
+
+    await bench.run(const _ReplicaStep(_ReplicaOp.resolve, 0, 0));
+    expect(await bench._openConflicts(0), isEmpty);
+  });
+
+  // The trace the model finds with RefuseUnshown off. A save of an editor
+  // that held the entry as it was before, (hB: 2), is refused and kept as a
+  // conflict; then the newer save of the other device arrives. A resolution
+  // over that one alone, under (hA: 2, hB: 3), includes the first too.
+  test('a resolution that would settle a version the page did not show is '
+      'refused (RefuseUnshown)', () async {
+    final bench = await replay(const [
+      _ReplicaStep(_ReplicaOp.snapshot, 1, 0),
+      _ReplicaStep(_ReplicaOp.edit, 0, 0),
+      _ReplicaStep(_ReplicaOp.deliver, 1, 0),
+      _ReplicaStep(_ReplicaOp.edit, 1, 0),
+      _ReplicaStep(_ReplicaOp.staleEdit, 1, 0),
+      _ReplicaStep(_ReplicaOp.edit, 0, 0),
+      _ReplicaStep(_ReplicaOp.deliver, 1, 1),
+    ]);
+    final open = await bench._openConflicts(1);
+    expect(open, hasLength(2));
+    // Bit 1: only the version that arrived last is shown.
+    await bench.run(const _ReplicaStep(_ReplicaOp.resolve, 1, 1));
+    expect(bench.refused, 1);
+    expect(await bench._openConflicts(1), hasLength(2));
+
+    await bench.run(const _ReplicaStep(_ReplicaOp.resolve, 1, 2));
+    expect(await bench._openConflicts(1), isEmpty);
+  });
+
   glados.Glados(
     glados.any.replicaTrace,
     glados.ExploreConfig(numRuns: 400),
@@ -373,12 +472,7 @@ void registerJournalReplicationConformance(List<JournalDb> Function() dbs) {
     'never diverges silently, and nothing received is dropped without a '
     'conflict (specs/tla/JournalReplication.tla)',
     (trace) async {
-      final bench = _ReplicaBench(dbs());
-      await bench.setUp();
-      for (final step in trace) {
-        await bench.run(step);
-        await bench.checkStep(trace);
-      }
+      final bench = await replay(trace);
       await bench.settle();
       await bench.checkStep(trace);
       await bench.checkConverged(trace);
