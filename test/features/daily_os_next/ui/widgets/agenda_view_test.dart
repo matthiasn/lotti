@@ -22,7 +22,7 @@ import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart'
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
-import 'package:lotti/features/tasks/ui/cover_art_thumbnail.dart';
+import 'package:lotti/features/journal/ui/widgets/cover_art_thumbnail.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/db_notification.dart';

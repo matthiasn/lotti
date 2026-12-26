@@ -1,5 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/checklist_data.dart';
+import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/sync/sync_node_profile.dart';
@@ -89,6 +91,19 @@ Future<void> _pump(
   await tester.pump();
   await tester.pump();
 }
+
+JournalEntity _listOf({
+  required VectorClock clock,
+  List<String> items = const [],
+  List<String> tasks = const [],
+}) => Checklist(
+  meta: metaOf(vectorClock: clock),
+  data: ChecklistData(
+    title: 'Packing',
+    linkedChecklistItems: items,
+    linkedTasks: tasks,
+  ),
+);
 
 void main() {
   // The layout tests measure text, so they pin its font.
@@ -271,13 +286,53 @@ void main() {
     testWidgets('details no field covers read as edits', (tester) async {
       await _pump(
         tester,
-        _group(taskOf(languageCode: 'en', vectorClock: _own), [
-          taskOf(languageCode: 'de', vectorClock: _mac),
+        _group(_listOf(tasks: [], clock: _own), [
+          _listOf(tasks: ['t'], clock: _mac),
         ]),
       );
 
       expect(find.text('Edited'), findsNWidgets(2));
       expect(find.text('Other details differ'), findsOneWidget);
+    });
+
+    testWidgets('lists that differ only in their items say all of them stay', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _group(_listOf(items: ['a'], clock: _own), [
+          _listOf(items: ['b'], clock: _mac),
+        ]),
+      );
+
+      expect(
+        find.text('The lists differ. What each of them holds is kept.'),
+        findsOneWidget,
+      );
+      expect(find.text('All versions say the same'), findsNothing);
+    });
+
+    testWidgets('values of single types are shown as they read', (
+      tester,
+    ) async {
+      ChecklistItem item({required bool checked, required VectorClock clock}) =>
+          ChecklistItem(
+            meta: metaOf(vectorClock: clock),
+            data: ChecklistItemData(
+              title: 'Sardines',
+              isChecked: checked,
+              linkedChecklists: const [],
+            ),
+          );
+      await _pump(
+        tester,
+        _group(item(checked: false, clock: _own), [
+          item(checked: true, clock: _mac),
+        ]),
+      );
+
+      expect(find.text('Not done'), findsOneWidget);
+      expect(find.text('Done'), findsOneWidget);
     });
 
     testWidgets('versions that agree say so', (tester) async {

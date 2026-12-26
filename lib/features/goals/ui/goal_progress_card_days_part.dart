@@ -358,16 +358,6 @@ class _HabitProgressRowState extends State<_HabitProgressRow> {
   }
 }
 
-/// Localized authored cadence used by progress and Watching surfaces.
-String goalWindowLabel(BuildContext context, GoalWindow window) =>
-    switch (window) {
-      GoalWindowDay() => context.messages.goalWindowSingleDay,
-      GoalWindowRollingDays(:final count) =>
-        context.messages.goalWindowRollingDays(count),
-      GoalWindowCalendarWeek() => context.messages.goalWindowCalendarWeek,
-      GoalWindowCalendarMonth() => context.messages.goalWindowCalendarMonth,
-    };
-
 class _ProgressDayCell extends StatelessWidget {
   const new({
     required this.day,

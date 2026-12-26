@@ -34,22 +34,19 @@ abstract class ChecklistItemData with _$ChecklistItemData {
   /// Later title edits preserve it; a later direct toggle supersedes it.
   ChecklistItemProvenance? get checkedStateApproval {
     if (checkedBy != ChangeSource.user || checkedAt == null) return null;
-    final approval = _currentApproval((a) => a.isChecked, isChecked);
-    return approval?.approvedAt == checkedAt ? approval : null;
+    return _currentApproval((a) => a.isChecked, isChecked, checkedAt);
   }
 
   /// Approval backing the current title. Any later rename — direct or
   /// agent-applied, even one back to the approved title — supersedes it.
   ChecklistItemProvenance? get titleApproval {
-    final approval = _currentApproval((a) => a.title, title);
-    return approval?.approvedAt == titleSetAt ? approval : null;
+    return _currentApproval((a) => a.title, title, titleSetAt);
   }
 
   /// Approval backing the current archived state. Any later archive or
   /// restore supersedes it, even one back to the approved state.
   ChecklistItemProvenance? get archivedStateApproval {
-    final approval = _currentApproval((a) => a.isArchived, isArchived);
-    return approval?.approvedAt == archivedSetAt ? approval : null;
+    return _currentApproval((a) => a.isArchived, isArchived, archivedSetAt);
   }
 
   /// This data as written over [previous] (null for a new item) at [now]:
@@ -101,8 +98,12 @@ abstract class ChecklistItemData with _$ChecklistItemData {
   ChecklistItemProvenance? _currentApproval<T extends Object>(
     T? Function(ChecklistItemProvenance approval) approvedValue,
     T current,
+    DateTime? setAt,
   ) {
+    // The one the value was set by, which need not be the newest: a resolved
+    // sync conflict keeps the approvals of every version (ADR 0227).
     for (final approval in approvalHistory.reversed) {
+      if (approval.approvedAt != setAt) continue;
       final value = approvedValue(approval);
       if (value != null) {
         return approval.source == 'chat_suggestion' &&

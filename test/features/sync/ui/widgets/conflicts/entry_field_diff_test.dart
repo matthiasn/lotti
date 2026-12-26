@@ -17,6 +17,16 @@ import 'conflict_test_entities.dart';
 FieldDiff _fieldFor(EntryDiff diff, EntryField field) =>
     diff.fields.firstWhere((f) => f.field == field);
 
+JournalEntity _photo(String file, {bool? starred}) => JournalImage(
+  meta: metaOf(starred: starred),
+  data: ImageData(
+    imageId: 'i',
+    imageFile: file,
+    imageDirectory: '/images/',
+    capturedAt: DateTime(2024, 3, 15),
+  ),
+);
+
 void main() {
   group('computeEntryDiff — shape', () {
     test(
@@ -347,22 +357,19 @@ void main() {
 
   group('computeEntryDiff — completeness guard', () {
     test('an unmodelled field change surfaces as EntryField.other', () {
-      final diff = computeEntryDiff(
-        taskOf(languageCode: 'de'),
-        taskOf(languageCode: 'fr'),
-      );
+      final diff = computeEntryDiff(_photo('a.jpg'), _photo('b.jpg'));
       expect(diff.shape, ConflictShape.edited);
       expect(diff.fields.map((f) => f.field), [EntryField.other]);
     });
 
     test('other is appended after modelled fields', () {
       final diff = computeEntryDiff(
-        taskOf(title: 'My task', languageCode: 'de'),
-        taskOf(title: 'Renamed', languageCode: 'fr'),
+        _photo('a.jpg'),
+        _photo('b.jpg', starred: true),
       );
       expect(
         diff.fields.map((f) => f.field),
-        [EntryField.title, EntryField.other],
+        [EntryField.starred, EntryField.other],
       );
     });
   });
@@ -492,7 +499,7 @@ void main() {
       expect(diff.shape, ConflictShape.identical);
     });
 
-    test("an event's status is not a task field: it stays in other", () {
+    test("an event's status is a field of its own, not a task's", () {
       JournalEntity event(EventStatus status) => JournalEvent(
         meta: metaOf(id: 'ev'),
         data: EventData(title: 'Launch', stars: 0.5, status: status),
@@ -503,7 +510,7 @@ void main() {
         event(EventStatus.completed),
       );
 
-      expect(diff.fields.map((f) => f.field), [EntryField.other]);
+      expect(diff.fields.map((f) => f.field), [EntryField.eventStatus]);
     });
   });
 

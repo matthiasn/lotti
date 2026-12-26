@@ -7728,17 +7728,47 @@ abstract class AppLocalizations {
   /// **'The entry changed meanwhile — check the difference again'**
   String get conflictEntryChangedTitle;
 
+  /// No description provided for @conflictFieldArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get conflictFieldArchived;
+
   /// No description provided for @conflictFieldBody.
   ///
   /// In en, this message translates to:
   /// **'Body'**
   String get conflictFieldBody;
 
+  /// No description provided for @conflictFieldCadence.
+  ///
+  /// In en, this message translates to:
+  /// **'How often to check in'**
+  String get conflictFieldCadence;
+
   /// No description provided for @conflictFieldCategory.
   ///
   /// In en, this message translates to:
   /// **'Category'**
   String get conflictFieldCategory;
+
+  /// No description provided for @conflictFieldChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get conflictFieldChecked;
+
+  /// No description provided for @conflictFieldCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover image'**
+  String get conflictFieldCover;
+
+  /// No description provided for @conflictFieldDayPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan for the day'**
+  String get conflictFieldDayPlan;
 
   /// The text of a task, as a part that differs in a sync conflict
   ///
@@ -7776,11 +7806,53 @@ abstract class AppLocalizations {
   /// **'Flag'**
   String get conflictFieldFlag;
 
+  /// No description provided for @conflictFieldImportant.
+  ///
+  /// In en, this message translates to:
+  /// **'Important'**
+  String get conflictFieldImportant;
+
+  /// No description provided for @conflictFieldIntensity.
+  ///
+  /// In en, this message translates to:
+  /// **'How strongly felt'**
+  String get conflictFieldIntensity;
+
+  /// No description provided for @conflictFieldInteraction.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of contact'**
+  String get conflictFieldInteraction;
+
+  /// Label of the mark that an entry mattered or stays quiet as a memory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get conflictFieldMemory;
+
+  /// No description provided for @conflictFieldNovelty.
+  ///
+  /// In en, this message translates to:
+  /// **'How new'**
+  String get conflictFieldNovelty;
+
   /// No description provided for @conflictFieldOther.
   ///
   /// In en, this message translates to:
   /// **'Other details'**
   String get conflictFieldOther;
+
+  /// Label of what a habit was recorded as: completed, skipped or failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome'**
+  String get conflictFieldOutcome;
+
+  /// No description provided for @conflictFieldPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get conflictFieldPlace;
 
   /// Conflict screen: label of a task's priority when the two versions differ in it.
   ///
@@ -7794,11 +7866,23 @@ abstract class AppLocalizations {
   /// **'Private'**
   String get conflictFieldPrivate;
 
+  /// No description provided for @conflictFieldRatingAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers'**
+  String get conflictFieldRatingAnswers;
+
   /// No description provided for @conflictFieldStarred.
   ///
   /// In en, this message translates to:
   /// **'Starred'**
   String get conflictFieldStarred;
+
+  /// No description provided for @conflictFieldStars.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars'**
+  String get conflictFieldStars;
 
   /// No description provided for @conflictFieldStart.
   ///
@@ -7817,6 +7901,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Title'**
   String get conflictFieldTitle;
+
+  /// No description provided for @conflictFieldTranscripts.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcripts'**
+  String get conflictFieldTranscripts;
+
+  /// Label of the recorded value of a measurement, health sample or workout.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get conflictFieldValue;
 
   /// No description provided for @conflictFlagFollowUp.
   ///
@@ -7841,6 +7937,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Formatting differs'**
   String get conflictFormattingDiffers;
+
+  /// Line below a sync conflict of a goal whose name or definition differs. Both are shown but cannot be picked, since the AI coach of the goal keeps the definition.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal’s coach decides which of these stays. To change the goal, open it.'**
+  String get conflictGoalFollowsCoach;
 
   /// Keeps an entry that another device deleted
   ///
@@ -7937,6 +8039,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Private entry'**
   String get conflictListPrivateEntry;
+
+  /// Line under a sync conflict: two versions list different checklists or checklist items, and a save keeps all of them.
+  ///
+  /// In en, this message translates to:
+  /// **'The lists differ. What each of them holds is kept.'**
+  String get conflictListsJoined;
 
   /// In a sync conflict, what a device says that does not have the passage another one added
   ///
@@ -8166,6 +8274,24 @@ abstract class AppLocalizations {
   /// **'No labels'**
   String get conflictValueNoLabels;
 
+  /// No description provided for @conflictValueNotArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Not archived'**
+  String get conflictValueNotArchived;
+
+  /// No description provided for @conflictValueNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done'**
+  String get conflictValueNotChecked;
+
+  /// No description provided for @conflictValueNotImportant.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked important'**
+  String get conflictValueNotImportant;
+
   /// In a sync conflict: a version in which the entry is not private
   ///
   /// In en, this message translates to:
@@ -8177,6 +8303,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not starred'**
   String get conflictValueNotStarred;
+
+  /// No description provided for @conflictValueStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{stars} of 5 stars'**
+  String conflictValueStars(String stars);
 
   /// No description provided for @conflictValueYes.
   ///

@@ -4605,10 +4605,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'The entry changed meanwhile — check the difference again';
 
   @override
+  String get conflictFieldArchived => 'Archived';
+
+  @override
   String get conflictFieldBody => 'Body';
 
   @override
+  String get conflictFieldCadence => 'How often to check in';
+
+  @override
   String get conflictFieldCategory => 'Category';
+
+  @override
+  String get conflictFieldChecked => 'Done';
+
+  @override
+  String get conflictFieldCover => 'Cover image';
+
+  @override
+  String get conflictFieldDayPlan => 'Plan for the day';
 
   @override
   String get conflictFieldDescription => 'Description';
@@ -4629,7 +4644,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conflictFieldFlag => 'Flag';
 
   @override
+  String get conflictFieldImportant => 'Important';
+
+  @override
+  String get conflictFieldIntensity => 'How strongly felt';
+
+  @override
+  String get conflictFieldInteraction => 'Kind of contact';
+
+  @override
+  String get conflictFieldMemory => 'Memory';
+
+  @override
+  String get conflictFieldNovelty => 'How new';
+
+  @override
   String get conflictFieldOther => 'Other details';
+
+  @override
+  String get conflictFieldOutcome => 'Outcome';
+
+  @override
+  String get conflictFieldPlace => 'Place';
 
   @override
   String get conflictFieldPriority => 'Priority';
@@ -4638,7 +4674,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conflictFieldPrivate => 'Private';
 
   @override
+  String get conflictFieldRatingAnswers => 'Answers';
+
+  @override
   String get conflictFieldStarred => 'Starred';
+
+  @override
+  String get conflictFieldStars => 'Stars';
 
   @override
   String get conflictFieldStart => 'Start';
@@ -4648,6 +4690,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conflictFieldTitle => 'Title';
+
+  @override
+  String get conflictFieldTranscripts => 'Transcripts';
+
+  @override
+  String get conflictFieldValue => 'Value';
 
   @override
   String get conflictFlagFollowUp => 'Follow-up needed';
@@ -4660,6 +4708,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conflictFormattingDiffers => 'Formatting differs';
+
+  @override
+  String get conflictGoalFollowsCoach =>
+      'The goal’s coach decides which of these stays. To change the goal, open it.';
 
   @override
   String get conflictKeepEntry => 'Keep entry';
@@ -4744,6 +4796,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conflictListPrivateEntry => 'Private entry';
+
+  @override
+  String get conflictListsJoined =>
+      'The lists differ. What each of them holds is kept.';
 
   @override
   String get conflictListTextMissing => 'Without this text';
@@ -4935,10 +4991,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conflictValueNoLabels => 'No labels';
 
   @override
+  String get conflictValueNotArchived => 'Not archived';
+
+  @override
+  String get conflictValueNotChecked => 'Not done';
+
+  @override
+  String get conflictValueNotImportant => 'Not marked important';
+
+  @override
   String get conflictValueNotPrivate => 'Not private';
 
   @override
   String get conflictValueNotStarred => 'Not starred';
+
+  @override
+  String conflictValueStars(String stars) {
+    return '$stars of 5 stars';
+  }
 
   @override
   String get conflictValueYes => 'Yes';

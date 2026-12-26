@@ -37,42 +37,18 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/platform.dart';
+import 'package:lotti/widgets/misc/entry_value_labels.dart';
 import 'package:lotti/widgets/misc/wolt_modal_config.dart';
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
+export 'package:lotti/widgets/misc/entry_value_labels.dart'
+    show checkInInteractionLabel, checkInSentimentLabel;
+
 part 'check_in_capture_sheet_actions_part.dart';
 part 'check_in_capture_sheet_form_part.dart';
 part 'check_in_capture_sheet_launch_part.dart';
-
-/// The localized label for an interaction type — shared by the capture sheet
-/// and the detail page's check-in rows.
-String checkInInteractionLabel(
-  BuildContext context,
-  CheckInInteractionType type,
-) => switch (type) {
-  CheckInInteractionType.inPerson =>
-    context.messages.checkInInteractionInPerson,
-  CheckInInteractionType.call => context.messages.checkInInteractionCall,
-  CheckInInteractionType.videoCall =>
-    context.messages.checkInInteractionVideoCall,
-  CheckInInteractionType.message => context.messages.checkInInteractionMessage,
-  CheckInInteractionType.other => context.messages.checkInInteractionOther,
-};
-
-/// The localized label for a sentiment — shared by the capture sheet and the
-/// detail page's check-in rows.
-String checkInSentimentLabel(
-  BuildContext context,
-  CheckInSentiment sentiment,
-) => switch (sentiment) {
-  CheckInSentiment.delightful => context.messages.checkInSentimentDelightful,
-  CheckInSentiment.good => context.messages.checkInSentimentGood,
-  CheckInSentiment.neutral => context.messages.checkInSentimentNeutral,
-  CheckInSentiment.strained => context.messages.checkInSentimentStrained,
-  CheckInSentiment.difficult => context.messages.checkInSentimentDifficult,
-};
 
 /// Opens the OS's settings for this app, where a refused microphone
 /// permission is turned back on. A seam, so the composer's *Open settings*
