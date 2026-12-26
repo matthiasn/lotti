@@ -333,6 +333,28 @@ void main() {
       expect(places[before]!.room.overlaps(places[after]!.room), isFalse);
     });
 
+    testWidgets('a place off the map that is both before and after stays where '
+        'the way leaves the map', (tester) async {
+      final here = _place(0, 0);
+      final away = _place(-800, 0);
+      lookAt(here);
+      final rooms = <Rect>{};
+      for (final trail in [
+        [away, here],
+        [away, here, away],
+      ]) {
+        await tester.pumpWidget(const SizedBox());
+        await layout(
+          tester,
+          {here: false, away: false},
+          at: here,
+          trail: trail,
+        );
+        rooms.add(standing.value.places[away]!.room);
+      }
+      expect(rooms, hasLength(1));
+    });
+
     testWidgets('all of them stand beside their dots, off each other, the '
         'edges and what is kept free', (tester) async {
       final places = {

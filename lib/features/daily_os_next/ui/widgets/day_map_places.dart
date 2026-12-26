@@ -412,6 +412,8 @@ class DayMapLayout extends MultiChildLayoutDelegate {
       final since = trail[before];
       if ((since == from) == (to == from)) continue;
       final place = since == from ? to : since;
+      // To and fro is the same way.
+      if (found.containsKey(place)) continue;
       final own = sizes[(place, DayMapForm.rim)];
       if (own == null || map.contains(MapGround.toScreen(place, size, view))) {
         continue;
