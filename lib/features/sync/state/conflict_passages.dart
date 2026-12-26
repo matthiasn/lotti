@@ -118,6 +118,14 @@ List<TextPassage> splitPassages(EntryText text) {
 /// they have none there.
 typedef PassageValue = ({TextPassage? passage, List<int> versions});
 
+typedef _Values = Map<String?, PassageValue>;
+
+/// Counts [version] among those that have [passage] in [values].
+void _add(_Values values, TextPassage? passage, int version) => values
+    .putIfAbsent(passage?._key, () => (passage: passage, versions: []))
+    .versions
+    .add(version);
+
 /// One place of the text, with each value the versions have there.
 class PassageSlot {
   const new(this.values);
@@ -147,7 +155,7 @@ typedef PassageStretch = ({
 /// The texts of several versions cut into passages and laid next to each
 /// other: every passage of every version is in exactly one slot.
 class TextPassages {
-  new _(this.slots, this._texts, this._keys);
+  new _(this.slots, this._texts, this._passages);
 
   /// Compares each of [texts], by version, with the one at [start]. `null`
   /// where a choice by passage would not help: a text of one passage, texts
@@ -166,7 +174,7 @@ class TextPassages {
     ];
     // What the others have before each of the start's passages, and at the end.
     final between = [
-      for (var i = 0; i <= own.length; i++) <PassageValue>[],
+      for (var i = 0; i <= own.length; i++) <_Values>[],
     ];
     for (final MapEntry(key: version, value: others) in passages.entries) {
       if (version == start) continue;
@@ -179,10 +187,7 @@ class TextPassages {
           added[place].add(other!);
           continue;
         }
-        atOwn[place++]
-            .putIfAbsent(other?._key, () => (passage: other, versions: []))
-            .versions
-            .add(version);
+        _add(atOwn[place++], other, version);
       }
       // What two versions add is compared with each other, not with the start.
       if (!isDiffable(between.flattened.toList(), added.flattened.toList())) {
@@ -194,33 +199,32 @@ class TextPassages {
     }
     final slots = [
       for (var i = 0; i <= own.length; i++) ...[
-        for (final value in between[i])
+        for (final values in between[i])
           PassageSlot([
             (
               passage: null,
               versions: [
                 for (final version in texts.keys)
-                  if (!value.versions.contains(version)) version,
+                  if (!values.values.any((v) => v.versions.contains(version)))
+                    version,
               ],
             ),
-            value,
+            ...values.values,
           ]),
         if (i < own.length) PassageSlot(atOwn[i].values.toList()),
       ],
     ];
     if (slots.every((slot) => slot.isShared)) return null;
-    return TextPassages._(
-      slots,
-      texts,
-      passages.map(
-        (version, list) => MapEntry(version, {for (final p in list) p._key}),
-      ),
-    );
+    return TextPassages._(slots, texts, passages);
   }
 
   final List<PassageSlot> slots;
   final Map<int, EntryText> _texts;
-  final Map<int, Set<String>> _keys;
+  final Map<int, List<TextPassage>> _passages;
+
+  late final Map<int, Set<String>> _keys = _passages.map(
+    (version, list) => MapEntry(version, {for (final p in list) p._key}),
+  );
 
   /// The places at which the versions differ.
   late final List<int> differing = [
@@ -252,12 +256,34 @@ class TextPassages {
   /// version as it is, where all come from one.
   EntryText textOf(int Function(int slot) versionAt) {
     final values = _valuesOf(versionAt);
-    final whole = _texts.keys.firstWhereOrNull(
-      (version) => values.every((value) => value.versions.contains(version)),
-    );
+    // Texts with the same passages can differ in empty lines: one that was
+    // named goes first.
+    final whole =
+        {
+          for (var i = 0; i < slots.length; i++) versionAt(i),
+          ..._texts.keys,
+        }.firstWhereOrNull(
+          (version) =>
+              values.every((value) => value.versions.contains(version)),
+        );
     if (whole != null) return _texts[whole]!;
+    final passages = [for (final value in values) ?value.passage];
+    final document = _join(passages);
+    if (passages.isEmpty) return entryTextOf(document);
+    // The empty lines a text starts and ends with. Those of a passage from
+    // the middle of one were between two.
+    final (first, last) = (passages.first, passages.last);
+    final before = _passages.values.any((list) => list.firstOrNull == first)
+        ? first.blankBefore
+        : 0;
+    final after = _passages.values.any((list) => list.lastOrNull == last)
+        ? last._blankAfter
+        : 0;
+    if (after > 0) document.insert('\n' * after);
     return entryTextOf(
-      _join([for (final value in values) ?value.passage]),
+      before == 0
+          ? document
+          : (Delta()..insert('\n' * before)).concat(document),
     );
   }
 
@@ -313,21 +339,47 @@ class TextPassages {
   ];
 
   /// Which slot of [other], the same texts read again, is at the place of
-  /// each slot of this.
+  /// each slot of this: the one with the same first wording, or else, between
+  /// two of those, with any of the same.
   Map<int, int> slotsIn(TextPassages other) {
-    List<String> anchors(TextPassages passages) => [
+    List<Set<String>> wordings(TextPassages passages) => [
       for (final slot in passages.slots)
-        slot.values.map((value) => value.passage?._key).nonNulls.first,
+        {for (final value in slot.values) ?value.passage?._key},
     ];
-    final (mine, theirs) = (anchors(this), anchors(other));
+    final (mine, theirs) = (wordings(this), wordings(other));
     if (!isDiffable(mine, theirs)) return const {};
     final same = <int, int>{};
-    var (i, j) = (0, 0);
-    for (final edit in diffTokens(mine, theirs)) {
-      if (edit.op == TextDiffOp.equal) same[i] = j;
-      if (edit.op != TextDiffOp.inserted) i++;
-      if (edit.op != TextDiffOp.deleted) j++;
+    var gone = <int>[];
+    var come = <int>[];
+    void flush() {
+      for (final i in gone) {
+        final at = come.indexWhere(
+          (j) => theirs[j].any(mine[i].contains),
+        );
+        if (at < 0) continue;
+        same[i] = come[at];
+        come = come.sublist(at + 1);
+      }
+      gone = [];
+      come = [];
     }
+
+    var (i, j) = (0, 0);
+    for (final edit in diffTokens(
+      [for (final keys in mine) keys.first],
+      [for (final keys in theirs) keys.first],
+    )) {
+      switch (edit.op) {
+        case TextDiffOp.deleted:
+          gone.add(i++);
+        case TextDiffOp.inserted:
+          come.add(j++);
+        case TextDiffOp.equal:
+          flush();
+          same[i++] = j++;
+      }
+    }
+    flush();
     return same;
   }
 }
@@ -355,29 +407,20 @@ Delta _join(List<TextPassage> passages) {
 }
 
 /// [known] and what [version] has [added] at the same place. What is in both
-/// is there once.
-List<PassageValue> _joinAdded(
-  List<PassageValue> known,
+/// is there once, and passages that are alike are one that was changed.
+List<_Values> _joinAdded(
+  List<_Values> known,
   List<TextPassage> added,
   int version,
 ) {
   if (added.isEmpty) return known;
-  final joined = <PassageValue>[];
-  var (i, j) = (0, 0);
-  for (final edit in diffTokens(
-    [for (final value in known) value.passage!._key],
-    [for (final passage in added) passage._key],
-  )) {
-    joined.add(
-      switch (edit.op) {
-        TextDiffOp.deleted => known[i++],
-        TextDiffOp.inserted => (passage: added[j++], versions: [version]),
-        TextDiffOp.equal => (
-          passage: added[j++],
-          versions: [...known[i++].versions, version],
-        ),
-      },
-    );
+  final first = [for (final values in known) values.values.first.passage!];
+  final joined = <_Values>[];
+  var i = 0;
+  for (final (one, other) in _pair(first, added, _editsOf(first, added))) {
+    final values = one == null ? _Values() : known[i++];
+    if (other != null) _add(values, other, version);
+    joined.add(values);
   }
   return joined;
 }
@@ -410,17 +453,31 @@ List<(TextPassage?, TextPassage?)>? _align(
   final restA = a.sublist(head, a.length - tail);
   final restB = b.sublist(head, b.length - tail);
   if (!isDiffable(restA, restB)) return null;
-  final edits = diffTokens(
-    [for (final passage in restA) passage._key],
-    [for (final passage in restB) passage._key],
-  );
+  final edits = _editsOf(restA, restB);
   final shared =
       head + tail + edits.where((edit) => edit.op == TextDiffOp.equal).length;
   if (shared < shorter * _sharedAtLeast) return null;
 
-  final pairs = <(TextPassage?, TextPassage?)>[
+  return [
     for (var i = 0; i < head; i++) (a[i], b[i]),
+    ..._pair(restA, restB, edits),
+    for (var i = tail; i > 0; i--) (a[a.length - i], b[b.length - i]),
   ];
+}
+
+List<TextDiffEdit> _editsOf(List<TextPassage> a, List<TextPassage> b) =>
+    diffTokens(
+      [for (final passage in a) passage._key],
+      [for (final passage in b) passage._key],
+    );
+
+/// [a] and [b], which differ by [edits], in one reading order.
+List<(TextPassage?, TextPassage?)> _pair(
+  List<TextPassage> a,
+  List<TextPassage> b,
+  List<TextDiffEdit> edits,
+) {
+  final pairs = <(TextPassage?, TextPassage?)>[];
   var onlyA = <TextPassage>[];
   var onlyB = <TextPassage>[];
   void flush() {
@@ -433,18 +490,16 @@ List<(TextPassage?, TextPassage?)>? _align(
   for (final edit in edits) {
     switch (edit.op) {
       case TextDiffOp.deleted:
-        onlyA.add(restA[i++]);
+        onlyA.add(a[i++]);
       case TextDiffOp.inserted:
-        onlyB.add(restB[j++]);
+        onlyB.add(b[j++]);
       case TextDiffOp.equal:
         flush();
-        pairs.add((restA[i++], restB[j++]));
+        pairs.add((a[i++], b[j++]));
     }
   }
   flush();
-  return pairs..addAll([
-    for (var i = tail; i > 0; i--) (a[a.length - i], b[b.length - i]),
-  ]);
+  return pairs;
 }
 
 /// Pairs the passages of [a] and [b] that are alike, in order, so that they

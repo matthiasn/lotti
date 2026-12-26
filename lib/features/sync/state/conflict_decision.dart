@@ -312,9 +312,13 @@ class ConflictDecision {
   }
 
   /// Takes what [version] has at [slot] of [passages], or leaves out what it
-  /// has not.
-  ConflictDecision pickPassage(int slot, int version) =>
-      _copy(passagePicks: {..._passagePicks, slot: version});
+  /// has not. Like [pick] from the one that stands for all that say the same.
+  ConflictDecision pickPassage(int slot, int version) => _copy(
+    passagePicks: {
+      ..._passagePicks,
+      slot: _nameOf(passages!.slots[slot].valueOf(version).versions),
+    },
+  );
 
   /// Keeps every text, or only the one picked.
   ConflictDecision useAllTexts({required bool useAll}) =>

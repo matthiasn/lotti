@@ -792,6 +792,91 @@ void main() {
       expect(find.textContaining('Only on'), findsNothing);
     });
 
+    testWidgets('has nothing to decide while it is open whether the entry is '
+        'kept', (tester) async {
+      final deleted = theirs.copyWith(
+        meta: theirs.meta.copyWith(deletedAt: DateTime(2024, 3, 16)),
+      );
+      await pump(
+        tester,
+        mine,
+        theirs,
+        third: deleted,
+        textActions: actions(),
+      );
+
+      expect(shown(mine.entryText!.plainText), findsOneWidget);
+      expect(find.byType(ConflictSwapBlock), findsNothing);
+      expect(find.text('Leave out'), findsNothing);
+      expect(find.text('Edit text'), findsNothing);
+
+      await pump(
+        tester,
+        mine,
+        theirs,
+        third: deleted,
+        textActions: actions(),
+        decide: (decision) => decision.keepEntry(),
+      );
+      expect(find.text('Edit text'), findsOneWidget);
+      expect(find.byType(ConflictSwapBlock), findsWidgets);
+    });
+
+    testWidgets('that two devices add in other words is one passage to add, '
+        'and then to swap', (tester) async {
+      final short = note(['Ring', 'End']);
+      final two = remote(note(['Ring', 'Weigh the squid now', 'End']));
+      final three = remote(note(['Ring', 'Weigh the squid soon', 'End']));
+      await pump(tester, short, two, third: three);
+      expect(frame, findsNWidgets(2));
+
+      await pump(
+        tester,
+        short,
+        two,
+        third: three,
+        decide: (decision) => decision.pickPassage(1, 1),
+      );
+      expect(frame, findsNothing);
+      expect(
+        find.descendant(of: swap, matching: find.text('The console, 09:55')),
+        findsOneWidget,
+      );
+      expect(find.text('Leave out'), findsOneWidget);
+    });
+
+    testWidgets('marks no words in passages too long to compare', (
+      tester,
+    ) async {
+      final long = List.filled(1100, 'squid').join(' ');
+      await pump(
+        tester,
+        note(['Ring', '$long today', 'End']),
+        remote(note(['Ring', '$long now', 'End'])),
+      );
+
+      expect(
+        tester
+            .widget<ConflictOtherText>(
+              find.descendant(
+                of: swap,
+                matching: find.byType(ConflictOtherText),
+              ),
+            )
+            .runs,
+        [('$long now', false)],
+      );
+    });
+
+    testWidgets('names a device with the right preposition in Portuguese', (
+      tester,
+    ) async {
+      await pump(tester, mine, theirs, locale: const Locale('pt'));
+
+      expect(find.text('Só neste telefone'), findsOneWidget);
+      expect(find.text('Só em The Mac'), findsOneWidget);
+    });
+
     testWidgets('names every device that says the same', (tester) async {
       await pump(tester, mine, theirs, third: theirs);
 

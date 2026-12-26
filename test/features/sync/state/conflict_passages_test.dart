@@ -342,7 +342,96 @@ void main() {
     );
   });
 
+  test('what two versions add at one place is one passage where it is alike, '
+      'and each its own where it is not', () {
+    final passages = TextPassages.of(
+      {
+        0: _plain(['Ring', 'End']),
+        1: _plain(['Ring', 'Weigh the squid today', 'Ice melts', 'End']),
+        2: _plain(['Ring', 'Weigh the squid now', 'Krill called', 'End']),
+        3: _plain(['Ring', 'Weigh the squid now', 'End']),
+      },
+      start: 0,
+    )!;
+
+    expect(
+      [
+        for (final slot in passages.differing)
+          [
+            for (final value in passages.slots[slot].values)
+              (value.passage?.text, value.versions.join()),
+          ],
+      ],
+      [
+        [
+          (null, '0'),
+          ('Weigh the squid today', '1'),
+          ('Weigh the squid now', '23'),
+        ],
+        [(null, '023'), ('Ice melts', '1')],
+        [(null, '013'), ('Krill called', '2')],
+      ],
+    );
+  });
+
   group('empty lines', () {
+    test('that alone tell two versions apart are those of the one named', () {
+      EntryText text(String word, {bool isAiry = false}) => _document([
+        _paragraph('Ring'),
+        if (isAiry) [_line()],
+        _paragraph('Weigh the squid $word'),
+        _paragraph('End'),
+      ]);
+      final texts = {
+        0: text('today'),
+        1: text('now'),
+        2: text('now', isAiry: true),
+      };
+      final passages = TextPassages.of(texts, start: 0)!;
+
+      for (final version in texts.keys) {
+        expect(passages.textOf((_) => version), texts[version]);
+      }
+      expect(passages.textOf((slot) => slot == 1 ? 2 : 0), texts[2]);
+    });
+
+    test('a text starts and ends with stay, those before a passage left out '
+        'go', () {
+      EntryText text(String first, String last, {bool hasMore = false}) =>
+          _document([
+            [_line()],
+            _paragraph('Weigh the squid $first'),
+            _paragraph('Ring'),
+            _paragraph('Seal the hatch $last'),
+            [_line(), _line()],
+            if (hasMore) _paragraph('Krill called'),
+          ]);
+      final mixed = TextPassages.of(
+        {0: text('today', 'today'), 1: text('now', 'now')},
+        start: 0,
+      )!;
+      final left = TextPassages.of(
+        {
+          0: text('today', 'today', hasMore: true),
+          1: _document([
+            _paragraph('Weigh the squid now'),
+            _paragraph('Ring'),
+            _paragraph('Seal the hatch today'),
+          ]),
+        },
+        start: 0,
+      )!;
+
+      expect(
+        mixed.textOf((slot) => slot == 0 ? 1 : 0).plainText,
+        '\nWeigh the squid now\nRing\nSeal the hatch today\n\n\n',
+      );
+      expect(
+        left.textOf((slot) => slot == 3 ? 1 : 0).plainText,
+        '\nWeigh the squid today\nRing\nSeal the hatch today\n',
+      );
+    });
+
     test('around a passage come with it, once', () {
       final passages = TextPassages.of(
         {
@@ -519,5 +608,23 @@ void main() {
     )!;
 
     expect(before.slotsIn(after), {0: 1, 1: 2, 2: 3});
+  });
+
+  test('a place whose first wording changed is found by another one', () {
+    TextPassages of(List<String> mine) => TextPassages.of(
+      {
+        0: _plain(mine),
+        1: _plain(['Ring', 'Weigh the squid now', 'Ice melts', 'End']),
+      },
+      start: 0,
+    )!;
+    final before = of(['Ring', 'Weigh the squid today', 'End']);
+
+    expect(
+      before.slotsIn(
+        of(['Ring', 'Krill called', 'Weigh the squid soon', 'End']),
+      ),
+      {0: 0, 1: 2, 2: 3, 3: 4},
+    );
   });
 }

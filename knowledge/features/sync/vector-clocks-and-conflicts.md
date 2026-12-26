@@ -635,7 +635,10 @@ flowchart TD
   viewer of its own, so a numbered list hands its count on
   (`TextViewerWidget.numbers`). A viewer whose text did not change keeps its
   editor: a tap in a text of 5,000 words draws only what it changed.
-- After a refused save `slotsIn` finds the picked places in the text read again.
+- After a refused save `slotsIn` finds the picked places in the text read again,
+  by their first wording or else by another one they still have.
+- While it is open whether a deleted entry is kept, the card shows the text
+  whole. The passages come with the question of the parts.
 
 ## The list
 

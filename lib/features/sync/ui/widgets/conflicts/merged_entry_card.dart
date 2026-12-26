@@ -303,10 +303,12 @@ class MergedEntryCard extends ConsumerWidget {
         )
       else if (entryFieldValue(EntryField.labels, entity) != null)
         _Part(shown: _labels(context, ref)),
-      if ((decision.passages, textActions?.editor) case (
-        final passages?,
-        null,
-      ))
+      if ((decision.passages, textActions?.editor)
+          case (
+            final passages?,
+            null,
+          )
+          when bodyDiffers)
         ..._passageParts(context, passages)
       else if (hasBody || bodyDiffers || decision.editedText != null)
         _bodyPart(context, ref, hasBody: hasBody, muted: muted),

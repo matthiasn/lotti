@@ -4865,25 +4865,47 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String conflictPartsAllFrom(int count, String device, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Les $count parties de',
-      two: 'Les deux parties de',
-      one: 'De',
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'de ce téléphone',
+        'thisDevice': 'de cet appareil',
+        'thisMac': 'de ce Mac',
+        'thisComputer': 'de cet ordinateur',
+        'unknown': 'd’un autre appareil',
+        'other': 'de $name',
+      },
     );
     String _temp1 = intl.Intl.selectLogic(
       device,
       {
-        'thisPhone': 'ce téléphone',
-        'thisDevice': 'cet appareil',
-        'thisMac': 'ce Mac',
-        'thisComputer': 'cet ordinateur',
-        'unknown': 'un autre appareil',
-        'other': '$name',
+        'thisPhone': 'de ce téléphone',
+        'thisDevice': 'de cet appareil',
+        'thisMac': 'de ce Mac',
+        'thisComputer': 'de cet ordinateur',
+        'unknown': 'd’un autre appareil',
+        'other': 'de $name',
       },
     );
-    return '$_temp0 $_temp1';
+    String _temp2 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'De ce téléphone',
+        'thisDevice': 'De cet appareil',
+        'thisMac': 'De ce Mac',
+        'thisComputer': 'De cet ordinateur',
+        'unknown': 'D’un autre appareil',
+        'other': 'De $name',
+      },
+    );
+    String _temp3 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Les $count parties $_temp0',
+      two: 'Les deux parties $_temp1',
+      one: '$_temp2',
+    );
+    return '$_temp3';
   }
 
   @override
@@ -4891,15 +4913,15 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       device,
       {
-        'thisPhone': 'ce téléphone',
-        'thisDevice': 'cet appareil',
-        'thisMac': 'ce Mac',
-        'thisComputer': 'cet ordinateur',
-        'unknown': 'un autre appareil',
-        'other': '$name',
+        'thisPhone': 'de ce téléphone',
+        'thisDevice': 'de cet appareil',
+        'thisMac': 'de ce Mac',
+        'thisComputer': 'de cet ordinateur',
+        'unknown': 'd’un autre appareil',
+        'other': 'de $name',
       },
     );
-    return '$count de $_temp0';
+    return '$count $_temp0';
   }
 
   @override

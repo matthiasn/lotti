@@ -49,7 +49,8 @@ of 4,000 pairs shared half their words.
 - *Use both texts* is not offered for a text decided by passage: it would repeat
   what they share.
 - Two different additions at the same place that share half their words count as
-  one changed passage. Keeping both takes *Edit text*.
+  one changed passage, also where the version started from has neither. Keeping
+  both takes *Edit text*.
 - Texts that differ in passages and in empty lines keep the empty lines of the
   version each passage came from; the page does not point them out.
 - A pick survives a refused save when its passage is still found in the text

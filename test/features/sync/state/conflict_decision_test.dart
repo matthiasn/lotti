@@ -339,6 +339,38 @@ void main() {
       );
     });
 
+    test('given back is the one started from, down to its empty lines', () {
+      final airy = version(
+        '${text(['Ring', 'Squid today', 'End'])}\n\n',
+        host: 'a',
+      );
+      final tight = version(
+        'Ring\n\nSquid today\n\nEnd',
+        host: 'c',
+        at: later,
+      );
+      final other = version(
+        text(['Ring', 'Squid today', 'Krill called', 'End']),
+        host: 'b',
+      );
+      for (final from in [0, 1]) {
+        final decision = ConflictDecision.of(
+          ConflictVersions(stored: airy, open: [tight, other]),
+        ).startFrom(from);
+        final slot = decision.passages!.differing.single;
+
+        expect(
+          decision
+              .pickPassage(slot, 2)
+              .pickPassage(slot, 1 - from)
+              .merged
+              .entryText
+              ?.plainText,
+          [airy, tight][from].entryText!.plainText,
+        );
+      }
+    });
+
     group('after a refused save', () {
       final decided = start.pickPassage(2, _there).see(EntryField.values);
 
@@ -356,6 +388,24 @@ void main() {
           textOf(next),
           'Ice\nRing\nWeigh the squid today\nKrill called\nEnd',
         );
+        expect(next.unseen, contains(EntryField.body));
+      });
+
+      test('keeps the wording taken when the one not taken changed', () {
+        final next = start
+            .pickPassage(1, _there)
+            .rebasedOn(
+              ConflictVersions(
+                stored: version(
+                  text(['Ring', 'Weigh the squid soon', 'End']),
+                  host: 'a2',
+                  at: later,
+                ),
+                open: [theirs],
+              ),
+            );
+
+        expect(textOf(next), 'Ring\nWeigh the squid now\nEnd');
         expect(next.unseen, contains(EntryField.body));
       });
 
