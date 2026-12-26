@@ -4,6 +4,53 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.153]
+
+### Changed
+
+- **Maps you have seen before are there at once.** The app keeps their data
+  for 90 days, where it used to load it again after five minutes, and renews
+  it in the background before it runs out.
+- **One save settles a sync conflict, however many devices changed the
+  entry.** When three or more devices changed the same entry, you decided on
+  two versions, saved, and were then asked about the next one. The page now
+  shows what every device says at once. A value several devices agree on is
+  offered only once, with all their names, and "Use all texts" keeps every
+  text. If one device deleted the entry, you first choose whether to keep it.
+- **A long text in a sync conflict is decided passage by passage.** What both
+  versions share is kept without a question. A paragraph or list item that
+  was changed has the other wording below it, and a sentence only the other
+  device has is added with one tap, at its place and with its formatting.
+- **You can tell a task's documents apart at a glance.** Every document now
+  shows when it was created and what it holds. When nobody wrote a summary,
+  you see how the text begins. An edit is named as one, beside the creation
+  date and no longer in its place. The rows no longer have buttons: open a
+  document to copy it.
+- **"New document" now sits on the edge of the card**, like *Update* on the
+  task's AI summary, and takes the place of the card's title.
+- **A task's summary can always be updated from its card.** *Update* stays at
+  the top right while the summary is current, where it used to appear only
+  once the summary was marked out of date.
+- **The time tunnel now always flies from memory to memory.** What was an
+  experiment in the config flags is how it works for everybody: one step of
+  the thumb is one memory, and it comes to rest on one large card. The year
+  strip, the panel of the day and *Play my year* are gone from it. *All of
+  that day* on an opened card shows the day.
+
+### Fixed
+
+- **A street's name on a map is always on the street.** Where a street of the
+  same name goes on behind a gap, the name could be in the gap.
+- **Solving a sync conflict could discard a version you never saw.** If an
+  edit you had saved on this device was waiting as a second conflict of the
+  same entry, solving the first one marked it as solved too. Lotti now shows
+  every version before it saves over it.
+- **A task's summary no longer misses what you add while it is being
+  written.** An image added together with a recording could be skipped: the
+  summary was already being updated for the recording, and the card then
+  claimed to be up to date. The summary now updates again for the image, or
+  says it is out of date if automatic updates are off.
+
 ## [1.1.152]
 
 ### Added
