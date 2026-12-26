@@ -19209,6 +19209,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get taskDocumentsCopyAction => 'Copiar';
 
   @override
+  String taskDocumentsCreated(String date) {
+    return 'Criado em $date';
+  }
+
+  @override
   String get taskDocumentsCurrent => 'Atual';
 
   @override
@@ -19223,6 +19228,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get taskDocumentsEditAction => 'Editar';
+
+  @override
+  String taskDocumentsEdited(String when) {
+    return 'Editado $when';
+  }
 
   @override
   String get taskDocumentsGone => 'Este documento foi eliminado.';
@@ -19262,6 +19272,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get taskDocumentsTextLabel => 'Texto';
+
+  @override
+  String get taskDocumentsTextUnavailable =>
+      'O texto ainda não está disponível neste dispositivo';
 
   @override
   String get taskDocumentsTitle => 'Documentos';

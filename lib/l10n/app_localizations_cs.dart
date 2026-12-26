@@ -19277,6 +19277,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get taskDocumentsCopyAction => 'Kopírovat';
 
   @override
+  String taskDocumentsCreated(String date) {
+    return 'Vytvořeno $date';
+  }
+
+  @override
   String get taskDocumentsCurrent => 'Aktuální';
 
   @override
@@ -19291,6 +19296,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get taskDocumentsEditAction => 'Upravit';
+
+  @override
+  String taskDocumentsEdited(String when) {
+    return 'Upraveno $when';
+  }
 
   @override
   String get taskDocumentsGone => 'Tento dokument byl smazán.';
@@ -19330,6 +19340,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get taskDocumentsTextLabel => 'Text';
+
+  @override
+  String get taskDocumentsTextUnavailable =>
+      'Text na tomto zařízení zatím není k dispozici';
 
   @override
   String get taskDocumentsTitle => 'Dokumenty';

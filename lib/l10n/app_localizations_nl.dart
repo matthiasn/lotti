@@ -19075,6 +19075,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get taskDocumentsCopyAction => 'Kopiëren';
 
   @override
+  String taskDocumentsCreated(String date) {
+    return 'Gemaakt op $date';
+  }
+
+  @override
   String get taskDocumentsCurrent => 'Huidig';
 
   @override
@@ -19089,6 +19094,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get taskDocumentsEditAction => 'Bewerken';
+
+  @override
+  String taskDocumentsEdited(String when) {
+    return 'Bewerkt $when';
+  }
 
   @override
   String get taskDocumentsGone => 'Dit document is verwijderd.';
@@ -19128,6 +19138,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get taskDocumentsTextLabel => 'Tekst';
+
+  @override
+  String get taskDocumentsTextUnavailable =>
+      'De tekst is nog niet beschikbaar op dit apparaat';
 
   @override
   String get taskDocumentsTitle => 'Documenten';

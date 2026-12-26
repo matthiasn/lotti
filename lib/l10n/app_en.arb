@@ -13321,6 +13321,15 @@
   "@taskDocumentsCopyAction": {
     "description": "Button on a document page that copies its markdown."
   },
+  "taskDocumentsCreated": "Created {date}",
+  "@taskDocumentsCreated": {
+    "description": "When a document was created; always shown on its row.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "taskDocumentsCurrent": "Current",
   "@taskDocumentsCurrent": {
     "description": "Marks the version a document shows in its version history."
@@ -13340,6 +13349,15 @@
   "taskDocumentsEditAction": "Edit",
   "@taskDocumentsEditAction": {
     "description": "Button on a document page that opens the editor."
+  },
+  "taskDocumentsEdited": "Edited {when}",
+  "@taskDocumentsEdited": {
+    "description": "When the version a document shows was written; the placeholder is a relative age such as '12 min ago', or a date.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
   },
   "taskDocumentsGone": "This document was deleted.",
   "@taskDocumentsGone": {
@@ -13388,6 +13406,10 @@
   "taskDocumentsTextLabel": "Text",
   "@taskDocumentsTextLabel": {
     "description": "Label of a task document's markdown text field."
+  },
+  "taskDocumentsTextUnavailable": "The text isn’t available on this device yet",
+  "@taskDocumentsTextUnavailable": {
+    "description": "In place of a document's summary while its text has not been synced to this device."
   },
   "taskDocumentsTitle": "Documents",
   "@taskDocumentsTitle": {

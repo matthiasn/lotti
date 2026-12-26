@@ -5,7 +5,7 @@ description: Markdown documents a task holds, written and revised by its agent w
 resource: ../../lib/features/documents
 tags: [documents, tasks, agents, markdown, versions, review]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-25T20:50:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-26T22:00:00Z }
 stale_after: 2027-04-03
 sources:
   - id: skill-sheet
@@ -43,7 +43,7 @@ sources:
   - id: labels
     resource: ../../lib/features/documents/ui/task_document_labels.dart
     title: taskDocumentOneLiner — the line under a document's title
-    last_modified: 2026-12-17
+    last_modified: 2026-12-26
   - id: skill-library
     resource: ../../lib/features/ai/state/document_skill_library.dart
     title: DocumentSkillLibrary — the writing skills the agent chooses from
@@ -95,7 +95,7 @@ sources:
   - id: section
     resource: ../../lib/features/documents/ui/task_documents_section.dart
     title: TaskDocumentsSection and TaskDocumentRow
-    last_modified: 2026-11-27
+    last_modified: 2026-12-26
   - id: editor
     resource: ../../lib/features/documents/ui/task_document_editor.dart
     title: TaskDocumentEditor, which edits an existing document
@@ -654,28 +654,42 @@ A device on an older build skips both variants as undeserializable.
   [`task_form.dart`](../../lib/features/tasks/ui/task_form.dart), after
   linked tasks and pull requests. It shows only while the task holds a
   document (`taskDocumentsProvider`, the task's live linked entries, oldest
-  first), so it never stands empty and needs no opt-in flag. Each row shows
-  the title, then `v3 · 2 h ago` or "No text yet". A version the agent wrote
-  says so — `v3 · Written by the agent · 2 h ago` — which is where the task
-  itself shows that the agent wrote without asking, and its row's icon is
-  the agent's spark in `aiCard.accent` rather than the page a hand-written
-  version shows. A version a skill wrote shows its one-liner instead, on up
-  to three lines, which says what the document is (ADR 0188), in
-  `aiCard.accent` as AI-written
-  one-liners read everywhere; a version written by hand shows the one-liner
-  said of it afterwards the same way, once it is there
-  (`taskDocumentOneLiner` reads the version's own, else the document's
-  `description` when it names that version); who wrote it is then on the document page and
-  in its History. A one-liner that only gives the title back
-  (`taskDocumentOneLiner`, ignoring case and punctuation) is shown on
-  neither the row nor the page. The section card itself stays neutral: it lists the
+  first), so it never stands empty and needs no opt-in flag. The order is by
+  `meta.createdAt`, ties by id, and never by an edit; every row says when its
+  document was created. The card has no title, as "New document" on its border
+  names it, and no word on the order.
+  Each row shows, in this order and none of it conditional on the others:
+  - the title;
+  - **what the text is**: its one-liner (`taskDocumentOneLiner` reads the
+    version's own, else the document's `description` when it names that
+    version; one that only gives the title back, ignoring case and
+    punctuation, is no one-liner), else the summary written of it
+    (`taskDocumentWrittenSummary`), both in `aiCard.accent` as AI-written
+    one-liners read everywhere. Where nobody wrote either, it is how the text
+    begins, in the row's grey
+    ([`documentExcerpt`](../../lib/features/documents/logic/document_excerpt.dart):
+    the first words without their markdown, worked out on the device from the
+    text alone, with no model call and nothing stored). A document without
+    words says "No text yet", and one whose version has not synced yet says
+    that the text is not on this device;
+  - **"Created"** with the date and time in the device's own convention,
+    never cut, then what happened since: `v3 · Edited 2 h ago` from the second
+    version on, and who wrote it where that was the agent, which is where the
+    task itself shows that the agent wrote without asking. The row's icon is
+    then the agent's spark in `aiCard.accent` rather than the page a
+    hand-written version shows.
+
+  The section card itself stays neutral: it lists the
   user's documents beside the agent's. The row reads the
-  version's author with `.value`, so the line stays while the next version
-  loads. Copy puts the current
-  version's markdown on the clipboard and is offered only once there is
-  one, as a quiet icon beside the row; a trailing chevron, last on every row,
-  says tapping the row opens the document page. The header's + is the one
-  way in: it opens the New document sheet.
+  version with `.value`, so its lines stay while the next version
+  loads. Tapping it opens the document page, where everything that can be done
+  with the document is: a row has no controls of its own.
+  "New document" is the one way in and opens the New document sheet. It is a
+  [`DsEdgePill`](../../lib/features/design_system/components/chips/ds_edge_pill.dart)
+  on the card's top border, the shape and place of *Update* on an
+  [agent card](agents/ui-surfaces.md#the-shared-card), in the section card's
+  own colours. The room its upper half needs belongs to the section, or taps
+  there would be lost. Above `TextScales.large` it moves inside the card.
 - **Add sheet.** `NewDocumentItem`, wired into
   `JournalDetailSlots.taskCreateActions` ahead of pull request tracking, is
   offered on every task while task documents are switched on; it closes the

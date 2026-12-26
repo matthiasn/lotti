@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
+import 'package:lotti/features/design_system/components/chips/ds_edge_pill.dart';
+import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -65,17 +69,35 @@ void main() {
     );
   });
 
+  /// [document] created at [at], in the reader's own time.
+  TaskDocumentEntry createdAt(TaskDocumentEntry document, DateTime at) =>
+      document.copyWith(meta: document.meta.copyWith(createdAt: at));
+
+  String summaryOf(WidgetTester tester, String documentId) => tester
+      .widget<Text>(find.byKey(TaskDocumentsSectionKeys.summary(documentId)))
+      .data!;
+
+  Color? summaryInk(WidgetTester tester, String documentId) => tester
+      .widget<Text>(find.byKey(TaskDocumentsSectionKeys.summary(documentId)))
+      .style
+      ?.color;
+
   Future<void> pump(
     WidgetTester tester, {
     TaskDocumentEntry? first,
+    List<TaskDocumentEntry>? documents,
+    MediaQueryData? mediaQueryData,
+    Locale? locale,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
         const TaskDocumentsSection(taskId: taskId),
+        mediaQueryData: mediaQueryData,
+        locale: locale,
         overrides: [
           taskDocumentRepositoryProvider.overrideWithValue(repository),
           taskDocumentsProvider(taskId).overrideWith(
-            (ref) => [first ?? withVersion, empty],
+            (ref) => documents ?? [first ?? withVersion, empty],
           ),
           // What the writing-skill sheet reads when it opens.
           documentSkillsProvider.overrideWith((ref) => Stream.value(const [])),
@@ -88,20 +110,14 @@ void main() {
   }
 
   testWidgets(
-    'lays out as the linked-tasks and pull-request cards: the title step4 '
-    'under the card edge, rows edge to edge and square, the hairline flush '
-    'between them',
+    'rows run edge to edge and square, the hairline flush between them, and '
+    'the title stands clear of the pill on the border',
     (tester) async {
       await withClock(Clock.fixed(taskDocFixtureEpoch), () => pump(tester));
 
-      final step4 = tester
-          .element(find.byType(TaskDocumentsSection))
-          .designTokens
-          .spacing
-          .step4;
       final card = tester.getRect(find.byType(DesignSystemSectionCard));
-      final title = tester.getRect(find.byKey(TaskDocumentsSectionKeys.title));
-      expect(title.top - card.top, step4);
+      final title = tester.getRect(find.text('Launch brief'));
+      expect(title.top - card.top, greaterThan(DsPill.height / 2));
 
       final first = tester.getRect(
         find.byKey(TaskDocumentsSectionKeys.row(withVersion.id)),
@@ -129,27 +145,33 @@ void main() {
       .icon;
 
   testWidgets(
-    'lists each document with its version and age, or that it has no text '
-    'yet, and offers Copy only where there is text',
+    'a document that was never edited shows when it was created and how its '
+    'text begins, and claims no edit',
     (tester) async {
-      await withClock(
-        // Two hours after the fixture version was written.
-        Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
-        () => pump(tester),
+      final fresh = createdAt(
+        withVersion.copyWith(
+          data: withVersion.data.copyWith(
+            current: taskDocumentRef(1, id: 'version-3'),
+          ),
+        ),
+        DateTime(2026, 3, 12, 9, 5),
       );
+      when(
+        () => repository.currentVersion(fresh),
+      ).thenAnswer((_) async => version3);
+      await pump(tester, documents: [fresh]);
+      await tester.pump();
 
-      expect(find.byKey(TaskDocumentsSectionKeys.title), findsOneWidget);
-      expect(find.text('Documents'), findsOneWidget);
       expect(find.text('Launch brief'), findsOneWidget);
-      expect(find.text('v3 · 2 h ago'), findsOneWidget);
+      expect(find.text('Created 3/12/2026 9:05 AM'), findsOneWidget);
+      // Its own first heading only repeats the title.
+      expect(summaryOf(tester, 'doc-brief'), 'All 37 penguins present.');
+      expect(find.textContaining('Edited'), findsNothing);
+      expect(find.textContaining('v1'), findsNothing);
       // Written by hand: a page, in the row's own grey.
       expect(iconOf(tester, 'doc-brief'), LottiIcons.description);
       expect(
-        tester
-            .widget<DesignSystemListItem>(
-              find.byKey(TaskDocumentsSectionKeys.row('doc-brief')),
-            )
-            .subtitleEmphasis,
+        summaryInk(tester, 'doc-brief'),
         tester
             .element(find.byType(TaskDocumentsSection))
             .designTokens
@@ -157,15 +179,52 @@ void main() {
             .text
             .mediumEmphasis,
       );
-      expect(find.text('Roll-call summary'), findsOneWidget);
-      expect(find.text('No text yet'), findsOneWidget);
-      expect(
-        find.byKey(TaskDocumentsSectionKeys.copy('doc-brief')),
-        findsOneWidget,
+    },
+  );
+
+  testWidgets(
+    'an edited document names the edit as such beside its creation date, '
+    'and one without a text says so',
+    (tester) async {
+      await withClock(
+        // Twelve minutes after the fixture version was written.
+        Clock.fixed(taskDocFixtureEpoch.add(const Duration(minutes: 12))),
+        () => pump(
+          tester,
+          documents: [
+            createdAt(withVersion, DateTime(2026, 3, 12, 9, 5)),
+            createdAt(empty, DateTime(2026, 3, 13, 9, 5)),
+          ],
+        ),
       );
+
+      expect(find.text('Created 3/12/2026 9:05 AM'), findsOneWidget);
+      expect(find.text('v3 · Edited 12 min ago'), findsOneWidget);
+
+      expect(summaryOf(tester, 'doc-empty'), 'No text yet');
+      expect(find.text('Created 3/13/2026 9:05 AM'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'two documents created in the same minute stand in the order they were '
+    'created, whichever was edited last',
+    (tester) async {
+      // Listed first and edited since; the other was created 20 s later.
+      final older = createdAt(withVersion, DateTime(2026, 3, 12, 9, 5, 10));
+      final newer = createdAt(empty, DateTime(2026, 3, 12, 9, 5, 30));
+      await pump(tester, documents: [older, newer]);
+
+      expect(find.text('Created 3/12/2026 9:05 AM'), findsNWidgets(2));
       expect(
-        find.byKey(TaskDocumentsSectionKeys.copy('doc-empty')),
-        findsNothing,
+        tester
+            .getTopLeft(find.byKey(TaskDocumentsSectionKeys.row(older.id)))
+            .dy,
+        lessThan(
+          tester
+              .getTopLeft(find.byKey(TaskDocumentsSectionKeys.row(newer.id)))
+              .dy,
+        ),
       );
     },
   );
@@ -186,141 +245,267 @@ void main() {
         },
       );
 
-      expect(find.text('v3 · Written by the agent · 2 h ago'), findsOneWidget);
-      expect(find.text('v3 · 2 h ago'), findsNothing);
+      expect(
+        find.text('v3 · Edited 2 h ago · Written by the agent'),
+        findsOneWidget,
+      );
       // The agent's spark marks the row; the empty one stays a page.
       expect(iconOf(tester, 'doc-brief'), LottiIcons.aiSpark);
       expect(iconOf(tester, 'doc-empty'), LottiIcons.description);
     },
   );
 
-  testWidgets(
-    "a skill's one-liner says what the document is, in place of when it was "
-    'written',
-    (tester) async {
+  group('the summary', () {
+    Future<void> pumpDescribed(
+      WidgetTester tester, {
+      TaskDocumentVersionData Function(TaskDocumentVersionData)? version,
+      TaskDocumentDescription? description,
+    }) async {
       current = version3.copyWith(
-        data: version3.data.copyWith(
-          author: TaskDocumentAuthor.agent,
-          oneLiner: 'Who answered the roll-call.',
-        ),
+        data: version?.call(version3.data) ?? version3.data,
       );
-      await pump(tester);
+      final document = withVersion.copyWith(
+        data: withVersion.data.copyWith(description: description),
+      );
+      when(
+        () => repository.currentVersion(document),
+      ).thenAnswer((_) async => current);
+      await pump(tester, first: document);
       await tester.pump();
+    }
 
-      expect(find.text('Who answered the roll-call.'), findsOneWidget);
-      expect(find.textContaining('Written by the agent'), findsNothing);
-      // A sentence or two: room for three lines, not one cut-off line.
-      expect(
-        tester
-            .widget<DesignSystemListItem>(
-              find.byKey(TaskDocumentsSectionKeys.row('doc-brief')),
-            )
-            .subtitleMaxLines,
-        3,
-      );
-      // In the agent's violet, as every AI-written one-liner reads.
-      final row = tester.element(find.byType(TaskDocumentsSection));
-      expect(
-        tester
-            .widget<DesignSystemListItem>(
-              find.byKey(TaskDocumentsSectionKeys.row('doc-brief')),
-            )
-            .subtitleEmphasis,
-        row.designTokens.colors.aiCard.accent,
-      );
-      expect(iconOf(tester, 'doc-brief'), LottiIcons.aiSpark);
-    },
-  );
+    testWidgets(
+      "is a skill's one-liner, in the agent's violet, beside when the "
+      'document was created',
+      (tester) async {
+        await pumpDescribed(
+          tester,
+          version: (data) => data.copyWith(
+            author: TaskDocumentAuthor.agent,
+            oneLiner: 'Who answered the roll-call.',
+            summary: 'A longer summary.',
+          ),
+        );
 
-  testWidgets(
-    'a version written by hand shows what was said of it afterwards, as a '
-    "skill's one-liner shows, under the page a hand-written version keeps",
-    (tester) async {
-      final described = withVersion.copyWith(
-        data: withVersion.data.copyWith(
+        expect(summaryOf(tester, 'doc-brief'), 'Who answered the roll-call.');
+        expect(
+          summaryInk(tester, 'doc-brief'),
+          tester
+              .element(find.byType(TaskDocumentsSection))
+              .designTokens
+              .colors
+              .aiCard
+              .accent,
+        );
+        expect(
+          find.byKey(TaskDocumentsSectionKeys.created('doc-brief')),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'is what was said afterwards of a version written by hand, under the '
+      'page a hand-written version keeps',
+      (tester) async {
+        await pumpDescribed(
+          tester,
           description: const TaskDocumentDescription(
             versionId: 'version-3',
             oneLiner: 'Who answered the roll-call.',
           ),
-        ),
-      );
-      when(
-        () => repository.currentVersion(described),
-      ).thenAnswer((_) async => current);
+        );
 
-      await withClock(
-        Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
-        () async {
-          await pump(tester, first: described);
-          await tester.pump();
-        },
-      );
+        expect(summaryOf(tester, 'doc-brief'), 'Who answered the roll-call.');
+        expect(iconOf(tester, 'doc-brief'), LottiIcons.description);
+      },
+    );
 
-      expect(find.text('Who answered the roll-call.'), findsOneWidget);
-      expect(find.text('v3 · 2 h ago'), findsNothing);
-      expect(iconOf(tester, 'doc-brief'), LottiIcons.description);
-    },
-  );
+    testWidgets(
+      'is the written summary where the one-liner only repeats the title',
+      (tester) async {
+        await pumpDescribed(
+          tester,
+          version: (data) => data.copyWith(
+            oneLiner: 'Launch brief.',
+            summary: ' Everyone was there. ',
+          ),
+        );
 
-  testWidgets(
-    'what was said of the text before an edit is not shown for the version '
-    'the document shows now',
-    (tester) async {
-      final edited = withVersion.copyWith(
-        data: withVersion.data.copyWith(
+        expect(summaryOf(tester, 'doc-brief'), 'Everyone was there.');
+      },
+    );
+
+    testWidgets(
+      'is how the text begins where all that was said is blank, repeats the '
+      'title or is about the text before an edit',
+      (tester) async {
+        await pumpDescribed(
+          tester,
+          version: (data) =>
+              data.copyWith(oneLiner: 'Launch brief.', summary: '  '),
           description: const TaskDocumentDescription(
             versionId: 'version-2',
             oneLiner: 'Who answered the roll-call.',
           ),
-        ),
-      );
-      when(
-        () => repository.currentVersion(edited),
-      ).thenAnswer((_) async => current);
+        );
 
-      await withClock(
-        Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
-        () async {
-          await pump(tester, first: edited);
-          await tester.pump();
-        },
-      );
+        expect(summaryOf(tester, 'doc-brief'), 'All 37 penguins present.');
+      },
+    );
 
-      expect(find.text('Who answered the roll-call.'), findsNothing);
-      expect(find.text('v3 · 2 h ago'), findsOneWidget);
-    },
-  );
-
-  testWidgets(
-    'a one-liner that only repeats the title is not shown: the row says '
-    'when the version was written instead',
-    (tester) async {
-      current = version3.copyWith(
-        data: version3.data.copyWith(
-          author: TaskDocumentAuthor.agent,
-          oneLiner: 'Launch brief.',
-        ),
-      );
-      await withClock(
-        Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
-        () async {
-          await pump(tester);
-          await tester.pump();
-        },
+    testWidgets('says there is no text where the version holds no words', (
+      tester,
+    ) async {
+      await pumpDescribed(
+        tester,
+        version: (data) => data.copyWith(markdown: ' \n\n---\n'),
       );
 
-      expect(find.text('Launch brief.'), findsNothing);
-      expect(find.text('v3 · Written by the agent · 2 h ago'), findsOneWidget);
-      expect(
-        tester
-            .widget<DesignSystemListItem>(
-              find.byKey(TaskDocumentsSectionKeys.row('doc-brief')),
-            )
-            .subtitleMaxLines,
-        1,
+      expect(summaryOf(tester, 'doc-brief'), 'No text yet');
+    });
+
+    testWidgets(
+      'says the text is not on this device where the version has not synced '
+      'yet, and the creation date still shows',
+      (tester) async {
+        final read = Completer<TaskDocumentVersionEntry?>();
+        when(
+          () => repository.currentVersion(withVersion),
+        ).thenAnswer((_) => read.future);
+        await pump(tester);
+        // Not before the read answered: the line is held, with no claim.
+        expect(summaryOf(tester, 'doc-brief'), isEmpty);
+
+        read.complete();
+        await tester.pump();
+        await tester.pump();
+
+        expect(
+          summaryOf(tester, 'doc-brief'),
+          'The text isn’t available on this device yet',
+        );
+        expect(
+          find.byKey(TaskDocumentsSectionKeys.created('doc-brief')),
+          findsOneWidget,
+        );
+      },
+    );
+  });
+
+  group('the New document pill', () {
+    testWidgets(
+      "straddles the card's top border with a full tap target, all of it "
+      'inside the section',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await pump(tester);
+
+        final section = tester.getRect(find.byType(TaskDocumentsSection));
+        final card = tester.getRect(find.byType(DesignSystemSectionCard));
+        final pill = tester.getRect(find.byKey(TaskDocumentsSectionKeys.add));
+        expect(pill.center.dy, card.top);
+        expect(pill.height, TapTargets.compact);
+        expect(pill.top, greaterThanOrEqualTo(section.top));
+        expect(pill.right, lessThan(card.right));
+        expect(find.bySemanticsLabel('New document'), findsOneWidget);
+
+        // The half above the border answers too.
+        await tester.tapAt(pill.topCenter + const Offset(0, 1));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.byType(NewDocumentSheet), findsOneWidget);
+        semantics.dispose();
+      },
+    );
+
+    testWidgets('moves inside the card for large text', (tester) async {
+      await pump(
+        tester,
+        mediaQueryData: const MediaQueryData(textScaler: TextScaler.linear(2)),
       );
-    },
-  );
+
+      final card = tester.getRect(find.byType(DesignSystemSectionCard));
+      final pill = tester.getRect(find.byKey(TaskDocumentsSectionKeys.add));
+      expect(pill.top, greaterThan(card.top));
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  for (final (:width, :scale, :locale) in [
+    (width: 280.0, scale: 1.0, locale: const Locale('en')),
+    (width: 320.0, scale: 1.3, locale: const Locale('de')),
+    (width: 360.0, scale: 2.0, locale: const Locale('fr')),
+    (width: 1200.0, scale: 1.0, locale: const Locale('en')),
+  ]) {
+    testWidgets(
+      'long titles and summaries stay inside a $width wide card at ${scale}x '
+      '(${locale.languageCode}), clear of the pill, the creation date whole',
+      (tester) async {
+        await tester.binding.setSurfaceSize(Size(width, 1600));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final long = withVersion.copyWith(
+          data: withVersion.data.copyWith(
+            title: 'Launch brief for the whole colony ' * 4,
+          ),
+        );
+        when(() => repository.currentVersion(long)).thenAnswer(
+          (_) async => version3.copyWith(
+            data: version3.data.copyWith(
+              author: TaskDocumentAuthor.agent,
+              oneLiner: 'Every penguin answered the roll-call. ' * 20,
+            ),
+          ),
+        );
+        await pump(
+          tester,
+          documents: [long, empty],
+          mediaQueryData: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          locale: locale,
+        );
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+        final card = tester.getRect(find.byType(DesignSystemSectionCard));
+        final add = tester.getRect(find.byKey(TaskDocumentsSectionKeys.add));
+        final title = tester.getRect(find.text(long.data.title));
+        // The painted pill, not its larger tap target.
+        final pill = tester.getRect(
+          find.descendant(
+            of: find.byType(DsEdgePill),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        expect(add.left, greaterThanOrEqualTo(card.left));
+        expect(add.right, lessThanOrEqualTo(card.right));
+        expect(pill.overlaps(title), isFalse);
+
+        final created = find.byKey(TaskDocumentsSectionKeys.created(long.id));
+        expect(tester.widget<Text>(created).maxLines, isNull);
+        final date = tester.getRect(created);
+        final summary = tester.getRect(
+          find.byKey(TaskDocumentsSectionKeys.summary(long.id)),
+        );
+        for (final words in [date, summary]) {
+          expect(words.left, greaterThanOrEqualTo(card.left));
+          expect(words.right, lessThanOrEqualTo(card.right));
+          expect(words.bottom, lessThanOrEqualTo(card.bottom));
+        }
+      },
+    );
+  }
+
+  testWidgets('a row has no controls of its own', (tester) async {
+    await pump(tester);
+
+    expect(
+      find.descendant(
+        of: find.byType(TaskDocumentRow),
+        matching: find.byType(DesignSystemIconAction),
+      ),
+      findsNothing,
+    );
+  });
 
   testWidgets(
     'while the next version loads, the row keeps the one-liner it shows',
@@ -340,36 +525,6 @@ void main() {
       await tester.pump();
 
       expect(find.text('Who answered the roll-call.'), findsOneWidget);
-    },
-  );
-
-  testWidgets(
-    "Copy puts the current version's markdown on the clipboard and says so",
-    (tester) async {
-      final copied = <String>[];
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (call) async {
-          if (call.method == 'Clipboard.setData') {
-            copied.add((call.arguments as Map)['text'] as String);
-          }
-          return null;
-        },
-      );
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform,
-          null,
-        ),
-      );
-      await pump(tester);
-
-      await tester.tap(find.byKey(TaskDocumentsSectionKeys.copy('doc-brief')));
-      await tester.pump();
-
-      expect(copied, ['# Launch brief\n\nAll 37 penguins present.']);
-      expect(find.text('Markdown copied'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 3));
     },
   );
 
