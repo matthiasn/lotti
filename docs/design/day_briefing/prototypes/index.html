@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Day briefing prototypes</title>
+<meta name="claude:search" content="Four playable prototypes for the day briefing on Lotti's Daily OS page: one card, a report beside the day, a guided walk through the day, and a companion standing at now. The reader switches the time of day, the data and the next update's outcome. Dark app mock-up with sample penguin data; no model is called.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<header class="lab">
+  <h1>Day briefing: four directions</h1>
+  <p>Prototype. The tasks, times and goals are sample data, and the briefing sentences are written by a script. No model is called.</p>
+  <nav id="tabs" class="tabs" aria-label="Prototypes"></nav>
+  <div id="controls" class="controls"></div>
+</header>
+<main>
+  <p id="about" class="about"></p>
+  <div class="stagebox"><div id="app" class="app"></div></div>
+</main>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<noscript><p class="about">These prototypes need JavaScript.</p></noscript>
+<script src="day.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
