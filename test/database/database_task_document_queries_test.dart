@@ -48,6 +48,7 @@ void main() {
   Future<void> document(
     String id, {
     required int second,
+    int millisecond = 0,
     bool deleted = false,
     bool private = false,
     bool hidden = false,
@@ -70,7 +71,9 @@ void main() {
               ),
             ],
     );
-    final at = taskDocFixtureEpoch.add(Duration(seconds: second));
+    final at = taskDocFixtureEpoch.add(
+      Duration(seconds: second, milliseconds: millisecond),
+    );
     await db!.updateJournalEntity(
       entry.copyWith(
         meta: entry.meta.copyWith(
@@ -222,12 +225,18 @@ void main() {
           linkRemoved: linkRemoved,
         );
         await document(
-          'older',
+          'z-older',
           second: 1,
           taskId: 'has-newer-draft',
           closedNumber: 2,
         );
-        await document('newer', second: 2, taskId: 'has-newer-draft');
+        // In the same second, which is all the column tells apart.
+        await document(
+          'newer',
+          second: 1,
+          millisecond: 5,
+          taskId: 'has-newer-draft',
+        );
         await closed('private', private: true);
         await closed('deleted', deleted: true);
         await closed('hidden', hidden: true);

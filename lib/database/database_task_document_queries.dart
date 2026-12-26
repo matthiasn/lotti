@@ -68,28 +68,31 @@ mixin _JournalDbTaskDocumentQueries on _$JournalDb, _JournalDbConfigFlags {
   Future<Set<String>> getHolderIdsOfClosedDocuments() async {
     final query =
         select(journal).join([
-            innerJoin(linkedEntries, linkedEntries.toId.equalsExp(journal.id)),
-          ])
-          ..where(
-            linkedEntries.hidden.equals(false) &
-                const CustomExpression<String>(
-                  r"json_extract(linked_entries.serialized, '$.deletedAt')",
-                ).isNull() &
-                journal.type.equals('TaskDocument') &
-                journal.deleted.equals(false),
-          )
-          ..orderBy([
-            OrderingTerm(expression: journal.createdAt),
-            OrderingTerm(expression: journal.id),
-          ]);
-    // Oldest first, so the newest one of a holder has the last word.
-    final isClosed = <String, bool>{};
-    for (final row in await query.get()) {
-      if (fromDbEntity(row.readTable(journal))
-          case TaskDocumentEntry(:final data) when data.current != null) {
-        isClosed[row.readTable(linkedEntries).fromId] = data.isClosed;
-      }
-    }
+          innerJoin(linkedEntries, linkedEntries.toId.equalsExp(journal.id)),
+        ])..where(
+          linkedEntries.hidden.equals(false) &
+              const CustomExpression<String>(
+                r"json_extract(linked_entries.serialized, '$.deletedAt')",
+              ).isNull() &
+              journal.type.equals('TaskDocument') &
+              journal.deleted.equals(false),
+        );
+    // Oldest first, so the newest one of a holder has the last word. Sorted
+    // here, as the column only holds seconds.
+    final held =
+        [
+          for (final row in await query.get())
+            if (fromDbEntity(row.readTable(journal))
+                case final TaskDocumentEntry document
+                when document.data.current != null)
+              (holderId: row.readTable(linkedEntries).fromId, it: document),
+        ]..sort((a, b) {
+          final byCreation = a.it.meta.createdAt.compareTo(b.it.meta.createdAt);
+          return byCreation != 0 ? byCreation : a.it.id.compareTo(b.it.id);
+        });
+    final isClosed = {
+      for (final (:holderId, :it) in held) holderId: it.data.isClosed,
+    };
     return {
       for (final MapEntry(:key, :value) in isClosed.entries)
         if (value) key,

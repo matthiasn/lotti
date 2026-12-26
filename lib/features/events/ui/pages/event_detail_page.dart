@@ -294,9 +294,9 @@ class EventDetailPage extends ConsumerWidget {
           onPressed: () async {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
             // Read again: one can have arrived while this was on screen.
-            final latest = ref.read(eventReportProvider(eventId));
-            if (latest != null) {
-              beamToNamed(eventReportRoute(eventId, latest.id));
+            final latest = ref.read(eventReportProvider(eventId)) ?? report;
+            if (latest?.data.current != null) {
+              beamToNamed(eventReportRoute(eventId, latest!.id));
             } else {
               await writeEventReportByHand(context, ref, entry);
             }

@@ -927,7 +927,12 @@ void main() {
         'the suggestion was on screen',
         (tester) async {
           final draft = eventReportDocument(eventReportVersion());
-          for (final stored in [draft, null]) {
+          for (final (stored, arrives) in [
+            (draft, true),
+            (null, true),
+            // Still not loaded when it is tapped.
+            (draft, false),
+          ]) {
             routes.clear();
             TaskDocumentEntry? shown;
             await pickCompleted(
@@ -938,7 +943,7 @@ void main() {
               ).overrideWith((ref) => shown),
             );
 
-            shown = draft;
+            shown = arrives ? draft : null;
             ProviderScope.containerOf(
               tester.element(find.byType(EventDetailPage)),
             ).invalidate(eventReportProvider(_eventId));
