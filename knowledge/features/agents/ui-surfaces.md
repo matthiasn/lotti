@@ -5,7 +5,7 @@ description: The card all six agents share, the task summary card's proposal cho
 resource: ../../../lib/features/agents/ui
 tags: [agents, ui, motion, accessibility]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-21T12:45:00Z }
+generated: { by: claude-code/opus-5-6, at: 2026-12-26T12:21:34Z }
 stale_after: 2027-03-13
 sources:
   - id: document-writing-controls
@@ -39,7 +39,7 @@ sources:
   - id: card
     resource: ../../../lib/features/agents/ui/ai_summary_card.dart
     title: AiSummaryCard
-    last_modified: 2026-12-24
+    last_modified: 2026-12-26
   - id: card-shell
     resource: ../../../lib/features/agents/ui/widgets/agent_card_shell.dart
     title: AgentCardShell — the card all six agents share
@@ -130,9 +130,10 @@ order:
 5. `alwaysOffersUpdate`: *Update*
 6. otherwise the summary is current: no pill
 
-A current summary says nothing: its age heads the menu (*Summary updated 20
-min ago*). `alwaysOffersUpdate` is for a card that cannot tell when it falls
-behind (the day briefing) or whose last run failed (the person card). While
+A current summary makes no claim: its age heads the menu (*Summary updated 20
+min ago*). `alwaysOffersUpdate` is for the task card, where the reader may know of
+a change the agent does not, for a card that cannot tell when it falls behind (the
+day briefing) and for one whose last run failed (the person card). While
 `onUpdate` is null the action stays, disabled, rather than leaving. The whole
 pill is one button.
 
@@ -338,7 +339,8 @@ each in a 48×48 hit zone (`RowActions.buttonSize`) around a `step7` disc, with 
 ## What the task card counts as behind
 
 `AiSummaryCard` passes `AgentStateEntity.isReportBehindAt(now)` as `isStale` —
-the stale watermark, or a `nextWakeAt` still ahead — and `nextWakeAt` itself as
+the stale watermark, or a `nextWakeAt` still ahead — with
+`alwaysOffersUpdate`, so *Update* stays on the edge of a current summary too, and `nextWakeAt` itself as
 the deadline while the agent has a model to run on. A task change arms that
 deadline without touching `reportStaleAt`; reading the watermark alone left the
 card silent for the whole countdown. The shell

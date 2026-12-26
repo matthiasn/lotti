@@ -7,6 +7,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/features/agents/wake/wake_orchestrator.dart';
 import 'package:lotti/features/agents/wake/wake_queue.dart';
 import 'package:lotti/features/agents/wake/wake_runner.dart';
+import 'package:lotti/services/db_notification.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
@@ -913,6 +914,13 @@ void emitTokens(
   controller.add(tokens);
   async.flushMicrotasks();
 }
+
+/// [ids] as `UpdateNotifications.localUpdateStream` carries a write made
+/// inside an agent's run.
+Set<String> agentWrite(Set<String> ids) => {
+  ...ids,
+  for (final id in ids) agentWriteNotification(id),
+};
 
 /// Emits [tokens] and advances past the throttle window to execute the job.
 void emitAndDrain(

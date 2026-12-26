@@ -7,6 +7,10 @@ class UpdateNotifications {
   final _localController = StreamController<Set<String>>.broadcast();
   final _syncController = StreamController<Set<String>>.broadcast();
   final _affectedIds = <String>{};
+
+  /// The part of [_affectedIds] that something other than an agent's run
+  /// announced.
+  final _externalIds = <String>{};
   final _affectedIdsFromSync = <String>{};
   final _uiOnlyIds = <String>{};
   Timer? _timer;
@@ -26,6 +30,10 @@ class UpdateNotifications {
   ///
   /// Used by agent wake orchestration so that sync-originated changes do not
   /// trigger agent wakes — the source device already ran the agent.
+  ///
+  /// An id only an agent's run announced also comes as
+  /// [agentWriteNotification], so an agent can tell its own write from a
+  /// change made while it ran.
   Stream<Set<String>> get localUpdateStream => _localController.stream;
 
   /// Stream of only sync-originated update notifications.
@@ -52,13 +60,18 @@ class UpdateNotifications {
       });
     } else {
       _affectedIds.addAll(affectedIds);
+      if (!isAgentExecution) _externalIds.addAll(affectedIds);
 
       _timer ??= Timer(const Duration(milliseconds: 100), () {
         if (_affectedIds.isNotEmpty) {
-          final batch = {..._affectedIds};
-          _controller.add(batch);
-          _localController.add(batch);
+          _controller.add({..._affectedIds});
+          _localController.add({
+            ..._affectedIds,
+            for (final id in _affectedIds.difference(_externalIds))
+              agentWriteNotification(id),
+          });
           _affectedIds.clear();
+          _externalIds.clear();
         }
         _timer = null;
       });
@@ -93,6 +106,7 @@ class UpdateNotifications {
     _uiOnlyTimer?.cancel();
     _uiOnlyTimer = null;
     _affectedIds.clear();
+    _externalIds.clear();
     _affectedIdsFromSync.clear();
     _uiOnlyIds.clear();
     await _controller.close();
@@ -226,3 +240,12 @@ const imageAnalysisNotificationPrefix = 'IMAGE_ANALYSIS::';
 /// planned).
 String imageAnalysisNotification(String entityId) =>
     '$imageAnalysisNotificationPrefix$entityId';
+
+/// Prefix of a token saying only an agent's run announced the token it wraps.
+/// See [agentWriteNotification].
+const agentWriteNotificationPrefix = 'AGENT_WRITE::';
+
+/// Marks [token] on the local stream as announced from inside an agent's run
+/// and by nothing else in the same batch.
+String agentWriteNotification(String token) =>
+    '$agentWriteNotificationPrefix$token';

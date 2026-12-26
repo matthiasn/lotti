@@ -1139,7 +1139,7 @@ void main() {
                   wakeExecutor: (_, _, _, _) async {
                     // The running wake echoes a write to the very entity it
                     // was triggered by — pre-registered as its own.
-                    controller.add({'entity-1'});
+                    controller.add(agentWrite({'entity-1'}));
                     await pumpEventQueue();
                     return null;
                   },
@@ -1419,7 +1419,11 @@ void main() {
 
           final controller = StreamController<Set<String>>.broadcast();
           orchestrator.start(controller.stream);
-          emitTokens(async, controller, {'entity-1', 'entity-2'});
+          emitAndDrain(
+            async,
+            controller,
+            agentWrite({'entity-1', 'entity-2'}),
+          );
 
           // Prove suppression prevented the wake — not just that the queue
           // drained via processNext.
@@ -1444,7 +1448,10 @@ void main() {
           final controller = StreamController<Set<String>>.broadcast();
           orchestrator.start(controller.stream);
           // entity-1 is self-mutated, entity-2 is external
-          emitAndDrain(async, controller, {'entity-1', 'entity-2'});
+          emitAndDrain(async, controller, {
+            ...agentWrite({'entity-1'}),
+            'entity-2',
+          });
 
           // Deferred drain consumed the job and persisted a wake run.
           verify(
@@ -1489,7 +1496,7 @@ void main() {
 
           final controller = StreamController<Set<String>>.broadcast();
           orchestrator.start(controller.stream);
-          emitAndDrain(async, controller, {'entity-1'});
+          emitAndDrain(async, controller, agentWrite({'entity-1'}));
 
           // Suppression should have expired — wake should proceed.
           verify(
@@ -1515,7 +1522,7 @@ void main() {
 
           final controller = StreamController<Set<String>>.broadcast();
           orchestrator.start(controller.stream);
-          emitTokens(async, controller, {'entity-1'});
+          emitAndDrain(async, controller, agentWrite({'entity-1'}));
 
           // Prove suppression prevented the wake — not just that the queue
           // drained via processNext.
@@ -1540,7 +1547,7 @@ void main() {
 
           final controller = StreamController<Set<String>>.broadcast();
           orchestrator.start(controller.stream);
-          emitAndDrain(async, controller, {'entity-1'});
+          emitAndDrain(async, controller, agentWrite({'entity-1'}));
 
           // agent-1 is suppressed, agent-2 is not; deferred drain persists
           // only agent-2's run.

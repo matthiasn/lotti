@@ -5,7 +5,7 @@ description: The eleven Drift/SQLite databases, attachment storage, how connecti
 resource: ../../lib/database
 tags: [architecture, persistence, drift, sqlite, migrations]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
+generated: { by: claude-code/opus-5-6, at: 2026-12-26T12:21:34Z }
 stale_after: 2027-04-03
 sources:
   - id: local-preferences
@@ -43,7 +43,7 @@ sources:
   - id: notifications
     resource: ../../lib/services/db_notification.dart
     title: UpdateNotifications token vocabulary
-    last_modified: 2026-07-05
+    last_modified: 2026-12-26
   - id: private-gate
     resource: ../../lib/database/database_config_flags.dart
     title: Config-flag cache and the private-visibility gate
@@ -79,7 +79,7 @@ sources:
   - id: update-notifications
     resource: ../../lib/services/db_notification.dart
     title: UpdateNotifications
-    last_modified: 2026-07-05
+    last_modified: 2026-12-26
   - id: journal-replication-spec
     resource: ../../specs/tla/JournalReplication.tla
     title: TLA+ model of journal entry replication and conflicts
@@ -699,7 +699,7 @@ matching an id, a type, or a change class:
 | Static type tokens — **most** `JournalEntity` variants, not all sixteen | `TEXT_ENTRY`, `TASK`, `AUDIO`, `IMAGE`, `EVENT`, `SURVEY`, `WORKOUT`, `HABIT_COMPLETION`, `AI_RESPONSE`, `DAY_PLAN`, `RATING`, `PROJECT`. `checklist`, `checklistItem`, `measurement` and `quantitative` have no token of their own |
 | Definition and settings changes | `CATEGORIES_CHANGED`, `HABITS_CHANGED`, `DASHBOARDS_CHANGED`, `MEASURABLES_CHANGED`, `LABELS_CHANGED`, `LABEL_USAGE_CHANGED`, `SETTINGS_CHANGED`, `PRIVATE_FLAG_TOGGLED` |
 | Cross-cutting | `LINK_CHANGED`, `AGENT_CHANGED`, `AI_CONSUMPTION_CHANGED`, `INBOX_CHANGED` |
-| **Dynamic, prefixed** | `PROJECT_ENTITY_UPDATE:<projectId>`, and `PROPAGATED::<token>` below |
+| **Dynamic, prefixed** | `PROJECT_ENTITY_UPDATE:<projectId>`, and `PROPAGATED::<token>` and `AGENT_WRITE::<token>` below |
 
 **No entity *data* travels** — only identifiers and labels — so a listener always
 re-reads. What it must not assume is that a key is one of the static tokens: two of
@@ -724,7 +724,12 @@ pass `false` — task agents and the sync event handlers both opt out.
 `agentExecutionZoneKey` is the other half of the same concern. Writes made *inside*
 an agent's own execution run in a zone carrying that key, which
 `PersistenceLogic` reads as `isAgentExecution` — so an agent's own writes do not
-feed back as a reason to wake it again.
+feed back as a reason to wake it again. Writes that still go through `notify` there,
+such as a new link, reach `localUpdateStream` with `AGENT_WRITE::<token>` beside each
+token nothing else announced in the same batch. That is how the
+[wake orchestrator](../features/agents/wake-orchestration.md#suppression-is-pre-registered)
+tells an agent's own write from a user's change to the same entity. `updateStream`
+never carries the marker.
 
 # Private visibility is gated three different ways
 

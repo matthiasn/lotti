@@ -471,6 +471,20 @@ void main() {
       );
     });
 
+    test('mergeTokens(isExternal) marks a job as holding a change of someone '
+        "else's, and a later echo does not unmark it", () {
+      final job = makeJob(triggerTokens: {'tok-a'});
+      final queue = WakeQueue()..enqueue(job);
+      expect(job.hasExternalChange, isFalse);
+
+      queue.mergeTokens(job.agentId, {'tok-b'}, isExternal: true);
+      expect(job.hasExternalChange, isTrue);
+
+      queue.mergeTokens(job.agentId, {'tok-c'});
+      expect(job.hasExternalChange, isTrue);
+      expect(job.triggerTokens, {'tok-a', 'tok-b', 'tok-c'});
+    });
+
     group('immediate-drain job policy', () {
       test('hasImmediateQueuedJobFor and hasDeferredQueuedJobFor split a '
           'mixed queue by job policy, not by agent', () {

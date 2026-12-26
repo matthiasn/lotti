@@ -1,19 +1,30 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/agents/wake/wake_orchestrator.dart';
+import 'package:lotti/features/agents/wake/wake_queue.dart';
+import 'package:lotti/features/agents/wake/wake_runner.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
+import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../agent_card_test_utils.dart';
 import '../../test_data/entity_factories.dart';
+import '../../wake/wake_orchestrator_test_helpers.dart';
 import 'test_bench.dart';
 
 /// How current the summary is, and what the reader can do about it: a pill
@@ -23,6 +34,7 @@ import 'test_bench.dart';
 /// the pill's and the menu's own behaviour by the card shell's tests.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(registerAllFallbackValues);
 
   Finder thinking() => find.descendant(
     of: agentCardStatus,
@@ -34,6 +46,11 @@ void main() {
     matching: find.text('Out of date · Update'),
   );
 
+  Finder plainUpdate() => find.descendant(
+    of: agentCardStatus,
+    matching: find.text('Update'),
+  );
+
   /// A report that has been overtaken by a task change.
   AgentStateEntity staleState() => makeTestState().copyWith(
     reportStaleAt: DateTime(2026, 5, 4, 12),
@@ -41,8 +58,8 @@ void main() {
   );
 
   group('AiSummaryCard – freshness', () {
-    testWidgets('a current summary shows no state; its age and Update now are '
-        'in the menu', (tester) async {
+    testWidgets('a current summary still offers Update on its edge; its age '
+        'is in the menu', (tester) async {
       final taskAgentService = MockTaskAgentService();
       when(() => taskAgentService.triggerReanalysis(any())).thenAnswer((_) {});
       final writtenAt = DateTime(2026, 5, 4, 12);
@@ -59,7 +76,10 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(find.textContaining('Tldr line.'), findsOneWidget);
-          expect(agentCardStatus, findsNothing);
+          expect(plainUpdate(), findsOneWidget);
+          expect(outOfDate(), findsNothing);
+          await tester.tap(agentCardStatus);
+          verify(() => taskAgentService.triggerReanalysis(any())).called(1);
           expect(find.textContaining('ago'), findsNothing);
           // None of the settings that live in the internals panel.
           expect(find.text('Automatic updates'), findsNothing);
@@ -232,7 +252,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Not stale, not running: current.
-      expect(agentCardStatus, findsNothing);
+      expect(plainUpdate(), findsOneWidget);
 
       runningController.add(true);
       await tester.pump();
@@ -243,7 +263,137 @@ void main() {
       runningController.add(false);
       await tester.pump();
       await tester.pump();
-      expect(agentCardStatus, findsNothing);
+      expect(thinking(), findsNothing);
+      expect(plainUpdate(), findsOneWidget);
+    });
+
+    testWidgets('a recording and an image added together both reach the '
+        'summary without another tap', (tester) async {
+      const taskId = AgentTestBench.taskId;
+      final identity = makeTestIdentity();
+      final agentId = identity.agentId;
+      var state = makeTestState(agentId: agentId);
+      var summary = 'Old summary.';
+
+      final repository = MockAgentRepository();
+      stubWakeRepositoryDefaults(repository);
+      when(
+        () => repository.getAgentState(agentId),
+      ).thenAnswer((_) async => state);
+      when(() => repository.upsertEntity(any())).thenAnswer((call) async {
+        state = call.positionalArguments.single as AgentStateEntity;
+      });
+
+      final notifications = UpdateNotifications();
+      void refreshCard(String agentId) =>
+          notifications.notifyUiOnly({agentId, agentNotification});
+      final runner = WakeRunner();
+      addTearDown(runner.dispose);
+      final firstRun = Completer<void>();
+      var runs = 0;
+      final orchestrator =
+          WakeOrchestrator(
+            domainLogger: MockDomainLogger(),
+            repository: repository,
+            queue: WakeQueue(),
+            runner: runner,
+            onPersistedStateChanged: refreshCard,
+            wakeExecutor: (agentId, runKey, triggers, threadId) async {
+              runs++;
+              if (runs == 1) await firstRun.future;
+              summary = runs == 1
+                  ? 'Heard the recording.'
+                  : 'Saw the photo too.';
+              refreshCard(agentId);
+              return {taskId: const VectorClock({})};
+            },
+          )..addSubscription(
+            makeSub(
+              agentId: agentId,
+              matchEntityIds: {taskId},
+              deferPropagatedMatches: false,
+            ),
+          );
+      // Not awaited: closing a stream does not complete on the fake clock.
+      addTearDown(() {
+        unawaited(orchestrator.dispose());
+        unawaited(notifications.dispose());
+      });
+      unawaited(orchestrator.start(notifications.localUpdateStream));
+
+      T live<T>(Ref ref, String agentId, T value) {
+        ref.watch(agentUpdateStreamProvider(agentId));
+        return value;
+      }
+
+      await tester.pumpWidget(
+        AgentTestBench(
+          identity: identity,
+          stateOverride: (ref, id) => live(ref, id, state),
+          reportOverride: (ref, id) =>
+              live(ref, id, makeTestReport(agentId: id, tldr: summary)),
+          isRunningOverride: agentIsRunning,
+          extraOverrides: [
+            updateNotificationsProvider.overrideWithValue(notifications),
+            wakeRunnerProvider.overrideWithValue(runner),
+          ],
+        ).build(),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.textContaining('Old summary.'), findsOneWidget);
+
+      // The transcript is ready first and starts a run; the image's analysis
+      // lands while that run is writing to the task.
+      orchestrator.requestContentWake(
+        agentId: agentId,
+        reason: WakeReason.transcriptionComplete.name,
+        triggerTokens: {taskId, 'audio-1'},
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(thinking(), findsOneWidget);
+      notifications.notify({
+        taskId,
+        propagatedNotification(taskId),
+        imageAnalysisNotification(taskId),
+      });
+      await tester.pump(const Duration(milliseconds: 100));
+
+      firstRun.complete();
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(runs, 2);
+      expect(find.textContaining('Saw the photo too.'), findsOneWidget);
+      expect(plainUpdate(), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      // The safety-net timer has to be gone before the test body ends.
+      unawaited(orchestrator.stop());
+      await tester.pump();
+    });
+
+    testWidgets('without a setup a current card keeps its Update, disabled', (
+      tester,
+    ) async {
+      final taskAgentService = MockTaskAgentService();
+      await tester.pumpWidget(
+        AgentTestBench(
+          taskAgentService: taskAgentService,
+          state: makeTestState(),
+          resolvedSetup: const ResolvedAgentSetup(
+            status: AgentSetupResolutionStatus.disabled,
+          ),
+          report: makeTestReport(tldr: 'Existing report.'),
+        ).build(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(plainUpdate(), findsOneWidget);
+      await tester.tap(agentCardStatus, warnIfMissed: false);
+      verifyNever(() => taskAgentService.triggerReanalysis(any()));
     });
 
     testWidgets(

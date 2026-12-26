@@ -5,7 +5,7 @@ description: How a local change becomes an agent wake — subscription matching,
 resource: ../../../lib/features/agents/wake
 tags: [agents, wake, scheduling, concurrency]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
+generated: { by: claude-code/opus-5-6, at: 2026-12-26T12:21:34Z }
 stale_after: 2027-03-13
 sources:
   - id: wake
@@ -151,7 +151,7 @@ the executor ([ADR 0112](../../../docs/adr/0112-a-daily-wake-budget-bounds-every
 flowchart TD
   %% draw: {"focal":["Queue"]}
   Update["localUpdateStream batch"] --> Match["Match AgentSubscription tokens"]
-  Match --> Suppress{"Suppressed by vector-clock tracking?"}
+  Match --> Suppress{"Only the agent's own write?"}
   Suppress -->|yes| Drop["Drop wake"]
   Suppress -->|no| Merge{"Queued job for same agent + workspace?"}
   Merge -->|yes| Coalesce["Merge trigger tokens"]
@@ -188,6 +188,22 @@ the actual mutated-entity vector clocks afterwards.
 That ordering closes the race between "the agent already wrote to the database"
 and "the suppression tracker recorded the write". Register afterwards and the
 agent's own write can slip through as a fresh notification and re-wake it.
+
+**Only the agent's own echo is suppressed.** The tracker knows entity ids, and a
+user changes the same task the agent writes to, so an id alone does not say whose
+change it was. `UpdateNotifications` does: an id that only an agent's run announced
+within a batch also comes as `AGENT_WRITE::<id>` on `localUpdateStream`. The router
+suppresses a batch only when every token it matched carries that marker, and a queued
+job remembers a change by anyone else (`WakeJob.hasExternalChange`, upgraded
+monotonically on merge), so the drain's re-check cannot drop it either. A wake that
+was asked for or restored after a restart counts as such a change.
+
+Without the marker, an image added with a recording was lost: the finished
+transcript started a run, the image's analysis landed while that run was writing to
+the task, and the change was discarded as the agent's own. No run followed and the
+report was not marked stale, so the card claimed to be current. A change now queues
+a follow-up run, or marks the report stale while automatic updates are off. The same
+holds for one within the five seconds after a run (`suppressionTtl`).
 
 # Workspace partitioning
 
