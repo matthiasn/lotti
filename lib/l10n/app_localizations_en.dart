@@ -4418,13 +4418,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Drift back through your last year: projects, trips and people flow past as currents of light. Has its own place in the navigation.';
 
   @override
-  String get configFlagEnableTimeTunnelFlight => 'Fly from memory to memory';
-
-  @override
-  String get configFlagEnableTimeTunnelFlightDescription =>
-      'In the time tunnel, one step of your thumb is one memory. A flick flies past several, and more flicks take you through all your years, back to your first entry.';
-
-  @override
   String get configFlagEnableTooltip => 'Enable tooltips';
 
   @override
@@ -19947,9 +19940,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get timeTunnelHint => 'Pull down to drift back';
-
-  @override
   String get timeTunnelKeepQuiet => 'Keep this quiet';
 
   @override
@@ -20074,9 +20064,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeTunnelReport => 'Report';
-
-  @override
-  String get timeTunnelShowDay => 'Show the day';
 
   @override
   String get timeTunnelShowEverything => 'Show everything';
@@ -20204,9 +20191,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get timeTunnelYearStripLabel => 'Position in the year';
 
   @override
   String get timeTunnelYourDay => 'Your day';

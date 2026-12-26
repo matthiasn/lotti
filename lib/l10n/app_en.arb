@@ -3140,8 +3140,6 @@
   "configFlagEnableTaskDocumentsDescription": "Tasks can hold markdown documents, and the task agent and the task's chat write and revise them when you ask. Experimental.",
   "configFlagEnableTimeTunnel": "Time tunnel",
   "configFlagEnableTimeTunnelDescription": "Drift back through your last year: projects, trips and people flow past as currents of light. Has its own place in the navigation.",
-  "configFlagEnableTimeTunnelFlight": "Fly from memory to memory",
-  "configFlagEnableTimeTunnelFlightDescription": "In the time tunnel, one step of your thumb is one memory. A flick flies past several, and more flicks take you through all your years, back to your first entry.",
   "configFlagEnableTooltip": "Enable tooltips",
   "configFlagEnableTooltipDescription": "Show helpful tooltips throughout the app to guide you through features.",
   "configFlagEnableUnifiedGoals": "Enable unified Goals page",
@@ -14129,7 +14127,6 @@
       }
     }
   },
-  "timeTunnelHint": "Pull down to drift back",
   "timeTunnelKeepQuiet": "Keep this quiet",
   "timeTunnelLightHint": "{goal}: warmer in its good weeks",
   "@timeTunnelLightHint": {
@@ -14244,7 +14241,6 @@
   "@timeTunnelReport": {
     "description": "What a memory in an event's own tunnel is: the report the user closed about it."
   },
-  "timeTunnelShowDay": "Show the day",
   "timeTunnelShowEverything": "Show everything",
   "timeTunnelShowIn": "Show in time tunnel",
   "@timeTunnelShowIn": {
@@ -14348,7 +14344,6 @@
       }
     }
   },
-  "timeTunnelYearStripLabel": "Position in the year",
   "timeTunnelYourDay": "Your day",
   "transcriptCorrectionNotSaved": "Your answer could not be saved. Try again.",
   "@transcriptCorrectionNotSaved": {

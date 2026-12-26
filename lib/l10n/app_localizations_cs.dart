@@ -4493,14 +4493,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Vrať se zpět svým posledním rokem: projekty, cesty a lidé plynou kolem jako proudy světla. Má vlastní místo v navigaci.';
 
   @override
-  String get configFlagEnableTimeTunnelFlight =>
-      'Létat od vzpomínky ke vzpomínce';
-
-  @override
-  String get configFlagEnableTimeTunnelFlightDescription =>
-      'V tunelu času je jeden krok palcem jedna vzpomínka. Švihnutím letíš přes několik najednou, dalšími přes všechny své roky až k prvnímu záznamu.';
-
-  @override
   String get configFlagEnableTooltip => 'Povolit nápovědy';
 
   @override
@@ -20329,9 +20321,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get timeTunnelHint => 'Táhni dolů a vrať se v čase';
-
-  @override
   String get timeTunnelKeepQuiet => 'Nechat v tichosti';
 
   @override
@@ -20457,9 +20446,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelReport => 'Zpráva';
-
-  @override
-  String get timeTunnelShowDay => 'Zobrazit den';
 
   @override
   String get timeTunnelShowEverything => 'Zobrazit vše';
@@ -20599,9 +20585,6 @@ class AppLocalizationsCs extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get timeTunnelYearStripLabel => 'Pozice v roce';
 
   @override
   String get timeTunnelYourDay => 'Tvůj den';

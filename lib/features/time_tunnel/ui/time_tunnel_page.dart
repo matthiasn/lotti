@@ -4,9 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:lotti/classes/tunnel_view.dart';
-import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
@@ -24,19 +22,15 @@ import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_tick_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
-import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
-import 'package:lotti/features/time_tunnel/ui/tunnel_day_panel.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_day_sheet.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_flight_sheets.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_flight_view.dart';
-import 'package:lotti/features/time_tunnel/ui/tunnel_goal_picker.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_moment_opening.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_placeholder.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
-import 'package:lotti/features/time_tunnel/ui/tunnel_year_labels.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/date_utils_extension.dart';
 import 'package:lotti/utils/platform.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,37 +81,10 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     vsync: this,
   );
 
-  /// How much of the words on the photos shows. They leave while the
-  /// travel is too fast to read by.
-  late final AnimationController _words = AnimationController(
-    vsync: this,
-    value: 1,
-    duration: MotionDurations.medium2,
-  );
-
-  /// How much of the controls and of the names on the light shows. They leave
-  /// for the whole of a ride.
-  late final AnimationController _controls = AnimationController(
-    vsync: this,
-    value: 1,
-    duration: MotionDurations.medium4,
-  );
-
-  /// What stays for a ride, dimmed: the strip, and the pause.
-  late final Animation<double> _riding = _controls.drive(
-    Tween(begin: 0.35, end: 1),
-  );
-
   /// The dark between two places: how the year is left, and how it is walked
   /// by a traveller who is not to be flown.
   late final AnimationController _veil = AnimationController(vsync: this);
 
-  /// The oldest memory leaves slowly: it is the end of the ride.
-  static final Duration _rideEndPace = MotionDurations.long2 * 2;
-
-  /// While the end of a ride fades to dark: a touch still keeps the traveller
-  /// there.
-  bool _rideEnding = false;
   bool _reduceMotion = false;
 
   /// Whether a screen reader is on: nothing hides, and nothing flies.
@@ -129,17 +96,8 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   /// The mark of the memory that is open, as the year has it now.
   ({String id, ValueNotifier<TunnelMark> mark})? _opened;
 
-  /// How much of the day in focus shows above the year strip.
-  TunnelDayDetail _day = TunnelDayDetail.line;
-
   /// The card the left and right keys picked; Enter opens it.
   String? _chosenId;
-
-  /// Whether the touch that is down ended a ride. Holding on to a memory that
-  /// flies by is a wish to look at it, not to keep it quiet.
-  bool _tookOver = false;
-  TunnelLabels? _labels;
-  Object? _labelsKey;
 
   @override
   void initState() {
@@ -159,30 +117,20 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     } else {
       open();
     }
-    ref
-      ..listenManual(
-        configFlagProvider(enableTimeTunnelFlightFlag),
-        (_, next) {
-          if (_isFlight == (next.value ?? _isFlight)) return;
-          _isFlight = !_isFlight;
-          if (_scene case final scene?) _showYear(scene.year);
-        },
-        fireImmediately: true,
-      )
-      ..listenManual(tunnelYearControllerProvider, (_, next) {
-        final year = next.value;
-        if (year == null || identical(year, _scene?.year)) return;
-        _showYear(year);
-        if (_arrives) {
-          _arrives = false;
-          _arrive();
+    ref.listenManual(tunnelYearControllerProvider, (_, next) {
+      final year = next.value;
+      if (year == null || identical(year, _scene?.year)) return;
+      _showYear(year);
+      if (_arrives) {
+        _arrives = false;
+        _arrive();
+      }
+      if (_opened case (:final id, :final mark)) {
+        for (final moment in year.moments) {
+          if (moment.id == id) mark.value = moment.mark;
         }
-        if (_opened case (:final id, :final mark)) {
-          for (final moment in year.moments) {
-            if (moment.id == id) mark.value = moment.mark;
-          }
-        }
-      }, fireImmediately: true);
+      }
+    }, fireImmediately: true);
     ref.listenManual(
       tunnelCalmProvider,
       (_, calm) => _motion.calm = calm,
@@ -194,12 +142,9 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       ..listenManual(tunnelPlannerProvider, (_, _) {})
       ..listenManual(tunnelTickProvider, (_, _) {});
     _motion
-      ..addListener(_onMotion)
+      ..addListener(_readAhead)
       ..onPass = _tick;
   }
-
-  /// Whether travel goes from memory to memory.
-  bool _isFlight = false;
 
   /// The scene stays up while a newer year loads or one fails; a new year
   /// replaces it in place and its depths ease over.
@@ -207,7 +152,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     final scene = TunnelScene(
       year,
       freeMomentColor: _style.light,
-      isFlight: _isFlight,
+      isFlight: true,
       isNarrowed: widget.view.filter != null,
     );
     setState(() => _scene = scene);
@@ -215,7 +160,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       year.weeks,
       moments: scene.moments,
       edges: scene.yearEdges,
-      track: _isFlight ? TunnelTrack.through(scene.moments) : null,
+      track: TunnelTrack.through(scene.moments),
     );
   }
 
@@ -301,35 +246,16 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     });
   }
 
-  void _onMotion() {
-    if (_rideEnding && !_motion.isRiding) {
-      _rideEnding = false;
-      // Taken over before it was dark: stay here.
-      if (_veil.status == AnimationStatus.forward) {
-        _veil.animateBack(0, duration: MotionDurations.medium2);
-      }
-    }
-    _readAhead();
-    // A ride has the screen to itself.
-    if (_motion.isRiding) _showDay(TunnelDayDetail.line);
-    final still = _spoken || !_motion.isFast;
-    _show(_words, still);
-    _show(_controls, still && !_motion.isRiding);
-  }
-
   /// More than one hard flick covers.
   static const double _stepsAhead = 48;
 
-  /// Half a year before the traveller gets to what has not been read, it is:
-  /// the whole of the year they come to, as the strip shows it. Who goes from
-  /// memory to memory has the next one read, however far back it is, and who
-  /// flies has the next [_stepsAhead] steps.
+  /// The next [_stepsAhead] steps are read, however far back they are. Half a
+  /// year before the traveller gets to a year, the whole of it is, as the rail
+  /// shows it.
   void _readAhead() {
     final scene = _scene;
     if (scene == null || !scene.year.hasOlder) return;
-    if (_isFlight
-        ? _motion.stepsAhead < _stepsAhead
-        : _stepwise && _motion.nextStop == null) {
+    if (_motion.stepsAhead < _stepsAhead) {
       ref
           .read(tunnelYearControllerProvider.notifier)
           .reach(scene.weekCount + 1)
@@ -431,91 +357,27 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     }),
   };
 
-  void _showDay(TunnelDayDetail detail) {
-    if (_day != detail) setState(() => _day = detail);
-  }
-
-  void _show(AnimationController controller, bool visible) {
-    if (controller.isForwardOrCompleted == visible) return;
-    visible ? controller.forward() : controller.reverse();
-  }
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     _spoken = MediaQuery.maybeAccessibleNavigationOf(context) ?? false;
-    // Neither of them is flown, and a ride under way ends with them.
+    // With either of them each step is taken at once.
     _motion.setReduceMotion(value: _stepwise);
-    _onMotion();
+    _readAhead();
   }
 
   @override
   void dispose() {
-    _labels?.dispose();
     _focus.dispose();
     _motion.dispose();
-    _words.dispose();
-    _controls.dispose();
     _veil.dispose();
     _quiet.dispose();
     _hours.dispose();
     super.dispose();
   }
 
-  TunnelLabels _labelsFor(BuildContext context, TunnelScene scene) {
-    final locale = Localizations.localeOf(context).toString();
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
-    final key = (scene, locale, scaler, direction);
-    final current = _labels;
-    if (current != null && key == _labelsKey) return current;
-    final previous = current;
-    // The old painters may still be read by this frame's painter.
-    WidgetsBinding.instance.addPostFrameCallback((_) => previous?.dispose());
-    _labelsKey = key;
-    return _labels = TunnelLabels(
-      scene: scene,
-      style: _style,
-      formatMonth: (month) => month.month == 1
-          ? DateFormat.yMMM(locale).format(month)
-          : DateFormat.MMM(locale).format(month),
-      formatStripMonth: DateFormat.MMM(locale).format,
-      textScaler: scaler,
-      textDirection: direction,
-    );
-  }
-
   bool get _stepwise => _reduceMotion || _spoken;
-
-  /// Flies on through this year, or once more from its last day when the oldest
-  /// is reached.
-  Future<void> _play() async {
-    // A press while it still fades must not cut the fade short.
-    if (_tookOver || _veil.isAnimating) return;
-    if (_motion.isYearOver) await _toYearsLastDay();
-    if (mounted) _motion.play(onEnd: _endRide);
-  }
-
-  void _endRide() {
-    _rideEnding = true;
-    _toYearsLastDay(pace: _rideEndPace);
-  }
-
-  Future<void> _toYearsLastDay({Duration pace = MotionDurations.medium2}) =>
-      _throughDark(
-        () => _motion.jumpToWeek(tunnelJustInside(_motion.year.near)),
-        pace: pace,
-      );
-
-  /// Goes to [placed], or to now without one, through a moment of dark.
-  Future<void> _stepTo(
-    TunnelPlacedMoment? placed, {
-    Duration pace = MotionDurations.medium2,
-  }) => _throughDark(() async {
-    _motion.jumpTo(placed);
-    if (placed != null) await announceTunnelMoment(context, placed.moment);
-  }, pace: pace);
 
   Future<void> _throughDark(
     FutureOr<void> Function() go, {
@@ -532,7 +394,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
   /// Keeps a memory quiet from its card, with a way back. The card is gone at
   /// once, so it says where it went.
   Future<void> _keepQuiet(TunnelPlacedMoment placed) async {
-    if (_tookOver || !placed.moment.canMark) return;
+    if (!placed.moment.canMark) return;
     final controller = ref.read(tunnelYearControllerProvider.notifier);
     final saves = ref.read(tunnelSavesProvider);
     final before = placed.moment.mark;
@@ -564,39 +426,28 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       goTo: widget.goTo ?? (_) => null,
       filter: widget.view.filter,
       onFilter: widget.onFilter == null ? null : _narrowTo,
-      onDay: _isFlight
-          ? () => showTunnelDay(
-              context,
-              scene: _scene!,
-              day: placed.moment.at.dayAtMidnight,
-              onOpenMoment: _open,
-              goTo: widget.goTo ?? (_) => null,
-            )
-          : null,
+      onDay: () => showTunnelDay(
+        context,
+        scene: _scene!,
+        day: placed.moment.at.dayAtMidnight,
+        onOpenMoment: _open,
+        goTo: widget.goTo ?? (_) => null,
+      ),
     );
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
-    if (_motion.isRiding) {
-      // Any key takes over, and does no more than that.
-      _motion.stopRide();
-      return KeyEventResult.handled;
-    }
     final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.escape && _day != TunnelDayDetail.line) {
-      _showDay(TunnelDayDetail.line);
-      return KeyEventResult.handled;
-    }
     final opens =
         key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space;
     // Enter and Space belong to a focused button; the travel keys do not.
     if (opens && !node.hasPrimaryFocus) return KeyEventResult.ignored;
     final older = key == LogicalKeyboardKey.arrowLeft;
     if (opens || older || key == LogicalKeyboardKey.arrowRight) {
-      // Up and down travel and bring cards to the front. Left and right pick
-      // among the cards drawn, so two at the same depth can both be reached;
-      // Enter and Space open the pick, or the card in front.
+      // Up and down travel. Left and right pick among the memory in focus and
+      // the points of light that can be opened, so two at the same depth can
+      // both be reached; Enter and Space open the pick, or the one in focus.
       final scene = _scene;
       final size = node.context?.size;
       if (scene == null || size == null) return KeyEventResult.ignored;
@@ -610,28 +461,22 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
           sway: _motion.sway,
         ),
       );
-      // At rest the memory in focus has the only card.
       final resting = _motion.focused?.id;
       final drawn = [
         for (final placed in moments)
           if (placed.moment.id == resting ||
-              resting == null && tunnelIsCard(layout[placed.moment.id]) ||
               tunnelIsOpenPoint(placed, layout[placed.moment.id]))
             placed,
       ];
       if (drawn.isEmpty) return KeyEventResult.ignored;
-      final front = resting == null ? tunnelFrontCard(drawn, layout) : _focused;
       final picked = drawn.indexWhere((p) => p.moment.id == _chosenId);
       final at = picked >= 0
           ? picked
-          : front == null
-          ? 0
-          : drawn.indexOf(front);
+          : math.max(0, drawn.indexWhere((p) => p.moment.id == resting));
       if (opens) {
         if (event is! KeyRepeatEvent) _open(drawn[at]);
       } else {
-        // The first press shows where the pick is: on the card in front.
-        // The cards run newest first.
+        // The first press shows where the pick is. They run newest first.
         final next = picked < 0
             ? at
             : (at + (older ? 1 : -1)).clamp(0, drawn.length - 1);
@@ -691,32 +536,12 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
 
   Widget _stage(BuildContext context, TunnelScene scene) {
     final tokens = context.designTokens;
-    final labels = _labelsFor(context, scene);
-    final inset = MediaQuery.paddingOf(context);
-    final edge = tokens.spacing.step5;
-    // Between the date at the top and the strip.
-    final fullHeight = math.max<double>(
-      0,
-      MediaQuery.sizeOf(context).height -
-          inset.vertical -
-          tokens.spacing.step12 -
-          MediaQuery.textScalerOf(context).scale(tokens.spacing.step12),
-    );
     return Focus(
       focusNode: _focus,
       autofocus: true,
       onKeyEvent: _onKey,
       child: Listener(
         onPointerSignal: _onPointerSignal,
-        // Any touch takes over from a ride.
-        onPointerDown: (_) {
-          _tookOver = _motion.isRiding;
-          _motion.stopRide();
-        },
-        // What the touch would still press hears of it after this, and is to
-        // know that it only took over.
-        onPointerUp: (_) => scheduleMicrotask(() => _tookOver = false),
-        onPointerCancel: (_) => _tookOver = false,
         child: Stack(
           children: [
             Positioned.fill(
@@ -740,10 +565,6 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                               scene: scene,
                               motion: _motion,
                               style: _style,
-                              labels: labels,
-                              words: _isFlight
-                                  ? kAlwaysDismissedAnimation
-                                  : _controls,
                             ),
                           ),
                         ),
@@ -757,27 +578,14 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                             tunnelWhenLine(context, moment),
                         onOpen: _open,
                         onQuiet: _keepQuiet,
-                        words: _isFlight ? kAlwaysDismissedAnimation : _words,
                         chosenId: _chosenId,
                       ),
                     ),
-                    if (_isFlight) Positioned.fill(child: _flight(scene)),
+                    Positioned.fill(child: _flight(scene)),
                   ],
                 ),
               ),
             ),
-            // The controls sit over soft dark gradients, which let drags
-            // through to the scene.
-            if (!_isFlight) ...[
-              TunnelShade(
-                top: true,
-                height: inset.top + tokens.spacing.step12,
-              ),
-              TunnelShade(
-                top: false,
-                height: inset.bottom + tokens.spacing.step13,
-              ),
-            ],
             if (scene.isEmpty)
               Positioned.fill(
                 child: IgnorePointer(
@@ -796,131 +604,6 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
                   ),
                 ),
               ),
-            if (!_isFlight) ...[
-              Positioned(
-                top: inset.top + tokens.spacing.step3,
-                left: tokens.spacing.step2,
-                right: tokens.spacing.step2,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (widget.onClose case final onClose?)
-                      IconButton(
-                        icon: const Icon(LottiIcons.close),
-                        color: tokens.colors.text.mediumEmphasis,
-                        tooltip: MaterialLocalizations.of(
-                          context,
-                        ).closeButtonTooltip,
-                        onPressed: onClose,
-                      )
-                    else
-                      SizedBox(width: tokens.spacing.step3),
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(top: tokens.spacing.step2),
-                        child: TunnelReadout(
-                          scene: scene,
-                          motion: _motion,
-                          controls: _controls,
-                          onLight: switch (ref
-                              .watch(tunnelGoalChoicesProvider)
-                              .value) {
-                            final goals? when goals.isNotEmpty =>
-                              () => showTunnelGoalPicker(context, ref, goals),
-                            _ => null,
-                          },
-                          onQuiet:
-                              _quiet.value ||
-                                  scene.year.moments.any((it) => it.isQuiet)
-                              ? () => _quiet.value = !_quiet.value
-                              : null,
-                          showsQuiet: _quiet.value,
-                        ),
-                      ),
-                    ),
-                    if (_showMonths case final onMonths?)
-                      _fading(
-                        IconButton(
-                          key: const ValueKey('timeTunnelMonths'),
-                          icon: const Icon(LottiIcons.calendar),
-                          color: tokens.colors.text.highEmphasis,
-                          tooltip: context.messages.timeTunnelMonths,
-                          onPressed: onMonths,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Positioned(
-                left: edge,
-                right: edge,
-                bottom: inset.bottom + tokens.spacing.step3,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // The day takes the place of the controls while it is open.
-                    if (_day == TunnelDayDetail.line)
-                      _fading(
-                        switch (_trailSteps()) {
-                          [] => TunnelHint(motion: _motion),
-                          final steps => Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: _trailOf(steps),
-                          ),
-                        },
-                      ),
-                    TunnelDayPanel(
-                      // Kept while its neighbours come and go, so it can grow.
-                      key: const ValueKey('timeTunnelDay'),
-                      scene: scene,
-                      motion: _motion,
-                      detail: _day,
-                      onDetail: _showDay,
-                      fullHeight: fullHeight,
-                      onOpenMoment: _open,
-                      goTo: widget.goTo ?? (_) => null,
-                      lineIn: (line) => Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: tokens.spacing.step3,
-                        ),
-                        child: TunnelActions(
-                          motion: _motion,
-                          stepwise: _stepwise,
-                          onPlay: _play,
-                          onNext: () => _stepTo(_motion.nextStop),
-                          onHome: () => _stepTo(null),
-                          onCalm: ref.read(tunnelCalmProvider.notifier).toggle,
-                          legend: line,
-                          playOpacity: _riding,
-                          around: _fading,
-                        ),
-                      ),
-                    ),
-                    if (_day != TunnelDayDetail.line)
-                      SizedBox(height: tokens.spacing.step4),
-                    FadeTransition(
-                      opacity: _riding,
-                      child: TunnelYearStrip(
-                        scene: scene,
-                        motion: _motion,
-                        style: _style,
-                        labels: labels,
-                        mayJump: () => !_tookOver,
-                        month: widget.view.filter?.asMonth,
-                      ),
-                    ),
-                    if (scene.year.lifeWeeks > tunnelWeekCount)
-                      _fading(
-                        TunnelYearLabels(
-                          year: scene.year,
-                          motion: _motion,
-                          onYear: _goToYear,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
             Positioned.fill(
               child: IgnorePointer(
                 child: FadeTransition(
@@ -975,9 +658,12 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
 
   /// Names those [steps], and widens the year again. [onLeave] runs before it
   /// does.
-  Widget _trailOf(List<TunnelTrailStep> steps, {VoidCallback? onLeave}) {
+  Widget _trailOf(
+    List<TunnelTrailStep> steps, {
+    required VoidCallback onLeave,
+  }) {
     void then(VoidCallback go) {
-      onLeave?.call();
+      onLeave();
       go();
     }
 
@@ -992,6 +678,4 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       onWeek: () => then(_isMonth ? _showAll : () => _showWeek(true)),
     );
   }
-
-  Widget _fading(Widget child) => TunnelFading(shown: _controls, child: child);
 }

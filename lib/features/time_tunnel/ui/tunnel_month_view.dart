@@ -8,7 +8,7 @@ import 'package:lotti/features/insights/ui/widgets/insights_format.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_month.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
-import 'package:lotti/features/time_tunnel/ui/tunnel_day_panel.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_day_sheet.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_moment_opening.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_quote_player.dart';

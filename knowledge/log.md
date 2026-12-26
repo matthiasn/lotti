@@ -1,5 +1,9 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-26
+* **Update**: [Time tunnel](features/time_tunnel.md) — the flight from memory to memory is
+  the only way through it. Travel by depth and the ride are left to the year in space.
+
 ## 2026-12-25
 * **Update**: [Time tunnel](features/time_tunnel.md) — a map beside the flight shows
   where each memory was, and the traveller on the way between them. The app draws it from

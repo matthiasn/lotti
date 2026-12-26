@@ -63,9 +63,6 @@ const enableTimeTunnelFlag = 'enable_time_tunnel';
 /// drawn as a 3D world with the companion in it.
 const enableYearInSpaceFlag = 'enable_year_in_space';
 
-/// Travel through the time tunnel goes from memory to memory.
-const enableTimeTunnelFlightFlag = 'enable_time_tunnel_flight';
-
 const logSlowQueriesFlag = 'log_slow_queries';
 
 const kDefaultScrollAlignment = 0.3;

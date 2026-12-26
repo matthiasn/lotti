@@ -214,7 +214,10 @@ void main() {
     await show(tester, november);
     expect(find.text('The far shelf at sunrise'), findsOneWidget);
     expect(find.text('First snow, ridge walk'), findsNothing);
-    expect(container.read(tunnelYearControllerProvider).value!.litWeeks, null);
+    expect(
+      container.read(tunnelYearControllerProvider).value!.isNarrowed,
+      isFalse,
+    );
   });
 
   testWidgets('what is typed on a month is still there after a look at '

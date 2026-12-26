@@ -123,7 +123,7 @@ class _TunnelMonthsPageState extends ConsumerState<TunnelMonthsPage> {
     final async = ref.watch(tunnelYearControllerProvider);
     final year = async.value;
     // Still narrowed, it is on its way out of the tunnel.
-    if (year != null && year.litWeeks == null && !identical(year, _year)) {
+    if (year != null && !year.isNarrowed && !identical(year, _year)) {
       _year = year;
       _book = TunnelMonthBook(year);
     }

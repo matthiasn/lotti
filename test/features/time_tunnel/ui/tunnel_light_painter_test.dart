@@ -45,20 +45,16 @@ class _Bench {
     : scene = TunnelScene(year, freeMomentColor: _style.light),
       motion = TunnelMotionController(vsync: tester) {
     motion.setWeeks(year.weeks);
-    labels = tunnelTestLabels(scene, _style);
     addTearDown(motion.dispose);
-    addTearDown(labels.dispose);
   }
 
   final TunnelScene scene;
   final TunnelMotionController motion;
-  late final TunnelLabels labels;
 
   TunnelLightPainter get painter => TunnelLightPainter(
     scene: scene,
     motion: motion,
     style: _style,
-    labels: labels,
   );
 
   TunnelRecordingCanvas paint([Size size = _size]) {
@@ -118,8 +114,6 @@ void main() {
       canvas.meshes,
       List.filled(without.paint().meshes.length + 1, BlendMode.plus),
     );
-    // Its name is the one text more than the month names alone.
-    expect(canvas.texts, hasLength(without.paint().texts.length + 1));
   });
 
   testWidgets('a thread is broader the more time went into its category', (
@@ -186,41 +180,32 @@ void main() {
       ),
     );
     final months = _Bench(tester, buildTunnelYear(TunnelSources(now: _now)));
-    int names(_Bench of, _Bench plain) {
-      plain.motion.jumpToFraction(of.motion.fraction);
-      return of.paint().texts.length - plain.paint().texts.length;
-    }
-
     int ribbons() {
-      months.motion.jumpToFraction(bench.motion.fraction);
+      months.motion.jumpToWeek(bench.motion.tau);
       return bench.paint().meshes.length - months.paint().meshes.length;
     }
 
     // From now it lies beyond the far end.
     expect(ribbons(), 0);
-    expect(names(bench, months), 0);
 
-    // Coming closer it is a ribbon ahead, not yet named.
+    // Coming closer it is a ribbon ahead.
     bench.motion
       ..travel(0.75 * 24)
       ..stop();
     expect(ribbons(), 1);
-    expect(names(bench, months), 0);
 
-    // Inside its life it is named.
+    // Inside its life too.
     bench.motion
       ..travel(0.75 * 11)
       ..stop();
     expect(bench.motion.tau, closeTo(35, 1e-9));
     expect(ribbons(), 1);
-    expect(names(bench, months), 1);
 
     // Past its start there is nothing of it ahead.
     bench.motion
       ..travel(0.75 * 8)
       ..stop();
     expect(ribbons(), 0);
-    expect(names(bench, months), 0);
   });
 
   testWidgets('a person shows a bead of light at each contact in view', (
@@ -504,165 +489,6 @@ void main() {
     expect(longest(), still);
   });
 
-  testWidgets('names in one place are written one below the other', (
-    tester,
-  ) async {
-    TunnelCurrent current(String name) => TunnelCurrent(
-      id: name,
-      name: name,
-      kind: TunnelCurrentKind.project,
-      color: _blue,
-      home: const Offset(0, 40),
-      intensity: List.filled(52, 1),
-    );
-    final bench = _Bench(
-      tester,
-      TunnelYear(
-        now: _now,
-        weeks: List.filled(
-          52,
-          const TunnelWeek(
-            weight: 1,
-            unmarkedWeight: 1,
-            goalLevel: 0.5,
-            goalValue: null,
-          ),
-        ),
-        currents: [current('Project a'), current('Project b')],
-        moments: const [],
-      ),
-    );
-    final size = bench.labels.names['Project a']!.size;
-    var together = 0;
-    for (var step = 0; step < 300; step++) {
-      bench.motion
-        ..travel(0.1)
-        ..stop();
-      // The names are painted last, after the months.
-      final texts = bench.paint().texts;
-      final [a, b] = [
-        for (final at in texts.sublist(texts.length - 2)) at & size,
-      ];
-      final shared = a.intersect(b);
-      if (shared.width < 6) continue;
-      expect(shared.height, lessThanOrEqualTo(1e-6), reason: 'step $step');
-      if ((b.top - a.bottom).abs() < 1e-6) together++;
-    }
-    expect(together, greaterThan(0));
-  });
-
-  testWidgets('a month gives way to the name of a line', (tester) async {
-    TunnelYear year(List<TunnelCurrent> currents) => TunnelYear(
-      now: _now,
-      weeks: List.filled(
-        52,
-        const TunnelWeek(
-          weight: 1,
-          unmarkedWeight: 1,
-          goalLevel: 0.5,
-          goalValue: null,
-        ),
-      ),
-      currents: currents,
-      moments: const [],
-    );
-    // In the upper left, where the months pass.
-    final named = _Bench(
-      tester,
-      year([
-        TunnelCurrent(
-          id: 'colony',
-          name: 'Colony',
-          kind: TunnelCurrentKind.thread,
-          color: _blue,
-          home: const Offset(-95, -150),
-          intensity: List.filled(52, 1),
-        ),
-      ]),
-    );
-    final bare = _Bench(tester, year(const []));
-    final label = named.labels.names['colony']!.size;
-    var hidden = 0;
-    for (var step = 0; step < 120; step++) {
-      for (final bench in [named, bare]) {
-        bench.motion
-          ..travel(0.1)
-          ..stop();
-      }
-      final texts = named.paint().texts;
-      final name = (texts.removeLast() & label).deflate(3);
-      // Written nowhere on the name; the other months are where they were.
-      final months = bare.paint().texts;
-      for (final month in months) {
-        if (texts.contains(month)) {
-          expect(name.contains(month), isFalse, reason: 'step $step');
-        } else {
-          hidden++;
-        }
-      }
-    }
-    expect(hidden, greaterThan(0));
-  });
-
-  testWidgets('a name gives way to a card in front of it', (tester) async {
-    TunnelYear year({required bool withCard}) => TunnelYear(
-      now: _now,
-      weeks: List.filled(
-        52,
-        const TunnelWeek(
-          weight: 1,
-          unmarkedWeight: 1,
-          goalLevel: 0.5,
-          goalValue: null,
-        ),
-      ),
-      currents: [
-        TunnelCurrent(
-          id: 'waddle',
-          name: 'Project Waddle',
-          kind: TunnelCurrentKind.project,
-          color: _blue,
-          home: const Offset(0, 40),
-          intensity: List.filled(52, 1),
-        ),
-      ],
-      moments: [
-        if (withCard)
-          for (var i = 0; i < 6; i++)
-            TunnelMoment(
-              id: 'm$i',
-              at: _back(4 + i * 0.01),
-              title: 'm$i',
-              cue: '',
-              weight: 1,
-            ),
-      ],
-    );
-    final open = _Bench(tester, year(withCard: false));
-    final covered = _Bench(tester, year(withCard: true));
-    for (final bench in [open, covered]) {
-      bench.motion
-        ..travel(bench.motion.depths.zOf(4))
-        ..stop();
-    }
-    // Six cards of one hour fill the screen, the name's place included.
-    expect(covered.paint().texts.length, open.paint().texts.length - 1);
-  });
-
-  testWidgets('month names come into view along the path', (tester) async {
-    final bench = _Bench(tester, buildTunnelYear(TunnelSources(now: _now)));
-    final canvas = bench.paint();
-    // December, November, October and September start within 18 weeks.
-    expect(canvas.texts, hasLength(4));
-    // Each fades through its own layer.
-    expect(canvas.layers, 4);
-
-    bench.motion
-      ..travel(0.75 * 30)
-      ..stop();
-    expect(bench.paint().texts, isNotEmpty);
-  });
-
   testWidgets('paints at any size', (tester) async {
     final bench = _Bench(tester, penguinTunnelYear());
     for (final size in [
@@ -670,24 +496,16 @@ void main() {
       const Size(120, 80),
       const Size(1280, 800),
     ]) {
-      // Regression: a canvas too small for names used to throw.
       final canvas = bench.paint(size);
       expect(canvas.rects.first.rect, Offset.zero & size);
     }
-    // Too small for names, large enough for the light.
-    expect(
-      bench.paint(const Size(120, 80)).texts.length,
-      lessThan(
-        bench.paint().texts.length,
-      ),
-    );
     bench.motion
       ..travel(12)
       ..stop();
     expect(bench.paint().meshes, isNotEmpty);
   });
 
-  testWidgets('repaints only when the year, style or labels change', (
+  testWidgets('repaints only when the year or the style changes', (
     tester,
   ) async {
     final bench = _Bench(tester, penguinTunnelYear());
@@ -699,19 +517,11 @@ void main() {
         scene: bench.scene,
         motion: bench.motion,
         style: TunnelStyle.fromTokens(dsTokensLight),
-        labels: bench.labels,
-      ),
-      TunnelLightPainter(
-        scene: bench.scene,
-        motion: bench.motion,
-        style: _style,
-        labels: other.labels,
       ),
       TunnelLightPainter(
         scene: bench.scene,
         motion: other.motion,
         style: _style,
-        labels: bench.labels,
       ),
     ]) {
       expect(bench.painter.shouldRepaint(changed), isTrue);

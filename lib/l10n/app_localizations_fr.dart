@@ -4493,14 +4493,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Remonte ta dernière année : projets, voyages et personnes défilent comme des courants de lumière. A sa propre place dans la navigation.';
 
   @override
-  String get configFlagEnableTimeTunnelFlight =>
-      'Voler de souvenir en souvenir';
-
-  @override
-  String get configFlagEnableTimeTunnelFlightDescription =>
-      'Dans le tunnel du temps, un pas de ton pouce est un souvenir. Un geste vif en survole plusieurs, et d’autres gestes te font traverser toutes tes années, jusqu’à ta première entrée.';
-
-  @override
   String get configFlagEnableTooltip => 'Activer les info-bulles';
 
   @override
@@ -20357,9 +20349,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get timeTunnelHint => 'Tire vers le bas pour remonter le temps';
-
-  @override
   String get timeTunnelKeepQuiet => 'Garder discret';
 
   @override
@@ -20484,9 +20473,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get timeTunnelReport => 'Compte rendu';
-
-  @override
-  String get timeTunnelShowDay => 'Afficher la journée';
 
   @override
   String get timeTunnelShowEverything => 'Tout afficher';
@@ -20615,9 +20601,6 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get timeTunnelYearStripLabel => 'Position dans l’année';
 
   @override
   String get timeTunnelYourDay => 'Ta journée';

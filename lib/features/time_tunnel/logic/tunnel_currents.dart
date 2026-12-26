@@ -31,9 +31,6 @@ const double tunnelJoinedLight = 0.62;
 /// Below this a current is dark and not drawn.
 const double tunnelDarkThreshold = 0.006;
 
-/// A current's name shows while its light in focus is above this.
-const double tunnelNameThreshold = 0.07;
-
 /// How long a stream takes to leave its thread and to merge back.
 const double _branchWeeks = 1.6;
 
@@ -200,15 +197,6 @@ class TunnelCurrentPath {
         _amplitude * 0.5 * math.sin(tau * 0.61 + _phaseB),
     current.home.dy + _amplitude * 0.8 * math.cos(tau * 0.19 + _phaseB),
   );
-
-  /// How far the current has moved over to a host at [tau], 0 to 1.
-  double joinedAt(double tau) {
-    var joined = 0.0;
-    for (final join in _joins) {
-      joined = math.max(joined, join.weightAt(tau));
-    }
-    return joined;
-  }
 
   /// Where the current runs at [tau]: its own path, pulled alongside any
   /// project or trip the person is part of.

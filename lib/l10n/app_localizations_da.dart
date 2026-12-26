@@ -4434,13 +4434,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'Driv tilbage gennem dit seneste år: projekter, rejser og mennesker flyder forbi som lysstrømme. Har sin egen plads i navigationen.';
 
   @override
-  String get configFlagEnableTimeTunnelFlight => 'Flyv fra minde til minde';
-
-  @override
-  String get configFlagEnableTimeTunnelFlightDescription =>
-      'I tidstunnelen er ét skridt med tommelfingeren ét minde. Et svirp flyver forbi flere, og med flere svirp når du gennem alle dine år, tilbage til din første post.';
-
-  @override
   String get configFlagEnableTooltip => 'Aktivér tooltips';
 
   @override
@@ -20051,9 +20044,6 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get timeTunnelHint => 'Træk nedad for at drive tilbage';
-
-  @override
   String get timeTunnelKeepQuiet => 'Lad det hvile';
 
   @override
@@ -20177,9 +20167,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get timeTunnelReport => 'Rapport';
-
-  @override
-  String get timeTunnelShowDay => 'Vis dagen';
 
   @override
   String get timeTunnelShowEverything => 'Vis alt';
@@ -20306,9 +20293,6 @@ class AppLocalizationsDa extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get timeTunnelYearStripLabel => 'Position i året';
 
   @override
   String get timeTunnelYourDay => 'Din dag';

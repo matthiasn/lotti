@@ -5,17 +5,17 @@ description: The journal back to its first entry as a scene to travel through. W
 resource: ../../lib/features/time_tunnel
 tags: [time-tunnel, timeline, visualization, custom-painter, memory-mark]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-25T20:50:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-26T18:00:00Z }
 stale_after: 2027-04-03
 sources:
   - id: builder
     resource: ../../lib/features/time_tunnel/logic/tunnel_year_builder.dart
     title: buildTunnelYear — sources to view model
-    last_modified: 2026-12-22
+    last_modified: 2026-12-26
   - id: track
     resource: ../../lib/features/time_tunnel/logic/tunnel_track.dart
     title: TunnelTrack — the way from memory to memory
-    last_modified: 2026-12-24
+    last_modified: 2026-12-26
   - id: close-limit
     resource: ../../lib/features/time_tunnel/logic/tunnel_close_limit.dart
     title: TunnelCloseLimit — at most three memories up close in any second
@@ -47,7 +47,7 @@ sources:
   - id: years
     resource: ../../lib/features/time_tunnel/logic/tunnel_years.dart
     title: buildTunnelYears — one year behind the other, and where each begins
-    last_modified: 2026-12-23
+    last_modified: 2026-12-26
   - id: repository
     resource: ../../lib/features/time_tunnel/repository/time_tunnel_repository.dart
     title: TimeTunnelRepository — what is read, and the three writes
@@ -103,7 +103,7 @@ sources:
   - id: currents
     resource: ../../lib/features/time_tunnel/logic/tunnel_currents.dart
     title: TunnelCurrentPath — where a line runs, how wide and how bright
-    last_modified: 2026-12-22
+    last_modified: 2026-12-26
   - id: depth
     resource: ../../lib/features/time_tunnel/logic/tunnel_depth.dart
     title: TunnelDepths — weeks to depth and back
@@ -115,11 +115,11 @@ sources:
   - id: motion
     resource: ../../lib/features/time_tunnel/state/tunnel_motion_controller.dart
     title: TunnelMotionController — travel, fling and the depth ease
-    last_modified: 2026-12-24
+    last_modified: 2026-12-26
   - id: page
     resource: ../../lib/features/time_tunnel/ui/time_tunnel_page.dart
     title: TimeTunnelPage — the layers of the screen
-    last_modified: 2026-12-24
+    last_modified: 2026-12-26
   - id: around
     resource: ../../lib/features/time_tunnel/repository/tunnel_around_reader.dart
     title: TunnelAroundReader — all there is about one event, and its closed report
@@ -127,14 +127,14 @@ sources:
   - id: painter
     resource: ../../lib/features/time_tunnel/ui/tunnel_light_painter.dart
     title: TunnelLightPainter — everything made of light
-    last_modified: 2026-12-22
+    last_modified: 2026-12-26
   - id: moments
     resource: ../../lib/features/time_tunnel/logic/tunnel_moments.dart
     title: placeTunnelMoments and tunnelLayout — where a memory sits, and which ones are cards
-    last_modified: 2026-12-22
+    last_modified: 2026-12-26
   - id: ride
     resource: ../../lib/features/time_tunnel/logic/tunnel_ride.dart
-    title: tunnelLanding, tunnelRideStops and TunnelRide — where travel rests, and the flight
+    title: tunnelLanding, tunnelRideStops and TunnelRide — where travel by depth rests, and the ride
     last_modified: 2026-12-22
   - id: scene
     resource: ../../lib/features/time_tunnel/logic/tunnel_scene.dart
@@ -246,15 +246,14 @@ stateDiagram-v2
 - **A day belongs to one block**, the one that holds its noon. Where the clocks
   change, a block ends an hour off midnight. Tracked time and check-ins follow
   the same rule, so none is lost or shown twice.
-- **The strip and a ride show another kind of year** (`tunnelYearEdges`): first
+- **The controller counts in another kind of year** (`tunnelYearEdges`): first
   the last 52 weeks, then calendar years, down to the first entry. A rest of a
   year shorter than 13 weeks goes with its neighbour. `TunnelMotionController.year`
-  is the one the traveller is in; the strip, `play` and `isYearOver` stay inside it,
-  while *Next memory* goes on into the one before.
-- **`TunnelYearLabels`** are the years that hold something, below the strip. A
-  recording of January that is filed under a day of December counts for that
-  year. A tap
-  goes through the dark to the last day of that year.
+  is the one the traveller is in. The rail shows whole calendar years.
+- **The years beside the middle button and in its list** are those that hold something.
+  A recording of January that is filed under a day of December counts for that
+  year. A tap flies to the last memory of that year, or goes there through the dark
+  when it has not been read.
 - **A frame looks only at what is in sight.** `tunnelMomentsInSight` cuts the
   moments by depth before layout and painting, and `TunnelCardLayer` mounts the
   cards of the years in sight alone. So ten years cost a frame no more than one.
@@ -316,12 +315,11 @@ stateDiagram-v2
 `tunnelMatching` decides what belongs. On a person every check-in has the room of
 an unrated event and shows its words, since they are what the view is about; hard
 ones still wait for a tap. The depth of a week counts only what is shown. The times of a
-day keep all categories (`TunnelYear.categories`), and so does the year strip,
-which dims the weeks that hold nothing of the view (`TunnelYear.litWeeks`).
+day keep all categories (`TunnelYear.categories`).
 
 **A person's view opens at now**, with how things are with them: a card with the
 `oneLiner` and `tldr` of the relationship agent's report. It is no memory, so it
-cannot be marked and no ride stops at it. There is no way further to the front
+cannot be marked, and no long flick ends at it. There is no way further to the front
 than now, so a memory right behind it never pushes it aside, as it does other
 weaker cards. Opened, it offers the next
 meeting through `tunnelPlannerProvider`, which `lib/beamer/tunnel_plan_wiring.dart`
@@ -465,7 +463,7 @@ stateDiagram-v2
   came back.
 - **A narrowed month** (`TunnelFilter.month`) is built like the whole year and loses
   the other moments last, so weights, threads and what shows as a card stay the
-  same. It opens on its last day, marked on the year strip.
+  same. It opens at its last memory.
 - **`TunnelTab` resets a route with a month to the root** when the tab is left: it is
   where one visit starts.
 
@@ -551,8 +549,8 @@ stateDiagram-v2
 | Cue and full text | `oneLiner` and [`episode`](agents/project-and-event-agents.md#the-episode), else `tldr`, of the current report of the entry's event or project agent |
 | Photo on a card | The cover the Events pages show: `coverArtId`, else `defaultEventCover`, the photo linked first. A private photo is read only while the private switch is on. A photo whose file is not on this device yet leaves the plain card |
 | Colour of the walls | The date in focus alone: `TunnelStyle.season` blends the four `TunnelSceneHues.seasons` |
-| Bar of a week on the year strip | Full colour at the playhead, dimmer away from it; of a narrowed year only the weeks without anything of it are dim. `TunnelScene.weekTimes`: `TunnelYear.daySeconds` added up per category, in the order of the threads (busiest of the year at the bottom), so bars compare. The seconds come from `bucketize`, as in the time analysis: parallel timers in one category count once. Time in no category, or in one that does not show, is neutral. A week without any is a low bar in the colour of its season, dimmed; a year without any shows the weight of its weeks instead |
-| The day in focus above it | `TunnelDayPanel`, for `TunnelYear.dayAt(tau)`: `line`, `summary` (at most 0.2 of the height) or `full`. Times come from the loaded year; what they were tracked on is read per day by `tunnelDayEntriesProvider` after a short wait, so days only passed are not read. An entry goes to the task that gives it its category: the newest one that has any. What was done on a task comes from `dayTaskNotesProvider` ([Task lines of a day](daily_os_next/task-lines.md)) |
+| Hours of a week, on its card and on the rail | `TunnelScene.weekTimes`: `TunnelYear.daySeconds` added up per category. The seconds come from `bucketize`, as in the time analysis: parallel timers in one category count once. Time in no category, or in one that does not show, is neutral |
+| *All of that day* | `showTunnelDay`, for the day of the opened memory. Times come from the loaded year; what they were tracked on is read by `tunnelDayEntriesProvider`. An entry goes to the task that gives it its category: the newest one that has any. What was done on a task comes from `dayTaskNotesProvider` ([Task lines of a day](daily_os_next/task-lines.md)) |
 | Scene warmth | The goal picked for the scene (`tunnelGoalProvider`), daily `cumulative_step_count` entries to begin with. See [The light of a goal](#the-light-of-a-goal) |
 | Colour | A project or trip takes its category colour; a person takes `PersonaAccentHues.forId` |
 
@@ -652,112 +650,24 @@ the plane in focus projects at scale 1.
 
 `TunnelMotionController` keeps `tau`, not `z`. When the weights of the weeks
 change, such as after a mark, their depths ease over while `tau` stays, so the
-date in focus does not move. A drag moves `tau` directly; on release the velocity
-decays. A frame step is capped, so a stalled frame cannot throw the scene.
+date in focus does not move. A frame step is capped, so a stalled frame cannot throw the scene.
 
 **One ranking decides what matters**: `tunnelMomentRank`, the weight of a
 moment, twice its light, a bonus for the *mattered* mark and a smaller one for
 a photo. People who were there, then photos and recordings, settle a tie
 (`tunnelEventEdge`); a summary stands behind its equals. It
-picks where a flick lands, where the ride stops and which memory takes the
-screen. Quiet memories are left out of all three.
-
-**A flick lands on a memory.** `dragEnd` works out where the decay would stop,
-asks `tunnelLanding` for the best memory around it, and sets the speed that
-decays exactly there. A summary is chosen only with no event near. Each frame
-moves by the exact integral of the decay, so the landing is the same at any
-frame rate. Flicks are capped (`maxFlingSpeed`, lower when
-calm); one whose memory lies past that reach slows down more gently instead. A slow release
-settles only on a memory right beside it.
-
-**The ride** (`TunnelRide`) is a function from seconds to depth, computed once
-when it starts. `tunnelRideStops` takes the oldest event, those marked as
-having mattered, the best of each eighth of the year, then the best of the
-rest, at most eight and with room between them. Travel eases between the stops
-and drifts slowly past each one. A longer way takes longer, so the top speed
-has a ceiling however full the year is.
-
-**Between the stops nothing pops up.** While riding, `focus` names the stops,
-and `tunnelLayout` keeps every other memory a point of light; the dust draws no
-streaks. In fast manual travel the same holds for all but the memory a flick
-lands on. The others ease back in once it is over.
-
-The ride ends on the oldest memory of the year it is in and rests there. The page
-then fades to dark and jumps to the last day of that year, now in this one.
-*Today* goes to now the same way.
-
-![Travel](diagrams/time_tunnel-8.svg)
-
-<details>
-<summary>Mermaid source</summary>
-
-```mermaid
-stateDiagram-v2
-  [*] --> Resting
-  Resting --> Gliding: flick
-  Gliding --> Resting: on a memory
-  Gliding --> Resting: touch
-  Resting --> Riding: play, from here on
-  Riding --> Fading: rests on the oldest
-  Resting --> Fading: Today
-  Fading --> Resting: at now, or the year's last day
-  Riding --> Gliding: touch or key
-```
-
-</details>
-
-A ride that is taken over ends where it is, or glides to a memory right beside
-it. `play` goes on from there: only the stops further back are left. With none
-left it starts over from the last day of that year, through the dark.
-
-**The touch that takes over does only that.** `_tookOver` is on from the pointer
-going down in a ride until just after it is up, because whatever lies under it
-hears of the tap last. The cards, the year strip (`mayJump`) and the pause
-button ask it, so a press on *Pause* does not set off again at once.
-
-**One row of controls** (`TunnelActions`) lies on the year strip, as wide as it.
-Play, calm, the legend and *Today* each keep their place in every state;
-*Today* is hidden at now, not taken out. The line above has either the
-narrowed view's trail or the hint, never both. For a ride only play stays, as the
-pause, dimmed like the strip. The legend names one category where two do not
-fit.
-
-**Words leave while travel is fast.** `isFast` goes on above one speed and off
-below a lower one, so words do not flicker. The page fades the words on photos
-and the line of tracked time with it. The other controls, and the names and months
-on the light, stay away for the whole of a ride. A hidden control takes no taps but stays in the semantics tree.
-
-**Calm** (`tunnelCalmProvider`, stored on the device) lowers the flick cap,
-slows the ride further, straightens the path (`sway` 0) and drops the streaks
-of manual travel too.
-
-The camera stops a fixed *depth* short of the tunnel's end (`maxTau`), not a
-share of the last week. A last week made deep by marks would otherwise keep
-its oldest cards too far away to ever turn from a point of light into a card.
-
-Up, down and the page keys travel. Left and right pick among
-`tunnelDrawnCards`, the cards drawn right now, and the pick wears a ring; that
-is how two cards at the same depth are both reached. The first press rings the
-card in front. Enter and Space open the
-pick. With no pick, or one that has left the scene, they open
-`tunnelFrontCard`: the most legible card, and of two alike the nearer.
-
-A mark taken off can bring `maxTau` nearer than the date in focus. The date then
-stays where it is until the traveller leaves it.
-
-With reduced motion the release velocity is dropped and new week depths apply
-at once. With reduced motion or a screen reader the page does not fly:
-the play button is *Next memory* and goes to `nextStop` behind a dark veil, and the
-memory is announced. The stops are the ones of the ride.
+picks where a flick lands, which memories come up close at speed and where the ride of
+the year in space stops. Quiet memories are left out of all three.
 
 ## From memory to memory
 
-Behind the `enable_time_tunnel_flight` flag travel moves by memory instead of depth
+The tunnel is flown by memory, not by depth
 ([ADR 0220](../../docs/adr/0220-the-tunnel-flies-from-memory-to-memory.md)). The
-page gives `TunnelMotionController.setWeeks` a `TunnelTrack`; without one, as in
-the year in space, everything above holds.
+page gives `TunnelMotionController.setWeeks` a `TunnelTrack`. Without one, as in
+the year in space, or while nothing in view is a stop, travel goes
+[by depth](#by-depth).
 
-![From memory to memory](diagrams/time_tunnel-9.svg)
+![From memory to memory](diagrams/time_tunnel-8.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -816,17 +726,91 @@ stateDiagram-v2
 - **`_readAhead` keeps 48 steps ahead**, or all of it. One hard flick covers 24.
 - **The wheel has no end.** It counts as at rest after 0.17 seconds without a turn, and goes on
   to the memory it was turned toward, so one notch is enough.
+- **Up, down and the page keys fly.** Left and right pick among the memory in focus and the
+  points of light near enough to open, and the pick wears a ring; that is how two of one
+  moment are both reached. Enter and Space open the pick, or the memory in focus.
+- **With reduced motion or a screen reader** each step is taken at once, and a screen
+  reader hears the memory it comes to.
+- **There is no ride.** To go through a year by itself it would need more than single
+  memories to stop at, such as a summary of each month.
+
+## By depth
+
+This is how the year in space is travelled.
+
+A drag moves `tau` directly; on release the velocity decays. `dragEnd` works out where the decay would stop,
+asks `tunnelLanding` for the best memory around it, and sets the speed that
+decays exactly there. A summary is chosen only with no event near. Each frame
+moves by the exact integral of the decay, so the landing is the same at any
+frame rate. Flicks are capped (`maxFlingSpeed`, lower when
+calm); one whose memory lies past that reach slows down more gently instead. A slow release
+settles only on a memory right beside it.
+
+**The ride** (`TunnelRide`) is a function from seconds to depth, computed once
+when it starts. `tunnelRideStops` takes the oldest event, those marked as
+having mattered, the best of each eighth of the year, then the best of the
+rest, at most eight and with room between them. Travel eases between the stops
+and drifts slowly past each one. A longer way takes longer, so the top speed
+has a ceiling however full the year is.
+
+**Between the stops nothing pops up.** While riding, `focus` names the stops,
+and `tunnelLayout` keeps every other memory a point of light; the dust draws no
+streaks. In fast manual travel the same holds for all but the memory a flick
+lands on. The others ease back in once it is over. `isFast` goes on above one speed and
+off below a lower one, so nothing flickers.
+
+The ride ends on the oldest memory of the year and rests there. The page
+then fades to dark and goes back to now. *Today* goes there the same way.
+
+![By depth](diagrams/time_tunnel-9.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Resting
+  Resting --> Gliding: flick
+  Gliding --> Resting: on a memory
+  Gliding --> Resting: touch
+  Resting --> Riding: play, from here on
+  Riding --> Fading: rests on the oldest
+  Resting --> Fading: Today
+  Fading --> Resting: at now
+  Riding --> Gliding: touch or key
+```
+
+</details>
+
+A ride that is taken over ends where it is, or glides to a memory right beside
+it. `play` goes on from there: only the stops further back are left. With none
+left it starts over from now, through the dark.
+
+**Calm** (`tunnelCalmProvider`, stored on the device) lowers the flick cap,
+slows the ride further, straightens the path (`sway` 0) and drops the streaks
+of manual travel too.
+
+The camera stops a fixed *depth* short of the tunnel's end (`maxTau`), not a
+share of the last week. A last week made deep by marks would otherwise keep
+its oldest cards too far away to ever turn from a point of light into a card.
+
+A mark taken off can bring `maxTau` nearer than the date in focus. The date then
+stays where it is until the traveller leaves it.
+
+With reduced motion the release velocity is dropped and new week depths apply
+at once. With reduced motion or a screen reader the play button of the year in space is
+*Next memory*. It goes to `nextStop` behind a dark veil, and the memory is announced. The
+stops are the ones of the ride.
 
 # What is painted and what is a widget
 
 `TunnelLightPainter` paints space, the light at the far end, the walls, the
 month rings, the dust, the currents, the contact beads, the points of light
-with their threads, the month names and the current names. The walls, their
+with their threads. The walls, their
 strands, each ring and each ribbon are one `drawVertices` call of added light,
 with the soft edge in the vertex colours instead of a blur. A thread is lit
 evenly across, so its width reads; a stream is bright in the middle. A fling draws the
-dust out into streaks by its speed. Text is laid out once per scene in `TunnelLabels`, not per
-frame.
+dust out into streaks by its speed.
 
 Cards are widgets, because they hold text that must scale, wrap and be read by
 a screen reader. `TunnelCardLayer` is a `Flow`: its delegate positions, scales
@@ -844,7 +828,7 @@ memory at once.
 ## Over a flight
 
 `TunnelFlightView` lies in the gesture detector of the scene, so a drag can start on a
-card. It holds everything that is read or pressed while travel goes by memory:
+card. It holds everything that is read or pressed:
 
 | At rest | On the way | Always |
 |---|---|---|
@@ -856,7 +840,7 @@ card. It holds everything that is read or pressed while travel goes by memory:
 - **`TunnelRestWords` measures its words before the layout is made**, with the styles they
   are drawn in. `TunnelRestLayout` gives them their room first, then the photo, then the
   rows around it. Change a style there and the measure follows.
-- **The scene's cards have no words, and the light no names.** The cards of what the
+- **The light has no names, and a card with a photo no words.** The cards of what the
   flight stops at are not in the semantics tree either: the resting view reads them out.
 - **A screen reader finds the large card, the memories around it by date, that week, then
   the controls** (`OrdinalSortKey`). The rail is a slider that names a memory.
@@ -935,13 +919,14 @@ How it works:
 - **The way across the date line is the short one**: `TunnelStop.at` goes on past the edge
   of the world, and the painter draws the turn of it that is in view.
 
-The ride, the year strip, the readout, the legend and the line of the day are not there.
-`TunnelReadout`, `TunnelActions` and `TunnelRide` stay for the year in space.
+`TunnelReadout`, `TunnelActions` and `TunnelRide` are for the year in space.
 
 # Which memories are cards
 
-`tunnelLayout` is the one place that decides it. The card layer, the painter
-and the keyboard all read its result.
+In a flight `tunnelFlightLayout` decides it from the track
+([From memory to memory](#from-memory-to-memory)). `tunnelLayout` does without one. The
+card layer, the painter and the keyboard all read the result. This is `tunnelLayout`, with
+what holds for both:
 
 - A memory is a point of light until it is near (`tunnelCardAppearScale`),
   then turns into its card, and flies off once passed.
@@ -952,13 +937,12 @@ and the keyboard all read its result.
   Summaries never grow, and make room for an event that comes into focus.
 - **A quiet memory never becomes a card**, unless the user asks for it. Near
   enough, its point takes a tap (`tunnelIsOpenPoint`) and says only that it is a
-  quiet memory and when. The eye beside the date (`TunnelReadout.onQuiet`, there
-  while something is quiet) lets them all be cards, for this visit:
+  quiet memory and when. *Show quiet memories* in the view options lets them all be
+  cards, for this visit:
   `showQuiet` sets `TunnelMoment.showsQuiet`. What shows reads `isHushed`, what
   travel stops at reads `isQuiet`, so a ride and a flick pass them by either way.
 - **The nearer card wins.** A card that would lie under it stays a point until
-  the nearer one is nearly gone. Names give way to cards by the same rule, and
-  month names to the names of the lines.
+  the nearer one is nearly gone.
 - **Memories of the same days are placed side by side**, by
   `placeTunnelMoments`: finished projects first, since they are few, then
   events with a photo or the *mattered* mark, then the first check-in of each
@@ -1075,37 +1059,12 @@ flowchart LR
   takes `memoryMark` from the stored row, because an editor's copy can be
   older than the mark.
 
-# The day in focus
+# All of a day
 
-![The day in focus](diagrams/time_tunnel-12.svg)
-
-<details>
-<summary>Mermaid source</summary>
-
-```mermaid
-stateDiagram-v2
-  [*] --> Line
-  Line --> Summary: tap
-  Summary --> Full: expand or pull up
-  Full --> Summary: collapse or pull down
-  Summary --> Line: close or pull down
-  Summary --> Line: Escape or a ride starts
-  Full --> Line: Escape or a ride starts
-```
-
-</details>
-
-`TunnelDayPanel` shows `TunnelYear.dayAt(tau)` in each of these, so travel
-changes the day and never the size. While it is larger than the line it takes
-the place of the buttons above the strip, and stays lit during fast travel. A
-year without tracked time has no line, so there is no way in.
-
-Only `full` reads the task lines, so opening it is what writes the missing ones
-of a day.
-
-In a flight the panel is not on the page. *All of that day* on an opened card opens the
-same rows as a sheet (`showTunnelDay`), of the day of that memory. Above the rows it has a
-map of where that day was, the
+*All of that day* on an opened card opens a sheet with what the day held
+(`showTunnelDay`): the time per category, its events, the people met and the tasks worked
+on. Opening it is what writes the missing [task lines](daily_os_next/task-lines.md) of that
+day. Above the rows it has a map of where that day was, the
 [day's own map](daily_os_next/ui-surfaces.md#the-map-tab) standing still on all of it. A
 day without a saved position has none, and it can be hidden there as well.
 
@@ -1116,7 +1075,7 @@ graphics card with the companion riding along. It is a prototype with its own
 flag, `enable_year_in_space`, and its own Settings row.
 Neither needs the other, and the canvas tunnel does not know about it.
 
-![The year in space](diagrams/time_tunnel-13.svg)
+![The year in space](diagrams/time_tunnel-12.svg)
 
 <details>
 <summary>Mermaid source</summary>

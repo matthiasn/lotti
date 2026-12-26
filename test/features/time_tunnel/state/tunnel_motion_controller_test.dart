@@ -73,17 +73,14 @@ void main() {
     final empty = TunnelMotionController(vsync: tester);
     addTearDown(empty.dispose);
     expect(empty.maxTau, 0);
-    expect(empty.fraction, 1);
     expect(empty.cameraZ, 0);
 
     create(tester, _even);
     expect(motion.tau, 0);
     expect(motion.cameraZ, 0);
-    expect(motion.fraction, 1);
     expect(motion.depths.total, closeTo(39, 1e-9));
     // The camera stops a little short of the far end.
     expect(motion.maxTau, 51.6);
-    expect(motion.hasTravelled, isFalse);
     expect(motion.isAnimating, isFalse);
   });
 
@@ -120,7 +117,6 @@ void main() {
       ..travel(0.75)
       ..stop();
     expect(motion.tau, closeTo(1, 1e-9));
-    expect(motion.hasTravelled, isTrue);
     expect(notifications, greaterThan(0));
 
     motion
@@ -139,7 +135,6 @@ void main() {
       ..travel(1000)
       ..stop();
     expect(motion.tau, 51.6);
-    expect(motion.fraction, closeTo(1 - 51.6 / 52, 1e-9));
   });
 
   testWidgets('a deep week takes more travel than a thin one', (tester) async {
@@ -413,46 +408,10 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('the year strip jumps to a place in the year', (tester) async {
-    create(tester, _even);
-    motion.jumpToFraction(0.5);
-    await tester.pump();
-    expect(motion.cameraZ, closeTo(19.5, 1e-9));
-    expect(motion.fraction, closeTo(0.5, 1e-9));
-    expect(motion.tau, closeTo(26, 1e-9));
-
-    motion.jumpToFraction(4);
-    expect(motion.tau, 0);
-    motion.jumpToFraction(-1);
-    expect(motion.tau, 51.6);
-
-    motion
-      ..dragStart()
-      ..dragEnd(-3000)
-      ..jumpToFraction(0.5);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 16));
-    expect(motion.tau, closeTo(26, 1e-9));
-    expect(motion.isAnimating, isFalse);
-  });
-
-  testWidgets('steps a whole week at a time for assistive technology', (
-    tester,
-  ) async {
-    create(tester, _uneven);
-    motion.stepWeeks(1);
-    expect(motion.tau, 1);
-    motion.stepWeeks(2);
-    expect(motion.tau, 3);
-    motion.stepWeeks(-9);
-    expect(motion.tau, 0);
-  });
-
   testWidgets('an idle tick tells nobody', (tester) async {
     create(tester, _even);
     motion.advance(0.016);
     expect(notifications, 0);
-    expect(motion.hasTravelled, isFalse);
   });
 
   group('with memories', () {
@@ -505,7 +464,7 @@ void main() {
       tester,
     ) async {
       withMemories(tester)
-        ..jumpToFraction(1 - 3.4 / 39)
+        ..jumpToWeek(3.4 / 0.75)
         ..dragStart()
         ..dragEnd(0);
       await tester.pump();
@@ -513,7 +472,7 @@ void main() {
       expect(motion.tau, closeTo(4, 1e-9));
       // With none so near it stays where it was let go.
       motion
-        ..jumpToFraction(1 - 10 / 39)
+        ..jumpToWeek(10 / 0.75)
         ..dragStart()
         ..dragEnd(0);
       await tester.pumpAndSettle();
@@ -575,7 +534,6 @@ void main() {
       var ends = 0;
       withMemories(tester).play(onEnd: () => ends++);
       expect(motion.isRiding, isTrue);
-      expect(motion.hasTravelled, isTrue);
       await tester.pump();
       final slow = <int>{};
       for (var i = 0; i < 1500 && ends == 0; i++) {
@@ -787,7 +745,7 @@ void main() {
       // Regression: it began at another date.
       create(tester, _uneven)
         ..setWeeks(_uneven, moments: moments)
-        ..jumpToFraction(1 - 39 * 3 / 54 / 39)
+        ..jumpToWeek(1)
         ..setWeeks(_even, moments: moments);
       expect(motion.tau, closeTo(1, 1e-9));
       motion
@@ -813,33 +771,13 @@ void main() {
     void begin(WidgetTester tester) =>
         create(tester, weeks).setWeeks(weeks, moments: memories, edges: edges);
 
-    testWidgets('the strip is of the year the traveller is in', (tester) async {
+    testWidgets('knows the year the traveller is in', (tester) async {
       begin(tester);
       expect(motion.year, (near: 0, far: 52));
       motion.jumpToWeek(51.9);
       expect(motion.year, (near: 0, far: 52));
       motion.jumpToWeek(52);
       expect(motion.year, (near: 52, far: 92));
-      expect(motion.fraction, closeTo(1, 1e-9));
-      motion.jumpToWeek(72);
-      expect(motion.fraction, closeTo(0.5, 1e-9));
-
-      // From one end to the other, it does not leave that year.
-      for (final (fraction, tau) in [
-        (0.25, 82.0),
-        (0.0, motion.maxTau),
-        (1.0, 52.0),
-        (7.0, 52.0),
-      ]) {
-        motion.jumpToFraction(fraction);
-        expect(motion.tau, closeTo(tau, 1e-6));
-        expect(motion.year, (near: 52, far: 92));
-      }
-      motion
-        ..jumpToWeek(10)
-        ..jumpToFraction(0);
-      expect(motion.year, (near: 0, far: 52));
-      expect(motion.fraction, closeTo(0, 1e-3));
     });
 
     testWidgets('a year still to be read is no place to be', (tester) async {
@@ -870,9 +808,9 @@ void main() {
       begin(tester);
       var ended = 0;
       for (final (start, oldest) in [(0.0, 48.0), (52.0, 85.0)]) {
-        motion.jumpToWeek(start);
-        expect(motion.isYearOver, isFalse);
-        motion.play(onEnd: () => ended++);
+        motion
+          ..jumpToWeek(start)
+          ..play(onEnd: () => ended++);
         final from = ended;
         for (var i = 0; i < 1500 && ended == from; i++) {
           await tester.pump(const Duration(milliseconds: 100));
@@ -880,7 +818,6 @@ void main() {
         expect(ended, from + 1);
         // It rests just before the memory, so that it is seen.
         expect(motion.tau, closeTo(oldest, 1.5));
-        expect(motion.isYearOver, isTrue);
         motion.play(onEnd: () {});
         await tester.pump(const Duration(milliseconds: 100));
         await tester.pump(const Duration(milliseconds: 100));
@@ -1093,7 +1030,7 @@ void main() {
       motion.press(4);
       await tester.pumpAndSettle();
       expectAt('m6');
-      motion.stepWeeks(-1);
+      motion.press(-1);
       await tester.pumpAndSettle();
       expectAt('m5');
     });
@@ -1383,24 +1320,6 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('travel counts as fast by its memories, not by its depth', (
-      tester,
-    ) async {
-      flight(tester)
-        ..dragStart()
-        ..dragEnd(2500);
-      await tester.pump();
-      for (var i = 0; i < 8; i++) {
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      expect(motion.pace, greaterThan(3));
-      expect(motion.isFast, isTrue);
-      expect(motion.speed, greaterThan(0));
-      expect(motion.focus, isNull);
-      await tester.pumpAndSettle();
-      expect(motion.isFast, isFalse);
-    });
-
     testWidgets('an older year moves nothing, and a glide goes on to its '
         'memory', (tester) async {
       flight(tester, moments: memories(40))
@@ -1481,22 +1400,6 @@ void main() {
       expect(notifications, greaterThan(0));
       expect(motion.step, 0);
       await tester.pumpAndSettle();
-    });
-
-    testWidgets('an empty year on the strip does not end a flight', (
-      tester,
-    ) async {
-      flight(
-        tester,
-        moments: [_memory('near', 1), _memory('old', 115)],
-        years: 3,
-      ).press(1);
-      while (motion.year.near != 52) {
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      motion.jumpToFraction(0.5);
-      await tester.pumpAndSettle();
-      expectAt('old');
     });
 
     testWidgets('flicks go through all years to the first entry, however late '
@@ -1610,8 +1513,9 @@ void main() {
       expect(motion.isAnimating, isFalse);
     });
 
-    testWidgets('goes to a week, to a place of the strip, to a memory and to '
-        'the newest', (tester) async {
+    testWidgets('goes to a week, to a memory and to the newest', (
+      tester,
+    ) async {
       final all = memories(40);
       flight(tester, moments: all).jumpToWeek(6.5);
       await tester.pumpAndSettle();
@@ -1619,55 +1523,12 @@ void main() {
       motion.jumpToWeek(51);
       await tester.pumpAndSettle();
       expectAt('m40');
-      motion.jumpToFraction(1 - 10.2 / 52);
-      await tester.pumpAndSettle();
-      expectAt('m10');
       motion.jumpTo(null);
       await tester.pumpAndSettle();
       expectAt('m1');
       motion.jumpTo(_memory('unknown', 3.4));
       await tester.pumpAndSettle();
       expectAt('m4');
-
-      // The strip stays in its year, also where that holds nothing.
-      flight(tester, moments: [all[9], _memory('old', 115)], years: 3)
-        ..dragStart()
-        ..dragBy(90);
-      expect(motion.year.near, 52);
-      final step = motion.step;
-      motion.jumpToFraction(0.5);
-      expect(motion.step, step);
-      motion.dragEnd(0);
-      await tester.pumpAndSettle();
-      expectAt('old');
-    });
-
-    testWidgets('the next stop is the next memory', (tester) async {
-      final all = [_memory('trip', 1, isSummary: true), ...memories(3).skip(1)];
-      flight(tester, moments: all);
-      expect(motion.nextStop?.moment.id, 'm2');
-      motion.jumpTo(all.last);
-      expect(motion.nextStop, isNull);
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('a ride goes along, and leaves the traveller on a memory', (
-      tester,
-    ) async {
-      flight(tester).play(onEnd: () {});
-      await tester.pump();
-      for (var i = 0; i < 200; i++) {
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      expect(motion.isRiding, isTrue);
-      expect(motion.step, greaterThan(0.5));
-      expect(
-        motion.track!.depthAt(motion.step, motion.depths),
-        closeTo(motion.cameraZ, 1e-3),
-      );
-      motion.stopRide();
-      await tester.pumpAndSettle();
-      expectAt(focus());
     });
 
     testWidgets('what is close by in steps is in sight, however many weeks '
