@@ -169,6 +169,33 @@ Set<String>? _fieldSelection(
 // ---------------------------------------------------------------------------
 
 void main() {
+  test('only a toggle that narrows counts as a filter and is cleared', () {
+    DesignSystemTaskFilterToggle toggle(String id, {required bool narrows}) =>
+        DesignSystemTaskFilterToggle(
+          id: id,
+          label: id,
+          value: false,
+          narrows: narrows,
+        );
+    final state = DesignSystemTaskFilterState(
+      title: 'Filter',
+      clearAllLabel: 'Clear',
+      applyLabel: 'Apply',
+      toggles: [
+        toggle('display', narrows: false),
+        toggle('narrowing', narrows: true),
+      ],
+    ).toggleValue('display');
+    expect(state.appliedCount, 0);
+
+    final narrowed = state.toggleValue('narrowing');
+    expect(narrowed.appliedCount, 1);
+
+    final cleared = narrowed.clearAll();
+    expect(cleared.appliedCount, 0);
+    expect(cleared.toggles.map((it) => it.value), [true, false]);
+  });
+
   glados.Glados<_FilterStateScenario>(
     glados.any.filterStateScenario,
     glados.ExploreConfig(numRuns: 160),

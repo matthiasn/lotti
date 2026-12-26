@@ -7674,6 +7674,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventReportNothingNew => 'Není nic nového, z čeho psát.';
 
   @override
+  String get eventReportNudge => 'Zatím nemá hotovou zprávu.';
+
+  @override
+  String get eventReportNudgeAction => 'Napsat zprávu';
+
+  @override
   String get eventReportOffer =>
       'Jaké to bylo? Řekni to jednou větou, nebo třeba deseti. Čím víc řekneš, tím delší bude zpráva.';
 
@@ -7781,7 +7787,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventsDeleteEvent => 'Smazat událost';
 
   @override
+  String get eventsFilterToComplete => 'Ještě k dokončení';
+
+  @override
   String get eventsFilterTooltip => 'Filtrovat události';
+
+  @override
+  String get eventsFilterWithoutFinalReport => 'Bez hotové zprávy';
 
   @override
   String get eventsIntensityClear => 'Zřetelně';
@@ -7913,10 +7925,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get eventsStatusCompleted => 'Dokončeno';
-
-  @override
-  String get eventsStatusCompletedByReport =>
-      'Událost dokončíš tím, že uzavřeš její zprávu.';
 
   @override
   String get eventsStatusMissed => 'Zmeškáno';

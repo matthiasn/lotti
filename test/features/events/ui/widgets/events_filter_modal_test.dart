@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/category_icon/category_icon.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
-import 'package:lotti/features/design_system/components/task_filters/design_system_filter_selection_modal.dart';
 import 'package:lotti/features/design_system/components/task_filters/design_system_task_filter_sheet.dart';
+import 'package:lotti/features/events/state/events_controller.dart';
+import 'package:lotti/features/events/ui/widgets/event_status_picker.dart';
 import 'package:lotti/features/events/ui/widgets/events_filter_modal.dart';
+import 'package:lotti/themes/event_status_colors.dart';
 import 'package:lotti/widgets/category_icon_data.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -53,7 +56,7 @@ void main() {
 
       final state = buildEventsFilterSheetState(
         context,
-        selectedCategoryIds: const {},
+        filter: const EventsFilter(),
         categories: [penguins, fish],
       );
 
@@ -65,9 +68,36 @@ void main() {
       final penguinOption = field.options[1];
       expect(penguinOption.icon, CategoryIcon.values.first.iconData);
       expect(penguinOption.iconColor, const Color(0xFF29B6F6));
-      // Events filter by category only: every other section stays out.
-      expect(state.statusField, isNull);
       expect(state.hasSortSection, isFalse);
+    });
+
+    testWidgets('offers what is still to complete first, then every status', (
+      tester,
+    ) async {
+      final context = await pumpHost(tester);
+
+      final state = buildEventsFilterSheetState(
+        context,
+        filter: const EventsFilter(
+          statusIds: {'missed'},
+          withoutFinalReport: true,
+        ),
+        categories: const [],
+      );
+
+      final field = state.statusField!;
+      expect(field.options.map((o) => o.label), [
+        'Still to complete',
+        for (final status in EventStatus.values)
+          eventStatusLabel(context, status),
+      ]);
+      expect(field.options.last.icon, EventStatus.missed.icon);
+      expect(field.selectedIds, {'missed'});
+      expect(state.toggles.single.label, 'No final report');
+      expect(state.toggles.single.value, isTrue);
+      // Both count, so Clear is offered, and takes both back.
+      expect(state.appliedCount, 2);
+      expect(state.clearAll().appliedCount, 0);
     });
 
     testWidgets('drops a selection whose category no longer exists', (
@@ -77,7 +107,7 @@ void main() {
 
       final state = buildEventsFilterSheetState(
         context,
-        selectedCategoryIds: const {'fish', '', 'deleted'},
+        filter: const EventsFilter(categoryIds: {'fish', '', 'deleted'}),
         categories: [penguins, fish],
       );
 
@@ -85,34 +115,45 @@ void main() {
     });
   });
 
-  testWidgets('opens on the category list and applies the picked set', (
+  testWidgets('applies what was picked on its pages and its switch', (
     tester,
   ) async {
     final context = await pumpHost(tester);
-    Set<String>? applied;
+    EventsFilter? applied;
 
     unawaited(
       showEventsFilterModal(
         context: context,
-        selectedCategoryIds: const {'penguins'},
+        filter: const EventsFilter(categoryIds: {'penguins'}),
         categories: [penguins, fish],
-        onApplied: (ids) => applied = ids,
+        onApplied: (filter) => applied = filter,
       ),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    // One dimension, so the modal skips its overview.
-    expect(find.byType(DesignSystemFilterSelectionPage), findsOneWidget);
-    expect(find.byType(DesignSystemTaskFilterSheet), findsNothing);
+    expect(find.byType(DesignSystemTaskFilterSheet), findsOneWidget);
 
-    tester
-        .widget<DesignSystemSelectionRow>(
-          find.byKey(
-            const ValueKey('design-system-filter-selection-option-fish'),
-          ),
-        )
-        .onTap!();
+    for (final (page, option) in [
+      ('category', 'fish'),
+      ('status', EventsFilter.toCompleteId),
+    ]) {
+      await tester.tap(
+        find.byKey(ValueKey('design-system-task-filter-field-$page')),
+      );
+      await tester.pumpAndSettle();
+      tester
+          .widget<DesignSystemSelectionRow>(
+            find.byKey(
+              ValueKey('design-system-filter-selection-option-$option'),
+            ),
+          )
+          .onTap!();
+      await tester.pump();
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('No final report'));
     await tester.pump();
     tester
         .widget<DesignSystemButton>(
@@ -121,7 +162,14 @@ void main() {
         .onPressed!();
     await tester.pumpAndSettle();
 
-    expect(applied, {'penguins', 'fish'});
+    expect(
+      applied,
+      const EventsFilter(
+        categoryIds: {'penguins', 'fish'},
+        statusIds: {EventsFilter.toCompleteId},
+        withoutFinalReport: true,
+      ),
+    );
   });
 
   testWidgets('dismissing applies nothing', (tester) async {
@@ -131,7 +179,7 @@ void main() {
     unawaited(
       showEventsFilterModal(
         context: context,
-        selectedCategoryIds: const {},
+        filter: const EventsFilter(),
         categories: [penguins, fish],
         onApplied: (_) => applyCalls++,
       ),
@@ -140,7 +188,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     Navigator.of(
-      tester.element(find.byType(DesignSystemFilterSelectionPage)),
+      tester.element(find.byType(DesignSystemTaskFilterSheet)),
     ).pop();
     await tester.pumpAndSettle();
 

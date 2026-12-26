@@ -94,20 +94,21 @@ class EventSection {
   final bool featured;
 }
 
-/// A category narrowing the overview, shown as a removable chip under the
-/// header.
+/// One thing narrowing the overview besides the search, shown as a removable
+/// chip under the header.
 @immutable
-class EventCategoryFilter {
+class EventsActiveFilter {
   const new({
-    required this.id,
     required this.label,
     required this.color,
+    required this.onRemove,
+    this.icon,
   });
 
-  /// The category id; `''` stands for events without a category.
-  final String id;
   final String label;
   final Color color;
+  final IconData? icon;
+  final VoidCallback onRemove;
 }
 
 enum EventTimelineKind { photo, note, audio, timeRecording }
@@ -243,6 +244,6 @@ class EventDetailData {
   final List<Geolocation> places;
 
   /// The [places] recorded between the event's start and end — the only ones
-  /// shown unasked, since a later one can be the user's home.
+  /// shown unasked when there are any, since a later one can be the user's home.
   final List<Geolocation> placesDuringEvent;
 }

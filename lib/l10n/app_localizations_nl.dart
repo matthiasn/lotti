@@ -7591,6 +7591,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get eventReportNothingNew => 'Er is niets nieuws om uit te schrijven.';
 
   @override
+  String get eventReportNudge => 'Er is nog geen definitief verslag.';
+
+  @override
+  String get eventReportNudgeAction => 'Verslag schrijven';
+
+  @override
   String get eventReportOffer =>
       'Hoe was het? Zeg het in één zin of in tien. Hoe meer je zegt, hoe langer het verslag.';
 
@@ -7693,7 +7699,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get eventsDeleteEvent => 'Gebeurtenis verwijderen';
 
   @override
+  String get eventsFilterToComplete => 'Nog te voltooien';
+
+  @override
   String get eventsFilterTooltip => 'Gebeurtenissen filteren';
+
+  @override
+  String get eventsFilterWithoutFinalReport => 'Geen definitief verslag';
 
   @override
   String get eventsIntensityClear => 'Duidelijk';
@@ -7823,10 +7835,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get eventsStatusCompleted => 'Voltooid';
-
-  @override
-  String get eventsStatusCompletedByReport =>
-      'Een gebeurtenis is voltooid zodra je het verslag afsluit.';
 
   @override
   String get eventsStatusMissed => 'Gemiste';

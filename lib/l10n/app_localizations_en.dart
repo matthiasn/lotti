@@ -7533,6 +7533,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventReportNothingNew => 'There is nothing new to write from.';
 
   @override
+  String get eventReportNudge => 'It has no final report yet.';
+
+  @override
+  String get eventReportNudgeAction => 'Write report';
+
+  @override
   String get eventReportOffer =>
       'How was it? Say it in one sentence or in ten. The more you say, the longer the report.';
 
@@ -7635,7 +7641,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventsDeleteEvent => 'Delete event';
 
   @override
+  String get eventsFilterToComplete => 'Still to complete';
+
+  @override
   String get eventsFilterTooltip => 'Filter events';
+
+  @override
+  String get eventsFilterWithoutFinalReport => 'No final report';
 
   @override
   String get eventsIntensityClear => 'Clearly';
@@ -7765,10 +7777,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventsStatusCompleted => 'Completed';
-
-  @override
-  String get eventsStatusCompletedByReport =>
-      'An event is completed by closing its report.';
 
   @override
   String get eventsStatusMissed => 'Missed';

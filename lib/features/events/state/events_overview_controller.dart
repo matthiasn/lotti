@@ -8,7 +8,7 @@ import 'package:lotti/services/db_notification.dart';
 
 /// Paged, filterable state for the Events overview: the events loaded so far
 /// (newest first), whether more pages remain, the in-flight flag for the next
-/// page, and the active search query and category filter.
+/// page, and the active filter.
 ///
 /// The overview appends pages as the user scrolls rather than loading the whole
 /// archive up front, so an account with hundreds of events doesn't query — or
@@ -19,25 +19,16 @@ class EventsOverviewState {
     required this.events,
     required this.hasMore,
     this.isLoadingMore = false,
-    this.categoryIds = const {},
-    this.query = '',
+    this.filter = const EventsFilter(),
   });
 
   final List<ResolvedEvent> events;
   final bool hasMore;
   final bool isLoadingMore;
 
-  /// Selected categories (empty = all; `''` = events without a category).
   /// Applied at load time so filtering is correct across the whole archive,
   /// not just the pages already loaded.
-  final Set<String> categoryIds;
-
-  /// The search text as typed. Matching trims it; keeping it verbatim lets the
-  /// search field round-trip exactly what the user entered.
-  final String query;
-
-  /// Whether a query or a category narrows the list below the full archive.
-  bool get isFiltered => categoryIds.isNotEmpty || query.trim().isNotEmpty;
+  final EventsFilter filter;
 
   EventsOverviewState copyWith({
     List<ResolvedEvent>? events,
@@ -48,8 +39,7 @@ class EventsOverviewState {
       events: events ?? this.events,
       hasMore: hasMore ?? this.hasMore,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-      categoryIds: categoryIds,
-      query: query,
+      filter: filter,
     );
   }
 }
@@ -60,8 +50,8 @@ final eventsOverviewControllerProvider =
     );
 
 class EventsOverviewController extends AsyncNotifier<EventsOverviewState> {
-  /// Bumped whenever a reload supersedes in-flight work (a query or category
-  /// change, or a sync refresh) and again when a reload commits, so a late
+  /// Bumped whenever a reload supersedes in-flight work (a filter change, or a
+  /// sync refresh) and again when a reload commits, so a late
   /// page — from `loadMore`, from an earlier keystroke, or from a refresh —
   /// can't overwrite the newer state with a stale list.
   int _generation = 0;
@@ -72,8 +62,7 @@ class EventsOverviewController extends AsyncNotifier<EventsOverviewState> {
   /// picking a category before the query's load lands) never drop one
   /// dimension, and a clear typed before the load lands is never mistaken
   /// for a no-op.
-  String _requestedQuery = '';
-  Set<String> _requestedCategoryIds = const {};
+  EventsFilter _requested = const EventsFilter();
 
   /// Page loads currently awaiting the database, and the ids notified while
   /// any was. A photo can arrive after a load has already read it as missing
@@ -85,8 +74,7 @@ class EventsOverviewController extends AsyncNotifier<EventsOverviewState> {
 
   @override
   Future<EventsOverviewState> build() async {
-    _requestedQuery = '';
-    _requestedCategoryIds = const {};
+    _requested = const EventsFilter();
     listenSelf((_, next) {
       final pending = next.value?.events.expand(
         (resolved) => resolved.pendingCoverIds,
@@ -117,31 +105,31 @@ class EventsOverviewController extends AsyncNotifier<EventsOverviewState> {
       final pendingCoverArrived = loaded.any(
         (resolved) => resolved.pendingCoverIds.any(affected.contains),
       );
+      // A report closed, changed or deleted, which need not write its event.
+      final changesReports =
+          _requested.withoutFinalReport &&
+          affected.contains(taskDocumentNotification);
       if (affected.contains(eventNotification) ||
           affectsLoadedEventLink ||
+          changesReports ||
           pendingCoverArrived) {
         _startRefresh();
       }
     });
     ref.onDispose(sub.cancel);
-    return _loadFirstPage(categoryIds: const {}, query: '');
+    return _loadFirstPage(_requested);
   }
 
-  Future<EventsOverviewState> _loadFirstPage({
-    required Set<String> categoryIds,
-    required String query,
-  }) async {
+  Future<EventsOverviewState> _loadFirstPage(EventsFilter filter) async {
     final page = await _loadPage(
       limit: eventsPageSize,
       offset: 0,
-      categoryIds: categoryIds,
-      query: query,
+      filter: filter,
     );
     return EventsOverviewState(
       events: page,
       hasMore: page.length == eventsPageSize,
-      categoryIds: categoryIds,
-      query: query,
+      filter: filter,
     );
   }
 
@@ -151,16 +139,14 @@ class EventsOverviewController extends AsyncNotifier<EventsOverviewState> {
   Future<List<ResolvedEvent>> _loadPage({
     required int limit,
     required int offset,
-    required Set<String> categoryIds,
-    required String query,
+    required EventsFilter filter,
   }) async {
     if (_loadsInFlight++ == 0) _notifiedDuringLoad.clear();
     try {
       return await loadResolvedEventsPage(
         limit: limit,
         offset: offset,
-        categoryIds: categoryIds,
-        query: query,
+        filter: filter,
       );
     } finally {
       _loadsInFlight--;
@@ -179,8 +165,7 @@ class EventsOverviewController extends AsyncNotifier<EventsOverviewState> {
       final next = await _loadPage(
         limit: eventsPageSize,
         offset: current.events.length,
-        categoryIds: current.categoryIds,
-        query: current.query,
+        filter: current.filter,
       );
       // Drop a page that arrived after a filter change / refresh, or after the
       // notifier was disposed — it would otherwise clobber newer state.
@@ -204,32 +189,21 @@ class EventsOverviewController extends AsyncNotifier<EventsOverviewState> {
   /// Replaces the search query and reloads from the first page. Called on
   /// every keystroke, like the Tasks search; the generation guard drops the
   /// result of any keystroke a later one has already superseded.
-  Future<void> setQuery(String query) => _applyFilters(query: query);
+  Future<void> setQuery(String query) =>
+      changeFilter((filter) => filter.copyWith(query: query));
 
-  /// Replaces the selected categories and reloads from the first page.
-  Future<void> setCategoryIds(Set<String> categoryIds) =>
-      _applyFilters(categoryIds: categoryIds);
+  /// Drops the query and every filter, restoring the full archive.
+  Future<void> clearFilters() => changeFilter((_) => const EventsFilter());
 
-  /// Drops the query and every category, restoring the full archive.
-  Future<void> clearFilters() =>
-      _applyFilters(query: '', categoryIds: const {});
-
-  /// Reloads the first page for the merged filter. The previous data stays on
-  /// screen during the (fast, local) reload, so there is no full-screen
-  /// spinner flash while typing.
-  Future<void> _applyFilters({String? query, Set<String>? categoryIds}) async {
-    final nextQuery = query ?? _requestedQuery;
-    final nextCategories = categoryIds ?? _requestedCategoryIds;
-    if (nextQuery == _requestedQuery &&
-        setEquals(nextCategories, _requestedCategoryIds)) {
-      return;
-    }
-    _requestedQuery = nextQuery;
-    _requestedCategoryIds = nextCategories;
+  /// Reloads the first page for what [change] makes of the filter asked for
+  /// last. The previous data stays on screen during the (fast, local) reload, so
+  /// there is no full-screen spinner flash while typing.
+  Future<void> changeFilter(EventsFilter Function(EventsFilter) change) async {
+    final filter = change(_requested);
+    if (filter == _requested) return;
+    _requested = filter;
     final generation = ++_generation;
-    final next = await AsyncValue.guard(
-      () => _loadFirstPage(categoryIds: nextCategories, query: nextQuery),
-    );
+    final next = await AsyncValue.guard(() => _loadFirstPage(filter));
     if (!ref.mounted || generation != _generation) return;
     state = next;
     // A `loadMore` that started while this load was in flight read the old
@@ -252,22 +226,19 @@ class EventsOverviewController extends AsyncNotifier<EventsOverviewState> {
         : current.events.length;
     // The requested filter, not the committed one: a refresh that lands while
     // a filter change is in flight supersedes it, so it must carry it.
-    final query = _requestedQuery;
-    final categoryIds = _requestedCategoryIds;
+    final filter = _requested;
     try {
       final reloaded = await _loadPage(
         limit: count,
         offset: 0,
-        categoryIds: categoryIds,
-        query: query,
+        filter: filter,
       );
       if (!ref.mounted || generation != _generation) return;
       state = AsyncData(
         EventsOverviewState(
           events: reloaded,
           hasMore: reloaded.length == count,
-          categoryIds: categoryIds,
-          query: query,
+          filter: filter,
         ),
       );
       _generation++;

@@ -58,4 +58,31 @@ mixin _JournalDbTaskDocumentQueries on _$JournalDb, _JournalDbConfigFlags {
         .toList()
       ..sort((a, b) => a.meta.createdAt.compareTo(b.meta.createdAt));
   }
+
+  /// The entries that hold a closed document ([TaskDocumentClosed.isClosed]),
+  /// which only an event's report and a month's chapter ever are.
+  ///
+  /// Not private-filtered: an event whose report is hidden does have one.
+  Future<Set<String>> getHolderIdsOfClosedDocuments() async {
+    final query =
+        select(journal).join([
+          innerJoin(linkedEntries, linkedEntries.toId.equalsExp(journal.id)),
+        ])..where(
+          linkedEntries.hidden.equals(false) &
+              const CustomExpression<String>(
+                r"json_extract(linked_entries.serialized, '$.deletedAt')",
+              ).isNull() &
+              journal.type.equals('TaskDocument') &
+              journal.deleted.equals(false),
+        );
+    return {
+      for (final row in await query.get())
+        if (fromDbEntity(row.readTable(journal))
+            case TaskDocumentEntry(
+              :final data,
+            )
+            when data.isClosed)
+          row.readTable(linkedEntries).fromId,
+    };
+  }
 }

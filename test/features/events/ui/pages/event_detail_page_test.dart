@@ -11,6 +11,7 @@ import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
@@ -21,6 +22,7 @@ import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/ai/ui/animation/ai_running_animation.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/events/state/event_report.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
 import 'package:lotti/features/events/ui/pages/event_report_page.dart';
@@ -65,6 +67,7 @@ import '../../../../helpers/stub_audio_recorder_controller.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../../widgets/map/map_test_utils.dart';
 import '../../../agents/test_utils.dart';
 import '../../../projects/test_utils.dart';
 import '../../../relationships/helpers/test_people.dart';
@@ -835,19 +838,39 @@ void main() {
         routes = [];
         journal = MockJournalRepository();
         beamToNamedOverride = routes.add;
+        when(() => nav.currentPath).thenReturn('/events/$_eventId');
       });
 
-      Future<_RecordingEntryController> pickCompleted(
-        WidgetTester tester,
+      const nudge = 'It has no final report yet.';
+
+      /// Picks Completed for a planned event and answers what was written.
+      Future<EventData?> pickCompleted(
+        WidgetTester tester, {
         TaskDocumentEntry? report,
-      ) async {
-        final rec = _RecordingEntryController(_event(EventStatus.planned));
+        TaskDocumentEntry? hiddenReport,
+        bool stored = true,
+      }) async {
+        final before = _event(EventStatus.planned);
+        EventData? written;
+        when(() => journal.changeEventData(_eventId, any())).thenAnswer((
+          call,
+        ) async {
+          final change =
+              call.positionalArguments[1] as EventData? Function(EventData);
+          written = change(before.data);
+          return stored;
+        });
+        final documents = MockTaskDocumentRepository();
+        when(
+          () => documents.reportOf(_eventId),
+        ).thenAnswer((_) async => report ?? hiddenReport);
         await pumpResolved(
           tester,
           linked: const [],
-          controllerBuilder: () => rec,
+          controllerBuilder: () => FakeEntryController(before),
           extraOverrides: [
             eventReportProvider(_eventId).overrideWithValue(report),
+            taskDocumentRepositoryProvider.overrideWithValue(documents),
             journalRepositoryProvider.overrideWithValue(journal),
           ],
         );
@@ -856,62 +879,115 @@ void main() {
         await tester.tap(find.text('Completed'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
-        return rec;
+        expect(written?.status, EventStatus.completed);
+        return written;
       }
 
-      testWidgets('without a report says what does', (tester) async {
-        final rec = await pickCompleted(tester, null);
+      testWidgets('needs no report: one is only suggested, and the suggestion '
+          'can be waved off', (tester) async {
+        final written = await pickCompleted(tester);
 
-        expect(rec.statuses, isEmpty);
-        expect(routes, isEmpty);
         expect(
+          written,
+          _event(EventStatus.planned).data.copyWith(
+            status: EventStatus.completed,
+          ),
+        );
+        expect(routes, isEmpty);
+        expect(find.text(nudge), findsOneWidget);
+
+        await tester.tap(
           find.descendant(
             of: find.byType(DesignSystemToast),
-            matching: find.text('An event is completed by closing its report.'),
+            matching: find.byIcon(LottiIcons.close),
           ),
-          findsOneWidget,
         );
-        await tester.pump(const Duration(seconds: 10));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text(nudge), findsNothing);
+        verify(() => journal.changeEventData(_eventId, any())).called(1);
       });
 
-      testWidgets('with an open report goes there', (tester) async {
+      testWidgets('leads to writing a report from the suggestion', (
+        tester,
+      ) async {
+        await pickCompleted(tester);
+        await tester.tap(find.text('Write report'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(find.text('Edit the report'), findsOneWidget);
+        expect(routes, isEmpty);
+      });
+
+      testWidgets('leads on to the draft there is', (tester) async {
         final report = eventReportDocument(eventReportVersion());
-        final rec = await pickCompleted(tester, report);
-        await tester.pumpAndSettle();
+        await pickCompleted(tester, report: report);
+        expect(routes, isEmpty);
 
-        expect(rec.statuses, isEmpty);
+        await tester.tap(find.text('Write report'));
+        await tester.pump();
         expect(routes, [eventReportRoute(_eventId, report.id)]);
+        await tester.pump(const Duration(seconds: 1));
       });
 
-      for (final stored in [true, false]) {
-        testWidgets('with a closed report is a matter of picking it, and is '
-            '${stored ? 'done' : 'said when it is not stored'}', (
-          tester,
-        ) async {
-          final before = _event(EventStatus.planned).data;
-          EventData? written;
-          when(() => journal.changeEventData(_eventId, any())).thenAnswer((
-            call,
-          ) async {
-            final change =
-                call.positionalArguments[1] as EventData? Function(EventData);
-            written = change(before);
-            return stored;
-          });
+      testWidgets('suggests nothing when its report is closed, or is there '
+          'but hidden', (tester) async {
+        for (final (report, hiddenReport) in [
+          (eventReportDocument(eventReportVersion(), closedNumber: 1), null),
+          (null, eventReportDocument(eventReportVersion())),
+        ]) {
           await pickCompleted(
             tester,
-            eventReportDocument(eventReportVersion(), closedNumber: 1),
+            report: report,
+            hiddenReport: hiddenReport,
           );
+          expect(find.byType(DesignSystemToast), findsNothing);
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      });
 
-          expect(written, before.copyWith(status: EventStatus.completed));
-          expect(routes, isEmpty);
-          expect(
-            find.text("That didn't save — please try again."),
-            stored ? findsNothing : findsOneWidget,
+      testWidgets('says when it was not stored, and suggests nothing', (
+        tester,
+      ) async {
+        await pickCompleted(tester, stored: false);
+
+        expect(
+          find.text("That didn't save — please try again."),
+          findsOneWidget,
+        );
+        expect(find.text(nudge), findsNothing);
+        await tester.pump(const Duration(seconds: 10));
+      });
+    });
+
+    testWidgets('an event that starts and ends at once shows where all it '
+        'holds was recorded', (tester) async {
+      final event = _event();
+      expect(event.meta.dateTo, event.meta.dateFrom);
+      JournalEntity note(String id, double latitude, DateTime at) =>
+          JournalEntity.journalEntry(
+            meta: event.meta.copyWith(id: id, dateFrom: at, dateTo: at),
+            geolocation: Geolocation(
+              createdAt: at,
+              latitude: latitude,
+              longitude: 13,
+              geohashString: '',
+            ),
           );
-          await tester.pump(const Duration(seconds: 10));
-        });
-      }
+      await pumpResolved(
+        tester,
+        linked: [
+          note('before', 52.4, DateTime(2026, 5, 11, 20)),
+          note('after', 52.5, DateTime(2026, 5, 13, 9)),
+        ],
+        extraOverrides: [mapTilesOverride()],
+      );
+
+      expect(
+        [for (final dot in mapDots(tester)) dot.latitude],
+        [closeTo(52.4, .001), closeTo(52.5, .001)],
+      );
     });
 
     for (final (what, status, stars, now, offered) in [

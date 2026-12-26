@@ -98,8 +98,12 @@ one field and nothing else to set — no sort, priority, agent, search-mode or
 toggle controls, and no save flow — the overview would be one navigation row
 leading to that field's page. The route then opens directly on the field's
 selection page under the flow's title, and that page carries the Clear / Apply
-bar itself: open, pick, Apply. The Events filter (category only) takes this
-path; Tasks and Projects, with more than one field, keep the overview.
+bar itself: open, pick, Apply. Tasks, Projects and Events, with more than one
+field, keep the overview.
+
+**Clear leaves a display toggle alone.** A toggle that hides rows says so with
+`DesignSystemTaskFilterToggle.narrows`: it then counts as applied, and Clear switches
+it off. Events' *No final report* does.
 
 Project choices use a **stale-while-revalidate catalog**: the route opens from the
 last snapshot immediately, refreshes after its first frame, and updates the draft

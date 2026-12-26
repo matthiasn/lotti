@@ -115,17 +115,23 @@ class DesignSystemTaskFilterToggle {
     required this.id,
     required this.label,
     required this.value,
+    this.narrows = false,
   });
 
   final String id;
   final String label;
   final bool value;
 
+  /// Whether it narrows the list, unlike one that only sets how it is shown:
+  /// it then counts as an applied filter, and Clear switches it off.
+  final bool narrows;
+
   DesignSystemTaskFilterToggle copyWith({bool? value}) {
     return DesignSystemTaskFilterToggle(
       id: id,
       label: label,
       value: value ?? this.value,
+      narrows: narrows,
     );
   }
 
@@ -246,7 +252,8 @@ class DesignSystemTaskFilterState {
               selectedAgentFilterId.isNotEmpty &&
               selectedAgentFilterId != agentFilterOptions.first.id
           ? 1
-          : 0);
+          : 0) +
+      toggles.where((toggle) => toggle.narrows && toggle.value).length;
 
   DesignSystemTaskFilterState copyWith({
     String? title,
@@ -381,6 +388,10 @@ class DesignSystemTaskFilterState {
       selectedAgentFilterId: hasAgentFilter
           ? agentFilterOptions.first.id
           : selectedAgentFilterId,
+      toggles: [
+        for (final toggle in toggles)
+          if (toggle.narrows) toggle.copyWith(value: false) else toggle,
+      ],
     );
   }
 

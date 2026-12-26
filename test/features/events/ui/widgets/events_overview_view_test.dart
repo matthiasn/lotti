@@ -50,15 +50,16 @@ List<EventSection> _sections() => [
   ),
 ];
 
-const _friends = EventCategoryFilter(
-  id: 'friends',
+EventsActiveFilter _friends({VoidCallback? onRemove}) => EventsActiveFilter(
   label: 'Friends',
   color: eventPink,
+  onRemove: onRemove ?? () {},
 );
-const _family = EventCategoryFilter(
-  id: 'family',
+EventsActiveFilter _family({VoidCallback? onRemove}) => EventsActiveFilter(
   label: 'Family',
   color: eventBlue,
+  icon: LottiIcons.calendar,
+  onRemove: onRemove ?? () {},
 );
 
 bool _funnelActive(WidgetTester tester) => tester
@@ -153,15 +154,14 @@ void main() {
     });
 
     testWidgets(
-      'active categories tint the funnel and render removable chips',
+      'active filters tint the funnel and render removable chips',
       (tester) async {
-        final removed = <String>[];
+        var removed = 0;
         await pumpEventScreen(
           tester,
           EventsOverviewView(
             sections: _sections(),
-            activeCategories: const [_family],
-            onRemoveCategory: removed.add,
+            activeFilters: [_family(onRemove: () => removed++)],
             onClearFilters: () {},
           ),
           size: _desktop,
@@ -174,22 +174,23 @@ void main() {
         expect(chip.label, 'Family');
         // The chip wears the category's own colour, as its cards do.
         expect(chip.accentColor, eventBlue);
+        expect(chip.leadingIcon, LottiIcons.calendar);
         // A single narrowing is ended by its own chip — no "Clear all".
         expect(find.text('Clear all'), findsNothing);
 
         await tester.tap(find.text('Family'));
 
-        expect(removed, ['family']);
+        expect(removed, 1);
       },
     );
 
-    testWidgets('offers "Clear all" from two categories', (tester) async {
+    testWidgets('offers "Clear all" from two filters', (tester) async {
       var cleared = 0;
       await pumpEventScreen(
         tester,
         EventsOverviewView(
           sections: _sections(),
-          activeCategories: const [_friends, _family],
+          activeFilters: [_friends(), _family()],
           onClearFilters: () => cleared++,
         ),
         size: _desktop,
@@ -207,7 +208,7 @@ void main() {
         EventsOverviewView(
           sections: _sections(),
           query: 'gala',
-          activeCategories: const [_family],
+          activeFilters: [_family()],
           onClearFilters: () {},
         ),
         size: _desktop,

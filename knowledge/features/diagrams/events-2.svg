@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 656 732" width="656" height="732" role="img" aria-labelledby="events-2-title events-2-desc" data-source-hash="82ae1588adb051d4">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 656 732" width="656" height="732" role="img" aria-labelledby="events-2-title events-2-desc" data-source-hash="6a8d77752932a52b">
 <title id="events-2-title">Finding an event</title>
-<desc id="events-2-desc">Flowchart covering Search field, setQuery, Filter funnel, showEventsFilterModal, setCategoryIds, ActiveFilterChip and more.</desc>
+<desc id="events-2-desc">Flowchart covering Search field, setQuery, Filter funnel, showEventsFilterModal, changeFilter, ActiveFilterChip and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -87,11 +87,11 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <path class="edge" d="M138,180 L138,308" marker-end="url(#ah)"/>
 <path class="edge" d="M328,64 L328,108" marker-end="url(#ah)"/>
 <path class="edge" d="M328,180 L328,308" marker-end="url(#ah)"/>
-<path class="edge" d="M544,180 L544,192 Q544,200 536,200 L437,200 Q429,200 429,208 L429,276 Q429,284 421,284 L386,284 Q378,284 378,292 L378,308" marker-end="url(#ah)"/>
-<path class="edge" d="M521,264 L521,308" marker-end="url(#ah)"/>
+<path class="edge" d="M544,180 L544,192 Q544,200 536,200 L437,200 Q429,200 429,208 L429,276 Q429,284 421,284 L382,284 Q374,284 374,292 L374,308" marker-end="url(#ah)"/>
+<path class="edge" d="M511,264 L511,308" marker-end="url(#ah)"/>
 <path class="edge" d="M138,348 L138,402" marker-end="url(#ah)"/>
-<path class="edge" d="M353,348 L353,360 Q353,368 345,368 L182,368 Q174,368 174,376 L174,402" marker-end="url(#ah)"/>
-<path class="edge" d="M521,348 L521,374 Q521,382 513,382 L218,382 Q210,382 210,390 L210,402" marker-end="url(#ah)"/>
+<path class="edge" d="M351,348 L351,360 Q351,368 343,368 L182,368 Q174,368 174,376 L174,402" marker-end="url(#ah)"/>
+<path class="edge" d="M511,348 L511,374 Q511,382 503,382 L218,382 Q210,382 210,390 L210,402" marker-end="url(#ah)"/>
 <path class="edge" d="M174,458 L174,502" marker-end="url(#ah)"/>
 <path class="edge" d="M174,558 L174,666" marker-end="url(#ah)"/>
 <rect class="mask" x="60" y="234" width="72" height="20" rx="3"/><text class="label" x="96" y="247.2" text-anchor="middle">every edit</text>
@@ -101,11 +101,11 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <rect class="node" x="78" y="140" width="120" height="40" rx="6"/><text class="name" x="138" y="163.8" text-anchor="middle">Search field</text>
 <rect class="node" x="86" y="308" width="104" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="138" y="331.8" text-anchor="middle">setQuery</text>
 <rect class="node" x="266" y="24" width="124" height="40" rx="6"/><text class="name" x="328" y="47.8" text-anchor="middle">Filter funnel</text>
-<rect class="node" x="222" y="108" width="212" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="328" y="131.8" text-anchor="middle">showEventsFilterModal</text><text class="sub" x="328" y="148.7" text-anchor="middle">shared filter modal,</text><text class="sub" x="328" y="164.7" text-anchor="middle">category page only</text>
-<rect class="node" x="277" y="308" width="152" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="353" y="331.8" text-anchor="middle">setCategoryIds</text>
+<rect class="node" x="222" y="108" width="212" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="328" y="131.8" text-anchor="middle">showEventsFilterModal</text><text class="sub" x="328" y="148.7" text-anchor="middle">status, category,</text><text class="sub" x="328" y="164.7" text-anchor="middle">no final report</text>
+<rect class="node" x="283" y="308" width="136" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="351" y="331.8" text-anchor="middle">changeFilter</text>
 <rect class="node" x="458" y="140" width="172" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="544" y="163.8" text-anchor="middle">ActiveFilterChip</text>
-<rect class="node" x="475" y="224" width="92" height="40" rx="6"/><text class="name" x="521" y="247.8" text-anchor="middle">Clear all</text>
-<rect class="node" x="453" y="308" width="136" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="521" y="331.8" text-anchor="middle">clearFilters</text>
+<rect class="node" x="465" y="224" width="92" height="40" rx="6"/><text class="name" x="511" y="247.8" text-anchor="middle">Clear all</text>
+<rect class="node" x="443" y="308" width="136" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="511" y="331.8" text-anchor="middle">clearFilters</text>
 <rect class="node focal" x="102" y="402" width="144" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="174" y="425.8" text-anchor="middle">_applyFilters</text><text class="sub" x="174" y="442.7" text-anchor="middle">generation++</text>
 <rect class="node" x="64" y="502" width="220" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="174" y="525.8" text-anchor="middle">loadResolvedEventsPage</text><text class="sub" x="174" y="542.7" text-anchor="middle">first page</text>
 <rect class="node" x="76" y="666" width="196" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="174" y="689.8" text-anchor="middle">EventsOverviewState</text>

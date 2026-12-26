@@ -7661,6 +7661,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventReportNothingNew => 'Non c’è nulla di nuovo da cui scrivere.';
 
   @override
+  String get eventReportNudge => 'Non ha ancora un resoconto definitivo.';
+
+  @override
+  String get eventReportNudgeAction => 'Scrivi resoconto';
+
+  @override
   String get eventReportOffer =>
       'Com’è andata? Dillo in una frase o in dieci. Più dici, più lungo sarà il resoconto.';
 
@@ -7763,7 +7769,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventsDeleteEvent => 'Elimina evento';
 
   @override
+  String get eventsFilterToComplete => 'Ancora da completare';
+
+  @override
   String get eventsFilterTooltip => 'Filtra eventi';
+
+  @override
+  String get eventsFilterWithoutFinalReport => 'Senza resoconto definitivo';
 
   @override
   String get eventsIntensityClear => 'Chiaramente';
@@ -7893,10 +7905,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get eventsStatusCompleted => 'Completo';
-
-  @override
-  String get eventsStatusCompletedByReport =>
-      'Un evento si completa chiudendo il suo resoconto.';
 
   @override
   String get eventsStatusMissed => 'Mancato';

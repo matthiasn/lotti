@@ -286,7 +286,8 @@ void main() {
           'first task beside it, and not a turn to another event', (
         tester,
       ) async {
-        // None of the places is from during the event, so a map means all.
+        // None of the places is from during the event, so a map means all, which
+        // the switch is on for until it is turned off.
         bool showsAll() => find.byType(MapWidget).evaluate().isNotEmpty;
         Future<void> tapAndSettle(Finder finder) async {
           await tester.tap(finder);
@@ -313,7 +314,7 @@ void main() {
 
         await pump();
         expect(find.text('Places'), findsOneWidget);
-        expect(showsAll(), isFalse);
+        expect(showsAll(), isTrue);
         await tapAndSettle(
           find.descendant(
             of: find.byType(EventPlacesSection),
@@ -323,22 +324,22 @@ void main() {
         await tapAndSettle(find.byType(DesignSystemToggle));
         await tapAndSettle(find.byTooltip('Close'));
         expect(find.byType(DesignSystemToggle), findsNothing);
-        expect(showsAll(), isTrue);
+        expect(showsAll(), isFalse);
 
         await pump(
           people: const [EventPerson(id: 'pip', name: 'Pip')],
         );
-        expect(showsAll(), isTrue);
+        expect(showsAll(), isFalse);
 
         // The first task opens the rail: one column becomes two.
         await pump(
           tasks: [eventTestTask(id: 'task-1', title: 'Book it')],
         );
         expect(find.text('Book it'), findsOneWidget);
-        expect(showsAll(), isTrue);
+        expect(showsAll(), isFalse);
 
         await pump(eventId: 'e2');
-        expect(showsAll(), isFalse);
+        expect(showsAll(), isTrue);
       });
     });
 

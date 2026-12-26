@@ -72,7 +72,7 @@ class _EventReportSectionState extends ConsumerState<EventReportSection> {
             writing: ref.watch(eventReportWritingProvider(_eventId)),
             onSay: _say,
             onWrite: untold > 0 ? _write : null,
-            onWriteByHand: _writeByHand,
+            onWriteByHand: () => writeEventReportByHand(context, ref, event),
           ),
         SizedBox(height: tokens.spacing.step4),
       ],
@@ -102,33 +102,39 @@ class _EventReportSectionState extends ConsumerState<EventReportSection> {
       beamToNamed(eventReportRoute(_eventId, id));
     }
   }
+}
 
-  /// Opens an empty report in the editor. It is stored with its first text.
-  Future<void> _writeByHand() async {
-    final documents = ref.read(taskDocumentRepositoryProvider);
-    final navigation = ref.read(navServiceProvider);
-    final route = navigation.currentPath;
-    String? id;
-    await showTaskDocumentEditor(
-      context,
-      taskId: _eventId,
-      document: null,
-      title: context.messages.eventReportEdit,
-      newTitle: event.data.title,
-      create: () async {
-        final document = await documents.createReport(
-          eventId: _eventId,
-          title: event.data.title,
-        );
-        id = document?.id;
-        return document;
-      },
-    );
-    if (id == null) return;
-    if ((await documents.document(id!))?.data.current != null &&
-        navigation.currentPath == route) {
-      beamToNamed(eventReportRoute(_eventId, id!));
-    }
+/// Opens an empty report on [event] in the editor. It is stored with its first
+/// text.
+Future<void> writeEventReportByHand(
+  BuildContext context,
+  WidgetRef ref,
+  JournalEvent event,
+) async {
+  final eventId = event.meta.id;
+  final documents = ref.read(taskDocumentRepositoryProvider);
+  final navigation = ref.read(navServiceProvider);
+  final route = navigation.currentPath;
+  String? id;
+  await showTaskDocumentEditor(
+    context,
+    taskId: eventId,
+    document: null,
+    title: context.messages.eventReportEdit,
+    newTitle: event.data.title,
+    create: () async {
+      final document = await documents.createReport(
+        eventId: eventId,
+        title: event.data.title,
+      );
+      id = document?.id;
+      return document;
+    },
+  );
+  if (id == null) return;
+  if ((await documents.document(id!))?.data.current != null &&
+      navigation.currentPath == route) {
+    beamToNamed(eventReportRoute(eventId, id!));
   }
 }
 

@@ -7563,6 +7563,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventReportNothingNew => 'Der er intet nyt at skrive ud fra.';
 
   @override
+  String get eventReportNudge => 'Den har ingen færdig rapport endnu.';
+
+  @override
+  String get eventReportNudgeAction => 'Skriv rapport';
+
+  @override
   String get eventReportOffer =>
       'Hvordan var det? Sig det i en sætning eller i ti. Jo mere du siger, jo længere bliver rapporten.';
 
@@ -7665,7 +7671,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventsDeleteEvent => 'Slet-begivenhed';
 
   @override
+  String get eventsFilterToComplete => 'Mangler at blive færdiggjort';
+
+  @override
   String get eventsFilterTooltip => 'Filtrer begivenheder';
+
+  @override
+  String get eventsFilterWithoutFinalReport => 'Ingen færdig rapport';
 
   @override
   String get eventsIntensityClear => 'Tydeligt';
@@ -7795,10 +7807,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get eventsStatusCompleted => 'Færdiggjort';
-
-  @override
-  String get eventsStatusCompletedByReport =>
-      'En begivenhed færdiggøres, når du afslutter dens rapport.';
 
   @override
   String get eventsStatusMissed => 'Missede';

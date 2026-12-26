@@ -15,6 +15,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_fl
 import 'package:lotti/features/design_system/components/chips/active_filter_chip.dart';
 import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/events/state/events_controller.dart';
 import 'package:lotti/features/events/ui/pages/events_overview_page.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
@@ -44,6 +45,7 @@ JournalEvent _event(
   DateTime date, {
   required String title,
   String categoryId = 'friends',
+  EventStatus status = EventStatus.completed,
 }) => JournalEvent(
   meta: Metadata(
     id: id,
@@ -53,7 +55,7 @@ JournalEvent _event(
     dateTo: date,
     categoryId: categoryId,
   ),
-  data: EventData(title: title, stars: 0, status: EventStatus.completed),
+  data: EventData(title: title, stars: 0, status: status),
 );
 
 void main() {
@@ -156,6 +158,34 @@ void main() {
     // Let the async controller build resolve (query + cover resolution).
     await tester.pump();
     await tester.pump();
+  }
+
+  Future<void> openFilter(WidgetTester tester) async {
+    await tester.tap(find.byIcon(LottiIcons.filter));
+    await tester.pumpAndSettle();
+  }
+
+  /// Picks [option] on the sheet's [page] and returns to its overview.
+  Future<void> pick(WidgetTester tester, String page, String option) async {
+    await tester.tap(
+      find.byKey(ValueKey('design-system-task-filter-field-$page')),
+    );
+    await tester.pumpAndSettle();
+    tester
+        .widget<DesignSystemSelectionRow>(
+          find.byKey(ValueKey('design-system-filter-selection-option-$option')),
+        )
+        .onTap!();
+    await tester.pump();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> apply(WidgetTester tester) async {
+    await tester.tap(
+      find.byKey(const ValueKey('design-system-task-filter-apply')),
+    );
+    await tester.pumpAndSettle();
   }
 
   testWidgets('shows a loading indicator before events arrive', (tester) async {
@@ -313,23 +343,9 @@ void main() {
       ]);
 
       await pumpPage(tester);
-      await tester.tap(find.byIcon(LottiIcons.filter));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      tester
-          .widget<DesignSystemSelectionRow>(
-            find.byKey(
-              const ValueKey('design-system-filter-selection-option-work'),
-            ),
-          )
-          .onTap!();
-      await tester.pump();
-      tester
-          .widget<DesignSystemButton>(
-            find.byKey(const ValueKey('design-system-task-filter-apply')),
-          )
-          .onPressed!();
-      await tester.pumpAndSettle();
+      await openFilter(tester);
+      await pick(tester, 'category', 'work');
+      await apply(tester);
 
       // Only the Work (past) event remains; the chip names the narrowing.
       expect(find.text('Event past'), findsOneWidget);
@@ -358,21 +374,9 @@ void main() {
     ]);
 
     await pumpPage(tester);
-    await tester.tap(find.byIcon(LottiIcons.filter));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    tester
-        .widget<DesignSystemSelectionRow>(
-          find.byKey(const ValueKey('design-system-filter-selection-option-')),
-        )
-        .onTap!();
-    await tester.pump();
-    tester
-        .widget<DesignSystemButton>(
-          find.byKey(const ValueKey('design-system-task-filter-apply')),
-        )
-        .onPressed!();
-    await tester.pumpAndSettle();
+    await openFilter(tester);
+    await pick(tester, 'category', '');
+    await apply(tester);
 
     expect(
       tester.widget<ActiveFilterChip>(find.byType(ActiveFilterChip)).label,
@@ -380,6 +384,87 @@ void main() {
     );
     expect(find.text('Loose'), findsOneWidget);
     expect(find.text('Filed'), findsNothing);
+  });
+
+  testWidgets('finds what is still to complete and what has no final report, '
+      'and takes each back', (tester) async {
+    stubPaged([
+      _event('told', DateTime(2020, 5), title: 'Told'),
+      _event('untold', DateTime(2020, 4), title: 'Untold'),
+      _event(
+        'open',
+        DateTime(2020, 3),
+        title: 'Open',
+        status: EventStatus.planned,
+      ),
+      _event(
+        'off',
+        DateTime(2020, 2),
+        title: 'Called off',
+        status: EventStatus.cancelled,
+      ),
+    ]);
+    when(db.getHolderIdsOfClosedDocuments).thenAnswer((_) async => {'told'});
+    List<String> shown() => [
+      for (final title in ['Told', 'Untold', 'Open', 'Called off'])
+        if (find.text(title).evaluate().isNotEmpty) title,
+    ];
+    List<String> chips() => [
+      for (final chip in tester.widgetList<ActiveFilterChip>(
+        find.byType(ActiveFilterChip),
+      ))
+        chip.label,
+    ];
+
+    await pumpPage(tester);
+    await openFilter(tester);
+    await tester.tap(find.text('No final report'));
+    await tester.pump();
+    await apply(tester);
+    expect(shown(), ['Untold', 'Open', 'Called off']);
+
+    await openFilter(tester);
+    await pick(tester, 'status', EventsFilter.toCompleteId);
+    await pick(tester, 'status', 'completed');
+    await apply(tester);
+    expect(chips(), ['Still to complete', 'Completed', 'No final report']);
+    expect(shown(), ['Untold', 'Open']);
+
+    await tester.tap(find.widgetWithText(ActiveFilterChip, 'Completed'));
+    await tester.pumpAndSettle();
+    expect(shown(), ['Open']);
+
+    await tester.tap(find.widgetWithText(ActiveFilterChip, 'No final report'));
+    await tester.pumpAndSettle();
+    expect(chips(), ['Still to complete']);
+
+    await tester.tap(
+      find.widgetWithText(ActiveFilterChip, 'Still to complete'),
+    );
+    await tester.pumpAndSettle();
+    expect(chips(), isEmpty);
+    expect(shown(), ['Told', 'Untold', 'Open', 'Called off']);
+  });
+
+  testWidgets('filters that match nothing say so, and are cleared at once', (
+    tester,
+  ) async {
+    stubPaged([_event('told', DateTime(2020, 5), title: 'Told')]);
+    when(db.getHolderIdsOfClosedDocuments).thenAnswer((_) async => {'told'});
+
+    await pumpPage(tester);
+    await openFilter(tester);
+    await pick(tester, 'status', 'completed');
+    await tester.tap(find.text('No final report'));
+    await tester.pump();
+    await apply(tester);
+    expect(find.text('No matching events'), findsOneWidget);
+    expect(find.text('Told'), findsNothing);
+
+    await tester.tap(find.widgetWithText(DesignSystemButton, 'Clear all'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ActiveFilterChip), findsNothing);
+    expect(find.text('Told'), findsOneWidget);
   });
 
   testWidgets('opening an event card beams to its detail route', (

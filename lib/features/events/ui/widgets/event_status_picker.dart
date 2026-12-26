@@ -21,16 +21,12 @@ String eventStatusLabel(BuildContext context, EventStatus status) =>
 Future<EventStatus?> showEventStatusPicker({
   required BuildContext context,
   required EventStatus current,
-  required bool isReportClosed,
 }) {
   return ModalUtils.showSinglePageModal<EventStatus>(
     context: context,
     title: context.messages.eventsStatusPickerTitle,
     padding: EdgeInsets.zero,
-    builder: (modalContext) => EventStatusModalContent(
-      current: current,
-      isReportClosed: isReportClosed,
-    ),
+    builder: (modalContext) => EventStatusModalContent(current: current),
   );
 }
 
@@ -38,13 +34,9 @@ Future<EventStatus?> showEventStatusPicker({
 /// trailing check on [current]. Tapping a row pops the route with that status,
 /// or with `null` when it is [current], which leaves nothing to change.
 class EventStatusModalContent extends StatelessWidget {
-  const new({required this.current, required this.isReportClosed, super.key});
+  const new({required this.current, super.key});
 
   final EventStatus current;
-
-  /// Whether the event's report is closed. Until it is, the row for
-  /// [EventStatus.completed] says that this is what completes the event.
-  final bool isReportClosed;
 
   @override
   Widget build(BuildContext context) {
@@ -59,9 +51,6 @@ class EventStatusModalContent extends StatelessWidget {
             DesignSystemSelectionRow(
               key: ValueKey('event-status-${status.name}'),
               title: eventStatusLabel(context, status),
-              subtitle: status == EventStatus.completed && !isReportClosed
-                  ? context.messages.eventsStatusCompletedByReport
-                  : null,
               type: DesignSystemSelectionRowType.singleSelect,
               selected: status == current,
               leading: Icon(

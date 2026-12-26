@@ -15,6 +15,7 @@ import 'package:lotti/features/design_system/components/toasts/design_system_toa
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
+import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/events/state/event_project_providers.dart';
 import 'package:lotti/features/events/state/event_report.dart';
 import 'package:lotti/features/events/state/event_view_mapping.dart';
@@ -248,37 +249,57 @@ class EventDetailPage extends ConsumerWidget {
       final status = await showEventStatusPicker(
         context: context,
         current: entry.data.status,
-        isReportClosed: report?.data.isClosed ?? false,
       );
       if (status == null || !context.mounted) return;
-      // Closing the report is what completes an event (ADR 0218).
-      final current = ref.read(eventReportProvider(eventId));
       if (status != EventStatus.completed) {
         await controller.updateEventStatus(status);
-      } else if (current?.data.isClosed ?? false) {
-        // Left to do by hand when it was not stored with the closing. This
-        // write says so when it fails, which the controller's does not.
-        final stored = await ref
-            .read(journalRepositoryProvider)
-            .changeEventData(
-              eventId,
-              (data) =>
-                  data.status == status ? null : data.copyWith(status: status),
-            );
-        if (!stored && context.mounted) {
-          context.showToast(
-            tone: DesignSystemToastTone.error,
-            title: context.messages.saveFailedRetry,
-          );
-        }
-      } else if (current != null) {
-        beamToNamed(eventReportRoute(eventId, current.id));
-      } else {
-        context.showToast(
-          tone: DesignSystemToastTone.warning,
-          title: context.messages.eventsStatusCompletedByReport,
-        );
+        return;
       }
+      // This write says so when it fails, which the controller's does not.
+      final stored = await ref
+          .read(journalRepositoryProvider)
+          .changeEventData(
+            eventId,
+            (data) =>
+                data.status == status ? null : data.copyWith(status: status),
+          );
+      if (!context.mounted) return;
+      if (!stored) {
+        context.showToast(
+          tone: DesignSystemToastTone.error,
+          title: context.messages.saveFailedRetry,
+        );
+        return;
+      }
+      // It is completed either way; a report is only suggested (ADR 0228).
+      final current = ref.read(eventReportProvider(eventId));
+      if (current?.data.isClosed ?? false) return;
+      // One that is hidden as private is there all the same.
+      if (current == null &&
+          (await ref.read(taskDocumentRepositoryProvider).reportOf(eventId))
+                  ?.data
+                  .current !=
+              null) {
+        return;
+      }
+      if (!context.mounted) return;
+      context.showToast(
+        tone: DesignSystemToastTone.success,
+        title: context.messages.eventsStatusCompleted,
+        description: context.messages.eventReportNudge,
+        duration: const Duration(seconds: 8),
+        action: ToastAction(
+          label: context.messages.eventReportNudgeAction,
+          onPressed: () async {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            if (current != null) {
+              beamToNamed(eventReportRoute(eventId, current.id));
+            } else {
+              await writeEventReportByHand(context, ref, entry);
+            }
+          },
+        ),
+      );
     }
 
     // The language every AI-written word about the event is kept in. The
@@ -469,7 +490,7 @@ class EventDetailPage extends ConsumerWidget {
         categoryId: entry.meta.categoryId,
         fallbackSummary: data.summary,
       ),
-      // Once it has started: a report tells what happened, and completes it.
+      // Once it has started: a report tells what happened.
       report:
           report != null ||
               entry.data.status == EventStatus.completed ||

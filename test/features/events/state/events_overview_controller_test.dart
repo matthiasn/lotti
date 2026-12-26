@@ -23,6 +23,7 @@ JournalEvent _event(
   String? categoryId = 'cat-1',
   String title = 'Event',
   String? note,
+  EventStatus status = EventStatus.completed,
 }) {
   final now = DateTime(2026, 5, 12);
   return JournalEvent(
@@ -37,7 +38,7 @@ JournalEvent _event(
     data: EventData(
       title: title,
       stars: 0,
-      status: EventStatus.completed,
+      status: status,
     ),
     entryText: note == null ? null : EntryText(plainText: note),
   );
@@ -148,9 +149,9 @@ void main() {
 
     expect(state.events, hasLength(eventsPageSize));
     expect(state.hasMore, isTrue);
-    expect(state.categoryIds, isEmpty);
-    expect(state.query, isEmpty);
-    expect(state.isFiltered, isFalse);
+    expect(state.filter.categoryIds, isEmpty);
+    expect(state.filter.query, isEmpty);
+    expect(state.filter, const EventsFilter());
   });
 
   test('hasMore is false when the first page is not full', () async {
@@ -177,7 +178,7 @@ void main() {
     expect(state.hasMore, isFalse);
   });
 
-  test('setCategoryIds reloads filtered to every selected category', () async {
+  test('changeFilter reloads filtered to every selected category', () async {
     stubPaged([
       _event('a1', categoryId: 'cat-a'),
       _event('b1', categoryId: 'cat-b'),
@@ -190,11 +191,10 @@ void main() {
 
     await container
         .read(eventsOverviewControllerProvider.notifier)
-        .setCategoryIds({'cat-a', 'cat-c'});
+        .changeFilter((it) => it.copyWith(categoryIds: {'cat-a', 'cat-c'}));
 
     final state = container.read(eventsOverviewControllerProvider).value!;
-    expect(state.categoryIds, {'cat-a', 'cat-c'});
-    expect(state.isFiltered, isTrue);
+    expect(state.filter.categoryIds, {'cat-a', 'cat-c'});
     expect(state.events.map((e) => e.event.meta.id), ['a1', 'c1', 'a2']);
   });
 
@@ -214,8 +214,7 @@ void main() {
 
     final state = container.read(eventsOverviewControllerProvider).value!;
     // Kept verbatim for the field; matched trimmed and case-insensitively.
-    expect(state.query, 'GALA ');
-    expect(state.isFiltered, isTrue);
+    expect(state.filter.query, 'GALA ');
     expect(state.events.map((e) => e.event.meta.id), ['gala', 'noted']);
     expect(state.hasMore, isFalse);
   });
@@ -234,10 +233,10 @@ void main() {
     );
 
     await controller.setQuery('gala');
-    await controller.setCategoryIds({'cat-a'});
+    await controller.changeFilter((it) => it.copyWith(categoryIds: {'cat-a'}));
 
     final state = container.read(eventsOverviewControllerProvider).value!;
-    expect(state.query, 'gala');
+    expect(state.filter.query, 'gala');
     expect(state.events.map((e) => e.event.meta.id), ['a-gala']);
   });
 
@@ -253,12 +252,12 @@ void main() {
       eventsOverviewControllerProvider.notifier,
     );
     await controller.setQuery('gala');
-    await controller.setCategoryIds({'cat-a'});
+    await controller.changeFilter((it) => it.copyWith(categoryIds: {'cat-a'}));
 
     await controller.clearFilters();
 
     final state = container.read(eventsOverviewControllerProvider).value!;
-    expect(state.isFiltered, isFalse);
+    expect(state.filter, const EventsFilter());
     expect(state.events.map((e) => e.event.meta.id), ['a1', 'b1']);
   });
 
@@ -302,7 +301,7 @@ void main() {
     await stale;
 
     final state = container.read(eventsOverviewControllerProvider).value!;
-    expect(state.query, 'gar');
+    expect(state.filter.query, 'gar');
     expect(state.events.map((e) => e.event.meta.id), ['gar']);
   });
 
@@ -374,7 +373,7 @@ void main() {
       await pending;
 
       final state = container.read(eventsOverviewControllerProvider).value!;
-      expect(state.query, isEmpty);
+      expect(state.filter.query, isEmpty);
       expect(state.events.map((e) => e.event.meta.id), ['gala', 'summit']);
     });
 
@@ -401,13 +400,15 @@ void main() {
       );
 
       final pending = controller.setQuery('gala');
-      await controller.setCategoryIds({'cat-a'});
+      await controller.changeFilter(
+        (it) => it.copyWith(categoryIds: {'cat-a'}),
+      );
       typed.complete();
       await pending;
 
       final state = container.read(eventsOverviewControllerProvider).value!;
-      expect(state.query, 'gala');
-      expect(state.categoryIds, {'cat-a'});
+      expect(state.filter.query, 'gala');
+      expect(state.filter.categoryIds, {'cat-a'});
       expect(state.events.map((e) => e.event.meta.id), ['a-gala']);
     });
 
@@ -441,7 +442,7 @@ void main() {
       await paging;
 
       final state = container.read(eventsOverviewControllerProvider).value!;
-      expect(state.query, 'gala');
+      expect(state.filter.query, 'gala');
       expect(state.events.map((e) => e.event.meta.id), ['e0']);
     });
 
@@ -476,10 +477,90 @@ void main() {
         await pending;
 
         final state = container.read(eventsOverviewControllerProvider).value!;
-        expect(state.query, 'gala');
+        expect(state.filter.query, 'gala');
         expect(state.events.map((e) => e.event.meta.id), ['gala']);
       },
     );
+  });
+
+  test('status and missing report narrow alone and together, and can be '
+      'cleared', () async {
+    final all = [
+      _event('done-told'),
+      _event('done-untold'),
+      _event('planned-untold', status: EventStatus.planned),
+      _event('planned-told', status: EventStatus.planned),
+      _event('cancelled-untold', status: EventStatus.cancelled),
+    ];
+    stubPaged(all);
+    when(
+      db.getHolderIdsOfClosedDocuments,
+    ).thenAnswer((_) async => {'done-told', 'planned-told'});
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await container.read(eventsOverviewControllerProvider.future);
+    final controller = container.read(
+      eventsOverviewControllerProvider.notifier,
+    );
+
+    for (final (statusIds, withoutFinalReport, expected) in [
+      (<String>{}, true, ['done-untold', 'planned-untold', 'cancelled-untold']),
+      ({'completed'}, true, ['done-untold']),
+      ({EventsFilter.toCompleteId}, true, ['planned-untold']),
+      (
+        {EventsFilter.toCompleteId},
+        false,
+        ['planned-untold', 'planned-told'],
+      ),
+      (
+        {'completed', 'cancelled'},
+        false,
+        ['done-told', 'done-untold', 'cancelled-untold'],
+      ),
+    ]) {
+      await controller.changeFilter(
+        (it) => it.copyWith(
+          statusIds: statusIds,
+          withoutFinalReport: withoutFinalReport,
+        ),
+      );
+      expect(
+        container
+            .read(eventsOverviewControllerProvider)
+            .value!
+            .events
+            .map((e) => e.event.meta.id),
+        expected,
+        reason: '$statusIds, without a final report: $withoutFinalReport',
+      );
+    }
+
+    await controller.clearFilters();
+    final state = container.read(eventsOverviewControllerProvider).value!;
+    expect(state.filter, const EventsFilter());
+    expect(state.events, hasLength(all.length));
+  });
+
+  test('closing a report takes its event off the ones without, though only '
+      'the report was written', () async {
+    stubPaged([_event('e1'), _event('e2')]);
+    final closed = <String>{};
+    when(
+      db.getHolderIdsOfClosedDocuments,
+    ).thenAnswer((_) async => {...closed});
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await container.read(eventsOverviewControllerProvider.future);
+    await container
+        .read(eventsOverviewControllerProvider.notifier)
+        .changeFilter((it) => it.copyWith(withoutFinalReport: true));
+
+    closed.add('e1');
+    updates.add({'report-1', taskDocumentNotification});
+    await pumpEventQueue();
+
+    final state = container.read(eventsOverviewControllerProvider).value!;
+    expect(state.events.map((e) => e.event.meta.id), ['e2']);
   });
 
   test('re-applying the current filter does not reload', () async {
@@ -491,7 +572,7 @@ void main() {
 
     await container
         .read(eventsOverviewControllerProvider.notifier)
-        .setCategoryIds(const {});
+        .changeFilter((it) => it.copyWith(categoryIds: const {}));
 
     verifyNever(
       () => db.getJournalEntities(
@@ -830,8 +911,7 @@ void main() {
       events: [],
       hasMore: true,
       isLoadingMore: true,
-      categoryIds: {'cat-x'},
-      query: 'gala',
+      filter: EventsFilter(categoryIds: {'cat-x'}, query: 'gala'),
     );
 
     final copy = base.copyWith(hasMore: false);
@@ -841,7 +921,7 @@ void main() {
     expect(copy.hasMore, isFalse);
     expect(copy.isLoadingMore, isTrue);
     expect(copy.events, same(base.events));
-    expect(copy.categoryIds, {'cat-x'});
-    expect(copy.query, 'gala');
+    expect(copy.filter.categoryIds, {'cat-x'});
+    expect(copy.filter.query, 'gala');
   });
 }

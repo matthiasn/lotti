@@ -476,8 +476,7 @@ void main() {
         final resolved = await loadResolvedEventsPage(
           limit: 1,
           offset: 1,
-          categoryIds: {'cat-1', ''},
-          query: 'GALA',
+          filter: const EventsFilter(categoryIds: {'cat-1', ''}, query: 'GALA'),
         );
 
         // Titles are "Event <id>": three match, and the page after the first
@@ -493,9 +492,52 @@ void main() {
     test('a blank query does not switch to scanning', () async {
       stubEvents([_event(id: 'e1')]);
 
-      await loadResolvedEventsPage(limit: 60, offset: 0, query: '   ');
+      await loadResolvedEventsPage(
+        limit: 60,
+        offset: 0,
+        filter: const EventsFilter(query: '   '),
+      );
 
       expect(capturedQuery().limit, 60);
+    });
+  });
+
+  group('EventsFilter', () {
+    test('what is still to be completed leaves out what was called off', () {
+      const filter = EventsFilter(statusIds: {EventsFilter.toCompleteId});
+      expect(EventStatus.values.where(filter.matchesStatus), [
+        EventStatus.tentative,
+        EventStatus.planned,
+        EventStatus.ongoing,
+        EventStatus.rescheduled,
+      ]);
+    });
+
+    test('no status selected means all, and several add up', () {
+      expect(
+        EventStatus.values.where(const EventsFilter().matchesStatus),
+        EventStatus.values,
+      );
+      const both = EventsFilter(
+        statusIds: {EventsFilter.toCompleteId, 'missed'},
+      );
+      expect(both.matchesStatus(EventStatus.missed), isTrue);
+      expect(both.matchesStatus(EventStatus.planned), isTrue);
+      expect(both.matchesStatus(EventStatus.completed), isFalse);
+    });
+
+    test('equals another that narrows the same way', () {
+      EventsFilter filter({bool withoutFinalReport = true}) => EventsFilter(
+        query: 'gala',
+        categoryIds: const {'b', 'a'},
+        statusIds: const {'missed'},
+        withoutFinalReport: withoutFinalReport,
+      );
+      final reordered = filter().copyWith(categoryIds: {'a', 'b'});
+      expect(filter(), reordered);
+      expect(filter().hashCode, reordered.hashCode);
+      expect(filter(), isNot(filter(withoutFinalReport: false)));
+      expect(filter(), isNot(filter().copyWith(statusIds: {})));
     });
   });
 

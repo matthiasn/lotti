@@ -7577,6 +7577,12 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det finns inget nytt att skriva utifrån.';
 
   @override
+  String get eventReportNudge => 'Det har ingen färdig rapport än.';
+
+  @override
+  String get eventReportNudgeAction => 'Skriv rapport';
+
+  @override
   String get eventReportOffer =>
       'Hur var det? Säg det i en mening eller i tio. Ju mer du säger, desto längre blir rapporten.';
 
@@ -7679,7 +7685,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get eventsDeleteEvent => 'Ta bort händelsen';
 
   @override
+  String get eventsFilterToComplete => 'Kvar att färdigställa';
+
+  @override
   String get eventsFilterTooltip => 'Filtrera evenemang';
+
+  @override
+  String get eventsFilterWithoutFinalReport => 'Ingen färdig rapport';
 
   @override
   String get eventsIntensityClear => 'Tydligt';
@@ -7810,10 +7822,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get eventsStatusCompleted => 'Färdigställd';
-
-  @override
-  String get eventsStatusCompletedByReport =>
-      'Ett evenemang färdigställs när du avslutar dess rapport.';
 
   @override
   String get eventsStatusMissed => 'Missade';
