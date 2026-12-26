@@ -40,6 +40,20 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.153" date="2026-12-26">
+      <description>
+        <p>Changed: maps you have seen before are there at once. The app keeps their data for 90 days, where it used to load it again after five minutes, and renews it in the background before it runs out.</p>
+        <p>Changed: one save settles a sync conflict, however many devices changed the entry. When three or more devices changed the same entry, you decided on two versions, saved, and were then asked about the next one. The page now shows what every device says at once. A value several devices agree on is offered only once, with all their names, and "Use all texts" keeps every text. If one device deleted the entry, you first choose whether to keep it.</p>
+        <p>Changed: a long text in a sync conflict is decided passage by passage. What both versions share is kept without a question. A paragraph or list item that was changed has the other wording below it, and a sentence only the other device has is added with one tap, at its place and with its formatting.</p>
+        <p>Changed: you can tell a task's documents apart at a glance. Every document now shows when it was created and what it holds. When nobody wrote a summary, you see how the text begins. An edit is named as one, beside the creation date and no longer in its place. The rows no longer have buttons: open a document to copy it.</p>
+        <p>Changed: "New document" now sits on the edge of the card, like "Update" on the task's AI summary, and takes the place of the card's title.</p>
+        <p>Changed: a task's summary can always be updated from its card. "Update" stays at the top right while the summary is current, where it used to appear only once the summary was marked out of date.</p>
+        <p>Changed: the time tunnel now always flies from memory to memory. What was an experiment in the config flags is how it works for everybody: one step of the thumb is one memory, and it comes to rest on one large card. The year strip, the panel of the day and "Play my year" are gone from it. "All of that day" on an opened card shows the day.</p>
+        <p>Fixed: a street's name on a map is always on the street. Where a street of the same name goes on behind a gap, the name could be in the gap.</p>
+        <p>Fixed: solving a sync conflict could discard a version you never saw. If an edit you had saved on this device was waiting as a second conflict of the same entry, solving the first one marked it as solved too. Lotti now shows every version before it saves over it.</p>
+        <p>Fixed: a task's summary no longer misses what you add while it is being written. An image added together with a recording could be skipped: the summary was already being updated for the recording, and the card then claimed to be up to date. The summary now updates again for the image, or says it is out of date if automatic updates are off.</p>
+      </description>
+    </release>
     <release version="1.1.152" date="2026-12-26">
       <description>
         <p>Added: go through a day on the map. The Day page has a fourth tab, "Map": every recording, tracked session, photo and note of the day in the order it happened, with a map that glides to where the ones on your screen were made and lights them up. Filter it to recordings, time, photos or notes. An entry without a saved position keeps its place in the list and says so. The map can be hidden with one tap, and stays hidden until you bring it back. It comes from OpenStreetMap and loads only once you open the tab, so their server can tell roughly which area you look at, but nothing about your entries. A hidden map loads nothing.</p>
