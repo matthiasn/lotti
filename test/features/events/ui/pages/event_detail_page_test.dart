@@ -849,6 +849,7 @@ void main() {
         TaskDocumentEntry? report,
         TaskDocumentEntry? hiddenReport,
         Override? reportOverride,
+        TaskDocumentEntry? Function()? storedReport,
         bool stored = true,
       }) async {
         final before = _event(EventStatus.planned);
@@ -864,7 +865,10 @@ void main() {
         final documents = MockTaskDocumentRepository();
         when(
           () => documents.reportOf(_eventId),
-        ).thenAnswer((_) async => report ?? hiddenReport);
+        ).thenAnswer(
+          (_) async =>
+              storedReport == null ? report ?? hiddenReport : storedReport(),
+        );
         await pumpResolved(
           tester,
           linked: const [],
@@ -954,6 +958,30 @@ void main() {
           }
         },
       );
+
+      testWidgets('starts a report anew when the draft was deleted meanwhile, '
+          'and leaves one alone that came hidden', (tester) async {
+        final draft = eventReportDocument(eventReportVersion());
+        TaskDocumentEntry? now = draft;
+        Future<void> pick() => pickCompleted(tester, storedReport: () => now);
+        Future<void> write() async {
+          await tester.tap(find.text('Write report'));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+
+        await pick();
+        now = null;
+        await write();
+        expect(find.text('Edit the report'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+
+        await pick();
+        now = draft.copyWith(meta: draft.meta.copyWith(private: true));
+        await write();
+        expect(find.text('Edit the report'), findsNothing);
+        expect(routes, isEmpty);
+      });
 
       testWidgets('leads on to the draft there is', (tester) async {
         final report = eventReportDocument(eventReportVersion());

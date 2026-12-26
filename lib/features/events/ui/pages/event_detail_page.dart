@@ -245,6 +245,18 @@ class EventDetailPage extends ConsumerWidget {
       }
     }
 
+    // The report as stored now, also one still loading or hidden as private.
+    Future<TaskDocumentEntry?> readReport() async {
+      final report =
+          ref.read(eventReportProvider(eventId)) ??
+          await ref.read(taskDocumentRepositoryProvider).reportOf(eventId);
+      return report?.data.current == null ? null : report;
+    }
+
+    bool isHidden(TaskDocumentEntry report) =>
+        (report.meta.private ?? false) &&
+        !(ref.read(entitiesCacheServiceProvider)?.showPrivateEntries ?? false);
+
     Future<void> pickStatus() async {
       final status = await showEventStatusPicker(
         context: context,
@@ -272,18 +284,9 @@ class EventDetailPage extends ConsumerWidget {
         return;
       }
       // It is completed either way; a report is only suggested (ADR 0228).
-      final report =
-          ref.read(eventReportProvider(eventId)) ??
-          await ref.read(taskDocumentRepositoryProvider).reportOf(eventId);
+      final report = await readReport();
       if (!context.mounted) return;
-      if (report?.data.current != null) {
-        // One that is hidden as private is there all the same.
-        final isHidden =
-            (report!.meta.private ?? false) &&
-            !(ref.read(entitiesCacheServiceProvider)?.showPrivateEntries ??
-                false);
-        if (report.data.isClosed || isHidden) return;
-      }
+      if (report != null && (report.data.isClosed || isHidden(report))) return;
       context.showToast(
         tone: DesignSystemToastTone.success,
         title: context.messages.eventsStatusCompleted,
@@ -293,12 +296,13 @@ class EventDetailPage extends ConsumerWidget {
           label: context.messages.eventReportNudgeAction,
           onPressed: () async {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
-            // Read again: one can have arrived while this was on screen.
-            final latest = ref.read(eventReportProvider(eventId)) ?? report;
-            if (latest?.data.current != null) {
-              beamToNamed(eventReportRoute(eventId, latest!.id));
-            } else {
+            // Read again: it can have arrived or gone while this was shown.
+            final latest = await readReport();
+            if (!context.mounted) return;
+            if (latest == null) {
               await writeEventReportByHand(context, ref, entry);
+            } else if (!isHidden(latest)) {
+              beamToNamed(eventReportRoute(eventId, latest.id));
             }
           },
         ),
