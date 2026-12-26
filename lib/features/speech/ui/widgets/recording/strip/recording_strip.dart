@@ -1,44 +1,41 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lotti/features/design_system/components/glass_action_bar.dart';
-import 'package:lotti/features/design_system/components/glass_chip_surface.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_timer_pill.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recorder_state.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
-import 'package:lotti/features/speech/state/recording_tray_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/inline_recorder.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/recording_controls.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/recording_failure.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_leading.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/utils/entry_tools.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The recording strip: one slim glass band across the bottom edge, on
 /// every page away from where the take lives, while a take runs — the
 /// leading glyph ([RecordingStripLeading]: the way back, or the live dot),
-/// the live level filling the room between it and the controls, pause, and
-/// Stop carrying the running time.
+/// the live level filling the room between it and the controls, discard ✕
+/// (asked first), pause, and Stop carrying the running time.
 ///
 /// It wears the sticky action bar's glass ([DesignSystemGlassStrip]), edge
 /// to edge with no capsule around it: a shrunk action bar, not a card. No
 /// words: the level says the take is live.
 ///
-/// Stop always saves. The row
-/// ([RecordingStripRow]) is the one the take's own task draws in its action
-/// bar. Its body — anywhere outside its buttons — takes the user back to
-/// where the take started; where there is nowhere to go back to, or the
-/// user is already there, it opens the full recorder above it as a tray, as
-/// a swipe up always does.
+/// Stop always saves. The row's body — anywhere outside its buttons — takes
+/// the user back to where the take started, if there is somewhere to go.
 class RecordingStrip extends ConsumerWidget {
   const new({super.key});
 
   static const Key stripKey = ValueKey('recording-strip');
   static const Key rowKey = ValueKey('recording-strip-row');
   static const Key barsKey = ValueKey('recording-strip-bars');
+  static const Key discardKey = ValueKey('recording-strip-discard');
   static const Key pauseKey = ValueKey('recording-strip-pause');
   static const Key stopKey = ValueKey('recording-strip-stop');
 
@@ -56,55 +53,16 @@ class RecordingStrip extends ConsumerWidget {
     return math.max(tokens.spacing.step9, text) + tokens.spacing.step2 * 2;
   }
 
-  /// The surface of what opens over the strip's place — the tray: the
-  /// island's glass, rounded by [radius]. The strip itself is edge to edge
-  /// ([build]).
-  static Widget surface(
-    BuildContext context, {
-    required Widget child,
-    required double radius,
-    Key? key,
-  }) {
-    final tokens = context.designTokens;
-    final corner = BorderRadius.circular(radius);
-    return DsGlassChipSurface(
-      key: key,
-      radius: corner,
-      blurred: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: dsGlassChipFill(tokens),
-          borderRadius: corner,
-        ),
-        child: DecoratedBox(
-          // The hairline over the fill, as on every glass chip.
-          decoration: BoxDecoration(
-            border: dsGlassChipBorder(tokens),
-            borderRadius: corner,
-          ),
-          position: DecorationPosition.foreground,
-          child: child,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
-    final tray = ref.read(recordingTrayControllerProvider.notifier);
     final safe = MediaQuery.paddingOf(context);
 
     Future<void> back() async {
       final origin = ref.read(audioRecorderControllerProvider).origin;
       final route = ref.read(navServiceProvider).activeRoute;
-      // Nowhere left to go — the subject was deleted since — opens the
-      // tray too, rather than leaving the tap without an answer.
-      final went =
-          origin != null &&
-          !isOnRecordingOrigin(route, origin) &&
-          await ref.read(recordingSessionProvider).returnToOrigin(origin);
-      if (!went) tray.open();
+      if (origin == null || isOnRecordingOrigin(route, origin)) return;
+      await ref.read(recordingSessionProvider).returnToOrigin(origin);
     }
 
     return DesignSystemGlassStrip(
@@ -112,9 +70,6 @@ class RecordingStrip extends ConsumerWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: back,
-        onVerticalDragEnd: (details) {
-          if ((details.primaryVelocity ?? 0) < 0) tray.open();
-        },
         child: Padding(
           // The safe areas inside the glass, as the action bar has them:
           // the glass runs into the home indicator's inset and a landscape
@@ -139,11 +94,9 @@ class RecordingStrip extends ConsumerWidget {
 }
 
 /// The strip's one row, with nothing around it: the leading glyph, the
-/// level over all the room it leaves, pause, and Stop carrying the running
-/// time — [RecordingStrip.height] tall and at most the prose measure wide,
-/// centred. The strip draws it on its glass; a
-/// task's action bar draws it bare at its foot (`ActionBarRecording`), so
-/// the take keeps the same row wherever it shows.
+/// level over all the room it leaves, discard, pause, and Stop carrying the
+/// running time — [RecordingStrip.height] tall and at most the prose measure
+/// wide, centred.
 ///
 /// It watches the recorder through selectors: the status and the running
 /// time in whole seconds. The level samples feed only the bars, so a level
@@ -170,6 +123,13 @@ class RecordingStripRow extends ConsumerWidget {
     );
     final paused = status == AudioRecorderStatus.paused;
     final gap = SizedBox(width: tokens.spacing.step3);
+    final session = ref.read(recordingSessionProvider);
+    // The buttons at their own size, which a small phone at a large text size
+    // has no room for: the row then shrinks to fit, so Stop is never cut off.
+    final fixedWidth =
+        tokens.spacing.step9 * 3 +
+        tokens.spacing.step3 * 4 +
+        DesignSystemTimerPill.heldWidth(context, formatElapsed(progress));
     // At most the prose measure wide, centred: on a wide window the glass
     // runs edge to edge, but the row stays one reading width, under the
     // action bar's centred buttons.
@@ -180,24 +140,44 @@ class RecordingStripRow extends ConsumerWidget {
         child: SizedBox(
           key: RecordingStrip.rowKey,
           height: RecordingStrip.height(context),
-          child: Row(
-            children: [
-              const RecordingStripLeading(compact: true),
-              gap,
-              const Expanded(
-                child: RecordingStripBars(key: RecordingStrip.barsKey),
+          child: LayoutBuilder(
+            builder: (context, constraints) => FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(
+                width: math.max(constraints.maxWidth, fixedWidth),
+                height: constraints.maxHeight,
+                child: Row(
+                  children: [
+                    const RecordingStripLeading(),
+                    gap,
+                    const Expanded(
+                      child: RecordingStripBars(key: RecordingStrip.barsKey),
+                    ),
+                    gap,
+                    RecordingRingButton(
+                      key: RecordingStrip.discardKey,
+                      label: messages.checkInDiscardRecording,
+                      icon: LottiIcons.close,
+                      onTap: () =>
+                          confirmDiscardRecording(context, session.discard),
+                    ),
+                    gap,
+                    const RecordingPauseRing(key: RecordingStrip.pauseKey),
+                    gap,
+                    RecordingStopPill(
+                      key: RecordingStrip.stopKey,
+                      paused: paused,
+                      progress: progress,
+                      progressSemanticsLabel: spokenClockLabel(
+                        messages,
+                        progress,
+                      ),
+                      onTap: session.stop,
+                    ),
+                  ],
+                ),
               ),
-              gap,
-              const RecordingPauseRing(key: RecordingStrip.pauseKey),
-              gap,
-              RecordingStopPill(
-                key: RecordingStrip.stopKey,
-                paused: paused,
-                progress: progress,
-                progressSemanticsLabel: spokenClockLabel(messages, progress),
-                onTap: () => ref.read(recordingSessionProvider).stop(),
-              ),
-            ],
+            ),
           ),
         ),
       ),

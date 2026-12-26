@@ -28,7 +28,6 @@ class TunnelLocation extends BeamLocation<BeamState> {
     final uri = state.uri;
     final scene = uri.replace(path: tunnelRootPath).toString();
     final original = _original(
-      uri.path,
       uri.pathSegments.skip(1).toList(),
       () => beamToNamed(scene),
     );
@@ -47,14 +46,13 @@ class TunnelLocation extends BeamLocation<BeamState> {
   }
 
   static Widget? _original(
-    String path,
     List<String> route,
     VoidCallback onBack,
   ) => switch (route) {
     ['events', final id] when isUuid(id) => EventDetailPage(eventId: id),
     ['events', final id, 'report', final reportId]
         when isUuid(id) && isUuid(reportId) =>
-      EventReportPage(eventId: id, documentId: reportId, route: path),
+      EventReportPage(eventId: id, documentId: reportId),
     ['projects', final id] when isUuid(id) => ProjectDetailsPage(
       projectId: id,
     ),
@@ -78,7 +76,7 @@ class TunnelLocation extends BeamLocation<BeamState> {
       _,
       'entries',
       final id,
-    ] when isUuid(id) => EntryDetailsPage(itemId: id, route: path),
+    ] when isUuid(id) => EntryDetailsPage(itemId: id),
     _ => null,
   };
 }

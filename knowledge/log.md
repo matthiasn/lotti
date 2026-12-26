@@ -5,6 +5,9 @@
   the only way through it. Travel by depth and the ride are left to the year in space.
 * **Update**: [Task documents](features/documents.md) — a document's row always says when
   it was created and what it holds, and has no controls of its own.
+* **Update**: [Recording UI](features/speech/recording-ui.md) — the action bar knows it
+  is on screen from the tree rather than the URL, and the floating tray is gone: discard
+  is on the strip and the sidebar's card, and a failure is said in a dialog or a toast.
 
 ## 2026-12-25
 * **Update**: [Time tunnel](features/time_tunnel.md) — a map beside the flight shows

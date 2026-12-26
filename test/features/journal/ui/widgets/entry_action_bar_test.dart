@@ -90,7 +90,6 @@ void main() {
   Future<void> pumpBar(
     WidgetTester tester, {
     JournalEntity? entry,
-    String? route,
     AudioRecorderState? recorderState,
     Widget? topSlot,
     Widget? bottomSlot,
@@ -102,7 +101,6 @@ void main() {
         Material(
           child: EntryActionBar(
             entry: entry ?? _entry,
-            route: route,
             topSlot: topSlot,
             bottomSlot: bottomSlot,
           ),
@@ -482,8 +480,8 @@ void main() {
     });
 
     // An entry shown inside an event lives at the event's nested route; the
-    // bar must hold the take there, not at `/journal/<id>`.
-    testWidgets('holds the take at the host route it is given', (
+    // bar must hold the take there too, not only at `/journal/<id>`.
+    testWidgets('holds the take whatever route shows the entry', (
       tester,
     ) async {
       final nested = '/events/event-1/entries/${_entry.meta.id}';
@@ -497,9 +495,6 @@ void main() {
       );
 
       await pumpBar(tester, recorderState: recording);
-      expect(find.byKey(ActionBarRecording.bandKey), findsNothing);
-
-      await pumpBar(tester, route: nested, recorderState: recording);
       expect(find.byKey(ActionBarRecording.bandKey), findsOneWidget);
       expect(find.byKey(EntryActionBar.audioKey), findsNothing);
     });

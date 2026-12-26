@@ -84,7 +84,6 @@ Future<void> startGoalVoiceCheckIn(
 class GoalActionBar extends ConsumerStatefulWidget {
   const new({
     required this.agentId,
-    required this.route,
     required this.onWrite,
     this.onAdd,
     this.categoryId,
@@ -93,9 +92,6 @@ class GoalActionBar extends ConsumerStatefulWidget {
 
   /// The agent coaching the goal.
   final String agentId;
-
-  /// The route of the page the bar is on, where it holds the goal's takes.
-  final String route;
 
   /// Opens the writing sheet.
   final VoidCallback onWrite;
@@ -206,7 +202,6 @@ class _GoalActionBarState extends ConsumerState<GoalActionBar> {
                 ? actions(context, null)
                 : ActionBarRecording(
                     linkedId: goalEntryId,
-                    route: widget.route,
                     mic: GlassRecordButton(
                       key: GoalActionBar.micKey,
                       linkedId: goalEntryId,

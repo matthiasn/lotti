@@ -81,7 +81,6 @@ class GoalTimelinePage extends ConsumerWidget {
       bottomNavigationBar: isActive
           ? GoalActionBar(
               agentId: agentId,
-              route: goalTimelinePath(agentId),
               onWrite: openComposer,
               categoryId: goalCategoryId,
             )

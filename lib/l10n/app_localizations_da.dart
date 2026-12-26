@@ -15003,12 +15003,6 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get recordingStripFoldRecorder => 'Fold optageren sammen';
-
-  @override
-  String get recordingStripOpenRecorder => 'Åbn optageren';
-
-  @override
   String get recordingStripPausedFor => 'På pause';
 
   @override

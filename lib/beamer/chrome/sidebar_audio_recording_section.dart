@@ -5,6 +5,7 @@ import 'package:lotti/features/speech/state/recorder_state.dart';
 import 'package:lotti/features/speech/state/recording_homes.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/features/speech/state/recording_subject.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/recording_failure.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/entry_tools.dart';
 import 'package:lotti/widgets/misc/sidebar_live_card.dart';
@@ -22,9 +23,10 @@ bool sidebarAudioRecordingVisible(WidgetRef ref) => takeAwayFromHome(ref.watch);
 /// The card shares [SidebarLiveCard] with `SidebarTimerSection`: the red
 /// accent, the microphone with its pulsing record dot (reduce-motion aware;
 /// still, and *Paused*, while the take is paused), the subject's title, the
-/// running time, and Stop. Its body takes the user
-/// back to where the take started ([RecordingSession.returnToOrigin]), where
-/// the take's own recorder shows; Stop saves it ([RecordingSession.stop]).
+/// running time, discard and Stop. Its body takes the user back to where the
+/// take started ([RecordingSession.returnToOrigin]), where the take's own
+/// recorder shows; Stop saves it ([RecordingSession.stop]); discard asks
+/// first ([RecordingSession.discard]).
 class SidebarAudioRecordingSection extends ConsumerWidget {
   const new({super.key});
 
@@ -33,6 +35,7 @@ class SidebarAudioRecordingSection extends ConsumerWidget {
   static const Duration animationDuration = Duration(milliseconds: 220);
 
   static const Key cardKey = Key('sidebar_audio_recording_card');
+  static const Key discardKey = Key('sidebar_audio_recording_discard');
   static const Key stopKey = Key('sidebar_audio_recording_stop');
   static const Key _hiddenKey = ValueKey('sidebar-audio-recording-hidden');
 
@@ -109,46 +112,72 @@ class _SidebarAudioRecordingCard extends ConsumerWidget {
           : messages.taskActionBarAudioRecordingActive,
       // A take with no origin has nowhere to go back to.
       onTap: origin == null ? null : () async => session.returnToOrigin(origin),
-      trailing: _StopAudioRecordingButton(onStop: session.stop),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _CardButton(
+            key: SidebarAudioRecordingSection.discardKey,
+            label: messages.checkInDiscardRecording,
+            icon: LottiIcons.close,
+            color: tokens.colors.text.mediumEmphasis,
+            fill: Colors.transparent,
+            onTap: () => confirmDiscardRecording(context, session.discard),
+          ),
+          SizedBox(width: tokens.spacing.step1),
+          // Stopping a recording is consequential, so this control keeps the
+          // destructive red — the one place red survives in the calmed-down
+          // card.
+          _CardButton(
+            key: SidebarAudioRecordingSection.stopKey,
+            label: messages.audioRecordingStop,
+            icon: LottiIcons.stop,
+            color: errorColor,
+            fill: errorColor.withValues(alpha: 0.16),
+            onTap: session.stop,
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _StopAudioRecordingButton extends StatelessWidget {
-  const new({required this.onStop});
+/// One of the card's round buttons, the size of the timer card's stop: 28
+/// across, the glyph 16.
+class _CardButton extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.fill,
+    required this.onTap,
+    super.key,
+  });
 
-  final Future<void> Function() onStop;
+  final String label;
+  final IconData icon;
+  final Color color;
+  final Color fill;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final errorColor = tokens.colors.alert.error.defaultColor;
-    final tooltip = context.messages.audioRecordingStop;
-
-    // Stopping a recording is consequential, so this control keeps the
-    // destructive red — the one place red survives in the calmed-down card.
     return Semantics(
       button: true,
-      label: tooltip,
+      label: label,
       child: Tooltip(
-        message: tooltip,
+        message: label,
         excludeFromSemantics: true,
         child: Material(
-          color: errorColor.withValues(alpha: 0.16),
+          color: fill,
           shape: const CircleBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            key: SidebarAudioRecordingSection.stopKey,
             customBorder: const CircleBorder(),
-            onTap: onStop,
-            // The timer card's stop circle: 28 across, the glyph 16.
+            onTap: onTap,
             child: SizedBox.square(
               dimension: tokens.spacing.step6 + tokens.spacing.step2,
-              child: Icon(
-                LottiIcons.stop,
-                size: IconSizes.s,
-                color: errorColor,
-              ),
+              child: Icon(icon, size: IconSizes.s, color: color),
             ),
           ),
         ),

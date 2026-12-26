@@ -6013,8 +6013,6 @@
   "readAloudPosition": "Läsposition",
   "readAloudSpeed": "Uppläsningshastighet {speed}×",
   "recordingStripBackTo": "Tillbaka till {subject}",
-  "recordingStripFoldRecorder": "Fäll ihop inspelaren",
-  "recordingStripOpenRecorder": "Öppna inspelaren",
   "recordingStripPausedFor": "Pausad",
   "recordingStripPausedHere": "Pausad här",
   "recordingStripRecordingFor": "Spelar in för",

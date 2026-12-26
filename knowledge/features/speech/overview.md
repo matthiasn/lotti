@@ -54,7 +54,7 @@ the persisted summary and rendering its tiers belongs to the journal UI
 ```mermaid
 flowchart LR
   %% draw: {"focal":["Session"]}
-  User["User"] --> RecordingUI["Recording strip and tray / check-in InlineRecorder"]
+  User["User"] --> RecordingUI["Action bar, recording strip and sidebar card / check-in InlineRecorder"]
   User --> PlaybackUI["AudioPlayerWidget"]
   User --> TranscriptUI["SpeechModalContent"]
   User --> EditorUI["Editor context menu"]
@@ -115,7 +115,8 @@ is `RecordingStage` in
 [`recording_controls.dart`](../../../lib/features/speech/ui/widgets/recording/recording_controls.dart),
 laid out in [Recording UI](recording-ui.md). A microphone starts its take
 through `RecordingSession.start`, at once, on the
-[recording strip](recording-ui.md#the-recording-strip), whose tray draws the
+subject's action bar or the
+[recording strip](recording-ui.md#the-recording-strip), which draw parts of the
 stage; a person's check-in composer and page and a goal's check-in sheet
 record in place with the one
 [`InlineRecorder`](recording-ui.md#the-inline-recorder), which starts the
@@ -167,12 +168,12 @@ silence either is logged and never blocks the recording.
 Concurrent starts are rejected with `AudioRecordingFailure.busy` before changing
 the linked subject. Permission denial and failed starts return typed failures
 for localized UI feedback rather than silently swallowing the tap — the
-strip's tray opens on the failure card, a check-in rests on it. An
+shell says it in a dialog or a toast, a check-in in its own card. An
 `InlineRecorder`'s startup cancellation callback (`shouldCancel`) checks route
 currency as well as mounting, preventing microphone startup as soon as
 dismissal begins, including the exit animation; a late platform start is
-stopped and its partial file discarded. A null stop/save result opens the
-tray on the *not saved* card (or the check-in's) instead of passing as
+stopped and its partial file discarded. A null stop/save result is said as
+*not saved* (a toast, or the check-in's card) instead of passing as
 though it succeeded. `transcriptionHandledByCaller` suppresses the
 recorder's automatic trigger for that recording.
 The flag survives the take leaving its screen and resets on stop/cancel; it
@@ -184,9 +185,9 @@ category is null.
 **Both `stop()` and `cancel()` land in `Stopped`, but only `stop()` persists.**
 `stop()` creates a `JournalAudio` and normally fires automatic prompts; `cancel()` stops
 the recorder, **deletes the partial file** and creates no entry — nothing is
-transcribed and no task agent is woken. The tray's discard control asks for
+transcribed and no task agent is woken. A discard ✕ asks for
 confirmation first, so the page returns to exactly how it looked before.
-Discard lives only in the tray and the check-ins: the strip's own Stop always
+Discard lives on the strip, the sidebar's card and the check-ins; Stop always
 saves, and a saved take is deleted the way any entry is
 ([ADR 0168](../../../docs/adr/0168-a-stopped-recording-shows-its-words-at-once.md)).
 
@@ -207,7 +208,7 @@ the task list on a fresh install. Permission is requested lazily, in `record()`.
 
 Unless transcription is handled by its caller, `stop()` hands each linked
 created entry to `AutomaticPromptTrigger`, whichever
-control stopped it — the strip's Stop, the tray's, an action bar's or a
+control stopped it — the strip's Stop, the sidebar's, an action bar's or a
 check-in's — at once. That is why the
 post-recording decision lives here and not in the surface that opened the
 recorder: a surface only learns of a recording it awaited, and a check-in

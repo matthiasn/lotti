@@ -10,7 +10,6 @@ import 'package:lotti/features/speech/state/recording_origin.dart';
 import 'package:lotti/features/speech/state/recording_return.dart';
 import 'package:lotti/features/speech/state/recording_start_guard.dart';
 import 'package:lotti/features/speech/state/recording_subject.dart';
-import 'package:lotti/features/speech/state/recording_tray_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 
 /// The origin of a take starting now, through [read] (a `Ref`'s or a
@@ -38,7 +37,7 @@ RecordingOrigin? captureRecordingOrigin(
 }
 
 /// Whether a take shown on the recording strip is being stopped and saved —
-/// from the Stop tap until it is saved, or its failure card is up. The strip
+/// from the Stop tap until it is saved, or could not be. The strip
 /// holds its place through it, so a second tap lands on nothing. A take drawn
 /// in its home's action bar or a check-in never sets it: there is no strip
 /// to hold, and holding one would push the page up for the save.
@@ -54,6 +53,31 @@ class RecordingSaving extends Notifier<bool> {
   /// Whether a take is being saved now.
   bool get saving => state;
   set saving(bool saving) => state = saving;
+}
+
+/// Why the last microphone press, or the last Stop, left no recording: null
+/// until one did. The shell says so (`showRecordingFailure`), wherever the
+/// user is.
+final recordingFailureProvider =
+    NotifierProvider<RecordingFailureNotifier, InlineRecordingFailure?>(
+      RecordingFailureNotifier.new,
+      name: 'recordingFailureProvider',
+    );
+
+class RecordingFailureNotifier extends Notifier<InlineRecordingFailure?> {
+  @override
+  InlineRecordingFailure? build() => null;
+
+  // A microphone refused twice is said twice.
+  @override
+  bool updateShouldNotify(
+    InlineRecordingFailure? previous,
+    InlineRecordingFailure? next,
+  ) => true;
+
+  /// Says that a take failed to start, or to be saved, for [failure].
+  // ignore: use_setters_to_change_properties
+  void report(InlineRecordingFailure failure) => state = failure;
 }
 
 final recordingSessionProvider = Provider<RecordingSession>((ref) {
@@ -95,17 +119,20 @@ class RecordingSession {
 
   AudioRecorderController get _recorder =>
       _ref.read(audioRecorderControllerProvider.notifier);
-  RecordingTrayController get _tray =>
-      _ref.read(recordingTrayControllerProvider.notifier);
+
+  void _report(InlineRecordingFailure failure) =>
+      _ref.read(recordingFailureProvider.notifier).report(failure);
 
   /// Starts a take linked to [linkedId] and filed under [categoryId].
   ///
-  /// - A take already running for [linkedId] is not started again: the
-  ///   tray opens over it, and the future is that take's own, when it was
-  ///   started here.
-  /// - A take running for anything else is left alone: the tray opens on
-  ///   the *Stop that recording* card, and the future is `null`.
-  /// - A start the recorder refuses opens the tray on its failure card.
+  /// - A take already running for [linkedId] is not started again, and
+  ///   nothing opens over it: it already shows in its bar, on the strip or
+  ///   in the sidebar. The future is that take's own, when it was started
+  ///   here.
+  /// - A take running for anything else is left alone: the user is asked
+  ///   whether to stop it, and the future is `null`.
+  /// - A start the recorder refuses is reported
+  ///   ([recordingFailureProvider]).
   ///
   /// [origin] defaults to the route on screen, with the scroll offset its
   /// page reported. [transcriptionHandledByCaller] keeps the recorder's own
@@ -122,15 +149,13 @@ class RecordingSession {
       linkedId: linkedId,
     )) {
       case RecordingStartDecision.busy:
-        _tray.openWithFailure(InlineRecordingFailure.recorderBusy);
+        _report(InlineRecordingFailure.recorderBusy);
         return null;
       case RecordingStartDecision.attach:
-        _tray.open();
         return _take?.future;
       case RecordingStartDecision.start:
         if (_starting) return _take?.future;
     }
-    _tray.fold();
     final take = Completer<String?>();
     _take = take;
     _starting = true;
@@ -158,14 +183,14 @@ class RecordingSession {
     if (failure != null) {
       if (identical(_take, take)) _take = null;
       _settle(take, null);
-      _tray.openWithFailure(failureOfStart(failure));
+      _report(failureOfStart(failure));
     }
     return take.future;
   }
 
   /// Stops and saves the running take, whose automatic prompts then start in
-  /// the background. A take that could not be saved opens the tray on the
-  /// *not saved* card.
+  /// the background. A take that could not be saved is reported
+  /// ([recordingFailureProvider]).
   Future<void> stop() async {
     final running = _ref.read(audioRecorderControllerProvider);
     if (_stopping || !running.isTakeActive) return;
@@ -183,19 +208,15 @@ class RecordingSession {
   Future<void> _stopRunning() async {
     final take = _take;
     _take = null;
-    _tray.fold();
     final entryId = await _recorder.stop();
     if (take != null) _settle(take, entryId);
-    if (entryId == null) {
-      _tray.openWithFailure(InlineRecordingFailure.notSaved);
-    }
+    if (entryId == null) _report(InlineRecordingFailure.notSaved);
   }
 
-  /// Throws the running take away, after the tray's ✕ was confirmed.
+  /// Throws the running take away, after a ✕ was confirmed.
   Future<void> discard() async {
     final take = _take;
     _take = null;
-    _tray.fold();
     if (take != null) _settle(take, null);
     await _recorder.cancel();
   }
@@ -231,7 +252,13 @@ class RecordingSession {
     } else {
       return false;
     }
-    nav.beamToNamed(target);
+    if (Uri.parse(target).pathSegments case ['tasks', final taskId]) {
+      // Not a beam alone: it would leave a task linked from this one, opened
+      // since, over it in the desktop pane.
+      nav.openTask(taskId);
+    } else {
+      nav.beamToNamed(target);
+    }
     if (subjectId != null) {
       _ref.read(recordingArrivalProvider.notifier).arrive(subjectId);
     }

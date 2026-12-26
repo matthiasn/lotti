@@ -15247,12 +15247,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get recordingStripFoldRecorder => 'Sbalit záznamník';
-
-  @override
-  String get recordingStripOpenRecorder => 'Otevřít záznamník';
-
-  @override
   String get recordingStripPausedFor => 'Pozastaveno';
 
   @override

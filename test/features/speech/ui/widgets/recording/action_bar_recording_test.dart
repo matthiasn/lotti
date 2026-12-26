@@ -2,13 +2,18 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/beamer/chrome/recording_strip_shell.dart';
 import 'package:lotti/features/ai/ui/animation/ai_running_animation.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
+import 'package:lotti/features/speech/state/recorder_state.dart';
 import 'package:lotti/features/speech/state/recording_homes.dart';
+import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/recording_controls.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_layer.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_leading.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../widget_test_utils.dart';
@@ -20,6 +25,7 @@ const Key _trackKey = ValueKey('test-track');
 /// A bar's actions as a task bar lays them out: a wide pill, the mic when
 /// it is the bar's, and a round button.
 Widget actions(BuildContext context, Widget? mic) => Row(
+  mainAxisSize: MainAxisSize.min,
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
     const SizedBox(key: _trackKey, width: 120, height: 48),
@@ -46,17 +52,18 @@ void main() {
   }) => ActionBarRecording(
     key: key,
     linkedId: linkedId ?? stripSubjectId,
-    route: stripSubjectRoute,
     mic: const SizedBox.square(key: _micKey, dimension: 48),
     actions: builder,
     above: above,
   );
 
   /// The bar over the strip's layer, as a task page sits over the shell;
-  /// [showBar] false takes the page away.
+  /// [showBar] false takes the page away, [onScreen] false mutes it, as the
+  /// shell does with a page behind another tab.
   Widget host({
     String? linkedId,
     bool showBar = true,
+    bool onScreen = true,
     ActionBarActionsBuilder builder = actions,
     Widget? above,
   }) => SizedBox(
@@ -64,7 +71,11 @@ void main() {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (showBar) bar(linkedId: linkedId, builder: builder, above: above),
+        if (showBar)
+          TickerMode(
+            enabled: onScreen,
+            child: bar(linkedId: linkedId, builder: builder, above: above),
+          ),
         const RecordingStripLayer(),
       ],
     ),
@@ -249,12 +260,139 @@ void main() {
   testWidgets('a take for the task started on another page is not drawn '
       "until the task's page is on screen", (tester) async {
     bench.route = '/projects/p1';
-    await pump(tester);
+    await bench.pump(tester, host(onScreen: false));
     await bench.startTake(tester);
     await land(tester);
     expect(band(), findsNothing);
     expect(home(tester), isFalse);
     expect(find.byType(RecordingStrip), findsOneWidget);
+  });
+
+  // A linked task in the desktop detail pane, or a task inside the time
+  // tunnel, is on screen under a URL that is not its own.
+  for (final (window, size, showsTake, inline) in [
+    ('a desktop window', const Size(1440, 900), false, true),
+    ('a phone', const Size(390, 844), true, false),
+  ]) {
+    group('one tap on the mic on $window, under a URL that is not the '
+        "task's own", () {
+      Future<void> tapMic(WidgetTester tester) async {
+        bench.route = '/tasks/the-task-below';
+        tester.view
+          ..physicalSize = size
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await bench.pump(
+          tester,
+          RecordingStripShell(
+            omitAudio: false,
+            showsTake: showsTake,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: Consumer(
+                builder: (context, ref, _) => ActionBarRecording(
+                  linkedId: stripSubjectId,
+                  mic: GlassRecordButton(
+                    key: _micKey,
+                    linkedId: stripSubjectId,
+                    onPressed: () => ref
+                        .read(recordingSessionProvider)
+                        .start(linkedId: stripSubjectId),
+                  ),
+                  actions: actions,
+                ),
+              ),
+            ),
+          ),
+          mediaQueryData: MediaQueryData(size: size),
+        );
+        await tester.tap(mic());
+        await land(tester);
+      }
+
+      testWidgets('opens the recorder in the bar at once, '
+          '${inline ? 'beside' : 'under'} the actions, with its dot, level, '
+          'time, pause and Stop, and nothing floats', (
+        tester,
+      ) async {
+        await tapMic(tester);
+
+        expect(bench.recorder.recordCalls, hasLength(1));
+        final row = tester.getRect(band());
+        final track = tester.getRect(find.byKey(_trackKey));
+        if (inline) {
+          expect(row.left, greaterThan(track.right));
+          expect(row.center.dy, moreOrLessEquals(track.center.dy, epsilon: 1));
+        } else {
+          expect(row.top, greaterThanOrEqualTo(track.bottom));
+        }
+        // The mic became Stop: there is nothing left to tap twice.
+        expect(mic(), findsNothing);
+        // The dot, not a way back to the page the user is on.
+        expect(find.byType(RecordingStripLeading), findsOneWidget);
+        expect(find.byKey(RecordingStripLeading.backKey), findsNothing);
+        expect(find.byType(RecordingStrip), findsNothing);
+        expect(find.text('Recording here'), findsNothing);
+
+        bench.recorder.tick(progress: const Duration(seconds: 21), dBFS: -12);
+        await tester.pump();
+        expect(find.text('00:21'), findsOneWidget);
+        final line = tester.widget<RecordingLevelLine>(
+          find.descendant(
+            of: band(),
+            matching: find.byType(RecordingLevelLine),
+          ),
+        );
+        expect(line.state.dBFS, -12);
+      });
+
+      testWidgets('asking again for the running take floats nothing over the '
+          'page', (tester) async {
+        await tapMic(tester);
+        container(tester)
+            .read(recordingSessionProvider)
+            .start(linkedId: stripSubjectId)
+            .ignore();
+        await tester.pump(RecordingStripLayer.motion);
+
+        expect(bench.recorder.recordCalls, hasLength(1));
+        expect(band(), findsOneWidget);
+      });
+
+      testWidgets('pauses, resumes and stops from the row, and Stop gives '
+          'the mic back', (tester) async {
+        await tapMic(tester);
+        final pause = find.byKey(ActionBarRecording.pauseKey);
+
+        await tester.tap(pause);
+        await tester.pump();
+        expect(bench.recorder.pauseCalls, 1);
+        await tester.tap(pause);
+        await tester.pump();
+        expect(bench.recorder.resumeCalls, 1);
+        expect(band(), findsOneWidget);
+
+        await tester.tap(stop());
+        await land(tester);
+        expect(bench.recorder.stopCalls, 1);
+        expect(
+          container(tester).read(audioRecorderControllerProvider).status,
+          AudioRecorderStatus.stopped,
+        );
+        expect(band(), findsNothing);
+        expect(mic(), findsOneWidget);
+      });
+    });
+  }
+
+  testWidgets('a take started under another URL of the task shows the live dot '
+      'in its bar, not a way back', (tester) async {
+    bench.route = '/tunnel$stripSubjectRoute';
+    await pump(tester);
+    await bench.startTake(tester);
+    await land(tester);
+    expect(band(), findsOneWidget);
+    expect(find.byKey(RecordingStripLeading.backKey), findsNothing);
   });
 
   group('the flight', () {
@@ -431,12 +569,14 @@ void main() {
       await land(tester);
 
       bench.route = '/calendar';
+      await bench.pump(tester, host(onScreen: false));
       await land(tester);
       expect(home(tester), isFalse);
       expect(band(), findsNothing);
       expect(find.byType(RecordingStrip), findsOneWidget);
 
       bench.route = stripSubjectRoute;
+      await bench.pump(tester, host());
       await land(tester);
       expect(home(tester), isTrue);
       expect(band(), findsOneWidget);

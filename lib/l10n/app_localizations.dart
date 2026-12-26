@@ -24650,18 +24650,6 @@ abstract class AppLocalizations {
   /// **'Back to {subject}'**
   String recordingStripBackTo(String subject);
 
-  /// Screen-reader label for folding the full recorder back into the recording strip.
-  ///
-  /// In en, this message translates to:
-  /// **'Fold recorder'**
-  String get recordingStripFoldRecorder;
-
-  /// Screen-reader label for opening the full recorder above the recording strip.
-  ///
-  /// In en, this message translates to:
-  /// **'Open recorder'**
-  String get recordingStripOpenRecorder;
-
   /// The recording strip's caption over the subject's title while the take is paused, away from where it started.
   ///
   /// In en, this message translates to:

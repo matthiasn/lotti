@@ -53,15 +53,11 @@ void main() {
         (page) {
           expect((page as EventReportPage).eventId, _id);
           expect(page.documentId, _other);
-          expect(page.route, '/tunnel/events/$_id/report/$_other');
         },
       ),
       (
         'events/$_id/entries/$_other',
-        (page) {
-          expect((page as EntryDetailsPage).itemId, _other);
-          expect(page.route, '/tunnel/events/$_id/entries/$_other');
-        },
+        (page) => expect((page as EntryDetailsPage).itemId, _other),
       ),
       (
         'projects/$_other',
@@ -92,10 +88,7 @@ void main() {
       ),
       (
         'goals/details/coach/entries/$_other',
-        (page) {
-          expect((page as EntryDetailsPage).itemId, _other);
-          expect(page.route, '/tunnel/goals/details/coach/entries/$_other');
-        },
+        (page) => expect((page as EntryDetailsPage).itemId, _other),
       ),
     ]) {
       final pages = pagesFor('/tunnel/$route?person=$_id');

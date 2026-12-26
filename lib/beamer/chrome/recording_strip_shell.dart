@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/features/speech/state/app_settings_opener.dart';
+import 'package:lotti/features/speech/state/recording_session.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/recording_failure.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_layer.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,8 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// bottom safe area needs no change of its own.
 ///
 /// [showsTake] false leaves the running take to the desktop sidebar's
-/// activity, which carries it while the sidebar is open; the tray still
-/// shows here. The strip ignores the keyboard: it stays at the
+/// activity, which carries it while the sidebar is open. The strip ignores the keyboard: it stays at the
 /// bottom edge under an open keyboard rather than riding on top of it.
 /// [omitAudio] leaves it out altogether, on a build with no recorder
 /// (Flatpak).
@@ -40,10 +42,20 @@ class RecordingStripShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (omitAudio) return child;
-    final content = RecordingStripLayer.visible(
-      ref.watch(recordingStripContentProvider),
-      showsTake: showsTake,
-    );
+    // One listener for the whole app, so a refused microphone is said on
+    // whichever page it was pressed.
+    ref.listen(recordingFailureProvider, (_, failure) async {
+      if (failure == null) return;
+      await showRecordingFailure(
+        context,
+        failure,
+        onOpenSettings: ref.read(appSettingsOpenerProvider),
+        onStopRunning: ref.read(recordingSessionProvider).stop,
+      );
+    });
+    final content = showsTake
+        ? ref.watch(recordingStripContentProvider)
+        : RecordingStripContent.none;
     final media = MediaQuery.of(context);
     final lifted = content == RecordingStripContent.none
         ? media.padding.bottom

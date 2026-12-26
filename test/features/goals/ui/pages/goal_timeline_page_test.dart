@@ -190,7 +190,6 @@ void main() {
     await tester.pumpAndSettle();
 
     final bar = tester.widget<GoalActionBar>(find.byType(GoalActionBar));
-    expect(bar.route, '/goals/details/agent-1/timeline');
     // Nothing else to add from the history: the plus is the goal page's.
     expect(bar.onAdd, isNull);
     expect(find.byKey(GoalActionBar.micKey), findsOneWidget);

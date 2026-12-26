@@ -5,6 +5,7 @@ import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_layer.dart';
+import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/speech/ui/widgets/recording/strip/strip_test_bench.dart';
@@ -49,6 +50,9 @@ void main() {
   });
   tearDown(() => bench.dispose());
 
+  BuildContext shellContext(WidgetTester tester) =>
+      tester.element(find.byType(RecordingStripShell));
+
   Future<void> pump(
     WidgetTester tester, {
     bool omitAudio = false,
@@ -66,11 +70,9 @@ void main() {
         overrides: bench.overrides,
       ),
     );
+    bench.build(shellContext(tester));
     await tester.pump();
   }
-
-  BuildContext shellContext(WidgetTester tester) =>
-      tester.element(find.byType(RecordingStripShell));
 
   testWidgets('with nothing recording the page keeps its own inset', (
     tester,
@@ -150,5 +152,76 @@ void main() {
 
     expect(find.byType(RecordingStripLayer), findsNothing);
     expect(_Page.padding!.bottom, phoneMediaQueryData.padding.bottom);
+  });
+
+  group('a take that failed is said on the page it was asked for', () {
+    // Told by the open sidebar too, which draws no strip of its own here.
+    Future<void> fail(
+      WidgetTester tester,
+      Future<void> Function(RecordingSession session) act,
+    ) async {
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          const RecordingStripShell(
+            omitAudio: false,
+            showsTake: false,
+            child: Scaffold(body: _Page()),
+          ),
+          mediaQueryData: phoneMediaQueryData,
+          overrides: bench.overrides,
+        ),
+      );
+      bench.build(shellContext(tester));
+      await act(
+        ProviderScope.containerOf(
+          shellContext(tester),
+        ).read(recordingSessionProvider),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a refused microphone leads to the settings', (tester) async {
+      bench.recorder.recordFailure = AudioRecordingFailure.permissionDenied;
+      await fail(tester, (session) => session.start(linkedId: stripSubjectId));
+
+      expect(find.text('Allow microphone access'), findsOneWidget);
+      await tester.tap(find.text('Open settings'));
+      await tester.pumpAndSettle();
+      expect(bench.settingsOpened, 1);
+      expect(find.text('Allow microphone access'), findsNothing);
+    });
+
+    for (final (answer, stops) in [('Stop that recording', 1), ('Cancel', 0)]) {
+      testWidgets("another subject's running take: $answer", (tester) async {
+        await fail(tester, (session) async {
+          await bench.recorder.record(linkedId: 'other-task');
+          await session.start(linkedId: stripSubjectId);
+        });
+
+        expect(find.text('A recording is already running'), findsOneWidget);
+        await tester.tap(find.text(answer));
+        await tester.pumpAndSettle();
+        expect(bench.recorder.stopCalls, stops);
+        expect(find.text('A recording is already running'), findsNothing);
+      });
+    }
+
+    testWidgets('a start that failed is a toast', (tester) async {
+      bench.recorder.recordFailure = AudioRecordingFailure.startFailed;
+      await fail(tester, (session) => session.start(linkedId: stripSubjectId));
+
+      expect(find.text("Recording didn't start"), findsOneWidget);
+      expect(find.byKey(confirmationModalKey), findsNothing);
+    });
+
+    testWidgets('a take that could not be saved is a toast', (tester) async {
+      bench.recorder.stopResult = null;
+      await fail(tester, (session) async {
+        await bench.recorder.record(linkedId: stripSubjectId);
+        await session.stop();
+      });
+
+      expect(find.text("Recording couldn't be saved"), findsOneWidget);
+    });
   });
 }

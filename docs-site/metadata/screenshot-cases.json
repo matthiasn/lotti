@@ -555,17 +555,6 @@
       }
     },
     {
-      "id": "recordings/active",
-      "title": "Recorder opened from the recording strip",
-      "sourceTest": "test/features/speech/ui/widgets/recording/audio_recording_manual_screenshots_test.dart",
-      "variants": {
-        "mobile-light": "recording_active_mobile_light.png",
-        "mobile-dark": "recording_active_mobile_dark.png",
-        "desktop-light": "recording_active_desktop_light.png",
-        "desktop-dark": "recording_active_desktop_dark.png"
-      }
-    },
-    {
       "id": "recordings/transcripts",
       "title": "Saved transcription history",
       "sourceTest": "test/features/journal/ui/pages/journal_manual_screenshots_test.dart",

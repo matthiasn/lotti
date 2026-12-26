@@ -66,7 +66,6 @@ void main() {
       final entry = pages[2].child as EntryDetailsPage;
       expect(entry.itemId, entryId);
       expect(entry.linkedFromId, eventId);
-      expect(entry.route, '/events/$eventId/entries/$entryId');
       expect(pages[2].popToNamed, '/events/$eventId');
     });
 
@@ -87,7 +86,6 @@ void main() {
       expect(deeper, hasLength(4));
       final entry = deeper.last.child as EntryDetailsPage;
       expect((entry.itemId, entry.linkedFromId), (entryId, eventId));
-      expect(entry.route, '$route/entries/$entryId');
       expect(deeper.last.popToNamed, route);
     });
 

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/beamer/chrome/sidebar_audio_recording_section.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/speech/state/recorder_state.dart';
 import 'package:lotti/features/speech/state/recording_homes.dart';
@@ -117,7 +118,7 @@ void main() {
 
     await tester.tap(find.text(stripSubject.data.title));
     await tester.pump();
-    verify(() => bench.nav.beamToNamed(stripSubjectRoute)).called(1);
+    verify(() => bench.nav.openTask(stripSubjectId)).called(1);
   });
 
   testWidgets('a take with no origin has no way back: the card is not a '
@@ -144,6 +145,33 @@ void main() {
     await tester.pump(SidebarAudioRecordingSection.animationDuration);
     expect(card(), findsNothing);
   });
+
+  for (final (answer, cancels) in [('Discard', 1), ('Keep recording', 0)]) {
+    testWidgets(
+      'discard asks first: "$answer" ${cancels == 1 ? 'throws the '
+                'take away' : 'keeps it running'}',
+      (tester) async {
+        await pump(tester);
+        await bench.startTake(tester);
+        await tester.pump(SidebarAudioRecordingSection.animationDuration);
+
+        await tester.tap(find.byKey(SidebarAudioRecordingSection.discardKey));
+        // The card's dot never settles: past the sheet's own arrival instead.
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.text('Discard recording?'), findsOneWidget);
+        // The card itself was not tapped through.
+        verifyNever(() => bench.nav.beamToNamed(any()));
+        verifyNever(() => bench.nav.openTask(any()));
+
+        await tester.tap(find.widgetWithText(DesignSystemButton, answer));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(bench.recorder.cancelCalls, cancels);
+        expect(bench.recorder.stopCalls, 0);
+      },
+    );
+  }
 
   testWidgets('a recorder that cannot be built shows nothing rather than '
       'taking the sidebar down', (tester) async {

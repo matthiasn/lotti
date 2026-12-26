@@ -59,7 +59,6 @@ class EventsLocation extends BeamLocation<BeamState> {
             child: EntryDetailsPage(
               itemId: entryId!,
               linkedFromId: eventId,
-              route: '$under/entries/$entryId',
             ),
           ),
       ],

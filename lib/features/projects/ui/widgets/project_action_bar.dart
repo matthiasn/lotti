@@ -81,7 +81,6 @@ class ProjectActionBar extends ConsumerWidget {
         ),
         child: ActionBarRecording(
           linkedId: _id,
-          route: '/projects/$_id',
           mic: GlassRecordButton(
             key: audioKey,
             linkedId: _id,

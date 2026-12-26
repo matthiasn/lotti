@@ -2163,8 +2163,7 @@ The composer's parts, top to bottom:
   sheets — and its frame is the shared `designSystemFieldBorderColor`
   hairline, the accent (at 2 px) meaning keyboard focus and nothing else;
   while the recorder owns the box the frame and its inset step back
-  entirely, so the recorder sits on the sheet like the recording strip's
-  tray.
+  entirely, so the recorder sits on the sheet itself.
   The `TextField` inside silences every border the app's
   `InputDecorationTheme` would fill in (its 2.5 px focused outline used to
   ring the text inside the hairline): the red dot, the visualizer and the
@@ -2197,8 +2196,7 @@ The composer's parts, top to bottom:
   labelled field (`DesignSystemTextInput(label:, filled: false)`), one
   `step5` apart under a `sectionGap`.
 * **While a take runs the recorder is the sheet**: the lane and the
-  details wait under it until it stops, as the recording strip's tray shows
-  nothing but its take, rather than standing greyed out beneath it.
+  details wait under it until it stops, rather than standing greyed out beneath it.
 * [`CheckInStickyActions`](../../lib/features/relationships/ui/widgets/check_in_capture_sheet.dart)
   in the modal's sticky bar: *Save check-in* visible whenever saving is the
   next thing the user could do, at its own width on the trailing edge
@@ -2220,7 +2218,7 @@ The composer's parts, top to bottom:
   leads and Cancel sits centred beneath it, the design system's rule for
   every stacked bar; on the phone Cancel's label sits on the content column
   (`alignsLabelToLeadingEdge`), like the card's quiet actions. The
-  recorder's transport row is the recording strip tray's own
+  recorder's transport row is the app's one
   (`RecordingTransportControls`): a grey ✕ that discards, an accent-tinted
   pause, and the red Stop pill. The clock
   reads to assistive technology in words (`checkInSpokenClockLabel`: "23
@@ -2544,17 +2542,16 @@ The recorder is [`CheckInInlineRecorder`](../../lib/features/relationships/ui/wi
 which a goal's check-in sheet uses too, with its failures mapped onto the
 composer's `CheckInSpeechFailureKind` —
 embedded in the field (and in the check-in page's action bar) rather than
-pushed as a sheet, and it wears the anatomy of the recording strip's tray
-— the recorder a task's microphone opens — from
+pushed as a sheet, and it wears the app's one recorder anatomy, from
 [`recording_controls.dart`](../../lib/features/speech/ui/widgets/recording/recording_controls.dart):
 the level line, the transport row (`RecordingTransportControls`: discard ✕
 asking in this surface's words, pause ⏸ / resume ▶, and the red Stop pill
 carrying the running time, read to assistive technology in words) — and no
-footer, where the tray keeps its one option. Every control is inert — no
+footer. Every control is inert — no
 tap — before `record` has landed, after a refused start, and while a stop
 or a discard is in flight. A Capture-shaped recorder — the Daily OS orb
 doubling as Stop over Discard · Pause in words — read as a second app's
-recorder beside the tray. The stage runs no ticker of its own — its level
+recorder. The stage runs no ticker of its own — its level
 line repaints only when the recorder reports a sample — so a test with a
 mounted recorder settles. It drives the app-wide
 `AudioRecorderController` the way the recording strip does — `record` on

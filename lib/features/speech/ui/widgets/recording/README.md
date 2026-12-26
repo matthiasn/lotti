@@ -13,13 +13,14 @@ strip along the bottom edge whose body takes the user back; on a wide
 window, a card in the sidebar's activity that does the same (the strip
 returns while the sidebar is collapsed). Stop saves the take and starts its
 transcription at once; nothing takes the strip's place, and the task's bar
-does not move. Goal and person check-ins record in place instead. No recorder shows
+does not move. The strip and the sidebar card can discard the take, asking
+first. Goal and person check-ins record in place instead. No recorder shows
 an orb, a meter, a hint or a model name.
 
 ## How it works
 
-The stage, the strip and its states, the inline recorder check-ins host, the
-failure card and the return to a take's origin are documented in the
+The stage, the strip and its states, the inline recorder check-ins host, how a
+failure is said and the return to a take's origin are documented in the
 knowledge bundle:
 
 **→ [knowledge/features/speech/recording-ui.md](../../../../../../knowledge/features/speech/recording-ui.md)**

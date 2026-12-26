@@ -1,14 +1,9 @@
-import 'dart:math' as math;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
-import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/speech/state/recording_homes.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
-import 'package:lotti/features/speech/state/recording_tray_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip.dart';
-import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_tray.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What the recording strip's place shows.
@@ -19,9 +14,6 @@ enum RecordingStripContent {
   /// The slim strip of a running take.
   strip,
 
-  /// The full recorder, opened over the take or for a failed start.
-  tray,
-
   /// A take on the strip being stopped and saved: the strip's place held,
   /// inert, until it is saved.
   saving,
@@ -30,38 +22,30 @@ enum RecordingStripContent {
 /// What the strip's place shows now — the one rule the layer draws and the
 /// shell reserves room by.
 ///
-/// The strip's place held while a take on it is saved first; then the tray, when it is open over a
-/// take or for a failure; then the strip, while a take runs that nothing
-/// draws in place — no check-in, and no home of its subject on screen
+/// The strip's place held while a take on it is saved first; then the strip,
+/// while a take runs that nothing draws in place — no check-in, and no home of its subject on screen
 /// ([takeAwayFromHome]).
 final recordingStripContentProvider = Provider<RecordingStripContent>((ref) {
   if (ref.watch(recordingSavingProvider)) return RecordingStripContent.saving;
   // A recorder that could not be built counts as nothing recording, so it
   // never takes the shell down.
-  final take = takeAwayFromHome(ref.watch);
-  final tray = ref.watch(recordingTrayControllerProvider);
-  if (tray.open && (take || tray.failure != null)) {
-    return RecordingStripContent.tray;
-  }
-  return take ? RecordingStripContent.strip : RecordingStripContent.none;
+  return takeAwayFromHome(ref.watch)
+      ? RecordingStripContent.strip
+      : RecordingStripContent.none;
 }, name: 'recordingStripContentProvider');
 
-/// The shell's one entry point to the recording strip: it shows the strip,
-/// or its tray in the strip's place, or nothing, arriving and
-/// leaving in the motion tokens' rhythm — at once under reduced motion.
+/// The shell's one entry point to the recording strip: it shows the strip or
+/// nothing, arriving and leaving in the motion tokens' rhythm — at once under
+/// reduced motion.
 ///
 /// The shell puts it on the bottom edge — of the phone shell, or of the
 /// desktop content column — and pads the pages by [lift]. The strip, and
 /// the place it holds while its take saves, run edge to edge with the
-/// bottom safe area inside them, like a sticky action bar. The tray is a
-/// card: inset by the gutter, above the safe area, capped at the prose
-/// measure and centred, so on a wide window it reads as part of the page
-/// rather than a bar across it. The tray folds when a text field
-/// takes the focus, so it never stands over the field being typed in.
+/// bottom safe area inside them, like a sticky action bar.
 ///
-/// [showsTake] false leaves the running take to someone else — the desktop
-/// sidebar's activity — and draws only what opens over it: the tray.
-class RecordingStripLayer extends ConsumerStatefulWidget {
+/// [showsTake] false draws nothing: the desktop sidebar's activity carries
+/// the running take.
+class RecordingStripLayer extends ConsumerWidget {
   const new({this.showsTake = true, super.key});
 
   /// Whether the strip, and its held place while a take saves, are drawn.
@@ -72,117 +56,27 @@ class RecordingStripLayer extends ConsumerStatefulWidget {
   /// How long the strip takes to rise or fall.
   static const Duration motion = MotionDurations.medium1;
 
-  /// Air between a card and what it sits above.
-  static double gap(BuildContext context) => context.designTokens.spacing.step3;
-
-  /// Distance from the bottom edge to a card: the safe area, and never less
-  /// than `spacing.step3`, so it does not sit on the window's edge.
-  static double bottomOffset(BuildContext context) => math.max(
-    MediaQuery.paddingOf(context).bottom,
-    context.designTokens.spacing.step3,
-  );
-
-  /// What the strip's place shows of [content] when the running take is
-  /// drawn elsewhere ([showsTake] false): the tray only.
-  static RecordingStripContent visible(
-    RecordingStripContent content, {
-    required bool showsTake,
-  }) =>
-      !showsTake &&
-          (content == RecordingStripContent.strip ||
-              content == RecordingStripContent.saving)
-      ? RecordingStripContent.none
-      : content;
-
   /// The bottom inset the pages keep clear while the place shows [content]:
-  /// the strip's whole extent, safe area included; or a card's height, its
-  /// [gap] and its [bottomOffset]. The tray opens over the page without
-  /// asking for more than the strip did. Zero when nothing shows.
+  /// the strip's whole extent, safe area included, or zero when nothing shows.
   static double lift(BuildContext context, RecordingStripContent content) =>
-      switch (content) {
-        RecordingStripContent.none => 0,
-        RecordingStripContent.strip ||
-        RecordingStripContent.saving => RecordingStrip.extent(context),
-        RecordingStripContent.tray =>
-          bottomOffset(context) + RecordingStrip.height(context) + gap(context),
-      };
+      content == RecordingStripContent.none
+      ? 0
+      : RecordingStrip.extent(context);
 
   @override
-  ConsumerState<RecordingStripLayer> createState() =>
-      _RecordingStripLayerState();
-}
-
-class _RecordingStripLayerState extends ConsumerState<RecordingStripLayer> {
-  @override
-  void initState() {
-    super.initState();
-    FocusManager.instance.addListener(_foldOnTextFocus);
-  }
-
-  @override
-  void dispose() {
-    FocusManager.instance.removeListener(_foldOnTextFocus);
-    super.dispose();
-  }
-
-  void _foldOnTextFocus() {
-    final focused = FocusManager.instance.primaryFocus?.context;
-    if (focused == null || !mounted) return;
-    final typing =
-        focused.widget is EditableText ||
-        focused.findAncestorWidgetOfExactType<EditableText>() != null;
-    if (typing && ref.read(recordingTrayControllerProvider).open) {
-      ref.read(recordingTrayControllerProvider.notifier).fold();
-    }
-  }
-
-  /// A card in the strip's place: inset by the gutter and the side safe
-  /// areas, above the bottom one, at most the prose measure wide.
-  Widget _card(
-    BuildContext context, {
-    required Key key,
-    required Widget child,
-  }) {
-    final media = MediaQuery.of(context);
-    final gutter = context.designTokens.spacing.step5;
-    return Padding(
-      key: key,
-      padding: EdgeInsets.only(
-        left: media.padding.left + gutter,
-        right: media.padding.right + gutter,
-        bottom: RecordingStripLayer.bottomOffset(context),
-      ),
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: kProseMeasureWidth),
-          child: child,
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final content = RecordingStripLayer.visible(
-      ref.watch(recordingStripContentProvider),
-      showsTake: widget.showsTake,
-    );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final content = showsTake
+        ? ref.watch(recordingStripContentProvider)
+        : RecordingStripContent.none;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : RecordingStripLayer.motion;
+        : motion;
     final child = switch (content) {
       RecordingStripContent.none => const SizedBox.shrink(
         key: ValueKey('recording-strip-none'),
       ),
       RecordingStripContent.strip => const RecordingStrip(
         key: ValueKey('recording-strip-content-strip'),
-      ),
-      RecordingStripContent.tray => _card(
-        context,
-        key: const ValueKey('recording-strip-content-tray'),
-        child: const RecordingStripTray(),
       ),
       // Held, inert and empty, so nothing moves under a second tap.
       RecordingStripContent.saving => AbsorbPointer(
@@ -199,7 +93,7 @@ class _RecordingStripLayerState extends ConsumerState<RecordingStripLayer> {
     // Its own Material: the shell puts the strip above the Scaffold, where
     // text would otherwise fall back to the debug underline.
     return Material(
-      key: RecordingStripLayer.layerKey,
+      key: layerKey,
       type: MaterialType.transparency,
       child: AnimatedSwitcher(
         duration: duration,

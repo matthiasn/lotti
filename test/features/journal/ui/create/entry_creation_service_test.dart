@@ -18,8 +18,8 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/features/speech/repository/audio_recorder_repository.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
+import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/features/speech/state/recording_start_guard.dart';
-import 'package:lotti/features/speech/state/recording_tray_controller.dart';
 import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
@@ -729,12 +729,12 @@ void main() {
         await tester.tap(find.text('go'));
         await tester.pump();
 
-        // The microphone is refused here, so the session opens the strip's
-        // tray on that card and answers null.
+        // The microphone is refused here, so the session reports that and
+        // answers null.
         expect(await started, isNull);
         expect(
-          container.read(recordingTrayControllerProvider),
-          (open: true, failure: InlineRecordingFailure.microphoneDenied),
+          container.read(recordingFailureProvider),
+          InlineRecordingFailure.microphoneDenied,
         );
         expect(
           container.read(audioRecorderControllerProvider.notifier).categoryId,

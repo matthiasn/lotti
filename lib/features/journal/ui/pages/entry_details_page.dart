@@ -55,15 +55,10 @@ class EntryDetailsPage extends ConsumerStatefulWidget {
     required this.itemId,
     this.showBackButton = true,
     this.linkedFromId,
-    this.route,
     super.key,
   });
 
   final String itemId;
-
-  /// The route this page is shown at, when it is not the entry's own
-  /// (`/events/<event>/entries/<entry>`): where its action bar holds a take.
-  final String? route;
 
   /// Optional source whose outgoing link opened this standalone detail page.
   /// Keeping it lets the entry overflow menu detach that link without deleting
@@ -201,7 +196,6 @@ class _EntryDetailsPageState extends ConsumerState<EntryDetailsPage>
       // safe inset.
       bottomNavigationBar: EntryActionBar(
         entry: item,
-        route: widget.route,
         topSlot: AiRunningDecoderBars(
           entryId: widget.itemId,
           isInteractive: true,

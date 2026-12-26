@@ -6012,8 +6012,6 @@
   "readAloudPosition": "Leespositie",
   "readAloudSpeed": "Voorleessnelheid {speed}×",
   "recordingStripBackTo": "Terug naar {subject}",
-  "recordingStripFoldRecorder": "Recorder inklappen",
-  "recordingStripOpenRecorder": "Recorder openen",
   "recordingStripPausedFor": "Gepauzeerd",
   "recordingStripPausedHere": "Gepauzeerd hier",
   "recordingStripRecordingFor": "Opname voor",

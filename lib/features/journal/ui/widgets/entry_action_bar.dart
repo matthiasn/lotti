@@ -4,7 +4,6 @@ import 'package:lotti/features/design_system/components/glass_action_bar.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
-import 'package:lotti/features/speech/state/recording_subject.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -51,7 +50,6 @@ import 'package:material_ui/material_ui.dart';
 class EntryActionBar extends ConsumerWidget {
   const new({
     required this.entry,
-    this.route,
     this.topSlot,
     this.bottomSlot,
     super.key,
@@ -60,10 +58,6 @@ class EntryActionBar extends ConsumerWidget {
   /// The entry whose page hosts the bar; everything created from the bar is
   /// linked to it and inherits its category.
   final JournalEntity entry;
-
-  /// The route of the page hosting the bar, where it holds a take for
-  /// [entry]. Null means the entry's own page (`recordingSubjectRoute`).
-  final String? route;
 
   /// Optional activity area above the action row — the AI running strip. It
   /// collapses to nothing while idle.
@@ -138,10 +132,6 @@ class EntryActionBar extends ConsumerWidget {
         // entry's recording home while its page is on screen.
         child: ActionBarRecording(
           linkedId: entry.meta.id,
-          route:
-              route ??
-              recordingSubjectRoute(entry) ??
-              '/journal/${entry.meta.id}',
           mic: GlassRecordButton(
             key: EntryActionBar.audioKey,
             linkedId: entry.meta.id,

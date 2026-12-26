@@ -291,7 +291,6 @@ class _TaskActionBarState extends ConsumerState<TaskActionBar> {
             // row beside the actions, or under them on a narrow bar.
             ActionBarRecording(
               linkedId: widget.task.meta.id,
-              route: '/tasks/${widget.task.meta.id}',
               mic: GlassRecordButton(
                 key: TaskActionBar.audioKey,
                 linkedId: widget.task.meta.id,

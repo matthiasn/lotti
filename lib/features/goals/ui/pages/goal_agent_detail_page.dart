@@ -601,7 +601,6 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
         ? null
         : GoalActionBar(
             agentId: agentId,
-            route: goalDetailPath(agentId),
             onWrite: openComposer,
             onAdd: () => _addToGoal(
               offered: {

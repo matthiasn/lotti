@@ -13,7 +13,6 @@ import 'package:lotti/features/relationships/ui/widgets/person_capture_sheet.dar
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
-import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_leading.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -68,7 +67,6 @@ class RelationshipActionBar extends ConsumerStatefulWidget {
 
 class _RelationshipActionBarState extends ConsumerState<RelationshipActionBar> {
   String get _id => widget.person.meta.id;
-  String get _route => '/people/$_id';
 
   Future<void> _record() async {
     // The app's providers outlive this bar: a take that ends after the page
@@ -102,12 +100,13 @@ class _RelationshipActionBarState extends ConsumerState<RelationshipActionBar> {
     if (audioId == null) return;
     // On screen, not merely mounted: the shell keeps other tabs' pages
     // mounted, and a take stopped from the strip there must not open a sheet
-    // over whatever the user moved on to.
-    final here = isSameRecordingRoute(
-      container.read(navServiceProvider).activeRoute,
-      _route,
-    );
-    if (mounted && here) {
+    // over whatever the user moved on to. A tab switch mutes this page only
+    // with its frame, so one that is due comes first; in the background none
+    // is, and the take must not wait for one.
+    if (WidgetsBinding.instance.hasScheduledFrame) {
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    if (mounted && TickerMode.getValuesNotifier(context).value.enabled) {
       await showPersonCaptureSheet(
         context: context,
         person: person,
@@ -159,7 +158,6 @@ class _RelationshipActionBarState extends ConsumerState<RelationshipActionBar> {
         ),
         child: ActionBarRecording(
           linkedId: _id,
-          route: _route,
           mic: GlassRecordButton(
             key: RelationshipActionBar.micKey,
             linkedId: _id,

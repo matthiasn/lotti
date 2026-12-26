@@ -65,16 +65,11 @@ class EventReportPage extends ConsumerStatefulWidget {
   const new({
     required this.eventId,
     required this.documentId,
-    this.route,
     super.key,
   });
 
   final String eventId;
   final String documentId;
-
-  /// The page's own route, where it holds a take; [eventReportRoute] unless it is
-  /// opened over another tab.
-  final String? route;
 
   static const closeKey = Key('report-page-close');
   static const recordKey = Key('report-page-record');
@@ -590,8 +585,6 @@ class _EventReportPageState extends ConsumerState<EventReportPage> {
             ),
             child: ActionBarRecording(
               linkedId: _eventId,
-              route:
-                  widget.route ?? eventReportRoute(_eventId, widget.documentId),
               mic: GlassRecordButton(
                 key: EventReportPage.recordKey,
                 linkedId: _eventId,
