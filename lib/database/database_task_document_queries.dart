@@ -59,30 +59,40 @@ mixin _JournalDbTaskDocumentQueries on _$JournalDb, _JournalDbConfigFlags {
       ..sort((a, b) => a.meta.createdAt.compareTo(b.meta.createdAt));
   }
 
-  /// The entries that hold a closed document ([TaskDocumentClosed.isClosed]),
-  /// which only an event's report and a month's chapter ever are.
+  /// The entries whose newest document with a text is closed
+  /// ([TaskDocumentClosed.isClosed]), which only an event's report and a month's
+  /// chapter ever are. An older one can still be there until its deletion has
+  /// synced, and is not the one shown.
   ///
   /// Not private-filtered: an event whose report is hidden does have one.
   Future<Set<String>> getHolderIdsOfClosedDocuments() async {
     final query =
         select(journal).join([
-          innerJoin(linkedEntries, linkedEntries.toId.equalsExp(journal.id)),
-        ])..where(
-          linkedEntries.hidden.equals(false) &
-              const CustomExpression<String>(
-                r"json_extract(linked_entries.serialized, '$.deletedAt')",
-              ).isNull() &
-              journal.type.equals('TaskDocument') &
-              journal.deleted.equals(false),
-        );
+            innerJoin(linkedEntries, linkedEntries.toId.equalsExp(journal.id)),
+          ])
+          ..where(
+            linkedEntries.hidden.equals(false) &
+                const CustomExpression<String>(
+                  r"json_extract(linked_entries.serialized, '$.deletedAt')",
+                ).isNull() &
+                journal.type.equals('TaskDocument') &
+                journal.deleted.equals(false),
+          )
+          ..orderBy([
+            OrderingTerm(expression: journal.createdAt),
+            OrderingTerm(expression: journal.id),
+          ]);
+    // Oldest first, so the newest one of a holder has the last word.
+    final isClosed = <String, bool>{};
+    for (final row in await query.get()) {
+      if (fromDbEntity(row.readTable(journal))
+          case TaskDocumentEntry(:final data) when data.current != null) {
+        isClosed[row.readTable(linkedEntries).fromId] = data.isClosed;
+      }
+    }
     return {
-      for (final row in await query.get())
-        if (fromDbEntity(row.readTable(journal))
-            case TaskDocumentEntry(
-              :final data,
-            )
-            when data.isClosed)
-          row.readTable(linkedEntries).fromId,
+      for (final MapEntry(:key, :value) in isClosed.entries)
+        if (value) key,
     };
   }
 }

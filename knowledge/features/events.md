@@ -186,7 +186,7 @@ a switch:
 - **Category**, multi-select: Unassigned (`''`) first, then each with its icon and colour.
 - ***No final report***, whatever the status. A report is final while the version on
   show is the one the user closed (`TaskDocumentData.isClosed`), so a draft and a report
-  changed since count as none. `JournalDb.getHolderIdsOfClosedDocuments` reads this
+  changed since count as none. Of two on one event the newer decides, as on its page. `JournalDb.getHolderIdsOfClosedDocuments` reads this
   through the same links the event's page does, and does not leave out private reports:
   an event whose report is only hidden is not listed as having none. Closing a report
   need not write the event, and one unlinked belongs to an event that is not on the list,

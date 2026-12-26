@@ -272,17 +272,18 @@ class EventDetailPage extends ConsumerWidget {
         return;
       }
       // It is completed either way; a report is only suggested (ADR 0228).
-      final current = ref.read(eventReportProvider(eventId));
-      if (current?.data.isClosed ?? false) return;
-      // One that is hidden as private is there all the same.
-      if (current == null &&
-          (await ref.read(taskDocumentRepositoryProvider).reportOf(eventId))
-                  ?.data
-                  .current !=
-              null) {
-        return;
-      }
+      final report =
+          ref.read(eventReportProvider(eventId)) ??
+          await ref.read(taskDocumentRepositoryProvider).reportOf(eventId);
       if (!context.mounted) return;
+      if (report?.data.current != null) {
+        // One that is hidden as private is there all the same.
+        final isHidden =
+            (report!.meta.private ?? false) &&
+            !(ref.read(entitiesCacheServiceProvider)?.showPrivateEntries ??
+                false);
+        if (report.data.isClosed || isHidden) return;
+      }
       context.showToast(
         tone: DesignSystemToastTone.success,
         title: context.messages.eventsStatusCompleted,
@@ -292,8 +293,10 @@ class EventDetailPage extends ConsumerWidget {
           label: context.messages.eventReportNudgeAction,
           onPressed: () async {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
-            if (current != null) {
-              beamToNamed(eventReportRoute(eventId, current.id));
+            // Read again: one can have arrived while this was on screen.
+            final latest = ref.read(eventReportProvider(eventId));
+            if (latest != null) {
+              beamToNamed(eventReportRoute(eventId, latest.id));
             } else {
               await writeEventReportByHand(context, ref, entry);
             }

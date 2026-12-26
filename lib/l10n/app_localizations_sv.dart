@@ -7842,7 +7842,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get eventsStatusRescheduled => 'Ombokad';
 
   @override
-  String get eventsStatusTentative => 'Försök';
+  String get eventsStatusTentative => 'Preliminärt';
 
   @override
   String get eventsSummaryTitle => 'Sammanfattning';

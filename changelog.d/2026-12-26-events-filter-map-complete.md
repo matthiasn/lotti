@@ -1,7 +1,7 @@
 ### Added
 - **Filter events by status, and find those without a final report.** The filter
   on the Events page now has a status, with *Still to complete* first for
-  everything that is neither completed nor called off, and a *No final report*
+  tentative, planned, ongoing and rescheduled events, and a *No final report*
   switch. Both work together with categories and search, show as chips, and are
   cleared one by one or all at once.
 

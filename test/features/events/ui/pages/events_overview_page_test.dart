@@ -14,6 +14,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/design_system/components/buttons/design_system_floating_action_button.dart';
 import 'package:lotti/features/design_system/components/chips/active_filter_chip.dart';
 import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
+import 'package:lotti/features/design_system/components/task_filters/design_system_task_filter_sheet.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/state/events_controller.dart';
 import 'package:lotti/features/events/ui/pages/events_overview_page.dart';
@@ -112,7 +113,7 @@ void main() {
   });
 
   /// Pages over [all] honoring offset/limit + category filter, like the real DB.
-  void stubPaged(List<JournalEvent> all) {
+  void stubPaged(List<JournalEvent> all, {Future<void>? after}) {
     when(
       () => db.getJournalEntities(
         types: any(named: 'types'),
@@ -125,6 +126,7 @@ void main() {
         offset: any(named: 'offset'),
       ),
     ).thenAnswer((invocation) async {
+      await after;
       final limit = invocation.namedArguments[#limit] as int;
       final offset = invocation.namedArguments[#offset] as int;
       final categoryIds =
@@ -449,6 +451,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(chips(), isEmpty);
     expect(shown(), ['Told', 'Untold', 'Open', 'Called off']);
+  });
+
+  testWidgets('the sheet starts from the filter asked for, also while its list '
+      'still loads', (tester) async {
+    stubPaged([_event('told', DateTime(2020, 5), title: 'Told')]);
+    await pumpPage(tester);
+    await openFilter(tester);
+    await pick(tester, 'status', 'completed');
+    await apply(tester);
+
+    // Taking the chip back asks for a list that does not arrive.
+    final pending = Completer<void>();
+    stubPaged([], after: pending.future);
+    await tester.tap(find.byType(ActiveFilterChip));
+    await openFilter(tester);
+
+    expect(
+      tester
+          .widget<DesignSystemTaskFilterSheet>(
+            find.byType(DesignSystemTaskFilterSheet),
+          )
+          .state
+          .statusField!
+          .selectedIds,
+      isEmpty,
+    );
+    pending.complete();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('filters that match nothing say so, and are cleared at once', (

@@ -221,6 +221,13 @@ void main() {
           hidden: hidden,
           linkRemoved: linkRemoved,
         );
+        await document(
+          'older',
+          second: 1,
+          taskId: 'has-newer-draft',
+          closedNumber: 2,
+        );
+        await document('newer', second: 2, taskId: 'has-newer-draft');
         await closed('private', private: true);
         await closed('deleted', deleted: true);
         await closed('hidden', hidden: true);

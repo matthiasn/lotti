@@ -22,7 +22,7 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   notes as you type, and the filter narrows by status and by category, and to
   events with no final report, in any combination — the same header, filter
   sheet and removable chips as the Tasks tab. **Still to complete** stands for
-  every status that is neither completed nor called off.
+  tentative, planned, ongoing and rescheduled.
 - **Keeps the list tight.** A card on the overview shows its cover photo when
   the event has one. Without one the card is only as tall as its text, so a
   run of plans without photos does not fill the screen with empty colour.
@@ -43,8 +43,9 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   memos were recorded. It opens on what was recorded between the event's start
   and end, so a memo recorded at home afterwards does not put home on the map;
   **Show all linked entries**, in the section's `⋮` menu, adds the rest until
-  the page is left. When nothing was recorded in between, as with an event that
-  starts and ends at once, it shows them all from the start.
+  the page is left. When no usable place was recorded in between, as with an
+  event that starts and ends at once, it shows them all from the start, one
+  recorded at home included; switching that off hides them until the page is left.
 - **Is completed whenever the user says so.** No report is needed for it. When
   there is no final one, a short message offers to write it, and goes away by
   itself or when closed.

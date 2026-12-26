@@ -170,7 +170,7 @@ class EventsOverviewPage extends ConsumerWidget {
       onFilterPressed: () => unawaited(
         showEventsFilterModal(
           context: context,
-          filter: filter,
+          filter: controller.requestedFilter,
           categories: categories,
           onApplied: (applied) =>
               change((it) => applied.copyWith(query: it.query)),

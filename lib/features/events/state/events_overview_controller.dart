@@ -194,6 +194,9 @@ class EventsOverviewController extends AsyncNotifier<EventsOverviewState> {
   Future<void> setQuery(String query) =>
       changeFilter((filter) => filter.copyWith(query: query));
 
+  /// The filter asked for last, for a sheet that opens while its list loads.
+  EventsFilter get requestedFilter => _requested;
+
   /// Drops the query and every filter, restoring the full archive.
   Future<void> clearFilters() => changeFilter((_) => const EventsFilter());
 

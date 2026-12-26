@@ -848,6 +848,7 @@ void main() {
         WidgetTester tester, {
         TaskDocumentEntry? report,
         TaskDocumentEntry? hiddenReport,
+        Override? reportOverride,
         bool stored = true,
       }) async {
         final before = _event(EventStatus.planned);
@@ -869,7 +870,8 @@ void main() {
           linked: const [],
           controllerBuilder: () => FakeEntryController(before),
           extraOverrides: [
-            eventReportProvider(_eventId).overrideWithValue(report),
+            reportOverride ??
+                eventReportProvider(_eventId).overrideWithValue(report),
             taskDocumentRepositoryProvider.overrideWithValue(documents),
             journalRepositoryProvider.overrideWithValue(journal),
           ],
@@ -920,6 +922,34 @@ void main() {
         expect(routes, isEmpty);
       });
 
+      testWidgets(
+        'leads on to a draft that was still loading, or arrived while '
+        'the suggestion was on screen',
+        (tester) async {
+          final draft = eventReportDocument(eventReportVersion());
+          for (final stored in [draft, null]) {
+            routes.clear();
+            TaskDocumentEntry? shown;
+            await pickCompleted(
+              tester,
+              hiddenReport: stored,
+              reportOverride: eventReportProvider(
+                _eventId,
+              ).overrideWith((ref) => shown),
+            );
+
+            shown = draft;
+            ProviderScope.containerOf(
+              tester.element(find.byType(EventDetailPage)),
+            ).invalidate(eventReportProvider(_eventId));
+            await tester.tap(find.text('Write report'));
+            await tester.pump();
+            expect(routes, [eventReportRoute(_eventId, draft.id)]);
+            await tester.pumpWidget(const SizedBox.shrink());
+          }
+        },
+      );
+
       testWidgets('leads on to the draft there is', (tester) async {
         final report = eventReportDocument(eventReportVersion());
         await pickCompleted(tester, report: report);
@@ -933,9 +963,13 @@ void main() {
 
       testWidgets('suggests nothing when its report is closed, or is there '
           'but hidden', (tester) async {
+        final draft = eventReportDocument(eventReportVersion());
+        final hiddenDraft = draft.copyWith(
+          meta: draft.meta.copyWith(private: true),
+        );
         for (final (report, hiddenReport) in [
           (eventReportDocument(eventReportVersion(), closedNumber: 1), null),
-          (null, eventReportDocument(eventReportVersion())),
+          (null, hiddenDraft),
         ]) {
           await pickCompleted(
             tester,

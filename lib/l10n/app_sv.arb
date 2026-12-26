@@ -3347,7 +3347,7 @@
   "eventsStatusPlanned": "Planerat",
   "eventsStatusPostponed": "Uppskjuten",
   "eventsStatusRescheduled": "Ombokad",
-  "eventsStatusTentative": "Försök",
+  "eventsStatusTentative": "Preliminärt",
   "eventsSummaryTitle": "Sammanfattning",
   "eventsTasksSection": "Uppgifter",
   "eventsTimelineEmpty": "Lägg till foton, anteckningar eller ett röstmeddelande",
