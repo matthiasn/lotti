@@ -9222,6 +9222,12 @@ abstract class AppLocalizations {
   /// **'Afternoon'**
   String get dailyOsNextMapAfternoon;
 
+  /// No description provided for @dailyOsNextMapEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier entry'**
+  String get dailyOsNextMapEarlier;
+
   /// No description provided for @dailyOsNextMapEmpty.
   ///
   /// In en, this message translates to:
@@ -9234,6 +9240,18 @@ abstract class AppLocalizations {
   /// **'Evening'**
   String get dailyOsNextMapEvening;
 
+  /// No description provided for @dailyOsNextMapHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours of the day'**
+  String get dailyOsNextMapHours;
+
+  /// No description provided for @dailyOsNextMapLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later entry'**
+  String get dailyOsNextMapLater;
+
   /// No description provided for @dailyOsNextMapMorning.
   ///
   /// In en, this message translates to:
@@ -9245,6 +9263,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No position saved, so the map stays where it was'**
   String get dailyOsNextMapNoPosition;
+
+  /// No description provided for @dailyOsNextMapOpenEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Open entry'**
+  String get dailyOsNextMapOpenEntry;
+
+  /// No description provided for @dailyOsNextMapRemovePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove location'**
+  String get dailyOsNextMapRemovePlace;
+
+  /// No description provided for @dailyOsNextMapRemovePlaceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The location could not be removed — try again'**
+  String get dailyOsNextMapRemovePlaceFailed;
+
+  /// No description provided for @dailyOsNextMapRemovePlaceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The entry stays. Its location is deleted on all your devices and can\'t be brought back.'**
+  String get dailyOsNextMapRemovePlaceMessage;
+
+  /// No description provided for @dailyOsNextMapRemovePlaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this location?'**
+  String get dailyOsNextMapRemovePlaceTitle;
 
   /// No description provided for @dailyOsNextMapWholeDay.
   ///

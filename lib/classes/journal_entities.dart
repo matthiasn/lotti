@@ -430,6 +430,15 @@ sealed class JournalEntity with _$JournalEntity {
 }
 
 extension JournalEntityExtension on JournalEntity {
+  /// A photo has it in its data as well.
+  JournalEntity get withoutGeolocation => switch (this) {
+    final JournalImage photo => photo.copyWith(
+      geolocation: null,
+      data: photo.data.copyWith(geolocation: null),
+    ),
+    final other => other.copyWith(geolocation: null),
+  };
+
   String get id => meta.id;
   String? get categoryId => meta.categoryId;
   bool get isDeleted => meta.deletedAt != null;

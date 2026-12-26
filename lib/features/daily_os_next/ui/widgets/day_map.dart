@@ -1,22 +1,58 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/daily_os_next/logic/day_log.dart';
 import 'package:lotti/features/daily_os_next/state/day_map_shown_provider.dart';
+import 'package:lotti/features/daily_os_next/ui/time_format.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_log_labels.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
+import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu_anchor.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/map/world_outline.dart';
+import 'package:lotti/utils/platform.dart';
 import 'package:lotti/widgets/map/map_ground.dart';
 import 'package:lotti/widgets/map/map_tiles.dart';
+import 'package:lotti/widgets/misc/map_gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// What of a day's list is on the screen: the entries in view, and whether the map
-/// shows the whole day all the same.
-typedef DayMapFocus = ({Set<String> inView, bool isWhole});
+/// Where on a day its reader is. All by the ids of entries.
+class DayMapFocus {
+  const new({
+    this.inView = const {},
+    this.isWhole = false,
+    this.isHeld = false,
+    this.selected,
+    this.current,
+  });
+
+  /// The entries on the screen, and whether the map shows the whole day all the same.
+  final Set<String> inView;
+  final bool isWhole;
+
+  /// The map was moved by hand, and stays there.
+  final bool isHeld;
+
+  /// The one that was picked. It goes before those in view.
+  final String? selected;
+
+  /// The one the day flight is at: the one that was picked, or the first in view.
+  final String? current;
+
+  /// The same place in the list, with nothing picked and the map let go unless said.
+  DayMapFocus put({String? selected, bool isHeld = false}) => DayMapFocus(
+    inView: inView,
+    isWhole: isWhole,
+    isHeld: isHeld,
+    selected: selected,
+    current: selected ?? current,
+  );
+}
 
 /// Where a day's [entries] were made, on a map with the way between them.
 ///
@@ -27,12 +63,39 @@ class DayMap extends ConsumerStatefulWidget {
   const new({
     required this.entries,
     this.focus = const AlwaysStoppedAnimation(null),
+    this.onPick,
+    this.onMove,
+    this.isInPage = true,
+    this.staysWide = false,
     super.key,
-  });
+  }) : isMini = false;
+
+  /// The day flight: a small map that only follows the entry it is at.
+  const new mini({required this.entries, required this.focus, super.key})
+    : onPick = null,
+      onMove = null,
+      isInPage = true,
+      staysWide = false,
+      isMini = true;
 
   /// In the order they happened. Those without a place are not on the map.
   final List<DayLogEntry> entries;
   final ValueListenable<DayMapFocus?> focus;
+
+  /// Called with the entry whose dot was tapped. Without it the dots are no buttons.
+  final ValueChanged<DayLogEntry>? onPick;
+
+  /// Called whenever the map is moved by hand, which has to come back as
+  /// [DayMapFocus.isHeld]. Without it the map cannot be moved.
+  final VoidCallback? onMove;
+
+  /// Whether it is in a page that scrolls, see `MapGestureLayer.isInPage`.
+  final bool isInPage;
+
+  /// Beside a [DayMap.mini] it keeps its overview for an entry that was picked, and
+  /// moves only as far as it must to show it.
+  final bool staysWide;
+  final bool isMini;
 
   @override
   ConsumerState<DayMap> createState() => _DayMapState();
@@ -51,6 +114,11 @@ class _DayMapState extends ConsumerState<DayMap>
 
   /// At rest nothing else asks again for a tile that failed.
   late final Timer _again;
+
+  /// To choose among the entries of a spot.
+  final MenuController _choice = MenuController();
+  Set<String> _choices = const {};
+  bool _isOnDot = false;
 
   @override
   void initState() {
@@ -94,15 +162,35 @@ class _DayMapState extends ConsumerState<DayMap>
     if (size == _size) return;
     final isFirst = _size.isEmpty;
     _size = size;
-    _camera.aim(_stops, widget.focus.value, size);
+    _aim();
     // Another shape is no way to go.
     if (isFirst || !_ticker.isActive) _camera.jump();
     _load();
   }
 
+  void _aim() => _camera.aim(
+    _stops,
+    widget.isMini
+        ? DayMapFocus(selected: _lastPlaced(widget.focus.value?.current))
+        : widget.focus.value,
+    _size,
+    staysWide: widget.staysWide,
+  );
+
+  /// The entry [id], or the one with a place before it: that is where one still was as
+  /// far as anyone knows. Before the first place it is that.
+  String? _lastPlaced(String? id) {
+    final until = widget.entries.indexWhere((it) => it.id == id);
+    return (widget.entries
+                .take(until + 1)
+                .lastWhereOrNull((it) => it.place != null) ??
+            widget.entries.firstWhereOrNull((it) => it.place != null))
+        ?.id;
+  }
+
   void _go() {
     if (_size.isEmpty) return;
-    _camera.aim(_stops, widget.focus.value, _size);
+    _aim();
     if (MediaQuery.disableAnimationsOf(context)) {
       _ticker.stop();
       _camera.jump();
@@ -120,6 +208,58 @@ class _DayMapState extends ConsumerState<DayMap>
     _load();
   }
 
+  MapMove _hold(Offset spot) {
+    final held = _camera.view;
+    return (at, levels) {
+      _ticker.stop();
+      _camera.hold(held, spot, at, levels, _size);
+      _load();
+      widget.onMove?.call();
+    };
+  }
+
+  void _zoomBy(double levels) {
+    final centre = _size.center(Offset.zero);
+    _hold(centre)(centre, levels);
+  }
+
+  /// The entries of the dot at [spot], and of those that touch it.
+  List<DayLogEntry> _entriesAt(Offset spot) {
+    Offset place(DayMapStop stop) =>
+        MapGround.toScreen(stop.at, _size, _camera.view);
+    final nearest = _stops.isEmpty
+        ? null
+        : place(
+            minBy(_stops, (stop) => (place(stop) - spot).distanceSquared)!,
+          );
+    if (nearest == null || (nearest - spot).distance > TapTargets.minimum / 2) {
+      return const [];
+    }
+    final ids = {
+      for (final stop in _stops)
+        if ((place(stop) - nearest).distance <
+            context.designTokens.spacing.step4)
+          stop.id,
+    };
+    return [
+      for (final entry in widget.entries)
+        if (ids.contains(entry.id)) entry,
+    ];
+  }
+
+  void _tap(Offset spot) {
+    final found = _entriesAt(spot);
+    if (found.length == 1) widget.onPick!(found.single);
+    if (found.length < 2) return;
+    setState(() => _choices = {for (final entry in found) entry.id});
+    _choice.open(position: spot);
+  }
+
+  void _hover(Offset spot) {
+    final isOnDot = _entriesAt(spot).isNotEmpty;
+    if (isOnDot != _isOnDot) setState(() => _isOnDot = isOnDot);
+  }
+
   void _load() {
     if (_size.isEmpty || _stops.isEmpty) return;
     final tiles = ref.read(mapTilesProvider(Theme.brightnessOf(context)));
@@ -134,6 +274,44 @@ class _DayMapState extends ConsumerState<DayMap>
     }, by: this);
   }
 
+  bool get _hasZoomButtons => widget.onMove != null && isDesktop;
+
+  /// What stands on the map, where a name could not be read.
+  List<Rect> _covered() {
+    final spacing = context.designTokens.spacing;
+    final Size(:width, :height) = _size;
+    return [
+      if (!widget.isMini) ...[
+        // The button that hides the map.
+        Rect.fromLTRB(0, 0, spacing.step9, spacing.step8),
+        // The way back to the whole day.
+        Rect.fromLTRB(
+          width - spacing.step12 - spacing.step5,
+          0,
+          width,
+          spacing.step8,
+        ),
+      ],
+      if (_hasZoomButtons)
+        Rect.fromLTRB(
+          width - spacing.step3 - TapTargets.minimum,
+          height - spacing.step7 - 2 * TapTargets.minimum,
+          width,
+          height,
+        ),
+      // The entry that was picked, where there is no mini map beside it.
+      if (widget.onPick != null &&
+          !widget.staysWide &&
+          widget.focus.value?.selected != null)
+        Rect.fromLTRB(
+          0,
+          height - spacing.step6 - TapTargets.minimum,
+          width,
+          height,
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.brightnessOf(context);
@@ -144,6 +322,7 @@ class _DayMapState extends ConsumerState<DayMap>
         child: LayoutBuilder(
           builder: (context, constraints) {
             _resize(constraints.biggest);
+            final spacing = context.designTokens.spacing;
             return Stack(
               fit: StackFit.expand,
               children: [
@@ -151,6 +330,7 @@ class _DayMapState extends ConsumerState<DayMap>
                   painter: DayMapPainter(
                     stops: _stops,
                     camera: _camera,
+                    covered: _covered(),
                     ground: MapGround(
                       tiles: ref.watch(mapTilesProvider(brightness)),
                       outline: ref.watch(worldOutlineProvider).value,
@@ -159,27 +339,64 @@ class _DayMapState extends ConsumerState<DayMap>
                     ),
                   ),
                 ),
+                if (widget.onMove != null)
+                  DesignSystemContextMenuAnchor(
+                    controller: _choice,
+                    fitContent: true,
+                    outlined: true,
+                    consumeOutsideTap: true,
+                    items: [
+                      for (final entry in widget.entries.where(
+                        (it) => _choices.contains(it.id),
+                      ))
+                        DesignSystemContextMenuItem(
+                          label:
+                              '${formatClock(context, entry.at)} · '
+                              '${dayLogTitle(context, entry)}',
+                          icon: dayLogIcon(entry.kind),
+                          isSelected: entry.id == widget.focus.value?.selected,
+                          onTap: () => widget.onPick!(entry),
+                        ),
+                    ],
+                    builder: (context, {required toggle, required isOpen}) =>
+                        MapGestureLayer(
+                          hold: _hold,
+                          isInPage: widget.isInPage,
+                          onTap: widget.onPick == null ? null : _tap,
+                          onHover: widget.onPick == null ? null : _hover,
+                          cursor: _isOnDot
+                              ? SystemMouseCursors.click
+                              : SystemMouseCursors.grab,
+                        ),
+                  ),
                 Align(
                   alignment: Alignment.bottomRight,
-                  child: MapCredit(colors: colors),
+                  child: MapCredit(colors: colors, isShort: widget.isMini),
                 ),
-                Align(
-                  alignment: AlignmentDirectional.topStart,
-                  child: Tooltip(
-                    message: context.messages.journalHideMapHint,
-                    excludeFromSemantics: true,
-                    child: DesignSystemButton(
-                      label: '',
-                      semanticsLabel: context.messages.journalHideMapHint,
-                      leadingIcon: LottiIcons.hidden,
-                      onPressed: () =>
-                          ref.read(dayMapShownProvider.notifier).toggle(),
-                      variant: DesignSystemButtonVariant.secondary,
-                      size: DesignSystemButtonSize.dense,
-                      tapTargetSize: MaterialTapTargetSize.padded,
+                if (_hasZoomButtons)
+                  Positioned(
+                    right: spacing.step3,
+                    bottom: spacing.step7,
+                    child: MapZoomButtons(onZoom: _zoomBy),
+                  ),
+                if (!widget.isMini)
+                  Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: Tooltip(
+                      message: context.messages.journalHideMapHint,
+                      excludeFromSemantics: true,
+                      child: DesignSystemButton(
+                        label: '',
+                        semanticsLabel: context.messages.journalHideMapHint,
+                        leadingIcon: LottiIcons.hidden,
+                        onPressed: () =>
+                            ref.read(dayMapShownProvider.notifier).toggle(),
+                        variant: DesignSystemButtonVariant.secondary,
+                        size: DesignSystemButtonSize.dense,
+                        tapTargetSize: MaterialTapTargetSize.padded,
+                      ),
                     ),
                   ),
-                ),
               ],
             );
           },
@@ -248,6 +465,10 @@ MapView mapViewOf(Iterable<Offset> places, Size size) {
 /// Never quite the whole world, which would show some of it twice.
 const double _widest = 0.9;
 
+/// As close as it can be moved by hand, in kilometres: the tiles end at level 14, and
+/// closer up they are only a blur.
+const double _closest = 0.2;
+
 /// What a [DayMap] shows, on its way to where it should be: as if on a spring, so it
 /// sets off and arrives softly and can be sent elsewhere at any time.
 class DayMapCamera extends ChangeNotifier {
@@ -272,6 +493,10 @@ class DayMapCamera extends ChangeNotifier {
   double _zoomSpeed = 0;
   Set<Offset> _lit = const {};
   final Map<Offset, double> _lights = {};
+  Offset? _from;
+
+  /// How far the map had to go when the light set off from there.
+  double _way = 0;
 
   MapView get target => _target;
   MapView get view => (centre: _centre, span: math.exp(_zoom));
@@ -279,23 +504,89 @@ class DayMapCamera extends ChangeNotifier {
   /// How fast it goes to the eye: 1 is one doubling, or one width of it, in a second.
   double get pace => _zoomSpeed.abs() / math.ln2 + _speed.distance / view.span;
 
+  /// Where it is on the line from the one place that was lit to the next, while it
+  /// goes there with the map.
+  Offset? get traveller {
+    final from = _from;
+    if (from == null) return null;
+    final to = _target.centre;
+    final done = (1 - (_centre - to).distance / _way).clamp(
+      0,
+      1,
+    );
+    final top = topOfWay(from, to);
+    return Offset.lerp(
+      Offset.lerp(from, top, done.toDouble()),
+      Offset.lerp(top, to, done.toDouble()),
+      done.toDouble(),
+    );
+  }
+
   /// How much the place [at] is lit, 0 to 1.
   double lightOf(Offset at) => _lights[at] ?? 0;
 
-  void aim(List<DayMapStop> stops, DayMapFocus? focus, Size size) {
+  void aim(
+    List<DayMapStop> stops,
+    DayMapFocus? focus,
+    Size size, {
+    bool staysWide = false,
+  }) {
     if (stops.isEmpty) return;
-    final isWhole = focus == null || focus.isWhole;
+    final selected = focus?.selected;
+    final isWhole = focus == null || focus.isWhole && selected == null;
     final seen = {
       for (final stop in stops)
-        if (focus?.inView.contains(stop.id) ?? false) stop.at,
+        if (selected == null
+            ? focus?.inView.contains(stop.id) ?? false
+            : selected == stop.id)
+          stop.at,
     };
     // Without a place in view it stays as it is.
     if (seen.isEmpty && !isWhole) return;
+    final before = _lit;
+    final at = traveller ?? before.singleOrNull;
     _lit = seen;
-    _target = mapViewOf(
-      isWhole ? [for (final stop in stops) stop.at] : seen,
-      size,
+    if (focus?.isHeld ?? false) return;
+    _target = selected != null && staysWide
+        ? _withPlace(seen.single, size)
+        : mapViewOf(isWhole ? [for (final stop in stops) stop.at] : seen, size);
+    if (setEquals(before, seen) && _from != null) return;
+    final to = seen.singleOrNull;
+    _way = (_centre - _target.centre).distance;
+    _from = to != null && to == _target.centre && at != to && _way > 0
+        ? at
+        : null;
+  }
+
+  /// What it shows, moved to [place] where that is not well inside of it.
+  MapView _withPlace(Offset place, Size size) {
+    final shown = Rect.fromCenter(
+      center: _target.centre,
+      width: _target.span * size.width / size.shortestSide * 0.8,
+      height: _target.span * size.height / size.shortestSide * 0.8,
     );
+    return shown.contains(place)
+        ? _target
+        : (centre: place, span: _target.span);
+  }
+
+  /// Moves the place that was at [spot] of the [held] view to [at], so many [levels]
+  /// closer up, at once.
+  void hold(MapView held, Offset spot, Offset at, double levels, Size size) {
+    final span = (held.span / math.pow(2, levels)).clamp(
+      _closest / kilometresAround(held.centre),
+      _widest,
+    );
+    final middle = size.center(Offset.zero);
+    final centre =
+        held.centre +
+        (spot - middle) * (held.span / size.shortestSide) -
+        (at - middle) * (span / size.shortestSide);
+    _target = (
+      centre: Offset(centre.dx, centre.dy.clamp(0, 1)),
+      span: span,
+    );
+    jump();
   }
 
   void jump() {
@@ -303,6 +594,7 @@ class DayMapCamera extends ChangeNotifier {
     _zoom = math.log(_target.span);
     _speed = Offset.zero;
     _zoomSpeed = 0;
+    _from = null;
     _lights
       ..clear()
       ..addAll({for (final at in _lit) at: 1});
@@ -370,6 +662,7 @@ class DayMapCamera extends ChangeNotifier {
       _zoom = math.log(_target.span);
       _speed = Offset.zero;
       _zoomSpeed = 0;
+      _from = null;
     }
     notifyListeners();
     return isOnTheWay;
@@ -377,37 +670,39 @@ class DayMapCamera extends ChangeNotifier {
 }
 
 class DayMapPainter extends CustomPainter {
-  new({required this.stops, required this.camera, required this.ground})
-    : super(repaint: Listenable.merge([camera, ground.tiles]));
+  new({
+    required this.stops,
+    required this.camera,
+    required this.ground,
+    this.covered = const [],
+  }) : super(repaint: Listenable.merge([camera, ground.tiles]));
 
   final List<DayMapStop> stops;
   final DayMapCamera camera;
   final MapGround ground;
 
+  /// Kept free of names.
+  final List<Rect> covered;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final spacing = ground.colors.tokens.spacing;
     final view = camera.view;
     ground.paint(canvas, size, view);
     Offset toScreen(Offset at) => MapGround.toScreen(at, size, view);
 
     final taken = [
-      // The button that hides the map.
-      Rect.fromLTRB(0, 0, spacing.step9, spacing.step8),
-      // The way back to the whole day.
-      Rect.fromLTRB(
-        size.width - spacing.step12 - spacing.step5,
-        0,
-        size.width,
-        spacing.step8,
-      ),
+      ...covered,
       ...ground.paintTrail(canvas, [
         for (final stop in stops) toScreen(stop.at),
       ]),
     ];
-    for (final spot in {for (final stop in stops) stop.at}) {
-      final light = camera.lightOf(spot);
-      if (light > 0) ground.paintHere(canvas, toScreen(spot), light);
+    if (camera.traveller case final at?) {
+      ground.paintHere(canvas, toScreen(at), 1);
+    } else {
+      for (final spot in {for (final stop in stops) stop.at}) {
+        final light = camera.lightOf(spot);
+        if (light > 0) ground.paintHere(canvas, toScreen(spot), light);
+      }
     }
     ground.paintNames(
       canvas,
@@ -422,6 +717,7 @@ class DayMapPainter extends CustomPainter {
   @override
   bool shouldRepaint(DayMapPainter oldDelegate) =>
       oldDelegate.stops != stops ||
+      !listEquals(oldDelegate.covered, covered) ||
       oldDelegate.ground.tiles != ground.tiles ||
       oldDelegate.ground.outline != ground.outline ||
       oldDelegate.ground.colors != ground.colors ||

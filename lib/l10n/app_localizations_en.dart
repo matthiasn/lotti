@@ -5569,10 +5569,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextMapAfternoon => 'Afternoon';
 
   @override
+  String get dailyOsNextMapEarlier => 'Earlier entry';
+
+  @override
   String get dailyOsNextMapEmpty => 'Nothing was recorded on this day.';
 
   @override
   String get dailyOsNextMapEvening => 'Evening';
+
+  @override
+  String get dailyOsNextMapHours => 'Hours of the day';
+
+  @override
+  String get dailyOsNextMapLater => 'Later entry';
 
   @override
   String get dailyOsNextMapMorning => 'Morning';
@@ -5580,6 +5589,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dailyOsNextMapNoPosition =>
       'No position saved, so the map stays where it was';
+
+  @override
+  String get dailyOsNextMapOpenEntry => 'Open entry';
+
+  @override
+  String get dailyOsNextMapRemovePlace => 'Remove location';
+
+  @override
+  String get dailyOsNextMapRemovePlaceFailed =>
+      'The location could not be removed — try again';
+
+  @override
+  String get dailyOsNextMapRemovePlaceMessage =>
+      'The entry stays. Its location is deleted on all your devices and can\'t be brought back.';
+
+  @override
+  String get dailyOsNextMapRemovePlaceTitle => 'Remove this location?';
 
   @override
   String get dailyOsNextMapWholeDay => 'Whole day';

@@ -33,7 +33,10 @@ sources:
 # What asks for a location, and when
 
 A location is read **once per entry, when it is created**, and never
-overwritten. Entry creation calls `PersistenceLogic.addGeolocation`, which hands
+overwritten. A wrong one can be taken off on the
+[map of its day](../features/daily_os_next/ui-surfaces.md#the-map-tab)
+(`JournalRepository.removeGeolocation`), and nothing reads another. The upsert leaves out
+what is null, so `upsertJournalDbEntity` clears the coordinate columns itself. Entry creation calls `PersistenceLogic.addGeolocation`, which hands
 off to [`GeolocationService`](../../lib/logic/services/geolocation_service.dart)
 fire-and-forget: the entry is saved first, and the geolocation arrives later
 as an ordinary update. The service guards against two concurrent reads for the

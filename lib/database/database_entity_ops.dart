@@ -35,9 +35,12 @@ mixin _JournalDbEntityOps
       // linked_entries has no foreign key — and the link's own project_id
       // update then finds no row, so derive the column from linked_entries
       // on every upsert.
+      // The upsert leaves out what is null, so a removed geolocation would
+      // stay in its columns.
       await customStatement(
-        'UPDATE journal SET project_id = ($_projectIdSubquery) WHERE id = ?',
-        [entry.id],
+        'UPDATE journal SET project_id = ($_projectIdSubquery), '
+        'latitude = ?, longitude = ?, geohash_string = ? WHERE id = ?',
+        [entry.latitude, entry.longitude, entry.geohashString, entry.id],
       );
       return 1;
     });
