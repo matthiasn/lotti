@@ -27,6 +27,10 @@ double kilometresAround(Offset centre) {
   return 40075 * 2 / (math.exp(north) + math.exp(-north));
 }
 
+/// What is in the same cell is at one place on a map.
+(int, int) mapCell(double latitude, double longitude) =>
+    ((latitude * 1000).round(), (longitude * 1000).round());
+
 /// Where each of the [places] is, in the units of [worldPoint].
 ///
 /// What was recorded within some 100 m is one place: a phone is no more exact than
@@ -39,7 +43,7 @@ List<Offset> placesOnMap(
   final found = <Offset>[];
   for (final (:latitude, :longitude) in places) {
     final spot = spotByCell.putIfAbsent(
-      ((latitude * 1000).round(), (longitude * 1000).round()),
+      mapCell(latitude, longitude),
       () => worldPoint(latitude, longitude),
     );
     final turns = found.isEmpty

@@ -9,6 +9,7 @@ import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/category_color.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_log_labels.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_map_camera.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_timeline_fold_surface.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -339,7 +340,8 @@ class _DayHourStripState extends State<DayHourStrip> {
                                 from: dots[i],
                                 to: switch (entries.elementAtOrNull(i + 1)) {
                                   null => place(_endOf(entry)),
-                                  final next when next.place == entry.place =>
+                                  final next
+                                      when isSameDayMapPlace(next, entry) =>
                                     math.max(
                                       dots[i + 1],
                                       place(_endOf(entry)),
@@ -802,7 +804,7 @@ Future<void> removeDayLogPlace(BuildContext context, DayLogEntry entry) async {
   // Their dot stays where it is.
   final others =
       (container.read(dayLogProvider(entry.at.dayAtMidnight)).value ?? const [])
-          .where((it) => it.id != entry.id && it.place == entry.place)
+          .where((it) => it.id != entry.id && isSameDayMapPlace(it, entry))
           .length;
   final isSure = await showConfirmationModal(
     context: context,

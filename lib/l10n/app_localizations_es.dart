@@ -5731,7 +5731,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String dailyOsNextMapNoPositionBetween(String before, String after) {
-    return 'Sin ubicación guardada · entre las $before y las $after';
+    return 'Sin ubicación guardada · $before–$after';
   }
 
   @override

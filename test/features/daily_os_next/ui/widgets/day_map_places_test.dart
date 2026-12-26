@@ -316,6 +316,23 @@ void main() {
       }
     }
 
+    testWidgets('the places before and after that are off the same edge do not '
+        'lie on each other', (tester) async {
+      final here = _place(0, 0);
+      final before = _place(-800, 0);
+      final after = _place(-900, 0);
+      lookAt(here);
+      await layout(
+        tester,
+        {here: false, before: false, after: false},
+        at: here,
+        trail: [before, here, after],
+      );
+      final places = standing.value.places;
+      expect(places.keys, containsAll([before, after]));
+      expect(places[before]!.room.overlaps(places[after]!.room), isFalse);
+    });
+
     testWidgets('all of them stand beside their dots, off each other, the '
         'edges and what is kept free', (tester) async {
       final places = {

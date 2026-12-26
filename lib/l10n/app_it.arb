@@ -2572,7 +2572,7 @@
   "dailyOsNextMapLater": "Voce successiva",
   "dailyOsNextMapMorning": "Mattina",
   "dailyOsNextMapNoPosition": "Nessuna posizione salvata",
-  "dailyOsNextMapNoPositionBetween": "Nessuna posizione salvata · tra le {before} e le {after}",
+  "dailyOsNextMapNoPositionBetween": "Nessuna posizione salvata · {before}–{after}",
   "dailyOsNextMapOpenEntry": "Apri voce",
   "dailyOsNextMapRemovePlace": "Rimuovi posizione",
   "dailyOsNextMapRemovePlaceFailed": "Impossibile rimuovere la posizione — riprova",

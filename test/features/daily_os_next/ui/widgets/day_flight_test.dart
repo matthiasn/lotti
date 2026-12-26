@@ -339,6 +339,25 @@ void main() {
       expect(stays[1].to, lessThan(marks.last.at));
     });
 
+    testWidgets('a stay goes on to the next entry at the same dot, though it '
+        'was measured a little off', (tester) async {
+      Future<double> stayedUntil((num, num) next) async {
+        await tester.pumpWidget(const SizedBox());
+        await pump(
+          tester,
+          controls(null, [
+            DayLogEntry(logPhoto('one', logAt(9), place: alexanderplatz)),
+            DayLogEntry(logPhoto('two', logAt(12), place: next)),
+          ]),
+        );
+        final DayHourStripPainter(:stays, :marks) = painter(tester);
+        return marks.last.at - stays.first.to;
+      }
+
+      expect(await stayedUntil((52.52195, 13.41322)), 0);
+      expect(await stayedUntil(brandenburgGate), greaterThan(0));
+    });
+
     testWidgets('has fewer hours where the text is large', (tester) async {
       Future<int> labels(double scale) async {
         await tester.pumpWidget(
@@ -589,7 +608,10 @@ void main() {
           log: [
             ...day,
             for (var i = 0; i < count; i++)
-              DayLogEntry(logAudio('b$i', logAt(17), place: alexanderplatz)),
+              // Never measured quite the same, yet one dot on the map.
+              DayLogEntry(
+                logAudio('b$i', logAt(17), place: (52.52195, 13.41322)),
+              ),
           ],
         );
         await removePlace(tester);

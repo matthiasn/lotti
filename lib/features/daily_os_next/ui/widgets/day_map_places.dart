@@ -448,7 +448,7 @@ class DayMapLayout extends MultiChildLayoutDelegate {
       ];
       final free = rooms.firstWhereOrNull(
         (it) =>
-            !kept.any(it.inflate(near).overlaps) &&
+            ![...kept, ...found.values].any(it.inflate(near).overlaps) &&
             !dots.any(it.inflate(near).contains),
       );
       if (free != null) found[place] = free;

@@ -2571,7 +2571,7 @@
   "dailyOsNextMapLater": "Entrada seguinte",
   "dailyOsNextMapMorning": "Manhã",
   "dailyOsNextMapNoPosition": "Nenhuma localização guardada",
-  "dailyOsNextMapNoPositionBetween": "Nenhuma localização guardada · entre as {before} e as {after}",
+  "dailyOsNextMapNoPositionBetween": "Nenhuma localização guardada · {before}–{after}",
   "dailyOsNextMapOpenEntry": "Abrir entrada",
   "dailyOsNextMapRemovePlace": "Remover localização",
   "dailyOsNextMapRemovePlaceFailed": "Não foi possível remover a localização — tenta novamente",

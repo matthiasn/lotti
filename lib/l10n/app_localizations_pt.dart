@@ -5752,7 +5752,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String dailyOsNextMapNoPositionBetween(String before, String after) {
-    return 'Nenhuma localização guardada · entre as $before e as $after';
+    return 'Nenhuma localização guardada · $before–$after';
   }
 
   @override

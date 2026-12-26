@@ -46,6 +46,14 @@ class DayMapFocus {
 /// An entry with a place, `at` in the units of [worldPoint].
 typedef DayMapStop = ({String id, Offset at});
 
+/// Whether both have a place, and the same dot on the map.
+bool isSameDayMapPlace(DayLogEntry one, DayLogEntry other) =>
+    switch ((one.place, other.place)) {
+      (final a?, final b?) =>
+        mapCell(a.latitude, a.longitude) == mapCell(b.latitude, b.longitude),
+      _ => false,
+    };
+
 List<DayMapStop> dayMapStops(List<DayLogEntry> entries) {
   final placed = [
     for (final entry in entries)

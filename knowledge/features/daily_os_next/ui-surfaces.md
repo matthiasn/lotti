@@ -844,7 +844,7 @@ told; this is about what the day was.
 - **There is one map** (`DayMap`), and all is on it. While the list is at its top it shows
   the whole day, over the [trail](../../architecture/shared-widgets.md#the-trail) through
   all places, with an arrowhead on what can be seen of each leg. *Whole day* and Escape
-  scroll back up, and let go of a pick and of a map that was moved.
+  bring that back and let go of a pick and of a map that was moved. The list stays where it is.
 - **At each place stands what was recorded there** (`DayMapPlace`): a photo, a smaller one
   (`DayMapForm.thumb`) or only a time (`stay`), and how long the stay was, from the first
   entry to the end of the last, tracked time included. In the overview beside the list a
