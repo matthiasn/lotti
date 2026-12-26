@@ -42,8 +42,12 @@ import 'package:lotti/widgets/day_indicators/day_mark_cell.dart';
 import 'package:lotti/widgets/day_indicators/day_mark_strip.dart';
 import 'package:lotti/widgets/day_indicators/day_mark_styles.dart';
 import 'package:lotti/widgets/day_indicators/day_track.dart';
+import 'package:lotti/widgets/misc/entry_value_labels.dart';
 import 'package:lotti/widgets/misc/linked_scroll_group.dart';
 import 'package:material_ui/material_ui.dart';
+
+export 'package:lotti/widgets/misc/entry_value_labels.dart'
+    show goalWindowLabel;
 
 part 'goal_progress_card_days_part.dart';
 part 'goal_progress_card_dimensions_part.dart';

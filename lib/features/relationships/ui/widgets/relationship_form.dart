@@ -33,8 +33,12 @@ import 'package:lotti/logic/repositories/entry_category_move.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/file_utils.dart';
+import 'package:lotti/widgets/misc/entry_value_labels.dart';
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:material_ui/material_ui.dart';
+
+export 'package:lotti/widgets/misc/entry_value_labels.dart'
+    show contactChannelTypeLabel, relationshipCadenceLabel;
 
 part 'relationship_form_parts.dart';
 

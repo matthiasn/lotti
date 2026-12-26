@@ -8,6 +8,7 @@ import 'package:lotti/features/sync/state/synced_audio_inference_providers.dart'
 import 'package:lotti/features/sync/ui/view_models/conflict_group.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_device.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_field_value.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/entry_details.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/consts.dart';
@@ -204,7 +205,11 @@ class _Content extends ConsumerWidget {
       );
     }
     final summary = group.summary;
-    if (summary.isIdentical) return messages.conflictListVersionsAgree;
+    if (summary.isIdentical) {
+      return summary.joinsLists
+          ? messages.conflictListsJoined
+          : messages.conflictListVersionsAgree;
+    }
     final rest = summary.rest;
     if (rest.isEmpty) return null;
 
@@ -234,16 +239,23 @@ class _Content extends ConsumerWidget {
       for (final (field, raw) in version.values)
         (
           field,
+          raw,
           conflictFieldValue(context, ref, field, raw),
           raw != null && raw.isNotEmpty,
         ),
     ];
     return [
-      for (final (i, (field, value, isSet)) in parts.indexed)
+      for (final (i, (field, raw, value, isSet)) in parts.indexed)
         switch (field) {
           EntryField.priority when i > 0 => lowerFirst(value),
           EntryField.status || EntryField.priority => value,
           EntryField.category when isSet => value,
+          _ when entryDetailFields.contains(field) => conflictPartValue(
+            context,
+            ref,
+            field,
+            isSet ? raw : null,
+          ),
           // A bare "Yes" or a bare date would not say what it is.
           _ => '${conflictFieldLabel(field, messages)}: $value',
         },

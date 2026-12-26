@@ -520,7 +520,9 @@ bound fixed at the deepest zoom would make every row at the default zoom hold
 sixteen times the pixels it shows. The key changes only when a crop is
 re-saved. The crop surface is the one exception (`AvatarCropPicture.decodeZoom`):
 its zoom moves live under a pinch, so it bounds at `maxAvatarCropScale` from
-the start and never re-decodes mid-gesture.
+the start and never re-decodes mid-gesture. The picture itself lives in
+[`avatar_crop_picture.dart`](../../lib/features/journal/ui/widgets/avatar_crop_picture.dart),
+since the page of a sync conflict draws it too.
 
 **Choosing the avatar.** Tapping the hero avatar (only while the band is
 open — a folded hero's faded avatar takes no taps) opens the avatar sheet:

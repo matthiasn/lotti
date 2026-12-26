@@ -2,10 +2,13 @@ import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/events/ui/widgets/event_novelty_question.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/widgets/misc/entry_value_labels.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
+
+export 'package:lotti/widgets/misc/entry_value_labels.dart'
+    show eventIntensityLabel;
 
 /// How the user rated the event in the step that closes its report. Null where
 /// they left it open.
@@ -132,11 +135,3 @@ class _EventReportClosingState extends State<EventReportClosing> {
     );
   }
 }
-
-/// [intensity] in the user's language.
-String eventIntensityLabel(BuildContext context, EventIntensity intensity) =>
-    switch (intensity) {
-      EventIntensity.light => context.messages.eventsIntensityLight,
-      EventIntensity.clear => context.messages.eventsIntensityClear,
-      EventIntensity.deep => context.messages.eventsIntensityDeep,
-    };

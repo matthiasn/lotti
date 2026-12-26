@@ -8,12 +8,13 @@ import 'package:lotti/classes/membership_list.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/journal/ui/widgets/editor/editor_tools.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/entry_details.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 
 /// The fields a resolution can take from any version. The others that
 /// differ (an audio's duration, the [EntryField.other] catch-all) follow the
 /// version it starts from.
-const Set<EntryField> mergeableFields = {
+final Set<EntryField> mergeableFields = {
   EntryField.title,
   EntryField.body,
   EntryField.category,
@@ -27,7 +28,19 @@ const Set<EntryField> mergeableFields = {
   EntryField.estimate,
   EntryField.dueDate,
   EntryField.labels,
+  ...entryDetailFields,
 };
+
+/// Whether [field] of [entity] can be taken from any version. What a goal is
+/// called and counts cannot: the journal holds a copy of it, which every start
+/// of the app writes anew from the one its coach keeps (`GoalMirrorService`).
+bool canPick(EntryField field, JournalEntity entity) =>
+    mergeableFields.contains(field) && !isKeptByCoach(field, entity);
+
+/// Whether [field] of [entity] is a copy of what the coach of a goal keeps.
+bool isKeptByCoach(EntryField field, JournalEntity entity) =>
+    entity is GoalEntry &&
+    (field == EntryField.title || field == EntryField.goal);
 
 /// Assembles the resolved [JournalEntity] for a conflict. Pure: callers feed it
 /// every version the user was shown and their choices, each a position in that
@@ -136,6 +149,12 @@ JournalEntity buildMergedEntity({
     result = result.copyWith(data: data);
   }
 
+  result = withEntryDetails(result, {
+    for (final MapEntry(key: field, value: choice) in choices.entries)
+      if (choice != base && entryDetailFields.contains(field))
+        field: versions[choice],
+  });
+
   return _resolved(result, versions);
 }
 
@@ -225,6 +244,8 @@ JournalEntity _resolved(JournalEntity entity, List<JournalEntity> versions) {
             .withHistoryOf(v.data)
             .withTrackingOf(v.data)
             .copyWith(
+              // Not those the kept version has after all.
+              aiSuppressedLabelIds: _suppressedLabels(e, v),
               checklistIds: switch ((
                 e.data.checklistIds,
                 v.data.checklistIds,
@@ -245,7 +266,7 @@ JournalEntity _resolved(JournalEntity entity, List<JournalEntity> versions) {
           ),
         ),
       ),
-      _ => joined,
+      _ => withGrownListsOf(joined, version),
     },
   );
   if (versions.every((version) => version.meta.vectorClock == null)) {
@@ -257,6 +278,16 @@ JournalEntity _resolved(JournalEntity entity, List<JournalEntity> versions) {
     ),
   );
 }
+
+/// The labels the agent is not to set again, from [kept] and [other], without
+/// those [kept] has.
+Set<String>? _suppressedLabels(Task kept, Task other) =>
+    switch (withGrownListsOf(kept, other)) {
+      Task(:final data) => data.aiSuppressedLabelIds?.difference({
+        ...?kept.meta.labelIds,
+      }),
+      _ => null,
+    };
 
 /// Copies the structured title from [source] onto [base]. Both are the same
 /// runtime type for any real conflict (a type change is resolved as a binary,
@@ -277,7 +308,10 @@ JournalEntity _withTitleFrom(JournalEntity base, JournalEntity source) {
       data: b.data.copyWith(title: s.data.title),
     ),
     (final ChecklistItem b, final ChecklistItem s) => b.copyWith(
-      data: b.data.copyWith(title: s.data.title),
+      data: b.data.copyWith(
+        title: s.data.title,
+        titleSetAt: s.data.titleSetAt,
+      ),
     ),
     (final RelationshipEntry b, final RelationshipEntry s) => b.copyWith(
       data: b.data.copyWith(title: s.data.title),

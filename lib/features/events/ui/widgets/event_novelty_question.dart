@@ -2,7 +2,11 @@ import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/widgets/misc/entry_value_labels.dart';
 import 'package:material_ui/material_ui.dart';
+
+export 'package:lotti/widgets/misc/entry_value_labels.dart'
+    show eventNoveltyLabel;
 
 /// Asks how new an event was, answered with one tap. Shown until it is
 /// answered; the answer then stands beside the stars.
@@ -41,11 +45,3 @@ class EventNoveltyQuestion extends StatelessWidget {
     );
   }
 }
-
-/// [novelty] in the user's language.
-String eventNoveltyLabel(BuildContext context, EventNovelty novelty) =>
-    switch (novelty) {
-      EventNovelty.routine => context.messages.eventsNoveltyRoutine,
-      EventNovelty.different => context.messages.eventsNoveltyDifferent,
-      EventNovelty.firstTime => context.messages.eventsNoveltyFirstTime,
-    };

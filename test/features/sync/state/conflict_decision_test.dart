@@ -455,6 +455,70 @@ void main() {
       expect(next.moved!.single.remoteValue, 'c3');
     });
 
+    test('a pick stays with its value when the device it came from says '
+        'something else now', () {
+      ConflictVersions versions(JournalEntity theirs, {String third = 'c2'}) =>
+          ConflictVersions(
+            stored: version('mine', host: 'a', at: later, category: 'c1'),
+            open: [
+              theirs,
+              version('mine', host: 'c', category: third),
+            ],
+          );
+      final picked = ConflictDecision.of(
+        versions(version('mine', host: 'b', category: 'c2')),
+      ).startFrom(0).pick(EntryField.category, 1).see([EntryField.category]);
+      final successor = entryOf(
+        text: 'mine',
+        categoryId: 'c1',
+        updatedAt: later,
+        vectorClock: const VectorClock({'b': 2}),
+      );
+
+      // Another version still says it.
+      final still = picked.rebasedOn(versions(successor));
+      expect(still.merged.meta.categoryId, 'c2');
+      expect(still.unseen, isEmpty);
+
+      // None does: what stands there instead was offered, but not chosen, and
+      // has to be looked at.
+      final gone =
+          ConflictDecision.of(
+                versions(
+                  version('mine', host: 'b', category: 'c2'),
+                  third: 'c3',
+                ),
+              )
+              .startFrom(0)
+              .pick(EntryField.category, 1)
+              .see([EntryField.category])
+              .rebasedOn(versions(successor, third: 'c3'));
+      expect(gone.merged.meta.categoryId, 'c1');
+      expect(gone.unseen, [EntryField.category]);
+    });
+
+    test('lists differ also where only a deleted version lists more', () {
+      final list = entriesOfEveryType['Checklist']!.$1 as Checklist;
+      Checklist of(List<String> items, String host, {DateTime? deletedAt}) =>
+          list.copyWith(
+            meta: list.meta.copyWith(
+              vectorClock: VectorClock({host: 1}),
+              deletedAt: deletedAt,
+            ),
+            data: list.data.copyWith(linkedChecklistItems: items),
+          );
+      final decision = ConflictDecision.of(
+        ConflictVersions(
+          stored: of(['x'], 'a'),
+          open: [
+            of(['x'], 'b'),
+            of(['x', 'y'], 'c', deletedAt: later),
+          ],
+        ),
+      );
+      expect(decision.joinsLists, isTrue);
+    });
+
     test('a difference that is new follows the version started from, and '
         'has to be seen', () {
       final next = decided.rebasedOn(stored(starred: true));

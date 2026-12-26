@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
-import 'package:lotti/features/tasks/ui/cover_art_thumbnail.dart';
+import 'package:lotti/features/journal/ui/widgets/cover_art_thumbnail.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/services/editor_state_service.dart';
@@ -17,11 +17,11 @@ import 'package:lotti/widgets/media/thumb_hash_backed_image.dart';
 import 'package:lotti/widgets/media/thumb_hash_image.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../helpers/fake_entry_controller.dart';
-import '../../../helpers/journal_image_fixtures.dart';
-import '../../../helpers/thumb_hash_fixtures.dart';
-import '../../../mocks/mocks.dart';
-import '../../../widget_test_utils.dart';
+import '../../../../helpers/fake_entry_controller.dart';
+import '../../../../helpers/journal_image_fixtures.dart';
+import '../../../../helpers/thumb_hash_fixtures.dart';
+import '../../../../mocks/mocks.dart';
+import '../../../../widget_test_utils.dart';
 
 /// Pumps a [CoverArtThumbnail] inside the standard ProviderScope +
 /// MaterialApp + Scaffold wrapper and advances past the image load frame.

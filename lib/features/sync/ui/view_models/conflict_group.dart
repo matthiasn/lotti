@@ -3,6 +3,7 @@ import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/conversions.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/history/state/history_title_resolver.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/entry_details.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:meta/meta.dart';
 
@@ -119,6 +120,7 @@ class ConflictSummary {
     required this.name,
     required this.rest,
     required this.isIdentical,
+    required this.joinsLists,
     required this.typesDiffer,
   });
 
@@ -136,6 +138,9 @@ class ConflictSummary {
   /// conflict alike.
   final bool isIdentical;
 
+  /// Whether they list different members, all of which a resolution keeps.
+  final bool joinsLists;
+
   /// Whether the versions are entries of different types.
   final bool typesDiffer;
 
@@ -146,6 +151,20 @@ class ConflictSummary {
 /// The fields a row can show the values of, in the order it prefers them.
 const List<EntryField> _shortFields = [
   EntryField.status,
+  EntryField.eventStatus,
+  EntryField.projectStatus,
+  EntryField.personStatus,
+  EntryField.checked,
+  EntryField.archived,
+  EntryField.measurement,
+  EntryField.health,
+  EntryField.habitOutcome,
+  EntryField.interaction,
+  EntryField.sentiment,
+  EntryField.stars,
+  EntryField.targetDate,
+  EntryField.important,
+  EntryField.cadence,
   EntryField.priority,
   EntryField.dueDate,
   EntryField.estimate,
@@ -224,6 +243,7 @@ ConflictSummary summarizeConflict(
     ],
     isIdentical:
         live.length == ordered.length && byField.isEmpty && !typesDiffer,
+    joinsLists: live.any((v) => listDifferentMembers(v, live.first)),
     typesDiffer: typesDiffer,
   );
 }

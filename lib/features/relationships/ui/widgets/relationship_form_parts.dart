@@ -21,30 +21,6 @@ List<int> relationshipCadenceChoices(int shown) =>
     ? relationshipCadencePresets
     : ([...relationshipCadencePresets, shown]..sort());
 
-/// The localized label for a check-in cadence — shared by the form and the
-/// detail page. Values outside the presets (possible via sync, since the
-/// data model keeps a free integer) get an honest "every N days" label
-/// instead of being lumped into the nearest preset.
-String relationshipCadenceLabel(BuildContext context, int days) =>
-    switch (days) {
-      7 => context.messages.relationshipCadenceWeekly,
-      14 => context.messages.relationshipCadenceFortnightly,
-      30 => context.messages.relationshipCadenceMonthly,
-      90 => context.messages.relationshipCadenceQuarterly,
-      final other => context.messages.relationshipCadenceEveryNDays(other),
-    };
-
-/// The localized label for a contact channel type — shared by the form's
-/// channel editor and the detail page's channel list.
-String contactChannelTypeLabel(BuildContext context, ContactChannelType type) =>
-    switch (type) {
-      ContactChannelType.phone => context.messages.contactChannelTypePhone,
-      ContactChannelType.mobile => context.messages.contactChannelTypeMobile,
-      ContactChannelType.email => context.messages.contactChannelTypeEmail,
-      ContactChannelType.messaging =>
-        context.messages.contactChannelTypeMessaging,
-    };
-
 /// The localized label for a relationship status — shared by the form's
 /// status picker and the detail page's status chip.
 String relationshipStatusLabel(

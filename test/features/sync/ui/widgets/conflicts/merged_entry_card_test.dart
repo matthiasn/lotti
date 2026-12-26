@@ -1,18 +1,26 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/audio_transcript_timing.dart';
+import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/project_data.dart';
+import 'package:lotti/classes/relationship_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/categories/state/categories_list_controller.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/journal/ui/widgets/cover_art_thumbnail.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
 import 'package:lotti/features/labels/ui/widgets/label_chip.dart';
 import 'package:lotti/features/sync/state/conflict_decision.dart';
 import 'package:lotti/features/sync/state/conflict_resolution_service.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_detail_value.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_device.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_passage.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_swap.dart';
@@ -96,6 +104,7 @@ void main() {
     final cache = MockEntitiesCacheService();
     when(() => cache.getCategoryById(any())).thenReturn(null);
     when(() => cache.getLabelById(any())).thenReturn(null);
+    when(() => cache.getDataTypeById(any())).thenReturn(null);
     final size = Size(isWide ? 1000 : 390, 1200);
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -898,6 +907,247 @@ void main() {
         expect(block.semanticsLabel, isNot(startsWith('Use')));
         expect(block.semanticsLabel, isNot(startsWith('Add')));
       }
+    });
+  });
+
+  group('values of single types', () {
+    JournalEvent event({
+      double stars = 0,
+      String? cover,
+      double cropX = 0.5,
+      EventStatus status = EventStatus.planned,
+      EventNovelty? novelty,
+    }) => JournalEvent(
+      meta: metaOf(),
+      data: EventData(
+        title: 'Launch',
+        stars: stars,
+        status: status,
+        coverArtId: cover,
+        coverArtCropX: cropX,
+        novelty: novelty,
+      ),
+    );
+
+    testWidgets('stand on the card, and one tap takes the other', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        event(stars: 4),
+        event(stars: 5, status: EventStatus.completed),
+      );
+
+      expect(find.text('Planned'), findsOneWidget);
+      expect(find.text('4 of 5 stars'), findsOneWidget);
+      expect(find.text('Completed'), findsOneWidget);
+      await tester.tap(find.text('5 of 5 stars'));
+      expect(picks, [(EntryField.stars, 1)]);
+    });
+
+    testWidgets('that agree are shown where they say what the entry is, and '
+        'left out where they are an aside', (tester) async {
+      await pump(
+        tester,
+        event(stars: 4, novelty: EventNovelty.firstTime),
+        event(
+          stars: 4,
+          novelty: EventNovelty.firstTime,
+          status: EventStatus.completed,
+        ),
+      );
+
+      expect(find.text('4 of 5 stars'), findsOneWidget);
+      expect(find.textContaining('First time'), findsNothing);
+    });
+
+    testWidgets('a picture is shown as one, with what the other version has', (
+      tester,
+    ) async {
+      await pump(tester, event(cover: 'one'), event());
+
+      expect(find.text('Cover image'), findsOneWidget);
+      expect(
+        tester
+            .widget<CoverArtThumbnail>(find.byType(CoverArtThumbnail))
+            .imageId,
+        'one',
+      );
+      await tester.tap(find.text('Not set'));
+      expect(picks, [(EntryField.coverImage, 1)]);
+    });
+
+    testWidgets('one picture cut in two ways is drawn both ways', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        event(cover: 'one', cropX: 0.2),
+        event(cover: 'one', cropX: 0.8),
+      );
+
+      expect(
+        tester
+            .widgetList<CoverArtThumbnail>(find.byType(CoverArtThumbnail))
+            .map((picture) => picture.cropX),
+        [0.2, 0.8],
+      );
+    });
+
+    testWidgets('a photo framed in two ways is offered in both', (
+      tester,
+    ) async {
+      RelationshipEntry person(double y) => testRelationship.copyWith(
+        data: testRelationship.data.copyWith(
+          avatarImageId: 'one',
+          avatarCrop: AvatarCrop(y: y),
+        ),
+      );
+      final (above, below) = (person(0.1), person(0.9));
+      await pump(tester, above, below);
+
+      expect(
+        tester
+            .widgetList<ConflictPicture>(find.byType(ConflictPicture))
+            .map((picture) => picture.raw),
+        [
+          entryFieldValue(EntryField.avatar, above),
+          entryFieldValue(EntryField.avatar, below),
+        ],
+      );
+      await tester.tap(find.byType(ConflictPicture).last);
+      expect(picks, [(EntryField.avatar, 1)]);
+    });
+
+    testWidgets('a long one stands under its name on lines of its own', (
+      tester,
+    ) async {
+      CheckInEntry checkIn(String? topic) => CheckInEntry(
+        meta: metaOf(),
+        data: CheckInData(
+          relationshipId: 'r',
+          interactionType: CheckInInteractionType.call,
+          topics: [?topic],
+        ),
+      );
+      await pump(tester, checkIn('The ice bridge'), checkIn(null));
+
+      expect(find.text('Topics'), findsOneWidget);
+      expect(find.text('The ice bridge'), findsOneWidget);
+      await tester.tap(find.text('Not set'));
+      expect(picks, [(EntryField.topics, 1)]);
+
+      await pump(tester, checkIn(null), checkIn('The ice bridge'));
+      expect(find.text('Not set'), findsOneWidget);
+      expect(find.text('The ice bridge'), findsOneWidget);
+    });
+
+    testWidgets('a goal shows both names and definitions, but its coach '
+        'decides on them', (tester) async {
+      final goal = entriesOfEveryType['Goal']!.$1 as GoalEntry;
+      final other = goal.copyWith(
+        data: goal.data.copyWith(title: 'Swim', statement: 'Swim daily'),
+      );
+      await pump(tester, goal, other);
+
+      expect(find.textContaining('Five hauls a week'), findsOneWidget);
+      await tester.tap(find.text('Swim'));
+      await tester.tap(find.textContaining('Swim daily'));
+      expect(picks, isEmpty);
+    });
+
+    testWidgets('two that read the same say that more differs', (tester) async {
+      MeasurementEntry measured(int hour) => MeasurementEntry(
+        meta: metaOf(),
+        data: MeasurementData(
+          dateFrom: DateTime(2024, 3, 15, hour),
+          dateTo: DateTime(2024, 3, 15, hour),
+          value: 3,
+          dataTypeId: 'gone',
+        ),
+      );
+      await pump(tester, measured(9), measured(10));
+
+      expect(find.textContaining('Measurable not found: 3'), findsNWidgets(2));
+      expect(find.textContaining('Other details differ'), findsOneWidget);
+      expect(
+        tester
+            .widget<ConflictSwapPill>(find.byType(ConflictSwapPill))
+            .semanticsLabel,
+        endsWith('Other details differ'),
+      );
+    });
+
+    testWidgets('transcripts that read the same say that more differs', (
+      tester,
+    ) async {
+      final audio = entriesOfEveryType['Audio']!.$1 as JournalAudio;
+      final at = DateTime(2024, 3, 15, 9);
+      JournalAudio of(Map<String, AudioTranscriptTiming> timings) =>
+          audio.copyWith(
+            data: audio.data.copyWith(
+              transcripts: [
+                AudioTranscript(
+                  created: at,
+                  library: 'l',
+                  model: 'voxtral',
+                  detectedLanguage: 'en',
+                  transcript: 'The ice held.',
+                ),
+              ],
+              transcriptTimings: timings,
+            ),
+          );
+      await pump(
+        tester,
+        of(const {}),
+        of({
+          at.toIso8601String(): AudioTranscriptTiming(
+            createdAt: at,
+            audioSha256: 'a',
+            sourceFingerprint: 'f',
+            sourceVersion: 'v',
+            providerId: 'p',
+            model: 'm',
+            segments: const [],
+          ),
+        }),
+      );
+
+      expect(find.textContaining('The ice held.'), findsNWidgets(2));
+      expect(find.textContaining('Other details differ'), findsOneWidget);
+      await tester.tap(find.textContaining('The ice held.').last);
+      expect(picks, [(EntryField.transcripts, 1)]);
+    });
+
+    testWidgets('the reason a project waits is not cut short', (tester) async {
+      ProjectEntry project(ProjectStatus status) => ProjectEntry(
+        meta: metaOf(),
+        data: ProjectData(
+          title: 'Habitat',
+          status: status,
+          dateFrom: DateTime(2024, 3, 15),
+          dateTo: DateTime(2024, 3, 15),
+        ),
+      );
+      final at = DateTime(2024, 3, 15);
+      await pump(
+        tester,
+        project(
+          ProjectStatus.onHold(
+            id: 'a',
+            createdAt: at,
+            utcOffset: 0,
+            reason: 'The ice is too thin',
+          ),
+        ),
+        project(ProjectStatus.active(id: 'b', createdAt: at, utcOffset: 0)),
+      );
+
+      expect(find.text('On Hold'), findsOneWidget);
+      expect(find.text('The ice is too thin'), findsOneWidget);
+      await tester.tap(find.text('Active'));
+      expect(picks, [(EntryField.projectStatus, 1)]);
     });
   });
 }
