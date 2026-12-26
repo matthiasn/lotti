@@ -4684,10 +4684,25 @@ class AppLocalizationsCs extends AppLocalizations {
       'Záznam se mezitím změnil — zkontroluj rozdíl znovu';
 
   @override
+  String get conflictFieldArchived => 'Archivováno';
+
+  @override
   String get conflictFieldBody => 'Text';
 
   @override
+  String get conflictFieldCadence => 'Jak často se ozvat';
+
+  @override
   String get conflictFieldCategory => 'kategorie';
+
+  @override
+  String get conflictFieldChecked => 'Hotovo';
+
+  @override
+  String get conflictFieldCover => 'Titulní obrázek';
+
+  @override
+  String get conflictFieldDayPlan => 'Plán dne';
 
   @override
   String get conflictFieldDescription => 'Popis';
@@ -4708,7 +4723,28 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictFieldFlag => 'Označení';
 
   @override
+  String get conflictFieldImportant => 'Důležité';
+
+  @override
+  String get conflictFieldIntensity => 'Jak silně prožito';
+
+  @override
+  String get conflictFieldInteraction => 'Druh kontaktu';
+
+  @override
+  String get conflictFieldMemory => 'Vzpomínka';
+
+  @override
+  String get conflictFieldNovelty => 'Jak nové';
+
+  @override
   String get conflictFieldOther => 'Další podrobnosti';
+
+  @override
+  String get conflictFieldOutcome => 'Výsledek';
+
+  @override
+  String get conflictFieldPlace => 'Místo';
 
   @override
   String get conflictFieldPriority => 'priorita';
@@ -4717,7 +4753,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictFieldPrivate => 'Soukromé';
 
   @override
+  String get conflictFieldRatingAnswers => 'Odpovědi';
+
+  @override
   String get conflictFieldStarred => 'Oblíbené';
+
+  @override
+  String get conflictFieldStars => 'Hvězdičky';
 
   @override
   String get conflictFieldStart => 'Začátek';
@@ -4727,6 +4769,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get conflictFieldTitle => 'Titulek';
+
+  @override
+  String get conflictFieldValue => 'Hodnota';
 
   @override
   String get conflictFlagFollowUp => 'Vyžaduje pozornost';
@@ -4822,6 +4867,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get conflictListPrivateEntry => 'Soukromá položka';
+
+  @override
+  String get conflictListsJoined =>
+      'Seznamy se liší. Obsah každého z nich zůstane zachovaný.';
 
   @override
   String get conflictListTextMissing => 'Bez tohoto textu';
@@ -5016,10 +5065,24 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictValueNoLabels => 'Bez štítků';
 
   @override
+  String get conflictValueNotArchived => 'Nearchivováno';
+
+  @override
+  String get conflictValueNotChecked => 'Nehotovo';
+
+  @override
+  String get conflictValueNotImportant => 'Neoznačeno jako důležité';
+
+  @override
   String get conflictValueNotPrivate => 'Není soukromé';
 
   @override
   String get conflictValueNotStarred => 'Není oblíbené';
+
+  @override
+  String conflictValueStars(String stars) {
+    return '$stars z 5 hvězdiček';
+  }
 
   @override
   String get conflictValueYes => 'Ano';

@@ -3286,8 +3286,13 @@
   "@conflictEntryChangedTitle": {
     "description": "Toast when a conflict resolution was not applied because the entry changed on this device while the conflict page was open; the page then shows the difference again."
   },
+  "conflictFieldArchived": "Archived",
   "conflictFieldBody": "Body",
+  "conflictFieldCadence": "How often to check in",
   "conflictFieldCategory": "Category",
+  "conflictFieldChecked": "Done",
+  "conflictFieldCover": "Cover image",
+  "conflictFieldDayPlan": "Plan for the day",
   "conflictFieldDescription": "Description",
   "@conflictFieldDescription": {
     "description": "The text of a task, as a part that differs in a sync conflict"
@@ -3303,19 +3308,38 @@
     "description": "Conflict screen: label of a task's time estimate when the two versions differ in it."
   },
   "conflictFieldFlag": "Flag",
+  "conflictFieldImportant": "Important",
+  "conflictFieldIntensity": "How strongly felt",
+  "conflictFieldInteraction": "Kind of contact",
+  "conflictFieldMemory": "Memory",
+  "@conflictFieldMemory": {
+    "description": "Label of the mark that an entry mattered or stays quiet as a memory."
+  },
+  "conflictFieldNovelty": "How new",
   "conflictFieldOther": "Other details",
+  "conflictFieldOutcome": "Outcome",
+  "@conflictFieldOutcome": {
+    "description": "Label of what a habit was recorded as: completed, skipped or failed."
+  },
+  "conflictFieldPlace": "Place",
   "conflictFieldPriority": "Priority",
   "@conflictFieldPriority": {
     "description": "Conflict screen: label of a task's priority when the two versions differ in it."
   },
   "conflictFieldPrivate": "Private",
+  "conflictFieldRatingAnswers": "Answers",
   "conflictFieldStarred": "Starred",
+  "conflictFieldStars": "Stars",
   "conflictFieldStart": "Start",
   "conflictFieldStatus": "Status",
   "@conflictFieldStatus": {
     "description": "Conflict screen: label of a task's status when the two versions differ in it."
   },
   "conflictFieldTitle": "Title",
+  "conflictFieldValue": "Value",
+  "@conflictFieldValue": {
+    "description": "Label of the recorded value of a measurement, health sample or workout."
+  },
   "conflictFlagFollowUp": "Follow-up needed",
   "conflictFlagImport": "Imported",
   "conflictFlagNone": "None",
@@ -3428,6 +3452,10 @@
   "conflictListPrivateEntry": "Private entry",
   "@conflictListPrivateEntry": {
     "description": "In place of the name of a private entry in the sync conflicts list, while private entries are hidden"
+  },
+  "conflictListsJoined": "The lists differ. What each of them holds is kept.",
+  "@conflictListsJoined": {
+    "description": "Line under a sync conflict: two versions list different checklists or checklist items, and a save keeps all of them."
   },
   "conflictListTextMissing": "Without this text",
   "@conflictListTextMissing": {
@@ -3624,6 +3652,9 @@
   "@conflictValueNoLabels": {
     "description": "In a sync conflict: a version in which the entry has no labels"
   },
+  "conflictValueNotArchived": "Not archived",
+  "conflictValueNotChecked": "Not done",
+  "conflictValueNotImportant": "Not marked important",
   "conflictValueNotPrivate": "Not private",
   "@conflictValueNotPrivate": {
     "description": "In a sync conflict: a version in which the entry is not private"
@@ -3631,6 +3662,14 @@
   "conflictValueNotStarred": "Not starred",
   "@conflictValueNotStarred": {
     "description": "In a sync conflict: a version in which the entry is not starred"
+  },
+  "conflictValueStars": "{stars} of 5 stars",
+  "@conflictValueStars": {
+    "placeholders": {
+      "stars": {
+        "type": "String"
+      }
+    }
   },
   "conflictValueYes": "Yes",
   "conflictVersionArrived": "Another version came in while you were deciding, from: {devices}. Check the differences once more.",

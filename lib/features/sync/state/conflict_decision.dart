@@ -5,6 +5,7 @@ import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/sync/state/conflict_passages.dart';
 import 'package:lotti/features/sync/state/conflict_resolution_service.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_merge.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/entry_details.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:meta/meta.dart';
 
@@ -213,6 +214,11 @@ class ConflictDecision {
   bool get keepingAsks =>
       question == ConflictQuestion.deletion &&
       _liveQuestion != ConflictQuestion.none;
+
+  /// Whether the versions list different members, all of which are kept.
+  late final bool joinsLists = candidates.any(
+    (i) => listDifferentMembers(versions[i], versions[start]),
+  );
 
   /// Every difference the user has to have seen before saving. A deletion is
   /// one the page's first line states.

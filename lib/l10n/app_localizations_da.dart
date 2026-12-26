@@ -4621,10 +4621,25 @@ class AppLocalizationsDa extends AppLocalizations {
       'Indlægget er ændret i mellemtiden — tjek forskellen igen';
 
   @override
+  String get conflictFieldArchived => 'Arkiveret';
+
+  @override
   String get conflictFieldBody => 'Karrosseri';
 
   @override
+  String get conflictFieldCadence => 'Hvor ofte kontakt';
+
+  @override
   String get conflictFieldCategory => 'Kategori';
+
+  @override
+  String get conflictFieldChecked => 'Udført';
+
+  @override
+  String get conflictFieldCover => 'Forsidebillede';
+
+  @override
+  String get conflictFieldDayPlan => 'Plan for dagen';
 
   @override
   String get conflictFieldDescription => 'Beskrivelse';
@@ -4645,7 +4660,28 @@ class AppLocalizationsDa extends AppLocalizations {
   String get conflictFieldFlag => 'Flag';
 
   @override
+  String get conflictFieldImportant => 'Vigtig';
+
+  @override
+  String get conflictFieldIntensity => 'Hvor stærkt følt';
+
+  @override
+  String get conflictFieldInteraction => 'Kontaktform';
+
+  @override
+  String get conflictFieldMemory => 'Minde';
+
+  @override
+  String get conflictFieldNovelty => 'Hvor nyt';
+
+  @override
   String get conflictFieldOther => 'Andre detaljer';
+
+  @override
+  String get conflictFieldOutcome => 'Resultat';
+
+  @override
+  String get conflictFieldPlace => 'Sted';
 
   @override
   String get conflictFieldPriority => 'Prioritet';
@@ -4654,7 +4690,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get conflictFieldPrivate => 'Privat';
 
   @override
+  String get conflictFieldRatingAnswers => 'Svar';
+
+  @override
   String get conflictFieldStarred => 'Favorit';
+
+  @override
+  String get conflictFieldStars => 'Stjerner';
 
   @override
   String get conflictFieldStart => 'Start';
@@ -4664,6 +4706,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get conflictFieldTitle => 'Titel';
+
+  @override
+  String get conflictFieldValue => 'Værdi';
 
   @override
   String get conflictFlagFollowUp => 'Opfølgning nødvendig';
@@ -4761,6 +4806,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get conflictListPrivateEntry => 'Privat post';
+
+  @override
+  String get conflictListsJoined =>
+      'Listerne er forskellige. Det, der står i hver af dem, bliver bevaret.';
 
   @override
   String get conflictListTextMissing => 'Uden denne tekst';
@@ -4952,10 +5001,24 @@ class AppLocalizationsDa extends AppLocalizations {
   String get conflictValueNoLabels => 'Ingen etiketter';
 
   @override
+  String get conflictValueNotArchived => 'Ikke arkiveret';
+
+  @override
+  String get conflictValueNotChecked => 'Ikke udført';
+
+  @override
+  String get conflictValueNotImportant => 'Ikke markeret som vigtig';
+
+  @override
   String get conflictValueNotPrivate => 'Ikke privat';
 
   @override
   String get conflictValueNotStarred => 'Ikke favorit';
+
+  @override
+  String conflictValueStars(String stars) {
+    return '$stars af 5 stjerner';
+  }
 
   @override
   String get conflictValueYes => 'Ja';

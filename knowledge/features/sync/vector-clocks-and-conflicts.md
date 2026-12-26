@@ -491,6 +491,21 @@ Three details make it trustworthy:
   therefore never be silently hidden, whatever the entity type — which
   matters because the registry will always lag new fields.
 
+What single types hold — a habit's outcome, an event's stars, a person's contact
+channels — is one table in
+[`entry_details.dart`](../../../lib/features/sync/ui/widgets/conflicts/entry_details.dart),
+by the JSON paths of each type
+([ADR 0227](../../../docs/adr/0227-a-conflict-shows-the-values-of-every-type.md)).
+The comparison, the card and `buildMergedEntity` all read it, so a value that is
+shown can be taken over, and the guard leaves out exactly what the table covers.
+`_Detail.shown` is compared; `_Detail.along` says who set the value and when, comes
+with it, and is no difference by itself. `entry_details_test.dart` changes every
+field of every type and fails for one that has no place in the table.
+
+A goal's definition and a day plan are one part each: a goal points to the stored
+version of its definition (`specVersionId`), which a mix of two would no longer
+match.
+
 ## Resolution
 
 The page shows the entry as it will be saved, not its versions
@@ -504,7 +519,13 @@ that `MergedEntryCard` draws and that a save writes.
   *Start from* puts every part on any one.
 - **Swap**: every field of `mergeableFields` that differs has the other values
   beside it, or below it on a pane narrower than 768 px, each with its devices. An
-  audio's duration and `EntryField.other` follow the version started from.
+  audio's duration and `EntryField.other` follow the version started from. Two
+  values that read alike are told apart by *Other details differ*, and pictures
+  are drawn (`ConflictPicture`), with a placeholder until the file has synced.
+- **Joined lists**: `withGrownListsOf` keeps every status of a project or person,
+  every approval of a checklist item, every transcript of a recording and every
+  label taken off a task, whichever version is kept. Different members of a
+  checklist are said in one line, not offered as a choice.
   `specs/tla/TaskFieldWrites.tla` checks that no resolution settles a field
   whose difference the screen did not show (`NoSilentFieldLoss`).
 - **Passages**: a longer text is swapped by paragraph and list item, see

@@ -4696,10 +4696,25 @@ class AppLocalizationsRo extends AppLocalizations {
       'Intrarea s-a modificat între timp — verificați din nou diferența';
 
   @override
+  String get conflictFieldArchived => 'Arhivat';
+
+  @override
   String get conflictFieldBody => 'Conținut';
 
   @override
+  String get conflictFieldCadence => 'Cât de des luați legătura';
+
+  @override
   String get conflictFieldCategory => 'categorie';
+
+  @override
+  String get conflictFieldChecked => 'Bifat';
+
+  @override
+  String get conflictFieldCover => 'Imagine de copertă';
+
+  @override
+  String get conflictFieldDayPlan => 'Planul zilei';
 
   @override
   String get conflictFieldDescription => 'Descriere';
@@ -4720,7 +4735,28 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictFieldFlag => 'Marcaj';
 
   @override
+  String get conflictFieldImportant => 'Important';
+
+  @override
+  String get conflictFieldIntensity => 'Intensitatea trăirii';
+
+  @override
+  String get conflictFieldInteraction => 'Tipul contactului';
+
+  @override
+  String get conflictFieldMemory => 'Amintire';
+
+  @override
+  String get conflictFieldNovelty => 'Noutate';
+
+  @override
   String get conflictFieldOther => 'Alte detalii';
+
+  @override
+  String get conflictFieldOutcome => 'Rezultat';
+
+  @override
+  String get conflictFieldPlace => 'Loc';
 
   @override
   String get conflictFieldPriority => 'prioritate';
@@ -4729,7 +4765,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictFieldPrivate => 'Privat';
 
   @override
+  String get conflictFieldRatingAnswers => 'Răspunsuri';
+
+  @override
   String get conflictFieldStarred => 'Favorit';
+
+  @override
+  String get conflictFieldStars => 'Stele';
 
   @override
   String get conflictFieldStart => 'Început';
@@ -4739,6 +4781,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get conflictFieldTitle => 'Titlu';
+
+  @override
+  String get conflictFieldValue => 'Valoare';
 
   @override
   String get conflictFlagFollowUp => 'Necesită urmărire';
@@ -4836,6 +4881,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get conflictListPrivateEntry => 'Înregistrare privată';
+
+  @override
+  String get conflictListsJoined =>
+      'Listele diferă. Conținutul fiecăreia se păstrează.';
 
   @override
   String get conflictListTextMissing => 'Fără acest text';
@@ -5028,10 +5077,24 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictValueNoLabels => 'Fără etichete';
 
   @override
+  String get conflictValueNotArchived => 'Nearhivat';
+
+  @override
+  String get conflictValueNotChecked => 'Nebifat';
+
+  @override
+  String get conflictValueNotImportant => 'Nemarcat ca important';
+
+  @override
   String get conflictValueNotPrivate => 'Nu este privat';
 
   @override
   String get conflictValueNotStarred => 'Nu este favorit';
+
+  @override
+  String conflictValueStars(String stars) {
+    return '$stars din 5 stele';
+  }
 
   @override
   String get conflictValueYes => 'Da';

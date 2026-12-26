@@ -613,6 +613,49 @@ void main() {
       expect(bench.written.single.entryText?.plainText, 'Seal hatch one');
     });
 
+    Checklist listing(
+      String item,
+      Map<String, int> clock, {
+      String title = 'Packing',
+    }) {
+      final list = entriesOfEveryType['Checklist']!.$1 as Checklist;
+      return list.copyWith(
+        meta: list.meta.copyWith(id: _id, vectorClock: VectorClock(clock)),
+        data: list.data.copyWith(title: title, linkedChecklistItems: [item]),
+      );
+    }
+
+    testWidgets('but for the items they list: said once, and all are kept', (
+      tester,
+    ) async {
+      final bench = _Bench(stored: listing('a', {'own': 2, 'mac': 1}));
+      await bench.show(tester, [
+        conflictOf(listing('b', {'own': 1, 'mac': 2})),
+      ]);
+
+      expect(find.textContaining('The lists differ'), findsOneWidget);
+      expect(find.textContaining('say the same'), findsNothing);
+      await _tap(tester, 'Settle conflict');
+      final saved =
+          verify(
+                () => bench.checklists.resolveConflict(captureAny(), any()),
+              ).captured.single
+              as Checklist;
+      expect(saved.data.linkedChecklistItems, unorderedEquals(['a', 'b']));
+    });
+
+    testWidgets('but for the items, beside a title to decide: said below', (
+      tester,
+    ) async {
+      final bench = _Bench(stored: listing('a', {'own': 2, 'mac': 1}));
+      await bench.show(tester, [
+        conflictOf(listing('b', {'own': 1, 'mac': 2}, title: 'Cargo')),
+      ]);
+
+      expect(find.textContaining('The lists differ'), findsOneWidget);
+      expect(find.textContaining('Edited on two devices'), findsOneWidget);
+    });
+
     testWidgets('so do two deletions', (tester) async {
       final bench = _Bench(stored: _deleted(_here));
       await bench.show(tester, [conflictOf(_deleted(_there))]);

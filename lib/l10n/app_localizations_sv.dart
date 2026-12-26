@@ -4627,10 +4627,25 @@ class AppLocalizationsSv extends AppLocalizations {
       'Posten har ändrats under tiden — kontrollera skillnaden igen';
 
   @override
+  String get conflictFieldArchived => 'Arkiverad';
+
+  @override
   String get conflictFieldBody => 'Kaross';
 
   @override
+  String get conflictFieldCadence => 'Hur ofta ni hörs';
+
+  @override
   String get conflictFieldCategory => 'Kategori';
+
+  @override
+  String get conflictFieldChecked => 'Klar';
+
+  @override
+  String get conflictFieldCover => 'Omslagsbild';
+
+  @override
+  String get conflictFieldDayPlan => 'Plan för dagen';
 
   @override
   String get conflictFieldDescription => 'Beskrivning';
@@ -4651,7 +4666,28 @@ class AppLocalizationsSv extends AppLocalizations {
   String get conflictFieldFlag => 'Flagga';
 
   @override
+  String get conflictFieldImportant => 'Viktig';
+
+  @override
+  String get conflictFieldIntensity => 'Hur starkt känt';
+
+  @override
+  String get conflictFieldInteraction => 'Typ av kontakt';
+
+  @override
+  String get conflictFieldMemory => 'Minne';
+
+  @override
+  String get conflictFieldNovelty => 'Hur nytt';
+
+  @override
   String get conflictFieldOther => 'Övriga detaljer';
+
+  @override
+  String get conflictFieldOutcome => 'Resultat';
+
+  @override
+  String get conflictFieldPlace => 'Plats';
 
   @override
   String get conflictFieldPriority => 'Prioritet';
@@ -4660,7 +4696,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get conflictFieldPrivate => 'Privat';
 
   @override
+  String get conflictFieldRatingAnswers => 'Svar';
+
+  @override
   String get conflictFieldStarred => 'Favorit';
+
+  @override
+  String get conflictFieldStars => 'Stjärnor';
 
   @override
   String get conflictFieldStart => 'Start';
@@ -4670,6 +4712,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get conflictFieldTitle => 'Titel';
+
+  @override
+  String get conflictFieldValue => 'Värde';
 
   @override
   String get conflictFlagFollowUp => 'Uppföljning behövs';
@@ -4766,6 +4811,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get conflictListPrivateEntry => 'Privat post';
+
+  @override
+  String get conflictListsJoined =>
+      'Listorna skiljer sig. Det som står i var och en behålls.';
 
   @override
   String get conflictListTextMissing => 'Utan den här texten';
@@ -4957,10 +5006,24 @@ class AppLocalizationsSv extends AppLocalizations {
   String get conflictValueNoLabels => 'Inga etiketter';
 
   @override
+  String get conflictValueNotArchived => 'Inte arkiverad';
+
+  @override
+  String get conflictValueNotChecked => 'Inte klar';
+
+  @override
+  String get conflictValueNotImportant => 'Inte markerad som viktig';
+
+  @override
   String get conflictValueNotPrivate => 'Inte privat';
 
   @override
   String get conflictValueNotStarred => 'Inte favorit';
+
+  @override
+  String conflictValueStars(String stars) {
+    return '$stars av 5 stjärnor';
+  }
 
   @override
   String get conflictValueYes => 'Ja';

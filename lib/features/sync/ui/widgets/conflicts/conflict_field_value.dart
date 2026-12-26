@@ -6,6 +6,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/categories/state/categories_list_controller.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/entry_detail_text.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -32,7 +33,7 @@ String conflictFieldLabel(EntryField field, AppLocalizations messages) {
     EntryField.dueDate => messages.conflictFieldDueDate,
     EntryField.labels => messages.taskMetaLabelsLabel,
     EntryField.audioDuration => messages.conflictFieldDuration,
-    EntryField.other => messages.conflictFieldOther,
+    _ => entryDetailLabel(field, messages),
   };
 }
 
@@ -159,6 +160,9 @@ String conflictFieldValue(
     case EntryField.audioDuration:
     case EntryField.other:
       return raw;
+    // ignore: no_default_cases
+    default:
+      return entryDetailText(context, ref, field, raw);
   }
 }
 
@@ -216,6 +220,10 @@ String conflictPartValue(
     EntryField.dateTo => '${conflictFieldLabel(field, messages)}: ${value()}',
     EntryField.title ||
     EntryField.body => isSet ? raw : messages.conflictListTextMissing,
-    _ => value(),
+    EntryField.status ||
+    EntryField.priority ||
+    EntryField.audioDuration ||
+    EntryField.other => value(),
+    _ => entryDetailPhrase(field, messages, raw, value()),
   };
 }

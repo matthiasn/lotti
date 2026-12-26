@@ -4669,10 +4669,25 @@ class AppLocalizationsPt extends AppLocalizations {
       'A entrada mudou entretanto — verifica a diferença novamente';
 
   @override
+  String get conflictFieldArchived => 'Arquivado';
+
+  @override
   String get conflictFieldBody => 'Corpo';
 
   @override
+  String get conflictFieldCadence => 'Com que frequência falar';
+
+  @override
   String get conflictFieldCategory => 'Categoria';
+
+  @override
+  String get conflictFieldChecked => 'Feito';
+
+  @override
+  String get conflictFieldCover => 'Imagem de capa';
+
+  @override
+  String get conflictFieldDayPlan => 'Plano do dia';
 
   @override
   String get conflictFieldDescription => 'Descrição';
@@ -4693,7 +4708,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get conflictFieldFlag => 'Bandeira';
 
   @override
+  String get conflictFieldImportant => 'Importante';
+
+  @override
+  String get conflictFieldIntensity => 'Intensidade sentida';
+
+  @override
+  String get conflictFieldInteraction => 'Tipo de contacto';
+
+  @override
+  String get conflictFieldMemory => 'Memória';
+
+  @override
+  String get conflictFieldNovelty => 'Novidade';
+
+  @override
   String get conflictFieldOther => 'Outros detalhes';
+
+  @override
+  String get conflictFieldOutcome => 'Resultado';
+
+  @override
+  String get conflictFieldPlace => 'Local';
 
   @override
   String get conflictFieldPriority => 'Prioridade';
@@ -4702,7 +4738,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get conflictFieldPrivate => 'Privado';
 
   @override
+  String get conflictFieldRatingAnswers => 'Respostas';
+
+  @override
   String get conflictFieldStarred => 'Com estrela';
+
+  @override
+  String get conflictFieldStars => 'Estrelas';
 
   @override
   String get conflictFieldStart => 'Começar';
@@ -4712,6 +4754,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get conflictFieldTitle => 'Título';
+
+  @override
+  String get conflictFieldValue => 'Valor';
 
   @override
   String get conflictFlagFollowUp => 'Acompanhamento necessário';
@@ -4809,6 +4854,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get conflictListPrivateEntry => 'Entrada privada';
+
+  @override
+  String get conflictListsJoined =>
+      'As listas são diferentes. O conteúdo de cada uma é mantido.';
 
   @override
   String get conflictListTextMissing => 'Sem este texto';
@@ -5023,10 +5072,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get conflictValueNoLabels => 'Sem etiquetas';
 
   @override
+  String get conflictValueNotArchived => 'Não arquivado';
+
+  @override
+  String get conflictValueNotChecked => 'Por fazer';
+
+  @override
+  String get conflictValueNotImportant => 'Não marcado como importante';
+
+  @override
   String get conflictValueNotPrivate => 'Não privado';
 
   @override
   String get conflictValueNotStarred => 'Sem estrela';
+
+  @override
+  String conflictValueStars(String stars) {
+    return '$stars de 5 estrelas';
+  }
 
   @override
   String get conflictValueYes => 'Sim';

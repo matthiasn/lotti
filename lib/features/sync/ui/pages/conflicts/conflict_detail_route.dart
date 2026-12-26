@@ -597,6 +597,8 @@ class _Body extends ConsumerWidget {
       case ConflictQuestion.none:
         return _decision.merged.isDeleted
             ? messages.conflictLeadBothDeleted
+            : _decision.joinsLists
+            ? messages.conflictListsJoined
             : messages.conflictLeadSame;
       case ConflictQuestion.deletion:
         String labels(Iterable<String> versions) => versions.join('; ');
@@ -727,6 +729,9 @@ class _Body extends ConsumerWidget {
               ? messages.conflictDetailsSameAll(same)
               : messages.conflictDetailsSame(same),
         ),
+      // With nothing else to decide the first line of the page says it.
+      if (_decision.joinsLists && _decision.question != ConflictQuestion.none)
+        line(messages.conflictListsJoined),
       if (differ != null)
         regions.region(
           fields: following.toSet(),

@@ -11,11 +11,14 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/labels/ui/widgets/label_chip.dart';
 import 'package:lotti/features/sync/state/conflict_decision.dart';
 import 'package:lotti/features/sync/state/conflict_passages.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_card_fields.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_detail_value.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_device.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_field_value.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_passage.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_swap.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_text_editing.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/entry_details.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/seen_region.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -24,20 +27,6 @@ import 'package:material_ui/material_ui.dart';
 
 /// The width of the other versions' values beside the card.
 const double _otherColumnWidth = 304;
-
-/// The short values of an entry, in the order the card shows them.
-const List<EntryField> _valueFields = [
-  EntryField.status,
-  EntryField.priority,
-  EntryField.dueDate,
-  EntryField.estimate,
-  EntryField.starred,
-  EntryField.private,
-  EntryField.flag,
-  EntryField.dateFrom,
-  EntryField.dateTo,
-  EntryField.audioDuration,
-];
 
 /// The entry exactly as a save writes it ([ConflictDecision.merged]), with
 /// what the other versions say beside — on a phone below — every part that
@@ -294,7 +283,11 @@ class MergedEntryCard extends ConsumerWidget {
               _otherText(context, ref, EntryField.title, group),
           ],
         ),
+      for (final field in conflictPictureFields)
+        if (_differs(field)) _picturePart(context, ref, field),
       ..._values(context, ref),
+      for (final field in conflictLongFields)
+        if (_differs(field) || _shows(field)) _longPart(context, ref, field),
       if (_differs(EntryField.labels))
         _Part(
           fields: const {EntryField.labels},
@@ -455,7 +448,7 @@ class MergedEntryCard extends ConsumerWidget {
           );
 
     final shown = [
-      for (final field in _valueFields)
+      for (final field in conflictValueFields)
         if (_differs(field) || _shows(field)) field,
     ];
     if (shown.isEmpty) return const [];
@@ -508,9 +501,55 @@ class MergedEntryCard extends ConsumerWidget {
       EntryField.flag => value != null && value != EntryFlag.none.name,
       // A task's own dates say when it was created.
       EntryField.dateFrom => _entity is! Task,
-      EntryField.dateTo => false,
-      _ => value != null,
+      _ => value != null && !conflictAsides.contains(field),
     };
+  }
+
+  _Part _longPart(BuildContext context, WidgetRef ref, EntryField field) {
+    final tokens = context.designTokens;
+    final raw = entryFieldValue(field, _entity);
+    return _Part(
+      fields: {if (_differs(field)) field},
+      shown: ConflictLabelledValue(
+        label: conflictFieldLabel(field, context.messages),
+        child: Text(
+          conflictFieldValue(context, ref, field, raw),
+          style: tokens.typography.styles.body.bodyMedium.copyWith(
+            color: raw == null
+                ? tokens.colors.text.lowEmphasis
+                : tokens.colors.text.highEmphasis,
+          ),
+        ),
+      ),
+      others: _otherValues(context, ref, field),
+    );
+  }
+
+  _Part _picturePart(BuildContext context, WidgetRef ref, EntryField field) =>
+      _Part(
+        fields: {field},
+        shown: ConflictLabelledValue(
+          label: conflictFieldLabel(field, context.messages),
+          child: ConflictPicture(entryFieldValue(field, _entity)),
+        ),
+        others: _otherValues(context, ref, field),
+      );
+
+  /// What to say of [raw] where it reads like the value the entry has, though
+  /// it is another one: the crop of a picture, a goal counted over other days.
+  String? _noteOn(
+    BuildContext context,
+    WidgetRef ref,
+    EntryField field,
+    String? raw,
+  ) {
+    String read(String? raw) => conflictPartValue(context, ref, field, raw);
+    if (!entryDetailFields.contains(field) ||
+        read(raw) != read(entryFieldValue(field, _entity))) {
+      return null;
+    }
+    final messages = context.messages;
+    return messages.conflictListFieldsDiffer(2, messages.conflictFieldOther);
   }
 
   /// A value that differs, on a phone: the others stand in line with it, one
@@ -523,7 +562,7 @@ class MergedEntryCard extends ConsumerWidget {
   ) {
     final others = _others(field);
     final isSentence =
-        field == EntryField.status &&
+        (field == EntryField.status || field == EntryField.projectStatus) &&
         [
           entryFieldValue(field, _entity),
           for (final group in others) _rawOf(field, group),
@@ -554,8 +593,9 @@ class MergedEntryCard extends ConsumerWidget {
     List<int> group,
   ) {
     final raw = _rawOf(field, group);
+    final note = _noteOn(context, ref, field, raw);
     return ConflictNamedPill(
-      place: sources.namesOf(group),
+      place: [sources.namesOf(group), ?note].join('. '),
       pill: ConflictSwapPill(
         label: conflictPartValue(context, ref, field, raw),
         semanticsLabel: _semantics(context, ref, field, raw, group),
@@ -579,17 +619,27 @@ class MergedEntryCard extends ConsumerWidget {
           _rawOf(field, group),
           group,
         ),
+        note: conflictPictureFields.contains(field)
+            ? null
+            : _noteOn(context, ref, field, _rawOf(field, group)),
         onTap: _tapFor(field, group),
-        child: ConflictOtherText(
-          switch (_rawOf(field, group)) {
-            final raw? when field == EntryField.labels => _labelRuns(
-              context,
-              ref,
-              raw,
-            ),
-            final raw => [(conflictPartValue(context, ref, field, raw), false)],
-          },
-        ),
+        child: conflictPictureFields.contains(field)
+            ? ConflictPicture(_rawOf(field, group))
+            : ConflictOtherText(
+                switch (_rawOf(field, group)) {
+                  final raw? when field == EntryField.labels => _labelRuns(
+                    context,
+                    ref,
+                    raw,
+                  ),
+                  final raw when conflictLongFields.contains(field) => [
+                    (conflictFieldValue(context, ref, field, raw), false),
+                  ],
+                  final raw => [
+                    (conflictPartValue(context, ref, field, raw), false),
+                  ],
+                },
+              ),
       ),
   ];
 
@@ -821,6 +871,18 @@ class MergedEntryCard extends ConsumerWidget {
         ],
       );
     }
+    if (field == EntryField.projectStatus) {
+      final [name, ...reason] = label.split(statusReasonSeparator);
+      if (reason.isNotEmpty) {
+        return ConflictLabelledValue(
+          label: name,
+          child: Text(
+            reason.join(statusReasonSeparator),
+            style: _captionStyle(context),
+          ),
+        );
+      }
+    }
     final isUnset = switch (field) {
       EntryField.starred || EntryField.private => raw != 'true',
       EntryField.flag => raw == null || raw == EntryFlag.none.name,
@@ -831,7 +893,7 @@ class MergedEntryCard extends ConsumerWidget {
       shape: DsPillShape.tag,
       bordered: true,
       label: label,
-      leading: isUnset
+      leading: isUnset || entryDetailFields.contains(field)
           ? null
           : field == EntryField.priority && entity is Task
           ? DesignSystemPriorityGlyph(

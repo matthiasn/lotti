@@ -6,6 +6,7 @@ import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/entry_details.dart';
 import 'package:meta/meta.dart';
 
 /// Stable identity of a comparable field on a [JournalEntity]. The widget
@@ -13,8 +14,8 @@ import 'package:meta/meta.dart';
 /// l10n so the diff can be unit-tested as pure logic.
 ///
 /// [EntryField.other] is a catch-all: it is emitted when the entities differ
-/// in a field that is not individually modelled here (e.g. a measurement's
-/// value). It guarantees the diff never silently hides a change — the
+/// in a field that is not individually modelled here (e.g. the file of a
+/// photo). It guarantees the diff never silently hides a change — the
 /// resolution UI can always tell the user "there is more here".
 ///
 /// A task's [status], [priority], [estimate] and [dueDate] are modelled, so a
@@ -35,6 +36,44 @@ enum EntryField {
   dueDate,
   labels,
   audioDuration,
+
+  // What single types of entry hold (`entry_details.dart`, ADR 0227).
+  checked,
+  archived,
+  measurement,
+  health,
+  workout,
+  surveyScores,
+  habitOutcome,
+  eventStatus,
+  stars,
+  novelty,
+  intensity,
+  projectStatus,
+  targetDate,
+  personStatus,
+  nickname,
+  knownTerms,
+  important,
+  cadence,
+  birthday,
+  contactChannels,
+  avatar,
+  banner,
+  interaction,
+  sentiment,
+  topics,
+  payAttentionTo,
+  avoid,
+  goal,
+  dayPlan,
+  ratingAnswers,
+  ratingNote,
+  coverImage,
+  language,
+  aiProfile,
+  memoryMark,
+  place,
   other,
 }
 
@@ -285,6 +324,9 @@ final List<_FieldSpec> _specs = <_FieldSpec>[
     final d = audioDuration(e);
     return d == null ? null : formatDuration(d);
   }),
+  for (final field in EntryField.values)
+    if (entryDetailFields.contains(field))
+      _FieldSpec(field, (e) => entryDetailValue(field, e)),
 ];
 
 /// What [entity] holds in [field], in the form [FieldDiff] carries it; `null`
@@ -462,14 +504,16 @@ const Set<String> _coveredPaths = <String>{
   'entryText',
   // Structured-title bearers + audio duration are modelled.
   'data.title',
+  // When a checklist item got its title; it comes with it.
+  'data.titleSetAt',
   'data.duration',
 };
 
 /// A task's paths the registry reports individually, or the resolution
 /// joins from both sides whatever the user picks (the status history, the
 /// applied agent changes, pull request tracking and the checklist list,
-/// `conflict_merge.dart`). Stripped only when both sides are tasks: an
-/// event's or a project's `data.status` stays unmodelled.
+/// `conflict_merge.dart`). Stripped only when both sides are tasks: other
+/// types have their own `data.status` (`entry_details.dart`).
 const Set<String> _taskCoveredPaths = <String>{
   'data.status',
   'data.statusHistory',
@@ -486,18 +530,24 @@ const Set<String> _taskCoveredPaths = <String>{
 /// True when the two entities differ in a field the registry does not model,
 /// once sync noise and already-covered fields are stripped. This is the
 /// safety net behind "never a blind choice": even an unmodelled field
-/// change (a measurement's value, …) is surfaced rather than lost.
+/// change (the file of a photo, …) is surfaced rather than lost.
 bool _hasOtherDifferences(JournalEntity local, JournalEntity remote) {
-  final covered = local is Task && remote is Task
-      ? {..._coveredPaths, ..._taskCoveredPaths}
-      : _coveredPaths;
-  final l = _strip(local.toJson(), covered);
-  final r = _strip(remote.toJson(), covered);
+  final covered = {
+    ..._coveredPaths,
+    ...entryDetailPaths(local),
+    if (local is Task) ..._taskCoveredPaths,
+    // Joined like a task's checklists (ADR 0105).
+    if (local is Checklist) 'data.linkedChecklistItems',
+  };
+  // What a resolution joins is a difference only where the join depends on
+  // the version kept: one entry of a list that says two things.
+  final l = _strip(withGrownListsOf(local, remote), covered);
+  final r = _strip(withGrownListsOf(remote, local), covered);
   return !const DeepCollectionEquality().equals(l, r);
 }
 
-Map<String, dynamic> _strip(Map<String, dynamic> json, Set<String> paths) {
-  final copy = jsonDecode(jsonEncode(json)) as Map<String, dynamic>;
+Map<String, dynamic> _strip(JournalEntity entity, Set<String> paths) {
+  final copy = jsonDecode(jsonEncode(entity.toJson())) as Map<String, dynamic>;
   for (final path in paths) {
     final dot = path.indexOf('.');
     if (dot < 0) {
