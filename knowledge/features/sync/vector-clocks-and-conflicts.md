@@ -560,7 +560,9 @@ by it:
 Refused, the service answers false. `ConflictDecision.rebasedOn` then takes the
 versions as they are now, keeps the picks that still apply and always the text
 the user wrote, and wants every part that moved or has a new value to be seen
-again; a note names what changed and whose version came in.
+again; a note names what changed and whose version came in. A pick from a
+version that is gone follows the later version that replaced it, else the
+stored row.
 
 A version that arrives while the user decides does not change the page. If the
 write does not cover it, it stays open and is the next conflict.

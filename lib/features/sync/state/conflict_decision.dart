@@ -283,19 +283,24 @@ class ConflictDecision {
   /// value that was not there before has to be seen.
   ConflictDecision rebasedOn(ConflictVersions next) {
     final live = _candidatesOf(next);
-    // One that is gone is included in the row stored now.
     int? moved(int version) {
+      final clock = versions[version].meta.vectorClock;
+      // One that is gone was replaced by a later one of its device, or else is
+      // included in the row stored now.
       final position = version == 0
           ? 0
-          : next.positionOfOpen(versions[version].meta.vectorClock) ?? 0;
+          : next.positionOfOpen(clock) ?? next.positionOfSuccessor(clock) ?? 0;
       return live.contains(position) ? position : null;
     }
 
     bool isDeletionKnown(JournalEntity version) => deletions.any(
       (i) => versions[i].meta.vectorClock == version.meta.vectorClock,
     );
-    // Nothing was picked while the question was whether to keep the entry.
-    final startsOver = question == ConflictQuestion.deletion;
+    // Nothing was picked while the question was whether to keep the entry,
+    // unless the deletion came in after the picks and left a choice.
+    final startsOver =
+        question == ConflictQuestion.deletion &&
+        (this.moved == null || candidates.length < 2);
     final newest = newestVersion(next, live);
     final rebased = ConflictDecision._(
       versions: next,

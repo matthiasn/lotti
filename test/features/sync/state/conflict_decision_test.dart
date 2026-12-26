@@ -513,6 +513,34 @@ void main() {
             .question,
         ConflictQuestion.deletion,
       );
+      // Read again before it is answered, the picks are still there.
+      expect(
+        next
+            .rebasedOn(ConflictVersions(stored: a, open: [other, gone, b]))
+            .keepEntry()
+            .merged
+            .meta
+            .categoryId,
+        'c2',
+      );
+    });
+
+    test('what was picked from one its device has edited since follows that '
+        'edit', () {
+      final edited = b.copyWith(
+        meta: b.meta.copyWith(
+          vectorClock: VectorClock({
+            for (final MapEntry(:key, :value)
+                in b.meta.vectorClock!.vclock.entries)
+              key: value + 1,
+          }),
+        ),
+      );
+      final next = decision
+          .pick(EntryField.category, 1)
+          .rebasedOn(ConflictVersions(stored: a, open: [c, edited]));
+      expect(next.sideOf(EntryField.category), 2);
+      expect(next.merged.meta.categoryId, 'c2');
     });
 
     test('what was picked from one settled elsewhere follows the stored '

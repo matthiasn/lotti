@@ -30,6 +30,18 @@ class ConflictVersions {
     return position < 0 ? null : position;
   }
 
+  /// Where the open version is that replaced the one written under [clock];
+  /// `null` when none did.
+  int? positionOfSuccessor(VectorClock? clock) {
+    if (clock == null) return null;
+    final position = all.indexWhere((v) {
+      final later = v.meta.vectorClock;
+      return later != null &&
+          VectorClock.compare(later, clock) == VclockStatus.a_gt_b;
+    }, 1);
+    return position < 0 ? null : position;
+  }
+
   /// Whether [other] is the same row with the same open versions.
   bool isSameAs(ConflictVersions other) =>
       stored.meta.vectorClock == other.stored.meta.vectorClock &&
