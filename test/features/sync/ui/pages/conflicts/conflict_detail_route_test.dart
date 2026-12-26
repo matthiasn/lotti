@@ -18,6 +18,7 @@ import 'package:lotti/features/sync/state/conflict_page_controller.dart';
 import 'package:lotti/features/sync/state/synced_audio_inference_providers.dart';
 import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_route.dart';
 import 'package:lotti/features/sync/ui/pages/conflicts/conflicts_page.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_passage.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_swap.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/merged_entry_card.dart';
 import 'package:lotti/get_it.dart';
@@ -397,10 +398,14 @@ void main() {
     testWidgets('cannot be saved before every difference was on screen', (
       tester,
     ) async {
-      final bench = _Bench(stored: _long(_here, 60, 'hatch one'));
-      await bench.show(tester, [
-        conflictOf(_long(_there, 60, 'hatch two')),
-      ]);
+      // One passage, taller than the screen.
+      JournalEntity log(JournalEntity entity, String end) => entity.copyWith(
+        entryText: EntryText(
+          plainText: '${'Sealed and logged once more. ' * 80}$end',
+        ),
+      );
+      final bench = _Bench(stored: log(_here, 'hatch one'));
+      await bench.show(tester, [conflictOf(log(_there, 'hatch two'))]);
 
       expect(find.text('1 more difference to look at'), findsOneWidget);
       expect(find.text('Save entry'), findsNothing);
@@ -1056,6 +1061,90 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         await getIt.reset();
       }
+    });
+  });
+
+  group('a long text', () {
+    JournalEntity noteOf(JournalEntity entity, {required bool isLonger}) {
+      final lines = [for (var i = 0; i < 80; i++) 'Line $i of the log'];
+      if (isLonger) {
+        lines
+          ..[2] = 'Line 2 of the ring log'
+          // Where neither end of the text shows it.
+          ..insert(40, 'Krill called');
+      }
+      return entity.copyWith(
+        entryText: EntryText(plainText: lines.join('\n')),
+      );
+    }
+
+    final mine = noteOf(_here, isLonger: false);
+    final theirs = noteOf(_there, isLonger: true);
+
+    testWidgets('leads from difference to difference, past all that is the '
+        'same, and takes over a passage with one tap', (tester) async {
+      final bench = _Bench(stored: mine);
+      await bench.show(tester, [conflictOf(theirs)]);
+      expect(find.text('1 more difference to look at'), findsOneWidget);
+
+      await _tap(tester, 'Show next difference');
+      await tester.pumpAndSettle();
+      expect(find.text('All 3 parts from this phone'), findsOneWidget);
+
+      await tester.tap(_swap('Krill called'));
+      await tester.pumpAndSettle();
+      expect(_shown('Krill called'), findsOneWidget);
+      expect(
+        find.text('2 from this phone, 1 from Penguin Mac'),
+        findsOneWidget,
+      );
+
+      await _tap(tester, 'Save entry');
+      final lines = bench.written.single.entryText!.plainText.split('\n');
+      expect(lines[2], 'Line 2 of the log');
+      expect(lines[40], 'Krill called');
+      expect(lines, hasLength(82));
+    });
+
+    testWidgets('is edited from the passages chosen, which ends the choice', (
+      tester,
+    ) async {
+      await _Bench(stored: mine).show(tester, [conflictOf(theirs)]);
+      await tester.tap(_swap('ring log'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Edit text'));
+      await _tap(tester, 'Edit text');
+      await _settle(tester);
+      expect(_text(tester), contains('Line 2 of the ring log'));
+      expect(_text(tester), isNot(contains('Krill called')));
+
+      await _type(tester, ' Closed.');
+      await tester.ensureVisible(find.text('Done'));
+      await tester.pump();
+      await _tap(tester, 'Done');
+      await tester.pumpAndSettle();
+      expect(find.text('Edited by you'), findsOneWidget);
+      expect(find.byType(ConflictOtherPassage), findsNothing);
+    });
+
+    testWidgets('shows the way to the text while the editor is open on it', (
+      tester,
+    ) async {
+      final bench = _Bench(stored: noteOf(_here, isLonger: false));
+      await bench.show(tester, [conflictOf(theirs)]);
+      await tester.ensureVisible(find.text('Edit text'));
+      await tester.pump();
+      await _tap(tester, 'Edit text');
+      await _settle(tester);
+      expect(find.text('1 more difference to look at'), findsOneWidget);
+
+      var steps = 0;
+      while (find.text('Show next difference').evaluate().isNotEmpty) {
+        await _tap(tester, 'Show next difference');
+        await _settle(tester);
+        expect(++steps, lessThan(12));
+      }
+      expect(find.text('Save entry'), findsOneWidget);
     });
   });
 

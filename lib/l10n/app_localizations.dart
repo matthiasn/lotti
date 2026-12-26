@@ -8010,6 +8010,36 @@ abstract class AppLocalizations {
   /// **'{count} from {device, select, thisPhone{this phone} thisDevice{this device} thisMac{this Mac} thisComputer{this computer} unknown{another device} other{{name}}}'**
   String conflictPartsFrom(int count, String device, String name);
 
+  /// A paragraph or list item of a text in a sync conflict, as the field of conflictSwapSemantics, for a screen reader
+  ///
+  /// In en, this message translates to:
+  /// **'this passage'**
+  String get conflictPassage;
+
+  /// Screen reader label of a passage of a sync conflict only another version has: a tap adds it to the text. The passage and its device follow
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get conflictPassageAdd;
+
+  /// Below a passage of a text in a sync conflict that other versions have in another place of the text. name is the name of a device that is not this one, or of several
+  ///
+  /// In en, this message translates to:
+  /// **'In this place on {device, select, thisPhone{this phone} thisDevice{this device} thisMac{this Mac} thisComputer{this computer} unknown{another device} other{{name}}}'**
+  String conflictPassageHereOn(String device, String name);
+
+  /// Button below a passage of a text in a sync conflict that not every version has: takes it out of the text
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out'**
+  String get conflictPassageLeaveOut;
+
+  /// Below a passage of a text in a sync conflict that other versions do not have. name is the name of a device that is not this one, or of several
+  ///
+  /// In en, this message translates to:
+  /// **'Only on {device, select, thisPhone{this phone} thisDevice{this device} thisMac{this Mac} thisComputer{this computer} unknown{another device} other{{name}}}'**
+  String conflictPassageOnlyOn(String device, String name);
+
   /// Which of the open sync conflicts this is
   ///
   /// In en, this message translates to:

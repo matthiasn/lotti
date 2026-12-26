@@ -141,15 +141,13 @@ JournalEntity buildMergedEntity({
 
 /// [first] and, after an empty line, [second], each with its formatting. The
 /// place it was written at stays that of [first].
-EntryText joinEntryTexts(EntryText first, EntryText second) =>
-    entryTextFromQuillJson(
-      jsonEncode(
-        joinTextDocuments(
-          textDocumentOf(first),
-          textDocumentOf(second),
-        ).toJson(),
-      ),
-    ).copyWith(geolocation: first.geolocation);
+EntryText joinEntryTexts(EntryText first, EntryText second) => entryTextOf(
+  joinTextDocuments(textDocumentOf(first), textDocumentOf(second)),
+).copyWith(geolocation: first.geolocation);
+
+/// [document] as a text to store, in every form one has.
+EntryText entryTextOf(Delta document) =>
+    entryTextFromQuillJson(jsonEncode(document.toJson()));
 
 /// [text] as the document its page draws: its Quill document, or else its
 /// Markdown.

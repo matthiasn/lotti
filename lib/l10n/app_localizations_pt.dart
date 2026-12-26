@@ -4851,25 +4851,47 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String conflictPartsAllFrom(int count, String device, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Todas as $count partes de',
-      two: 'As duas partes de',
-      one: 'De',
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'deste telefone',
+        'thisDevice': 'deste dispositivo',
+        'thisMac': 'deste Mac',
+        'thisComputer': 'deste computador',
+        'unknown': 'de outro dispositivo',
+        'other': 'de $name',
+      },
     );
     String _temp1 = intl.Intl.selectLogic(
       device,
       {
-        'thisPhone': 'este telefone',
-        'thisDevice': 'este dispositivo',
-        'thisMac': 'este Mac',
-        'thisComputer': 'este computador',
-        'unknown': 'outro dispositivo',
-        'other': '$name',
+        'thisPhone': 'deste telefone',
+        'thisDevice': 'deste dispositivo',
+        'thisMac': 'deste Mac',
+        'thisComputer': 'deste computador',
+        'unknown': 'de outro dispositivo',
+        'other': 'de $name',
       },
     );
-    return '$_temp0 $_temp1';
+    String _temp2 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'Deste telefone',
+        'thisDevice': 'Deste dispositivo',
+        'thisMac': 'Deste Mac',
+        'thisComputer': 'Deste computador',
+        'unknown': 'De outro dispositivo',
+        'other': 'De $name',
+      },
+    );
+    String _temp3 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Todas as $count partes $_temp0',
+      two: 'As duas partes $_temp1',
+      one: '$_temp2',
+    );
+    return '$_temp3';
   }
 
   @override
@@ -4877,15 +4899,56 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       device,
       {
-        'thisPhone': 'este telefone',
-        'thisDevice': 'este dispositivo',
-        'thisMac': 'este Mac',
-        'thisComputer': 'este computador',
-        'unknown': 'outro dispositivo',
-        'other': '$name',
+        'thisPhone': 'deste telefone',
+        'thisDevice': 'deste dispositivo',
+        'thisMac': 'deste Mac',
+        'thisComputer': 'deste computador',
+        'unknown': 'de outro dispositivo',
+        'other': 'de $name',
       },
     );
-    return '$count de $_temp0';
+    return '$count $_temp0';
+  }
+
+  @override
+  String get conflictPassage => 'esta passagem';
+
+  @override
+  String get conflictPassageAdd => 'Adicionar';
+
+  @override
+  String conflictPassageHereOn(String device, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'neste telefone',
+        'thisDevice': 'neste dispositivo',
+        'thisMac': 'neste Mac',
+        'thisComputer': 'neste computador',
+        'unknown': 'em outro dispositivo',
+        'other': 'em $name',
+      },
+    );
+    return 'Neste lugar $_temp0';
+  }
+
+  @override
+  String get conflictPassageLeaveOut => 'Deixar de fora';
+
+  @override
+  String conflictPassageOnlyOn(String device, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'neste telefone',
+        'thisDevice': 'neste dispositivo',
+        'thisMac': 'neste Mac',
+        'thisComputer': 'neste computador',
+        'unknown': 'em outro dispositivo',
+        'other': 'em $name',
+      },
+    );
+    return 'Só $_temp0';
   }
 
   @override

@@ -4916,6 +4916,47 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get conflictPassage => 'acest pasaj';
+
+  @override
+  String get conflictPassageAdd => 'Adăugați';
+
+  @override
+  String conflictPassageHereOn(String device, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'acest telefon',
+        'thisDevice': 'acest dispozitiv',
+        'thisMac': 'acest Mac',
+        'thisComputer': 'acest computer',
+        'unknown': 'alt dispozitiv',
+        'other': '$name',
+      },
+    );
+    return 'În acest loc pe $_temp0';
+  }
+
+  @override
+  String get conflictPassageLeaveOut => 'Omiteți';
+
+  @override
+  String conflictPassageOnlyOn(String device, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'acest telefon',
+        'thisDevice': 'acest dispozitiv',
+        'thisMac': 'acest Mac',
+        'thisComputer': 'acest computer',
+        'unknown': 'alt dispozitiv',
+        'other': '$name',
+      },
+    );
+    return 'Doar pe $_temp0';
+  }
+
+  @override
   String conflictPosition(int position, int total) {
     return '$position din $total';
   }

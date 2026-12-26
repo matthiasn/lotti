@@ -35,11 +35,15 @@ sources:
   - id: conflict-resolution
     resource: ../../../lib/features/sync/state/conflict_resolution_service.dart
     title: ConflictResolutionService
-    last_modified: 2026-12-25
+    last_modified: 2026-12-26
   - id: entry-diff
     resource: ../../../lib/features/sync/ui/widgets/conflicts/entry_field_diff.dart
     title: computeEntryDiff
-    last_modified: 2026-12-25
+    last_modified: 2026-12-26
+  - id: conflict-passages
+    resource: ../../../lib/features/sync/state/conflict_passages.dart
+    title: TextPassages
+    last_modified: 2026-12-26
   - id: agent-resolver
     resource: ../../../lib/features/agents/sync/agent_concurrent_resolver.dart
     title: AgentConcurrentResolver — resolveAgentEntityVersions, resolveLocalAgentWrite, resolveConcurrent, mergeAgentStateCounters and mergeConcurrentChangeSets
@@ -473,9 +477,11 @@ value two devices share is offered once under both names
 
 Three details make it trustworthy:
 
-- **Text fields carry a word-level LCS diff** (`computeTitleDiff`, over the
+- **Text fields carry a word-level LCS diff** (`compareWords`, over the
   shared `diffTokens` in [`text_diff.dart`](../../../lib/utils/text_diff.dart)).
-- **Formatting counts.** `_formattingDiffers` compares the two texts as the page
+  It takes the product of both lengths, so two texts of more than a million
+  pairs of words are shown without marks (`isDiffable`).
+- **Formatting counts.** `textFormattingDiffers` compares the two texts as the page
   draws them — the Quill document, or else the Markdown — in runs of one
   formatting. Equal words with a bold one are a difference of the body
   (`isFormattingOnly`); beside other words it is said as well
@@ -501,6 +507,8 @@ that `MergedEntryCard` draws and that a save writes.
   audio's duration and `EntryField.other` follow the version started from.
   `specs/tla/TaskFieldWrites.tla` checks that no resolution settles a field
   whose difference the screen did not show (`NoSilentFieldLoss`).
+- **Passages**: a longer text is swapped by paragraph and list item, see
+  [below](#a-long-text-by-passage).
 - **Own text**: `usesAllTexts` joins the texts, the picked one first, with an
   empty line between; the same words formatted differently count once.
   `editedText` is what the user wrote. Either goes into
@@ -518,7 +526,7 @@ that `MergedEntryCard` draws and that a save writes.
   been inside the scroll view. The save button replaces *Show next difference*
   when none is left. The page waits for the device names before it draws the
   entry: shorter placeholder names would let parts count as seen that the real
-  layout pushes below the edge.
+  layout pushes below the edge. Each passage that differs is seen by itself.
 
 `ConflictQuestion` tells the other cases apart:
 
@@ -587,6 +595,51 @@ task again or deletes the items of one whose deletion was kept
 The list and a notification open an entry by its id alone (`conflictDetailPath`).
 A `version` parameter in an older link is ignored.
 
+### A long text by passage
+
+`TextPassages.of` ([`conflict_passages.dart`](../../../lib/features/sync/state/conflict_passages.dart),
+[ADR 0226](../../../docs/adr/0226-a-long-text-is-decided-by-passage.md)) cuts the
+Quill document of every version into passages: paragraphs, list items, and runs
+of code lines, each with its formatting. It compares each version with the one
+started from and lays them into slots, in reading order. A slot holds what every
+version has at one place, or that it has nothing there.
+
+![A long text by passage](diagrams/vector-clocks-and-conflicts-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+flowchart TD
+  T[Texts of all versions] --> P["splitPassages: passages, empty lines counted on them"]
+  P --> Q{"2 passages on each side, a third of the shorter text shared?"}
+  Q -- no --> W[Swap of the whole text]
+  Q -- yes --> A["diffTokens over the passages, each version against the start"]
+  A --> B["Between shared ones: pair those with half their words in common"]
+  B --> S["Slots: shared, changed, or only in some versions"]
+  S -- "a version per slot" --> X["textOf: the text of one version, or one built from the picks"]
+```
+
+</details>
+
+- `ConflictDecision.passages` is `null` where the whole text is the choice, and
+  once the text is edited or all are used. `pickPassage` names a version for a
+  slot; the other slots follow the version of the body. Another start, another
+  version of the body or an edit drops the picks.
+- Every passage of every version is in exactly one slot, so it is shared, shown
+  or offered. All slots from one version give the text that version stored, not
+  a rebuilt one.
+- A passage that moved is in two slots, each without it on one side.
+  `isElsewhere` keeps the page from saying that a device lacks it.
+- `stretchesOf` cuts the merged text into the pieces the card draws. Each is a
+  viewer of its own, so a numbered list hands its count on
+  (`TextViewerWidget.numbers`). A viewer whose text did not change keeps its
+  editor: a tap in a text of 5,000 words draws only what it changed.
+- After a refused save `slotsIn` finds the picked places in the text read again,
+  by their first wording or else by another one they still have.
+- While it is open whether a deleted entry is kept, the card shows the text
+  whole. The passages come with the question of the parts.
+
 ## The list
 
 The list has one row per entry, whatever the number of its open versions, and
@@ -647,7 +700,7 @@ links. `JournalDb.upsertEntryLink` orders them by one key in its
 transaction, for sync and local writers alike, and refuses a version older
 than the stored one:
 
-![Entry links: one version on every device](diagrams/vector-clocks-and-conflicts-2.svg)
+![Entry links: one version on every device](diagrams/vector-clocks-and-conflicts-3.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -761,7 +814,7 @@ clock. Three things make that order hold on every replica (ADR 0081,
   tombstone included, in the write's transaction, stamps a clock that covers
   both, and never stamps an `updatedAt` older than the stored one.
 
-![Agent links: a tombstone is a version](diagrams/vector-clocks-and-conflicts-3.svg)
+![Agent links: a tombstone is a version](diagrams/vector-clocks-and-conflicts-4.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -825,7 +878,7 @@ addendum; `specs/tla/AgentReplication.tla`, the removal kind):
   stored, and stamped at the epoch, so a removal concurrent with a seed wins
   over it (ADR 0100).
 
-![Agent entities: a removal is a version too](diagrams/vector-clocks-and-conflicts-4.svg)
+![Agent entities: a removal is a version too](diagrams/vector-clocks-and-conflicts-5.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -857,7 +910,7 @@ reads the persisted row in the write's transaction and stamps the write with a
 clock that covers both — every peer takes it as that row's successor — and
 `resolveLocalAgentWrite` fixes its fields:
 
-![A local write succeeds the row it replaces](diagrams/vector-clocks-and-conflicts-5.svg)
+![A local write succeeds the row it replaces](diagrams/vector-clocks-and-conflicts-6.svg)
 
 <details>
 <summary>Mermaid source</summary>

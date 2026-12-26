@@ -8,11 +8,12 @@ import 'package:lotti/features/design_system/components/task_list_items/design_s
 import 'package:lotti/features/design_system/components/task_list_items/design_system_task_list_item.dart';
 import 'package:lotti/features/design_system/components/task_list_items/design_system_task_status_glyph.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/journal/ui/widgets/text_viewer_widget.dart';
 import 'package:lotti/features/labels/ui/widgets/label_chip.dart';
 import 'package:lotti/features/sync/state/conflict_decision.dart';
+import 'package:lotti/features/sync/state/conflict_passages.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_device.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_field_value.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_passage.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_swap.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_text_editing.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
@@ -20,20 +21,6 @@ import 'package:lotti/features/sync/ui/widgets/conflicts/seen_region.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/category_color.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// Where a version comes from, as the page names it: its device, told apart
-/// by the time when both have the same name, and that time.
-typedef ConflictSource = ({
-  ConflictDevice device,
-  ConflictDeviceKind kind,
-  String name,
-  String time,
-});
-
-extension ConflictSourceLabel on ConflictSource {
-  /// "Mission Control Mac, 10:19".
-  String get label => name.endsWith(time) ? name : '$name, $time';
-}
 
 /// The width of the other versions' values beside the card.
 const double _otherColumnWidth = 304;
@@ -61,7 +48,9 @@ class MergedEntryCard extends ConsumerWidget {
     required this.sources,
     required this.isWide,
     required this.onPick,
+    required this.onPickPassage,
     required this.onSeen,
+    required this.onSeePassage,
     required this.regions,
     this.textActions,
     super.key,
@@ -77,12 +66,22 @@ class MergedEntryCard extends ConsumerWidget {
 
   /// Takes a part from another version; `null` on a page for reading only.
   final void Function(EntryField field, int version)? onPick;
-  final void Function(Set<EntryField> fields) onSeen;
 
-  final SeenRegions<EntryField> regions;
+  /// Takes a passage of the text from another version, like [onPick].
+  final void Function(int slot, int version)? onPickPassage;
+  final void Function(Set<EntryField> fields) onSeen;
+  final ValueChanged<int> onSeePassage;
+
+  /// By [EntryField], and by [passageRegion] for the passages of a text.
+  final SeenRegions<Object> regions;
 
   /// Editing the text and keeping all; `null` on a page for reading only.
   final ConflictTextActions? textActions;
+
+  /// What names the passage in [slot] among [regions]: another version to
+  /// start from cuts the text anew.
+  static Object passageRegion(ConflictDecision decision, int slot) =>
+      (decision.start, slot);
 
   JournalEntity get _entity => decision.merged;
 
@@ -90,10 +89,6 @@ class MergedEntryCard extends ConsumerWidget {
   bool _differs(EntryField field) =>
       decision.question == ConflictQuestion.parts &&
       decision.values.containsKey(field);
-
-  /// The devices that say the same, by name.
-  String _namesOf(List<int> versions) =>
-      versions.map((version) => sources[version].name).join(', ');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -138,14 +133,24 @@ class MergedEntryCard extends ConsumerWidget {
     );
   }
 
-  Widget _region(_Part part, Widget child) => part.fields.isEmpty
-      ? child
-      : regions.region(
-          fields: part.fields,
-          isSeen: part.fields.every(decision.seen.contains),
-          onSeen: onSeen,
-          child: child,
-        );
+  Widget _region(_Part part, Widget child) {
+    if (part.slot case final slot?) {
+      return regions.region(
+        fields: {passageRegion(decision, slot)},
+        isSeen: decision.isPassageSeen(slot),
+        onSeen: (_) => onSeePassage(slot),
+        child: child,
+      );
+    }
+    return part.fields.isEmpty
+        ? child
+        : regions.region(
+            fields: part.fields,
+            isSeen: part.fields.every(decision.seen.contains),
+            onSeen: (_) => onSeen(part.fields),
+            child: child,
+          );
+  }
 
   Widget _row(BuildContext context, _Part part, double inset) {
     final spacing = context.designTokens.spacing;
@@ -298,7 +303,14 @@ class MergedEntryCard extends ConsumerWidget {
         )
       else if (entryFieldValue(EntryField.labels, entity) != null)
         _Part(shown: _labels(context, ref)),
-      if (hasBody || bodyDiffers || decision.editedText != null)
+      if ((decision.passages, textActions?.editor)
+          case (
+            final passages?,
+            null,
+          )
+          when bodyDiffers)
+        ..._passageParts(context, passages)
+      else if (hasBody || bodyDiffers || decision.editedText != null)
         _bodyPart(context, ref, hasBody: hasBody, muted: muted),
     ];
   }
@@ -330,7 +342,7 @@ class MergedEntryCard extends ConsumerWidget {
             ),
           )
         : hasBody
-        ? _FormattedText(entity: _entity)
+        ? ConflictFormattedText(_entity.entryText)
         : Text(messages.conflictListTextMissing, style: muted);
     return _Part(
       fields: {if (differs) EntryField.body},
@@ -378,6 +390,52 @@ class MergedEntryCard extends ConsumerWidget {
               usesAll: decision.usesAllTexts,
             ),
     );
+  }
+
+  /// A long text in pieces: what all versions share, and between it every
+  /// passage they do not, with what the others have in its place.
+  List<_Part> _passageParts(BuildContext context, TextPassages passages) {
+    final stretches = passages.stretchesOf(decision.passageSideOf);
+    final onPick = onPickPassage;
+    List<Widget> othersAt(int slot) {
+      final values = passages.slots[slot];
+      final taken = values.valueOf(decision.passageSideOf(slot));
+      return [
+        for (final value in values.values)
+          if (value != taken)
+            ConflictOtherPassage(
+              passages: passages,
+              value: value,
+              taken: taken,
+              sources: sources,
+              onTap: onPick == null
+                  ? null
+                  : () => onPick(slot, value.versions.first),
+            ),
+      ];
+    }
+
+    return [
+      for (final (i, (:slot, :text, :numbers)) in stretches.indexed)
+        _Part(
+          slot: slot,
+          shown: text != null
+              ? ConflictFormattedText(text, numbers: numbers)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: context.designTokens.spacing.step3,
+                  children: othersAt(slot!),
+                ),
+          others: slot == null || text == null ? const [] : othersAt(slot),
+          below: i < stretches.length - 1 || textActions == null
+              ? null
+              : ConflictTextButtons(
+                  actions: textActions!,
+                  textCount: 0,
+                  usesAll: false,
+                ),
+        ),
+    ];
   }
 
   /// The short values: the ones that differ each with the other values, and
@@ -495,25 +553,14 @@ class MergedEntryCard extends ConsumerWidget {
     EntryField field,
     List<int> group,
   ) {
-    final spacing = context.designTokens.spacing;
     final raw = _rawOf(field, group);
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: spacing.step3,
-      children: [
-        ConflictSwapPill(
-          label: conflictPartValue(context, ref, field, raw),
-          semanticsLabel: _semantics(context, ref, field, raw, group),
-          onTap: _tapFor(field, group),
-        ),
-        ExcludeSemantics(
-          child: Padding(
-            // Where it has to wrap below the pill.
-            padding: EdgeInsets.symmetric(vertical: spacing.step2),
-            child: Text(_namesOf(group), style: _captionStyle(context)),
-          ),
-        ),
-      ],
+    return ConflictNamedPill(
+      place: sources.namesOf(group),
+      pill: ConflictSwapPill(
+        label: conflictPartValue(context, ref, field, raw),
+        semanticsLabel: _semantics(context, ref, field, raw, group),
+        onTap: _tapFor(field, group),
+      ),
     );
   }
 
@@ -524,7 +571,7 @@ class MergedEntryCard extends ConsumerWidget {
   ) => [
     for (final group in _others(field))
       ConflictSwapBlock(
-        source: _namesOf(group),
+        source: sources.namesOf(group),
         semanticsLabel: _semantics(
           context,
           ref,
@@ -590,13 +637,9 @@ class MergedEntryCard extends ConsumerWidget {
         ? null
         : decision.versions.wordsOf(field, group.first, against: against);
     final isFormattingOnly = difference?.isFormattingOnly ?? false;
-    // One device with the time of its edit; more would be a list of times.
-    final from = group.length == 1
-        ? sources[group.single].label
-        : _namesOf(group);
     final source = onAdd == null
-        ? from
-        : '${messages.conflictAddToText}, ${_namesOf(group)}';
+        ? sources.labelOf(group)
+        : '${messages.conflictAddToText}, ${sources.namesOf(group)}';
     return ConflictSwapBlock(
       source: source,
       semanticsLabel: onAdd == null
@@ -610,8 +653,8 @@ class MergedEntryCard extends ConsumerWidget {
       // The same words: only drawn does the difference show.
       child: isFormattingOnly
           ? IgnorePointer(
-              child: _FormattedText(
-                entity: decision.versions[group.first],
+              child: ConflictFormattedText(
+                decision.versions[group.first].entryText,
               ),
             )
           : ConflictOtherText(
@@ -665,7 +708,7 @@ class MergedEntryCard extends ConsumerWidget {
         raw == null || raw.isEmpty ? messages.conflictListTextMissing : raw,
       _ => conflictFieldValue(context, ref, field, raw),
     };
-    final device = _namesOf(group);
+    final device = sources.namesOf(group);
     return _tapFor(field, group) == null
         ? '$label: $value, $device'
         : messages.conflictSwapSemantics(
@@ -824,6 +867,7 @@ class _Part {
   const new({
     required this.shown,
     this.fields = const {},
+    this.slot,
     this.others = const [],
     this.inline,
     this.below,
@@ -832,6 +876,9 @@ class _Part {
 
   /// The differences this line shows.
   final Set<EntryField> fields;
+
+  /// The passage that differs, where the line is one of a long text.
+  final int? slot;
   final Widget shown;
 
   /// The other values, as blocks.
@@ -845,17 +892,4 @@ class _Part {
 
   /// Whether two of [others] have room beside each other in their column.
   final bool fitsInPairs;
-}
-
-/// An entry's text with its formatting.
-class _FormattedText extends StatelessWidget {
-  const new({required this.entity});
-
-  final JournalEntity entity;
-
-  @override
-  Widget build(BuildContext context) => TextViewerWidget(
-    entryText: entity.entryText,
-    maxHeight: double.infinity,
-  );
 }

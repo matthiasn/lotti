@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_text.dart';
@@ -12,6 +14,7 @@ import 'package:lotti/features/labels/ui/widgets/label_chip.dart';
 import 'package:lotti/features/sync/state/conflict_decision.dart';
 import 'package:lotti/features/sync/state/conflict_resolution_service.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_device.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_passage.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_swap.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_text_editing.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
@@ -70,8 +73,12 @@ LabelDefinition _label(String id, String name) => LabelDefinition(
 
 void main() {
   late List<(EntryField, int)> picks;
+  late List<(int, int)> passagePicks;
 
-  setUp(() => picks = []);
+  setUp(() {
+    picks = [];
+    passagePicks = [];
+  });
 
   /// Shows [local], the version started from, against [remote] and [third].
   Future<void> pump(
@@ -80,6 +87,7 @@ void main() {
     JournalEntity remote, {
     JournalEntity? third,
     bool isWide = false,
+    bool isReadOnly = false,
     double textScale = 1,
     Locale locale = const Locale('en'),
     ConflictDecision Function(ConflictDecision)? decide,
@@ -112,8 +120,14 @@ void main() {
                   sources: _sources,
                   isWide: isWide,
                   regions: SeenRegions(),
-                  onPick: (field, side) => picks.add((field, side)),
+                  onPick: isReadOnly
+                      ? null
+                      : (field, side) => picks.add((field, side)),
+                  onPickPassage: isReadOnly
+                      ? null
+                      : (slot, side) => passagePicks.add((slot, side)),
                   onSeen: (_) {},
+                  onSeePassage: (_) {},
                 ),
               ),
             ),
@@ -638,5 +652,252 @@ void main() {
     ];
     expect(blocks[1].top, greaterThan(blocks[0].bottom));
     expect({for (final rect in blocks) rect.width}, {304});
+  });
+
+  group('a long text', () {
+    JournalEntity note(List<String> passages) =>
+        entryOf(text: passages.join('\n\n'));
+    final mine = note(['Ring', 'Weigh the squid today', 'Ice melts', 'End']);
+    final theirs = remote(
+      note(['Ring', 'Weigh the squid now', 'Krill called', 'End']),
+    );
+
+    Finder shown(String text) => find.byWidgetPredicate(
+      (widget) =>
+          widget is ConflictFormattedText &&
+          widget.text?.plainText.trim() == text,
+    );
+    final swap = find.byWidgetPredicate(
+      (widget) => widget is ConflictSwapBlock && !widget.isAbsent,
+    );
+    final frame = find.byWidgetPredicate(
+      (widget) => widget is ConflictSwapBlock && widget.isAbsent,
+    );
+
+    testWidgets('has the other wording directly below a changed passage, a '
+        'frame where a passage is missing, and lets its own be left out', (
+      tester,
+    ) async {
+      await pump(tester, mine, theirs, textActions: actions());
+
+      double top(Finder finder) => tester.getRect(finder).top;
+      final order = [
+        shown('Ring'),
+        shown('Weigh the squid today'),
+        swap,
+        shown('Ice melts'),
+        find.text('Leave out'),
+        frame,
+        shown('End'),
+        find.text('Edit text'),
+      ];
+      for (var i = 1; i < order.length; i++) {
+        expect(top(order[i]), greaterThan(top(order[i - 1])));
+      }
+      expect(find.text('Only on this phone'), findsOneWidget);
+      expect(
+        find.descendant(of: frame, matching: find.text('Only on The Mac')),
+        findsOneWidget,
+      );
+      // Both texts would repeat what they share.
+      expect(find.text('Use both texts'), findsNothing);
+
+      await tester.tap(swap);
+      await tester.tap(find.text('Leave out'));
+      await tester.tap(frame);
+      expect(passagePicks, [(1, 1), (2, 1), (3, 1)]);
+      expect(picks, isEmpty);
+    });
+
+    testWidgets('marks only the words that are not shared, and says to a '
+        'screen reader what a tap does', (tester) async {
+      await pump(tester, mine, theirs);
+
+      expect(
+        tester
+            .widget<ConflictOtherText>(
+              find.descendant(
+                of: swap,
+                matching: find.byType(ConflictOtherText),
+              ),
+            )
+            .runs,
+        [('Weigh the squid ', false), ('now', true)],
+      );
+      expect(
+        [
+          tester.widget<ConflictSwapBlock>(swap).semanticsLabel,
+          tester.widget<ConflictSwapBlock>(frame).semanticsLabel,
+          tester
+              .widget<ConflictSwapPill>(find.byType(ConflictSwapPill))
+              .semanticsLabel,
+        ],
+        [
+          'Use this passage Weigh the squid now from The Mac',
+          'Add: Krill called, Only on The Mac',
+          'Leave out: Ice melts, Only on this phone',
+        ],
+      );
+    });
+
+    testWidgets('wide, has a frame in the text and what replaces a passage '
+        'beside it', (tester) async {
+      await pump(tester, mine, theirs, isWide: true);
+
+      final text = tester.getRect(shown('Weigh the squid today'));
+      expect(tester.getRect(swap).left, greaterThan(text.right));
+      expect(tester.getRect(swap).width, 304);
+      expect(tester.getRect(frame).left, text.left);
+      expect(
+        tester.getRect(find.text('Leave out')).left,
+        greaterThan(text.right),
+      );
+    });
+
+    testWidgets('draws a passage that only looks different', (tester) async {
+      EntryText text(Map<String, dynamic> format) => EntryText(
+        plainText: 'Ring\nSquid keeps\n',
+        quill: jsonEncode([
+          {'insert': 'Ring\nSquid '},
+          {'insert': 'keeps', if (format.isNotEmpty) 'attributes': format},
+          {'insert': '\n'},
+        ]),
+      );
+      await pump(
+        tester,
+        mine.copyWith(entryText: text({})),
+        theirs.copyWith(entryText: text({'bold': true})),
+      );
+
+      expect(
+        find.descendant(
+          of: swap,
+          matching: find.byType(ConflictFormattedText),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Formatting differs'), findsOneWidget);
+    });
+
+    testWidgets('says of a passage in another place that it is, not that '
+        'other devices lack it', (tester) async {
+      await pump(
+        tester,
+        note(['Ring', 'Squid keeps', 'Krill called', 'End']),
+        remote(note(['Ring', 'Krill called', 'Squid keeps', 'End'])),
+      );
+
+      expect(find.text('In this place on this phone'), findsOneWidget);
+      expect(find.text('In this place on The Mac'), findsOneWidget);
+      expect(find.textContaining('Only on'), findsNothing);
+    });
+
+    testWidgets('has nothing to decide while it is open whether the entry is '
+        'kept', (tester) async {
+      final deleted = theirs.copyWith(
+        meta: theirs.meta.copyWith(deletedAt: DateTime(2024, 3, 16)),
+      );
+      await pump(
+        tester,
+        mine,
+        theirs,
+        third: deleted,
+        textActions: actions(),
+      );
+
+      expect(shown(mine.entryText!.plainText), findsOneWidget);
+      expect(find.byType(ConflictSwapBlock), findsNothing);
+      expect(find.text('Leave out'), findsNothing);
+      expect(find.text('Edit text'), findsNothing);
+
+      await pump(
+        tester,
+        mine,
+        theirs,
+        third: deleted,
+        textActions: actions(),
+        decide: (decision) => decision.keepEntry(),
+      );
+      expect(find.text('Edit text'), findsOneWidget);
+      expect(find.byType(ConflictSwapBlock), findsWidgets);
+    });
+
+    testWidgets('that two devices add in other words is one passage to add, '
+        'and then to swap', (tester) async {
+      final short = note(['Ring', 'End']);
+      final two = remote(note(['Ring', 'Weigh the squid now', 'End']));
+      final three = remote(note(['Ring', 'Weigh the squid soon', 'End']));
+      await pump(tester, short, two, third: three);
+      expect(frame, findsNWidgets(2));
+
+      await pump(
+        tester,
+        short,
+        two,
+        third: three,
+        decide: (decision) => decision.pickPassage(1, 1),
+      );
+      expect(frame, findsNothing);
+      expect(
+        find.descendant(of: swap, matching: find.text('The console, 09:55')),
+        findsOneWidget,
+      );
+      expect(find.text('Leave out'), findsOneWidget);
+    });
+
+    testWidgets('marks no words in passages too long to compare', (
+      tester,
+    ) async {
+      final long = List.filled(1100, 'squid').join(' ');
+      await pump(
+        tester,
+        note(['Ring', '$long today', 'End']),
+        remote(note(['Ring', '$long now', 'End'])),
+      );
+
+      expect(
+        tester
+            .widget<ConflictOtherText>(
+              find.descendant(
+                of: swap,
+                matching: find.byType(ConflictOtherText),
+              ),
+            )
+            .runs,
+        [('$long now', false)],
+      );
+    });
+
+    testWidgets('names a device with the right preposition in Portuguese', (
+      tester,
+    ) async {
+      await pump(tester, mine, theirs, locale: const Locale('pt'));
+
+      expect(find.text('Só neste telefone'), findsOneWidget);
+      expect(find.text('Só em The Mac'), findsOneWidget);
+    });
+
+    testWidgets('names every device that says the same', (tester) async {
+      await pump(tester, mine, theirs, third: theirs);
+
+      expect(find.text('Only on The Mac, The console'), findsOneWidget);
+      expect(
+        find.descendant(of: swap, matching: find.text('The Mac, The console')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('is there to read without anything to tap', (tester) async {
+      await pump(tester, mine, theirs, isReadOnly: true);
+
+      expect(find.text('Leave out'), findsNothing);
+      expect(find.text('Only on this phone'), findsOneWidget);
+      for (final finder in [swap, frame]) {
+        final block = tester.widget<ConflictSwapBlock>(finder);
+        expect(block.onTap, isNull);
+        expect(block.semanticsLabel, isNot(startsWith('Use')));
+        expect(block.semanticsLabel, isNot(startsWith('Add')));
+      }
+    });
   });
 }

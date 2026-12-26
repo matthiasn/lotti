@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/sync/state/conflict_decision.dart';
@@ -227,6 +228,193 @@ void main() {
       expect(decision.unseen, [EntryField.other]);
       expect(decision.startFrom(_there).merged, isA<Task>());
       expect(decision.startFrom(_here).merged, isA<JournalEntry>());
+    });
+  });
+
+  group('a long text', () {
+    String text(List<String> passages) => passages.join('\n\n');
+    final mine = version(
+      text(['Ring', 'Weigh the squid today', 'End']),
+      host: 'a',
+      at: later,
+      category: 'c1',
+    );
+    final theirs = version(
+      text(['Ring', 'Weigh the squid now', 'Krill called', 'End']),
+      host: 'b',
+      category: 'c2',
+    );
+    final start = decide(mine, theirs);
+    String? textOf(ConflictDecision d) => d.merged.entryText?.plainText.trim();
+
+    test('takes one passage from the other version, and gives it back', () {
+      final added = start.pickPassage(2, _there);
+
+      expect(textOf(start), mine.entryText!.plainText);
+      expect(textOf(added), 'Ring\nWeigh the squid today\nKrill called\nEnd');
+      expect(added.merged.meta.categoryId, 'c1');
+      expect(textOf(added.pickPassage(2, _here)), mine.entryText!.plainText);
+    });
+
+    test('with every passage of the other version is its text', () {
+      final all = start.pickPassage(1, _there).pickPassage(2, _there);
+
+      expect(all.merged.entryText, theirs.entryText);
+    });
+
+    test('counts every passage as a part of its device', () {
+      final added = start.pickPassage(2, _there);
+
+      expect((start.countFrom(_here), start.countFrom(_there)), (3, 0));
+      expect((added.countFrom(_here), added.countFrom(_there)), (2, 1));
+    });
+
+    test('has been seen once every passage that differs has', () {
+      expect(start.unseen, [EntryField.body, EntryField.category]);
+      expect(start.unseenCount, 3);
+      final one = start.seePassage(2);
+      expect(one.unseenCount, 2);
+      expect(one.unseenPassages, [1]);
+      expect((one.isPassageSeen(1), one.isPassageSeen(2)), (false, true));
+
+      final both = one.seePassage(1);
+      expect(both.unseen, [EntryField.category]);
+      expect(both.unseenCount, 1);
+      // Whichever version it is compared with.
+      expect(both.startFrom(_there).unseen, [EntryField.category]);
+      expect(one.startFrom(_there).unseenCount, 3);
+    });
+
+    test('starts over from another version, and from an edited text', () {
+      final added = start.pickPassage(2, _there);
+
+      expect(
+        textOf(added.startFrom(_there)),
+        theirs.entryText!.plainText,
+      );
+      final edited = added.edit(const EntryText(plainText: 'My own'));
+      expect(edited.passages, isNull);
+      expect(edited.unseenCount, 2);
+      final back = edited.pick(EntryField.body, _there);
+      expect(textOf(back), theirs.entryText!.plainText);
+      expect(back.passages, isNotNull);
+      expect(back.countFrom(_there), 2);
+      expect(
+        textOf(edited.pick(EntryField.body, _here)),
+        mine.entryText!.plainText,
+      );
+    });
+
+    test('keeps the place of the text a passage is added to', () {
+      final place = Geolocation(
+        createdAt: earlier,
+        latitude: 1,
+        longitude: 2,
+        geohashString: 's',
+      );
+      EntryText? moved(JournalEntity entity) =>
+          entity.entryText?.copyWith(geolocation: place);
+      final added = decide(
+        mine.copyWith(entryText: moved(mine)),
+        theirs,
+      ).pickPassage(2, _there);
+
+      expect(added.merged.entryText?.geolocation, place);
+    });
+
+    test('of three versions names the newest of two that say the same', () {
+      final third = version(
+        theirs.entryText!.plainText,
+        host: 'c',
+        at: DateTime(2024, 3, 15, 10, 2),
+      );
+      final decision = ConflictDecision.of(
+        ConflictVersions(stored: mine, open: [theirs, third]),
+      ).pickPassage(2, _there);
+
+      // The category and one passage are from the start.
+      expect(
+        [for (var i = 0; i < 3; i++) decision.countFrom(i)],
+        [2, 0, 1],
+      );
+    });
+
+    test('given back is the one started from, down to its empty lines', () {
+      final airy = version(
+        '${text(['Ring', 'Squid today', 'End'])}\n\n',
+        host: 'a',
+      );
+      final tight = version(
+        'Ring\n\nSquid today\n\nEnd',
+        host: 'c',
+        at: later,
+      );
+      final other = version(
+        text(['Ring', 'Squid today', 'Krill called', 'End']),
+        host: 'b',
+      );
+      for (final from in [0, 1]) {
+        final decision = ConflictDecision.of(
+          ConflictVersions(stored: airy, open: [tight, other]),
+        ).startFrom(from);
+        final slot = decision.passages!.differing.single;
+
+        expect(
+          decision
+              .pickPassage(slot, 2)
+              .pickPassage(slot, 1 - from)
+              .merged
+              .entryText
+              ?.plainText,
+          [airy, tight][from].entryText!.plainText,
+        );
+      }
+    });
+
+    group('after a refused save', () {
+      final decided = start.pickPassage(2, _there).see(EntryField.values);
+
+      ConflictDecision rebased(List<String> stored) => decided.rebasedOn(
+        ConflictVersions(
+          stored: version(text(stored), host: 'a2', at: later),
+          open: [theirs],
+        ),
+      );
+
+      test('keeps the picks at the places that are still there', () {
+        final next = rebased(['Ice', 'Ring', 'Weigh the squid today', 'End']);
+
+        expect(
+          textOf(next),
+          'Ice\nRing\nWeigh the squid today\nKrill called\nEnd',
+        );
+        expect(next.unseen, contains(EntryField.body));
+      });
+
+      test('keeps the wording taken when the one not taken changed', () {
+        final next = start
+            .pickPassage(1, _there)
+            .rebasedOn(
+              ConflictVersions(
+                stored: version(
+                  text(['Ring', 'Weigh the squid soon', 'End']),
+                  host: 'a2',
+                  at: later,
+                ),
+                open: [theirs],
+              ),
+            );
+
+        expect(textOf(next), 'Ring\nWeigh the squid now\nEnd');
+        expect(next.unseen, contains(EntryField.body));
+      });
+
+      test('drops them where the text can only be taken whole', () {
+        final next = rebased(['Something else']);
+
+        expect(next.passages, isNull);
+        expect(textOf(next), 'Something else');
+      });
     });
   });
 

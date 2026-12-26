@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/features/sync/state/conflict_passages.dart';
 import 'package:lotti/features/sync/state/conflict_resolution_service.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_merge.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
@@ -35,7 +36,9 @@ class ConflictDecision {
     required this.keepsEntry,
     required this.start,
     required this._picks,
+    this._passagePicks = const {},
     this.seen = const {},
+    this._seenPassages = const {},
     this.usesAllTexts = false,
     this.editedText,
     this.moved,
@@ -62,8 +65,16 @@ class ConflictDecision {
   /// The versions picked for parts that do not follow [start].
   final Map<EntryField, int> _picks;
 
-  /// The differences that have been on screen in full.
+  /// The versions picked for passages that do not follow the text's version,
+  /// by slot of [passages].
+  final Map<int, int> _passagePicks;
+
+  /// The differences that have been on screen in full. The text is one once
+  /// every passage that differs has been.
   final Set<EntryField> seen;
+
+  /// The slots of [passages] that have been on screen, while some have not.
+  final Set<int> _seenPassages;
 
   /// Whether every text is kept, the one picked first.
   final bool usesAllTexts;
@@ -134,7 +145,25 @@ class ConflictDecision {
   /// The text of [merged] where it is that of no version.
   late final EntryText? ownText =
       editedText ??
-      (usesAllTexts ? _texts.map(_textOf).reduce(joinEntryTexts) : null);
+      (usesAllTexts
+          ? _texts.map(_textOf).reduce(joinEntryTexts)
+          : _passagePicks.isEmpty
+          ? null
+          : passages
+                ?.textOf(passageSideOf)
+                .copyWith(
+                  geolocation: _textOf(sideOf(EntryField.body)).geolocation,
+                ));
+
+  /// The text passage by passage, each version compared with [start]; `null`
+  /// where the choice is between whole texts.
+  late final TextPassages? passages =
+      usesAllTexts || editedText != null || !picks.containsKey(EntryField.body)
+      ? null
+      : versions.passagesFrom(start, positions: candidates);
+
+  /// The version the passage in [slot] comes from.
+  int passageSideOf(int slot) => _passagePicks[slot] ?? sideOf(EntryField.body);
 
   /// How many texts there are to keep: the same words formatted differently
   /// are one, and an empty text is none.
@@ -198,6 +227,22 @@ class ConflictDecision {
       if (!seen.contains(field)) field,
   ];
 
+  /// The slots of [passages] that differ and have not been on screen.
+  late final List<int> unseenPassages = [
+    for (final slot in passages?.differing ?? const <int>[])
+      if (!isPassageSeen(slot)) slot,
+  ];
+
+  bool isPassageSeen(int slot) =>
+      seen.contains(EntryField.body) || _seenPassages.contains(slot);
+
+  /// How many differences are [unseen], every passage one of them.
+  int get unseenCount =>
+      unseen.length +
+      (passages != null && unseen.contains(EntryField.body)
+          ? unseenPassages.length - 1
+          : 0);
+
   /// How many modelled details all candidates have and agree on.
   late final int sameCount = EntryField.values
       .where((field) => !values.containsKey(field))
@@ -225,17 +270,34 @@ class ConflictDecision {
           .firstWhereOrNull((diff) => diff.field == field);
 
   /// How many differences [merged] takes from [version].
-  int countFrom(int version) => differences
-      .where((field) => field != EntryField.body || ownText == null)
-      .where((field) => sideOf(field) == version)
-      .length;
+  int countFrom(int version) =>
+      differences
+          .where(
+            (field) =>
+                field != EntryField.body || ownText == null && passages == null,
+          )
+          .where((field) => sideOf(field) == version)
+          .length +
+      (passages?.differing ?? const <int>[])
+          .where((slot) => _sourceOf(slot) == version)
+          .length;
+
+  /// The version named for the passage in [slot] among those that say the
+  /// same.
+  int _sourceOf(int slot) => _nameOf(
+    passages!.slots[slot].valueOf(passageSideOf(slot)).versions,
+  );
+
+  /// The one of [group], which say the same, that stands for it: the one
+  /// started from, else the newest.
+  int _nameOf(List<int> group) =>
+      group.contains(start) ? start : newestVersion(versions, group);
 
   /// Puts every part on [version].
   ConflictDecision startFrom(int version) =>
       _copy(start: version, picks: const {}, text: _versionText);
 
-  /// Takes [field] from [version], or from another one that says the same:
-  /// the one started from, else the newest.
+  /// Takes [field] from [version], or from another one that says the same.
   ConflictDecision pick(EntryField field, int version) {
     final group =
         values[field]?.firstWhereOrNull((g) => g.contains(version)) ??
@@ -243,11 +305,20 @@ class ConflictDecision {
     return _copy(
       picks: {
         ..._picks,
-        field: group.contains(start) ? start : newestVersion(versions, group),
+        field: _nameOf(group),
       },
       text: field == EntryField.body ? _versionText : null,
     );
   }
+
+  /// Takes what [version] has at [slot] of [passages], or leaves out what it
+  /// has not. Like [pick] from the one that stands for all that say the same.
+  ConflictDecision pickPassage(int slot, int version) => _copy(
+    passagePicks: {
+      ..._passagePicks,
+      slot: _nameOf(passages!.slots[slot].valueOf(version).versions),
+    },
+  );
 
   /// Keeps every text, or only the one picked.
   ConflictDecision useAllTexts({required bool useAll}) =>
@@ -273,6 +344,12 @@ class ConflictDecision {
   /// Records that [fields] have been on screen in full.
   ConflictDecision see(Iterable<EntryField> fields) =>
       _copy(seen: {...seen, ...fields});
+
+  /// Records that the passage in [slot] has been on screen in full.
+  ConflictDecision seePassage(int slot) {
+    final next = _copy(seenPassages: {..._seenPassages, slot});
+    return next.unseenPassages.isEmpty ? next.see([EntryField.body]) : next;
+  }
 
   /// Keeps the entry of a [ConflictQuestion.deletion], and goes on to its
   /// parts.
@@ -326,9 +403,21 @@ class ConflictDecision {
           if (versions.positionOfOpen(next[i].meta.vectorClock) == null) i,
       ],
     );
-    return usesAllTexts && rebased.textCount < 2
-        ? rebased.useAllTexts(useAll: false)
-        : rebased;
+    if (usesAllTexts && rebased.textCount < 2) {
+      return rebased.useAllTexts(useAll: false);
+    }
+    final (was, now) = (passages, rebased.passages);
+    if (startsOver || _passagePicks.isEmpty || was == null || now == null) {
+      return rebased;
+    }
+    final places = was.slotsIn(now);
+    return rebased._copy(
+      passagePicks: {
+        for (final MapEntry(key: slot, value: version) in _passagePicks.entries)
+          if ((places[slot], moved(version)) case (final slot?, final version?))
+            slot: version,
+      },
+    );
   }
 
   /// Whether what [version] says in [field] was among what could be taken.
@@ -342,14 +431,19 @@ class ConflictDecision {
     bool? keepsEntry,
     int? start,
     Map<EntryField, int>? picks,
+    Map<int, int>? passagePicks,
     Set<EntryField>? seen,
+    Set<int>? seenPassages,
     ({bool all, EntryText? edited})? text,
   }) => ConflictDecision._(
     versions: versions,
     keepsEntry: keepsEntry ?? this.keepsEntry,
     start: start ?? this.start,
     picks: picks ?? _picks,
+    // Another text, or another one to compare with, is cut anew.
+    passagePicks: text == null ? passagePicks ?? _passagePicks : const {},
     seen: seen ?? this.seen,
+    seenPassages: start == null ? seenPassages ?? _seenPassages : const {},
     usesAllTexts: text == null ? usesAllTexts : text.all,
     editedText: text == null ? editedText : text.edited,
     moved: moved,

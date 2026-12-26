@@ -73,8 +73,8 @@ class TitleDiff {
 /// single space, which is what the picker title widgets want anyway
 /// (titles are single-line and we render them with `Wrap`).
 TitleDiff computeTitleDiff(String localTitle, String remoteTitle) {
-  final localTokens = _tokenize(localTitle);
-  final remoteTokens = _tokenize(remoteTitle);
+  final localTokens = splitWords(localTitle);
+  final remoteTokens = splitWords(remoteTitle);
   final ops = diffTokens(localTokens, remoteTokens);
   return TitleDiff(
     local: _mergeAdjacent(_buildLocal(ops)),
@@ -82,7 +82,17 @@ TitleDiff computeTitleDiff(String localTitle, String remoteTitle) {
   );
 }
 
-List<String> _tokenize(String value) {
+/// The words of [own], told apart into those [other] shares and those it does
+/// not; `null` where one of them has none, or both are too long to compare.
+List<TitleDiffSegment>? compareWords(String own, String other) {
+  final words = splitWords(own);
+  final otherWords = splitWords(other);
+  return words.isEmpty || otherWords.isEmpty || !isDiffable(words, otherWords)
+      ? null
+      : computeTitleDiff(own, other).local;
+}
+
+List<String> splitWords(String value) {
   final trimmed = value.trim();
   if (trimmed.isEmpty) return const <String>[];
   return trimmed.split(RegExp(r'\s+'));

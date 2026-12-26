@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 688" width="768" height="688" role="img" aria-labelledby="vector-clocks-and-conflicts-2-title vector-clocks-and-conflicts-2-desc" data-source-hash="24827397a466d5c1">
-<title id="vector-clocks-and-conflicts-2-title">Entry links: one version on every device</title>
-<desc id="vector-clocks-and-conflicts-2-desc">Flowchart covering incoming version of a stored link, serialized the same?, no write, same updatedAt?, the later updatedAt wins, clocks differ host by host? and more.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 492 944" width="492" height="944" role="img" aria-labelledby="vector-clocks-and-conflicts-2-title vector-clocks-and-conflicts-2-desc" data-source-hash="a275af1654c90fae">
+<title id="vector-clocks-and-conflicts-2-title">A long text by passage</title>
+<desc id="vector-clocks-and-conflicts-2-desc">Flowchart covering Texts of all versions, splitPassages: passages, empty lines counted on them, 2 passages on each side, a third of the shorter text shared?, Swap of the whole text, diffTokens over the passages, each version against the start, Between shared ones: pair those with half their words in common and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,26 +83,23 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="768" height="688" rx="10"/>
-<path class="edge" d="M128,84 L128,128" marker-end="url(#ah)"/>
-<path class="edge" d="M93,172 L93,280" marker-end="url(#ah)"/>
-<path class="edge" d="M163,172 L163,248 Q163,256 171,256 L247,256 Q255,256 255,264 L255,280" marker-end="url(#ah)"/>
-<path class="edge" d="M224,324 L224,432" marker-end="url(#ah)"/>
-<path class="edge" d="M286,324 L286,400 Q286,408 294,408 L472,408 Q480,408 480,416 L480,432" marker-end="url(#ah)"/>
-<path class="edge" d="M438,476 L438,584" marker-end="url(#ah)"/>
-<path class="edge" d="M522,476 L522,552 Q522,560 530,560 L646,560 Q654,560 654,568 L654,584" marker-end="url(#ah)"/>
-<rect class="mask" x="55" y="216" width="32" height="20" rx="3"/><text class="label" x="71" y="229.2" text-anchor="middle">yes</text>
-<rect class="mask" x="170" y="216" width="24" height="20" rx="3"/><text class="label" x="182" y="229.2" text-anchor="middle">no</text>
-<rect class="mask" x="194" y="368" width="24" height="20" rx="3"/><text class="label" x="206" y="381.2" text-anchor="middle">no</text>
-<rect class="mask" x="293" y="368" width="32" height="20" rx="3"/><text class="label" x="309" y="381.2" text-anchor="middle">yes</text>
-<rect class="mask" x="400" y="520" width="32" height="20" rx="3"/><text class="label" x="416" y="533.2" text-anchor="middle">yes</text>
-<rect class="mask" x="529" y="520" width="24" height="20" rx="3"/><text class="label" x="541" y="533.2" text-anchor="middle">no</text>
-<rect class="node" x="34" y="24" width="188" height="60" rx="6"/><text class="name" x="128" y="48.3" text-anchor="middle">incoming version of a</text><text class="name" x="128" y="67.3" text-anchor="middle">stored link</text>
-<path class="node" d="M44,128 L212,128 L232,150 L212,172 L44,172 L24,150 z"/><text class="name" x="128" y="153.8" text-anchor="middle">serialized the same?</text>
-<rect class="node" x="47" y="280" width="92" height="40" rx="6"/><text class="name" x="93" y="303.8" text-anchor="middle">no write</text>
-<path class="node" d="M183,280 L327,280 L347,302 L327,324 L183,324 L163,302 z"/><text class="name" x="255" y="305.8" text-anchor="middle">same updatedAt?</text>
-<rect class="node" x="118" y="432" width="212" height="40" rx="6"/><text class="name" x="224" y="455.8" text-anchor="middle">the later updatedAt wins</text>
-<path class="node focal" d="M374,432 L586,432 L606,454 L586,476 L374,476 L354,454 z"/><text class="name" x="480" y="457.8" text-anchor="middle">clocks differ host by host?</text>
-<rect class="node" x="334" y="584" width="208" height="80" rx="6"/><text class="name" x="438" y="608.8" text-anchor="middle">the larger counter at the</text><text class="name" x="438" y="627.8" text-anchor="middle">first differing host wins;</text><text class="name" x="438" y="646.8" text-anchor="middle">absent ranks below 0</text>
-<rect class="node" x="566" y="584" width="176" height="60" rx="6"/><text class="name" x="654" y="608.3" text-anchor="middle">the larger serialized</text><text class="name" x="654" y="627.3" text-anchor="middle">version wins</text>
+<rect class="bg" x="0" y="0" width="492" height="944" rx="10"/>
+<path class="edge" d="M312,64 L312,108" marker-end="url(#ah)"/>
+<path class="edge" d="M312,188 L312,232" marker-end="url(#ah)"/>
+<path class="edge" d="M270,316 L270,328 Q270,336 262,336 L134,336 Q126,336 126,344 L126,424" marker-end="url(#ah)"/>
+<path class="edge" d="M354,316 L354,424" marker-end="url(#ah)"/>
+<path class="edge" d="M354,504 L354,548" marker-end="url(#ah)"/>
+<path class="edge" d="M354,628 L354,672" marker-end="url(#ah)"/>
+<path class="edge" d="M354,732 L354,840" marker-end="url(#ah)"/>
+<rect class="mask" x="96" y="360" width="24" height="20" rx="3"/><text class="label" x="108" y="373.2" text-anchor="middle">no</text>
+<rect class="mask" x="361" y="360" width="32" height="20" rx="3"/><text class="label" x="377" y="373.2" text-anchor="middle">yes</text>
+<rect class="mask" x="236" y="776" width="112" height="20" rx="3"/><text class="label" x="292" y="789.2" text-anchor="middle">a version per slot</text>
+<rect class="node" x="220" y="24" width="184" height="40" rx="6"/><text class="name" x="312" y="47.8" text-anchor="middle">Texts of all versions</text>
+<rect class="node" x="204" y="108" width="216" height="80" rx="6"/><text class="name" x="312" y="132.8" text-anchor="middle">splitPassages: passages,</text><text class="name" x="312" y="151.8" text-anchor="middle">empty lines counted on</text><text class="name" x="312" y="170.8" text-anchor="middle">them</text>
+<path class="node" d="M206,232 L418,232 L438,274 L418,316 L206,316 L186,274 z"/><text class="name" x="312" y="258.8" text-anchor="middle">2 passages on each side, a</text><text class="name" x="312" y="277.8" text-anchor="middle">third of the shorter text</text><text class="name" x="312" y="296.8" text-anchor="middle">shared?</text>
+<rect class="node" x="24" y="424" width="204" height="40" rx="6"/><text class="name" x="126" y="447.8" text-anchor="middle">Swap of the whole text</text>
+<rect class="node" x="252" y="424" width="204" height="80" rx="6"/><text class="name" x="354" y="448.8" text-anchor="middle">diffTokens over the</text><text class="name" x="354" y="467.8" text-anchor="middle">passages, each version</text><text class="name" x="354" y="486.8" text-anchor="middle">against the start</text>
+<rect class="node" x="240" y="548" width="228" height="80" rx="6"/><text class="name" x="354" y="572.8" text-anchor="middle">Between shared ones: pair</text><text class="name" x="354" y="591.8" text-anchor="middle">those with half their words</text><text class="name" x="354" y="610.8" text-anchor="middle">in common</text>
+<rect class="node" x="244" y="672" width="220" height="60" rx="6"/><text class="name" x="354" y="696.3" text-anchor="middle">Slots: shared, changed, or</text><text class="name" x="354" y="715.3" text-anchor="middle">only in some versions</text>
+<rect class="node" x="246" y="840" width="216" height="80" rx="6"/><text class="name" x="354" y="864.8" text-anchor="middle">textOf: the text of one</text><text class="name" x="354" y="883.8" text-anchor="middle">version, or one built from</text><text class="name" x="354" y="902.8" text-anchor="middle">the picks</text>
 </svg>

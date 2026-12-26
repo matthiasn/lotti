@@ -4881,6 +4881,47 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get conflictPassage => 'Diesen Absatz';
+
+  @override
+  String get conflictPassageAdd => 'Hinzufügen';
+
+  @override
+  String conflictPassageHereOn(String device, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'diesem Telefon',
+        'thisDevice': 'diesem Gerät',
+        'thisMac': 'diesem Mac',
+        'thisComputer': 'diesem Computer',
+        'unknown': 'einem anderen Gerät',
+        'other': '$name',
+      },
+    );
+    return 'An dieser Stelle auf $_temp0';
+  }
+
+  @override
+  String get conflictPassageLeaveOut => 'Weglassen';
+
+  @override
+  String conflictPassageOnlyOn(String device, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'diesem Telefon',
+        'thisDevice': 'diesem Gerät',
+        'thisMac': 'diesem Mac',
+        'thisComputer': 'diesem Computer',
+        'unknown': 'einem anderen Gerät',
+        'other': '$name',
+      },
+    );
+    return 'Nur auf $_temp0';
+  }
+
+  @override
   String conflictPosition(int position, int total) {
     return '$position von $total';
   }
