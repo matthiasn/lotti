@@ -204,9 +204,8 @@ void main() {
       final after = path([newer, with_(1, 4)]);
       for (var tau = 0.0; tau <= 52; tau += 0.1) {
         expect(after.positionAt(tau), before.positionAt(tau), reason: '$tau');
-        expect(after.joinedAt(tau), before.joinedAt(tau), reason: '$tau');
       }
-      expect(after.joinedAt(55), greaterThan(0));
+      expect(after.positionAt(55), isNot(after.own(55)));
     },
   );
 
@@ -379,7 +378,7 @@ void main() {
     const filter = TunnelFilter(TunnelFilterKind.project, 'kept');
     final only = buildTunnelYears(years(), lifeWeeks: 104, filter: filter);
     expect([for (final it in only.moments) it.id], ['in-0', 'in-1']);
-    expect(only.litWeeks, {1, 53});
+    expect(only.isNarrowed, isTrue);
     expect([for (final it in only.moments) it.staysLight], [true, true]);
 
     final week = buildTunnelYears(

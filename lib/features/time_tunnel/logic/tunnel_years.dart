@@ -5,7 +5,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
-/// A part of a year shorter than this has no strip of its own.
+/// A part of a year shorter than this does not stand alone.
 const double _shortestYear = 13;
 
 /// How far back a life with its first entry at [first] goes from [now], in
@@ -53,7 +53,7 @@ TunnelYear buildTunnelYears(
     moments: year.moments,
     categories: year.categories,
     daySeconds: year.daySeconds,
-    litWeeks: year.litWeeks,
+    isNarrowed: year.isNarrowed,
     goal: year.goal,
     lifeWeeks: lifeWeeks,
     lifeYears: [
@@ -93,12 +93,7 @@ TunnelYear _join(TunnelYear after, TunnelYear before) {
         ? null
         : joined(after.categories, before.categories),
     daySeconds: {...before.daySeconds, ...after.daySeconds},
-    litWeeks: after.litWeeks == null
-        ? null
-        : {
-            ...after.litWeeks!,
-            for (final week in before.litWeeks!) week + from,
-          },
+    isNarrowed: after.isNarrowed,
     goal: after.goal,
   );
 }
@@ -147,7 +142,7 @@ TunnelCurrent _joinCurrent(
   );
 }
 
-/// Where the years of the strip and of a ride begin and end, in weeks back from
+/// Where the years to go through begin and end, in weeks back from
 /// now: first the last 52 weeks, then the calendar years, down to the first
 /// entry. A bit of a year too short to stand alone goes with its neighbour.
 List<double> tunnelYearEdges(TunnelYear year) {
@@ -164,7 +159,7 @@ List<double> tunnelYearEdges(TunnelYear year) {
 
 /// Where the calendar year [of] begins for a traveller going back, in weeks: on
 /// its last day, or at now for this one. When next to nothing of it is left in
-/// the year on the strip, it is where the next one, by [edges], begins.
+/// the year they come to, it is where the next one, by [edges], begins.
 double tunnelYearStart(TunnelYear year, List<double> edges, int of) {
   final start = year.weeksBack(DateTime(of + 1));
   if (start <= 0) return 0;

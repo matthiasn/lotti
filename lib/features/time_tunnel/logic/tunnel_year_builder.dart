@@ -482,21 +482,6 @@ TunnelYear buildTunnelYear(
   if (filter?.asMonth case final month?) {
     moments.retainWhere((moment) => moment.at.isInMonthOf(month));
   }
-  // Before how things are with a person is added, which is no memory.
-  final litWeeks = filter == null
-      ? null
-      : {
-          for (final moment in moments) weeksBack(moment.at).floor(),
-          for (final current in currents)
-            if (current.id == filter.id)
-              for (final (week, seconds) in current.weekSeconds.indexed)
-                if (seconds > 0) week,
-          // Also contact that left no words, and so no memory.
-          if (filter.kind == TunnelFilterKind.person)
-            for (final at in contacts[filter.id] ?? const <DateTime>[])
-              weeksBack(at).floor(),
-          ?alsoWeek,
-        };
   // How things are with them is at now, not at the end of a year long over.
   if (after == null && filter?.kind == TunnelFilterKind.person) {
     if (personById[filter?.id] case final person?) {
@@ -561,7 +546,7 @@ TunnelYear buildTunnelYear(
         : _threads(sources.categories).values.toList(),
     goal: sources.goal,
     daySeconds: sources.daySeconds,
-    litWeeks: litWeeks,
+    isNarrowed: filter != null,
   );
 }
 

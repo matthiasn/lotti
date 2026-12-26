@@ -211,11 +211,6 @@ final expectedFlags = <ConfigFlag>{
     status: false,
   ),
   const ConfigFlag(
-    name: enableTimeTunnelFlightFlag,
-    description: 'Fly through the time tunnel from memory to memory?',
-    status: false,
-  ),
-  const ConfigFlag(
     name: enableYearInSpaceFlag,
     description: 'Enable the year in space?',
     status: false,

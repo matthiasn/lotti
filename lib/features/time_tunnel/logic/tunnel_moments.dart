@@ -614,15 +614,6 @@ double tunnelOverlap(Rect rect, Rect other) {
   return tunnelSmoothStep(shared.width * shared.height / area / 0.1);
 }
 
-/// The cards drawn right now, in the order of [moments].
-List<TunnelPlacedMoment> tunnelDrawnCards(
-  List<TunnelPlacedMoment> moments,
-  Map<String, TunnelPlacement> layout,
-) => [
-  for (final placed in moments)
-    if (tunnelIsCard(layout[placed.moment.id])) placed,
-];
-
 /// Whether [placement] is drawn as a card at all.
 bool tunnelIsCard(TunnelPlacement? placement) =>
     placement != null && placement.opacity > 0.01;
@@ -633,25 +624,6 @@ bool tunnelIsOpenPoint(TunnelPlacedMoment placed, TunnelPlacement? at) =>
     placed.isPoint &&
     at != null &&
     tunnelCardNearness(TunnelProjection.scaleAt(at.depth)) > 0.5;
-
-/// The card to open from the keyboard: of the cards drawn right now, the
-/// most legible one, and of two alike the nearer. Null when none is drawn.
-TunnelPlacedMoment? tunnelFrontCard(
-  List<TunnelPlacedMoment> moments,
-  Map<String, TunnelPlacement> layout,
-) {
-  TunnelPlacedMoment? front;
-  var best = (opacity: 0.0, depth: double.infinity);
-  for (final placed in tunnelDrawnCards(moments, layout)) {
-    final placement = layout[placed.moment.id]!;
-    if (placement.opacity > best.opacity ||
-        (placement.opacity == best.opacity && placement.depth < best.depth)) {
-      front = placed;
-      best = (opacity: placement.opacity, depth: placement.depth);
-    }
-  }
-  return front;
-}
 
 /// Where one moment floats, before other cards have a say. Null while it is
 /// out of view.

@@ -27,9 +27,6 @@ const List<({double at, double light})> _ribbonLanes = [
   (at: 1, light: 0),
 ];
 
-/// The name of a current, where it is written this frame.
-typedef _PlacedName = ({TextPainter label, Rect rect, double opacity});
-
 /// The halo is this many times as wide as the ribbon itself.
 const double _haloWidth = 5.5;
 
@@ -71,28 +68,20 @@ typedef _Sample = ({
 
 /// Everything in the tunnel that is made of light: the glow at the far end,
 /// the aurora on the walls, a ring at each month, dust, currents, contact
-/// beads, threads, far moments as points and the names. Cards are widgets
-/// above it.
+/// beads, threads and far moments as points. Cards are widgets above it.
 ///
-/// Repaints from [motion] alone; the scene, style and labels change only
-/// when the year does.
+/// Repaints from [motion] alone; the scene and style change only when the year
+/// does.
 class TunnelLightPainter extends CustomPainter {
   new({
     required this.scene,
     required this.motion,
     required this.style,
-    required this.labels,
-    this.words = kAlwaysCompleteAnimation,
-  }) : super(repaint: Listenable.merge([motion, words]));
+  }) : super(repaint: motion);
 
   final TunnelScene scene;
   final TunnelMotionController motion;
   final TunnelStyle style;
-  final TunnelLabels labels;
-
-  /// How much of the names and months shows: none while travelling fast, and
-  /// none on a ride.
-  final Animation<double> words;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -115,23 +104,13 @@ class TunnelLightPainter extends CustomPainter {
     _paintGlow(canvas, size, projection, depths, tau);
     _paintWalls(canvas, projection, depths);
     _paintStrands(canvas, projection, depths);
-    final names = _placeNames(size, projection, tau, moments, layout);
-    _paintMonths(canvas, projection, depths, names);
+    _paintMonths(canvas, projection, depths);
     _paintDust(canvas, size, projection, depths);
     for (final path in scene.paths.values) {
       _paintCurrent(canvas, projection, depths, path);
     }
     for (final moment in moments) {
       _paintMoment(canvas, projection, moment, layout[moment.moment.id]);
-    }
-    for (final name in names) {
-      _paintLabel(
-        canvas,
-        name.label,
-        name.rect.center,
-        alignment: Alignment.center,
-        opacity: name.opacity,
-      );
     }
     canvas.restore();
   }
@@ -585,51 +564,22 @@ class TunnelLightPainter extends CustomPainter {
     );
   }
 
-  /// A thin ring of light around the tunnel where each month starts, with
-  /// the month's name on it.
+  /// A thin ring of light around the tunnel where each month starts.
   void _paintMonths(
     Canvas canvas,
     TunnelProjection projection,
     TunnelDepths depths,
-    List<_PlacedName> names,
   ) {
-    final base = style.monthStyle.fontSize ?? 12;
     for (var i = 0; i < scene.monthStarts.length; i++) {
       final z = depths.zOf(scene.monthStarts[i].tau);
       final r = z - projection.cameraZ;
       if (r < tunnelNearDepth * 0.8 || r > tunnelFarDepth) continue;
       _paintRing(canvas, projection, z, _seasonAt(depths, z).crest);
-      final q = projection.projectWall(
-        _monthAt.dx * tunnelWallRadius.width,
-        _monthAt.dy * tunnelWallRadius.height,
-        z,
-      );
-      if (q.scale < 0.16) continue;
-      final at = Offset(q.x, q.y);
-      final scale = (7 + 8 * q.scale).clamp(8.0, 15.0) / base;
-      final rect = Rect.fromCenter(
-        center: at,
-        width: labels.months[i].width * scale,
-        height: labels.months[i].height * scale,
-      );
-      // The date in focus is written at the top, so a month gives way.
-      var free = 1.0;
-      for (final name in names) {
-        free *= tunnelFree(rect, name.rect, name.opacity);
-      }
-      _paintLabel(
-        canvas,
-        labels.months[i],
-        at,
-        alignment: Alignment.center,
-        scale: scale,
-        opacity: 0.85 * free * _wallFade(r) * words.value,
-      );
     }
   }
 
-  /// Where on the ring the month's name sits, on the unit circle.
-  static final Offset _monthAt = Offset.fromDirection(-0.68 * math.pi);
+  /// Where the ring is open, on the unit circle.
+  static final Offset _openAt = Offset.fromDirection(-0.68 * math.pi);
 
   void _paintRing(
     Canvas canvas,
@@ -646,9 +596,9 @@ class TunnelLightPainter extends CustomPainter {
     var v = 0;
     for (var i = 0; i < around; i++) {
       final angle = 2 * math.pi * i / _wallSteps;
-      // The ring opens where the name sits, and is brighter in the aurora.
+      // Brighter in the aurora.
       final gap = tunnelSmoothStep(
-        ((_round[i] - _monthAt).distance - 0.16) / 0.3,
+        ((_round[i] - _openAt).distance - 0.16) / 0.3,
       );
       final light =
           0.5 * _wallFade(r) * gap * (0.25 + 0.75 * tunnelAurora(angle, z));
@@ -668,108 +618,6 @@ class TunnelLightPainter extends CustomPainter {
   }
 
   static final Uint16List _ringIndices = _gridIndices(_wallSteps + 1, 3);
-
-  /// The name of every current that is alive in focus, upright beside the
-  /// place it crosses the plane in focus. A card in front takes its place.
-  List<_PlacedName> _placeNames(
-    Size size,
-    TunnelProjection projection,
-    double tau,
-    List<TunnelPlacedMoment> moments,
-    Map<String, TunnelPlacement> layout,
-  ) {
-    // No room between the bands the controls own: no names.
-    if (size.width <= 20) return const [];
-    if (size.height <= tunnelTopBand + tunnelBottomBand) return const [];
-    final cards = [
-      for (final placed in moments)
-        if (layout[placed.moment.id] case final at? when tunnelIsCard(at))
-          (
-            rect: tunnelCardRect(placed, at),
-            opacity: at.opacity,
-          ),
-    ];
-    final names = <_PlacedName>[];
-    for (final path in scene.paths.values) {
-      final light = path.intensityAt(tau);
-      if (light <= tunnelNameThreshold) continue;
-      final label = labels.names[path.current.id];
-      if (label == null) continue;
-      final position = path.positionAt(tau);
-      final q = projection.project(
-        position.dx,
-        position.dy,
-        projection.cameraZ,
-      );
-      final joined = path.joinedAt(tau) > 0.5;
-      // A joined person's name goes on the far side of the host's.
-      final onLeft = (q.x > size.width * 0.56) != joined;
-      final x = q.x.clamp(10.0, size.width - 10);
-      final y = (q.y + (joined ? 15 : -1)).clamp(
-        tunnelTopBand,
-        size.height - tunnelBottomBand,
-      );
-      final start = onLeft ? x - 14 : x + 14;
-      var rect = Rect.fromLTWH(
-        onLeft ? start - label.width : start,
-        y - label.height / 2,
-        label.width,
-        label.height,
-      );
-      // Two names in one place go one below the other, sliding there as they
-      // come together.
-      for (final (rect: name, label: _, opacity: _) in names) {
-        final shared = rect.intersect(name);
-        if (shared.width <= 0 || shared.height <= 0) continue;
-        rect = rect.translate(
-          0,
-          (name.bottom - rect.top) * tunnelSmoothStep(shared.width / 6),
-        );
-      }
-      var free = 1.0;
-      for (final card in cards) {
-        free *= tunnelFree(rect, card.rect, card.opacity);
-      }
-      names.add((
-        label: label,
-        rect: rect,
-        // What is going on leads; the category is where it belongs.
-        opacity:
-            (path.isThread ? 0.6 : 0.95) *
-            free *
-            words.value *
-            tunnelSmoothStep((light - tunnelNameThreshold) / 0.1),
-      ));
-    }
-    return names;
-  }
-
-  /// Paints [label] with its [alignment] point at [at].
-  void _paintLabel(
-    Canvas canvas,
-    TextPainter label,
-    Offset at, {
-    required Alignment alignment,
-    required double opacity,
-    double scale = 1,
-  }) {
-    if (opacity <= 0.01) return;
-    final origin = alignment.alongSize(label.size);
-    canvas
-      ..save()
-      ..translate(at.dx, at.dy)
-      ..scale(scale);
-    final faded = opacity < 1;
-    if (faded) {
-      canvas.saveLayer(
-        (Offset.zero - origin & label.size).inflate(12),
-        Paint()..color = style.light.withValues(alpha: opacity),
-      );
-    }
-    label.paint(canvas, Offset.zero - origin);
-    if (faded) canvas.restore();
-    canvas.restore();
-  }
 
   void _glowDot(
     Canvas canvas,
@@ -802,7 +650,5 @@ class TunnelLightPainter extends CustomPainter {
   bool shouldRepaint(TunnelLightPainter oldDelegate) =>
       oldDelegate.scene != scene ||
       oldDelegate.style != style ||
-      oldDelegate.labels != labels ||
-      oldDelegate.words != words ||
       oldDelegate.motion != motion;
 }

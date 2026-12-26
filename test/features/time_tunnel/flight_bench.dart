@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/tunnel_view.dart';
-import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_log.dart';
 import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
@@ -21,7 +20,6 @@ import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
-import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -118,7 +116,6 @@ class FlightBench {
     this.isStill = false,
     this.isSpoken = false,
     this.textScale = 1,
-    this.isFlight = true,
     this.photoOf,
     this.placeOf,
     this.placesOf,
@@ -241,9 +238,6 @@ class FlightBench {
         tunnelGoalReaderProvider.overrideWithValue(goals),
         settingsDbProvider.overrideWithValue(settings),
         domainLoggerProvider.overrideWithValue(MockDomainLogger()),
-        configFlagProvider(
-          enableTimeTunnelFlightFlag,
-        ).overrideWith((_) => Stream.value(isFlight)),
         dayLogProvider.overrideWith((ref, _) => dayLog),
         mapTilesProvider.overrideWith((ref, brightness) {
           final tiles = MapTiles(
@@ -265,7 +259,6 @@ class FlightBench {
   final bool isStill;
   final bool isSpoken;
   final double textScale;
-  final bool isFlight;
   final String? Function(String id)? photoOf;
   final Geolocation? Function(String id)? placeOf;
 

@@ -698,44 +698,4 @@ void main() {
     expect(tunnelFree(card, over, 0.2), 0.5);
     expect(tunnelFree(card, over, 0), 1);
   });
-
-  group('tunnelFrontCard', () {
-    TunnelPlacedMoment card(String id, double tau, double y) =>
-        TunnelPlacedMoment(
-          // A finished project keeps its place and size in focus.
-          moment: _moment(id, DateTime(2026, 12), isSummary: true),
-          tau: tau,
-          anchor: Offset(0, y),
-          color: _pink,
-        );
-    final moments = [
-      card('near', 1, -140),
-      card('middle', 3, 120),
-      card('twin', 3, -10),
-      card('far', 29, 0),
-    ];
-    Map<String, TunnelPlacement> layout(double tau) => tunnelLayout(
-      moments,
-      TunnelProjection(size: tunnelDesignSize, cameraZ: depths.zOf(tau)),
-      depths,
-    );
-    List<String> drawn(double tau) => [
-      for (final placed in tunnelDrawnCards(moments, layout(tau)))
-        placed.moment.id,
-    ];
-
-    test('of the cards drawn, is the most legible, then the nearer', () {
-      expect(drawn(0.5), ['near', 'middle', 'twin']);
-      expect(tunnelFrontCard(moments, layout(0.5))?.moment.id, 'near');
-      expect(drawn(3), ['middle', 'twin']);
-      expect(tunnelFrontCard(moments, layout(3))?.moment.id, 'middle');
-      expect(tunnelFrontCard(moments, layout(29))?.moment.id, 'far');
-    });
-
-    test('is none where no card is drawn', () {
-      expect(drawn(52), isEmpty);
-      expect(tunnelFrontCard(moments, layout(52)), isNull);
-      expect(tunnelFrontCard(const [], const {}), isNull);
-    });
-  });
 }

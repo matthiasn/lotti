@@ -23,7 +23,7 @@ class TunnelYear {
     required this.moments,
     List<TunnelCurrent>? categories,
     this.daySeconds = const {},
-    this.litWeeks,
+    this.isNarrowed = false,
     this.goal = const TunnelGoal(),
     int? lifeWeeks,
     this.lifeYears = const [],
@@ -47,9 +47,8 @@ class TunnelYear {
   /// The time tracked on each day, by category. Null is time without one.
   final Map<DateTime, Map<String?, int>> daySeconds;
 
-  /// The weeks that hold something of what the year is narrowed to. Null while
-  /// it is not.
-  final Set<int>? litWeeks;
+  /// Whether it holds only what belongs to a view.
+  final bool isNarrowed;
 
   /// The goal that lights the scene.
   final TunnelGoal goal;

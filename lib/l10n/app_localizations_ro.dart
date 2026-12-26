@@ -4504,14 +4504,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Parcurgeți înapoi ultimul dvs. an: proiectele, călătoriile și oamenii trec ca niște curenți de lumină. Are propriul loc în navigare.';
 
   @override
-  String get configFlagEnableTimeTunnelFlight =>
-      'Zbor din amintire în amintire';
-
-  @override
-  String get configFlagEnableTimeTunnelFlightDescription =>
-      'În tunelul timpului, un pas al degetului mare este o amintire. O glisare rapidă trece în zbor pe lângă mai multe, iar cu altele parcurgeți toți anii dvs., până la prima înregistrare.';
-
-  @override
   String get configFlagEnableTooltip => 'Activați sfaturile';
 
   @override
@@ -20444,9 +20436,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get timeTunnelHint => 'Trageți în jos pentru a merge înapoi';
-
-  @override
   String get timeTunnelKeepQuiet => 'Păstrați discret';
 
   @override
@@ -20572,9 +20561,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelReport => 'Raport';
-
-  @override
-  String get timeTunnelShowDay => 'Afișați ziua';
 
   @override
   String get timeTunnelShowEverything => 'Afișați tot';
@@ -20709,9 +20695,6 @@ class AppLocalizationsRo extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get timeTunnelYearStripLabel => 'Poziția în an';
 
   @override
   String get timeTunnelYourDay => 'Ziua dumneavoastră';

@@ -1,17 +1,14 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:flutter/painting.dart';
 import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
-import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
-import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
 
 /// End of week 0 of the penguin year: the start of 22 December 2026.
 final DateTime penguinTunnelNow = DateTime(2026, 12, 22);
@@ -501,17 +498,6 @@ TunnelYear penguinTunnelYear({
   Map<String, TunnelMark> marks = const {},
   List<TunnelCheckInSource> checkIns = const [],
 }) => buildTunnelYear(penguinTunnelSources(marks: marks, checkIns: checkIns));
-
-/// Month and current names for a painter test, laid out without a locale.
-TunnelLabels tunnelTestLabels(TunnelScene scene, TunnelStyle style) =>
-    TunnelLabels(
-      scene: scene,
-      style: style,
-      formatMonth: (month) => 'M${month.month}',
-      formatStripMonth: (month) => 'm${month.month}',
-      textScaler: TextScaler.noScaling,
-      textDirection: TextDirection.ltr,
-    );
 
 /// Records what a tunnel painter draws, with the paint values as they were
 /// at the call (painters reuse their `Paint`).

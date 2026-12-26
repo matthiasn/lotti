@@ -236,17 +236,6 @@ class TunnelTrack {
     return at.clamp(0.0, depths.total);
   }
 
-  /// The step at depth [z]: the other way round than [depthAt].
-  double stepAt(double z, TunnelDepths depths) {
-    var from = 0.0;
-    var to = end;
-    for (var i = 0; i < 40; i++) {
-      final middle = (from + to) / 2;
-      depthAt(middle, depths) < z ? from = middle : to = middle;
-    }
-    return (from + to) / 2;
-  }
-
   /// Where a flick of [pace] memories per second comes to rest, from [step] on.
   ///
   /// It goes as far as it was thrown. There it chooses the strongest memory

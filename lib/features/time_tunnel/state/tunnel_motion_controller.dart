@@ -56,11 +56,6 @@ class TunnelMotionController extends ChangeNotifier {
   static const double _paceEase = 9;
   static const double _restPace = 0.05;
 
-  /// On a [track], travel counts as fast from the first of these paces until it
-  /// is down to the second, in memories per second.
-  static const double _fastPace = 3;
-  static const double _slowPace = 1.5;
-
   /// A fling decays with `exp(-flingDecay * t)`, or slower when a memory it
   /// lands on is further than the top speed would carry it.
   static const double flingDecay = 3;
@@ -111,7 +106,6 @@ class TunnelMotionController extends ChangeNotifier {
   /// The date a fling comes to rest on.
   double _landing = 0;
   bool _reduceMotion = false;
-  bool _hasTravelled = false;
   List<TunnelPlacedMoment> _moments = const [];
   TunnelRide? _ride;
   double _rideTime = 0;
@@ -195,11 +189,8 @@ class TunnelMotionController extends ChangeNotifier {
   /// the date in focus; that date then stays reachable until it is left.
   double get _limit => math.max(maxTau, _tau);
 
-  /// Whether the traveller has moved yet; the hint leaves once they have.
-  bool get hasTravelled => _hasTravelled;
-
   /// The year the traveller is in, from its last day to its first, in weeks back
-  /// from now. The strip shows it, and a ride goes through it.
+  /// from now. A ride goes through it.
   ({double near, double far}) get year => _yearAt(_tau);
 
   ({double near, double far}) _yearAt(double tau) {
@@ -211,15 +202,6 @@ class TunnelMotionController extends ChangeNotifier {
       return (near: _edges[i - 1], far: math.min(_edges[i], loaded));
     }
     return (near: 0, far: loaded);
-  }
-
-  /// Where the camera is along the strip of its year: 1 is the last day, 0 the
-  /// first.
-  double get fraction {
-    final (:near, :far) = year;
-    final from = _depths.zOf(near);
-    final deep = _depths.zOf(far) - from;
-    return deep <= 0 ? 1 : 1 - (cameraZ - from) / deep;
   }
 
   bool get isAnimating => _ticker.isActive;
@@ -237,6 +219,7 @@ class TunnelMotionController extends ChangeNotifier {
 
   /// Whether travel is too fast to read by. It has to slow down well below
   /// the speed that made it fast, so words do not flicker.
+  @visibleForTesting
   bool get isFast => _isFast;
 
   /// 1 while travelling back in time, -1 toward now.
@@ -427,7 +410,7 @@ class TunnelMotionController extends ChangeNotifier {
   /// The date and the depth follow from the place on the track.
   void _followTrack() {
     final track = _track;
-    if (track == null || _ride != null) return;
+    if (track == null) return;
     final near = track.nearest(_step);
     _tau = near.step == _step
         ? near.tau
@@ -438,7 +421,6 @@ class TunnelMotionController extends ChangeNotifier {
   void _put(TunnelStep at) {
     _flight = null;
     _wheel = 0;
-    if (at.step != _step) _hasTravelled = true;
     _pace = _trackSpeed = 0;
     _step = _stepBefore = at.step;
     _closeLimit.advance(_track!, step: _step, pace: 0, seconds: 0);
@@ -471,7 +453,6 @@ class TunnelMotionController extends ChangeNotifier {
       seconds: decay == null ? tunnelFlightSeconds(distance) : null,
     );
     _flightTime = 0;
-    _hasTravelled = true;
     _heading = distance.sign;
     _start();
     notifyListeners();
@@ -514,7 +495,6 @@ class TunnelMotionController extends ChangeNotifier {
     if (to == _step) return;
     _heading = (to - _step).sign;
     _step = to;
-    _hasTravelled = true;
     _followTrack();
     _start();
     notifyListeners();
@@ -570,17 +550,6 @@ class TunnelMotionController extends ChangeNotifier {
     _velocity = 0;
     _move(depth);
     if (wasRiding) notifyListeners();
-  }
-
-  /// A step of whole [weeks], for assistive technology; positive goes back. On
-  /// a [track] it is a step to the next memory.
-  void stepWeeks(int weeks) {
-    if (_track case final track?) {
-      _goBy(track, weeks.sign);
-      return;
-    }
-    _halt();
-    _setTau(_tau + weeks);
   }
 
   void dragStart({bool isTrackpad = false}) {
@@ -658,7 +627,7 @@ class TunnelMotionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Flies through the year the traveller is in, from here to its oldest memory,
+  /// Without a [track]: flies through the year the traveller is in, from here to its oldest memory,
   /// slowing down for the ones that mattered most; from its last day when the
   /// oldest is where it stands.
   /// [onEnd] runs when it gets there, not when the traveller takes over; the
@@ -686,7 +655,6 @@ class TunnelMotionController extends ChangeNotifier {
       calm: _calm,
     );
     _rideTime = 0;
-    _hasTravelled = true;
     _start();
     notifyListeners();
   }
@@ -735,18 +703,9 @@ class TunnelMotionController extends ChangeNotifier {
     _depths,
   ).where((it) => _isAhead(it, _depths, _yearEnd(_depths, year))).firstOrNull;
 
-  /// Whether a ride would start over: the oldest memory of the year is reached.
-  bool get isYearOver => _nextIn(year) == null;
-
   /// The next memory further back that [play] would stop at, in this year or in
-  /// one before it. Null past the last one. On a [track] it is the next memory.
+  /// one before it. Null past the last one.
   TunnelPlacedMoment? get nextStop {
-    if (_track case final track?) {
-      final next = track.nearestIndex(_step) + 1;
-      if (next == track.steps.length) return null;
-      final id = track.steps[next].id;
-      return _moments.firstWhere((it) => it.moment.id == id);
-    }
     for (var it = year; ; it = _yearAt(it.far)) {
       if (_nextIn(it) case final next?) return next;
       if (it.far >= _weeks.length) return null;
@@ -805,32 +764,7 @@ class TunnelMotionController extends ChangeNotifier {
 
   void _updateFast() => _isFast = _ride != null
       ? speed > _rideSlowSpeed
-      : _track != null
-      ? _pace > (_isFast ? _slowPace : _fastPace)
       : speed > (_isFast ? _slowSpeed : _fastSpeed);
-
-  /// Jumps to a place along the strip of the year the traveller is in: 1 is its
-  /// last day, 0 its first. It stays in that year.
-  void jumpToFraction(double fraction) {
-    final (:near, :far) = year;
-    final from = _depths.zOf(near);
-    final deep = _depths.zOf(far) - from;
-    final tau = _depths.tauOf(from + (1 - fraction.clamp(0.0, 1.0)) * deep);
-    if (_track case final track?) {
-      // The memory next to that place, of the same year.
-      final ofYear = track.steps.where((it) => it.tau >= near && it.tau <= far);
-      if (ofYear.isNotEmpty) {
-        _jumpToStep(
-          ofYear.reduce(
-            (a, b) => (b.tau - tau).abs() < (a.tau - tau).abs() ? b : a,
-          ),
-        );
-      }
-      return;
-    }
-    _halt();
-    _setTau(tau.clamp(near, math.max(near, far - 0.01)));
-  }
 
   void _move(double depth) {
     final z = cameraZ;
@@ -843,7 +777,6 @@ class TunnelMotionController extends ChangeNotifier {
     final next = tau.clamp(0.0, _limit);
     if (next == _tau) return;
     _tau = next;
-    _hasTravelled = true;
     notifyListeners();
   }
 
@@ -914,7 +847,6 @@ class TunnelMotionController extends ChangeNotifier {
       }
       changed = true;
     } else if (_velocity != 0) {
-      final before = _tau;
       // The exact distance of this frame, so a flick lands on the same spot
       // at any frame rate.
       final left = math.exp(-_decay * seconds);
@@ -928,7 +860,6 @@ class TunnelMotionController extends ChangeNotifier {
           _tau = _landing;
         }
       }
-      if (_tau != before) _hasTravelled = true;
       changed = true;
     }
     if (_track case final track?) {
@@ -948,9 +879,7 @@ class TunnelMotionController extends ChangeNotifier {
   /// Moves on along [track] for a frame, and takes in how fast that was.
   /// Returns whether anything is in motion.
   bool _advanceAlong(TunnelTrack track, double seconds) {
-    if (_ride != null) {
-      _step = track.stepAt(cameraZ, _depths);
-    } else if (_flight case final flight?) {
+    if (_flight case final flight?) {
       _flightTime += seconds;
       final left = flight.distance * tunnelLegLeft(flight, _flightTime);
       final isThere = flight.seconds == null

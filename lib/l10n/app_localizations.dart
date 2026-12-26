@@ -7482,18 +7482,6 @@ abstract class AppLocalizations {
   /// **'Drift back through your last year: projects, trips and people flow past as currents of light. Has its own place in the navigation.'**
   String get configFlagEnableTimeTunnelDescription;
 
-  /// No description provided for @configFlagEnableTimeTunnelFlight.
-  ///
-  /// In en, this message translates to:
-  /// **'Fly from memory to memory'**
-  String get configFlagEnableTimeTunnelFlight;
-
-  /// No description provided for @configFlagEnableTimeTunnelFlightDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'In the time tunnel, one step of your thumb is one memory. A flick flies past several, and more flicks take you through all your years, back to your first entry.'**
-  String get configFlagEnableTimeTunnelFlightDescription;
-
   /// No description provided for @configFlagEnableTooltip.
   ///
   /// In en, this message translates to:
@@ -32988,12 +32976,6 @@ abstract class AppLocalizations {
   /// **'Go to {year}'**
   String timeTunnelGoToYear(String year);
 
-  /// No description provided for @timeTunnelHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Pull down to drift back'**
-  String get timeTunnelHint;
-
   /// No description provided for @timeTunnelKeepQuiet.
   ///
   /// In en, this message translates to:
@@ -33204,12 +33186,6 @@ abstract class AppLocalizations {
   /// **'Report'**
   String get timeTunnelReport;
 
-  /// No description provided for @timeTunnelShowDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Show the day'**
-  String get timeTunnelShowDay;
-
   /// No description provided for @timeTunnelShowEverything.
   ///
   /// In en, this message translates to:
@@ -33353,12 +33329,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{One year back} other{{count} years back}}'**
   String timeTunnelYearsBack(int count);
-
-  /// No description provided for @timeTunnelYearStripLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Position in the year'**
-  String get timeTunnelYearStripLabel;
 
   /// No description provided for @timeTunnelYourDay.
   ///

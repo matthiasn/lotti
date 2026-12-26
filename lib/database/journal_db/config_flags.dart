@@ -265,14 +265,6 @@ Future<void> initConfigFlags(
 
   await db.insertFlagIfNotExists(
     const ConfigFlag(
-      name: enableTimeTunnelFlightFlag,
-      description: 'Fly through the time tunnel from memory to memory?',
-      status: false,
-    ),
-  );
-
-  await db.insertFlagIfNotExists(
-    const ConfigFlag(
       name: enableYearInSpaceFlag,
       description: 'Enable the year in space?',
       status: false,
@@ -327,6 +319,9 @@ Future<void> _turnOnUnlessChosen(JournalDb db) async {
 /// this list once every install that could still carry the row has upgraded
 /// past it.
 const retiredConfigFlags = <String>[
+  // The time tunnel always flies from memory to memory; the travel by depth
+  // this flag was the alternative to was removed with it.
+  'enable_time_tunnel_flight',
   // Embedding, sharing the vectors and search by meaning are always on: what
   // gates them now is the embedding model being downloaded, and sync being
   // set up.

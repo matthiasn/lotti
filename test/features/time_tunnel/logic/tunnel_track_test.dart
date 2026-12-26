@@ -154,15 +154,6 @@ void main() {
     expect(last, lessThanOrEqualTo(depths.total));
   });
 
-  test('the step at a depth is the way back', () {
-    for (var step = 0.0; step < _track.end; step += 0.37) {
-      expect(
-        _track.stepAt(_track.depthAt(step, _depths), _depths),
-        closeTo(step, 1e-6),
-      );
-    }
-  });
-
   test('of two alike the newer one has the higher level', () {
     final track = TunnelTrack([for (var i = 0; i < 4; i++) _memory(i * .1, 1)]);
     expect([for (final it in track.steps) it.level], [7, 0, 1, 0]);

@@ -83,7 +83,6 @@ void main() {
         expect((spot.dy + 150).abs(), lessThanOrEqualTo(26 * 0.8));
         expect(path.positionAt(tau), spot);
       }
-      expect(path.joinedAt(15), 0);
     });
 
     test('is drawn wider and steadier than a person', () {
@@ -254,24 +253,20 @@ void main() {
     });
 
     test('runs alongside the trip it is part of', () {
-      expect(person.joinedAt(10), 1);
       expect(person.intensityAt(10), closeTo(tunnelJoinedLight, 1e-9));
       final gap = (person.positionAt(10) - host.own(10)).distance;
       expect(gap, inInclusiveRange(13, 23));
       // On its own again well outside the shared span.
-      expect(person.joinedAt(20), 0);
-      expect(person.joinedAt(2), 0);
       expect(person.positionAt(20), person.own(20));
+      expect(person.positionAt(2), person.own(2));
     });
 
     test('eases over before the shared span and back after it', () {
-      final entering = person.joinedAt(12.8);
-      final leaving = person.joinedAt(7.2);
-      expect(entering, inExclusiveRange(0, 1));
-      expect(leaving, inExclusiveRange(0, 1));
-      final between = person.positionAt(12.8);
-      expect(between, isNot(person.own(12.8)));
-      expect((between - host.own(12.8)).distance, greaterThan(23));
+      for (final tau in [12.8, 7.2]) {
+        final between = person.positionAt(tau);
+        expect(between, isNot(person.own(tau)));
+        expect((between - host.own(tau)).distance, greaterThan(23));
+      }
     });
 
     test('is drawn as a thin line that shows only where it is lit', () {

@@ -1540,7 +1540,8 @@ void main() {
         for (final it in all.moments)
           if (weekOf(it) == snow) it.id,
       });
-      expect(wider.litWeeks, {...alone.litWeeks!, snow});
+      expect(all.isNarrowed, isFalse);
+      expect(wider.isNarrowed, isTrue);
       // What was finished that week comes back as well.
       final done = weekOf(
         all.moments.singleWhere((it) => it.id == 'colony-talk'),
@@ -1549,14 +1550,6 @@ void main() {
       expect(
         ids(buildTunnelYear(sources, filter: filter, alsoWeek: done)),
         contains('colony-talk'),
-      );
-      // Also a week in which nothing happened: it is the one asked about.
-      final empty = Iterable<int>.generate(all.weeks.length).firstWhere(
-        (week) => !all.moments.any((it) => weekOf(it) == week),
-      );
-      expect(
-        buildTunnelYear(sources, filter: filter, alsoWeek: empty).litWeeks,
-        {...alone.litWeeks!, empty},
       );
       expect(wider.weeks[snow].weight, greaterThan(alone.weeks[snow].weight));
 
@@ -1571,35 +1564,6 @@ void main() {
       ).moments.where((it) => it.checkIn?.name == 'Ice journal');
       expect(back, isNotEmpty);
       expect(back.map((it) => it.weight), everyElement(0));
-    });
-
-    test('lights the weeks that hold something of it', () {
-      final sources = penguinTunnelSources();
-      final all = buildTunnelYear(sources);
-      expect(all.litWeeks, isNull);
-      Set<int> lit(TunnelFilterKind kind, String id) =>
-          buildTunnelYear(sources, filter: TunnelFilter(kind, id)).litWeeks!;
-      int weekOf(String id) => all
-          .weeksBack(all.moments.singleWhere((it) => it.id == id).at)
-          .floor();
-      final krill = lit(TunnelFilterKind.person, 'krill');
-      expect(krill, contains(weekOf('krill40')));
-      // Seeing each other counts, also when nothing was said about it.
-      final met = sources.people.singleWhere((it) => it.id == 'krill').checkIns;
-      expect(
-        krill,
-        containsAll([for (final at in met) all.weeksBack(at).floor()]),
-      );
-      // How things are now is no memory of this week.
-      expect(krill, isNot(contains(0)));
-      // Time tracked on it counts as well as what came of it.
-      final talk = all.currents.singleWhere((it) => it.id == 'colony-talk');
-      expect(lit(TunnelFilterKind.project, 'colony-talk'), {
-        for (final (week, seconds) in talk.weekSeconds.indexed)
-          if (seconds > 0) week,
-        weekOf('rehearsal'),
-        weekOf('colony-talk'),
-      });
     });
 
     test('memories say who and what they are about', () {

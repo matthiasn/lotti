@@ -26,7 +26,6 @@ class TunnelCard extends StatelessWidget {
     required this.whenLine,
     required this.onTap,
     required this.onQuiet,
-    this.words = kAlwaysCompleteAnimation,
     this.loadPhoto = true,
     this.chosen = false,
     super.key,
@@ -50,9 +49,6 @@ class TunnelCard extends StatelessWidget {
   /// Keeps the memory quiet, or lets it speak again. A screen reader does not
   /// offer it for one that cannot be marked.
   final VoidCallback onQuiet;
-
-  /// How much of the words on a photo shows: none while travelling fast.
-  final Animation<double> words;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +75,6 @@ class TunnelCard extends StatelessWidget {
                 moment: moment,
                 whenLine: whenLine,
                 color: placed.color,
-                isWhole: photo == null,
               )
             : _Said(moment: moment, whenLine: whenLine, color: placed.color),
       ),
@@ -155,30 +150,6 @@ class TunnelCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                    FadeTransition(
-                      opacity: words,
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                TunnelSceneHues.space.withValues(alpha: 0),
-                                TunnelSceneHues.space.withValues(alpha: 0.72),
-                                TunnelSceneHues.space.withValues(alpha: 0.9),
-                              ],
-                              stops: const [0, 0.45, 1],
-                            ),
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.only(top: tokens.spacing.step5),
-                            child: face,
-                          ),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
         ),
@@ -231,15 +202,11 @@ class _Words extends StatelessWidget {
     required this.moment,
     required this.whenLine,
     required this.color,
-    required this.isWhole,
   });
 
   final TunnelMoment moment;
   final String whenLine;
   final Color color;
-
-  /// Whether the title and the summary show too, and not only the date.
-  final bool isWhole;
 
   @override
   Widget build(BuildContext context) {
@@ -277,7 +244,7 @@ class _Words extends StatelessWidget {
               ),
           ],
         ),
-        if (isWhole) ...[
+        ...[
           SizedBox(height: tokens.spacing.step1),
           Text(
             moment.title,
@@ -362,7 +329,6 @@ class TunnelCardLayer extends StatefulWidget {
     required this.whenLineFor,
     required this.onOpen,
     required this.onQuiet,
-    this.words = kAlwaysCompleteAnimation,
     this.chosenId,
     super.key,
   });
@@ -375,9 +341,6 @@ class TunnelCardLayer extends StatefulWidget {
   final String Function(TunnelMoment moment) whenLineFor;
   final ValueChanged<TunnelPlacedMoment> onOpen;
   final ValueChanged<TunnelPlacedMoment> onQuiet;
-
-  /// How much of the words on the photos shows.
-  final Animation<double> words;
 
   @override
   State<TunnelCardLayer> createState() => _TunnelCardLayerState();
@@ -451,7 +414,6 @@ class _TunnelCardLayerState extends State<TunnelCardLayer> {
       :whenLineFor,
       :onOpen,
       :onQuiet,
-      :words,
     ) = widget;
     return Flow(
       delegate: TunnelCardFlowDelegate(moments: _moments, motion: motion),
@@ -470,7 +432,6 @@ class _TunnelCardLayerState extends State<TunnelCardLayer> {
                 whenLine: whenLineFor(placed.moment),
                 onTap: () => onOpen(placed),
                 onQuiet: () => onQuiet(placed),
-                words: words,
               );
               // What a flight stops at is read out where it comes to rest.
               return motion.track?[placed.moment.id] == null
