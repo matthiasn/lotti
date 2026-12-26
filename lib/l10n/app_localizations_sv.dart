@@ -5648,17 +5648,62 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextMapAfternoon => 'Eftermiddag';
 
   @override
+  String get dailyOsNextMapEarlier => 'Tidigare post';
+
+  @override
   String get dailyOsNextMapEmpty => 'Inget spelades in den här dagen.';
 
   @override
   String get dailyOsNextMapEvening => 'Kväll';
 
   @override
+  String get dailyOsNextMapHours => 'Dagens timmar';
+
+  @override
+  String get dailyOsNextMapLater => 'Senare post';
+
+  @override
   String get dailyOsNextMapMorning => 'Förmiddag';
 
   @override
-  String get dailyOsNextMapNoPosition =>
-      'Ingen position sparad, så kartan stannar där den var';
+  String get dailyOsNextMapNoPosition => 'Ingen plats sparad';
+
+  @override
+  String dailyOsNextMapNoPositionBetween(String before, String after) {
+    return 'Ingen plats sparad · mellan $before och $after';
+  }
+
+  @override
+  String get dailyOsNextMapOpenEntry => 'Öppna post';
+
+  @override
+  String get dailyOsNextMapRemovePlace => 'Ta bort plats';
+
+  @override
+  String get dailyOsNextMapRemovePlaceFailed =>
+      'Platsen kunde inte tas bort — försök igen';
+
+  @override
+  String get dailyOsNextMapRemovePlaceMessage =>
+      'Posten finns kvar. Platsen raderas på alla dina enheter och kan inte återställas.';
+
+  @override
+  String dailyOsNextMapRemovePlaceOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count poster till från den här dagen gjordes här och behåller sin plats.',
+      one: '1 post till från den här dagen gjordes här och behåller sin plats.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsNextMapRemovePlaceTitle => 'Ta bort den här platsen?';
+
+  @override
+  String get dailyOsNextMapTwoFingers => 'Flytta kartan med två fingrar';
 
   @override
   String get dailyOsNextMapWholeDay => 'Hela dagen';

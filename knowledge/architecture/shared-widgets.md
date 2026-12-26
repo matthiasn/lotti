@@ -152,14 +152,19 @@ app draws no buildings.
 ## Scrolling is the page's
 
 Every `MapWidget` sits in a page that scrolls, so it is moved the way a map embedded in
-a web page is. `MapGestures`, a layer of the map, decides by the kind of
-pointer, which `flutter_map`'s own flags cannot:
+a web page is. `MapGestureLayer` decides by the kind of pointer, which `flutter_map`'s own
+flags cannot. `MapGestures` is that layer on a `flutter_map`; the
+[map of a day](../features/daily_os_next/ui-surfaces.md#the-map-tab) has it on a camera of its own:
 
 | | The page | The map |
 |---|----------|---------|
 | Mouse, and a trackpad's click | wheel | drag moves; Cmd or Ctrl with the wheel zooms at the pointer; `+` and `-` show while it is pointed at |
 | Trackpad | two fingers sliding, whichever way | pinch zooms at the pointer |
 | Touch | one finger | two fingers move and zoom |
+
+Where nothing scrolls around the map (`isInPage: false`), as beside the list of a day, the
+map takes the first column too: the wheel zooms by itself, two fingers on a trackpad move
+the map, and so does one on a screen.
 
 A double click or double tap zooms in; that one is `flutter_map`'s. Nothing
 turns the map, since nothing on it would turn it back.

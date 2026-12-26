@@ -5709,17 +5709,62 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsNextMapAfternoon => 'Tarde';
 
   @override
+  String get dailyOsNextMapEarlier => 'Entrada anterior';
+
+  @override
   String get dailyOsNextMapEmpty => 'No se registró nada este día.';
 
   @override
   String get dailyOsNextMapEvening => 'Noche';
 
   @override
+  String get dailyOsNextMapHours => 'Horas del día';
+
+  @override
+  String get dailyOsNextMapLater => 'Entrada posterior';
+
+  @override
   String get dailyOsNextMapMorning => 'Mañana';
 
   @override
-  String get dailyOsNextMapNoPosition =>
-      'No hay posición guardada, así que el mapa se queda donde estaba';
+  String get dailyOsNextMapNoPosition => 'Sin ubicación guardada';
+
+  @override
+  String dailyOsNextMapNoPositionBetween(String before, String after) {
+    return 'Sin ubicación guardada · entre las $before y las $after';
+  }
+
+  @override
+  String get dailyOsNextMapOpenEntry => 'Abrir entrada';
+
+  @override
+  String get dailyOsNextMapRemovePlace => 'Quitar ubicación';
+
+  @override
+  String get dailyOsNextMapRemovePlaceFailed =>
+      'No se pudo quitar la ubicación — inténtalo de nuevo';
+
+  @override
+  String get dailyOsNextMapRemovePlaceMessage =>
+      'La entrada se queda. Su ubicación se elimina en todos tus dispositivos y no se puede recuperar.';
+
+  @override
+  String dailyOsNextMapRemovePlaceOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count entradas más de este día se hicieron aquí y conservan su ubicación.',
+      one: '1 entrada más de este día se hizo aquí y conserva su ubicación.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsNextMapRemovePlaceTitle => '¿Quitar esta ubicación?';
+
+  @override
+  String get dailyOsNextMapTwoFingers => 'Mueve el mapa con dos dedos';
 
   @override
   String get dailyOsNextMapWholeDay => 'Todo el día';

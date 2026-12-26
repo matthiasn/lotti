@@ -2342,10 +2342,28 @@
     }
   },
   "dailyOsNextMapAfternoon": "Odpoledne",
+  "dailyOsNextMapEarlier": "Dřívější záznam",
   "dailyOsNextMapEmpty": "Tento den nebylo nic zaznamenáno.",
   "dailyOsNextMapEvening": "Večer",
+  "dailyOsNextMapHours": "Hodiny dne",
+  "dailyOsNextMapLater": "Pozdější záznam",
   "dailyOsNextMapMorning": "Dopoledne",
-  "dailyOsNextMapNoPosition": "Poloha není uložená, mapa proto zůstává, kde byla",
+  "dailyOsNextMapNoPosition": "Poloha není uložená",
+  "dailyOsNextMapNoPositionBetween": "Poloha není uložená · mezi {before} a {after}",
+  "dailyOsNextMapOpenEntry": "Otevřít záznam",
+  "dailyOsNextMapRemovePlace": "Odebrat polohu",
+  "dailyOsNextMapRemovePlaceFailed": "Polohu se nepodařilo odebrat — zkus to znovu",
+  "dailyOsNextMapRemovePlaceMessage": "Záznam zůstane. Jeho poloha se smaže na všech tvých zařízeních a nepůjde obnovit.",
+  "dailyOsNextMapRemovePlaceOthers": "{count, plural, one{Vznikl tu ještě 1 záznam z tohoto dne a svou polohu si ponechá.} few{Vznikly tu ještě {count} záznamy z tohoto dne a svou polohu si ponechají.} other{Vzniklo tu ještě {count} záznamů z tohoto dne a svou polohu si ponechají.}}",
+  "@dailyOsNextMapRemovePlaceOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsNextMapRemovePlaceTitle": "Odebrat tuto polohu?",
+  "dailyOsNextMapTwoFingers": "Mapu posuneš dvěma prsty",
   "dailyOsNextMapWholeDay": "Celý den",
   "dailyOsNextPlanViewActivity": "Aktivita",
   "dailyOsNextPlanViewAgenda": "Agenda",

@@ -9252,6 +9252,12 @@ abstract class AppLocalizations {
   /// **'Afternoon'**
   String get dailyOsNextMapAfternoon;
 
+  /// No description provided for @dailyOsNextMapEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier entry'**
+  String get dailyOsNextMapEarlier;
+
   /// No description provided for @dailyOsNextMapEmpty.
   ///
   /// In en, this message translates to:
@@ -9264,6 +9270,18 @@ abstract class AppLocalizations {
   /// **'Evening'**
   String get dailyOsNextMapEvening;
 
+  /// No description provided for @dailyOsNextMapHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours of the day'**
+  String get dailyOsNextMapHours;
+
+  /// No description provided for @dailyOsNextMapLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later entry'**
+  String get dailyOsNextMapLater;
+
   /// No description provided for @dailyOsNextMapMorning.
   ///
   /// In en, this message translates to:
@@ -9273,8 +9291,56 @@ abstract class AppLocalizations {
   /// No description provided for @dailyOsNextMapNoPosition.
   ///
   /// In en, this message translates to:
-  /// **'No position saved, so the map stays where it was'**
+  /// **'No location saved'**
   String get dailyOsNextMapNoPosition;
+
+  /// On the map of a day, under an entry without a location: the times of the entries with one before and after it
+  ///
+  /// In en, this message translates to:
+  /// **'No location saved · between {before} and {after}'**
+  String dailyOsNextMapNoPositionBetween(String before, String after);
+
+  /// No description provided for @dailyOsNextMapOpenEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Open entry'**
+  String get dailyOsNextMapOpenEntry;
+
+  /// No description provided for @dailyOsNextMapRemovePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove location'**
+  String get dailyOsNextMapRemovePlace;
+
+  /// No description provided for @dailyOsNextMapRemovePlaceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The location could not be removed — try again'**
+  String get dailyOsNextMapRemovePlaceFailed;
+
+  /// No description provided for @dailyOsNextMapRemovePlaceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The entry stays. Its location is deleted on all your devices and can\'t be brought back.'**
+  String get dailyOsNextMapRemovePlaceMessage;
+
+  /// No description provided for @dailyOsNextMapRemovePlaceOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 more entry of this day was made here and keeps its location.} other{{count} more entries of this day were made here and keep their location.}}'**
+  String dailyOsNextMapRemovePlaceOthers(int count);
+
+  /// No description provided for @dailyOsNextMapRemovePlaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this location?'**
+  String get dailyOsNextMapRemovePlaceTitle;
+
+  /// No description provided for @dailyOsNextMapTwoFingers.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map with two fingers'**
+  String get dailyOsNextMapTwoFingers;
 
   /// No description provided for @dailyOsNextMapWholeDay.
   ///

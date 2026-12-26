@@ -88,6 +88,10 @@ sources:
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_map.dart
     title: The day's map, its camera and its markers
     last_modified: 2026-12-26
+  - id: day-flight
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_flight.dart
+    title: The hours of the day, the steps between entries, and what can be done with one
+    last_modified: 2026-12-26
   - id: day-map-shown
     resource: ../../../lib/features/daily_os_next/state/day_map_shown_provider.dart
     title: Whether the map of a day is shown on this device
@@ -837,10 +841,50 @@ told; this is about what the day was.
   for a taller one, and on a phone not what is under the pinned map. It is measured from
   where the rows are after each frame that scrolled, inside the scroll view, whose end
   stretches the rows on some platforms.
-- **The map** (`DayMap`) shows the whole day while the list is at its top, and then only
-  the places in view. Those are white with a glow, over the
-  [trail](../../architecture/shared-widgets.md#the-trail) through all places of the day. While nothing in view has a
-  place it stays as it is. *Whole day* scrolls back up.
+- **There is one map** (`DayMap`), and all is on it. While the list is at its top it shows
+  the whole day, over the [trail](../../architecture/shared-widgets.md#the-trail) through
+  all places, with an arrowhead on what can be seen of each leg. *Whole day* and Escape
+  scroll back up, and let go of a pick and of a map that was moved.
+- **At each place stands what was recorded there** (`DayMapPlace`): a photo, a smaller one
+  (`DayMapForm.thumb`) or only a time (`stay`), and how long the stay was, from the first
+  entry to the end of the last, tracked time included. In the overview beside the list a
+  photo has the task that was tracked there, or else its own words; a line in the colour of
+  the category runs along the foot of any place with tracked time. `DayMapLayout` finds the
+  side of each dot once per view (`DayMapArrangement`), for the least of the way covered
+  and the most photos, so that nothing jumps while the map flies.
+- **Beside the list the map goes from entry to entry** (`hasCard`), each as a card at its
+  dot (`DayFlightEntry`) with the photo or the player and all the words. It leans to where
+  it covers the least of the way, and never over the place before or after. An entry
+  without a place has its card at the foot, with the times it lies between, and the map
+  shows the leg between those two. The list is an index then: a click on a row shows the
+  entry on the map, and a button that comes up under the pointer or the focus opens it.
+- **On a phone there is no room for a card.** The list right below has all of the entry,
+  and the map lights the places in view and says which entry of its place it is at. AM and
+  PM are only on the first and the last place there, as the hours are right under it.
+- **An entry can be picked** (`DayMapFocus.selected`): by its dot, on the hours, by a step
+  to the one before or after, and beside the map by its row. All end in `_pick`, which marks
+  the row and brings it into view, on a phone to the top. Rows are built as they scroll in and those between are of any height, so
+  `_scrollTo` goes by screens until the row is there and then on until it stays put.
+  Scrolling by hand lets go of the pick. So does the entry leaving the list.
+- **A dot is as large as a finger, and may be several entries.** `DayMap` takes the nearest
+  one within half a tap target. Where dots lie on each other a menu names the entries.
+  A drag is never a pick: the tap recognizer loses to the one that moves the map.
+- **The map can be moved** as [shared maps are](../../architecture/shared-widgets.md#scrolling-is-the-pages).
+  From then on it is held (`isHeld`): what comes into view is lit, but the map stays, also
+  while the day is read again. A pick, a scroll of the list, *Whole day* or another day
+  let go of it.
+- **The day flight** is the entry it is at (`DayMapFocus.current`): the one that was picked,
+  else the first in view, else the last in view at the end of the list. `DayFlightControls`
+  and the arrow keys step through all entries shown, also those without a place.
+  `DayHourStrip` has them on the hours of the day: 8 to 20, and more where there was more. A
+  dot is hollow without a place, a grey line is a stay as on the map, and a line under them
+  is tracked time in the colour of its category. The strip names the entry under a pointer,
+  also one that is on the map (`DayMap.pointed`). The hours stay without a map.
+- **The entry it is at** opens in the logbook, `/journal/<id>`, tracked time too.
+  *Remove location* asks first, says how many others of that day and place keep theirs, and
+  then writes the entry without one (`JournalRepository.removeGeolocation`). Map, hours and
+  list hold no copy: they are built from `dayLogProvider`, which reads the day again on
+  every change of an entry.
 - **Its camera** (`DayMapCamera`) is a spring that is limited in speed and in how fast that
   builds up, for the way and the zoom alike, so it sets off as softly as it arrives. It
   can be sent elsewhere at any moment without a jerk. It zooms out for a way that is long

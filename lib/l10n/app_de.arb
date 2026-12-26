@@ -2335,10 +2335,28 @@
     }
   },
   "dailyOsNextMapAfternoon": "Nachmittag",
+  "dailyOsNextMapEarlier": "Früherer Eintrag",
   "dailyOsNextMapEmpty": "An diesem Tag wurde nichts aufgezeichnet.",
   "dailyOsNextMapEvening": "Abend",
+  "dailyOsNextMapHours": "Stunden des Tages",
+  "dailyOsNextMapLater": "Späterer Eintrag",
   "dailyOsNextMapMorning": "Vormittag",
-  "dailyOsNextMapNoPosition": "Keine Position gespeichert, darum bleibt die Karte, wo sie war",
+  "dailyOsNextMapNoPosition": "Kein Standort gespeichert",
+  "dailyOsNextMapNoPositionBetween": "Kein Standort gespeichert · zwischen {before} und {after}",
+  "dailyOsNextMapOpenEntry": "Eintrag öffnen",
+  "dailyOsNextMapRemovePlace": "Standort entfernen",
+  "dailyOsNextMapRemovePlaceFailed": "Der Standort konnte nicht entfernt werden — versuch es noch einmal",
+  "dailyOsNextMapRemovePlaceMessage": "Der Eintrag bleibt. Sein Standort wird auf all deinen Geräten gelöscht und lässt sich nicht wiederherstellen.",
+  "dailyOsNextMapRemovePlaceOthers": "{count, plural, one{1 weiterer Eintrag dieses Tages ist hier entstanden und behält seinen Standort.} other{{count} weitere Einträge dieses Tages sind hier entstanden und behalten ihren Standort.}}",
+  "@dailyOsNextMapRemovePlaceOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsNextMapRemovePlaceTitle": "Diesen Standort entfernen?",
+  "dailyOsNextMapTwoFingers": "Karte mit zwei Fingern bewegen",
   "dailyOsNextMapWholeDay": "Ganzer Tag",
   "dailyOsNextPlanViewActivity": "Aktivität",
   "dailyOsNextPlanViewAgenda": "Agenda",

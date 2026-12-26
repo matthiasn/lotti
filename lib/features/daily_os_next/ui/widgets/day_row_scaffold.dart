@@ -48,14 +48,23 @@ class DayRowScaffold extends StatelessWidget {
     this.firstLine,
     this.timeOverline,
     this.active = false,
+    this.isNarrow = false,
+    this.timeColor,
     super.key,
   });
+
+  /// Of a row that stands out. Quiet unless said.
+  final Color? timeColor;
 
   /// Whether the row is the one under way: a `step1` teal edge down its
   /// start, with "Now" ([timeOverline]) under its time — the same mark on
   /// the agenda and in "Today so far", so what is running reads alike on
   /// every tab.
   final bool active;
+
+  /// Whether it is in a column beside what it leads to: with a phone's insets, and the
+  /// time without AM and PM, for more of the words.
+  final bool isNarrow;
 
   /// A word under the time, in high-emphasis caption — "Now" on the row
   /// under way — level with [below]'s first line rather than above it.
@@ -82,7 +91,7 @@ class DayRowScaffold extends StatelessWidget {
   /// The width of the page's time column: the widest of a late-evening time
   /// in the device's clock ("10:55 PM" or "22:55") and the "Now" that sits
   /// under a running row's time, at the user's text size.
-  static double timeColumnWidth(BuildContext context) {
+  static double timeColumnWidth(BuildContext context, {bool isNarrow = false}) {
     final tokens = context.designTokens;
     final scaler = MediaQuery.textScalerOf(context);
     double widthOf(String text, TextStyle style) {
@@ -99,7 +108,11 @@ class DayRowScaffold extends StatelessWidget {
 
     return [
       widthOf(
-        formatClock(context, DateTime(2000, 1, 1, 22, 55)),
+        _timeOf(
+          context,
+          formatClock(context, DateTime(2000, 1, 1, 22, 55)),
+          isNarrow: isNarrow,
+        ),
         _timeStyle(tokens),
       ),
       widthOf(
@@ -128,6 +141,12 @@ class DayRowScaffold extends StatelessWidget {
         : tokens.spacing.step4;
   }
 
+  static String _timeOf(
+    BuildContext context,
+    String time, {
+    required bool isNarrow,
+  }) => isNarrow ? withoutPeriods(context, time) : time;
+
   static TextStyle _timeStyle(DsTokens tokens) =>
       tokens.typography.styles.others.caption.copyWith(
         color: tokens.colors.text.lowEmphasis,
@@ -148,7 +167,9 @@ class DayRowScaffold extends StatelessWidget {
     final trailing = this.trailing;
     final below = this.below;
     final timed = time.isNotEmpty || timeOverline != null;
-    final timeColumn = timed ? timeColumnWidth(context) : 0.0;
+    final timeColumn = timed
+        ? timeColumnWidth(context, isNarrow: isNarrow)
+        : 0.0;
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: TapTargets.minimum),
       child: Align(
@@ -156,7 +177,7 @@ class DayRowScaffold extends StatelessWidget {
         heightFactor: 1,
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: inset(context),
+            horizontal: isNarrow ? tokens.spacing.step4 : inset(context),
             vertical: tokens.spacing.step3,
           ),
           child: Column(
@@ -173,11 +194,12 @@ class DayRowScaffold extends StatelessWidget {
                       alignment: AlignmentDirectional.topEnd,
                       padding: EdgeInsets.only(top: centred(captionLine)),
                       child: Text(
-                        time,
+                        _timeOf(context, time, isNarrow: isNarrow),
+                        semanticsLabel: isNarrow ? time : null,
                         textAlign: TextAlign.end,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: _timeStyle(tokens),
+                        style: _timeStyle(tokens).copyWith(color: timeColor),
                       ),
                     ),
                     SizedBox(width: tokens.spacing.step2),

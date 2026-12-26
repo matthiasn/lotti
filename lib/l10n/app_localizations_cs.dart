@@ -5727,17 +5727,64 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextMapAfternoon => 'Odpoledne';
 
   @override
+  String get dailyOsNextMapEarlier => 'Dřívější záznam';
+
+  @override
   String get dailyOsNextMapEmpty => 'Tento den nebylo nic zaznamenáno.';
 
   @override
   String get dailyOsNextMapEvening => 'Večer';
 
   @override
+  String get dailyOsNextMapHours => 'Hodiny dne';
+
+  @override
+  String get dailyOsNextMapLater => 'Pozdější záznam';
+
+  @override
   String get dailyOsNextMapMorning => 'Dopoledne';
 
   @override
-  String get dailyOsNextMapNoPosition =>
-      'Poloha není uložená, mapa proto zůstává, kde byla';
+  String get dailyOsNextMapNoPosition => 'Poloha není uložená';
+
+  @override
+  String dailyOsNextMapNoPositionBetween(String before, String after) {
+    return 'Poloha není uložená · mezi $before a $after';
+  }
+
+  @override
+  String get dailyOsNextMapOpenEntry => 'Otevřít záznam';
+
+  @override
+  String get dailyOsNextMapRemovePlace => 'Odebrat polohu';
+
+  @override
+  String get dailyOsNextMapRemovePlaceFailed =>
+      'Polohu se nepodařilo odebrat — zkus to znovu';
+
+  @override
+  String get dailyOsNextMapRemovePlaceMessage =>
+      'Záznam zůstane. Jeho poloha se smaže na všech tvých zařízeních a nepůjde obnovit.';
+
+  @override
+  String dailyOsNextMapRemovePlaceOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Vzniklo tu ještě $count záznamů z tohoto dne a svou polohu si ponechají.',
+      few:
+          'Vznikly tu ještě $count záznamy z tohoto dne a svou polohu si ponechají.',
+      one: 'Vznikl tu ještě 1 záznam z tohoto dne a svou polohu si ponechá.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsNextMapRemovePlaceTitle => 'Odebrat tuto polohu?';
+
+  @override
+  String get dailyOsNextMapTwoFingers => 'Mapu posuneš dvěma prsty';
 
   @override
   String get dailyOsNextMapWholeDay => 'Celý den';

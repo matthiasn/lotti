@@ -5736,17 +5736,64 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextMapAfternoon => 'După-amiază';
 
   @override
+  String get dailyOsNextMapEarlier => 'Intrarea anterioară';
+
+  @override
   String get dailyOsNextMapEmpty => 'Nu s-a înregistrat nimic în această zi.';
 
   @override
   String get dailyOsNextMapEvening => 'Seară';
 
   @override
+  String get dailyOsNextMapHours => 'Orele zilei';
+
+  @override
+  String get dailyOsNextMapLater => 'Intrarea următoare';
+
+  @override
   String get dailyOsNextMapMorning => 'Dimineață';
 
   @override
-  String get dailyOsNextMapNoPosition =>
-      'Nicio poziție salvată, așa că harta rămâne unde era';
+  String get dailyOsNextMapNoPosition => 'Nicio locație salvată';
+
+  @override
+  String dailyOsNextMapNoPositionBetween(String before, String after) {
+    return 'Nicio locație salvată · între $before și $after';
+  }
+
+  @override
+  String get dailyOsNextMapOpenEntry => 'Deschideți intrarea';
+
+  @override
+  String get dailyOsNextMapRemovePlace => 'Eliminați locația';
+
+  @override
+  String get dailyOsNextMapRemovePlaceFailed =>
+      'Locația nu a putut fi eliminată — încercați din nou';
+
+  @override
+  String get dailyOsNextMapRemovePlaceMessage =>
+      'Intrarea rămâne. Locația ei este ștearsă de pe toate dispozitivele dumneavoastră și nu poate fi recuperată.';
+
+  @override
+  String dailyOsNextMapRemovePlaceOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Încă $count de intrări din această zi au fost făcute aici și își păstrează locația.',
+      few:
+          'Încă $count intrări din această zi au fost făcute aici și își păstrează locația.',
+      one: 'Încă 1 intrare din această zi a fost făcută aici și își păstrează locația.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsNextMapRemovePlaceTitle => 'Eliminați această locație?';
+
+  @override
+  String get dailyOsNextMapTwoFingers => 'Deplasați harta cu două degete';
 
   @override
   String get dailyOsNextMapWholeDay => 'Toată ziua';

@@ -2565,10 +2565,28 @@
     }
   },
   "dailyOsNextMapAfternoon": "Pomeriggio",
+  "dailyOsNextMapEarlier": "Voce precedente",
   "dailyOsNextMapEmpty": "In questo giorno non è stato registrato nulla.",
   "dailyOsNextMapEvening": "Sera",
+  "dailyOsNextMapHours": "Ore del giorno",
+  "dailyOsNextMapLater": "Voce successiva",
   "dailyOsNextMapMorning": "Mattina",
-  "dailyOsNextMapNoPosition": "Nessuna posizione salvata, quindi la mappa resta dov’era",
+  "dailyOsNextMapNoPosition": "Nessuna posizione salvata",
+  "dailyOsNextMapNoPositionBetween": "Nessuna posizione salvata · tra le {before} e le {after}",
+  "dailyOsNextMapOpenEntry": "Apri voce",
+  "dailyOsNextMapRemovePlace": "Rimuovi posizione",
+  "dailyOsNextMapRemovePlaceFailed": "Impossibile rimuovere la posizione — riprova",
+  "dailyOsNextMapRemovePlaceMessage": "La voce resta. La sua posizione viene eliminata su tutti i tuoi dispositivi e non si può recuperare.",
+  "dailyOsNextMapRemovePlaceOthers": "{count, plural, one{1 altra voce di questo giorno è stata creata qui e mantiene la sua posizione.} other{Altre {count} voci di questo giorno sono state create qui e mantengono la loro posizione.}}",
+  "@dailyOsNextMapRemovePlaceOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsNextMapRemovePlaceTitle": "Rimuovere questa posizione?",
+  "dailyOsNextMapTwoFingers": "Sposta la mappa con due dita",
   "dailyOsNextMapWholeDay": "Tutto il giorno",
   "dailyOsNextPlanViewActivity": "Attività",
   "dailyOsNextPlanViewAgenda": "Agenda",

@@ -64,11 +64,13 @@ void main() {
       Locale? locale,
       DateTime? from,
       DateTime? to,
+      bool isBare = false,
     }) async {
       late String label;
       Widget probe = Builder(
         builder: (context) {
           label = formatClockRange(context, from ?? start, to ?? end);
+          if (isBare) label = withoutPeriods(context, label);
           return const SizedBox.shrink();
         },
       );
@@ -93,6 +95,33 @@ void main() {
       await tester.pumpAndSettle();
       return label;
     }
+
+    testWidgets('does without the halves of the day on request', (
+      tester,
+    ) async {
+      expect(
+        await resolve(tester, use24Hour: false, isBare: true),
+        '9:14–10:05',
+      );
+      expect(
+        await resolve(
+          tester,
+          use24Hour: false,
+          isBare: true,
+          to: DateTime(2026, 5, 26, 14, 30),
+        ),
+        '9:14–2:30',
+      );
+      expect(
+        await resolve(
+          tester,
+          use24Hour: true,
+          isBare: true,
+          to: DateTime(2026, 5, 26, 14, 30),
+        ),
+        '09:14–14:30',
+      );
+    });
 
     testWidgets(
       'a 12-hour device writes a range within one period with it once, at '

@@ -156,33 +156,49 @@ class MapGround {
 
   /// Everywhere something was, in order: a dot on each place and a line from each to
   /// the next. [trail] is in the pixels of the map. [shown] is how much it shows, 0 to
-  /// 1, and [dot] the size of the dots by that of others. Returns the room it takes,
-  /// for [paintNames].
+  /// 1, and [dot] the size of the dots by that of others. Of its legs the [strong] stand
+  /// out from the streets, and the rest stay back. Returns the room it takes, for
+  /// [paintNames].
   List<Rect> paintTrail(
     Canvas canvas,
     List<Offset> trail, {
     double shown = 1,
     double dot = 1,
+    bool Function(int leg)? strong,
   }) {
     final spacing = colors.tokens.spacing;
     final color = colors.tokens.colors.interactive.enabled;
     // As one, so that a way gone twice is no brighter.
     final line = Path();
+    final strongLine = Path();
     for (final (before, at) in trail.skip(1).indexed) {
       final from = trail[before];
       final top = topOfWay(from, at);
-      line
+      (strong?.call(before) ?? false ? strongLine : line)
         ..moveTo(from.dx, from.dy)
         ..quadraticBezierTo(top.dx, top.dy, at.dx, at.dy);
     }
-    canvas.drawPath(
-      line,
+    void draw(Path path, Color color, double width) => canvas.drawPath(
+      path,
       Paint()
-        ..color = color.withValues(alpha: 0.7 * shown)
+        ..color = color
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
-        ..strokeWidth = spacing.step1,
+        ..strokeWidth = width,
     );
+    draw(
+      line,
+      color.withValues(alpha: (strong == null ? 0.7 : faintLeg) * shown),
+      spacing.step1,
+    );
+    if (strong != null) {
+      draw(
+        strongLine,
+        colors.land.withValues(alpha: shown),
+        3 * spacing.step1,
+      );
+      draw(strongLine, color.withValues(alpha: shown), spacing.step1);
+    }
     final places = trail.toSet();
     for (final at in places) {
       canvas
@@ -201,6 +217,9 @@ class MapGround {
       for (final at in places) roomOf(at),
     ];
   }
+
+  /// How much a leg shows that stays back.
+  static const double faintLeg = 0.5;
 
   /// The room of a dot, for [paintNames].
   Rect roomOf(Offset at) =>

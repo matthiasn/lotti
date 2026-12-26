@@ -2564,10 +2564,28 @@
     }
   },
   "dailyOsNextMapAfternoon": "Tarde",
+  "dailyOsNextMapEarlier": "Entrada anterior",
   "dailyOsNextMapEmpty": "Nada foi registado neste dia.",
   "dailyOsNextMapEvening": "Noite",
+  "dailyOsNextMapHours": "Horas do dia",
+  "dailyOsNextMapLater": "Entrada seguinte",
   "dailyOsNextMapMorning": "Manhã",
-  "dailyOsNextMapNoPosition": "Nenhuma posição guardada, por isso o mapa fica onde estava",
+  "dailyOsNextMapNoPosition": "Nenhuma localização guardada",
+  "dailyOsNextMapNoPositionBetween": "Nenhuma localização guardada · entre as {before} e as {after}",
+  "dailyOsNextMapOpenEntry": "Abrir entrada",
+  "dailyOsNextMapRemovePlace": "Remover localização",
+  "dailyOsNextMapRemovePlaceFailed": "Não foi possível remover a localização — tenta novamente",
+  "dailyOsNextMapRemovePlaceMessage": "A entrada fica. A localização é eliminada em todos os teus dispositivos e não pode ser recuperada.",
+  "dailyOsNextMapRemovePlaceOthers": "{count, plural, one{Mais 1 entrada deste dia foi feita aqui e mantém a sua localização.} other{Mais {count} entradas deste dia foram feitas aqui e mantêm a sua localização.}}",
+  "@dailyOsNextMapRemovePlaceOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsNextMapRemovePlaceTitle": "Remover esta localização?",
+  "dailyOsNextMapTwoFingers": "Move o mapa com dois dedos",
   "dailyOsNextMapWholeDay": "Dia inteiro",
   "dailyOsNextPlanViewActivity": "Atividade",
   "dailyOsNextPlanViewAgenda": "Agenda",

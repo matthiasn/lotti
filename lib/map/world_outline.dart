@@ -54,6 +54,16 @@ List<Offset> placesOnMap(
 Offset topOfWay(Offset from, Offset to) =>
     (from + to) / 2 - Offset(0, (to - from).distance / 5);
 
+/// Where on that line one is who has [done] so much of the way, 0 to 1.
+Offset onWayOf(Offset from, Offset to, double done) {
+  final top = topOfWay(from, to);
+  return Offset.lerp(
+    Offset.lerp(from, top, done),
+    Offset.lerp(top, to, done),
+    done,
+  )!;
+}
+
 /// The coastlines and borders of the world, from the app's own assets: a map that
 /// asks no server, so nobody learns which part of it is looked at.
 ///

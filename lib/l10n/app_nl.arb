@@ -2564,10 +2564,28 @@
     }
   },
   "dailyOsNextMapAfternoon": "Middag",
+  "dailyOsNextMapEarlier": "Eerder item",
   "dailyOsNextMapEmpty": "Op deze dag is niets vastgelegd.",
   "dailyOsNextMapEvening": "Avond",
+  "dailyOsNextMapHours": "Uren van de dag",
+  "dailyOsNextMapLater": "Later item",
   "dailyOsNextMapMorning": "Ochtend",
-  "dailyOsNextMapNoPosition": "Geen positie opgeslagen, dus de kaart blijft waar hij was",
+  "dailyOsNextMapNoPosition": "Geen locatie opgeslagen",
+  "dailyOsNextMapNoPositionBetween": "Geen locatie opgeslagen · tussen {before} en {after}",
+  "dailyOsNextMapOpenEntry": "Item openen",
+  "dailyOsNextMapRemovePlace": "Locatie verwijderen",
+  "dailyOsNextMapRemovePlaceFailed": "De locatie kon niet worden verwijderd — probeer het opnieuw",
+  "dailyOsNextMapRemovePlaceMessage": "Het item blijft. De locatie wordt op al je apparaten verwijderd en is niet terug te halen.",
+  "dailyOsNextMapRemovePlaceOthers": "{count, plural, one{Er is hier nog 1 item van deze dag gemaakt. Dat houdt zijn locatie.} other{Er zijn hier nog {count} items van deze dag gemaakt. Die houden hun locatie.}}",
+  "@dailyOsNextMapRemovePlaceOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsNextMapRemovePlaceTitle": "Deze locatie verwijderen?",
+  "dailyOsNextMapTwoFingers": "Beweeg de kaart met twee vingers",
   "dailyOsNextMapWholeDay": "Hele dag",
   "dailyOsNextPlanViewActivity": "Activiteit",
   "dailyOsNextPlanViewAgenda": "Agenda",

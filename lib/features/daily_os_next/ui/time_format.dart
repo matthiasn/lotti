@@ -62,3 +62,13 @@ String formatClockRange(BuildContext context, DateTime start, DateTime end) {
 /// (`formatTimelineHourLabel`).
 String formatClock(BuildContext context, DateTime moment) =>
     TimeOfDay.fromDateTime(moment).format(context);
+
+/// [clock], one reading or a range, without the halves of the day, for where the hours
+/// are given beside it: `1:00–2:30`.
+String withoutPeriods(BuildContext context, String clock) {
+  final localizations = MaterialLocalizations.of(context);
+  return clock
+      .replaceAll(localizations.anteMeridiemAbbreviation, '')
+      .replaceAll(localizations.postMeridiemAbbreviation, '')
+      .replaceAll(RegExp(r'\s'), '');
+}

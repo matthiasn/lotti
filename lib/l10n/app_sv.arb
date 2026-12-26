@@ -2565,10 +2565,28 @@
     }
   },
   "dailyOsNextMapAfternoon": "Eftermiddag",
+  "dailyOsNextMapEarlier": "Tidigare post",
   "dailyOsNextMapEmpty": "Inget spelades in den här dagen.",
   "dailyOsNextMapEvening": "Kväll",
+  "dailyOsNextMapHours": "Dagens timmar",
+  "dailyOsNextMapLater": "Senare post",
   "dailyOsNextMapMorning": "Förmiddag",
-  "dailyOsNextMapNoPosition": "Ingen position sparad, så kartan stannar där den var",
+  "dailyOsNextMapNoPosition": "Ingen plats sparad",
+  "dailyOsNextMapNoPositionBetween": "Ingen plats sparad · mellan {before} och {after}",
+  "dailyOsNextMapOpenEntry": "Öppna post",
+  "dailyOsNextMapRemovePlace": "Ta bort plats",
+  "dailyOsNextMapRemovePlaceFailed": "Platsen kunde inte tas bort — försök igen",
+  "dailyOsNextMapRemovePlaceMessage": "Posten finns kvar. Platsen raderas på alla dina enheter och kan inte återställas.",
+  "dailyOsNextMapRemovePlaceOthers": "{count, plural, one{1 post till från den här dagen gjordes här och behåller sin plats.} other{{count} poster till från den här dagen gjordes här och behåller sin plats.}}",
+  "@dailyOsNextMapRemovePlaceOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsNextMapRemovePlaceTitle": "Ta bort den här platsen?",
+  "dailyOsNextMapTwoFingers": "Flytta kartan med två fingrar",
   "dailyOsNextMapWholeDay": "Hela dagen",
   "dailyOsNextPlanViewActivity": "Aktivitet",
   "dailyOsNextPlanViewAgenda": "Agenda",
