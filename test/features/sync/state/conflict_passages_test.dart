@@ -432,6 +432,26 @@ void main() {
       expect(isByPassage(lines('Ice', 100), lines('Krill', 100)), isTrue);
       expect(isByPassage(lines('Ice', 1100), lines('Krill', 1100)), isFalse);
     });
+
+    test('where two versions add too many to compare with each other', () {
+      bool isByPassage(int count) =>
+          TextPassages.of(
+            {
+              0: _plain(['Ring', 'End']),
+              for (final (i, word) in ['Crate', 'Pallet'].indexed)
+                i + 1: _plain([
+                  'Ring',
+                  'End',
+                  for (var j = 0; j < count; j++) '$word $j',
+                ]),
+            },
+            start: 0,
+          ) !=
+          null;
+
+      expect(isByPassage(100), isTrue);
+      expect(isByPassage(1100), isFalse);
+    });
   });
 
   test('in a text of 5,000 words one more passage is one difference', () {

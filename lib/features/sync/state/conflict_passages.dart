@@ -184,6 +184,10 @@ class TextPassages {
             .versions
             .add(version);
       }
+      // What two versions add is compared with each other, not with the start.
+      if (!isDiffable(between.flattened.toList(), added.flattened.toList())) {
+        return null;
+      }
       for (final (i, passages) in added.indexed) {
         between[i] = _joinAdded(between[i], passages, version);
       }
