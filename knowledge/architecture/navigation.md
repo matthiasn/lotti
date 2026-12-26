@@ -260,9 +260,11 @@ exposes:
   index to match.
 - `activeRoute` — the route on screen, read off the active tab's delegate
   (`routeForTab`) rather than from `currentPath`, which navigation that
-  bypasses the service (a page's own `beamBack`) leaves behind — and
+  bypasses the service (a page's own `beamBack`) leaves behind, except that a
+  linked task on top of `desktopTaskDetailStack` is named itself, since the
+  URL stays on the task below it — and
   `activeRouteChanges`, a `Listenable` merging every tab delegate with the
-  active index, for a surface that must know whether it stands on a given
+  active index and that stack, for a surface that must know whether it stands on a given
   page. The recording strip captures a take's origin from the first and
   follows the second to say *Recording here*.
 - `canBeamTo(path)` — whether `beamToNamed` would land on that path itself:

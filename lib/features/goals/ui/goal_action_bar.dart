@@ -64,8 +64,7 @@ Future<void> startGoalVoiceCheckIn(
 ///
 /// * **Record a check-in** — the shared [GlassRecordButton]. While a take
 ///   linked to the goal runs, the mic becomes the Stop of the bar's
-///   recording row ([ActionBarRecording]): beside the buttons when the bar
-///   has the room, under them when not. The take is linked to the goal row
+///   recording row ([ActionBarRecording]) under the buttons. The take is linked to the goal row
 ///   from [goalCaptureTargetProvider], never to the derived id, so it always
 ///   lands on the goal's timeline.
 /// * **Write a check-in** — opens the writing sheet ([onWrite]).
@@ -84,7 +83,6 @@ Future<void> startGoalVoiceCheckIn(
 class GoalActionBar extends ConsumerStatefulWidget {
   const new({
     required this.agentId,
-    required this.route,
     required this.onWrite,
     this.onAdd,
     this.categoryId,
@@ -93,9 +91,6 @@ class GoalActionBar extends ConsumerStatefulWidget {
 
   /// The agent coaching the goal.
   final String agentId;
-
-  /// The route of the page the bar is on, where it holds the goal's takes.
-  final String route;
 
   /// Opens the writing sheet.
   final VoidCallback onWrite;
@@ -206,7 +201,6 @@ class _GoalActionBarState extends ConsumerState<GoalActionBar> {
                 ? actions(context, null)
                 : ActionBarRecording(
                     linkedId: goalEntryId,
-                    route: widget.route,
                     mic: GlassRecordButton(
                       key: GoalActionBar.micKey,
                       linkedId: goalEntryId,

@@ -100,9 +100,10 @@ class RecordingSession {
 
   /// Starts a take linked to [linkedId] and filed under [categoryId].
   ///
-  /// - A take already running for [linkedId] is not started again: the
-  ///   tray opens over it, and the future is that take's own, when it was
-  ///   started here.
+  /// - A take already running for [linkedId] is not started again, and
+  ///   nothing opens over it: it already shows in its bar, on the strip or
+  ///   in the sidebar. The future is that take's own, when it was started
+  ///   here.
   /// - A take running for anything else is left alone: the tray opens on
   ///   the *Stop that recording* card, and the future is `null`.
   /// - A start the recorder refuses opens the tray on its failure card.
@@ -125,7 +126,6 @@ class RecordingSession {
         _tray.openWithFailure(InlineRecordingFailure.recorderBusy);
         return null;
       case RecordingStartDecision.attach:
-        _tray.open();
         return _take?.future;
       case RecordingStartDecision.start:
         if (_starting) return _take?.future;

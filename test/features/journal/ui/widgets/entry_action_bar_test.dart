@@ -90,7 +90,6 @@ void main() {
   Future<void> pumpBar(
     WidgetTester tester, {
     JournalEntity? entry,
-    String? route,
     AudioRecorderState? recorderState,
     Widget? topSlot,
     Widget? bottomSlot,
@@ -102,7 +101,6 @@ void main() {
         Material(
           child: EntryActionBar(
             entry: entry ?? _entry,
-            route: route,
             topSlot: topSlot,
             bottomSlot: bottomSlot,
           ),
@@ -426,8 +424,8 @@ void main() {
       );
     });
 
-    testWidgets('on a wide bar the recording row sits beside the actions, '
-        'on the same line', (tester) async {
+    testWidgets('on a wide bar the recording row is the second row too, '
+        'under the actions', (tester) async {
       await tester.binding.setSurfaceSize(const Size(1280, 800));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await pumpBar(
@@ -443,8 +441,7 @@ void main() {
 
       final band = tester.getRect(find.byKey(ActionBarRecording.bandKey));
       final plus = tester.getRect(find.byKey(EntryActionBar.addKey));
-      expect(band.left, greaterThan(plus.right));
-      expect(band.center.dy, moreOrLessEquals(plus.center.dy, epsilon: 1));
+      expect(band.top, greaterThanOrEqualTo(plus.bottom));
     });
 
     // A goal has no page by its entry id, so its entry page at
@@ -482,8 +479,8 @@ void main() {
     });
 
     // An entry shown inside an event lives at the event's nested route; the
-    // bar must hold the take there, not at `/journal/<id>`.
-    testWidgets('holds the take at the host route it is given', (
+    // bar must hold the take there too, not only at `/journal/<id>`.
+    testWidgets('holds the take whatever route shows the entry', (
       tester,
     ) async {
       final nested = '/events/event-1/entries/${_entry.meta.id}';
@@ -497,9 +494,6 @@ void main() {
       );
 
       await pumpBar(tester, recorderState: recording);
-      expect(find.byKey(ActionBarRecording.bandKey), findsNothing);
-
-      await pumpBar(tester, route: nested, recorderState: recording);
       expect(find.byKey(ActionBarRecording.bandKey), findsOneWidget);
       expect(find.byKey(EntryActionBar.audioKey), findsNothing);
     });

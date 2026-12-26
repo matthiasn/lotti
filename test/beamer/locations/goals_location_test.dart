@@ -186,9 +186,6 @@ void main() {
         expect(pages.last.popToNamed, '/goals/details/goal-1');
         final entry = pages.last.child as EntryDetailsPage;
         expect(entry.itemId, entryId);
-        // Where the entry's action bar holds a take: this page, not the
-        // entry's Logbook route.
-        expect(entry.route, path);
       });
 
       testWidgets('from the history: stacked over the history, so back '
@@ -206,7 +203,6 @@ void main() {
         expect(pages.last.popToNamed, '/goals/details/goal-1/timeline');
         final entry = pages.last.child as EntryDetailsPage;
         expect(entry.itemId, entryId);
-        expect(entry.route, path);
       });
 
       testWidgets('an entry id that is no uuid leaves the goal page on top', (

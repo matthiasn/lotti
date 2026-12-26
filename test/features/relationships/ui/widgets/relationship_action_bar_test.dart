@@ -106,7 +106,7 @@ void main() {
     WidgetTester tester, {
     AudioRecorderState? state,
     ValueNotifier<bool>? shown,
-    ValueNotifier<String>? route,
+    ValueNotifier<bool>? onScreen,
   }) async {
     // Made inside the test's fake-async zone, so its completion is pumped.
     take = Completer<String?>();
@@ -115,8 +115,8 @@ void main() {
     addTearDown(tester.view.reset);
     // The person's page is the one on screen, so the bar is their home.
     final nav = MockNavService();
-    final active = route ?? ValueNotifier<String>('/people/pip');
-    if (route == null) addTearDown(active.dispose);
+    final active = ValueNotifier<String>('/people/pip');
+    addTearDown(active.dispose);
     when(() => nav.activeRoute).thenAnswer((_) => active.value);
     when(() => nav.activeRouteChanges).thenReturn(active);
     await tester.pumpWidget(
@@ -126,7 +126,15 @@ void main() {
           child: ValueListenableBuilder<bool>(
             valueListenable: shown ?? ValueNotifier(true),
             builder: (context, show, _) => show
-                ? RelationshipActionBar(person: pip, onAdd: () => adds++)
+                ? ValueListenableBuilder<bool>(
+                    valueListenable: onScreen ?? ValueNotifier(true),
+                    builder: (context, enabled, child) =>
+                        TickerMode(enabled: enabled, child: child!),
+                    child: RelationshipActionBar(
+                      person: pip,
+                      onAdd: () => adds++,
+                    ),
+                  )
                 : const SizedBox.shrink(),
           ),
         ),
@@ -264,13 +272,14 @@ void main() {
       'sheet over it: it lands on the timeline, marked for the sort', (
     tester,
   ) async {
-    final route = ValueNotifier('/people/pip');
-    addTearDown(route.dispose);
-    await pumpBar(tester, route: route);
+    final onScreen = ValueNotifier(true);
+    addTearDown(onScreen.dispose);
+    await pumpBar(tester, onScreen: onScreen);
     await tester.tap(find.byKey(RelationshipActionBar.micKey));
     await tester.pump();
-    // The shell keeps the person page mounted under the Tasks tab.
-    route.value = '/tasks';
+    // The shell keeps the person page mounted, muted, under the Tasks tab.
+    onScreen.value = false;
+    await tester.pump();
 
     take.complete('audio-3');
     for (var i = 0; i < 5; i++) {

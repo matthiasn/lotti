@@ -231,16 +231,25 @@ class NavService with _DesktopTaskDocumentPane {
   ///
   /// Read off the delegate, like [routeForTab], rather than from
   /// [currentPath], which navigation that bypasses this service (a page's own
-  /// `beamBack`, a delegate beamed directly) leaves behind.
-  String get activeRoute => routeForTab(_activeRootPath);
+  /// `beamBack`, a delegate beamed directly) leaves behind. A linked task
+  /// pushed over another in the desktop detail pane leaves the URL behind
+  /// too, so the task in view is named instead.
+  String get activeRoute {
+    final stack = desktopTaskDetailStack.value;
+    return _isDesktopMode && stack.length > 1 && index == tasksIndex
+        ? '/tasks/${stack.last}'
+        : routeForTab(_activeRootPath);
+  }
 
   /// Notifies whenever [activeRoute] may have changed: a tab's delegate
-  /// moved, or another tab became the active one. For a surface that has to
+  /// moved, another tab became the active one, or the desktop pane shows
+  /// another task. For a surface that has to
   /// know whether it is on a given page — the recording strip, which drops
   /// its way back while the user stands where the take started.
   late final Listenable activeRouteChanges = Listenable.merge([
     for (final spec in _tabSpecs) spec.delegate,
     _activeIndex,
+    desktopTaskDetailStack,
   ]);
 
   /// The active tab's index as a listenable, for [activeRouteChanges]:

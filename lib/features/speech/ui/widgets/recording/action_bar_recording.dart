@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/features/ai/ui/animation/ai_running_animation.dart';
 import 'package:lotti/features/design_system/components/glass_action_bar.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
@@ -10,14 +9,11 @@ import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recorder_state.dart';
 import 'package:lotti/features/speech/state/recording_homes.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
-import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording_layout.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/inline_recorder.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/recording_controls.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_leading.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/providers/service_providers.dart';
-import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/themes/theme.dart' show numericBadgeFontFeatures;
 import 'package:lotti/utils/entry_tools.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,14 +30,18 @@ typedef ActionBarActionsBuilder = Widget Function(
 /// a recording row: the live dot, the level, the running time, pause, and a
 /// round Stop — the bar's own mic, moved over and turned into Stop.
 ///
-/// While a take linked to [linkedId] runs and the bar's page ([route]) is
-/// the one on screen, the mic leaves the row of [actions] and the recording
-/// row shows beside it when the bar has the room, under it when not
-/// ([ActionBarRecordingLayout]); the mic flies there, turning from the accent ring
+/// While a take linked to [linkedId] runs and the bar's page is the one on
+/// screen, the mic leaves the row of [actions] and the recording row shows
+/// under it, on every width; the mic flies there, turning from the accent ring
 /// into the red Stop, and Stop flies back into the mic when the take ends
 /// (at once under reduced motion). Whatever sits [above] the actions is
 /// under an [AiRunningHold] while Stop flies back: the AI-running bars a
 /// stopped take sets off grow in once Stop has landed, not on top of it.
+///
+/// On screen is what the tree says ([TickerMode]), not the URL: the shell
+/// mutes the tabs behind the active one and an opaque page mutes the one it
+/// covers, while a linked task in the desktop pane or a page inside the time
+/// tunnel is shown under a URL that is not its own.
 ///
 /// While its page is on screen the bar is its subject's home
 /// ([recordingHomesProvider]) — whether or not anything records, so a take
@@ -53,7 +53,6 @@ typedef ActionBarActionsBuilder = Widget Function(
 class ActionBarRecording extends ConsumerStatefulWidget {
   const new({
     required this.linkedId,
-    required this.route,
     required this.mic,
     required this.actions,
     this.above,
@@ -63,10 +62,6 @@ class ActionBarRecording extends ConsumerStatefulWidget {
 
   /// The subject whose bar this is: its takes, and only those, show here.
   final String linkedId;
-
-  /// The route of the page the bar is on. The bar holds the take only while
-  /// that page is the one on screen (`NavService.activeRoute`).
-  final String route;
 
   /// The bar's record button.
   final Widget mic;
@@ -225,109 +220,96 @@ class _ActionBarRecordingState extends ConsumerState<ActionBarRecording>
         (state) => state.isActiveSessionFor(widget.linkedId),
       ),
     );
-    NavService? nav;
-    try {
-      nav = ref.watch(navServiceProvider);
-    } on ProviderException {
-      // Navigation not wired up — a bar on its own, in a story or on a
-      // test bench: it is the page on screen.
-      nav = null;
-    }
-    final routes = nav;
     // Only while the bar's page is the one on screen: a page kept mounted
     // behind another tab gives the take back to the strip.
-    return ListenableBuilder(
-      listenable: routes?.activeRouteChanges ?? const _Still(),
-      builder: (context, _) {
-        final onPage =
-            routes == null ||
-            isSameRecordingRoute(routes.activeRoute, widget.route);
-        _settle(onPage: onPage);
-        final here = take && onPage;
-        final wasHere = _wasHere;
-        _wasHere = here;
-        if (wasHere != null &&
-            wasHere != here &&
-            !MediaQuery.disableAnimationsOf(context)) {
-          _launch(towardStop: here);
-        }
-        final flying = _towardStop != null;
-        // The row stays while Stop flies back into the mic, fading out.
-        final showRow = here || _towardStop == false;
-        return Stack(
-          key: _stackKey,
-          clipBehavior: Clip.none,
+    final onPage = TickerMode.valuesOf(context).enabled;
+    _settle(onPage: onPage);
+    final here = take && onPage;
+    final wasHere = _wasHere;
+    _wasHere = here;
+    // Nothing flies on a page that left the screen: its tickers are muted.
+    if (onPage &&
+        wasHere != null &&
+        wasHere != here &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _launch(towardStop: here);
+    }
+    final flying = _towardStop != null;
+    // The row stays while Stop flies back into the mic, fading out.
+    final showRow = here || _towardStop == false;
+    return Stack(
+      key: _stackKey,
+      clipBehavior: Clip.none,
+      children: [
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (widget.above case final above?)
-                  AiRunningHold(held: _towardStop == false, child: above),
-                ActionBarRecordingLayout(
-                  gap: context.designTokens.spacing.step4,
-                  actions: widget.actions(
-                    context,
-                    here
-                        ? null
-                        : KeyedSubtree(
-                            key: _micKey,
-                            child: Opacity(
-                              opacity: flying ? 0 : 1,
-                              child: widget.mic,
-                            ),
-                          ),
-                  ),
-                  between: widget.between,
-                  row: showRow
-                      ? FadeTransition(
-                          key: ActionBarRecording.bandKey,
-                          // Until the flight is under way — a frame, while
-                          // where it lands is laid out — the row holds where
-                          // it starts: unseen on the way in, whole on the way
-                          // out.
-                          opacity: _flight.isAnimating || !flying
-                              ? (flying
-                                    ? _flight
-                                    : const AlwaysStoppedAnimation<double>(1))
-                              : AlwaysStoppedAnimation<double>(
-                                  _towardStop! ? 0 : 1,
-                                ),
-                          child: _RecordingRow(
-                            stop: KeyedSubtree(
-                              key: _stopKey,
-                              child: Opacity(
-                                opacity: flying ? 0 : 1,
-                                child: const _Stop(),
-                              ),
-                            ),
-                          ),
-                        )
-                      : null,
-                ),
-              ],
-            ),
-            if (flying && _micRect != null && _stopRect != null)
-              AnimatedBuilder(
-                animation: _flight,
-                builder: (context, _) {
-                  // Quick off the mark both ways: on the way back the
-                  // curve runs mirrored, so Stop leaves as briskly as the
-                  // mic did.
-                  final v = _flight.value;
-                  final t = _towardStop ?? true
-                      ? MotionCurves.standard.transform(v)
-                      : 1 - MotionCurves.standard.transform(1 - v);
-                  return Positioned.fromRect(
-                    key: ActionBarRecording.flightKey,
-                    rect: Rect.lerp(_micRect, _stopRect, t)!,
-                    child: IgnorePointer(child: _FlyingDisc(t: t)),
-                  );
-                },
+            if (widget.above case final above?)
+              AiRunningHold(held: _towardStop == false, child: above),
+            Center(
+              heightFactor: 1,
+              child: widget.actions(
+                context,
+                here
+                    ? null
+                    : KeyedSubtree(
+                        key: _micKey,
+                        child: Opacity(
+                          opacity: flying ? 0 : 1,
+                          child: widget.mic,
+                        ),
+                      ),
               ),
+            ),
+            ?widget.between,
+            if (showRow) ...[
+              SizedBox(height: context.designTokens.spacing.step4),
+              FadeTransition(
+                key: ActionBarRecording.bandKey,
+                // Until the flight is under way — a frame, while
+                // where it lands is laid out — the row holds where
+                // it starts: unseen on the way in, whole on the way
+                // out.
+                opacity: _flight.isAnimating || !flying
+                    ? (flying
+                          ? _flight
+                          : const AlwaysStoppedAnimation<double>(1))
+                    : AlwaysStoppedAnimation<double>(
+                        _towardStop! ? 0 : 1,
+                      ),
+                child: _RecordingRow(
+                  stop: KeyedSubtree(
+                    key: _stopKey,
+                    child: Opacity(
+                      opacity: flying ? 0 : 1,
+                      child: const _Stop(),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ],
-        );
-      },
+        ),
+        if (flying && _micRect != null && _stopRect != null)
+          AnimatedBuilder(
+            animation: _flight,
+            builder: (context, _) {
+              // Quick off the mark both ways: on the way back the
+              // curve runs mirrored, so Stop leaves as briskly as the
+              // mic did.
+              final v = _flight.value;
+              final t = _towardStop ?? true
+                  ? MotionCurves.standard.transform(v)
+                  : 1 - MotionCurves.standard.transform(1 - v);
+              return Positioned.fromRect(
+                key: ActionBarRecording.flightKey,
+                rect: Rect.lerp(_micRect, _stopRect, t)!,
+                child: IgnorePointer(child: _FlyingDisc(t: t)),
+              );
+            },
+          ),
+      ],
     );
   }
 }
@@ -363,7 +345,7 @@ class _RecordingRow extends ConsumerWidget {
           height: RecordingStrip.height(context),
           child: Row(
             children: [
-              const RecordingStripLeading(compact: true),
+              const RecordingStripLeading(compact: true, here: true),
               gap,
               const Expanded(child: RecordingStripBars()),
               gap,
@@ -458,15 +440,4 @@ class _FlyingDisc extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A listenable that never changes: the route of a bar with no navigation.
-class _Still implements Listenable {
-  const new();
-
-  @override
-  void addListener(VoidCallback listener) {}
-
-  @override
-  void removeListener(VoidCallback listener) {}
 }

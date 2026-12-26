@@ -734,8 +734,8 @@ void main() {
       },
     );
 
-    testWidgets("on a desktop bar the recording row shares the actions' "
-        'line', (tester) async {
+    testWidgets('on a desktop bar the recording row is the second row, under '
+        'Track time and Add, as on a phone', (tester) async {
       await tester.binding.setSurfaceSize(const Size(1280, 800));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await pumpBar(
@@ -745,8 +745,9 @@ void main() {
 
       final band = tester.getRect(find.byKey(ActionBarRecording.bandKey));
       final more = tester.getRect(find.byKey(TaskActionBar.moreKey));
-      expect(band.left, greaterThan(more.right));
-      expect(band.center.dy, moreOrLessEquals(more.center.dy, epsilon: 1));
+      final track = tester.getRect(find.byKey(TaskActionBar.trackTimeKey));
+      expect(band.top, greaterThanOrEqualTo(track.bottom));
+      expect(band.top, greaterThanOrEqualTo(more.bottom));
     });
 
     testWidgets("another subject's take leaves the mic in place and shows "

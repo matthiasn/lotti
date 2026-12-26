@@ -115,7 +115,6 @@ void main() {
             builder: (context, show, _) => show
                 ? GoalActionBar(
                     agentId: _agentId,
-                    route: _route,
                     onWrite: () => writes++,
                     onAdd: withAdd ? () => adds++ : null,
                     categoryId: hostCategory,

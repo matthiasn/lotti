@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1212 1116" width="1212" height="1116" role="img" aria-labelledby="recording-ui-1-title recording-ui-1-desc" data-source-hash="ff639048eaea55be">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1212 1068" width="1212" height="1068" role="img" aria-labelledby="recording-ui-1-title recording-ui-1-desc" data-source-hash="b4a445b56b370e6d">
 <title id="recording-ui-1-title">What the strip's place shows</title>
 <desc id="recording-ui-1-desc">State machine covering none, strip, tray, saving, inlineHost, inlineHostVisible — the strip stays and more.</desc>
 <defs><style>
@@ -83,55 +83,55 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="1212" height="1116" rx="10"/>
-<path class="edge" d="M830,678 L830,718 Q830,726 822,726 L593,726 Q585,726 585,734 L585,746" marker-end="url(#ah)"/>
-<path class="edge" d="M497,746 L497,734 Q497,726 489,726 L190,726 Q182,726 182,718 L182,92 Q182,84 190,84 L558,84 Q566,84 566,76 L566,64" marker-end="url(#ah)"/>
-<path class="edge" d="M510,746 L510,720 Q510,712 502,712 L211,712 Q203,712 203,704 L203,374 Q203,366 211,366 L415,366 Q423,366 423,358 L423,346" marker-end="url(#ah)"/>
-<path class="edge" d="M575,64 L575,90 Q575,98 567,98 L321,98 Q313,98 313,106 L313,274 Q313,282 321,282 L422,282 Q430,282 430,290 L430,306" marker-end="url(#ah)"/>
-<path class="edge" d="M585,64 L585,104 Q585,112 577,112 L458,112 Q450,112 450,120 L450,306" marker-end="url(#ah)"/>
-<path class="edge" d="M470,306 L470,290 Q470,282 478,282 L575,282 Q583,282 583,274 L583,131.5 Q583,126 588.5,126 L588.5,126 Q594,126 594,120.5 L594,64" marker-end="url(#ah)"/>
-<path class="edge" d="M604,64 L604,372 Q604,380 596,380 L525,380 Q517,380 517,388 L517,498 Q517,506 509,506 L418,506 Q410,506 410,514 L410,533" marker-end="url(#ah)"/>
-<path class="edge" d="M437,346 L437,372 Q437,380 429,380 L378,380 Q370,380 370,388 L370,533" marker-end="url(#ah)"/>
-<path class="edge" d="M390,573 L390,690 Q390,698 398,698 L514,698 Q522,698 522,706 L522,746" marker-end="url(#ah)"/>
-<path class="edge" d="M390,533 L390,402 Q390,394 398,394 L442,394 Q450,394 450,386 L450,346" marker-end="url(#ah)"/>
-<path class="edge" d="M463,346 L463,386 Q463,394 471,394 L524,394 Q532,394 532,402 L532,696.5 Q532,698 533.5,698 L533.5,698 Q535,698 535,699.5 L535,746" marker-end="url(#ah)"/>
-<path class="edge" d="M477,346 L477,358 Q477,366 485,366 L539,366 Q547,366 547,374 L547,746" marker-end="url(#ah)"/>
-<path class="edge" d="M560,746 L560,706 Q560,698 568,698 L778,698 Q786,698 786,690 L786,373.5 Q786,366 778.5,366 L778.5,366 Q771,366 771,358.5 L771,346" marker-end="url(#ah)"/>
-<path class="edge" d="M781,306 L781,134 Q781,126 773,126 L622,126 Q614,126 614,118 L614,64" marker-end="url(#ah)"/>
-<path class="edge" d="M623,64 L623,104 Q623,112 631,112 L813,112 Q821,112 821,120 L821,306" marker-end="url(#ah)"/>
-<path class="edge" d="M801,346 L801,704 Q801,712 793,712 L580,712 Q572,712 572,720 L572,746" marker-end="url(#ah)"/>
-<path class="edge link" d="M831,346 L831,358 Q831,366 839,366 L936,366 Q944,366 944,374 L944,414"/>
-<path class="edge" d="M522,786 L522,894 Q522,902 530,902 L537,902 Q545,902 545,910 L545,936" marker-end="url(#ah)"/>
-<path class="edge" d="M582,936 L582,910 Q582,902 590,902 L1078,902 Q1086,902 1086,894 L1086,106 Q1086,98 1078,98 L641,98 Q633,98 633,90 L633,64" marker-end="url(#ah)"/>
-<path class="edge" d="M642,64 L642,76 Q642,84 650,84 L1093,84 Q1101,84 1101,92 L1101,908 Q1101,916 1093,916 L609,916 Q601,916 601,924 L601,936" marker-end="url(#ah)"/>
-<path class="edge" d="M564,936 L564,904 Q564,902 562,902 L562,902 Q560,902 560,900 L560,786" marker-end="url(#ah)"/>
-<path class="edge link" d="M573,976 L573,1020"/>
-<rect class="mask" x="24" y="416" width="152" height="68" rx="3"/><text class="label" x="100" y="429.2" text-anchor="middle">microphone —</text><text class="label" x="100" y="445.2" text-anchor="middle">RecordingSession.start,</text><text class="label" x="100" y="461.2" text-anchor="middle">the take starts at</text><text class="label" x="100" y="477.2" text-anchor="middle">once</text>
-<rect class="mask" x="210" y="530" width="116" height="52" rx="3"/><text class="label" x="268" y="543.2" text-anchor="middle">start refused —</text><text class="label" x="268" y="559.2" text-anchor="middle">tray on the failure</text><text class="label" x="268" y="575.2" text-anchor="middle">card</text>
-<rect class="mask" x="203" y="146" width="104" height="116" rx="3"/><text class="label" x="255" y="159.2" text-anchor="middle">swipe up, a tap</text><text class="label" x="255" y="175.2" text-anchor="middle">on the row with</text><text class="label" x="255" y="191.2" text-anchor="middle">no way back to</text><text class="label" x="255" y="207.2" text-anchor="middle">go, or the</text><text class="label" x="255" y="223.2" text-anchor="middle">subject's own</text><text class="label" x="255" y="239.2" text-anchor="middle">microphone</text><text class="label" x="255" y="255.2" text-anchor="middle">(attach)</text>
-<rect class="mask" x="328" y="170" width="116" height="68" rx="3"/><text class="label" x="386" y="183.2" text-anchor="middle">another subject's</text><text class="label" x="386" y="199.2" text-anchor="middle">microphone — the</text><text class="label" x="386" y="215.2" text-anchor="middle">Stop that</text><text class="label" x="386" y="231.2" text-anchor="middle">recording card</text>
-<rect class="mask" x="465" y="178" width="112" height="52" rx="3"/><text class="label" x="521" y="191.2" text-anchor="middle">grabber, swipe</text><text class="label" x="521" y="207.2" text-anchor="middle">down, or a text</text><text class="label" x="521" y="223.2" text-anchor="middle">field takes focus</text>
-<rect class="mask" x="558" y="316" width="40" height="20" rx="3"/><text class="label" x="578" y="329.2" text-anchor="middle">Stop</text>
-<rect class="mask" x="324" y="440" width="40" height="20" rx="3"/><text class="label" x="344" y="453.2" text-anchor="middle">Stop</text>
-<rect class="mask" x="288" y="626" width="96" height="52" rx="3"/><text class="label" x="336" y="639.2" text-anchor="middle">saved —</text><text class="label" x="336" y="655.2" text-anchor="middle">committed, its</text><text class="label" x="336" y="671.2" text-anchor="middle">prompts start</text>
-<rect class="mask" x="397" y="432" width="96" height="36" rx="3"/><text class="label" x="445" y="445.2" text-anchor="middle">not saved, the</text><text class="label" x="445" y="461.2" text-anchor="middle">take is lost</text>
-<rect class="mask" x="454" y="538" width="72" height="36" rx="3"/><text class="label" x="490" y="551.2" text-anchor="middle">Discard,</text><text class="label" x="490" y="567.2" text-anchor="middle">confirmed</text>
-<rect class="mask" x="554" y="530" width="108" height="52" rx="3"/><text class="label" x="608" y="543.2" text-anchor="middle">grabber on a</text><text class="label" x="608" y="559.2" text-anchor="middle">failure card with</text><text class="label" x="608" y="575.2" text-anchor="middle">no take</text>
-<rect class="mask" x="676" y="538" width="104" height="36" rx="3"/><text class="label" x="728" y="551.2" text-anchor="middle">a check-in</text><text class="label" x="728" y="567.2" text-anchor="middle">records in place</text>
-<rect class="mask" x="683" y="178" width="92" height="52" rx="3"/><text class="label" x="729" y="191.2" text-anchor="middle">the check-in</text><text class="label" x="729" y="207.2" text-anchor="middle">screen closes</text><text class="label" x="729" y="223.2" text-anchor="middle">mid-take</text>
-<rect class="mask" x="828" y="170" width="96" height="68" rx="3"/><text class="label" x="876" y="183.2" text-anchor="middle">the check-in</text><text class="label" x="876" y="199.2" text-anchor="middle">reopens and</text><text class="label" x="876" y="215.2" text-anchor="middle">attaches to its</text><text class="label" x="876" y="231.2" text-anchor="middle">take</text>
-<rect class="mask" x="808" y="538" width="120" height="36" rx="3"/><text class="label" x="868" y="551.2" text-anchor="middle">stopped or</text><text class="label" x="868" y="567.2" text-anchor="middle">discarded in place</text>
-<rect class="mask" x="412" y="830" width="104" height="52" rx="3"/><text class="label" x="464" y="843.2" text-anchor="middle">the task's</text><text class="label" x="464" y="859.2" text-anchor="middle">microphone, its</text><text class="label" x="464" y="875.2" text-anchor="middle">page on screen</text>
-<rect class="mask" x="964" y="530" width="116" height="52" rx="3"/><text class="label" x="1022" y="543.2" text-anchor="middle">the task's page</text><text class="label" x="1022" y="559.2" text-anchor="middle">leaves the screen</text><text class="label" x="1022" y="575.2" text-anchor="middle">mid-take</text>
-<rect class="mask" x="1108" y="538" width="80" height="36" rx="3"/><text class="label" x="1148" y="551.2" text-anchor="middle">back on the</text><text class="label" x="1148" y="567.2" text-anchor="middle">take's task</text>
-<rect class="mask" x="567" y="830" width="112" height="52" rx="3"/><text class="label" x="623" y="843.2" text-anchor="middle">Stop — saved and</text><text class="label" x="623" y="859.2" text-anchor="middle">committed, no</text><text class="label" x="623" y="875.2" text-anchor="middle">held place</text>
-<circle class="dot" cx="830" cy="670" r="7"/>
-<rect class="node" x="485" y="746" width="112" height="40" rx="6"/><text class="name" x="541" y="769.8" text-anchor="middle">none</text>
-<rect class="node focal" x="556" y="24" width="96" height="40" rx="6"/><text class="name" x="604" y="47.8" text-anchor="middle">strip</text>
-<rect class="node" x="410" y="306" width="80" height="40" rx="6"/><text class="name" x="450" y="329.8" text-anchor="middle">tray</text>
-<rect class="node" x="350" y="533" width="80" height="40" rx="6"/><text class="name" x="390" y="556.8" text-anchor="middle">saving</text>
-<rect class="node" x="741" y="306" width="120" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="801" y="329.8" text-anchor="middle">inlineHost</text>
-<rect class="node note" x="822" y="414" width="244" height="72" rx="4"/><text class="note-text serif" x="944" y="435.6" text-anchor="middle">inlineHostVisible — the strip stays</text><text class="note-text serif" x="944" y="453.6" text-anchor="middle">hidden; the check-in draws the</text><text class="note-text serif" x="944" y="471.6" text-anchor="middle">take</text>
-<rect class="node" x="527" y="936" width="92" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="573" y="959.8" text-anchor="middle">taskBar</text>
-<rect class="node note" x="449" y="1020" width="248" height="72" rx="4"/><text class="note-text serif" x="573" y="1041.6" text-anchor="middle">the task is a recording home — the</text><text class="note-text serif" x="573" y="1059.6" text-anchor="middle">strip never shows its take there,</text><text class="note-text serif" x="573" y="1077.6" text-anchor="middle">not even while it saves</text>
+<rect class="bg" x="0" y="0" width="1212" height="1068" rx="10"/>
+<path class="edge" d="M830,630 L830,670 Q830,678 822,678 L593,678 Q585,678 585,686 L585,698" marker-end="url(#ah)"/>
+<path class="edge" d="M497,698 L497,686 Q497,678 489,678 L190,678 Q182,678 182,670 L182,92 Q182,84 190,84 L574,84 Q582,84 582,76 L582,64" marker-end="url(#ah)"/>
+<path class="edge" d="M510,698 L510,672 Q510,664 502,664 L211,664 Q203,664 203,656 L203,326 Q203,318 211,318 L431,318 Q439,318 439,310 L439,298" marker-end="url(#ah)"/>
+<path class="edge" d="M591,64 L591,90 Q591,98 583,98 L337,98 Q329,98 329,106 L329,226 Q329,234 337,234 L438,234 Q446,234 446,242 L446,258" marker-end="url(#ah)"/>
+<path class="edge" d="M601,64 L601,104 Q601,112 593,112 L474,112 Q466,112 466,120 L466,258" marker-end="url(#ah)"/>
+<path class="edge" d="M486,258 L486,242 Q486,234 494,234 L591,234 Q599,234 599,226 L599,131.5 Q599,126 604.5,126 L604.5,126 Q610,126 610,120.5 L610,64" marker-end="url(#ah)"/>
+<path class="edge" d="M620,64 L620,324 Q620,332 612,332 L525,332 Q517,332 517,340 L517,450 Q517,458 509,458 L418,458 Q410,458 410,466 L410,485" marker-end="url(#ah)"/>
+<path class="edge" d="M453,298 L453,324 Q453,332 445,332 L378,332 Q370,332 370,340 L370,485" marker-end="url(#ah)"/>
+<path class="edge" d="M390,525 L390,642 Q390,650 398,650 L514,650 Q522,650 522,658 L522,698" marker-end="url(#ah)"/>
+<path class="edge" d="M390,485 L390,354 Q390,346 398,346 L458,346 Q466,346 466,338 L466,298" marker-end="url(#ah)"/>
+<path class="edge" d="M479,298 L479,338 Q479,346 487,346 L524,346 Q532,346 532,354 L532,648.5 Q532,650 533.5,650 L533.5,650 Q535,650 535,651.5 L535,698" marker-end="url(#ah)"/>
+<path class="edge" d="M493,298 L493,310 Q493,318 501,318 L539,318 Q547,318 547,326 L547,698" marker-end="url(#ah)"/>
+<path class="edge" d="M560,698 L560,658 Q560,650 568,650 L778,650 Q786,650 786,642 L786,325.5 Q786,318 778.5,318 L778.5,318 Q771,318 771,310.5 L771,298" marker-end="url(#ah)"/>
+<path class="edge" d="M781,258 L781,134 Q781,126 773,126 L638,126 Q630,126 630,118 L630,64" marker-end="url(#ah)"/>
+<path class="edge" d="M639,64 L639,104 Q639,112 647,112 L813,112 Q821,112 821,120 L821,258" marker-end="url(#ah)"/>
+<path class="edge" d="M801,298 L801,656 Q801,664 793,664 L580,664 Q572,664 572,672 L572,698" marker-end="url(#ah)"/>
+<path class="edge link" d="M831,298 L831,310 Q831,318 839,318 L936,318 Q944,318 944,326 L944,366"/>
+<path class="edge" d="M522,738 L522,846 Q522,854 530,854 L537,854 Q545,854 545,862 L545,888" marker-end="url(#ah)"/>
+<path class="edge" d="M582,888 L582,862 Q582,854 590,854 L1078,854 Q1086,854 1086,846 L1086,106 Q1086,98 1078,98 L657,98 Q649,98 649,90 L649,64" marker-end="url(#ah)"/>
+<path class="edge" d="M658,64 L658,76 Q658,84 666,84 L1093,84 Q1101,84 1101,92 L1101,860 Q1101,868 1093,868 L609,868 Q601,868 601,876 L601,888" marker-end="url(#ah)"/>
+<path class="edge" d="M564,888 L564,856 Q564,854 562,854 L562,854 Q560,854 560,852 L560,738" marker-end="url(#ah)"/>
+<path class="edge link" d="M573,928 L573,972"/>
+<rect class="mask" x="24" y="368" width="152" height="68" rx="3"/><text class="label" x="100" y="381.2" text-anchor="middle">microphone —</text><text class="label" x="100" y="397.2" text-anchor="middle">RecordingSession.start,</text><text class="label" x="100" y="413.2" text-anchor="middle">the take starts at</text><text class="label" x="100" y="429.2" text-anchor="middle">once</text>
+<rect class="mask" x="210" y="482" width="116" height="52" rx="3"/><text class="label" x="268" y="495.2" text-anchor="middle">start refused —</text><text class="label" x="268" y="511.2" text-anchor="middle">tray on the failure</text><text class="label" x="268" y="527.2" text-anchor="middle">card</text>
+<rect class="mask" x="203" y="154" width="120" height="52" rx="3"/><text class="label" x="263" y="167.2" text-anchor="middle">swipe up, or a tap</text><text class="label" x="263" y="183.2" text-anchor="middle">on the row with</text><text class="label" x="263" y="199.2" text-anchor="middle">no way back to go</text>
+<rect class="mask" x="344" y="146" width="116" height="68" rx="3"/><text class="label" x="402" y="159.2" text-anchor="middle">another subject's</text><text class="label" x="402" y="175.2" text-anchor="middle">microphone — the</text><text class="label" x="402" y="191.2" text-anchor="middle">Stop that</text><text class="label" x="402" y="207.2" text-anchor="middle">recording card</text>
+<rect class="mask" x="481" y="154" width="112" height="52" rx="3"/><text class="label" x="537" y="167.2" text-anchor="middle">grabber, swipe</text><text class="label" x="537" y="183.2" text-anchor="middle">down, or a text</text><text class="label" x="537" y="199.2" text-anchor="middle">field takes focus</text>
+<rect class="mask" x="574" y="268" width="40" height="20" rx="3"/><text class="label" x="594" y="281.2" text-anchor="middle">Stop</text>
+<rect class="mask" x="324" y="392" width="40" height="20" rx="3"/><text class="label" x="344" y="405.2" text-anchor="middle">Stop</text>
+<rect class="mask" x="288" y="578" width="96" height="52" rx="3"/><text class="label" x="336" y="591.2" text-anchor="middle">saved —</text><text class="label" x="336" y="607.2" text-anchor="middle">committed, its</text><text class="label" x="336" y="623.2" text-anchor="middle">prompts start</text>
+<rect class="mask" x="397" y="384" width="96" height="36" rx="3"/><text class="label" x="445" y="397.2" text-anchor="middle">not saved, the</text><text class="label" x="445" y="413.2" text-anchor="middle">take is lost</text>
+<rect class="mask" x="454" y="490" width="72" height="36" rx="3"/><text class="label" x="490" y="503.2" text-anchor="middle">Discard,</text><text class="label" x="490" y="519.2" text-anchor="middle">confirmed</text>
+<rect class="mask" x="554" y="482" width="108" height="52" rx="3"/><text class="label" x="608" y="495.2" text-anchor="middle">grabber on a</text><text class="label" x="608" y="511.2" text-anchor="middle">failure card with</text><text class="label" x="608" y="527.2" text-anchor="middle">no take</text>
+<rect class="mask" x="676" y="490" width="104" height="36" rx="3"/><text class="label" x="728" y="503.2" text-anchor="middle">a check-in</text><text class="label" x="728" y="519.2" text-anchor="middle">records in place</text>
+<rect class="mask" x="683" y="154" width="92" height="52" rx="3"/><text class="label" x="729" y="167.2" text-anchor="middle">the check-in</text><text class="label" x="729" y="183.2" text-anchor="middle">screen closes</text><text class="label" x="729" y="199.2" text-anchor="middle">mid-take</text>
+<rect class="mask" x="828" y="146" width="96" height="68" rx="3"/><text class="label" x="876" y="159.2" text-anchor="middle">the check-in</text><text class="label" x="876" y="175.2" text-anchor="middle">reopens and</text><text class="label" x="876" y="191.2" text-anchor="middle">attaches to its</text><text class="label" x="876" y="207.2" text-anchor="middle">take</text>
+<rect class="mask" x="808" y="490" width="120" height="36" rx="3"/><text class="label" x="868" y="503.2" text-anchor="middle">stopped or</text><text class="label" x="868" y="519.2" text-anchor="middle">discarded in place</text>
+<rect class="mask" x="412" y="782" width="104" height="52" rx="3"/><text class="label" x="464" y="795.2" text-anchor="middle">the task's</text><text class="label" x="464" y="811.2" text-anchor="middle">microphone, its</text><text class="label" x="464" y="827.2" text-anchor="middle">page on screen</text>
+<rect class="mask" x="964" y="482" width="116" height="52" rx="3"/><text class="label" x="1022" y="495.2" text-anchor="middle">the task's page</text><text class="label" x="1022" y="511.2" text-anchor="middle">leaves the screen</text><text class="label" x="1022" y="527.2" text-anchor="middle">mid-take</text>
+<rect class="mask" x="1108" y="490" width="80" height="36" rx="3"/><text class="label" x="1148" y="503.2" text-anchor="middle">back on the</text><text class="label" x="1148" y="519.2" text-anchor="middle">take's task</text>
+<rect class="mask" x="567" y="782" width="112" height="52" rx="3"/><text class="label" x="623" y="795.2" text-anchor="middle">Stop — saved and</text><text class="label" x="623" y="811.2" text-anchor="middle">committed, no</text><text class="label" x="623" y="827.2" text-anchor="middle">held place</text>
+<circle class="dot" cx="830" cy="622" r="7"/>
+<rect class="node" x="485" y="698" width="112" height="40" rx="6"/><text class="name" x="541" y="721.8" text-anchor="middle">none</text>
+<rect class="node focal" x="572" y="24" width="96" height="40" rx="6"/><text class="name" x="620" y="47.8" text-anchor="middle">strip</text>
+<rect class="node" x="426" y="258" width="80" height="40" rx="6"/><text class="name" x="466" y="281.8" text-anchor="middle">tray</text>
+<rect class="node" x="350" y="485" width="80" height="40" rx="6"/><text class="name" x="390" y="508.8" text-anchor="middle">saving</text>
+<rect class="node" x="741" y="258" width="120" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="801" y="281.8" text-anchor="middle">inlineHost</text>
+<rect class="node note" x="822" y="366" width="244" height="72" rx="4"/><text class="note-text serif" x="944" y="387.6" text-anchor="middle">inlineHostVisible — the strip stays</text><text class="note-text serif" x="944" y="405.6" text-anchor="middle">hidden; the check-in draws the</text><text class="note-text serif" x="944" y="423.6" text-anchor="middle">take</text>
+<rect class="node" x="527" y="888" width="92" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="573" y="911.8" text-anchor="middle">taskBar</text>
+<rect class="node note" x="449" y="972" width="248" height="72" rx="4"/><text class="note-text serif" x="573" y="993.6" text-anchor="middle">the task is a recording home — the</text><text class="note-text serif" x="573" y="1011.6" text-anchor="middle">strip never shows its take there,</text><text class="note-text serif" x="573" y="1029.6" text-anchor="middle">not even while it saves</text>
 </svg>

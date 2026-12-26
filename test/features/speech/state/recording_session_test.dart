@@ -132,15 +132,15 @@ void main() {
       ));
     });
 
-    test("this subject's running take is not started again: the tray opens "
-        'over it, and the start answers with that take', () async {
+    test("this subject's running take is not started again and opens nothing "
+        'over the page: the start answers with that take', () async {
       final first = bench.startTaskTake();
       await pumpEventQueue();
       final again = bench.startTaskTake();
       await pumpEventQueue();
 
       expect(bench.recorder.recordCalls, hasLength(1));
-      expect(bench.tray, (open: true, failure: null));
+      expect(bench.tray, (open: false, failure: null));
 
       await bench.session.stop();
       expect(await first, 'audio-1');
@@ -154,7 +154,7 @@ void main() {
       );
 
       expect(await bench.startTaskTake(), isNull);
-      expect(bench.tray.open, isTrue);
+      expect(bench.tray.open, isFalse);
     });
 
     for (final (refusal, failure) in [

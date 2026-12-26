@@ -63,10 +63,14 @@ enum RecordingStripPlace {
 /// back into *here* without a tap. The status is a live region, so a
 /// screen reader hears a pause or a resume once.
 class RecordingStripLeading extends ConsumerWidget {
-  const new({this.compact = false, super.key});
+  const new({this.compact = false, this.here = false, super.key});
 
   /// The glyph alone, its words for a screen reader only.
   final bool compact;
+
+  /// Whether the take's own action bar draws this: always *here*, whichever
+  /// URL shows the subject, so never a way back.
+  final bool here;
 
   static const Key backKey = ValueKey('recording-strip-back');
 
@@ -106,7 +110,7 @@ class RecordingStripLeading extends ConsumerWidget {
       builder: (context, _) {
         final place = subjectId == null || gone
             ? RecordingStripPlace.voiceNote
-            : isOnRecordingOrigin(nav.activeRoute, origin)
+            : here || isOnRecordingOrigin(nav.activeRoute, origin)
             ? RecordingStripPlace.here
             : RecordingStripPlace.away;
         return switch (place) {

@@ -447,6 +447,37 @@ void main() {
         navService.tapIndex(0);
       });
 
+      test('activeRoute names the linked task the desktop pane shows over '
+          'another, and activeRouteChanges notifies as it comes and goes', () {
+        final navService = getIt<NavService>()
+          ..isDesktopMode = true
+          ..tapIndex(0);
+        addTearDown(() {
+          navService
+            ..resetDesktopTaskDetail(null)
+            ..isDesktopMode = false;
+        });
+        beamToNamed('/tasks/task-1');
+        var notified = 0;
+        void count() => notified++;
+        navService
+          ..resetDesktopTaskDetail('task-1')
+          ..activeRouteChanges.addListener(count);
+        addTearDown(() => navService.activeRouteChanges.removeListener(count));
+
+        navService.pushDesktopTaskDetail('task-2');
+        expect(navService.activeRoute, '/tasks/task-2');
+        expect(notified, 1);
+
+        // Another tab's route is its own, whatever the task pane holds.
+        navService.setIndex(navService.settingsIndex);
+        expect(navService.activeRoute, '/settings');
+        navService
+          ..setIndex(0)
+          ..popDesktopTaskDetail();
+        expect(navService.activeRoute, '/tasks/task-1');
+      });
+
       test('resetTabsToRoots puts the active route back on Tasks', () {
         final navService = getIt<NavService>();
         beamToNamed('/journal/entry-1');

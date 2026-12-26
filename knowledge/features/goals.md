@@ -2448,8 +2448,7 @@ to right:
   `EntryCreationService.startRecording`, as every other bar starts one. While
   the take runs, [`ActionBarRecording`](../../lib/features/speech/ui/widgets/recording/action_bar_recording.dart)
   turns the mic into the Stop of the bar's recording row — the live dot, the
-  level, the running time, pause — beside the buttons when the bar has the
-  room, under them when not ([Recording UI](speech/recording-ui.md)). With no
+  level, the running time, pause — under the buttons ([Recording UI](speech/recording-ui.md)). With no
   goal row reachable at all (the journal stack is down) there is no mic.
 - **Write a check-in** — opens the written check-in sheet.
 - **+** ([`showGoalCreateMenu`](../../lib/features/goals/ui/goal_create_menu.dart))

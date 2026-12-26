@@ -4,7 +4,6 @@ import 'package:lotti/features/design_system/components/glass_action_bar.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
-import 'package:lotti/features/speech/state/recording_subject.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -28,9 +27,8 @@ import 'package:material_ui/material_ui.dart';
 /// * **Record a voice note** — the shared [GlassRecordButton]: the
 ///   accent-ringed mic that is a peer of the primary rather than a quiet
 ///   utility, exactly as on the task bar. While a take for this entry runs,
-///   the mic moves into the bar's recording row ([ActionBarRecording]), on
-///   the actions' line when the bar has the room and under it when not:
-///   the live dot, the level, the running time, pause and a round Stop — on
+///   the mic moves into the bar's recording row ([ActionBarRecording])
+///   under the actions: the live dot, the level, the running time, pause and a round Stop — on
 ///   every screen size, never a modal.
 /// * **Add linked entry** — the plus. Opens the Add sheet for the long tail
 ///   (note, voice note, task, timer, image…) linked to this entry, which is
@@ -51,7 +49,6 @@ import 'package:material_ui/material_ui.dart';
 class EntryActionBar extends ConsumerWidget {
   const new({
     required this.entry,
-    this.route,
     this.topSlot,
     this.bottomSlot,
     super.key,
@@ -60,10 +57,6 @@ class EntryActionBar extends ConsumerWidget {
   /// The entry whose page hosts the bar; everything created from the bar is
   /// linked to it and inherits its category.
   final JournalEntity entry;
-
-  /// The route of the page hosting the bar, where it holds a take for
-  /// [entry]. Null means the entry's own page (`recordingSubjectRoute`).
-  final String? route;
 
   /// Optional activity area above the action row — the AI running strip. It
   /// collapses to nothing while idle.
@@ -138,10 +131,6 @@ class EntryActionBar extends ConsumerWidget {
         // entry's recording home while its page is on screen.
         child: ActionBarRecording(
           linkedId: entry.meta.id,
-          route:
-              route ??
-              recordingSubjectRoute(entry) ??
-              '/journal/${entry.meta.id}',
           mic: GlassRecordButton(
             key: EntryActionBar.audioKey,
             linkedId: entry.meta.id,

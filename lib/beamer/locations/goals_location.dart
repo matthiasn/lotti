@@ -101,11 +101,6 @@ class GoalsLocation extends BeamLocation<BeamState> {
               : goalDetailPath(agentId),
           child: EntryDetailsPage(
             itemId: entryId!,
-            route: goalCheckInPath(
-              agentId,
-              entryId,
-              fromTimeline: onTimeline,
-            ),
           ),
         ),
       if (agentId != null && action == 'edit')

@@ -13,7 +13,6 @@ import 'package:lotti/features/relationships/ui/widgets/person_capture_sheet.dar
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
-import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_leading.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -25,8 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// * **The mic** — the shared [GlassRecordButton]: talk about this person
 ///   right after you talked *to* them. It records in place: while the take
 ///   runs, the mic becomes the Stop of the bar's recording row
-///   ([ActionBarRecording]) — beside the **+** when the bar has the room,
-///   under it when not. Once the take is saved, wherever it was stopped, the
+///   ([ActionBarRecording]) under the **+**. Once the take is saved, wherever it was stopped, the
 ///   *Speak about …* sheet opens on it ([showPersonCaptureSheet]) to put it
 ///   on the timeline, hear its words and sort them for review — while this
 ///   page is the one on screen. A take that ends with the user elsewhere
@@ -68,7 +66,6 @@ class RelationshipActionBar extends ConsumerStatefulWidget {
 
 class _RelationshipActionBarState extends ConsumerState<RelationshipActionBar> {
   String get _id => widget.person.meta.id;
-  String get _route => '/people/$_id';
 
   Future<void> _record() async {
     // The app's providers outlive this bar: a take that ends after the page
@@ -103,11 +100,7 @@ class _RelationshipActionBarState extends ConsumerState<RelationshipActionBar> {
     // On screen, not merely mounted: the shell keeps other tabs' pages
     // mounted, and a take stopped from the strip there must not open a sheet
     // over whatever the user moved on to.
-    final here = isSameRecordingRoute(
-      container.read(navServiceProvider).activeRoute,
-      _route,
-    );
-    if (mounted && here) {
+    if (mounted && TickerMode.getValuesNotifier(context).value.enabled) {
       await showPersonCaptureSheet(
         context: context,
         person: person,
@@ -159,7 +152,6 @@ class _RelationshipActionBarState extends ConsumerState<RelationshipActionBar> {
         ),
         child: ActionBarRecording(
           linkedId: _id,
-          route: _route,
           mic: GlassRecordButton(
             key: RelationshipActionBar.micKey,
             linkedId: _id,
