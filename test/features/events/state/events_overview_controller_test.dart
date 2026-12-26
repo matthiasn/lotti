@@ -541,8 +541,8 @@ void main() {
     expect(state.events, hasLength(all.length));
   });
 
-  test('closing a report takes its event off the ones without, though only '
-      'the report was written', () async {
+  test('closing a report takes its event off the ones without, and '
+      'unlinking it brings it back, though neither writes the event', () async {
     stubPaged([_event('e1'), _event('e2')]);
     final closed = <String>{};
     when(
@@ -559,8 +559,19 @@ void main() {
     updates.add({'report-1', taskDocumentNotification});
     await pumpEventQueue();
 
-    final state = container.read(eventsOverviewControllerProvider).value!;
-    expect(state.events.map((e) => e.event.meta.id), ['e2']);
+    List<String> shown() => [
+      for (final it
+          in container.read(eventsOverviewControllerProvider).value!.events)
+        it.event.meta.id,
+    ];
+    expect(shown(), ['e2']);
+
+    // Its link hidden or removed: only the link is announced, for an event
+    // that is not on the list.
+    closed.clear();
+    updates.add({'e1', 'report-1', linkNotification});
+    await pumpEventQueue();
+    expect(shown(), ['e1', 'e2']);
   });
 
   test('re-applying the current filter does not reload', () async {

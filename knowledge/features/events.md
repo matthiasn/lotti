@@ -189,7 +189,8 @@ a switch:
   changed since count as none. `JournalDb.getHolderIdsOfClosedDocuments` reads this
   through the same links the event's page does, and does not leave out private reports:
   an event whose report is only hidden is not listed as having none. Closing a report
-  need not write the event, so the list also reloads on `TASK_DOCUMENT` while this is on.
+  need not write the event, and one unlinked belongs to an event that is not on the list,
+  so while this is on the list also reloads on `TASK_DOCUMENT` and on any link change.
 
 What is applied shows as `ActiveFilterChip`s in the order of the sheet, the Filters chip
 is selected, and from two narrowings up — the query counts as one — a **Clear all** chip

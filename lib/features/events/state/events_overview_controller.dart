@@ -105,10 +105,12 @@ class EventsOverviewController extends AsyncNotifier<EventsOverviewState> {
       final pendingCoverArrived = loaded.any(
         (resolved) => resolved.pendingCoverIds.any(affected.contains),
       );
-      // A report closed, changed or deleted, which need not write its event.
+      // A report closed, changed, deleted or unlinked, which need not write
+      // its event, and that event may not be on the list.
       final changesReports =
           _requested.withoutFinalReport &&
-          affected.contains(taskDocumentNotification);
+          (affected.contains(taskDocumentNotification) ||
+              affected.contains(linkNotification));
       if (affected.contains(eventNotification) ||
           affectsLoadedEventLink ||
           changesReports ||
