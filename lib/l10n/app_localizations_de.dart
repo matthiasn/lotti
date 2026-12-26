@@ -15107,12 +15107,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get recordingStripFoldRecorder => 'Rekorder einklappen';
-
-  @override
-  String get recordingStripOpenRecorder => 'Rekorder öffnen';
-
-  @override
   String get recordingStripPausedFor => 'Pausiert';
 
   @override

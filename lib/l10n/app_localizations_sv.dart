@@ -15027,12 +15027,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get recordingStripFoldRecorder => 'Fäll ihop inspelaren';
-
-  @override
-  String get recordingStripOpenRecorder => 'Öppna inspelaren';
-
-  @override
   String get recordingStripPausedFor => 'Pausad';
 
   @override

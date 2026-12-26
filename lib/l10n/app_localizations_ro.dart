@@ -15306,12 +15306,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get recordingStripFoldRecorder => 'Restrângeți reportofonul';
-
-  @override
-  String get recordingStripOpenRecorder => 'Deschideți reportofonul';
-
-  @override
   String get recordingStripPausedFor => 'În pauză';
 
   @override

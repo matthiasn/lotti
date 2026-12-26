@@ -7,7 +7,6 @@ import 'package:lotti/features/speech/state/recorder_state.dart';
 import 'package:lotti/features/speech/state/recording_origin.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/features/speech/state/recording_subject.dart';
-import 'package:lotti/features/speech/ui/widgets/recording/recording_controls.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,8 +21,7 @@ String _normalisedRoute(String route) {
 }
 
 /// Whether [activeRoute] is where [origin]'s take started — the strip then
-/// says *Recording here* instead of offering a trip to where the user
-/// already is. No origin is never here.
+/// offers no trip to where the user already is. No origin is never here.
 bool isOnRecordingOrigin(String activeRoute, RecordingOrigin? origin) =>
     origin != null && isSameRecordingRoute(activeRoute, origin.route);
 
@@ -33,8 +31,7 @@ bool isSameRecordingRoute(String a, String b) =>
     _normalisedRoute(a) == _normalisedRoute(b) &&
     tunnelViewOf(Uri.parse(a)).months == tunnelViewOf(Uri.parse(b)).months;
 
-/// What the leading part of the strip says, decided once for the strip and
-/// the tray's header.
+/// What the leading glyph of the strip says.
 enum RecordingStripPlace {
   /// Away from where the take started: the way back.
   away,
@@ -46,27 +43,22 @@ enum RecordingStripPlace {
   voiceNote,
 }
 
-/// The leading part of the strip and of its tray's header:
+/// The leading glyph of a recording row, in a square as tall as the controls:
 ///
-/// - **away** — ↩ and the subject's title, one button back to where the
-///   take started ([RecordingSession.returnToOrigin]);
-/// - **here** — a red dot (a pause glyph while paused) and *Recording here*
-///   (*Paused here*); not a button;
-/// - **voice note** — the dot and *Voice note*; never a button.
+/// - **away** — ↩, one button back to where the take started
+///   ([RecordingSession.returnToOrigin]);
+/// - **here** — a red dot (a pause glyph while paused); not a button;
+/// - **voice note** — the dot; never a button.
 ///
-/// [compact] — on the strip — it is the glyph alone, in a square as tall as
-/// the controls, and the words are only what a screen reader hears: a
-/// title cut to a few letters says little, and the strip gives its room to
-/// the level instead.
+/// Its words — the subject's title, *Recording here*, *Voice note* — are only
+/// what a screen reader hears: a title cut to a few letters says little, and
+/// the row gives its room to the level instead.
 ///
 /// It follows the route on screen, so arriving at the origin turns the way
 /// back into *here* without a tap. The status is a live region, so a
 /// screen reader hears a pause or a resume once.
 class RecordingStripLeading extends ConsumerWidget {
-  const new({this.compact = false, this.here = false, super.key});
-
-  /// The glyph alone, its words for a screen reader only.
-  final bool compact;
+  const new({this.here = false, super.key});
 
   /// Whether the take's own action bar draws this: always *here*, whichever
   /// URL shows the subject, so never a way back.
@@ -75,8 +67,7 @@ class RecordingStripLeading extends ConsumerWidget {
   static const Key backKey = ValueKey('recording-strip-back');
 
   /// The one square every leading glyph sits in — the dot, the pause mark,
-  /// the way back — so the words after it never shift
-  /// when the strip changes state.
+  /// the way back.
   static const double glyphSlot = IconSizes.m;
 
   @override
@@ -116,7 +107,6 @@ class RecordingStripLeading extends ConsumerWidget {
         return switch (place) {
           RecordingStripPlace.away => _BackToOrigin(
             paused: paused,
-            compact: compact,
             title: title,
             onTap: origin == null
                 ? null
@@ -125,14 +115,12 @@ class RecordingStripLeading extends ConsumerWidget {
           ),
           RecordingStripPlace.here => _Status(
             paused: paused,
-            compact: compact,
             label: paused
                 ? context.messages.recordingStripPausedHere
                 : context.messages.recordingStripRecordingHere,
           ),
           RecordingStripPlace.voiceNote => _Status(
             paused: paused,
-            compact: compact,
             label: context.messages.recordingStripVoiceNote,
           ),
         };
@@ -168,66 +156,29 @@ class _LiveGlyph extends StatelessWidget {
   }
 }
 
-/// The dot and one line of words — *Recording here*, *Voice note* — or,
-/// [compact], the dot alone, the words its label.
+/// The dot, labelled *Recording here* or *Voice note* for a screen reader.
 class _Status extends StatelessWidget {
-  const new({
-    required this.paused,
-    required this.compact,
-    required this.label,
-  });
+  const new({required this.paused, required this.label});
 
   final bool paused;
-  final bool compact;
   final String label;
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    if (compact) {
-      return Semantics(
-        liveRegion: true,
-        label: label,
-        child: SizedBox.square(
-          dimension: tokens.spacing.step9,
-          child: _LiveGlyph(paused: paused),
-        ),
-      );
-    }
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step3),
-      child: Row(
-        children: [
-          _LiveGlyph(paused: paused),
-          SizedBox(width: tokens.spacing.step3),
-          Expanded(
-            child: Semantics(
-              liveRegion: true,
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: recordingTitleStyle(tokens),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    label: label,
+    child: SizedBox.square(
+      dimension: context.designTokens.spacing.step9,
+      child: _LiveGlyph(paused: paused),
+    ),
+  );
 }
 
-/// ↩ and the subject's title — [compact], ↩ alone: one button back.
+/// ↩: one button back, named by the subject's title.
 class _BackToOrigin extends StatelessWidget {
-  const new({
-    required this.paused,
-    required this.compact,
-    required this.title,
-    required this.onTap,
-  });
+  const new({required this.paused, required this.title, required this.onTap});
 
   final bool paused;
-  final bool compact;
 
   /// The subject's title; null while it loads.
   final String? title;
@@ -244,76 +195,38 @@ class _BackToOrigin extends StatelessWidget {
         : messages.recordingStripRecordingFor;
     final name = title ?? '';
     final tap = onTap;
-    final glyph = tap != null
-        ? Icon(
-            LottiIcons.back,
-            size: RecordingStripLeading.glyphSlot,
-            color: tokens.colors.interactive.enabled,
-          )
-        : _LiveGlyph(paused: paused);
-    final Widget content;
-    if (compact) {
-      content = SizedBox.square(
-        dimension: tokens.spacing.step9,
-        child: Center(child: glyph),
-      );
-    } else {
-      content = Padding(
-        padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step3),
-        child: Row(
-          // As wide as its words, so the way back is a bounded target and
-          // the rest of the tray's header is not.
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            glyph,
-            SizedBox(width: tokens.spacing.step3),
-            Flexible(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: recordingTitleStyle(tokens),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
     if (tap == null) {
       return Semantics(
         label: name,
         value: caption,
         liveRegion: true,
         excludeSemantics: true,
-        child: content,
+        child: SizedBox.square(
+          dimension: tokens.spacing.step9,
+          child: _LiveGlyph(paused: paused),
+        ),
       );
     }
     // One button by the way back; its value is the status, live, so a
     // pause or a resume is heard once.
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Semantics(
-        button: true,
-        label: messages.recordingStripBackTo(name),
-        value: caption,
-        liveRegion: true,
-        excludeSemantics: true,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            key: RecordingStripLeading.backKey,
-            borderRadius: BorderRadius.circular(tokens.radii.m),
-            onTap: tap,
-            // At least a full tap target; taller with the text size, so the
-            // caption and the title never clip.
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: tokens.spacing.step9),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                widthFactor: 1,
-                heightFactor: 1,
-                child: content,
-              ),
+    return Semantics(
+      button: true,
+      label: messages.recordingStripBackTo(name),
+      value: caption,
+      liveRegion: true,
+      excludeSemantics: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: RecordingStripLeading.backKey,
+          borderRadius: BorderRadius.circular(tokens.radii.m),
+          onTap: tap,
+          child: SizedBox.square(
+            dimension: tokens.spacing.step9,
+            child: Icon(
+              LottiIcons.back,
+              size: RecordingStripLeading.glyphSlot,
+              color: tokens.colors.interactive.enabled,
             ),
           ),
         ),

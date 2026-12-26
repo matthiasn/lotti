@@ -268,12 +268,10 @@ void main() {
       WidgetTester tester, {
       bool paused = false,
       bool busy = false,
-      bool spread = false,
     }) async {
       await tester.pumpWidget(
         makeTestableWidgetWithScaffold(
           RecordingTransportControls(
-            spread: spread,
             paused: paused,
             progress: const Duration(seconds: 65),
             busy: busy,
@@ -330,29 +328,6 @@ void main() {
       expect(pill.running, isTrue);
       expect(pill.label, '01:05');
       expect(find.text('01:05'), findsOneWidget);
-    });
-
-    testWidgets('spread, discard holds the start and pause and Stop the '
-        'end, a step apart, as the strip keeps them', (tester) async {
-      await pump(tester, spread: true);
-      final row = tester.getRect(find.byType(RecordingTransportControls));
-      final discard = tester.getRect(key('cancel_recording'));
-      final pause = tester.getRect(key('pause_resume_button'));
-      final stop = tester.getRect(key('stop_recording'));
-      final tokens = tester
-          .element(find.byType(RecordingTransportControls))
-          .designTokens;
-
-      expect(discard.left, row.left);
-      expect(stop.right, row.right);
-      expect(stop.left - pause.right, tokens.spacing.step3);
-      expect(pause.left - discard.right, greaterThan(tokens.spacing.step6));
-      expect(discard.center.dy, closeTo(stop.center.dy, 0.5));
-
-      await tester.tap(key('cancel_recording'));
-      await tester.tap(key('pause_resume_button'));
-      await tester.tap(key('stop_recording'));
-      expect(calls, ['discard', 'pause', 'stop']);
     });
 
     testWidgets('Stop is one button named Stop whose value is the time, in '

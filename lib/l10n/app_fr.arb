@@ -5462,8 +5462,6 @@
   "readAloudPosition": "Position de lecture",
   "readAloudSpeed": "Vitesse de lecture {speed}×",
   "recordingStripBackTo": "Retour à {subject}",
-  "recordingStripFoldRecorder": "Replier l'enregistreur",
-  "recordingStripOpenRecorder": "Ouvrir l'enregistreur",
   "recordingStripPausedFor": "En pause",
   "recordingStripPausedHere": "En pause ici",
   "recordingStripRecordingFor": "Enregistrement pour",

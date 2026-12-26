@@ -14,7 +14,6 @@ import 'package:lotti/features/speech/ui/widgets/recording/recording_controls.da
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_layer.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_leading.dart';
-import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_tray.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../widget_test_utils.dart';
@@ -327,7 +326,6 @@ void main() {
         expect(find.byType(RecordingStripLeading), findsOneWidget);
         expect(find.byKey(RecordingStripLeading.backKey), findsNothing);
         expect(find.byType(RecordingStrip), findsNothing);
-        expect(find.byType(RecordingStripTray), findsNothing);
         expect(find.text('Recording here'), findsNothing);
 
         bench.recorder.tick(progress: const Duration(seconds: 21), dBFS: -12);
@@ -353,7 +351,6 @@ void main() {
 
         expect(bench.recorder.recordCalls, hasLength(1));
         expect(band(), findsOneWidget);
-        expect(find.byType(RecordingStripTray), findsNothing);
       });
 
       testWidgets('pauses, resumes and stops from the row, and Stop gives '

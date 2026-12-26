@@ -345,7 +345,7 @@ class _RecordingRow extends ConsumerWidget {
           height: RecordingStrip.height(context),
           child: Row(
             children: [
-              const RecordingStripLeading(compact: true, here: true),
+              const RecordingStripLeading(here: true),
               gap,
               const Expanded(child: RecordingStripBars()),
               gap,

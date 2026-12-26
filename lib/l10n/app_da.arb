@@ -6013,8 +6013,6 @@
   "readAloudPosition": "Læseposition",
   "readAloudSpeed": "Oplæsningshastighed {speed}×",
   "recordingStripBackTo": "Tilbage til {subject}",
-  "recordingStripFoldRecorder": "Fold optageren sammen",
-  "recordingStripOpenRecorder": "Åbn optageren",
   "recordingStripPausedFor": "På pause",
   "recordingStripPausedHere": "På pause her",
   "recordingStripRecordingFor": "Optager til",

@@ -15047,12 +15047,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get recordingStripFoldRecorder => 'Recorder inklappen';
-
-  @override
-  String get recordingStripOpenRecorder => 'Recorder openen';
-
-  @override
   String get recordingStripPausedFor => 'Gepauzeerd';
 
   @override

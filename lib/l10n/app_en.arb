@@ -10811,14 +10811,6 @@
       }
     }
   },
-  "recordingStripFoldRecorder": "Fold recorder",
-  "@recordingStripFoldRecorder": {
-    "description": "Screen-reader label for folding the full recorder back into the recording strip."
-  },
-  "recordingStripOpenRecorder": "Open recorder",
-  "@recordingStripOpenRecorder": {
-    "description": "Screen-reader label for opening the full recorder above the recording strip."
-  },
   "recordingStripPausedFor": "Paused",
   "@recordingStripPausedFor": {
     "description": "The recording strip's caption over the subject's title while the take is paused, away from where it started."

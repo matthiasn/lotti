@@ -189,7 +189,7 @@ extension _AppScreenLayout on _AppScreenState {
               // A running take lives in the rail's activity disclosure; the
               // strip, at the foot of the content column, carries it only
               // where that disclosure is not drawn — a collapsed rail, or
-              // lockdown. The tray always shows here.
+              // lockdown.
               child: RecordingStripShell(
                 omitAudio: _isRunningInFlatpak(),
                 showsTake: isCollapsed || lockdown.isActive,

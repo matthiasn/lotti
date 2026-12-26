@@ -5462,8 +5462,6 @@
   "readAloudPosition": "Poziția citirii",
   "readAloudSpeed": "Viteza de citire {speed}×",
   "recordingStripBackTo": "Înapoi la {subject}",
-  "recordingStripFoldRecorder": "Restrângeți reportofonul",
-  "recordingStripOpenRecorder": "Deschideți reportofonul",
   "recordingStripPausedFor": "În pauză",
   "recordingStripPausedHere": "În pauză aici",
   "recordingStripRecordingFor": "Înregistrare pentru",

@@ -1,17 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
-import 'package:lotti/features/design_system/theme/breakpoints.dart';
-import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recorder_state.dart';
 import 'package:lotti/features/speech/state/recording_homes.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
-import 'package:lotti/features/speech/state/recording_start_guard.dart';
-import 'package:lotti/features/speech/state/recording_tray_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_layer.dart';
-import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_tray.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../../widget_test_utils.dart';
@@ -42,8 +37,6 @@ void main() {
 
     RecordingStripContent content() =>
         container.read(recordingStripContentProvider);
-    RecordingTrayController tray() =>
-        container.read(recordingTrayControllerProvider.notifier);
 
     test('nothing recording, nothing saved: nothing', () {
       expect(content(), RecordingStripContent.none);
@@ -76,22 +69,6 @@ void main() {
       expect(content(), RecordingStripContent.none);
       container.read(recordingHomesProvider.notifier).leave('task-1');
       expect(content(), RecordingStripContent.strip);
-    });
-
-    test('the tray open over a take: the tray', () async {
-      await recorder.record(linkedId: 'task-1');
-      tray().open();
-      expect(content(), RecordingStripContent.tray);
-    });
-
-    test('the tray open with no take and no failure: nothing to show', () {
-      tray().open();
-      expect(content(), RecordingStripContent.none);
-    });
-
-    test('the tray opened for a failure: the tray, with no take', () {
-      tray().openWithFailure(InlineRecordingFailure.microphoneDenied);
-      expect(content(), RecordingStripContent.tray);
     });
 
     test("while a take saves, the strip's place is held", () async {
@@ -161,7 +138,6 @@ void main() {
     testWidgets('shows nothing while nothing records', (tester) async {
       await pump(tester);
       expect(strip(), findsNothing);
-      expect(find.byType(RecordingStripTray), findsNothing);
     });
 
     testWidgets('a take rises into the strip, the motion taking its tokens '
@@ -236,59 +212,8 @@ void main() {
       container(tester).read(recordingSavingProvider.notifier).saving = false;
     });
 
-    testWidgets('a swipe up on the strip opens the tray in its place', (
-      tester,
-    ) async {
-      await pump(tester);
-      await bench.startTake(tester);
-      await settleSwitch(tester);
-      await tester.fling(strip(), const Offset(0, -80), 800);
-      await tester.pump();
-      await settleSwitch(tester);
-
-      expect(find.byType(RecordingStripTray), findsOneWidget);
-      expect(strip(), findsNothing);
-    });
-
-    testWidgets('the tray folds when a text field takes the focus', (
-      tester,
-    ) async {
-      await pump(tester, above: const SizedBox(width: 200, child: TextField()));
-      await bench.startTake(tester);
-      container(tester).read(recordingTrayControllerProvider.notifier).open();
-      await tester.pump();
-
-      await tester.tap(find.byType(TextField));
-      await tester.pump();
-
-      expect(
-        container(tester).read(recordingTrayControllerProvider).open,
-        isFalse,
-      );
-    });
-
-    testWidgets('focus elsewhere leaves the tray open', (tester) async {
-      final node = FocusNode();
-      addTearDown(node.dispose);
-      await pump(
-        tester,
-        above: Focus(focusNode: node, child: const SizedBox(height: 10)),
-      );
-      await bench.startTake(tester);
-      container(tester).read(recordingTrayControllerProvider.notifier).open();
-      await tester.pump();
-
-      node.requestFocus();
-      await tester.pump();
-
-      expect(
-        container(tester).read(recordingTrayControllerProvider).open,
-        isTrue,
-      );
-    });
-
-    testWidgets('brings its own Material: above the Scaffold, its words '
-        'never fall back to the debug underline', (tester) async {
+    testWidgets('brings its own Material, as the shell puts it above the '
+        'Scaffold', (tester) async {
       // No Material above it, as where the shell puts it.
       await tester.pumpWidget(
         makeTestableWidgetNoScroll(
@@ -303,37 +228,18 @@ void main() {
       await tester.pump();
       await bench.startTake(tester);
       await settleSwitch(tester);
-      // The strip has no words of its own; the tray opened from it does.
-      container(tester).read(recordingTrayControllerProvider.notifier).open();
-      await settleSwitch(tester);
-
-      final caption = tester.element(find.text(stripSubject.data.title));
-      expect(
-        DefaultTextStyle.of(caption).style.decoration,
-        isNot(
-          TextDecoration.underline,
-        ),
-      );
       expect(
         tester.widget<Material>(find.byKey(RecordingStripLayer.layerKey)).type,
         MaterialType.transparency,
       );
     });
 
-    testWidgets('the strip runs edge to edge on a wide window; the tray is '
-        'a card at the prose measure, centred', (tester) async {
+    testWidgets('the strip runs edge to edge on a wide window', (tester) async {
       await pump(tester, mediaQueryData: desktopLayoutMediaQueryData);
       await bench.startTake(tester);
       await settleSwitch(tester);
       final width = desktopLayoutMediaQueryData.size.width;
       expect(tester.getSize(strip()).width, width);
-
-      container(tester).read(recordingTrayControllerProvider.notifier).open();
-      await tester.pump();
-      await settleSwitch(tester);
-      final tray = find.byType(RecordingStripTray);
-      expect(tester.getSize(tray).width, kProseMeasureWidth);
-      expect(tester.getCenter(tray).dx, width / 2);
     });
 
     group('handing the take to someone else (showsTake false)', () {
@@ -356,53 +262,10 @@ void main() {
         );
         container(tester).read(recordingSavingProvider.notifier).saving = false;
       });
-
-      testWidgets('still opens the tray over the take', (tester) async {
-        await pump(tester, showsTake: false);
-        await bench.startTake(tester);
-        container(tester).read(recordingTrayControllerProvider.notifier).open();
-        await tester.pump();
-        await settleSwitch(tester);
-        expect(find.byType(RecordingStripTray), findsOneWidget);
-      });
-    });
-
-    test('visible() drops only the strip and its held place, and only when '
-        'the take is shown elsewhere', () {
-      for (final content in RecordingStripContent.values) {
-        expect(
-          RecordingStripLayer.visible(content, showsTake: true),
-          content,
-        );
-      }
-      expect(
-        RecordingStripLayer.visible(
-          RecordingStripContent.strip,
-          showsTake: false,
-        ),
-        RecordingStripContent.none,
-      );
-      expect(
-        RecordingStripLayer.visible(
-          RecordingStripContent.saving,
-          showsTake: false,
-        ),
-        RecordingStripContent.none,
-      );
-      for (final content in [
-        RecordingStripContent.none,
-        RecordingStripContent.tray,
-      ]) {
-        expect(
-          RecordingStripLayer.visible(content, showsTake: false),
-          content,
-        );
-      }
     });
 
     testWidgets("lift is nothing for nothing; the strip's whole extent for "
-        'the strip and its held place; a card, its gap and its offset from '
-        'the edge for the tray', (tester) async {
+        'the strip and its held place', (tester) async {
       await pump(
         tester,
         mediaQueryData: phoneMediaQueryData.copyWith(
@@ -423,33 +286,6 @@ void main() {
           RecordingStrip.extent(context),
         );
       }
-      expect(
-        RecordingStripLayer.lift(context, RecordingStripContent.tray),
-        RecordingStripLayer.bottomOffset(context) +
-            RecordingStrip.height(context) +
-            RecordingStripLayer.gap(context),
-      );
-    });
-
-    testWidgets('bottomOffset is the safe area, never less than a step3 '
-        'off the edge', (tester) async {
-      await pump(
-        tester,
-        mediaQueryData: phoneMediaQueryData.copyWith(padding: EdgeInsets.zero),
-      );
-      var context = tester.element(layer());
-      expect(
-        RecordingStripLayer.bottomOffset(context),
-        context.designTokens.spacing.step3,
-      );
-      await pump(
-        tester,
-        mediaQueryData: phoneMediaQueryData.copyWith(
-          padding: const EdgeInsets.only(bottom: 34),
-        ),
-      );
-      context = tester.element(layer());
-      expect(RecordingStripLayer.bottomOffset(context), 34);
     });
   });
 }

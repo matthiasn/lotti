@@ -7,7 +7,8 @@
   it was created and what it holds, and has no controls of its own.
 * **Update**: [Recording UI](features/speech/recording-ui.md) — the recorder is the
   action bar's second row on every width, the bar knows it is on screen from the
-  tree rather than the URL, and a second microphone tap opens nothing over the page.
+  tree rather than the URL, and the floating tray is gone: discard is on the strip and
+  the sidebar's card, and a failure is said in a dialog or a toast.
 
 ## 2026-12-25
 * **Update**: [Time tunnel](features/time_tunnel.md) — a map beside the flight shows

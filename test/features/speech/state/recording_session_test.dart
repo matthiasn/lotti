@@ -9,7 +9,6 @@ import 'package:lotti/features/speech/state/recording_origin.dart';
 import 'package:lotti/features/speech/state/recording_return.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/features/speech/state/recording_start_guard.dart';
-import 'package:lotti/features/speech/state/recording_tray_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -18,7 +17,7 @@ import '../../../test_data/test_data.dart';
 import '../../relationships/helpers/check_in_speech_fakes.dart';
 
 /// A session wired to a scriptable recorder, a mocked navigation service and
-/// journal, and the real tray and scroll state.
+/// journal, and the real scroll state.
 class _Bench {
   new({
     FakeAudioRecorderController? recorder,
@@ -35,8 +34,11 @@ class _Bench {
         journalDbProvider.overrideWithValue(db),
         if (withNav) navServiceProvider.overrideWithValue(nav),
       ],
-    );
+    )..listen(recordingFailureProvider, (_, next) => failures.add(next!));
   }
+
+  /// What was reported to the user, in order.
+  final failures = <InlineRecordingFailure>[];
 
   final FakeAudioRecorderController recorder;
 
@@ -45,8 +47,6 @@ class _Bench {
   late final ProviderContainer container;
 
   RecordingSession get session => container.read(recordingSessionProvider);
-  RecordingTrayState get tray =>
-      container.read(recordingTrayControllerProvider);
   RecordingOriginScroll get scroll =>
       container.read(recordingOriginScrollProvider);
 
@@ -87,7 +87,7 @@ void main() {
           scrollOffset: 320,
         ),
       ]);
-      expect(bench.tray.open, isFalse);
+      expect(bench.failures, isEmpty);
     });
 
     test('an origin the caller names wins over the route on screen', () async {
@@ -117,8 +117,8 @@ void main() {
       },
     );
 
-    test("another subject's take is left alone: the tray opens on Stop that "
-        'recording, and the start answers null', () async {
+    test("another subject's take is left alone: the user is told, "
+        'and the start answers null', () async {
       bench.container.dispose();
       bench = _Bench(
         recorder: FakeAudioRecorderController(runningFor: 'other-task'),
@@ -126,10 +126,7 @@ void main() {
 
       expect(await bench.startTaskTake(), isNull);
       expect(bench.recorder.recordCalls, isEmpty);
-      expect(bench.tray, (
-        open: true,
-        failure: InlineRecordingFailure.recorderBusy,
-      ));
+      expect(bench.failures, [InlineRecordingFailure.recorderBusy]);
     });
 
     test("this subject's running take is not started again and opens nothing "
@@ -140,7 +137,7 @@ void main() {
       await pumpEventQueue();
 
       expect(bench.recorder.recordCalls, hasLength(1));
-      expect(bench.tray, (open: false, failure: null));
+      expect(bench.failures, isEmpty);
 
       await bench.session.stop();
       expect(await first, 'audio-1');
@@ -154,7 +151,7 @@ void main() {
       );
 
       expect(await bench.startTaskTake(), isNull);
-      expect(bench.tray.open, isFalse);
+      expect(bench.failures, isEmpty);
     });
 
     for (final (refusal, failure) in [
@@ -167,12 +164,16 @@ void main() {
         InlineRecordingFailure.startFailed,
       ),
     ]) {
-      test('a ${refusal.name} start opens the tray on ${failure.name}, and '
-          'answers null', () async {
+      test('a ${refusal.name} start reports ${failure.name} each time, '
+          'and answers null', () async {
         bench.recorder.recordFailure = refusal;
 
         expect(await bench.startTaskTake(), isNull);
-        expect(bench.tray, (open: true, failure: failure));
+        expect(bench.failures, [failure]);
+
+        // Refused again, it is said again.
+        await bench.startTaskTake();
+        expect(bench.failures, [failure, failure]);
       });
     }
   });
@@ -190,7 +191,7 @@ void main() {
       await Future.wait([first, second]);
 
       expect(bench.recorder.stopCalls, 1);
-      expect(bench.tray.failure, isNull);
+      expect(bench.failures, isEmpty);
     });
 
     test(
@@ -252,21 +253,20 @@ void main() {
     });
 
     test(
-      'saves the take, folds the tray and answers with its id at once',
+      'saves the take and answers with its id at once',
       () async {
         final done = bench.startTaskTake();
         await pumpEventQueue();
-        bench.container.read(recordingTrayControllerProvider.notifier).open();
 
         await bench.session.stop();
 
         expect(bench.recorder.stopCalls, 1);
-        expect(bench.tray.open, isFalse);
+        expect(bench.failures, isEmpty);
         expect(await done, 'audio-1');
       },
     );
 
-    test('a take that could not be saved answers null and opens the tray on '
+    test('a take that could not be saved answers null and is reported as '
         'not saved', () async {
       bench.recorder.stopResult = null;
       final done = bench.startTaskTake();
@@ -274,10 +274,7 @@ void main() {
       await bench.session.stop();
 
       expect(await done, isNull);
-      expect(bench.tray, (
-        open: true,
-        failure: InlineRecordingFailure.notSaved,
-      ));
+      expect(bench.failures, [InlineRecordingFailure.notSaved]);
     });
 
     test('a take started elsewhere is still saved', () async {
@@ -288,7 +285,7 @@ void main() {
       await bench.session.stop();
 
       expect(bench.recorder.stopCalls, 1);
-      expect(bench.tray.failure, isNull);
+      expect(bench.failures, isEmpty);
     });
   });
 
@@ -352,16 +349,15 @@ void main() {
   });
 
   group('discard', () {
-    test('throws the take away, folds the tray and answers null', () async {
+    test('throws the take away and answers null', () async {
       final done = bench.startTaskTake();
       await pumpEventQueue();
-      bench.container.read(recordingTrayControllerProvider.notifier).open();
 
       await bench.session.discard();
 
       expect(await done, isNull);
       expect(bench.recorder.cancelCalls, 1);
-      expect(bench.tray.open, isFalse);
+      expect(bench.failures, isEmpty);
     });
 
     test('a take started elsewhere is still thrown away', () async {

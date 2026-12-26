@@ -11,9 +11,9 @@ import 'package:lotti/utils/recording_levels.dart';
 import 'package:lotti/widgets/celebration/celebration_preferences_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The app's one recorder, shared by every surface that records — the
-/// recording strip's tray, and the check-in composer and page that record
-/// in place. A recorder that drew its own parts read as
+/// The app's one recorder, shared by every surface that records in place:
+/// the check-in composer and page. The recording strip and the action bars
+/// use its parts. A recorder that drew its own parts read as
 /// another app's recorder however carefully it was spaced.
 ///
 /// Composed ([RecordingStage]) on one centred axis: the level line, the
@@ -21,13 +21,6 @@ import 'package:material_ui/material_ui.dart';
 /// app's one running-clock control, the pill a task's Track time wears —
 /// and a footer in the recorder's small voice. Nothing else: the level line
 /// is the only picture of the voice, here and in every dictation field.
-
-/// The main line on the recording strip and its tray — what a
-/// take is for.
-TextStyle recordingTitleStyle(DsTokens tokens) =>
-    tokens.typography.styles.body.bodySmall.copyWith(
-      color: tokens.colors.text.highEmphasis,
-    );
 
 /// The whole recorder, top to bottom: the level line, the [controls] —
 /// whose Stop carries the running time — and an optional [footer], in one
@@ -158,10 +151,7 @@ class _RecordingLevelLineState extends State<RecordingLevelLine> {
 /// way — and the host decides what each one means (whether discarding asks
 /// first, where a stopped take goes).
 ///
-/// Centred at [rowWidth] by default; [spread] across the host's width —
-/// discard at the start, pause and Stop at the end, where the recording
-/// strip keeps them — so the tray opened from the strip has its controls
-/// where the strip had them.
+/// Centred at [rowWidth].
 class RecordingTransportControls extends StatelessWidget {
   const new({
     required this.paused,
@@ -171,14 +161,10 @@ class RecordingTransportControls extends StatelessWidget {
     required this.onStop,
     this.progressSemanticsLabel,
     this.busy = false,
-    this.spread = false,
     super.key,
   });
 
   final bool paused;
-
-  /// Across the host's whole width rather than centred.
-  final bool spread;
 
   /// How long the take has run, shown in the Stop pill.
   final Duration progress;
@@ -234,17 +220,6 @@ class RecordingTransportControls extends StatelessWidget {
       progressSemanticsLabel: progressSemanticsLabel,
       onTap: busy ? null : onStop,
     );
-    if (spread) {
-      return Row(
-        children: [
-          discard,
-          const Spacer(),
-          pause,
-          SizedBox(width: tokens.spacing.step3),
-          stop,
-        ],
-      );
-    }
     // Wraps rather than overflows on a very narrow screen at a large text
     // size; at any ordinary width it is one centred row.
     return Wrap(

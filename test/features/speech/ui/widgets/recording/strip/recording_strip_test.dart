@@ -1,13 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_timer_pill.dart';
 import 'package:lotti/features/design_system/components/glass_chip_surface.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/speech/state/recording_tray_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/recording_controls.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_leading.dart';
@@ -46,9 +45,6 @@ void main() {
   Finder stop() => find.byKey(RecordingStrip.stopKey);
   Finder pause() => find.byKey(RecordingStrip.pauseKey);
   Finder bars() => find.byKey(RecordingStrip.barsKey);
-
-  ProviderContainer containerOf(WidgetTester tester) =>
-      ProviderScope.containerOf(tester.element(strip()));
 
   /// The row inside the glass: the strip's height without its hairline
   /// and the bottom safe area.
@@ -114,7 +110,7 @@ void main() {
 
   group('the bars', () {
     testWidgets("draw the recorder's level line over all the room between "
-        'the way back and pause', (tester) async {
+        'the way back and discard', (tester) async {
       await pump(tester);
       final context = tester.element(strip());
       final gap = context.designTokens.spacing.step3;
@@ -123,7 +119,10 @@ void main() {
         level.left,
         tester.getRect(find.byType(RecordingStripLeading)).right + gap,
       );
-      expect(level.right, tester.getRect(pause()).left - gap);
+      expect(
+        level.right,
+        tester.getRect(find.byKey(RecordingStrip.discardKey)).left - gap,
+      );
       expect(
         tester
             .getSize(
@@ -257,7 +256,7 @@ void main() {
 
   group('a tap on the body', () {
     testWidgets('away from where the take started, takes the user back '
-        'there, and leaves the tray folded', (tester) async {
+        'there', (tester) async {
       await pump(
         tester,
         width: 600,
@@ -267,91 +266,72 @@ void main() {
       await tester.tap(bars());
       await tester.pump();
       verify(() => bench.nav.beamToNamed(stripSubjectRoute)).called(1);
-      expect(
-        containerOf(tester).read(recordingTrayControllerProvider).open,
-        isFalse,
-      );
     });
 
-    testWidgets('on the page where the take started, opens the tray', (
-      tester,
-    ) async {
+    testWidgets('on the page where the take started, or with no way back, '
+        'goes nowhere and leaves the take running', (tester) async {
       bench.route = stripSubjectRoute;
       await pump(tester);
       await tester.tap(bars());
       await tester.pump();
-      expect(
-        containerOf(tester).read(recordingTrayControllerProvider).open,
-        isTrue,
-      );
       verifyNever(() => bench.nav.beamToNamed(any()));
-    });
 
-    testWidgets('of a take with no way back, opens the tray', (tester) async {
-      await bench.pump(
-        tester,
-        SizedBox(width: 390, child: RecordingStrip(key: UniqueKey())),
-      );
       await bench.recorder.record(linkedId: stripSubjectId);
       await tester.pump();
-      await tester.pump();
       await tester.tap(bars());
       await tester.pump();
-      expect(
-        containerOf(tester).read(recordingTrayControllerProvider).open,
-        isTrue,
-      );
       verifyNever(() => bench.nav.beamToNamed(any()));
+      expect(strip(), findsOneWidget);
+      expect(bench.recorder.stopCalls, 0);
     });
 
-    testWidgets('where the way back finds nowhere to go, opens the tray '
-        'rather than doing nothing', (tester) async {
-      when(() => bench.nav.canBeamTo(any())).thenReturn(false);
-      await pump(tester);
-      await tester.tap(bars());
-      await tester.pump();
-      await tester.pump();
-      verifyNever(() => bench.nav.beamToNamed(any()));
-      expect(
-        containerOf(tester).read(recordingTrayControllerProvider).open,
-        isTrue,
-      );
-    });
-
-    testWidgets('on pause does neither', (tester) async {
+    testWidgets('on pause does not', (tester) async {
       await pump(tester);
       await tester.tap(pause());
       await tester.pump();
-      expect(
-        containerOf(tester).read(recordingTrayControllerProvider).open,
-        isFalse,
-      );
       verifyNever(() => bench.nav.beamToNamed(any()));
     });
   });
 
-  group('the tray', () {
-    testWidgets('opens on a swipe up, away from the origin too', (
+  testWidgets('a swipe up opens nothing over the page', (tester) async {
+    await pump(tester);
+    await tester.fling(strip(), const Offset(0, -80), 800);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text(stripSubject.data.title), findsNothing);
+    expect(find.text('Recording here'), findsNothing);
+    expect(bench.recorder.stopCalls, 0);
+  });
+
+  group('discard', () {
+    Finder discard() => find.byKey(RecordingStrip.discardKey);
+
+    Future<void> answer(WidgetTester tester, String label) async {
+      await tester.tap(discard());
+      await tester.pumpAndSettle();
+      expect(find.text('Discard recording?'), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(DesignSystemButton),
+          matching: find.text(label),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('asks first, then throws the take away', (tester) async {
+      await pump(tester);
+      await answer(tester, 'Discard');
+      expect(bench.recorder.cancelCalls, 1);
+      expect(bench.recorder.stopCalls, 0);
+    });
+
+    testWidgets('keeps the take running when the user keeps it', (
       tester,
     ) async {
       await pump(tester);
-      await tester.fling(strip(), const Offset(0, -80), 800);
-      await tester.pump();
-      expect(
-        containerOf(tester).read(recordingTrayControllerProvider).open,
-        isTrue,
-      );
-      verifyNever(() => bench.nav.beamToNamed(any()));
-    });
-
-    testWidgets('stays folded on a swipe down', (tester) async {
-      await pump(tester);
-      await tester.fling(strip(), const Offset(0, 80), 800);
-      await tester.pump();
-      expect(
-        containerOf(tester).read(recordingTrayControllerProvider).open,
-        isFalse,
-      );
+      await answer(tester, 'Keep recording');
+      expect(bench.recorder.cancelCalls, 0);
+      expect(strip(), findsOneWidget);
     });
   });
 
@@ -364,11 +344,13 @@ void main() {
     expect(back, Size.square(step9));
   });
 
-  testWidgets('a screen reader meets the leading part, then pause, then '
-      'Stop', (tester) async {
+  testWidgets('a screen reader meets the leading part, then discard, then '
+      'pause, then Stop', (tester) async {
     await pump(tester);
     final leading = tester.getCenter(find.byType(RecordingStripLeading)).dx;
-    expect(leading, lessThan(tester.getCenter(pause()).dx));
+    final discard = tester.getCenter(find.byKey(RecordingStrip.discardKey)).dx;
+    expect(leading, lessThan(discard));
+    expect(discard, lessThan(tester.getCenter(pause()).dx));
     expect(tester.getCenter(pause()).dx, lessThan(tester.getCenter(stop()).dx));
   });
 
@@ -422,27 +404,6 @@ void main() {
         findsNothing,
       );
       expect(tester.getSize(strip()).width, 390);
-    });
-
-    testWidgets('surface() rounds the card by its radius', (tester) async {
-      late BuildContext context;
-      await bench.pump(
-        tester,
-        Builder(
-          builder: (c) {
-            context = c;
-            return const SizedBox.shrink();
-          },
-        ),
-      );
-      BorderRadius? radiusOf(Widget surface) =>
-          (surface as DsGlassChipSurface).radius;
-      final rounded = RecordingStrip.surface(
-        context,
-        radius: 12,
-        child: const SizedBox.shrink(),
-      );
-      expect(radiusOf(rounded), BorderRadius.circular(12));
     });
   });
 }

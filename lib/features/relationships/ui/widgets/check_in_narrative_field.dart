@@ -103,8 +103,8 @@ class CheckInNarrativeField extends StatelessWidget {
         // surface shows through, as in every field of the app's form
         // sheets — and the shared hairline, the accent meaning keyboard
         // focus alone. While the recorder owns the box the frame steps
-        // back entirely, so the recorder sits on the sheet the way the
-        // recording strip's tray does rather than in a box inside it.
+        // back entirely, so the recorder sits on the sheet itself rather
+        // than in a box inside it.
         final focused = focusNode.hasFocus;
         final border = phase is CheckInSpeechRecording
             ? Colors.transparent

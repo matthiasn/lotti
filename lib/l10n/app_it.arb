@@ -6013,8 +6013,6 @@
   "readAloudPosition": "Posizione di lettura",
   "readAloudSpeed": "Velocità di lettura {speed}×",
   "recordingStripBackTo": "Torna a {subject}",
-  "recordingStripFoldRecorder": "Chiudi il registratore",
-  "recordingStripOpenRecorder": "Apri il registratore",
   "recordingStripPausedFor": "In pausa",
   "recordingStripPausedHere": "In pausa qui",
   "recordingStripRecordingFor": "Registrazione per",

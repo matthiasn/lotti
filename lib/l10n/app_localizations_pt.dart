@@ -15169,12 +15169,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get recordingStripFoldRecorder => 'Recolher o gravador';
-
-  @override
-  String get recordingStripOpenRecorder => 'Abrir o gravador';
-
-  @override
   String get recordingStripPausedFor => 'Em pausa';
 
   @override

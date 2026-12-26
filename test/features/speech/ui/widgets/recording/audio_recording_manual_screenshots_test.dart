@@ -1,5 +1,5 @@
 /// Deterministic manual screenshots of a take: on the recording strip at
-/// the foot of a page away from it, with its tray opened over it; at the
+/// the foot of a page away from it; at the
 /// foot of its own task's action bar; and, on a wide window, in the
 /// sidebar's activity.
 ///
@@ -21,11 +21,9 @@ import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recorder_state.dart';
 import 'package:lotti/features/speech/state/recording_origin.dart';
-import 'package:lotti/features/speech/state/recording_tray_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/recording_controls.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip.dart';
-import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_tray.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_action_bar.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -42,8 +40,6 @@ const _linkedTaskId = 'payment-confirmation';
 const _categoryId = 'focused-work';
 String _t(String en, String de) =>
     clipStoryText(manualScreenshotText(en: en, de: de));
-AppLocalizations _messages(WidgetTester tester) =>
-    AppLocalizations.of(tester.element(find.byType(Scaffold).first))!;
 
 class _FixedAudioRecorderController extends AudioRecorderController {
   new(this.fixedState);
@@ -97,28 +93,6 @@ void main() {
         await captureScreenshot(
           tester,
           'recording_strip_${viewport}_$theme',
-          subdir: 'manual',
-        );
-      });
-
-      testWidgets('$viewport active audio recording — $theme', (tester) async {
-        await _pumpActiveRecording(
-          tester,
-          device: device,
-          brightness: brightness,
-          trayOpen: true,
-        );
-        final messages = _messages(tester);
-
-        expect(find.byType(RecordingStripTray), findsOneWidget);
-        expect(find.text('00:42'), findsOneWidget);
-        expect(find.byKey(const ValueKey('stop_recording')), findsOneWidget);
-        // The title on one line, and no option under the controls.
-        expect(find.text(messages.recordingStripRecordingFor), findsNothing);
-        expect(find.byType(Switch), findsNothing);
-        await captureScreenshot(
-          tester,
-          'recording_active_${viewport}_$theme',
           subdir: 'manual',
         );
       });
@@ -189,7 +163,6 @@ Future<void> _pumpActiveRecording(
   WidgetTester tester, {
   required ScreenshotDevice device,
   required Brightness brightness,
-  bool trayOpen = false,
   bool onTask = false,
   bool sidebar = false,
   bool midFlight = false,
@@ -274,11 +247,6 @@ Future<void> _pumpActiveRecording(
     ),
   );
   await tester.pump();
-  if (trayOpen) {
-    ProviderScope.containerOf(
-      tester.element(find.byType(RecordingStripShell)),
-    ).read(recordingTrayControllerProvider.notifier).open();
-  }
   await settleFrames(tester, 8);
   if (sidebar) {
     await tester.tap(find.byKey(SidebarActivitySummaryKeys.header));

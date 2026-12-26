@@ -108,7 +108,7 @@ class EntryCreationService {
 
   /// Starts a take on the recording strip, linked to [linkedId] and filed
   /// under [categoryId] — at once, with no sheet in between. A take already
-  /// running for [linkedId] opens the strip's tray instead.
+  /// running for [linkedId] is not started again.
   ///
   /// Completes with the audio entry's id once the take is committed, or
   /// null when it is discarded, undone or never started — or when the

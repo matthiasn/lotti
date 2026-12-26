@@ -14,7 +14,7 @@ sources:
     last_modified: 2026-11-26
   - id: strip
     resource: ../../../lib/features/speech/ui/widgets/recording/strip
-    title: The recording strip, its tray and the layer that picks one
+    title: The recording strip and the layer that shows it
     last_modified: 2026-11-28
   - id: homes
     resource: ../../../lib/features/speech/state/recording_homes.dart
@@ -79,9 +79,7 @@ The check-ins lay them out as `RecordingStage`: one centred column whose
 parts share one measure — the level line takes the
 transport row's width (`RecordingTransportControls.rowWidth`: two rings, two
 gaps and the Stop pill at its held width), so the two share their edges in
-every host. The strip's tray lays the same parts across its own width
-instead ([the tray](#the-tray)). Every word on it that is not the running time speaks in one
-caption voice (`recordingCaptionStyle`). Top to bottom:
+every host. Top to bottom:
 
 - **The level line** — `RecordingLevelLine`, the app's one voice waveform
   ([`DesignSystemVoiceWaveform`](../../../lib/features/design_system/components/chat_input/design_system_voice_waveform.dart),
@@ -145,15 +143,14 @@ first-run actions, and a goal's charter card and reflection voice note. It:
   so: nothing running is **start**; a take already running for this subject
   is **attach** — nothing opens over the page, since the take already shows in
   its bar, on the strip or in the sidebar, and the caller gets that take's
-  own future; a take running for anything else is **busy** — the tray opens
-  on the *Stop that recording* card and the caller gets `null`;
-- folds the tray, and starts the app-wide recorder with the take's
+  own future; a take running for anything else is **busy** — reported (below),
+  and the caller gets `null`;
+- starts the app-wide recorder with the take's
   [`RecordingOrigin`](../../../lib/features/speech/state/recording_origin.dart)
   — the route on screen (`NavService.activeRoute`), the subject id, and the
   scroll offset its page reported, captured by `captureRecordingOrigin` —
   which the recorder holds in its state for as long as the take runs;
-- opens the tray on a failure card when the recorder refuses the start
-  (`microphoneDenied` → *Open settings*, `startFailed`);
+- reports a start the recorder refuses (`microphoneDenied`, `startFailed`);
 - returns a future that completes when the take is **saved**, with the
   audio entry's id, or with `null` when it is discarded or never started.
 
@@ -163,13 +160,23 @@ first-run actions, and a goal's charter card and reflection voice note. It:
 background and the caller hears the id. There is no receipt and no Undo — a
 take is deleted the way any entry is — and nothing navigates on its own.
 
+**A failure is said in the app's own dialog or toast.** The session reports it
+through `recordingFailureProvider`; the shell, mounted on every page, listens
+and calls `showRecordingFailure`
+([`recording_failure.dart`](../../../lib/features/speech/ui/widgets/recording/recording_failure.dart)).
+A failure the user can act on is a question (`showConfirmationModal`): *Open
+settings* for a refused microphone, *Stop that recording* where another
+subject's take holds the recorder. A start that failed, or a take that could
+not be saved, is an error toast. The provider notifies on every report, so a
+microphone refused twice is said twice. No recorder floats over the page.
+
 ## What the strip's place shows
 
 The shell mounts one
 [`RecordingStripLayer`](../../../lib/features/speech/ui/widgets/recording/strip/recording_strip_layer.dart);
 `recordingStripContentProvider` decides what it shows, and the shell
 reserves room by the same rule: **the held place** while a take shown on
-the strip saves; else **the tray** while it is open over a take or for a failure; else **the strip**
+the strip saves; else **the strip**
 while a take is recording or paused that nothing draws in place — no
 check-in screen (`inlineHostVisible`), and no home of its subject on screen
 (`recordingHomesProvider`; both read through `takeAwayFromHome`); else
@@ -177,13 +184,9 @@ nothing. A recorder that fails to build counts
 as nothing recording, so it never takes the shell down. The layer cross-fades
 and slides its content in `RecordingStripLayer.motion`, at once under
 reduced motion. The strip, and the place it holds while a take saves, run
-edge to edge on the bottom edge with the safe area inside their glass; the
-tray is a card, inset by the gutter above the safe area
-(`RecordingStripLayer.bottomOffset`), capped at the prose measure
-(`kProseMeasureWidth`) and centred. The pages keep `RecordingStripLayer.lift`
+edge to edge on the bottom edge with the safe area inside their glass. The pages keep `RecordingStripLayer.lift`
 clear. With `showsTake: false` — a wide window whose sidebar carries the
-take — the layer draws neither the strip nor its held place
-(`RecordingStripLayer.visible`), only the tray. Where the
+take — the layer draws nothing. Where the
 shell puts it is in
 [navigation](../../architecture/navigation.md#the-recording-strip-shell).
 
@@ -197,16 +200,11 @@ stateDiagram-v2
   %% draw: {"focal":["strip"]}
     [*] --> none
     none --> strip: microphone — RecordingSession.start, the take starts at once
-    none --> tray: start refused — tray on the failure card
-    strip --> tray: swipe up, or a tap on the row with no way back to go
-    strip --> tray: another subject's microphone — the Stop that recording card
-    tray --> strip: grabber, swipe down, or a text field takes focus
+    none --> none: start refused — said in a dialog or a toast
     strip --> saving: Stop
-    tray --> saving: Stop
     saving --> none: saved — committed, its prompts start
-    saving --> tray: not saved, the take is lost
-    tray --> none: Discard, confirmed
-    tray --> none: grabber on a failure card with no take
+    saving --> none: not saved, the take is lost — said in a toast
+    strip --> none: Discard, confirmed
     none --> inlineHost: a check-in records in place
     inlineHost --> strip: the check-in screen closes mid-take
     strip --> inlineHost: the check-in reopens and attaches to its take
@@ -240,8 +238,7 @@ the glass reaches into the bottom safe area under it
 letters said little, so the level takes that room. Left to right:
 
 - **The leading glyph**
-  ([`RecordingStripLeading`](../../../lib/features/speech/ui/widgets/recording/strip/recording_strip_leading.dart)
-  with `compact: true`), a `spacing.step9` square that follows the route on
+  ([`RecordingStripLeading`](../../../lib/features/speech/ui/widgets/recording/strip/recording_strip_leading.dart)), a `spacing.step9` square that follows the route on
   screen (`NavService.activeRouteChanges`):
   - **away** from the origin — ↩, one button back
     (`RecordingSession.returnToOrigin`), named *Back to …* with the status
@@ -257,19 +254,25 @@ letters said little, so the level takes that room. Left to right:
   The words are a live region, so a pause or resume is announced once, not
   every second.
 - **The bars** — the level line over all the room between the glyph and
-  pause, held still while paused; the one part of the row that watches
+  discard, held still while paused; the one part of the row that watches
   every sample.
+- **Discard ✕** — asks first (`confirmDiscardRecording`), then
+  `RecordingSession.discard`. It lives where a take is away from its page: here
+  and on the sidebar's card. An action bar's row has none; there Stop saves,
+  and the entry can be deleted.
 - **Pause / resume** — the transport row's ring; while paused, resume is the
   filled accent disc, the one primary on the row.
 - **Stop** — the timer pill carrying the running time, always last; a quiet
-  neutral fill while paused. **Stop always saves**; the ✕ that discards
-  lives only in the tray.
+  neutral fill while paused. **Stop always saves**.
+
+The buttons keep their size and the level gives way; where even they do not
+fit — a small phone at a large text size — the whole row scales down, so Stop
+is never cut off.
 
 **A tap on the row's body** — anywhere outside its buttons — takes the user
 back to where the take started (`RecordingSession.returnToOrigin`), as the
 glyph does. On the origin already, for a take with no origin, or where the
-way back finds nowhere to go (a deleted subject), it opens the tray instead;
-a swipe up always opens the tray. The row keeps clear of the side safe
+way back finds nowhere to go (a deleted subject), it does nothing. The row keeps clear of the side safe
 areas too, the glass running into them.
 
 From the Stop tap until the take is saved, `recordingSavingProvider` holds
@@ -282,23 +285,6 @@ the length of the save.
 
 The row watches the recorder through selectors — status, whole seconds,
 origin, subject — so a level sample never rebuilds it.
-
-## The tray
-
-A swipe up on the row — or a tap on it where there is no way back to go —
-opens
-[`RecordingStripTray`](../../../lib/features/speech/ui/widgets/recording/strip/recording_strip_tray.dart)
-in the strip's place (`RecordingTrayController`): a grabber, the leading part
-with its words — ↩ and the subject's title on one line, or *Recording here* /
-*Voice note* by the dot — then the level line and the transport row across
-the tray's whole width (`RecordingTransportControls(spread: true)`): discard
-✕ (asked first) at the start, pause and Stop at the end, where the strip
-keeps them. It has no
-scrim — the page above stays usable — and it folds back on the grabber, a
-swipe down, or when a text field takes focus. A failed start opens it on
-`RecordingFailureCallout` instead, over the live stage when a take still
-runs. It is presentational: it never mounts `InlineRecorder` and never
-starts a take of its own.
 
 ## On its own task
 
@@ -359,8 +345,8 @@ disclosure (`SidebarActivitySummary`) — unless something draws it in place
 running time while it is folded, and, unfolded,
 [`SidebarAudioRecordingSection`](../../../lib/beamer/chrome/sidebar_audio_recording_section.dart)
 — the `SidebarLiveCard` in the alert red with the subject's title, the time
-(its record dot still and its status *Paused* while the take is paused) and
-Stop (`RecordingSession.stop`). Its body takes
+(its record dot still and its status *Paused* while the take is paused) 
+discard ✕ (asked first, as on the strip) and Stop (`RecordingSession.stop`). Its body takes
 the user back to the origin; a take with no origin has no way back, and the
 card is no button. A collapsed sidebar, or lockdown (which drops the
 disclosure), gives the take back to the strip at the foot of the content
@@ -397,12 +383,8 @@ and who transcribes (`transcriptionHandledByCaller`), may put an option
 under the controls (`footer`) and may say in its own words what a discard
 loses (`discardMessage`).
 
-Why a recorder has nothing to hand back is one card,
-[`RecordingFailureCallout`](../../../lib/features/speech/ui/widgets/recording/recording_failure_callout.dart):
-the reason, *Open settings* for a refused microphone, *Stop that recording*
-where another subject's take holds the recorder. The strip's tray and a
-person's check-in rest on it; in the check-in its own record button is the
-retry.
+A check-in draws the reason itself, in the composer or on its page; its own
+record button is the retry.
 
 ![The inline recorder](diagrams/recording-ui-2.svg)
 
@@ -449,10 +431,9 @@ settings* goes through, on every surface.
 
 | Surface | Shows |
 |---------|-------|
-| Recording strip | Edge-to-edge glass along the bottom: the leading glyph (↩ back / the live dot), the bars filling the row, pause, and the Stop pill carrying the running time — no words — on every page where no check-in or the take's own task draws it; on a wide window only while the sidebar is collapsed. Its body takes the user back. Not on Flatpak |
-| Strip tray | The subject's title by the way back, the level line, and discard ✕ · pause · Stop across its width — or a failure card |
+| Recording strip | Edge-to-edge glass along the bottom: the leading glyph (↩ back / the live dot), the bars filling the row, discard ✕, pause, and the Stop pill carrying the running time — no words — on every page where no check-in or the take's own task draws it; on a wide window only while the sidebar is collapsed. Its body takes the user back. Not on Flatpak |
 | Task, entry, project, goal and person action bars (tasks, logbook entries, events, projects, goals and their check-in history, people) | The mic becomes the round Stop at the end of a recording row under the actions — the live dot, the level, the time as words, pause, Stop — flying there when the take starts and back when it ends; the bar never moves for the save |
-| Desktop sidebar activity | A red mic metric with the time, folded; unfolded, the recording card — subject, time, Stop — whose body takes the user back. Not on Flatpak |
+| Desktop sidebar activity | A red mic metric with the time, folded; unfolded, the recording card — subject, time, discard ✕, Stop — whose body takes the user back. Not on Flatpak |
 | Check-in page dock | The stage embedded in place by `CheckInInlineRecorder` (the person's wrapper over `InlineRecorder`), with its own status line in the stage's notice slot (`showStatus`: `● Recording` / `Paused` in the composer header's grammar, a live region), since no header above it says so |
 | Check-in composer and *Speak about …* sheet from a People row | The stage, under the composer's header and its status line, or under the sheet's title |
 | Chat and dictation fields | The same bars in the field's own row: ✕, a red dot, the time, the bars, ✓ Done — the take becomes words in the field, not an entry, so Done is a check rather than Stop |
@@ -471,8 +452,8 @@ linked to its own task or entry — so the level and progress updates streaming
 through the state during a recording rebuild neither the button nor the bar
 around it. Both sticky bars render this one widget, which is what keeps the
 app's lead-action mic to one look, one active state and one accessibility
-story. Pressed while its own take runs, it opens the strip's tray rather than
-starting again.
+story. Pressed while its own take runs, it neither starts again nor opens
+anything.
 
 # The words under a recording
 

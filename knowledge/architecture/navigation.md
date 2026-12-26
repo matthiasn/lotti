@@ -806,31 +806,28 @@ the content column beside the rail, so the strip sits under the page being
 read rather than across the rail. It is the **one thing on the bottom edge**:
 the strip runs flush along it, edge to edge, its glass reaching into the
 bottom safe area, on every page, so Stop is always in the same place, and
-everything above it moves up instead. The tray is a card
-above the safe area (`RecordingStripLayer.bottomOffset`: the safe area,
-never less than `spacing.step3`).
+everything above it moves up instead. The shell is also where a failed
+recording is said (`recordingFailureProvider`), on whichever page it was
+asked for.
 
 **On a wide window the sidebar carries the take.** The content column's
 shell gets `showsTake: isCollapsed || lockdown.isActive`: while the rail is
 open, a running take lives in its activity disclosure (the
 [recording card](../features/speech/recording-ui.md#on-a-wide-window-the-sidebar)),
-and the shell draws only the tray. A collapsed rail, or
+and the shell draws no strip. A collapsed rail, or
 lockdown, which drops the disclosure, gives the take back to the strip.
 
 **The lift is an inset, not a per-page rule.** While the strip's place shows
 something, the shell grows `MediaQueryData.padding.bottom` and
 `viewPadding.bottom` for its child to `RecordingStripLayer.lift`: the
-strip's whole extent, safe area included, or a card's height, its
-`spacing.step3` gap and its `bottomOffset`. The launcher's `rowBottom`, a page's sticky action
+strip's whole extent, safe area included. The launcher's `rowBottom`, a page's sticky action
 bar, a scroll view's last row and the timer island all read that inset, so
-they rise above the strip with no change of their own; a tray opens over
-the page without asking for more. The child stays under that `MediaQuery`
+they rise above the strip with no change of their own. The child stays under that `MediaQuery`
 whether the strip shows or not — a child moving in and out of it would be
 torn down and rebuilt, routes and scroll positions with it, at every take.
 
 - **The strip ignores the keyboard.** It wraps the `Scaffold` rather than
-  sitting in it, so an open keyboard covers it instead of lifting it; the
-  tray folds when a text field takes focus.
+  sitting in it, so an open keyboard covers it instead of lifting it.
 - **It stays where the launcher slides away.** The strip is not part of the
   slide-away subtree: on a goal, person, project or settings detail it is
   still there, and the page's own bar rises above it.

@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -22,8 +23,8 @@ final String stripSubjectRoute = '/tasks/${testTask.meta.id}';
 /// Everything the recording strip's widgets read, scriptable: the app-wide
 /// recorder ([FakeAudioRecorderController]), a navigation service whose
 /// route on screen a test can move, the journal the subject is read
-/// from, and the repository Undo deletes through. The session, the tray and
-/// the receipt are the real ones. Move the route on screen through [route].
+/// from, and the repository Undo deletes through. The session is
+/// the real one. Move the route on screen through [route].
 class StripBench {
   new({
     FakeAudioRecorderController? recorder,
@@ -79,8 +80,15 @@ class StripBench {
         overrides: [...overrides, ...extra],
       ),
     );
+    build(tester.element(find.byWidget(child)));
     await tester.pump();
   }
+
+  /// Builds the recorder, as the app's chrome does: nothing on a page may be
+  /// reading it yet.
+  void build(BuildContext context) => ProviderScope.containerOf(
+    context,
+  ).listen(audioRecorderControllerProvider, (_, _) {}, onError: (_, _) {});
 
   /// Starts a take on the fake recorder, for the subject — or, as a
   /// [voiceNote], for nothing — started at [route].

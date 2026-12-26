@@ -5469,8 +5469,6 @@
   "readAloudPosition": "Pozice čtení",
   "readAloudSpeed": "Rychlost čtení {speed}×",
   "recordingStripBackTo": "Zpět na {subject}",
-  "recordingStripFoldRecorder": "Sbalit záznamník",
-  "recordingStripOpenRecorder": "Otevřít záznamník",
   "recordingStripPausedFor": "Pozastaveno",
   "recordingStripPausedHere": "Pozastaveno zde",
   "recordingStripRecordingFor": "Nahrávání pro",
