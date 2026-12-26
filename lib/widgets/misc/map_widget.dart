@@ -35,8 +35,9 @@ class MapWidget extends StatefulWidget {
 }
 
 class _MapWidgetState extends State<MapWidget> {
-  /// The zoom for a single place, where there is no spread to fit.
-  static const double _singlePlaceZoom = 13;
+  /// The zoom for a single place, where there is no spread to fit: from here on the
+  /// tiles name the smaller streets.
+  static const double _singlePlaceZoom = 14;
 
   /// The closest a fit goes, for places close together: closer up there is no
   /// name left to tell where it is.
@@ -128,6 +129,8 @@ class _MapWidgetState extends State<MapWidget> {
             mapController: mapController,
             options: MapOptions(
               initialCenter: _trail.first,
+              // For the frame before it fits, which asks for tiles too.
+              initialZoom: _singlePlaceZoom,
               initialCameraFit: _fit,
               backgroundColor: colors.land,
               minZoom: 0,

@@ -910,9 +910,10 @@ How it works:
 - **What the flight does not stop at is not on it**, so a quiet memory gives no place away.
 - **The app draws the map itself**, from OpenStreetMap's vector tiles
   (`vector.openstreetmap.org`, the Shortbread schema): water, parks, streets, rails and
-  the names of places, in the colours of the tunnel. `VectorTile` reads them, and
-  [`MapTiles`](../architecture/shared-widgets.md#the-map-asks-openstreetmap) draws each once into an image. Names show once the map all but stands,
-  six at most.
+  the names of places and streets, in the colours of the tunnel. `VectorTile` reads them, and
+  [`MapTiles`](../architecture/shared-widgets.md#the-map-asks-openstreetmap) draws each once into an image. Names show once the map all but stands:
+  six places at most, and the
+  [streets](../architecture/shared-widgets.md#names-of-streets) there is room for.
 - **The server learns roughly which areas are flown over**, and when: a request names the
   tiles and the app and comes from the address of the device. It carries no coordinates,
   titles or dates of a memory. It is the server of

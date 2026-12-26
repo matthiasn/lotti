@@ -113,7 +113,7 @@ void main() {
       expect(tiles[tile(1)], isNull);
       await pumpEventQueue();
       expect(told, 1);
-      final (:image, :labels) = tiles[tile(1)]!;
+      final (:image, :labels, streets: _) = tiles[tile(1)]!;
       expect(image.width, greaterThanOrEqualTo(512));
       expect(labels.single.name, 'Berlin');
       await tiles.want([tile(1)], by: 'map');

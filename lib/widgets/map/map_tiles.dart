@@ -20,6 +20,13 @@ typedef MapTile = ({int z, int x, int y});
 /// A tile on the screen. The world goes on past its edge: `turn` is which one.
 typedef MapTilePlace = ({MapTile tile, int turn});
 
+/// A tile that is here: its picture, and the names on it.
+typedef ReadyMapTile = ({
+  ui.Image image,
+  List<VectorTileLabel> labels,
+  List<VectorTileStreet> streets,
+});
+
 /// The scale of the map's tiles in a [view] of this [size]: one is 256 to 512 px
 /// wide on the screen. Null further out than [mapFurthestLevel], where the outline
 /// of the world does.
@@ -71,8 +78,7 @@ class MapTiles extends ChangeNotifier {
   static const Duration patience = Duration(seconds: 30);
 
   /// The one used last at the end.
-  final Map<MapTile, ({ui.Image image, List<VectorTileLabel> labels})> _ready =
-      {};
+  final Map<MapTile, ReadyMapTile> _ready = {};
   final Set<MapTile> _asked = {};
 
   /// What each map shows: several can be open at once.
@@ -80,7 +86,7 @@ class MapTiles extends ChangeNotifier {
   final Map<MapTile, DateTime> _failed = {};
   bool _isDisposed = false;
 
-  ({ui.Image image, List<VectorTileLabel> labels})? operator [](MapTile tile) {
+  ReadyMapTile? operator [](MapTile tile) {
     final ready = _ready.remove(tile);
     return ready == null ? null : _ready[tile] = ready;
   }
@@ -115,8 +121,12 @@ class MapTiles extends ChangeNotifier {
         'https://vector.openstreetmap.org/shortbread_v1/$z/$x/$y.mvt',
       );
       if (_isDisposed) return;
-      final VectorTile(:paths, :labels) = VectorTile.decode(bytes);
-      _ready[tile] = (image: _drawn(paths, z), labels: labels);
+      final VectorTile(:paths, :labels, :streets) = VectorTile.decode(bytes);
+      _ready[tile] = (
+        image: _drawn(paths, z),
+        labels: labels,
+        streets: streets,
+      );
       _failed.remove(tile);
       _forget();
       notifyListeners();
@@ -189,7 +199,7 @@ class MapTiles extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
-    for (final (:image, labels: _) in _ready.values) {
+    for (final (:image, labels: _, streets: _) in _ready.values) {
       image.dispose();
     }
     super.dispose();

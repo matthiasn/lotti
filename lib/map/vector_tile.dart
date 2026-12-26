@@ -2,11 +2,22 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:collection/collection.dart';
+
 /// What of a vector tile a small map draws, least important first.
 enum VectorTileKind { green, water, minorRoad, rail, road, mainRoad }
 
 /// A name on a vector tile. The lower its `rank`, the larger the place.
 typedef VectorTileLabel = ({Offset at, String name, int rank});
+
+/// The name of a street, and the longest stretch of it that is about straight, for
+/// the name to run along.
+typedef VectorTileStreet = ({
+  Offset from,
+  Offset to,
+  String name,
+  VectorTileKind kind,
+});
 
 /// A tile of OpenStreetMap's vector map in the Shortbread schema, reduced to what
 /// a small map shows of it. All geometry is in shares of the tile, 0 to 1.
@@ -14,18 +25,22 @@ class VectorTile {
   factory decode(Uint8List bytes) {
     final paths = {for (final kind in VectorTileKind.values) kind: Path()};
     final labels = <VectorTileLabel>[];
+    final streets = <VectorTileStreet>[];
     final tile = _Reader(bytes);
     while (tile.next()) {
-      tile.field == 3 ? _layer(tile.bytes(), paths, labels) : tile.skip();
+      tile.field == 3
+          ? _layer(tile.bytes(), paths, labels, streets)
+          : tile.skip();
     }
     labels.sort((a, b) => a.rank.compareTo(b.rank));
-    return VectorTile._(paths, labels);
+    return VectorTile._(paths, labels, _joined(streets));
   }
 
-  const new _(this.paths, this.labels);
+  const new _(this.paths, this.labels, this.streets);
 
   final Map<VectorTileKind, Path> paths;
   final List<VectorTileLabel> labels;
+  final List<VectorTileStreet> streets;
 
   static const _green = {
     'park', 'forest', 'grass', 'garden', 'grassland', 'meadow', 'scrub', //
@@ -43,9 +58,12 @@ class VectorTile {
   static VectorTileKind? _kindOf(String layer, String kind) => switch (layer) {
     'ocean' || 'water_polygons' => VectorTileKind.water,
     'land' when _green.contains(kind) => VectorTileKind.green,
-    'streets' when _mainRoads.contains(kind) => VectorTileKind.mainRoad,
-    'streets' when _roads.contains(kind) => VectorTileKind.road,
-    'streets' when _minorRoads.contains(kind) => VectorTileKind.minorRoad,
+    'streets' ||
+    'street_labels' when _mainRoads.contains(kind) => VectorTileKind.mainRoad,
+    'streets' ||
+    'street_labels' when _roads.contains(kind) => VectorTileKind.road,
+    'streets' ||
+    'street_labels' when _minorRoads.contains(kind) => VectorTileKind.minorRoad,
     'streets' when _rails.contains(kind) => VectorTileKind.rail,
     _ => null,
   };
@@ -54,6 +72,7 @@ class VectorTile {
     Uint8List bytes,
     Map<VectorTileKind, Path> paths,
     List<VectorTileLabel> labels,
+    List<VectorTileStreet> streets,
   ) {
     var name = '';
     var extent = 4096;
@@ -85,7 +104,7 @@ class VectorTile {
     final isLabels = name == 'place_labels';
     if (!isLabels &&
         !const {
-          'ocean', 'water_polygons', 'land', 'streets', //
+          'ocean', 'water_polygons', 'land', 'streets', 'street_labels', //
         }.contains(name)) {
       return;
     }
@@ -107,21 +126,87 @@ class VectorTile {
         }
       }
       final kind = tags['kind'] ?? '';
+      final text = tags['name'];
       if (isLabels) {
         final rank = _places.indexOf(kind);
-        final path = _trace(geometry, extent, null);
-        final text = tags['name'];
-        if (rank >= 0 && text != null) {
-          labels.add((at: path, name: text, rank: rank));
+        final at = _trace(geometry, extent).lastOrNull?.last;
+        if (rank >= 0 && text != null && at != null) {
+          labels.add((at: at, name: text, rank: rank));
         }
       } else if (_kindOf(name, kind) case final kind?) {
-        _trace(geometry, extent, paths[kind]);
+        if (name != 'street_labels') {
+          _trace(geometry, extent, paths[kind]);
+        } else if (text != null) {
+          final (from, to) = _straightest(_trace(geometry, extent));
+          if (from != to) {
+            streets.add((from: from, to: to, name: text, kind: kind));
+          }
+        }
       }
     }
   }
 
-  /// Adds the lines and rings of [geometry] to [path]. Returns its last point.
-  static Offset _trace(_Reader geometry, int extent, Path? path) {
+  /// The [streets] with each stretch as long as those of the same name in line with
+  /// it make it: a street comes in pieces, often from one crossing to the next.
+  static List<VectorTileStreet> _joined(List<VectorTileStreet> streets) {
+    final byName = groupBy(streets, (it) => it.name);
+    return [
+      for (final street in streets) _inLineWith(street, byName[street.name]!),
+    ];
+  }
+
+  static VectorTileStreet _inLineWith(
+    VectorTileStreet street,
+    List<VectorTileStreet> pieces,
+  ) {
+    final (:from, :to, :name, :kind) = street;
+    final on = (to - from) / (to - from).distance;
+    var (first, last) = (from, to);
+    var (least, most) = (0.0, (to - from).distance);
+    for (final at in pieces.expand((it) => [it.from, it.to])) {
+      final Offset(:dx, :dy) = at - from;
+      if ((on.dx * dy - on.dy * dx).abs() > _inLine) continue;
+      final along = on.dx * dx + on.dy * dy;
+      if (along < least) (first, least) = (at, along);
+      if (along > most) (last, most) = (at, along);
+    }
+    return (from: first, to: last, name: name, kind: kind);
+  }
+
+  /// How far aside the lanes of a street are, or it bends, as a share of the tile.
+  static const _inLine = 0.01;
+
+  /// The ends of the longest stretch of [lines] that is about straight.
+  static (Offset, Offset) _straightest(List<List<Offset>> lines) {
+    var longest = (Offset.zero, Offset.zero);
+    for (final line in lines) {
+      var from = line.first;
+      var before = from;
+      for (final at in line.skip(1)) {
+        final way = before - from;
+        final on = at - before;
+        // It turns by more than some 10 degrees.
+        if ((way.dx * on.dy - way.dy * on.dx).abs() >
+            (way.dx * on.dx + way.dy * on.dy) * 0.2) {
+          from = before;
+        }
+        if ((at - from).distanceSquared >
+            (longest.$2 - longest.$1).distanceSquared) {
+          longest = (from, at);
+        }
+        before = at;
+      }
+    }
+    return longest;
+  }
+
+  /// Adds the lines and rings of [geometry] to [path]. Returns their points.
+  static List<List<Offset>> _trace(
+    _Reader geometry,
+    int extent, [
+    Path? path,
+  ]) {
+    final lines = <List<Offset>>[];
     var x = 0;
     var y = 0;
     while (geometry.hasMore) {
@@ -134,13 +219,18 @@ class VectorTile {
           for (var i = 0; i < count; i++) {
             x += geometry.signed();
             y += geometry.signed();
-            verb == 1
-                ? path?.moveTo(x / extent, y / extent)
-                : path?.lineTo(x / extent, y / extent);
+            final at = Offset(x / extent, y / extent);
+            if (verb == 1) {
+              path?.moveTo(at.dx, at.dy);
+              lines.add([at]);
+            } else {
+              path?.lineTo(at.dx, at.dy);
+              lines.lastOrNull?.add(at);
+            }
           }
       }
     }
-    return Offset(x / extent, y / extent);
+    return lines;
   }
 }
 
