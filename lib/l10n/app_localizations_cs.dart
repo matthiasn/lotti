@@ -4771,6 +4771,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictFieldTitle => 'Titulek';
 
   @override
+  String get conflictFieldTranscripts => 'Přepisy';
+
+  @override
   String get conflictFieldValue => 'Hodnota';
 
   @override
@@ -4784,6 +4787,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get conflictFormattingDiffers => 'Liší se formátování';
+
+  @override
+  String get conflictGoalFollowsCoach =>
+      'O tom, která z nich zůstane, rozhoduje kouč cíle. Pokud chceš cíl změnit, otevři ho.';
 
   @override
   String get conflictKeepEntry => 'Ponechat záznam';

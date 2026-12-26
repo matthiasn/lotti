@@ -49,6 +49,7 @@ const List<EntryField> conflictLongFields = [
   EntryField.avoid,
   EntryField.knownTerms,
   EntryField.contactChannels,
+  EntryField.transcripts,
 ];
 
 /// The values that are pictures.
@@ -77,5 +78,6 @@ const Set<EntryField> conflictAsides = {
   EntryField.avoid,
   EntryField.knownTerms,
   EntryField.contactChannels,
+  EntryField.transcripts,
   ...conflictPictureFields,
 };

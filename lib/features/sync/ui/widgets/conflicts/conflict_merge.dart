@@ -31,6 +31,17 @@ final Set<EntryField> mergeableFields = {
   ...entryDetailFields,
 };
 
+/// Whether [field] of [entity] can be taken from any version. What a goal is
+/// called and counts cannot: the journal holds a copy of it, which every start
+/// of the app writes anew from the one its coach keeps (`GoalMirrorService`).
+bool canPick(EntryField field, JournalEntity entity) =>
+    mergeableFields.contains(field) && !isKeptByCoach(field, entity);
+
+/// Whether [field] of [entity] is a copy of what the coach of a goal keeps.
+bool isKeptByCoach(EntryField field, JournalEntity entity) =>
+    entity is GoalEntry &&
+    (field == EntryField.title || field == EntryField.goal);
+
 /// Assembles the resolved [JournalEntity] for a conflict. Pure: callers feed it
 /// every version the user was shown and their choices, each a position in that
 /// list, and it returns the entity to write.

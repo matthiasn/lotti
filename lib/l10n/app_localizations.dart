@@ -7902,6 +7902,12 @@ abstract class AppLocalizations {
   /// **'Title'**
   String get conflictFieldTitle;
 
+  /// No description provided for @conflictFieldTranscripts.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcripts'**
+  String get conflictFieldTranscripts;
+
   /// Label of the recorded value of a measurement, health sample or workout.
   ///
   /// In en, this message translates to:
@@ -7931,6 +7937,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Formatting differs'**
   String get conflictFormattingDiffers;
+
+  /// Line below a sync conflict of a goal whose name or definition differs. Both are shown but cannot be picked, since the AI coach of the goal keeps the definition.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal’s coach decides which of these stays. To change the goal, open it.'**
+  String get conflictGoalFollowsCoach;
 
   /// Keeps an entry that another device deleted
   ///

@@ -58,6 +58,7 @@ String entryDetailLabel(EntryField field, AppLocalizations messages) =>
       EntryField.avoid => messages.checkInAvoidLabel,
       EntryField.goal => messages.goalSetupPartGoal,
       EntryField.dayPlan => messages.conflictFieldDayPlan,
+      EntryField.transcripts => messages.conflictFieldTranscripts,
       EntryField.ratingAnswers => messages.conflictFieldRatingAnswers,
       EntryField.ratingNote => messages.eventsTimelineNote,
       EntryField.coverImage => messages.conflictFieldCover,
@@ -257,6 +258,16 @@ String entryDetailText(
                 values: answer.optionValues,
               ),
             ].join(' '),
+      ].join('\n');
+    case EntryField.transcripts:
+      return [
+        for (final json in list())
+          if (AudioTranscript.fromJson(json as Map<String, dynamic>)
+              case final transcript)
+            [
+              deviceTimestampLabel(context, transcript.created),
+              '${transcript.model}: ${transcript.transcript.trim()}',
+            ].join(' · '),
       ].join('\n');
     case EntryField.language:
       return SupportedLanguage.fromCode(raw)?.localizedName(context) ?? raw;

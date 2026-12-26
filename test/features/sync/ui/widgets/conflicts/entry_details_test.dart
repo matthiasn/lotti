@@ -127,7 +127,7 @@ final Map<String, Map<String, (Object?, Set<EntryField>)>> _changes =
               'transcript': 'Hello',
             },
           ],
-          _settled,
+          {EntryField.transcripts},
         ),
       },
       'Photo': {
@@ -492,19 +492,23 @@ void main() {
       expect(merged.data.contactRefs, {'phone': '1', 'laptop': '2'});
     });
 
-    test("a checklist item's approvals and a recording's transcripts", () {
+    test("a checklist item's approvals", () {
       final item = _with(_entry('To Do'), 'data.approvalHistory', [_approval]);
       final kept =
           resolveToVersion([_entry('To Do'), item], 0) as ChecklistItem;
       expect(kept.data.approvalHistory.single.decisionId, 'd');
+    });
 
+    test('but a deleted transcript stays deleted', () {
       final (transcripts, _) = _changes['Audio']!['transcripts']!;
-      final audio = _with(_entry('Audio'), 'data.transcripts', transcripts);
-      for (final keep in [0, 1]) {
-        final kept =
-            resolveToVersion([_entry('Audio'), audio], keep) as JournalAudio;
-        expect(kept.data.transcripts?.single.transcript, 'Hello');
-      }
+      final without = _entry('Audio');
+      final audio = _with(without, 'data.transcripts', transcripts);
+      final [deleted, kept] = [
+        for (final keep in [0, 1])
+          resolveToVersion([without, audio], keep) as JournalAudio,
+      ];
+      expect(deleted.data.transcripts, isNull);
+      expect(kept.data.transcripts?.single.transcript, 'Hello');
     });
 
     test('the labels taken off a task, but not one the result has', () {
@@ -546,6 +550,11 @@ void main() {
       listDifferentMembers(_entry('Event'), _entry('Event')),
       isFalse,
       reason: 'an event lists none',
+    );
+    expect(
+      listDifferentMembers(more, _entry('Event')),
+      isFalse,
+      reason: 'of two types there is one to choose, not a list to join',
     );
   });
 

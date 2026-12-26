@@ -69,6 +69,11 @@ const _details = <String, Map<EntryField, _Detail>>{
   },
   'journalAudio': {
     EntryField.language: _Detail(['data.language']),
+    // Not joined: one can be deleted, and nothing says it was.
+    EntryField.transcripts: _Detail(
+      ['data.transcripts'],
+      along: ['data.transcriptTimings'],
+    ),
   },
   'project': {
     EntryField.projectStatus: _Detail(['data.status'], read: _statusName),
@@ -254,16 +259,17 @@ void _put(Map<String, dynamic> json, String path, Object? value) {
 /// Whether [a] and [b] list different checklists, or items of one: a
 /// resolution keeps those of both (ADR 0105), so there is nothing to choose.
 bool listDifferentMembers(JournalEntity a, JournalEntity b) {
-  Set<String>? membersOf(JournalEntity entity) => switch (entity) {
+  Set<String> membersOf(JournalEntity entity) => switch (entity) {
     Task(:final data) => {...?data.checklistIds},
     Checklist(:final data) => data.linkedChecklistItems.toSet(),
-    _ => null,
+    _ => const {},
   };
-  return !const SetEquality<String>().equals(membersOf(a), membersOf(b));
+  return a.runtimeType == b.runtimeType &&
+      !const SetEquality<String>().equals(membersOf(a), membersOf(b));
 }
 
 /// [entity] with everything [other] has in the lists that only grow, whichever
-/// of the two is kept: what was set, approved or transcribed on either device
+/// of the two is kept: what was set or approved on either device
 /// was. Of two entries with one key that of [entity] stays.
 JournalEntity withGrownListsOf(JournalEntity entity, JournalEntity other) =>
     switch ((entity, other)) {
@@ -296,21 +302,6 @@ JournalEntity withGrownListsOf(JournalEntity entity, JournalEntity other) =>
           ),
         ),
       ),
-      (final JournalAudio e, final JournalAudio o)
-          when o.data.transcripts != null =>
-        e.copyWith(
-          data: e.data.copyWith(
-            transcripts: _joined(
-              e.data.transcripts ?? const [],
-              o.data.transcripts!,
-              (transcript) => (transcript.created, transcript.id ?? ''),
-            ),
-            transcriptTimings: {
-              ...o.data.transcriptTimings,
-              ...e.data.transcriptTimings,
-            },
-          ),
-        ),
       // The labels the user took off, which the agent is not to set again.
       (final Task e, final Task o)
           when o.data.aiSuppressedLabelIds?.isNotEmpty ?? false =>

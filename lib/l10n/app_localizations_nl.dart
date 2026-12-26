@@ -4733,6 +4733,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get conflictFieldTitle => 'Titel';
 
   @override
+  String get conflictFieldTranscripts => 'Transcripties';
+
+  @override
   String get conflictFieldValue => 'Waarde';
 
   @override
@@ -4746,6 +4749,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get conflictFormattingDiffers => 'Opmaak verschilt';
+
+  @override
+  String get conflictGoalFollowsCoach =>
+      'De coach van het doel bepaalt welke hiervan blijft. Open het doel om het te wijzigen.';
 
   @override
   String get conflictKeepEntry => 'Item behouden';

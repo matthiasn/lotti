@@ -133,7 +133,7 @@ class ConflictDecision {
   /// The version of every part that differs and can be taken from any.
   late final Map<EntryField, int> picks = {
     for (final field in values.keys)
-      if (mergeableFields.contains(field)) field: _picks[field] ?? start,
+      if (canPick(field, versions[start])) field: _picks[field] ?? start,
   };
 
   late final JournalEntity merged = buildMergedEntity(
@@ -216,8 +216,14 @@ class ConflictDecision {
       _liveQuestion != ConflictQuestion.none;
 
   /// Whether the versions list different members, all of which are kept.
-  late final bool joinsLists = candidates.any(
-    (i) => listDifferentMembers(versions[i], versions[start]),
+  /// Also those of a deleted one.
+  late final bool joinsLists = versions.all.any(
+    (version) => listDifferentMembers(version, versions[start]),
+  );
+
+  /// Whether they differ in what the coach of a goal decides.
+  late final bool leavesPartsToCoach = values.keys.any(
+    (field) => isKeptByCoach(field, versions[start]),
   );
 
   /// Every difference the user has to have seen before saving. A deletion is
@@ -385,20 +391,38 @@ class ConflictDecision {
         question == ConflictQuestion.deletion &&
         (this.moved == null || candidates.length < 2);
     final newest = newestVersion(next, live);
+    bool says(EntryField field, int position, int version) => computeEntryDiff(
+      next[position],
+      versions[version],
+    ).fields.every((d) => d.field != field);
+    // A pick is one of a value: it stays with a version that still says it,
+    // should the one it was taken from say something else now.
+    int? pickOf(EntryField field, int version) {
+      final position = moved(version);
+      if (position != null && says(field, position, version)) return position;
+      return live.firstWhereOrNull((i) => says(field, i, version)) ?? position;
+    }
+
+    final newStart = startsOver ? newest : moved(start) ?? newest;
+    final newPicks = {
+      if (!startsOver)
+        for (final MapEntry(key: field, value: version) in _picks.entries)
+          field: ?pickOf(field, version),
+    };
     final rebased = ConflictDecision._(
       versions: next,
       keepsEntry:
           keepsEntry &&
           next.all.where((v) => v.isDeleted).every(isDeletionKnown),
-      start: startsOver ? newest : moved(start) ?? newest,
-      picks: {
-        if (!startsOver)
-          for (final MapEntry(key: field, value: version) in _picks.entries)
-            field: ?moved(version),
-      },
+      start: newStart,
+      picks: newPicks,
       seen: {
         for (final field in seen)
-          if (live.every((i) => _offered(field, next[i]))) field,
+          if (live.every((i) => _offered(field, next[i])) &&
+              // Another value than the one picked has to be looked at.
+              (!_picks.containsKey(field) ||
+                  says(field, newPicks[field] ?? newStart, _picks[field]!)))
+            field,
       },
       usesAllTexts: usesAllTexts,
       // What the user wrote is nowhere else.

@@ -502,9 +502,9 @@ shown can be taken over, and the guard leaves out exactly what the table covers.
 with it, and is no difference by itself. `entry_details_test.dart` changes every
 field of every type and fails for one that has no place in the table.
 
-A goal's definition and a day plan are one part each: a goal points to the stored
-version of its definition (`specVersionId`), which a mix of two would no longer
-match.
+A goal's title and definition are shown but cannot be picked (`isKeptByCoach`):
+the journal row is a copy that `GoalMirrorService` writes anew from the coach's
+store at every start, and that store settles concurrent versions by itself.
 
 ## Resolution
 
@@ -523,8 +523,9 @@ that `MergedEntryCard` draws and that a save writes.
   values that read alike are told apart by *Other details differ*, and pictures
   are drawn (`ConflictPicture`), with a placeholder until the file has synced.
 - **Joined lists**: `withGrownListsOf` keeps every status of a project or person,
-  every approval of a checklist item, every transcript of a recording and every
-  label taken off a task, whichever version is kept. Different members of a
+  every approval of a checklist item, every address book link and every label
+  taken off a task, whichever version is kept. Transcripts are a part to pick,
+  since a deleted one would come back. Different members of a
   checklist are said in one line, not offered as a choice.
   `specs/tla/TaskFieldWrites.tla` checks that no resolution settles a field
   whose difference the screen did not show (`NoSilentFieldLoss`).

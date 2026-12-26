@@ -4769,6 +4769,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get conflictFieldTitle => 'Titre';
 
   @override
+  String get conflictFieldTranscripts => 'Transcriptions';
+
+  @override
   String get conflictFieldValue => 'Valeur';
 
   @override
@@ -4782,6 +4785,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get conflictFormattingDiffers => 'La mise en forme diffère';
+
+  @override
+  String get conflictGoalFollowsCoach =>
+      'C’est le coach de l’objectif qui décide laquelle reste. Pour modifier l’objectif, ouvre-le.';
 
   @override
   String get conflictKeepEntry => 'Garder l’entrée';

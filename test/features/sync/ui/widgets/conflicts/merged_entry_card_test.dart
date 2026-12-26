@@ -19,6 +19,7 @@ import 'package:lotti/features/labels/state/labels_list_controller.dart';
 import 'package:lotti/features/labels/ui/widgets/label_chip.dart';
 import 'package:lotti/features/sync/state/conflict_decision.dart';
 import 'package:lotti/features/sync/state/conflict_resolution_service.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_detail_value.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_device.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_passage.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_swap.dart';
@@ -992,21 +993,29 @@ void main() {
       );
     });
 
-    testWidgets('a person’s photo is cut as its own crop says', (tester) async {
-      RelationshipEntry person(double x) => testRelationship.copyWith(
+    testWidgets('a photo framed in two ways is offered in both', (
+      tester,
+    ) async {
+      RelationshipEntry person(double y) => testRelationship.copyWith(
         data: testRelationship.data.copyWith(
           avatarImageId: 'one',
-          avatarCrop: AvatarCrop(x: x, y: 0.4, scale: 1),
+          avatarCrop: AvatarCrop(y: y),
         ),
       );
-      await pump(tester, person(0.1), person(0.9));
+      final (above, below) = (person(0.1), person(0.9));
+      await pump(tester, above, below);
 
       expect(
         tester
-            .widgetList<CoverArtThumbnail>(find.byType(CoverArtThumbnail))
-            .map((picture) => picture.cropX),
-        [0.1, 0.9],
+            .widgetList<ConflictPicture>(find.byType(ConflictPicture))
+            .map((picture) => picture.raw),
+        [
+          entryFieldValue(EntryField.avatar, above),
+          entryFieldValue(EntryField.avatar, below),
+        ],
       );
+      await tester.tap(find.byType(ConflictPicture).last);
+      expect(picks, [(EntryField.avatar, 1)]);
     });
 
     testWidgets('a long one stands under its name on lines of its own', (
@@ -1032,16 +1041,18 @@ void main() {
       expect(find.text('The ice bridge'), findsOneWidget);
     });
 
-    testWidgets('a goal says what it is, also where only its name differs', (
-      tester,
-    ) async {
-      final (goal, _) = entriesOfEveryType['Goal']!;
-      await pump(tester, goal, withTitle(goal, 'Swim'));
+    testWidgets('a goal shows both names and definitions, but its coach '
+        'decides on them', (tester) async {
+      final goal = entriesOfEveryType['Goal']!.$1 as GoalEntry;
+      final other = goal.copyWith(
+        data: goal.data.copyWith(title: 'Swim', statement: 'Swim daily'),
+      );
+      await pump(tester, goal, other);
 
       expect(find.textContaining('Five hauls a week'), findsOneWidget);
-      expect(picks, isEmpty);
       await tester.tap(find.text('Swim'));
-      expect(picks, [(EntryField.title, 1)]);
+      await tester.tap(find.textContaining('Swim daily'));
+      expect(picks, isEmpty);
     });
 
     testWidgets('two that read the same say that more differs', (tester) async {
@@ -1058,6 +1069,12 @@ void main() {
 
       expect(find.textContaining('Measurable not found: 3'), findsNWidgets(2));
       expect(find.textContaining('Other details differ'), findsOneWidget);
+      expect(
+        tester
+            .widget<ConflictSwapPill>(find.byType(ConflictSwapPill))
+            .semanticsLabel,
+        endsWith('Other details differ'),
+      );
     });
 
     testWidgets('the reason a project waits is not cut short', (tester) async {

@@ -50,6 +50,28 @@ void main() {
     );
     expect(stored.copyWith(approvalHistory: []).checkedStateApproval, isNull);
   });
+  test('the approval a value was set by counts, also beside a newer one of '
+      'another value', () {
+    // What a resolved sync conflict leaves: the approvals of both versions.
+    final kept = makeTestChecklistApproval(
+      isChecked: null,
+    ).copyWith(title: 'Walk the seals');
+    final other = kept.copyWith(
+      title: 'Skip the seals',
+      decisionId: 'other',
+      approvedAt: kept.approvedAt.add(const Duration(minutes: 5)),
+    );
+    final data = ChecklistItemData(
+      title: 'Walk the seals',
+      isChecked: false,
+      linkedChecklists: const ['checklist'],
+      titleSetAt: kept.approvedAt,
+      approvalHistory: [kept, other],
+    );
+    expect(data.titleApproval, kept);
+    expect(data.copyWith(title: 'Skip the seals').titleApproval, isNull);
+  });
+
   group('title and archival approvals', () {
     final receipt = makeTestChecklistApproval(isChecked: null);
     final data = ChecklistItemData(

@@ -488,6 +488,21 @@ void main() {
       }
     });
 
+    testWidgets('a goal is said to follow its coach', (tester) async {
+      final goal = entriesOfEveryType['Goal']!.$1 as GoalEntry;
+      GoalEntry of(String statement, Map<String, int> clock) => goal.copyWith(
+        meta: goal.meta.copyWith(id: _id, vectorClock: VectorClock(clock)),
+        data: goal.data.copyWith(statement: statement),
+      );
+      await _Bench(stored: of('Swim', {'own': 2, 'mac': 1})).show(tester, [
+        conflictOf(of('Swim daily', {'own': 1, 'mac': 2})),
+      ]);
+
+      expect(find.textContaining('coach decides'), findsOneWidget);
+      expect(find.textContaining('follow the version'), findsNothing);
+      expect(find.text('Save entry'), findsOneWidget);
+    });
+
     testWidgets('details without a part of their own follow the version '
         'started from, and are said', (tester) async {
       await _Bench(stored: _here).show(tester, [

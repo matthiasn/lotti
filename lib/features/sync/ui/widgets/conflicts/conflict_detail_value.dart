@@ -1,7 +1,10 @@
 import 'dart:convert';
 
+import 'package:lotti/classes/relationship_data.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/journal/ui/widgets/avatar_crop_picture.dart';
 import 'package:lotti/features/journal/ui/widgets/cover_art_thumbnail.dart';
+import 'package:lotti/features/journal/ui/widgets/journal_image_resolver.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,8 +53,8 @@ class ConflictPicture extends StatelessWidget {
         ),
       );
     }
-    final [id, crop, ...] = (jsonDecode(raw) as Map<String, dynamic>).entries
-        .sortedByIdFirst();
+    final value = jsonDecode(raw) as Map<String, dynamic>;
+    final size = tokens.spacing.step12;
     return ClipRRect(
       borderRadius: BorderRadius.circular(tokens.radii.s),
       child: ColoredBox(
@@ -65,28 +68,30 @@ class ConflictPicture extends StatelessWidget {
               size: IconSizes.m,
               color: tokens.colors.text.lowEmphasis,
             ),
-            CoverArtThumbnail(
-              imageId: id! as String,
-              size: tokens.spacing.step12,
-              cropX: switch (crop) {
-                final num x => x.toDouble(),
-                {'x': final num x} => x.toDouble(),
-                _ => 0.5,
-              },
-            ),
+            switch (value) {
+              {'avatarImageId': final String id} => JournalImageResolver(
+                imageId: id,
+                builder: (context, resolved) => SizedBox.square(
+                  dimension: size,
+                  child: resolved == null || resolved.hasNothingToShow
+                      ? null
+                      : AvatarCropPicture(
+                          resolved: resolved,
+                          crop:
+                              avatarCropFromJson(value['avatarCrop']) ??
+                              const AvatarCrop(),
+                          size: size,
+                        ),
+                ),
+              ),
+              {'coverArtId': final String id, 'coverArtCropX': final num x} ||
+              {'bannerImageId': final String id, 'bannerCropX': final num x} =>
+                CoverArtThumbnail(imageId: id, size: size, cropX: x.toDouble()),
+              _ => SizedBox.square(dimension: size),
+            },
           ],
         ),
       ),
     );
   }
-}
-
-extension on Iterable<MapEntry<String, dynamic>> {
-  /// The id of the image, then how it is cut.
-  List<Object?> sortedByIdFirst() => [
-    for (final entry in this)
-      if (entry.key.endsWith('Id')) entry.value,
-    for (final entry in this)
-      if (!entry.key.endsWith('Id')) entry.value,
-  ];
 }

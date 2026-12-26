@@ -598,7 +598,10 @@ class MergedEntryCard extends ConsumerWidget {
       place: [sources.namesOf(group), ?note].join('. '),
       pill: ConflictSwapPill(
         label: conflictPartValue(context, ref, field, raw),
-        semanticsLabel: _semantics(context, ref, field, raw, group),
+        semanticsLabel: [
+          _semantics(context, ref, field, raw, group),
+          ?note,
+        ].join('. '),
         onTap: _tapFor(field, group),
       ),
     );
@@ -736,7 +739,8 @@ class MergedEntryCard extends ConsumerWidget {
 
   VoidCallback? _tapFor(EntryField field, List<int> group) {
     final onPick = this.onPick;
-    // An audio's duration follows the version the page starts from.
+    // An audio's duration follows the version the page starts from, a goal its
+    // coach.
     final canPick =
         decision.picks.containsKey(field) ||
         (field == EntryField.body && decision.editedText != null);

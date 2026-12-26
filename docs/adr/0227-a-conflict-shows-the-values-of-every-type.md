@@ -20,16 +20,19 @@ The user could see that something was lost, not what.
    shown but not copied would be a silent loss.
 2. **A value is what the user sees as one.** Who set it and when comes along and
    is no difference by itself: two devices that check the same item agree.
-3. **What only makes sense together moves together.** A goal's statement, criteria,
-   dates and version are one part, since the goal points to the stored version of
-   exactly that definition. So are the blocks of a day plan, a rating's answers
-   and all data of a measurement, health sample, workout or survey.
-4. **Lists that only grow are joined**: statuses, approvals, transcripts, links to
-   an address book, labels taken off a task. Nothing is asked. One entry of such a
-   list that says two things stays a difference.
-5. **Two different values never read the same.** Where their wording is equal, the
+3. **What only makes sense together moves together**: the blocks of a day plan, a
+   rating's answers, all data of a measurement, health sample, workout or survey.
+4. **What the journal only copies is shown, not offered.** A goal's title and
+   definition belong to its coach ([ADR 0053](0053-goal-driven-agents-per-goal-producers.md)),
+   whose store settles on one version by itself. `GoalMirrorService` writes that one
+   into the journal again at every start, so a pick made here would not last.
+5. **Lists that only grow are joined**: statuses, approvals, links to an address
+   book, labels taken off a task. Nothing is asked. One entry of such a list that
+   says two things stays a difference. Transcripts are no such list: one can be
+   deleted, and a join would bring it back.
+6. **Two different values never read the same.** Where their wording is equal, the
    page adds that other details differ. A picture is drawn, with its crop.
-6. **What is left is still said.** The guard of ADR 0107 stays for what has no
+7. **What is left is still said.** The guard of ADR 0107 stays for what has no
    wording a user would know: a file's path, the entry a rating belongs to, the
    data an AI response was made with.
 
@@ -43,4 +46,7 @@ entry in its list of exceptions.
   rules, such as the calendar day of a due date.
 - Values both versions share are shown only where they say what the entry is, such
   as a status or a measured value.
+- A checklist item can hold approvals of a title it does not have. The one that
+  counts is the one its title was set by, found by its time
+  (`ChecklistItemData.titleApproval`), not the newest.
 - The resolution protocol does not change.

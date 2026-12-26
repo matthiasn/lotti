@@ -281,6 +281,22 @@ final List<(EntryField, String, Map<String, Object?>, String)> _values = [
     'Place: -77.85000, 166.67000',
   ),
   (EntryField.goal, 'Goal', {}, 'Five hauls a week'),
+  (
+    EntryField.transcripts,
+    'Audio',
+    {
+      'data.transcripts': [
+        {
+          'created': '2024-03-15T09:00:00.000',
+          'library': 'l',
+          'model': 'voxtral',
+          'detectedLanguage': 'en',
+          'transcript': ' The ice held. ',
+        },
+      ],
+    },
+    '3/15/2024 9:00 AM · voxtral: The ice held.',
+  ),
 ];
 
 void main() {

@@ -4708,6 +4708,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get conflictFieldTitle => 'Titel';
 
   @override
+  String get conflictFieldTranscripts => 'Transskriptioner';
+
+  @override
   String get conflictFieldValue => 'Værdi';
 
   @override
@@ -4721,6 +4724,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get conflictFormattingDiffers => 'Formateringen er forskellig';
+
+  @override
+  String get conflictGoalFollowsCoach =>
+      'Målets coach afgør, hvilken af dem der bliver. Åbn målet for at ændre det.';
 
   @override
   String get conflictKeepEntry => 'Behold post';

@@ -67,6 +67,7 @@ enum EntryField {
   avoid,
   goal,
   dayPlan,
+  transcripts,
   ratingAnswers,
   ratingNote,
   coverImage,

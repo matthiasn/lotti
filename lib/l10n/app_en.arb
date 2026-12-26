@@ -3336,6 +3336,7 @@
     "description": "Conflict screen: label of a task's status when the two versions differ in it."
   },
   "conflictFieldTitle": "Title",
+  "conflictFieldTranscripts": "Transcripts",
   "conflictFieldValue": "Value",
   "@conflictFieldValue": {
     "description": "Label of the recorded value of a measurement, health sample or workout."
@@ -3346,6 +3347,10 @@
   "conflictFormattingDiffers": "Formatting differs",
   "@conflictFormattingDiffers": {
     "description": "Marks a text in a sync conflict that is bold, or a list, in one version and not in the other"
+  },
+  "conflictGoalFollowsCoach": "The goal’s coach decides which of these stays. To change the goal, open it.",
+  "@conflictGoalFollowsCoach": {
+    "description": "Line below a sync conflict of a goal whose name or definition differs. Both are shown but cannot be picked, since the AI coach of the goal keeps the definition."
   },
   "conflictKeepEntry": "Keep entry",
   "@conflictKeepEntry": {

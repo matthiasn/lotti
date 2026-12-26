@@ -17,6 +17,7 @@ import 'package:lotti/features/sync/ui/pages/conflicts/conflicts_page.dart';
 import 'package:lotti/features/sync/ui/view_models/conflict_group.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_device.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_field_value.dart';
+import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_merge.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_swap.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_text_editing.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
@@ -711,6 +712,7 @@ class _Body extends ConsumerWidget {
       for (final field in _decision.differences)
         // The card shows an audio's length, though it cannot be picked.
         if (field != EntryField.audioDuration &&
+            !isKeptByCoach(field, _decision.merged) &&
             !_decision.picks.containsKey(field))
           field,
     ];
@@ -732,6 +734,7 @@ class _Body extends ConsumerWidget {
       // With nothing else to decide the first line of the page says it.
       if (_decision.joinsLists && _decision.question != ConflictQuestion.none)
         line(messages.conflictListsJoined),
+      if (_decision.leavesPartsToCoach) line(messages.conflictGoalFollowsCoach),
       if (differ != null)
         regions.region(
           fields: following.toSet(),

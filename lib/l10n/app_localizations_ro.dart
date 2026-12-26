@@ -4783,6 +4783,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get conflictFieldTitle => 'Titlu';
 
   @override
+  String get conflictFieldTranscripts => 'Transcrieri';
+
+  @override
   String get conflictFieldValue => 'Valoare';
 
   @override
@@ -4796,6 +4799,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get conflictFormattingDiffers => 'Formatarea diferă';
+
+  @override
+  String get conflictGoalFollowsCoach =>
+      'Antrenorul obiectivului decide care dintre ele rămâne. Pentru a modifica obiectivul, deschideți-l.';
 
   @override
   String get conflictKeepEntry => 'Păstrați înregistrarea';
