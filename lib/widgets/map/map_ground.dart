@@ -155,9 +155,15 @@ class MapGround {
   }
 
   /// Everywhere something was, in order: a dot on each place and a line from each to
-  /// the next. [trail] is in the pixels of the map. Returns the room it takes, for
-  /// [paintNames].
-  List<Rect> paintTrail(Canvas canvas, List<Offset> trail) {
+  /// the next. [trail] is in the pixels of the map. [shown] is how much it shows, 0 to
+  /// 1, and [dot] the size of the dots by that of others. Returns the room it takes,
+  /// for [paintNames].
+  List<Rect> paintTrail(
+    Canvas canvas,
+    List<Offset> trail, {
+    double shown = 1,
+    double dot = 1,
+  }) {
     final spacing = colors.tokens.spacing;
     final color = colors.tokens.colors.interactive.enabled;
     // As one, so that a way gone twice is no brighter.
@@ -172,7 +178,7 @@ class MapGround {
     canvas.drawPath(
       line,
       Paint()
-        ..color = color.withValues(alpha: 0.7)
+        ..color = color.withValues(alpha: 0.7 * shown)
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = spacing.step1,
@@ -182,16 +188,23 @@ class MapGround {
       canvas
         ..drawCircle(
           at,
-          _dot + spacing.step1 / 2,
-          Paint()..color = colors.land,
+          _dot * dot + spacing.step1 / 2,
+          Paint()..color = colors.land.withValues(alpha: shown),
         )
-        ..drawCircle(at, _dot, Paint()..color = color);
+        ..drawCircle(
+          at,
+          _dot * dot,
+          Paint()..color = color.withValues(alpha: shown),
+        );
     }
     return [
-      for (final at in places)
-        Rect.fromCircle(center: at, radius: spacing.step5),
+      for (final at in places) roomOf(at),
     ];
   }
+
+  /// The room of a dot, for [paintNames].
+  Rect roomOf(Offset at) =>
+      Rect.fromCircle(center: at, radius: colors.tokens.spacing.step5);
 
   double get _dot =>
       colors.tokens.spacing.step2 + colors.tokens.spacing.step1 / 2;

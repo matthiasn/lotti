@@ -834,6 +834,21 @@ void main() {
         expect(latitudes(data.places), [1, 2, 3, 4, 5, 6]);
       });
 
+      test('places come in the order they were recorded, not that of the '
+          'entries', () {
+        final entries = [
+          note(
+            DateTime(2026, 5, 12, 20),
+            latitude: 2,
+            locatedAt: DateTime(2026, 5, 12, 22),
+          ),
+          note(DateTime(2026, 5, 12, 21), latitude: 1),
+        ];
+        final data = detail(gala, entries);
+        expect(latitudes(data.placesDuringEvent), [1, 2]);
+        expect(latitudes(data.places), [1, 2]);
+      });
+
       test('a note dated back into the event keeps where it was typed out', () {
         final data = detail(gala, [
           note(

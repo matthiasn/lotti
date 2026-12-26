@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -264,79 +263,35 @@ class TunnelMapPainter extends CustomPainter {
     ground.paint(canvas, size, view);
     Offset toScreen(Offset at) => MapGround.toScreen(at, size, view);
     final isStamp = size.shortestSide <= tunnelMapStamp.shortestSide;
-    final marks = [
-      // On a stamp they would hide the way between them.
-      ..._paintTrails(canvas, toScreen, isStamp ? _dot / 2 : _dot),
-      _paintWay(canvas, toScreen),
+    // On the way the trail of the memory behind them fades as the one ahead comes up.
+    final here = route.indexAt(traveller.step);
+    final taken = [
+      for (final i in {here.floor(), here.ceil()})
+        if (route.stops[i] case final stop when stop.trail.length > 1)
+          if (TunnelRoute.lightOf(stop, traveller.step, traveller.pace)
+              case final light when light > 0)
+            ...ground.paintTrail(
+              canvas,
+              stop.trail.map(toScreen).toList(),
+              shown: light,
+              // On a stamp they would hide the way between them.
+              dot: isStamp ? 0.5 : 1,
+            ),
+      ground.roomOf(_paintWay(canvas, toScreen)),
     ];
     if (isStamp) return;
     // On the way there is no time to read them, and while the map still zooms other
     // names would come and go.
-    final long = route.wayAt(route.indexAt(traveller.step)).long;
+    final long = route.wayAt(here).long;
     ground.paintNames(
       canvas,
       size,
       view,
-      taken: [
-        for (final mark in marks)
-          Rect.fromCircle(center: mark, radius: dsTokensDark.spacing.step5),
-      ],
+      taken: taken,
       shown:
           tunnelRestShown(motion.away) *
           (1 - tunnelSmoothStep(traveller.pace * long / 0.4)),
     );
-  }
-
-  /// Everywhere the memory was that the traveller is at, with a line from each place
-  /// to the next. On the way that of the memory behind them fades as the one ahead
-  /// comes up. Returns where the places are.
-  List<Offset> _paintTrails(
-    Canvas canvas,
-    Offset Function(Offset at) toScreen,
-    double dot,
-  ) {
-    final color = dsTokensDark.colors.interactive.enabled;
-    final here = route.indexAt(traveller.step);
-    final marks = <Offset>[];
-    for (final i in {here.floor(), here.ceil()}) {
-      final stop = route.stops[i];
-      final light = TunnelRoute.lightOf(stop, traveller.step, traveller.pace);
-      if (stop.trail.length < 2 || light == 0) continue;
-      // As one, so that a way gone twice is no brighter.
-      final line = Path();
-      for (final (before, at) in stop.trail.skip(1).indexed) {
-        final from = stop.trail[before];
-        final start = toScreen(from);
-        final top = toScreen(topOfWay(from, at));
-        final end = toScreen(at);
-        line
-          ..moveTo(start.dx, start.dy)
-          ..quadraticBezierTo(top.dx, top.dy, end.dx, end.dy);
-      }
-      canvas.drawPath(
-        line,
-        Paint()
-          ..color = color.withValues(alpha: 0.7 * light)
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeWidth = _line,
-      );
-      for (final at in stop.trail.toSet().map(toScreen)) {
-        canvas
-          ..drawCircle(
-            at,
-            dot + _line / 2,
-            Paint()..color = mapDark.land.withValues(alpha: light),
-          )
-          ..drawCircle(
-            at,
-            dot,
-            Paint()..color = color.withValues(alpha: light),
-          );
-        marks.add(at);
-      }
-    }
-    return marks;
   }
 
   /// The traveller, and on the way the line they follow: bright where they have
@@ -344,7 +299,6 @@ class TunnelMapPainter extends CustomPainter {
   Offset _paintWay(Canvas canvas, Offset Function(Offset at) toScreen) {
     const tokens = dsTokensDark;
     final color = tokens.colors.interactive.enabled;
-    final light = tokens.colors.text.highEmphasis;
     final stops = route.stops;
     final here = route.indexAt(traveller.step);
     final from = traveller.from.clamp(0, stops.length - 1);
@@ -401,23 +355,7 @@ class TunnelMapPainter extends CustomPainter {
         .litAt(traveller.step, 0)
         .values
         .fold<double>(0, math.max);
-    final shown = math.max(flies, isAt);
-    final glow = _dot * 3;
-    canvas
-      ..drawCircle(
-        at,
-        glow,
-        Paint()
-          ..shader = ui.Gradient.radial(at, glow, [
-            color.withValues(alpha: 0.7 * shown),
-            color.withValues(alpha: 0),
-          ]),
-      )
-      ..drawCircle(
-        at,
-        _dot,
-        Paint()..color = light.withValues(alpha: light.a * shown),
-      );
+    ground.paintHere(canvas, at, math.max(flies, isAt));
     return at;
   }
 
