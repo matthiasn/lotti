@@ -5,7 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/daily_os_next/logic/day_log.dart';
+import 'package:lotti/features/daily_os_next/state/day_map_shown_provider.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/map/world_outline.dart';
 import 'package:lotti/widgets/map/map_ground.dart';
 import 'package:lotti/widgets/map/map_tiles.dart';
@@ -152,6 +155,23 @@ class _DayMapState extends ConsumerState<DayMap>
                   alignment: Alignment.bottomRight,
                   child: MapCredit(colors: colors),
                 ),
+                Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: Tooltip(
+                    message: context.messages.journalHideMapHint,
+                    excludeFromSemantics: true,
+                    child: DesignSystemButton(
+                      label: '',
+                      semanticsLabel: context.messages.journalHideMapHint,
+                      leadingIcon: LottiIcons.hidden,
+                      onPressed: () =>
+                          ref.read(dayMapShownProvider.notifier).toggle(),
+                      variant: DesignSystemButtonVariant.secondary,
+                      size: DesignSystemButtonSize.dense,
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                    ),
+                  ),
+                ),
               ],
             );
           },
@@ -159,6 +179,20 @@ class _DayMapState extends ConsumerState<DayMap>
       ),
     );
   }
+}
+
+/// Brings a hidden [DayMap] back.
+class ShowDayMapButton extends ConsumerWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => DesignSystemButton(
+    label: context.messages.journalShowMapHint,
+    leadingIcon: LottiIcons.map,
+    onPressed: () => ref.read(dayMapShownProvider.notifier).toggle(),
+    variant: DesignSystemButtonVariant.secondary,
+    size: DesignSystemButtonSize.dense,
+  );
 }
 
 /// An entry with a place, `at` in the units of [worldPoint].
@@ -387,6 +421,8 @@ class DayMapPainter extends CustomPainter {
     final spots = counts.keys.toList()
       ..sort((a, b) => camera.lightOf(a).compareTo(camera.lightOf(b)));
     final taken = [
+      // The button that hides the map.
+      Rect.fromLTRB(0, 0, spacing.step9, spacing.step8),
       // The way back to the whole day.
       Rect.fromLTRB(
         size.width - spacing.step12 - spacing.step5,

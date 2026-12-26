@@ -88,6 +88,10 @@ sources:
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_map.dart
     title: The day's map, its camera and its markers
     last_modified: 2026-12-26
+  - id: day-map-shown
+    resource: ../../../lib/features/daily_os_next/state/day_map_shown_provider.dart
+    title: Whether the map of a day is shown on this device
+    last_modified: 2026-12-26
   - id: overlap-layout
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_timeline_overlap.dart
     title: How blocks that share a stretch of the day divide the lane
@@ -842,6 +846,10 @@ told; this is about what the day was.
   for the view. With animations off it is there at once.
 - **On a phone** the map is a third of the height and stays pinned under the header once
   the briefing has gone up. From `kDayMapBesideMinWidth` it stands beside the list.
+- **It can be hidden** with the button in its corner, from anywhere in the list, and
+  brought back with *Show map* beside the filters. `dayMapShownProvider` keeps that on the
+  device, for this tab and the tunnel's sheet of a day alike. A hidden map is not mounted,
+  so it asks for no tiles, and until the choice has been read there is no map either.
 - **Only this tab asks OpenStreetMap** for the tiles of where the day was
   ([what the server learns](../../architecture/shared-widgets.md#the-map-the-app-draws)).
   The chosen tab is kept while the app runs, so with Map chosen every day that is opened

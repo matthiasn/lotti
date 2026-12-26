@@ -5,6 +5,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/daily_os_next/logic/day_log.dart';
 import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_map_shown_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/category_color.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
@@ -143,7 +144,10 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
       for (final entry in all)
         if (chosen.isEmpty || chosen.contains(entry.kind)) entry,
     ];
-    final hasMap = entries.any((it) => it.place != null);
+    final isShown = ref.watch(dayMapShownProvider).value;
+    final hasPlaces = entries.any((it) => it.place != null);
+    final hasMap = hasPlaces && (isShown ?? false);
+    final isHidden = hasPlaces && !(isShown ?? true);
     _lookSoon();
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -155,7 +159,7 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
                 children: [
                   DayMap(entries: entries, focus: _focus),
                   PositionedDirectional(
-                    top: tokens.spacing.step3,
+                    top: 0,
                     end: tokens.spacing.step3,
                     child: ValueListenableBuilder(
                       valueListenable: _focus,
@@ -166,6 +170,7 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
                               onPressed: _showWholeDay,
                               variant: DesignSystemButtonVariant.secondary,
                               size: DesignSystemButtonSize.dense,
+                              tapTargetSize: MaterialTapTargetSize.padded,
                             ),
                     ),
                   ),
@@ -184,7 +189,7 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
             slivers: [
               if (widget.header case final header?)
                 SliverToBoxAdapter(child: header),
-              if (kinds.length > 1)
+              if (kinds.length > 1 || isHidden)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.only(
@@ -192,7 +197,7 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
                       top: tokens.spacing.sectionGap,
                       right: tokens.spacing.step5,
                     ),
-                    child: _filters(all, chosen),
+                    child: _filters(all, chosen, isMapHidden: isHidden),
                   ),
                 ),
               if (map != null && !isBeside)
@@ -244,7 +249,11 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
     );
   }
 
-  Widget _filters(List<DayLogEntry> all, Set<DayLogKind> chosen) {
+  Widget _filters(
+    List<DayLogEntry> all,
+    Set<DayLogKind> chosen, {
+    required bool isMapHidden,
+  }) {
     final tokens = context.designTokens;
     final messages = context.messages;
     return Wrap(
@@ -269,6 +278,7 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
                 () => _kinds.remove(kind) || _kinds.add(kind),
               ),
             ),
+        if (isMapHidden) const ShowDayMapButton(),
       ],
     );
   }

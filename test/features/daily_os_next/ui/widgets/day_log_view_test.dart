@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/daily_os_next/logic/day_log.dart';
 import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_map_shown_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_log_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_map.dart';
@@ -15,13 +16,18 @@ import 'package:lotti/features/speech/state/audio_waveform_provider.dart';
 import 'package:lotti/features/speech/ui/widgets/audio_player.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart' as nav_service;
 import 'package:lotti/widgets/map/map_tiles.dart';
+import 'package:lotti/widgets/media/thumb_hash_backed_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/entity_factories.dart';
+import '../../../../helpers/journal_image_fixtures.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../categories/test_utils.dart';
 import '../../day_log_fixtures.dart';
 
 void main() {
@@ -57,19 +63,25 @@ void main() {
       ),
   ];
   late List<String> went;
+  late List<String> asked;
+  late TestGetItMocks mocks;
+  late Directory documents;
 
   setUp(() async {
     went = [];
+    asked = [];
+    documents = Directory.systemTemp.createTempSync('day_log_view_');
     nav_service.beamToNamedOverride = went.add;
-    await setUpTestGetIt(
+    mocks = await setUpTestGetIt(
       additionalSetup: () => getIt.registerSingleton<Directory>(
-        Directory.systemTemp,
+        documents,
       ),
     );
   });
   tearDown(() async {
     nav_service.beamToNamedOverride = null;
     await tearDownTestGetIt();
+    documents.deleteSync(recursive: true);
   });
 
   Future<void> pump(
@@ -91,7 +103,10 @@ void main() {
           audioWaveformProvider.overrideWith((ref, _) async => null),
           mapTilesProvider.overrideWith((ref, _) {
             final tiles = MapTiles(
-              (_) => throw const SocketException('offline'),
+              (url) {
+                asked.add(url);
+                throw const SocketException('offline');
+              },
               MockDomainLogger(),
             );
             ref.onDispose(tiles.dispose);
@@ -226,6 +241,104 @@ void main() {
       expect(find.text('Briefing').hitTestable(), findsOneWidget);
     });
   }
+
+  testWidgets(
+    'the map can be hidden from anywhere in the list and brought back, '
+    'and stays hidden for the next day',
+    (tester) async {
+      await pump(tester, () => busy);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+      await tester.pumpAndSettle();
+      final hide = find.bySemanticsLabel('Hide map');
+      final row = tester.state(rowOf('tram-2'));
+      expect(tester.getSize(hide), const Size.square(kMinInteractiveDimension));
+      await tester.tap(hide);
+      await tester.pumpAndSettle();
+      expect(find.byType(DayMap), findsNothing);
+      expect(tester.state(rowOf('tram-2')), same(row));
+      verify(
+        () =>
+            mocks.settingsDb.saveSettingsItem(dayMapShownSettingsKey, 'false'),
+      ).called(1);
+
+      await tester.pumpWidget(const SizedBox());
+      when(
+        () => mocks.settingsDb.itemByKey(dayMapShownSettingsKey),
+      ).thenAnswer((_) async => 'false');
+      asked.clear();
+      await pump(tester, () => busy);
+      expect(find.byType(DayMap), findsNothing);
+      expect(asked, isEmpty);
+      // It would speak of a map that is not there.
+      expect(find.textContaining('No position saved'), findsNothing);
+      await tester.tap(find.text('Show map'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DayMap), findsOneWidget);
+      expect(find.text('Show map'), findsNothing);
+      expect(asked, isNotEmpty);
+    },
+  );
+
+  testWidgets('a day without a place offers no map', (tester) async {
+    when(
+      () => mocks.settingsDb.itemByKey(dayMapShownSettingsKey),
+    ).thenAnswer((_) async => 'false');
+    await pump(
+      tester,
+      () => [DayLogEntry(logNote('ramp', logAt(11), 'Ask about the ramp.'))],
+    );
+    expect(find.text('Show map'), findsNothing);
+  });
+
+  testWidgets('has the photos in it, and tracked time in the colour of its '
+      'category', (tester) async {
+    final cache = MockEntitiesCacheService();
+    getIt.registerSingleton<EntitiesCacheService>(cache);
+    when(() => cache.getCategoryById('choir')).thenReturn(
+      CategoryTestUtils.createTestCategory(id: 'choir', color: '#FF8800'),
+    );
+    final there = logPhoto('there', logAt(9));
+    createImageFile(there);
+    await pump(
+      tester,
+      () => [
+        DayLogEntry(logTime('sing', logAt(8), minutes: 90, category: 'choir')),
+        DayLogEntry(there),
+        DayLogEntry(logPhoto('lost', logAt(10))),
+      ],
+      size: const Size(390, 1200),
+    );
+    expect(titles(tester), ['Time recording', 'Photo', 'Photo']);
+    expect(find.byType(ThumbHashBackedImage), findsOneWidget);
+    // Along the time and the photo taken during it, not the later one.
+    expect(
+      find.byWidgetPredicate(
+        (it) => it is ColoredBox && it.color == const Color(0xFFFF8800),
+      ),
+      findsNWidgets(2),
+    );
+  });
+
+  testWidgets('a row taller than the screen is in view once it fills half of '
+      'it', (tester) async {
+    final view = logPhoto('talk', logAt(9), place: brandenburgGate);
+    createImageFile(view);
+    await pump(
+      tester,
+      () => [
+        DayLogEntry(view),
+        DayLogEntry(logAudio('song', logAt(10), place: alexanderplatz)),
+      ],
+      size: const Size(900, 260),
+    );
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSize(rowOf('talk')).height,
+      greaterThan(260),
+    );
+    expect(focus(tester).inView, {'talk'});
+  });
 
   testWidgets('goes back to the whole day at once with animations off', (
     tester,

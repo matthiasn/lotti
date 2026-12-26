@@ -17,8 +17,10 @@ import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dar
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_day_panel.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/test_app.dart';
 import '../../../mocks/mocks.dart';
@@ -125,6 +127,11 @@ void main() {
     List<DayLogEntry> log = const [],
     double width = 358,
   }) async {
+    final settings = MockSettingsDb();
+    when(() => settings.itemByKey(any())).thenAnswer((_) async => null);
+    when(
+      () => settings.saveSettingsItem(any(), any()),
+    ).thenAnswer((_) async => 1);
     scene = TunnelScene(year ?? busy, freeMomentColor: _blue);
     motion = TunnelMotionController(vsync: tester)..setWeeks(scene.year.weeks);
     addTearDown(motion.dispose);
@@ -161,6 +168,7 @@ void main() {
           tunnelDayEntriesProvider.overrideWith(
             (ref, of) async => of == day ? entries : const [],
           ),
+          settingsDbProvider.overrideWithValue(settings),
           dayLogProvider.overrideWith((ref, of) => of == day ? log : const []),
           mapTilesProvider.overrideWith((ref, _) {
             final tiles = MapTiles(
@@ -490,6 +498,12 @@ void main() {
         // All of the day, as there is no list for it to follow.
         expect(map.focus.value, isNull);
         expect(dayMapStops(map.entries).single.id, 'song');
+        await tester.tap(find.bySemanticsLabel('Hide map'));
+        await tester.pumpAndSettle();
+        expect(find.byType(DayMap), findsNothing);
+        await tester.tap(find.text('Show map'));
+        await tester.pumpAndSettle();
+        expect(find.byType(DayMap), findsOneWidget);
       });
     }
 

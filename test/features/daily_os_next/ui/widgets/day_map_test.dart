@@ -5,6 +5,7 @@ import 'package:lotti/features/daily_os_next/logic/day_log.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_map.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/map/world_outline.dart';
+import 'package:lotti/widgets/map/map_ground.dart';
 import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -235,6 +236,46 @@ void main() {
       expect(camera.view.centre.dx, closeTo(_alex.dx, 1e-6));
       expect(asked, isNotEmpty);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('follows another list from then on', (tester) async {
+      await pump(tester);
+      final before = focus;
+      focus = ValueNotifier((inView: {'gate'}, isWhole: false));
+      await pump(tester);
+      before.dispose();
+      focus.value = (inView: {'alex'}, isWhole: false);
+      await tester.pumpAndSettle();
+      expect(painter(tester).camera.view.centre.dx, closeTo(_alex.dx, 1e-6));
+    });
+
+    testWidgets('is drawn anew for another theme or text size only', (
+      tester,
+    ) async {
+      await pump(tester);
+      final DayMapPainter(:stops, :camera, :ground) = painter(tester);
+      DayMapPainter other({
+        MapColors? colors,
+        TextScaler scaler = TextScaler.noScaling,
+      }) => DayMapPainter(
+        stops: stops,
+        camera: camera,
+        ground: MapGround(
+          tiles: ground.tiles,
+          outline: ground.outline,
+          textScaler: scaler,
+          colors: colors ?? ground.colors,
+        ),
+      );
+      expect(other().shouldRepaint(other()), isFalse);
+      expect(
+        other(colors: MapColors.of(Brightness.light)).shouldRepaint(other()),
+        isTrue,
+      );
+      expect(
+        other(scaler: const TextScaler.linear(2)).shouldRepaint(other()),
+        isTrue,
+      );
     });
 
     testWidgets('is there at once with animations off', (tester) async {

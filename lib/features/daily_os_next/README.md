@@ -80,7 +80,7 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   Activity keeps the session-by-session list.
 - **Goes through the day on a map.** The Map tab lists the recordings, tracked time,
   photos and notes of the day in order. The map goes where the ones on the screen were made
-  and lights them. An entry without a saved position says so.
+  and lights them. An entry without a saved position says so. The map can be hidden.
 - **Reads the day out.** The sentence over every tab, and the briefing the
   companion speaks, name the focus and count the due tasks done and the
   goals met, for any day.

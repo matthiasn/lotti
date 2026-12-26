@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_map_shown_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_map.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
@@ -362,7 +363,16 @@ class _DayPlaces extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final entries = ref.watch(dayLogProvider(day)).value ?? const [];
-    if (entries.every((it) => it.place == null)) return const SizedBox.shrink();
+    final isShown = ref.watch(dayMapShownProvider).value;
+    if (isShown == null || entries.every((it) => it.place == null)) {
+      return const SizedBox.shrink();
+    }
+    if (!isShown) {
+      return const Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ShowDayMapButton(),
+      );
+    }
     return SizedBox(
       height: 1.5 * context.designTokens.spacing.step13,
       child: DayMap(entries: entries),

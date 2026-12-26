@@ -1106,7 +1106,7 @@ In a flight the panel is not on the page. *All of that day* on an opened card op
 same rows as a sheet (`showTunnelDay`), of the day of that memory. Above the rows it has a
 map of where that day was, the
 [day's own map](daily_os_next/ui-surfaces.md#the-map-tab) standing still on all of it. A
-day without a saved position has none.
+day without a saved position has none, and it can be hidden there as well.
 
 # The year in space
 
