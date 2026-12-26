@@ -24,6 +24,7 @@ on:
       - "tool/lotti_gym*.py"
       - "tool/pr_screenshot_publish.py"
       - "tool/pr_screenshot_publish_test.py"
+      - "tool/demo_media/earth_tour/**"
       - "tool/play_promote.py"
       - "tool/play_promote_test.py"
       - ".github/workflows/python-tools-ci.yml"
@@ -47,6 +48,7 @@ on:
       - "tool/lotti_gym*.py"
       - "tool/pr_screenshot_publish.py"
       - "tool/pr_screenshot_publish_test.py"
+      - "tool/demo_media/earth_tour/**"
       - "tool/play_promote.py"
       - "tool/play_promote_test.py"
       - ".github/workflows/python-tools-ci.yml"
@@ -146,6 +148,11 @@ jobs:
       - name: Test
         working-directory: tool
         run: python -m unittest pr_screenshot_publish_test.py
+
+      # It publishes with the helpers of the publisher above.
+      - name: Test the photos of the demo tour
+        working-directory: tool/demo_media/earth_tour
+        run: python -m unittest images_test.py
 
   play-promote:
     name: Play Promote (test + coverage)

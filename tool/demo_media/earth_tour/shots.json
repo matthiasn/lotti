@@ -1,0 +1,172 @@
+{
+  "style": "Frame from a glossy, high-budget 3D animated family film: soft fur-like feathers, big expressive eyes, rich cinematic light, crisp detail, warm humour. Real-world places are recognisable and accurate. The characters are penguins, never humans; any bystanders are other animals. Each character appears exactly once, and there are no other penguins unless the scene asks for them. No text, letters, numbers, logos, flags, mission patches, emblems, captions or watermarks anywhere. Wide 16:9 composition.",
+  "cast": {
+    "pebble": "Admiral Pebble: a tall, stout, dignified emperor penguin with golden cheek patches, a navy captain's cap with a plain gold badge, and a sky-blue diplomatic sash across the chest.",
+    "pip": "Commander Pip: a slim, energetic king penguin pilot with vivid orange cheek patches, a brown leather flight cap with brass goggles pushed up, and a short tan bomber jacket.",
+    "flipper": "Dr. Flipper: a small rockhopper penguin scientist with wild yellow crest feathers, round black glasses, and a chunky orange knitted scarf.",
+    "olive": "Olive: a cheerful gentoo penguin photographer with a white band over the head, a bright orange beak, a red beret, and a vintage camera on a strap round the neck.",
+    "nugget": "Nugget: a tiny, round, fluffy grey emperor penguin chick with a white face, black head cap and huge eyes, wearing a tiny yellow backpack."
+  },
+  "events": {
+    "antarctica-briefing": [
+      "Admiral Pebble points at a glowing world globe on a table in a cosy wooden polar research hut while Commander Pip, Dr. Flipper and Olive lean in, snowy volcano Mount Erebus through the window.",
+      "Close-up of a paper world map on a table with toy ships and pebbles marking a route from Antarctica north to Greenland, penguin flippers pointing at it, warm lamplight.",
+      "Commander Pip and Olive outside an Antarctic research station of low colourful buildings under bright midsummer sun, loading a sledge, Mount Erebus smoking gently behind."
+    ],
+    "ice-core-handoff": [
+      "Dr. Flipper proudly holds a long clear cylinder of ancient glacier ice with visible layers and trapped bubbles, inside a cold blue ice-core laboratory cut into the snow.",
+      "Two round white towers of a remote research station on an endless flat Antarctic plateau, Dr. Flipper and a team of small penguins in parkas carrying long silver tubes to a propeller plane on skis.",
+      "Macro shot of a slice of ice core glowing in polarised light in rainbow colours, Dr. Flipper's glasses reflecting it."
+    ],
+    "supply-check": [
+      "Commander Pip with a clipboard counts tall stacks of herring tins and crates in a supply hut, a tower of tins about to topple behind.",
+      "Inside a snowed-in wooden polar supply hut full of crates, Admiral Pebble sits on an overstuffed suitcase trying to close it, a herring tail sticking out, Olive laughing and taking a photo, a frosty window behind."
+    ],
+    "royds-farewell": [
+      "Huge crowd of penguins on black volcanic beach and sea ice waving goodbye with colourful scarves, Admiral Pebble on a small ice podium, low golden midnight sun.",
+      "Admiral Pebble hugs a very old penguin wearing a knitted shawl, both teary-eyed, golden light, colony behind.",
+      "The four travellers Admiral Pebble, Commander Pip, Dr. Flipper and Olive walk up the ramp of a chunky silver propeller plane on the ice, turning to wave.",
+      "In the foreground a half-open suitcase on the ice with the big eyes of tiny chick Nugget peeking out of it, the farewell crowd blurred behind."
+    ],
+    "christchurch-luggage": [
+      "Admiral Pebble, Commander Pip and Olive in the red beret stare in dismay at an empty airport baggage carousel, bright modern hall with blank screens.",
+      "An open suitcase on the airport floor: tiny chick Nugget pops up among socks and herring tins with a joyful grin. Admiral Pebble, Commander Pip, Dr. Flipper and Olive in the red beret stand round it, gasping.",
+      "Nugget rides on Admiral Pebble's shoulders past green New Zealand hills and sheep outside a small airport, everyone smiling."
+    ],
+    "sydney-dinner": [
+      "Long improvised dinner table on the harbour quay at dusk with the Sydney Opera House and Harbour Bridge behind, Admiral Pebble toasting with a koala and a kangaroo in evening dress.",
+      "Nugget asleep with the head on a dessert plate beside a kindly wombat, fairy lights and the glowing Sydney Opera House out of focus."
+    ],
+    "tokyo-sardines": [
+      "Admiral Pebble bows politely to a dignified crane in a market apron at a bustling Tokyo fish market at dawn, trays of gleaming sardines between them.",
+      "Dr. Flipper and Olive amazed on a rainy neon-lit Tokyo street at night under a clear umbrella, coloured lights reflected in puddles, signs are abstract glowing shapes.",
+      "Nugget stares nose to nose at a single perfect sardine on a small ceramic plate at a wooden sushi counter, cherry-wood light."
+    ],
+    "boulders-cousins": [
+      "Admiral Pebble in front, with Commander Pip, Dr. Flipper and Olive behind, meets a crowd of small African penguins between huge smooth granite boulders on a white-sand beach with turquoise water, Cape Peninsula hills behind.",
+      "Nugget and three small African penguin chicks slide down a smooth granite boulder into shallow turquoise water, splashing.",
+      "Dr. Flipper shows a sunburnt African penguin a cooler box with a chunk of Antarctic ice, everyone huddles round to feel the cold, Table Mountain in the far distance."
+    ],
+    "giza-detour": [
+      "The five penguins ride in a row on one patient camel past the pyramids of Giza at golden hour, sand glittering.",
+      "Commander Pip kneels in the sand beside a silver propeller plane with an open engine cowling, holding a spanner, the pyramids of Giza behind, heat haze."
+    ],
+    "paris-press": [
+      "Olive photographs Admiral Pebble posing in front of the Eiffel Tower at blue hour, wet cobbles reflecting golden lights.",
+      "The five penguins at a small round table of a Paris street cafe, Nugget covered in croissant crumbs, a poodle waiter with a tray, Eiffel Tower in the distance."
+    ],
+    "reykjavik-fog": [
+      "The silver propeller plane stands in thick fog on a tarmac, Commander Pip holds out a flipper that nearly disappears in the fog, runway lights glowing dimly.",
+      "The penguins relax up to their necks in a steaming milky-blue geothermal pool among black lava rocks, Admiral Pebble still wearing the captain's cap, snow falling.",
+      "Colourful corrugated-iron houses of a snowy Reykjavik street in the fog with a tall concrete stepped church tower behind, Nugget and a puffin in a woolly jumper sharing an ice cream."
+    ],
+    "nuuk-welcome": [
+      "Small harbour of Nuuk, Greenland, with colourful red, yellow and blue wooden houses on rocky shore and the pointed mountain Sermitsiaq behind, a welcoming party of seals and a musk ox in knitted jumpers greets Admiral Pebble on the jetty.",
+      "Admiral Pebble and a stately grey seal in an embroidered shawl exchange gifts, a polished stone and a small carved figure, warm wooden interior with a big window over the snowy harbour.",
+      "Nugget rides on the back of a friendly shaggy musk ox through a snowy street with colourful wooden houses in Nuuk."
+    ],
+    "nuuk-data-exchange": [
+      "Dr. Flipper and a ringed seal scientist in a lab coat lay two long ice cores side by side on a lit table, comparing the layers, modern Arctic laboratory with a fjord view.",
+      "A wall of glowing abstract climate curves in blue and orange without any writing, Dr. Flipper pointing excitedly, seal and arctic fox scientists watching with coffee mugs.",
+      "Dr. Flipper and the ringed seal scientist asleep back to back on a pile of paper charts at dawn, coffee mugs around, pink light over the fjord."
+    ],
+    "nuuk-fjord": [
+      "Small red boat with the five penguins in orange life jackets cruises between blue icebergs in the Nuuk fjord, steep snowy mountains, mirror-calm water.",
+      "A humpback whale's tail rises right beside a small red motorboat in an Arctic fjord, Olive frantically takes photos, Nugget cheers. Empty icebergs, no wildlife but the whale.",
+      "The penguins share soup from a big pot on a rocky fjord shore beside a small campfire, icebergs glowing in low sun."
+    ],
+    "nuuk-aurora": [
+      "Vivid green and violet aurora borealis over the colourful wooden houses of Nuuk and snowy Sermitsiaq mountain, the five penguins small in the foreground looking up.",
+      "Close-up of Nugget wrapped in Dr. Flipper's orange scarf, the green aurora reflected in the huge eyes.",
+      "Admiral Pebble and a stately grey seal in an embroidered shawl sit side by side on an empty snowy hill above the lights of a small Arctic town, seen from behind under a sweeping green aurora."
+    ],
+    "ilulissat-ice": [
+      "Gigantic icebergs of the Ilulissat icefjord in pink evening light, the tiny figures of the penguins on a wooden boardwalk in the foreground.",
+      "Dr. Flipper kneels at a small stream of meltwater, holding a glass vial up to the sun, serious expression, glacier behind.",
+      "Admiral Pebble alone on a rock looks at a huge iceberg breaking, spray in the air, thoughtful mood, empty sea, no other animals."
+    ],
+    "new-york-arrival": [
+      "The five penguins with suitcases stand under the star-painted ceiling of Grand Central Terminal's main hall, sunbeams through high windows, animal commuters rushing by.",
+      "The penguins squeeze into the back seat of a yellow taxi, Nugget pressed to the window, Manhattan skyscrapers reflected in the glass, a bulldog driver.",
+      "Midtown Manhattan street with steam rising and tall buildings, Commander Pip buys pretzels from a raccoon street vendor, Admiral Pebble looks up in awe."
+    ],
+    "un-speech": [
+      "Admiral Pebble speaks at a green marble lectern in front of a tall golden wall in a grand domed assembly hall, seen from behind the audience of many animal delegates.",
+      "Medium close-up of Admiral Pebble at a green marble lectern, speaking with great feeling, both slim flippers resting on the lectern, golden wall out of focus behind.",
+      "Rows of animal delegates, a giraffe, an elephant, a sloth with headphones, a flamingo, rise to applaud in a grand assembly hall.",
+      "Exterior of the slab-shaped glass skyscraper of the United Nations headquarters in New York by the East River on a sunny morning, the five penguins walking towards it past a row of bare flagpoles."
+    ],
+    "un-night-talks": [
+      "Late-night negotiation round a horseshoe table with animal delegates, Admiral Pebble and a polar bear face each other over a pile of papers, desk lamps, tired faces, tall windows with the lit Manhattan skyline at night.",
+      "Commander Pip sleeps on a sofa in a dim conference corridor under a map of the world, empty coffee cups everywhere, city lights through the window.",
+      "Admiral Pebble and a big polar bear share one tin of sardines at a window at dawn over the East River, both smiling, exhausted."
+    ],
+    "harbour-ferry": [
+      "The five penguins at the rail of an orange ferry passing the Statue of Liberty, wind in feathers, gulls, bright sky.",
+      "Nugget stands on the ferry bench imitating the pose of the Statue of Liberty behind, holding up an ice-cream cone, Olive taking a photo."
+    ],
+    "un-press": [
+      "Admiral Pebble and Dr. Flipper at a table with many microphones facing a crowd of animal reporters with cameras and flashes, blue curtain background.",
+      "Nugget has climbed on the press table and speaks into a microphone much too big, reporters laughing, Dr. Flipper hides behind glasses."
+    ],
+    "central-park-skating": [
+      "The five penguins skate elegantly on an open-air ice rink in Central Park with the Manhattan skyline behind, bare trees, golden afternoon.",
+      "Admiral Pebble slides across an open-air ice rink in Central Park on the belly with the captain's cap flying off, squirrels and raccoons in scarves cheering, bare trees and the Manhattan skyline behind.",
+      "Nugget and a small squirrel share hot chocolate on a snowy bench in Central Park at dusk, warm lamps lighting up."
+    ],
+    "treaty-signing": [
+      "Admiral Pebble signs a large document with a quill feather at a long table, a polar bear, a seal and a giraffe standing behind, solemn golden light.",
+      "Close-up of a blank parchment with a red wax seal and, as a signature, one inky black bird footprint with three webbed toes, a quill beside it, golden light.",
+      "Animal delegates of every size throw confetti in a grand hall, Admiral Pebble and the polar bear hug, Olive photographs from a chair.",
+      "Night view over the East River, fireworks above the Manhattan skyline, the five penguins on a rooftop terrace seen from behind."
+    ],
+    "galapagos-cousins": [
+      "Admiral Pebble greets small Galapagos penguins on black lava rocks by clear turquoise water, marine iguanas sunbathing.",
+      "Nugget rides on the shell of a giant tortoise through lush green highland grass, Dr. Flipper walks beside with a notebook.",
+      "Underwater view of Commander Pip and small Galapagos penguins racing through a school of silver fish with sunbeams."
+    ],
+    "rio-sugarloaf": [
+      "Admiral Pebble, Nugget and a nervous Commander Pip in a glass cable car high above Rio de Janeiro at sunset, Sugarloaf Mountain and Guanabara Bay glowing.",
+      "Olive and Admiral Pebble dance samba with a toucan band on a terrace overlooking the bay of Rio at night, colourful feathers and lights."
+    ],
+    "atacama-comms": [
+      "Large white radio telescope dishes on a high red desert plateau at dusk under the first stars, the penguins in warm coats walking between them.",
+      "Commander Pip with headphones at a control desk of glowing screens showing wave patterns, a llama technician beside, thumbs-up mood, a plain room without windows.",
+      "Blazing Milky Way over radio telescope dishes in the Atacama desert, the five penguins lying on their backs on a blanket looking up."
+    ],
+    "kourou-arrival": [
+      "The penguins step off a small plane into steamy green rainforest, a toucan and a capybara in hard hats welcome them, a white rocket visible above the trees far away.",
+      "Tropical riverside town with palm trees and colourful wooden creole houses, Nugget fans the melting Admiral Pebble with a banana leaf."
+    ],
+    "suit-fitting": [
+      "Commander Pip in a plain white and orange space suit without any patches or badges looks into a tall mirror while a spider monkey tailor adjusts a sleeve, bright clean fitting room.",
+      "Nugget in a tiny plain white and orange space suit without any patches, the round helmet much too big, only two eyes visible, Olive laughing beside, bright clean fitting room.",
+      "Admiral Pebble, Commander Pip, Dr. Flipper, Olive and Nugget all wear plain white and orange space suits without any patches, helmets under their flippers, in line for a heroic group photo in front of an open hangar in the tropical rainforest, palms, sunshine."
+    ],
+    "countdown-rehearsal": [
+      "Mission control room with rows of glowing consoles, animal engineers with headsets and plain shirts, a big screen showing nothing but a white rocket with orange stripes on a pad in the rainforest, Commander Pip giving instructions.",
+      "Close-up of Commander Pip's flipper hovering above a big round red button, console lights reflecting in brass goggles.",
+      "The tall white rocket with orange stripes on its jungle launch pad at sunrise, mist over the rainforest, small penguin figures inspecting the base."
+    ],
+    "launch-scrub": [
+      "Violent tropical thunderstorm over the rainforest launch pad, a lightning bolt behind the white rocket with orange stripes, dramatic dark clouds.",
+      "Admiral Pebble, Commander Pip, Dr. Flipper, Olive and Nugget in plain white and orange space suits sit in a row on a bench under a corrugated roof at the edge of the rainforest, pouring tropical rain in front of them, chins on flippers.",
+      "Nugget and Commander Pip in rain boots jump into a huge puddle, behind them a tall white rocket with orange stripes on its launch pad in the rainforest, storm clearing, a rainbow."
+    ],
+    "farewell-dinner": [
+      "Beach dinner by lantern light on a small palm island off French Guiana, the penguins with a capybara, a toucan and a sea turtle round a long table, sea glittering.",
+      "Admiral Pebble reads from a small notebook by candlelight on a warm tropical beach with palm trees, Commander Pip, Dr. Flipper, Olive and Nugget listen, moved.",
+      "The five penguins sit in the sand looking across the dark sea at the distant floodlit white rocket, seen from behind."
+    ],
+    "liftoff": [
+      "A tall white rocket with orange stripes lifts off from a launch pad in the rainforest with enormous flames and billowing smoke, brilliant sunrise sky, toucans flying up from the trees. No characters.",
+      "Inside the rocket cabin the five penguins in space suits strapped in their seats, shaking, Nugget screaming with joy, orange light through the window.",
+      "A capybara hugs a toucan and other rainforest animals with headsets leap up cheering in mission control, papers flying, a big screen showing nothing but a plain white rocket with orange stripes rising above green rainforest.",
+      "View from the rocket window of the curved blue Earth with the coast of South America below, Nugget's flipper on the glass."
+    ],
+    "orbit-call": [
+      "A capybara and a toucan engineer seen from behind in mission control wave at a huge plain video screen. On it Admiral Pebble, Commander Pip, Dr. Flipper without a hat, Olive in the red beret and Nugget float weightless in a space capsule and wave back.",
+      "The five penguins float in a space capsule with the blue Earth filling the round window, herring drifting past, Admiral Pebble's cap hovering."
+    ]
+  }
+}

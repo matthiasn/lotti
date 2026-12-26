@@ -83,7 +83,7 @@
     "lib/features/notifications/state/notification_inbox_controller.dart": 2,
     "lib/features/notifications/ui/widgets/notification_bell.dart": 1,
     "lib/features/nudges/state/nudge_banner_providers.dart": 1,
-    "lib/features/onboarding/ui/onboarding_settings_panel.dart": 6,
+    "lib/features/onboarding/ui/onboarding_settings_panel.dart": 1,
     "lib/features/onboarding/ui/onboarding_welcome_modal.dart": 4,
     "lib/features/onboarding/ui/widgets/onboarding_api_key_panel.dart": 2,
     "lib/features/projects/ui/pages/projects_tab_page.dart": 1,

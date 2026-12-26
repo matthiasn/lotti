@@ -27,6 +27,7 @@ void main() {
     gateway = MockDemoModeGateway();
     // Nothing left to download unless a test says otherwise: no prompt.
     when(gateway.demoMediaBytesAwaitingChoice).thenAnswer((_) async => 0);
+    when(gateway.demoMediaBytesToConfirmAgain).thenAnswer((_) async => 0);
   });
 
   Widget host({
@@ -333,6 +334,65 @@ void main() {
       verify(() => gateway.resetDemo(locale: const Locale('en'))).called(1);
       reset.complete();
       await tester.pump();
+    });
+
+    group('when the photos have outgrown the earlier yes', () {
+      Future<void> tapReset(WidgetTester tester) async {
+        when(
+          gateway.demoMediaBytesToConfirmAgain,
+        ).thenAnswer((_) async => 35824802);
+        when(
+          () => gateway.resetDemo(
+            locale: any(named: 'locale'),
+            downloadMedia: any(named: 'downloadMedia'),
+          ),
+        ).thenAnswer((_) async {});
+        await tester.pumpWidget(
+          host(
+            builder: (context) => TextButton(
+              onPressed: () =>
+                  unawaited(launchDemoReset(context, gateway: gateway)),
+              child: const Text('reset'),
+            ),
+          ),
+        );
+        await tester.tap(find.text('reset'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+
+      testWidgets('asks with the new size, and a yes goes along', (
+        tester,
+      ) async {
+        await tapReset(tester);
+        await tester.tap(find.text('Download (35.9 MB)'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        verify(
+          () => gateway.resetDemo(
+            locale: const Locale('en'),
+            downloadMedia: true,
+          ),
+        ).called(1);
+      });
+
+      testWidgets('dismissing it wipes nothing', (tester) async {
+        await tapReset(tester);
+        Navigator.of(
+          tester.element(find.text('Download the demo photos?')),
+        ).pop();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        expect(find.byType(DemoEnteringProgressPage), findsNothing);
+        verifyNever(
+          () => gateway.resetDemo(
+            locale: any(named: 'locale'),
+            downloadMedia: any(named: 'downloadMedia'),
+          ),
+        );
+      });
     });
   });
 

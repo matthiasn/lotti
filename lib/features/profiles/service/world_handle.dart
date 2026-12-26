@@ -1,10 +1,12 @@
 import 'dart:io';
 
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/agents/agent_database.dart';
+import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/day_processing_db.dart';
 import 'package:lotti/database/editor_db.dart';
@@ -118,6 +120,9 @@ class WorldHandle {
       journalDb.upsertEntryLink(link);
 
   Future<void> writeAiConfig(AiConfig config) => aiConfigDb.saveConfig(config);
+
+  Future<void> writeAgentEntity(AgentDomainEntity entity) =>
+      AgentRepository(agentDb).upsertEntity(entity);
 
   Future<void> writeSetting(String key, String value) =>
       settingsDb.saveSettingsItem(key, value);

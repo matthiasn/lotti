@@ -2596,6 +2596,7 @@
   "demoSettingsDeleteToast": "Demo data smazána",
   "demoSettingsExitTitle": "Ukončit demo",
   "demoSettingsHealthImportUnavailable": "Import zdravotních dat není v demo světě dostupný",
+  "demoSettingsInsideSubtitle": "Kolonie tučňáků s úkoly, zvyky a projekty a cesta kolem Země, kterou můžeš proletět",
   "demoSettingsRealAiActiveSubtitle": "Skutečná AI je v tomto demo světě nastavená",
   "demoSettingsRealAiSubtitle": "Používej v demo světě svůj vlastní AI účet",
   "demoSettingsRealAiTitle": "Zapnout skutečnou AI v demu",

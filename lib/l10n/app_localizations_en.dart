@@ -6291,6 +6291,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Health import is not available in the demo workspace';
 
   @override
+  String get demoSettingsInsideSubtitle =>
+      'A penguin colony with tasks, habits and projects, and a trip around the Earth to fly through';
+
+  @override
   String get demoSettingsRealAiActiveSubtitle =>
       'Real AI is set up in this demo world';
 

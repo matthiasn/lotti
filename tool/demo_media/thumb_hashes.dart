@@ -18,7 +18,7 @@
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
-import 'package:lotti/features/demo/media/demo_media_asset.dart';
+import 'package:lotti/features/demo/media/demo_media_catalog.dart';
 import 'package:lotti/features/demo/media/generated/demo_media_byte_sizes.g.dart';
 import 'package:lotti/features/demo/media/generated/demo_media_thumb_hashes.g.dart';
 
@@ -36,7 +36,7 @@ Future<void> main(List<String> args) async {
   final client = http.Client();
   try {
     final report = await runThumbHashBackfill(
-      catalog: demoMediaAssets,
+      catalog: demoMediaCatalog,
       existing: demoMediaThumbHashes,
       existingSizes: demoMediaByteSizes,
       download: (uri) => downloadWithClient(client, uri),

@@ -94,6 +94,8 @@ void main() {
         'Fly through your last year in 3D',
       );
       expect(resolve('onboarding').title, 'Onboarding');
+      expect(resolve('demo').title, 'Demo world');
+      expect(resolve('demo').desc, contains('your journal stays untouched'));
     });
 
     testWidgets('sync leaves with arb keys use their canonical titles', (

@@ -107,6 +107,7 @@ void main() {
       tree.map((n) => n.id).toList(),
       [
         'onboarding',
+        'demo',
         'sections',
         'ai',
         'agents',

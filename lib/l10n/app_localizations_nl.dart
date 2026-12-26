@@ -6338,6 +6338,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Import van gezondheidsgegevens is niet beschikbaar in de demowereld';
 
   @override
+  String get demoSettingsInsideSubtitle =>
+      'Een pinguïnkolonie met taken, gewoontes en projecten, en een reis om de aarde om doorheen te vliegen';
+
+  @override
   String get demoSettingsRealAiActiveSubtitle =>
       'Echte AI is ingesteld in deze demowereld';
 

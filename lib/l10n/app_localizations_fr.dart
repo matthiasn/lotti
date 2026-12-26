@@ -6439,6 +6439,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'import des données de santé n\'est pas disponible dans le monde démo';
 
   @override
+  String get demoSettingsInsideSubtitle =>
+      'Une colonie de manchots avec des tâches, des habitudes et des projets, et un tour de la Terre à survoler';
+
+  @override
   String get demoSettingsRealAiActiveSubtitle =>
       'L\'IA réelle est configurée dans ce monde démo';
 

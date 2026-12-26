@@ -1,0 +1,436 @@
+import 'package:lotti/features/demo/seed/earth_tour/earth_tour_text.dart';
+
+const EarthTourText earthTourDa = (
+  mission: 'Jordmission',
+  science: 'Isforskning',
+  people: {
+    'pebble': (
+      'Admiral Pebble',
+      'Leder delegationen og kan ikke lukke en kuffert alene.',
+    ),
+    'pip': (
+      'Commander Pip',
+      'Flyver alt, der har vinger. Er bange for svævebaner.',
+    ),
+    'flipper': ('Dr. Flipper', 'Læser is, som andre pingviner læser avis.'),
+    'olive': (
+      'Olive',
+      'Tager billederne og mangler derfor på halvdelen af dem.',
+    ),
+    'nugget': ('Nugget', 'Stod ikke på passagerlisten.'),
+  },
+  projects: {
+    'leaving-home': (
+      'Farvel til Antarktis',
+      'Alt det, der skulle være klar, før vi kunne flyve nordpå.',
+    ),
+    'long-way-north': (
+      'Den lange vej nordpå',
+      'Fra New Zealand til Island med flere stop end planlagt.',
+    ),
+    'nuuk-exchange': (
+      'Isudveksling i Grønland',
+      'Vores is fra syd ved siden af deres is fra nord.',
+    ),
+    'ice-treaty': (
+      'Istraktaten',
+      'To uger i New York for at beskytte isen ved begge poler.',
+    ),
+    'back-to-orbit': (
+      'Tilbage i kredsløb',
+      'Sydpå igen, i dragterne og væk fra jorden.',
+    ),
+    'report-home': (
+      'Rapport til kolonien',
+      'Det, vi fortæller alle derhjemme om Jorden.',
+    ),
+  },
+  events: {
+    'antarctica-briefing': (
+      'Møde under Mount Erebus',
+      'Ruten er lagt: nordpå til Grønland, videre til New York og så sydpå til raketten. Commander Pip ville have ét stop mindre, Olive tre flere.',
+      [
+        'Alle ville pege på globussen',
+        'Ruten, lagt i småsten',
+        'Den første slæde er pakket',
+      ],
+    ),
+    'ice-core-handoff': (
+      'Is, der er ældre end os alle',
+      'Holdet på Dome C gav Dr. Flipper is, der faldt som sne for 800.000 år siden. Boblerne indeni er luft fra dengang.',
+      [
+        'Tab den nu ikke',
+        'Ni rør ind i flyet',
+        'En tynd skive i polariseret lys',
+      ],
+    ),
+    'supply-check': (
+      '400 kilo sild skal tælles',
+      'Tallet passede, indtil tårnet væltede. Admiral Pebbles kuffert kan kun lukkes med admiralen ovenpå.',
+      ['Et sekund før', 'Næsten lukket'],
+    ),
+    'royds-farewell': (
+      'Afsked ved Kap Royds',
+      'Hele kolonien kom ned på stranden. Bedstemor Pebble sagde, at vi skal spise ordentligt og give isen gode nyheder.',
+      [
+        'Flere halstørklæder end pingviner',
+        'Bedstemor Pebble',
+        'Et sidste vink',
+        'Det her opdagede vi først senere',
+      ],
+    ),
+    'christchurch-luggage': (
+      'Kufferten, der fnisede',
+      'En kuffert var væk i tre timer. Da den dukkede op, kravlede en unge ved navn Nugget ud. Det næste fly hjem gik først om flere uger, så nu er vi fem.',
+      [
+        'Stadig ingenting',
+        'Stod ikke på paklisten',
+        'Den bedste plads i New Zealand',
+      ],
+    ),
+    'sydney-dinner': (
+      'En middag, ingen havde planlagt',
+      'En koala genkendte admiralen, og to timer senere sad vi tredive ved ét bord ved havnen. Nugget sov fra desserten.',
+      ['For isen', 'Nugget, besejret af kage'],
+    ),
+    'tokyo-sardines': (
+      'Sardinsnak i Tokyo',
+      'Klokken fem om morgenen lovede markedsmesteren kun at sælge det, havet kan undvære. Om aftenen regnede det neon.',
+      [
+        'To meget høflige buk',
+        'Én paraply til to',
+        'De kiggede på hinanden et stykke tid',
+      ],
+    ),
+    'boulders-cousins': (
+      'Familie på en varm strand',
+      'Her bor afrikanske pingviner i solen. Vi havde aldrig mødt hinanden. De ville vide, hvordan kulde føles, så vi åbnede køleboksen.',
+      ['Hele familien', 'Bomben', 'Sådan føles kulde'],
+    ),
+    'giza-detour': (
+      'Sand i motoren',
+      'En sandstorm tvang os ned ved Kairo. Commander Pip brugte en dag på motoren, og vi andre delte én kamel.',
+      ['Plads til fem', 'Commander Pip siger ikke mere'],
+    ),
+    'paris-press': (
+      'Pressedag i Paris',
+      'Olive tog to hundrede billeder og beholdt to. Nugget opdagede croissanter.',
+      ['Hagen op, admiral', 'Mest krummer'],
+    ),
+    'reykjavik-fog': (
+      'Strandet i tåge',
+      'Ingen fly forlod Island i dag. Vi tilbragte dagen i varmt vand, og ingen var kede af det.',
+      [
+        'Commander Pip kan ikke se sin luffe',
+        'Kasketten bliver på',
+        'Et nyt venskab, én is',
+      ],
+    ),
+    'nuuk-welcome': (
+      'Velkommen til Nuuk',
+      'Sæler og en moskusokse stod på molen i deres fineste trøjer. Aana, den ældste af sælerne, gav os en udskåret hval, og vi gav hende en sten fra Kap Royds.',
+      ['De fineste trøjer i nord', 'En sten for en hval', 'Den lokale taxa'],
+    ),
+    'nuuk-data-exchange': (
+      'Nord og syd på ét bord',
+      'Dr. Flipper og Dr. Ivalu lagde vores is ved siden af deres. Begge viser de samme varme år, syd er bare lidt senere på den. De arbejdede til om morgenen.',
+      ['To poler, ét bord', 'Det passer', 'Klokken fem om morgenen'],
+    ),
+    'nuuk-fjord': (
+      'En hval ved siden af båden',
+      'Syv timer i en lille rød båd. En pukkelhval kom så tæt på, at Olive glemte at stille skarpt.',
+      ['Meget stille derude', 'Lidt uskarpt', 'Suppe til fem'],
+    ),
+    'nuuk-aurora': (
+      'Himlen over Nuuk',
+      'Det begyndte lige efter ni. Aana sagde, at lysene er venner, der spiller bold. Ingen sagde noget i en time.',
+      ['Lige efter ni', 'Første gang for Nugget', 'Aana og admiralen'],
+    ),
+    'ilulissat-ice': (
+      'Der, hvor isen brækker',
+      'Isfjorden er smuk, og den smelter alt for hurtigt. Vi tog prøver. Admiral Pebble begyndte helt forfra på talen.',
+      ['Højere end noget tårn', 'Smeltevand, prøve tolv', 'Et langt blik'],
+    ),
+    'new-york-arrival': (
+      'Fem kufferter på Manhattan',
+      'Her vender ingen sig om efter pingviner. Taxaen var til fire.',
+      ['Stjerner i loftet', 'Til fire', 'Frokost'],
+    ),
+    'un-speech': (
+      'Talen i FN',
+      'Efter et minut lagde Admiral Pebble noterne væk og fortalte om bedstemor og stranden. Salen var stille, og så rejste alle sig.',
+      [
+        'Elleve minutter',
+        'Uden noter',
+        'Så rejste de sig',
+        'Udenfor igen, meget lettere',
+      ],
+    ),
+    'un-night-talks': (
+      'Forhandlinger til solopgang',
+      'Isbjørnene ville have andre datoer end os. Klokken fem om morgenen delte vi den sidste dåse sardiner, og så var det nemt.',
+      ['Time ni', 'Commander Pip på standby', 'Den sidste dåse'],
+    ),
+    'harbour-ferry': (
+      'Med færgen forbi Frihedsgudinden',
+      'En fri eftermiddag. Blæst, måger og en meget lille statue nummer to.',
+      ['Endelig lidt vind', 'Statue af Nugget'],
+    ),
+    'un-press': (
+      'Nugget møder pressen',
+      'Dr. Flipper havde forberedt fyrre dias. Nugget sagde: »Isen er mit hjem«, og det blev overskriften.',
+      ['Så mange mikrofoner', 'Overskriften'],
+    ),
+    'central-park-skating': (
+      'På skøjter i Central Park',
+      'Det viser sig, at vi er gode til det. Admiralen foretrækker at gøre det liggende.',
+      [
+        'Vi blærer os lidt',
+        'På admiralens måde',
+        'Varm chokolade med en lokal',
+      ],
+    ),
+    'treaty-signing': (
+      'Istraktaten er underskrevet',
+      'Enoghalvfems delegationer skrev under, nogle med pen, andre med fod. Isen ved begge poler er beskyttet i hundrede år.',
+      [
+        'Det store øjeblik',
+        'Vores underskrift',
+        'Ikke flere datoer at skændes om',
+        'Fra taget',
+      ],
+    ),
+    'galapagos-cousins': (
+      'Pingviner på ækvator',
+      'Endnu mere familie, og de her bor blandt leguaner. Commander Pip tabte hvert eneste kapløb under vandet.',
+      ['Hej, familie', 'Rejsens langsomste tur', 'Commander Pip, sidst'],
+    ),
+    'rio-sugarloaf': (
+      'Samba over Rio',
+      'Commander Pip flyver gennem storme, men lukkede begge øjne i svævebanen. På toppen spillede et tukanband.',
+      ['Lad være med at kigge ned', 'Admiralen kan danse'],
+    ),
+    'atacama-comms': (
+      'Et opkald fra ørkenen',
+      'Vi testede radioforbindelsen til habitatet i kredsløb. Det svarede i fjerde forsøg. Så gik lyset ud, og stjernerne kom frem.',
+      [
+        'De største ører på Jorden',
+        'Højt og tydeligt',
+        'Alle fem, for en gangs skyld',
+      ],
+    ),
+    'kourou-arrival': (
+      'Jungle, varme og en raket',
+      '33 grader og ingen is nogen steder. Men dér står den over træerne: vores raket.',
+      ['Velkomstkomitéen', 'Admiral Pebble smelter'],
+    ),
+    'suit-fitting': (
+      'Fem rumdragter',
+      'Fire passede med det samme. Den femte måtte sys helt fra bunden, for ingen laver dragter til unger.',
+      ['Lidt mere plads her', 'Er der nogen derinde?', 'Klar'],
+    ),
+    'countdown-rehearsal': (
+      'Nedtælling, første forsøg',
+      'Vi gik hele nedtællingen igennem og stoppede ved tre. Commander Pip trykkede ikke på knappen. Commander Pip ville rigtig gerne.',
+      ['Stille, tak', 'Ikke i dag', 'Før morgenmaden'],
+    ),
+    'launch-scrub': (
+      'Ingen opsendelse i dag',
+      'Vi var spændt fast, da tordenvejret kom. Alle ud igen. Efter en times surmuleri fandt vi vandpytterne.',
+      ['Årsagen', 'En times surmuleri', 'Bedre'],
+    ),
+    'farewell-dinner': (
+      'Sidste aften på Jorden',
+      'Et bord på stranden på en lille ø. Admiral Pebble læste op af rejsedagbogen, helt tilbage til kufferten, der fnisede.',
+      ['Alle, der hjalp', 'Fra rejsedagbogen', 'Dér står den'],
+    ),
+    'liftoff': (
+      'Opsendelse',
+      'Klokken 6.42 slap jorden os. Nugget jublede hele vejen op. Så blev der stille, og Jorden var rund.',
+      ['6.42', 'Hele vejen op', 'Kontrolrummet', 'Jorden er rund'],
+    ),
+    'orbit-call': (
+      'Første opkald fra kredsløb',
+      'Alle har det godt. Sildene svæver. Nugget vinkede, til signalet var væk.',
+      ['Hej, Jorden', 'Sildene svæver'],
+    ),
+  },
+  tasks: {
+    'plan-route': (
+      'Planlæg ruten nordpå',
+      'Én streg på kortet fra Antarktis til Grønland med steder at sove.',
+      [
+        'Markér hvert stop',
+        'Søg om landingstilladelser',
+        'Tæl flyvetimerne',
+        'Giv plads til omveje',
+      ],
+    ),
+    'move-ice-cores': (
+      'Få iskernerne ud af Dome C',
+      'Ni rør, altid under minus tyve grader.',
+      ['Sæt mærkater på rørene', 'Køl flyet ned', 'Underskriv overdragelsen'],
+    ),
+    'pack-herring': (
+      'Pak 400 kilo sild',
+      'Nok til fire pingviner i ti uger. Til fem bliver det stramt.',
+      ['Tæl dåserne', 'Tæl dem igen', 'Gem nogle for admiralen'],
+    ),
+    'find-suitcase': (
+      'Find den forsvundne kuffert',
+      'Brun, tung, sidst set på isen ved Kap Royds.',
+      [
+        'Udfyld formularen',
+        'Spørg ved specialbagagen',
+        'Find ud af, hvorfor den fniser',
+      ],
+    ),
+    'sand-in-engine': (
+      'Få sandet ud af motoren',
+      'Uden et rent filter bliver vi i Egypten.',
+      ['Tag dækslet af', 'Rens filteret', 'Prøvekør'],
+    ),
+    'press-folder': (
+      'Lav pressemappen',
+      'Én side, to billeder, ingen fiskevittigheder.',
+      ['Vælg to billeder', 'Skriv én side', 'Fjern fiskevittighederne'],
+    ),
+    'gift-for-nuuk': (
+      'Vælg en gave til Nuuk',
+      'Noget hjemmefra, der overlever turen.',
+      ['Vælg en sten fra Kap Royds', 'Pak den ind i et halstørklæde'],
+    ),
+    'compare-cores': (
+      'Sammenlign is fra nord og syd',
+      'Læg de to kerner ved siden af hinanden, og par årene.',
+      ['Match vulkanlagene', 'Datér de varme år', 'Send begge datasæt hjem'],
+    ),
+    'melt-samples': (
+      'Tag prøver af smeltevand',
+      'Tolv flasker fra kanten af isfjorden.',
+      ['Fyld tolv flasker', 'Skriv sted og tid ned', 'Hold dem kolde'],
+    ),
+    'write-speech': (
+      'Skriv talen til FN',
+      'Elleve minutter, som både en søløve og en giraf forstår.',
+      [
+        'Første udkast',
+        'Skær det halve væk',
+        'Læs den højt for Nugget',
+        'Lær den udenad',
+      ],
+    ),
+    'treaty-text': (
+      'Bliv enige om traktatens tekst',
+      'Hver sætning skal virke ved begge poler.',
+      [
+        'Saml alle ønsker',
+        'Aftal datoerne',
+        'Tjek oversættelserne',
+        'Endelig version',
+      ],
+    ),
+    'sardine-clause': (
+      'Foreslå en sardinklausul',
+      'Gratis sardiner til alle, der skriver under. Afvist med 90 mod 1.',
+      ['Skriv klausulen', 'Sæt den til afstemning'],
+    ),
+    'link-to-orbit': (
+      'Test forbindelsen til kredsløbet',
+      'Hvis habitatet ikke kan høre os, flyver vi ikke.',
+      ['Ret antennen ind', 'Send testsignalet', 'Vent på svar'],
+    ),
+    'fit-suits': (
+      'Tilpas fem rumdragter',
+      'Fire færdige, én syet fra bunden.',
+      [
+        'Mål alle',
+        'Kort benene af',
+        'Find en hjelm til Nugget',
+        'Tjek for utætheder',
+      ],
+    ),
+    'countdown-checks': (
+      'Gå listen til nedtællingen igennem',
+      'Alle 214 punkter, og ingen bliver sprunget over.',
+      ['Brændstofrør', 'Radio', 'Sæder og seler', 'Stop ved tre'],
+    ),
+    'launch-window': (
+      'Find et nyt opsendelsesvindue',
+      'To timer uden tordenvejr er nok.',
+      [
+        'Læs vejrudsigten',
+        'Aftal det med kontrolcentret',
+        'Sig det til kolonien',
+      ],
+    ),
+    'trip-report': (
+      'Skriv rapporten til kolonien',
+      'Hvad vi så, lovede og spiste.',
+      ['Antarktis til Island', 'Grønland', 'New York', 'Tilbage i kredsløb'],
+    ),
+    'thank-you-letters': (
+      'Skriv takkebreve',
+      'Til alle, der gav os en seng, en båd eller en sardin.',
+      ['Aana og Dr. Ivalu', 'Familien på begge strande', 'Kamelen'],
+    ),
+    'photo-album': (
+      'Vælg billeder til albummet',
+      'Olive tog 3.000. Albummet har plads til 100.',
+      ['Første udvalg', 'Lad Nugget vælge ti', 'Skriv billedteksterne'],
+    ),
+  },
+  days: {
+    84: 'Ruten er lagt efter et langt møde. Pip tæller flyvetimer, Olive pakker den første slæde.',
+    83: 'Søgt om landingstilladelse i ni lande. To har allerede svaret.',
+    81: 'Fløj til Dome C og tilbage. Flipper slap ikke isen et minut.',
+    80: 'Isen er lagt sikkert væk. Alle tøede op over en skål fiskesuppe.',
+    78: 'Lageroptælling. Et tårn af dåser væltede, ingen kom til skade.',
+    77: 'De sidste kasser er lukket. Alle gik tidligt i seng.',
+    76: 'Farvel til kolonien. En larmende eftermiddag og en meget stille flyvetur.',
+    74: 'En forsvundet kuffert og en blind passager. Nugget bliver hos delegationen.',
+    73: 'Ringede hjem: Nuggets forældre ved besked og er lettede. Købte små sokker.',
+    72: 'Ankomst til Sydney. En kort gåtur blev til en middag for tredive.',
+    70: 'Lang flyvetur over Stillehavet. Nugget stillede 61 spørgsmål.',
+    69: 'Oppe klokken fire til fiskemarkedet. Sardinaftalen er på plads, og så en tur i regnen.',
+    66: 'En dag på stranden ved Cape Town med familie, ingen kendte. Køleboksen er tom nu.',
+    64: 'Nordpå over Afrika med vinden i ryggen. Pip var i godt humør, for sidste gang i denne uge.',
+    62: 'Sandstorm, nødlanding, pyramider. I den rækkefølge.',
+    61: 'Motoren kører igen. Pip sov i elleve timer.',
+    59: 'Interviews og billeder i Paris. Pressemappen blev godt modtaget, croissanterne endnu bedre.',
+    56: 'Tåge hele dagen, ingen fly. Varme kilder i stedet.',
+    55: 'Stadig i Island. Gaven til Nuuk er pakket ind, og tågen letter.',
+    53: 'Ankomst til Grønland og en varm velkomst i havnen.',
+    51: 'Sammenlignede is fra nord og syd. Kurverne passer. Ingen i laboratoriet gik i seng.',
+    50: 'Dataene er på vej hjem. Flipper sov til middag.',
+    49: 'Hele dagen på fjorden. Én hval, meget tæt på.',
+    48: 'En stille dag og så nordlys. Den bedste aften indtil nu.',
+    46: 'Fløj til Ilulissat. Prøverne af smeltevand er taget, stemningen var alvorlig.',
+    44: 'Første dag med talen: en ny begyndelse på grund af det, vi så ved isfjorden.',
+    42: 'New York. Larmende, høj, venlig. Hotellet har en ismaskine.',
+    41: 'Talen er færdig. Nugget forstod hvert ord, og det var prøven.',
+    40: 'Talen gik bedre, end nogen havde turdet håbe.',
+    38: 'Forhandlinger til solopgang. Datoerne er aftalt.',
+    37: 'Sov længe, og så en færgetur. Ingen talte om traktaten.',
+    35: 'Pressemøde. Nugget er i alle aviser.',
+    34: 'En eftermiddag på isen i Central Park. Mange grin, én kasket tabt og fundet igen.',
+    33: 'Sardinklausulen blev afvist. Admiralen tog det pænt.',
+    32: 'Den endelige tekst er klar på alle sprog. Der er ikke mere at skændes om.',
+    31: 'Traktaten er underskrevet. Fyrværkeri over floden.',
+    28: 'Svømmetur med familien på ækvator. Rejsens første rigtige feriedag.',
+    25: 'En aften over Rio med musik. Pip tog trappen ned.',
+    22: 'Forbindelsen til kredsløbet virker. Senere den klareste nattehimmel, vi har set.',
+    21: 'En radiotest mere, også god. Næste stop er opsendelsesstedet.',
+    19: 'Ankomst til Kourou. Meget varmt. Raketten er klar, det er vi ikke endnu.',
+    16: 'Dragterne er tilpasset, én af dem er helt ny. Gruppebilledet er taget.',
+    14: 'De sidste ændringer på dragterne. Nuggets hjelm drejer ikke længere af sig selv.',
+    12: 'Generalprøven gik godt og stoppede ved tre som planlagt.',
+    9: 'Opsendelsen blev aflyst på grund af tordenvejr. Skuffelse og så vandpytter.',
+    8: 'Kontrolcentret leder efter et nyt vindue. Vejret ser bedre ud.',
+    7: 'Det nye tidspunkt er på plads. Kolonien ved besked.',
+    5: 'Farvel til alle, der hjalp, på en ø med udsigt til raketten.',
+    3: 'Opsendelse klokken 6.42. Alle fem er sikkert i kredsløb.',
+    2: 'Første hele dag i habitatet. Rapporten til kolonien har en begyndelse.',
+    1: 'Det første opkald til Jorden lykkedes. Rapporten er halvt færdig.',
+  },
+);

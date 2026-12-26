@@ -24,6 +24,7 @@ import 'package:lotti/features/habits/ui/pages/habit_settings_page.dart';
 import 'package:lotti/features/keyboard/ui/keyboard_shortcuts_page.dart';
 import 'package:lotti/features/labels/ui/pages/labels_list_page.dart';
 import 'package:lotti/features/notifications/ui/notification_settings_page.dart';
+import 'package:lotti/features/onboarding/ui/demo_settings_panel.dart';
 import 'package:lotti/features/onboarding/ui/onboarding_metrics_page.dart';
 import 'package:lotti/features/onboarding/ui/onboarding_settings_panel.dart';
 import 'package:lotti/features/settings/domain/settings_node.dart';
@@ -180,6 +181,7 @@ void main() {
     // widget, or a panel that silently went missing, fails here by name.
     const expected = <String, (Type?, Type?)>{
       'onboarding': (OnboardingSettingsPage, OnboardingSettingsBody),
+      'demo': (DemoSettingsPage, DemoSettingsBody),
       'sections': (SectionsPage, SectionsBody),
       'ai': (AiSettingsPage, AiSettingsBody),
       'ai/providers': (null, AiSettingsBody),

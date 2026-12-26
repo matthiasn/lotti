@@ -4535,6 +4535,7 @@
   "demoSettingsDeleteToast": "Demo data deleted",
   "demoSettingsExitTitle": "Exit demo",
   "demoSettingsHealthImportUnavailable": "Health import is not available in the demo workspace",
+  "demoSettingsInsideSubtitle": "A penguin colony with tasks, habits and projects, and a trip around the Earth to fly through",
   "demoSettingsRealAiActiveSubtitle": "Real AI is set up in this demo world",
   "demoSettingsRealAiSubtitle": "Use your own AI account inside the demo world",
   "demoSettingsRealAiTitle": "Enable real AI in the demo",

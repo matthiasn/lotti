@@ -2861,6 +2861,7 @@
   "demoSettingsDeleteToast": "Demodata slettet",
   "demoSettingsExitTitle": "Afslut demo",
   "demoSettingsHealthImportUnavailable": "Import af sundhedsdata er ikke tilgængelig i demoverdenen",
+  "demoSettingsInsideSubtitle": "En pingvinkoloni med opgaver, vaner og projekter og en rejse rundt om Jorden, du kan flyve igennem",
   "demoSettingsRealAiActiveSubtitle": "Rigtig AI er sat op i denne demoverden",
   "demoSettingsRealAiSubtitle": "Brug din egen AI-konto i demoverdenen",
   "demoSettingsRealAiTitle": "Slå rigtig AI til i demoen",

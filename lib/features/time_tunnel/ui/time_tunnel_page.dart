@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/tunnel_view.dart';
+import 'package:lotti/features/demo/ui/demo_entry_launcher.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
@@ -588,18 +589,27 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
             ),
             if (scene.isEmpty)
               Positioned.fill(
-                child: IgnorePointer(
-                  child: Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(tokens.spacing.step7),
-                      child: Text(
-                        context.messages.timeTunnelEmpty,
-                        textAlign: TextAlign.center,
-                        style: tokens.typography.styles.body.bodyMedium
-                            .copyWith(
-                              color: tokens.colors.text.mediumEmphasis,
-                            ),
-                      ),
+                // In the upper half, clear of the month's name.
+                child: Align(
+                  alignment: const Alignment(0, -0.4),
+                  child: Padding(
+                    padding: EdgeInsets.all(tokens.spacing.step7),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: tokens.spacing.step5,
+                      children: [
+                        IgnorePointer(
+                          child: Text(
+                            context.messages.timeTunnelEmpty,
+                            textAlign: TextAlign.center,
+                            style: tokens.typography.styles.body.bodyMedium
+                                .copyWith(
+                                  color: tokens.colors.text.mediumEmphasis,
+                                ),
+                          ),
+                        ),
+                        const DemoTryButton(),
+                      ],
                     ),
                   ),
                 ),

@@ -4,12 +4,18 @@ import 'dart:ui' show Locale;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/features/demo/media/demo_media_asset.dart';
+import 'package:lotti/features/demo/media/demo_media_catalog.dart';
 import 'package:lotti/features/demo/seed/demo_seed_manifest.dart';
 import 'package:lotti/features/demo/seed/demo_seeder.dart';
 import 'package:lotti/features/demo/seed/demo_tutorial_content.dart';
 import 'package:lotti/features/demo/seed/demo_world.dart';
+import 'package:lotti/features/demo/seed/earth_tour/demo_earth_tour.dart';
+import 'package:lotti/features/demo/seed/earth_tour/earth_tour_plan.dart';
+import 'package:lotti/features/demo/seed/earth_tour/l10n/earth_tour_en.dart';
 import 'package:lotti/features/profiles/service/world_handle.dart';
+import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/utils/consts.dart';
@@ -100,7 +106,9 @@ void main() {
     for (final asset in demoMediaForTask(demoTutorialTaskId)) asset.id,
   };
 
-  const expectedDefinitionIds = {
+  final expectedDefinitionIds = {
+    earthTourMissionCategoryId,
+    earthTourScienceCategoryId,
     manualDemoCategoryId,
     demoHabitatCategoryId,
     demoLogisticsCategoryId,
@@ -179,13 +187,17 @@ void main() {
         expect(entity, isNotNull, reason: 'journal entity $id missing');
         entities.add(entity!);
       }
-      expect(entities.whereType<JournalImage>(), hasLength(91));
-      // 28 penguin-world tasks + the tutorial's "Your first mission".
-      expect(entities.whereType<Task>(), hasLength(29));
-      expect(entities.whereType<Checklist>(), hasLength(29));
-      expect(entities.whereType<ChecklistItem>(), hasLength(117));
-      // 11 logged-time records + 21 observations.
-      expect(entities.whereType<JournalEntry>(), hasLength(32));
+      expect(entities.whereType<JournalImage>(), hasLength(91 + 99));
+      // 28 penguin-world tasks + the tutorial's "Your first mission" + the
+      // Earth tour's.
+      expect(entities.whereType<Task>(), hasLength(29 + 19));
+      expect(entities.whereType<Checklist>(), hasLength(29 + 19));
+      expect(entities.whereType<ChecklistItem>(), hasLength(117 + 61));
+      // 11 logged-time records + 21 observations + the time of the tour.
+      expect(entities.whereType<JournalEntry>(), hasLength(32 + 39));
+      expect(entities.whereType<JournalEvent>(), hasLength(33));
+      expect(entities.whereType<ProjectEntry>(), hasLength(6));
+      expect(entities.whereType<RelationshipEntry>(), hasLength(5));
 
       // The three categories all landed, so tasks in the new areas resolve
       // a category (and a colour) rather than rendering uncategorized.
@@ -265,6 +277,11 @@ void main() {
         containsAll([
           ...fixture.links.map((link) => link.id),
           ...tutorialLinks.map((link) => link.id),
+          for (final link in DemoEarthTour.build(
+            text: earthTourEn,
+            now: seedTime,
+          ).links)
+            link.id,
         ]),
       );
 
@@ -280,6 +297,18 @@ void main() {
         await world.journalDb.getConfigFlag(enableHabitsPageFlag),
         isTrue,
       );
+      for (final flag in [
+        enableTimeTunnelFlag,
+        enableEventsFlag,
+        enableProjectsFlag,
+        enableRelationshipsFlag,
+      ]) {
+        expect(
+          await world.journalDb.getConfigFlag(flag),
+          isTrue,
+          reason: '$flag must be on: the Earth tour fills its page',
+        );
+      }
       for (final flag in [
         enableMatrixFlag,
         enableNotificationsFlag,
@@ -324,14 +353,16 @@ void main() {
           'QuantitativeEntry',
           'WorkoutEntry',
           'HabitCompletionEntry',
-          'ProjectEntry',
+          'Project',
+          'JournalEvent',
+          'Relationship',
           'RatingEntry',
         ],
         starredStatuses: const [true, false],
         privateStatuses: const [true, false],
         flaggedStatuses: [for (final flag in EntryFlag.values) flag.index],
         ids: null,
-        limit: 1000,
+        limit: 5000,
       );
       final expectedJournalIds = {
         for (final entity in stored) entity.meta.id,
@@ -365,6 +396,55 @@ void main() {
 
       // Isolation: the canary (active) world is byte-identical.
       expect(snapshotTree(canaryRealRoot), before);
+    });
+
+    test('the time tunnel flies through the seeded Earth tour, and reading it '
+        'changes nothing', () async {
+      final manifest = await seeder().seed(locale: const Locale('en'));
+      final before = [
+        for (final it in await world.journalDb.getAllCategories()) it.toJson(),
+      ];
+      final repository = TimeTunnelRepository(
+        journalDb: world.journalDb,
+        agentRepository: AgentRepository(world.agentDb),
+        persistenceLogic: MockPersistenceLogic(),
+        showPrivate: () => false,
+      );
+
+      final sources = await repository.load(seedTime);
+
+      expect(sources.events, hasLength(tourEvents.length));
+      expect(sources.projects, hasLength(tourProjects.length));
+      expect(
+        sources.projects.where((it) => it.completed),
+        hasLength(tourProjects.length - 1),
+      );
+      expect(sources.people, hasLength(tourPeople.length));
+      final planned = {
+        for (final event in tourEvents) earthTourEventId(event.key): event,
+      };
+      for (final event in sources.events) {
+        final plan = planned[event.id]!;
+        expect(event.places, hasLength(plan.photos), reason: plan.key);
+        expect(event.places.first.latitude, closeTo(plan.lat, 0.01));
+        expect(event.places.first.longitude, closeTo(plan.lon, 0.01));
+        expect(event.mediaCount, plan.photos);
+        expect(event.projectId, isNotNull);
+        expect(event.personIds, hasLength(plan.people.length));
+        expect(event.summary ?? event.oneLiner, isNotEmpty);
+      }
+      // What the planner wrote about the days are points of light in it.
+      expect(sources.checkIns, hasLength(earthTourEn.days.length));
+
+      // The tunnel gives a category without a place one, which would look
+      // like an edit and keep a stale demo world from being seeded again.
+      expect([
+        for (final it in await world.journalDb.getAllCategories()) it.toJson(),
+      ], before);
+      expect(
+        manifest.seededDefinitionIds,
+        contains(earthTourMissionCategoryId),
+      );
     });
 
     test('seeds localized content for a non-English locale', () async {
@@ -416,6 +496,7 @@ void main() {
         () => brokenWorld.writeJournalEntity(any()),
       ).thenAnswer((_) async {});
       when(() => brokenWorld.writeEntryLink(any())).thenAnswer((_) async {});
+      when(() => brokenWorld.writeAgentEntity(any())).thenAnswer((_) async {});
 
       await expectLater(
         DemoSeeder(

@@ -142,6 +142,22 @@ void main() {
     );
   });
 
+  test('the demo world has a row of its own, whatever is switched off', () {
+    // With one entry in the journal no empty state offers the demo any more:
+    // this row is then the only way in.
+    final node = _find(
+      _tree(
+        enableHabits: false,
+        enableDashboards: false,
+        enableMatrix: false,
+        enableWhatsNew: false,
+      ),
+      'demo',
+    );
+    expect(node, isNotNull);
+    expect(node!.hasChildren, isFalse);
+  });
+
   group('buildSettingsTree — onboarding', () {
     // The onboarding replay entry is unconditional: it is the only way back
     // to the welcome once the auto-show budget is spent or the rollout
@@ -171,6 +187,7 @@ void main() {
       expect(_tree().map((n) => n.id).toList(), [
         'whats-new',
         'onboarding',
+        'demo',
         'sections',
         'ai',
         'agents',
@@ -216,6 +233,7 @@ void main() {
       expect(rootIds, [
         'whats-new',
         'onboarding',
+        'demo',
         'sections',
         'ai',
         'agents',
@@ -672,6 +690,7 @@ void main() {
       expect(ids, [
         // Onboarding has no flag: it is always in the minimal tree.
         'onboarding',
+        'demo',
         // Nor does Sections: the page that turns features on cannot
         // itself be gated behind one.
         'sections',

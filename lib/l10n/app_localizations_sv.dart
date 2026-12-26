@@ -6330,6 +6330,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Import av hälsodata är inte tillgänglig i demovärlden';
 
   @override
+  String get demoSettingsInsideSubtitle =>
+      'En pingvinkoloni med uppgifter, vanor och projekt och en resa runt jorden att flyga igenom';
+
+  @override
   String get demoSettingsRealAiActiveSubtitle =>
       'Riktig AI är inställd i den här demovärlden';
 

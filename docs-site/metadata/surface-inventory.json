@@ -361,6 +361,19 @@
       "status": "verified"
     },
     {
+      "id": "settings-demo",
+      "title": "Demo world settings",
+      "kind": "settings-page",
+      "source": "lib/features/settings/domain/settings_tree_data.dart",
+      "sourcePattern": "'demo'",
+      "locator": "/settings/demo",
+      "routes": [
+        "/settings/demo"
+      ],
+      "page": "getting-started/onboarding",
+      "status": "verified"
+    },
+    {
       "id": "settings-ai-providers",
       "title": "AI providers",
       "kind": "settings-page",

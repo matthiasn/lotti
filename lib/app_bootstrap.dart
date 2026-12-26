@@ -46,7 +46,7 @@ import 'package:lotti/features/daily_os_next/state/daily_os_onboarding_trigger_s
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/daily_os_inference_setup_sheet.dart';
 import 'package:lotti/features/dashboards/state/dashboard_habit_chart_slot.dart';
-import 'package:lotti/features/demo/media/demo_media_asset.dart';
+import 'package:lotti/features/demo/media/demo_media_catalog.dart';
 import 'package:lotti/features/demo/media/demo_media_startup.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/front_agent/state/front_agent_providers.dart';
@@ -294,7 +294,7 @@ Future<ProfileContext> bootstrapProfileServices(
   await registerDemoMediaHydration(
     serviceLocator: getIt,
     profile: context,
-    catalog: demoMediaAssets,
+    catalog: demoMediaCatalog,
   );
   return context;
 }

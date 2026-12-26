@@ -19,8 +19,14 @@ copy over in the exit sheet.
 - **A world worth walking.** Tasks link to each other and to their notes,
   photos and logged sessions, so the per-task knowledge graph opens onto a
   real neighbourhood; due dates are relative to now, so today is today.
-- **Three ways in.** The onboarding welcome ("Explore with sample data"), the
-  tasks empty-state button, and Settings → Onboarding. Each one first asks
+- **A year to fly through.** A penguin delegation spends twelve weeks on
+  Earth, from Antarctica by way of Nuuk and New York to the launch pad: 33
+  events with two to four photos each, six projects, nineteen tasks and a
+  summary of most days, for the time tunnel, the events, the projects and the
+  people.
+- **Ways in.** The onboarding welcome ("Explore with sample data"), a button on
+  the empty tasks list and in the empty time tunnel, and Settings → Demo world,
+  which stays once the journal fills up. Each one first asks
   whether to download the demo's photos, showing the download's size; the
   demo works without them.
 - **Always clearly marked.** A persistent banner sits above the app while the
@@ -39,6 +45,7 @@ copy over in the exit sheet.
 lib/features/demo/
 ├── seed/    penguin-logistics fixture + locale tables, DemoSeeder,
 │            seed manifest, tutorial "first mission" content
+│            └── earth_tour/  the journey: plan, builder, text by language
 ├── media/   immutable R2 catalog + checksummed background hydration,
 │            the user's download choice, generated ThumbHash and
 │            byte-size maps (make demo_media_thumb_hashes)
@@ -54,9 +61,10 @@ The `seed/` fixture doubles as the manual's deterministic screenshot fixture,
 so it grows **additively**: never rename, remove or reorder an existing id,
 name or list position. Everything the manual quotes stays exactly where it is;
 new work is appended. Demo-only content (the guided "first mission") still
-lives in `DemoTutorialContent`, outside the shared world.
+lives in `DemoTutorialContent`, and the journey in `DemoEarthTour`, outside the
+shared world.
 
-The 91-image media catalog (about 26.6 MB) is hosted exclusively on
+The media catalog (190 images, about 36 MB) is hosted exclusively on
 Cloudflare R2. Seeding writes image metadata only and never waits for the
 network. Nothing downloads until the user chooses to: entering the demo asks
 first, with the size, and the choice is kept in the demo world. In a world

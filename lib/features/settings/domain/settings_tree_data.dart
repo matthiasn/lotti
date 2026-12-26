@@ -93,7 +93,14 @@ List<SettingsNode> buildSettingsTree({
       'onboarding',
       LottiIcons.rocket,
     ),
-    // Sections sits second, directly under the welcome flow, because it is
+    // The way into the demo world, unconditional like the welcome flow: once
+    // there is an entry in the journal, no empty state offers the demo any
+    // more.
+    leaf(
+      'demo',
+      LottiIcons.science,
+    ),
+    // Sections sits high, directly under the ways to get started, because it is
     // the page that decides what the rest of the app even contains. The
     // toggles behind it (Habits, Projects, Daily OS, …) used to be seven
     // rows among twenty-three on Advanced → Config Flags, which made the

@@ -116,6 +116,7 @@ void main() {
     );
     expect(_rowIds(tester), [
       'onboarding',
+      'demo',
       'sections',
       'ai',
       'agents',

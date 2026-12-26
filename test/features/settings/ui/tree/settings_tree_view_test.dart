@@ -182,7 +182,7 @@ void main() {
       'every root node renders through SettingsTreeNodeWidget (not raw rows)',
       (tester) async {
         // With every flag off the root list is the always-on set
-        // declared in `buildSettingsTree`: onboarding, sections, ai, agents,
+        // declared in `buildSettingsTree`: onboarding, demo, sections, ai, agents,
         // daily-os, definitions, preferences, advanced, manual. Sync is gated
         // on enableMatrix so it drops out when the flag is off; onboarding and
         // sections are unconditional (the welcome has no flag, and the page
@@ -193,8 +193,9 @@ void main() {
         final rootNodeFinder = find.byWidgetPredicate(
           (w) => w is SettingsTreeNodeWidget && w.depth == 0,
         );
-        expect(rootNodeFinder, findsNWidgets(9));
+        expect(rootNodeFinder, findsNWidgets(10));
         for (final title in const [
+          'Demo world',
           'Sections',
           'AI Settings',
           'Agents',
