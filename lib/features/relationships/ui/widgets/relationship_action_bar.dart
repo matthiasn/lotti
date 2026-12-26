@@ -100,7 +100,12 @@ class _RelationshipActionBarState extends ConsumerState<RelationshipActionBar> {
     if (audioId == null) return;
     // On screen, not merely mounted: the shell keeps other tabs' pages
     // mounted, and a take stopped from the strip there must not open a sheet
-    // over whatever the user moved on to.
+    // over whatever the user moved on to. A tab switch mutes this page only
+    // with its frame, so one that is due comes first; in the background none
+    // is, and the take must not wait for one.
+    if (WidgetsBinding.instance.hasScheduledFrame) {
+      await WidgetsBinding.instance.endOfFrame;
+    }
     if (mounted && TickerMode.getValuesNotifier(context).value.enabled) {
       await showPersonCaptureSheet(
         context: context,

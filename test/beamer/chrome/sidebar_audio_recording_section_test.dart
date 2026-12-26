@@ -118,7 +118,7 @@ void main() {
 
     await tester.tap(find.text(stripSubject.data.title));
     await tester.pump();
-    verify(() => bench.nav.beamToNamed(stripSubjectRoute)).called(1);
+    verify(() => bench.nav.openTask(stripSubjectId)).called(1);
   });
 
   testWidgets('a take with no origin has no way back: the card is not a '
@@ -162,6 +162,7 @@ void main() {
         expect(find.text('Discard recording?'), findsOneWidget);
         // The card itself was not tapped through.
         verifyNever(() => bench.nav.beamToNamed(any()));
+        verifyNever(() => bench.nav.openTask(any()));
 
         await tester.tap(find.widgetWithText(DesignSystemButton, answer));
         await tester.pump();

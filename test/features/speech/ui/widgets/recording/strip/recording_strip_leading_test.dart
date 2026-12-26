@@ -74,7 +74,7 @@ void main() {
       await tester.tap(back());
       await tester.pump();
       await tester.pump();
-      verify(() => bench.nav.beamToNamed(stripSubjectRoute)).called(1);
+      verify(() => bench.nav.openTask(stripSubjectId)).called(1);
       semantics.dispose();
     });
 

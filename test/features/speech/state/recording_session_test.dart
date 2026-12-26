@@ -378,12 +378,13 @@ void main() {
       scrollOffset: 320,
     );
 
-    test('goes to the origin route, owes its page the scroll offset, and '
+    test('opens the origin task, over any task linked from it that is in the '
+        'desktop pane, owes its page the scroll offset, and '
         'marks the arrival at the subject', () async {
       expect(await bench.session.returnToOrigin(origin), isTrue);
 
       verify(
-        () => bench.nav.beamToNamed('/tasks/${testTask.meta.id}'),
+        () => bench.nav.openTask(testTask.meta.id),
       ).called(1);
       expect(bench.scroll.takeRestore('/tasks/${testTask.meta.id}'), 320);
       expect(
@@ -410,7 +411,7 @@ void main() {
         isTrue,
       );
       verify(
-        () => bench.nav.beamToNamed('/tasks/${testTask.meta.id}'),
+        () => bench.nav.openTask(testTask.meta.id),
       ).called(1);
       expect(bench.scroll.takeRestore(goneRoute), isNull);
     });
@@ -421,6 +422,7 @@ void main() {
 
       expect(await bench.session.returnToOrigin(origin), isFalse);
       verifyNever(() => bench.nav.beamToNamed(any()));
+      verifyNever(() => bench.nav.openTask(any()));
       expect(bench.container.read(recordingArrivalProvider), isNull);
     });
 
@@ -448,6 +450,7 @@ void main() {
 
       expect(await bench.session.returnToOrigin(origin), isFalse);
       verifyNever(() => bench.nav.beamToNamed(any()));
+      verifyNever(() => bench.nav.openTask(any()));
     });
 
     test(

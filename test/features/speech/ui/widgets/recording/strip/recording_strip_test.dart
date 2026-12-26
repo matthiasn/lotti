@@ -148,6 +148,19 @@ void main() {
       expect(bars(), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('keep the row whole on the narrowest phone when a take passes '
+        'the hour', (tester) async {
+      await pump(tester, width: 300);
+      bench.recorder.tick(progress: const Duration(hours: 1), dBFS: -12);
+      await tester.pump();
+      expect(find.text('01:00:00'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(stop()).right,
+        lessThanOrEqualTo(tester.getRect(row()).right + 0.5),
+      );
+    });
   });
 
   testWidgets("no words on the row: the subject's title is what a screen "
@@ -265,7 +278,7 @@ void main() {
       // The bars take no tap of their own: the body's.
       await tester.tap(bars());
       await tester.pump();
-      verify(() => bench.nav.beamToNamed(stripSubjectRoute)).called(1);
+      verify(() => bench.nav.openTask(stripSubjectId)).called(1);
     });
 
     testWidgets('on the page where the take started, or with no way back, '
@@ -275,12 +288,14 @@ void main() {
       await tester.tap(bars());
       await tester.pump();
       verifyNever(() => bench.nav.beamToNamed(any()));
+      verifyNever(() => bench.nav.openTask(any()));
 
       await bench.recorder.record(linkedId: stripSubjectId);
       await tester.pump();
       await tester.tap(bars());
       await tester.pump();
       verifyNever(() => bench.nav.beamToNamed(any()));
+      verifyNever(() => bench.nav.openTask(any()));
       expect(strip(), findsOneWidget);
       expect(bench.recorder.stopCalls, 0);
     });
@@ -290,6 +305,7 @@ void main() {
       await tester.tap(pause());
       await tester.pump();
       verifyNever(() => bench.nav.beamToNamed(any()));
+      verifyNever(() => bench.nav.openTask(any()));
     });
   });
 

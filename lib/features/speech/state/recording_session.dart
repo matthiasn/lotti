@@ -252,7 +252,13 @@ class RecordingSession {
     } else {
       return false;
     }
-    nav.beamToNamed(target);
+    if (Uri.parse(target).pathSegments case ['tasks', final taskId]) {
+      // Not a beam alone: it would leave a task linked from this one, opened
+      // since, over it in the desktop pane.
+      nav.openTask(taskId);
+    } else {
+      nav.beamToNamed(target);
+    }
     if (subjectId != null) {
       _ref.read(recordingArrivalProvider.notifier).arrive(subjectId);
     }

@@ -294,6 +294,23 @@ void main() {
     expect(marked(), {'audio-3': 'pip'});
   });
 
+  testWidgets('a take that ends before the frame of a tab switch opens no '
+      'sheet either', (tester) async {
+    final onScreen = ValueNotifier(true);
+    addTearDown(onScreen.dispose);
+    await pumpBar(tester, onScreen: onScreen);
+    await tester.tap(find.byKey(RelationshipActionBar.micKey));
+    await tester.pump();
+    onScreen.value = false;
+    take.complete('audio-4');
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(find.byType(PersonCaptureFlowView), findsNothing);
+    expect(marked(), {'audio-4': 'pip'});
+  });
+
   testWidgets('a take that fails to start is logged, never thrown at the '
       'tap', (tester) async {
     when(

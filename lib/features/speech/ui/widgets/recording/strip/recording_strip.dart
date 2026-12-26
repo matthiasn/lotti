@@ -14,6 +14,7 @@ import 'package:lotti/features/speech/ui/widgets/recording/recording_failure.dar
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip_leading.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/utils/entry_tools.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The recording strip: one slim glass band across the bottom edge, on
@@ -128,10 +129,7 @@ class RecordingStripRow extends ConsumerWidget {
     final fixedWidth =
         tokens.spacing.step9 * 3 +
         tokens.spacing.step3 * 4 +
-        DesignSystemTimerPill.heldWidth(
-          context,
-          DesignSystemTimerPill.elapsedWidthTemplate,
-        );
+        DesignSystemTimerPill.heldWidth(context, formatElapsed(progress));
     // At most the prose measure wide, centred: on a wide window the glass
     // runs edge to edge, but the row stays one reading width, under the
     // action bar's centred buttons.

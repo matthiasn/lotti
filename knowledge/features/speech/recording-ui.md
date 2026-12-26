@@ -364,7 +364,9 @@ column.
 
 ## Back to the exact place
 
-`RecordingSession.returnToOrigin` beams to the origin route when
+`RecordingSession.returnToOrigin` goes to the origin route (a task's
+through `NavService.openTask`, so a linked task opened since does not stay over
+it in the desktop pane) when
 `NavService.canBeamTo` says an enabled tab owns it; else to the subject's
 own page by kind (`recordingSubjectRoute` — a task, project, person or
 journal entry; a goal has none by entry id); a subject deleted since leaves
