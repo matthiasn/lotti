@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -192,15 +193,20 @@ void main() {
           .styles
           .others
           .caption;
-      final words = TextPainter(
-        text: TextSpan(
-          text: '12 PM',
-          style: style.copyWith(fontFeatures: dayFigures),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final edge = words.width / 2;
-      words.dispose();
+      // Which one is the widest depends on the font, and another file of the same run may
+      // have loaded a real one.
+      var edge = 0.0;
+      for (var hour = 8; hour <= 20; hour++) {
+        final words = TextPainter(
+          text: TextSpan(
+            text: '${(hour + 11) % 12 + 1} ${hour < 12 ? 'AM' : 'PM'}',
+            style: style.copyWith(fontFeatures: dayFigures),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        edge = math.max(edge, words.width / 2);
+        words.dispose();
+      }
       return Offset(
         left + edge + (hour - 8) / 12 * (width - 2 * edge),
         top + TapTargets.minimum / 2,
