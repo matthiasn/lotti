@@ -48,3 +48,22 @@ List<Offset> dotOffsets(WidgetTester tester) {
   );
   return dots;
 }
+
+/// Remembers which maps have tiles in it.
+class RecordingMapTiles extends MapTiles {
+  new() : super((_) async => vectorTileBytes(const {}), MockDomainLogger());
+
+  final Set<Object> maps = {};
+
+  @override
+  Future<void> want(Iterable<MapTile> tiles, {required Object by}) {
+    maps.add(by);
+    return super.want(tiles, by: by);
+  }
+
+  @override
+  void leave(Object by) {
+    maps.remove(by);
+    super.leave(by);
+  }
+}

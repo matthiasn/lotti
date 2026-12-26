@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../map/vector_tile_bytes.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../../widgets/map/map_test_utils.dart';
 import '../../day_log_fixtures.dart';
 
 const _size = Size(360, 240);
@@ -276,6 +277,35 @@ void main() {
         other(scaler: const TextScaler.linear(2)).shouldRepaint(other()),
         isTrue,
       );
+    });
+
+    testWidgets('gives its tiles back with the theme and when it goes', (
+      tester,
+    ) async {
+      final light = RecordingMapTiles();
+      final dark = RecordingMapTiles();
+      Future<void> show(Widget child, ThemeData theme) async {
+        await tester.pumpWidget(
+          makeTestableWidgetNoScroll(
+            child,
+            theme: theme,
+            overrides: [
+              mapTilesProvider.overrideWith(
+                (_, it) => it == Brightness.dark ? dark : light,
+              ),
+            ],
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      final map = DayMap(entries: entries);
+      await show(map, DesignSystemTheme.light());
+      expect((light.maps.length, dark.maps.length), (1, 0));
+      await show(map, DesignSystemTheme.dark());
+      expect((light.maps.length, dark.maps.length), (0, 1));
+      await show(const SizedBox(), DesignSystemTheme.dark());
+      expect((light.maps.length, dark.maps.length), (0, 0));
     });
 
     testWidgets('is there at once with animations off', (tester) async {

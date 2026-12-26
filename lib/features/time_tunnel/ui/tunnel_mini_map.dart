@@ -85,6 +85,8 @@ class _TunnelMiniMapState extends ConsumerState<TunnelMiniMap>
   late final Ticker _ticker = createTicker(_tick);
   Duration _before = Duration.zero;
 
+  late final MapTiles _tiles = ref.read(mapTilesProvider(Brightness.dark));
+
   /// At rest nothing else asks again for a tile that failed.
   late final Timer _again;
 
@@ -115,11 +117,11 @@ class _TunnelMiniMapState extends ConsumerState<TunnelMiniMap>
 
   void _load() {
     final TunnelMiniMap(:route, :size) = widget;
-    ref.read(mapTilesProvider(Brightness.dark)).want([
+    _tiles.want([
       for (final view in route.viewsAround(_traveller.step, _traveller.pace))
         if (mapLevel(view, size) case final level?)
           for (final (:tile, turn: _) in mapTilesIn(view, size, level)) tile,
-    ]);
+    ], by: this);
   }
 
   @override
@@ -149,6 +151,7 @@ class _TunnelMiniMapState extends ConsumerState<TunnelMiniMap>
   void dispose() {
     widget.motion.removeListener(_start);
     _again.cancel();
+    _tiles.leave(this);
     _ticker.dispose();
     _traveller.dispose();
     super.dispose();

@@ -46,6 +46,9 @@ class _DayMapState extends ConsumerState<DayMap>
   Size _size = Size.zero;
   late List<DayMapStop> _stops = dayMapStops(widget.entries);
 
+  /// Those of the theme it was last shown in.
+  MapTiles? _tiles;
+
   /// At rest nothing else asks again for a tile that failed.
   late final Timer _again;
 
@@ -81,6 +84,7 @@ class _DayMapState extends ConsumerState<DayMap>
   void dispose() {
     widget.focus.removeListener(_go);
     _again.cancel();
+    _tiles?.leave(this);
     _ticker.dispose();
     _camera.dispose();
     super.dispose();
@@ -118,13 +122,16 @@ class _DayMapState extends ConsumerState<DayMap>
 
   void _load() {
     if (_size.isEmpty || _stops.isEmpty) return;
-    ref.read(mapTilesProvider(Theme.brightnessOf(context))).want({
+    final tiles = ref.read(mapTilesProvider(Theme.brightnessOf(context)));
+    if (_tiles != tiles) _tiles?.leave(this);
+    _tiles = tiles;
+    tiles.want({
       // Where it goes to first. On a long way it rushes through its scales, which
       // nobody looks at.
       for (final view in [_camera.target, if (_camera.pace < 2) _camera.view])
         if (mapLevel(view, _size) case final level?)
           for (final (:tile, turn: _) in mapTilesIn(view, _size, level)) tile,
-    });
+    }, by: this);
   }
 
   @override

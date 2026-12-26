@@ -24,6 +24,7 @@ import 'package:url_launcher_platform_interface/url_launcher_platform_interface.
 import '../../../map/vector_tile_bytes.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
+import '../../../widgets/map/map_test_utils.dart';
 import '../flight_bench.dart';
 import '../test_utils.dart';
 
@@ -299,6 +300,24 @@ void main() {
       marks(tester).traveller,
       offsetMoreOrLessEquals(const Offset(300, 200), epsilon: 0.1),
     );
+  });
+
+  testWidgets('it gives its tiles back when it goes', (tester) async {
+    final tiles = RecordingMapTiles();
+    final motion = TunnelMotionController(vsync: tester);
+    addTearDown(motion.dispose);
+    Future<void> show(Widget child) => tester.pumpWidget(
+      makeTestableWidget2(
+        Center(child: child),
+        overrides: [mapTilesProvider.overrideWith((_, _) => tiles)],
+      ),
+    );
+    await show(
+      TunnelMiniMap(route: town(), motion: motion, size: const Size(320, 272)),
+    );
+    expect(tiles.maps, hasLength(1));
+    await show(const SizedBox());
+    expect(tiles.maps, isEmpty);
   });
 
   testWidgets('at rest it asks again for what it could not get', (

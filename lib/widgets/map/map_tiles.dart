@@ -76,7 +76,7 @@ class MapTiles extends ChangeNotifier {
   final Set<MapTile> _asked = {};
 
   /// What each map shows: several can be open at once.
-  final Map<Object?, Set<MapTile>> _wanted = {};
+  final Map<Object, Set<MapTile>> _wanted = {};
   final Map<MapTile, DateTime> _failed = {};
   bool _isDisposed = false;
 
@@ -89,7 +89,7 @@ class MapTiles extends ChangeNotifier {
   /// each comes. It never fails: a tile that does is asked for again later.
   ///
   /// They stay until the same map, [by], wants others or [leave]s.
-  Future<void> want(Iterable<MapTile> tiles, {Object? by}) {
+  Future<void> want(Iterable<MapTile> tiles, {required Object by}) {
     final wanted = _wanted[by] = tiles.toSet();
     final now = clock.now();
     return Future.wait([

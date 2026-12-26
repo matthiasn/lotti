@@ -359,6 +359,39 @@ void main() {
       ]);
     });
 
+    testWidgets('gives its tiles back with the theme and when it goes', (
+      tester,
+    ) async {
+      final light = RecordingMapTiles();
+      final dark = RecordingMapTiles();
+      Future<void> pump(Widget child, {bool isDark = false}) async {
+        await tester.pumpWidget(
+          makeTestableWidget2(
+            Scaffold(body: child),
+            theme: isDark
+                ? DesignSystemTheme.dark()
+                : DesignSystemTheme.light(),
+            overrides: [
+              mapTilesProvider.overrideWith(
+                (_, it) => it == Brightness.dark ? dark : light,
+              ),
+            ],
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      final map = MapWidget(
+        locations: [_at(_brandenburgGate.$1, _brandenburgGate.$2)],
+      );
+      await pump(map);
+      expect((light.maps.length, dark.maps.length), (1, 0));
+      await pump(map, isDark: true);
+      expect((light.maps.length, dark.maps.length), (0, 1));
+      await pump(const SizedBox());
+      expect((light.maps.length, dark.maps.length), (0, 0));
+    });
+
     testWidgets('comes and goes with its places', (tester) async {
       await _pumpMap(tester, []);
       expect(find.byType(FlutterMap), findsNothing);
