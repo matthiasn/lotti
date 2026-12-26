@@ -16,7 +16,7 @@ import 'package:rxdart/rxdart.dart';
 part 'nav_service_nav_state_snapshot_part.dart';
 part 'nav_service_task_document_part.dart';
 
-class NavService with _DesktopTaskDocumentPane {
+class NavService with _DesktopTaskPane {
   new({
     required TabDelegates tabDelegates,
     JournalDb? journalDb,
@@ -136,23 +136,6 @@ class NavService with _DesktopTaskDocumentPane {
   bool _persistScheduled = false;
   final _writes = <Future<void>>{};
 
-  /// Desktop split-pane task detail stack.
-  ///
-  /// Index 0 is the task selected from the list pane (the "base"). Tapping
-  /// a linked task from within a task's details pushes onto the stack so
-  /// the detail pane shows it without covering the list pane. Popping
-  /// returns to the previous task. URL-driven changes (Beamer location)
-  /// reset the stack to a single entry.
-  final ValueNotifier<List<String>> desktopTaskDetailStack =
-      ValueNotifier<List<String>>(const <String>[]);
-
-  /// Convenience notifier mirroring `desktopTaskDetailStack.last` (or
-  /// `null` when the stack is empty). Kept as a separate notifier so
-  /// existing listeners (selected-row highlighting, etc.) keep working.
-  @override
-  final ValueNotifier<String?> desktopSelectedTaskId = ValueNotifier<String?>(
-    null,
-  );
   final ValueNotifier<String?> desktopSelectedProjectId =
       ValueNotifier<String?>(null);
 
@@ -243,9 +226,9 @@ class NavService with _DesktopTaskDocumentPane {
 
   /// Notifies whenever [activeRoute] may have changed: a tab's delegate
   /// moved, another tab became the active one, or the desktop pane shows
-  /// another task. For a surface that has to
-  /// know whether it is on a given page — the recording strip, which drops
-  /// its way back while the user stands where the take started.
+  /// another task. For a surface that has to know whether it is on a given
+  /// page — the recording strip, which drops its way back while the user
+  /// stands where the take started.
   late final Listenable activeRouteChanges = Listenable.merge([
     for (final spec in _tabSpecs) spec.delegate,
     _activeIndex,
@@ -765,42 +748,6 @@ class NavService with _DesktopTaskDocumentPane {
     return indexStreamController.stream;
   }
 
-  /// Reset the desktop task detail stack to either `[taskId]` or empty.
-  /// Called from `TasksLocation` when the URL changes so the stack stays
-  /// in sync with the route.
-  ///
-  /// Idempotent across Beamer rebuilds: if the stack is already anchored
-  /// at the given `taskId` (i.e. `stack.first == taskId`), the stack is
-  /// left untouched so a `pushDesktopTaskDetail`-built linked-task stack
-  /// is preserved when `buildPages` re-runs for the same URL (theme
-  /// changes, provider rebuilds, etc.).
-  void resetDesktopTaskDetail(String? taskId) {
-    final current = desktopTaskDetailStack.value;
-    if (taskId == null) {
-      if (current.isNotEmpty) {
-        desktopTaskDetailStack.value = const <String>[];
-      }
-      if (desktopSelectedTaskId.value != null) {
-        desktopSelectedTaskId.value = null;
-      }
-      return;
-    }
-
-    if (current.isNotEmpty && current.first == taskId) {
-      // Stack is already anchored at this base task — preserve any
-      // linked-task pushes layered on top of it.
-      if (desktopSelectedTaskId.value != current.last) {
-        desktopSelectedTaskId.value = current.last;
-      }
-      return;
-    }
-
-    desktopTaskDetailStack.value = <String>[taskId];
-    if (desktopSelectedTaskId.value != taskId) {
-      desktopSelectedTaskId.value = taskId;
-    }
-  }
-
   /// Shows task [taskId] by id, as the one task in view: on desktop the
   /// detail stack becomes `[taskId]`, so no linked task pushed above
   /// an earlier visit stays in the pane — [resetDesktopTaskDetail] keeps
@@ -817,29 +764,6 @@ class NavService with _DesktopTaskDocumentPane {
     if (!_isDesktopMode || index != tasksIndex) return;
     desktopTaskDetailStack.value = <String>[taskId];
     desktopSelectedTaskId.value = taskId;
-  }
-
-  /// Push a linked task onto the desktop detail stack so the right pane
-  /// shows it without covering the task list pane.
-  void pushDesktopTaskDetail(String taskId) {
-    final current = desktopTaskDetailStack.value;
-    if (current.isNotEmpty && current.last == taskId) return;
-    desktopTaskDetailStack.value = <String>[
-      ...current,
-      taskId,
-    ];
-    desktopSelectedTaskId.value = taskId;
-  }
-
-  /// Pop the top of the desktop detail stack. No-op when the stack has
-  /// at most one entry — the base task always stays visible because the
-  /// list pane is still on screen.
-  void popDesktopTaskDetail() {
-    final stack = desktopTaskDetailStack.value;
-    if (stack.length <= 1) return;
-    final next = stack.sublist(0, stack.length - 1);
-    desktopTaskDetailStack.value = next;
-    desktopSelectedTaskId.value = next.last;
   }
 
   /// User-initiated navigation: beams to [path] AND brings its tab to the
