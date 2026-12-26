@@ -278,6 +278,28 @@ void main() {
       expect(field.isFormattingOnly, isTrue);
     });
 
+    test('a divider is not the text that reads like one', () {
+      const divider = EntryText(
+        plainText: 'x',
+        quill: r'[{"insert":{"divider":"hr"}},{"insert":"\n"}]',
+      );
+      const typed = EntryText(
+        plainText: 'x',
+        quill: r'[{"insert":"{\"divider\":\"hr\"}\n"}]',
+      );
+      expect(sameEntryText(divider, typed), isFalse);
+      expect(
+        sameEntryText(
+          divider,
+          const EntryText(
+            plainText: 'x',
+            quill: r'[{"insert":{"divider":"hr"}},{"insert":"\n\n"}]',
+          ),
+        ),
+        isTrue,
+      );
+    });
+
     test('beside other words it is said as well', () {
       final field = diffOf(
         EntryText(plainText: 'Seal the hatch', quill: bold),

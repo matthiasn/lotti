@@ -4553,6 +4553,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Activar para reenviar automáticamente las cargas de archivos adjuntos fallidas cuando se restablezca la conexión.';
 
   @override
+  String get conflictAddToText => 'Añadir a tu texto';
+
+  @override
   String get conflictApplyFailedTitle => 'No se pudo aplicar la resolución';
 
   @override
@@ -4654,6 +4657,12 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get conflictEditedByYou => 'Editado por ti';
+
+  @override
+  String get conflictEditText => 'Editar texto';
 
   @override
   String get conflictEntryChangedTitle =>
@@ -4829,6 +4838,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get conflictPageTitle => 'Conflicto de sincronización';
 
   @override
+  String get conflictPartBothTexts => 'los dos textos';
+
+  @override
+  String get conflictPartEditedByYou => '1 editada por ti';
+
+  @override
   String conflictPartsAllFrom(int count, String device, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4913,6 +4928,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String conflictSwapSemantics(String field, String value, String device) {
     return 'Usar $field: $value, $device';
   }
+
+  @override
+  String get conflictUseBothTexts => 'Usar los dos textos';
+
+  @override
+  String get conflictUseOneText => 'Usar un solo texto';
 
   @override
   String get conflictValueAbsent => 'Sin definir';

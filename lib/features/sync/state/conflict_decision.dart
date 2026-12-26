@@ -1,3 +1,4 @@
+import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/sync/state/conflict_resolution_service.dart';
@@ -35,6 +36,8 @@ class ConflictDecision {
     required this.start,
     required this.picks,
     this.seen = const {},
+    this.usesBothTexts = false,
+    this.editedText,
     this.moved,
   });
 
@@ -63,6 +66,12 @@ class ConflictDecision {
   /// The differences that have been on screen in full.
   final Set<EntryField> seen;
 
+  /// Whether both texts are kept, the one picked first.
+  final bool usesBothTexts;
+
+  /// The text as the user wrote it; `null` while it is that of a version.
+  final EntryText? editedText;
+
   /// What moved in the stored row while the user was deciding, once a save
   /// was refused for it; `null` before.
   final List<FieldDiff>? moved;
@@ -72,7 +81,32 @@ class ConflictDecision {
     remote: pair.remote,
     baseSide: start,
     choices: picks,
+    text: ownText,
   );
+
+  /// The text of [merged] where it is that of neither version.
+  late final EntryText? ownText =
+      editedText ??
+      (usesBothTexts
+          ? joinEntryTexts(
+              _textOf(sideOf(EntryField.body)),
+              _textOf(_otherOf(sideOf(EntryField.body))),
+            )
+          : null);
+
+  /// Whether there are two texts to keep: the same words formatted
+  /// differently are one.
+  bool get canUseBothTexts =>
+      picks.containsKey(EntryField.body) &&
+      !diff.fields.any(
+        (d) => d.field == EntryField.body && d.isFormattingOnly,
+      ) &&
+      ConflictSide.values.every(
+        (side) => _textOf(side).plainText.trim().isNotEmpty,
+      );
+
+  EntryText _textOf(ConflictSide side) =>
+      pair.sideOf(side).entryText ?? const EntryText(plainText: '');
 
   late final ConflictQuestion question = _questionOf(pair, diff);
 
@@ -93,19 +127,44 @@ class ConflictDecision {
   ConflictSide sideOf(EntryField field) => picks[field] ?? start;
 
   /// How many differences [merged] takes from [side].
-  int countFrom(ConflictSide side) =>
-      differences.where((field) => sideOf(field) == side).length;
+  int countFrom(ConflictSide side) => differences
+      .where((field) => field != EntryField.body || ownText == null)
+      .where((field) => sideOf(field) == side)
+      .length;
 
   /// The live version of a [ConflictQuestion.deletion].
   ConflictSide get liveSide => _liveSideOf(pair);
 
   /// Puts every part on [side].
   ConflictDecision startFrom(ConflictSide side) =>
-      _copy(start: side, picks: _allFrom(side, diff));
+      _copy(start: side, picks: _allFrom(side, diff), text: _versionText);
 
   /// Takes [field] from [side].
-  ConflictDecision pick(EntryField field, ConflictSide side) =>
-      _copy(picks: {...picks, field: side});
+  ConflictDecision pick(EntryField field, ConflictSide side) => _copy(
+    picks: {...picks, field: side},
+    text: field == EntryField.body ? _versionText : null,
+  );
+
+  /// Keeps both texts, or only the one picked.
+  ConflictDecision useBothTexts({required bool useBoth}) =>
+      _copy(text: (both: useBoth, edited: null));
+
+  /// Takes [text] as the user wrote it. One that equals a version is that
+  /// version.
+  ConflictDecision edit(EntryText text) {
+    final from = sideOf(EntryField.body);
+    for (final side in [from, _otherOf(from)]) {
+      if (sameEntryText(text, _textOf(side))) {
+        return pick(EntryField.body, side);
+      }
+    }
+    return _copy(
+      text: (
+        both: false,
+        edited: text.copyWith(geolocation: _textOf(from).geolocation),
+      ),
+    );
+  }
 
   /// Records that [fields] have been on screen in full.
   ConflictDecision see(Iterable<EntryField> fields) =>
@@ -129,7 +188,7 @@ class ConflictDecision {
         nextQuestion == ConflictQuestion.deletion;
     final nextStart = startsOver ? _startOf(next, nextQuestion) : start;
     final all = _allFrom(nextStart, nextDiff);
-    return ConflictDecision._(
+    final rebased = ConflictDecision._(
       pair: next,
       diff: nextDiff,
       start: nextStart,
@@ -137,23 +196,40 @@ class ConflictDecision {
           ? all
           : {for (final field in all.keys) field: sideOf(field)},
       seen: nextQuestion == question ? settled : const {},
+      usesBothTexts: usesBothTexts,
+      // What the user wrote is nowhere else.
+      editedText: editedText,
       moved: moved,
     );
+    return usesBothTexts && (startsOver || !rebased.canUseBothTexts)
+        ? rebased.useBothTexts(useBoth: false)
+        : rebased;
   }
 
   ConflictDecision _copy({
     ConflictSide? start,
     Map<EntryField, ConflictSide>? picks,
     Set<EntryField>? seen,
+    ({bool both, EntryText? edited})? text,
   }) => ConflictDecision._(
     pair: pair,
     diff: diff,
     start: start ?? this.start,
     picks: picks ?? this.picks,
     seen: seen ?? this.seen,
+    usesBothTexts: text == null ? usesBothTexts : text.both,
+    editedText: text == null ? editedText : text.edited,
     moved: moved,
   );
+
+  static const ({bool both, EntryText? edited}) _versionText = (
+    both: false,
+    edited: null,
+  );
 }
+
+ConflictSide _otherOf(ConflictSide side) =>
+    side == ConflictSide.local ? ConflictSide.remote : ConflictSide.local;
 
 Map<EntryField, ConflictSide> _allFrom(ConflictSide side, EntryDiff diff) => {
   for (final field in diff.fields)

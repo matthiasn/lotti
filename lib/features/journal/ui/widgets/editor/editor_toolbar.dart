@@ -56,6 +56,56 @@ class ToolbarWidget extends ConsumerWidget {
     final notifier = ref.read(entryControllerProvider(entryId).notifier);
     const duration = Duration(milliseconds: 400);
     const curve = Curves.easeInOutQuint;
+
+    final toolbar = FormattingToolbar(
+      controller: controller,
+      focusNode: notifier.focusNode,
+      trailing: (compact) => _ToolbarActions(
+        entryId: entryId,
+        compact: compact,
+      ),
+    );
+    if (notifier.animationCompleted) {
+      return SizedBox(height: height, child: toolbar);
+    }
+    return toolbar
+        .animate(onComplete: (_) => notifier.animationCompleted = true)
+        .scaleY(
+          duration: duration,
+          curve: curve,
+          begin: 0,
+          end: 1,
+          alignment: Alignment.topCenter,
+        )
+        .custom(
+          duration: duration,
+          curve: curve,
+          builder: (context, value, child) =>
+              SizedBox(height: height * value, child: child),
+        );
+  }
+}
+
+/// The formatting controls of a rich text [controller], for any editor: which
+/// ones stand in the row follows its width, the rest are behind the "…".
+class FormattingToolbar extends StatelessWidget {
+  const new({
+    required this.controller,
+    required this.focusNode,
+    this.trailing,
+    super.key,
+  });
+
+  final QuillController controller;
+
+  /// The editor's, which a pressed control hands the focus back to.
+  final FocusNode focusNode;
+
+  /// What is pinned at the end of the row, given whether it is narrow.
+  final Widget Function(bool compact)? trailing;
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.designTokens;
 
     // The toolbar shares the editor card's surface so the strip and the text
@@ -70,16 +120,16 @@ class ToolbarWidget extends ConsumerWidget {
         // Adaptive: show every control inline when there is room; only trim to
         // essentials + a "…" overflow on narrow widths where the full row would
         // clip.
-        final showAll = constraints.maxWidth >= fullToolbarMinWidth;
-        final compactActions = constraints.maxWidth <= compactActionsMaxWidth;
+        final showAll =
+            constraints.maxWidth >= ToolbarWidget.fullToolbarMinWidth;
 
-        final toolbar = Material(
+        return Material(
           // No elevation and no divider: the toolbar shares the editor card's
           // surface so the strip and the text area read as one continuous panel.
           color: toolbarColor,
           surfaceTintColor: Colors.transparent,
           child: SizedBox(
-            height: height,
+            height: ToolbarWidget.height,
             child: Row(
               children: [
                 Expanded(
@@ -89,50 +139,37 @@ class ToolbarWidget extends ConsumerWidget {
                         ? _fullConfig(
                             context,
                             controller,
-                            notifier,
+                            focusNode.requestFocus,
                             tokens,
                             toolbarColor,
                           )
-                        : _essentialsConfig(notifier, tokens, toolbarColor),
+                        : _essentialsConfig(
+                            focusNode.requestFocus,
+                            tokens,
+                            toolbarColor,
+                          ),
                   ),
                 ),
                 if (!showAll)
                   _MoreFormattingButton(
                     controller: controller,
-                    notifier: notifier,
+                    refocus: focusNode.requestFocus,
                   ),
-                // A deterministic gap fences the discard/save pair off from the
-                // formatting controls so the pair reads as the pinned, primary
-                // cluster and an overshoot can't land on it (no orphan divider
-                // glyph).
-                SizedBox(width: tokens.spacing.step3),
-                _ToolbarActions(
-                  entryId: entryId,
-                  compact: compactActions,
-                ),
+                if (trailing case final trailing?) ...[
+                  // A deterministic gap fences the discard/save pair off from the
+                  // formatting controls so the pair reads as the pinned, primary
+                  // cluster and an overshoot can't land on it (no orphan divider
+                  // glyph).
+                  SizedBox(width: tokens.spacing.step3),
+                  trailing(
+                    constraints.maxWidth <=
+                        ToolbarWidget.compactActionsMaxWidth,
+                  ),
+                ],
               ],
             ),
           ),
         );
-
-        if (notifier.animationCompleted) {
-          return SizedBox(height: height, child: toolbar);
-        }
-        return toolbar
-            .animate(onComplete: (_) => notifier.animationCompleted = true)
-            .scaleY(
-              duration: duration,
-              curve: curve,
-              begin: 0,
-              end: 1,
-              alignment: Alignment.topCenter,
-            )
-            .custom(
-              duration: duration,
-              curve: curve,
-              builder: (context, value, child) =>
-                  SizedBox(height: height * value, child: child),
-            );
       },
     );
   }
@@ -157,7 +194,7 @@ class ToolbarWidget extends ConsumerWidget {
 /// text glyph straight from `iconButtonSelectedData.color` — setting only one
 /// of the two leaves the other family invisible when active.
 QuillSimpleToolbarButtonOptions _buttonOptions(
-  EntryController notifier,
+  VoidCallback refocus,
   DsTokens tokens,
 ) {
   final activeInk = tokens.colors.text.onInteractiveAlert;
@@ -167,7 +204,7 @@ QuillSimpleToolbarButtonOptions _buttonOptions(
           dynamic,
           QuillToolbarBaseButtonExtraOptions
         >(
-          afterButtonPressed: notifier.focusNode.requestFocus,
+          afterButtonPressed: refocus,
           iconTheme: QuillIconTheme(
             iconButtonUnselectedData: IconButtonData(
               color: tokens.colors.text.highEmphasis,
@@ -194,7 +231,7 @@ QuillSimpleToolbarButtonOptions _buttonOptions(
 QuillSimpleToolbarConfig _fullConfig(
   BuildContext context,
   QuillController controller,
-  EntryController notifier,
+  VoidCallback refocus,
   DsTokens tokens,
   Color toolbarColor,
 ) {
@@ -230,13 +267,13 @@ QuillSimpleToolbarConfig _fullConfig(
         onPressed: () => insertDividerEmbed(controller),
       ),
     ],
-    buttonOptions: _buttonOptions(notifier, tokens),
+    buttonOptions: _buttonOptions(refocus, tokens),
   );
 }
 
 /// The essential, always-visible formatting controls.
 QuillSimpleToolbarConfig _essentialsConfig(
-  EntryController notifier,
+  VoidCallback refocus,
   DsTokens tokens,
   Color toolbarColor,
 ) {
@@ -271,7 +308,7 @@ QuillSimpleToolbarConfig _essentialsConfig(
     showRightAlignment: false,
     showJustifyAlignment: false,
     showSearchButton: false,
-    buttonOptions: _buttonOptions(notifier, tokens),
+    buttonOptions: _buttonOptions(refocus, tokens),
   );
 }
 
@@ -279,7 +316,7 @@ QuillSimpleToolbarConfig _essentialsConfig(
 QuillSimpleToolbarConfig _advancedConfig(
   BuildContext context,
   QuillController controller,
-  EntryController notifier,
+  VoidCallback refocus,
   DsTokens tokens,
   Color toolbarColor,
 ) {
@@ -313,7 +350,7 @@ QuillSimpleToolbarConfig _advancedConfig(
         onPressed: () => insertDividerEmbed(controller),
       ),
     ],
-    buttonOptions: _buttonOptions(notifier, tokens),
+    buttonOptions: _buttonOptions(refocus, tokens),
   );
 }
 
@@ -321,11 +358,11 @@ QuillSimpleToolbarConfig _advancedConfig(
 class _MoreFormattingButton extends StatelessWidget {
   const new({
     required this.controller,
-    required this.notifier,
+    required this.refocus,
   });
 
   final QuillController controller;
-  final EntryController notifier;
+  final VoidCallback refocus;
 
   @override
   Widget build(BuildContext context) {
@@ -357,7 +394,7 @@ class _MoreFormattingButton extends StatelessWidget {
                 config: _advancedConfig(
                   sheetContext,
                   controller,
-                  notifier,
+                  refocus,
                   tokens,
                   toolbarColor,
                 ),

@@ -1,3 +1,4 @@
+import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
@@ -87,17 +88,20 @@ class ConflictResolutionService {
     return _checklistRepository.resolveConflict(resolved, write);
   }
 
-  /// "Combine": write the per-field merge of the two sides.
+  /// "Combine": write the per-field merge of the two sides, with [text] in
+  /// place of the body of either.
   Future<bool> combine(
     ConflictPair pair, {
     required ConflictSide baseSide,
     required Map<EntryField, ConflictSide> choices,
+    EntryText? text,
   }) {
     final merged = buildMergedEntity(
       local: pair.local,
       remote: pair.remote,
       baseSide: baseSide,
       choices: choices,
+      text: text,
     );
     return _write(merged, pair);
   }

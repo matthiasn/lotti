@@ -439,7 +439,7 @@ stateDiagram-v2
     Open --> Ready: every difference is on screen, or none is left
     Open --> KeepOrDelete: one side deleted the entry
     Unseen --> Ready: every difference has been on screen
-    Ready --> Ready: swap a part, or start from the other version
+    Ready --> Ready: swap a part, keep both texts or edit one, or start from the other version
     Ready --> Resolved: save the entry shown
     KeepOrDelete --> Resolved: keep it, or delete it everywhere
     Ready --> Reread: refused, the stored row moved on
@@ -492,6 +492,18 @@ that `MergedEntryCard` draws and that a save writes.
   audio's duration and `EntryField.other` follow the version started from.
   `specs/tla/TaskFieldWrites.tla` checks that no resolution settles a field
   whose difference the screen did not show (`NoSilentFieldLoss`).
+- **Own text**: `usesBothTexts` joins the two texts, the picked one first, with
+  an empty line between; `editedText` is what the user wrote. Either goes into
+  `buildMergedEntity(text:)` ahead of the pick for the body, and counts for no
+  device. The texts are joined as Quill documents and converted once
+  (`joinEntryTexts`), so plain text, Markdown and Quill say the same; a text
+  stored without a Quill document is read from its Markdown. The place stays
+  that of the picked version. A text edited to equal a version becomes the pick
+  of that version (`sameEntryText`).
+- **Drafts**: `conflictDraftsProvider` keeps the decision of each open conflict
+  in memory, by entry and version key, so going back to the list loses
+  nothing. A draft is rebased when the stored row moved meanwhile, and dropped
+  once the conflict is settled. Closing the app drops them all.
 - **Seen**: `SeenRegion` reports a part once its first and its last line have
   been inside the scroll view. The save button replaces *Show next difference*
   when none is left. The page waits for the device names before it draws the
@@ -521,8 +533,8 @@ deletion) is still that local side. A version this device stored while the
 user decided — the task agent setting a field — would otherwise be replaced
 by the merged clock without the page ever showing it. Refused, the service
 answers false. `ConflictDecision.rebasedOn` then takes the stored row as the
-new local side, keeps the picks that still apply, and wants every part that
-moved or is new to be seen again; a note names them
+new local side, keeps the picks that still apply and always the text the user
+wrote, and wants every part that moved or is new to be seen again; a note names them
 ([ADR 0119](../../../docs/adr/0119-every-task-write-is-a-change-of-the-stored-row.md),
 `specs/tla/TaskFieldWrites.tla`, `ResolveOnStored`).
 

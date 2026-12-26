@@ -415,21 +415,38 @@ bool _formattingDiffers(EntryText a, EntryText b) {
   return !const DeepCollectionEquality().equals(runsOf(a), runsOf(b));
 }
 
-/// What a run inserts — text, or the JSON of an embed — with the JSON of its
-/// attributes; `null` when it has none.
-typedef _FormattedRun = (String insert, String? attributes);
+/// Whether [a] and [b] read and look the same, however they are stored.
+bool sameEntryText(EntryText? a, EntryText? b) {
+  const none = EntryText(plainText: '');
+  return const DeepCollectionEquality().equals(
+    _formattedRuns(a ?? none),
+    _formattedRuns(b ?? none),
+  );
+}
+
+/// What a run inserts — text, or the JSON of an embed, which is a run of its
+/// own — with the JSON of its attributes; `null` when it has none.
+typedef _FormattedRun = (String insert, String? attributes, {bool isEmbed});
 
 /// [text] as the page draws it — its Quill document, or else its Markdown —
 /// in runs of one formatting, so that two documents which look the same are
 /// the same however their editors cut them up.
-List<_FormattedRun> _formattedRuns(EntryText text) {
+///
+/// Read once for each text: while the user writes, every key compares theirs
+/// with the versions, and a long Markdown text takes a while to read.
+List<_FormattedRun> _formattedRuns(EntryText text) =>
+    _runsOf[text] ??= _readRuns(text);
+
+final _runsOf = Expando<List<_FormattedRun>>();
+
+List<_FormattedRun> _readRuns(EntryText text) {
   final List<dynamic> ops;
   try {
     ops = jsonDecode(
       text.quill ?? markdownToDelta(text.markdown ?? text.plainText),
     ) as List<dynamic>;
   } on FormatException {
-    return [(text.plainText.trimRight(), null)];
+    return [(text.plainText.trimRight(), null, isEmbed: false)];
   }
   final runs = <_FormattedRun>[];
   for (final op in ops.cast<Map<String, dynamic>>()) {
@@ -440,17 +457,21 @@ List<_FormattedRun> _formattedRuns(EntryText text) {
       }),
       _ => null,
     };
-    final value = insert is String ? insert : jsonEncode(insert);
-    if (runs.isNotEmpty && runs.last.$2 == attributes) {
-      runs.last = (runs.last.$1 + value, attributes);
+    final isEmbed = insert is! String;
+    final value = isEmbed ? jsonEncode(insert) : insert;
+    final last = runs.lastOrNull;
+    if (!isEmbed && last != null && !last.isEmbed && last.$2 == attributes) {
+      runs.last = (last.$1 + value, attributes, isEmbed: false);
     } else {
-      runs.add((value, attributes));
+      runs.add((value, attributes, isEmbed: isEmbed));
     }
   }
   // Quill closes every document with a line break, Markdown does not.
-  if (runs.isNotEmpty && runs.last.$2 == null) {
-    final end = runs.removeLast().$1.trimRight();
-    if (end.isNotEmpty) runs.add((end, null));
+  final last = runs.lastOrNull;
+  if (last != null && !last.isEmbed && last.$2 == null) {
+    runs.removeLast();
+    final end = last.$1.trimRight();
+    if (end.isNotEmpty) runs.add((end, null, isEmbed: false));
   }
   return runs;
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -100,6 +101,7 @@ class _Bench {
     Stream<List<SyncNodeProfile>>? nodes,
     SettledConflict? settled,
     bool settles = true,
+    double keyboard = 0,
   }) async {
     when(
       () => db.journalEntityByIdIncludingDeleted(any()),
@@ -150,6 +152,7 @@ class _Bench {
         mediaQueryData: MediaQueryData(
           size: size,
           textScaler: TextScaler.linear(textScale),
+          viewInsets: EdgeInsets.only(bottom: keyboard),
         ),
         overrides: [
           journalDbProvider.overrideWithValue(db),
@@ -224,6 +227,37 @@ Finder _shown(String text) => find.descendant(
         element.findAncestorWidgetOfExactType<ConflictSwapBlock>() == null;
   }),
 );
+
+/// The editor of the text, not a text drawn for reading.
+final Finder _editor = find.byWidgetPredicate(
+  (widget) => widget is QuillEditor && !widget.controller.readOnly,
+);
+
+QuillController _written(WidgetTester tester) =>
+    tester.widget<QuillEditor>(_editor).controller;
+
+String _text(WidgetTester tester) =>
+    _written(tester).document.toPlainText().trimRight();
+
+/// Types at the caret, as the keyboard does.
+Future<void> _type(WidgetTester tester, String text) async {
+  final controller = _written(tester);
+  final at = controller.selection.extentOffset;
+  controller.replaceText(
+    at,
+    0,
+    text,
+    TextSelection.collapsed(offset: at + text.length),
+  );
+  await _settle(tester);
+}
+
+/// The caret of an open editor blinks for ever: nothing settles.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 6; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
 
 DesignSystemToast _toast(WidgetTester tester) =>
     tester.widget(find.byType(DesignSystemToast));
@@ -734,6 +768,291 @@ void main() {
       );
       expect(_swap('Seal hatch two'), findsOneWidget);
       expect(_swap('Seal hatch three'), findsNothing);
+    });
+  });
+
+  group('the text', () {
+    testWidgets('can be both, the shown one first, and one again', (
+      tester,
+    ) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [conflictOf(_there)]);
+
+      await _tap(tester, 'Use both texts');
+      expect(_shown('Seal hatch one'), findsOneWidget);
+      expect(_shown('Seal hatch two'), findsOneWidget);
+      expect(_swap('Seal hatch two'), findsNothing);
+      expect(find.textContaining('both texts'), findsOneWidget);
+
+      await _tap(tester, 'Use one text');
+      expect(_shown('Seal hatch one'), findsOneWidget);
+      expect(_swap('Seal hatch two'), findsOneWidget);
+
+      await _tap(tester, 'Use both texts');
+      await _tap(tester, 'Save entry');
+      expect(
+        bench.written.single.entryText?.plainText,
+        'Seal hatch one\n\nSeal hatch two\n',
+      );
+    });
+
+    testWidgets('can be written: typed, the other version added, and then '
+        'replaced by either', (tester) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [conflictOf(_there)]);
+      await _tap(tester, 'Edit text');
+      await _settle(tester);
+      expect(_text(tester), 'Seal hatch one');
+      expect(find.text('Use both texts'), findsNothing);
+      expect(
+        find.textContaining('Add to your text, Penguin Mac'),
+        findsOneWidget,
+      );
+
+      await _type(tester, ' today');
+      await tester.tap(_swap('Seal hatch two'));
+      await _settle(tester);
+      expect(_text(tester), 'Seal hatch one today\n\nSeal hatch two');
+      // Typing goes on where the added text ends.
+      await _type(tester, '!');
+      expect(_text(tester), endsWith('Seal hatch two!'));
+
+      await _tap(tester, 'Done');
+      await tester.pumpAndSettle();
+      expect(_editor, findsNothing);
+      expect(_shown('Seal hatch one today'), findsOneWidget);
+      expect(_shown('Seal hatch two!'), findsOneWidget);
+      expect(find.text('Edited by you'), findsOneWidget);
+      expect(find.textContaining('1 edited by you'), findsOneWidget);
+      expect(_swap('Seal hatch one'), findsOneWidget);
+      expect(_swap('Seal hatch two'), findsOneWidget);
+
+      await tester.tap(_swap('Seal hatch two'));
+      await tester.pumpAndSettle();
+      expect(_shown('Seal hatch two'), findsOneWidget);
+      expect(find.text('Edited by you'), findsNothing);
+    });
+
+    testWidgets('is saved as written, with the editor still open', (
+      tester,
+    ) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [conflictOf(_there)]);
+      await _tap(tester, 'Edit text');
+      await _settle(tester);
+      await _type(tester, ' today');
+      await _tap(tester, 'Save entry');
+
+      expect(
+        bench.written.single.entryText?.plainText,
+        'Seal hatch one today\n',
+      );
+      expect(bench.beamedTo, conflictsPath);
+    });
+
+    testWidgets('stays in the editor when a save is refused', (tester) async {
+      final bench = _Bench(stored: _here)..onWrite = () async => false;
+      await bench.show(tester, [conflictOf(_there)]);
+      await _tap(tester, 'Edit text');
+      await _settle(tester);
+      await _type(tester, ' today');
+      bench.onWrite = () async {
+        bench.stored = _here.copyWith(
+          meta: _here.meta.copyWith(
+            private: true,
+            vectorClock: const VectorClock({'own': 3, 'mac': 1}),
+          ),
+        );
+        return false;
+      };
+      await _tap(tester, 'Save entry');
+      await _settle(tester);
+
+      expect(_text(tester), 'Seal hatch one today');
+      await _type(tester, ', again');
+      bench.onWrite = null;
+      await _tap(tester, 'Save entry');
+      expect(
+        bench.written.last.entryText?.plainText,
+        'Seal hatch one today, again\n',
+      );
+      expect(bench.written.last.meta.private, isTrue);
+    });
+
+    testWidgets('leaves an editor nothing was typed in when it changed on '
+        'this device meanwhile', (tester) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [conflictOf(_there)]);
+      await _tap(tester, 'Edit text');
+      await _settle(tester);
+      bench.onWrite = () async {
+        bench.stored = _here.copyWith(
+          meta: _here.meta.copyWith(
+            vectorClock: const VectorClock({'own': 3, 'mac': 1}),
+          ),
+          entryText: const EntryText(plainText: 'Seal hatch nine'),
+        );
+        return false;
+      };
+      await _tap(tester, 'Save entry');
+      await tester.pumpAndSettle();
+      expect(_editor, findsNothing);
+      expect(_shown('Seal hatch nine'), findsOneWidget);
+
+      await _tap(tester, 'Edit text');
+      await _settle(tester);
+      expect(_text(tester), 'Seal hatch nine');
+      // What the user wrote is kept over any change.
+      await _type(tester, ' and ten');
+      bench.onWrite = () async {
+        bench.stored = _here.copyWith(
+          meta: _here.meta.copyWith(
+            vectorClock: const VectorClock({'own': 4, 'mac': 1}),
+          ),
+        );
+        return false;
+      };
+      await _tap(tester, 'Save entry');
+      await _settle(tester);
+      expect(_text(tester), 'Seal hatch nine and ten');
+    });
+
+    testWidgets('keeps its buttons during a save, and none does '
+        'anything', (tester) async {
+      final bench = _Bench(stored: _here);
+      final written = Completer<bool>();
+      bench.onWrite = () => written.future;
+      await bench.show(tester, [conflictOf(_there)]);
+      await _tap(tester, 'Save entry');
+      await _tap(tester, 'Edit text');
+      await _tap(tester, 'Use both texts');
+      expect(_editor, findsNothing);
+      expect(_swap('Seal hatch two'), findsOneWidget);
+      written.complete(false);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+
+      final again = Completer<bool>();
+      bench.onWrite = () => again.future;
+      await _tap(tester, 'Edit text');
+      await _settle(tester);
+      await _type(tester, ' today');
+      await _tap(tester, 'Save entry');
+      await tester.tap(_swap('Seal hatch two'));
+      await _settle(tester);
+      again.complete(false);
+      await _settle(tester);
+      expect(_text(tester), 'Seal hatch one today');
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('starting from a version closes the editor and drops what '
+        'was written', (tester) async {
+      await _Bench(stored: _here).show(tester, [conflictOf(_there)]);
+      await _tap(tester, 'Edit text');
+      await _settle(tester);
+      await _type(tester, ' today');
+
+      await tester.ensureVisible(
+        find.widgetWithText(DesignSystemChip, 'Penguin Mac'),
+      );
+      await tester.tap(find.widgetWithText(DesignSystemChip, 'Penguin Mac'));
+      await tester.pumpAndSettle();
+      expect(_editor, findsNothing);
+      expect(_shown('Seal hatch two'), findsOneWidget);
+      expect(find.text('Edited by you'), findsNothing);
+    });
+
+    testWidgets('the editor closes when another version of the entry comes '
+        'up', (tester) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [conflictOf(_there)]);
+      await _tap(tester, 'Edit text');
+      await _settle(tester);
+      bench.rows.add([
+        conflictOf(
+          entryOf(
+            text: 'Seal hatch three',
+            vectorClock: const VectorClock({'own': 1, 'ipad': 1}),
+          ),
+        ),
+      ]);
+      await tester.pumpAndSettle();
+
+      expect(_editor, findsNothing);
+      expect(_swap('Seal hatch three'), findsOneWidget);
+    });
+
+    testWidgets('a formatting sheet still open on a closed editor changes '
+        'nothing', (tester) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [conflictOf(_there)]);
+      await _tap(tester, 'Edit text');
+      await _settle(tester);
+      await _type(tester, ' today');
+      await tester.tap(find.byTooltip('More formatting'));
+      await _settle(tester);
+      bench.rows.add([
+        conflictOf(
+          entryOf(
+            text: 'Seal hatch three',
+            vectorClock: const VectorClock({'own': 1, 'ipad': 1}),
+          ),
+        ),
+      ]);
+      await _settle(tester);
+      expect(_editor, findsNothing);
+
+      await tester.tap(find.byTooltip('Insert divider'));
+      await _settle(tester);
+      expect(tester.takeException(), isNull);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(_shown('Seal hatch one'), findsOneWidget);
+      expect(find.text('Edited by you'), findsNothing);
+    });
+
+    testWidgets('can be written on a small phone with the keyboard open: the '
+        'caret stays above it', (tester) async {
+      const size = Size(320, 640);
+      const keyboard = 280.0;
+      await _Bench(stored: _long(_here, 20, 'Seal hatch one')).show(
+        tester,
+        [conflictOf(_long(_there, 20, 'Seal hatch two'))],
+        size: size,
+        keyboard: keyboard,
+      );
+      await tester.ensureVisible(find.text('Edit text'));
+      await tester.pumpAndSettle();
+      await _tap(tester, 'Edit text');
+      await _settle(tester);
+      await _type(tester, '\nand bolt it\nand paint it\nand log it');
+
+      expect(tester.takeException(), isNull);
+      final render = tester
+          .state<QuillRawEditorState>(find.byType(QuillRawEditor).first)
+          .renderEditor;
+      final caret = render.localToGlobal(
+        render
+            .getLocalRectForCaret(_written(tester).selection.extent)
+            .bottomLeft,
+      );
+      expect(caret.dy, lessThanOrEqualTo(size.height - keyboard));
+      expect(caret.dy, greaterThan(kToolbarHeight));
+    });
+
+    testWidgets('is not up for writing once the conflict is settled, or when '
+        'the versions differ elsewhere', (tester) async {
+      for (final conflict in [
+        conflictOf(_there, status: ConflictStatus.resolved),
+        conflictOf(_there.copyWith(entryText: _here.entryText)),
+      ]) {
+        await _Bench(stored: _here).show(tester, [conflict]);
+        expect(find.text('Edit text'), findsNothing);
+        expect(find.text('Use both texts'), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+        await getIt.reset();
+      }
     });
   });
 

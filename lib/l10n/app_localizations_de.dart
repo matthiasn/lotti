@@ -4540,6 +4540,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Aktiviere diese Option, um fehlgeschlagene Anlagen-Uploads automatisch erneut zu senden, wenn die Verbindung wiederhergestellt ist.';
 
   @override
+  String get conflictAddToText => 'An deinen Text anhängen';
+
+  @override
   String get conflictApplyFailedTitle =>
       'Konflikt konnte nicht angewendet werden';
 
@@ -4643,6 +4646,12 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get conflictEditedByYou => 'Von dir bearbeitet';
+
+  @override
+  String get conflictEditText => 'Text bearbeiten';
 
   @override
   String get conflictEntryChangedTitle =>
@@ -4818,6 +4827,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get conflictPageTitle => 'Sync-Konflikt';
 
   @override
+  String get conflictPartBothTexts => 'beide Texte';
+
+  @override
+  String get conflictPartEditedByYou => '1 von dir bearbeitet';
+
+  @override
   String conflictPartsAllFrom(int count, String device, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4902,6 +4917,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String conflictSwapSemantics(String field, String value, String device) {
     return '$field übernehmen: $value, $device';
   }
+
+  @override
+  String get conflictUseBothTexts => 'Beide Texte nehmen';
+
+  @override
+  String get conflictUseOneText => 'Nur einen Text nehmen';
 
   @override
   String get conflictValueAbsent => 'Nicht gesetzt';

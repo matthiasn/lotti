@@ -3165,6 +3165,10 @@
   "configFlagRecordLocationDescription": "Automatically record your location with new entries. This helps with location-based organization and search.",
   "configFlagResendAttachments": "Resend attachments",
   "configFlagResendAttachmentsDescription": "Enable this to automatically resend failed attachment uploads when the connection is restored.",
+  "conflictAddToText": "Add to your text",
+  "@conflictAddToText": {
+    "description": "On the other device's text in a sync conflict, while the user edits theirs: a tap adds it at the end. The device's name follows after a comma"
+  },
   "conflictApplyFailedTitle": "Couldn't apply resolution",
   "conflictBannerAgoDays": "{count, plural, =1{1 day ago} other{{count} days ago}}",
   "@conflictBannerAgoDays": {
@@ -3262,6 +3266,14 @@
         "type": "int"
       }
     }
+  },
+  "conflictEditedByYou": "Edited by you",
+  "@conflictEditedByYou": {
+    "description": "Below a text the user wrote themselves while deciding a sync conflict"
+  },
+  "conflictEditText": "Edit text",
+  "@conflictEditText": {
+    "description": "Button below the text of an entry in a sync conflict: opens it for editing in place"
   },
   "conflictEntryChangedTitle": "The entry changed meanwhile — check the difference again",
   "@conflictEntryChangedTitle": {
@@ -3438,6 +3450,14 @@
   },
   "conflictNotificationTitle": "Sync needs your review",
   "conflictPageTitle": "Sync conflict",
+  "conflictPartBothTexts": "both texts",
+  "@conflictPartBothTexts": {
+    "description": "Above the save button of the sync conflict page, after how many parts come from which device: the texts of both are kept. Starts with a capital by itself when nothing precedes it"
+  },
+  "conflictPartEditedByYou": "1 edited by you",
+  "@conflictPartEditedByYou": {
+    "description": "Above the save button of the sync conflict page, after how many parts come from which device: one part, the text, was edited by the user"
+  },
   "conflictPartsAllFrom": "{count, plural, =1{From} =2{Both parts from} other{All {count} parts from}} {device, select, thisPhone{this phone} thisDevice{this device} thisMac{this Mac} thisComputer{this computer} unknown{another device} other{{name}}}",
   "@conflictPartsAllFrom": {
     "description": "Above the save button of the sync conflict page, when every part that differs comes from one device. name is the name of a device that is not this one",
@@ -3531,6 +3551,14 @@
         "type": "String"
       }
     }
+  },
+  "conflictUseBothTexts": "Use both texts",
+  "@conflictUseBothTexts": {
+    "description": "Button below the text of an entry in a sync conflict: keeps the texts of both devices, one after the other"
+  },
+  "conflictUseOneText": "Use one text",
+  "@conflictUseOneText": {
+    "description": "Button that takes back 'Use both texts' in a sync conflict"
   },
   "conflictValueAbsent": "Not set",
   "conflictValueNo": "No",

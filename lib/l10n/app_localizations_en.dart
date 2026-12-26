@@ -4485,6 +4485,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enable this to automatically resend failed attachment uploads when the connection is restored.';
 
   @override
+  String get conflictAddToText => 'Add to your text';
+
+  @override
   String get conflictApplyFailedTitle => 'Couldn\'t apply resolution';
 
   @override
@@ -4586,6 +4589,12 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get conflictEditedByYou => 'Edited by you';
+
+  @override
+  String get conflictEditText => 'Edit text';
 
   @override
   String get conflictEntryChangedTitle =>
@@ -4759,6 +4768,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conflictPageTitle => 'Sync conflict';
 
   @override
+  String get conflictPartBothTexts => 'both texts';
+
+  @override
+  String get conflictPartEditedByYou => '1 edited by you';
+
+  @override
   String conflictPartsAllFrom(int count, String device, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4843,6 +4858,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String conflictSwapSemantics(String field, String value, String device) {
     return 'Use $field $value from $device';
   }
+
+  @override
+  String get conflictUseBothTexts => 'Use both texts';
+
+  @override
+  String get conflictUseOneText => 'Use one text';
 
   @override
   String get conflictValueAbsent => 'Not set';

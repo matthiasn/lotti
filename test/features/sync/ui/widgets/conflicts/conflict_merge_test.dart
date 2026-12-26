@@ -1,12 +1,18 @@
+import 'dart:convert';
+
+import 'package:flutter_quill/quill_delta.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/checklist_data.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
+import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/features/journal/ui/widgets/editor/editor_tools.dart';
 import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_merge.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
@@ -500,6 +506,164 @@ void main() {
     });
   });
 
+  group('joinEntryTexts', () {
+    final krill = _rich([
+      {'insert': 'Krill '},
+      {
+        'insert': 'fresh',
+        'attributes': {'bold': true},
+      },
+      {
+        'insert': '\n',
+        'attributes': {'list': 'bullet'},
+      },
+    ]);
+    final squid = _rich([
+      {'insert': 'See '},
+      {
+        'insert': 'the manifest',
+        'attributes': {'link': 'https://example.com/manifest'},
+      },
+      {'insert': '\n\n'},
+    ]);
+
+    test('puts one text after the other, in either order, an empty line '
+        'between them', () {
+      expect(
+        joinEntryTexts(krill, squid).plainText,
+        'Krill fresh\n\nSee the manifest\n',
+      );
+      expect(
+        joinEntryTexts(squid, krill).plainText,
+        'See the manifest\n\nKrill fresh\n',
+      );
+    });
+
+    test('keeps lists, bold text and links of both, and no format spreads', () {
+      expect(_operationsOf(joinEntryTexts(krill, squid)), [
+        {'insert': 'Krill '},
+        {
+          'insert': 'fresh',
+          'attributes': {'bold': true},
+        },
+        {
+          'insert': '\n',
+          'attributes': {'list': 'bullet'},
+        },
+        {'insert': '\nSee '},
+        {
+          'insert': 'the manifest',
+          'attributes': {'link': 'https://example.com/manifest'},
+        },
+        {'insert': '\n'},
+      ]);
+    });
+
+    test('its three forms say the same', () {
+      for (final joined in [
+        joinEntryTexts(krill, squid),
+        joinEntryTexts(squid, krill),
+      ]) {
+        // The Markdown converter leaves out empty lines, as it always has.
+        final fromMarkdown = textDocumentOf(
+          EntryText(plainText: '', markdown: joined.markdown),
+        );
+        expect(
+          _wordsAndFormats(fromMarkdown),
+          _wordsAndFormats(textDocumentOf(joined)),
+        );
+        expect(
+          joined.plainText.split('\n').where((line) => line.isNotEmpty),
+          unorderedEquals(['Krill fresh', 'See the manifest']),
+        );
+        expect(
+          joined.markdown,
+          allOf(
+            contains('**fresh**'),
+            contains('[the manifest](https://example.com/manifest)'),
+          ),
+        );
+      }
+    });
+
+    test('a text stored without a document is read as Markdown', () {
+      final joined = joinEntryTexts(
+        const EntryText(plainText: 'Old note'),
+        const EntryText(
+          plainText: 'three pallets',
+          markdown: '**three** pallets',
+        ),
+      );
+      expect(joined.plainText, 'Old note\n\nthree pallets\n');
+      expect(
+        _operationsOf(joined),
+        contains(
+          equals({
+            'insert': 'three',
+            'attributes': {'bold': true},
+          }),
+        ),
+      );
+    });
+
+    test('the place stays that of the first', () {
+      final here = Geolocation(
+        createdAt: DateTime(2024, 3, 15),
+        latitude: -77.8,
+        longitude: 166.6,
+        geohashString: 'p',
+      );
+      final placed = krill.copyWith(geolocation: here);
+      expect(joinEntryTexts(placed, squid).geolocation, here);
+      expect(joinEntryTexts(squid, placed).geolocation, isNull);
+    });
+
+    test('of an empty text and another the other is left', () {
+      const empty = EntryText(plainText: '\n');
+      expect(joinEntryTexts(empty, krill).plainText, 'Krill fresh\n');
+      expect(joinEntryTexts(krill, empty).plainText, 'Krill fresh\n');
+      expect(joinEntryTexts(empty, empty).plainText.trim(), isEmpty);
+    });
+
+    test('a text that ends in a picture or a divider is followed all the '
+        'same', () {
+      final divider = _rich([
+        {'insert': 'Before'},
+        {'insert': '\n'},
+        {
+          'insert': {'divider': 'hr'},
+        },
+        {'insert': '\n'},
+      ]);
+      final operations = _operationsOf(joinEntryTexts(divider, squid));
+      expect(operations[1], {
+        'insert': {'divider': 'hr'},
+      });
+      expect(operations[2], {'insert': '\n\nSee '});
+    });
+  });
+
+  test('buildMergedEntity takes a finished text over the pick for the text, '
+      'and the rest as picked', () {
+    final result = buildMergedEntity(
+      local: entryOf(text: 'mine', categoryId: 'c1', vectorClock: localClock),
+      remote: entryOf(
+        text: 'theirs',
+        categoryId: 'c2',
+        vectorClock: remoteClock,
+      ),
+      baseSide: ConflictSide.local,
+      choices: const {
+        EntryField.body: ConflictSide.remote,
+        EntryField.category: ConflictSide.remote,
+      },
+      text: const EntryText(plainText: 'ours'),
+    );
+    expect(bodyOf(result), 'ours');
+    expect(result.meta.categoryId, 'c2');
+    expect(result.meta.vectorClock, mergedClock);
+  });
+
   group('buildMergedEntity · structured title across entity types', () {
     final builders = <String, JournalEntity Function(String)>{
       'event': (t) => JournalEvent(
@@ -552,6 +716,23 @@ void main() {
     }
   });
 }
+
+/// A text as the editor stores it, from its Quill operations.
+EntryText _rich(List<Map<String, Object?>> operations) =>
+    entryTextFromQuillJson(jsonEncode(operations));
+
+/// What a document inserts and how it looks, without its empty lines.
+List<Object?> _wordsAndFormats(Delta document) => [
+  for (final operation in document.toList())
+    if (operation.attributes != null || '${operation.data}'.trim().isNotEmpty)
+      (
+        '${operation.data}'.replaceAll('\n', ''),
+        jsonEncode(operation.attributes),
+      ),
+];
+
+List<dynamic> _operationsOf(EntryText text) =>
+    jsonDecode(text.quill!) as List<dynamic>;
 
 String? _titleOf(JournalEntity e) => switch (e) {
   Task(:final data) => data.title,

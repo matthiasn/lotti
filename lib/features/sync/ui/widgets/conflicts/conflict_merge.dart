@@ -1,7 +1,13 @@
+import 'dart:convert';
+
+import 'package:delta_markdown/delta_markdown.dart';
+import 'package:flutter_quill/quill_delta.dart';
+import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/membership_list.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/features/journal/ui/widgets/editor/editor_tools.dart';
 import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 
@@ -50,11 +56,15 @@ JournalEntity resolveToSide({
 ///
 /// Only the [mergeableFields] are honoured (ADR 0107, ADR 0224). Other
 /// differences ([EntryField.other], audio duration, …) follow [baseSide].
+///
+/// [text] is a finished text, joined or edited: it takes the place of the one
+/// either side has.
 JournalEntity buildMergedEntity({
   required JournalEntity local,
   required JournalEntity remote,
   required ConflictSide baseSide,
   required Map<EntryField, ConflictSide> choices,
+  EntryText? text,
 }) {
   JournalEntity entityFor(ConflictSide side) =>
       side == ConflictSide.local ? local : remote;
@@ -97,7 +107,9 @@ JournalEntity buildMergedEntity({
   var result = base.copyWith(meta: meta);
 
   final bodyChoice = choices[EntryField.body];
-  if (bodyChoice != null && bodyChoice != baseSide) {
+  if (text != null) {
+    result = result.copyWith(entryText: text);
+  } else if (bodyChoice != null && bodyChoice != baseSide) {
     result = result.copyWith(entryText: entityFor(bodyChoice).entryText);
   }
 
@@ -136,6 +148,66 @@ JournalEntity buildMergedEntity({
   }
 
   return _resolved(result, local, remote);
+}
+
+/// [first] and, after an empty line, [second], each with its formatting. The
+/// place it was written at stays that of [first].
+EntryText joinEntryTexts(EntryText first, EntryText second) =>
+    entryTextFromQuillJson(
+      jsonEncode(
+        joinTextDocuments(
+          textDocumentOf(first),
+          textDocumentOf(second),
+        ).toJson(),
+      ),
+    ).copyWith(geolocation: first.geolocation);
+
+/// [text] as the document its page draws: its Quill document, or else its
+/// Markdown.
+Delta textDocumentOf(EntryText text) {
+  final quill = text.quill;
+  final stored = quill == null || quill == '[]'
+      ? markdownToDelta(text.markdown ?? text.plainText)
+      : quill;
+  final document = Delta.fromJson(jsonDecode(stored) as List<dynamic>);
+  // Quill takes no document without a line.
+  return document.isEmpty ? (Delta()..insert('\n')) : document;
+}
+
+/// [first] and, after an empty line, [second].
+Delta joinTextDocuments(Delta first, Delta second) {
+  final start = _withoutBlankEnd(first);
+  if (start.isEmpty) return second;
+  final end = _withoutBlankEnd(second);
+  if (end.isEmpty) return first;
+  // The line break that ends a line carries its block format, a list's say:
+  // a line that has one is ended already.
+  bool isEnded(Delta delta) => switch (delta.last.data) {
+    final String text => text.endsWith('\n'),
+    _ => false,
+  };
+  if (!isEnded(start)) start.insert('\n');
+  start.insert('\n');
+  final joined = start.concat(end);
+  if (!isEnded(joined)) joined.insert('\n');
+  return joined;
+}
+
+/// [document] without the empty lines at its end.
+Delta _withoutBlankEnd(Delta document) {
+  final operations = document.toList();
+  while (operations.isNotEmpty) {
+    final last = operations.last;
+    final data = last.data;
+    if (data is! String || last.attributes != null) break;
+    operations.removeLast();
+    final kept = data.trimRight();
+    if (kept.isNotEmpty) {
+      operations.add(Operation.insert(kept));
+      break;
+    }
+  }
+  return Delta.fromOperations(operations);
 }
 
 /// [entity] as the resolution of [local] and [remote]: the merged clock; for
