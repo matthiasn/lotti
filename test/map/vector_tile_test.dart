@@ -152,8 +152,8 @@ void main() {
       () {
         final all = streets([
           (kind: 'primary', name: 'A', geometry: way((20, 50), [(20, 0)])),
-          // The other way, and the lane beside it.
-          (kind: 'primary', name: 'A', geometry: way((60, 51), [(-20, 0)])),
+          // The other way, on behind a crossing.
+          (kind: 'primary', name: 'A', geometry: way((60, 50), [(-17, 0)])),
           (kind: 'primary', name: 'A', geometry: way((60, 50), [(30, 0)])),
           (kind: 'primary', name: 'A', geometry: way((90, 50), [(5, 40)])),
           (kind: 'primary', name: 'B', geometry: way((0, 50), [(20, 0)])),
@@ -173,6 +173,52 @@ void main() {
       },
     );
   });
+
+  test('a street that goes on behind a gap is not named in the gap', () {
+    final streets = VectorTile.decode(
+      vectorTileBytes({
+        'street_labels': [
+          // The last one leads on from the first, whatever their order.
+          for (final (x, long) in [(10, 10), (42, 10), (30, 5), (20, 10)])
+            (
+              tags: {'kind': 'primary', 'name': 'A'},
+              geometry: [
+                ...tileMove(x, 50),
+                ...tileLines([(long, 0)]),
+              ],
+            ),
+        ],
+      }, extent: 100),
+    ).streets;
+    expect(
+      [for (final (:from, :to, name: _, kind: _) in streets) (from.dx, to.dx)],
+      [(0.1, 0.35), (0.42, 0.52), (0.1, 0.35), (0.1, 0.35)],
+    );
+  });
+
+  test(
+    'the lanes of a street are one, and a street of the same name beside it is '
+    'another',
+    () {
+      for (final (aside, end) in [(5, 0.6), (20, 0.4)]) {
+        final street = VectorTile.decode(
+          vectorTileBytes({
+            'street_labels': [
+              for (final (x, y) in [(200, 500), (400, 500 + aside)])
+                (
+                  tags: {'kind': 'primary', 'name': 'A'},
+                  geometry: [
+                    ...tileMove(x, y),
+                    ...tileLines([(200, 0)]),
+                  ],
+                ),
+            ],
+          }, extent: 1000),
+        ).streets.first;
+        expect(street.to.dx, end, reason: '$aside');
+      }
+    },
+  );
 
   test('something without a place costs no more than itself', () {
     final tile = VectorTile.decode(
