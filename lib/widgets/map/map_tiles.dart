@@ -62,7 +62,7 @@ List<MapTilePlace> mapTilesIn(MapView view, Size size, int level) {
 /// The tiles the maps have, drawn in their [MapColors].
 ///
 /// They come from OpenStreetMap's vector tile server, whose usage policy asks for a
-/// name of the app, for its cache headers to be honoured, and for no more than is
+/// name of the app, for tiles to be kept at least a week, and for no more than is
 /// looked at. It so learns roughly which areas are.
 class MapTiles extends ChangeNotifier {
   new(this._load, this._logger, [this._colors = mapDark]);
@@ -232,7 +232,7 @@ final ProviderFamily<MapTiles, Brightness> mapTilesProvider = Provider
     .autoDispose
     .family<MapTiles, Brightness>((ref, brightness) {
       final tiles = MapTiles(
-        (url) => mapTileFrom(DefaultCacheManager(), url),
+        (url) => mapTileFrom(_tileCache, url),
         ref.watch(domainLoggerProvider),
         MapColors.of(brightness),
       );
@@ -240,18 +240,52 @@ final ProviderFamily<MapTiles, Brightness> mapTilesProvider = Provider
       return tiles;
     }, name: 'mapTilesProvider');
 
-/// The tile at [url], from [cache] for as long as the server says.
+/// Apart from the other files the app keeps, which would push the tiles out.
+/// A thousand are 250 MB at most, all from the middle of a large city, and those
+/// looked at longest ago go first.
+final CacheManager _tileCache = CacheManager(
+  Config('mapTiles', stalePeriod: _keepsFor, maxNrOfCacheObjects: 1000),
+);
+
+/// Streets seldom change, and the server is donated.
+const Duration _keepsFor = Duration(days: 90);
+const Duration _renewsAfter = Duration(days: 80);
+
+/// The tile at [url], from [cache] for 90 days. In the last ten of them it still comes
+/// from there, and a new one is fetched for the next time.
 Future<Uint8List> mapTileFrom(BaseCacheManager cache, String url) async {
-  try {
-    final file = await cache.getSingleFile(
-      url,
-      headers: {'User-Agent': 'com.matthiasn.lotti'},
-    );
-    return await file.readAsBytes();
-  } on Object {
-    // An old tile is better than none.
-    final old = await cache.getFileFromCache(url);
-    if (old == null) rethrow;
-    return old.file.readAsBytes();
+  final old = await cache.getFileFromCache(url);
+  if (old == null) return _fetched(cache, url);
+  // The server calls a tile fresh for minutes only, and the days count from there.
+  final age = clock.now().difference(old.validTill);
+  if (age >= _keepsFor) {
+    try {
+      return await _fetched(cache, url);
+    } on Object {
+      // An old tile is better than none.
+    }
   }
+  final bytes = await old.file.readAsBytes();
+  if (age >= _renewsAfter && age < _keepsFor) {
+    // Only now: the new file replaces the old. Without a connection the next time
+    // does it.
+    _fetched(cache, url).ignore();
+  }
+  return bytes;
+}
+
+Future<Uint8List> _fetched(BaseCacheManager cache, String url) async {
+  final fetched = await cache.downloadFile(
+    url,
+    authHeaders: {'User-Agent': 'com.matthiasn.lotti'},
+  );
+  final bytes = await fetched.file.readAsBytes();
+  try {
+    VectorTile.decode(bytes);
+  } on Object {
+    // It would stay broken for as long as it is kept.
+    await cache.removeFile(url);
+    rethrow;
+  }
+  return bytes;
 }

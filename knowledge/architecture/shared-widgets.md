@@ -92,9 +92,11 @@ They are on the tiles anyway (the layer `street_labels`), so they cost no reques
 from level 12 on, side streets at 14. Only streets the map draws are named.
 
 - **`VectorTile.decode` finds where a name can run**: the longest stretch of a street
-  without a turn, joined with the pieces of the same name in line with it. The server cuts
-  streets at crossings, and most pieces are too short for a name. It is done once for a tile, so
-  that a name does not move when the map does. A street that goes on in the next tile is not joined.
+  without a turn, joined with the pieces of the same name that go on from it in line, over a
+  crossing but no wider gap: in one, as at a bridge with a name of its own, there is no street to
+  name. The server cuts streets at crossings, and most pieces are too short for a name. It is
+  done once for a tile, so that a name does not move when the map does. A street that goes on in
+  the next tile is not joined.
 - **`MapGround.paintNames` places them on every frame**, after the places: the largest
   streets first, each name once, along the middle of its stretch or else a quarter and so
   on. A name that does not fit its street, or meets a dot, another name or the credit, is
@@ -109,7 +111,7 @@ The server has a [usage policy](https://operations.osmfoundation.org/policies/ve
 |---------------------|------|
 | Visible attribution, linked to the licence | `MapCredit` on every map |
 | A distinct, stable `User-Agent` | `com.matthiasn.lotti` |
-| The server's cache headers honoured | `mapTileFrom`, through `flutter_cache_manager` |
+| Tiles kept as the cache headers say, or else at least 7 days | `mapTileFrom` keeps them [90 days](#how-long-a-tile-is-kept) |
 | No bulk download, prefetch or offline packs | Only the tiles in view, and on a map that moves by itself those it is on its way to |
 
 The server learns the address of the device, the name of the app and which tiles, so roughly
@@ -117,6 +119,21 @@ which area is looked at and when. A request has no coordinates, titles or dates 
 Mount a map only with something to show. The server is donated and may refuse an app that
 outgrows it. Another provider is then the way out, and that is an account, a key and a second
 party that learns where the user was: the owner's decision.
+
+## How long a tile is kept
+
+The server calls a tile fresh for five minutes, but streets seldom change. `mapTileFrom` goes
+by the age of the file:
+
+| Age | What the map gets |
+|-----|-------------------|
+| up to 80 days | the file; the server is not asked |
+| 80 to 90 days | the file, and a new one is fetched in the background for the next time |
+| over 90 days | a new one, or the old file where that fails |
+
+The files are in a cache of their own (`mapTiles`, 1000 tiles, 250 MB at most), so that other
+downloads do not push them out: which areas were looked at can be told from it on the device.
+A tile that cannot be read is thrown out at once. `MapTiles` keeps those drawn last in memory.
 
 ## The map of a page
 

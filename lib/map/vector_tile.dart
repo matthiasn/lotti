@@ -146,8 +146,8 @@ class VectorTile {
     }
   }
 
-  /// The [streets] with each stretch as long as those of the same name in line with
-  /// it make it: a street comes in pieces, often from one crossing to the next.
+  /// The [streets] with each stretch as long as those of the same name that go on
+  /// from it in line make it: a street comes in pieces, often from one crossing to the next.
   static List<VectorTileStreet> _joined(List<VectorTileStreet> streets) {
     final byName = groupBy(streets, (it) => it.name);
     return [
@@ -161,20 +161,39 @@ class VectorTile {
   ) {
     final (:from, :to, :name, :kind) = street;
     final on = (to - from) / (to - from).distance;
+    double along(Offset at) => on.dx * (at - from).dx + on.dy * (at - from).dy;
+    bool isInLine(Offset at) =>
+        (on.dx * (at - from).dy - on.dy * (at - from).dx).abs() <= _inLine;
+    final others = [
+      for (final piece in pieces)
+        if (isInLine(piece.from) && isInLine(piece.to))
+          if (along(piece.from) < along(piece.to))
+            (piece.from, piece.to)
+          else
+            (piece.to, piece.from),
+    ];
     var (first, last) = (from, to);
-    var (least, most) = (0.0, (to - from).distance);
-    for (final at in pieces.expand((it) => [it.from, it.to])) {
-      final Offset(:dx, :dy) = at - from;
-      if ((on.dx * dy - on.dy * dx).abs() > _inLine) continue;
-      final along = on.dx * dx + on.dy * dy;
-      if (along < least) (first, least) = (at, along);
-      if (along > most) (last, most) = (at, along);
+    // Not across a gap: there is no street to name in it.
+    for (var grows = true; grows;) {
+      grows = false;
+      for (final (start, end) in others) {
+        if (along(start) > along(last) + _crossing ||
+            along(end) < along(first) - _crossing) {
+          continue;
+        }
+        if (along(start) < along(first)) (first, grows) = (start, true);
+        if (along(end) > along(last)) (last, grows) = (end, true);
+      }
     }
     return (from: first, to: last, name: name, kind: kind);
   }
 
   /// How far aside the lanes of a street are, or it bends, as a share of the tile.
   static const _inLine = 0.01;
+
+  /// How far apart two pieces of a street can be at a crossing. It is much shorter
+  /// than a name.
+  static const _crossing = 0.05;
 
   /// The ends of the longest stretch of [lines] that is about straight.
   static (Offset, Offset) _straightest(List<List<Offset>> lines) {

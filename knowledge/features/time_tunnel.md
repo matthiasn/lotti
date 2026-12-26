@@ -919,8 +919,8 @@ How it works:
   titles or dates of a memory. It is the server of
   [every other map](../architecture/shared-widgets.md#the-map-asks-openstreetmap). Its
   [usage policy](https://operations.osmfoundation.org/policies/vector/) asks for the same:
-  the name of the app, an attribution in sight, its cache headers honoured
-  (`mapTileFrom`), and no more than is looked at.
+  the name of the app, an attribution in sight, tiles
+  [kept](../architecture/shared-widgets.md#how-long-a-tile-is-kept) (`mapTileFrom`), and no more than is looked at.
 - **What is asked for** is what is in view and the next place, from the start of the way
   (`TunnelRoute.viewsAround`), so that it is there on arrival. On a long way that is
   some of the scales it rushes through, not every one. A traveller who stands still asks

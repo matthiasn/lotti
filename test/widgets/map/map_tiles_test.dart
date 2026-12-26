@@ -223,13 +223,14 @@ void main() {
     late List<http.Request> requests;
     late Directory folder;
     late CacheManager cache;
+    late Uint8List served;
     var isOnline = true;
-    var maxAge = 300;
+    final newer = vectorTileBytes(const {'ocean': []});
 
     setUp(() {
       requests = [];
       isOnline = true;
-      maxAge = 300;
+      served = bytes;
       folder = Directory.systemTemp.createTempSync('tunnel_map_tiles');
       cache = CacheManager(
         Config(
@@ -241,9 +242,10 @@ void main() {
               requests.add(request);
               if (!isOnline) throw const SocketException('offline');
               return http.Response.bytes(
-                bytes,
+                served,
                 200,
-                headers: {'cache-control': 'max-age=$maxAge'},
+                // What the server says.
+                headers: {'cache-control': 'public,max-age=300'},
               );
             }),
           ),
@@ -266,20 +268,65 @@ void main() {
       expect(request.body, isEmpty);
     });
 
-    test('asks only once while the server says it is fresh', () async {
-      await mapTileFrom(cache, url);
-      expect(await mapTileFrom(cache, url), bytes);
+    /// Reads the tile so many days after it was fetched first.
+    Future<Uint8List> after(int days) => withClock(
+      Clock.fixed(DateTime(2026).add(Duration(days: days, hours: 1))),
+      () async {
+        final tile = await mapTileFrom(cache, url);
+        await pumpEventQueue();
+        return tile;
+      },
+    );
+
+    test('comes from the cache for 80 days without asking', () async {
+      await after(0);
+      served = newer;
+      expect(await after(79), bytes);
       expect(requests, hasLength(1));
     });
 
-    test('an old tile is better than none', () async {
-      maxAge = -1;
-      await withClock(
-        Clock.fixed(DateTime(2020)),
-        () => mapTileFrom(cache, url),
-      );
+    test(
+      'in the ten days after that it still does, and is renewed for the next '
+      'time',
+      () async {
+        await after(0);
+        served = newer;
+        expect(await after(81), bytes);
+        expect(requests, hasLength(2));
+        expect(await after(82), newer);
+        // And again for as long.
+        expect(await after(160), newer);
+        expect(requests, hasLength(2));
+      },
+    );
+
+    test('without a connection it is renewed another time', () async {
+      await after(0);
+      served = newer;
       isOnline = false;
-      expect(await mapTileFrom(cache, url), bytes);
+      expect(await after(81), bytes);
+      isOnline = true;
+      expect(await after(82), bytes);
+      expect(await after(83), newer);
+    });
+
+    test(
+      'is a new one after 90 days, but an old one is better than none',
+      () async {
+        await after(0);
+        served = newer;
+        isOnline = false;
+        expect(await after(91), bytes);
+        isOnline = true;
+        expect(await after(92), newer);
+      },
+    );
+
+    test('is not kept when it is broken', () async {
+      served = Uint8List.fromList('<html>'.codeUnits);
+      await expectLater(after(0), throwsA(anything));
+      served = bytes;
+      expect(await after(1), bytes);
       expect(requests, hasLength(2));
     });
 
