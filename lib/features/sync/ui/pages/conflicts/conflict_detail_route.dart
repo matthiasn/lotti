@@ -57,7 +57,7 @@ class ConflictDetailRoute extends ConsumerStatefulWidget {
 class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
   late final String _key = widget.conflictId;
 
-  final _regions = SeenRegions<EntryField>();
+  final _regions = SeenRegions<Object>();
   final _scroll = ScrollController();
 
   /// The editor open on the text.
@@ -176,6 +176,19 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
         );
     }
   }
+
+  /// The region of the first difference not seen. An open editor shows the
+  /// text as one.
+  Object _nextUnseen(ConflictDecision decision) =>
+      switch (decision.unseen.first) {
+        EntryField.body
+            when _editing == null && decision.unseenPassages.isNotEmpty =>
+          MergedEntryCard.passageRegion(
+            decision,
+            decision.unseenPassages.first,
+          ),
+        final field => field,
+      };
 
   /// Opens the next conflict without deciding this one.
   void _skipTo(String entryId) {
@@ -383,7 +396,7 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
       _toTop();
     }
 
-    final unseen = decision.unseen.length;
+    final unseen = decision.unseenCount;
     final summary = switch (decision.question) {
       _ when unseen > 0 => messages.conflictDifferencesUnseen(unseen),
       ConflictQuestion.parts => _summary(context, decision, sources),
@@ -394,7 +407,7 @@ class _ConflictDetailRouteState extends ConsumerState<ConflictDetailRoute> {
       _ when unseen > 0 => [
         button(
           messages.conflictShowNextDifference,
-          () => _regions.show(decision.unseen.first),
+          () => _regions.show(_nextUnseen(decision)),
           variant: DesignSystemButtonVariant.constructiveOutlined,
         ),
       ],
@@ -499,7 +512,7 @@ class _Body extends ConsumerWidget {
   final ConflictPageReady page;
   final List<ConflictSource> sources;
   final bool isWide;
-  final SeenRegions<EntryField> regions;
+  final SeenRegions<Object> regions;
   final ConflictPageController controller;
   final ConflictTextActions? textActions;
   final ValueChanged<int> onStartFrom;
@@ -556,7 +569,11 @@ class _Body extends ConsumerWidget {
             isWide: isWide && question == ConflictQuestion.parts,
             regions: regions,
             onPick: page.isResolved || page.isSaving ? null : controller.pick,
+            onPickPassage: page.isResolved || page.isSaving
+                ? null
+                : controller.pickPassage,
             onSeen: controller.see,
+            onSeePassage: controller.seePassage,
             textActions: textActions,
           ),
         if (question == ConflictQuestion.type) _otherEntries(context),
@@ -640,7 +657,7 @@ class _Body extends ConsumerWidget {
     return regions.region(
       fields: const {EntryField.other},
       isSeen: _decision.unseen.isEmpty,
-      onSeen: controller.see,
+      onSeen: (_) => controller.see(const {EntryField.other}),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: context.designTokens.spacing.step3,
@@ -714,7 +731,7 @@ class _Body extends ConsumerWidget {
         regions.region(
           fields: following.toSet(),
           isSeen: following.every(_decision.seen.contains),
-          onSeen: controller.see,
+          onSeen: (_) => controller.see(following),
           child: line(
             page.isResolved ? differ : messages.conflictDetailsFollow(differ),
           ),

@@ -227,6 +227,12 @@ class ConflictPageController extends Notifier<ConflictPageState> {
   void pick(EntryField field, int version) =>
       _decide((d) => d.pick(field, version));
 
+  /// Takes what [version] has at [slot] of the text.
+  void pickPassage(int slot, int version) =>
+      _decide((d) => d.pickPassage(slot, version));
+
+  void seePassage(int slot) => _decide((d) => d.seePassage(slot));
+
   void see(Iterable<EntryField> fields) => _decide((d) => d.see(fields));
 
   /// Keeps the entry other devices deleted, and goes on to its parts.

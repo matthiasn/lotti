@@ -3,6 +3,8 @@
 - Status: Accepted — implemented. `ConflictDecision` holds the decision,
   `ConflictPageController` loads and saves it, `MergedEntryCard` draws it.
 - Date: 2026-12-25
+- Amended by: [ADR 0226](0226-a-long-text-is-decided-by-passage.md), which
+  decides a long text by passage
 - Supersedes in part: ADR 0107 — only the screen it describes, with a table of
   fields and three ways to resolve. What is compared and joined stands.
 

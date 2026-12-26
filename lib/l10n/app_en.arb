@@ -3498,6 +3498,42 @@
       }
     }
   },
+  "conflictPassage": "this passage",
+  "@conflictPassage": {
+    "description": "A paragraph or list item of a text in a sync conflict, as the field of conflictSwapSemantics, for a screen reader"
+  },
+  "conflictPassageAdd": "Add",
+  "@conflictPassageAdd": {
+    "description": "Screen reader label of a passage of a sync conflict only another version has: a tap adds it to the text. The passage and its device follow"
+  },
+  "conflictPassageHereOn": "In this place on {device, select, thisPhone{this phone} thisDevice{this device} thisMac{this Mac} thisComputer{this computer} unknown{another device} other{{name}}}",
+  "@conflictPassageHereOn": {
+    "description": "Below a passage of a text in a sync conflict that other versions have in another place of the text. name is the name of a device that is not this one, or of several",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "conflictPassageLeaveOut": "Leave out",
+  "@conflictPassageLeaveOut": {
+    "description": "Button below a passage of a text in a sync conflict that not every version has: takes it out of the text"
+  },
+  "conflictPassageOnlyOn": "Only on {device, select, thisPhone{this phone} thisDevice{this device} thisMac{this Mac} thisComputer{this computer} unknown{another device} other{{name}}}",
+  "@conflictPassageOnlyOn": {
+    "description": "Below a passage of a text in a sync conflict that other versions do not have. name is the name of a device that is not this one, or of several",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "conflictPosition": "{position} of {total}",
   "@conflictPosition": {
     "description": "Which of the open sync conflicts this is",

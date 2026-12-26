@@ -132,3 +132,28 @@ String conflictEntryTypeLabel(
   TaskDocumentEntry() ||
   TaskDocumentVersionEntry() => messages.entryTypeLabelDocument,
 };
+
+/// Where a version comes from, as the page names it: its device, told apart
+/// by the time when both have the same name, and that time.
+typedef ConflictSource = ({
+  ConflictDevice device,
+  ConflictDeviceKind kind,
+  String name,
+  String time,
+});
+
+extension ConflictSourceLabel on ConflictSource {
+  /// "Mission Control Mac, 10:19".
+  String get label => name.endsWith(time) ? name : '$name, $time';
+}
+
+extension ConflictSourceNames on List<ConflictSource> {
+  /// The devices of [versions], by name.
+  String namesOf(List<int> versions) =>
+      versions.map((version) => this[version].name).join(', ');
+
+  /// The device of [versions] with the time of its edit; of several only the
+  /// names, more would be a list of times.
+  String labelOf(List<int> versions) =>
+      versions.length == 1 ? this[versions.single].label : namesOf(versions);
+}

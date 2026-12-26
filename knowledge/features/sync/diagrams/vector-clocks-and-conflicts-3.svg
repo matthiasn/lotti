@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 688 1048" width="688" height="1048" role="img" aria-labelledby="vector-clocks-and-conflicts-3-title vector-clocks-and-conflicts-3-desc" data-source-hash="06a5e1f77e2b4691">
-<title id="vector-clocks-and-conflicts-3-title">Agent links: a tombstone is a version</title>
-<desc id="vector-clocks-and-conflicts-3-desc">Flowchart covering upsertLink(link), read the stored version, tombstone included, stored version?, stamp with link's clock + own counter, updatedAt = max(link, stored), stamp with join(link clock, stored clock) + own counter and more.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 688" width="768" height="688" role="img" aria-labelledby="vector-clocks-and-conflicts-3-title vector-clocks-and-conflicts-3-desc" data-source-hash="24827397a466d5c1">
+<title id="vector-clocks-and-conflicts-3-title">Entry links: one version on every device</title>
+<desc id="vector-clocks-and-conflicts-3-desc">Flowchart covering incoming version of a stored link, serialized the same?, no write, same updatedAt?, the later updatedAt wins, clocks differ host by host? and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,31 +83,26 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="688" height="1048" rx="10"/>
-<path class="edge" d="M349,64 L349,108" marker-end="url(#ah)"/>
-<path class="edge" d="M349,168 L349,212" marker-end="url(#ah)"/>
-<path class="edge" d="M320,256 L320,268 Q320,276 312,276 L269,276 Q261,276 261,284 L261,436 Q261,444 253,444 L140,444 Q132,444 132,452 L132,478" marker-end="url(#ah)"/>
-<path class="edge" d="M378,256 L378,364" marker-end="url(#ah)"/>
-<path class="edge" d="M378,424 L378,468" marker-end="url(#ah)"/>
-<path class="edge" d="M132,538 L132,560 Q132,568 140,568 L320,568 Q328,568 328,576 L328,592" marker-end="url(#ah)"/>
-<path class="edge" d="M378,548 L378,592" marker-end="url(#ah)"/>
-<path class="edge" d="M353,632 L353,676" marker-end="url(#ah)"/>
-<path class="edge" d="M353,756 L353,800" marker-end="url(#ah)"/>
-<path class="edge" d="M309,844 L309,984" marker-end="url(#ah)"/>
-<path class="edge" d="M397,844 L397,952 Q397,960 405,960 L541,960 Q549,960 549,968 L549,984" marker-end="url(#ah)"/>
-<rect class="mask" x="231" y="300" width="24" height="20" rx="3"/><text class="label" x="243" y="313.2" text-anchor="middle">no</text>
-<rect class="mask" x="385" y="300" width="32" height="20" rx="3"/><text class="label" x="401" y="313.2" text-anchor="middle">yes</text>
-<rect class="mask" x="175" y="888" width="128" height="52" rx="3"/><text class="label" x="239" y="901.2" text-anchor="middle">stored dominates or</text><text class="label" x="239" y="917.2" text-anchor="middle">equal, or wins the</text><text class="label" x="239" y="933.2" text-anchor="middle">concurrent pair</text>
-<rect class="mask" x="404" y="904" width="72" height="20" rx="3"/><text class="label" x="440" y="917.2" text-anchor="middle">otherwise</text>
-<rect class="node" x="263" y="24" width="172" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="349" y="47.8" text-anchor="middle">upsertLink(link)</text>
-<rect class="node" x="247" y="108" width="204" height="60" rx="6"/><text class="name" x="349" y="132.3" text-anchor="middle">read the stored version,</text><text class="name" x="349" y="151.3" text-anchor="middle">tombstone included</text>
-<path class="node" d="M283,212 L415,212 L435,234 L415,256 L283,256 L263,234 z"/><text class="name" x="349" y="237.8" text-anchor="middle">stored version?</text>
-<rect class="node" x="24" y="478" width="216" height="60" rx="6"/><text class="name" x="132" y="502.3" text-anchor="middle">stamp with link's clock +</text><text class="name" x="132" y="521.3" text-anchor="middle">own counter</text>
-<rect class="node" x="282" y="364" width="192" height="60" rx="6"/><text class="name" x="378" y="388.3" text-anchor="middle">updatedAt = max(link,</text><text class="name" x="378" y="407.3" text-anchor="middle">stored)</text>
-<rect class="node" x="264" y="468" width="228" height="80" rx="6"/><text class="name" x="378" y="492.8" text-anchor="middle">stamp with join(link clock,</text><text class="name" x="378" y="511.8" text-anchor="middle">stored clock) + own</text><text class="name" x="378" y="530.8" text-anchor="middle">counter</text>
-<rect class="node" x="277" y="592" width="152" height="40" rx="6"/><text class="name" x="353" y="615.8" text-anchor="middle">persist and send</text>
-<rect class="node" x="239" y="676" width="228" height="80" rx="6"/><text class="name" x="353" y="700.8" text-anchor="middle">peer: read stored version,</text><text class="name" x="353" y="719.8" text-anchor="middle">tombstone included, in one</text><text class="name" x="353" y="738.8" text-anchor="middle">transaction</text>
-<path class="node focal" d="M241,800 L465,800 L485,822 L465,844 L241,844 L221,822 z"/><text class="name mono" style="font-size:13px" x="353" y="825.8" text-anchor="middle">resolveAgentLinkVersions</text>
-<rect class="node" x="207" y="984" width="204" height="40" rx="6"/><text class="name" x="309" y="1007.8" text-anchor="middle">keep the stored version</text>
-<rect class="node" x="435" y="984" width="228" height="40" rx="6"/><text class="name" x="549" y="1007.8" text-anchor="middle">write the incoming version</text>
+<rect class="bg" x="0" y="0" width="768" height="688" rx="10"/>
+<path class="edge" d="M128,84 L128,128" marker-end="url(#ah)"/>
+<path class="edge" d="M93,172 L93,280" marker-end="url(#ah)"/>
+<path class="edge" d="M163,172 L163,248 Q163,256 171,256 L247,256 Q255,256 255,264 L255,280" marker-end="url(#ah)"/>
+<path class="edge" d="M224,324 L224,432" marker-end="url(#ah)"/>
+<path class="edge" d="M286,324 L286,400 Q286,408 294,408 L472,408 Q480,408 480,416 L480,432" marker-end="url(#ah)"/>
+<path class="edge" d="M438,476 L438,584" marker-end="url(#ah)"/>
+<path class="edge" d="M522,476 L522,552 Q522,560 530,560 L646,560 Q654,560 654,568 L654,584" marker-end="url(#ah)"/>
+<rect class="mask" x="55" y="216" width="32" height="20" rx="3"/><text class="label" x="71" y="229.2" text-anchor="middle">yes</text>
+<rect class="mask" x="170" y="216" width="24" height="20" rx="3"/><text class="label" x="182" y="229.2" text-anchor="middle">no</text>
+<rect class="mask" x="194" y="368" width="24" height="20" rx="3"/><text class="label" x="206" y="381.2" text-anchor="middle">no</text>
+<rect class="mask" x="293" y="368" width="32" height="20" rx="3"/><text class="label" x="309" y="381.2" text-anchor="middle">yes</text>
+<rect class="mask" x="400" y="520" width="32" height="20" rx="3"/><text class="label" x="416" y="533.2" text-anchor="middle">yes</text>
+<rect class="mask" x="529" y="520" width="24" height="20" rx="3"/><text class="label" x="541" y="533.2" text-anchor="middle">no</text>
+<rect class="node" x="34" y="24" width="188" height="60" rx="6"/><text class="name" x="128" y="48.3" text-anchor="middle">incoming version of a</text><text class="name" x="128" y="67.3" text-anchor="middle">stored link</text>
+<path class="node" d="M44,128 L212,128 L232,150 L212,172 L44,172 L24,150 z"/><text class="name" x="128" y="153.8" text-anchor="middle">serialized the same?</text>
+<rect class="node" x="47" y="280" width="92" height="40" rx="6"/><text class="name" x="93" y="303.8" text-anchor="middle">no write</text>
+<path class="node" d="M183,280 L327,280 L347,302 L327,324 L183,324 L163,302 z"/><text class="name" x="255" y="305.8" text-anchor="middle">same updatedAt?</text>
+<rect class="node" x="118" y="432" width="212" height="40" rx="6"/><text class="name" x="224" y="455.8" text-anchor="middle">the later updatedAt wins</text>
+<path class="node focal" d="M374,432 L586,432 L606,454 L586,476 L374,476 L354,454 z"/><text class="name" x="480" y="457.8" text-anchor="middle">clocks differ host by host?</text>
+<rect class="node" x="334" y="584" width="208" height="80" rx="6"/><text class="name" x="438" y="608.8" text-anchor="middle">the larger counter at the</text><text class="name" x="438" y="627.8" text-anchor="middle">first differing host wins;</text><text class="name" x="438" y="646.8" text-anchor="middle">absent ranks below 0</text>
+<rect class="node" x="566" y="584" width="176" height="60" rx="6"/><text class="name" x="654" y="608.3" text-anchor="middle">the larger serialized</text><text class="name" x="654" y="627.3" text-anchor="middle">version wins</text>
 </svg>

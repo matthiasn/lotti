@@ -33,6 +33,10 @@ class TextDiffEdit {
   String toString() => 'TextDiffEdit(${op.name}: "$token")';
 }
 
+/// Whether [diffTokens] compares [a] and [b] without a pause one would notice.
+bool isDiffable(List<Object?> a, List<Object?> b) =>
+    a.length * b.length <= 1000 * 1000;
+
 /// The edit script that turns [a] into [b], by a longest common subsequence
 /// of their tokens, in reading order: [TextDiffOp.equal] for a token both
 /// keep, [TextDiffOp.deleted] for one only [a] has, [TextDiffOp.inserted] for
@@ -42,7 +46,8 @@ class TextDiffEdit {
 /// `equal` and `inserted`, so a caller can map every step back to its
 /// token's index. Where a deletion and an insertion could go in either
 /// order, the deletion comes first. It takes time and memory in the product
-/// of the two lengths — words of a title or a paragraph, not a whole book.
+/// of the two lengths — words of a title or a paragraph, not a whole book
+/// ([isDiffable]).
 List<TextDiffEdit> diffTokens(List<String> a, List<String> b) {
   final m = a.length;
   final n = b.length;

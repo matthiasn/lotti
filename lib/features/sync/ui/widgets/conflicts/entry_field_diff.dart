@@ -198,7 +198,7 @@ EntryDiff computeEntryDiff(JournalEntity local, JournalEntity remote) {
         spec.field == EntryField.body &&
         _present(l) &&
         _present(r) &&
-        _formattingDiffers(local.entryText!, remote.entryText!);
+        textFormattingDiffers(local.entryText!, remote.entryText!);
     if (!formattingDiffers && (l == r || (!_present(l) && !_present(r)))) {
       if (_present(l) || _present(r)) identical++;
       continue;
@@ -360,7 +360,7 @@ String? _bodyOf(JournalEntity e) {
 /// Whether [a] and [b] are formatted differently. Where their words differ,
 /// only what is formatted is compared: a word more or less of plain text does
 /// not move a bold one.
-bool _formattingDiffers(EntryText a, EntryText b) {
+bool textFormattingDiffers(EntryText a, EntryText b) {
   if (a.quill == b.quill && a.markdown == b.markdown) return false;
   final sameText = a.plainText.trimRight() == b.plainText.trimRight();
   List<_FormattedRun> runsOf(EntryText text) => sameText
@@ -380,6 +380,11 @@ bool sameEntryText(EntryText? a, EntryText? b) {
     _formattedRuns(b ?? none),
   );
 }
+
+/// The same for two texts that read and look the same, however they are stored.
+String entryTextKey(EntryText text) => jsonEncode([
+  for (final run in _formattedRuns(text)) [run.$1, run.$2, run.isEmbed],
+]);
 
 /// What a run inserts — text, or the JSON of an embed, which is a run of its
 /// own — with the JSON of its attributes; `null` when it has none.

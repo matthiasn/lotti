@@ -4903,6 +4903,47 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get conflictPassage => 'ce passage';
+
+  @override
+  String get conflictPassageAdd => 'Ajouter';
+
+  @override
+  String conflictPassageHereOn(String device, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'ce téléphone',
+        'thisDevice': 'cet appareil',
+        'thisMac': 'ce Mac',
+        'thisComputer': 'cet ordinateur',
+        'unknown': 'un autre appareil',
+        'other': '$name',
+      },
+    );
+    return 'À cet endroit sur $_temp0';
+  }
+
+  @override
+  String get conflictPassageLeaveOut => 'Retirer';
+
+  @override
+  String conflictPassageOnlyOn(String device, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'ce téléphone',
+        'thisDevice': 'cet appareil',
+        'thisMac': 'ce Mac',
+        'thisComputer': 'cet ordinateur',
+        'unknown': 'un autre appareil',
+        'other': '$name',
+      },
+    );
+    return 'Uniquement sur $_temp0';
+  }
+
+  @override
   String conflictPosition(int position, int total) {
     return '$position sur $total';
   }

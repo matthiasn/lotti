@@ -1,3 +1,4 @@
+import 'package:lotti/features/design_system/components/ds_dashed_border.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/title_diff.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,7 @@ class ConflictSwapBlock extends StatelessWidget {
     required this.onTap,
     this.note,
     this.isAddition = false,
+    this.isAbsent = false,
     super.key,
   });
 
@@ -36,6 +38,9 @@ class ConflictSwapBlock extends StatelessWidget {
   /// Whether a tap adds [child] instead of swapping it in.
   final bool isAddition;
 
+  /// Whether the entry has nothing in this place: a frame instead of a block.
+  final bool isAbsent;
+
   /// What the block takes of its width beside [child].
   static double chromeWidth(BuildContext context) =>
       3 * context.designTokens.spacing.step4 + IconSizes.s;
@@ -46,13 +51,13 @@ class ConflictSwapBlock extends StatelessWidget {
     final spacing = tokens.spacing;
     final colors = tokens.colors;
     final caption = tokens.typography.styles.others.caption;
-    return Semantics(
+    final block = Semantics(
       button: onTap != null,
       label: [semanticsLabel, ?note].join('. '),
       onTap: onTap,
       excludeSemantics: true,
       child: Material(
-        color: colors.surface.enabled,
+        color: isAbsent ? Colors.transparent : colors.surface.enabled,
         borderRadius: BorderRadius.circular(tokens.radii.m),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -69,7 +74,9 @@ class ConflictSwapBlock extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (onTap != null) ...[
-                    _SwapGlyph(isAddition: isAddition),
+                    _SwapGlyph(
+                      isAddition ? LottiIcons.add : LottiIcons.compare,
+                    ),
                     SizedBox(width: spacing.step4),
                   ],
                   Expanded(
@@ -102,22 +109,30 @@ class ConflictSwapBlock extends StatelessWidget {
         ),
       ),
     );
+    if (!isAbsent) return block;
+    return DsDashedBorder(
+      color: colors.text.lowEmphasis,
+      radius: tokens.radii.m,
+      child: block,
+    );
   }
 }
 
-/// [ConflictSwapBlock] for a short value, in line with the value it replaces;
-/// its device stands beside it.
+/// [ConflictSwapBlock] for a short value, in line with the value it replaces,
+/// or for leaving a passage out; its device stands beside it.
 class ConflictSwapPill extends StatelessWidget {
   const new({
     required this.label,
     required this.semanticsLabel,
     required this.onTap,
+    this.icon = LottiIcons.compare,
     super.key,
   });
 
   final String label;
   final String semanticsLabel;
   final VoidCallback? onTap;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +168,7 @@ class ConflictSwapPill extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (onTap != null) ...[
-                      const _SwapGlyph(),
+                      _SwapGlyph(icon),
                       SizedBox(width: spacing.step2),
                     ],
                     Flexible(
@@ -175,14 +190,50 @@ class ConflictSwapPill extends StatelessWidget {
   }
 }
 
-class _SwapGlyph extends StatelessWidget {
-  const new({this.isAddition = false});
+/// A [ConflictSwapPill] with the device it is about, which the pill already
+/// says to a screen reader.
+class ConflictNamedPill extends StatelessWidget {
+  const new({required this.pill, required this.place, super.key});
 
-  final bool isAddition;
+  /// `null` where there is nothing to tap.
+  final ConflictSwapPill? pill;
+  final String place;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final spacing = tokens.spacing;
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: spacing.step3,
+      children: [
+        ?pill,
+        ExcludeSemantics(
+          excluding: pill != null,
+          child: Padding(
+            // Where it has to wrap below the pill.
+            padding: EdgeInsets.symmetric(vertical: spacing.step2),
+            child: Text(
+              place,
+              style: tokens.typography.styles.others.caption.copyWith(
+                color: tokens.colors.text.lowEmphasis,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SwapGlyph extends StatelessWidget {
+  const new(this.icon);
+
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) => Icon(
-    isAddition ? LottiIcons.add : LottiIcons.compare,
+    icon,
     size: IconSizes.s,
     color: context.designTokens.colors.interactive.enabled,
   );

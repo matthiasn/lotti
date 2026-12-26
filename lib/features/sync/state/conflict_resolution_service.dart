@@ -3,6 +3,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/conversions.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/sync/state/conflict_passages.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_merge.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/title_diff.dart';
@@ -87,19 +88,36 @@ class ConflictVersions {
 
   /// The words the version at [position] has for the text [field], told apart
   /// into those the one at [against] shares and those it does not; `null`
-  /// where one of them has none. Kept, since it costs the product of both
-  /// lengths.
+  /// where one of them has none, or both are too long. Kept, since it costs
+  /// the product of both lengths.
   List<TitleDiffSegment>? wordsOf(
     EntryField field,
     int position, {
     required int against,
-  }) => _marks.putIfAbsent((field, position, against), () {
-    final own = entryFieldValue(field, all[position]) ?? '';
-    final other = entryFieldValue(field, all[against]) ?? '';
-    return own.isEmpty || other.isEmpty
-        ? null
-        : computeTitleDiff(own, other).local;
-  });
+  }) => _marks.putIfAbsent(
+    (field, position, against),
+    () => compareWords(
+      entryFieldValue(field, all[position]) ?? '',
+      entryFieldValue(field, all[against]) ?? '',
+    ),
+  );
+
+  final _passages = <int, TextPassages?>{};
+
+  /// The texts of the versions at [positions] by passage, each compared with
+  /// the one at [start]; `null` where only the whole text can be chosen.
+  TextPassages? passagesFrom(int start, {required List<int> positions}) =>
+      _passages.putIfAbsent(
+        start,
+        () => TextPassages.of(
+          {
+            for (final position in positions)
+              position:
+                  all[position].entryText ?? const EntryText(plainText: ''),
+          },
+          start: start,
+        ),
+      );
 }
 
 /// Loads and resolves sync conflicts. Thin orchestration over the DB and

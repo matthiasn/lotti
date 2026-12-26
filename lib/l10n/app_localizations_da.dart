@@ -4840,6 +4840,47 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get conflictPassage => 'dette afsnit';
+
+  @override
+  String get conflictPassageAdd => 'Tilføj';
+
+  @override
+  String conflictPassageHereOn(String device, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'denne telefon',
+        'thisDevice': 'denne enhed',
+        'thisMac': 'denne Mac',
+        'thisComputer': 'denne computer',
+        'unknown': 'en anden enhed',
+        'other': '$name',
+      },
+    );
+    return 'På dette sted på $_temp0';
+  }
+
+  @override
+  String get conflictPassageLeaveOut => 'Udelad';
+
+  @override
+  String conflictPassageOnlyOn(String device, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'denne telefon',
+        'thisDevice': 'denne enhed',
+        'thisMac': 'denne Mac',
+        'thisComputer': 'denne computer',
+        'unknown': 'en anden enhed',
+        'other': '$name',
+      },
+    );
+    return 'Kun på $_temp0';
+  }
+
+  @override
   String conflictPosition(int position, int total) {
     return '$position af $total';
   }

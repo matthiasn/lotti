@@ -4904,6 +4904,47 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get conflictPassage => 'tento odstavec';
+
+  @override
+  String get conflictPassageAdd => 'Přidat';
+
+  @override
+  String conflictPassageHereOn(String device, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'tomto telefonu',
+        'thisDevice': 'tomto zařízení',
+        'thisMac': 'tomto Macu',
+        'thisComputer': 'tomto počítači',
+        'unknown': 'jiném zařízení',
+        'other': '$name',
+      },
+    );
+    return 'Na tomto místě na $_temp0';
+  }
+
+  @override
+  String get conflictPassageLeaveOut => 'Vynechat';
+
+  @override
+  String conflictPassageOnlyOn(String device, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      device,
+      {
+        'thisPhone': 'tomto telefonu',
+        'thisDevice': 'tomto zařízení',
+        'thisMac': 'tomto Macu',
+        'thisComputer': 'tomto počítači',
+        'unknown': 'jiném zařízení',
+        'other': '$name',
+      },
+    );
+    return 'Jen na $_temp0';
+  }
+
+  @override
   String conflictPosition(int position, int total) {
     return '$position z $total';
   }

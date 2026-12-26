@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 656 820" width="656" height="820" role="img" aria-labelledby="vector-clocks-and-conflicts-4-title vector-clocks-and-conflicts-4-desc" data-source-hash="aed946daf50a2a27">
-<title id="vector-clocks-and-conflicts-4-title">Agent entities: a removal is a version too</title>
-<desc id="vector-clocks-and-conflicts-4-desc">Flowchart covering received agent entity, open the receive transaction, read the stored version, tombstone included, stored version?, write the incoming version, resolveAgentEntityVersions and more.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 688 1048" width="688" height="1048" role="img" aria-labelledby="vector-clocks-and-conflicts-4-title vector-clocks-and-conflicts-4-desc" data-source-hash="06a5e1f77e2b4691">
+<title id="vector-clocks-and-conflicts-4-title">Agent links: a tombstone is a version</title>
+<desc id="vector-clocks-and-conflicts-4-desc">Flowchart covering upsertLink(link), read the stored version, tombstone included, stored version?, stamp with link's clock + own counter, updatedAt = max(link, stored), stamp with join(link clock, stored clock) + own counter and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,28 +83,31 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="656" height="820" rx="10"/>
-<path class="edge" d="M167,64 L167,108" marker-end="url(#ah)"/>
-<path class="edge" d="M167,168 L167,212" marker-end="url(#ah)"/>
-<path class="edge" d="M167,272 L167,316" marker-end="url(#ah)"/>
-<path class="edge" d="M138,360 L138,470" marker-end="url(#ah)"/>
-<path class="edge" d="M196,360 L196,436 Q196,444 204,444 L408,444 Q416,444 416,452 L416,468" marker-end="url(#ah)"/>
-<path class="edge" d="M369,512 L369,524 Q369,532 361,532 L301,532 Q293,532 293,540 L293,652" marker-end="url(#ah)"/>
-<path class="edge" d="M463,512 L463,524 Q463,532 471,532 L521,532 Q529,532 529,540 L529,652" marker-end="url(#ah)"/>
-<path class="edge" d="M138,510 L138,724 Q138,732 146,732 L263,732 Q271,732 271,740 L271,756" marker-end="url(#ah)"/>
-<path class="edge" d="M293,712 L293,756" marker-end="url(#ah)"/>
-<path class="edge" d="M529,712 L529,724 Q529,732 521,732 L323,732 Q315,732 315,740 L315,756" marker-end="url(#ah)"/>
-<rect class="mask" x="108" y="404" width="24" height="20" rx="3"/><text class="label" x="120" y="417.2" text-anchor="middle">no</text>
-<rect class="mask" x="203" y="404" width="32" height="20" rx="3"/><text class="label" x="219" y="417.2" text-anchor="middle">yes</text>
-<rect class="mask" x="159" y="556" width="128" height="52" rx="3"/><text class="label" x="223" y="569.2" text-anchor="middle">stored dominates or</text><text class="label" x="223" y="585.2" text-anchor="middle">equal, or wins the</text><text class="label" x="223" y="601.2" text-anchor="middle">concurrent pair</text>
-<rect class="mask" x="451" y="572" width="72" height="20" rx="3"/><text class="label" x="487" y="585.2" text-anchor="middle">otherwise</text>
-<rect class="node" x="75" y="24" width="184" height="40" rx="6"/><text class="name" x="167" y="47.8" text-anchor="middle">received agent entity</text>
-<rect class="node" x="91" y="108" width="152" height="60" rx="6"/><text class="name" x="167" y="132.3" text-anchor="middle">open the receive</text><text class="name" x="167" y="151.3" text-anchor="middle">transaction</text>
-<rect class="node" x="65" y="212" width="204" height="60" rx="6"/><text class="name" x="167" y="236.3" text-anchor="middle">read the stored version,</text><text class="name" x="167" y="255.3" text-anchor="middle">tombstone included</text>
-<path class="node" d="M101,316 L233,316 L253,338 L233,360 L101,360 L81,338 z"/><text class="name" x="167" y="341.8" text-anchor="middle">stored version?</text>
-<rect class="node" x="24" y="470" width="228" height="40" rx="6"/><text class="name" x="138" y="493.8" text-anchor="middle">write the incoming version</text>
-<path class="node focal" d="M296,468 L536,468 L556,490 L536,512 L296,512 L276,490 z"/><text class="name mono" style="font-size:13px" x="416" y="493.8" text-anchor="middle">resolveAgentEntityVersions</text>
-<rect class="node" x="183" y="652" width="220" height="60" rx="6"/><text class="name" x="293" y="676.3" text-anchor="middle">keep the stored version, a</text><text class="name" x="293" y="695.3" text-anchor="middle">removal included</text>
-<rect class="node" x="427" y="652" width="204" height="60" rx="6"/><text class="name" x="529" y="676.3" text-anchor="middle">write the resolved row:</text><text class="name" x="529" y="695.3" text-anchor="middle">incoming, or a merge</text>
-<rect class="node" x="249" y="756" width="88" height="40" rx="6"/><text class="name" x="293" y="779.8" text-anchor="middle">commit</text>
+<rect class="bg" x="0" y="0" width="688" height="1048" rx="10"/>
+<path class="edge" d="M349,64 L349,108" marker-end="url(#ah)"/>
+<path class="edge" d="M349,168 L349,212" marker-end="url(#ah)"/>
+<path class="edge" d="M320,256 L320,268 Q320,276 312,276 L269,276 Q261,276 261,284 L261,436 Q261,444 253,444 L140,444 Q132,444 132,452 L132,478" marker-end="url(#ah)"/>
+<path class="edge" d="M378,256 L378,364" marker-end="url(#ah)"/>
+<path class="edge" d="M378,424 L378,468" marker-end="url(#ah)"/>
+<path class="edge" d="M132,538 L132,560 Q132,568 140,568 L320,568 Q328,568 328,576 L328,592" marker-end="url(#ah)"/>
+<path class="edge" d="M378,548 L378,592" marker-end="url(#ah)"/>
+<path class="edge" d="M353,632 L353,676" marker-end="url(#ah)"/>
+<path class="edge" d="M353,756 L353,800" marker-end="url(#ah)"/>
+<path class="edge" d="M309,844 L309,984" marker-end="url(#ah)"/>
+<path class="edge" d="M397,844 L397,952 Q397,960 405,960 L541,960 Q549,960 549,968 L549,984" marker-end="url(#ah)"/>
+<rect class="mask" x="231" y="300" width="24" height="20" rx="3"/><text class="label" x="243" y="313.2" text-anchor="middle">no</text>
+<rect class="mask" x="385" y="300" width="32" height="20" rx="3"/><text class="label" x="401" y="313.2" text-anchor="middle">yes</text>
+<rect class="mask" x="175" y="888" width="128" height="52" rx="3"/><text class="label" x="239" y="901.2" text-anchor="middle">stored dominates or</text><text class="label" x="239" y="917.2" text-anchor="middle">equal, or wins the</text><text class="label" x="239" y="933.2" text-anchor="middle">concurrent pair</text>
+<rect class="mask" x="404" y="904" width="72" height="20" rx="3"/><text class="label" x="440" y="917.2" text-anchor="middle">otherwise</text>
+<rect class="node" x="263" y="24" width="172" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="349" y="47.8" text-anchor="middle">upsertLink(link)</text>
+<rect class="node" x="247" y="108" width="204" height="60" rx="6"/><text class="name" x="349" y="132.3" text-anchor="middle">read the stored version,</text><text class="name" x="349" y="151.3" text-anchor="middle">tombstone included</text>
+<path class="node" d="M283,212 L415,212 L435,234 L415,256 L283,256 L263,234 z"/><text class="name" x="349" y="237.8" text-anchor="middle">stored version?</text>
+<rect class="node" x="24" y="478" width="216" height="60" rx="6"/><text class="name" x="132" y="502.3" text-anchor="middle">stamp with link's clock +</text><text class="name" x="132" y="521.3" text-anchor="middle">own counter</text>
+<rect class="node" x="282" y="364" width="192" height="60" rx="6"/><text class="name" x="378" y="388.3" text-anchor="middle">updatedAt = max(link,</text><text class="name" x="378" y="407.3" text-anchor="middle">stored)</text>
+<rect class="node" x="264" y="468" width="228" height="80" rx="6"/><text class="name" x="378" y="492.8" text-anchor="middle">stamp with join(link clock,</text><text class="name" x="378" y="511.8" text-anchor="middle">stored clock) + own</text><text class="name" x="378" y="530.8" text-anchor="middle">counter</text>
+<rect class="node" x="277" y="592" width="152" height="40" rx="6"/><text class="name" x="353" y="615.8" text-anchor="middle">persist and send</text>
+<rect class="node" x="239" y="676" width="228" height="80" rx="6"/><text class="name" x="353" y="700.8" text-anchor="middle">peer: read stored version,</text><text class="name" x="353" y="719.8" text-anchor="middle">tombstone included, in one</text><text class="name" x="353" y="738.8" text-anchor="middle">transaction</text>
+<path class="node focal" d="M241,800 L465,800 L485,822 L465,844 L241,844 L221,822 z"/><text class="name mono" style="font-size:13px" x="353" y="825.8" text-anchor="middle">resolveAgentLinkVersions</text>
+<rect class="node" x="207" y="984" width="204" height="40" rx="6"/><text class="name" x="309" y="1007.8" text-anchor="middle">keep the stored version</text>
+<rect class="node" x="435" y="984" width="228" height="40" rx="6"/><text class="name" x="549" y="1007.8" text-anchor="middle">write the incoming version</text>
 </svg>
