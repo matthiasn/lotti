@@ -131,9 +131,10 @@ by the age of the file:
 | 80 to 90 days | the file, and a new one is fetched in the background for the next time |
 | over 90 days | a new one, or the old file where that fails |
 
-The files are in a cache of their own (`mapTiles`, 1000 tiles, 250 MB at most), so that other
-downloads do not push them out: which areas were looked at can be told from it on the device.
-A tile that cannot be read is thrown out at once. `MapTiles` keeps those drawn last in memory.
+The files are in a cache of their own (`mapTiles`, 1000 tiles: an estimated 250 MB if all are
+from the middle of a large city), so that other downloads do not push them out: which areas were
+looked at can be told from it on the device. `MapTileClient` lets no tile into it that cannot be
+read, so a broken download leaves the old one in place. `MapTiles` keeps those drawn last in memory.
 
 ## The map of a page
 

@@ -8,6 +8,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:http/http.dart' as http;
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/map/vector_tile.dart';
 import 'package:lotti/map/world_outline.dart';
@@ -241,10 +242,15 @@ final ProviderFamily<MapTiles, Brightness> mapTilesProvider = Provider
     }, name: 'mapTilesProvider');
 
 /// Apart from the other files the app keeps, which would push the tiles out.
-/// A thousand are 250 MB at most, all from the middle of a large city, and those
-/// looked at longest ago go first.
+/// A thousand are an estimated 250 MB if all are from the middle of a large city, and
+/// those looked at longest ago go first.
 final CacheManager _tileCache = CacheManager(
-  Config('mapTiles', stalePeriod: _keepsFor, maxNrOfCacheObjects: 1000),
+  Config(
+    'mapTiles',
+    stalePeriod: _keepsFor,
+    maxNrOfCacheObjects: 1000,
+    fileService: HttpFileService(httpClient: MapTileClient(http.Client())),
+  ),
 );
 
 /// Streets seldom change, and the server is donated.
@@ -254,13 +260,21 @@ const Duration _renewsAfter = Duration(days: 80);
 /// The tile at [url], from [cache] for 90 days. In the last ten of them it still comes
 /// from there, and a new one is fetched for the next time.
 Future<Uint8List> mapTileFrom(BaseCacheManager cache, String url) async {
+  Future<Uint8List> fetch() async {
+    final fetched = await cache.downloadFile(
+      url,
+      authHeaders: {'User-Agent': 'com.matthiasn.lotti'},
+    );
+    return fetched.file.readAsBytes();
+  }
+
   final old = await cache.getFileFromCache(url);
-  if (old == null) return _fetched(cache, url);
+  if (old == null) return fetch();
   // The server calls a tile fresh for minutes only, and the days count from there.
   final age = clock.now().difference(old.validTill);
   if (age >= _keepsFor) {
     try {
-      return await _fetched(cache, url);
+      return await fetch();
     } on Object {
       // An old tile is better than none.
     }
@@ -269,23 +283,29 @@ Future<Uint8List> mapTileFrom(BaseCacheManager cache, String url) async {
   if (age >= _renewsAfter && age < _keepsFor) {
     // Only now: the new file replaces the old. Without a connection the next time
     // does it.
-    _fetched(cache, url).ignore();
+    fetch().ignore();
   }
   return bytes;
 }
 
-Future<Uint8List> _fetched(BaseCacheManager cache, String url) async {
-  final fetched = await cache.downloadFile(
-    url,
-    authHeaders: {'User-Agent': 'com.matthiasn.lotti'},
-  );
-  final bytes = await fetched.file.readAsBytes();
-  try {
-    VectorTile.decode(bytes);
-  } on Object {
-    // It would stay broken for as long as it is kept.
-    await cache.removeFile(url);
-    rethrow;
+/// Lets only tiles through that can be read: in the cache a broken one would take the
+/// place of a good one, and stay for as long.
+class MapTileClient extends http.BaseClient {
+  new(this._client);
+
+  final http.Client _client;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final response = await http.Response.fromStream(
+      await _client.send(request),
+    );
+    if (response.statusCode == 200) VectorTile.decode(response.bodyBytes);
+    return http.StreamedResponse(
+      Stream.value(response.bodyBytes),
+      response.statusCode,
+      headers: response.headers,
+      request: request,
+    );
   }
-  return bytes;
 }

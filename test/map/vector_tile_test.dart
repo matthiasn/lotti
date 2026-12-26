@@ -196,6 +196,30 @@ void main() {
     );
   });
 
+  test(
+    'the lanes of a street are one, and a street of the same name beside it is '
+    'another',
+    () {
+      for (final (aside, end) in [(5, 0.6), (20, 0.4)]) {
+        final street = VectorTile.decode(
+          vectorTileBytes({
+            'street_labels': [
+              for (final (x, y) in [(200, 500), (400, 500 + aside)])
+                (
+                  tags: {'kind': 'primary', 'name': 'A'},
+                  geometry: [
+                    ...tileMove(x, y),
+                    ...tileLines([(200, 0)]),
+                  ],
+                ),
+            ],
+          }, extent: 1000),
+        ).streets.first;
+        expect(street.to.dx, end, reason: '$aside');
+      }
+    },
+  );
+
   test('something without a place costs no more than itself', () {
     final tile = VectorTile.decode(
       vectorTileBytes({

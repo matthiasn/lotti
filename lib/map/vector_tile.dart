@@ -191,7 +191,7 @@ class VectorTile {
   /// How far aside the lanes of a street are, or it bends, as a share of the tile.
   static const _inLine = 0.01;
 
-  /// How far apart two pieces of a street can be at a crossing. It is much shorter
+  /// Two pieces of a street at a crossing are closer than this, which is much shorter
   /// than a name.
   static const _crossing = 0.05;
 

@@ -238,16 +238,18 @@ void main() {
           repo: JsonCacheInfoRepository.withFile(File('${folder.path}/it')),
           fileSystem: MemoryCacheSystem(),
           fileService: HttpFileService(
-            httpClient: MockClient((request) async {
-              requests.add(request);
-              if (!isOnline) throw const SocketException('offline');
-              return http.Response.bytes(
-                served,
-                200,
-                // What the server says.
-                headers: {'cache-control': 'public,max-age=300'},
-              );
-            }),
+            httpClient: MapTileClient(
+              MockClient((request) async {
+                requests.add(request);
+                if (!isOnline) throw const SocketException('offline');
+                return http.Response.bytes(
+                  served,
+                  200,
+                  // What the server says.
+                  headers: {'cache-control': 'public,max-age=300'},
+                );
+              }),
+            ),
           ),
         ),
       );
@@ -319,6 +321,21 @@ void main() {
         expect(await after(91), bytes);
         isOnline = true;
         expect(await after(92), newer);
+      },
+    );
+
+    test(
+      'stays when the new one is broken, and is renewed another time',
+      () async {
+        await after(0);
+        served = Uint8List.fromList('<html>'.codeUnits);
+        expect(await after(81), bytes);
+        expect(await after(91), bytes);
+        isOnline = false;
+        expect(await after(92), bytes);
+        isOnline = true;
+        served = newer;
+        expect(await after(93), newer);
       },
     );
 
