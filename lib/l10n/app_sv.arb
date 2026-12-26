@@ -4991,7 +4991,6 @@
   "maintenanceSyncDefinitions": "Synkronisera mätbara saker, instrumentpaneler, vanor, kategorier, AI-inställningar",
   "maintenanceSyncDefinitionsDescription": "Synkronisera mätbara saker, instrumentpaneler, vanor, kategorier och AI-inställningar",
   "manageLinks": "Hantera länkar…",
-  "mapAttribution": "© OpenStreetMaps bidragsgivare",
   "markdownRemoteImageBlocked": "Bild från {host} laddades inte",
   "matrixStatsConflicts": "Konflikter",
   "matrixStatsCopyDiagnostics": "Kopiera diagnostik",

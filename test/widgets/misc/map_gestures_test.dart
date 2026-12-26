@@ -8,6 +8,7 @@ import 'package:lotti/widgets/misc/map_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../widget_test_utils.dart';
+import '../map/map_test_utils.dart';
 
 /// Off the centre, so that zooming at the pointer and zooming at the centre
 /// are told apart.
@@ -42,6 +43,7 @@ void main() {
             ),
           ),
         ),
+        overrides: [mapTilesOverride()],
       ),
     );
     await tester.pump();
@@ -186,7 +188,7 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 500));
       }
-      expect(camera(tester).zoom, 19);
+      expect(camera(tester).zoom, 17);
     });
   });
 

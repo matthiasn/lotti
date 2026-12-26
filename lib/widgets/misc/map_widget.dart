@@ -1,26 +1,27 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/map/cached_tile_provider.dart';
+import 'package:lotti/map/world_outline.dart';
 import 'package:lotti/themes/theme.dart';
 import 'package:lotti/utils/platform.dart';
+import 'package:lotti/widgets/map/map_ground.dart';
+import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:lotti/widgets/misc/map_gestures.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-/// A map with a pin on each of [locations] that can be plotted
-/// ([GeolocationPlot.isPlottable]), and nothing when none can.
+/// A map with a dot on each of [locations] that can be plotted
+/// ([GeolocationPlot.isPlottable]), joined in their order, and nothing when none can.
 ///
-/// The camera fits the pins and follows them when they change; a rebuild with
-/// the same pins leaves the camera where the user put it.
+/// The camera fits the places and follows them when they change; a rebuild with
+/// the same places leaves the camera where the user put it.
 ///
-/// Tiles come from OpenStreetMap's own server, whose usage policy requires the
-/// attribution to stay visible on the map. It serves no dark style, so a dark
-/// theme recolours the same tiles on the device: no second provider learns
-/// where the user was, and a theme change requests nothing.
+/// The map and the dots are what the app draws itself ([MapGround]), in the colours
+/// of the theme.
 class MapWidget extends StatefulWidget {
   const new({
     required this.locations,
@@ -34,38 +35,58 @@ class MapWidget extends StatefulWidget {
 }
 
 class _MapWidgetState extends State<MapWidget> {
-  static const double _markerSize = 64;
-
   /// The zoom for a single place, where there is no spread to fit.
   static const double _singlePlaceZoom = 13;
 
-  /// The closest a fit goes: a street block, for pins a few metres apart.
-  static const double _maxFitZoom = 17;
+  /// The closest a fit goes, for places close together: closer up there is no
+  /// name left to tell where it is.
+  static const double _maxFitZoom = 15;
 
-  /// The closest OpenStreetMap has tiles for.
-  static const double _maxZoom = 19;
+  /// The tiles end at level 14: enlarged further than this they are only a blur.
+  static const double _maxZoom = 17;
 
   final MapController mapController = MapController();
-  late Set<LatLng> _points = _pointsOf(widget.locations);
+  late List<LatLng> _trail = _trailOf(widget.locations);
 
-  /// Entries recorded at the same spot share one pin.
-  static Set<LatLng> _pointsOf(List<Geolocation> locations) => {
-    for (final location in locations)
-      if (location.isPlottable) LatLng(location.latitude, location.longitude),
-  };
+  /// What was recorded within some 100 m is one place, as in [placesOnMap].
+  static List<LatLng> _trailOf(List<Geolocation> locations) {
+    final spotByCell = <(int, int), LatLng>{};
+    return [
+      for (final location in locations)
+        if (location.isPlottable)
+          spotByCell.putIfAbsent(
+            (
+              (location.latitude * 1000).round(),
+              (location.longitude * 1000).round(),
+            ),
+            () => LatLng(location.latitude, location.longitude),
+          ),
+    ];
+  }
 
-  // shortcut: pins on both sides of the 180th meridian fit the whole world,
+  /// Where the line between two places is furthest up: the map has to hold it too.
+  static LatLng _topOfLine(LatLng before, LatLng place) {
+    const crs = Epsg3857();
+    final from = crs.latLngToOffset(before, 0);
+    final to = crs.latLngToOffset(place, 0);
+    return crs.offsetToLatLng((from + topOfWay(from, to) * 2 + to) / 4, 0);
+  }
+
+  // shortcut: places on both sides of the 180th meridian fit the whole world,
   // fit the shorter way round once events happen there.
   CameraFit get _fit {
-    final isSinglePlace = _points.length == 1;
-    // Half a pin on every side, plus air: a pin stands on its point.
-    final side = _markerSize / 2 + context.designTokens.spacing.step3;
+    final isSinglePlace = _trail.toSet().length == 1;
+    final side = context.designTokens.spacing.step9;
     return CameraFit.coordinates(
-      coordinates: _points.toList(),
+      coordinates: [
+        ..._trail,
+        for (final (before, place) in _trail.skip(1).indexed)
+          _topOfLine(_trail[before], place),
+      ],
       padding: EdgeInsets.fromLTRB(
         side,
         side,
-        // Where a mouse brings up the zoom buttons, no pin sits under them.
+        // Where a mouse brings up the zoom buttons, no place is under them.
         side + (isDesktop && !isSinglePlace ? TapTargets.minimum : 0),
         side,
       ),
@@ -76,12 +97,13 @@ class _MapWidgetState extends State<MapWidget> {
   @override
   void didUpdateWidget(MapWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final points = _pointsOf(widget.locations);
-    if (const SetEquality<LatLng>().equals(points, _points)) return;
-    // Without pins before, the map mounts now and fits itself.
-    final isMounted = _points.isNotEmpty;
-    _points = points;
-    if (isMounted && points.isNotEmpty) mapController.fitCamera(_fit);
+    final before = _trail;
+    _trail = _trailOf(widget.locations);
+    if (const SetEquality<LatLng>().equals(before.toSet(), _trail.toSet())) {
+      return;
+    }
+    // Without places before, the map mounts now and fits itself.
+    if (before.isNotEmpty && _trail.isNotEmpty) mapController.fitCamera(_fit);
   }
 
   @override
@@ -92,10 +114,10 @@ class _MapWidgetState extends State<MapWidget> {
 
   @override
   Widget build(BuildContext context) {
-    if (_points.isEmpty) return const Center();
+    if (_trail.isEmpty) return const Center();
 
-    final tokens = context.designTokens;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final brightness = Theme.brightnessOf(context);
+    final colors = MapColors.of(brightness);
 
     return Center(
       child: ClipRRect(
@@ -105,9 +127,9 @@ class _MapWidgetState extends State<MapWidget> {
           child: FlutterMap(
             mapController: mapController,
             options: MapOptions(
-              initialCenter: _points.first,
+              initialCenter: _trail.first,
               initialCameraFit: _fit,
-              backgroundColor: tokens.colors.background.level02,
+              backgroundColor: colors.land,
               minZoom: 0,
               maxZoom: _maxZoom,
               // The rest is [MapGestures].
@@ -118,46 +140,16 @@ class _MapWidgetState extends State<MapWidget> {
               ),
             ),
             children: [
-              TileLayer(
-                tileProvider: CachedTileProvider(
-                  headers: {
-                    'User-Agent': 'com.matthiasn.lotti',
-                  },
-                ),
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.matthiasn.lotti',
-                tileBuilder: isDark ? darkModeTileBuilder : null,
-              ),
-              MarkerLayer(
-                markers: [
-                  for (final point in _points)
-                    Marker(
-                      width: _markerSize,
-                      height: _markerSize,
-                      point: point,
-                      child: const Image(
-                        image: AssetImage(
-                          'assets/images/map/728975_location_map_marker_pin_place_icon.png',
-                        ),
-                      ),
-                    ),
-                ],
+              // The tiles of the other theme are other pictures.
+              _GroundLayer(
+                key: ValueKey(brightness),
+                brightness: brightness,
+                trail: _trail,
               ),
               const MapGestures(),
-              SimpleAttributionLayer.singleLink(
-                text: context.messages.mapAttribution,
-                onTap: () async {
-                  await launchUrl(
-                    Uri.parse('https://www.openstreetmap.org/copyright'),
-                    mode: LaunchMode.externalApplication,
-                  );
-                },
-                backgroundColor: tokens.colors.background.level02,
-                foregroundColor: tokens.colors.text.highEmphasis,
-                textStyle: tokens.typography.styles.others.caption.copyWith(
-                  color: tokens.colors.text.highEmphasis,
-                  decoration: TextDecoration.underline,
-                ),
+              Align(
+                alignment: Alignment.bottomRight,
+                child: MapCredit(colors: colors),
               ),
             ],
           ),
@@ -165,4 +157,108 @@ class _MapWidgetState extends State<MapWidget> {
       ),
     );
   }
+}
+
+/// The [MapGround] and the trail on it as a layer of [FlutterMap], for what its camera
+/// shows.
+class _GroundLayer extends ConsumerStatefulWidget {
+  const new({required this.brightness, required this.trail, super.key});
+
+  final Brightness brightness;
+  final List<LatLng> trail;
+
+  @override
+  ConsumerState<_GroundLayer> createState() => _GroundLayerState();
+}
+
+class _GroundLayerState extends ConsumerState<_GroundLayer> {
+  late final MapTiles _tiles = ref.read(mapTilesProvider(widget.brightness));
+
+  /// At rest nothing else asks again for a tile that failed.
+  late final Timer _again;
+
+  @override
+  void initState() {
+    super.initState();
+    _again = Timer.periodic(MapTiles.patience, (_) => _load());
+  }
+
+  /// Also when the camera has moved.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _again.cancel();
+    _tiles.leave(this);
+    super.dispose();
+  }
+
+  static MapView _viewOf(MapCamera camera) => (
+    centre: worldPoint(camera.center.latitude, camera.center.longitude),
+    span: camera.size.shortestSide / camera.crs.scale(camera.zoom),
+  );
+
+  void _load() {
+    final camera = MapCamera.of(context);
+    final view = _viewOf(camera);
+    final level = mapLevel(view, camera.size);
+    _tiles.want([
+      if (level != null)
+        for (final (:tile, turn: _) in mapTilesIn(view, camera.size, level))
+          tile,
+    ], by: this);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final camera = MapCamera.of(context);
+    return CustomPaint(
+      size: camera.size,
+      painter: _GroundPainter(
+        ground: MapGround(
+          tiles: ref.watch(mapTilesProvider(widget.brightness)),
+          outline: ref.watch(worldOutlineProvider).value,
+          textScaler: MediaQuery.textScalerOf(context),
+          colors: MapColors.of(widget.brightness),
+        ),
+        view: _viewOf(camera),
+        trail: widget.trail.map(camera.latLngToScreenOffset).toList(),
+      ),
+    );
+  }
+}
+
+class _GroundPainter extends CustomPainter {
+  new({required this.ground, required this.view, required this.trail})
+    : super(repaint: ground.tiles);
+
+  final MapGround ground;
+  final MapView view;
+  final List<Offset> trail;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    ground.paint(canvas, size, view);
+    // The world goes on past its edge, and the trail with it.
+    final world = size.shortestSide / view.span;
+    final room = trail
+        .map(ground.roomOf)
+        .reduce((a, b) => a.expandToInclude(b));
+    final last = ((size.width - room.left) / world).floor();
+    final taken = [
+      for (var turn = (-room.right / world).ceil(); turn <= last; turn++)
+        ...ground.paintTrail(canvas, [
+          for (final at in trail) at.translate(turn * world, 0),
+        ]),
+    ];
+    ground.paintNames(canvas, size, view, taken: taken);
+  }
+
+  /// It is only built anew when something of it has changed.
+  @override
+  bool shouldRepaint(_GroundPainter oldDelegate) => true;
 }

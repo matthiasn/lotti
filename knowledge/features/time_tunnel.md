@@ -911,11 +911,11 @@ How it works:
 - **The app draws the map itself**, from OpenStreetMap's vector tiles
   (`vector.openstreetmap.org`, the Shortbread schema): water, parks, streets, rails and
   the names of places, in the colours of the tunnel. `VectorTile` reads them, and
-  [`MapTiles`](../architecture/shared-widgets.md#the-map-the-app-draws) draws each once into an image. Names show once the map all but stands,
+  [`MapTiles`](../architecture/shared-widgets.md#the-map-asks-openstreetmap) draws each once into an image. Names show once the map all but stands,
   six at most.
 - **The server learns roughly which areas are flown over**, and when: a request names the
   tiles and the app and comes from the address of the device. It carries no coordinates,
-  titles or dates of a memory. The server is run by those who run the server of
+  titles or dates of a memory. It is the server of
   [every other map](../architecture/shared-widgets.md#the-map-asks-openstreetmap). Its
   [usage policy](https://operations.osmfoundation.org/policies/vector/) asks for the same:
   the name of the app, an attribution in sight, its cache headers honoured

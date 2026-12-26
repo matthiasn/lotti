@@ -4990,7 +4990,6 @@
   "maintenanceSyncDefinitions": "Meetbare gegevens synchroniseren, dashboards, gewoonten, categorieën, AI-instellingen",
   "maintenanceSyncDefinitionsDescription": "Meetbare gegevens synchroniseren, dashboards, gewoonten, categorieën en AI-instellingen",
   "manageLinks": "Links beheren…",
-  "mapAttribution": "© OpenStreetMap-bijdragers",
   "markdownRemoteImageBlocked": "Afbeelding van {host} niet geladen",
   "matrixStatsConflicts": "Conflicten",
   "matrixStatsCopyDiagnostics": "Diagnostiek kopiëren",

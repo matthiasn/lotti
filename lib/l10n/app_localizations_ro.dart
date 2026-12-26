@@ -12920,9 +12920,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get manageLinks => 'Gestionați legăturile…';
 
   @override
-  String get mapAttribution => '© contribuitorii OpenStreetMap';
-
-  @override
   String markdownRemoteImageBlocked(String host) {
     return 'Imaginea de la $host nu a fost încărcată';
   }

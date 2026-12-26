@@ -12850,9 +12850,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get manageLinks => 'Gérer les liens…';
 
   @override
-  String get mapAttribution => '© contributeurs OpenStreetMap';
-
-  @override
   String markdownRemoteImageBlocked(String host) {
     return 'Image de $host non chargée';
   }

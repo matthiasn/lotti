@@ -14,8 +14,8 @@ sources:
     last_modified: 2026-10-05
   - id: map
     resource: ../../lib/widgets/misc/map_widget.dart
-    title: MapWidget — pins, camera fit, tiles and attribution
-    last_modified: 2026-12-23
+    title: MapWidget — trail, camera fit and gestures on the ground
+    last_modified: 2026-12-26
   - id: map-ground
     resource: ../../lib/widgets/map/map_ground.dart
     title: MapGround — the vector map the app draws itself
@@ -64,46 +64,56 @@ widget has no shared home just because it is absent.
 
 # The map asks OpenStreetMap
 
-`MapWidget` is the map of a page: an entry's own location and an
-[event's places](../features/events.md#where-it-was). Maps that move by themselves are
-[drawn by the app](#the-map-the-app-draws). `MapWidget` pins each distinct place, fits the camera to them (zoom 13 for one, never closer than 17) and
-refits only when the places change, so a rebuild leaves the user's view alone.
-On desktop the fit leaves the strip free where the zoom buttons come up.
+Every map is drawn by the app from OpenStreetMap's vector tiles; there are no picture tiles.
+`lib/widgets/map/` is the ground under all of them: the
+[time tunnel's mini map](../features/time_tunnel.md#the-mini-map), the
+[map of a day](../features/daily_os_next/ui-surfaces.md#the-map-tab), and `MapWidget`, the map
+of a page. The camera belongs to each map.
 
-Tiles come from `tile.openstreetmap.org`, under its
-[usage policy](https://operations.osmfoundation.org/policies/tiles/):
+- `MapTiles` fetches, keeps and draws the tiles of `vector.openstreetmap.org`, in the colours
+  of the theme: one `mapTilesProvider` for each brightness. The maps of a theme share it, so
+  a map that can be open beside another says which tiles are its own (`want(by:)`) and
+  `leave`s: what any of them shows is kept, the rest makes room.
+- `MapGround` paints them for any view, with `WorldOutline` where there are none, and up to
+  six names of places.
+- `MapCredit` is the attribution.
+
+## The trail
+
+An event, a day and an entry look the same on every map: a teal dot on each place
+and one line through them in the order they were recorded (`MapGround.paintTrail`). What was
+recorded within some 100 m is one place. The place that is looked at is white with a glow
+(`paintHere`): the traveller of the tunnel, and what the list of a day has in view. A map of a
+page has none.
+
+## What the server asks for
+
+The server has a [usage policy](https://operations.osmfoundation.org/policies/vector/):
 
 | The policy asks for | Here |
 |---------------------|------|
-| Visible attribution, linked to the licence | `SimpleAttributionLayer` on the map. It was missing until December 2026, and that was the breach |
-| A distinct, stable `User-Agent` | `com.matthiasn.lotti`; a library default is refused |
-| The server's cache headers honoured | `CachedTileProvider` through `flutter_cache_manager`: `max-age`, then the `ETag` |
-| No bulk download, prefetch or offline packs | Only the tiles around the current view |
-
-**The debug log still prints the policy notice.** `flutter_map` prints it in
-debug builds for every OpenStreetMap address, whatever the app does; it says
-"review this", not "this is wrong". The server is donated and may refuse an app
-that outgrows it. Another provider is then the way out, and that is an account,
-a key and a second party that learns where the user was: the owner's decision.
-
-**OpenStreetMap has no dark tiles.** A dark theme recolours the same tiles on
-the device (`darkModeTileBuilder`), so changing the theme requests nothing.
-
-A mounted map tells the tile server roughly which area it shows. Mount it only
-with something to show.
-
-## The map the app draws
-
-`lib/widgets/map/` is the ground under the
-[time tunnel's mini map](../features/time_tunnel.md#the-mini-map) and the
-[map of a day](../features/daily_os_next/ui-surfaces.md#the-map-tab). `MapTiles` fetches,
-keeps and draws the vector tiles of `vector.openstreetmap.org`; `MapGround` paints them for
-any view, with `WorldOutline` where there are none, and the names of places; `MapCredit` is
-the attribution. The markers and the camera belong to each map.
+| Visible attribution, linked to the licence | `MapCredit` on every map |
+| A distinct, stable `User-Agent` | `com.matthiasn.lotti` |
+| The server's cache headers honoured | `mapTileFrom`, through `flutter_cache_manager` |
+| No bulk download, prefetch or offline packs | Only the tiles in view, and on a map that moves by itself those it is on its way to |
 
 The server learns the address of the device, the name of the app and which tiles, so roughly
 which area is looked at and when. A request has no coordinates, titles or dates of an entry.
-Tiles are drawn in the colours of the theme, one `mapTilesProvider` for each brightness.
+Mount a map only with something to show. The server is donated and may refuse an app that
+outgrows it. Another provider is then the way out, and that is an account, a key and a second
+party that learns where the user was: the owner's decision.
+
+## The map of a page
+
+`MapWidget` shows an entry's own location and an
+[event's places](../features/events.md#where-it-was). It is a `flutter_map` for the camera
+and the gestures, over a layer with the ground and the trail. It fits the camera to the
+places and the lines between them (zoom 13 for one place, never closer than 15) and refits only
+when there are other places, so a rebuild leaves the user's view alone.
+On desktop the fit leaves the strip free where the zoom buttons come up.
+
+**The tiles end at level 14.** Closer up they are enlarged, so the zoom stops at 17. They have
+no names of streets and no buildings.
 
 ## Scrolling is the page's
 

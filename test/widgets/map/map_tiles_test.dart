@@ -105,8 +105,8 @@ void main() {
 
     test('loads each once, and tells when it is there', () async {
       addTearDown(tiles.dispose);
-      unawaited(tiles.want([tile(1), tile(1)]));
-      unawaited(tiles.want([tile(1)]));
+      unawaited(tiles.want([tile(1), tile(1)], by: 'map'));
+      unawaited(tiles.want([tile(1)], by: 'map'));
       expect(asked, [
         'https://vector.openstreetmap.org/shortbread_v1/14/1/5373.mvt',
       ]);
@@ -116,7 +116,7 @@ void main() {
       final (:image, :labels) = tiles[tile(1)]!;
       expect(image.width, greaterThanOrEqualTo(512));
       expect(labels.single.name, 'Berlin');
-      await tiles.want([tile(1)]);
+      await tiles.want([tile(1)], by: 'map');
       expect(asked, hasLength(1));
     });
 
@@ -126,13 +126,13 @@ void main() {
       var now = DateTime(2026, 12, 25);
       load = (_) => throw const SocketException('offline');
       await withClock(Clock(() => now), () async {
-        await tiles.want([tile(1)]);
+        await tiles.want([tile(1)], by: 'map');
         now = now.add(const Duration(seconds: 29));
-        await tiles.want([tile(1)]);
+        await tiles.want([tile(1)], by: 'map');
         expect(asked, hasLength(1));
         now = now.add(const Duration(seconds: 2));
         load = (_) async => bytes;
-        await tiles.want([tile(1)]);
+        await tiles.want([tile(1)], by: 'map');
       });
       expect(asked, hasLength(2));
       expect(tiles[tile(1)], isNotNull);
@@ -143,7 +143,7 @@ void main() {
       addTearDown(tiles.dispose);
       load = (url) async =>
           url.contains('/1/') ? Uint8List.fromList([255]) : bytes;
-      await tiles.want([tile(1), tile(2)]);
+      await tiles.want([tile(1), tile(2)], by: 'map');
       expect(tiles[tile(1)], isNull);
       expect(tiles[tile(2)], isNotNull);
       verify(
@@ -159,7 +159,7 @@ void main() {
     test('lets go of the ones used longest ago, but of none in view', () async {
       addTearDown(tiles.dispose);
       final view = [for (var x = 0; x < 30; x++) tile(x)];
-      await tiles.want(view);
+      await tiles.want(view, by: 'map');
       expect(view.where((it) => tiles[it] != null), hasLength(30));
       // Every look counts as a use, so the first is the oldest again.
       final first = tiles[tile(0)]!.image;
@@ -167,17 +167,37 @@ void main() {
       for (final it in [...view.skip(2), tile(0)]) {
         expect(tiles[it], isNotNull);
       }
-      await tiles.want([tile(50)]);
+      await tiles.want([tile(50)], by: 'map');
       expect(tiles[tile(50)], isNotNull);
       expect(second.debugDisposed, isTrue);
       expect(first.debugDisposed, isFalse);
       expect(view.where((it) => tiles[it] != null), hasLength(23));
     });
 
+    test('several maps at once each keep what they show', () async {
+      addTearDown(tiles.dispose);
+      final one = [for (var x = 0; x < 20; x++) tile(x)];
+      final other = [for (var x = 20; x < 40; x++) tile(x)];
+      await tiles.want(one, by: 'one');
+      await tiles.want(other, by: 'other');
+      expect([...one, ...other].where((it) => tiles[it] == null), isEmpty);
+
+      tiles.leave('one');
+      expect(other.where((it) => tiles[it] == null), isEmpty);
+      expect(one.where((it) => tiles[it] != null), hasLength(4));
+    });
+
+    test('a map can leave after the tiles are let go of', () async {
+      final view = [for (var x = 0; x < 30; x++) tile(x)];
+      await tiles.want(view, by: 'one');
+      tiles.dispose();
+      expect(() => tiles.leave('one'), returnsNormally);
+    });
+
     test('a tile that comes after the tunnel is left is dropped', () async {
       final late = Completer<Uint8List>();
       load = (_) => late.future;
-      unawaited(tiles.want([tile(1)]));
+      unawaited(tiles.want([tile(1)], by: 'map'));
       tiles.dispose();
       late.complete(bytes);
       await pumpEventQueue();

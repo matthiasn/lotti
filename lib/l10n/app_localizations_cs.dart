@@ -12850,9 +12850,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get manageLinks => 'Spravovat propojení…';
 
   @override
-  String get mapAttribution => '© přispěvatelé OpenStreetMap';
-
-  @override
   String markdownRemoteImageBlocked(String host) {
     return 'Obrázek z $host nebyl načten';
   }

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:lotti/map/vector_tile.dart';
 import 'package:lotti/map/world_outline.dart';
@@ -151,6 +152,84 @@ class MapGround {
       }
     }
     draw(level);
+  }
+
+  /// Everywhere something was, in order: a dot on each place and a line from each to
+  /// the next. [trail] is in the pixels of the map. [shown] is how much it shows, 0 to
+  /// 1, and [dot] the size of the dots by that of others. Returns the room it takes,
+  /// for [paintNames].
+  List<Rect> paintTrail(
+    Canvas canvas,
+    List<Offset> trail, {
+    double shown = 1,
+    double dot = 1,
+  }) {
+    final spacing = colors.tokens.spacing;
+    final color = colors.tokens.colors.interactive.enabled;
+    // As one, so that a way gone twice is no brighter.
+    final line = Path();
+    for (final (before, at) in trail.skip(1).indexed) {
+      final from = trail[before];
+      final top = topOfWay(from, at);
+      line
+        ..moveTo(from.dx, from.dy)
+        ..quadraticBezierTo(top.dx, top.dy, at.dx, at.dy);
+    }
+    canvas.drawPath(
+      line,
+      Paint()
+        ..color = color.withValues(alpha: 0.7 * shown)
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = spacing.step1,
+    );
+    final places = trail.toSet();
+    for (final at in places) {
+      canvas
+        ..drawCircle(
+          at,
+          _dot * dot + spacing.step1 / 2,
+          Paint()..color = colors.land.withValues(alpha: shown),
+        )
+        ..drawCircle(
+          at,
+          _dot * dot,
+          Paint()..color = color.withValues(alpha: shown),
+        );
+    }
+    return [
+      for (final at in places) roomOf(at),
+    ];
+  }
+
+  /// The room of a dot, for [paintNames].
+  Rect roomOf(Offset at) =>
+      Rect.fromCircle(center: at, radius: colors.tokens.spacing.step5);
+
+  double get _dot =>
+      colors.tokens.spacing.step2 + colors.tokens.spacing.step1 / 2;
+
+  /// The place that is looked at, over its dot. [shown] is how much, 0 to 1.
+  void paintHere(Canvas canvas, Offset at, double shown) {
+    final MapColors(:tokens) = colors;
+    final color = tokens.colors.interactive.enabled;
+    final light = tokens.colors.text.highEmphasis;
+    final glow = _dot * 3;
+    canvas
+      ..drawCircle(
+        at,
+        glow,
+        Paint()
+          ..shader = ui.Gradient.radial(at, glow, [
+            color.withValues(alpha: 0.7 * shown),
+            color.withValues(alpha: 0),
+          ]),
+      )
+      ..drawCircle(
+        at,
+        _dot,
+        Paint()..color = light.withValues(alpha: light.a * shown),
+      );
   }
 
   /// A few names, the largest places first, that keep clear of what is [taken] and

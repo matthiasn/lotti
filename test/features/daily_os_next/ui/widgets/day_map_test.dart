@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../map/vector_tile_bytes.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../../widgets/map/map_test_utils.dart';
 import '../../day_log_fixtures.dart';
 
 const _size = Size(360, 240);
@@ -137,10 +138,10 @@ void main() {
       final target = camera.target;
       camera.aim(stops, (inView: {'a note'}, isWhole: false), _size);
       expect(camera.target, target);
-      expect(camera.inView, {'gate'});
+      expect((camera.lightOf(_gate), camera.lightOf(_alex)), (1, 0));
     });
 
-    test('shows the whole day and lights what is in view, or all of it', () {
+    test('shows the whole day and lights only what is in view', () {
       final whole = mapViewOf([for (final it in stops) it.at], _size);
       final camera = DayMapCamera()
         ..aim(stops, (inView: {'gate'}, isWhole: true), _size)
@@ -152,7 +153,7 @@ void main() {
           ..aim(stops, focus, _size)
           ..jump();
         expect(camera.target, whole);
-        expect((camera.lightOf(_gate), camera.lightOf(_newYork)), (1, 1));
+        expect((camera.lightOf(_gate), camera.lightOf(_newYork)), (0, 0));
       }
     });
   });
@@ -278,6 +279,35 @@ void main() {
       );
     });
 
+    testWidgets('gives its tiles back with the theme and when it goes', (
+      tester,
+    ) async {
+      final light = RecordingMapTiles();
+      final dark = RecordingMapTiles();
+      Future<void> show(Widget child, ThemeData theme) async {
+        await tester.pumpWidget(
+          makeTestableWidgetNoScroll(
+            child,
+            theme: theme,
+            overrides: [
+              mapTilesProvider.overrideWith(
+                (_, it) => it == Brightness.dark ? dark : light,
+              ),
+            ],
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      final map = DayMap(entries: entries);
+      await show(map, DesignSystemTheme.light());
+      expect((light.maps.length, dark.maps.length), (1, 0));
+      await show(map, DesignSystemTheme.dark());
+      expect((light.maps.length, dark.maps.length), (0, 1));
+      await show(const SizedBox(), DesignSystemTheme.dark());
+      expect((light.maps.length, dark.maps.length), (0, 0));
+    });
+
     testWidgets('is there at once with animations off', (tester) async {
       await pump(tester, isStill: true);
       focus.value = (inView: {'alex'}, isWhole: false);
@@ -305,8 +335,8 @@ void main() {
     });
 
     testWidgets(
-      'draws in the colours of the theme, and says how many were made '
-      'at a place',
+      'has every place of the day as a dot, joined, with the ones in view on '
+      'top, in the colours of the theme',
       (tester) async {
         for (final brightness in Brightness.values) {
           await tester.pumpWidget(const SizedBox());
@@ -323,16 +353,15 @@ void main() {
             map,
             paints
               ..rect(color: land)
-              // Alexanderplatz, out of view.
-              ..circle(color: teal.withValues(alpha: 0))
-              ..circle(color: land)
-              ..circle(color: teal.withValues(alpha: 0.5))
-              // The gate, in view.
-              ..circle(color: teal.withValues(alpha: 0.28))
+              ..path(color: teal.withValues(alpha: 0.7))
+              // The gate, and Alexanderplatz, which is out of view.
               ..circle(color: land)
               ..circle(color: teal)
-              ..rrect(color: land.withValues(alpha: 0.8))
-              ..paragraph(),
+              ..circle(color: land)
+              ..circle(color: teal)
+              // The gate again: its glow, and the light.
+              ..circle()
+              ..circle(color: tokens.colors.text.highEmphasis),
           );
         }
       },

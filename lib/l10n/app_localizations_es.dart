@@ -12816,9 +12816,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get manageLinks => 'Gestionar vínculos…';
 
   @override
-  String get mapAttribution => '© colaboradores de OpenStreetMap';
-
-  @override
   String markdownRemoteImageBlocked(String host) {
     return 'Imagen de $host no cargada';
   }

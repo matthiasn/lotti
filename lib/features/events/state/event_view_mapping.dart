@@ -219,11 +219,6 @@ EventDetailData eventDetailDataFromEntities({
       ),
   ];
 
-  final located = [
-    for (final entity in sorted)
-      if (entity.geolocation?.isPlottable ?? false) entity,
-  ];
-
   final note = event.entryText?.plainText.trim();
   // `sorted` is oldest-first, so the last AI response is the newest regardless
   // of the order the linked entries arrived in.
@@ -252,11 +247,11 @@ EventDetailData eventDetailDataFromEntities({
     timeline: timeline,
     tasks: tasks,
     photos: photos,
-    places: [for (final entity in located) entity.geolocation!],
-    placesDuringEvent: [
-      for (final entity in located)
-        if (wasRecordedDuring(event, entity)) entity.geolocation!,
-    ],
+    places: [
+      for (final entity in sorted)
+        if (entity.geolocation case final place? when place.isPlottable) place,
+    ]..sort((a, b) => a.createdAt.compareTo(b.createdAt)),
+    placesDuringEvent: eventPlaces(event, sorted),
   );
 }
 

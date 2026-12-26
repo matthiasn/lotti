@@ -74,7 +74,9 @@ class MapTiles extends ChangeNotifier {
   final Map<MapTile, ({ui.Image image, List<VectorTileLabel> labels})> _ready =
       {};
   final Set<MapTile> _asked = {};
-  Set<MapTile> _wanted = {};
+
+  /// What each map shows: several can be open at once.
+  final Map<Object, Set<MapTile>> _wanted = {};
   final Map<MapTile, DateTime> _failed = {};
   bool _isDisposed = false;
 
@@ -85,14 +87,22 @@ class MapTiles extends ChangeNotifier {
 
   /// Loads those of [tiles] that are not here yet, and tells the listeners as
   /// each comes. It never fails: a tile that does is asked for again later.
-  Future<void> want(Iterable<MapTile> tiles) {
-    _wanted = tiles.toSet();
+  ///
+  /// They stay until the same map, [by], wants others or [leave]s.
+  Future<void> want(Iterable<MapTile> tiles, {required Object by}) {
+    final wanted = _wanted[by] = tiles.toSet();
     final now = clock.now();
     return Future.wait([
-      for (final tile in _wanted)
+      for (final tile in wanted)
         if (!_ready.containsKey(tile) && !_isRecent(_failed[tile], now))
           if (_asked.add(tile)) _get(tile),
     ]);
+  }
+
+  /// The map [by] is gone, and what only it showed makes room.
+  void leave(Object by) {
+    _wanted.remove(by);
+    if (!_isDisposed) _forget();
   }
 
   static bool _isRecent(DateTime? failed, DateTime now) =>
@@ -127,7 +137,8 @@ class MapTiles extends ChangeNotifier {
 
   /// Those in view stay, however many: they would only be asked for again.
   void _forget() {
-    final others = _ready.keys.where((it) => !_wanted.contains(it)).toList();
+    final inView = _wanted.values.expand((it) => it).toSet();
+    final others = _ready.keys.where((it) => !inView.contains(it)).toList();
     for (final tile in others.take(math.max(0, _ready.length - _most))) {
       _ready.remove(tile)!.image.dispose();
     }

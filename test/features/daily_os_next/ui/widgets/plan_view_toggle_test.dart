@@ -74,20 +74,38 @@ void main() {
     testWidgets('words a little too wide for a phone get smaller', (
       tester,
     ) async {
-      await tester.pumpWidget(
-        _wrap(
-          Center(
-            child: SizedBox(
-              width: 343,
-              child: PlanViewToggle(selected: PlanView.map, onChanged: (_) {}),
+      // The longest words, as large as they are shown as words: in any font they need
+      // more than the least room there is for words.
+      Future<void> pump(double width) => tester.pumpWidget(
+        makeTestableWidget2(
+          Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: width,
+                child: Center(
+                  child: PlanViewToggle(
+                    selected: PlanView.map,
+                    onChanged: (_) {},
+                  ),
+                ),
+              ),
             ),
+          ),
+          locale: const Locale('fr'),
+          mediaQueryData: const MediaQueryData(
+            size: Size(800, 600),
+            textScaler: TextScaler.linear(1.3),
           ),
         ),
       );
-      // The test font is wider than the app's.
       final toggle = find.byType(DsSegmentedToggle<PlanView>);
-      expect(tester.getSize(toggle).width, greaterThan(343));
-      expect(tester.getRect(toggle).width, closeTo(343, 0.01));
+      await pump(800);
+      final natural = tester.getSize(toggle).width;
+      expect(tester.getRect(toggle).width, natural);
+
+      await pump(natural - 10);
+      expect(tester.getSize(toggle).width, natural);
+      expect(tester.getRect(toggle).width, closeTo(natural - 10, 0.01));
       expect(find.byType(Icon), findsNothing);
     });
 

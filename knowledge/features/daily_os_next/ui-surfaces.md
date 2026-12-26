@@ -838,7 +838,8 @@ told; this is about what the day was.
   where the rows are after each frame that scrolled, inside the scroll view, whose end
   stretches the rows on some platforms.
 - **The map** (`DayMap`) shows the whole day while the list is at its top, and then only
-  the places in view. Those are lit and the others dimmed. While nothing in view has a
+  the places in view. Those are white with a glow, over the
+  [trail](../../architecture/shared-widgets.md#the-trail) through all places of the day. While nothing in view has a
   place it stays as it is. *Whole day* scrolls back up.
 - **Its camera** (`DayMapCamera`) is a spring that is limited in speed and in how fast that
   builds up, for the way and the zoom alike, so it sets off as softly as it arrives. It
@@ -851,7 +852,7 @@ told; this is about what the day was.
   device, for this tab and the tunnel's sheet of a day alike. A hidden map is not mounted,
   so it asks for no tiles, and until the choice has been read there is no map either.
 - **Only this tab asks OpenStreetMap** for the tiles of where the day was
-  ([what the server learns](../../architecture/shared-widgets.md#the-map-the-app-draws)).
+  ([what the server learns](../../architecture/shared-widgets.md#the-map-asks-openstreetmap)).
   The chosen tab is kept while the app runs, so with Map chosen every day that is opened
   asks for its own.
 
