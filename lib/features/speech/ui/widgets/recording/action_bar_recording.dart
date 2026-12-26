@@ -9,6 +9,7 @@ import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recorder_state.dart';
 import 'package:lotti/features/speech/state/recording_homes.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording_layout.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/inline_recorder.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/recording_controls.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/strip/recording_strip.dart';
@@ -32,7 +33,8 @@ typedef ActionBarActionsBuilder = Widget Function(
 ///
 /// While a take linked to [linkedId] runs and the bar's page is the one on
 /// screen, the mic leaves the row of [actions] and the recording row shows
-/// under it, on every width; the mic flies there, turning from the accent ring
+/// beside it when the bar has the room, under it when not
+/// ([ActionBarRecordingLayout]); the mic flies there, turning from the accent ring
 /// into the red Stop, and Stop flies back into the mic when the take ends
 /// (at once under reduced motion). Whatever sits [above] the actions is
 /// under an [AiRunningHold] while Stop flies back: the AI-running bars a
@@ -247,9 +249,9 @@ class _ActionBarRecordingState extends ConsumerState<ActionBarRecording>
           children: [
             if (widget.above case final above?)
               AiRunningHold(held: _towardStop == false, child: above),
-            Center(
-              heightFactor: 1,
-              child: widget.actions(
+            ActionBarRecordingLayout(
+              gap: context.designTokens.spacing.step4,
+              actions: widget.actions(
                 context,
                 here
                     ? null
@@ -261,34 +263,33 @@ class _ActionBarRecordingState extends ConsumerState<ActionBarRecording>
                         ),
                       ),
               ),
-            ),
-            ?widget.between,
-            if (showRow) ...[
-              SizedBox(height: context.designTokens.spacing.step4),
-              FadeTransition(
-                key: ActionBarRecording.bandKey,
-                // Until the flight is under way — a frame, while
-                // where it lands is laid out — the row holds where
-                // it starts: unseen on the way in, whole on the way
-                // out.
-                opacity: _flight.isAnimating || !flying
-                    ? (flying
-                          ? _flight
-                          : const AlwaysStoppedAnimation<double>(1))
-                    : AlwaysStoppedAnimation<double>(
-                        _towardStop! ? 0 : 1,
+              between: widget.between,
+              row: showRow
+                  ? FadeTransition(
+                      key: ActionBarRecording.bandKey,
+                      // Until the flight is under way — a frame, while
+                      // where it lands is laid out — the row holds where
+                      // it starts: unseen on the way in, whole on the way
+                      // out.
+                      opacity: _flight.isAnimating || !flying
+                          ? (flying
+                                ? _flight
+                                : const AlwaysStoppedAnimation<double>(1))
+                          : AlwaysStoppedAnimation<double>(
+                              _towardStop! ? 0 : 1,
+                            ),
+                      child: _RecordingRow(
+                        stop: KeyedSubtree(
+                          key: _stopKey,
+                          child: Opacity(
+                            opacity: flying ? 0 : 1,
+                            child: const _Stop(),
+                          ),
+                        ),
                       ),
-                child: _RecordingRow(
-                  stop: KeyedSubtree(
-                    key: _stopKey,
-                    child: Opacity(
-                      opacity: flying ? 0 : 1,
-                      child: const _Stop(),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+                    )
+                  : null,
+            ),
           ],
         ),
         if (flying && _micRect != null && _stopRect != null)

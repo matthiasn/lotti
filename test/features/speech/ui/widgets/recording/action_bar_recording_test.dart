@@ -25,6 +25,7 @@ const Key _trackKey = ValueKey('test-track');
 /// A bar's actions as a task bar lays them out: a wide pill, the mic when
 /// it is the bar's, and a round button.
 Widget actions(BuildContext context, Widget? mic) => Row(
+  mainAxisSize: MainAxisSize.min,
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
     const SizedBox(key: _trackKey, width: 120, height: 48),
@@ -269,9 +270,9 @@ void main() {
 
   // A linked task in the desktop detail pane, or a task inside the time
   // tunnel, is on screen under a URL that is not its own.
-  for (final (window, size, showsTake) in [
-    ('a desktop window', const Size(1440, 900), false),
-    ('a phone', const Size(390, 844), true),
+  for (final (window, size, showsTake, inline) in [
+    ('a desktop window', const Size(1440, 900), false, true),
+    ('a phone', const Size(390, 844), true, false),
   ]) {
     group('one tap on the mic on $window, under a URL that is not the '
         "task's own", () {
@@ -309,17 +310,22 @@ void main() {
         await land(tester);
       }
 
-      testWidgets('opens the recorder in the second row at once, with its '
-          'dot, level, time, pause and Stop, and nothing floats', (
+      testWidgets('opens the recorder in the bar at once, '
+          '${inline ? 'beside' : 'under'} the actions, with its dot, level, '
+          'time, pause and Stop, and nothing floats', (
         tester,
       ) async {
         await tapMic(tester);
 
         expect(bench.recorder.recordCalls, hasLength(1));
-        expect(
-          tester.getRect(band()).top,
-          greaterThanOrEqualTo(tester.getRect(find.byKey(_trackKey)).bottom),
-        );
+        final row = tester.getRect(band());
+        final track = tester.getRect(find.byKey(_trackKey));
+        if (inline) {
+          expect(row.left, greaterThan(track.right));
+          expect(row.center.dy, moreOrLessEquals(track.center.dy, epsilon: 1));
+        } else {
+          expect(row.top, greaterThanOrEqualTo(track.bottom));
+        }
         // The mic became Stop: there is nothing left to tap twice.
         expect(mic(), findsNothing);
         // The dot, not a way back to the page the user is on.

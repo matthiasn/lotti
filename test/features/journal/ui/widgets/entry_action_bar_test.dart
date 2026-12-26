@@ -424,8 +424,8 @@ void main() {
       );
     });
 
-    testWidgets('on a wide bar the recording row is the second row too, '
-        'under the actions', (tester) async {
+    testWidgets('on a wide bar the recording row sits beside the actions, '
+        'on the same line', (tester) async {
       await tester.binding.setSurfaceSize(const Size(1280, 800));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await pumpBar(
@@ -441,7 +441,8 @@ void main() {
 
       final band = tester.getRect(find.byKey(ActionBarRecording.bandKey));
       final plus = tester.getRect(find.byKey(EntryActionBar.addKey));
-      expect(band.top, greaterThanOrEqualTo(plus.bottom));
+      expect(band.left, greaterThan(plus.right));
+      expect(band.center.dy, moreOrLessEquals(plus.center.dy, epsilon: 1));
     });
 
     // A goal has no page by its entry id, so its entry page at

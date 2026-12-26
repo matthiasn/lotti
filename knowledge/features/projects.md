@@ -510,8 +510,9 @@ agent reads the same entries ([memory and compaction](agents/memory-and-compacti
 `ProjectActionBar` docks at the page's foot (`Scaffold.extendBody`), the same
 glass strip as the task and entry bars, built on the same
 `ActionBarRecording`: the shared record button comes first, and while a take
-linked to the project runs it becomes the Stop of the bar's recording row
-under the buttons ([recording UI](speech/recording-ui.md)); **Write a note** makes a note linked to the project and opens it on its
+linked to the project runs it becomes the Stop of the bar's recording row,
+beside the buttons when the bar has the room and under them when not
+([recording UI](speech/recording-ui.md)); **Write a note** makes a note linked to the project and opens it on its
 own page, since the project page has no editor to land in; **Import image**;
 and the plus opens the Add sheet (`CreateEntryModal`) for the rest, handing
 it the project it holds (`host`) so its rules apply from the first frame

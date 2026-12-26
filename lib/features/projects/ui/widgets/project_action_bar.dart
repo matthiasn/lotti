@@ -22,8 +22,9 @@ import 'package:material_ui/material_ui.dart';
 /// * **Record a voice note** — the shared [GlassRecordButton], first because
 ///   a voice note is the quickest way to tell a project what happened. While
 ///   a take linked to the project runs, the mic becomes the Stop of the
-///   bar's recording row ([ActionBarRecording]) under the buttons, exactly as
-///   on a task's, an event's and an entry's bar.
+///   bar's recording row ([ActionBarRecording]) — beside the buttons when
+///   the bar has the room, under them when not — exactly as on a task's,
+///   an event's and an entry's bar.
 /// * **Write a note** — makes a note linked to the project and opens it, so
 ///   the writing starts at once rather than on an empty card below the fold.
 /// * **Import an image**.

@@ -24,7 +24,8 @@ import 'package:material_ui/material_ui.dart';
 /// * **The mic** — the shared [GlassRecordButton]: talk about this person
 ///   right after you talked *to* them. It records in place: while the take
 ///   runs, the mic becomes the Stop of the bar's recording row
-///   ([ActionBarRecording]) under the **+**. Once the take is saved, wherever it was stopped, the
+///   ([ActionBarRecording]) — beside the **+** when the bar has the room,
+///   under it when not. Once the take is saved, wherever it was stopped, the
 ///   *Speak about …* sheet opens on it ([showPersonCaptureSheet]) to put it
 ///   on the timeline, hear its words and sort them for review — while this
 ///   page is the one on screen. A take that ends with the user elsewhere

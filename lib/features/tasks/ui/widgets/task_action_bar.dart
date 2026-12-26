@@ -35,8 +35,8 @@ import 'package:material_ui/material_ui.dart';
 ///   latter desktop-only inside that sheet)
 /// * while a take for this task runs, its recording row
 ///   ([ActionBarRecording]): the live dot, the level, the running time,
-///   pause, and a round Stop — the mic, moved out of the actions into
-///   the row under them, on a phone and on a desktop alike
+///   pause, and a round Stop — the mic, moved out of the actions; beside
+///   them when the bar has the room, under them when not
 ///
 /// The capture actions use a [Wrap] with width-based priority drop: on
 /// narrow viewports the lower-priority trailing icons (image, then
@@ -288,7 +288,7 @@ class _TaskActionBarState extends ConsumerState<TaskActionBar> {
           children: [
             // The mic is the bar's while nothing records for this task;
             // while a take does, it has become the Stop of the recording
-            // row under the actions.
+            // row beside the actions, or under them on a narrow bar.
             ActionBarRecording(
               linkedId: widget.task.meta.id,
               mic: GlassRecordButton(
