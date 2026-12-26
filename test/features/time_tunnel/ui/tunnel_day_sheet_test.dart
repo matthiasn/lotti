@@ -6,6 +6,7 @@ import 'package:lotti/features/daily_os_next/logic/day_log.dart';
 import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_map.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_map_camera.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';

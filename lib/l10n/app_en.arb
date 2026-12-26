@@ -4214,10 +4214,39 @@
     }
   },
   "dailyOsNextMapAfternoon": "Afternoon",
+  "dailyOsNextMapEarlier": "Earlier entry",
   "dailyOsNextMapEmpty": "Nothing was recorded on this day.",
   "dailyOsNextMapEvening": "Evening",
+  "dailyOsNextMapHours": "Hours of the day",
+  "dailyOsNextMapLater": "Later entry",
   "dailyOsNextMapMorning": "Morning",
-  "dailyOsNextMapNoPosition": "No position saved, so the map stays where it was",
+  "dailyOsNextMapNoPosition": "No location saved",
+  "dailyOsNextMapNoPositionBetween": "No location saved · between {before} and {after}",
+  "@dailyOsNextMapNoPositionBetween": {
+    "description": "On the map of a day, under an entry without a location: the times of the entries with one before and after it",
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsNextMapOpenEntry": "Open entry",
+  "dailyOsNextMapRemovePlace": "Remove location",
+  "dailyOsNextMapRemovePlaceFailed": "The location could not be removed — try again",
+  "dailyOsNextMapRemovePlaceMessage": "The entry stays. Its location is deleted on all your devices and can't be brought back.",
+  "dailyOsNextMapRemovePlaceOthers": "{count, plural, one{1 more entry of this day was made here and keeps its location.} other{{count} more entries of this day were made here and keep their location.}}",
+  "@dailyOsNextMapRemovePlaceOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsNextMapRemovePlaceTitle": "Remove this location?",
+  "dailyOsNextMapTwoFingers": "Move the map with two fingers",
   "dailyOsNextMapWholeDay": "Whole day",
   "dailyOsNextPlanViewActivity": "Activity",
   "dailyOsNextPlanViewAgenda": "Agenda",

@@ -27,6 +27,10 @@ double kilometresAround(Offset centre) {
   return 40075 * 2 / (math.exp(north) + math.exp(-north));
 }
 
+/// What is in the same cell is at one place on a map.
+(int, int) mapCell(double latitude, double longitude) =>
+    ((latitude * 1000).round(), (longitude * 1000).round());
+
 /// Where each of the [places] is, in the units of [worldPoint].
 ///
 /// What was recorded within some 100 m is one place: a phone is no more exact than
@@ -39,7 +43,7 @@ List<Offset> placesOnMap(
   final found = <Offset>[];
   for (final (:latitude, :longitude) in places) {
     final spot = spotByCell.putIfAbsent(
-      ((latitude * 1000).round(), (longitude * 1000).round()),
+      mapCell(latitude, longitude),
       () => worldPoint(latitude, longitude),
     );
     final turns = found.isEmpty
@@ -53,6 +57,16 @@ List<Offset> placesOnMap(
 /// The top of the curve from one place to another, which pulls it up.
 Offset topOfWay(Offset from, Offset to) =>
     (from + to) / 2 - Offset(0, (to - from).distance / 5);
+
+/// Where on that line one is who has [done] so much of the way, 0 to 1.
+Offset onWayOf(Offset from, Offset to, double done) {
+  final top = topOfWay(from, to);
+  return Offset.lerp(
+    Offset.lerp(from, top, done),
+    Offset.lerp(top, to, done),
+    done,
+  )!;
+}
 
 /// The coastlines and borders of the world, from the app's own assets: a map that
 /// asks no server, so nobody learns which part of it is looked at.

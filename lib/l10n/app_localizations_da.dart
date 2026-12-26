@@ -5705,17 +5705,62 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsNextMapAfternoon => 'Eftermiddag';
 
   @override
+  String get dailyOsNextMapEarlier => 'Tidligere indlæg';
+
+  @override
   String get dailyOsNextMapEmpty => 'Der blev ikke optaget noget denne dag.';
 
   @override
   String get dailyOsNextMapEvening => 'Aften';
 
   @override
+  String get dailyOsNextMapHours => 'Dagens timer';
+
+  @override
+  String get dailyOsNextMapLater => 'Senere indlæg';
+
+  @override
   String get dailyOsNextMapMorning => 'Formiddag';
 
   @override
-  String get dailyOsNextMapNoPosition =>
-      'Ingen position gemt, så kortet bliver, hvor det var';
+  String get dailyOsNextMapNoPosition => 'Ingen position gemt';
+
+  @override
+  String dailyOsNextMapNoPositionBetween(String before, String after) {
+    return 'Ingen position gemt · mellem $before og $after';
+  }
+
+  @override
+  String get dailyOsNextMapOpenEntry => 'Åbn indlæg';
+
+  @override
+  String get dailyOsNextMapRemovePlace => 'Fjern position';
+
+  @override
+  String get dailyOsNextMapRemovePlaceFailed =>
+      'Positionen kunne ikke fjernes — prøv igen';
+
+  @override
+  String get dailyOsNextMapRemovePlaceMessage =>
+      'Indlægget bliver. Dets position slettes på alle dine enheder og kan ikke gendannes.';
+
+  @override
+  String dailyOsNextMapRemovePlaceOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count indlæg mere fra denne dag blev lavet her og beholder deres position.',
+      one: '1 indlæg mere fra denne dag blev lavet her og beholder sin position.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsNextMapRemovePlaceTitle => 'Vil du fjerne denne position?';
+
+  @override
+  String get dailyOsNextMapTwoFingers => 'Flyt kortet med to fingre';
 
   @override
   String get dailyOsNextMapWholeDay => 'Hele dagen';

@@ -20,6 +20,7 @@ Future<void> _pump(
   double? firstLine,
   double width = 600,
   double textScale = 1,
+  bool isNarrow = false,
 }) async {
   await tester.pumpWidget(
     makeTestableWidgetNoScroll(
@@ -35,6 +36,7 @@ Future<void> _pump(
             trailing: trailing,
             below: below,
             active: active,
+            isNarrow: isNarrow,
             child: const Text('Words', key: _child),
           ),
         ),
@@ -52,6 +54,21 @@ DsTokens _tokens(WidgetTester tester) =>
 
 void main() {
   group('DayRowScaffold', () {
+    testWidgets('a narrow one gives the room of AM and PM to the words, and '
+        'still tells them', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester);
+      final wide = tester.getSize(find.byKey(_child));
+      final words = tester.getTopLeft(find.byKey(_child)).dx;
+      expect(find.text('9:00 AM'), findsOneWidget);
+      await _pump(tester, isNarrow: true);
+      expect(find.text('9:00'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('9:00 AM')), findsOneWidget);
+      expect(tester.getTopLeft(find.byKey(_child)).dx, lessThan(words - 16));
+      expect(tester.getSize(find.byKey(_child)).height, wide.height);
+      handle.dispose();
+    });
+
     testWidgets('a row with no time keeps no empty time column', (
       tester,
     ) async {

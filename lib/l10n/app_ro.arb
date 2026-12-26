@@ -2357,10 +2357,28 @@
     }
   },
   "dailyOsNextMapAfternoon": "După-amiază",
+  "dailyOsNextMapEarlier": "Intrarea anterioară",
   "dailyOsNextMapEmpty": "Nu s-a înregistrat nimic în această zi.",
   "dailyOsNextMapEvening": "Seară",
+  "dailyOsNextMapHours": "Orele zilei",
+  "dailyOsNextMapLater": "Intrarea următoare",
   "dailyOsNextMapMorning": "Dimineață",
-  "dailyOsNextMapNoPosition": "Nicio poziție salvată, așa că harta rămâne unde era",
+  "dailyOsNextMapNoPosition": "Nicio locație salvată",
+  "dailyOsNextMapNoPositionBetween": "Nicio locație salvată · între {before} și {after}",
+  "dailyOsNextMapOpenEntry": "Deschideți intrarea",
+  "dailyOsNextMapRemovePlace": "Eliminați locația",
+  "dailyOsNextMapRemovePlaceFailed": "Locația nu a putut fi eliminată — încercați din nou",
+  "dailyOsNextMapRemovePlaceMessage": "Intrarea rămâne. Locația ei este ștearsă de pe toate dispozitivele dumneavoastră și nu poate fi recuperată.",
+  "dailyOsNextMapRemovePlaceOthers": "{count, plural, one{Încă 1 intrare din această zi a fost făcută aici și își păstrează locația.} few{Încă {count} intrări din această zi au fost făcute aici și își păstrează locația.} other{Încă {count} de intrări din această zi au fost făcute aici și își păstrează locația.}}",
+  "@dailyOsNextMapRemovePlaceOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsNextMapRemovePlaceTitle": "Eliminați această locație?",
+  "dailyOsNextMapTwoFingers": "Deplasați harta cu două degete",
   "dailyOsNextMapWholeDay": "Toată ziua",
   "dailyOsNextPlanViewActivity": "Activitate",
   "dailyOsNextPlanViewAgenda": "Agenda",

@@ -496,11 +496,11 @@ class _DayPageState extends ConsumerState<DayPage> {
                                 header: pinned ? null : summary,
                               ),
                             ),
-                            PlanView.map => _OnPageColumn(
-                              child: DayLogView(
-                                date: widget.draft.dayDate,
-                                header: pinned ? null : summary,
-                              ),
+                            // As wide as there is room for: it is a map, and
+                            // only the list keeps to the reading column.
+                            PlanView.map => DayLogView(
+                              date: widget.draft.dayDate,
+                              header: pinned ? null : summary,
                             ),
                           },
                         ),

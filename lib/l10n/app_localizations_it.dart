@@ -5785,6 +5785,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dailyOsNextMapAfternoon => 'Pomeriggio';
 
   @override
+  String get dailyOsNextMapEarlier => 'Voce precedente';
+
+  @override
   String get dailyOsNextMapEmpty =>
       'In questo giorno non è stato registrato nulla.';
 
@@ -5792,11 +5795,53 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dailyOsNextMapEvening => 'Sera';
 
   @override
+  String get dailyOsNextMapHours => 'Ore del giorno';
+
+  @override
+  String get dailyOsNextMapLater => 'Voce successiva';
+
+  @override
   String get dailyOsNextMapMorning => 'Mattina';
 
   @override
-  String get dailyOsNextMapNoPosition =>
-      'Nessuna posizione salvata, quindi la mappa resta dov’era';
+  String get dailyOsNextMapNoPosition => 'Nessuna posizione salvata';
+
+  @override
+  String dailyOsNextMapNoPositionBetween(String before, String after) {
+    return 'Nessuna posizione salvata · $before–$after';
+  }
+
+  @override
+  String get dailyOsNextMapOpenEntry => 'Apri voce';
+
+  @override
+  String get dailyOsNextMapRemovePlace => 'Rimuovi posizione';
+
+  @override
+  String get dailyOsNextMapRemovePlaceFailed =>
+      'Impossibile rimuovere la posizione — riprova';
+
+  @override
+  String get dailyOsNextMapRemovePlaceMessage =>
+      'La voce resta. La sua posizione viene eliminata su tutti i tuoi dispositivi e non si può recuperare.';
+
+  @override
+  String dailyOsNextMapRemovePlaceOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Altre $count voci di questo giorno sono state create qui e mantengono la loro posizione.',
+      one: '1 altra voce di questo giorno è stata creata qui e mantiene la sua posizione.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsNextMapRemovePlaceTitle => 'Rimuovere questa posizione?';
+
+  @override
+  String get dailyOsNextMapTwoFingers => 'Sposta la mappa con due dita';
 
   @override
   String get dailyOsNextMapWholeDay => 'Tutto il giorno';

@@ -2587,10 +2587,28 @@
     }
   },
   "dailyOsNextMapAfternoon": "Eftermiddag",
+  "dailyOsNextMapEarlier": "Tidligere indlæg",
   "dailyOsNextMapEmpty": "Der blev ikke optaget noget denne dag.",
   "dailyOsNextMapEvening": "Aften",
+  "dailyOsNextMapHours": "Dagens timer",
+  "dailyOsNextMapLater": "Senere indlæg",
   "dailyOsNextMapMorning": "Formiddag",
-  "dailyOsNextMapNoPosition": "Ingen position gemt, så kortet bliver, hvor det var",
+  "dailyOsNextMapNoPosition": "Ingen position gemt",
+  "dailyOsNextMapNoPositionBetween": "Ingen position gemt · mellem {before} og {after}",
+  "dailyOsNextMapOpenEntry": "Åbn indlæg",
+  "dailyOsNextMapRemovePlace": "Fjern position",
+  "dailyOsNextMapRemovePlaceFailed": "Positionen kunne ikke fjernes — prøv igen",
+  "dailyOsNextMapRemovePlaceMessage": "Indlægget bliver. Dets position slettes på alle dine enheder og kan ikke gendannes.",
+  "dailyOsNextMapRemovePlaceOthers": "{count, plural, one{1 indlæg mere fra denne dag blev lavet her og beholder sin position.} other{{count} indlæg mere fra denne dag blev lavet her og beholder deres position.}}",
+  "@dailyOsNextMapRemovePlaceOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsNextMapRemovePlaceTitle": "Vil du fjerne denne position?",
+  "dailyOsNextMapTwoFingers": "Flyt kortet med to fingre",
   "dailyOsNextMapWholeDay": "Hele dagen",
   "dailyOsNextPlanViewActivity": "Aktivitet",
   "dailyOsNextPlanViewAgenda": "Dagsorden",

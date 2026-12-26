@@ -586,6 +586,9 @@ abstract final class LottiIcons {
   /// A place.
   static const IconData location = LucideIcons.mapPin;
 
+  /// Take the place off something.
+  static const IconData locationOff = LucideIcons.mapPinOff;
+
   /// A geographic view.
   static const IconData map = LucideIcons.map;
 

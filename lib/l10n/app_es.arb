@@ -2357,10 +2357,28 @@
     }
   },
   "dailyOsNextMapAfternoon": "Tarde",
+  "dailyOsNextMapEarlier": "Entrada anterior",
   "dailyOsNextMapEmpty": "No se registró nada este día.",
   "dailyOsNextMapEvening": "Noche",
+  "dailyOsNextMapHours": "Horas del día",
+  "dailyOsNextMapLater": "Entrada posterior",
   "dailyOsNextMapMorning": "Mañana",
-  "dailyOsNextMapNoPosition": "No hay posición guardada, así que el mapa se queda donde estaba",
+  "dailyOsNextMapNoPosition": "Sin ubicación guardada",
+  "dailyOsNextMapNoPositionBetween": "Sin ubicación guardada · {before}–{after}",
+  "dailyOsNextMapOpenEntry": "Abrir entrada",
+  "dailyOsNextMapRemovePlace": "Quitar ubicación",
+  "dailyOsNextMapRemovePlaceFailed": "No se pudo quitar la ubicación — inténtalo de nuevo",
+  "dailyOsNextMapRemovePlaceMessage": "La entrada se queda. Su ubicación se elimina en todos tus dispositivos y no se puede recuperar.",
+  "dailyOsNextMapRemovePlaceOthers": "{count, plural, one{1 entrada más de este día se hizo aquí y conserva su ubicación.} other{{count} entradas más de este día se hicieron aquí y conservan su ubicación.}}",
+  "@dailyOsNextMapRemovePlaceOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsNextMapRemovePlaceTitle": "¿Quitar esta ubicación?",
+  "dailyOsNextMapTwoFingers": "Mueve el mapa con dos dedos",
   "dailyOsNextMapWholeDay": "Todo el día",
   "dailyOsNextPlanViewActivity": "Actividad",
   "dailyOsNextPlanViewAgenda": "Agenda",
