@@ -20,6 +20,10 @@ sources:
     resource: ../../lib/features/demo/seed/demo_world.dart
     title: ManualDemoWorld penguin-logistics fixture
     last_modified: 2026-08-05
+  - id: earth-tour
+    resource: ../../lib/features/demo/seed/earth_tour/demo_earth_tour.dart
+    title: DemoEarthTour, the journey for the time tunnel
+    last_modified: 2026-12-26
   - id: dates
     resource: ../../lib/features/demo/seed/demo_dates.dart
     title: DemoDates semantic clock
@@ -104,8 +108,8 @@ it and swap the answers where the app would switch profiles.
 
 # The seed manifest is the boundary
 
-One seed run writes the Intergalactic Penguin Logistics fixture plus the
-tutorial "first mission", then records what it wrote in
+One seed run writes the Intergalactic Penguin Logistics fixture, the tutorial
+"first mission" and the [Earth tour](#the-earth-tour), then records what it wrote in
 `demo_seed_manifest.json` at the demo world's root: `seedVersion`, seed
 timestamp, locale tag, and the full id sets of seeded journal entities, entry
 links, entity definitions, and AI configs
@@ -167,7 +171,8 @@ habits, AI configs (providers → models → profiles → skills), journal entit
 in reference order (including R2-backed image metadata and habit completions,
 which is why the habit definitions precede them), then every
 `linked_entries` row (links last, because both endpoints must already exist),
-config flags (Daily OS, tooltips and the habits page on; sync, notifications,
+the day summaries of the Earth tour (agent database), config flags (Daily OS,
+tooltips, the habits page, the time tunnel, events, projects and people on; sync, notifications,
 geolocation and dashboards off), and FTUE suppression in the demo's own
 `settings.sqlite`.
 
@@ -186,19 +191,54 @@ and failures, because a page of unbroken green teaches nothing about the states.
 Everything arrives with `vectorClock: null` — a guest world has no sync
 stack to stamp one.
 
+# The Earth tour
+
+[`DemoEarthTour`](../../lib/features/demo/seed/earth_tour/demo_earth_tour.dart)
+is what the time tunnel shows: twelve weeks in which a penguin delegation
+travels from Antarctica by way of Nuuk and New York to the launch pad in Kourou.
+`earth_tour_plan.dart` holds the places, times and people, `earth_tour_details.dart`
+the ratings and tasks, and `l10n/` every word of it, one file per language with
+the same keys. The first journey day is 84 days before the seed and the last is
+yesterday, so it stays recent. It is not part of `ManualDemoWorld`, which the
+manual's screenshots are taken of.
+
+It is built to what the tunnel reads, and three of its rules are easy to break:
+
+- **An event is where its photos were taken.** `eventPlaces` only counts a linked
+  photo whose time *and* geolocation time lie within the event, so the photos are
+  spread over its hours. The links go from the event to the photo.
+- **Every category is seeded with its `tunnelPlace`.** The tunnel gives one to a
+  category that has none and saves it. That write would change the definition's
+  fingerprint in the manifest, the world would count as edited by the user, and
+  it would never be seeded again on its own.
+- **The day summaries live in the agent database** under the id the planner itself
+  would use (`dayAgentSummaryEntityId`). They are the points of light between the
+  events, and are on the Day page's Activity.
+
+`earth_tour_plan.dart` imports nothing of Flutter, because the media catalog
+builds on it and `make demo_media_thumb_hashes` runs in plain Dart.
+
+The photos are drawn by `tool/demo_media/earth_tour/images.py` from the prompts in
+`shots.json`: `draw` makes portraits of the five travellers first and hands them
+to every shot as reference, `publish` uploads and writes the digests. Then run
+`make demo_media_thumb_hashes`.
+
 # R2 media is opt-in and best-effort, never part of seeding
 
 The catalog in
 [`demo_media_asset.dart`](../../lib/features/demo/media/demo_media_asset.dart)
 contains immutable versioned object keys, SHA-256 digests, owning task/category
-ids, relative capture times, cover roles, and localized captions. The source
+ids, relative capture times, cover roles, and localized captions.
+[`demo_media_catalog.dart`](../../lib/features/demo/media/demo_media_catalog.dart)
+adds the photos of the Earth tour, which have an R2 prefix and a folder of their
+own; `demoMediaCatalog` is the list that is downloaded and priced. The source
 files live only in Cloudflare R2; the app bundle contains no demo artwork.
 
 ## Nothing downloads until the user chooses to
 
-The photos are an additional download of roughly 26.6 MB, and App Store
+The photos are an additional download of roughly 36 MB, and App Store
 guideline 4.2.3(ii) requires the app to disclose its size and let the user
-choose before fetching it. So every user-initiated entry — all three entry
+choose before fetching it. So every user-initiated entry — all entry
 points go through `launchDemoEnter` — first asks
 `DemoModeGateway.demoMediaBytesAwaitingChoice`. When that is above zero,
 [`showDemoMediaDownloadPrompt`](../../lib/features/demo/ui/demo_media_download_prompt.dart)
@@ -461,16 +501,21 @@ surfaced).
 
 # Entry points and chrome
 
-Three ways in, one strip while inside:
+Four ways in, one strip while inside:
 
 - Onboarding welcome modal: "Explore with sample data" (recorded neither as
   completed nor skipped — the real FTUE cadence is not burned).
 - Tasks empty state: `DemoTryButton`, self-gating on "journal truly empty"
   (zero rows, not filtered-empty) and not already in the demo.
-- Settings → Onboarding panel: Try/Resume, and while active: real-AI row,
-  Exit (opens the exit sheet), Reset, Delete.
+- Empty time tunnel: the same button under the text, in the upper half so that
+  it stays clear of the month's name.
+- Settings → Demo world (`DemoSettingsBody`): Try/Resume, Reset and Delete, and
+  while active: real-AI row, Exit (opens the exit sheet), Reset. It is the only
+  way in once there is an entry in the journal, so its row in the tree has no
+  condition. The page lives in the onboarding feature, which owns the real-AI
+  setup it opens.
 
-All three go through `launchDemoEnter`, which asks about the photos before
+All of them go through `launchDemoEnter`, which asks about the photos before
 entering (see
 [Nothing downloads until the user chooses to](#nothing-downloads-until-the-user-chooses-to)).
 

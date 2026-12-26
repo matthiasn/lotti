@@ -9,6 +9,7 @@ import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/audio_player_state.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
+import 'package:lotti/features/demo/state/demo_mode_gateway.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
@@ -800,6 +801,30 @@ void main() {
     // The controls are there all the same.
     expect(find.byType(TunnelFlightView), findsOneWidget);
     expect(find.byType(TunnelCard), findsNothing);
+  });
+
+  testWidgets('an empty year offers the demo while the journal is empty too', (
+    tester,
+  ) async {
+    Future<void> pumpEmpty({required bool journalEmpty}) => pump(
+      tester,
+      loads: [
+        () async => buildTunnelYear(TunnelSources(now: penguinTunnelNow)),
+      ],
+      overrides: [
+        demoJournalEmptyProvider.overrideWith((ref) async => journalEmpty),
+      ],
+    );
+
+    await pumpEmpty(journalEmpty: true);
+    await tester.pump();
+    // Hit-testable: the text above it lets the pointer through to the scene.
+    expect(find.text('Try the demo').hitTestable(), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await pumpEmpty(journalEmpty: false);
+    await tester.pump();
+    expect(find.text('Try the demo'), findsNothing);
   });
 
   testWidgets('the scene stays up while the year reloads, and when a reload '

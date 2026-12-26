@@ -8,12 +8,14 @@ import 'package:lotti/features/demo/seed/demo_seed_text.dart';
 import 'package:lotti/features/demo/seed/demo_tutorial_content.dart';
 import 'package:lotti/features/demo/seed/demo_world.dart';
 import 'package:lotti/features/demo/seed/demo_world_ai.dart';
+import 'package:lotti/features/demo/seed/earth_tour/demo_earth_tour.dart';
+import 'package:lotti/features/demo/seed/earth_tour/earth_tour_text.dart';
 import 'package:lotti/features/profiles/service/world_handle.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/onboarding_settings_keys.dart';
 
 /// Populates a freshly created demo world with the Intergalactic Penguin
-/// Logistics content plus the tutorial "first mission".
+/// Logistics content, the tutorial "first mission" and the Earth tour.
 ///
 /// Writes exclusively through [world] — never through getIt-resolved
 /// services or `PersistenceLogic` — so it is safe to run against a
@@ -51,14 +53,25 @@ class DemoSeeder {
       now: now,
     );
     final tutorial = DemoTutorialContent.build(translate: t, now: now);
+    final tour = DemoEarthTour.build(text: earthTourTextFor(locale), now: now);
+    // With a place each, the time tunnel has none to give: writing one would
+    // count as an edit of the user's and keep a stale world from reseeding.
+    final categories = [
+      for (final (place, category) in [
+        ...penguinWorld.categories,
+        ...tour.categories,
+      ].indexed)
+        category.copyWith(tunnelPlace: place),
+    ];
+    final links = [...penguinWorld.links, ...tutorial.links, ...tour.links];
     final seededDefinitions = <EntityDefinition>[
-      ...penguinWorld.categories,
+      ...categories,
       ...penguinWorld.labels,
       ...penguinWorld.habits,
     ];
 
     // Categories and labels first: every journal entity references them.
-    for (final category in penguinWorld.categories) {
+    for (final category in categories) {
       await world.writeEntityDefinition(category);
     }
     for (final label in penguinWorld.labels) {
@@ -89,6 +102,7 @@ class DemoSeeder {
     final journalEntities = [
       ...penguinWorld.journalEntities,
       ...tutorial.journalEntities,
+      ...tour.journalEntities,
     ];
     for (final entity in journalEntities) {
       await world.writeJournalEntity(entity);
@@ -96,8 +110,11 @@ class DemoSeeder {
 
     // Links last: both endpoints must exist before a `linked_entries` row
     // referencing them is written.
-    for (final entryLink in [...penguinWorld.links, ...tutorial.links]) {
+    for (final entryLink in links) {
       await world.writeEntryLink(entryLink);
+    }
+    for (final summary in tour.daySummaries) {
+      await world.writeAgentEntity(summary);
     }
 
     final seededJournalUpdatedAt = {
@@ -127,15 +144,13 @@ class DemoSeeder {
           definition.id: jsonEncode(definition.toJson()),
       }),
       seededDefinitionIds: List.unmodifiable([
-        for (final category in penguinWorld.categories) category.id,
-        for (final label in penguinWorld.labels) label.id,
-        for (final habit in penguinWorld.habits) habit.id,
+        for (final definition in seededDefinitions) definition.id,
       ]),
       seededAiConfigIds: List.unmodifiable([
         for (final config in aiConfigs) config.id,
       ]),
       seededLinkIds: List.unmodifiable([
-        for (final link in [...penguinWorld.links, ...tutorial.links]) link.id,
+        for (final link in links) link.id,
       ]),
     );
     await manifest.write(world.root);
@@ -143,7 +158,8 @@ class DemoSeeder {
   }
 
   /// Seeds the default flag rows, then adjusts the demo experience: Daily OS,
-  /// tooltips and the habits page on; sync, notifications, geolocation and the
+  /// tooltips, the habits page and what the Earth tour fills (time tunnel,
+  /// events, projects, people) on; sync, notifications, geolocation and the
   /// dashboards page off.
   ///
   /// Habits are on because the world seeds a lived-in collection with
@@ -158,6 +174,10 @@ class DemoSeeder {
       enableNotificationsFlag: false,
       recordLocationFlag: false,
       enableHabitsPageFlag: true,
+      enableTimeTunnelFlag: true,
+      enableEventsFlag: true,
+      enableProjectsFlag: true,
+      enableRelationshipsFlag: true,
       enableDashboardsPageFlag: false,
     };
     for (final entry in statuses.entries) {

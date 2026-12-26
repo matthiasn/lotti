@@ -1,24 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lotti/features/demo/ai/demo_ai_gate.dart';
-import 'package:lotti/features/demo/state/demo_mode_gateway.dart';
-import 'package:lotti/features/demo/ui/demo_entry_launcher.dart';
-import 'package:lotti/features/demo/ui/demo_exit_sheet.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_grouped_list.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
-import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
-import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/onboarding/state/onboarding_trigger_service.dart';
-import 'package:lotti/features/onboarding/ui/demo_ai_setup_sheet.dart';
 import 'package:lotti/features/onboarding/ui/onboarding_welcome_modal.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/repositories/onboarding_metrics_repository.dart';
-import 'package:lotti/providers/service_providers.dart';
-import 'package:lotti/services/domain_logging.dart';
-import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:lotti/widgets/pages/sliver_box_adapter_page.dart';
 import 'package:lotti/widgets/settings/settings_icon.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,7 +29,7 @@ class OnboardingSettingsPage extends StatelessWidget {
 }
 
 /// Top-level Settings surface that lets a user find their way back to the
-/// FTUE welcome flow at any time, and manage the demo workspace.
+/// FTUE welcome flow at any time.
 ///
 /// The replay *entry* is deliberately independent of `OnboardingWelcomeCadence`'s
 /// auto-show budget (`state/onboarding_trigger_service.dart`), which only
@@ -52,44 +41,20 @@ class OnboardingSettingsPage extends StatelessWidget {
 /// retire the auto-show gate via [markOnboardingWelcomeCompleted], exactly as
 /// the auto-show path does, so a replay-then-connect user is not auto-nagged
 /// again on the next cold start.
-///
-/// The demo rows resolve their [DemoModeGateway] from the ambient
-/// `ProfileSwitcherScope`; hosts without one (bare tests) simply don't show
-/// the demo section unless [demoGateway] is injected.
-class OnboardingSettingsBody extends ConsumerStatefulWidget {
-  const new({this.demoGateway, super.key});
-
-  /// Test seam; production resolves via the ambient `ProfileSwitcherScope`.
-  final DemoModeGateway? demoGateway;
+class OnboardingSettingsBody extends StatefulWidget {
+  const new({super.key});
 
   @override
-  ConsumerState<OnboardingSettingsBody> createState() =>
-      _OnboardingSettingsBodyState();
+  State<OnboardingSettingsBody> createState() => _OnboardingSettingsBodyState();
 }
 
-class _OnboardingSettingsBodyState
-    extends ConsumerState<OnboardingSettingsBody> {
-  late final DomainLogger _logger;
-
+class _OnboardingSettingsBodyState extends State<OnboardingSettingsBody> {
   late Future<bool> _reachedRealAha;
-  DemoModeGateway? _gateway;
-  var _gatewayResolved = false;
-  Future<bool>? _demoExists;
 
   @override
   void initState() {
     super.initState();
-    _logger = ref.read(domainLoggerProvider);
     _reachedRealAha = _loadReachedRealAha();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_gatewayResolved) return;
-    _gatewayResolved = true;
-    _gateway = widget.demoGateway ?? maybeDemoModeGatewayOf(context);
-    _demoExists = _gateway?.demoProfileExists();
   }
 
   /// Reads `OnboardingFunnelState.reachedRealAha` for the status row.
@@ -126,138 +91,10 @@ class _OnboardingSettingsBodyState
     });
   }
 
-  Future<void> _resetDemo(DemoModeGateway gateway) async {
-    final confirmed = await showConfirmationModal(
-      context: context,
-      message: context.messages.demoSettingsResetConfirm,
-      confirmLabel: context.messages.demoSettingsResetTitle,
-    );
-    if (!confirmed || !mounted) return;
-    // Ends INSIDE the freshly seeded demo world (a generation switch), so
-    // no completion toast is possible — the reseeded world is the
-    // confirmation.
-    await launchDemoReset(context, gateway: gateway);
-  }
-
-  Future<void> _deleteDemo(DemoModeGateway gateway) async {
-    final confirmed = await showConfirmationModal(
-      context: context,
-      message: context.messages.demoSettingsDeleteConfirm,
-      confirmLabel: context.messages.demoSettingsDeleteTitle,
-    );
-    if (!confirmed || !mounted) return;
-    try {
-      await gateway.deleteDemo();
-    } catch (exception, stackTrace) {
-      _logger.error(
-        LogDomain.general,
-        exception,
-        stackTrace: stackTrace,
-        subDomain: 'onboardingSettingsDeleteDemo',
-      );
-      if (mounted) {
-        context.showToast(
-          tone: DesignSystemToastTone.error,
-          title: context.messages.demoDeleteFailedToast,
-        );
-      }
-      return;
-    }
-    if (!mounted) return;
-    context.showToast(
-      tone: DesignSystemToastTone.success,
-      title: context.messages.demoSettingsDeleteToast,
-    );
-    setState(() {
-      _demoExists = gateway.demoProfileExists();
-    });
-  }
-
-  List<DesignSystemListItem> _demoRows(
-    BuildContext context,
-    DsTokens tokens, {
-    required DemoModeGateway gateway,
-    required bool demoExists,
-    required bool? realAiAvailable,
-  }) {
-    final m = context.messages;
-    if (gateway.isDemoActive) {
-      return [
-        // Advanced: enable real AI inside the demo. While no real provider
-        // exists the row opens the guided setup; once one does it becomes a
-        // status row. Hidden while availability is still resolving (null) —
-        // a row must not claim either state it cannot know yet.
-        if (realAiAvailable != null)
-          if (realAiAvailable)
-            DesignSystemListItem(
-              title: m.demoSettingsRealAiTitle,
-              subtitle: m.demoSettingsRealAiActiveSubtitle,
-              leading: const SettingsIcon(icon: LottiIcons.confirmCircled),
-              showDivider: true,
-              dividerIndent: SettingsIcon.dividerIndent(tokens),
-            )
-          else
-            DesignSystemListItem(
-              title: m.demoSettingsRealAiTitle,
-              subtitle: m.demoSettingsRealAiSubtitle,
-              leading: const SettingsIcon(icon: LottiIcons.aiSpark),
-              trailing: SettingsIcon.trailingChevron(tokens),
-              showDivider: true,
-              dividerIndent: SettingsIcon.dividerIndent(tokens),
-              onTap: () => unawaited(DemoAiSetupSheet.show(context)),
-            ),
-        DesignSystemListItem(
-          title: m.demoSettingsExitTitle,
-          leading: const SettingsIcon(icon: LottiIcons.signOut),
-          showDivider: true,
-          dividerIndent: SettingsIcon.dividerIndent(tokens),
-          onTap: () => showDemoExitSheet(context, gateway: gateway),
-        ),
-        DesignSystemListItem(
-          title: m.demoSettingsResetTitle,
-          leading: const SettingsIcon(icon: LottiIcons.replay),
-          dividerIndent: SettingsIcon.dividerIndent(tokens),
-          onTap: () => unawaited(_resetDemo(gateway)),
-        ),
-      ];
-    }
-    return [
-      DesignSystemListItem(
-        title: demoExists ? m.demoSettingsResumeTitle : m.demoSettingsTryTitle,
-        subtitle: m.demoSettingsTrySubtitle,
-        leading: const SettingsIcon(icon: LottiIcons.science),
-        showDivider: demoExists,
-        dividerIndent: SettingsIcon.dividerIndent(tokens),
-        onTap: () => unawaited(launchDemoEnter(context, gateway: gateway)),
-      ),
-      if (demoExists) ...[
-        DesignSystemListItem(
-          title: m.demoSettingsResetTitle,
-          leading: const SettingsIcon(icon: LottiIcons.replay),
-          showDivider: true,
-          dividerIndent: SettingsIcon.dividerIndent(tokens),
-          onTap: () => unawaited(_resetDemo(gateway)),
-        ),
-        DesignSystemListItem(
-          title: m.demoSettingsDeleteTitle,
-          leading: const SettingsIcon(icon: LottiIcons.delete),
-          dividerIndent: SettingsIcon.dividerIndent(tokens),
-          onTap: () => unawaited(_deleteDemo(gateway)),
-        ),
-      ],
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final m = context.messages;
-    final gateway = _gateway;
-    // Only resolved while the demo is active — outside it the row never
-    // shows, so the AI config database is never touched from here.
-    final realAiAvailable = (gateway?.isDemoActive ?? false)
-        ? ref.watch(demoRealAiAvailableProvider).value
-        : null;
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: tokens.spacing.step4),
@@ -267,54 +104,36 @@ class _OnboardingSettingsBodyState
           final loading = snapshot.connectionState != ConnectionState.done;
           final activated = snapshot.data ?? false;
 
-          return FutureBuilder<bool>(
-            future: _demoExists,
-            builder: (context, demoSnapshot) {
-              final demoExists = demoSnapshot.data ?? false;
-              final demoRows = gateway == null
-                  ? const <DesignSystemListItem>[]
-                  : _demoRows(
-                      context,
-                      tokens,
-                      gateway: gateway,
-                      demoExists: demoExists,
-                      realAiAvailable: realAiAvailable,
-                    );
-
-              return DesignSystemGroupedList(
-                children: [
-                  DesignSystemListItem(
-                    title: m.settingsOnboardingStatusTitle,
-                    subtitle: loading
-                        ? m.settingsOnboardingStatusLoading
-                        : (activated
-                              ? m.settingsOnboardingStatusActivated
-                              : m.settingsOnboardingStatusNotActivated),
-                    leading: SettingsIcon(
-                      icon: activated
-                          ? LottiIcons.confirmCircled
-                          : LottiIcons.pending,
-                    ),
-                    showDivider: true,
-                    dividerIndent: SettingsIcon.dividerIndent(tokens),
-                  ),
-                  DesignSystemListItem(
-                    title: activated
-                        ? m.settingsOnboardingReplayTitle
-                        : m.settingsOnboardingStartTitle,
-                    subtitle: m.settingsOnboardingActionSubtitle,
-                    leading: const SettingsIcon(
-                      icon: LottiIcons.rocket,
-                    ),
-                    trailing: SettingsIcon.trailingChevron(tokens),
-                    showDivider: demoRows.isNotEmpty,
-                    dividerIndent: SettingsIcon.dividerIndent(tokens),
-                    onTap: _replay,
-                  ),
-                  ...demoRows,
-                ],
-              );
-            },
+          return DesignSystemGroupedList(
+            children: [
+              DesignSystemListItem(
+                title: m.settingsOnboardingStatusTitle,
+                subtitle: loading
+                    ? m.settingsOnboardingStatusLoading
+                    : (activated
+                          ? m.settingsOnboardingStatusActivated
+                          : m.settingsOnboardingStatusNotActivated),
+                leading: SettingsIcon(
+                  icon: activated
+                      ? LottiIcons.confirmCircled
+                      : LottiIcons.pending,
+                ),
+                showDivider: true,
+                dividerIndent: SettingsIcon.dividerIndent(tokens),
+              ),
+              DesignSystemListItem(
+                title: activated
+                    ? m.settingsOnboardingReplayTitle
+                    : m.settingsOnboardingStartTitle,
+                subtitle: m.settingsOnboardingActionSubtitle,
+                leading: const SettingsIcon(
+                  icon: LottiIcons.rocket,
+                ),
+                trailing: SettingsIcon.trailingChevron(tokens),
+                dividerIndent: SettingsIcon.dividerIndent(tokens),
+                onTap: _replay,
+              ),
+            ],
           );
         },
       ),

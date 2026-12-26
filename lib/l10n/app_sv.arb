@@ -2839,6 +2839,7 @@
   "demoSettingsDeleteToast": "Demodata raderade",
   "demoSettingsExitTitle": "Avsluta demon",
   "demoSettingsHealthImportUnavailable": "Import av hälsodata är inte tillgänglig i demovärlden",
+  "demoSettingsInsideSubtitle": "En pingvinkoloni med uppgifter, vanor och projekt och en resa runt jorden att flyga igenom",
   "demoSettingsRealAiActiveSubtitle": "Riktig AI är inställd i den här demovärlden",
   "demoSettingsRealAiSubtitle": "Använd ditt eget AI-konto i demovärlden",
   "demoSettingsRealAiTitle": "Aktivera riktig AI i demon",

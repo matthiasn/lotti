@@ -212,6 +212,7 @@ flowchart LR
   Landing["/settings (tree root)"] --> WhatsNew["What's New — action, if enableWhatsNew"]
   Landing --> YearInSpace["Year in space — action, if enableYearInSpace"]
   Landing --> Onboarding["Onboarding"]
+  Landing --> Demo["Demo world"]
   Landing --> Sections["Sections — the app-section toggles"]
   Landing --> AI["AI"]
   Landing --> Agents["Agents"]

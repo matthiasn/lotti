@@ -6370,6 +6370,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Importul datelor de sănătate nu este disponibil în lumea demo';
 
   @override
+  String get demoSettingsInsideSubtitle =>
+      'O colonie de pinguini cu sarcini, obiceiuri și proiecte și o călătorie în jurul Pământului de survolat';
+
+  @override
   String get demoSettingsRealAiActiveSubtitle =>
       'IA reală este configurată în această lume demo';
 

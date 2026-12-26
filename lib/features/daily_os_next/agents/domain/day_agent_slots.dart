@@ -5,7 +5,8 @@ import 'package:lotti/classes/journal_entities.dart';
 // Re-exported so the many Daily OS call sites that reach for these through
 // the slot helpers keep working; they now live beside dayPlanId so the agent
 // persistence layer can derive a capture's day without depending on a feature.
-export 'package:lotti/classes/day_plan.dart' show dayAgentIdForDate, localDay;
+export 'package:lotti/classes/day_plan.dart'
+    show dayAgentIdForDate, dayAgentSummaryEntityId, localDay;
 
 /// Day workspace a capture belongs to (ADR 0022), derived-on-read.
 ///
@@ -22,14 +23,6 @@ String captureDayId(CaptureEntity capture) => capture.dayId.isNotEmpty
 /// (e.g. `DayAgentService.enqueueRefineWake` pre-checking that a plan
 /// exists) stay in sync without leaking the constant.
 String dayAgentPlanEntityId(String dayId) => 'day_agent_plan:$dayId';
-
-/// Deterministic agent-entity ID for the contemporaneous day summary keyed by
-/// [dayId].
-///
-/// One register per day: within-window rewrites upsert the same id. Like
-/// `day_agent_plan:<dayId>`, the id deliberately carries no agentId (the same
-/// latent identity-recreation hazard, precedented and accepted).
-String dayAgentSummaryEntityId(String dayId) => 'day_agent_summary:$dayId';
 
 /// Deterministic agent-entity ID for the evening plan made for [dayId] — one
 /// register per planned day.

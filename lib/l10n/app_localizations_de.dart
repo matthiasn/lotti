@@ -6290,6 +6290,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Import von Gesundheitsdaten ist in der Demo-Welt nicht verfügbar';
 
   @override
+  String get demoSettingsInsideSubtitle =>
+      'Eine Pinguinkolonie mit Aufgaben, Gewohnheiten und Projekten und eine Reise um die Erde zum Durchfliegen';
+
+  @override
   String get demoSettingsRealAiActiveSubtitle =>
       'Echte KI ist in dieser Demo-Welt eingerichtet';
 

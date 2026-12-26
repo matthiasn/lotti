@@ -214,7 +214,7 @@ should confirm once, not something the code decides.
 No account or sign-in exists, and Lotti operates no server; optional AI and
 Matrix sync talk only to services the user configures. To see the app populated,
 choose "Explore with sample data" on the first-run welcome screen (or later via
-Settings → Onboarding). That opens a sandboxed demo world with tasks, habits,
+Settings → Demo world). That opens a sandboxed demo world with tasks, habits,
 tracked time, notes and photos, clearly marked by a banner, and does not touch
 real data.
 

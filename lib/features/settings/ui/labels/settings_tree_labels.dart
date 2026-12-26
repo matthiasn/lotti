@@ -27,6 +27,11 @@ SettingsTreeLabelResolver settingsTreeLabelsFor(BuildContext context) {
           title: m.settingsOnboardingTitle,
           desc: m.settingsOnboardingSubtitle,
         );
+      case 'demo':
+        return (
+          title: m.demoBannerLabel,
+          desc: m.demoSettingsTrySubtitle,
+        );
       case 'sections':
         return (
           title: m.settingsSectionsTitle,

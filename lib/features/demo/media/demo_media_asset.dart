@@ -34,6 +34,8 @@ class DemoMediaAsset {
     required this.isCover,
     this.captionEnglish,
     this.captionGerman,
+    this.r2Prefix = demoMediaR2Prefix,
+    this.directory = demoMediaDirectory,
   }) : assert(
          (captionEnglish == null) == (captionGerman == null),
          'Localized captions must be supplied as an English/German pair.',
@@ -48,7 +50,7 @@ class DemoMediaAsset {
   /// Lowercase SHA-256 digest of the published object.
   final String sha256;
 
-  /// Seeded task that owns this image.
+  /// Seeded task, or event or person of the Earth tour, that owns this image.
   final String taskId;
 
   /// Category inherited by the seeded image entity.
@@ -67,6 +69,10 @@ class DemoMediaAsset {
   final String? captionEnglish;
   final String? captionGerman;
 
+  /// Where the object is in R2, and in the world once it is downloaded.
+  final String r2Prefix;
+  final String directory;
+
   /// Base64 ThumbHash of the object — the blurred stand-in the app draws
   /// while the file downloads — or null when the backfill has not seen this
   /// [sha256] yet. Keyed by digest, so a replaced object loses its stale
@@ -78,18 +84,18 @@ class DemoMediaAsset {
   /// `make demo_media_thumb_hashes` run as [thumbHash].
   int? get byteSize => demoMediaByteSizes[sha256];
 
-  String get objectKey => '$demoMediaR2Prefix/$fileName';
+  String get objectKey => '$r2Prefix/$fileName';
 
   Uri get uri => Uri.parse('$demoMediaPublicBaseUrl/$objectKey');
 
-  String get relativePath => '$demoMediaDirectory/$fileName';
+  String get relativePath => '$directory/$fileName';
 
   /// Where this object is materialized inside the world rooted at [root].
   File localFile(Directory root) =>
       File(p.joinAll([root.path, ...relativePath.split('/')]));
 
   /// `ImageData.imageDirectory` notation, including leading/trailing slash.
-  String get imageDirectory => '/$demoMediaDirectory/';
+  String get imageDirectory => '/$directory/';
 
   String? caption(String Function(String, String) translate) {
     final english = captionEnglish;

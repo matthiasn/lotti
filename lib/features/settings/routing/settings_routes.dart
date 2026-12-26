@@ -30,6 +30,7 @@ import 'package:lotti/features/keyboard/ui/keyboard_shortcuts_page.dart';
 import 'package:lotti/features/labels/ui/pages/label_details_page.dart';
 import 'package:lotti/features/labels/ui/pages/labels_list_page.dart';
 import 'package:lotti/features/notifications/ui/notification_settings_page.dart';
+import 'package:lotti/features/onboarding/ui/demo_settings_panel.dart';
 import 'package:lotti/features/onboarding/ui/onboarding_metrics_page.dart';
 import 'package:lotti/features/onboarding/ui/onboarding_settings_panel.dart';
 import 'package:lotti/features/projects/ui/pages/project_detail_page.dart';
@@ -103,6 +104,12 @@ final SettingsRouteTable settingsRoutes = SettingsRouteTable(
       url: '/settings/onboarding',
       page: (_, _) => const OnboardingSettingsPage(),
       panel: (_, _) => const OnboardingSettingsBody(),
+      scrollable: true,
+    ),
+    'demo': SettingsRoute(
+      url: '/settings/demo',
+      page: (_, _) => const DemoSettingsPage(),
+      panel: (_, _) => const DemoSettingsBody(),
       scrollable: true,
     ),
     // The one leaf that keeps the bottom nav: its switches add and remove the

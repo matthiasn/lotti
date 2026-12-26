@@ -26,6 +26,14 @@ DateTime localDay(DateTime date) {
 /// indexed subtype, and must not depend on a feature package.
 String dayAgentIdForDate(DateTime date) => dayPlanId(localDay(date));
 
+/// Deterministic agent-entity ID for the contemporaneous day summary keyed by
+/// [dayId].
+///
+/// One register per day: within-window rewrites upsert the same id. Like
+/// `day_agent_plan:<dayId>`, the id deliberately carries no agentId (the same
+/// latent identity-recreation hazard, precedented and accepted).
+String dayAgentSummaryEntityId(String dayId) => 'day_agent_summary:$dayId';
+
 /// Reasons why a day plan needs review after being agreed.
 enum DayPlanReviewReason {
   /// A task with due date was added for this day

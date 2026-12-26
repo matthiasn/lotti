@@ -11,7 +11,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/demo/copy/demo_data_copier.dart';
-import 'package:lotti/features/demo/media/demo_media_asset.dart';
+import 'package:lotti/features/demo/media/demo_media_catalog.dart';
 import 'package:lotti/features/demo/media/demo_media_consent.dart';
 import 'package:lotti/features/demo/seed/demo_seed_manifest.dart';
 import 'package:lotti/features/demo/seed/demo_seed_text.dart';
@@ -1121,7 +1121,7 @@ void main() {
   });
 
   group('demo photo download choice', () {
-    final catalogBytes = totalDemoMediaBytes(demoMediaAssets);
+    final catalogBytes = totalDemoMediaBytes(demoMediaCatalog);
 
     Future<Profile> enterFresh(
       DemoModeGateway gateway, {
@@ -1225,7 +1225,7 @@ void main() {
     test('a current world is priced at only the photos not on disk', () async {
       final gateway = buildGateway();
       final profile = await enterFresh(gateway);
-      final present = demoMediaAssets.first;
+      final present = demoMediaCatalog.first;
       present.localFile(registry.rootFor(profile))
         ..createSync(recursive: true)
         ..writeAsBytesSync([1]);
@@ -1240,7 +1240,7 @@ void main() {
         'reseed it', () async {
       final gateway = buildGateway();
       final profile = await enterFresh(gateway);
-      demoMediaAssets.first.localFile(registry.rootFor(profile))
+      demoMediaCatalog.first.localFile(registry.rootFor(profile))
         ..createSync(recursive: true)
         ..writeAsBytesSync([1]);
       await markStale(profile);

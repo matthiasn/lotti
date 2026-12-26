@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/demo/media/demo_media_asset.dart';
+import 'package:lotti/features/demo/media/demo_media_catalog.dart';
 import 'package:lotti/features/demo/media/generated/demo_media_byte_sizes.g.dart';
 import 'package:lotti/features/demo/media/generated/demo_media_thumb_hashes.g.dart';
 import 'package:lotti/utils/thumbhash.dart';
@@ -82,7 +83,7 @@ void main() {
   test('the generated map holds exactly the catalog digests', () {
     expect(
       demoMediaThumbHashes.keys.toSet(),
-      demoMediaAssets.map((asset) => asset.sha256).toSet(),
+      demoMediaCatalog.map((asset) => asset.sha256).toSet(),
     );
   });
 
@@ -110,9 +111,9 @@ void main() {
       'prompt can never understate the demo', () {
     expect(
       demoMediaByteSizes.keys.toSet(),
-      demoMediaAssets.map((asset) => asset.sha256).toSet(),
+      demoMediaCatalog.map((asset) => asset.sha256).toSet(),
     );
-    for (final asset in demoMediaAssets) {
+    for (final asset in demoMediaCatalog) {
       expect(asset.byteSize, greaterThan(0), reason: asset.fileName);
     }
   });

@@ -9,7 +9,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/demo/copy/demo_data_copier.dart';
-import 'package:lotti/features/demo/media/demo_media_asset.dart';
+import 'package:lotti/features/demo/media/demo_media_catalog.dart';
 import 'package:lotti/features/demo/media/demo_media_consent.dart';
 import 'package:lotti/features/demo/seed/demo_ids.dart';
 import 'package:lotti/features/demo/seed/demo_seed_manifest.dart';
@@ -160,13 +160,13 @@ class DemoModeGateway {
   Future<int> demoMediaBytesAwaitingChoice() async {
     if (isDemoActive) return 0;
     final existing = await findDemoProfile();
-    if (existing == null) return totalDemoMediaBytes(demoMediaAssets);
+    if (existing == null) return totalDemoMediaBytes(demoMediaCatalog);
     final root = registry.rootFor(existing);
     if (await DemoMediaConsent.isGranted(root)) return 0;
     if (!await _hasCurrentSeed(existing)) {
-      return totalDemoMediaBytes(demoMediaAssets);
+      return totalDemoMediaBytes(demoMediaCatalog);
     }
-    return pendingDemoMediaBytes(root, demoMediaAssets);
+    return pendingDemoMediaBytes(root, demoMediaCatalog);
   }
 
   /// Reseeds a stale demo world the app is ALREADY sitting in.

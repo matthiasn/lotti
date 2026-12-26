@@ -6349,6 +6349,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Import zdravotních dat není v demo světě dostupný';
 
   @override
+  String get demoSettingsInsideSubtitle =>
+      'Kolonie tučňáků s úkoly, zvyky a projekty a cesta kolem Země, kterou můžeš proletět';
+
+  @override
   String get demoSettingsRealAiActiveSubtitle =>
       'Skutečná AI je v tomto demo světě nastavená';
 

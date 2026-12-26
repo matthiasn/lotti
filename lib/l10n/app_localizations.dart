@@ -10290,6 +10290,12 @@ abstract class AppLocalizations {
   /// **'Health import is not available in the demo workspace'**
   String get demoSettingsHealthImportUnavailable;
 
+  /// No description provided for @demoSettingsInsideSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A penguin colony with tasks, habits and projects, and a trip around the Earth to fly through'**
+  String get demoSettingsInsideSubtitle;
+
   /// No description provided for @demoSettingsRealAiActiveSubtitle.
   ///
   /// In en, this message translates to:

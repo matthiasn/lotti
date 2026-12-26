@@ -6335,6 +6335,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'La importación de datos de salud no está disponible en el mundo de demostración';
 
   @override
+  String get demoSettingsInsideSubtitle =>
+      'Una colonia de pingüinos con tareas, hábitos y proyectos, y un viaje alrededor de la Tierra para sobrevolar';
+
+  @override
   String get demoSettingsRealAiActiveSubtitle =>
       'La IA real está configurada en este mundo de demostración';
 
