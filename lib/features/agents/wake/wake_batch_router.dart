@@ -66,8 +66,11 @@ extension WakeBatchRouter on WakeOrchestrator {
         subDomain: 'onBatch',
       );
 
-      // 2. Apply post-execution self-notification suppression.
-      if (_isSuppressed(sub.agentId, allMatched)) {
+      // 2. Apply post-execution self-notification suppression. Only the
+      //    agent's own echo is suppressed: a change made by anyone else to an
+      //    entity the agent also wrote is news to it.
+      final hasExternalChange = _hasExternalChange(tokens, allMatched);
+      if (!hasExternalChange && _isSuppressed(sub.agentId, allMatched)) {
         _log(
           'suppressed self-notification for '
           '${DomainLogger.sanitizeId(sub.agentId)} '
@@ -106,6 +109,7 @@ extension WakeBatchRouter on WakeOrchestrator {
       // immediately make its freshly-produced report look stale.
       if (_automaticUpdatesDisabledAgents.contains(sub.agentId)) {
         final preRegisteredSelfNotification =
+            !hasExternalChange &&
             runner.isRunning(sub.agentId) &&
             _isPreRegisteredSuppressed(sub.agentId, allMatched);
         if (preRegisteredSelfNotification) {
@@ -179,6 +183,7 @@ extension WakeBatchRouter on WakeOrchestrator {
           allMatched,
           isDirect: usesFastThrottle,
           markImmediate: drainNow,
+          isExternal: hasExternalChange,
         );
         if (!merged) {
           final counter = _wakeCounters[sub.agentId] ?? 0;
@@ -199,6 +204,7 @@ extension WakeBatchRouter on WakeOrchestrator {
               createdAt: clock.now(),
               hasDirectMatch: usesFastThrottle,
               drainImmediately: drainNow,
+              hasExternalChange: hasExternalChange,
             ),
           );
         }
@@ -227,6 +233,7 @@ extension WakeBatchRouter on WakeOrchestrator {
           sub.agentId,
           allMatched,
           isDirect: usesFastThrottle,
+          isExternal: hasExternalChange,
         );
         // Escalate the deadline when a direct match arrives on top of a
         // morning-deferred slot — leaving the user's edit waiting until
@@ -283,6 +290,7 @@ extension WakeBatchRouter on WakeOrchestrator {
         createdAt: clock.now(),
         hasDirectMatch: usesFastThrottle,
         drainImmediately: drainNow,
+        hasExternalChange: hasExternalChange,
       );
 
       // Attempt to merge tokens into an existing queued job for this agent
@@ -292,6 +300,7 @@ extension WakeBatchRouter on WakeOrchestrator {
         allMatched,
         isDirect: usesFastThrottle,
         markImmediate: drainNow,
+        isExternal: hasExternalChange,
       )) {
         queue.enqueue(job);
       }
@@ -395,6 +404,24 @@ extension WakeBatchRouter on WakeOrchestrator {
           : window,
     );
   }
+
+  /// Whether anything but an agent's run announced a change to one of
+  /// [matchedIds] in the batch [tokens].
+  bool _hasExternalChange(Set<String> tokens, Set<String> matchedIds) =>
+      matchedIds
+          .expand(
+            (id) => [
+              id,
+              propagatedNotification(id),
+              wakeFlushNotification(id),
+              imageAnalysisNotification(id),
+            ],
+          )
+          .any(
+            (token) =>
+                tokens.contains(token) &&
+                !tokens.contains(agentWriteNotification(token)),
+          );
 
   /// Returns `true` when all [matchedTokens] are covered by the agent's
   /// recently mutated entries (i.e., the agent wrote those entities itself)

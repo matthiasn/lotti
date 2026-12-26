@@ -233,6 +233,12 @@ extension WakeDrainEngine on WakeOrchestrator {
     _requestDrain();
   }
 
+  /// Whether [job] holds nothing but the agent's own writes coming back.
+  bool _isOwnEcho(WakeJob job) =>
+      !job.hasExternalChange &&
+      (_isSuppressed(job.agentId, job.triggerTokens) ||
+          _isPreRegisteredSuppressed(job.agentId, job.triggerTokens));
+
   /// Bounded dispatch pass: execute ready jobs up to the configured limit.
   ///
   /// [generation] is the drain generation at the time this pass was started.
@@ -270,21 +276,12 @@ extension WakeDrainEngine on WakeOrchestrator {
               if (candidate.reason != WakeReason.subscription.name) {
                 return true;
               }
-              final suppressed = _isSuppressed(
-                candidate.agentId,
-                candidate.triggerTokens,
-              );
-              final preRegistered = _isPreRegisteredSuppressed(
-                candidate.agentId,
-                candidate.triggerTokens,
-              );
               // The throttle is per-agent but the drain policy is per-job:
               // an immediate-drain job dispatches past a deadline that a
               // deferred job for the SAME agent legitimately armed.
               // A peer's run may cover a job whose countdown still runs:
               // it is checked, and held back again unless covered.
-              return suppressed ||
-                  preRegistered ||
+              return _isOwnEcho(candidate) ||
                   candidate.drainImmediately ||
                   !_isThrottled(candidate.agentId) ||
                   _peerCoverageChecks.contains(candidate.agentId);
@@ -346,15 +343,9 @@ extension WakeDrainEngine on WakeOrchestrator {
           // deadline or recordMutatedEntities was set.
           if (job.reason == WakeReason.subscription.name) {
             // Self-notification: drop the job entirely.
-            final suppressed = _isSuppressed(job.agentId, job.triggerTokens);
-            final preRegSuppressed = _isPreRegisteredSuppressed(
-              job.agentId,
-              job.triggerTokens,
-            );
-            if (suppressed || preRegSuppressed) {
+            if (_isOwnEcho(job)) {
               _log(
-                'drain re-check: dropped '
-                '(suppressed=$suppressed, preReg=$preRegSuppressed) '
+                'drain re-check: dropped own echo '
                 'for ${DomainLogger.sanitizeId(job.agentId)}',
                 subDomain: 'drain',
               );

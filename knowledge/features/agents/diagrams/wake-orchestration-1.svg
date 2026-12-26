@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1084 1380" width="1084" height="1380" role="img" aria-labelledby="wake-orchestration-1-title wake-orchestration-1-desc" data-source-hash="c7c7083bff211c7b">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1084 1368" width="1084" height="1368" role="img" aria-labelledby="wake-orchestration-1-title wake-orchestration-1-desc" data-source-hash="af4b44e4a9d05b02">
 <title id="wake-orchestration-1-title">The path from change to wake</title>
-<desc id="wake-orchestration-1-desc">Flowchart covering localUpdateStream batch, Match AgentSubscription tokens, Suppressed by vector-clock tracking?, Drop wake, Queued job for same agent + workspace?, Merge trigger tokens and more.</desc>
+<desc id="wake-orchestration-1-desc">Flowchart covering localUpdateStream batch, Match AgentSubscription tokens, Only the agent's own write?, Drop wake, Queued job for same agent + workspace?, Merge trigger tokens and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,60 +83,60 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="1084" height="1380" rx="10"/>
-<path class="edge" d="M806,192 L806,236" marker-end="url(#ah)"/>
-<path class="edge" d="M806,316 L806,360" marker-end="url(#ah)"/>
-<path class="edge" d="M779,444 L779,612" marker-end="url(#ah)"/>
-<path class="edge" d="M833,444 L833,580 Q833,588 841,588 L933,588 Q941,588 941,596 L941,612" marker-end="url(#ah)"/>
-<path class="edge" d="M914,696 L914,708 Q914,716 906,716 L770,716 Q762,716 762,724 L762,864" marker-end="url(#ah)"/>
-<path class="edge" d="M968,696 L968,864" marker-end="url(#ah)"/>
-<path class="edge" d="M968,924 L968,978" marker-end="url(#ah)"/>
-<path class="edge" d="M968,1038 L968,1060 Q968,1068 960,1068 L609,1068 Q601,1068 601,1076 L601,1102" marker-end="url(#ah)"/>
-<path class="edge" d="M511,1166 L511,1274" marker-end="url(#ah)"/>
-<path class="edge" d="M567,1274 L567,1190 Q567,1186 571,1186 L571,1186 Q575,1186 575,1182 L575,1166" marker-end="url(#ah)"/>
-<path class="edge" d="M485,1102 L485,1090 Q485,1082 477,1082 L70,1082 Q62,1082 62,1074 L62,116 Q62,108 70,108 L122,108 Q130,108 130,100 L130,88" marker-end="url(#ah)"/>
+<rect class="bg" x="0" y="0" width="1084" height="1368" rx="10"/>
+<path class="edge" d="M808,192 L808,236" marker-end="url(#ah)"/>
+<path class="edge" d="M808,316 L808,360" marker-end="url(#ah)"/>
+<path class="edge" d="M779,424 L779,592" marker-end="url(#ah)"/>
+<path class="edge" d="M837,424 L837,560 Q837,568 845,568 L933,568 Q941,568 941,576 L941,592" marker-end="url(#ah)"/>
+<path class="edge" d="M914,676 L914,688 Q914,696 906,696 L770,696 Q762,696 762,704 L762,854" marker-end="url(#ah)"/>
+<path class="edge" d="M968,676 L968,854" marker-end="url(#ah)"/>
+<path class="edge" d="M968,914 L968,968" marker-end="url(#ah)"/>
+<path class="edge" d="M968,1028 L968,1050 Q968,1058 960,1058 L609,1058 Q601,1058 601,1066 L601,1092" marker-end="url(#ah)"/>
+<path class="edge" d="M511,1156 L511,1264" marker-end="url(#ah)"/>
+<path class="edge" d="M567,1264 L567,1180 Q567,1176 571,1176 L571,1176 Q575,1176 575,1172 L575,1156" marker-end="url(#ah)"/>
+<path class="edge" d="M485,1092 L485,1080 Q485,1072 477,1072 L70,1072 Q62,1072 62,1064 L62,116 Q62,108 70,108 L122,108 Q130,108 130,100 L130,88" marker-end="url(#ah)"/>
 <path class="edge" d="M169,88 L169,236" marker-end="url(#ah)"/>
-<path class="edge" d="M169,316 L169,328 Q169,336 161,336 L91,336 Q83,336 83,344 L83,1060 Q83,1068 91,1068 L516,1068 Q524,1068 524,1076 L524,1102" marker-end="url(#ah)"/>
+<path class="edge" d="M169,316 L169,328 Q169,336 161,336 L91,336 Q83,336 83,344 L83,1050 Q83,1058 91,1058 L516,1058 Q524,1058 524,1066 L524,1092" marker-end="url(#ah)"/>
 <path class="edge" d="M208,88 L208,100 Q208,108 216,108 L359,108 Q367,108 367,116 L367,246.7" marker-end="url(#ah)"/>
-<path class="edge" d="M338,310.7 L338,328 Q338,336 330,336 L216,336 Q208,336 208,344 L208,488" marker-end="url(#ah)"/>
-<path class="edge" d="M396,310.7 L396,500" marker-end="url(#ah)"/>
-<path class="edge" d="M348,564 L348,580 Q348,588 340,588 L291,588 Q283,588 283,596 L283,708 Q283,716 275,716 L196,716 Q188,716 188,724 L188,740" marker-end="url(#ah)"/>
-<path class="edge" d="M396,564 L396,708 Q396,716 388,716 L384,716 Q376,716 376,724 L376,740" marker-end="url(#ah)"/>
-<path class="edge" d="M444,564 L444,580 Q444,588 452,588 L554,588 Q562,588 562,596 L562,750" marker-end="url(#ah)"/>
-<path class="edge" d="M562,810 L562,864" marker-end="url(#ah)"/>
-<path class="edge" d="M562,924 L562,968" marker-end="url(#ah)"/>
-<path class="edge" d="M562,1048 L562,1102" marker-end="url(#ah)"/>
-<rect class="mask" x="741" y="518" width="32" height="20" rx="3"/><text class="label" x="757" y="531.2" text-anchor="middle">yes</text>
-<rect class="mask" x="840" y="518" width="24" height="20" rx="3"/><text class="label" x="852" y="531.2" text-anchor="middle">no</text>
-<rect class="mask" x="724" y="770" width="32" height="20" rx="3"/><text class="label" x="740" y="783.2" text-anchor="middle">yes</text>
-<rect class="mask" x="975" y="770" width="24" height="20" rx="3"/><text class="label" x="987" y="783.2" text-anchor="middle">no</text>
-<rect class="mask" x="481" y="1210" width="24" height="20" rx="3"/><text class="label" x="493" y="1223.2" text-anchor="middle">no</text>
-<rect class="mask" x="24" y="518" width="32" height="20" rx="3"/><text class="label" x="40" y="531.2" text-anchor="middle">yes</text>
+<path class="edge" d="M338,310.7 L338,330 Q338,336 332,336 L332,336 Q326,336 326,342 L326,468" marker-end="url(#ah)"/>
+<path class="edge" d="M396,310.7 L396,436 Q396,444 404,444 L506,444 Q514,444 514,452 L514,480" marker-end="url(#ah)"/>
+<path class="edge" d="M466,544 L466,560 Q466,568 458,568 L409,568 Q401,568 401,576 L401,688 Q401,696 393,696 L196,696 Q188,696 188,704 L188,730" marker-end="url(#ah)"/>
+<path class="edge" d="M514,544 L514,702 Q514,710 506,710 L384,710 Q376,710 376,718 L376,730" marker-end="url(#ah)"/>
+<path class="edge" d="M562,544 L562,740" marker-end="url(#ah)"/>
+<path class="edge" d="M562,800 L562,854" marker-end="url(#ah)"/>
+<path class="edge" d="M562,914 L562,958" marker-end="url(#ah)"/>
+<path class="edge" d="M562,1038 L562,1092" marker-end="url(#ah)"/>
+<rect class="mask" x="741" y="498" width="32" height="20" rx="3"/><text class="label" x="757" y="511.2" text-anchor="middle">yes</text>
+<rect class="mask" x="844" y="498" width="24" height="20" rx="3"/><text class="label" x="856" y="511.2" text-anchor="middle">no</text>
+<rect class="mask" x="724" y="760" width="32" height="20" rx="3"/><text class="label" x="740" y="773.2" text-anchor="middle">yes</text>
+<rect class="mask" x="975" y="760" width="24" height="20" rx="3"/><text class="label" x="987" y="773.2" text-anchor="middle">no</text>
+<rect class="mask" x="481" y="1200" width="24" height="20" rx="3"/><text class="label" x="493" y="1213.2" text-anchor="middle">no</text>
+<rect class="mask" x="24" y="498" width="32" height="20" rx="3"/><text class="label" x="40" y="511.2" text-anchor="middle">yes</text>
 <rect class="mask" x="131" y="152" width="32" height="20" rx="3"/><text class="label" x="147" y="165.2" text-anchor="middle">yes</text>
 <rect class="mask" x="337" y="152" width="24" height="20" rx="3"/><text class="label" x="349" y="165.2" text-anchor="middle">no</text>
-<rect class="mask" x="166" y="392" width="36" height="20" rx="3"/><text class="label" x="184" y="405.2" text-anchor="middle">skip</text>
-<rect class="mask" x="358" y="392" width="32" height="20" rx="3"/><text class="label" x="374" y="405.2" text-anchor="middle">run</text>
-<rect class="mask" x="169" y="644" width="108" height="20" rx="3"/><text class="label" x="223" y="657.2" text-anchor="middle">a completed one</text>
-<rect class="mask" x="298" y="644" width="92" height="20" rx="3"/><text class="label" x="344" y="657.2" text-anchor="middle">a running one</text>
-<rect class="mask" x="532" y="644" width="24" height="20" rx="3"/><text class="label" x="544" y="657.2" text-anchor="middle">no</text>
-<rect class="node" x="720" y="132" width="172" height="60" rx="6"/><text class="name" x="806" y="156.3" text-anchor="middle">localUpdateStream</text><text class="name" x="806" y="175.3" text-anchor="middle">batch</text>
-<rect class="node" x="722" y="236" width="168" height="80" rx="6"/><text class="name" x="806" y="260.8" text-anchor="middle">Match</text><text class="name" x="806" y="279.8" text-anchor="middle">AgentSubscription</text><text class="name" x="806" y="298.8" text-anchor="middle">tokens</text>
-<path class="node" d="M744,360 L868,360 L888,402 L868,444 L744,444 L724,402 z"/><text class="name" x="806" y="386.8" text-anchor="middle">Suppressed by</text><text class="name" x="806" y="405.8" text-anchor="middle">vector-clock</text><text class="name" x="806" y="424.8" text-anchor="middle">tracking?</text>
-<rect class="node" x="723" y="612" width="112" height="40" rx="6"/><text class="name" x="779" y="635.8" text-anchor="middle">Drop wake</text>
-<path class="node" d="M879,612 L1003,612 L1023,654 L1003,696 L879,696 L859,654 z"/><text class="name" x="941" y="638.8" text-anchor="middle">Queued job for</text><text class="name" x="941" y="657.8" text-anchor="middle">same agent +</text><text class="name" x="941" y="676.8" text-anchor="middle">workspace?</text>
-<rect class="node" x="670" y="864" width="184" height="40" rx="6"/><text class="name" x="762" y="887.8" text-anchor="middle">Merge trigger tokens</text>
-<rect class="node focal" x="878" y="864" width="180" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="968" y="888.3" text-anchor="middle">WakeQueue.enqueue</text><text class="name mono" style="font-size:13px" x="968" y="907.3" text-anchor="middle">(runKey)</text>
-<rect class="node" x="892" y="978" width="152" height="60" rx="6"/><text class="name" x="968" y="1002.3" text-anchor="middle">Single bounded</text><text class="name" x="968" y="1021.3" text-anchor="middle">queue scheduler</text>
-<path class="node" d="M467,1102 L619,1102 L639,1134 L619,1166 L467,1166 L447,1134 z"/><text class="name" x="543" y="1128.3" text-anchor="middle">Active wakes</text><text class="name" x="543" y="1147.3" text-anchor="middle">below AI setting?</text>
-<rect class="node" x="455" y="1274" width="168" height="80" rx="6"/><text class="name" x="539" y="1298.8" text-anchor="middle">Wait for a wake to</text><text class="name" x="539" y="1317.8" text-anchor="middle">finish or a new</text><text class="name" x="539" y="1336.8" text-anchor="middle">drain signal</text>
+<rect class="mask" x="284" y="382" width="36" height="20" rx="3"/><text class="label" x="302" y="395.2" text-anchor="middle">skip</text>
+<rect class="mask" x="358" y="382" width="32" height="20" rx="3"/><text class="label" x="374" y="395.2" text-anchor="middle">run</text>
+<rect class="mask" x="287" y="624" width="108" height="20" rx="3"/><text class="label" x="341" y="637.2" text-anchor="middle">a completed one</text>
+<rect class="mask" x="416" y="624" width="92" height="20" rx="3"/><text class="label" x="462" y="637.2" text-anchor="middle">a running one</text>
+<rect class="mask" x="532" y="624" width="24" height="20" rx="3"/><text class="label" x="544" y="637.2" text-anchor="middle">no</text>
+<rect class="node" x="722" y="132" width="172" height="60" rx="6"/><text class="name" x="808" y="156.3" text-anchor="middle">localUpdateStream</text><text class="name" x="808" y="175.3" text-anchor="middle">batch</text>
+<rect class="node" x="724" y="236" width="168" height="80" rx="6"/><text class="name" x="808" y="260.8" text-anchor="middle">Match</text><text class="name" x="808" y="279.8" text-anchor="middle">AgentSubscription</text><text class="name" x="808" y="298.8" text-anchor="middle">tokens</text>
+<path class="node" d="M740,360 L876,360 L896,392 L876,424 L740,424 L720,392 z"/><text class="name" x="808" y="386.3" text-anchor="middle">Only the agent's</text><text class="name" x="808" y="405.3" text-anchor="middle">own write?</text>
+<rect class="node" x="723" y="592" width="112" height="40" rx="6"/><text class="name" x="779" y="615.8" text-anchor="middle">Drop wake</text>
+<path class="node" d="M879,592 L1003,592 L1023,634 L1003,676 L879,676 L859,634 z"/><text class="name" x="941" y="618.8" text-anchor="middle">Queued job for</text><text class="name" x="941" y="637.8" text-anchor="middle">same agent +</text><text class="name" x="941" y="656.8" text-anchor="middle">workspace?</text>
+<rect class="node" x="670" y="854" width="184" height="40" rx="6"/><text class="name" x="762" y="877.8" text-anchor="middle">Merge trigger tokens</text>
+<rect class="node focal" x="878" y="854" width="180" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="968" y="878.3" text-anchor="middle">WakeQueue.enqueue</text><text class="name mono" style="font-size:13px" x="968" y="897.3" text-anchor="middle">(runKey)</text>
+<rect class="node" x="892" y="968" width="152" height="60" rx="6"/><text class="name" x="968" y="992.3" text-anchor="middle">Single bounded</text><text class="name" x="968" y="1011.3" text-anchor="middle">queue scheduler</text>
+<path class="node" d="M467,1092 L619,1092 L639,1124 L619,1156 L467,1156 L447,1124 z"/><text class="name" x="543" y="1118.3" text-anchor="middle">Active wakes</text><text class="name" x="543" y="1137.3" text-anchor="middle">below AI setting?</text>
+<rect class="node" x="455" y="1264" width="168" height="80" rx="6"/><text class="name" x="539" y="1288.8" text-anchor="middle">Wait for a wake to</text><text class="name" x="539" y="1307.8" text-anchor="middle">finish or a new</text><text class="name" x="539" y="1326.8" text-anchor="middle">drain signal</text>
 <path class="node" d="M111,24 L227,24 L247,56 L227,88 L111,88 L91,56 z"/><text class="name" x="169" y="50.3" text-anchor="middle">Agent already</text><text class="name" x="169" y="69.3" text-anchor="middle">running?</text>
 <rect class="node" x="83" y="236" width="172" height="80" rx="6"/><text class="name" x="169" y="260.8" text-anchor="middle">Keep same-agent</text><text class="name" x="169" y="279.8" text-anchor="middle">follow-up visible in</text><text class="name" x="169" y="298.8" text-anchor="middle">FIFO queue</text>
 <path class="node" d="M299,246.7 L435,246.7 L455,278.7 L435,310.7 L299,310.7 L279,278.7 z"/><text class="name" x="367" y="273" text-anchor="middle">awaitingContent</text><text class="name" x="367" y="292" text-anchor="middle">gate?</text>
-<rect class="node" x="140" y="488" width="136" height="80" rx="6"/><text class="name" x="208" y="512.8" text-anchor="middle">Leave agent</text><text class="name" x="208" y="531.8" text-anchor="middle">dormant until</text><text class="name" x="208" y="550.8" text-anchor="middle">content exists</text>
-<path class="node" d="M320,500 L472,500 L492,532 L472,564 L320,564 L300,532 z"/><text class="name" x="396" y="526.3" text-anchor="middle">Does a peer's run</text><text class="name" x="396" y="545.3" text-anchor="middle">cover this device?</text>
-<rect class="node" x="104" y="740" width="168" height="60" rx="6"/><text class="name" x="188" y="764.3" text-anchor="middle">Drop job, intent</text><text class="name" x="188" y="783.3" text-anchor="middle">settled as covered</text>
-<rect class="node" x="296" y="740" width="160" height="80" rx="6"/><text class="name" x="376" y="764.8" text-anchor="middle">Drop job; its done</text><text class="name" x="376" y="783.8" text-anchor="middle">marks the report</text><text class="name" x="376" y="802.8" text-anchor="middle">fresh</text>
-<rect class="node" x="480" y="750" width="164" height="60" rx="6"/><text class="name" x="562" y="774.3" text-anchor="middle">Broadcast</text><text class="name" x="562" y="793.3" text-anchor="middle">claim(watermark)</text>
-<rect class="node" x="478" y="864" width="168" height="60" rx="6"/><text class="name" x="562" y="888.3" text-anchor="middle">Persist</text><text class="name" x="562" y="907.3" text-anchor="middle">wake_run_log row</text>
-<rect class="node" x="476" y="968" width="172" height="80" rx="6"/><text class="name" x="562" y="992.8" text-anchor="middle">Dispatch workflow</text><text class="name" x="562" y="1011.8" text-anchor="middle">by agent kind in a</text><text class="name" x="562" y="1030.8" text-anchor="middle">capacity slot</text>
+<rect class="node" x="258" y="468" width="136" height="80" rx="6"/><text class="name" x="326" y="492.8" text-anchor="middle">Leave agent</text><text class="name" x="326" y="511.8" text-anchor="middle">dormant until</text><text class="name" x="326" y="530.8" text-anchor="middle">content exists</text>
+<path class="node" d="M438,480 L590,480 L610,512 L590,544 L438,544 L418,512 z"/><text class="name" x="514" y="506.3" text-anchor="middle">Does a peer's run</text><text class="name" x="514" y="525.3" text-anchor="middle">cover this device?</text>
+<rect class="node" x="104" y="730" width="168" height="60" rx="6"/><text class="name" x="188" y="754.3" text-anchor="middle">Drop job, intent</text><text class="name" x="188" y="773.3" text-anchor="middle">settled as covered</text>
+<rect class="node" x="296" y="730" width="160" height="80" rx="6"/><text class="name" x="376" y="754.8" text-anchor="middle">Drop job; its done</text><text class="name" x="376" y="773.8" text-anchor="middle">marks the report</text><text class="name" x="376" y="792.8" text-anchor="middle">fresh</text>
+<rect class="node" x="480" y="740" width="164" height="60" rx="6"/><text class="name" x="562" y="764.3" text-anchor="middle">Broadcast</text><text class="name" x="562" y="783.3" text-anchor="middle">claim(watermark)</text>
+<rect class="node" x="478" y="854" width="168" height="60" rx="6"/><text class="name" x="562" y="878.3" text-anchor="middle">Persist</text><text class="name" x="562" y="897.3" text-anchor="middle">wake_run_log row</text>
+<rect class="node" x="476" y="958" width="172" height="80" rx="6"/><text class="name" x="562" y="982.8" text-anchor="middle">Dispatch workflow</text><text class="name" x="562" y="1001.8" text-anchor="middle">by agent kind in a</text><text class="name" x="562" y="1020.8" text-anchor="middle">capacity slot</text>
 </svg>

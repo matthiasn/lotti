@@ -96,6 +96,7 @@ class AgentTestBench {
     this._isRunningOverride,
     this.suggestionListOverride,
     this.stateOverride,
+    this.reportOverride,
     this.onSuggestionResolveStart,
     this.onOpenLinkedTask,
     this.reportTodoAction,
@@ -177,6 +178,11 @@ class AgentTestBench {
   final FutureOr<AgentDomainEntity?> Function(Ref ref, String agentId)?
   stateOverride;
 
+  /// Replaces the default static `agentReportProvider` override, for a test
+  /// in which a run writes a new report.
+  final FutureOr<AgentDomainEntity?> Function(Ref ref, String agentId)?
+  reportOverride;
+
   /// Extra Riverpod overrides appended after the defaults — e.g. to seed
   /// `proposalSwipeNudgePlayedProvider` so the swipe nudge is treated as
   /// already-shown.
@@ -231,7 +237,9 @@ class AgentTestBench {
             providers: [],
           ),
         ),
-        agentReportProvider.overrideWith((ref, agentId) async => _report),
+        agentReportProvider.overrideWith(
+          reportOverride ?? (ref, agentId) async => _report,
+        ),
         templateForAgentProvider.overrideWith(
           (ref, agentId) async => _template,
         ),

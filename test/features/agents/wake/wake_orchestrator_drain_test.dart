@@ -1193,7 +1193,7 @@ void main() {
 
           final controller = StreamController<Set<String>>.broadcast();
           orchestrator.start(controller.stream);
-          emitAndDrain(async, controller, {'entity-1'});
+          emitAndDrain(async, controller, agentWrite({'entity-1'}));
 
           // Wake should NOT be suppressed since mutation history was cleared.
           verify(
@@ -1217,7 +1217,7 @@ void main() {
 
           final controller = StreamController<Set<String>>.broadcast();
           orchestrator.start(controller.stream);
-          emitAndDrain(async, controller, {'entity-1'});
+          emitAndDrain(async, controller, agentWrite({'entity-1'}));
 
           // Wake should NOT be suppressed — mutation history was cleared
           // when subscriptions were removed.
@@ -1279,7 +1279,7 @@ void main() {
           // same entity while the agent is executing.
           final controller = StreamController<Set<String>>.broadcast();
           orchestrator.start(controller.stream);
-          emitTokens(async, controller, {'entity-1'});
+          emitTokens(async, controller, agentWrite({'entity-1'}));
 
           // The notification is NOT suppressed by _onBatch (so external
           // signals during execution are preserved). Instead it is queued
@@ -1292,7 +1292,7 @@ void main() {
           gate.complete({
             'entity-1': const VectorClock({'node-1': 1}),
           });
-          async.flushMicrotasks();
+          async.elapse(WakeOrchestrator.throttleWindow);
 
           // The queued job should have been suppressed during drain
           // re-check (pre-registered suppression covers entity-1).
@@ -1400,7 +1400,7 @@ void main() {
           // notification should enqueue a wake job immediately.
           final controller = StreamController<Set<String>>.broadcast();
           orchestrator.start(controller.stream);
-          emitAndDrain(async, controller, {'entity-2'});
+          emitAndDrain(async, controller, agentWrite({'entity-2'}));
           verify(
             () => mockRepository.insertWakeRun(entry: any(named: 'entry')),
           ).called(1);
@@ -2792,6 +2792,183 @@ void main() {
           expect(sent.first.kind, AgentWakeCoordinationKind.claim);
         });
       });
+    });
+
+    group("a user's change around a run that wrote to the task", () {
+      const agentId = 'agent-1';
+      const taskId = 'task-1';
+      const audioId = 'audio-1';
+      const imageId = 'image-1';
+      final audioAdded = {
+        audioId,
+        audioNotification,
+        taskId,
+        propagatedNotification(taskId),
+      };
+      final imageAdded = {imageId, imageNotification, taskId, linkNotification};
+      // What `SkillInferenceRunner` announces: no image id, only the task.
+      final imageAnalysed = {
+        taskId,
+        propagatedNotification(taskId),
+        imageAnalysisNotification(taskId),
+      };
+
+      late AgentStateEntity state;
+      late UpdateNotifications notifications;
+      late List<Set<String>> runs;
+      late Completer<void> firstRun;
+
+      /// Starts the wake a finished transcript asks for. It writes to the
+      /// task, links an entry the way `createLink` announces it, and stays
+      /// open until [firstRun] completes.
+      void startRecordingWake(FakeAsync async, {bool automatic = true}) {
+        state = makeTestState(agentId: agentId);
+        when(
+          () => mockRepository.getAgentState(agentId),
+        ).thenAnswer((_) async => state);
+        when(() => mockRepository.upsertEntity(any())).thenAnswer((call) async {
+          state = call.positionalArguments.single as AgentStateEntity;
+        });
+        notifications = UpdateNotifications();
+        runs = [];
+        firstRun = Completer<void>();
+        orchestrator
+          ..addSubscription(
+            makeSub(matchEntityIds: {taskId}, deferPropagatedMatches: false),
+          )
+          ..wakeExecutor = (agentId, runKey, triggers, threadId) async {
+            runs.add({...triggers});
+            if (runs.length > 1) return null;
+            notifications.notify({taskId, 'entry-1', linkNotification});
+            await firstRun.future;
+            return {taskId: const VectorClock({})};
+          };
+        if (!automatic) orchestrator.disableAutomaticUpdatesRuntime(agentId);
+        orchestrator
+          ..start(notifications.localUpdateStream)
+          // Stale from before, so that the run is what makes it fresh.
+          ..markReportStale(agentId);
+        async.elapse(const Duration(seconds: 1));
+        if (automatic) {
+          orchestrator.requestContentWake(
+            agentId: agentId,
+            reason: WakeReason.transcriptionComplete.name,
+            triggerTokens: {taskId, audioId},
+          );
+        } else {
+          orchestrator.enqueueManualWake(
+            agentId: agentId,
+            reason: WakeReason.reanalysis.name,
+            triggerTokens: {taskId, audioId},
+          );
+        }
+        async.elapse(const Duration(seconds: 1));
+        expect(runs, hasLength(1));
+      }
+
+      void finishRun(FakeAsync async) {
+        firstRun.complete();
+        async.elapse(const Duration(seconds: 1));
+      }
+
+      void stop(FakeAsync async) {
+        orchestrator.stop();
+        notifications.dispose();
+        async.flushMicrotasks();
+      }
+
+      final changes = {
+        'a recording': [audioAdded],
+        'an image': [imageAdded],
+        'an image analysis': [imageAnalysed],
+        'a recording and an image together': [
+          audioAdded,
+          imageAdded,
+          imageAnalysed,
+        ],
+      };
+
+      for (final MapEntry(key: name, value: batches) in changes.entries) {
+        test('$name during the run is read by a run after it', () {
+          fakeAsync((async) {
+            startRecordingWake(async);
+            batches.forEach(notifications.notify);
+            async.elapse(const Duration(seconds: 1));
+
+            finishRun(async);
+
+            expect(runs, hasLength(2));
+            expect(runs.last, contains(taskId));
+            stop(async);
+          });
+        });
+
+        test('$name just after the run schedules the next one', () {
+          fakeAsync((async) {
+            startRecordingWake(async);
+            finishRun(async);
+            expect(state.isReportBehindAt(clock.now()), isFalse);
+
+            batches.forEach(notifications.notify);
+            async.elapse(const Duration(seconds: 1));
+
+            expect(state.isReportBehindAt(clock.now()), isTrue);
+            async.elapse(WakeOrchestrator.throttleWindow);
+            expect(runs, hasLength(2));
+            stop(async);
+          });
+        });
+
+        test('$name during a run the user asked for leaves the report stale '
+            'while automatic updates are off', () {
+          fakeAsync((async) {
+            startRecordingWake(async, automatic: false);
+            batches.forEach(notifications.notify);
+            async.elapse(const Duration(seconds: 1));
+
+            finishRun(async);
+
+            expect(runs, hasLength(1));
+            expect(state.isReportStale, isTrue);
+            stop(async);
+          });
+        });
+      }
+
+      test("a stopped timer in the same batch as the run's own write is read "
+          'by a run after it', () {
+        fakeAsync((async) {
+          startRecordingWake(async);
+          // Same 100 ms batch: the run's write announces the bare id, the
+          // user only the marker.
+          runZoned(
+            () => notifications.notify({taskId}),
+            zoneValues: {agentExecutionZoneKey: true},
+          );
+          notifications.notify({wakeFlushNotification(taskId)});
+          async.elapse(const Duration(seconds: 1));
+
+          finishRun(async);
+
+          expect(runs, hasLength(2));
+          stop(async);
+        });
+      });
+
+      for (final automatic in [true, false]) {
+        test("the run's own writes neither wake it again nor mark its report "
+            'stale (automatic updates: $automatic)', () {
+          fakeAsync((async) {
+            startRecordingWake(async, automatic: automatic);
+            finishRun(async);
+            async.elapse(WakeOrchestrator.throttleWindow);
+
+            expect(runs, hasLength(1));
+            expect(state.isReportBehindAt(clock.now()), isFalse);
+            stop(async);
+          });
+        });
+      }
     });
   });
 }

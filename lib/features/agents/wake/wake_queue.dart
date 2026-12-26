@@ -12,6 +12,7 @@ class WakeJob {
     this.workspaceKey,
     this.hasDirectMatch = true,
     this.drainImmediately = false,
+    this.hasExternalChange = false,
     WakeInitiator? initiator,
   }) : initiator =
            initiator ??
@@ -78,6 +79,12 @@ class WakeJob {
   /// job queued alongside it keeps waiting. [WakeQueue.mergeTokens] upgrades
   /// this monotonically, mirroring [hasDirectMatch].
   bool drainImmediately;
+
+  /// `true` when something other than an agent's run announced a change that
+  /// contributed to this job. Such a job is never dropped as the agent's own
+  /// echo, even when the agent wrote to the same entity.
+  /// [WakeQueue.mergeTokens] upgrades this monotonically.
+  bool hasExternalChange;
 }
 
 /// In-memory FIFO queue with run-key deduplication.
@@ -139,19 +146,22 @@ class WakeQueue {
   /// When [markImmediate] is `true`, also upgrades the job's
   /// [WakeJob.drainImmediately] — an immediate-drain match coalescing onto a
   /// deferred job must not wait out that job's window. Monotonic, like the
-  /// [isDirect] upgrade.
+  /// [isDirect] upgrade. [isExternal] does the same for
+  /// [WakeJob.hasExternalChange].
   bool mergeTokens(
     String agentId,
     Set<String> tokens, {
     String? workspaceKey,
     bool isDirect = false,
     bool markImmediate = false,
+    bool isExternal = false,
   }) {
     for (final job in _queue) {
       if (job.agentId == agentId && job.workspaceKey == workspaceKey) {
         job.triggerTokens.addAll(tokens);
         if (isDirect) job.hasDirectMatch = true;
         if (markImmediate) job.drainImmediately = true;
+        if (isExternal) job.hasExternalChange = true;
         onMerged?.call(job, tokens);
         return true;
       }

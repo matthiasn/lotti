@@ -719,6 +719,8 @@ class _AiSummaryShellState extends ConsumerState<_AiSummaryShell> {
         // summary out of date; the reader should not learn that only when the
         // countdown fires.
         isStale: agentState?.isReportBehindAt(clock.now()) ?? false,
+        // The reader may know of a change the agent does not.
+        alwaysOffersUpdate: true,
         updatedAt: report?.createdAt,
         nextWakeAt: inferenceAvailable ? agentState?.nextWakeAt : null,
         onUpdate: inferenceAvailable

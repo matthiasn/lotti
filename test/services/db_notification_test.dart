@@ -1183,6 +1183,82 @@ void main() {
     });
   });
 
+  group("an agent's write on the local stream", () {
+    void inAgentRun(void Function() body) =>
+        runZoned(body, zoneValues: {agentExecutionZoneKey: true});
+
+    late UpdateNotifications notifications;
+    late List<Set<String>> local;
+    late List<Set<String>> all;
+
+    void emitted(void Function() announce) {
+      fakeAsync((async) {
+        notifications = UpdateNotifications();
+        local = [];
+        all = [];
+        notifications.localUpdateStream.listen(local.add);
+        notifications.updateStream.listen(all.add);
+        announce();
+        async.elapse(const Duration(milliseconds: 100));
+        notifications.dispose();
+        async.flushMicrotasks();
+      });
+    }
+
+    test('is marked there, and plain for the UI', () {
+      emitted(() => inAgentRun(() => notifications.notify({'task-1'})));
+
+      expect(local, [
+        {'task-1', agentWriteNotification('task-1')},
+      ]);
+      expect(all, [
+        {'task-1'},
+      ]);
+    });
+
+    for (final agentFirst in [true, false]) {
+      test('is not marked where the user changed the same entity in the batch '
+          '(agent first: $agentFirst)', () {
+        emitted(() {
+          void agent() =>
+              inAgentRun(() => notifications.notify({'task-1', 'entry-1'}));
+          void user() => notifications.notify({'task-1', 'image-1'});
+          if (agentFirst) {
+            agent();
+            user();
+          } else {
+            user();
+            agent();
+          }
+        });
+
+        expect(local, [
+          {'task-1', 'entry-1', 'image-1', agentWriteNotification('entry-1')},
+        ]);
+      });
+    }
+
+    test('is marked again in the batch after a change by the user', () {
+      fakeAsync((async) {
+        final notifications = UpdateNotifications();
+        final local = <Set<String>>[];
+        notifications.localUpdateStream.listen(local.add);
+
+        notifications.notify({'task-1'});
+        async.elapse(const Duration(milliseconds: 100));
+        inAgentRun(() => notifications.notify({'task-1'}));
+        async.elapse(const Duration(milliseconds: 100));
+
+        expect(local, [
+          {'task-1'},
+          {'task-1', agentWriteNotification('task-1')},
+        ]);
+        notifications.dispose();
+        async.flushMicrotasks();
+      });
+    });
+  });
+
   group('isAgentExecution zone utility', () {
     test('returns false outside agent execution zone', () {
       expect(isAgentExecution, isFalse);
