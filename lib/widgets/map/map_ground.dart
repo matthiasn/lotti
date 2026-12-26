@@ -232,8 +232,9 @@ class MapGround {
       );
   }
 
-  /// A few names, the largest places first, that keep clear of what is [taken] and
-  /// of the [MapCredit]. [shown] is how much they show, 0 to 1.
+  /// A few names, the largest places first and then the largest streets, that keep
+  /// clear of what is [taken] and of the [MapCredit]. [shown] is how much they show,
+  /// 0 to 1.
   void paintNames(
     Canvas canvas,
     Size size,
@@ -241,27 +242,30 @@ class MapGround {
     required List<Rect> taken,
     double shown = 1,
   }) {
-    final scale = _scale(size, view);
     final tokens = colors.tokens;
     final spacing = tokens.spacing;
     final level = mapLevel(view, size);
     if (shown == 0 || level == null) return;
     final count = 1 << level;
-    final names = [
-      for (final (:tile, :turn) in mapTilesIn(view, size, level))
-        for (final (:at, :name, :rank)
-            in tiles[tile]?.labels ?? const <VectorTileLabel>[])
-          (
-            at:
-                (Offset(tile.x + at.dx + turn * count, tile.y + at.dy) /
-                            count.toDouble() -
-                        view.centre) *
-                    scale +
-                size.center(Offset.zero),
-            name: name,
-            rank: rank,
-          ),
-    ]..sort((a, b) => a.rank.compareTo(b.rank));
+    final names = <VectorTileLabel>[];
+    final streets = <VectorTileStreet>[];
+    for (final (:tile, :turn) in mapTilesIn(view, size, level)) {
+      final ready = tiles[tile];
+      if (ready == null) continue;
+      Offset place(Offset at) => toScreen(
+        Offset(tile.x + at.dx + turn * count, tile.y + at.dy) /
+            count.toDouble(),
+        size,
+        view,
+      );
+      for (final (:at, :name, :rank) in ready.labels) {
+        names.add((at: place(at), name: name, rank: rank));
+      }
+      for (final (:from, :to, :name, :kind) in ready.streets) {
+        streets.add((from: place(from), to: place(to), name: name, kind: kind));
+      }
+    }
+    names.sort((a, b) => a.rank.compareTo(b.rank));
     final room = (Offset.zero & size).deflate(spacing.step3);
     final occupied = [
       ...taken,
@@ -274,23 +278,17 @@ class MapGround {
     ];
     var painted = 0;
     for (final (:at, :name, :rank) in names) {
-      if (painted == _mostNames) return;
+      if (painted == _mostNames) break;
       if (!room.contains(at)) continue;
       final isTown = rank < 4;
       final color = isTown
           ? tokens.colors.text.highEmphasis
           : tokens.colors.text.mediumEmphasis;
-      final words = TextPainter(
-        text: TextSpan(
-          text: name,
-          style: tokens.typography.styles.others.caption.copyWith(
-            color: color.withValues(alpha: color.a * shown),
-            fontWeight: isTown ? tokens.typography.weight.semiBold : null,
-          ),
-        ),
-        textScaler: textScaler,
-        textDirection: TextDirection.ltr,
-      )..layout();
+      final words = _words(
+        name,
+        color.withValues(alpha: color.a * shown),
+        weight: isTown ? tokens.typography.weight.semiBold : null,
+      );
       final box = Rect.fromCenter(
         center: at,
         width: words.width,
@@ -304,6 +302,112 @@ class MapGround {
       }
       words.dispose();
     }
+    _paintStreets(canvas, streets, room, occupied, shown);
+  }
+
+  TextPainter _words(String text, Color color, {FontWeight? weight}) =>
+      TextPainter(
+        text: TextSpan(
+          text: text,
+          style: colors.tokens.typography.styles.others.caption.copyWith(
+            color: color,
+            fontWeight: weight,
+            // Off the lines it runs across.
+            shadows: [
+              for (var i = 0; i < 3; i++)
+                Shadow(
+                  color: colors.land.withValues(alpha: color.a),
+                  blurRadius: colors.tokens.spacing.step1,
+                ),
+            ],
+          ),
+        ),
+        textScaler: textScaler,
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+  /// The names of [streets], each once and along its street, where it is long enough
+  /// and there is [room] that is not [occupied].
+  void _paintStreets(
+    Canvas canvas,
+    List<VectorTileStreet> streets,
+    Rect room,
+    List<Rect> occupied,
+    double shown,
+  ) {
+    final MapColors(:tokens) = colors;
+    final color = tokens.colors.text.mediumEmphasis;
+    double long(VectorTileStreet it) => (it.to - it.from).distance;
+    // Most are out of view or far too short for their name, and laying a name out is
+    // what takes long.
+    final seen =
+        streets.where((it) {
+          final box = Rect.fromPoints(it.from, it.to).inflate(1);
+          return box.overlaps(room) && long(it) > it.name.length * 4;
+        }).toList()..sort((a, b) {
+          final byKind = b.kind.index.compareTo(a.kind.index);
+          return byKind != 0 ? byKind : long(b).compareTo(long(a));
+        });
+    final painted = <String>{};
+    for (final street in seen) {
+      if (painted.contains(street.name)) continue;
+      final words = _words(
+        street.name,
+        color.withValues(alpha: color.a * shown),
+      );
+      final way = street.to - street.from;
+      if (_spotOn(street.from, way, words.size, room, occupied) case (
+        final at,
+        final boxes,
+      )) {
+        painted.add(street.name);
+        occupied.addAll(boxes);
+        canvas
+          ..save()
+          ..translate(at.dx, at.dy)
+          // Never upside down.
+          ..rotate((way.dx < 0 ? -way : way).direction);
+        words.paint(canvas, -words.size.center(Offset.zero));
+        canvas.restore();
+      }
+      words.dispose();
+    }
+  }
+
+  /// The middle of a free stretch of this [size] on the [way] on from [from], and the
+  /// boxes it takes. The middle of the way is tried first, then its quarters and so
+  /// on, so that a name stays on its spot while the map moves.
+  static (Offset, List<Rect>)? _spotOn(
+    Offset from,
+    Offset way,
+    Size size,
+    Rect room,
+    List<Rect> occupied,
+  ) {
+    final wide = math.max(size.width, size.height);
+    final boxes = (wide / size.height).ceil();
+    for (var parts = 2; parts * wide <= 2 * way.distance; parts *= 2) {
+      for (var part = 1; part < parts; part += 2) {
+        final at = from + way * (part / parts);
+        if (!room.contains(at)) continue;
+        // Several small ones: one around a slanted name would take far too much.
+        final taken = [
+          for (var i = 0; i < boxes; i++)
+            Rect.fromCircle(
+              center:
+                  at + way / way.distance * (wide * ((i + 0.5) / boxes - 0.5)),
+              radius: size.height / 2,
+            ),
+        ];
+        if (taken.every(
+          (box) =>
+              room.expandToInclude(box) == room && !occupied.any(box.overlaps),
+        )) {
+          return (at, taken);
+        }
+      }
+    }
+    return null;
   }
 }
 

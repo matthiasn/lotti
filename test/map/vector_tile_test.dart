@@ -91,6 +91,108 @@ void main() {
     ]);
   });
 
+  group('the name of a street', () {
+    List<VectorTileStreet> streets(
+      List<({String kind, String? name, List<int> geometry})> ways,
+    ) => VectorTile.decode(
+      vectorTileBytes({
+        'street_labels': [
+          for (final (:kind, :name, :geometry) in ways)
+            (tags: {'kind': kind, 'name': ?name}, geometry: geometry),
+        ],
+      }, extent: 100),
+    ).streets;
+    List<int> way((int, int) from, List<(int, int)> steps) => [
+      ...tileMove(from.$1, from.$2),
+      ...tileLines(steps),
+    ];
+
+    test('comes with the kind of street, where the map draws it', () {
+      final geometry = way((0, 50), [(40, 0)]);
+      expect(
+        streets([
+          (kind: 'primary', name: 'Unter den Linden', geometry: geometry),
+          (kind: 'residential', name: 'Taubenstraße', geometry: geometry),
+          (kind: 'residential', name: null, geometry: geometry),
+          (kind: 'footway', name: 'Lindentunnel', geometry: geometry),
+          (kind: 'rail', name: 'Stadtbahn', geometry: geometry),
+          (kind: 'primary', name: 'Nowhere', geometry: tileMove(5, 5)),
+        ]),
+        [
+          for (final (name, kind) in [
+            ('Unter den Linden', VectorTileKind.mainRoad),
+            ('Taubenstraße', VectorTileKind.minorRoad),
+          ])
+            (
+              from: const Offset(0, 0.5),
+              to: const Offset(0.4, 0.5),
+              name: name,
+              kind: kind,
+            ),
+        ],
+      );
+    });
+
+    test('runs along the longest stretch without a turn', () {
+      final street = streets([
+        (
+          kind: 'primary',
+          name: 'Ring',
+          // A little way east, a long one south with a slight bend, and west.
+          geometry: way((10, 10), [(20, 0), (0, 30), (2, 30), (-25, 0)]),
+        ),
+      ]).single;
+      expect(street.from, const Offset(0.3, 0.1));
+      expect(street.to, const Offset(0.32, 0.7));
+    });
+
+    test(
+      'takes the pieces of a street in one line as one, however they run, and '
+      'not those around the corner',
+      () {
+        final all = streets([
+          (kind: 'primary', name: 'A', geometry: way((20, 50), [(20, 0)])),
+          // The other way, and the lane beside it.
+          (kind: 'primary', name: 'A', geometry: way((60, 51), [(-20, 0)])),
+          (kind: 'primary', name: 'A', geometry: way((60, 50), [(30, 0)])),
+          (kind: 'primary', name: 'A', geometry: way((90, 50), [(5, 40)])),
+          (kind: 'primary', name: 'B', geometry: way((0, 50), [(20, 0)])),
+        ]);
+        expect(
+          (all.first.from, all.first.to),
+          (const Offset(0.2, 0.5), const Offset(0.9, 0.5)),
+        );
+        expect(
+          (all[3].from, all[3].to),
+          (const Offset(0.9, 0.5), const Offset(0.95, 0.9)),
+        );
+        expect(
+          (all.last.from, all.last.to),
+          (const Offset(0, 0.5), const Offset(0.2, 0.5)),
+        );
+      },
+    );
+  });
+
+  test('something without a place costs no more than itself', () {
+    final tile = VectorTile.decode(
+      vectorTileBytes({
+        'place_labels': [
+          (tags: {'kind': 'city', 'name': 'Nowhere'}, geometry: []),
+          (tags: {'kind': 'city', 'name': 'Berlin'}, geometry: tileMove(1, 1)),
+        ],
+        'street_labels': [
+          (
+            tags: {'kind': 'primary', 'name': 'Lost'},
+            geometry: tileLines([(9, 9)]),
+          ),
+        ],
+      }),
+    );
+    expect(tile.labels.single.name, 'Berlin');
+    expect(tile.streets, isEmpty);
+  });
+
   test('a tile of the open sea can be empty', () {
     final tile = VectorTile.decode(Uint8List(0));
     expect(tile.labels, isEmpty);

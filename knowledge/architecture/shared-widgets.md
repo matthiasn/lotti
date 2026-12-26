@@ -74,8 +74,8 @@ of a page. The camera belongs to each map.
   of the theme: one `mapTilesProvider` for each brightness. The maps of a theme share it, so
   a map that can be open beside another says which tiles are its own (`want(by:)`) and
   `leave`s: what any of them shows is kept, the rest makes room.
-- `MapGround` paints them for any view, with `WorldOutline` where there are none, and up to
-  six names of places.
+- `MapGround` paints them for any view, with `WorldOutline` where there are none, up to
+  six names of places, and the [names of streets](#names-of-streets).
 - `MapCredit` is the attribution.
 
 ## The trail
@@ -85,6 +85,21 @@ and one line through them in the order they were recorded (`MapGround.paintTrail
 recorded within some 100 m is one place. The place that is looked at is white with a glow
 (`paintHere`): the traveller of the tunnel, and what the list of a day has in view. A map of a
 page has none.
+
+## Names of streets
+
+They are on the tiles anyway (the layer `street_labels`), so they cost no request: main roads
+from level 12 on, side streets at 14. Only streets the map draws are named.
+
+- **`VectorTile.decode` finds where a name can run**: the longest stretch of a street
+  without a turn, joined with the pieces of the same name in line with it. The server cuts
+  streets at crossings, and most pieces are too short for a name. It is done once for a tile, so
+  that a name does not move when the map does. A street that goes on in the next tile is not joined.
+- **`MapGround.paintNames` places them on every frame**, after the places: the largest
+  streets first, each name once, along the middle of its stretch or else a quarter and so
+  on. A name that does not fit its street, or meets a dot, another name or the credit, is
+  left out. Room is the only limit to how many there are.
+- The mini map of the tunnel shows them at rest only, like the places, and on a stamp none.
 
 ## What the server asks for
 
@@ -108,12 +123,13 @@ party that learns where the user was: the owner's decision.
 `MapWidget` shows an entry's own location and an
 [event's places](../features/events.md#where-it-was). It is a `flutter_map` for the camera
 and the gestures, over a layer with the ground and the trail. It fits the camera to the
-places and the lines between them (zoom 13 for one place, never closer than 15) and refits only
-when there are other places, so a rebuild leaves the user's view alone.
+places and the lines between them, never closer than zoom 15, and to a single place at 14, where
+side streets have names. It refits only when there are other places, so a rebuild leaves the
+user's view alone.
 On desktop the fit leaves the strip free where the zoom buttons come up.
 
-**The tiles end at level 14.** Closer up they are enlarged, so the zoom stops at 17. They have
-no names of streets and no buildings.
+**The tiles end at level 14.** Closer up they are enlarged, so the zoom stops at 17. The
+app draws no buildings.
 
 ## Scrolling is the page's
 

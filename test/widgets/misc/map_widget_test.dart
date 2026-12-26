@@ -307,7 +307,7 @@ void main() {
       await _pumpMap(tester, [_brandenburgGate, (52.51631, 13.37771)]);
 
       expect(_dots(tester), [_brandenburgGate]);
-      expect(_camera(tester).zoom, 13);
+      expect(_camera(tester).zoom, 14);
       expect(_camera(tester).center.latitude, closeTo(52.5163, 1e-6));
     });
 
@@ -426,12 +426,12 @@ void main() {
       }
 
       await _pumpMap(tester, [_brandenburgGate], load: load);
-      expect(asked.toSet(), inView(13));
+      expect(asked.toSet(), inView(14));
       expect(asked, hasLength(asked.toSet().length));
 
       asked.clear();
       // Closer up than the server has tiles for.
-      _controller(tester).move(_camera(tester).center, 16);
+      _controller(tester).move(LatLng(_potsdam.$1, _potsdam.$2), 16);
       await tester.pump();
       expect(asked.toSet(), inView(14));
     });
@@ -457,9 +457,9 @@ void main() {
     testWidgets('a name is where its place is, unless a dot is there', (
       tester,
     ) async {
-      final at = worldPoint(_alexanderplatz.$1, _alexanderplatz.$2) * 8192;
+      final at = worldPoint(_alexanderplatz.$1, _alexanderplatz.$2) * 16384;
       Future<Uint8List> load(String url) async => vectorTileBytes({
-        if (url.endsWith('/13/${at.dx.floor()}/${at.dy.floor()}.mvt'))
+        if (url.endsWith('/14/${at.dx.floor()}/${at.dy.floor()}.mvt'))
           'place_labels': [
             (
               tags: {'kind': 'suburb', 'name': 'Alex'},
@@ -489,10 +489,12 @@ void main() {
             corner;
       }
 
+      _controller(tester).move(const LatLng(52.519, 13.40), 14);
+      await tester.pump();
       final before = toPlace();
       expect(before.dx, inExclusiveRange(0, 40));
       expect(before.dy, inExclusiveRange(0, 20));
-      _controller(tester).move(const LatLng(52.519, 13.42), 13.4);
+      _controller(tester).move(const LatLng(52.519, 13.42), 14.4);
       await tester.pump();
       expect((toPlace() - before).distance, lessThan(0.5));
 
