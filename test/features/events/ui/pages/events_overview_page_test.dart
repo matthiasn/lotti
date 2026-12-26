@@ -365,7 +365,7 @@ void main() {
     },
   );
 
-  testWidgets('filtering to Unassigned shows an Unassigned chip', (
+  testWidgets('filtering to Unassigned shows a chip that takes it back', (
     tester,
   ) async {
     stubPaged([
@@ -384,6 +384,11 @@ void main() {
     );
     expect(find.text('Loose'), findsOneWidget);
     expect(find.text('Filed'), findsNothing);
+
+    await tester.tap(find.byType(ActiveFilterChip));
+    await tester.pumpAndSettle();
+    expect(find.byType(ActiveFilterChip), findsNothing);
+    expect(find.text('Filed'), findsOneWidget);
   });
 
   testWidgets('finds what is still to complete and what has no final report, '
