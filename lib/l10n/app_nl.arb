@@ -2556,9 +2556,16 @@
       }
     }
   },
+  "dailyOsNextMapAfternoon": "Middag",
+  "dailyOsNextMapEmpty": "Op deze dag is niets vastgelegd.",
+  "dailyOsNextMapEvening": "Avond",
+  "dailyOsNextMapMorning": "Ochtend",
+  "dailyOsNextMapNoPosition": "Geen positie opgeslagen, dus de kaart blijft waar hij was",
+  "dailyOsNextMapWholeDay": "Hele dag",
   "dailyOsNextPlanViewActivity": "Activiteit",
   "dailyOsNextPlanViewAgenda": "Agenda",
   "dailyOsNextPlanViewDay": "Dag",
+  "dailyOsNextPlanViewMap": "Kaart",
   "dailyOsNextRefineAccept": "Accepteren",
   "dailyOsNextRefineDiffAdded": "Toegevoegd",
   "dailyOsNextRefineDiffDropped": "Geschrapt",

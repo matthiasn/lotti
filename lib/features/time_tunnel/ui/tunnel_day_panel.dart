@@ -2,7 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_map_shown_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_map.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/insights/ui/widgets/insights_format.dart';
@@ -329,6 +332,7 @@ Future<void> showTunnelDay(
       children: [
         _DayTotal(seconds: times.fold(0, (sum, it) => sum + it.seconds)),
         if (times.isNotEmpty) TunnelTimeBar(times: times),
+        _DayPlaces(day: day),
         _DayRows(
           day: day,
           times: times,
@@ -349,6 +353,32 @@ Future<void> showTunnelDay(
     );
   },
 );
+
+/// Where the day was, for as long as anything recorded on it has a place.
+class _DayPlaces extends ConsumerWidget {
+  const new({required this.day});
+
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final entries = ref.watch(dayLogProvider(day)).value ?? const [];
+    final isShown = ref.watch(dayMapShownProvider).value;
+    if (isShown == null || entries.every((it) => it.place == null)) {
+      return const SizedBox.shrink();
+    }
+    if (!isShown) {
+      return const Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ShowDayMapButton(),
+      );
+    }
+    return SizedBox(
+      height: 1.5 * context.designTokens.spacing.step13,
+      child: DayMap(entries: entries),
+    );
+  }
+}
 
 /// The [times] of a day or a month as one bar, each category as wide as its share.
 class TunnelTimeBar extends StatelessWidget {

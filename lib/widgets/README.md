@@ -18,6 +18,7 @@ lib/widgets/
 ├── settings/    # settings page grid and detail scaffold
 ├── picker/      # EntityPickerSheet, shared by categories, labels and task links
 ├── nav_bar/     # mobile navigation launcher (menu button + docked page action), the sidebar drawer it opens, the activity island and FAB clearance
+├── map/         # the vector map the app draws itself: tiles, ground, attribution
 ├── media/       # full-screen image-viewer orientation lifecycle
 ├── timeline/    # the one vertical timeline rail, shared by events and goals
 ├── day_indicators/ # DayMark model, day cells, strip and track geometry shared by goals and habits

@@ -5586,6 +5586,25 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get dailyOsNextMapAfternoon => 'Eftermiddag';
+
+  @override
+  String get dailyOsNextMapEmpty => 'Inget spelades in den här dagen.';
+
+  @override
+  String get dailyOsNextMapEvening => 'Kväll';
+
+  @override
+  String get dailyOsNextMapMorning => 'Förmiddag';
+
+  @override
+  String get dailyOsNextMapNoPosition =>
+      'Ingen position sparad, så kartan stannar där den var';
+
+  @override
+  String get dailyOsNextMapWholeDay => 'Hela dagen';
+
+  @override
   String get dailyOsNextPlanViewActivity => 'Aktivitet';
 
   @override
@@ -5593,6 +5612,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dailyOsNextPlanViewDay => 'Dag';
+
+  @override
+  String get dailyOsNextPlanViewMap => 'Karta';
 
   @override
   String get dailyOsNextRefineAccept => 'Acceptera';

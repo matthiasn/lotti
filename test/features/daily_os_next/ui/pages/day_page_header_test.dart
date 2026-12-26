@@ -195,8 +195,9 @@ void main() {
 
           expect(filter.center.dy, closeTo(back.center.dy, 0.5));
           expect(title.top, greaterThanOrEqualTo(back.bottom));
-          expect(toggle.left, greaterThan(title.right));
-          expect(toggle.top, greaterThanOrEqualTo(back.bottom));
+          // Four views are too wide to sit beside the date on a phone.
+          expect(toggle.left, closeTo(title.left, 1));
+          expect(toggle.top, greaterThanOrEqualTo(title.bottom));
           expect(tester.takeException(), isNull);
         },
       );

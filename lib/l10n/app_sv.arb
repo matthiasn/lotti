@@ -2557,9 +2557,16 @@
       }
     }
   },
+  "dailyOsNextMapAfternoon": "Eftermiddag",
+  "dailyOsNextMapEmpty": "Inget spelades in den här dagen.",
+  "dailyOsNextMapEvening": "Kväll",
+  "dailyOsNextMapMorning": "Förmiddag",
+  "dailyOsNextMapNoPosition": "Ingen position sparad, så kartan stannar där den var",
+  "dailyOsNextMapWholeDay": "Hela dagen",
   "dailyOsNextPlanViewActivity": "Aktivitet",
   "dailyOsNextPlanViewAgenda": "Agenda",
   "dailyOsNextPlanViewDay": "Dag",
+  "dailyOsNextPlanViewMap": "Karta",
   "dailyOsNextRefineAccept": "Acceptera",
   "dailyOsNextRefineDiffAdded": "Tillagd",
   "dailyOsNextRefineDiffDropped": "Borttagen",

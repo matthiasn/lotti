@@ -2327,9 +2327,16 @@
       }
     }
   },
+  "dailyOsNextMapAfternoon": "Après-midi",
+  "dailyOsNextMapEmpty": "Rien n’a été enregistré ce jour-là.",
+  "dailyOsNextMapEvening": "Soir",
+  "dailyOsNextMapMorning": "Matin",
+  "dailyOsNextMapNoPosition": "Aucune position enregistrée, la carte reste donc où elle était",
+  "dailyOsNextMapWholeDay": "Toute la journée",
   "dailyOsNextPlanViewActivity": "Activité",
   "dailyOsNextPlanViewAgenda": "Agenda",
   "dailyOsNextPlanViewDay": "Journée",
+  "dailyOsNextPlanViewMap": "Carte",
   "dailyOsNextRefineAccept": "Accepter",
   "dailyOsNextRefineDiffAdded": "Ajouté",
   "dailyOsNextRefineDiffDropped": "Retiré",

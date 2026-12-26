@@ -16,6 +16,44 @@ Offset worldPoint(double latitude, double longitude) {
   );
 }
 
+/// What a map shows of the world: `centre` in the units of [worldPoint], and `span`,
+/// the share of the world its shorter side covers.
+typedef MapView = ({Offset centre, double span});
+
+/// How many kilometres the world is around at the height of [centre] on the map,
+/// which stretches it toward the poles.
+double kilometresAround(Offset centre) {
+  final north = math.pi * (1 - 2 * centre.dy);
+  return 40075 * 2 / (math.exp(north) + math.exp(-north));
+}
+
+/// Where each of the [places] is, in the units of [worldPoint].
+///
+/// What was recorded within some 100 m is one place: a phone is no more exact than
+/// that indoors. A place can lie outside the world, so that the way there from the
+/// one before is the short one, also across the date line.
+List<Offset> placesOnMap(
+  Iterable<({double latitude, double longitude})> places,
+) {
+  final spotByCell = <(int, int), Offset>{};
+  final found = <Offset>[];
+  for (final (:latitude, :longitude) in places) {
+    final spot = spotByCell.putIfAbsent(
+      ((latitude * 1000).round(), (longitude * 1000).round()),
+      () => worldPoint(latitude, longitude),
+    );
+    final turns = found.isEmpty
+        ? 0.0
+        : (found.last.dx - spot.dx).roundToDouble();
+    found.add(spot.translate(turns, 0));
+  }
+  return found;
+}
+
+/// The top of the curve from one place to another, which pulls it up.
+Offset topOfWay(Offset from, Offset to) =>
+    (from + to) / 2 - Offset(0, (to - from).distance / 5);
+
 /// The coastlines and borders of the world, from the app's own assets: a map that
 /// asks no server, so nobody learns which part of it is looked at.
 ///

@@ -466,7 +466,8 @@ no fabricated terminal record. See [AI attribution](../ai/attribution.md).
 
 # Activity
 
-The Day header exposes Agenda, Day and Activity. Activity is a **local
+The Day header exposes Agenda, Day, Activity and
+[Map](ui-surfaces.md#the-map-tab). Activity is a **local
 chronological projection** over day-scoped `JournalAudio`, outbox state, typed
 and voice `CaptureEntity` check-ins, and the generated plan. It keeps the day's
 already-tracked sessions visible in a `TimeSpentCard`, including before the first

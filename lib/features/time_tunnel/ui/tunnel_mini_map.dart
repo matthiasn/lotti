@@ -11,11 +11,10 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_rest.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_route.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
-import 'package:lotti/features/time_tunnel/ui/tunnel_map_tiles.dart';
-import 'package:lotti/map/vector_tile.dart';
 import 'package:lotti/map/world_outline.dart';
+import 'package:lotti/widgets/map/map_ground.dart';
+import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Where the map stands in the [free] part of the screen: in the corner beside the
 /// resting view, or on a phone across the screen below it. Null where the resting
@@ -117,11 +116,10 @@ class _TunnelMiniMapState extends ConsumerState<TunnelMiniMap>
 
   void _load() {
     final TunnelMiniMap(:route, :size) = widget;
-    ref.read(tunnelMapTilesProvider).want([
+    ref.read(mapTilesProvider(Brightness.dark)).want([
       for (final view in route.viewsAround(_traveller.step, _traveller.pace))
-        if (tunnelMapLevel(view, size) case final level?)
-          for (final (:tile, turn: _) in tunnelMapTilesIn(view, size, level))
-            tile,
+        if (mapLevel(view, size) case final level?)
+          for (final (:tile, turn: _) in mapTilesIn(view, size, level)) tile,
     ]);
   }
 
@@ -131,7 +129,7 @@ class _TunnelMiniMapState extends ConsumerState<TunnelMiniMap>
     _traveller = TunnelMapTraveller(widget.route, widget.motion.step);
     widget.motion.addListener(_start);
     _load();
-    _again = Timer.periodic(TunnelMapTiles.patience, (_) => _load());
+    _again = Timer.periodic(MapTiles.patience, (_) => _load());
   }
 
   @override
@@ -159,12 +157,9 @@ class _TunnelMiniMapState extends ConsumerState<TunnelMiniMap>
 
   @override
   Widget build(BuildContext context) {
-    const tokens = dsTokensDark;
-    final spacing = tokens.spacing;
-    final isStamp = widget.size == tunnelMapStamp;
     return RepaintBoundary(
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(tokens.radii.m),
+        borderRadius: BorderRadius.circular(dsTokensDark.radii.m),
         child: SizedBox.fromSize(
           size: widget.size,
           child: Stack(
@@ -175,43 +170,16 @@ class _TunnelMiniMapState extends ConsumerState<TunnelMiniMap>
                   route: widget.route,
                   motion: widget.motion,
                   traveller: _traveller,
-                  tiles: ref.watch(tunnelMapTilesProvider),
-                  outline: ref.watch(worldOutlineProvider).value,
-                  textScaler: MediaQuery.textScalerOf(context),
-                ),
-              ),
-              // The server's usage policy asks for it, in sight.
-              Align(
-                alignment: Alignment.bottomRight,
-                child: Semantics(
-                  link: true,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () async {
-                      await launchUrl(
-                        Uri.parse('https://www.openstreetmap.org/copyright'),
-                        mode: LaunchMode.externalApplication,
-                      );
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        spacing.step5,
-                        spacing.step5,
-                        spacing.step3,
-                        spacing.step2,
-                      ),
-                      child: Text(
-                        isStamp ? '© OSM' : '© OpenStreetMap',
-                        // As small as it can be read: it says nothing of the
-                        // memory.
-                        textScaler: const TextScaler.linear(2 / 3),
-                        style: tokens.typography.styles.others.caption.copyWith(
-                          color: tokens.colors.text.mediumEmphasis,
-                        ),
-                      ),
-                    ),
+                  ground: MapGround(
+                    tiles: ref.watch(mapTilesProvider(Brightness.dark)),
+                    outline: ref.watch(worldOutlineProvider).value,
+                    textScaler: MediaQuery.textScalerOf(context),
                   ),
                 ),
+              ),
+              Align(
+                alignment: Alignment.bottomRight,
+                child: MapCredit(isShort: widget.size == tunnelMapStamp),
               ),
             ],
           ),
@@ -279,28 +247,13 @@ class TunnelMapPainter extends CustomPainter {
     required this.route,
     required this.motion,
     required this.traveller,
-    required this.tiles,
-    required this.outline,
-    required this.textScaler,
-  }) : super(repaint: Listenable.merge([motion, traveller, tiles]));
+    required this.ground,
+  }) : super(repaint: Listenable.merge([motion, traveller, ground.tiles]));
 
   final TunnelRoute route;
   final TunnelMotionController motion;
   final TunnelMapTraveller traveller;
-  final TunnelMapTiles tiles;
-
-  /// Null until it has been read.
-  final WorldOutline? outline;
-  final TextScaler textScaler;
-
-  /// The coastlines are true to a few kilometres. Between these shares of the
-  /// world, some 100 and 30 km, they fade: closer up they would be wrong.
-  static const double _sharpSpan = 100 / 40075;
-  static const double _bluntSpan = 30 / 40075;
-
-  /// How many levels closer up a tile still helps out, on the way to a
-  /// continent.
-  static const int _closerUp = 5;
+  final MapGround ground;
 
   static double get _dot => dsTokensDark.spacing.step2 + _line / 2;
   static double get _line => dsTokensDark.spacing.step1;
@@ -308,19 +261,30 @@ class TunnelMapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final view = route.viewAt(traveller.step, traveller.pace);
-    final scale = size.shortestSide / view.span;
-    canvas.drawRect(Offset.zero & size, Paint()..color = tunnelMapLand);
-    _paintWorld(canvas, size, view, scale);
-    _paintTiles(canvas, size, view, scale);
-    Offset toScreen(Offset at) =>
-        size.center(Offset.zero) + (at - view.centre) * scale;
+    ground.paint(canvas, size, view);
+    Offset toScreen(Offset at) => MapGround.toScreen(at, size, view);
     final isStamp = size.shortestSide <= tunnelMapStamp.shortestSide;
     final marks = [
       // On a stamp they would hide the way between them.
       ..._paintTrails(canvas, toScreen, isStamp ? _dot / 2 : _dot),
       _paintWay(canvas, toScreen),
     ];
-    if (!isStamp) _paintNames(canvas, size, view, scale, marks);
+    if (isStamp) return;
+    // On the way there is no time to read them, and while the map still zooms other
+    // names would come and go.
+    final long = route.wayAt(route.indexAt(traveller.step)).long;
+    ground.paintNames(
+      canvas,
+      size,
+      view,
+      taken: [
+        for (final mark in marks)
+          Rect.fromCircle(center: mark, radius: dsTokensDark.spacing.step5),
+      ],
+      shown:
+          tunnelRestShown(motion.away) *
+          (1 - tunnelSmoothStep(traveller.pace * long / 0.4)),
+    );
   }
 
   /// Everywhere the memory was that the traveller is at, with a line from each place
@@ -343,7 +307,7 @@ class TunnelMapPainter extends CustomPainter {
       for (final (before, at) in stop.trail.skip(1).indexed) {
         final from = stop.trail[before];
         final start = toScreen(from);
-        final top = toScreen(TunnelRoute.topOf(from, at));
+        final top = toScreen(topOfWay(from, at));
         final end = toScreen(at);
         line
           ..moveTo(start.dx, start.dy)
@@ -362,7 +326,7 @@ class TunnelMapPainter extends CustomPainter {
           ..drawCircle(
             at,
             dot + _line / 2,
-            Paint()..color = tunnelMapLand.withValues(alpha: light),
+            Paint()..color = mapDark.land.withValues(alpha: light),
           )
           ..drawCircle(
             at,
@@ -373,106 +337,6 @@ class TunnelMapPainter extends CustomPainter {
       }
     }
     return marks;
-  }
-
-  void _paintWorld(Canvas canvas, Size size, TunnelMapView view, double scale) {
-    final outline = this.outline;
-    final shown = tunnelSmoothStep(
-      (view.span - _bluntSpan) / (_sharpSpan - _bluntSpan),
-    );
-    if (outline == null || shown == 0) return;
-    final land = Paint()..color = tunnelMapLand.withValues(alpha: shown);
-    final border = Paint()
-      ..color = dsTokensDark.colors.decorative.level02.withValues(
-        alpha: dsTokensDark.colors.decorative.level02.a * shown,
-      )
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1 / scale;
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = tunnelMapWater.withValues(alpha: shown),
-    );
-    final seen = Rect.fromCenter(
-      center: view.centre,
-      width: size.width / scale,
-      height: size.height / scale,
-    );
-    // Smaller than this on the screen nothing is seen of it.
-    final least = 1.5 / scale;
-    for (var turn = seen.left.floor(); turn <= seen.right.floor(); turn++) {
-      final inView = seen.translate(-turn.toDouble(), 0);
-      bool shows(WorldLine line) =>
-          line.bounds.longestSide > least && line.bounds.overlaps(inView);
-      canvas
-        ..save()
-        ..translate(size.width / 2, size.height / 2)
-        ..scale(scale)
-        ..translate(turn - view.centre.dx, -view.centre.dy);
-      // As one, so that a sea inside of a continent stays water.
-      final whole = Path()..fillType = PathFillType.evenOdd;
-      for (final line in outline.land.where(shows)) {
-        whole.addPath(line.path, Offset.zero);
-      }
-      canvas.drawPath(whole, land);
-      for (final line in outline.borders.where(shows)) {
-        canvas.drawPath(line.path, border);
-      }
-      canvas.restore();
-    }
-  }
-
-  /// The tiles in view. Where one is missing, the ones further out and closer up
-  /// that are still here from the way.
-  void _paintTiles(Canvas canvas, Size size, TunnelMapView view, double scale) {
-    final level = tunnelMapLevel(view, size);
-    if (level == null) return;
-    final paint = Paint()..filterQuality = FilterQuality.medium;
-    void draw(int level) {
-      final side = scale / (1 << level);
-      for (final (:tile, :turn) in tunnelMapTilesIn(view, size, level)) {
-        final ready = tiles[tile];
-        if (ready == null) continue;
-        final at =
-            (Offset(
-                  tile.x + turn * (1 << level).toDouble(),
-                  tile.y.toDouble(),
-                ) *
-                side) -
-            view.centre * scale +
-            size.center(Offset.zero);
-        canvas.drawImageRect(
-          ready.image,
-          Offset.zero &
-              Size(
-                ready.image.width.toDouble(),
-                ready.image.height.toDouble(),
-              ),
-          // A hair wider, or the ground shows between two of them.
-          (at & Size.square(side)).inflate(0.25),
-          paint,
-        );
-      }
-    }
-
-    final isWhole = tunnelMapTilesIn(
-      view,
-      size,
-      level,
-    ).every((it) => tiles[it.tile] != null);
-    if (!isWhole) {
-      // Further out than this it is only a blur.
-      for (
-        var out = math.max(tunnelMapFurthestLevel, level - 3);
-        out < level;
-        out++
-      ) {
-        draw(out);
-      }
-      for (var near = _closerUp; near > 0; near--) {
-        draw(level + near);
-      }
-    }
-    draw(level);
   }
 
   /// The traveller, and on the way the line they follow: bright where they have
@@ -490,7 +354,7 @@ class TunnelMapPainter extends CustomPainter {
     );
     final start = toScreen(stops[from].at);
     final end = toScreen(stops[to].at);
-    final top = toScreen(TunnelRoute.topOf(stops[from].at, stops[to].at));
+    final top = toScreen(topOfWay(stops[from].at, stops[to].at));
     final (at: spot, :share, view: _, long: _) = route.wayAt(here);
     final at = toScreen(spot);
     // The way is counted from the newer stop, and they may come from the other.
@@ -526,7 +390,7 @@ class TunnelMapPainter extends CustomPainter {
           ..drawCircle(
             place,
             _dot,
-            Paint()..color = tunnelMapLand.withValues(alpha: flies),
+            Paint()..color = mapDark.land.withValues(alpha: flies),
           )
           ..drawCircle(place, _dot, line(1, _line));
       }
@@ -557,90 +421,11 @@ class TunnelMapPainter extends CustomPainter {
     return at;
   }
 
-  /// A few names around the traveller at rest, the largest places first. On the
-  /// way there is no time to read them.
-  void _paintNames(
-    Canvas canvas,
-    Size size,
-    TunnelMapView view,
-    double scale,
-    List<Offset> marks,
-  ) {
-    const tokens = dsTokensDark;
-    final spacing = tokens.spacing;
-    // While the map still zooms, other names would come and go.
-    final long = route.wayAt(route.indexAt(traveller.step)).long;
-    final shown =
-        tunnelRestShown(motion.away) *
-        (1 - tunnelSmoothStep(traveller.pace * long / 0.4));
-    final level = tunnelMapLevel(view, size);
-    if (shown == 0 || level == null) return;
-    final count = 1 << level;
-    final names = [
-      for (final (:tile, :turn) in tunnelMapTilesIn(view, size, level))
-        for (final (:at, :name, :rank)
-            in tiles[tile]?.labels ?? const <VectorTileLabel>[])
-          (
-            at:
-                (Offset(tile.x + at.dx + turn * count, tile.y + at.dy) /
-                            count.toDouble() -
-                        view.centre) *
-                    scale +
-                size.center(Offset.zero),
-            name: name,
-            rank: rank,
-          ),
-    ]..sort((a, b) => a.rank.compareTo(b.rank));
-    final room = (Offset.zero & size).deflate(spacing.step3);
-    final taken = [
-      for (final mark in marks)
-        Rect.fromCircle(center: mark, radius: spacing.step5),
-      // The attribution.
-      Rect.fromLTRB(
-        size.width - spacing.step11 - spacing.step5,
-        size.height - spacing.step5,
-        size.width,
-        size.height,
-      ),
-    ];
-    final most = taken.length + 6;
-    for (final (:at, :name, :rank) in names) {
-      if (taken.length >= most) return;
-      if (!room.contains(at)) continue;
-      final isTown = rank < 4;
-      final color = isTown
-          ? tokens.colors.text.highEmphasis
-          : tokens.colors.text.mediumEmphasis;
-      final words = TextPainter(
-        text: TextSpan(
-          text: name,
-          style: tokens.typography.styles.others.caption.copyWith(
-            color: color.withValues(alpha: color.a * shown),
-            fontWeight: isTown ? tokens.typography.weight.semiBold : null,
-          ),
-        ),
-        textScaler: textScaler,
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final box = Rect.fromCenter(
-        center: at,
-        width: words.width,
-        height: words.height,
-      );
-      if (room.expandToInclude(box) == room &&
-          !taken.any(box.inflate(spacing.step2).overlaps)) {
-        taken.add(box);
-        words.paint(canvas, box.topLeft);
-      }
-      words.dispose();
-    }
-  }
-
   @override
   bool shouldRepaint(TunnelMapPainter oldDelegate) =>
       oldDelegate.route != route ||
       oldDelegate.motion != motion ||
-      oldDelegate.tiles != tiles ||
-      oldDelegate.outline != outline ||
-      oldDelegate.textScaler != textScaler;
+      oldDelegate.ground.tiles != ground.tiles ||
+      oldDelegate.ground.outline != ground.outline ||
+      oldDelegate.ground.textScaler != ground.textScaler;
 }

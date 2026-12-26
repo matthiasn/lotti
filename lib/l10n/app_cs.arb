@@ -2334,9 +2334,16 @@
       }
     }
   },
+  "dailyOsNextMapAfternoon": "Odpoledne",
+  "dailyOsNextMapEmpty": "Tento den nebylo nic zaznamenáno.",
+  "dailyOsNextMapEvening": "Večer",
+  "dailyOsNextMapMorning": "Dopoledne",
+  "dailyOsNextMapNoPosition": "Poloha není uložená, mapa proto zůstává, kde byla",
+  "dailyOsNextMapWholeDay": "Celý den",
   "dailyOsNextPlanViewActivity": "Aktivita",
   "dailyOsNextPlanViewAgenda": "Agenda",
   "dailyOsNextPlanViewDay": "Den",
+  "dailyOsNextPlanViewMap": "Mapa",
   "dailyOsNextRefineAccept": "Přijmout",
   "dailyOsNextRefineDiffAdded": "Přidáno",
   "dailyOsNextRefineDiffDropped": "Odstraněno",

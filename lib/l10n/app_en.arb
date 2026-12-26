@@ -4110,9 +4110,16 @@
       }
     }
   },
+  "dailyOsNextMapAfternoon": "Afternoon",
+  "dailyOsNextMapEmpty": "Nothing was recorded on this day.",
+  "dailyOsNextMapEvening": "Evening",
+  "dailyOsNextMapMorning": "Morning",
+  "dailyOsNextMapNoPosition": "No position saved, so the map stays where it was",
+  "dailyOsNextMapWholeDay": "Whole day",
   "dailyOsNextPlanViewActivity": "Activity",
   "dailyOsNextPlanViewAgenda": "Agenda",
   "dailyOsNextPlanViewDay": "Day",
+  "dailyOsNextPlanViewMap": "Map",
   "dailyOsNextRefineAccept": "Accept",
   "dailyOsNextRefineDiffAdded": "Added",
   "dailyOsNextRefineDiffDropped": "Dropped",

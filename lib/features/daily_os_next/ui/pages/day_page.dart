@@ -23,6 +23,7 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_block_edit_modal.dar
 import 'package:lotti/features/daily_os_next/ui/widgets/day_block_task_picker.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_log_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_timeline.dart';
@@ -492,6 +493,12 @@ class _DayPageState extends ConsumerState<DayPage> {
                                 hasPlan: widget.hasPlan,
                                 actualBlocks: actualBlocks ?? const [],
                                 onUseEntry: _useActivityEntry,
+                                header: pinned ? null : summary,
+                              ),
+                            ),
+                            PlanView.map => _OnPageColumn(
+                              child: DayLogView(
+                                date: widget.draft.dayDate,
                                 header: pinned ? null : summary,
                               ),
                             ),

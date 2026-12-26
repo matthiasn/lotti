@@ -16,6 +16,10 @@ sources:
     resource: ../../lib/widgets/misc/map_widget.dart
     title: MapWidget — pins, camera fit, tiles and attribution
     last_modified: 2026-12-23
+  - id: map-ground
+    resource: ../../lib/widgets/map/map_ground.dart
+    title: MapGround — the vector map the app draws itself
+    last_modified: 2026-12-26
   - id: startup-orientation
     resource: ../../lib/main.dart
     title: App startup orientation policy
@@ -61,9 +65,8 @@ widget has no shared home just because it is absent.
 # The map asks OpenStreetMap
 
 `MapWidget` is the map of a page: an entry's own location and an
-[event's places](../features/events.md#where-it-was). The
-[time tunnel's](../features/time_tunnel.md#the-mini-map) is another one, drawn by the app
-from OpenStreetMap's vector tiles. `MapWidget` pins each distinct place, fits the camera to them (zoom 13 for one, never closer than 17) and
+[event's places](../features/events.md#where-it-was). Maps that move by themselves are
+[drawn by the app](#the-map-the-app-draws). `MapWidget` pins each distinct place, fits the camera to them (zoom 13 for one, never closer than 17) and
 refits only when the places change, so a rebuild leaves the user's view alone.
 On desktop the fit leaves the strip free where the zoom buttons come up.
 
@@ -88,6 +91,19 @@ the device (`darkModeTileBuilder`), so changing the theme requests nothing.
 
 A mounted map tells the tile server roughly which area it shows. Mount it only
 with something to show.
+
+## The map the app draws
+
+`lib/widgets/map/` is the ground under the
+[time tunnel's mini map](../features/time_tunnel.md#the-mini-map) and the
+[map of a day](../features/daily_os_next/ui-surfaces.md#the-map-tab). `MapTiles` fetches,
+keeps and draws the vector tiles of `vector.openstreetmap.org`; `MapGround` paints them for
+any view, with `WorldOutline` where there are none, and the names of places; `MapCredit` is
+the attribution. The markers and the camera belong to each map.
+
+The server learns the address of the device, the name of the app and which tiles, so roughly
+which area is looked at and when. A request has no coordinates, titles or dates of an entry.
+Tiles are drawn in the colours of the theme, one `mapTilesProvider` for each brightness.
 
 ## Scrolling is the page's
 

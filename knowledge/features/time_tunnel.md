@@ -37,9 +37,9 @@ sources:
     title: WorldOutline — coastlines and borders where there are no tiles
     last_modified: 2026-12-25
   - id: map-tiles
-    resource: ../../lib/features/time_tunnel/ui/tunnel_map_tiles.dart
-    title: TunnelMapTiles — which tiles are asked for, kept and let go
-    last_modified: 2026-12-25
+    resource: ../../lib/widgets/map/map_tiles.dart
+    title: MapTiles — which tiles are asked for, kept and let go
+    last_modified: 2026-12-26
   - id: vector-tile
     resource: ../../lib/map/vector_tile.dart
     title: VectorTile — what is read of a tile of OpenStreetMap's vector map
@@ -911,7 +911,7 @@ How it works:
 - **The app draws the map itself**, from OpenStreetMap's vector tiles
   (`vector.openstreetmap.org`, the Shortbread schema): water, parks, streets, rails and
   the names of places, in the colours of the tunnel. `VectorTile` reads them, and
-  `TunnelMapTiles` draws each once into an image. Names show once the map all but stands,
+  [`MapTiles`](../architecture/shared-widgets.md#the-map-the-app-draws) draws each once into an image. Names show once the map all but stands,
   six at most.
 - **The server learns roughly which areas are flown over**, and when: a request names the
   tiles and the app and comes from the address of the device. It carries no coordinates,
@@ -919,7 +919,7 @@ How it works:
   [every other map](../architecture/shared-widgets.md#the-map-asks-openstreetmap). Its
   [usage policy](https://operations.osmfoundation.org/policies/vector/) asks for the same:
   the name of the app, an attribution in sight, its cache headers honoured
-  (`tunnelMapTileFrom`), and no more than is looked at.
+  (`mapTileFrom`), and no more than is looked at.
 - **What is asked for** is what is in view and the next place, from the start of the way
   (`TunnelRoute.viewsAround`), so that it is there on arrival. On a long way that is
   some of the scales it rushes through, not every one. A traveller who stands still asks
@@ -1103,7 +1103,10 @@ Only `full` reads the task lines, so opening it is what writes the missing ones
 of a day.
 
 In a flight the panel is not on the page. *All of that day* on an opened card opens the
-same rows as a sheet (`showTunnelDay`), of the day of that memory.
+same rows as a sheet (`showTunnelDay`), of the day of that memory. Above the rows it has a
+map of where that day was, the
+[day's own map](daily_os_next/ui-surfaces.md#the-map-tab) standing still on all of it. A
+day without a saved position has none, and it can be hidden there as well.
 
 # The year in space
 

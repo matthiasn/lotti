@@ -4,10 +4,11 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Which read-only projection of the day is currently being shown.
-enum PlanView { agenda, day, activity }
+enum PlanView { agenda, day, activity, map }
 
-/// Pill-shaped segmented control that swaps between the Agenda
-/// (intent) and Day (mechanics) projections. A thin wrapper over the shared
+/// Pill-shaped segmented control that swaps between the Agenda (intent), Day
+/// (mechanics), Activity (what the planner was told) and Map (all that was recorded,
+/// and where) projections. A thin wrapper over the shared
 /// [DsSegmentedToggle] so it speaks the same visual language as the Time
 /// Analysis chart-mode toggle. Mirrors the toggle in
 /// `prototype/screens/plan.jsx → PlanDesktop`.
@@ -26,11 +27,11 @@ class PlanViewToggle extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         // Words say what each view is; glyphs stand in only where large text
-        // or a 320 pt phone's slot leaves no room for all three labels.
+        // or a 320 pt phone's slot leaves no room for all the labels.
         final useIcons =
             MediaQuery.textScalerOf(context).scale(1) > 1.3 ||
             constraints.maxWidth < 340;
-        return DsSegmentedToggle<PlanView>(
+        final toggle = DsSegmentedToggle<PlanView>(
           selected: selected,
           onChanged: onChanged,
           segments: [
@@ -54,8 +55,16 @@ class PlanViewToggle extends StatelessWidget {
               icon: useIcons ? LottiIcons.viewRows : null,
               activeIcon: useIcons ? LottiIcons.viewRows : null,
             ),
+            DsSegment(
+              PlanView.map,
+              context.messages.dailyOsNextPlanViewMap,
+              icon: useIcons ? LottiIcons.map : null,
+              activeIcon: useIcons ? LottiIcons.map : null,
+            ),
           ],
         );
+        // A little smaller where the words of a language are a few pixels too wide.
+        return FittedBox(fit: BoxFit.scaleDown, child: toggle);
       },
     );
   }

@@ -7,9 +7,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/time_tunnel/logic/tunnel_route.dart';
 import 'package:lotti/map/vector_tile.dart';
+import 'package:lotti/map/world_outline.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 
@@ -20,19 +21,19 @@ typedef MapTile = ({int z, int x, int y});
 typedef MapTilePlace = ({MapTile tile, int turn});
 
 /// The scale of the map's tiles in a [view] of this [size]: one is 256 to 512 px
-/// wide on the screen. Null further out than [tunnelMapFurthestLevel], where the outline
+/// wide on the screen. Null further out than [mapFurthestLevel], where the outline
 /// of the world does.
-int? tunnelMapLevel(TunnelMapView view, Size size) {
+int? mapLevel(MapView view, Size size) {
   final level = (math.log(size.shortestSide / view.span / 256) / math.ln2)
       .floor();
-  return level < tunnelMapFurthestLevel ? null : math.min(level, _closestLevel);
+  return level < mapFurthestLevel ? null : math.min(level, _closestLevel);
 }
 
-const int tunnelMapFurthestLevel = 5;
+const int mapFurthestLevel = 5;
 const int _closestLevel = 14;
 
 /// The tiles of [level] that a [view] of this [size] shows.
-List<MapTilePlace> tunnelMapTilesIn(TunnelMapView view, Size size, int level) {
+List<MapTilePlace> mapTilesIn(MapView view, Size size, int level) {
   final count = 1 << level;
   final half = size / (2 * size.shortestSide) * view.span;
   int at(double share) => (share * count).floor();
@@ -51,16 +52,17 @@ List<MapTilePlace> tunnelMapTilesIn(TunnelMapView view, Size size, int level) {
   ];
 }
 
-/// The tiles the mini map has, drawn in the colours of the tunnel.
+/// The tiles the maps have, drawn in their [MapColors].
 ///
 /// They come from OpenStreetMap's vector tile server, whose usage policy asks for a
 /// name of the app, for its cache headers to be honoured, and for no more than is
 /// looked at. It so learns roughly which areas are.
-class TunnelMapTiles extends ChangeNotifier {
-  new(this._load, this._logger);
+class MapTiles extends ChangeNotifier {
+  new(this._load, this._logger, [this._colors = mapDark]);
 
   final Future<Uint8List> Function(String url) _load;
   final DomainLogger _logger;
+  final MapColors _colors;
 
   /// Several screens full, at some 2 MB each.
   static const int _most = 24;
@@ -116,7 +118,7 @@ class TunnelMapTiles extends ChangeNotifier {
         LogDomain.general,
         error,
         stackTrace: stackTrace,
-        subDomain: 'tunnelMapTile',
+        subDomain: 'mapTile',
       );
     } finally {
       _asked.remove(tile);
@@ -132,9 +134,9 @@ class TunnelMapTiles extends ChangeNotifier {
   }
 
   /// An image, because a town has too many streets to draw them for every frame.
-  static ui.Image _drawn(Map<VectorTileKind, Path> paths, int level) {
+  ui.Image _drawn(Map<VectorTileKind, Path> paths, int level) {
     const side = 768.0;
-    const tokens = dsTokensDark;
+    final MapColors(:tokens, :land, :water) = _colors;
     final line = tokens.colors.text.highEmphasis;
     // Further out there are more of them.
     final near = ((level - 8) / 5).clamp(0.4, 1.0);
@@ -143,7 +145,7 @@ class TunnelMapTiles extends ChangeNotifier {
       ..scale(side)
       ..drawRect(
         Offset.zero & const Size(1, 1),
-        Paint()..color = tunnelMapLand,
+        Paint()..color = land,
       );
     for (final MapEntry(key: kind, value: path) in paths.entries) {
       final (Color color, double width) = switch (kind) {
@@ -151,7 +153,7 @@ class TunnelMapTiles extends ChangeNotifier {
           tokens.colors.interactive.enabled.withValues(alpha: 0.09),
           0,
         ),
-        VectorTileKind.water => (tunnelMapWater, 0),
+        VectorTileKind.water => (water, 0),
         VectorTileKind.minorRoad => (line.withValues(alpha: 0.1 * near), 1.4),
         VectorTileKind.rail => (line.withValues(alpha: 0.1 * near), 1.4),
         VectorTileKind.road => (line.withValues(alpha: 0.2 * near), 2.2),
@@ -183,25 +185,42 @@ class TunnelMapTiles extends ChangeNotifier {
   }
 }
 
-/// The ground of the map, and the water on it.
-const Color tunnelMapLand = TunnelSceneHues.space;
-final Color tunnelMapWater = Color.alphaBlend(
-  dsTokensDark.colors.alert.info.defaultColor.withValues(alpha: 0.34),
-  tunnelMapLand,
-);
+/// What a map is drawn with. In dark it is the ground the time tunnel floats in.
+class MapColors {
+  const new _(this.tokens, this.land);
 
-final Provider<TunnelMapTiles> tunnelMapTilesProvider =
-    Provider.autoDispose<TunnelMapTiles>((ref) {
-      final tiles = TunnelMapTiles(
-        (url) => tunnelMapTileFrom(DefaultCacheManager(), url),
+  factory of(Brightness brightness) =>
+      brightness == Brightness.dark ? mapDark : _light;
+
+  static final MapColors _light = ._(
+    dsTokensLight,
+    dsTokensLight.colors.background.level01,
+  );
+
+  final DsTokens tokens;
+  final Color land;
+  Color get water => Color.alphaBlend(
+    tokens.colors.alert.info.defaultColor.withValues(alpha: 0.34),
+    land,
+  );
+}
+
+const MapColors mapDark = ._(dsTokensDark, TunnelSceneHues.space);
+
+final ProviderFamily<MapTiles, Brightness> mapTilesProvider = Provider
+    .autoDispose
+    .family<MapTiles, Brightness>((ref, brightness) {
+      final tiles = MapTiles(
+        (url) => mapTileFrom(DefaultCacheManager(), url),
         ref.watch(domainLoggerProvider),
+        MapColors.of(brightness),
       );
       ref.onDispose(tiles.dispose);
       return tiles;
-    });
+    }, name: 'mapTilesProvider');
 
 /// The tile at [url], from [cache] for as long as the server says.
-Future<Uint8List> tunnelMapTileFrom(BaseCacheManager cache, String url) async {
+Future<Uint8List> mapTileFrom(BaseCacheManager cache, String url) async {
   try {
     final file = await cache.getSingleFile(
       url,

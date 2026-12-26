@@ -59,8 +59,8 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   dates, estimates, and which tasks are blocked by others.
 - **Opens on the calendar.** The Day timeline is the default view, plan or no
   plan: recorded time, imported workouts, check-ins with a length and events
-  with a start and end sit on its recorded lane, and an event opens from its block. Agenda and Activity are
-  a tap away. The date is the page's title — *Today · Sunday* over *November 9* —
+  with a start and end sit on its recorded lane, and an event opens from its block. Agenda, Activity and
+  Map are a tap away. The date is the page's title — *Today · Sunday* over *November 9* —
   and a strip of the week's seven days under it picks another day; a swipe
   pages a week. Under them, on every tab, one sentence says what the day holds
   and what is next, over a thin line showing how full it is by category.
@@ -78,6 +78,9 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   they stand on that day, those whose part is done folded the same way. Then
   the day's recorded time adds up per task, each row opening its task;
   Activity keeps the session-by-session list.
+- **Goes through the day on a map.** The Map tab lists the recordings, tracked time,
+  photos and notes of the day in order. The map goes where the ones on the screen were made
+  and lights them. An entry without a saved position says so. The map can be hidden.
 - **Reads the day out.** The sentence over every tab, and the briefing the
   companion speaks, name the focus and count the due tasks done and the
   goals met, for any day.
@@ -111,7 +114,7 @@ via the rail's calendar button and resized by its edge; both survive restarts.
 
 ## What it owns
 
-The Day surface and its Agenda / Day / Activity views; the per-day planning
+The Day surface and its Agenda / Day / Activity / Map views; the per-day planning
 chat; the day-agent workflow, prompt assembly and planning tools; the
 day-plan store; the evening banner and planning goal; the device-local
 processing outbox that transcribes day recordings; and Daily OS settings and

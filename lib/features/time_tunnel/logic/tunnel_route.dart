@@ -7,10 +7,6 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_track.dart';
 import 'package:lotti/map/world_outline.dart';
 
-/// What the mini map shows of the world: `centre` in the units of [worldPoint],
-/// and `span`, the share of the world its shorter side covers.
-typedef TunnelMapView = ({Offset centre, double span});
-
 /// A memory on the track whose place is known. `trail` is everywhere it was, in
 /// order, and `at` the first of these, where the traveller comes to rest. They can
 /// lie outside the world, so that the way there from the one before is the short one,
@@ -117,8 +113,6 @@ class TunnelRoute {
     );
   }
 
-  static const double _equator = 40075;
-
   /// At rest the nearer of the places before and after is just out of view, so a
   /// flight across a town goes out and in like one across an ocean. No less than
   /// this many kilometres show, and no more.
@@ -128,12 +122,6 @@ class TunnelRoute {
 
   /// How much more shows than the trail of a memory needs, however long it is.
   static const double _around = 1.5;
-
-  /// How many kilometres the world is around at the height of [centre] on the map.
-  static double kilometresAround(Offset centre) {
-    final north = math.pi * (1 - 2 * centre.dy);
-    return _equator * 2 / (math.exp(north) + math.exp(-north));
-  }
 
   /// Never quite the whole world, which would show some of it twice.
   static const double _widest = 0.9;
@@ -176,7 +164,7 @@ class TunnelRoute {
 
   /// What the map shows at [step]: a stop up close, the way between two as
   /// [wayAt] has it, and at speed the whole stretch.
-  TunnelMapView viewAt(double step, double pace) {
+  MapView viewAt(double step, double pace) {
     final near = wayAt(indexAt(step)).view;
     final fast = tunnelSmoothStep((pace - 2) / 3);
     if (fast == 0) return near;
@@ -205,7 +193,7 @@ class TunnelRoute {
   /// street as at that of an ocean: the path of van Wijk and Nuij, "Smooth and
   /// efficient zooming and panning" (2003). The map leads it a little, so that
   /// the traveller is seen to cross it.
-  ({TunnelMapView view, Offset at, double share, double long}) wayAt(
+  ({MapView view, Offset at, double share, double long}) wayAt(
     double index,
   ) {
     final from = stops[index.floor()];
@@ -265,13 +253,9 @@ class TunnelRoute {
     );
   }
 
-  /// The top of the curve from one place to another, which pulls it up.
-  static Offset topOf(Offset from, Offset to) =>
-      (from + to) / 2 - Offset(0, (to - from).distance / 5);
-
-  /// Where on that curve a [share] of the way is.
+  /// Where on the curve from one place to another a [share] of the way is.
   static Offset onWay(Offset from, Offset to, double share) {
-    final top = topOf(from, to);
+    final top = topOfWay(from, to);
     return Offset.lerp(
       Offset.lerp(from, top, share),
       Offset.lerp(top, to, share),
@@ -281,7 +265,7 @@ class TunnelRoute {
 
   /// The stops around [step], the more of them the higher the [pace], and
   /// further out the more they are apart.
-  TunnelMapView _stretchAt(double step, double pace) {
+  MapView _stretchAt(double step, double pace) {
     final here = indexAt(step);
     final reach = reachAt(pace);
     var weights = 0.0;
@@ -320,7 +304,7 @@ class TunnelRoute {
   /// later, but not for a traveller who stands still on it, nor in a long flick,
   /// which rushes past far out. Where a long way
   /// goes through its scales too fast to look at each, some of them are enough.
-  List<TunnelMapView> viewsAround(double step, double pace) {
+  List<MapView> viewsAround(double step, double pace) {
     final here = indexAt(step);
     final now = viewAt(step, pace);
     if (here == here.roundToDouble() || pace == 0 || pace >= 5) return [now];
