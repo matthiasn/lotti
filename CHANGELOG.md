@@ -4,6 +4,52 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.154]
+
+### Added
+
+- **Go through your day on its map.** The Map tab of a day has one large map
+  with your photos where you took them, how long you stayed at each place and
+  what you worked on there. Pick an entry in the list, on the map or on the
+  hours below it, or step to the one before or after: the map flies there. On
+  a wide window it shows the photo, the recording and the words right at the
+  place.
+- **The hours of the day under the map.** A dot for every entry, and a line
+  for tracked time in the colour of its category. Tap or drag along them.
+- **Move and zoom the map of a day.** Drag it with the mouse, zoom with the
+  wheel or the buttons, or use two fingers. It stays where you put it until
+  you pick an entry or scroll the list. *Whole day* brings everything back.
+- **Remove a wrong location.** Pick an entry on the map of its day to open it
+  or to take its location off. The entry itself stays.
+- **The demo world has a journey to fly through.** A penguin delegation spends
+  twelve weeks on Earth, from Antarctica by way of Greenland and New York to
+  the launch pad. Its events, photos, projects, people and day summaries fill
+  the time tunnel. If you already have a demo world with work of your own in
+  it, choose *Reset demo data* to get the journey. That deletes what you made
+  there.
+
+### Changed
+
+- **The demo world is easier to find.** It has its own row in Settings instead
+  of a place at the end of the Onboarding page, and an empty time tunnel
+  offers it too. The optional photo download is now about 36 MB.
+- **A sync conflict shows what differs for every kind of entry.** Instead of
+  *Other details differ* you see both values and pick one: how a habit went,
+  what you measured, an event's stars and cover, how to reach a person, the
+  plan for a day. Both versions of a goal are shown, and its coach decides
+  which one stays. Lists such as a project's past statuses keep what every
+  device has.
+- **The floating recorder is gone.** Discard is now a button on the recording
+  strip and on the recording card in the sidebar, and asks first. When the
+  microphone is not allowed or another recording is running, a dialog says so.
+
+### Fixed
+
+- **On desktop, the recorder opens in the action bar on the first tap again.**
+  On a task opened from another task, or from the time tunnel, tapping the
+  microphone started recording without showing the recorder. The level, the
+  time, pause and Stop now appear in the action bar at once.
+
 ## [1.1.153]
 
 ### Changed
