@@ -261,7 +261,7 @@ String entryDetailText(
       ].join('\n');
     case EntryField.transcripts:
       return [
-        for (final json in list())
+        for (final json in map()['transcripts'] as List<dynamic>)
           if (AudioTranscript.fromJson(json as Map<String, dynamic>)
               case final transcript)
             [

@@ -499,6 +499,27 @@ void main() {
       expect(kept.data.approvalHistory.single.decisionId, 'd');
     });
 
+    test('the timings of a transcript are a difference, and come with it', () {
+      final (transcripts, _) = _changes['Audio']!['transcripts']!;
+      final plain = _with(_entry('Audio'), 'data.transcripts', transcripts);
+      final timed = _with(plain, 'data.transcriptTimings', {
+        '2024-03-15T09:00:00.000': {
+          'createdAt': '2024-03-15T09:00:00.000',
+          'audioSha256': 'a',
+          'sourceFingerprint': 'f',
+          'sourceVersion': 'v',
+          'providerId': 'p',
+          'model': 'm',
+          'segments': <Object>[],
+        },
+      });
+      expect(_shownBetween(plain, timed), {EntryField.transcripts});
+      expect(
+        withEntryDetails(plain, {EntryField.transcripts: timed}),
+        timed,
+      );
+    });
+
     test('but a deleted transcript stays deleted', () {
       final (transcripts, _) = _changes['Audio']!['transcripts']!;
       final without = _entry('Audio');

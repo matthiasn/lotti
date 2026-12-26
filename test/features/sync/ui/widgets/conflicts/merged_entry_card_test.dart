@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/audio_transcript_timing.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_text.dart';
@@ -1075,6 +1076,48 @@ void main() {
             .semanticsLabel,
         endsWith('Other details differ'),
       );
+    });
+
+    testWidgets('transcripts that read the same say that more differs', (
+      tester,
+    ) async {
+      final audio = entriesOfEveryType['Audio']!.$1 as JournalAudio;
+      final at = DateTime(2024, 3, 15, 9);
+      JournalAudio of(Map<String, AudioTranscriptTiming> timings) =>
+          audio.copyWith(
+            data: audio.data.copyWith(
+              transcripts: [
+                AudioTranscript(
+                  created: at,
+                  library: 'l',
+                  model: 'voxtral',
+                  detectedLanguage: 'en',
+                  transcript: 'The ice held.',
+                ),
+              ],
+              transcriptTimings: timings,
+            ),
+          );
+      await pump(
+        tester,
+        of(const {}),
+        of({
+          at.toIso8601String(): AudioTranscriptTiming(
+            createdAt: at,
+            audioSha256: 'a',
+            sourceFingerprint: 'f',
+            sourceVersion: 'v',
+            providerId: 'p',
+            model: 'm',
+            segments: const [],
+          ),
+        }),
+      );
+
+      expect(find.textContaining('The ice held.'), findsNWidgets(2));
+      expect(find.textContaining('Other details differ'), findsOneWidget);
+      await tester.tap(find.textContaining('The ice held.').last);
+      expect(picks, [(EntryField.transcripts, 1)]);
     });
 
     testWidgets('the reason a project waits is not cut short', (tester) async {

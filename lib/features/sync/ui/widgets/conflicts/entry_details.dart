@@ -71,8 +71,7 @@ const _details = <String, Map<EntryField, _Detail>>{
     EntryField.language: _Detail(['data.language']),
     // Not joined: one can be deleted, and nothing says it was.
     EntryField.transcripts: _Detail(
-      ['data.transcripts'],
-      along: ['data.transcriptTimings'],
+      ['data.transcripts', 'data.transcriptTimings'],
     ),
   },
   'project': {
@@ -269,8 +268,8 @@ bool listDifferentMembers(JournalEntity a, JournalEntity b) {
 }
 
 /// [entity] with everything [other] has in the lists that only grow, whichever
-/// of the two is kept: what was set or approved on either device
-/// was. Of two entries with one key that of [entity] stays.
+/// of the two is kept: what was set or approved on either device was. Of two
+/// entries with one key that of [entity] stays.
 JournalEntity withGrownListsOf(JournalEntity entity, JournalEntity other) =>
     switch ((entity, other)) {
       (final ProjectEntry e, final ProjectEntry o) => e.copyWith(
