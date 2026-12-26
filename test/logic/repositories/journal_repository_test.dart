@@ -426,6 +426,19 @@ void main() {
         () => mockPersistenceLogic.updateEntity(any(), any()),
       ).thenAnswer((_) async => throw Exception('Test exception'));
       expect(await repository.removeGeolocation(stored.id), isFalse);
+      // A photo has it twice.
+      final photo = testImageEntry.copyWith(
+        geolocation: stored.geolocation,
+        data: testImageEntry.data.copyWith(geolocation: stored.geolocation),
+      );
+      clearInteractions(mockPersistenceLogic);
+      when(
+        () => mockPersistenceLogic.updateEntity(any(), any()),
+      ).thenAnswer((_) async => true);
+      await repository.removeGeolocation(photo.id);
+      final placeless = changedOn(photo.id, photo)!;
+      expect(jsonEncode(placeless), isNot(contains('52.5163')));
+      expect(placeless.meta, photo.meta);
       verify(
         () => mockDomainLogger.error(
           LogDomain.persistence,

@@ -231,6 +231,26 @@ void main() {
       expect(camera.view.centre.dy, inInclusiveRange(0, 1));
     });
 
+    test('the light sets off from where it is, also for a place the map is '
+        'almost at', () {
+      final camera = at('gate')
+        ..aim(stops, const DayMapFocus(selected: 'new-york'), _size);
+      while ((camera.view.centre - _gate).distance <
+          (_newYork - _gate).distance / 2) {
+        camera.follow(0.01);
+      }
+      final there = camera.traveller!;
+      final way = (_newYork - _gate).distance;
+      final near = camera.view.centre + Offset(0, way / 200);
+      expect((there - near).distance, greaterThan(way / 50));
+      camera.aim(
+        [...stops, (id: 'near', at: near)],
+        const DayMapFocus(selected: 'near'),
+        _size,
+      );
+      expect((camera.traveller! - there).distance, lessThan(way / 1000));
+    });
+
     test('the light travels along the line from one place to the next', () {
       final camera = at('gate');
       expect(camera.traveller, isNull);

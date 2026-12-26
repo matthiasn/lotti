@@ -495,6 +495,9 @@ class DayMapCamera extends ChangeNotifier {
   final Map<Offset, double> _lights = {};
   Offset? _from;
 
+  /// How far the map had to go when the light set off from there.
+  double _way = 0;
+
   MapView get target => _target;
   MapView get view => (centre: _centre, span: math.exp(_zoom));
 
@@ -507,7 +510,7 @@ class DayMapCamera extends ChangeNotifier {
     final from = _from;
     if (from == null) return null;
     final to = _target.centre;
-    final done = (1 - (_centre - to).distance / (from - to).distance).clamp(
+    final done = (1 - (_centre - to).distance / _way).clamp(
       0,
       1,
     );
@@ -549,7 +552,10 @@ class DayMapCamera extends ChangeNotifier {
         : mapViewOf(isWhole ? [for (final stop in stops) stop.at] : seen, size);
     if (setEquals(before, seen) && _from != null) return;
     final to = seen.singleOrNull;
-    _from = to != null && to == _target.centre && at != to ? at : null;
+    _way = (_centre - _target.centre).distance;
+    _from = to != null && to == _target.centre && at != to && _way > 0
+        ? at
+        : null;
   }
 
   /// What it shows, moved to [place] where that is not well inside of it.

@@ -152,7 +152,7 @@ class JournalRepository {
   /// whether that is stored.
   Future<bool> removeGeolocation(String journalEntityId) => _update(
     journalEntityId,
-    (stored) => stored.copyWith(geolocation: null),
+    (stored) => stored.withoutGeolocation,
     subDomain: 'removeGeolocation',
   );
 
