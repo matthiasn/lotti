@@ -815,7 +815,9 @@ allowlist holds:
   inference catch-up (`InferenceBackfillQueue.enqueueAllMissing`), which
   shows nothing. Its bulk twin (`getBulkLinkedEntitiesIncludingPrivate`) is
   how the backfill detector reads what a photo or recording already has, so
-  an analysis hidden as private still counts and is never paid for twice. The chart
+  an analysis hidden as private still counts and is never paid for twice.
+  `getHolderIdsOfClosedDocuments` returns ids only, so that the events page's *No
+  final report* filter leaves out an event whose report is hidden. The chart
   controllers and the Daily OS activity projection refetch on
   `PRIVATE_FLAG_TOGGLED`, so a cached chart does not keep showing rows the
   user just hid.
