@@ -5686,10 +5686,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextMapAfternoon => 'Odpoledne';
 
   @override
+  String get dailyOsNextMapEarlier => 'Dřívější záznam';
+
+  @override
   String get dailyOsNextMapEmpty => 'Tento den nebylo nic zaznamenáno.';
 
   @override
   String get dailyOsNextMapEvening => 'Večer';
+
+  @override
+  String get dailyOsNextMapHours => 'Hodiny dne';
+
+  @override
+  String get dailyOsNextMapLater => 'Pozdější záznam';
 
   @override
   String get dailyOsNextMapMorning => 'Dopoledne';
@@ -5697,6 +5706,23 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get dailyOsNextMapNoPosition =>
       'Poloha není uložená, mapa proto zůstává, kde byla';
+
+  @override
+  String get dailyOsNextMapOpenEntry => 'Otevřít záznam';
+
+  @override
+  String get dailyOsNextMapRemovePlace => 'Odebrat polohu';
+
+  @override
+  String get dailyOsNextMapRemovePlaceFailed =>
+      'Polohu se nepodařilo odebrat — zkus to znovu';
+
+  @override
+  String get dailyOsNextMapRemovePlaceMessage =>
+      'Záznam zůstane. Jeho poloha se smaže na všech tvých zařízeních a nepůjde obnovit.';
+
+  @override
+  String get dailyOsNextMapRemovePlaceTitle => 'Odebrat tuto polohu?';
 
   @override
   String get dailyOsNextMapWholeDay => 'Celý den';

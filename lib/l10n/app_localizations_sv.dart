@@ -5607,10 +5607,19 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextMapAfternoon => 'Eftermiddag';
 
   @override
+  String get dailyOsNextMapEarlier => 'Tidigare post';
+
+  @override
   String get dailyOsNextMapEmpty => 'Inget spelades in den här dagen.';
 
   @override
   String get dailyOsNextMapEvening => 'Kväll';
+
+  @override
+  String get dailyOsNextMapHours => 'Dagens timmar';
+
+  @override
+  String get dailyOsNextMapLater => 'Senare post';
 
   @override
   String get dailyOsNextMapMorning => 'Förmiddag';
@@ -5618,6 +5627,23 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get dailyOsNextMapNoPosition =>
       'Ingen position sparad, så kartan stannar där den var';
+
+  @override
+  String get dailyOsNextMapOpenEntry => 'Öppna post';
+
+  @override
+  String get dailyOsNextMapRemovePlace => 'Ta bort plats';
+
+  @override
+  String get dailyOsNextMapRemovePlaceFailed =>
+      'Platsen kunde inte tas bort — försök igen';
+
+  @override
+  String get dailyOsNextMapRemovePlaceMessage =>
+      'Posten finns kvar. Platsen raderas på alla dina enheter och kan inte återställas.';
+
+  @override
+  String get dailyOsNextMapRemovePlaceTitle => 'Ta bort den här platsen?';
 
   @override
   String get dailyOsNextMapWholeDay => 'Hela dagen';

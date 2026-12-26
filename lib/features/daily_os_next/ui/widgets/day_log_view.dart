@@ -1,4 +1,6 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -9,6 +11,8 @@ import 'package:lotti/features/daily_os_next/state/day_map_shown_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/category_color.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_flight.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_log_labels.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_map.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_section_header.dart';
@@ -21,12 +25,17 @@ import 'package:lotti/features/journal/ui/widgets/journal_image_resolver.dart';
 import 'package:lotti/features/speech/ui/widgets/audio_player.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamed;
+import 'package:lotti/utils/platform.dart';
 import 'package:lotti/widgets/media/thumb_hash_backed_image.dart';
 import 'package:lotti/widgets/transcript/folded_words.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// All that was recorded on a day, in the order it happened, under a map that goes
-/// where the entries on the screen were made.
+/// where the entries on the screen were made, and the hours of the day.
+///
+/// An entry can be picked on the map and on the hours, and stepped to from the one
+/// before. The list goes there, and stays in charge: scrolling it by hand lets go of
+/// the pick, and of a map that was moved.
 class DayLogView extends ConsumerStatefulWidget {
   const new({required this.date, this.header, super.key});
 
@@ -45,19 +54,101 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
 
   /// The rows that are built, by entry.
   final Map<String, BuildContext> _rows = {};
-  final ValueNotifier<DayMapFocus> _focus = ValueNotifier((
-    inView: const {},
-    isWhole: true,
-  ));
+  final ValueNotifier<DayMapFocus> _focus = ValueNotifier(
+    const DayMapFocus(isWhole: true),
+  );
 
   /// None chosen shows all of them.
   final Set<DayLogKind> _kinds = {};
+
+  @override
+  void didUpdateWidget(DayLogView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Neither is about another day.
+    if (oldWidget.date != widget.date) _focus.value = _focus.value.put();
+  }
 
   @override
   void dispose() {
     _scroll.dispose();
     _focus.dispose();
     super.dispose();
+  }
+
+  /// Those that are not filtered out.
+  List<DayLogEntry> _shownOf(List<DayLogEntry> all) {
+    final chosen = _kinds.intersection({for (final entry in all) entry.kind});
+    return [
+      for (final entry in all)
+        if (chosen.isEmpty || chosen.contains(entry.kind)) entry,
+    ];
+  }
+
+  void _pick(DayLogEntry entry) {
+    final all = ref.read(dayLogProvider(widget.date)).value ?? const [];
+    int placeOf(String? id) => all.indexWhere((it) => it.id == id);
+    final isDown = placeOf(entry.id) > placeOf(_focus.value.current);
+    setState(() => _focus.value = _focus.value.put(selected: entry.id));
+    _scrollTo(entry.id, isDown: isDown);
+  }
+
+  void _letGo() {
+    if (!_focus.value.isHeld && _focus.value.selected == null) return;
+    setState(() => _focus.value = _focus.value.put());
+  }
+
+  /// The map was moved by hand.
+  void _hold() {
+    if (_focus.value.isHeld) return;
+    _focus.value = _focus.value.put(
+      selected: _focus.value.selected,
+      isHeld: true,
+    );
+  }
+
+  /// Brings the row of an entry to the top. Rows are only built as they scroll in, so
+  /// one that is far away has to be gone to by screens first: [isDown], or back where
+  /// the list ends without it.
+  Future<void> _scrollTo(String id, {required bool isDown}) async {
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : MotionDurations.medium2;
+    var step = _scroll.position.viewportDimension * (isDown ? 1 : -1);
+    var hasTurned = false;
+    while (_rows[id] == null) {
+      final position = _scroll.position;
+      final next = (position.pixels + step).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      if (next == position.pixels) {
+        if (hasTurned) return;
+        hasTurned = true;
+        step = -step;
+        continue;
+      }
+      position.jumpTo(next);
+      await SchedulerBinding.instance.endOfFrame;
+      if (!mounted || !_scroll.hasClients || _focus.value.selected != id) {
+        return;
+      }
+    }
+    // The first row of a part is built from afar, where the height of those before it
+    // is a guess: once there it may have to go on.
+    double before;
+    do {
+      final row = _rows[id];
+      if (row == null || !row.mounted) return;
+      before = _scroll.offset;
+      await Scrollable.ensureVisible(
+        row,
+        duration: duration,
+        curve: MotionCurves.standard,
+      );
+    } while (mounted &&
+        _scroll.hasClients &&
+        _focus.value.selected == id &&
+        _scroll.offset != before);
   }
 
   void _lookSoon() => SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -96,13 +187,39 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
                           : list.size.height - top))
             id,
     };
-    if (isWhole != _focus.value.isWhole ||
-        !setEquals(inView, _focus.value.inView)) {
-      _focus.value = (inView: inView, isWhole: isWhole);
+    final entries = _shownOf(
+      ref.read(dayLogProvider(widget.date)).value ?? const [],
+    );
+    bool isHere(String? id) => entries.any((it) => it.id == id);
+    final before = _focus.value;
+    final selected = isHere(before.selected) ? before.selected : null;
+    final seen = [
+      for (final entry in entries)
+        if (inView.contains(entry.id)) entry.id,
+    ];
+    // The last ones never get to the top of the list.
+    final isAtEnd =
+        _scroll.position.extentAfter == 0 && _scroll.position.extentBefore > 0;
+    final current =
+        selected ??
+        (isAtEnd ? seen.lastOrNull : seen.firstOrNull) ??
+        (isHere(before.current) ? before.current : entries.firstOrNull?.id);
+    if (isWhole != before.isWhole ||
+        selected != before.selected ||
+        current != before.current ||
+        !setEquals(inView, before.inView)) {
+      _focus.value = DayMapFocus(
+        inView: inView,
+        isWhole: isWhole,
+        isHeld: before.isHeld,
+        selected: selected,
+        current: current,
+      );
     }
   }
 
   void _showWholeDay() {
+    _letGo();
     if (MediaQuery.disableAnimationsOf(context)) {
       _scroll.jumpTo(0);
     } else {
@@ -140,10 +257,7 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
     final tokens = context.designTokens;
     final kinds = {for (final entry in all) entry.kind};
     final chosen = _kinds.intersection(kinds);
-    final entries = [
-      for (final entry in all)
-        if (chosen.isEmpty || chosen.contains(entry.kind)) entry,
-    ];
+    final entries = _shownOf(all);
     final isShown = ref.watch(dayMapShownProvider).value;
     final hasPlaces = entries.any((it) => it.place != null);
     final hasMap = hasPlaces && (isShown ?? false);
@@ -152,18 +266,32 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isBeside = constraints.maxWidth >= kDayMapBesideMinWidth;
+        // The map in the corner needs the height of a window, not of a phone on its
+        // side.
+        final hasCorner =
+            isBeside && constraints.maxHeight >= 3 * tokens.spacing.step13;
         final map = !hasMap
             ? null
             : Stack(
                 fit: StackFit.expand,
                 children: [
-                  DayMap(entries: entries, focus: _focus),
+                  DayMap(
+                    entries: entries,
+                    focus: _focus,
+                    onPick: _pick,
+                    onMove: _hold,
+                    isInPage: !isBeside,
+                    staysWide: hasCorner,
+                  ),
                   PositionedDirectional(
                     top: 0,
                     end: tokens.spacing.step3,
                     child: ValueListenableBuilder(
                       valueListenable: _focus,
-                      builder: (context, focus, _) => focus.isWhole
+                      builder: (context, focus, _) =>
+                          focus.isWhole &&
+                              !focus.isHeld &&
+                              focus.selected == null
                           ? const SizedBox.shrink()
                           : DesignSystemButton(
                               label: context.messages.dailyOsNextMapWholeDay,
@@ -174,13 +302,28 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
                             ),
                     ),
                   ),
+                  if (!hasCorner) _picked(entries),
                 ],
               );
+        final controls = ValueListenableBuilder(
+          valueListenable: _focus,
+          builder: (context, focus, _) => DayFlightControls(
+            entries: entries,
+            current: focus.current,
+            onPick: _pick,
+          ),
+        );
         final list = NotificationListener<Notification>(
           onNotification: (it) {
             // The rows are yet to move. Of a change of their heights, as when words
             // are unfolded, it is told once they have.
             if (it is ScrollUpdateNotification) _lookSoon();
+            // Not by a pick, which scrolls it too.
+            if (it is UserScrollNotification &&
+                it.depth == 0 &&
+                it.direction != ScrollDirection.idle) {
+              _letGo();
+            }
             if (it is ScrollMetricsNotification) _look();
             return false;
           },
@@ -200,7 +343,7 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
                     child: _filters(all, chosen, isMapHidden: isHidden),
                   ),
                 ),
-              if (map != null && !isBeside)
+              if (map == null || !isBeside)
                 PinnedHeaderSliver(
                   child: ColoredBox(
                     key: _pinned,
@@ -212,9 +355,15 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
                         tokens.spacing.step5,
                         tokens.spacing.step3,
                       ),
-                      child: SizedBox(
-                        height: constraints.maxHeight / 3,
-                        child: map,
+                      child: Column(
+                        children: [
+                          if (map != null)
+                            SizedBox(
+                              height: constraints.maxHeight / 3,
+                              child: map,
+                            ),
+                          controls,
+                        ],
                       ),
                     ),
                   ),
@@ -240,11 +389,84 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
                     right: tokens.spacing.step5,
                     bottom: tokens.spacing.step5,
                   ),
-                  child: map,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: map),
+                      if (hasCorner) _corner(entries),
+                      controls,
+                    ],
+                  ),
                 ),
               ),
           ],
         );
+      },
+    );
+  }
+
+  /// The day flight in the corner of the map: a small map that flies from entry to
+  /// entry while the large one keeps the overview, and the entry it is at.
+  Widget _corner(List<DayLogEntry> entries) {
+    final tokens = context.designTokens;
+    return Padding(
+      padding: EdgeInsets.only(top: tokens.spacing.step3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: tokens.spacing.step4,
+        children: [
+          SizedBox.square(
+            dimension: tokens.spacing.step12 + tokens.spacing.step5,
+            child: DayMap.mini(entries: entries, focus: _focus),
+          ),
+          Expanded(
+            child: ValueListenableBuilder(
+              valueListenable: _focus,
+              builder: (context, focus, _) => switch (entries.firstWhereOrNull(
+                (it) => it.id == focus.current,
+              )) {
+                final entry? => DayFlightEntry(entry: entry),
+                null => const SizedBox.shrink(),
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Where there is no corner, the entry that was picked, over the foot of the map.
+  Widget _picked(List<DayLogEntry> entries) {
+    final tokens = context.designTokens;
+    return ValueListenableBuilder(
+      valueListenable: _focus,
+      builder: (context, focus, _) => switch (entries.firstWhereOrNull(
+        (it) => it.id == focus.selected,
+      )) {
+        final entry? => Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            // Clear of whom the map is from, and of the buttons that zoom it.
+            padding: EdgeInsets.only(
+              left: tokens.spacing.step3,
+              right: isDesktop
+                  ? TapTargets.minimum + 2 * tokens.spacing.step3
+                  : tokens.spacing.step3,
+              bottom: tokens.spacing.step6,
+            ),
+            child: Material(
+              color: tokens.colors.background.level02,
+              borderRadius: BorderRadius.circular(tokens.radii.s),
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: tokens.spacing.step4,
+                ),
+                child: DayFlightEntry(entry: entry, isInRow: true),
+              ),
+            ),
+          ),
+        ),
+        null => const SizedBox.shrink(),
       },
     );
   }
@@ -272,7 +494,7 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
                 .photo => '${messages.eventsPhotosSection} ${ofKind.length}',
                 .note => '${messages.queryNotes} ${ofKind.length}',
               },
-              leadingIcon: _iconOf(kind),
+              leadingIcon: dayLogIcon(kind),
               selected: chosen.contains(kind),
               onPressed: () => setState(
                 () => _kinds.remove(kind) || _kinds.add(kind),
@@ -336,6 +558,7 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
                     isFirst: index == 0,
                     isLast: index == ofPart.length - 1,
                     saysNoPlace: hasMap && entry.place == null,
+                    isPicked: _focus.value.selected == entry.id,
                     rows: _rows,
                   );
                 },
@@ -347,13 +570,6 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
   }
 }
 
-IconData _iconOf(DayLogKind kind) => switch (kind) {
-  .recording => LottiIcons.mic,
-  .time => LottiIcons.timer,
-  .photo => LottiIcons.image,
-  .note => LottiIcons.note,
-};
-
 class _DayLogRow extends StatefulWidget {
   const new({
     required this.entry,
@@ -361,6 +577,7 @@ class _DayLogRow extends StatefulWidget {
     required this.isFirst,
     required this.isLast,
     required this.saysNoPlace,
+    required this.isPicked,
     required this.rows,
     super.key,
   });
@@ -372,6 +589,9 @@ class _DayLogRow extends StatefulWidget {
   final bool isFirst;
   final bool isLast;
   final bool saysNoPlace;
+
+  /// On the map, on the hours or by a step.
+  final bool isPicked;
 
   /// Where it is entered for as long as it is built.
   final Map<String, BuildContext> rows;
@@ -401,12 +621,7 @@ class _DayLogRowState extends State<_DayLogRow> {
     final messages = context.messages;
     final entry = widget.entry;
     final task = entry.task;
-    final kind = switch (entry.kind) {
-      .recording => messages.eventsVoiceNote,
-      .time => messages.eventsTimelineTimeRecording,
-      .photo => messages.eventsTimelinePhoto,
-      .note => messages.eventsTimelineNote,
-    };
+    final kind = dayLogKind(context, entry.kind);
     final body = [
       if (entry.entity case final JournalImage image) _Photo(image),
       if (entry.entity case final JournalAudio audio) AudioPlayerWidget(audio),
@@ -425,7 +640,10 @@ class _DayLogRowState extends State<_DayLogRow> {
       children: [
         if (!widget.isFirst) const DesignSystemDivider(),
         Material(
-          type: MaterialType.transparency,
+          type: widget.isPicked
+              ? MaterialType.canvas
+              : MaterialType.transparency,
+          color: tokens.colors.surface.selected,
           clipBehavior: Clip.antiAlias,
           // The corners of the card.
           borderRadius: BorderRadius.vertical(
@@ -443,7 +661,7 @@ class _DayLogRowState extends State<_DayLogRow> {
                 child: DayRowScaffold(
                   time: formatClock(context, entry.at),
                   leading: Icon(
-                    _iconOf(entry.kind),
+                    dayLogIcon(entry.kind),
                     semanticLabel: task == null ? null : kind,
                     size: tokens.typography.size.caption,
                     color: tokens.colors.text.lowEmphasis,
@@ -465,7 +683,7 @@ class _DayLogRowState extends State<_DayLogRow> {
                           ),
                         ),
                   child: Text(
-                    task?.data.title ?? kind,
+                    dayLogTitle(context, entry),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: tokens.typography.styles.subtitle.subtitle2.copyWith(

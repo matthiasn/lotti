@@ -5594,10 +5594,19 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsNextMapAfternoon => 'Eftermiddag';
 
   @override
+  String get dailyOsNextMapEarlier => 'Tidligere indlæg';
+
+  @override
   String get dailyOsNextMapEmpty => 'Der blev ikke optaget noget denne dag.';
 
   @override
   String get dailyOsNextMapEvening => 'Aften';
+
+  @override
+  String get dailyOsNextMapHours => 'Dagens timer';
+
+  @override
+  String get dailyOsNextMapLater => 'Senere indlæg';
 
   @override
   String get dailyOsNextMapMorning => 'Formiddag';
@@ -5605,6 +5614,23 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get dailyOsNextMapNoPosition =>
       'Ingen position gemt, så kortet bliver, hvor det var';
+
+  @override
+  String get dailyOsNextMapOpenEntry => 'Åbn indlæg';
+
+  @override
+  String get dailyOsNextMapRemovePlace => 'Fjern position';
+
+  @override
+  String get dailyOsNextMapRemovePlaceFailed =>
+      'Positionen kunne ikke fjernes — prøv igen';
+
+  @override
+  String get dailyOsNextMapRemovePlaceMessage =>
+      'Indlægget bliver. Dets position slettes på alle dine enheder og kan ikke gendannes.';
+
+  @override
+  String get dailyOsNextMapRemovePlaceTitle => 'Vil du fjerne denne position?';
 
   @override
   String get dailyOsNextMapWholeDay => 'Hele dagen';

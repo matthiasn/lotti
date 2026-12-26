@@ -5695,10 +5695,19 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextMapAfternoon => 'După-amiază';
 
   @override
+  String get dailyOsNextMapEarlier => 'Intrarea anterioară';
+
+  @override
   String get dailyOsNextMapEmpty => 'Nu s-a înregistrat nimic în această zi.';
 
   @override
   String get dailyOsNextMapEvening => 'Seară';
+
+  @override
+  String get dailyOsNextMapHours => 'Orele zilei';
+
+  @override
+  String get dailyOsNextMapLater => 'Intrarea următoare';
 
   @override
   String get dailyOsNextMapMorning => 'Dimineață';
@@ -5706,6 +5715,23 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get dailyOsNextMapNoPosition =>
       'Nicio poziție salvată, așa că harta rămâne unde era';
+
+  @override
+  String get dailyOsNextMapOpenEntry => 'Deschideți intrarea';
+
+  @override
+  String get dailyOsNextMapRemovePlace => 'Eliminați locația';
+
+  @override
+  String get dailyOsNextMapRemovePlaceFailed =>
+      'Locația nu a putut fi eliminată — încercați din nou';
+
+  @override
+  String get dailyOsNextMapRemovePlaceMessage =>
+      'Intrarea rămâne. Locația ei este ștearsă de pe toate dispozitivele dumneavoastră și nu poate fi recuperată.';
+
+  @override
+  String get dailyOsNextMapRemovePlaceTitle => 'Eliminați această locație?';
 
   @override
   String get dailyOsNextMapWholeDay => 'Toată ziua';

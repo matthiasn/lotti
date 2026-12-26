@@ -934,6 +934,22 @@ void main() {
         expect(retrieved?.meta.dateFrom, isA<DateTime>());
       });
 
+      test('a removed geolocation is gone from its columns too', () async {
+        await db!.upsertJournalDbEntity(toDbEntity(testTextEntry));
+        final before = await db!.entityById(testTextEntry.meta.id);
+        expect((before!.latitude, before.longitude), (52.51, 13.43));
+
+        await db!.upsertJournalDbEntity(
+          toDbEntity(testTextEntry.copyWith(geolocation: null)),
+        );
+        final after = await db!.entityById(testTextEntry.meta.id);
+        expect(
+          (after!.latitude, after.longitude, after.geohashString),
+          (null, null, null),
+        );
+        expect(fromDbEntity(after).geolocation, isNull);
+      });
+
       test('updateJournalEntity stamps updated_at from clock.now()', () async {
         // Drift stores DateTime columns as whole seconds, so a fixed instant
         // with no sub-second part round-trips exactly.

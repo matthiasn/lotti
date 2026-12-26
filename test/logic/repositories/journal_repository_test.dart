@@ -402,6 +402,40 @@ void main() {
       });
     });
 
+    test('removeGeolocation takes the place off the entry as it is stored, and '
+        'nothing else', () async {
+      final stored = testTextEntry.copyWith(
+        geolocation: Geolocation(
+          createdAt: DateTime(2024, 3, 15),
+          latitude: 52.5163,
+          longitude: 13.3777,
+          geohashString: 'u33db2',
+        ),
+      );
+      for (final isWritten in [true, false]) {
+        when(
+          () => mockPersistenceLogic.updateEntity(any(), any()),
+        ).thenAnswer((_) async => isWritten);
+        expect(await repository.removeGeolocation(stored.id), isWritten);
+        expect(
+          changedOn(stored.id, stored),
+          stored.copyWith(geolocation: null),
+        );
+      }
+      when(
+        () => mockPersistenceLogic.updateEntity(any(), any()),
+      ).thenAnswer((_) async => throw Exception('Test exception'));
+      expect(await repository.removeGeolocation(stored.id), isFalse);
+      verify(
+        () => mockDomainLogger.error(
+          LogDomain.persistence,
+          any(that: isA<Exception>()),
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
+          subDomain: 'removeGeolocation',
+        ),
+      ).called(1);
+    });
+
     group('changeEventData', () {
       final event = JournalEntity.event(
         meta: testTask.meta.copyWith(id: 'event-1'),

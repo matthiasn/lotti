@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -8,16 +9,21 @@ import 'package:lotti/features/daily_os_next/logic/day_log.dart';
 import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_map_shown_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_flight.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_log_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_map.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/speech/state/audio_waveform_provider.dart';
 import 'package:lotti/features/speech/ui/widgets/audio_player.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/l10n/app_localizations_en.dart';
+import 'package:lotti/map/world_outline.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart' as nav_service;
+import 'package:lotti/widgets/map/map_ground.dart';
 import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:lotti/widgets/media/thumb_hash_backed_image.dart';
 import 'package:material_ui/material_ui.dart';
@@ -90,12 +96,13 @@ void main() {
     Size size = const Size(390, 640),
     bool isStill = false,
     Widget? header,
+    DateTime? date,
   }) async {
     setTestSurfaceSize(tester, size);
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         Scaffold(
-          body: DayLogView(date: logDay, header: header),
+          body: DayLogView(date: date ?? logDay, header: header),
         ),
         mediaQueryData: MediaQueryData(size: size, disableAnimations: isStill),
         overrides: [
@@ -119,7 +126,7 @@ void main() {
   }
 
   DayMapFocus focus(WidgetTester tester) =>
-      tester.widget<DayMap>(find.byType(DayMap)).focus.value!;
+      tester.widget<DayMap>(find.byType(DayMap).first).focus.value!;
   Finder wholeDay(WidgetTester tester) => find.text(
     tester.element(find.byType(DayLogView)).messages.dailyOsNextMapWholeDay,
   );
@@ -180,7 +187,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(titles(tester), ['Plan the menu']);
     expect(
-      tester.widget<DayMap>(find.byType(DayMap)).entries.single.id,
+      tester.widget<DayMap>(find.byType(DayMap).first).entries.single.id,
       'cook',
     );
     await tester.tap(find.text('Notes 1'));
@@ -208,7 +215,7 @@ void main() {
         size: size,
         header: const SizedBox(height: 120, child: Text('Briefing')),
       );
-      final map = find.byType(DayMap);
+      final map = find.byType(DayMap).first;
       expect(
         tester.getSize(map).width,
         size.width > 640 ? lessThan(400) : greaterThan(300),
@@ -220,11 +227,13 @@ void main() {
 
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
       await tester.pumpAndSettle();
-      final (:inView, :isWhole) = focus(tester);
+      final DayMapFocus(:inView, :isWhole) = focus(tester);
       expect(isWhole, isFalse);
       expect(inView, isNotEmpty);
-      // Those that can be seen, and not what is under the map.
-      final top = size.width > 640 ? 0.0 : tester.getBottomLeft(map).dy;
+      // Those that can be seen, and not what is under the map and the hours.
+      final top = size.width > 640
+          ? 0.0
+          : tester.getBottomLeft(find.byType(DayFlightControls)).dy;
       for (var i = 0; i < 6; i++) {
         final row = rowOf('tram-$i');
         final place = tester.any(row) ? tester.getRect(row) : Rect.zero;
@@ -276,6 +285,272 @@ void main() {
       expect(find.byType(DayMap), findsOneWidget);
       expect(find.text('Show map'), findsNothing);
       expect(asked, isNotEmpty);
+    },
+  );
+
+  group('an entry that was picked', () {
+    const wide = Size(900, 600);
+    const phone = Size(390, 640);
+    final messages = AppLocalizationsEn();
+    Finder pickedRow(String id) => find.descendant(
+      of: rowOf(id),
+      matching: find.byWidgetPredicate(
+        (it) =>
+            it is Material &&
+            it.type == MaterialType.canvas &&
+            [
+              dsTokensLight,
+              dsTokensDark,
+            ].any((tokens) => it.color == tokens.colors.surface.selected),
+      ),
+    );
+    DayMapCamera camera(WidgetTester tester) => tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((it) => it.painter)
+        .whereType<DayMapPainter>()
+        .first
+        .camera;
+
+    /// Clicks on the dot of [place] on the large map.
+    Future<void> clickDot(WidgetTester tester, (double, double) place) async {
+      final map = find.byType(DayMap).first;
+      await tester.tapAt(
+        tester.getTopLeft(map) +
+            MapGround.toScreen(
+              worldPoint(place.$1, place.$2),
+              tester.getSize(map),
+              camera(tester).view,
+            ),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    /// One place each, and more rows between them than are built at once, of many
+    /// heights.
+    final spread = [
+      DayLogEntry(logAudio('gate', logAt(8), place: brandenburgGate)),
+      for (var i = 0; i < 30; i++)
+        DayLogEntry(
+          logNote('note-$i', logAt(13, i), 'Note $i. ' * (i > 9 ? 30 : 1)),
+        ),
+      DayLogEntry(logAudio('alex', logAt(14), place: alexanderplatz)),
+      for (var i = 0; i < 20; i++)
+        DayLogEntry(logNote('later-$i', logAt(19, i), 'Later number $i.')),
+    ];
+
+    for (final (name, size) in [('phone', phone), ('desktop', wide)]) {
+      testWidgets('on the map comes to the top of the list, however far away, '
+          'on a $name', (tester) async {
+        await pump(tester, () => spread, size: size);
+        expect(rowOf('alex'), findsNothing);
+        await clickDot(tester, alexanderplatz);
+        final top = size == wide
+            ? 0.0
+            : tester.getBottomLeft(find.byType(DayFlightControls)).dy +
+                  dsTokensLight.spacing.step3;
+        expect(tester.getTopLeft(pickedRow('alex')).dy, closeTo(top, 2));
+        expect(pickedRow('note-29'), findsNothing);
+        expect(
+          (focus(tester).selected, focus(tester).current),
+          (
+            'alex',
+            'alex',
+          ),
+        );
+        // And back up again.
+        await tester.tap(wholeDay(tester));
+        await tester.pumpAndSettle();
+        expect(focus(tester).selected, isNull);
+        expect(focus(tester).isWhole, isTrue);
+        await clickDot(tester, alexanderplatz);
+        for (final id in ['note-29', 'gate', 'later-0', 'note-15']) {
+          tester
+              .widget<DayFlightControls>(find.byType(DayFlightControls))
+              .onPick(spread.firstWhere((it) => it.id == id));
+          await tester.pumpAndSettle();
+          expect(pickedRow(id), findsOneWidget, reason: id);
+          expect(
+            tester.getTopLeft(pickedRow(id)).dy,
+            closeTo(top, 2),
+            reason: id,
+          );
+        }
+      });
+    }
+
+    testWidgets('is let go of by a scroll, which the map follows again', (
+      tester,
+    ) async {
+      await pump(tester, () => busy, size: wide);
+      await tester.tap(find.byTooltip(messages.dailyOsNextMapLater));
+      await tester.pumpAndSettle();
+      expect(focus(tester).selected, 'song');
+      expect(pickedRow('song'), findsOneWidget);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(focus(tester).selected, isNull);
+      expect(pickedRow('song'), findsNothing);
+      expect(focus(tester).current, isNot('song'));
+    });
+
+    testWidgets('can be another one before the list got to the first, and is '
+        'none that has just been deleted', (tester) async {
+      await pump(tester, () => spread, size: wide);
+      void pick(DayLogEntry entry) => tester
+          .widget<DayFlightControls>(find.byType(DayFlightControls))
+          .onPick(entry);
+      DayLogEntry named(String id) => spread.firstWhere((it) => it.id == id);
+      pick(named('later-19'));
+      pick(named('note-15'));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(pickedRow('note-15')).dy, closeTo(0, 2));
+
+      pick(DayLogEntry(logNote('deleted', logAt(12), '')));
+      await tester.pumpAndSettle();
+      expect(focus(tester).selected, isNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('steps lead through the day to its end, with those that have '
+        'no place', (tester) async {
+      await pump(tester, () => busy);
+      final seen = [focus(tester).current];
+      final later = find.byTooltip(messages.dailyOsNextMapLater);
+      for (var i = 1; i < busy.length; i++) {
+        await tester.tap(later);
+        await tester.pumpAndSettle();
+        seen.add(focus(tester).current);
+        expect(pickedRow(seen.last!).hitTestable(), findsOneWidget);
+      }
+      expect(seen, [for (final it in busy) it.id]);
+      await tester.tap(later, warnIfMissed: false);
+      expect(focus(tester).current, 'tram-5');
+    });
+
+    testWidgets('leads to its page, also once the map was moved', (
+      tester,
+    ) async {
+      for (final size in [phone, wide]) {
+        went.clear();
+        await pump(tester, () => spread, size: size);
+        final map = find.byType(DayMap).first;
+        final before = camera(tester).view;
+        await tester.dragFrom(
+          tester.getCenter(map),
+          const Offset(-50, 0),
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pumpAndSettle();
+        expect(focus(tester).isHeld, isTrue);
+        expect(camera(tester).view, isNot(before));
+        await clickDot(tester, alexanderplatz);
+        await tester.tap(find.byTooltip(messages.dailyOsNextMapOpenEntry));
+        expect(went, ['/journal/alex']);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('without its place, or without itself, is gone from map, hours '
+        'and list at once', (tester) async {
+      var day = busy.sublist(0, 4);
+      await pump(tester, () => day, size: wide);
+      Future<void> become(List<DayLogEntry> next) async {
+        day = next;
+        ProviderScope.containerOf(
+          tester.element(find.byType(DayLogView)),
+        ).invalidate(dayLogProvider);
+        await tester.pumpAndSettle();
+      }
+
+      List<String> stops() => [
+        for (final it
+            in tester
+                .widgetList<CustomPaint>(find.byType(CustomPaint))
+                .map((it) => it.painter)
+                .whereType<DayMapPainter>()
+                .first
+                .stops)
+          it.id,
+      ];
+      await clickDot(tester, alexanderplatz);
+      expect(stops(), ['cook', 'song', 'tram-0']);
+      expect(focus(tester).selected, 'tram-0');
+
+      // Its place was removed: it stays in the list and on the hours.
+      final placeless = DayLogEntry(logAudio('tram-0', logAt(13)));
+      await become([...busy.sublist(0, 3), placeless]);
+      expect(stops(), ['cook', 'song']);
+      expect(focus(tester).selected, 'tram-0');
+      expect(
+        find.byTooltip(messages.dailyOsNextMapRemovePlace),
+        findsNothing,
+      );
+      expect(
+        tester
+            .widget<DayHourStrip>(find.byType(DayHourStrip))
+            .entries
+            .last
+            .place,
+        isNull,
+      );
+
+      // Moved to the morning, then deleted.
+      final early = DayLogEntry(logAudio('tram-0', logAt(7)));
+      await become([early, ...busy.sublist(0, 3)]);
+      expect(find.text('7:00 AM'), findsWidgets);
+      expect(focus(tester).current, 'tram-0');
+      await become(busy.sublist(0, 3));
+      expect(focus(tester).selected, isNull);
+      expect(focus(tester).current, isNot('tram-0'));
+      // The last place gone, there is nothing for a map to show.
+      await become([busy[2]]);
+      expect(find.byType(DayMap), findsNothing);
+      expect(find.byType(DayHourStrip), findsOneWidget);
+    });
+
+    testWidgets('a map moved by hand stays while the day is read again, and is '
+        'let go of for another day', (tester) async {
+      await pump(tester, () => [...busy], size: wide);
+      await tester.dragFrom(
+        tester.getCenter(find.byType(DayMap).first),
+        const Offset(-50, 0),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+      final moved = camera(tester).view;
+      ProviderScope.containerOf(
+        tester.element(find.byType(DayLogView)),
+      ).invalidate(dayLogProvider);
+      await tester.pumpAndSettle();
+      expect(camera(tester).view, moved);
+      expect(wholeDay(tester), findsOneWidget);
+      await pump(
+        tester,
+        () => busy,
+        size: wide,
+        date: logDay.add(const Duration(days: 1)),
+      );
+      expect(focus(tester).isHeld, isFalse);
+      expect(camera(tester).view, isNot(moved));
+    });
+  });
+
+  testWidgets(
+    'the hours are there without a map, and in a low window without a '
+    'map in the corner',
+    (tester) async {
+      await pump(tester, () => busy, size: const Size(900, 600));
+      expect(find.byType(DayMap), findsNWidgets(2));
+      expect(find.byType(DayFlightEntry), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, () => busy, size: const Size(900, 400));
+      expect(find.byType(DayMap), findsOneWidget);
+      expect(find.byType(DayFlightEntry), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, () => [busy[2]]);
+      expect(find.byType(DayMap), findsNothing);
+      expect(find.byType(DayHourStrip), findsOneWidget);
     },
   );
 

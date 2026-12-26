@@ -5611,10 +5611,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dailyOsNextMapAfternoon => 'Middag';
 
   @override
+  String get dailyOsNextMapEarlier => 'Eerder item';
+
+  @override
   String get dailyOsNextMapEmpty => 'Op deze dag is niets vastgelegd.';
 
   @override
   String get dailyOsNextMapEvening => 'Avond';
+
+  @override
+  String get dailyOsNextMapHours => 'Uren van de dag';
+
+  @override
+  String get dailyOsNextMapLater => 'Later item';
 
   @override
   String get dailyOsNextMapMorning => 'Ochtend';
@@ -5622,6 +5631,23 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get dailyOsNextMapNoPosition =>
       'Geen positie opgeslagen, dus de kaart blijft waar hij was';
+
+  @override
+  String get dailyOsNextMapOpenEntry => 'Item openen';
+
+  @override
+  String get dailyOsNextMapRemovePlace => 'Locatie verwijderen';
+
+  @override
+  String get dailyOsNextMapRemovePlaceFailed =>
+      'De locatie kon niet worden verwijderd — probeer het opnieuw';
+
+  @override
+  String get dailyOsNextMapRemovePlaceMessage =>
+      'Het item blijft. De locatie wordt op al je apparaten verwijderd en is niet terug te halen.';
+
+  @override
+  String get dailyOsNextMapRemovePlaceTitle => 'Deze locatie verwijderen?';
 
   @override
   String get dailyOsNextMapWholeDay => 'Hele dag';

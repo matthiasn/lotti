@@ -141,22 +141,39 @@ class JournalRepository {
   Future<bool> updateCategoryId(
     String journalEntityId, {
     required String? categoryId,
+  }) => _update(
+    journalEntityId,
+    (stored) =>
+        stored.copyWith(meta: stored.meta.copyWith(categoryId: categoryId)),
+    subDomain: 'updateCategoryId',
+  );
+
+  /// Takes the location off an entry, for good and on every device. Returns
+  /// whether that is stored.
+  Future<bool> removeGeolocation(String journalEntityId) => _update(
+    journalEntityId,
+    (stored) => stored.copyWith(geolocation: null),
+    subDomain: 'removeGeolocation',
+  );
+
+  /// Writes [change] on the entry as stored, so a field set since — a task's
+  /// status, a checklist listed on it — is kept (MetaOnStored).
+  Future<bool> _update(
+    String journalEntityId,
+    JournalEntity? Function(JournalEntity stored) change, {
+    required String subDomain,
   }) async {
     try {
-      // Built on the entry as stored, so a field set since — a task's
-      // status, a checklist listed on it — is kept (MetaOnStored).
       return await _services.persistenceLogic().updateEntity(
         journalEntityId,
-        (stored) => stored.copyWith(
-          meta: stored.meta.copyWith(categoryId: categoryId),
-        ),
+        change,
       );
     } catch (exception, stackTrace) {
       _services.domainLogger().error(
         LogDomain.persistence,
         exception,
         stackTrace: stackTrace,
-        subDomain: 'updateCategoryId',
+        subDomain: subDomain,
       );
       return false;
     }
@@ -205,28 +222,19 @@ class JournalRepository {
     EventData? Function(EventData stored) change,
   ) async {
     var isEvent = true;
-    try {
-      final stored = await _services.persistenceLogic().updateEntity(
-        eventId,
-        (stored) {
-          if (stored is! JournalEvent) {
-            isEvent = false;
-            return null;
-          }
-          final next = change(stored.data);
-          return next == null ? null : stored.copyWith(data: next);
-        },
-      );
-      return stored && isEvent;
-    } catch (exception, stackTrace) {
-      _services.domainLogger().error(
-        LogDomain.persistence,
-        exception,
-        stackTrace: stackTrace,
-        subDomain: 'changeEventData',
-      );
-      return false;
-    }
+    final stored = await _update(
+      eventId,
+      (stored) {
+        if (stored is! JournalEvent) {
+          isEvent = false;
+          return null;
+        }
+        final next = change(stored.data);
+        return next == null ? null : stored.copyWith(data: next);
+      },
+      subDomain: 'changeEventData',
+    );
+    return stored && isEvent;
   }
 
   /// Soft-deletes an entity by stamping `deletedAt` on its metadata, on the
@@ -412,25 +420,16 @@ class JournalRepository {
     required DateTime dateFrom,
     required DateTime dateTo,
   }) async {
-    try {
-      JournalEntity? updated;
-      final stored = await _services.persistenceLogic().updateEntity(
-        journalEntityId,
-        (stored) => updated = stored.copyWith(
-          meta: stored.meta.copyWith(dateFrom: dateFrom, dateTo: dateTo),
-        ),
-      );
-      if (stored) _services.timeService().updateCurrent(updated);
-      return stored;
-    } catch (exception, stackTrace) {
-      _services.domainLogger().error(
-        LogDomain.persistence,
-        exception,
-        stackTrace: stackTrace,
-        subDomain: 'updateJournalEntityDate',
-      );
-      return false;
-    }
+    JournalEntity? updated;
+    final stored = await _update(
+      journalEntityId,
+      (stored) => updated = stored.copyWith(
+        meta: stored.meta.copyWith(dateFrom: dateFrom, dateTo: dateTo),
+      ),
+      subDomain: 'updateJournalEntityDate',
+    );
+    if (stored) _services.timeService().updateCurrent(updated);
+    return stored;
   }
 
   /// Files the recording [journalEntityId] under the calendar [day] it is
