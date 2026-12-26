@@ -23,6 +23,7 @@ import 'package:lotti/features/profiles/service/profile_switcher_scope.dart';
 import 'package:lotti/features/profiles/service/world_handle.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 
 /// Seeds a freshly created demo world. Injectable so gateway tests can
@@ -120,7 +121,8 @@ class DemoModeGateway {
   /// photos — after being shown [demoMediaBytesAwaitingChoice] — in the
   /// world about to be entered, before the switch, so the world's startup
   /// hydration sees it. False records nothing and revokes nothing: a world
-  /// whose user chose earlier keeps that choice, across a reseed too.
+  /// whose user chose earlier keeps that choice, and a reseed keeps it when it
+  /// covers today's catalog ([DemoMediaConsent.coversCatalog]).
   Future<void> enterDemo({
     required Locale locale,
     bool downloadMedia = false,
@@ -140,7 +142,7 @@ class DemoModeGateway {
         await activate(existing.id);
         return;
       }
-      keepDownloadChoice = await DemoMediaConsent.isGranted(root);
+      keepDownloadChoice = await DemoMediaConsent.coversCatalog(root);
       await registry.deleteGuestProfile(existing.id);
     }
     await _createAndEnter(
@@ -151,8 +153,8 @@ class DemoModeGateway {
 
   /// Bytes of demo photos the next [enterDemo] would download if the user
   /// chose to, or 0 when there is nothing to ask: the demo is already
-  /// active, the user already chose for the demo world, or every photo is on
-  /// disk.
+  /// active, the user already chose a download of today's size for the demo
+  /// world, or every photo is on disk.
   ///
   /// A world that is not up to date is priced at the whole catalog, because
   /// [enterDemo] may wipe and reseed it; overstating a download is the safe
@@ -162,11 +164,25 @@ class DemoModeGateway {
     final existing = await findDemoProfile();
     if (existing == null) return totalDemoMediaBytes(demoMediaCatalog);
     final root = registry.rootFor(existing);
-    if (await DemoMediaConsent.isGranted(root)) return 0;
+    if (await DemoMediaConsent.coversCatalog(root)) return 0;
     if (!await _hasCurrentSeed(existing)) {
       return totalDemoMediaBytes(demoMediaCatalog);
     }
     return pendingDemoMediaBytes(root, demoMediaCatalog);
+  }
+
+  /// Bytes to ask about before the demo world is wiped and seeded again, or 0
+  /// when there is nothing to ask: its user never chose the photos, or chose a
+  /// download at least as large as today's catalog.
+  Future<int> demoMediaBytesToConfirmAgain() async {
+    final existing = await findDemoProfile();
+    if (existing == null) return 0;
+    final root = registry.rootFor(existing);
+    if (!await DemoMediaConsent.isGranted(root) ||
+        await DemoMediaConsent.coversCatalog(root)) {
+      return 0;
+    }
+    return totalDemoMediaBytes(demoMediaCatalog);
   }
 
   /// Reseeds a stale demo world the app is ALREADY sitting in.
@@ -190,17 +206,29 @@ class DemoModeGateway {
   /// [onReseedStarted] fires once the decision is made and BEFORE the wipe
   /// begins, so the caller can raise blocking progress only for the run
   /// that actually reseeds — an up-to-date world must not flash one.
+  ///
+  /// [confirmDownload] is asked before that when the photos have outgrown the
+  /// user's earlier yes ([demoMediaBytesToConfirmAgain]). Null puts the reseed
+  /// off; without the callback the world is reseeded without photos.
   Future<bool> refreshStaleDemoWorld({
     required Locale locale,
     FutureOr<void> Function()? onReseedStarted,
+    Future<bool?> Function(int bytes)? confirmDownload,
   }) async {
     if (!isDemoActive) return false;
     final existing = await findDemoProfile();
     if (existing == null) return false;
     if (await _hasCurrentSeed(existing)) return false;
     if (await _activeWorldHasUserWork(existing)) return false;
+    var downloadMedia = false;
+    final bytes = await demoMediaBytesToConfirmAgain();
+    if (bytes > 0 && confirmDownload != null) {
+      final choice = await confirmDownload(bytes);
+      if (choice == null) return false;
+      downloadMedia = choice;
+    }
     await onReseedStarted?.call();
-    await resetDemo(locale: locale);
+    await resetDemo(locale: locale, downloadMedia: downloadMedia);
     return true;
   }
 
@@ -211,21 +239,28 @@ class DemoModeGateway {
   /// Wipes and reseeds the demo world, then enters it. When called while the
   /// demo is active it exits to the real world first so the demo databases
   /// are closed before their directory is deleted. The user's choice to
-  /// download the demo's photos carries over into the reseeded world; a
-  /// world whose user has not chosen stays without them.
-  Future<void> resetDemo({required Locale locale}) async {
+  /// download the demo's photos carries over into the reseeded world when it
+  /// covers today's catalog; [downloadMedia] records a new yes. A world whose
+  /// user has not chosen stays without them.
+  Future<void> resetDemo({
+    required Locale locale,
+    bool downloadMedia = false,
+  }) async {
     if (isDemoActive) {
       await exitDemo();
     }
     final existing = await findDemoProfile();
     var keepDownloadChoice = false;
     if (existing != null) {
-      keepDownloadChoice = await DemoMediaConsent.isGranted(
+      keepDownloadChoice = await DemoMediaConsent.coversCatalog(
         registry.rootFor(existing),
       );
       await registry.deleteGuestProfile(existing.id);
     }
-    await _createAndEnter(locale, downloadMedia: keepDownloadChoice);
+    await _createAndEnter(
+      locale,
+      downloadMedia: downloadMedia || keepDownloadChoice,
+    );
   }
 
   /// Deletes the demo profile and its directory tree. Only legal while the
@@ -556,9 +591,17 @@ DemoModeGateway? maybeDemoModeGatewayOf(BuildContext context) {
 
 /// Whether the journal is truly empty (zero rows, including deleted) — the
 /// gate that distinguishes "nothing exists yet" from a filter with no
-/// matches for the tasks empty-state demo CTA.
+/// matches for the empty-state demo CTA. Counts again on every change until
+/// there is an entry; after that the answer cannot change back.
 final demoJournalEmptyProvider = FutureProvider<bool>((ref) async {
   if (!getIt.isRegistered<JournalDb>()) return false;
+  // Before the count, so that an entry made during it is not missed.
+  final changes = ref
+      .read(updateNotificationsProvider)
+      .updateStream
+      .listen((_) => ref.invalidateSelf());
+  ref.onDispose(changes.cancel);
   final count = await ref.read(journalDbProvider).countAllJournalEntries();
+  if (count > 0) await changes.cancel();
   return count == 0;
 });

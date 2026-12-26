@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -23,9 +24,11 @@ import 'package:lotti/features/profiles/repository/profile_registry.dart';
 import 'package:lotti/features/profiles/service/profile_switcher_scope.dart';
 import 'package:lotti/features/profiles/service/world_handle.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../helpers/entity_factories.dart';
 import '../../../helpers/fallbacks.dart';
@@ -1089,8 +1092,35 @@ void main() {
   });
 
   group('demoJournalEmptyProvider', () {
+    late StreamController<Set<String>> changes;
+
+    setUp(() {
+      changes = StreamController.broadcast();
+      final notifications = MockUpdateNotifications();
+      when(() => notifications.updateStream).thenAnswer((_) => changes.stream);
+      getIt.registerSingleton<UpdateNotifications>(notifications);
+    });
+
     tearDown(() async {
+      await changes.close();
       await getIt.reset();
+    });
+
+    test('turns false once an entry is made', () async {
+      final db = MockJournalDb();
+      var entries = 0;
+      when(db.countAllJournalEntries).thenAnswer((_) async => entries);
+      getIt.registerSingleton<JournalDb>(db);
+      final container = ProviderContainer(overrides: getItServiceOverrides());
+      addTearDown(container.dispose);
+      container.listen(demoJournalEmptyProvider, (_, _) {});
+      expect(await container.read(demoJournalEmptyProvider.future), isTrue);
+
+      entries = 1;
+      changes.add({'some-entry'});
+      await pumpEventQueue();
+
+      expect(await container.read(demoJournalEmptyProvider.future), isFalse);
     });
 
     test('true only when the journal holds zero rows', () async {
@@ -1284,6 +1314,85 @@ void main() {
         await DemoMediaConsent.isGranted(registry.rootFor(second)),
         isTrue,
       );
+    });
+
+    group('a yes to a smaller download', () {
+      /// The record as it was written before the catalog grew.
+      Future<Profile> enterWithOldYes(DemoModeGateway gateway) async {
+        final profile = await enterFresh(gateway);
+        File(
+          p.join(registry.rootFor(profile).path, demoMediaConsentFileName),
+        ).writeAsStringSync('{"granted": true}');
+        return profile;
+      }
+
+      Future<bool> photosChosen(DemoModeGateway gateway) async =>
+          DemoMediaConsent.isGranted(
+            registry.rootFor((await gateway.findDemoProfile())!),
+          );
+
+      test('is asked about again on entry, at the size of today', () async {
+        final gateway = buildGateway();
+        await markStale(await enterWithOldYes(gateway));
+
+        expect(await gateway.demoMediaBytesAwaitingChoice(), catalogBytes);
+        await gateway.enterDemo(locale: const Locale('en'));
+        expect(await photosChosen(gateway), isFalse);
+      });
+
+      test('is asked about before a reset, which takes a new yes', () async {
+        final gateway = buildGateway();
+        await enterWithOldYes(gateway);
+
+        expect(await gateway.demoMediaBytesToConfirmAgain(), catalogBytes);
+        await gateway.resetDemo(
+          locale: const Locale('en'),
+          downloadMedia: true,
+        );
+        expect(await photosChosen(gateway), isTrue);
+        expect(await gateway.demoMediaBytesToConfirmAgain(), 0);
+      });
+
+      test('is not carried over by a reset on its own', () async {
+        final gateway = buildGateway();
+        await enterWithOldYes(gateway);
+
+        await gateway.resetDemo(locale: const Locale('en'));
+
+        expect(await photosChosen(gateway), isFalse);
+      });
+
+      for (final (answer, reseeds, photos) in [
+        (true, true, true),
+        (false, true, false),
+        (null, false, true),
+      ]) {
+        test('when a stale world is refreshed, the answer $answer '
+            '${reseeds ? 'reseeds it' : 'leaves it as it is'}', () async {
+          final gateway = buildGateway();
+          final stale = await enterWithOldYes(gateway);
+          await markStale(stale);
+          final handle = WorldHandle.open(registry.rootFor(stale));
+          addTearDown(handle.close);
+          final aiConfigs = AiConfigRepository(handle.aiConfigDb);
+          when(() => world.journalDb).thenReturn(handle.journalDb);
+          when(() => world.aiConfigs).thenReturn(aiConfigs);
+          activeContext = guestContext(stale);
+          final asked = <int>[];
+
+          final reseeded = await gateway.refreshStaleDemoWorld(
+            locale: const Locale('en'),
+            confirmDownload: (bytes) async {
+              asked.add(bytes);
+              return answer;
+            },
+          );
+
+          expect(asked, [catalogBytes]);
+          expect(reseeded, reseeds);
+          expect(await photosChosen(gateway), photos);
+        });
+      }
     });
 
     test('reset of a world without the choice stays without it', () async {

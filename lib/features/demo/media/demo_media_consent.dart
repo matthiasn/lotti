@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:lotti/features/demo/media/demo_media_asset.dart';
+import 'package:lotti/features/demo/media/demo_media_catalog.dart';
 import 'package:path/path.dart' as p;
 
 /// File at a demo world's root recording that the user chose to download
@@ -22,22 +23,42 @@ abstract final class DemoMediaConsent {
   /// Whether the user chose to download the photos of the world at [root].
   /// A missing, unreadable or malformed record counts as not chosen: the
   /// safe direction is to download nothing.
-  static Future<bool> isGranted(Directory root) async {
+  static Future<bool> isGranted(Directory root) async =>
+      await _read(root) != null;
+
+  /// Whether that choice was made for a download at least as large as today's
+  /// catalog. A yes to a smaller one still lets that world finish its own
+  /// photos, but must not be carried into a world that has more of them. A
+  /// record without a size is from before the catalog grew.
+  static Future<bool> coversCatalog(Directory root) async {
+    final agreed = (await _read(root))?['bytes'];
+    return agreed is int && agreed >= totalDemoMediaBytes(demoMediaCatalog);
+  }
+
+  /// The record of a granted choice, or null.
+  static Future<Map<String, dynamic>?> _read(Directory root) async {
     try {
       final file = _file(root);
-      if (!file.existsSync()) return false;
+      if (!file.existsSync()) return null;
       final json = jsonDecode(await file.readAsString());
-      return json is Map<String, dynamic> && json['granted'] == true;
+      return json is Map<String, dynamic> && json['granted'] == true
+          ? json
+          : null;
     } on Object {
-      return false;
+      return null;
     }
   }
 
   /// Records that the user chose to download the photos of the world at
-  /// [root].
+  /// [root], and how large today's catalog is.
   static Future<void> grant(Directory root) async {
     await root.create(recursive: true);
-    await _file(root).writeAsString(jsonEncode({'granted': true}));
+    await _file(root).writeAsString(
+      jsonEncode({
+        'granted': true,
+        'bytes': totalDemoMediaBytes(demoMediaCatalog),
+      }),
+    );
   }
 }
 

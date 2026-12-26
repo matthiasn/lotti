@@ -32,12 +32,11 @@ Future<void> launchDemoEnter(
   DemoModeGateway? gateway,
 }) => _launch(context, gateway, (g, locale, showProgress) async {
   final bytes = await g.demoMediaBytesAwaitingChoice();
-  var downloadMedia = false;
+  bool? downloadMedia = false;
   if (bytes > 0) {
     if (!context.mounted) return;
-    final choice = await showDemoMediaDownloadPrompt(context, bytes: bytes);
-    if (choice == null) return;
-    downloadMedia = choice == DemoMediaChoice.download;
+    downloadMedia = await _confirmDownload(context, bytes);
+    if (downloadMedia == null) return;
   }
   showProgress();
   await g.enterDemo(locale: locale, downloadMedia: downloadMedia);
@@ -65,22 +64,38 @@ Future<void> launchStaleDemoRefresh(
   (g, locale, showProgress) => g.refreshStaleDemoWorld(
     locale: locale,
     onReseedStarted: showProgress,
+    confirmDownload: (bytes) => _confirmDownload(context, bytes),
   ),
   toastFailure: false,
 );
 
 /// Wipes, reseeds and re-enters the demo world. Same progress/failure
-/// contract as [launchDemoEnter], without the photo prompt: the reseeded
-/// world keeps the choice the old one carried. Because the flow ends INSIDE the freshly
-/// seeded demo world (a generation switch), no completion toast is possible
-/// or needed — the reseeded world itself is the confirmation.
+/// contract as [launchDemoEnter]. The reseeded world keeps the choice the old
+/// one carried; it asks about the photos only when they have outgrown an
+/// earlier yes. Because the flow ends INSIDE the freshly seeded demo world (a
+/// generation switch), no completion toast is possible or needed — the
+/// reseeded world itself is the confirmation.
 Future<void> launchDemoReset(
   BuildContext context, {
   DemoModeGateway? gateway,
-}) => _launch(context, gateway, (g, locale, showProgress) {
+}) => _launch(context, gateway, (g, locale, showProgress) async {
+  final bytes = await g.demoMediaBytesToConfirmAgain();
+  bool? downloadMedia = false;
+  if (bytes > 0) {
+    if (!context.mounted) return;
+    downloadMedia = await _confirmDownload(context, bytes);
+    if (downloadMedia == null) return;
+  }
   showProgress();
-  return g.resetDemo(locale: locale);
+  await g.resetDemo(locale: locale, downloadMedia: downloadMedia);
 });
+
+/// Asks about a download of [bytes]. Null when dismissed.
+Future<bool?> _confirmDownload(BuildContext context, int bytes) async {
+  if (!context.mounted) return null;
+  final choice = await showDemoMediaDownloadPrompt(context, bytes: bytes);
+  return choice == null ? null : choice == DemoMediaChoice.download;
+}
 
 Future<void> _launch(
   BuildContext context,

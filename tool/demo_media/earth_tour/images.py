@@ -193,7 +193,21 @@ def draw(out: Path, env_path: Path, only: list[str]) -> int:
     return 1 if failures else 0
 
 
+def expected_names(shots: dict) -> set[str]:
+    """The file of every portrait and photo that shots.json asks for."""
+    return {f"portrait-{name}.webp" for name in shots["cast"]} | {
+        f"{slug}-{number}.webp"
+        for slug, prompts in shots["events"].items()
+        for number in range(1, len(prompts) + 1)
+    }
+
+
 def publish(out: Path, env_path: Path) -> int:
+    # The digest map is replaced as a whole, and the app needs every photo in it.
+    shots = json.loads(SHOTS.read_text(encoding="utf-8"))
+    missing = expected_names(shots) - {path.name for path in out.glob("*.webp")}
+    if missing:
+        raise SystemExit(f"not drawn yet: {', '.join(sorted(missing))}")
     values = r2._read_env(env_path)
     client = r2._default_client_factory(values)
     bucket = values["R2_BUCKET_NAME"]

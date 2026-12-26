@@ -257,11 +257,17 @@ new generation's startup hydration sees it.
   date (entering may wipe and reseed it), is priced at the whole catalog. A
   current world is priced at only the files not on disk yet.
 - **Nothing to ask is no prompt.** Zero comes back while the demo is already
-  active, once the world carries the record, or when every file is present.
+  active, once the world carries a record for today's size, or when every file
+  is present.
 - **A no records nothing**, so the next entry from the real world asks again.
-  A yes is never revoked by a later entry, and carries over into the
-  reseeded world on `resetDemo`, on an automatic stale reseed, and on a stale
-  wipe in `enterDemo`. Reset itself never asks.
+  A yes is never revoked by a later entry.
+- **A yes covers the size that was shown.** The record keeps the bytes of the
+  catalog at that time. It carries over into a reseeded world (`resetDemo`, the
+  automatic stale reseed, the stale wipe in `enterDemo`) only while the catalog
+  is not larger (`DemoMediaConsent.coversCatalog`). When it is, Reset and the
+  automatic reseed ask first, with the new size
+  (`demoMediaBytesToConfirmAgain`); dismissing the prompt leaves the old world as
+  it is. In a world that stays, an older yes still lets its own photos finish.
 - **Worlds from before the record** have none, so they download nothing more
   until the user is asked; files already on disk stay.
 
@@ -506,7 +512,8 @@ Four ways in, one strip while inside:
 - Onboarding welcome modal: "Explore with sample data" (recorded neither as
   completed nor skipped — the real FTUE cadence is not burned).
 - Tasks empty state: `DemoTryButton`, self-gating on "journal truly empty"
-  (zero rows, not filtered-empty) and not already in the demo.
+  (zero rows, not filtered-empty) and not already in the demo. The gate counts
+  again on every change until there is an entry.
 - Empty time tunnel: the same button under the text, in the upper half so that
   it stays clear of the month's name.
 - Settings → Demo world (`DemoSettingsBody`): Try/Resume, Reset and Delete, and

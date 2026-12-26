@@ -40,20 +40,22 @@ class ShotsTest(unittest.TestCase):
 class DigestMapTest(unittest.TestCase):
     def test_lists_the_sha256_of_each_photo(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
-            names = [
-                *(f"portrait-{name}.webp" for name in SHOTS["cast"]),
-                *(
-                    f"{slug}-{number}.webp"
-                    for slug, prompts in SHOTS["events"].items()
-                    for number in range(1, len(prompts) + 1)
-                ),
-            ]
+            names = sorted(images.expected_names(SHOTS))
             for name in names:
                 Path(folder, name).write_bytes(name.encode())
             dart = images.digest_map(Path(folder))
         for name in names:
             self.assertIn(name, dart)
             self.assertIn(hashlib.sha256(name.encode()).hexdigest(), dart)
+
+    def test_an_incomplete_set_is_not_published(self) -> None:
+        before = images.DIGESTS.read_bytes()
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "liftoff-1.webp").write_bytes(b"one")
+            # Refused before the credentials in the env file are even read.
+            with self.assertRaisesRegex(SystemExit, "not drawn yet"):
+                images.publish(Path(folder), Path(folder, "no.env"))
+        self.assertEqual(images.DIGESTS.read_bytes(), before)
 
 
 if __name__ == "__main__":
