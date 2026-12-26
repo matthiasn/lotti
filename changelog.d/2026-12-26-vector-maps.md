@@ -1,9 +1,9 @@
 ### Changed
-- **One map everywhere.** The map of an entry's location and the *Places* of an
-  event are now drawn by the app itself, in its own light and dark colours, like
-  the maps of the time tunnel and the Day page. They are calmer, so the pins
-  stand out. In return they no longer name streets or show buildings, and you
-  can zoom in a little less far. Without a connection you still see the
-  coastlines and the areas you looked at before. The map comes from
-  OpenStreetMap as before: their server can tell roughly which area you look at,
-  but nothing about your entries.
+- **One map everywhere.** An event's *Places*, the map of a day and an entry's
+  location now look like the map of an event in the time tunnel: a dot on every
+  place of the event or the day, joined by a line in the order it happened. The
+  pins are gone. On the Day page's map, the places of what you have scrolled to
+  glow white. The maps are drawn by the app itself, in light and dark, so they no
+  longer name streets or show buildings, and you can zoom in a little less far.
+  They still come from OpenStreetMap: their server can tell roughly which area
+  you look at, but nothing about your entries.

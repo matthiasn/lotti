@@ -137,10 +137,10 @@ void main() {
       final target = camera.target;
       camera.aim(stops, (inView: {'a note'}, isWhole: false), _size);
       expect(camera.target, target);
-      expect(camera.inView, {'gate'});
+      expect((camera.lightOf(_gate), camera.lightOf(_alex)), (1, 0));
     });
 
-    test('shows the whole day and lights what is in view, or all of it', () {
+    test('shows the whole day and lights only what is in view', () {
       final whole = mapViewOf([for (final it in stops) it.at], _size);
       final camera = DayMapCamera()
         ..aim(stops, (inView: {'gate'}, isWhole: true), _size)
@@ -152,7 +152,7 @@ void main() {
           ..aim(stops, focus, _size)
           ..jump();
         expect(camera.target, whole);
-        expect((camera.lightOf(_gate), camera.lightOf(_newYork)), (1, 1));
+        expect((camera.lightOf(_gate), camera.lightOf(_newYork)), (0, 0));
       }
     });
   });
@@ -305,8 +305,8 @@ void main() {
     });
 
     testWidgets(
-      'draws in the colours of the theme, and says how many were made '
-      'at a place',
+      'has every place of the day as a dot, joined, with the ones in view on '
+      'top, in the colours of the theme',
       (tester) async {
         for (final brightness in Brightness.values) {
           await tester.pumpWidget(const SizedBox());
@@ -323,16 +323,15 @@ void main() {
             map,
             paints
               ..rect(color: land)
-              // Alexanderplatz, out of view.
-              ..circle(color: teal.withValues(alpha: 0))
-              ..circle(color: land)
-              ..circle(color: teal.withValues(alpha: 0.5))
-              // The gate, in view.
-              ..circle(color: teal.withValues(alpha: 0.28))
+              ..path(color: teal.withValues(alpha: 0.7))
+              // The gate, and Alexanderplatz, which is out of view.
               ..circle(color: land)
               ..circle(color: teal)
-              ..rrect(color: land.withValues(alpha: 0.8))
-              ..paragraph(),
+              ..circle(color: land)
+              ..circle(color: teal)
+              // The gate again: its glow, and the light.
+              ..circle()
+              ..circle(color: tokens.colors.text.highEmphasis),
           );
         }
       },

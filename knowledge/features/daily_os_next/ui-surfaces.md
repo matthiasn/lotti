@@ -838,7 +838,8 @@ told; this is about what the day was.
   where the rows are after each frame that scrolled, inside the scroll view, whose end
   stretches the rows on some platforms.
 - **The map** (`DayMap`) shows the whole day while the list is at its top, and then only
-  the places in view. Those are lit and the others dimmed. While nothing in view has a
+  the places in view. Those are white with a glow, over the
+  [trail](../../architecture/shared-widgets.md#the-trail) through all places of the day. While nothing in view has a
   place it stays as it is. *Whole day* scrolls back up.
 - **Its camera** (`DayMapCamera`) is a spring that is limited in speed and in how fast that
   builds up, for the way and the zoom alike, so it sets off as softly as it arrives. It

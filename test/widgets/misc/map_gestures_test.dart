@@ -8,7 +8,7 @@ import 'package:lotti/widgets/misc/map_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../widget_test_utils.dart';
-import '../map/map_tiles_override.dart';
+import '../map/map_test_utils.dart';
 
 /// Off the centre, so that zooming at the pointer and zooming at the centre
 /// are told apart.

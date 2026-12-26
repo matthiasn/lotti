@@ -20,8 +20,9 @@ typedef DayMapFocus = ({Set<String> inView, bool isWhole});
 
 /// Where a day's [entries] were made, on a map with the way between them.
 ///
-/// It goes to the places of the entries in [focus], which are lit. Where none of
-/// them has a place it stays as it is. Without a focus it is all of the day.
+/// All of them are always on it. It goes to the places of the entries in [focus],
+/// which are lit. Where none of them has a place it stays as it is. Without a focus it
+/// shows the whole day, with none lit.
 class DayMap extends ConsumerStatefulWidget {
   const new({
     required this.entries,
@@ -264,7 +265,6 @@ class DayMapCamera extends ChangeNotifier {
   double _zoomSpeed = 0;
   Set<Offset> _lit = const {};
   final Map<Offset, double> _lights = {};
-  Set<String> inView = const {};
 
   MapView get target => _target;
   MapView get view => (centre: _centre, span: math.exp(_zoom));
@@ -278,20 +278,17 @@ class DayMapCamera extends ChangeNotifier {
   void aim(List<DayMapStop> stops, DayMapFocus? focus, Size size) {
     if (stops.isEmpty) return;
     final isWhole = focus == null || focus.isWhole;
-    var seen = [
+    final seen = {
       for (final stop in stops)
-        if (focus?.inView.contains(stop.id) ?? true) stop,
-    ];
-    if (seen.isEmpty) {
-      // Without a place in view it stays as it is.
-      if (!isWhole) return;
-      seen = stops;
-    }
-    inView = {for (final stop in seen) stop.id};
-    _lit = {for (final stop in seen) stop.at};
-    _target = mapViewOf([
-      for (final stop in isWhole ? stops : seen) stop.at,
-    ], size);
+        if (focus?.inView.contains(stop.id) ?? false) stop.at,
+    };
+    // Without a place in view it stays as it is.
+    if (seen.isEmpty && !isWhole) return;
+    _lit = seen;
+    _target = mapViewOf(
+      isWhole ? [for (final stop in stops) stop.at] : seen,
+      size,
+    );
   }
 
   void jump() {
@@ -382,44 +379,11 @@ class DayMapPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final MapColors(:tokens, :land) = ground.colors;
-    final spacing = tokens.spacing;
-    final color = tokens.colors.interactive.enabled;
+    final spacing = ground.colors.tokens.spacing;
     final view = camera.view;
     ground.paint(canvas, size, view);
     Offset toScreen(Offset at) => MapGround.toScreen(at, size, view);
 
-    final line = spacing.step1;
-    for (final (i, stop) in stops.skip(1).indexed) {
-      final before = stops[i];
-      if (before.at == stop.at) continue;
-      final from = toScreen(before.at);
-      final to = toScreen(stop.at);
-      final top = toScreen(topOfWay(before.at, stop.at));
-      // Bright between two entries that are both in view.
-      final light =
-          camera.inView.contains(before.id) && camera.inView.contains(stop.id)
-          ? math.min(camera.lightOf(before.at), camera.lightOf(stop.at))
-          : 0.0;
-      canvas.drawPath(
-        Path()
-          ..moveTo(from.dx, from.dy)
-          ..quadraticBezierTo(top.dx, top.dy, to.dx, to.dy),
-        Paint()
-          ..color = color.withValues(alpha: 0.35 + 0.65 * light)
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeWidth = line * (0.75 + 0.5 * light),
-      );
-    }
-
-    final counts = <Offset, int>{};
-    for (final (id: _, :at) in stops) {
-      counts.update(at, (it) => it + 1, ifAbsent: () => 1);
-    }
-    // The lit ones above the others.
-    final spots = counts.keys.toList()
-      ..sort((a, b) => camera.lightOf(a).compareTo(camera.lightOf(b)));
     final taken = [
       // The button that hides the map.
       Rect.fromLTRB(0, 0, spacing.step9, spacing.step8),
@@ -430,30 +394,13 @@ class DayMapPainter extends CustomPainter {
         size.width,
         spacing.step8,
       ),
+      ...ground.paintTrail(canvas, [
+        for (final stop in stops) toScreen(stop.at),
+      ]),
     ];
-    for (final spot in spots) {
+    for (final spot in {for (final stop in stops) stop.at}) {
       final light = camera.lightOf(spot);
-      final at = toScreen(spot);
-      final dot = spacing.step2 + light * line;
-      canvas
-        ..drawCircle(
-          at,
-          dot * 2.2,
-          Paint()..color = color.withValues(alpha: 0.28 * light),
-        )
-        ..drawCircle(at, dot + line, Paint()..color = land)
-        ..drawCircle(
-          at,
-          dot,
-          Paint()
-            ..color = Color.lerp(color.withValues(alpha: 0.5), color, light)!,
-        );
-      taken.add(Rect.fromCircle(center: at, radius: dot * 2.2));
-    }
-    for (final spot in spots.reversed) {
-      if (counts[spot] case final count? when count > 1) {
-        _paintCount(canvas, toScreen(spot), count, camera.lightOf(spot), taken);
-      }
+      if (light > 0) ground.paintHere(canvas, toScreen(spot), light);
     }
     ground.paintNames(
       canvas,
@@ -463,50 +410,6 @@ class DayMapPainter extends CustomPainter {
       // While the map still moves, other names would come and go.
       shown: (1 - camera.pace * 2).clamp(0, 1),
     );
-  }
-
-  /// How many entries were made at a place, beside its dot, unless that is taken.
-  void _paintCount(
-    Canvas canvas,
-    Offset at,
-    int count,
-    double light,
-    List<Rect> taken,
-  ) {
-    final MapColors(:tokens, :land) = ground.colors;
-    final spacing = tokens.spacing;
-    final words = TextPainter(
-      text: TextSpan(
-        text: '×$count',
-        style: tokens.typography.styles.others.caption.copyWith(
-          color: Color.lerp(
-            tokens.colors.text.mediumEmphasis,
-            tokens.colors.text.highEmphasis,
-            light,
-          ),
-          fontWeight: tokens.typography.weight.semiBold,
-        ),
-      ),
-      textScaler: ground.textScaler,
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final box = Rect.fromLTWH(
-      at.dx + spacing.step4,
-      at.dy - spacing.step4 - words.height,
-      words.width + spacing.step3,
-      words.height,
-    );
-    if (!taken.any(
-      (it) => !it.contains(at) && it.overlaps(box),
-    )) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(box, Radius.circular(tokens.radii.s)),
-        Paint()..color = land.withValues(alpha: 0.8),
-      );
-      words.paint(canvas, box.topLeft + Offset(spacing.step3 / 2, 0));
-      taken.add(box);
-    }
-    words.dispose();
   }
 
   @override

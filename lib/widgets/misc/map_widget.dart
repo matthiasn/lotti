@@ -14,14 +14,14 @@ import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:lotti/widgets/misc/map_gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A map with a pin on each of [locations] that can be plotted
-/// ([GeolocationPlot.isPlottable]), and nothing when none can.
+/// A map with a dot on each of [locations] that can be plotted
+/// ([GeolocationPlot.isPlottable]), joined in their order, and nothing when none can.
 ///
-/// The camera fits the pins and follows them when they change; a rebuild with
-/// the same pins leaves the camera where the user put it.
+/// The camera fits the places and follows them when they change; a rebuild with
+/// the same places leaves the camera where the user put it.
 ///
-/// The map under the pins is the one the app draws itself ([MapGround]), in the
-/// colours of the theme.
+/// The map and the dots are what the app draws itself ([MapGround]), in the colours
+/// of the theme.
 class MapWidget extends StatefulWidget {
   const new({
     required this.locations,
@@ -35,12 +35,10 @@ class MapWidget extends StatefulWidget {
 }
 
 class _MapWidgetState extends State<MapWidget> {
-  static const double _markerSize = 64;
-
   /// The zoom for a single place, where there is no spread to fit.
   static const double _singlePlaceZoom = 13;
 
-  /// The closest a fit goes, for pins a few metres apart: closer up there is no
+  /// The closest a fit goes, for places close together: closer up there is no
   /// name left to tell where it is.
   static const double _maxFitZoom = 15;
 
@@ -48,26 +46,47 @@ class _MapWidgetState extends State<MapWidget> {
   static const double _maxZoom = 17;
 
   final MapController mapController = MapController();
-  late Set<LatLng> _points = _pointsOf(widget.locations);
+  late List<LatLng> _trail = _trailOf(widget.locations);
 
-  /// Entries recorded at the same spot share one pin.
-  static Set<LatLng> _pointsOf(List<Geolocation> locations) => {
-    for (final location in locations)
-      if (location.isPlottable) LatLng(location.latitude, location.longitude),
-  };
+  /// What was recorded within some 100 m is one place, as in [placesOnMap].
+  static List<LatLng> _trailOf(List<Geolocation> locations) {
+    final spotByCell = <(int, int), LatLng>{};
+    return [
+      for (final location in locations)
+        if (location.isPlottable)
+          spotByCell.putIfAbsent(
+            (
+              (location.latitude * 1000).round(),
+              (location.longitude * 1000).round(),
+            ),
+            () => LatLng(location.latitude, location.longitude),
+          ),
+    ];
+  }
 
-  // shortcut: pins on both sides of the 180th meridian fit the whole world,
+  /// Where the line between two places is furthest up: the map has to hold it too.
+  static LatLng _topOfLine(LatLng before, LatLng place) {
+    const crs = Epsg3857();
+    final from = crs.latLngToOffset(before, 0);
+    final to = crs.latLngToOffset(place, 0);
+    return crs.offsetToLatLng((from + topOfWay(from, to) * 2 + to) / 4, 0);
+  }
+
+  // shortcut: places on both sides of the 180th meridian fit the whole world,
   // fit the shorter way round once events happen there.
   CameraFit get _fit {
-    final isSinglePlace = _points.length == 1;
-    // Half a pin on every side, plus air: a pin stands on its point.
-    final side = _markerSize / 2 + context.designTokens.spacing.step3;
+    final isSinglePlace = _trail.toSet().length == 1;
+    final side = context.designTokens.spacing.step9;
     return CameraFit.coordinates(
-      coordinates: _points.toList(),
+      coordinates: [
+        ..._trail,
+        for (final (before, place) in _trail.skip(1).indexed)
+          _topOfLine(_trail[before], place),
+      ],
       padding: EdgeInsets.fromLTRB(
         side,
         side,
-        // Where a mouse brings up the zoom buttons, no pin sits under them.
+        // Where a mouse brings up the zoom buttons, no place is under them.
         side + (isDesktop && !isSinglePlace ? TapTargets.minimum : 0),
         side,
       ),
@@ -78,12 +97,13 @@ class _MapWidgetState extends State<MapWidget> {
   @override
   void didUpdateWidget(MapWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final points = _pointsOf(widget.locations);
-    if (const SetEquality<LatLng>().equals(points, _points)) return;
-    // Without pins before, the map mounts now and fits itself.
-    final isMounted = _points.isNotEmpty;
-    _points = points;
-    if (isMounted && points.isNotEmpty) mapController.fitCamera(_fit);
+    final before = _trail;
+    _trail = _trailOf(widget.locations);
+    if (const SetEquality<LatLng>().equals(before.toSet(), _trail.toSet())) {
+      return;
+    }
+    // Without places before, the map mounts now and fits itself.
+    if (before.isNotEmpty && _trail.isNotEmpty) mapController.fitCamera(_fit);
   }
 
   @override
@@ -94,7 +114,7 @@ class _MapWidgetState extends State<MapWidget> {
 
   @override
   Widget build(BuildContext context) {
-    if (_points.isEmpty) return const Center();
+    if (_trail.isEmpty) return const Center();
 
     final brightness = Theme.brightnessOf(context);
     final colors = MapColors.of(brightness);
@@ -107,7 +127,7 @@ class _MapWidgetState extends State<MapWidget> {
           child: FlutterMap(
             mapController: mapController,
             options: MapOptions(
-              initialCenter: _points.first,
+              initialCenter: _trail.first,
               initialCameraFit: _fit,
               backgroundColor: colors.land,
               minZoom: 0,
@@ -124,22 +144,7 @@ class _MapWidgetState extends State<MapWidget> {
               _GroundLayer(
                 key: ValueKey(brightness),
                 brightness: brightness,
-                pins: _points,
-              ),
-              MarkerLayer(
-                markers: [
-                  for (final point in _points)
-                    Marker(
-                      width: _markerSize,
-                      height: _markerSize,
-                      point: point,
-                      child: const Image(
-                        image: AssetImage(
-                          'assets/images/map/728975_location_map_marker_pin_place_icon.png',
-                        ),
-                      ),
-                    ),
-                ],
+                trail: _trail,
               ),
               const MapGestures(),
               Align(
@@ -154,14 +159,13 @@ class _MapWidgetState extends State<MapWidget> {
   }
 }
 
-/// The [MapGround] as a layer of [FlutterMap], for what its camera shows.
+/// The [MapGround] and the trail on it as a layer of [FlutterMap], for what its camera
+/// shows.
 class _GroundLayer extends ConsumerStatefulWidget {
-  const new({required this.brightness, required this.pins, super.key});
+  const new({required this.brightness, required this.trail, super.key});
 
   final Brightness brightness;
-
-  /// Names keep clear of them.
-  final Set<LatLng> pins;
+  final List<LatLng> trail;
 
   @override
   ConsumerState<_GroundLayer> createState() => _GroundLayerState();
@@ -222,31 +226,26 @@ class _GroundLayerState extends ConsumerState<_GroundLayer> {
           colors: MapColors.of(widget.brightness),
         ),
         view: _viewOf(camera),
-        pins: [
-          for (final pin in widget.pins)
-            Rect.fromCenter(
-              center: camera.latLngToScreenOffset(pin),
-              width: _MapWidgetState._markerSize,
-              height: _MapWidgetState._markerSize,
-            ),
-        ],
+        trail: widget.trail.map(camera.latLngToScreenOffset).toList(),
       ),
     );
   }
 }
 
 class _GroundPainter extends CustomPainter {
-  new({required this.ground, required this.view, required this.pins})
+  new({required this.ground, required this.view, required this.trail})
     : super(repaint: ground.tiles);
 
   final MapGround ground;
   final MapView view;
-  final List<Rect> pins;
+  final List<Offset> trail;
 
   @override
-  void paint(Canvas canvas, Size size) => ground
-    ..paint(canvas, size, view)
-    ..paintNames(canvas, size, view, taken: pins);
+  void paint(Canvas canvas, Size size) {
+    ground.paint(canvas, size, view);
+    final taken = ground.paintTrail(canvas, trail);
+    ground.paintNames(canvas, size, view, taken: taken);
+  }
 
   /// It is only built anew when something of it has changed.
   @override

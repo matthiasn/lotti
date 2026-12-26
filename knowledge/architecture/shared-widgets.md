@@ -14,7 +14,7 @@ sources:
     last_modified: 2026-10-05
   - id: map
     resource: ../../lib/widgets/misc/map_widget.dart
-    title: MapWidget — pins, camera fit and the ground layer
+    title: MapWidget — trail, camera fit and gestures on the ground
     last_modified: 2026-12-26
   - id: map-ground
     resource: ../../lib/widgets/map/map_ground.dart
@@ -68,7 +68,7 @@ Every map is drawn by the app from OpenStreetMap's vector tiles; there are no pi
 `lib/widgets/map/` is the ground under all of them: the
 [time tunnel's mini map](../features/time_tunnel.md#the-mini-map), the
 [map of a day](../features/daily_os_next/ui-surfaces.md#the-map-tab), and `MapWidget`, the map
-of a page. The markers and the camera belong to each map.
+of a page. The camera belongs to each map.
 
 - `MapTiles` fetches, keeps and draws the tiles of `vector.openstreetmap.org`, in the colours
   of the theme: one `mapTilesProvider` for each brightness. The maps of a theme share it, so
@@ -77,6 +77,16 @@ of a page. The markers and the camera belong to each map.
 - `MapGround` paints them for any view, with `WorldOutline` where there are none, and up to
   six names of places.
 - `MapCredit` is the attribution.
+
+## The trail
+
+An event, a day and an entry look the same on every map: a teal dot on each place
+and one line through them in the order they were recorded (`MapGround.paintTrail`). What was
+recorded within some 100 m is one place. The place that is looked at is white with a glow
+(`paintHere`): the traveller of the tunnel, and what the list of a day has in view. A map of a
+page has none.
+
+## What the server asks for
 
 The server has a [usage policy](https://operations.osmfoundation.org/policies/vector/):
 
@@ -96,10 +106,10 @@ party that learns where the user was: the owner's decision.
 ## The map of a page
 
 `MapWidget` shows an entry's own location and an
-[event's places](../features/events.md#where-it-was). It is a `flutter_map` for the camera,
-the gestures and the pins, with the ground as its lowest layer. It pins each distinct place,
-fits the camera to them (zoom 13 for one, never closer than 15) and
-refits only when the places change, so a rebuild leaves the user's view alone.
+[event's places](../features/events.md#where-it-was). It is a `flutter_map` for the camera
+and the gestures, over a layer with the ground and the trail. It fits the camera to the
+places and the lines between them (zoom 13 for one place, never closer than 15) and refits only
+when there are other places, so a rebuild leaves the user's view alone.
 On desktop the fit leaves the strip free where the zoom buttons come up.
 
 **The tiles end at level 14.** Closer up they are enlarged, so the zoom stops at 17. They have

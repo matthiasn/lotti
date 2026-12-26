@@ -1,0 +1,46 @@
+import 'dart:typed_data';
+
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:lotti/widgets/map/map_tiles.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../map/vector_tile_bytes.dart';
+import '../../mocks/mocks.dart';
+
+/// Map tiles without a server: from [load], or empty ones.
+Override mapTilesOverride([Future<Uint8List> Function(String url)? load]) =>
+    mapTilesProvider.overrideWith((ref, brightness) {
+      final tiles = MapTiles(
+        load ?? (_) async => vectorTileBytes(const {}),
+        MockDomainLogger(),
+        MapColors.of(brightness),
+      );
+      ref.onDispose(tiles.dispose);
+      return tiles;
+    });
+
+/// Where the page's map has its dots, each once, in the order they are painted.
+List<LatLng> mapDots(WidgetTester tester) {
+  final camera = tester
+      .widget<FlutterMap>(find.byType(FlutterMap))
+      .mapController!
+      .camera;
+  final teal = MapColors.of(
+    Theme.brightnessOf(tester.element(find.byType(FlutterMap))),
+  ).tokens.colors.interactive.enabled;
+  final dots = <LatLng>[];
+  expect(
+    find.byWidgetPredicate((it) => it is CustomPaint && it.size == camera.size),
+    paints..everything((method, arguments) {
+      if (method == #drawCircle &&
+          (arguments[2] as Paint).color.toARGB32() == teal.toARGB32()) {
+        dots.add(camera.screenOffsetToLatLng(arguments[0] as Offset));
+      }
+      return true;
+    }),
+  );
+  return dots;
+}

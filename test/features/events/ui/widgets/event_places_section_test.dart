@@ -7,7 +7,7 @@ import 'package:lotti/features/events/ui/widgets/event_places_section.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
-import '../../../../widgets/map/map_tiles_override.dart';
+import '../../../../widgets/map/map_test_utils.dart';
 
 Geolocation _at(double latitude, double longitude) => Geolocation(
   createdAt: DateTime(2026, 5, 12, 20),
@@ -52,10 +52,9 @@ void main() {
     await tester.pump();
   }
 
-  List<double> pinLatitudes(WidgetTester tester) => [
-    for (final marker
-        in tester.widget<MarkerLayer>(find.byType(MarkerLayer)).markers)
-      marker.point.latitude,
+  List<double> dotLatitudes(WidgetTester tester) => [
+    for (final dot in mapDots(tester))
+      double.parse(dot.latitude.toStringAsFixed(4)),
   ];
 
   Future<void> settle(WidgetTester tester) async {
@@ -80,7 +79,7 @@ void main() {
     tester,
   ) async {
     await pumpCard(tester, duringEvent: [_venue]);
-    expect(pinLatitudes(tester), [_venue.latitude]);
+    expect(dotLatitudes(tester), [_venue.latitude]);
     expect(find.text('Show all linked entries'), findsNothing);
 
     await openOptions(tester);
@@ -89,18 +88,18 @@ void main() {
 
     await flip(tester);
     expect(switchValue(tester), isTrue);
-    expect(pinLatitudes(tester), [_venue.latitude, _home.latitude]);
+    expect(dotLatitudes(tester), [_venue.latitude, _home.latitude]);
 
     await tester.tap(find.byTooltip('Close'));
     await settle(tester);
     expect(find.byType(DsActionModalHeader), findsNothing);
-    expect(pinLatitudes(tester), [_venue.latitude, _home.latitude]);
+    expect(dotLatitudes(tester), [_venue.latitude, _home.latitude]);
 
     await openOptions(tester);
     expect(switchValue(tester), isTrue);
 
     await flip(tester);
-    expect(pinLatitudes(tester), [_venue.latitude]);
+    expect(dotLatitudes(tester), [_venue.latitude]);
   });
 
   testWidgets('says so, and requests no map, when nothing was recorded then', (
@@ -113,7 +112,7 @@ void main() {
     await openOptions(tester);
     await flip(tester);
     expect(find.text(_noneDuringEvent), findsNothing);
-    expect(pinLatitudes(tester), [_venue.latitude, _home.latitude]);
+    expect(dotLatitudes(tester), [_venue.latitude, _home.latitude]);
   });
 
   testWidgets('the switch still works after the section has gone', (

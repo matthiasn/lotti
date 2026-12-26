@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -18,7 +19,7 @@ import 'package:url_launcher_platform_interface/url_launcher_platform_interface.
 import '../../map/vector_tile_bytes.dart';
 import '../../mocks/mocks.dart';
 import '../../widget_test_utils.dart';
-import '../map/map_tiles_override.dart';
+import '../map/map_test_utils.dart';
 
 Geolocation _at(double latitude, double longitude) => Geolocation(
   createdAt: DateTime(2024, 3, 15, 10, 30),
@@ -59,22 +60,39 @@ MapController _controller(WidgetTester tester) =>
 
 MapCamera _camera(WidgetTester tester) => _controller(tester).camera;
 
-/// The map under the pins, which fills all of it.
+/// The map with the dots on it, which fills all of it.
 Finder _ground(WidgetTester tester) => find.byWidgetPredicate(
   (it) => it is CustomPaint && it.size == _camera(tester).size,
 );
 
-List<LatLng> _pins(WidgetTester tester) => [
-  for (final marker
-      in tester.widget<MarkerLayer>(find.byType(MarkerLayer)).markers)
-    marker.point,
+/// The dots to a hundredth of a metre or so.
+List<(double, double)> _dots(WidgetTester tester) => [
+  for (final LatLng(:latitude, :longitude) in mapDots(tester))
+    (
+      double.parse(latitude.toStringAsFixed(4)),
+      double.parse(longitude.toStringAsFixed(4)),
+    ),
 ];
+
+/// The line through the dots, on the screen.
+ui.Path _line(WidgetTester tester) {
+  late ui.Path line;
+  expect(
+    _ground(tester),
+    paints..something((method, arguments) {
+      if (method != #drawPath || (arguments[1] as Paint).strokeWidth != 2) {
+        return false;
+      }
+      line = arguments[0] as ui.Path;
+      return true;
+    }),
+  );
+  return line;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  // Note: Some tests in this file require assets (e.g., marker images) to be loaded.
-  // These tests may fail if assets are not properly configured in the test environment.
   group('MapWidget', () {
     Widget createTestWidget({
       Geolocation? geolocation,
@@ -131,7 +149,6 @@ void main() {
       );
 
       expect(find.byType(FlutterMap), findsOneWidget);
-      expect(find.byType(MarkerLayer), findsOneWidget);
     });
 
     testWidgets('map container has correct height', (tester) async {
@@ -158,58 +175,6 @@ void main() {
       expect(sizedBox.height, 300);
     });
 
-    testWidgets('marker is positioned at correct location', (tester) async {
-      const testLatitude = 37.7749;
-      const testLongitude = -122.4194;
-
-      final geolocation = Geolocation(
-        createdAt: DateTime(2024, 3, 15, 10, 30),
-        latitude: testLatitude,
-        longitude: testLongitude,
-        geohashString: '9q8yy',
-      );
-
-      await tester.pumpWidget(
-        createTestWidget(
-          geolocation: geolocation,
-        ),
-      );
-
-      final markerLayer = tester.widget<MarkerLayer>(
-        find.byType(MarkerLayer),
-      );
-
-      expect(markerLayer.markers.length, 1);
-      final marker = markerLayer.markers.first;
-      expect(marker.point.latitude, testLatitude);
-      expect(marker.point.longitude, testLongitude);
-      expect(marker.width, 64);
-      expect(marker.height, 64);
-    });
-
-    testWidgets('marker displays location pin image', (tester) async {
-      final geolocation = Geolocation(
-        createdAt: DateTime(2024, 3, 15, 10, 30),
-        latitude: 37.7749,
-        longitude: -122.4194,
-        geohashString: '9q8yy',
-      );
-
-      await tester.pumpWidget(
-        createTestWidget(
-          geolocation: geolocation,
-        ),
-      );
-
-      expect(find.byType(Image), findsOneWidget);
-
-      final image = tester.widget<Image>(find.byType(Image));
-      expect(
-        (image.image as AssetImage).assetName,
-        'assets/images/map/728975_location_map_marker_pin_place_icon.png',
-      );
-    });
-
     testWidgets('map is centered on provided location', (tester) async {
       const testLatitude = 40.7128;
       const testLongitude = -74.0060;
@@ -234,7 +199,7 @@ void main() {
       expect(center.longitude, closeTo(testLongitude, 1e-6));
     });
 
-    testWidgets('pins every usable place and leaves out the rest', (
+    testWidgets('has a dot on every usable place and leaves out the rest', (
       tester,
     ) async {
       await _pumpMap(tester, [
@@ -246,18 +211,15 @@ void main() {
         _alexanderplatz,
       ]);
 
-      expect(_pins(tester), [
-        LatLng(_brandenburgGate.$1, _brandenburgGate.$2),
-        LatLng(_alexanderplatz.$1, _alexanderplatz.$2),
-      ]);
+      expect(_dots(tester), [_brandenburgGate, _alexanderplatz]);
     });
 
     testWidgets('fits a cluster closely and a wide spread from afar', (
       tester,
     ) async {
       for (final (places, minZoom, maxZoom) in [
-        // Two entries a few metres apart stop where there still are names.
-        ([_brandenburgGate, (52.51631, 13.37771)], 15.0, 15.0),
+        // Across the square: it stops where there still are names.
+        ([_brandenburgGate, (52.5175, 13.3777)], 15.0, 15.0),
         // Across the centre of Berlin.
         ([_brandenburgGate, _alexanderplatz], 13.0, 15.0),
         ([_brandenburgGate, _alexanderplatz, _potsdam], 9.0, 11.0),
@@ -267,16 +229,16 @@ void main() {
 
         final camera = _camera(tester);
         expect(camera.zoom, inInclusiveRange(minZoom, maxZoom));
-        for (final pin in _pins(tester)) {
-          final offset = camera.latLngToScreenOffset(pin);
-          // The whole pin is in view, not only the point it stands on.
+        expect(_dots(tester), places);
+        for (final dot in mapDots(tester)) {
+          final offset = camera.latLngToScreenOffset(dot);
           expect(offset.dx, inInclusiveRange(32, camera.size.width - 32));
           expect(offset.dy, inInclusiveRange(32, camera.size.height - 32));
         }
       }
     });
 
-    testWidgets('on desktop no pin is under the zoom buttons', (tester) async {
+    testWidgets('on desktop no dot is under the zoom buttons', (tester) async {
       final wasDesktop = isDesktop;
       isDesktop = true;
       addTearDown(() => isDesktop = wasDesktop);
@@ -291,18 +253,60 @@ void main() {
       final buttons = tester
           .getRect(find.byTooltip('Zoom In'))
           .expandToInclude(tester.getRect(find.byTooltip('Zoom Out')));
-      for (var i = 0; i < 2; i++) {
-        final pin = tester.getRect(find.byType(Image).at(i));
-        expect(pin.overlaps(buttons), isFalse);
+      final map = tester.getTopLeft(find.byType(FlutterMap));
+      for (final dot in mapDots(tester)) {
+        final at = map + _camera(tester).latLngToScreenOffset(dot);
+        expect(at.dx, lessThan(buttons.left));
       }
     });
 
-    testWidgets('one place, however often recorded, is one pin at city zoom', (
+    testWidgets('joins the places with one line, in the order given', (
       tester,
     ) async {
-      await _pumpMap(tester, [_brandenburgGate, _brandenburgGate]);
+      await _pumpMap(tester, [
+        _alexanderplatz,
+        _brandenburgGate,
+        _potsdam,
+      ], theme: DesignSystemTheme.dark());
+      final ways = _line(tester).computeMetrics().toList();
+      Offset at((double, double) place) => _camera(
+        tester,
+      ).latLngToScreenOffset(LatLng(place.$1, place.$2));
+      expect(ways, hasLength(2));
+      for (final (i, (from, to)) in [
+        (_alexanderplatz, _brandenburgGate),
+        (_brandenburgGate, _potsdam),
+      ].indexed) {
+        final start = ways[i].getTangentForOffset(0)!.position;
+        final end = ways[i].getTangentForOffset(ways[i].length)!.position;
+        expect((start - at(from)).distance, lessThan(0.5));
+        expect((end - at(to)).distance, lessThan(0.5));
+      }
+    });
 
-      expect(_pins(tester), hasLength(1));
+    testWidgets('all of a long line is in view, not only its ends', (
+      tester,
+    ) async {
+      // Due east of each other, so the line rises above both.
+      await _pumpMap(tester, [(52.5, 13.0), (52.5, 13.6), (52.4, 13.3)]);
+      final points = [
+        for (final way in _line(tester).computeMetrics())
+          for (var i = 0; i <= 20; i++)
+            way.getTangentForOffset(way.length * i / 20)!.position.dy,
+      ];
+      expect(
+        points,
+        everyElement(inExclusiveRange(0, _camera(tester).size.height)),
+      );
+    });
+
+    testWidgets('one place, however often recorded, is one dot at city zoom', (
+      tester,
+    ) async {
+      // A phone indoors is no more exact than that.
+      await _pumpMap(tester, [_brandenburgGate, (52.51631, 13.37771)]);
+
+      expect(_dots(tester), [_brandenburgGate]);
       expect(_camera(tester).zoom, 13);
       expect(_camera(tester).center.latitude, closeTo(52.5163, 1e-6));
     });
@@ -316,11 +320,17 @@ void main() {
       _controller(tester).move(const LatLng(48, 11), 8);
       await _pumpMap(tester, [_brandenburgGate, _alexanderplatz]);
       expect(_camera(tester).zoom, 8, reason: 'the user moved the map here');
+      await _pumpMap(tester, [
+        _brandenburgGate,
+        _alexanderplatz,
+        _brandenburgGate,
+      ]);
+      expect(_camera(tester).zoom, 8, reason: 'back to a place that is there');
 
       await _pumpMap(tester, [_brandenburgGate, _alexanderplatz, _potsdam]);
       expect(_camera(tester).zoom, lessThan(closeZoom));
       expect(
-        _pins(tester).every(_camera(tester).visibleBounds.contains),
+        mapDots(tester).every(_camera(tester).visibleBounds.contains),
         isTrue,
       );
 
@@ -390,7 +400,7 @@ void main() {
       expect(asked, greaterThan(first));
     });
 
-    testWidgets('a name is where its place is, unless a pin is there', (
+    testWidgets('a name is where its place is, unless a dot is there', (
       tester,
     ) async {
       final at = worldPoint(_alexanderplatz.$1, _alexanderplatz.$2) * 8192;
