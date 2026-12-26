@@ -125,6 +125,34 @@ void main() {
     );
   });
 
+  test("the written summary is the version's own, else what was said of that "
+      'very version, and never a blank', () {
+    final version = taskDocumentVersionEntry();
+    final document = taskDocumentEntry(clock: {'a': 1});
+    TaskDocumentVersionEntry own(String summary) =>
+        version.copyWith(data: version.data.copyWith(summary: summary));
+    TaskDocumentEntry said(String versionId) => document.copyWith(
+      data: document.data.copyWith(
+        description: TaskDocumentDescription(
+          versionId: versionId,
+          summary: 'Said afterwards.',
+        ),
+      ),
+    );
+
+    expect(
+      taskDocumentWrittenSummary(said(version.id), own(' By the skill. ')),
+      'By the skill.',
+    );
+    expect(
+      taskDocumentWrittenSummary(said(version.id), version),
+      'Said afterwards.',
+    );
+    expect(taskDocumentWrittenSummary(said('version-0'), version), isNull);
+    expect(taskDocumentWrittenSummary(said(version.id), null), isNull);
+    expect(taskDocumentWrittenSummary(document, own('  ')), isNull);
+  });
+
   group('taskDocumentOneLiner', () {
     final document = taskDocumentEntry(clock: {'a': 1}, title: 'Launch brief');
     TaskDocumentVersionEntry withOneLiner(String? oneLiner) {

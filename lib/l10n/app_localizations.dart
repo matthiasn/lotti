@@ -31194,6 +31194,12 @@ abstract class AppLocalizations {
   /// **'Copy'**
   String get taskDocumentsCopyAction;
 
+  /// When a document was created; always shown on its row.
+  ///
+  /// In en, this message translates to:
+  /// **'Created {date}'**
+  String taskDocumentsCreated(String date);
+
   /// Marks the version a document shows in its version history.
   ///
   /// In en, this message translates to:
@@ -31223,6 +31229,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get taskDocumentsEditAction;
+
+  /// When the version a document shows was written; the placeholder is a relative age such as '12 min ago', or a date.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited {when}'**
+  String taskDocumentsEdited(String when);
 
   /// Shown on a document page whose document was deleted while it was open.
   ///
@@ -31295,6 +31307,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Text'**
   String get taskDocumentsTextLabel;
+
+  /// In place of a document's summary while its text has not been synced to this device.
+  ///
+  /// In en, this message translates to:
+  /// **'The text isn’t available on this device yet'**
+  String get taskDocumentsTextUnavailable;
 
   /// Title of the task page's Documents section.
   ///

@@ -127,6 +127,23 @@ String? taskDocumentOneLiner(
   return words(oneLiner) == words(document.data.title) ? null : oneLiner;
 }
 
+/// The summary written of [version]'s text, by its writing skill or
+/// afterwards: what a row falls back to where there is no one-liner. Null
+/// when nobody wrote one.
+String? taskDocumentWrittenSummary(
+  TaskDocumentEntry document,
+  TaskDocumentVersionEntry? version,
+) {
+  final description = document.data.description;
+  final summary =
+      (version?.data.summary ??
+              (version != null && description?.versionId == version.id
+                  ? description?.summary
+                  : null))
+          ?.trim();
+  return summary == null || summary.isEmpty ? null : summary;
+}
+
 /// [taskDocumentOneLiner] of a document and the version it shows, read
 /// together: the line of the version read last stays while the next one
 /// loads.

@@ -19387,6 +19387,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskDocumentsCopyAction => 'Copiați';
 
   @override
+  String taskDocumentsCreated(String date) {
+    return 'Creat la $date';
+  }
+
+  @override
   String get taskDocumentsCurrent => 'Actuală';
 
   @override
@@ -19401,6 +19406,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get taskDocumentsEditAction => 'Editați';
+
+  @override
+  String taskDocumentsEdited(String when) {
+    return 'Editat $when';
+  }
 
   @override
   String get taskDocumentsGone => 'Acest document a fost șters.';
@@ -19440,6 +19450,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get taskDocumentsTextLabel => 'Text';
+
+  @override
+  String get taskDocumentsTextUnavailable =>
+      'Textul nu este încă disponibil pe acest dispozitiv';
 
   @override
   String get taskDocumentsTitle => 'Documente';

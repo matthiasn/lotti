@@ -35,11 +35,13 @@ companion's coding prompt and the agent's document tools are all hidden;
 documents already written stay stored and keep syncing.
 
 - **Shows a Documents section on the task** while the task holds a
-  document: each one's title, and a line on what it holds where there is
-  one, else its version and age — and that the agent wrote
-  it, when it did — with a Copy action that puts
-  the current markdown on the clipboard. The Add sheet's "Write a document"
-  row and the section's + are the one way in: the New document sheet takes
+  document, oldest first: each one's title, what
+  it holds — a line somebody wrote of it, else how its text begins, read on
+  the device — when it was created, and apart from that which version it
+  shows, when that was edited and that the agent wrote it, when it did. The
+  rows have no controls. The Add sheet's
+  "Write a document" row and the "New document" pill on the section's top
+  border are the one way in: the New document sheet takes
   a title and a writing skill — general writing unless another is picked —
   with what it should cover, model, sources and, for a model that sees
   images, the task's images, whose Generate has the agent write it at once;

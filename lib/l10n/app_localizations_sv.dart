@@ -19035,6 +19035,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get taskDocumentsCopyAction => 'Kopiera';
 
   @override
+  String taskDocumentsCreated(String date) {
+    return 'Skapat $date';
+  }
+
+  @override
   String get taskDocumentsCurrent => 'Aktuell';
 
   @override
@@ -19049,6 +19054,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get taskDocumentsEditAction => 'Redigera';
+
+  @override
+  String taskDocumentsEdited(String when) {
+    return 'Redigerat $when';
+  }
 
   @override
   String get taskDocumentsGone => 'Det här dokumentet har tagits bort.';
@@ -19088,6 +19098,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get taskDocumentsTextLabel => 'Text';
+
+  @override
+  String get taskDocumentsTextUnavailable =>
+      'Texten är inte tillgänglig på den här enheten än';
 
   @override
   String get taskDocumentsTitle => 'Dokument';

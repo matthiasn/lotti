@@ -4,8 +4,9 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A pill that sits on the top border of an agent card, centred on the line:
-/// the card's own fill and border, so it reads as part of the outline.
+/// A pill that sits on the top border of a card, centred on the line: the
+/// card's own fill and border, so it reads as part of the outline. An agent
+/// card's unless [fillColor] and [borderColor] name another card's.
 ///
 /// It draws [height] high inside a [TapTargets.compact] box, so a tappable
 /// pill keeps its full target while the edge stays slim. The box is part of
@@ -19,6 +20,8 @@ class DsEdgePill extends StatelessWidget {
     this.liveRegion = false,
     this.height = DsPill.height,
     this.padding,
+    this.fillColor,
+    this.borderColor,
     super.key,
   });
 
@@ -40,10 +43,15 @@ class DsEdgePill extends StatelessWidget {
   /// The inset of [child]; the pill's own when null.
   final EdgeInsetsGeometry? padding;
 
+  /// The fill of the card it sits on; an agent card's when null.
+  final Color? fillColor;
+
+  /// The pill's outline; an agent card's edge when null.
+  final Color? borderColor;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final ai = tokens.colors.aiCard;
     final radius = BorderRadius.circular(tokens.radii.badgesPills);
     final slack = (TapTargets.compact - height) / 2;
     Widget pill({required bool highlighted}) => ConstrainedBox(
@@ -56,10 +64,10 @@ class DsEdgePill extends StatelessWidget {
             bottom: slack,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: dsCardSurface(context),
+                color: fillColor ?? dsCardSurface(context),
                 borderRadius: radius,
                 border: Border.all(
-                  color: ai.edge,
+                  color: borderColor ?? tokens.colors.aiCard.edge,
                   // Hover, focus and press answer on the pill's own outline.
                   width: highlighted
                       ? BorderWidths.emphasis

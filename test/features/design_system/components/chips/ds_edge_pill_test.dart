@@ -36,6 +36,41 @@ void main() {
     expect(taps, 2);
   });
 
+  testWidgets("wears an agent card's edge unless it is told another card's", (
+    tester,
+  ) async {
+    Future<BoxDecoration> decorationOf(DsEdgePill pill) async {
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(Center(child: pill)),
+      );
+      return tester
+              .widget<DecoratedBox>(
+                find.descendant(
+                  of: find.byType(DsEdgePill),
+                  matching: find.byType(DecoratedBox),
+                ),
+              )
+              .decoration
+          as BoxDecoration;
+    }
+
+    final agent = await decorationOf(const DsEdgePill(child: Text('Update')));
+    expect(
+      agent.border!.top.color,
+      tester.element(find.byType(DsEdgePill)).designTokens.colors.aiCard.edge,
+    );
+
+    final own = await decorationOf(
+      const DsEdgePill(
+        fillColor: Colors.white,
+        borderColor: Colors.black,
+        child: Text('Add'),
+      ),
+    );
+    expect(own.color, Colors.white);
+    expect(own.border!.top.color, Colors.black);
+  });
+
   testWidgets('larger text grows it instead of being cut', (tester) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
