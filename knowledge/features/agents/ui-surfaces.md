@@ -5,7 +5,7 @@ description: The card all six agents share, the task summary card's proposal cho
 resource: ../../../lib/features/agents/ui
 tags: [agents, ui, motion, accessibility]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-21T12:45:00Z }
+generated: { by: claude-code/opus-5-6, at: 2026-12-26T12:21:34Z }
 stale_after: 2027-03-13
 sources:
   - id: document-writing-controls

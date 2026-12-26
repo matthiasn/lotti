@@ -5,7 +5,7 @@ description: How a local change becomes an agent wake — subscription matching,
 resource: ../../../lib/features/agents/wake
 tags: [agents, wake, scheduling, concurrency]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
+generated: { by: claude-code/opus-5-6, at: 2026-12-26T12:21:34Z }
 stale_after: 2027-03-13
 sources:
   - id: wake
@@ -195,7 +195,8 @@ change it was. `UpdateNotifications` does: an id that only an agent's run announ
 within a batch also comes as `AGENT_WRITE::<id>` on `localUpdateStream`. The router
 suppresses a batch only when every token it matched carries that marker, and a queued
 job remembers a change by anyone else (`WakeJob.hasExternalChange`, upgraded
-monotonically on merge), so the drain's re-check cannot drop it either.
+monotonically on merge), so the drain's re-check cannot drop it either. A wake that
+was asked for or restored after a restart counts as such a change.
 
 Without the marker, an image added with a recording was lost: the finished
 transcript started a run, the image's analysis landed while that run was writing to

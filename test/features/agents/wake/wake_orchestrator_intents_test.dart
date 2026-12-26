@@ -102,6 +102,46 @@ void main() {
     };
   }
 
+  group('work restored after a restart is not taken for the own echo of a run '
+      'that wrote to the same task', () {
+    test('as a wake intent', () {
+      fakeAsync((async) {
+        final notifications = StreamController<Set<String>>.broadcast();
+        boot(async, noOpExecutor)
+          ..addSubscription(makeSub(matchEntityIds: {'task-1'}))
+          ..start(notifications.stream);
+        emitTokens(async, notifications, {'task-1'});
+        expect(owedTokens(), {'task-1'});
+        orchestrator.stop();
+
+        boot(async, noOpExecutor)
+          ..recordMutatedEntities('agent-1', {'task-1': const VectorClock({})})
+          ..restoreWakeIntents();
+        async.flushMicrotasks();
+
+        expect(executed.single.triggers, {'task-1'});
+        orchestrator.stop();
+        notifications.close();
+      });
+    });
+
+    test('as a countdown', () {
+      fakeAsync((async) {
+        boot(async, noOpExecutor)
+          ..restorePendingWake(
+            agentId: 'agent-1',
+            dueAt: clock.now().add(const Duration(seconds: 2)),
+            triggerTokens: {'task-1'},
+          )
+          ..recordMutatedEntities('agent-1', {'task-1': const VectorClock({})});
+        async.elapse(const Duration(seconds: 3));
+
+        expect(executed.single.triggers, {'task-1'});
+        orchestrator.stop();
+      });
+    });
+  });
+
   test('outbox-owned wakes execute without a second durable intent', () {
     fakeAsync((async) {
       final gate = Completer<Map<String, VectorClock>?>();

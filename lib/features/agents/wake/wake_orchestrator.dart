@@ -677,6 +677,8 @@ class WakeOrchestrator with AgentErrorLogging {
         reasonId: reasonId,
         workspaceKey: workspaceKey,
         createdAt: createdAt,
+        // Work still owed from before the restart, not an echo.
+        hasExternalChange: true,
       ),
     );
 
@@ -815,6 +817,9 @@ class WakeOrchestrator with AgentErrorLogging {
           (reason == WakeReason.scheduled.name
               ? WakeInitiator.automation
               : WakeInitiator.user),
+      // Asked for, so never an echo; a restored intent keeps its original
+      // reason and would otherwise pass for one.
+      hasExternalChange: true,
     );
 
     queue.enqueue(job);

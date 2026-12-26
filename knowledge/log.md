@@ -3,11 +3,6 @@
 ## 2026-12-26
 * **Update**: [Time tunnel](features/time_tunnel.md) — the flight from memory to memory is
   the only way through it. Travel by depth and the ride are left to the year in space.
-* **Update**: [Wake orchestration](features/agents/wake-orchestration.md) — only a
-  batch made up of the agent's own writes is suppressed, told apart by
-  `AGENT_WRITE::`; a user's change to the same task is never dropped.
-  [Agent UI surfaces](features/agents/ui-surfaces.md) — the task card keeps *Update*
-  on its edge while the summary is current.
 
 ## 2026-12-25
 * **Update**: [Time tunnel](features/time_tunnel.md) — a map beside the flight shows

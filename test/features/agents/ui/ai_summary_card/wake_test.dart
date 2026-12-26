@@ -288,6 +288,7 @@ void main() {
       void refreshCard(String agentId) =>
           notifications.notifyUiOnly({agentId, agentNotification});
       final runner = WakeRunner();
+      addTearDown(runner.dispose);
       final firstRun = Completer<void>();
       var runs = 0;
       final orchestrator =
@@ -313,6 +314,11 @@ void main() {
               deferPropagatedMatches: false,
             ),
           );
+      // Not awaited: closing a stream does not complete on the fake clock.
+      addTearDown(() {
+        unawaited(orchestrator.dispose());
+        unawaited(notifications.dispose());
+      });
       unawaited(orchestrator.start(notifications.localUpdateStream));
 
       T live<T>(Ref ref, String agentId, T value) {
@@ -364,9 +370,8 @@ void main() {
       expect(plainUpdate(), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
-      // Not awaited: closing a stream does not complete on the fake clock.
+      // The safety-net timer has to be gone before the test body ends.
       unawaited(orchestrator.stop());
-      unawaited(notifications.dispose());
       await tester.pump();
     });
 
