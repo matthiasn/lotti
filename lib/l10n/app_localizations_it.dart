@@ -4644,6 +4644,17 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String conflictDetailsSameAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count altri dettagli sono uguali su tutti.',
+      one: '1 altro dettaglio è uguale su tutti.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get conflictDeviceOther => 'Un altro dispositivo';
 
   @override
@@ -4744,21 +4755,24 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get conflictLeadBothDeleted =>
-      'Eliminato su entrambi i dispositivi: non c’è nulla da decidere.';
+      'Eliminato su tutti i dispositivi che hanno modificato la voce: non c’è nulla da decidere.';
 
   @override
-  String conflictLeadDeletion(
-    String editor,
-    String edited,
-    String deleter,
-    String deleted,
-  ) {
-    return 'Modificato: $editor, $edited. Eliminato: $deleter, $deleted. Ecco cosa terresti.';
+  String conflictLeadDeletion(String edited, String deleted) {
+    return 'Modificato: $edited. Eliminato: $deleted. Ecco cosa terresti.';
   }
 
   @override
-  String get conflictLeadParts =>
-      'Modificato su due dispositivi. Parti dalla versione più recente e prendi parti dell’altra.';
+  String conflictLeadParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Modificato su $count dispositivi. Parti dalla versione più recente e prendi parti delle altre.',
+      two: 'Modificato su due dispositivi. Parti dalla versione più recente e prendi parti dell’altra.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get conflictLeadResolved =>
@@ -4770,11 +4784,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get conflictLeadSame =>
-      'Le due versioni dicono la stessa cosa: non c’è nulla da decidere.';
+      'Le versioni dicono la stessa cosa: non c’è nulla da decidere.';
 
   @override
   String get conflictLeadTypes =>
-      'Le due versioni sono tipi di voce diversi. Scegli quale tenere.';
+      'Le versioni sono tipi di voce diversi. Scegli quale tenere.';
 
   @override
   String conflictListConflictFrom(String time) {
@@ -4845,6 +4859,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get conflictPageTitle => 'Sincronizzazione del conflitto';
+
+  @override
+  String get conflictPartAllTexts => 'tutti i testi';
 
   @override
   String get conflictPartBothTexts => 'entrambi i testi';
@@ -4939,6 +4956,9 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get conflictUseAllTexts => 'Usa tutti i testi';
+
+  @override
   String get conflictUseBothTexts => 'Usa entrambi i testi';
 
   @override
@@ -4967,6 +4987,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get conflictValueYes => 'Sì';
+
+  @override
+  String conflictVersionArrived(String devices) {
+    return 'Mentre decidevi è arrivata un’altra versione, da: $devices. Controlla le differenze ancora una volta.';
+  }
 
   @override
   String get conflictVersionDeleted => 'Cancellato';

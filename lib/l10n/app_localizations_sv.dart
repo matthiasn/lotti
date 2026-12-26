@@ -4590,6 +4590,17 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String conflictDetailsSameAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count andra detaljer är lika på alla.',
+      one: '1 annan detalj är lika på alla.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get conflictDeviceOther => 'En annan enhet';
 
   @override
@@ -4690,21 +4701,24 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get conflictLeadBothDeleted =>
-      'Raderad på båda enheterna, så det finns inget att bestämma.';
+      'Raderad på alla enheter som ändrade posten, så det finns inget att bestämma.';
 
   @override
-  String conflictLeadDeletion(
-    String editor,
-    String edited,
-    String deleter,
-    String deleted,
-  ) {
-    return 'Redigerad: $editor, $edited. Raderad: $deleter, $deleted. Det här skulle du behålla.';
+  String conflictLeadDeletion(String edited, String deleted) {
+    return 'Redigerad: $edited. Raderad: $deleted. Det här skulle du behålla.';
   }
 
   @override
-  String get conflictLeadParts =>
-      'Redigerad på två enheter. Du utgår från den nyaste versionen och byter in delar av den andra.';
+  String conflictLeadParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Redigerad på $count enheter. Du utgår från den nyaste versionen och byter in delar av de andra.',
+      two: 'Redigerad på två enheter. Du utgår från den nyaste versionen och byter in delar av den andra.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get conflictLeadResolved =>
@@ -4715,11 +4729,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get conflictLeadSame =>
-      'Båda versionerna säger samma sak, så det finns inget att bestämma.';
+      'Versionerna säger samma sak, så det finns inget att bestämma.';
 
   @override
   String get conflictLeadTypes =>
-      'De två versionerna är olika sorters poster. Välj den som ska vara kvar.';
+      'Versionerna är olika sorters poster. Välj den som ska vara kvar.';
 
   @override
   String conflictListConflictFrom(String time) {
@@ -4788,6 +4802,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get conflictPageTitle => 'Synkroniseringskonflikt';
+
+  @override
+  String get conflictPartAllTexts => 'alla texter';
 
   @override
   String get conflictPartBothTexts => 'båda texterna';
@@ -4882,6 +4899,9 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get conflictUseAllTexts => 'Använd alla texter';
+
+  @override
   String get conflictUseBothTexts => 'Använd båda texterna';
 
   @override
@@ -4910,6 +4930,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get conflictValueYes => 'Ja';
+
+  @override
+  String conflictVersionArrived(String devices) {
+    return 'Medan du bestämde dig kom en version till, från: $devices. Kontrollera skillnaderna en gång till.';
+  }
 
   @override
   String get conflictVersionDeleted => 'Raderad';

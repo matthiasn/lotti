@@ -6,8 +6,8 @@ import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/sync/state/conflict_decision.dart';
 import 'package:lotti/features/sync/state/conflict_page_controller.dart';
-import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_merge.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:lotti/get_it.dart';
@@ -20,8 +20,9 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../ui/widgets/conflicts/conflict_test_entities.dart';
 
-const ConflictSide _here = ConflictSide.local;
-const ConflictSide _there = ConflictSide.remote;
+/// The stored row and, of a conflict between two versions, the other.
+const _here = 0;
+const _there = 1;
 
 JournalEntity _version(
   String text,
@@ -44,11 +45,15 @@ class _Bench {
     when(
       () => db.watchConflictById(any()),
     ).thenAnswer((_) => rows.stream);
-    when(() => db.conflictsForEntry(any())).thenAnswer((_) async => after);
+    when(() => db.conflictsForEntry(any())).thenAnswer(
+      (_) async => after ?? _rowsNow,
+    );
     when(clocks.getHost).thenAnswer((_) async => 'own');
     Future<bool> write(Invocation invocation) async {
       written.add(invocation.positionalArguments.first as JournalEntity);
-      return await onWrite?.call() ?? true;
+      final applied = await onWrite?.call() ?? true;
+      if (applied) _rowsNow = const [];
+      return applied;
     }
 
     when(
@@ -77,8 +82,10 @@ class _Bench {
 
   JournalEntity? stored;
 
-  /// The entry's conflict rows once the save is made.
-  List<Conflict> after = const [];
+  /// The entry's conflict rows once a save is made; by default none when it
+  /// applied, and the ones shown when it was refused.
+  List<Conflict>? after;
+  var _rowsNow = const <Conflict>[];
 
   /// Runs in place of the write; false refuses it.
   Future<bool> Function()? onWrite;
@@ -91,7 +98,7 @@ class _Bench {
     ],
   );
 
-  static const ConflictPageKey _key = (entryId: 'e1', versionKey: null);
+  static const _key = 'e1';
 
   ProviderSubscription<ConflictPageState>? _shown;
 
@@ -103,6 +110,7 @@ class _Bench {
 
   Future<void> open(List<Conflict> conflicts) async {
     _shown = container.listen(conflictPageControllerProvider(_key), (_, _) {});
+    _rowsNow = conflicts;
     rows.add(conflicts);
     await pumpEventQueue();
   }
@@ -137,7 +145,7 @@ void main() {
       for (final (make, text)
           in <(void Function(ConflictPageController), String)>[
             ((page) => page.edit(ours), 'ours'),
-            ((page) => page.useBothTexts(useBoth: true), 'mine\n\ntheirs\n'),
+            ((page) => page.useAllTexts(useAll: true), 'mine\n\ntheirs\n'),
           ]) {
         final bench = _Bench(local);
         await bench.open([conflictOf(remote)]);
@@ -184,7 +192,7 @@ void main() {
 
       await bench.open([conflictOf(remote)]);
       expect(bench.ready.decision.editedText, ours);
-      expect(bench.ready.decision.pair.local, bench.stored);
+      expect(bench.ready.decision.versions.stored, bench.stored);
       expect(
         bench.ready.decision.moved!.single.field,
         EntryField.category,
@@ -226,27 +234,19 @@ void main() {
         ).thenAnswer((_) => read.future);
         bench.rows.add([conflictOf(next)]);
         await pumpEventQueue();
-        expect(bench.ready.decision.pair.remote, remote);
+        expect(bench.ready.decision.versions[1], remote);
         return (bench, read);
       }
 
-      test('stays with the version it was written for', () async {
+      test('goes with the conflict it was written for', () async {
         final (bench, read) = await between();
         bench.page.edit(ours);
         read.complete(local);
         await pumpEventQueue();
 
-        expect(bench.ready.decision.pair.remote, next);
+        expect(bench.ready.decision.versions[1], next);
         expect(bench.ready.decision.editedText, isNull);
-        expect(
-          bench.container
-              .read(conflictDraftsProvider)
-              .values
-              .single
-              .pair
-              .remote,
-          remote,
-        );
+        expect(bench.container.read(conflictDraftsProvider), isEmpty);
       });
 
       test('and saved then, is saved before the other one shows', () async {
@@ -259,12 +259,12 @@ void main() {
         read.complete(local);
         await pumpEventQueue();
         expect(bench.ready.isSaving, isTrue);
-        expect(bench.ready.decision.pair.remote, remote);
+        expect(bench.ready.decision.versions[1], remote);
 
         written.complete(false);
         expect(await save, ConflictSaveOutcome.failed);
         await pumpEventQueue();
-        expect(bench.ready.decision.pair.remote, next);
+        expect(bench.ready.decision.versions[1], next);
         expect(bench.ready.isSaving, isFalse);
       });
 
@@ -283,7 +283,7 @@ void main() {
         written.complete(false);
         await save;
         await pumpEventQueue();
-        expect(bench.ready.decision.pair.remote, newest);
+        expect(bench.ready.decision.versions[1], newest);
       });
     });
 
@@ -400,7 +400,7 @@ void main() {
 
       final ConflictPageReady(:decision, :isSaving) = bench.ready;
       expect(isSaving, isFalse);
-      expect(decision.pair.local.meta.categoryId, 'c3');
+      expect(decision.versions.stored.meta.categoryId, 'c3');
       expect(decision.sideOf(EntryField.body), _there);
       expect(decision.unseen, [EntryField.category]);
       expect(decision.moved!.single.field, EntryField.category);
@@ -467,31 +467,122 @@ void main() {
     });
   });
 
-  test('a save moves on to the next open version of the entry, decided '
-      'against the row it wrote', () async {
-    final bench = _Bench(local);
-    final other = conflictOf(_version('from c', {'c': 1}));
-    await bench.open([other, conflictOf(remote)]);
+  group('an entry with several open versions', () {
+    final third = _version('from c', {'c': 1}, category: 'c3');
     final merged = _version('merged', {'a': 2, 'b': 1}, at: newer);
-    bench
-      ..after = [
-        other,
-        conflictOf(remote, status: ConflictStatus.resolved),
-      ]
-      ..onWrite = () async {
-        bench.stored = merged;
-        return true;
-      };
 
-    expect(await bench.page.save(), ConflictSaveOutcome.savedNextVersion);
+    test('is decided and saved as one', () async {
+      final bench = _Bench(local);
+      await bench.open([conflictOf(third), conflictOf(remote)]);
+      expect(bench.ready.decision.versions.all, [local, remote, third]);
 
-    expect(bench.ready.decision.pair.local, merged);
-    expect(
-      bench.ready.decision.pair.remote.entryText?.plainText,
-      'from c',
-    );
-    expect(bench.ready.isSaving, isFalse);
-    expect(await bench.page.save(), ConflictSaveOutcome.savedNextVersion);
+      bench.page
+        ..pick(EntryField.category, 2)
+        ..pick(EntryField.body, 1);
+      expect(await bench.page.save(), ConflictSaveOutcome.saved);
+
+      final written = bench.written.single;
+      expect(written.meta.categoryId, 'c3');
+      expect(written.entryText?.plainText, 'theirs');
+      expect(
+        written.meta.vectorClock,
+        const VectorClock({'a': 1, 'b': 1, 'c': 1}),
+      );
+    });
+
+    test('does not move while the user decides, and one that came in '
+        'meanwhile is the next conflict', () async {
+      final bench = _Bench(local);
+      await bench.open([conflictOf(remote)]);
+      bench.page.pick(EntryField.body, _there);
+      final shown = bench.ready.decision;
+      bench.rows.add([conflictOf(third), conflictOf(remote)]);
+      await pumpEventQueue();
+      expect(bench.ready.decision, same(shown));
+
+      bench
+        ..after = [
+          conflictOf(third),
+          conflictOf(remote, status: ConflictStatus.resolved),
+        ]
+        ..onWrite = () async {
+          bench.stored = merged;
+          return true;
+        };
+      expect(await bench.page.save(), ConflictSaveOutcome.savedNextVersion);
+
+      expect(bench.ready.decision.versions.all, [merged, third]);
+      expect(bench.ready.decision.moved, isNull);
+      expect(bench.ready.isSaving, isFalse);
+      expect(await bench.page.save(), ConflictSaveOutcome.savedNextVersion);
+    });
+
+    test('shows one that a save would have settled unseen, with the picks '
+        'kept', () async {
+      final bench = _Bench(local);
+      await bench.open([conflictOf(remote)]);
+      bench.page
+        ..pick(EntryField.body, _there)
+        ..see([EntryField.body, EntryField.category]);
+      bench
+        ..after = [conflictOf(third), conflictOf(remote)]
+        ..onWrite = () async => false;
+
+      expect(await bench.page.save(), ConflictSaveOutcome.changed);
+
+      final decision = bench.ready.decision;
+      expect(decision.versions.all, [local, remote, third]);
+      expect(decision.arrived, [2]);
+      expect(decision.moved, isEmpty);
+      expect(decision.merged.entryText?.plainText, 'theirs');
+      expect(decision.unseen, [EntryField.body, EntryField.category]);
+
+      // Reported by the database now, it changes nothing any more.
+      bench.rows.add([conflictOf(third), conflictOf(remote)]);
+      await pumpEventQueue();
+      expect(bench.ready.decision, same(decision));
+    });
+
+    test('goes on with the rest once another device settled one', () async {
+      final bench = _Bench(local);
+      await bench.open([conflictOf(third), conflictOf(remote)]);
+      bench.page.pick(EntryField.category, 2);
+      bench
+        ..stored = merged
+        ..rows.add([
+          conflictOf(third),
+          conflictOf(remote, status: ConflictStatus.resolved),
+        ]);
+      await pumpEventQueue();
+
+      final decision = bench.ready.decision;
+      expect(decision.versions.all, [merged, third]);
+      expect(decision.merged.meta.categoryId, 'c3');
+      expect(decision.moved, isNotEmpty);
+    });
+
+    test('asks about a deletion first, then about the parts', () async {
+      final deleted = third.copyWith(
+        meta: third.meta.copyWith(deletedAt: newer),
+      );
+      final bench = _Bench(local);
+      await bench.open([conflictOf(deleted), conflictOf(remote)]);
+      expect(bench.ready.decision.question, ConflictQuestion.deletion);
+      expect(bench.ready.decision.keepingAsks, isTrue);
+
+      bench.page.keepEntry();
+      expect(bench.ready.decision.question, ConflictQuestion.parts);
+      bench.page.pick(EntryField.body, 1);
+      expect(await bench.page.save(), ConflictSaveOutcome.saved);
+
+      final written = bench.written.single;
+      expect(written.isDeleted, isFalse);
+      expect(written.entryText?.plainText, 'theirs');
+      expect(
+        written.meta.vectorClock,
+        const VectorClock({'a': 1, 'b': 1, 'c': 1}),
+      );
+    });
   });
 
   test('a save stays a save when the rows cannot be read after it', () async {
@@ -559,27 +650,6 @@ void main() {
     none.rows.addError(StateError('gone'));
     await pumpEventQueue();
     expect((none.state as ConflictPageFailed).error, isStateError);
-  });
-
-  test('pickConflictVersion: the version named while it is open, else the '
-      'oldest open one, else the newest', () {
-    Conflict row(String host, {bool resolved = false}) => conflictOf(
-      _version('from $host', {host: 1}),
-      status: resolved ? ConflictStatus.resolved : ConflictStatus.unresolved,
-    );
-    final (newest, oldest) = (row('c'), row('b'));
-
-    expect(pickConflictVersion([newest, oldest], newest.versionKey), newest);
-    expect(pickConflictVersion([newest, oldest], null), oldest);
-    expect(
-      pickConflictVersion([row('c', resolved: true), oldest], 'c:1'),
-      oldest,
-    );
-    final settled = [row('c', resolved: true), row('b', resolved: true)];
-    expect(
-      pickConflictVersion(settled, settled.last.versionKey),
-      settled.first,
-    );
   });
 
   test('the next conflict follows the order of the list, around its end', () {

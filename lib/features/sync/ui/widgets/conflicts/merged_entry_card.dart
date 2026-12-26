@@ -11,7 +11,6 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/ui/widgets/text_viewer_widget.dart';
 import 'package:lotti/features/labels/ui/widgets/label_chip.dart';
 import 'package:lotti/features/sync/state/conflict_decision.dart';
-import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_device.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_field_value.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_swap.dart';
@@ -36,7 +35,7 @@ extension ConflictSourceLabel on ConflictSource {
   String get label => name.endsWith(time) ? name : '$name, $time';
 }
 
-/// The width of the other version's values beside the card.
+/// The width of the other versions' values beside the card.
 const double _otherColumnWidth = 304;
 
 /// The short values of an entry, in the order the card shows them.
@@ -54,8 +53,8 @@ const List<EntryField> _valueFields = [
 ];
 
 /// The entry exactly as a save writes it ([ConflictDecision.merged]), with
-/// what the other version says beside — on a phone below — every part that
-/// differs.
+/// what the other versions say beside — on a phone below — every part that
+/// differs, each value once.
 class MergedEntryCard extends ConsumerWidget {
   const new({
     required this.decision,
@@ -69,26 +68,32 @@ class MergedEntryCard extends ConsumerWidget {
   });
 
   final ConflictDecision decision;
-  final Map<ConflictSide, ConflictSource> sources;
+
+  /// Where each version comes from.
+  final List<ConflictSource> sources;
 
   /// Whether the other values stand in a column of their own.
   final bool isWide;
 
-  /// Takes a part from the other version; `null` on a page for reading only.
-  final void Function(EntryField field, ConflictSide side)? onPick;
+  /// Takes a part from another version; `null` on a page for reading only.
+  final void Function(EntryField field, int version)? onPick;
   final void Function(Set<EntryField> fields) onSeen;
 
   final SeenRegions<EntryField> regions;
 
-  /// Editing the text and keeping both; `null` on a page for reading only.
+  /// Editing the text and keeping all; `null` on a page for reading only.
   final ConflictTextActions? textActions;
 
   JournalEntity get _entity => decision.merged;
 
-  FieldDiff? _diffOf(EntryField field) =>
-      decision.question == ConflictQuestion.parts
-      ? decision.diff.fields.firstWhereOrNull((d) => d.field == field)
-      : null;
+  /// Whether [field] is one of the parts to decide.
+  bool _differs(EntryField field) =>
+      decision.question == ConflictQuestion.parts &&
+      decision.values.containsKey(field);
+
+  /// The devices that say the same, by name.
+  String _namesOf(List<int> versions) =>
+      versions.map((version) => sources[version].name).join(', ');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -247,26 +252,26 @@ class MergedEntryCard extends ConsumerWidget {
     final categoryId = entity.meta.categoryId;
     final title = entryFieldValue(EntryField.title, entity) ?? '';
     final hasBody = entryFieldValue(EntryField.body, entity) != null;
-    final titleDiff = _diffOf(EntryField.title);
-    final bodyDiff = _diffOf(EntryField.body);
+    final titleDiffers = _differs(EntryField.title);
+    final bodyDiffers = _differs(EntryField.body);
     final muted = tokens.typography.styles.body.bodySmall.copyWith(
       color: tokens.colors.text.lowEmphasis,
     );
     final headline = title.isNotEmpty
         ? title
-        : titleDiff == null && !hasBody && bodyDiff == null
+        : !titleDiffers && !hasBody && !bodyDiffers
         // A measurement, say, has neither name nor text.
         ? conflictEntryTypeLabel(entity, messages)
         : null;
 
     return [
-      if (_diffOf(EntryField.category) != null)
+      if (_differs(EntryField.category))
         _valuePart(context, ref, EntryField.category, _category(context, ref))
       else if (categoryId != null)
         _Part(shown: _category(context, ref)),
-      if (headline != null || titleDiff != null)
+      if (headline != null || titleDiffers)
         _Part(
-          fields: {if (titleDiff != null) EntryField.title},
+          fields: {if (titleDiffers) EntryField.title},
           shown: Semantics(
             header: true,
             child: Text(
@@ -280,47 +285,40 @@ class MergedEntryCard extends ConsumerWidget {
             ),
           ),
           others: [
-            if (titleDiff != null)
-              _otherText(
-                context,
-                ref,
-                EntryField.title,
-                _otherSide(EntryField.title),
-                diff: titleDiff,
-              ),
+            for (final group in _others(EntryField.title))
+              _otherText(context, ref, EntryField.title, group),
           ],
         ),
       ..._values(context, ref),
-      if (_diffOf(EntryField.labels) case final labels?)
+      if (_differs(EntryField.labels))
         _Part(
           fields: const {EntryField.labels},
           shown: _labels(context, ref),
-          others: [_otherValue(context, ref, labels.field)],
+          others: _otherValues(context, ref, EntryField.labels),
         )
       else if (entryFieldValue(EntryField.labels, entity) != null)
         _Part(shown: _labels(context, ref)),
-      if (hasBody || bodyDiff != null || decision.editedText != null)
-        _bodyPart(context, ref, bodyDiff, hasBody: hasBody, muted: muted),
+      if (hasBody || bodyDiffers || decision.editedText != null)
+        _bodyPart(context, ref, hasBody: hasBody, muted: muted),
     ];
   }
 
-  /// The text: that of a version with the other one's beside it, both, or
+  /// The text: that of a version with the others' beside it, all of them, or
   /// what the user makes of them.
   _Part _bodyPart(
     BuildContext context,
-    WidgetRef ref,
-    FieldDiff? diff, {
+    WidgetRef ref, {
     required bool hasBody,
     required TextStyle muted,
   }) {
     final messages = context.messages;
+    final differs = _differs(EntryField.body);
     final isEdited = decision.editedText != null;
     final canEdit =
-        decision.question == ConflictQuestion.parts &&
-        (diff != null || isEdited);
+        decision.question == ConflictQuestion.parts && (differs || isEdited);
     final actions = canEdit ? textActions : null;
     final editor = actions?.editor;
-    final other = _otherSide(EntryField.body);
+    final others = _others(EntryField.body);
     final text = editor != null
         ? ConflictTextField(
             editor: editor,
@@ -335,7 +333,7 @@ class MergedEntryCard extends ConsumerWidget {
         ? _FormattedText(entity: _entity)
         : Text(messages.conflictListTextMissing, style: muted);
     return _Part(
-      fields: {if (diff != null) EntryField.body},
+      fields: {if (differs) EntryField.body},
       shown: isEdited && editor == null
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -353,43 +351,37 @@ class MergedEntryCard extends ConsumerWidget {
           ? const []
           : editor != null
           ? [
-              if (decision.pair.sideOf(other).entryText case final text?
-                  when text.plainText.trim().isNotEmpty)
-                _otherText(
-                  context,
-                  ref,
-                  EntryField.body,
-                  other,
-                  diff: diff,
-                  onAdd: () => editor.add(text),
-                ),
+              for (final group in others.isEmpty ? [_picked] : others)
+                if (decision.versions[group.first].entryText case final text?
+                    when text.plainText.trim().isNotEmpty)
+                  _otherText(
+                    context,
+                    ref,
+                    EntryField.body,
+                    group,
+                    onAdd: () => editor.add(text),
+                  ),
             ]
-          : decision.usesBothTexts
+          : decision.usesAllTexts
           ? const []
           : [
               // Where the versions say the same by now, one is enough.
-              if (isEdited && diff != null)
-                _otherText(
-                  context,
-                  ref,
-                  EntryField.body,
-                  decision.sideOf(EntryField.body),
-                  diff: diff,
-                ),
-              _otherText(context, ref, EntryField.body, other, diff: diff),
+              if (isEdited) _otherText(context, ref, EntryField.body, _picked),
+              for (final group in others)
+                _otherText(context, ref, EntryField.body, group),
             ],
       below: actions == null
           ? null
           : ConflictTextButtons(
               actions: actions,
-              canUseBoth: !isEdited && decision.canUseBothTexts,
-              usesBoth: decision.usesBothTexts,
+              textCount: isEdited ? 0 : decision.textCount,
+              usesAll: decision.usesAllTexts,
             ),
     );
   }
 
-  /// The short values: the ones that differ each with the other value, and
-  /// the ones both share in between. Beside a column they are all one line.
+  /// The short values: the ones that differ each with the other values, and
+  /// the ones all share in between. Beside a column they are all one line.
   List<_Part> _values(BuildContext context, WidgetRef ref) {
     final spacing = context.designTokens.spacing;
     Widget wrap(List<Widget> pills) => conflictStacksValues(context)
@@ -406,32 +398,25 @@ class MergedEntryCard extends ConsumerWidget {
 
     final shown = [
       for (final field in _valueFields)
-        if (_diffOf(field) != null || _shows(field)) field,
+        if (_differs(field) || _shows(field)) field,
     ];
     if (shown.isEmpty) return const [];
     if (isWide) {
       final differing = [
         for (final field in shown)
-          if (_diffOf(field) != null) field,
+          if (_differs(field)) field,
       ];
       return [
         _Part(
           fields: differing.toSet(),
           fitsInPairs: _fitInPairs(context, [
             for (final field in differing)
-              conflictPartValue(
-                context,
-                ref,
-                field,
-                entryFieldValue(
-                  field,
-                  decision.pair.sideOf(_otherSide(field)),
-                ),
-              ),
+              for (final group in _others(field))
+                conflictPartValue(context, ref, field, _rawOf(field, group)),
           ]),
           shown: wrap([for (final field in shown) _pill(context, ref, field)]),
           others: [
-            for (final field in differing) _otherValue(context, ref, field),
+            for (final field in differing) ..._otherValues(context, ref, field),
           ],
         ),
       ];
@@ -445,7 +430,7 @@ class MergedEntryCard extends ConsumerWidget {
 
     for (final field in shown) {
       final pill = _pill(context, ref, field);
-      if (_diffOf(field) == null) {
+      if (!_differs(field)) {
         shared.add(pill);
       } else {
         flush();
@@ -456,7 +441,7 @@ class MergedEntryCard extends ConsumerWidget {
     return parts;
   }
 
-  /// Whether a value both versions share says anything: not that a task is
+  /// Whether a value all versions share says anything: not that a task is
   /// not starred.
   bool _shows(EntryField field) {
     final value = entryFieldValue(field, _entity);
@@ -470,67 +455,96 @@ class MergedEntryCard extends ConsumerWidget {
     };
   }
 
-  /// A value that differs, on a phone: the other one stands in line with it,
-  /// or below when it is a sentence.
+  /// A value that differs, on a phone: the others stand in line with it, one
+  /// below the other, or below it when one is a sentence.
   _Part _valuePart(
     BuildContext context,
     WidgetRef ref,
     EntryField field,
     Widget shown,
   ) {
-    final other = _otherSide(field);
-    final raw = entryFieldValue(field, decision.pair.sideOf(other));
+    final others = _others(field);
     final isSentence =
         field == EntryField.status &&
-        [raw, entryFieldValue(field, _entity)].any(
+        [
+          entryFieldValue(field, _entity),
+          for (final group in others) _rawOf(field, group),
+        ].any(
           (value) => value?.contains(statusReasonSeparator) ?? false,
         );
     return _Part(
       fields: {field},
       shown: shown,
-      others: [_otherValue(context, ref, field)],
+      others: _otherValues(context, ref, field),
       inline: isWide || isSentence
           ? null
-          : Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: context.designTokens.spacing.step3,
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ConflictSwapPill(
-                  label: conflictPartValue(context, ref, field, raw),
-                  semanticsLabel: _semantics(context, ref, field, raw),
-                  onTap: _tapFor(field),
-                ),
-                ExcludeSemantics(
-                  child: Padding(
-                    // Where it has to wrap below the pill.
-                    padding: EdgeInsets.symmetric(
-                      vertical: context.designTokens.spacing.step2,
-                    ),
-                    child: Text(
-                      sources[other]!.name,
-                      style: _captionStyle(context),
-                    ),
-                  ),
-                ),
+                for (final group in others)
+                  _inlineValue(context, ref, field, group),
               ],
             ),
     );
   }
 
-  Widget _otherValue(BuildContext context, WidgetRef ref, EntryField field) {
-    final other = _otherSide(field);
-    final raw = entryFieldValue(field, decision.pair.sideOf(other));
-    return ConflictSwapBlock(
-      source: sources[other]!.name,
-      semanticsLabel: _semantics(context, ref, field, raw),
-      onTap: _tapFor(field),
-      child: ConflictOtherText(
-        field == EntryField.labels && raw != null
-            ? _labelRuns(context, ref, raw)
-            : [(conflictPartValue(context, ref, field, raw), false)],
-      ),
+  /// What [group] says in [field], as a pill with its devices beside it.
+  Widget _inlineValue(
+    BuildContext context,
+    WidgetRef ref,
+    EntryField field,
+    List<int> group,
+  ) {
+    final spacing = context.designTokens.spacing;
+    final raw = _rawOf(field, group);
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: spacing.step3,
+      children: [
+        ConflictSwapPill(
+          label: conflictPartValue(context, ref, field, raw),
+          semanticsLabel: _semantics(context, ref, field, raw, group),
+          onTap: _tapFor(field, group),
+        ),
+        ExcludeSemantics(
+          child: Padding(
+            // Where it has to wrap below the pill.
+            padding: EdgeInsets.symmetric(vertical: spacing.step2),
+            child: Text(_namesOf(group), style: _captionStyle(context)),
+          ),
+        ),
+      ],
     );
   }
+
+  List<Widget> _otherValues(
+    BuildContext context,
+    WidgetRef ref,
+    EntryField field,
+  ) => [
+    for (final group in _others(field))
+      ConflictSwapBlock(
+        source: _namesOf(group),
+        semanticsLabel: _semantics(
+          context,
+          ref,
+          field,
+          _rawOf(field, group),
+          group,
+        ),
+        onTap: _tapFor(field, group),
+        child: ConflictOtherText(
+          switch (_rawOf(field, group)) {
+            final raw? when field == EntryField.labels => _labelRuns(
+              context,
+              ref,
+              raw,
+            ),
+            final raw => [(conflictPartValue(context, ref, field, raw), false)],
+          },
+        ),
+      ),
+  ];
 
   /// The names of the labels in [raw], marked where the entry has them not.
   List<(String, bool)> _labelRuns(
@@ -553,71 +567,97 @@ class MergedEntryCard extends ConsumerWidget {
     ];
   }
 
-  /// The text [side] has for [field], to swap in, or with [onAdd] to add to
+  /// The text [group] has for [field], to swap in, or with [onAdd] to add to
   /// the one being written.
   Widget _otherText(
     BuildContext context,
     WidgetRef ref,
     EntryField field,
-    ConflictSide side, {
-    required FieldDiff? diff,
+    List<int> group, {
     VoidCallback? onAdd,
   }) {
     final messages = context.messages;
-    final version = decision.pair.sideOf(side);
-    final raw = entryFieldValue(field, version);
-    final segments = side == ConflictSide.local
-        ? diff?.wordDiff?.local
-        : diff?.wordDiff?.remote;
-    final isFormattingOnly = diff?.isFormattingOnly ?? false;
+    final raw = _rawOf(field, group);
+    // The text picked is only among the others while the user's own is shown:
+    // it stands against the first of them.
+    final against = group.contains(decision.sideOf(field))
+        ? _others(field).firstOrNull?.first
+        : decision.sideOf(field);
+    final difference = against == null
+        ? null
+        : decision.differenceBetween(field, group.first, against);
+    final words = against == null
+        ? null
+        : decision.versions.wordsOf(field, group.first, against: against);
+    final isFormattingOnly = difference?.isFormattingOnly ?? false;
+    // One device with the time of its edit; more would be a list of times.
+    final from = group.length == 1
+        ? sources[group.single].label
+        : _namesOf(group);
     final source = onAdd == null
-        ? sources[side]!.label
-        : '${messages.conflictAddToText}, ${sources[side]!.name}';
+        ? from
+        : '${messages.conflictAddToText}, ${_namesOf(group)}';
     return ConflictSwapBlock(
       source: source,
       semanticsLabel: onAdd == null
-          ? _semantics(context, ref, field, raw, side: side)
+          ? _semantics(context, ref, field, raw, group)
           : '$source: ${raw ?? messages.conflictListTextMissing}',
-      note: isFormattingOnly || (diff?.formattingDiffers ?? false)
+      note: isFormattingOnly || (difference?.formattingDiffers ?? false)
           ? messages.conflictFormattingDiffers
           : null,
       isAddition: onAdd != null,
-      onTap: onAdd ?? _tapFor(field, side: side),
+      onTap: onAdd ?? _tapFor(field, group),
       // The same words: only drawn does the difference show.
       child: isFormattingOnly
-          ? IgnorePointer(child: _FormattedText(entity: version))
+          ? IgnorePointer(
+              child: _FormattedText(
+                entity: decision.versions[group.first],
+              ),
+            )
           : ConflictOtherText(
               raw == null || raw.trim().isEmpty
                   ? [(messages.conflictListTextMissing, false)]
-                  : segments == null
+                  : words == null
                   ? [(raw.trim(), false)]
-                  : markDifferences(raw.trim(), segments),
+                  : markDifferences(raw.trim(), words),
             ),
     );
   }
 
-  ConflictSide _otherSide(EntryField field) =>
-      decision.sideOf(field) == ConflictSide.local
-      ? ConflictSide.remote
-      : ConflictSide.local;
+  /// What the versions say in [field] that the entry does not take, the
+  /// versions of each value together.
+  List<List<int>> _others(EntryField field) =>
+      _differs(field) ? decision.otherValuesOf(field) : const [];
 
-  VoidCallback? _tapFor(EntryField field, {ConflictSide? side}) {
+  /// The versions that say what the entry's text was picked from.
+  List<int> get _picked {
+    final picked = decision.sideOf(EntryField.body);
+    return decision.values[EntryField.body]?.firstWhere(
+          (group) => group.contains(picked),
+        ) ??
+        decision.candidates;
+  }
+
+  String? _rawOf(EntryField field, List<int> group) =>
+      entryFieldValue(field, decision.versions[group.first]);
+
+  VoidCallback? _tapFor(EntryField field, List<int> group) {
     final onPick = this.onPick;
     // An audio's duration follows the version the page starts from.
     final canPick =
         decision.picks.containsKey(field) ||
         (field == EntryField.body && decision.editedText != null);
     if (onPick == null || !canPick) return null;
-    return () => onPick(field, side ?? _otherSide(field));
+    return () => onPick(field, group.first);
   }
 
   String _semantics(
     BuildContext context,
     WidgetRef ref,
     EntryField field,
-    String? raw, {
-    ConflictSide? side,
-  }) {
+    String? raw,
+    List<int> group,
+  ) {
     final messages = context.messages;
     final label = conflictPartLabel(field, messages, isTask: _entity is Task);
     final value = switch (field) {
@@ -625,8 +665,8 @@ class MergedEntryCard extends ConsumerWidget {
         raw == null || raw.isEmpty ? messages.conflictListTextMissing : raw,
       _ => conflictFieldValue(context, ref, field, raw),
     };
-    final device = sources[side ?? _otherSide(field)]!.name;
-    return _tapFor(field) == null
+    final device = _namesOf(group);
+    return _tapFor(field, group) == null
         ? '$label: $value, $device'
         : messages.conflictSwapSemantics(
             messages.localeName.startsWith('en') ? lowerFirst(label) : label,
@@ -778,8 +818,8 @@ DesignSystemTaskPriority _priorityMark(TaskPriority priority) =>
       TaskPriority.p3Low => DesignSystemTaskPriority.p3,
     };
 
-/// One line of the card: a part of the entry, and the other version's value
-/// of it where the two differ.
+/// One line of the card: a part of the entry, and the other versions' values
+/// of it where they differ.
 class _Part {
   const new({
     required this.shown,
@@ -797,7 +837,7 @@ class _Part {
   /// The other values, as blocks.
   final List<Widget> others;
 
-  /// The other value in line with [shown], where a phone has room for it.
+  /// The other values in line with [shown], where a phone has room for them.
   final Widget? inline;
 
   /// What can be done with [shown], under it and [others].

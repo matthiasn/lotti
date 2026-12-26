@@ -201,8 +201,8 @@ mixin _JournalDbEntityOps
   /// version just written, [written], is or follows — the user's resolution,
   /// or any later version that includes it. A conflict [written] does not
   /// include stays open: marking it resolved would drop the other version
-  /// without the user choosing so. With several open, a resolution settles
-  /// the one the user decided and leaves the next for them.
+  /// without the user choosing so. A resolution settles every version
+  /// the user was shown (ADR 0225) and leaves one that came in since.
   Future<void> _settleConflictCoveredBy(JournalEntity written) async {
     for (final conflict in await _unresolvedConflictsOf(written.meta.id)) {
       final conflictClock = _conflictClock(conflict);

@@ -11,7 +11,6 @@ import 'package:lotti/features/labels/state/labels_list_controller.dart';
 import 'package:lotti/features/labels/ui/widgets/label_chip.dart';
 import 'package:lotti/features/sync/state/conflict_decision.dart';
 import 'package:lotti/features/sync/state/conflict_resolution_service.dart';
-import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_device.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_swap.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_text_editing.dart';
@@ -27,8 +26,8 @@ import '../../../../../test_data/test_data.dart';
 import '../../../../../widget_test_utils.dart';
 import 'conflict_test_entities.dart';
 
-const _sources = <ConflictSide, ConflictSource>{
-  ConflictSide.local: (
+const _sources = <ConflictSource>[
+  (
     device: (
       icon: LottiIcons.phone,
       name: 'This phone',
@@ -38,7 +37,7 @@ const _sources = <ConflictSide, ConflictSource>{
     name: 'This phone',
     time: '10:05',
   ),
-  ConflictSide.remote: (
+  (
     device: (
       icon: LottiIcons.laptop,
       name: 'The Mac',
@@ -48,7 +47,17 @@ const _sources = <ConflictSide, ConflictSource>{
     name: 'The Mac',
     time: '10:00',
   ),
-};
+  (
+    device: (
+      icon: LottiIcons.laptop,
+      name: 'The console',
+      kind: ConflictDeviceKind.named,
+    ),
+    kind: ConflictDeviceKind.named,
+    name: 'The console',
+    time: '09:55',
+  ),
+];
 
 LabelDefinition _label(String id, String name) => LabelDefinition(
   id: id,
@@ -60,15 +69,16 @@ LabelDefinition _label(String id, String name) => LabelDefinition(
 );
 
 void main() {
-  late List<(EntryField, ConflictSide)> picks;
+  late List<(EntryField, int)> picks;
 
   setUp(() => picks = []);
 
-  /// Shows [local], the version started from, against [remote].
+  /// Shows [local], the version started from, against [remote] and [third].
   Future<void> pump(
     WidgetTester tester,
     JournalEntity local,
     JournalEntity remote, {
+    JournalEntity? third,
     bool isWide = false,
     double textScale = 1,
     Locale locale = const Locale('en'),
@@ -92,8 +102,11 @@ void main() {
                 child: MergedEntryCard(
                   decision: (decide ?? (d) => d)(
                     ConflictDecision.of(
-                      ConflictPair(local: local, remote: remote),
-                    ).startFrom(ConflictSide.local),
+                      ConflictVersions(
+                        stored: local,
+                        open: [remote, ?third],
+                      ),
+                    ).startFrom(0),
                   ),
                   textActions: textActions,
                   sources: _sources,
@@ -134,14 +147,14 @@ void main() {
 
   ConflictTextActions actions({
     ConflictTextEditor? editor,
-    void Function({required bool useBoth})? onUseBoth,
+    void Function({required bool useAll})? onUseAll,
   }) {
     final scroll = ScrollController();
     addTearDown(scroll.dispose);
     return ConflictTextActions(
       editor: editor,
       scrollController: scroll,
-      onUseBoth: onUseBoth ?? ({required useBoth}) {},
+      onUseAll: onUseAll ?? ({required useAll}) {},
       onEdit: () {},
       onDone: () {},
     );
@@ -190,7 +203,7 @@ void main() {
     expect(find.text('The Mac'), findsOneWidget);
 
     await tester.tap(swap);
-    expect(picks, [(EntryField.estimate, ConflictSide.remote)]);
+    expect(picks, [(EntryField.estimate, 1)]);
   });
 
   testWidgets('above the usual text size each value has a line of its own', (
@@ -245,7 +258,116 @@ void main() {
       findsOneWidget,
     );
     await tester.tap(block);
-    expect(picks, [(EntryField.status, ConflictSide.remote)]);
+    expect(picks, [(EntryField.status, 1)]);
+  });
+
+  group('three versions', () {
+    JournalEntity third(JournalEntity entity) => entity.copyWith(
+      meta: entity.meta.copyWith(vectorClock: const VectorClock({'c': 1})),
+    );
+    TaskStatus blocked() => TaskStatus.blocked(
+      id: 's',
+      createdAt: DateTime(2024, 3, 15),
+      utcOffset: 0,
+      reason: '',
+    );
+    TaskStatus groomed() => TaskStatus.groomed(
+      id: 's',
+      createdAt: DateTime(2024, 3, 15),
+      utcOffset: 0,
+    );
+
+    testWidgets('that differ offer one value each, one below the other with '
+        'its device', (tester) async {
+      await pump(
+        tester,
+        taskOf(),
+        remote(taskOf(status: groomed())),
+        third: third(taskOf(status: blocked())),
+      );
+
+      final first = find.widgetWithText(ConflictSwapPill, 'Groomed');
+      final second = find.widgetWithText(ConflictSwapPill, 'Blocked');
+      expect(
+        tester.getRect(second).top,
+        greaterThanOrEqualTo(tester.getRect(first).bottom),
+      );
+      for (final (value, device) in [
+        (first, 'The Mac'),
+        (second, 'The console'),
+      ]) {
+        expect(
+          tester.getCenter(find.text(device)).dy,
+          closeTo(tester.getCenter(value).dy, 1),
+          reason: device,
+        );
+      }
+
+      await tester.tap(second);
+      await tester.tap(first);
+      expect(picks, [(EntryField.status, 2), (EntryField.status, 1)]);
+    });
+
+    testWidgets(
+      'of which two agree offer their value once, with both devices',
+      (tester) async {
+        await pump(
+          tester,
+          taskOf(),
+          remote(taskOf(status: blocked())),
+          third: third(taskOf(status: blocked())),
+        );
+        expect(
+          find.widgetWithText(ConflictSwapPill, 'Blocked'),
+          findsOneWidget,
+        );
+        expect(find.text('The Mac, The console'), findsOneWidget);
+      },
+    );
+
+    testWidgets('stand beside the card where there is room, each on its own', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        entryOf(text: 'Seal hatch one'),
+        remote(entryOf(text: 'Seal hatch two')),
+        third: third(entryOf(text: 'Seal hatch three')),
+        isWide: true,
+      );
+      final blocks = find.byType(ConflictSwapBlock);
+      expect(blocks, findsNWidgets(2));
+      expect(
+        tester.getRect(blocks.at(1)).top,
+        greaterThanOrEqualTo(tester.getRect(blocks.at(0)).bottom),
+      );
+      await tester.tap(blocks.at(1));
+      expect(picks, [(EntryField.body, 2)]);
+    });
+
+    testWidgets('of a text can all be used, and then one again', (
+      tester,
+    ) async {
+      final calls = <bool>[];
+      Future<void> show(ConflictDecision Function(ConflictDecision)? decide) =>
+          pump(
+            tester,
+            entryOf(text: 'Seal hatch one'),
+            remote(entryOf(text: 'Seal hatch two')),
+            third: third(entryOf(text: 'Seal hatch three')),
+            decide: decide,
+            textActions: actions(
+              onUseAll: ({required useAll}) => calls.add(useAll),
+            ),
+          );
+
+      await show(null);
+      await tester.tap(find.text('Use all texts'));
+      await show((decision) => decision.useAllTexts(useAll: true));
+      expect(find.byType(ConflictSwapBlock), findsNothing);
+      await tester.tap(find.text('Use one text'));
+      expect(calls, [true, false]);
+    });
   });
 
   testWidgets('labels are told apart by name', (tester) async {
@@ -265,7 +387,7 @@ void main() {
       [('Hull', false), (', ', false), ('Spare parts', true)],
     );
     await tester.tap(find.byType(ConflictSwapBlock));
-    expect(picks, [(EntryField.labels, ConflictSide.remote)]);
+    expect(picks, [(EntryField.labels, 1)]);
   });
 
   testWidgets('no labels against some is said on the card', (tester) async {
@@ -311,7 +433,7 @@ void main() {
       findsNWidgets(2),
     );
     await tester.tapAt(tester.getCenter(find.byType(ConflictSwapBlock)));
-    expect(picks, [(EntryField.body, ConflictSide.remote)]);
+    expect(picks, [(EntryField.body, 1)]);
   });
 
   testWidgets('a text on one side only is missing on the other', (
@@ -362,8 +484,8 @@ void main() {
         await tester.tap(blocks.first);
         await tester.tap(blocks.last);
         expect(picks, [
-          (EntryField.body, ConflictSide.local),
-          (EntryField.body, ConflictSide.remote),
+          (EntryField.body, 0),
+          (EntryField.body, 1),
         ]);
       });
     }

@@ -1326,7 +1326,7 @@ void main() {
         );
         expect(find.text(messages.conflictVersionDeleted), findsOneWidget);
       case _SyncSurface.conflictDetail:
-        expect(find.text(messages.conflictLeadParts), findsOneWidget);
+        expect(find.text(messages.conflictLeadParts(2)), findsOneWidget);
         expect(find.text(_localTask.data.title), findsOneWidget);
         expect(
           find.textContaining(

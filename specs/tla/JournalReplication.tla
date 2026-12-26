@@ -87,13 +87,15 @@ CONSTANTS
     LabelsRebuild,             \* a label write rebuilds on the stored row
     RefuseNullClock,           \* a clockless copy never replaces a clocked row
     ConflictPerVersion,        \* a concurrent version never displaces another
-    PurgeKeepsTombstone        \* a purge compacts a deleted row, not removes it
+    PurgeKeepsTombstone,       \* a purge compacts a deleted row, not removes it
+    RefuseUnshown              \* a resolution never settles a version the page
+                               \* did not show
 
 ASSUME \A b \in {Stale, Resolves, Restores, Labels, NullBase, Lossy, Purges,
                  ReceiveSeesTombstones, BackfillServesTombstones,
                  ConflictSeesTombstone, ResolveOnlyCovered, KeepNewerConflict,
                  LabelsRebuild, RefuseNullClock, ConflictPerVersion,
-                 PurgeKeepsTombstone} :
+                 PurgeKeepsTombstone, RefuseUnshown} :
     b \in BOOLEAN
 
 R == 1..N
@@ -135,9 +137,11 @@ VARIABLES
     gaps,       \* per device: lost versions that backfill has answered
     seen,       \* ghost, per device: versions received or written there
     hc,         \* per device: the last counter it issued
-    nid         \* the next version id
+    nid,        \* the next version id
+    unshown     \* ghost: versions a resolution settled without showing them
 
-vars == <<row, conf, snap, sent, delivered, lost, gaps, seen, hc, nid>>
+vars == <<row, conf, snap, sent, delivered, lost, gaps, seen, hc, nid,
+          unshown>>
 
 Init ==
     /\ row = [r \in R |-> V0]
@@ -151,6 +155,7 @@ Init ==
     /\ seen = [r \in R |-> {}]
     /\ hc = [r \in R |-> 0]
     /\ nid = 1
+    /\ unshown = {}
 
 (***************************************************************************)
 (* JournalDb.updateJournalEntity: the stored row `P`, the open conflicts  *)
@@ -317,10 +322,15 @@ LabelWrite(r) ==
                                   {sameClock}, 0, 2)
               ELSE LocalCommit(r, DecideOn(P, d.conf, w, TRUE), {w}, 1, 1)
 
-\* ConflictResolutionService: keep this device, keep the other, combine, or,
-\* between a deletion and an edit, keep the edit or confirm the deletion --
-\* for one open version against the row, the one the page shows. The
-\* written version carries VectorClock.merge of both sides, and
+\* The join of the clocks of a set of versions.
+JoinOf(S) ==
+    [h \in R |-> CHOOSE n \in {v.vc[h] : v \in S} : \A v \in S : v.vc[h] <= n]
+
+\* ConflictResolutionService: the user decides on one entry made of the
+\* parts of the row and of the open versions the page shows, `X` -- any of
+\* them, since another may have arrived after the page opened -- or, where
+\* one deletes the entry, keeps it or confirms the deletion. The written
+\* version carries VectorClock.merge over every version shown, and
 \* updateMetadata adds this device's next counter. The conflict page reads
 \* the local side with journalEntityById, which hid a deleted row.
 Resolve(r) ==
@@ -328,13 +338,20 @@ Resolve(r) ==
     /\ nid <= MaxWrites
     /\ ~row[r].del \/ ConflictSeesTombstone
     /\ ~Gone(row[r])
-    /\ \E X \in conf[r] : \E del \in {row[r].del, X.del} :
-        LET P == row[r]
-            vc == [Join(P.vc, X.vc) EXCEPT ![r] = hc[r] + 1]
-            m == [id |-> nid, host |-> r, vc |-> vc, nc |-> FALSE,
-                  del |-> del, purged |-> FALSE,
-                  hist |-> P.hist \cup X.hist \cup Covered(r, vc) \cup {nid}]
-        IN LocalCommit(r, Decide(r, m, FALSE), {m}, 1, 1)
+    /\ \E X \in SUBSET conf[r] \ {{}} :
+        LET shown == {row[r]} \cup X
+            vc == [JoinOf(shown) EXCEPT ![r] = hc[r] + 1]
+        \* Refused, the page reads the entry again and shows them all.
+        IN /\ RefuseUnshown =>
+                 \A c \in conf[r] \ X : ~Covers(c, [c EXCEPT !.vc = vc])
+           /\ \E del \in {v.del : v \in shown} :
+              LET m == [id |-> nid, host |-> r, vc |-> vc, nc |-> FALSE,
+                        del |-> del, purged |-> FALSE,
+                        hist |-> UNION {v.hist : v \in shown}
+                                 \cup Covered(r, vc) \cup {nid}]
+                  d == Decide(r, m, FALSE)
+              IN /\ LocalCommit(r, d, {m}, 1, 1)
+                 /\ unshown' = unshown \cup (conf[r] \ (d.conf \cup X))
 
 Receivable(r) == {m \in sent : m.host # r /\ m \notin lost[r]}
 
@@ -388,10 +405,11 @@ Purge(r) ==
 
 Next ==
     \E r \in R :
-        \/ Edit(r) \/ Restore(r) \/ Snapshot(r) \/ LabelWrite(r)
         \/ Resolve(r)
-        \/ Deliver(r) \/ Lose(r) \/ Backfill(r)
-        \/ Purge(r)
+        \/ /\ \/ Edit(r) \/ Restore(r) \/ Snapshot(r) \/ LabelWrite(r)
+              \/ Deliver(r) \/ Lose(r) \/ Backfill(r)
+              \/ Purge(r)
+           /\ UNCHANGED unshown
 
 Spec == Init /\ [][Next]_vars
 
@@ -446,6 +464,10 @@ ConflictNotStale ==
     \A r \in R : \A c \in conf[r] :
         /\ ~(c.hist \subseteq row[r].hist)
         /\ \A m \in seen[r] : ~Replaced(c, m)
+
+\* A resolution settles only the versions the user was shown: one that
+\* arrived while they decided stays open, for them to decide next.
+OnlyShownSettled == unshown = {}
 
 \* An open conflict can be opened and resolved.
 ConflictResolvable ==

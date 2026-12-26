@@ -435,16 +435,17 @@ stateDiagram-v2
     Detected --> Alerted: ConflictNotificationObserver inbox row → OS banner
     Alerted --> Open: opened from the list
     Detected --> Open: opened from the list
-    Open --> Unseen: both versions live, a difference not yet on screen
+    Open --> Unseen: all versions live, a difference not yet on screen
     Open --> Ready: every difference is on screen, or none is left
-    Open --> KeepOrDelete: one side deleted the entry
+    Open --> KeepOrDelete: one version deletes the entry
     Unseen --> Ready: every difference has been on screen
-    Ready --> Ready: swap a part, keep both texts or edit one, or start from the other version
+    Ready --> Ready: swap a part, keep every text or edit one, or start from another version
     Ready --> Resolved: save the entry shown
-    KeepOrDelete --> Resolved: keep it, or delete it everywhere
-    Ready --> Reread: refused, the stored row moved on
-    KeepOrDelete --> Reread: refused, the stored row moved on
-    Reread --> Open: valid choices stay, what changed is named
+    KeepOrDelete --> Unseen: keep it, and the versions left differ
+    KeepOrDelete --> Resolved: keep it with nothing left to choose, or delete it everywhere
+    Ready --> Reread: refused, the stored row moved on or an unshown version would be settled
+    KeepOrDelete --> Reread: refused for the same reasons
+    Reread --> Open: valid choices stay, what changed or came in is named
     Resolved --> [*]
 ```
 
@@ -452,15 +453,23 @@ stateDiagram-v2
 
 ## Field-level diff
 
-`ConflictPageController` loads both versions — the local journal row and the
-remote payload deserialized from the `Conflict` row. `computeEntryDiff` walks a
-registry of comparable fields (title, body, category, start/end dates, starred,
-private, flag, labels, a task's status, priority, estimate and due date, audio
-duration) and returns `EntryDiff{shape, fields, identicalFieldCount}`. A task's
-status is compared with the reason a blocked or on-hold status carries, and the
-labels as a set. What the resolution joins from both sides anyway — a task's
-status history and applied agent changes — is left out of the comparison, for
-tasks only ([ADR 0107](../../../docs/adr/0107-a-conflict-shows-every-task-field.md)).
+`ConflictPageController` loads every version of the entry: the stored row and
+the payload of each open `Conflict` row, oldest first (`ConflictVersions`). A
+version is named by its position in that list.
+
+`computeEntryDiff` compares two versions. It walks a registry of comparable
+fields (title, body, category, start/end dates, starred, private, flag, labels,
+a task's status, priority, estimate and due date, audio duration) and returns
+`EntryDiff{shape, fields, identicalFieldCount}`. A task's status is compared
+with the reason a blocked or on-hold status carries, and the labels as a set.
+What the resolution joins from all versions anyway — a task's status history
+and applied agent changes — is left out of the comparison, for tasks only
+([ADR 0107](../../../docs/adr/0107-a-conflict-shows-every-task-field.md)).
+
+`ConflictDecision.values` is the difference over all versions: each field any
+two of them differ in, with the versions that say the same grouped, so that a
+value two devices share is offered once under both names
+([ADR 0225](../../../docs/adr/0225-one-save-settles-every-version-of-a-conflict.md)).
 
 Three details make it trustworthy:
 
@@ -478,65 +487,83 @@ Three details make it trustworthy:
 
 ## Resolution
 
-The page shows the entry as it will be saved, not the two versions
+The page shows the entry as it will be saved, not its versions
 ([ADR 0224](../../../docs/adr/0224-a-conflict-is-decided-on-the-entry-itself.md)).
-`ConflictDecision` holds the version the user starts from, the side picked for
+`ConflictDecision` holds the version the user starts from, the one picked for
 each part, and which differences have been seen. Its `merged` is the one entity
 that `MergedEntryCard` draws and that a save writes.
 
-- **Start**: the side with the later `updatedAt`, ties by
+- **Start**: the version with the latest `updatedAt`, ties by
   `VectorClock.compareCanonically`, so every device starts from the same one.
-  *Start from* puts every part on either side.
-- **Swap**: every field of `mergeableFields` that differs has the other
-  version's value beside it, or below it on a pane narrower than 768 px. An
+  *Start from* puts every part on any one.
+- **Swap**: every field of `mergeableFields` that differs has the other values
+  beside it, or below it on a pane narrower than 768 px, each with its devices. An
   audio's duration and `EntryField.other` follow the version started from.
   `specs/tla/TaskFieldWrites.tla` checks that no resolution settles a field
   whose difference the screen did not show (`NoSilentFieldLoss`).
-- **Own text**: `usesBothTexts` joins the two texts, the picked one first, with
-  an empty line between; `editedText` is what the user wrote. Either goes into
+- **Own text**: `usesAllTexts` joins the texts, the picked one first, with an
+  empty line between; the same words formatted differently count once.
+  `editedText` is what the user wrote. Either goes into
   `buildMergedEntity(text:)` ahead of the pick for the body, and counts for no
   device. The texts are joined as Quill documents and converted once
   (`joinEntryTexts`), so plain text, Markdown and Quill say the same; a text
   stored without a Quill document is read from its Markdown. The place stays
   that of the picked version. A text edited to equal a version becomes the pick
   of that version (`sameEntryText`).
-- **Drafts**: `conflictDraftsProvider` keeps the decision of each open conflict
-  in memory, by entry and version key, so going back to the list loses
-  nothing. A draft is rebased when the stored row moved meanwhile, and dropped
-  once the conflict is settled. Closing the app drops them all.
+- **Drafts**: `conflictDraftsProvider` keeps the decision about each entry in
+  memory, so going back to the list loses nothing. A draft is rebased when the
+  versions moved meanwhile, and dropped once none of those it is about is open
+  (`sharesOpenWith`). Closing the app drops them all.
 - **Seen**: `SeenRegion` reports a part once its first and its last line have
   been inside the scroll view. The save button replaces *Show next difference*
   when none is left. The page waits for the device names before it draws the
   entry: shorter placeholder names would let parts count as seen that the real
   layout pushes below the edge.
 
-`ConflictQuestion` tells the other cases apart. One side deleted the entry
-(`ConflictShape.deletedOnLocal` / `deletedOnRemote`): the live version is shown
-with who edited and who deleted it, the main button keeps it, the second one
-deletes it on all devices. The page reads the local side with its deletion
-(`journalEntityByIdIncludingDeleted`), so a deletion made on this device opens
-too; before ADR 0083 it showed "entry not found". Both say the same, or both
-are deleted: one button writes the merged clock. Two types: either version as a
-whole. A resolved conflict opens to read only, on the stored row.
+`ConflictQuestion` tells the other cases apart:
 
-Every save goes through `ConflictResolutionService`. `resolveToSide` /
-`buildMergedEntity` build the winner and stamp `VectorClock.merge(local,
-remote)`, so the written entity dominates both clocks;
+- **A deletion among the versions**: the entry is shown as it would be kept,
+  with who edited and who deleted it. The second button deletes it on all
+  devices. The main one keeps it: `keepEntry` goes on to the parts of the live
+  versions, and saves at once when they say the same. The page reads the stored
+  row with its deletion (`journalEntityByIdIncludingDeleted`), so a deletion
+  made on this device opens too.
+- **All say the same, or all are deletions**: one button writes the joined
+  clock.
+- **Two types**: any version as a whole.
+- **A resolved conflict** opens to read only, on the stored row.
+
+Every save goes through `ConflictResolutionService`. `resolveToVersion` /
+`buildMergedEntity` build the winner and stamp the join of the clocks of all
+versions shown, so the written entity follows every one of them;
 `PersistenceLogic.updateJournalEntity` applies it, and the write decision marks
-the row resolved, because the written clock covers the conflict's. That method
+their rows resolved, because the written clock covers them. That method
 otherwise keeps the stored row's labels, whatever copy its caller holds; a
 resolution passes `keepStoredLabels: false`, because the user chose them.
 
-The pair is the one the page read when it opened, so the write runs under a
-precondition, in its transaction, that the stored row (read with its
-deletion) is still that local side. A version this device stored while the
-user decided — the task agent setting a field — would otherwise be replaced
-by the merged clock without the page ever showing it. Refused, the service
-answers false. `ConflictDecision.rebasedOn` then takes the stored row as the
-new local side, keeps the picks that still apply and always the text the user
-wrote, and wants every part that moved or is new to be seen again; a note names them
-([ADR 0119](../../../docs/adr/0119-every-task-write-is-a-change-of-the-stored-row.md),
-`specs/tla/TaskFieldWrites.tla`, `ResolveOnStored`).
+The versions are those the page read when it opened. The write runs under a
+precondition, checked in its transaction, that nothing else would be settled
+by it:
+
+- **The stored row is the one shown**, read with its deletion. A version this
+  device stored while the user decided — the task agent setting a field — would
+  otherwise be replaced by the joined clock without the page ever showing it
+  ([ADR 0119](../../../docs/adr/0119-every-task-write-is-a-change-of-the-stored-row.md),
+  `specs/tla/TaskFieldWrites.tla`, `ResolveOnStored`).
+- **No open version that was not shown is covered** by the clock the write will
+  carry, the join plus this device's next counter
+  (`ConflictVersions.settlesUnshown`). A refused save of this device holds only
+  counters of this device and so is always covered
+  ([ADR 0225](../../../docs/adr/0225-one-save-settles-every-version-of-a-conflict.md),
+  `specs/tla/JournalReplication.tla`, `RefuseUnshown`).
+
+Refused, the service answers false. `ConflictDecision.rebasedOn` then takes the
+versions as they are now, keeps the picks that still apply and always the text
+the user wrote, and wants every part that moved or has a new value to be seen
+again; a note names what changed and whose version came in.
+
+A version that arrives while the user decides does not change the page. If the
+write does not cover it, it stays open and is the next conflict.
 
 After a save the page moves on: to the entry's next open version, else to the
 next entry of the list (`nextConflictAfter`), else back to the list. It
@@ -544,23 +571,19 @@ replaces its place in the history (`beamToReplacementNamed`), so *Back* always
 leads to the list, and `lastSettledConflictProvider` carries the name of what
 was saved to the page that follows.
 
-Whichever side is kept, some fields are the union of both. A task keeps every
-applied change either side records (`appliedChangeEffects`, ADR 0098),
-pull request tracking when either side turned it on (`tracksPullRequests`),
-and every checklist either side lists, and a checklist every item either side
-lists (`joinMembers`, ADR 0105): keeping one side's list would drop what the
-other device added. A resolved checklist is written through
+Whatever is kept, some fields are the union of all versions. A task keeps every
+applied change any of them records (`appliedChangeEffects`, ADR 0098), pull
+request tracking when any turned it on (`tracksPullRequests`), and every
+checklist any lists, and a checklist every item any lists (`joinMembers`,
+ADR 0105): keeping one version's list would drop what another device added.
+They are joined in the canonical order of the clocks, so the result does not
+depend on the device the user decides on. A resolved checklist is written through
 `ChecklistRepository.resolveConflict`, which lists a kept checklist on its
 task again or deletes the items of one whose deletion was kept
 ([checklists](../tasks/checklists.md#which-checklist-shows-an-item)).
 
-With several versions open, the page decides one pair at a time: the stored
-row against one open version. The list opens an entry without naming a version
-(`conflictDetailPath`), and `pickConflictVersion` then shows the oldest still
-open; a `version` query parameter still names another. The merge written for one pair does not cover another concurrent
-version, so that one stays open and is decided next, against the new row. In
-whatever order the user works through them, the last resolution covers them
-all.
+The list and a notification open an entry by its id alone (`conflictDetailPath`).
+A `version` parameter in an older link is ignored.
 
 ## The list
 

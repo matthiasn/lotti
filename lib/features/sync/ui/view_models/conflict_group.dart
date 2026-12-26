@@ -184,7 +184,7 @@ ConflictSummary summarizeConflict(
   // Any two versions that differ in a field also differ from the first in it,
   // one of them at least, so the first is all the others are compared with.
   for (var i = 1; i < live.length; i++) {
-    final diff = computeEntryDiff(live.first, live[i], wordDiffs: false);
+    final diff = computeEntryDiff(live.first, live[i]);
     typesDiffer |= diff.shape == ConflictShape.typeChanged;
     for (final field in diff.fields) {
       (byField[field.field] ??= List.filled(

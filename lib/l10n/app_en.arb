@@ -3242,6 +3242,15 @@
       }
     }
   },
+  "conflictDetailsSameAll": "{count, plural, =1{1 other detail is the same on all.} other{{count} other details are the same on all.}}",
+  "@conflictDetailsSameAll": {
+    "description": "Below the merged entry of a sync conflict with more than two versions",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "conflictDeviceOther": "Another device",
   "@conflictDeviceOther": {
     "description": "A device in a sync conflict that cannot be named"
@@ -3328,21 +3337,15 @@
   "@conflictLabelUnavailable": {
     "description": "In a sync conflict: a label that was deleted, or that is private while private entries are hidden"
   },
-  "conflictLeadBothDeleted": "Deleted on both devices, so there is nothing to decide.",
+  "conflictLeadBothDeleted": "Deleted on every device that changed it, so there is nothing to decide.",
   "@conflictLeadBothDeleted": {
-    "description": "First line of the sync conflict page, when both devices deleted the entry"
+    "description": "First line of the sync conflict page, when every version deletes the entry"
   },
-  "conflictLeadDeletion": "Edited: {editor}, {edited}. Deleted: {deleter}, {deleted}. Here is what you would keep.",
+  "conflictLeadDeletion": "Edited: {edited}. Deleted: {deleted}. Here is what you would keep.",
   "@conflictLeadDeletion": {
-    "description": "First line of the sync conflict page, when one device deleted the entry: the device that edited it and when, the one that deleted it and when. The entry stands below.",
+    "description": "First line of the sync conflict page, when some devices deleted the entry: the devices that edited it, each with the time, and the ones that deleted it. The entry stands below.",
     "placeholders": {
-      "editor": {
-        "type": "String"
-      },
       "edited": {
-        "type": "String"
-      },
-      "deleter": {
         "type": "String"
       },
       "deleted": {
@@ -3350,9 +3353,14 @@
       }
     }
   },
-  "conflictLeadParts": "Edited on two devices. You start with the newest version and swap in parts of the other.",
+  "conflictLeadParts": "{count, plural, =2{Edited on two devices. You start with the newest version and swap in parts of the other.} other{Edited on {count} devices. You start with the newest version and swap in parts of the others.}}",
   "@conflictLeadParts": {
-    "description": "First line of the sync conflict page, when both devices edited the entry"
+    "description": "First line of the sync conflict page, when several devices edited the entry",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "conflictLeadResolved": "Already resolved. This is the entry as this device holds it now, for reading only.",
   "@conflictLeadResolved": {
@@ -3362,11 +3370,11 @@
   "@conflictLeadResolvedDeleted": {
     "description": "First line of the sync conflict page, opened from the resolved conflicts, when the entry was deleted"
   },
-  "conflictLeadSame": "Both versions say the same, so there is nothing to decide.",
+  "conflictLeadSame": "The versions say the same, so there is nothing to decide.",
   "@conflictLeadSame": {
     "description": "First line of the sync conflict page, when the versions do not differ"
   },
-  "conflictLeadTypes": "The two versions are different kinds of entry. Choose the one to keep.",
+  "conflictLeadTypes": "The versions are different kinds of entry. Choose the one to keep.",
   "@conflictLeadTypes": {
     "description": "First line of the sync conflict page, when the versions are, say, a task and a note"
   },
@@ -3450,6 +3458,10 @@
   },
   "conflictNotificationTitle": "Sync needs your review",
   "conflictPageTitle": "Sync conflict",
+  "conflictPartAllTexts": "all texts",
+  "@conflictPartAllTexts": {
+    "description": "Above the save button of the sync conflict page, after how many parts come from which device: the texts of all devices, more than two, are kept. Starts with a capital by itself when nothing precedes it"
+  },
   "conflictPartBothTexts": "both texts",
   "@conflictPartBothTexts": {
     "description": "Above the save button of the sync conflict page, after how many parts come from which device: the texts of both are kept. Starts with a capital by itself when nothing precedes it"
@@ -3552,13 +3564,17 @@
       }
     }
   },
+  "conflictUseAllTexts": "Use all texts",
+  "@conflictUseAllTexts": {
+    "description": "Button below the text of an entry in a sync conflict with more than two texts: keeps them all, one after the other"
+  },
   "conflictUseBothTexts": "Use both texts",
   "@conflictUseBothTexts": {
     "description": "Button below the text of an entry in a sync conflict: keeps the texts of both devices, one after the other"
   },
   "conflictUseOneText": "Use one text",
   "@conflictUseOneText": {
-    "description": "Button that takes back 'Use both texts' in a sync conflict"
+    "description": "Button that takes back 'Use both texts' or 'Use all texts' in a sync conflict"
   },
   "conflictValueAbsent": "Not set",
   "conflictValueNo": "No",
@@ -3583,6 +3599,15 @@
     "description": "In a sync conflict: a version in which the entry is not starred"
   },
   "conflictValueYes": "Yes",
+  "conflictVersionArrived": "Another version came in while you were deciding, from: {devices}. Check the differences once more.",
+  "@conflictVersionArrived": {
+    "description": "On the sync conflict page after a save that was refused: one or more devices sent another version of the entry in the meantime. devices names them, separated by commas",
+    "placeholders": {
+      "devices": {
+        "type": "String"
+      }
+    }
+  },
   "conflictVersionDeleted": "Deleted",
   "@conflictVersionDeleted": {
     "description": "In a sync conflict: this device deleted the entry"

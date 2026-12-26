@@ -52,6 +52,14 @@ final JournalEntity _there = entryOf(
   vectorClock: const VectorClock({'own': 1, 'mac': 2}),
 );
 
+/// A second open version: the text of [_there], private besides.
+final JournalEntity _third = entryOf(
+  text: 'Seal hatch two',
+  private: true,
+  updatedAt: DateTime(2024, 3, 15, 9, 50),
+  vectorClock: const VectorClock({'own': 1, 'mac': 1, 'console': 1}),
+);
+
 JournalEntity _deleted(JournalEntity entity) => entity.copyWith(
   meta: entity.meta.copyWith(deletedAt: entity.meta.updatedAt),
 );
@@ -82,8 +90,10 @@ class _Bench {
   /// The entries of the open conflicts, in the order of the list.
   List<String> open = const [_id];
 
-  /// The entry's rows once a save is made.
-  List<Conflict> after = const [];
+  /// The entry's rows once a save is made; by default none when it applied,
+  /// and the ones shown when it was refused.
+  List<Conflict>? after;
+  var _rowsNow = const <Conflict>[];
   Future<bool> Function()? onWrite;
 
   String get beamedTo =>
@@ -96,7 +106,6 @@ class _Bench {
     WidgetTester tester,
     List<Conflict> conflicts, {
     Size size = _phone,
-    String? versionKey,
     double textScale = 1,
     Stream<List<SyncNodeProfile>>? nodes,
     SettledConflict? settled,
@@ -107,7 +116,9 @@ class _Bench {
       () => db.journalEntityByIdIncludingDeleted(any()),
     ).thenAnswer((_) async => stored);
     when(() => db.watchConflictById(any())).thenAnswer((_) => rows.stream);
-    when(() => db.conflictsForEntry(any())).thenAnswer((_) async => after);
+    when(() => db.conflictsForEntry(any()))
+        .thenAnswer((_) async => after ?? _rowsNow);
+    _rowsNow = conflicts;
     when(() => db.watchConflicts(ConflictStatus.unresolved)).thenAnswer(
       (_) => Stream.value([
         for (final id in open)
@@ -118,7 +129,9 @@ class _Bench {
     );
     Future<bool> write(Invocation invocation) async {
       written.add(invocation.positionalArguments.first as JournalEntity);
-      return await onWrite?.call() ?? true;
+      final applied = await onWrite?.call() ?? true;
+      if (applied) _rowsNow = const [];
+      return applied;
     }
 
     when(
@@ -148,7 +161,7 @@ class _Bench {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
-        ConflictDetailRoute(conflictId: _id, versionKey: versionKey),
+        const ConflictDetailRoute(conflictId: _id),
         mediaQueryData: MediaQueryData(
           size: size,
           textScaler: TextScaler.linear(textScale),
@@ -170,6 +183,13 @@ class _Bench {
                     hostId: 'mac',
                     displayName: 'Penguin Mac',
                     platform: 'macos',
+                    capabilities: const [],
+                    updatedAt: DateTime(2024, 3, 15),
+                  ),
+                  SyncNodeProfile(
+                    hostId: 'console',
+                    displayName: 'Habitat Console',
+                    platform: 'linux',
                     capabilities: const [],
                     updatedAt: DateTime(2024, 3, 15),
                   ),
@@ -592,7 +612,7 @@ void main() {
       final bench = _Bench(stored: _deleted(_here));
       await bench.show(tester, [conflictOf(_deleted(_there))]);
 
-      expect(find.textContaining('Deleted on both devices'), findsOneWidget);
+      expect(find.textContaining('Deleted on every device'), findsOneWidget);
       await _tap(tester, 'Settle conflict');
       expect(bench.written.single.isDeleted, isTrue);
     });
@@ -751,23 +771,6 @@ void main() {
       verifyNever(() => bench.delegate.beamToReplacementNamed(any()));
       expect(_swap('Seal hatch three'), findsOneWidget);
       expect(find.text('Saved: Seal hatch one'), findsOneWidget);
-    });
-
-    testWidgets('the version a link names is the one shown', (tester) async {
-      final named = conflictOf(_there);
-      final older = conflictOf(
-        entryOf(
-          text: 'Seal hatch three',
-          vectorClock: const VectorClock({'own': 1, 'pad': 1}),
-        ),
-      );
-      await _Bench(stored: _here).show(
-        tester,
-        [named, older],
-        versionKey: named.versionKey,
-      );
-      expect(_swap('Seal hatch two'), findsOneWidget);
-      expect(_swap('Seal hatch three'), findsNothing);
     });
   });
 
@@ -1053,6 +1056,104 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         await getIt.reset();
       }
+    });
+  });
+
+  group('several open versions', () {
+    testWidgets('are shown at once and settled by one save, whose clock covers '
+        'them all', (tester) async {
+      final bench = _Bench(stored: _here);
+      // The rows come newest first.
+      await bench.show(tester, [conflictOf(_there), conflictOf(_third)]);
+
+      expect(find.textContaining('Edited on 3 devices.'), findsOneWidget);
+      for (final device in ['This phone', 'Penguin Mac', 'Habitat Console']) {
+        expect(
+          find.widgetWithText(DesignSystemChip, device),
+          findsOneWidget,
+          reason: device,
+        );
+      }
+      expect(find.textContaining('the same on all'), findsOneWidget);
+
+      // One value of two devices, and one only the console has.
+      await tester.tap(_swap('Seal hatch two'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(_swap('Use private Yes'));
+      await tester.tap(_swap('Use private Yes'));
+      await tester.pumpAndSettle();
+      await _tap(tester, 'Save entry');
+
+      final saved = bench.written.single;
+      expect(saved.entryText?.plainText, 'Seal hatch two');
+      expect(saved.meta.private, isTrue);
+      expect(saved.meta.starred, isTrue);
+      expect(
+        saved.meta.vectorClock,
+        const VectorClock({'own': 2, 'mac': 2, 'console': 1}),
+      );
+      expect(bench.beamedTo, conflictsPath);
+    });
+
+    testWidgets('one of them a deletion: first whether to keep the entry, '
+        'then the parts of the others', (tester) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [
+        conflictOf(_there),
+        conflictOf(_deleted(_third)),
+      ]);
+
+      expect(
+        find.textContaining(
+          RegExp('^Edited: .*Penguin Mac.*Deleted: Habitat Console'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(ConflictSwapBlock), findsNothing);
+      await _tap(tester, 'Keep entry');
+      await tester.pumpAndSettle();
+      expect(bench.written, isEmpty);
+      expect(find.textContaining('Edited on two devices.'), findsOneWidget);
+
+      await tester.tap(_swap('Seal hatch two'));
+      await tester.pumpAndSettle();
+      await _tap(tester, 'Save entry');
+      final saved = bench.written.single;
+      expect(saved.isDeleted, isFalse);
+      expect(saved.entryText?.plainText, 'Seal hatch two');
+      expect(
+        saved.meta.vectorClock,
+        const VectorClock({'own': 2, 'mac': 2, 'console': 1}),
+      );
+    });
+
+    // `JournalReplicationUnshown.cfg`, RefuseUnshown.
+    testWidgets('one that came in unseen stops the save, is named and shown, '
+        'and the choices stay', (tester) async {
+      final bench = _Bench(stored: _here);
+      await bench.show(tester, [conflictOf(_there)]);
+      await tester.tap(_swap('Seal hatch two'));
+      await tester.pumpAndSettle();
+      bench
+        ..after = [conflictOf(_third), conflictOf(_there)]
+        ..onWrite = () async => false;
+
+      await _tap(tester, 'Save entry');
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<DesignSystemInlineCallout>(
+              find.byType(DesignSystemInlineCallout),
+            )
+            .text,
+        startsWith(
+          'Another version came in while you were deciding, '
+          'from: Habitat Console.',
+        ),
+      );
+      expect(_shown('Seal hatch two'), findsOneWidget);
+      expect(find.textContaining('Edited on 3 devices.'), findsOneWidget);
+      verifyNever(() => bench.delegate.beamToReplacementNamed(any()));
     });
   });
 

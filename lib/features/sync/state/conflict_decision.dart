@@ -1,73 +1,72 @@
+import 'package:collection/collection.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/sync/state/conflict_resolution_service.dart';
-import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_merge.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:meta/meta.dart';
 
-/// What the two versions of a conflict ask the user.
+/// What the versions of a conflict ask the user.
 enum ConflictQuestion {
-  /// Both are live and differ: which value of every part that differs.
+  /// Live versions differ: which value of every part that differs.
   parts,
 
-  /// One device deleted the entry, the other edited it: keep it or not.
+  /// Some devices deleted the entry, others edited it: keep it or not.
   deletion,
 
-  /// They are entries of different types: which of the two.
+  /// They are entries of different types: which of them.
   type,
 
-  /// Nothing: both say the same, or both are deleted.
+  /// Nothing: all say the same, or all are deleted.
   none,
 }
 
 /// A conflict as the user is deciding it: the version they start from, the
-/// side picked for each part that differs, and which differences have been on
-/// screen.
+/// version picked for each part that differs, and which differences have been
+/// on screen. A version is named by its position in [versions].
 ///
 /// [merged] is the one entity the page draws and a save writes, so what the
 /// user sees is what is written (ADR 0224).
 @immutable
 class ConflictDecision {
   new _({
-    required this.pair,
-    required this.diff,
+    required this.versions,
+    required this.keepsEntry,
     required this.start,
-    required this.picks,
+    required this._picks,
     this.seen = const {},
-    this.usesBothTexts = false,
+    this.usesAllTexts = false,
     this.editedText,
     this.moved,
+    this.arrived = const [],
   });
 
-  /// [pair] undecided: every part from the newest version, or the live one of
-  /// a deletion, nothing seen.
-  factory of(ConflictPair pair) {
-    final diff = pair.diff;
-    final start = _startOf(pair, _questionOf(pair, diff));
-    return ConflictDecision._(
-      pair: pair,
-      diff: diff,
-      start: start,
-      picks: _allFrom(start, diff),
-    );
-  }
+  /// [versions] undecided: every part from the newest live one, nothing seen.
+  factory of(ConflictVersions versions) => ConflictDecision._(
+    versions: versions,
+    keepsEntry: false,
+    start: newestVersion(versions, _candidatesOf(versions)),
+    picks: const {},
+  );
 
-  final ConflictPair pair;
-  final EntryDiff diff;
+  final ConflictVersions versions;
+
+  /// Whether the user has decided to keep an entry some devices deleted, and
+  /// goes on to the parts of the versions that remain.
+  final bool keepsEntry;
 
   /// The version the other details follow.
-  final ConflictSide start;
+  final int start;
 
-  /// The side of every part that differs and can be taken from either.
-  final Map<EntryField, ConflictSide> picks;
+  /// The versions picked for parts that do not follow [start].
+  final Map<EntryField, int> _picks;
 
   /// The differences that have been on screen in full.
   final Set<EntryField> seen;
 
-  /// Whether both texts are kept, the one picked first.
-  final bool usesBothTexts;
+  /// Whether every text is kept, the one picked first.
+  final bool usesAllTexts;
 
   /// The text as the user wrote it; `null` while it is that of a version.
   final EntryText? editedText;
@@ -76,44 +75,120 @@ class ConflictDecision {
   /// was refused for it; `null` before.
   final List<FieldDiff>? moved;
 
+  /// The versions that came in while the user was deciding.
+  final List<int> arrived;
+
+  /// The versions whose parts can be taken: the live ones, unless every
+  /// device deleted the entry.
+  late final List<int> candidates = _candidatesOf(versions);
+
+  /// The versions that delete an entry another one keeps.
+  late final List<int> deletions = [
+    for (final (i, _) in versions.all.indexed)
+      if (!candidates.contains(i)) i,
+  ];
+
+  /// Every part that differs, with the versions that say the same in it
+  /// together, so that each value is offered once. In the order of the
+  /// fields.
+  late final Map<EntryField, List<List<int>>> values = _valuesOf();
+
+  Map<EntryField, List<List<int>>> _valuesOf() {
+    if (versions[start].isDeleted) return const {};
+    // Any two versions that differ in a field also differ from a third in it,
+    // one of them at least, so one is all the others are compared with.
+    final fields = {
+      for (final i in candidates)
+        for (final field in versions.diffOf(i, start).fields) field.field,
+    };
+    return {
+      for (final field in EntryField.values)
+        if (fields.contains(field)) field: _groupsOf(field),
+    };
+  }
+
+  List<List<int>> _groupsOf(EntryField field) {
+    final groups = <List<int>>[];
+    for (final i in candidates) {
+      final group = groups.firstWhereOrNull(
+        (group) => differenceBetween(field, i, group.first) == null,
+      );
+      group == null ? groups.add([i]) : group.add(i);
+    }
+    return groups;
+  }
+
+  /// The version of every part that differs and can be taken from any.
+  late final Map<EntryField, int> picks = {
+    for (final field in values.keys)
+      if (mergeableFields.contains(field)) field: _picks[field] ?? start,
+  };
+
   late final JournalEntity merged = buildMergedEntity(
-    local: pair.local,
-    remote: pair.remote,
-    baseSide: start,
+    versions: versions.all,
+    base: start,
     choices: picks,
     text: ownText,
   );
 
-  /// The text of [merged] where it is that of neither version.
+  /// The text of [merged] where it is that of no version.
   late final EntryText? ownText =
       editedText ??
-      (usesBothTexts
-          ? joinEntryTexts(
-              _textOf(sideOf(EntryField.body)),
-              _textOf(_otherOf(sideOf(EntryField.body))),
-            )
-          : null);
+      (usesAllTexts ? _texts.map(_textOf).reduce(joinEntryTexts) : null);
 
-  /// Whether there are two texts to keep: the same words formatted
-  /// differently are one.
-  bool get canUseBothTexts =>
-      picks.containsKey(EntryField.body) &&
-      !diff.fields.any(
-        (d) => d.field == EntryField.body && d.isFormattingOnly,
-      ) &&
-      ConflictSide.values.every(
-        (side) => _textOf(side).plainText.trim().isNotEmpty,
+  /// How many texts there are to keep: the same words formatted differently
+  /// are one, and an empty text is none.
+  int get textCount => _texts.length;
+
+  /// The versions of those texts, the one picked first.
+  late final List<int> _texts = () {
+    const field = EntryField.body;
+    final texts = <int>[];
+    if (!picks.containsKey(field)) return texts;
+    for (final i in [
+      sideOf(field),
+      for (final group in otherValuesOf(field)) group.first,
+    ]) {
+      if (_textOf(i).plainText.trim().isEmpty) continue;
+      final isKnown = texts.any(
+        (known) => differenceBetween(field, i, known)?.isFormattingOnly ?? true,
       );
+      if (!isKnown) texts.add(i);
+    }
+    return texts;
+  }();
 
-  EntryText _textOf(ConflictSide side) =>
-      pair.sideOf(side).entryText ?? const EntryText(plainText: '');
+  EntryText _textOf(int version) =>
+      versions[version].entryText ?? const EntryText(plainText: '');
 
-  late final ConflictQuestion question = _questionOf(pair, diff);
+  late final ConflictQuestion question = switch (null) {
+    // Deletions alone leave nothing to choose between, whatever the rows
+    // still hold or a purge has left of them (ADR 0095).
+    _ when versions[start].isDeleted => ConflictQuestion.none,
+    _ when deletions.isNotEmpty && !keepsEntry => ConflictQuestion.deletion,
+    _ => _liveQuestion,
+  };
+
+  /// What the live versions ask once the entry is kept.
+  late final ConflictQuestion _liveQuestion =
+      candidates.any(
+        (i) => versions.diffOf(i, start).shape == ConflictShape.typeChanged,
+      )
+      ? ConflictQuestion.type
+      : values.isEmpty
+      ? ConflictQuestion.none
+      : ConflictQuestion.parts;
+
+  /// Whether keeping an entry of a [ConflictQuestion.deletion] leaves
+  /// something to decide.
+  bool get keepingAsks =>
+      question == ConflictQuestion.deletion &&
+      _liveQuestion != ConflictQuestion.none;
 
   /// Every difference the user has to have seen before saving. A deletion is
   /// one the page's first line states.
   late final List<EntryField> differences = switch (question) {
-    ConflictQuestion.parts => [for (final field in diff.fields) field.field],
+    ConflictQuestion.parts => values.keys.toList(),
     ConflictQuestion.type => const [EntryField.other],
     ConflictQuestion.deletion || ConflictQuestion.none => const [],
   };
@@ -123,44 +198,73 @@ class ConflictDecision {
       if (!seen.contains(field)) field,
   ];
 
-  /// The side [field] comes from in [merged].
-  ConflictSide sideOf(EntryField field) => picks[field] ?? start;
-
-  /// How many differences [merged] takes from [side].
-  int countFrom(ConflictSide side) => differences
-      .where((field) => field != EntryField.body || ownText == null)
-      .where((field) => sideOf(field) == side)
+  /// How many modelled details all candidates have and agree on.
+  late final int sameCount = EntryField.values
+      .where((field) => !values.containsKey(field))
+      .where(
+        (field) => entryFieldValue(field, versions[start])?.isNotEmpty ?? false,
+      )
       .length;
 
-  /// The live version of a [ConflictQuestion.deletion].
-  ConflictSide get liveSide => _liveSideOf(pair);
+  /// The version [field] comes from in [merged].
+  int sideOf(EntryField field) => picks[field] ?? start;
 
-  /// Puts every part on [side].
-  ConflictDecision startFrom(ConflictSide side) =>
-      _copy(start: side, picks: _allFrom(side, diff), text: _versionText);
+  /// What the versions say in [field] that [merged] does not take: the
+  /// versions of each value.
+  List<List<int>> otherValuesOf(EntryField field) => [
+    for (final group in values[field] ?? const <List<int>>[])
+      if (!group.contains(sideOf(field))) group,
+  ];
 
-  /// Takes [field] from [side].
-  ConflictDecision pick(EntryField field, ConflictSide side) => _copy(
-    picks: {...picks, field: side},
-    text: field == EntryField.body ? _versionText : null,
-  );
+  /// How the version at [version] differs in [field] from the one at
+  /// [against].
+  FieldDiff? differenceBetween(EntryField field, int version, int against) =>
+      versions
+          .diffOf(version, against)
+          .fields
+          .firstWhereOrNull((diff) => diff.field == field);
 
-  /// Keeps both texts, or only the one picked.
-  ConflictDecision useBothTexts({required bool useBoth}) =>
-      _copy(text: (both: useBoth, edited: null));
+  /// How many differences [merged] takes from [version].
+  int countFrom(int version) => differences
+      .where((field) => field != EntryField.body || ownText == null)
+      .where((field) => sideOf(field) == version)
+      .length;
+
+  /// Puts every part on [version].
+  ConflictDecision startFrom(int version) =>
+      _copy(start: version, picks: const {}, text: _versionText);
+
+  /// Takes [field] from [version], or from another one that says the same:
+  /// the one started from, else the newest.
+  ConflictDecision pick(EntryField field, int version) {
+    final group =
+        values[field]?.firstWhereOrNull((g) => g.contains(version)) ??
+        [version];
+    return _copy(
+      picks: {
+        ..._picks,
+        field: group.contains(start) ? start : newestVersion(versions, group),
+      },
+      text: field == EntryField.body ? _versionText : null,
+    );
+  }
+
+  /// Keeps every text, or only the one picked.
+  ConflictDecision useAllTexts({required bool useAll}) =>
+      _copy(text: (all: useAll, edited: null));
 
   /// Takes [text] as the user wrote it. One that equals a version is that
   /// version.
   ConflictDecision edit(EntryText text) {
     final from = sideOf(EntryField.body);
-    for (final side in [from, _otherOf(from)]) {
-      if (sameEntryText(text, _textOf(side))) {
-        return pick(EntryField.body, side);
+    for (final version in [from, ...candidates]) {
+      if (sameEntryText(text, _textOf(version))) {
+        return pick(EntryField.body, version);
       }
     }
     return _copy(
       text: (
-        both: false,
+        all: false,
         edited: text.copyWith(geolocation: _textOf(from).geolocation),
       ),
     );
@@ -170,107 +274,108 @@ class ConflictDecision {
   ConflictDecision see(Iterable<EntryField> fields) =>
       _copy(seen: {...seen, ...fields});
 
-  /// The same decision against [stored], the row a refused save found in
-  /// place of the one shown. Choices that still apply stay; a difference that
-  /// is new, or whose value moved, has to be seen again.
-  ConflictDecision rebasedOn(JournalEntity stored) {
-    final next = ConflictPair(local: stored, remote: pair.remote);
-    final nextDiff = next.diff;
-    final moved = computeEntryDiff(pair.local, stored, wordDiffs: false).fields;
-    final settled = {
-      for (final field in differences)
-        if (seen.contains(field) && moved.every((m) => m.field != field)) field,
-    };
-    final nextQuestion = _questionOf(next, nextDiff);
-    // Keeping an entry or its deletion is no choice between parts.
-    final startsOver =
-        question == ConflictQuestion.deletion ||
-        nextQuestion == ConflictQuestion.deletion;
-    final nextStart = startsOver ? _startOf(next, nextQuestion) : start;
-    final all = _allFrom(nextStart, nextDiff);
+  /// Keeps the entry of a [ConflictQuestion.deletion], and goes on to its
+  /// parts.
+  ConflictDecision keepEntry() => _copy(keepsEntry: true);
+
+  /// The same decision about [next], what a refused save found in place of
+  /// the versions shown. Choices that still apply stay; a difference with a
+  /// value that was not there before has to be seen.
+  ConflictDecision rebasedOn(ConflictVersions next) {
+    final live = _candidatesOf(next);
+    // One that is gone is included in the row stored now.
+    int? moved(int version) {
+      final position = version == 0
+          ? 0
+          : next.positionOfOpen(versions[version].meta.vectorClock) ?? 0;
+      return live.contains(position) ? position : null;
+    }
+
+    bool isDeletionKnown(JournalEntity version) => deletions.any(
+      (i) => versions[i].meta.vectorClock == version.meta.vectorClock,
+    );
+    // Nothing was picked while the question was whether to keep the entry.
+    final startsOver = question == ConflictQuestion.deletion;
+    final newest = newestVersion(next, live);
     final rebased = ConflictDecision._(
-      pair: next,
-      diff: nextDiff,
-      start: nextStart,
-      picks: startsOver
-          ? all
-          : {for (final field in all.keys) field: sideOf(field)},
-      seen: nextQuestion == question ? settled : const {},
-      usesBothTexts: usesBothTexts,
+      versions: next,
+      keepsEntry:
+          keepsEntry &&
+          next.all.where((v) => v.isDeleted).every(isDeletionKnown),
+      start: startsOver ? newest : moved(start) ?? newest,
+      picks: {
+        if (!startsOver)
+          for (final MapEntry(key: field, value: version) in _picks.entries)
+            field: ?moved(version),
+      },
+      seen: {
+        for (final field in seen)
+          if (live.every((i) => _offered(field, next[i]))) field,
+      },
+      usesAllTexts: usesAllTexts,
       // What the user wrote is nowhere else.
       editedText: editedText,
-      moved: moved,
+      moved: computeEntryDiff(versions.stored, next.stored).fields,
+      arrived: [
+        for (var i = 1; i < next.all.length; i++)
+          if (versions.positionOfOpen(next[i].meta.vectorClock) == null) i,
+      ],
     );
-    return usesBothTexts && (startsOver || !rebased.canUseBothTexts)
-        ? rebased.useBothTexts(useBoth: false)
+    return usesAllTexts && rebased.textCount < 2
+        ? rebased.useAllTexts(useAll: false)
         : rebased;
   }
 
+  /// Whether what [version] says in [field] was among what could be taken.
+  bool _offered(EntryField field, JournalEntity version) => candidates.any((i) {
+    final diff = computeEntryDiff(version, versions[i]);
+    return diff.shape != ConflictShape.typeChanged &&
+        diff.fields.every((d) => d.field != field);
+  });
+
   ConflictDecision _copy({
-    ConflictSide? start,
-    Map<EntryField, ConflictSide>? picks,
+    bool? keepsEntry,
+    int? start,
+    Map<EntryField, int>? picks,
     Set<EntryField>? seen,
-    ({bool both, EntryText? edited})? text,
+    ({bool all, EntryText? edited})? text,
   }) => ConflictDecision._(
-    pair: pair,
-    diff: diff,
+    versions: versions,
+    keepsEntry: keepsEntry ?? this.keepsEntry,
     start: start ?? this.start,
-    picks: picks ?? this.picks,
+    picks: picks ?? _picks,
     seen: seen ?? this.seen,
-    usesBothTexts: text == null ? usesBothTexts : text.both,
+    usesAllTexts: text == null ? usesAllTexts : text.all,
     editedText: text == null ? editedText : text.edited,
     moved: moved,
+    arrived: arrived,
   );
 
-  static const ({bool both, EntryText? edited}) _versionText = (
-    both: false,
+  static const ({bool all, EntryText? edited}) _versionText = (
+    all: false,
     edited: null,
   );
 }
 
-ConflictSide _otherOf(ConflictSide side) =>
-    side == ConflictSide.local ? ConflictSide.remote : ConflictSide.local;
-
-Map<EntryField, ConflictSide> _allFrom(ConflictSide side, EntryDiff diff) => {
-  for (final field in diff.fields)
-    if (mergeableFields.contains(field.field)) field.field: side,
-};
-
-ConflictSide _liveSideOf(ConflictPair pair) =>
-    pair.local.isDeleted ? ConflictSide.remote : ConflictSide.local;
-
-ConflictSide _startOf(ConflictPair pair, ConflictQuestion question) =>
-    question == ConflictQuestion.deletion
-    ? _liveSideOf(pair)
-    : newestSide(pair);
-
-ConflictQuestion _questionOf(ConflictPair pair, EntryDiff diff) {
-  // Two deletions leave nothing to choose between, whatever the rows still
-  // hold or a purge has left of them (ADR 0095).
-  if (pair.local.isDeleted && pair.remote.isDeleted) {
-    return ConflictQuestion.none;
-  }
-  return switch (diff.shape) {
-    ConflictShape.deletedOnLocal ||
-    ConflictShape.deletedOnRemote => ConflictQuestion.deletion,
-    ConflictShape.typeChanged => ConflictQuestion.type,
-    ConflictShape.identical => ConflictQuestion.none,
-    ConflictShape.edited => ConflictQuestion.parts,
-  };
+List<int> _candidatesOf(ConflictVersions versions) {
+  final live = [
+    for (final (i, version) in versions.all.indexed)
+      if (!version.isDeleted) i,
+  ];
+  return live.isEmpty ? [for (final (i, _) in versions.all.indexed) i] : live;
 }
 
-/// The side edited last. Edits of the same moment are ordered by their clocks,
-/// so that every device starts from the same version.
-@visibleForTesting
-ConflictSide newestSide(ConflictPair pair) {
-  final local = pair.local.meta;
-  final remote = pair.remote.meta;
-  final byTime = local.updatedAt.compareTo(remote.updatedAt);
-  final order = byTime != 0
-      ? byTime
-      : VectorClock.compareCanonically(
-          local.vectorClock ?? const VectorClock({}),
-          remote.vectorClock ?? const VectorClock({}),
-        );
-  return order < 0 ? ConflictSide.remote : ConflictSide.local;
-}
+/// The one of [positions] edited last. Edits of the same moment are ordered by
+/// their clocks, so that every device starts from the same version.
+int newestVersion(ConflictVersions versions, List<int> positions) =>
+    positions.reduce((a, b) {
+      final (first, second) = (versions[a].meta, versions[b].meta);
+      final byTime = first.updatedAt.compareTo(second.updatedAt);
+      final order = byTime != 0
+          ? byTime
+          : VectorClock.compareCanonically(
+              first.vectorClock ?? const VectorClock({}),
+              second.vectorClock ?? const VectorClock({}),
+            );
+      return order < 0 ? b : a;
+    });

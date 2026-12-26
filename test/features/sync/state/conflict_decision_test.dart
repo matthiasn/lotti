@@ -4,13 +4,13 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/sync/state/conflict_decision.dart';
 import 'package:lotti/features/sync/state/conflict_resolution_service.dart';
-import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 
 import '../ui/widgets/conflicts/conflict_test_entities.dart';
 
-const ConflictSide _here = ConflictSide.local;
-const ConflictSide _there = ConflictSide.remote;
+/// The stored row and, of a conflict between two versions, the other.
+const _here = 0;
+const _there = 1;
 
 void main() {
   final earlier = DateTime(2024, 3, 15, 10);
@@ -33,7 +33,7 @@ void main() {
   );
 
   ConflictDecision decide(JournalEntity local, JournalEntity remote) =>
-      ConflictDecision.of(ConflictPair(local: local, remote: remote));
+      ConflictDecision.of(ConflictVersions(stored: local, open: [remote]));
 
   group('the text', () {
     final mine = version('mine', host: 'a', at: later, category: 'c1');
@@ -42,22 +42,22 @@ void main() {
     String? textOf(ConflictDecision d) => d.merged.entryText?.plainText;
 
     test('can be both, the one shown first, and one again', () {
-      final both = start.useBothTexts(useBoth: true);
+      final both = start.useAllTexts(useAll: true);
       expect(textOf(both), 'mine\n\ntheirs\n');
       expect(
         textOf(
-          start.pick(EntryField.body, _there).useBothTexts(useBoth: true),
+          start.pick(EntryField.body, _there).useAllTexts(useAll: true),
         ),
         'theirs\n\nmine\n',
       );
-      expect(textOf(both.useBothTexts(useBoth: false)), 'mine');
+      expect(textOf(both.useAllTexts(useAll: false)), 'mine');
       expect(both.merged.meta.categoryId, 'c1');
     });
 
     test('that is both or edited counts for no device', () {
       expect(start.countFrom(_here), 2);
       for (final own in [
-        start.useBothTexts(useBoth: true),
+        start.useAllTexts(useAll: true),
         start.edit(const EntryText(plainText: 'ours')),
       ]) {
         expect(own.countFrom(_here), 1);
@@ -94,10 +94,10 @@ void main() {
 
     test('cannot be both when one is empty, or only the formatting '
         'differs', () {
-      expect(start.canUseBothTexts, isTrue);
+      expect(start.textCount, 2);
       expect(
-        decide(mine, version('', host: 'b')).canUseBothTexts,
-        isFalse,
+        decide(mine, version('', host: 'b')).textCount,
+        lessThan(2),
       );
       expect(
         decide(
@@ -109,8 +109,8 @@ void main() {
               markdown: '**mine**',
             ),
           ),
-        ).canUseBothTexts,
-        isFalse,
+        ).textCount,
+        lessThan(2),
       );
     });
   });
@@ -198,9 +198,9 @@ void main() {
 
     test('is the deletion when one side made it, whichever side', () {
       expect(decide(live, deleted).question, ConflictQuestion.deletion);
-      expect(decide(live, deleted).liveSide, _here);
+      expect(decide(live, deleted).candidates, [_here]);
       expect(decide(deleted, live).question, ConflictQuestion.deletion);
-      expect(decide(deleted, live).liveSide, _there);
+      expect(decide(deleted, live).candidates, [_there]);
       // The page's first line states it: there is nothing to scroll to.
       expect(decide(live, deleted).unseen, isEmpty);
     });
@@ -238,24 +238,27 @@ void main() {
       other,
     ).pick(EntryField.body, _there).see([EntryField.body, EntryField.category]);
 
-    JournalEntity stored({
+    ConflictVersions stored({
       String text = 'mine',
       String? category = 'c1',
       bool? starred,
       DateTime? deletedAt,
-    }) => version(
-      text,
-      host: 'a2',
-      at: later,
-      category: category,
-      starred: starred,
-      deletedAt: deletedAt,
+    }) => ConflictVersions(
+      stored: version(
+        text,
+        host: 'a2',
+        at: later,
+        category: category,
+        starred: starred,
+        deletedAt: deletedAt,
+      ),
+      open: [other],
     );
 
     test('the picks stay, and only what moved has to be seen again', () {
       final next = decided.rebasedOn(stored(category: 'c3'));
 
-      expect(next.pair.local.meta.categoryId, 'c3');
+      expect(next.versions.stored.meta.categoryId, 'c3');
       expect(next.sideOf(EntryField.body), _there);
       expect(next.sideOf(EntryField.category), _here);
       expect(next.merged.meta.categoryId, 'c3');
@@ -280,10 +283,10 @@ void main() {
     });
 
     test('both texts stay both, with the stored one as it is now', () {
-      final both = decided.useBothTexts(useBoth: true);
+      final both = decided.useAllTexts(useAll: true);
       final next = both.rebasedOn(stored(text: 'mine, longer'));
 
-      expect(next.usesBothTexts, isTrue);
+      expect(next.usesAllTexts, isTrue);
       expect(
         next.merged.entryText?.plainText,
         'theirs\n\nmine, longer\n',
@@ -291,11 +294,11 @@ void main() {
     });
 
     test('both texts end where the versions now say the same', () {
-      final both = decided.useBothTexts(useBoth: true);
+      final both = decided.useAllTexts(useAll: true);
 
-      expect(both.rebasedOn(stored(text: 'theirs')).usesBothTexts, isFalse);
+      expect(both.rebasedOn(stored(text: 'theirs')).usesAllTexts, isFalse);
       expect(
-        both.rebasedOn(stored(deletedAt: later)).usesBothTexts,
+        both.rebasedOn(stored(deletedAt: later)).usesAllTexts,
         isFalse,
       );
     });
@@ -319,12 +322,208 @@ void main() {
       final next = decided.rebasedOn(stored(deletedAt: later));
 
       expect(next.question, ConflictQuestion.deletion);
-      expect(next.seen, isEmpty);
+      expect(next.unseen, isEmpty);
       expect(next.merged.isDeleted, isFalse);
       final back = next.rebasedOn(stored(text: 'back again'));
       expect(back.question, ConflictQuestion.parts);
-      expect(back.start, newestSide(back.pair));
+      expect(back.start, newestVersion(back.versions, back.candidates));
       expect(back.picks.values.toSet(), {back.start});
+    });
+  });
+
+  group('three versions', () {
+    final a = version('one', host: 'a', at: later, category: 'c1');
+    final b = version('two', host: 'b', category: 'c2', starred: true);
+    final c = version('two', host: 'c', category: 'c3');
+    ConflictDecision three(
+      JournalEntity stored,
+      JournalEntity second,
+      JournalEntity third,
+    ) => ConflictDecision.of(
+      ConflictVersions(stored: stored, open: [second, third]),
+    );
+    final decision = three(a, b, c);
+
+    test('offer each value once, with every version that has it', () {
+      expect(decision.start, 0);
+      expect(decision.values, {
+        EntryField.body: [
+          [0],
+          [1, 2],
+        ],
+        EntryField.category: [
+          [0],
+          [1],
+          [2],
+        ],
+        EntryField.starred: [
+          [0, 2],
+          [1],
+        ],
+      });
+      expect(decision.otherValuesOf(EntryField.category), [
+        [1],
+        [2],
+      ]);
+      expect(
+        decision
+            .pick(EntryField.category, 2)
+            .otherValuesOf(
+              EntryField.category,
+            ),
+        [
+          [0],
+          [1],
+        ],
+      );
+    });
+
+    test('differ in a part any two of them differ in, though not from the '
+        'one started from', () {
+      final odd = version('one', host: 'c', category: 'c1');
+      for (final versions in [
+        [a, b, odd],
+        [odd, a, b],
+        [b, odd, a],
+      ]) {
+        final decision = three(versions[0], versions[1], versions[2]);
+        expect(decision.differences, [
+          EntryField.body,
+          EntryField.category,
+          EntryField.starred,
+        ]);
+      }
+    });
+
+    test('a value several share counts for the version started from, else '
+        'the newest of them', () {
+      expect(newestVersion(decision.versions, [1, 2]), 1);
+      expect(decision.pick(EntryField.body, 2).sideOf(EntryField.body), 1);
+      final started = decision.startFrom(1).pick(EntryField.body, 2);
+      expect(started.sideOf(EntryField.body), 1);
+      expect([for (var i = 0; i < 3; i++) started.countFrom(i)], [0, 3, 0]);
+    });
+
+    test('each part can come from another version', () {
+      final merged = decision
+          .pick(EntryField.category, 2)
+          .pick(EntryField.starred, 1)
+          .merged;
+      expect(merged.entryText?.plainText, 'one');
+      expect(merged.meta.categoryId, 'c3');
+      expect(merged.meta.starred, isTrue);
+    });
+
+    test('keep every text once, the one picked first', () {
+      expect(decision.textCount, 2);
+      final texts = three(a, b, version('three', host: 'c'));
+      expect(texts.textCount, 3);
+      expect(
+        texts
+            .pick(EntryField.body, 2)
+            .useAllTexts(useAll: true)
+            .merged
+            .entryText
+            ?.plainText,
+        'three\n\none\n\ntwo\n',
+      );
+      // An empty one is left out, and so are the same words in bold.
+      expect(three(a, b, version('', host: 'c')).textCount, 2);
+      final bold = version('two', host: 'c').copyWith(
+        entryText: const EntryText(plainText: 'two', markdown: '**two**'),
+      );
+      expect(three(a, b, bold).values[EntryField.body], hasLength(3));
+      expect(three(a, b, bold).textCount, 2);
+    });
+
+    test('ask first whether to keep an entry one of them deletes, then for '
+        'the parts of the others', () {
+      final gone = version('two', host: 'c', at: later, deletedAt: later);
+      final asked = three(a, b, gone);
+      expect(asked.question, ConflictQuestion.deletion);
+      expect(asked.candidates, [0, 1]);
+      expect(asked.deletions, [2]);
+      expect(asked.unseen, isEmpty);
+      expect(asked.keepingAsks, isTrue);
+
+      final kept = asked.keepEntry();
+      expect(kept.question, ConflictQuestion.parts);
+      expect(kept.unseen, [
+        EntryField.body,
+        EntryField.category,
+        EntryField.starred,
+      ]);
+      expect(kept.merged.isDeleted, isFalse);
+      expect(
+        kept.merged.meta.vectorClock,
+        const VectorClock({'a': 1, 'b': 1, 'c': 1}),
+      );
+
+      // With one left, or two that agree, keeping it is all there is to say.
+      expect(three(a, gone, gone).keepingAsks, isFalse);
+      expect(
+        three(a, version('one', host: 'b', category: 'c1'), gone).keepingAsks,
+        isFalse,
+      );
+    });
+
+    test('one of another type asks for the type', () {
+      final task = taskOf(vectorClock: const VectorClock({'c': 1}));
+      expect(three(a, b, task).question, ConflictQuestion.type);
+      expect(three(task, a, b).question, ConflictQuestion.type);
+    });
+
+    test('one that comes in keeps the picks, and what it says is to be '
+        'seen', () {
+      final two = decide(a, b).pick(EntryField.category, _there).see([
+        EntryField.body,
+        EntryField.category,
+        EntryField.starred,
+      ]);
+      // Not in the order they were in: a version is found by its clock.
+      final next = two.rebasedOn(ConflictVersions(stored: a, open: [c, b]));
+
+      expect(next.arrived, [1]);
+      expect(next.moved, isEmpty);
+      expect(next.sideOf(EntryField.category), 2);
+      expect(next.merged.meta.categoryId, 'c2');
+      // Its text and its star were there already.
+      expect(next.unseen, [EntryField.category]);
+    });
+
+    test('a deletion that comes in asks, and then the picks are there '
+        'again', () {
+      final gone = version('two', host: 'c', at: later, deletedAt: later);
+      final next = decide(a, b)
+          .pick(EntryField.category, _there)
+          .rebasedOn(ConflictVersions(stored: a, open: [gone, b]));
+
+      expect(next.question, ConflictQuestion.deletion);
+      expect(next.keepEntry().merged.meta.categoryId, 'c2');
+      // Decided once, it is not asked again; another deletion is.
+      final kept = next.keepEntry();
+      expect(
+        kept.rebasedOn(ConflictVersions(stored: b, open: [gone, a])).question,
+        ConflictQuestion.parts,
+      );
+      final other = version('one', host: 'd', at: later, deletedAt: later);
+      expect(
+        kept
+            .rebasedOn(ConflictVersions(stored: a, open: [other, gone, b]))
+            .question,
+        ConflictQuestion.deletion,
+      );
+    });
+
+    test('what was picked from one settled elsewhere follows the stored '
+        'row', () {
+      final settled = version('joined', host: 'x', category: 'c9');
+      final next = decision
+          .pick(EntryField.category, 1)
+          .rebasedOn(ConflictVersions(stored: settled, open: [c]));
+      expect(next.versions.all, [settled, c]);
+      expect(next.sideOf(EntryField.category), 0);
+      expect(next.merged.meta.categoryId, 'c9');
     });
   });
 }

@@ -4646,6 +4646,18 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String conflictDetailsSameAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dalších podrobností je na všech stejných.',
+      few: '$count další podrobnosti jsou na všech stejné.',
+      one: '1 další podrobnost je na všech stejná.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get conflictDeviceOther => 'Jiné zařízení';
 
   @override
@@ -4747,21 +4759,24 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get conflictLeadBothDeleted =>
-      'Smazáno na obou zařízeních, není o čem rozhodovat.';
+      'Smazáno na každém zařízení, které záznam změnilo, není o čem rozhodovat.';
 
   @override
-  String conflictLeadDeletion(
-    String editor,
-    String edited,
-    String deleter,
-    String deleted,
-  ) {
-    return 'Upraveno: $editor, $edited. Smazáno: $deleter, $deleted. Tohle by zůstalo zachováno.';
+  String conflictLeadDeletion(String edited, String deleted) {
+    return 'Upraveno: $edited. Smazáno: $deleted. Tohle by zůstalo zachováno.';
   }
 
   @override
-  String get conflictLeadParts =>
-      'Upraveno na dvou zařízeních. Začínáš s nejnovější verzí a přebíráš části té druhé.';
+  String conflictLeadParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Upraveno na $count zařízeních. Začínáš s nejnovější verzí a přebíráš části těch ostatních.',
+      two: 'Upraveno na dvou zařízeních. Začínáš s nejnovější verzí a přebíráš části té druhé.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get conflictLeadResolved =>
@@ -4771,7 +4786,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get conflictLeadResolvedDeleted => 'Už vyřešeno. Záznam byl smazán.';
 
   @override
-  String get conflictLeadSame => 'Obě verze se shodují, není o čem rozhodovat.';
+  String get conflictLeadSame => 'Verze se shodují, není o čem rozhodovat.';
 
   @override
   String get conflictLeadTypes =>
@@ -4846,6 +4861,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get conflictPageTitle => 'Konflikt synchronizace';
+
+  @override
+  String get conflictPartAllTexts => 'všechny texty';
 
   @override
   String get conflictPartBothTexts => 'oba texty';
@@ -4941,6 +4959,9 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get conflictUseAllTexts => 'Použít všechny texty';
+
+  @override
   String get conflictUseBothTexts => 'Použít oba texty';
 
   @override
@@ -4969,6 +4990,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get conflictValueYes => 'Ano';
+
+  @override
+  String conflictVersionArrived(String devices) {
+    return 'Během tvého rozhodování přišla další verze, odkud: $devices. Zkontroluj rozdíly ještě jednou.';
+  }
 
   @override
   String get conflictVersionDeleted => 'Smazáno';

@@ -137,7 +137,9 @@ vars == <<row, conf, snap, reading, ctr, net, all, moved, blind, silent,
 
 -----------------------------------------------------------------------------
 Leq(a, b) == \A d \in Devices : a[d] <= b[d]
-Join(a, b) == [d \in Devices |-> IF a[d] >= b[d] THEN a[d] ELSE b[d]]
+JoinOf(S) ==
+    [d \in Devices |->
+        CHOOSE n \in {v.vc[d] : v \in S} : \A v \in S : v.vc[d] <= n]
 Tick(vc, d) == [vc EXCEPT ![d] = ctr[d] + 1]
 
 \* Stores version v on device d as its row, and offers it to the others.
@@ -283,34 +285,34 @@ OpenPage(d) ==
 \* The side of this device a resolution is built on.
 Local(d) == IF StalePages THEN page[d].local ELSE row[d]
 
-\* The user keeps one side as the base (`keepRemote`) and, for every field
-\* the screen shows, picks a side (`pick`, TRUE for the other device's): a
-\* keep-this-side resolution is the pick that agrees with the base. A field
-\* the screen does not show follows the base; where the sides differ there,
-\* the resolution settles it without the user having seen the difference.
-\* The version records both sides as seen: the user chose.
-Resolve(d, c, keepRemote, pick) ==
-    LET s == Local(d)
-        k == IF keepRemote THEN c ELSE s
-        side(f) == IF f \in ShownFields
-                   THEN IF pick[f] THEN c ELSE s
-                   ELSE k
-        v == [vc   |-> Tick(Join(s.vc, c.vc), d),
-              val  |-> [f \in Fields |-> side(f).val[f]],
-              lin  |-> [f \in Fields |-> s.lin[f] \cup c.lin[f]],
-              hist |-> IF ResolveJoinsHistory THEN s.hist \cup c.hist
-                       ELSE k.hist]
+\* The screen shows this device's side and the open versions `C` -- any of
+\* them, since another may have arrived after it opened. The user starts from
+\* one version, the base, and picks each field the screen shows from any of
+\* them (`val`). A field the screen does not show follows the base; where any
+\* two versions differ there, the resolution settles it without the user
+\* having seen the difference. The version records every side as seen: the
+\* user chose.
+Resolve(d, C, base, val) ==
+    LET shown == {Local(d)} \cup C
+        v == [vc   |-> Tick(JoinOf(shown), d),
+              val  |-> [f \in Fields |-> IF f \in ShownFields THEN val[f]
+                                        ELSE base.val[f]],
+              lin  |-> [f \in Fields |-> UNION {s.lin[f] : s \in shown}],
+              hist |-> IF ResolveJoinsHistory
+                       THEN UNION {s.hist : s \in shown} ELSE base.hist]
     IN
-    /\ c \in conf[d]
+    /\ base \in shown
+    /\ \A f \in ShownFields : \E s \in shown : val[f] = s.val[f]
     /\ StalePages => page[d].open
     \* The precondition, checked in the write's transaction: the stored row
     \* is still the side the screen showed. Refused, the screen reads the
     \* row again (OpenPage).
-    /\ ResolveOnStored => s = row[d]
+    /\ ResolveOnStored => Local(d) = row[d]
     /\ resolves < MaxResolves
     /\ resolves' = resolves + 1
     /\ silent' = silent \cup
-        {f \in Fields \ ShownFields : s.val[f] # c.val[f]}
+        {f \in Fields \ ShownFields :
+            \E a, b \in shown : a.val[f] # b.val[f]}
     /\ Land(d, v)
     /\ page' = [page EXCEPT ![d].open = FALSE]
     /\ UNCHANGED <<snap, reading, moved, blind, writes>>
@@ -322,9 +324,9 @@ Next ==
     \/ \E d \in MetaDevices : MetaWrite(d)
     \/ \E d \in Devices : OpenPage(d)
     \/ \E d \in Devices, m \in net : Receive(d, m)
-    \/ \E d \in Devices, c \in UNION {conf[x] : x \in Devices},
-          k \in BOOLEAN, pick \in [ShownFields -> BOOLEAN] :
-          c \in conf[d] /\ Resolve(d, c, k, pick)
+    \/ \E d \in Devices : \E C \in SUBSET conf[d] \ {{}} :
+          \E base \in {Local(d)} \cup C, val \in [ShownFields -> Vals \cup {0}] :
+          Resolve(d, C, base, val)
 
 Spec == Init /\ [][Next]_vars
 

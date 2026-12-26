@@ -4658,6 +4658,18 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String conflictDetailsSameAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Alte $count de detalii sunt identice pe toate.',
+      few: 'Alte $count detalii sunt identice pe toate.',
+      one: 'Un alt detaliu este identic pe toate.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get conflictDeviceOther => 'Alt dispozitiv';
 
   @override
@@ -4759,21 +4771,24 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get conflictLeadBothDeleted =>
-      'Șters pe ambele dispozitive, nu este nimic de decis.';
+      'Șters pe toate dispozitivele care au modificat înregistrarea, nu este nimic de decis.';
 
   @override
-  String conflictLeadDeletion(
-    String editor,
-    String edited,
-    String deleter,
-    String deleted,
-  ) {
-    return 'Modificat: $editor, $edited. Șters: $deleter, $deleted. Iată ce ați păstra.';
+  String conflictLeadDeletion(String edited, String deleted) {
+    return 'Modificat: $edited. Șters: $deleted. Iată ce ați păstra.';
   }
 
   @override
-  String get conflictLeadParts =>
-      'Editat pe două dispozitive. Porniți de la cea mai nouă versiune și preluați părți din cealaltă.';
+  String conflictLeadParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Editat pe $count dispozitive. Porniți de la cea mai nouă versiune și preluați părți din celelalte.',
+      two: 'Editat pe două dispozitive. Porniți de la cea mai nouă versiune și preluați părți din cealaltă.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get conflictLeadResolved =>
@@ -4785,11 +4800,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get conflictLeadSame =>
-      'Ambele versiuni spun același lucru, nu este nimic de decis.';
+      'Versiunile spun același lucru, nu este nimic de decis.';
 
   @override
   String get conflictLeadTypes =>
-      'Cele două versiuni sunt tipuri diferite de înregistrări. Alegeți-o pe cea de păstrat.';
+      'Versiunile sunt tipuri diferite de înregistrări. Alegeți-o pe cea de păstrat.';
 
   @override
   String conflictListConflictFrom(String time) {
@@ -4859,6 +4874,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get conflictPageTitle => 'Conflict de sincronizare';
+
+  @override
+  String get conflictPartAllTexts => 'toate textele';
 
   @override
   String get conflictPartBothTexts => 'ambele texte';
@@ -4953,6 +4971,9 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get conflictUseAllTexts => 'Folosiți toate textele';
+
+  @override
   String get conflictUseBothTexts => 'Folosiți ambele texte';
 
   @override
@@ -4981,6 +5002,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get conflictValueYes => 'Da';
+
+  @override
+  String conflictVersionArrived(String devices) {
+    return 'În timp ce decideați a sosit încă o versiune, de pe: $devices. Verificați diferențele încă o dată.';
+  }
 
   @override
   String get conflictVersionDeleted => 'Șters';

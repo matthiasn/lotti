@@ -7686,6 +7686,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 other detail is the same on both.} other{{count} other details are the same on both.}}'**
   String conflictDetailsSame(int count);
 
+  /// Below the merged entry of a sync conflict with more than two versions
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other detail is the same on all.} other{{count} other details are the same on all.}}'**
+  String conflictDetailsSameAll(int count);
+
   /// A device in a sync conflict that cannot be named
   ///
   /// In en, this message translates to:
@@ -7866,28 +7872,23 @@ abstract class AppLocalizations {
   /// **'Unavailable label'**
   String get conflictLabelUnavailable;
 
-  /// First line of the sync conflict page, when both devices deleted the entry
+  /// First line of the sync conflict page, when every version deletes the entry
   ///
   /// In en, this message translates to:
-  /// **'Deleted on both devices, so there is nothing to decide.'**
+  /// **'Deleted on every device that changed it, so there is nothing to decide.'**
   String get conflictLeadBothDeleted;
 
-  /// First line of the sync conflict page, when one device deleted the entry: the device that edited it and when, the one that deleted it and when. The entry stands below.
+  /// First line of the sync conflict page, when some devices deleted the entry: the devices that edited it, each with the time, and the ones that deleted it. The entry stands below.
   ///
   /// In en, this message translates to:
-  /// **'Edited: {editor}, {edited}. Deleted: {deleter}, {deleted}. Here is what you would keep.'**
-  String conflictLeadDeletion(
-    String editor,
-    String edited,
-    String deleter,
-    String deleted,
-  );
+  /// **'Edited: {edited}. Deleted: {deleted}. Here is what you would keep.'**
+  String conflictLeadDeletion(String edited, String deleted);
 
-  /// First line of the sync conflict page, when both devices edited the entry
+  /// First line of the sync conflict page, when several devices edited the entry
   ///
   /// In en, this message translates to:
-  /// **'Edited on two devices. You start with the newest version and swap in parts of the other.'**
-  String get conflictLeadParts;
+  /// **'{count, plural, =2{Edited on two devices. You start with the newest version and swap in parts of the other.} other{Edited on {count} devices. You start with the newest version and swap in parts of the others.}}'**
+  String conflictLeadParts(int count);
 
   /// First line of the sync conflict page, opened from the resolved conflicts
   ///
@@ -7904,13 +7905,13 @@ abstract class AppLocalizations {
   /// First line of the sync conflict page, when the versions do not differ
   ///
   /// In en, this message translates to:
-  /// **'Both versions say the same, so there is nothing to decide.'**
+  /// **'The versions say the same, so there is nothing to decide.'**
   String get conflictLeadSame;
 
   /// First line of the sync conflict page, when the versions are, say, a task and a note
   ///
   /// In en, this message translates to:
-  /// **'The two versions are different kinds of entry. Choose the one to keep.'**
+  /// **'The versions are different kinds of entry. Choose the one to keep.'**
   String get conflictLeadTypes;
 
   /// Under the name of a resolved sync conflict: when it arose
@@ -7990,6 +7991,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync conflict'**
   String get conflictPageTitle;
+
+  /// Above the save button of the sync conflict page, after how many parts come from which device: the texts of all devices, more than two, are kept. Starts with a capital by itself when nothing precedes it
+  ///
+  /// In en, this message translates to:
+  /// **'all texts'**
+  String get conflictPartAllTexts;
 
   /// Above the save button of the sync conflict page, after how many parts come from which device: the texts of both are kept. Starts with a capital by itself when nothing precedes it
   ///
@@ -8093,13 +8100,19 @@ abstract class AppLocalizations {
   /// **'Use {field} {value} from {device}'**
   String conflictSwapSemantics(String field, String value, String device);
 
+  /// Button below the text of an entry in a sync conflict with more than two texts: keeps them all, one after the other
+  ///
+  /// In en, this message translates to:
+  /// **'Use all texts'**
+  String get conflictUseAllTexts;
+
   /// Button below the text of an entry in a sync conflict: keeps the texts of both devices, one after the other
   ///
   /// In en, this message translates to:
   /// **'Use both texts'**
   String get conflictUseBothTexts;
 
-  /// Button that takes back 'Use both texts' in a sync conflict
+  /// Button that takes back 'Use both texts' or 'Use all texts' in a sync conflict
   ///
   /// In en, this message translates to:
   /// **'Use one text'**
@@ -8152,6 +8165,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yes'**
   String get conflictValueYes;
+
+  /// On the sync conflict page after a save that was refused: one or more devices sent another version of the entry in the meantime. devices names them, separated by commas
+  ///
+  /// In en, this message translates to:
+  /// **'Another version came in while you were deciding, from: {devices}. Check the differences once more.'**
+  String conflictVersionArrived(String devices);
 
   /// In a sync conflict: this device deleted the entry
   ///

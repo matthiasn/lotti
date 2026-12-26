@@ -13,11 +13,33 @@ import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/journal/ui/widgets/editor/editor_tools.dart';
-import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/conflict_merge.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 
 import 'conflict_test_entities.dart';
+
+const _here = 0;
+const _there = 1;
+
+/// The resolution of a conflict between two versions.
+JournalEntity _keepOne({
+  required JournalEntity local,
+  required JournalEntity remote,
+  required int side,
+}) => resolveToVersion([local, remote], side);
+
+JournalEntity _mergeTwo({
+  required JournalEntity local,
+  required JournalEntity remote,
+  required int base,
+  required Map<EntryField, int> choices,
+  EntryText? text,
+}) => buildMergedEntity(
+  versions: [local, remote],
+  base: base,
+  choices: choices,
+  text: text,
+);
 
 void main() {
   // Distinct, concurrent clocks so the merge is observable: neither dominates.
@@ -29,7 +51,7 @@ void main() {
 
   group('resolveToSide', () {
     test('keeps the local side, stamped with the merged clock', () {
-      final result = resolveToSide(
+      final result = _keepOne(
         local: entryOf(
           text: 'local',
           categoryId: 'cat-l',
@@ -40,7 +62,7 @@ void main() {
           categoryId: 'cat-r',
           vectorClock: remoteClock,
         ),
-        side: ConflictSide.local,
+        side: _here,
       );
 
       expect(bodyOf(result), 'local');
@@ -49,10 +71,10 @@ void main() {
     });
 
     test('keeps the remote side, stamped with the merged clock', () {
-      final result = resolveToSide(
+      final result = _keepOne(
         local: entryOf(text: 'local', vectorClock: localClock),
         remote: entryOf(text: 'remote', vectorClock: remoteClock),
-        side: ConflictSide.remote,
+        side: _there,
       );
 
       expect(bodyOf(result), 'remote');
@@ -60,10 +82,10 @@ void main() {
     });
 
     test('the merged clock causally dominates both sides', () {
-      final result = resolveToSide(
+      final result = _keepOne(
         local: entryOf(vectorClock: localClock),
         remote: entryOf(vectorClock: remoteClock),
-        side: ConflictSide.local,
+        side: _here,
       );
       final clock = result.meta.vectorClock!;
 
@@ -73,12 +95,105 @@ void main() {
 
     test('leaves the clock null when neither side has one', () {
       final noClock = JournalEntry(meta: metaNoClock(text: 'x'));
-      final result = resolveToSide(
+      final result = _keepOne(
         local: noClock,
         remote: JournalEntry(meta: metaNoClock(text: 'y')),
-        side: ConflictSide.local,
+        side: _here,
       );
       expect(result.meta.vectorClock, isNull);
+    });
+  });
+
+  group('three versions', () {
+    const clocks = [
+      VectorClock({'a': 2, 'b': 1}),
+      VectorClock({'a': 1, 'b': 3}),
+      VectorClock({'a': 1, 'b': 1, 'c': 4}),
+    ];
+    TaskStatus status(String id, int minute) => TaskStatus.inProgress(
+      id: id,
+      createdAt: DateTime(2024, 3, 15, 9, minute),
+      utcOffset: 0,
+    );
+    final tasks = [
+      for (final (i, clock) in clocks.indexed)
+        taskOf(
+          title: 'from $i',
+          vectorClock: clock,
+          appliedChangeEffects: {'set-$i:0'},
+          statusHistory: [status('st-0', 0), status('st-$i', 5 - i)],
+          checklistIds: ['shared', 'list-$i'],
+          tracksPullRequests: i == 2,
+        ),
+    ];
+    final checklists = [
+      for (final (i, clock) in clocks.indexed)
+        Checklist(
+          meta: metaOf(vectorClock: clock),
+          data: ChecklistData(
+            title: 'from $i',
+            linkedChecklistItems: ['shared', 'item-$i'],
+            linkedTasks: const [],
+          ),
+        ),
+    ];
+    const orders = [
+      [0, 1, 2],
+      [0, 2, 1],
+      [1, 0, 2],
+      [1, 2, 0],
+      [2, 0, 1],
+      [2, 1, 0],
+    ];
+
+    test('are joined the same way in any order', () {
+      for (var kept = 0; kept < 3; kept++) {
+        final results = [
+          for (final order in orders)
+            resolveToVersion(
+              [for (final i in order) tasks[i]],
+              order.indexOf(kept),
+            ) as Task,
+        ];
+        expect(results.toSet(), hasLength(1));
+        final Task(:data, :meta) = results.first;
+        expect(data.title, 'from $kept');
+        expect(meta.vectorClock, const VectorClock({'a': 2, 'b': 3, 'c': 4}));
+        expect(data.appliedChangeEffects, {'set-0:0', 'set-1:0', 'set-2:0'});
+        expect(data.statusHistory.map((s) => s.id).toSet(), {
+          'st-0',
+          'st-1',
+          'st-2',
+        });
+        expect(data.checklistIds!.take(2), ['shared', 'list-$kept']);
+        expect(data.checklistIds, hasLength(4));
+        expect(data.tracksPullRequests, isTrue);
+      }
+    });
+
+    test('of a checklist keep the items all of them list', () {
+      final results = {
+        for (final order in orders)
+          resolveToVersion(
+            [for (final i in order) checklists[i]],
+            order.indexOf(1),
+          ) as Checklist,
+      };
+      expect(results, hasLength(1));
+      final items = results.single.data.linkedChecklistItems;
+      expect(items.take(2), ['shared', 'item-1']);
+      expect(items.toSet(), {'shared', 'item-0', 'item-1', 'item-2'});
+    });
+
+    test('give a part each', () {
+      final merged = buildMergedEntity(
+        versions: tasks,
+        base: 0,
+        choices: const {EntryField.title: 1, EntryField.status: 2},
+      ) as Task;
+      expect(merged.data.title, 'from 1');
+      expect(merged.data.status.id, 'st-2');
+      expect(merged.data.checklistIds!.first, 'shared');
     });
   });
 
@@ -94,25 +209,25 @@ void main() {
       appliedChangeEffects: {'set-2:0'},
     );
 
-    for (final side in ConflictSide.values) {
-      test('keeping the ${side.name} side', () {
+    for (final side in const [_here, _there]) {
+      test('keeping the ${side == _here ? 'local' : 'remote'} side', () {
         final result =
-            resolveToSide(local: local, remote: remote, side: side) as Task;
+            _keepOne(local: local, remote: remote, side: side) as Task;
 
         expect(
           result.data.title,
-          side == ConflictSide.local ? 'local' : 'remote',
+          side == _here ? 'local' : 'remote',
         );
         expect(result.data.appliedChangeEffects, {'set-1:0', 'set-2:0'});
       });
     }
 
     test('combining the two', () {
-      final result = buildMergedEntity(
+      final result = _mergeTwo(
         local: local,
         remote: remote,
-        baseSide: ConflictSide.local,
-        choices: const {EntryField.title: ConflictSide.remote},
+        base: _here,
+        choices: const {EntryField.title: _there},
       ) as Task;
 
       expect(result.data.title, 'remote');
@@ -130,25 +245,25 @@ void main() {
       tracksPullRequests: true,
     );
 
-    for (final side in ConflictSide.values) {
-      test('keeping the ${side.name} side', () {
+    for (final side in const [_here, _there]) {
+      test('keeping the ${side == _here ? 'local' : 'remote'} side', () {
         final result =
-            resolveToSide(local: local, remote: remote, side: side) as Task;
+            _keepOne(local: local, remote: remote, side: side) as Task;
 
         expect(
           result.data.title,
-          side == ConflictSide.local ? 'local' : 'remote',
+          side == _here ? 'local' : 'remote',
         );
         expect(result.data.tracksPullRequests, isTrue);
       });
     }
 
     test('combining the two', () {
-      final result = buildMergedEntity(
+      final result = _mergeTwo(
         local: remote,
         remote: local,
-        baseSide: ConflictSide.remote,
-        choices: const {EntryField.title: ConflictSide.remote},
+        base: _there,
+        choices: const {EntryField.title: _there},
       ) as Task;
 
       expect(result.data.title, 'local');
@@ -156,10 +271,10 @@ void main() {
     });
 
     test('neither side tracking stays not tracking', () {
-      final result = resolveToSide(
+      final result = _keepOne(
         local: local,
         remote: taskOf(title: 'remote', vectorClock: remoteClock),
-        side: ConflictSide.remote,
+        side: _there,
       ) as Task;
 
       expect(result.data.tracksPullRequests, isFalse);
@@ -196,26 +311,29 @@ void main() {
       statusHistory: [opened, done],
     );
 
-    for (final side in ConflictSide.values) {
-      test("keeping the ${side.name} side joins both sides' histories, in "
-          'the order they were set, and keeps its status', () {
-        final result =
-            resolveToSide(local: local, remote: remote, side: side) as Task;
+    for (final side in const [_here, _there]) {
+      test(
+        "keeping the ${side == _here ? 'local' : 'remote'} side joins both sides' histories, in "
+        'the order they were set, and keeps its status',
+        () {
+          final result =
+              _keepOne(local: local, remote: remote, side: side) as Task;
 
-        expect(result.data.statusHistory, [opened, started, done]);
-        expect(
-          result.data.status,
-          side == ConflictSide.local ? started : done,
-        );
-      });
+          expect(result.data.statusHistory, [opened, started, done]);
+          expect(
+            result.data.status,
+            side == _here ? started : done,
+          );
+        },
+      );
     }
 
     test('combining the two joins both histories', () {
-      final result = buildMergedEntity(
+      final result = _mergeTwo(
         local: local,
         remote: remote,
-        baseSide: ConflictSide.remote,
-        choices: const {EntryField.title: ConflictSide.local},
+        base: _there,
+        choices: const {EntryField.title: _here},
       ) as Task;
 
       expect(result.data.title, 'local');
@@ -237,59 +355,63 @@ void main() {
         ),
       );
 
-      for (final side in ConflictSide.values) {
-        test("a task's checklists, keeping the ${side.name} side", () {
-          final result = resolveToSide(
-            local: taskOf(
-              vectorClock: localClock,
-              checklistIds: const ['shared', 'mine'],
-            ),
-            remote: taskOf(
-              vectorClock: remoteClock,
-              checklistIds: const ['theirs', 'shared'],
-            ),
-            side: side,
-          ) as Task;
+      for (final side in const [_here, _there]) {
+        test(
+          "a task's checklists, keeping the ${side == _here ? 'local' : 'remote'} side",
+          () {
+            final result = _keepOne(
+              local: taskOf(
+                vectorClock: localClock,
+                checklistIds: const ['shared', 'mine'],
+              ),
+              remote: taskOf(
+                vectorClock: remoteClock,
+                checklistIds: const ['theirs', 'shared'],
+              ),
+              side: side,
+            ) as Task;
 
-          expect(
-            result.data.checklistIds,
-            side == ConflictSide.local
-                ? ['shared', 'mine', 'theirs']
-                : ['theirs', 'shared', 'mine'],
-          );
-        });
+            expect(
+              result.data.checklistIds,
+              side == _here
+                  ? ['shared', 'mine', 'theirs']
+                  : ['theirs', 'shared', 'mine'],
+            );
+          },
+        );
 
-        test("a checklist's items, keeping the ${side.name} side", () {
-          final result = resolveToSide(
-            local: checklistOf(const ['a', 'mine'], localClock),
-            remote: checklistOf(const ['theirs', 'a'], remoteClock),
-            side: side,
-          ) as Checklist;
+        test(
+          "a checklist's items, keeping the ${side == _here ? 'local' : 'remote'} side",
+          () {
+            final result = _keepOne(
+              local: checklistOf(const ['a', 'mine'], localClock),
+              remote: checklistOf(const ['theirs', 'a'], remoteClock),
+              side: side,
+            ) as Checklist;
 
-          expect(
-            result.data.linkedChecklistItems,
-            side == ConflictSide.local
-                ? ['a', 'mine', 'theirs']
-                : ['theirs', 'a', 'mine'],
-          );
-        });
+            expect(
+              result.data.linkedChecklistItems,
+              side == _here ? ['a', 'mine', 'theirs'] : ['theirs', 'a', 'mine'],
+            );
+          },
+        );
       }
 
       test('a task no side lists checklists for keeps none', () {
-        final result = resolveToSide(
+        final result = _keepOne(
           local: taskOf(vectorClock: localClock),
           remote: taskOf(vectorClock: remoteClock),
-          side: ConflictSide.remote,
+          side: _there,
         ) as Task;
 
         expect(result.data.checklistIds, isNull);
       });
 
       test('combining two checklists keeps every item too', () {
-        final result = buildMergedEntity(
+        final result = _mergeTwo(
           local: checklistOf(const ['mine'], localClock),
           remote: checklistOf(const ['theirs'], remoteClock),
-          baseSide: ConflictSide.remote,
+          base: _there,
           choices: const {},
         ) as Checklist;
 
@@ -300,11 +422,11 @@ void main() {
 
   group('buildMergedEntity', () {
     test('overrides the body from the non-base side', () {
-      final result = buildMergedEntity(
+      final result = _mergeTwo(
         local: entryOf(text: 'local body', categoryId: 'cat-l'),
         remote: entryOf(text: 'remote body', categoryId: 'cat-r'),
-        baseSide: ConflictSide.local,
-        choices: {EntryField.body: ConflictSide.remote},
+        base: _here,
+        choices: {EntryField.body: _there},
       );
 
       expect(bodyOf(result), 'remote body');
@@ -313,11 +435,11 @@ void main() {
     });
 
     test('overrides a metadata field from the non-base side', () {
-      final result = buildMergedEntity(
+      final result = _mergeTwo(
         local: entryOf(text: 'local body', categoryId: 'cat-l'),
         remote: entryOf(text: 'remote body', categoryId: 'cat-r'),
-        baseSide: ConflictSide.local,
-        choices: {EntryField.category: ConflictSide.remote},
+        base: _here,
+        choices: {EntryField.category: _there},
       );
 
       expect(result.meta.categoryId, 'cat-r');
@@ -332,15 +454,15 @@ void main() {
       ]) {
         final remote = entryOf(labelIds: labels, vectorClock: remoteClock);
         for (final (side, expected) in [
-          (ConflictSide.local, ['a']),
-          (ConflictSide.remote, labels),
+          (_here, ['a']),
+          (_there, labels),
         ]) {
-          for (final base in ConflictSide.values) {
+          for (final base in const [_here, _there]) {
             expect(
-              buildMergedEntity(
+              _mergeTwo(
                 local: local,
                 remote: remote,
-                baseSide: base,
+                base: base,
                 choices: {EntryField.labels: side},
               ).meta.labelIds,
               expected,
@@ -351,17 +473,17 @@ void main() {
     });
 
     test('combines fields from both sides onto the base', () {
-      final result = buildMergedEntity(
+      final result = _mergeTwo(
         local: entryOf(text: 'local body', categoryId: 'cat-l', starred: false),
         remote: entryOf(
           text: 'remote body',
           categoryId: 'cat-r',
           starred: true,
         ),
-        baseSide: ConflictSide.local,
+        base: _here,
         choices: {
-          EntryField.body: ConflictSide.remote,
-          EntryField.starred: ConflictSide.remote,
+          EntryField.body: _there,
+          EntryField.starred: _there,
           // category not chosen -> stays base (local).
         },
       );
@@ -372,11 +494,11 @@ void main() {
     });
 
     test('a choice equal to the base side is a no-op', () {
-      final result = buildMergedEntity(
+      final result = _mergeTwo(
         local: entryOf(text: 'local body'),
         remote: entryOf(text: 'remote body'),
-        baseSide: ConflictSide.local,
-        choices: {EntryField.body: ConflictSide.local},
+        base: _here,
+        choices: {EntryField.body: _here},
       );
       expect(bodyOf(result), 'local body');
     });
@@ -384,11 +506,11 @@ void main() {
     test(
       'base=remote keeps the remote payload while pulling a field local',
       () {
-        final result = buildMergedEntity(
+        final result = _mergeTwo(
           local: entryOf(text: 'local body', starred: true),
           remote: entryOf(text: 'remote body', starred: false),
-          baseSide: ConflictSide.remote,
-          choices: {EntryField.starred: ConflictSide.local},
+          base: _there,
+          choices: {EntryField.starred: _here},
         );
 
         expect(bodyOf(result), 'remote body');
@@ -397,14 +519,14 @@ void main() {
     );
 
     test('overrides a structured task title without touching other data', () {
-      final result = buildMergedEntity(
+      final result = _mergeTwo(
         local: taskOf(title: 'Local title', estimate: const Duration(hours: 4)),
         remote: taskOf(
           title: 'Remote title',
           estimate: const Duration(hours: 5),
         ),
-        baseSide: ConflictSide.local,
-        choices: {EntryField.title: ConflictSide.remote},
+        base: _here,
+        choices: {EntryField.title: _there},
       );
 
       final task = result as Task;
@@ -414,11 +536,11 @@ void main() {
     });
 
     test('stamps the merged clock on the combined result', () {
-      final result = buildMergedEntity(
+      final result = _mergeTwo(
         local: entryOf(text: 'local', vectorClock: localClock),
         remote: entryOf(text: 'remote', vectorClock: remoteClock),
-        baseSide: ConflictSide.local,
-        choices: {EntryField.body: ConflictSide.remote},
+        base: _here,
+        choices: {EntryField.body: _there},
       );
       expect(result.meta.vectorClock, mergedClock);
     });
@@ -426,7 +548,7 @@ void main() {
     test(
       'overrides private, flag, dateFrom and dateTo from the chosen side',
       () {
-        final result = buildMergedEntity(
+        final result = _mergeTwo(
           local: entryOf(
             flag: EntryFlag.none,
             dateFrom: DateTime(2024, 3, 15),
@@ -438,12 +560,12 @@ void main() {
             dateFrom: DateTime(2024, 3, 16),
             dateTo: DateTime(2024, 3, 16, 10),
           ),
-          baseSide: ConflictSide.local,
+          base: _here,
           choices: const {
-            EntryField.private: ConflictSide.remote,
-            EntryField.flag: ConflictSide.remote,
-            EntryField.dateFrom: ConflictSide.remote,
-            EntryField.dateTo: ConflictSide.remote,
+            EntryField.private: _there,
+            EntryField.flag: _there,
+            EntryField.dateFrom: _there,
+            EntryField.dateTo: _there,
           },
         );
         expect(result.meta.private, true);
@@ -473,15 +595,15 @@ void main() {
     );
 
     test('takes each field from the side the user picked', () {
-      final result = buildMergedEntity(
+      final result = _mergeTwo(
         local: local,
         remote: remote,
-        baseSide: ConflictSide.local,
+        base: _here,
         choices: const {
-          EntryField.status: ConflictSide.remote,
-          EntryField.priority: ConflictSide.local,
-          EntryField.estimate: ConflictSide.remote,
-          EntryField.dueDate: ConflictSide.local,
+          EntryField.status: _there,
+          EntryField.priority: _here,
+          EntryField.estimate: _there,
+          EntryField.dueDate: _here,
         },
       ) as Task;
 
@@ -492,11 +614,11 @@ void main() {
     });
 
     test('a field with no choice follows the base side', () {
-      final result = buildMergedEntity(
+      final result = _mergeTwo(
         local: local,
         remote: remote,
-        baseSide: ConflictSide.remote,
-        choices: const {EntryField.priority: ConflictSide.local},
+        base: _there,
+        choices: const {EntryField.priority: _here},
       ) as Task;
 
       expect(result.data.status, done);
@@ -645,17 +767,17 @@ void main() {
 
   test('buildMergedEntity takes a finished text over the pick for the text, '
       'and the rest as picked', () {
-    final result = buildMergedEntity(
+    final result = _mergeTwo(
       local: entryOf(text: 'mine', categoryId: 'c1', vectorClock: localClock),
       remote: entryOf(
         text: 'theirs',
         categoryId: 'c2',
         vectorClock: remoteClock,
       ),
-      baseSide: ConflictSide.local,
+      base: _here,
       choices: const {
-        EntryField.body: ConflictSide.remote,
-        EntryField.category: ConflictSide.remote,
+        EntryField.body: _there,
+        EntryField.category: _there,
       },
       text: const EntryText(plainText: 'ours'),
     );
@@ -705,11 +827,11 @@ void main() {
       final name = entry.key;
       final build = entry.value;
       test('combines the $name title from the chosen side', () {
-        final result = buildMergedEntity(
+        final result = _mergeTwo(
           local: build('Local title'),
           remote: build('Remote title'),
-          baseSide: ConflictSide.local,
-          choices: const {EntryField.title: ConflictSide.remote},
+          base: _here,
+          choices: const {EntryField.title: _there},
         );
         expect(_titleOf(result), 'Remote title');
       });

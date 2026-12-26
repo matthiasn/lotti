@@ -14,19 +14,22 @@
 // remoteStatusFork makes one likely by setting a status on the other
 // device's copy and landing it at once),
 // and a landing can be armed to happen right after a writer's read of the
-// task — between the read and the write built on it. The user resolves an
-// open conflict by keeping either side (Resolve); with none open, the other
-// device first forks one.
+// task — between the read and the write built on it. A third device forks
+// from the version it last saw (thirdFork), so that several versions are open
+// at once. The user resolves all of them in one save, by keeping one or by
+// picking each field from any (Resolve); with none open, the other device
+// first forks one.
 //
 // The metadata writers set none of these fields but write the task row
 // (MetaWrite): the category (JournalRepository.updateCategoryId), the date
 // (updateJournalEntityDate), the geolocation (GeolocationService) and the
 // agent's labels (LabelsRepository.addLabels). A status set from the screen
 // can be armed to land inside the next such writer's read and write
-// (armLocal). The conflict screen can read its pair
+// (armLocal). The conflict screen can read the versions
 // some steps before the user decides (openPage, resolvePage): the resolution
-// applies only while the stored row is still the local side it showed
-// (ResolveOnStored), and is otherwise refused with nothing written.
+// applies only while the stored row is still the one it showed
+// (ResolveOnStored) and no version came in since that it would settle
+// (RefuseUnshown), and is otherwise refused with nothing written.
 //
 // After every step the trace checks what the model does:
 //   NoLostFieldEdit    every field holds the value the last write that won
@@ -41,6 +44,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
@@ -55,8 +59,8 @@ import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/agents/tools/task_status_handler.dart';
 import 'package:lotti/features/agents/tools/task_title_handler.dart';
 import 'package:lotti/features/ai/functions/task_priority_handler.dart';
+import 'package:lotti/features/sync/state/conflict_decision.dart';
 import 'package:lotti/features/sync/state/conflict_resolution_service.dart';
-import 'package:lotti/features/sync/ui/pages/conflicts/conflict_detail_shared.dart';
 import 'package:lotti/features/sync/ui/widgets/conflicts/entry_field_diff.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
@@ -94,6 +98,7 @@ enum _FieldOp {
   agentPriority,
   remoteWrite,
   remoteStatusFork,
+  thirdFork,
   land,
   catchUp,
   armLanding,
@@ -204,20 +209,27 @@ class _FieldBench {
   Task? _agent;
   late Task _remote;
 
-  /// The pair the conflict screen read when it opened, until the user
-  /// decides on it.
-  ConflictPair? _page;
+  /// A third device's row, which never catches up.
+  late Task _third;
+
+  /// The versions the conflict screen read when it opened, until the user
+  /// decides on them.
+  ConflictVersions? _page;
 
   /// The status armLocal sets inside the next metadata write, if any.
   String? _armedStatus;
 
-  /// Resolutions refused because the screen's pair was stale.
+  /// Resolutions refused because what the screen showed was stale.
   int refusedResolutions = 0;
+
+  /// The most versions one resolution was over.
+  int mostVersions = 0;
 
   /// Whether the other device wrote a version this device has not received.
   var _unsent = false;
   var _serial = 0;
   var _remoteCounter = 0;
+  var _thirdCounter = 0;
 
   Future<void> setUp() async {
     final meta = await persistence.createMetadata();
@@ -237,7 +249,7 @@ class _FieldBench {
     // device has it as created.
     _screen = stored;
     _agent = stored;
-    _remote = stored;
+    _remote = _third = stored;
   }
 
   Future<Task> _stored() async => (await db.peek(taskId))! as Task;
@@ -249,26 +261,52 @@ class _FieldBench {
     );
   }
 
-  /// The other device sets one field on its own copy, under its own clock.
-  void _remoteWrite(int arg) {
-    final data = _remote.data;
+  /// [task] with one field set, under the clock of [host].
+  Task? _writtenOn(Task task, int arg, String host, int Function() counter) {
+    final data = task.data;
     final next = switch (arg % 3) {
-      0 => data.withStatus(_status(_statuses[arg % _statuses.length])),
+      0 => data.withStatus(_status(_statuses[arg ~/ 3 % _statuses.length])),
       1 => data.copyWith(title: '${_titles[arg % _titles.length]} ($arg)'),
       _ => data.copyWith(priority: _priorities[arg % _priorities.length]),
     };
-    if (next == data) return;
-    _remote = _remote.copyWith(
-      meta: _remote.meta.copyWith(
-        updatedAt: _remote.meta.updatedAt.add(Duration(minutes: ++_serial)),
+    if (next == data) return null;
+    return task.copyWith(
+      meta: task.meta.copyWith(
+        updatedAt: task.meta.updatedAt.add(Duration(minutes: ++_serial)),
         vectorClock: VectorClock({
-          ...?_remote.meta.vectorClock?.vclock,
-          'other-device': ++_remoteCounter,
+          ...?task.meta.vectorClock?.vclock,
+          host: counter(),
         }),
       ),
       data: next,
     );
+  }
+
+  /// The other device sets one field on its own copy, under its own clock.
+  void _remoteWrite(int arg) {
+    final next = _writtenOn(
+      _remote,
+      arg,
+      'other-device',
+      () => ++_remoteCounter,
+    );
+    if (next == null) return;
+    _remote = next;
     _unsent = true;
+  }
+
+  /// A third device, which has seen nothing since the task was created, sets
+  /// a status or a title, and its version lands here.
+  Future<void> _thirdFork(int arg) async {
+    final next = _writtenOn(
+      _third,
+      arg,
+      'third-device',
+      () => ++_thirdCounter,
+    );
+    if (next == null) return;
+    _third = next;
+    await _receive(next);
   }
 
   /// The other device's newest version lands here: newer applies, older is
@@ -276,19 +314,23 @@ class _FieldBench {
   Future<void> _land() async {
     if (!_unsent) return;
     _unsent = false;
+    await _receive(_remote);
+  }
+
+  Future<void> _receive(Task version) async {
     final before = await _stored();
-    final result = await db.updateJournalEntity(_remote);
+    final result = await db.updateJournalEntity(version);
     if (result.applied) {
       // Newer by its clock: the other device had everything stored here.
       expect(
-        known.difference(_historyIds(_remote.data)),
+        known.difference(_historyIds(version.data)),
         isEmpty,
         reason: 'a newer version carries every status it saw',
       );
-      expected = _fieldsOf(_remote.data);
+      expected = _fieldsOf(version.data);
       known
         ..clear()
-        ..addAll(_historyIds(_remote.data));
+        ..addAll(_historyIds(version.data));
     } else {
       expect(await _stored(), before, reason: 'a refused version is not kept');
     }
@@ -381,37 +423,64 @@ class _FieldBench {
     db.disarm();
   }
 
-  /// The user decides on the pair the conflict screen read when it opened:
-  /// applied only while the stored row is still its local side, and refused
-  /// with nothing written otherwise (ResolveOnStored).
+  ConflictResolutionService _service() => ConflictResolutionService(
+    journalDb: db,
+    vectorClockService: getIt<VectorClockService>(),
+    persistenceLogic: persistence,
+    checklistRepository: () =>
+        ChecklistRepository(journalRepository: buildJournalRepository()),
+  );
+
+  Future<ConflictVersions> _versions() async => ConflictVersions(
+    stored: await _stored(),
+    open: [
+      for (final row in await _open()) fromSerialized(row.serialized),
+    ],
+  );
+
+  /// The user keeps one of the versions the conflict screen read when it
+  /// opened: applied only while the stored row is still the one it showed and
+  /// nothing came in that the save would settle unseen, and refused with
+  /// nothing written otherwise (ResolveOnStored, RefuseUnshown).
   Future<void> _resolvePage(int arg) async {
     final page = _page;
     _page = null;
-    if (page == null || (await _open()).isEmpty) return;
-    final before = await _stored();
-    final side = arg.isOdd ? ConflictSide.remote : ConflictSide.local;
-    final applied = await ConflictResolutionService(
-      journalDb: db,
-      persistenceLogic: persistence,
-      checklistRepository: () =>
-          ChecklistRepository(journalRepository: buildJournalRepository()),
-    ).keepSide(page, side);
+    final now = await _versions();
+    if (page == null || now.all.length == 1) return;
+    final kept = arg % page.all.length;
+    final applied = await _service().keep(page, kept);
+    final host = await getIt<VectorClockService>().getHost();
     expect(
       applied,
-      before.meta.vectorClock == page.local.meta.vectorClock,
+      now.stored.meta.vectorClock == page.stored.meta.vectorClock &&
+          !page.settlesUnshown(now.all.skip(1), ownHost: host),
       reason:
           'ResolveOnStored: a resolution applies exactly while the stored '
-          'row is the local side the screen showed',
+          'row is the one the screen showed',
     );
     if (!applied) {
-      expect(await _stored(), before, reason: 'a refused resolution');
+      expect(await _stored(), now.stored, reason: 'a refused resolution');
       refusedResolutions++;
       return;
     }
-    final local = page.local as Task;
-    final remote = page.remote as Task;
-    expected = _fieldsOf((side == ConflictSide.local ? local : remote).data);
-    known.addAll(_historyIds(local.data).union(_historyIds(remote.data)));
+    await _record(page, _fieldsOf((page[kept] as Task).data));
+  }
+
+  /// The ghosts after a resolution over [versions] that took [fields]: every
+  /// status any of them records is in the history, and all of them are
+  /// settled.
+  Future<void> _record(ConflictVersions versions, _Fields fields) async {
+    expected = fields;
+    for (final version in versions.all.cast<Task>()) {
+      known.addAll(_historyIds(version.data));
+    }
+    for (final version in (await _versions()).all.skip(1)) {
+      expect(
+        versions.positionOfOpen(version.meta.vectorClock),
+        isNull,
+        reason: 'one save settles every version shown',
+      );
+    }
   }
 
   Future<void> run(_FieldStep step) async {
@@ -510,6 +579,8 @@ class _FieldBench {
         _remoteWrite(arg);
       case _FieldOp.remoteStatusFork:
         await _fork(arg);
+      case _FieldOp.thirdFork:
+        await _thirdFork(arg);
       case _FieldOp.land:
         await _land();
       case _FieldOp.catchUp:
@@ -524,11 +595,11 @@ class _FieldBench {
           await _land();
         });
       case _FieldOp.resolveLocal:
-        await _resolve(ConflictSide.local, arg);
+        await _resolve(arg, keeps: 0);
       case _FieldOp.resolveRemote:
-        await _resolve(ConflictSide.remote, arg);
+        await _resolve(arg, keeps: 1 + arg);
       case _FieldOp.resolveCombine:
-        await _resolve(ConflictSide.local, arg, combine: true);
+        await _resolve(arg);
       case _FieldOp.metaWrite:
         await _metaWrite(arg);
       case _FieldOp.armLocal:
@@ -537,13 +608,8 @@ class _FieldBench {
         _armedStatus = _statuses[arg % _statuses.length];
       case _FieldOp.openPage:
         if ((await _open()).isEmpty) await _fork(arg);
-        final open = await _open();
-        _page = open.isEmpty
-            ? null
-            : ConflictPair(
-                local: await _stored(),
-                remote: fromSerialized(open.last.serialized),
-              );
+        final versions = await _versions();
+        _page = versions.all.length == 1 ? null : versions;
       case _FieldOp.resolvePage:
         await _resolvePage(arg);
     }
@@ -562,65 +628,56 @@ class _FieldBench {
     await _land();
   }
 
-  /// The user resolves the oldest open conflict: keeps [side], or with
-  /// [combine] starts from [side] and picks each field from the side the
-  /// bits of [arg] name. With none open, the other device forks one first.
+  /// The user resolves every open version in one save: keeps the one at
+  /// [keeps], the stored row being 0, or picks each field from the version a
+  /// digit of [arg] names. With none open, the other device forks one first.
   ///
-  /// Every field the two sides differ in must be on the conflict screen
-  /// before the user decides (NoSilentFieldLoss): the real diff
-  /// ([ConflictPair.diff]) is checked for it.
-  Future<void> _resolve(
-    ConflictSide side,
-    int arg, {
-    bool combine = false,
-  }) async {
+  /// Every field any two versions differ in must be on the conflict screen
+  /// before the user decides (NoSilentFieldLoss): the parts of the real
+  /// decision ([ConflictDecision.values]) are checked for it.
+  Future<void> _resolve(int arg, {int? keeps}) async {
     if ((await _open()).isEmpty) await _fork(arg);
-    final open = await _open();
-    if (open.isEmpty) return;
-    final remote = fromSerialized(open.last.serialized) as Task;
-    final local = await _stored();
-    final pair = ConflictPair(local: local, remote: remote);
-    final shown = {for (final f in pair.diff.fields) f.field};
-    final l = _fieldsOf(local.data);
-    final r = _fieldsOf(remote.data);
-    for (final (field, differs) in [
-      (EntryField.status, l.status != r.status),
-      (EntryField.title, l.title != r.title),
-      (EntryField.priority, l.priority != r.priority),
+    final versions = await _versions();
+    final count = versions.all.length;
+    if (count == 1) return;
+    mostVersions = math.max(mostVersions, count);
+    final fields = [
+      for (final version in versions.all.cast<Task>()) _fieldsOf(version.data),
+    ];
+    final shown = ConflictDecision.of(versions).values;
+    for (final (field, valueOf) in <(EntryField, Object Function(_Fields))>[
+      (EntryField.status, (f) => f.status),
+      (EntryField.title, (f) => f.title),
+      (EntryField.priority, (f) => f.priority),
     ]) {
-      if (differs) {
-        expect(shown, contains(field), reason: 'NoSilentFieldLoss: $field');
-      }
-    }
-    final service = ConflictResolutionService(
-      journalDb: db,
-      persistenceLogic: persistence,
-      checklistRepository: () =>
-          ChecklistRepository(journalRepository: buildJournalRepository()),
-    );
-    if (!combine) {
-      expect(await service.keepSide(pair, side), isTrue);
-      expected = _fieldsOf((side == ConflictSide.local ? local : remote).data);
-    } else {
-      ConflictSide pick(int bit) =>
-          (arg >> bit).isOdd ? ConflictSide.remote : ConflictSide.local;
-      final choices = {
-        EntryField.status: pick(0),
-        EntryField.title: pick(1),
-        EntryField.priority: pick(2),
-      };
+      final values = fields.map(valueOf).toSet();
       expect(
-        await service.combine(pair, baseSide: side, choices: choices),
-        isTrue,
-      );
-      _Fields of(ConflictSide chosen) => chosen == ConflictSide.local ? l : r;
-      expected = (
-        status: of(choices[EntryField.status]!).status,
-        title: of(choices[EntryField.title]!).title,
-        priority: of(choices[EntryField.priority]!).priority,
+        shown[field]?.length ?? 1,
+        values.length,
+        reason: 'NoSilentFieldLoss: $field',
       );
     }
-    known.addAll(_historyIds(local.data).union(_historyIds(remote.data)));
+    if (keeps != null) {
+      final kept = keeps % count;
+      expect(await _service().keep(versions, kept), isTrue);
+      await _record(versions, fields[kept]);
+      return;
+    }
+    int pick(int digit) => arg ~/ math.pow(count, digit) % count;
+    final choices = {
+      EntryField.status: pick(0),
+      EntryField.title: pick(1),
+      EntryField.priority: pick(2),
+    };
+    expect(
+      await _service().combine(versions, base: 0, choices: choices),
+      isTrue,
+    );
+    await _record(versions, (
+      status: fields[choices[EntryField.status]!].status,
+      title: fields[choices[EntryField.title]!].title,
+      priority: fields[choices[EntryField.priority]!].priority,
+    ));
   }
 
   /// The model's invariants, on the stored row.
@@ -783,6 +840,38 @@ void registerTaskFieldWritesConformance() {
         ]);
       },
     );
+
+    // The third device sets a title, the other one a status, this one a
+    // priority: three versions that differ pairwise.
+    const threeVersions = [
+      _FieldStep(_FieldOp.screenPriority, 1),
+      _FieldStep(_FieldOp.remoteStatusFork, 1),
+      _FieldStep(_FieldOp.thirdFork, 1),
+    ];
+
+    test('one save takes each field from any of three versions, and keeps the '
+        'history of all (NoSilentFieldLoss, HistoryComplete)', () async {
+      for (var arg = 0; arg < 27; arg++) {
+        final bench = await replay([
+          ...threeVersions,
+          _FieldStep(_FieldOp.resolveCombine, arg),
+        ]);
+        expect(bench.mostVersions, 3, reason: '$arg');
+        expect(await bench._open(), isEmpty);
+      }
+    });
+
+    test('a resolution on a page opened before the third version came in '
+        'leaves that one open', () async {
+      final bench = await replay(const [
+        _FieldStep(_FieldOp.screenPriority, 1),
+        _FieldStep(_FieldOp.openPage, 1),
+        _FieldStep(_FieldOp.thirdFork, 1),
+        _FieldStep(_FieldOp.resolvePage, 1),
+      ]);
+      expect(bench.refusedResolutions, 0);
+      expect(await bench._open(), hasLength(1));
+    });
 
     glados.Glados(
       glados.any.fieldTrace,
