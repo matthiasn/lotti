@@ -349,6 +349,37 @@ void main() {
     expect(await real.journalDb.getLinkedEntities(post.meta.id), hasLength(1));
   });
 
+  test('a shared photo from a later ZIP is added to every post that names '
+      'it, and a link the user removed stays removed', () async {
+    final posts = [
+      // Far enough apart to be stored in batches of their own.
+      for (var i = 0; i < 60; i++)
+        _post('$i', media: [if (i == 0 || i == 1 || i == 59) _photo('ice')]),
+    ];
+    final zips = [
+      zipOf(['ice.jpg']),
+    ];
+    Future<List<int>> linked() async => [
+      for (final i in [0, 1, 59])
+        (await real.journalDb.getLinkedEntities(
+          SocialImportService.postIdOf(posts[i]),
+        )).length,
+    ];
+    await store(posts);
+    expect(await linked(), [0, 0, 0]);
+
+    await store(posts, zips: zips);
+    expect(await linked(), [1, 1, 1]);
+
+    final photo = (await entries('JournalImage')).single.meta.id;
+    await real.journalRepository().removeLink(
+      fromId: SocialImportService.postIdOf(posts[1]),
+      toId: photo,
+    );
+    await store(posts, zips: zips);
+    expect(await linked(), [1, 0, 1]);
+  });
+
   test(
     'cancelling keeps what is stored, and the next import goes on',
     () async {

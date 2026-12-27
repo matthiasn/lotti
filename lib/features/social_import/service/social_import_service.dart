@@ -113,6 +113,9 @@ class SocialImportService {
     var (added, photos, videos) = (0, 0, 0);
     var (missing, unreadable, failed) = (0, 0, 0);
     var done = 0;
+    // Photos and videos this run added. Every post that names one gets it, also
+    // a post from an earlier import, which lacked it until now.
+    final here = <String>{};
     SocialImportResult result({bool cancelled = false}) => (
       posts: added,
       photos: photos,
@@ -151,7 +154,6 @@ class SocialImportService {
         targets.values.toList(),
       );
 
-      final here = <String>{};
       for (final post in batch) {
         final postId = postIdOf(post);
         if (stored[postId]?.isDeleted ?? false) continue;
@@ -167,7 +169,7 @@ class SocialImportService {
           final id = _mediaId(post, media);
           // Removed once taken, so one named by two posts is stored once.
           if (wanted.remove(id) == null) {
-            if (isNew && (here.contains(id) || _isHere(stored[id]))) {
+            if (here.contains(id) || (isNew && _isHere(stored[id]))) {
               await _persistence.createLink(fromId: postId, toId: id);
             }
             continue;
