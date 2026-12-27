@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/services/db_notification.dart';
@@ -151,6 +152,30 @@ void main() {
       expect(metadata.categoryName, 'Aquarium Operations');
       expect(metadata.categoryColorHex, '#4F9DDE');
       expect(metadata.missing, isFalse);
+    });
+
+    test('says whether the task is closed', () async {
+      final open = TestTaskFactory.create(id: 'task-1', title: 'Feed');
+      final done = open.copyWith(
+        data: open.data.copyWith(
+          status: TaskStatus.done(
+            id: 's',
+            createdAt: DateTime(2026, 6, 8),
+            utcOffset: 0,
+          ),
+        ),
+      );
+      when(
+        () => mocks.journalDb.journalEntityById('task-1'),
+      ).thenAnswer((_) async => open);
+      when(
+        () => mocks.journalDb.journalEntityById('task-2'),
+      ).thenAnswer((_) async => done);
+
+      Future<LiveTaskMetadata> read(String id) =>
+          container.read(liveTaskMetadataProvider(id).future);
+      expect((await read('task-1')).closed, isFalse);
+      expect((await read('task-2')).closed, isTrue);
     });
 
     test('reports a missing linked task without querying a category', () async {

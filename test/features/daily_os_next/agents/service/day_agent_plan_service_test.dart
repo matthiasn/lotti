@@ -2135,6 +2135,165 @@ void main() {
         },
       );
 
+      group('undoPlanDiff', () {
+        Future<ChangeSetEntity> accept(List<ChangeItem> items) {
+          final changeSet = seedChangeSet(items: items);
+          return withClock(
+            Clock.fixed(_now),
+            () => createService().acceptPlanDiff(
+              agentId: _agentId,
+              changeSetId: changeSet.id,
+            ),
+          );
+        }
+
+        Future<ChangeSetEntity> undo(List<int> indices) => withClock(
+          Clock.fixed(_now.add(const Duration(minutes: 5))),
+          () => createService().undoPlanDiff(
+            agentId: _agentId,
+            changeSetId: 'plan_diff:test-1',
+            itemIndices: indices,
+          ),
+        );
+        List<PlannedBlock> blocks() =>
+            (agentEntities[planEntityId]! as DayPlanEntity).data.plannedBlocks;
+
+        test('puts moved, added and dropped blocks back, and the changes wait '
+            'for a verdict again', () async {
+          final original = [
+            ...defaultSeedBlocks(),
+            defaultSeedBlocks().single.copyWith(
+              id: 'block-2',
+              title: 'Call',
+              taskId: 'task-2',
+              startTime: DateTime(2026, 5, 25, 15),
+              endTime: DateTime(2026, 5, 25, 16),
+            ),
+          ];
+          seedPlan(original);
+          await accept([
+            moveBlockItem(),
+            addBlockItem(),
+            dropBlockItem(blockId: 'block-2'),
+          ]);
+          expect(blocks(), isNot(original));
+
+          final reopened = await undo([0, 1, 2]);
+
+          expect(blocks(), original);
+          expect(reopened.status, ChangeSetStatus.pending);
+          expect(
+            reopened.items.map((item) => item.status),
+            everyElement(ChangeItemStatus.pending),
+          );
+          // As proposed: nothing of the undone verdict stays behind.
+          expect(reopened.items.first.args, moveBlockItem().args);
+          expect(
+            (agentEntities[planEntityId]! as DayPlanEntity).scheduledMinutes,
+            120,
+          );
+          // The planner learns from decisions; an undone one is none.
+          expect(
+            [
+              for (var i = 0; i < 3; i++)
+                (agentEntities['plan_diff:test-1:decision:$i']!
+                        as ChangeDecisionEntity)
+                    .deletedAt,
+            ],
+            everyElement(isNotNull),
+          );
+
+          // Accepted again, the change applies as it did the first time.
+          await withClock(
+            Clock.fixed(_now),
+            () => createService().acceptPlanDiff(
+              agentId: _agentId,
+              changeSetId: 'plan_diff:test-1',
+              itemIndices: const [0],
+            ),
+          );
+          expect(
+            blocks().singleWhere((block) => block.id == 'block-1').startTime,
+            DateTime(2026, 5, 25, 11),
+          );
+        });
+
+        test('takes back one change and leaves the others accepted', () async {
+          seedPlan(defaultSeedBlocks());
+          await accept([moveBlockItem(), addBlockItem()]);
+
+          final reopened = await undo([1]);
+
+          expect(blocks().map((block) => block.title), ['Prep demo']);
+          expect(blocks().single.startTime, DateTime(2026, 5, 25, 11));
+          expect(reopened.status, ChangeSetStatus.partiallyResolved);
+          expect(reopened.items.map((item) => item.status), [
+            ChangeItemStatus.confirmed,
+            ChangeItemStatus.pending,
+          ]);
+        });
+
+        test('keeps a rename made since', () async {
+          seedPlan(defaultSeedBlocks());
+          await accept([moveBlockItem()]);
+          final plan = agentEntities[planEntityId]! as DayPlanEntity;
+          agentEntities[planEntityId] = plan.copyWith(
+            data: plan.data.copyWith(
+              plannedBlocks: [blocks().single.copyWith(title: 'Rehearse')],
+            ),
+          );
+
+          await undo([0]);
+
+          expect(blocks().single.title, 'Rehearse');
+          expect(blocks().single.startTime, DateTime(2026, 5, 25, 9));
+        });
+
+        test('refuses, writing nothing, when the block has moved on or the '
+            'change was never accepted', () async {
+          seedPlan(defaultSeedBlocks());
+          await accept([moveBlockItem(), addBlockItem()]);
+          final plan = agentEntities[planEntityId]! as DayPlanEntity;
+          agentEntities[planEntityId] = plan.copyWith(
+            data: plan.data.copyWith(
+              plannedBlocks: [
+                for (final block in blocks())
+                  if (block.id == 'block-1')
+                    block.copyWith(startTime: DateTime(2026, 5, 25, 10))
+                  else
+                    block,
+              ],
+            ),
+          );
+          upsertedEntities.clear();
+
+          await expectLater(
+            undo([0, 1]),
+            throwsA(isA<DayAgentCaptureException>()),
+          );
+          expect(upsertedEntities, isEmpty);
+
+          seedChangeSet(items: [moveBlockItem()]);
+          await expectLater(
+            undo([0]),
+            throwsA(isA<DayAgentCaptureException>()),
+          );
+          expect(upsertedEntities, isEmpty);
+        });
+
+        test('refuses an unknown change set and a plan that is gone', () async {
+          await expectLater(
+            undo([0]),
+            throwsA(isA<DayAgentCaptureException>()),
+          );
+          seedChangeSet(items: [moveBlockItem()]);
+          await expectLater(
+            undo([0]),
+            throwsA(isA<DayAgentCaptureException>()),
+          );
+        });
+      });
+
       test('acceptPlanDiff with itemIndices only resolves selected', () async {
         seedPlan([
           PlannedBlock(

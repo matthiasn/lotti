@@ -25,8 +25,10 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_row.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_briefing.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -102,6 +104,8 @@ void main() {
     bool readAloud = false,
     bool voiceFails = false,
     ResolvedAgentSetup? plannerSetup,
+    DraftPlan? plan,
+    List<DayMissedTask> missed = const [],
   }) {
     final prompts = MockEveningPlanPrompts();
     when(() => prompts.onDayPlanned(any())).thenAnswer((_) async {});
@@ -110,6 +114,9 @@ void main() {
       eveningPlanPromptsProvider.overrideWithValue(prompts),
       dayRecapKeeperProvider.overrideWithValue(recaps),
       dayAgentProvider.overrideWithValue(agent),
+      if (plan != null)
+        currentDraftPlanProvider.overrideWith((ref, date) async => plan),
+      dayMissedWorkProvider.overrideWith((ref, date) => missed),
       agentChatProjectionProvider(
         perDayAgentIdForDate(_day),
       ).overrideWith((ref) async => thread?.call() ?? chat),
@@ -490,6 +497,7 @@ void main() {
             ],
           ),
         );
+        await tester.pump();
         await tester.pump();
         await tester.pump();
       });
@@ -898,6 +906,115 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(const Key('day_planner_chat_proposals')), findsNothing);
+  });
+
+  group('the day at the head of the chat', () {
+    TimeBlock block(String title, int start, int end) => TimeBlock(
+      id: 'b-$title',
+      title: title,
+      taskId: 't-$title',
+      start: _day.add(Duration(hours: start)),
+      end: _day.add(Duration(hours: end)),
+      type: TimeBlockType.ai,
+      state: TimeBlockState.drafted,
+      category: _category,
+    );
+    final plan = DraftPlan(
+      dayDate: _day,
+      blocks: [block('Feed', 9, 10), block('Walk', 17, 18)],
+      bands: const [],
+      capacityMinutes: 480,
+      scheduledMinutes: 120,
+    );
+    DayMissedTask missed(int start, int end) =>
+        (taskId: 't-Feed', title: 'Feed', block: block('Feed', start, end));
+
+    Future<void> pump(
+      WidgetTester tester, {
+      List<AgentChatMessage> chat = const [],
+      List<DayMissedTask> missed = const [],
+      DateTime? now,
+      Size size = const Size(480, 900),
+    }) => withClock(Clock.fixed(now ?? DateTime(2026, 6, 8, 12)), () async {
+      await tester.pumpWidget(
+        wrapDayPage(
+          Material(child: DayPlannerChatPane(day: _day)),
+          size: size,
+          overrides: overrides(chat: chat, plan: plan, missed: missed),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    });
+
+    testWidgets('leads an empty chat, steps back once there are messages, and '
+        'is left out of a day gone by', (tester) async {
+      bool compact() => tester
+          .widget<DayPlannerBriefing>(find.byType(DayPlannerBriefing))
+          .compact;
+      await pump(tester);
+      expect(compact(), isFalse);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pump(tester, chat: reply);
+      expect(compact(), isTrue);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pump(tester, chat: reply, now: DateTime(2026, 6, 9, 9));
+      expect(find.byType(DayPlannerBriefing), findsNothing);
+    });
+
+    testWidgets('fits a short, wide pane', (tester) async {
+      await pump(tester, size: const Size(700, 360));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('asks under the thread about work missed since the last '
+        'message, and one tap asks to replan', (tester) async {
+      // The last message is from 8:01.
+      await pump(tester, chat: reply, missed: [missed(9, 10)]);
+      final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+      await tester.ensureVisible(find.byKey(const Key('day_planner_replan')));
+      await tester.tap(find.byKey(const Key('day_planner_replan')));
+      await tester.pump();
+
+      verify(
+        () => service.send(
+          day: any(named: 'day'),
+          text: messages.dailyOsPlannerReplyReplan,
+        ),
+      ).called(1);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('does not ask about work the chat has spoken after', (
+      tester,
+    ) async {
+      await pump(tester, chat: reply, missed: [missed(6, 7)]);
+      expect(find.byKey(const Key('day_planner_replan')), findsNothing);
+    });
+
+    testWidgets('"I have to leave at…" waits in the composer for the time', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.ensureVisible(
+        find.byKey(const Key('day_planner_opener_leave')),
+      );
+      await tester.tap(find.byKey(const Key('day_planner_opener_leave')));
+      await tester.pump();
+
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'I have to leave at ',
+      );
+      verifyNever(
+        () => service.send(
+          day: any(named: 'day'),
+          text: any(named: 'text'),
+        ),
+      );
+    });
   });
 
   testWidgets('the full-screen page closes by going back', (tester) async {

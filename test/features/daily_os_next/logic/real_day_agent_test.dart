@@ -319,6 +319,111 @@ void main() {
       },
     );
 
+    test('an accepted move reads where it came from and can be undone while '
+        'its block is as it left it', () async {
+      const agentId = 'day-agent-001';
+      final dayId = dayAgentIdForDate(_asOf);
+      when(() => bench.dayAgentService.getDayAgentForDate(any())).thenAnswer(
+        (_) async => makeTestIdentity(
+          id: agentId,
+          agentId: agentId,
+          kind: AgentKinds.dayAgent,
+        ),
+      );
+      final day = DateTime(_asOf.year, _asOf.month, _asOf.day);
+      PlannedBlock at(int hour) => PlannedBlock(
+        id: 'walk',
+        categoryId: 'health',
+        title: 'Walk',
+        startTime: day.add(Duration(hours: hour)),
+        endTime: day.add(Duration(hours: hour + 1)),
+      );
+      final accepted = buildChangeSet(
+        agentId: agentId,
+        id: 'accepted',
+        items: [
+          ChangeItem(
+            toolName: 'move_block',
+            humanSummary: 'Move the walk',
+            status: ChangeItemStatus.confirmed,
+            args: <String, dynamic>{
+              'blockId': 'walk',
+              'toStart': at(16).startTime.toIso8601String(),
+              'toEnd': at(16).endTime.toIso8601String(),
+              'applied': {'before': at(9).toJson(), 'after': at(16).toJson()},
+            },
+          ),
+        ],
+      );
+      when(
+        () => bench.journalDb.getCategoryById(any()),
+      ).thenAnswer((_) async => null);
+      final repository = MockAgentRepository();
+      when(() => bench.planService.agentRepository).thenReturn(repository);
+      when(
+        () => repository.getEntity('accepted'),
+      ).thenAnswer((_) async => accepted);
+      Future<PlanDiffChange> read(PlannedBlock live) async {
+        when(
+          () => bench.planService.draftPlanForDay(
+            agentId: agentId,
+            dayId: dayId,
+          ),
+        ).thenAnswer(
+          (_) async =>
+              buildDayPlan(agentId: agentId, dayId: dayId, blocks: [live]),
+        );
+        return (await bench.adapter.diffForId(
+          _asOf,
+          'accepted',
+        ))!.changes.single;
+      }
+
+      final change = await read(at(16));
+      expect(change.fromStart, at(9).startTime);
+      expect(change.toStart, at(16).startTime);
+      expect(change.canUndo, isTrue);
+
+      final movedOn = await read(at(17));
+      expect(movedOn.fromStart, at(9).startTime);
+      expect(movedOn.canUndo, isFalse);
+    });
+
+    test('undoDiff takes back the given changes for the agent of the day, and '
+        'throws without one', () async {
+      when(
+        () => bench.planService.undoPlanDiff(
+          agentId: any(named: 'agentId'),
+          changeSetId: any(named: 'changeSetId'),
+          itemIndices: any(named: 'itemIndices'),
+        ),
+      ).thenAnswer((_) async => buildChangeSet(agentId: 'day-agent-001'));
+      when(
+        () => bench.dayAgentService.getDayAgentForDate(any()),
+      ).thenAnswer((_) async => null);
+      await expectLater(
+        bench.adapter.undoDiff(buildDiff(), itemIndices: [1]),
+        throwsA(isA<DayAgentInteractionException>()),
+      );
+
+      when(() => bench.dayAgentService.getDayAgentForDate(any())).thenAnswer(
+        (_) async => makeTestIdentity(
+          id: 'day-agent-001',
+          agentId: 'day-agent-001',
+          kind: AgentKinds.dayAgent,
+        ),
+      );
+      await bench.adapter.undoDiff(buildDiff(), itemIndices: [1]);
+
+      verify(
+        () => bench.planService.undoPlanDiff(
+          agentId: 'day-agent-001',
+          changeSetId: 'diff-001',
+          itemIndices: [1],
+        ),
+      ).called(1);
+    });
+
     test('acceptDiff forwards selected item indices', () async {
       const agentId = 'day-agent-001';
       final dayId = dayAgentIdForDate(_asOf);

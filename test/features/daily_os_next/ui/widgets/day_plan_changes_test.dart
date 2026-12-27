@@ -16,6 +16,7 @@ const _category = DayAgentCategory(id: 'c', name: 'Work', colorHex: '3366CC');
 PlanDiff _diff(
   String id, {
   PlanDiffChangeDecision first = PlanDiffChangeDecision.pending,
+  bool canUndo = false,
 }) {
   PlanDiffChange change(
     int index,
@@ -33,6 +34,7 @@ PlanDiff _diff(
     toEnd: DateTime(2026, 6, 8, 14, 30),
     decision: decision,
     itemIndex: index,
+    canUndo: canUndo && decision == PlanDiffChangeDecision.accepted,
   );
   return PlanDiff(
     id: id,
@@ -57,7 +59,7 @@ void main() {
   }) => tester
       .pumpWidget(
         wrapDayPage(
-          Material(child: SingleChildScrollView(child: child)),
+          Scaffold(body: SingleChildScrollView(child: child)),
           size: const Size(480, 900),
           overrides: [
             dayAgentProvider.overrideWithValue(agent),
@@ -90,6 +92,47 @@ void main() {
     await tester.tap(find.text(messages.changeSetSwipeReject));
     await tester.pump();
     expect(agent.revertIndices, [1]);
+  });
+
+  testWidgets('Undo takes back that change; when it cannot, it says so', (
+    tester,
+  ) async {
+    final diff = _diff(
+      'a',
+      first: PlanDiffChangeDecision.accepted,
+      canUndo: true,
+    );
+    await pump(tester, DayPlanChanges(day: _day, diffs: [diff]), [diff]);
+    final messages = tester.element(find.byType(DayPlanChanges)).messages;
+
+    await tester.tap(find.text(messages.designSystemUndoLabel));
+    await tester.pump();
+    expect(agent.undoIndices, [
+      [0],
+    ]);
+    expect(find.text(messages.dailyOsPlanChangeUndoError), findsNothing);
+
+    agent.undoError = StateError('its block has changed since');
+    await tester.tap(find.text(messages.designSystemUndoLabel));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(messages.dailyOsPlanChangeUndoError), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(minutes: 1));
+  });
+
+  testWidgets('Accept all takes what waits, and is not offered for one '
+      'change', (tester) async {
+    final diff = _diff('a');
+    await pump(tester, DayPlanChanges(day: _day, diffs: [diff]), [diff]);
+    await tester.tap(find.byKey(const Key('day_plan_changes_accept_all')));
+    await tester.pump();
+    expect(agent.acceptIndices, [0, 1]);
+
+    final one = _diff('b', first: PlanDiffChangeDecision.rejected);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pump(tester, DayPlanChanges(day: _day, diffs: [one]), [one]);
+    expect(find.byKey(const Key('day_plan_changes_accept_all')), findsNothing);
   });
 
   testWidgets('only what waits, when asked for pending changes only', (

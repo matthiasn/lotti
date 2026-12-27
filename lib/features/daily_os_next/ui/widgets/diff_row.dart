@@ -106,7 +106,7 @@ class DiffRow extends StatelessWidget {
             ),
           ),
           SizedBox(height: tokens.spacing.step4),
-          if (decided && !resolving)
+          if (decided)
             Wrap(
               spacing: tokens.spacing.step3,
               runSpacing: tokens.spacing.step2,
@@ -115,7 +115,7 @@ class DiffRow extends StatelessWidget {
                 _DecisionPill(decision: decision),
                 if (onUndo case final undo?)
                   DesignSystemButton(
-                    onPressed: undo,
+                    onPressed: resolving ? null : undo,
                     label: context.messages.designSystemUndoLabel,
                     variant: DesignSystemButtonVariant.tertiary,
                   ),

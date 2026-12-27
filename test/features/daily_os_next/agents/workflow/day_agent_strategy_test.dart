@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_strategy.dart';
@@ -12,6 +13,7 @@ import 'package:openai_dart/openai_dart.dart';
 
 import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
+import '../../../agents/test_data/entity_factories.dart';
 
 const _agentId = 'day-agent-001';
 const _threadId = 'thread-001';
@@ -482,6 +484,69 @@ void main() {
           response: 'Reply delivered.',
         ),
       ).called(1);
+    });
+
+    test('work past the time the user leaves is held once per wake, then let '
+        'through', () async {
+      final day = DateTime(2026, 6, 8);
+      final handled = <String>[];
+      final sut = strategy(
+        chat: DayChatContext(
+          pendingMessages: const ['Move the walk to 19:00'],
+          dialogue: const [],
+          appointments: const [],
+          leftovers: const [],
+          plan: makeTestDayPlan(
+            dayId: 'dayplan-2026-06-08',
+            planDate: day,
+            data: DayPlanData(
+              planDate: day,
+              status: const DayPlanStatus.draft(),
+              plannedBlocks: [
+                PlannedBlock(
+                  id: 'leaving',
+                  categoryId: 'c',
+                  startTime: DateTime(2026, 6, 8, 18),
+                  endTime: DateTime(2026, 6, 9),
+                  type: PlannedBlockType.buffer,
+                ),
+              ],
+            ),
+          ),
+        ),
+        handler: (name, _, _) async {
+          handled.add(name);
+          return const DayAgentToolResult(success: true, output: 'ok');
+        },
+      );
+      ToolCall walk(String id) => _toolCall(
+        name: DayAgentToolNames.proposePlanDiff,
+        args: {
+          'changes': [
+            {
+              'action': 'added',
+              'to': {
+                'title': 'Walk',
+                'start': DateTime(2026, 6, 8, 19).toIso8601String(),
+                'end': DateTime(2026, 6, 8, 20).toIso8601String(),
+              },
+            },
+          ],
+        },
+        id: id,
+      );
+
+      await sut.processToolCalls(toolCalls: [walk('w1')], manager: manager);
+      expect(handled, isEmpty);
+      verify(
+        () => manager.addToolResponse(
+          toolCallId: 'w1',
+          response: any(named: 'response', that: contains('18:00')),
+        ),
+      ).called(1);
+
+      await sut.processToolCalls(toolCalls: [walk('w2')], manager: manager);
+      expect(handled, [DayAgentToolNames.proposePlanDiff]);
     });
 
     test('a chat reply after a plan change is delivered at once', () async {

@@ -72,6 +72,52 @@ Future<BuildContext> _pumpKind(
 
 void main() {
   group('DiffRow', () {
+    testWidgets('an accepted change offers its undo in full ink, not while it '
+        'is being saved', (tester) async {
+      var undone = 0;
+      Future<void> pump({bool resolving = false}) => tester.pumpWidget(
+        _wrap(
+          DiffRow(
+            change: _change,
+            decision: PlanDiffChangeDecision.accepted,
+            resolving: resolving,
+            onAccept: () {},
+            onReject: () {},
+            onUndo: () => undone++,
+          ),
+        ),
+      );
+      await pump();
+      final undo = find.text(
+        tester.element(find.byType(DiffRow)).messages.designSystemUndoLabel,
+      );
+      expect(
+        find.ancestor(of: undo, matching: find.byType(Opacity)),
+        findsNothing,
+      );
+      await tester.tap(undo);
+      expect(undone, 1);
+
+      await pump(resolving: true);
+      await tester.tap(undo, warnIfMissed: false);
+      expect(undone, 1);
+    });
+
+    testWidgets('a time that lasts until the day ends shows only its start', (
+      tester,
+    ) async {
+      final context = await _pumpKind(
+        tester,
+        PlanDiffChangeKind.added,
+        toStart: DateTime(2026, 5, 25, 18),
+        toEnd: DateTime(2026, 5, 25, 23, 59),
+      );
+      expect(
+        find.text(context.messages.dailyOsPlanChangeFrom('6:00 PM')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a host names the verdicts and offers the category to change '
         'while the change waits; an empty reason shows no line', (
       tester,

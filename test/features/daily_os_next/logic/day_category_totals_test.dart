@@ -18,6 +18,7 @@ TimeBlock _block(
   required int startHour,
   required int minutes,
   TimeBlockState state = TimeBlockState.drafted,
+  TimeBlockType type = TimeBlockType.ai,
 }) {
   final start = _day.add(Duration(hours: startHour));
   return TimeBlock(
@@ -25,7 +26,7 @@ TimeBlock _block(
     title: id,
     start: start,
     end: start.add(Duration(minutes: minutes)),
-    type: TimeBlockType.ai,
+    type: type,
     state: state,
     category: category,
   );
@@ -40,6 +41,31 @@ DraftPlan _plan(List<TimeBlock> blocks) => DraftPlan(
 );
 
 void main() {
+  test('the time the user leaves is no planned work; a buffer within the day '
+      'is', () {
+    final totals = categoryTotalsFor(
+      _plan([
+        _block('work', _work, startHour: 9, minutes: 60),
+        _block(
+          'pause',
+          _work,
+          startHour: 12,
+          minutes: 30,
+          type: TimeBlockType.buffer,
+        ),
+        _block(
+          'leaving',
+          _work,
+          startHour: 18,
+          minutes: 360,
+          type: TimeBlockType.buffer,
+        ),
+      ]),
+    );
+
+    expect(totals.single.minutes, 90);
+  });
+
   group('categoryTotalsFor', () {
     test('returns nothing for a plan without blocks', () {
       expect(categoryTotalsFor(_plan(const [])), isEmpty);
