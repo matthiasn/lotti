@@ -5,7 +5,7 @@ description: How a social media export becomes journal entries - reading ZIPs fr
 resource: ../../lib/features/social_import/
 tags: [social, import, media, privacy]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-27T21:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-27T23:00:00Z }
 stale_after: 2027-06-27
 sources:
   - id: controller
@@ -71,14 +71,26 @@ as on a full disk; the last two can go on, and the counts add up over the runs.
 
 # Importing twice
 
-The id of a post and of each photo follows from the platform and a key its parser
-gives. `plan` and `store` look the ids up, deleted ones included, and only an id that
-was never there is written. That is asked once more in the write itself, as a deletion
-can sync meanwhile. So a later ZIP adds the photos an earlier one lacked, a stopped
-import goes on where it was, and a photo two posts share is stored once and linked to
-both. A link that was removed stays removed: only a pair that never had one gets it. Of
+The id of a post and of each photo follows from the platform and a key its parser gives.
+`plan` and `store` look the ids up, deleted ones included, and only an id that was never
+there is written. So a later ZIP adds the photos an earlier one lacked, a stopped import
+goes on where it was, and a photo two posts share is stored once and linked to both. Of
 a post that is here, an import changes nothing but `mediaIds`, when its album has grown,
 and builds on what the user wrote meanwhile (`updateEntity`).
+
+**A photo and its link are two writes.** An app that is closed between them leaves a
+photo that is part of no post. `_isUnattached` finds it, or one that `mediaIds` lacks:
+`plan` counts it as a new photo, so that the preview offers the import, and `store`
+attaches it.
+
+Another device can sync during an import, so what a batch looked up is asked again:
+
+- The writes of entries and links have a `precondition` in their transaction. A deleted
+  entry is not written again, a photo is not stored for a post that was deleted
+  meanwhile, and a link the user removed stays removed: only a pair that never had one
+  gets it.
+- `moveUnlessThere` never replaces a photo file that is there, except an empty one. An
+  import deletes only files it made itself (`made`).
 
 # Adding a platform
 

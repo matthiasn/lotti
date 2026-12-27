@@ -164,6 +164,9 @@ existing link stays offerable.
 only. **Read-time traversal tolerates cycles regardless**, because two offline
 devices can always race one into existence.
 
+It brings a removed link back. A caller that must not do so passes a `precondition`, which
+runs in the write's transaction, as the social import does.
+
 # Links are synced first-class
 
 Updating a link emits `UpdateNotifications` **and** writes a sync outbox message
