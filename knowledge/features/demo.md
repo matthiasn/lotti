@@ -5,7 +5,7 @@ description: The seeded penguin-logistics play world — what the seed manifest 
 resource: ../../lib/features/demo
 tags: [demo, seed, penguin-logistics, copy-over, onboarding, ai]
 status: draft
-generated: { by: claude-code/fable-5, at: 2026-08-05T16:00:00Z }
+generated: { by: claude-code/fable-5, at: 2026-12-27T21:40:03Z }
 stale_after: 2027-02-22
 sources:
   - id: gateway

@@ -356,6 +356,11 @@ void main() {
     final open = find.byType(TunnelOpenedCard);
     expect(open, findsOneWidget);
     expect(find.byType(TunnelPhoto), findsNothing);
+    final body = find.descendant(
+      of: open,
+      matching: find.byType(SingleChildScrollView),
+    );
+    final before = tester.element(body);
 
     container.invalidate(tunnelYearControllerProvider);
     await tester.pumpAndSettle();
@@ -363,6 +368,8 @@ void main() {
       find.descendant(of: open, matching: find.byType(TunnelPhoto)),
       findsOneWidget,
     );
+    // The text stays where it was read to.
+    expect(tester.element(body), same(before));
     await tester.tap(find.descendant(of: open, matching: closeButton));
     await tester.pumpAndSettle();
     expect(open, findsNothing);

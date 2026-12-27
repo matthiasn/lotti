@@ -193,6 +193,8 @@ class _TunnelOpenedCardState extends ConsumerState<TunnelOpenedCard> {
                       ),
                     ),
                   Flexible(
+                    // Keeps its place in the text when a photo arrives above.
+                    key: const ValueKey('body'),
                     flex: photo == null ? 1 : 2,
                     // All of it scrolls, so a short screen or large text
                     // cuts nothing off.
