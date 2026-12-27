@@ -28,6 +28,7 @@ import 'package:lotti/logic/habits/habit_completion_resolution.dart';
 import 'package:lotti/services/dev_logger.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/audio_utils.dart';
+import 'package:lotti/utils/document_path_guard.dart';
 import 'package:lotti/utils/file_utils.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/utils/stored_instant.dart';

@@ -30,7 +30,8 @@ A `JournalVideo` is an entry of its own beside photo and recording
 [`video_import.dart`](../../../lib/logic/video_import.dart) copies the file, never
 reading it into memory, to `/videos/<day>/<entry id>.<type>` under a `.part` name
 that is renamed when complete. The entry's id follows from the gallery's asset id,
-or from the file's name, size and date, so the same video is not added twice. It
+or from the file's name, size and date, so importing it the same way again adds
+nothing; from the gallery and from a file it is two entries. It
 is flagged `import`, as photos are. The gallery serves phones and macOS, a file
 dialog Linux and Windows, and a video can be dropped on an entry.
 

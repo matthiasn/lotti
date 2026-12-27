@@ -21,12 +21,14 @@ import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/tts/state/tts_model_repository.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/logic/media/open_video.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:record/record.dart';
 
+import '../../../helpers/fake_video.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 import '../../tts/test_utils.dart';
@@ -565,6 +567,30 @@ void main() {
 
   group('AudioRecorderController - Recording Control Methods', () {
     group('record', () {
+      test('a take that starts pauses the video that is playing', () async {
+        when(
+          () => mockAudioRecorderRepository.hasPermission(),
+        ).thenAnswer((_) async => true);
+        when(
+          () => mockAudioRecorderRepository.isPaused(),
+        ).thenAnswer((_) async => false);
+        when(
+          () => mockAudioRecorderRepository.isRecording(),
+        ).thenAnswer((_) async => false);
+        when(
+          () => mockAudioRecorderRepository.startRecording(),
+        ).thenAnswer((_) async => null);
+        final video = FakeVideoPlayer();
+        await video.play();
+        OpenVideo.opened(video, onClosed: () {});
+        addTearDown(OpenVideo.close);
+
+        await container.read(audioRecorderControllerProvider.notifier).record();
+
+        verify(() => mockAudioRecorderRepository.startRecording()).called(1);
+        expect(video.isPlaying, isFalse);
+      });
+
       test(
         'repeated taps during permission request start only one recording',
         () async {

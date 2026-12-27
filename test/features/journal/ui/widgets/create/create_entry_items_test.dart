@@ -865,6 +865,7 @@ void main() {
               persistenceLogicProvider.overrideWithValue(
                 MockPersistenceLogic(),
               ),
+              journalDbProvider.overrideWithValue(MockJournalDb()),
             ]),
             child: makeTestableWidget2(
               Builder(

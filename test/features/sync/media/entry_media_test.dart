@@ -4,7 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/sync/media/entry_media.dart';
+import 'package:lotti/utils/video_utils.dart';
+import 'package:matrix/matrix.dart' show MediaConfig;
+import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
+
+import '../../../mocks/mocks.dart';
 
 void main() {
   final date = DateTime.utc(2024);
@@ -103,6 +108,20 @@ void main() {
       expect(media.relativePath, '/audio/2024-01-01/note.aac');
     });
 
+    test('is null for a video whose path leads out of the documents '
+        'directory', () {
+      final video = JournalVideo(
+        meta: meta,
+        data: VideoData(
+          capturedAt: date,
+          videoFile: 'secret',
+          videoDirectory: '/videos/../../',
+        ),
+      );
+
+      expect(entryMedia(video, documentsDirectory: documents), isNull);
+    });
+
     test('is null for an entry without media', () {
       final text = JournalEntry(
         meta: meta,
@@ -110,6 +129,58 @@ void main() {
       );
 
       expect(entryMedia(text, documentsDirectory: documents), isNull);
+    });
+  });
+
+  group('fitsServer', () {
+    late MockMatrixClient client;
+
+    setUp(() {
+      client = MockMatrixClient();
+      when(
+        () => client.getConfig(),
+      ).thenAnswer((_) async => MediaConfig(mUploadSize: 4));
+    });
+
+    File ofLength(int length) =>
+        File(p.join(documents.path, 'clip.mp4'))
+          ..writeAsBytesSync(List.filled(length, 1));
+
+    test(
+      'remembers beside the file that it is too large, until it is not',
+      () async {
+        final file = ofLength(5);
+        final marker = File(staysHereMarkerPath(file.path));
+
+        expect(await fitsServer(client, file, MockDomainLogger()), isFalse);
+        expect(marker.existsSync(), isTrue);
+
+        ofLength(4);
+        expect(await fitsServer(client, file, MockDomainLogger()), isTrue);
+        expect(marker.existsSync(), isFalse);
+      },
+    );
+
+    test(
+      'a file too large is not sent when that cannot be written down',
+      () async {
+        final file = ofLength(5);
+        // Something else is in the marker's place.
+        Directory(staysHereMarkerPath(file.path)).createSync();
+
+        expect(await fitsServer(client, file, MockDomainLogger()), isFalse);
+      },
+    );
+
+    test('the upload decides when the limit is not known', () async {
+      when(
+        () => client.getConfig(),
+      ).thenAnswer((_) async => throw Exception('offline'));
+
+      expect(
+        await fitsServer(client, ofLength(5), MockDomainLogger()),
+        isTrue,
+      );
     });
   });
 

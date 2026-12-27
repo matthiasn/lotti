@@ -133,6 +133,29 @@ void main() {
     }
   });
 
+  for (final refusal in [false, null]) {
+    test(
+      'words for a video that are not stored are no success ($refusal)',
+      () async {
+        final video = testVideo('fjord');
+        when(
+          () => mocks.journalDb.journalEntityById(video.meta.id),
+        ).thenAnswer((_) async => video);
+        when(() => logic.updateDbEntity(any()))
+            .thenAnswer((_) async => refusal);
+
+        expect(
+          await ops.updateJournalEntityTextImpl(
+            video.meta.id,
+            const EntryText(plainText: 'Penguins waddled to the shore.'),
+            DateTime(2024, 3, 15, 10),
+          ),
+          isFalse,
+        );
+      },
+    );
+  }
+
   test('updateJournalEntryImpl returns false when no fields change', () async {
     final result = await ops.updateJournalEntryImpl(
       journalEntityId: testTextEntry.meta.id,

@@ -36,11 +36,15 @@ Future<Duration?> readVideoFacts(
     final duration = player.state.duration;
     final poster = File(videoPosterPath(path));
     if (!poster.existsSync()) {
-      final bytes = await player.screenshot().timeout(patience);
-      if (bytes != null && bytes.isNotEmpty) {
-        final part = File('${poster.path}.part');
-        await part.writeAsBytes(bytes, flush: true);
-        await part.rename(poster.path);
+      try {
+        final bytes = await player.screenshot().timeout(patience);
+        if (bytes != null && bytes.isNotEmpty) {
+          final part = File('${poster.path}.part');
+          await part.writeAsBytes(bytes, flush: true);
+          await part.rename(poster.path);
+        }
+      } on Object {
+        // The length is known all the same.
       }
     }
     return duration > Duration.zero ? duration : null;

@@ -29,6 +29,7 @@ import 'package:lotti/utils/file_utils.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/utils/video_utils.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:path/path.dart' as p;
 
 import '../classes/task_document_fixtures.dart';
 import '../features/github/pull_request_fixtures.dart';
@@ -431,6 +432,38 @@ void main() {
         for (final path in paths) {
           expect(File(path).existsSync(), isFalse, reason: path);
         }
+      });
+
+      test('a synced path that leads out of the documents directory deletes '
+          'nothing there', () async {
+        final outside = File(
+          p.join(getIt<Directory>().parent.path, 'purge-bystander.mp4'),
+        )..writeAsBytesSync(const [1]);
+        addTearDown(() {
+          if (outside.existsSync()) outside.deleteSync();
+        });
+        final deletionTime = DateTime(2024, 1, 3, 9);
+        final video = JournalVideo(
+          meta: Metadata(
+            id: 'video-elsewhere',
+            createdAt: deletionTime,
+            updatedAt: deletionTime,
+            dateFrom: deletionTime,
+            dateTo: deletionTime,
+            deletedAt: deletionTime,
+          ),
+          data: VideoData(
+            capturedAt: deletionTime,
+            videoFile: 'purge-bystander.mp4',
+            videoDirectory: '/videos/../../',
+          ),
+        );
+        expect(p.equals(getFullVideoPath(video), outside.path), isTrue);
+        await db!.updateJournalEntity(video);
+
+        await db!.purgeDeleted(backup: false).drain<void>();
+
+        expect(outside.existsSync(), isTrue);
       });
 
       test('removes audio files and JSON', () async {

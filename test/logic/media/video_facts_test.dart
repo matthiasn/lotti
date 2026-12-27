@@ -58,11 +58,23 @@ void main() {
   test('a file the player cannot open has no length and no picture', () async {
     when(
       () => player.open(any(), play: any(named: 'play')),
-    ).thenThrow(Exception('not a video'));
+    ).thenAnswer((_) async => throw Exception('not a video'));
 
     expect(await readVideoFacts(path, createPlayer: () => player), isNull);
     expect(File(videoPosterPath(path)).existsSync(), isFalse);
     expect(player.disposed, isTrue);
+  });
+
+  test('a video whose preview picture fails still has a length', () async {
+    when(
+      () => player.screenshot(),
+    ).thenAnswer((_) async => throw Exception('no frame'));
+
+    expect(
+      await readVideoFacts(path, createPlayer: () => player),
+      const Duration(seconds: 8),
+    );
+    expect(File(videoPosterPath(path)).existsSync(), isFalse);
   });
 
   test('a device without a player gives no facts', () async {

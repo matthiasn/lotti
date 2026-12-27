@@ -70,16 +70,17 @@ class PersistenceUpdateOps extends PersistenceCollaboratorBase {
       }
 
       if (journalEntity is JournalVideo) {
-        await logic.updateDbEntity(
-          journalEntity.copyWith(
-            meta: newMeta.copyWith(
-              flag: newMeta.flag == EntryFlag.import
-                  ? EntryFlag.none
-                  : newMeta.flag,
-            ),
-            entryText: entryText,
-          ),
-        );
+        return await logic.updateDbEntity(
+              journalEntity.copyWith(
+                meta: newMeta.copyWith(
+                  flag: newMeta.flag == EntryFlag.import
+                      ? EntryFlag.none
+                      : newMeta.flag,
+                ),
+                entryText: entryText,
+              ),
+            ) ??
+            false;
       }
 
       if (journalEntity is MeasurementEntry) {

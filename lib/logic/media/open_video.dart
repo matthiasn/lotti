@@ -5,6 +5,7 @@ import 'package:media_kit/media_kit.dart';
 /// not outlive the Dart VM.
 abstract final class OpenVideo {
   static ({Player player, void Function() onClosed})? _open;
+  static final Set<Future<void>> _closing = {};
 
   /// Makes [player] the open one. [onClosed] runs when it is closed, before
   /// the player is disposed.
@@ -13,11 +14,20 @@ abstract final class OpenVideo {
     _open = (player: player, onClosed: onClosed);
   }
 
+  /// Pauses it, as before a recording starts.
+  static Future<void> pause() async => _open?.player.pause();
+
+  /// Done once every player that was open is gone, also one that another
+  /// caller is closing.
   static Future<void> close() async {
     final open = _open;
     _open = null;
-    if (open == null) return;
-    open.onClosed();
-    await open.player.dispose();
+    if (open != null) {
+      open.onClosed();
+      final gone = open.player.dispose();
+      _closing.add(gone);
+      gone.whenComplete(() => _closing.remove(gone)).ignore();
+    }
+    await Future.wait(_closing);
   }
 }

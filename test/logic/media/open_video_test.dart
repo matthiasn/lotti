@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/logic/media/open_video.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fake_video.dart';
 import '../../helpers/fallbacks.dart';
@@ -31,5 +34,25 @@ void main() {
 
     expect(closed, 1);
     expect(player.disposed, isTrue);
+  });
+
+  test('closing waits for every player that is still going away', () async {
+    final leaving = [Completer<void>(), Completer<void>()];
+    for (final gone in leaving) {
+      final player = FakeVideoPlayer();
+      when(player.dispose).thenAnswer((_) => gone.future);
+      OpenVideo.opened(player, onClosed: () {});
+    }
+    var closed = false;
+    unawaited(OpenVideo.close());
+    final waiting = OpenVideo.close().then((_) => closed = true);
+
+    leaving.last.complete();
+    await pumpEventQueue();
+    expect(closed, isFalse);
+
+    leaving.first.complete();
+    await waiting;
+    expect(closed, isTrue);
   });
 }

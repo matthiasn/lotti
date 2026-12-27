@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/audio_utils.dart';
+import 'package:lotti/utils/document_path_guard.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/utils/video_utils.dart';
 import 'package:matrix/matrix.dart';
@@ -17,7 +18,8 @@ typedef EntryMedia = ({File file, String relativePath});
 /// media request answer and the deep-backfill inventory — so the size a
 /// device advertises is the size of the file it would send. Pure path
 /// resolution: it neither checks that the file exists nor consults the
-/// attachment policy.
+/// attachment policy. The path of a video arrives by sync, so one that leads
+/// out of the documents directory is no media of this app and never sent.
 EntryMedia? entryMedia(
   JournalEntity entity, {
   required Directory documentsDirectory,
@@ -32,6 +34,12 @@ EntryMedia? entryMedia(
     file: File(AudioUtils.getAudioPath(entity, documentsDirectory)),
     relativePath: AudioUtils.getRelativeAudioPath(entity),
   ),
+  JournalVideo()
+      when !isInsideDocuments(
+        documentsDirectory.path,
+        getFullVideoPath(entity, documentsDirectory: documentsDirectory.path),
+      ) =>
+    null,
   JournalVideo() => (
     file: File(
       getFullVideoPath(entity, documentsDirectory: documentsDirectory.path),
@@ -69,7 +77,12 @@ Future<bool> fitsServer(Client client, File file, DomainLogger logger) async {
     if (fits) {
       if (marker.existsSync()) await marker.delete();
     } else {
-      await marker.writeAsString('$limit');
+      try {
+        await marker.writeAsString('$limit');
+      } on FileSystemException {
+        // A full disk: the entry cannot say so, but the file is still too
+        // large to send.
+      }
       logger.log(
         LogDomain.sync,
         'media stays on this device: bytes=$length limit=$limit',

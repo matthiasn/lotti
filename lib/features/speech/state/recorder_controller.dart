@@ -10,6 +10,7 @@ import 'package:lotti/features/speech/repository/audio_recorder_repository.dart'
 import 'package:lotti/features/speech/state/recorder_state.dart';
 import 'package:lotti/features/speech/state/recording_origin.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
+import 'package:lotti/logic/media/open_video.dart';
 import 'package:lotti/logic/repositories/speech_repository.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -428,7 +429,7 @@ class AudioRecorderController extends Notifier<AudioRecorderState> {
     }
   }
 
-  /// Pauses any currently playing audio before a recording starts.
+  /// Pauses any currently playing audio or video before a recording starts.
   ///
   /// Skips reading the provider if it hasn't been initialized yet — reading it
   /// would eagerly construct a media_kit `Player` (and its native mpv core
@@ -436,6 +437,7 @@ class AudioRecorderController extends Notifier<AudioRecorderState> {
   /// subsequent hot restart crash on macOS, since mpv's core thread outlives
   /// the Dart isolate teardown.
   Future<void> _pauseAudioPlayer() async {
+    await OpenVideo.pause();
     if (!ref.read(audioPlayerControllerProvider.exists)) {
       return;
     }
