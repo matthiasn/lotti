@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/companion/rig/companion_painter.dart';
@@ -9,6 +10,8 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_tally_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_briefing.dart';
+import 'package:lotti/features/tts/model/tts_playback_state.dart';
+import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,6 +43,14 @@ DraftPlan _plan(List<TimeBlock> blocks) => DraftPlan(
   scheduledMinutes: 0,
 );
 
+/// Playback whose source a test sets.
+class _Playback extends TtsPlaybackController {
+  @override
+  TtsPlaybackState build() => const TtsPlaybackState();
+
+  void play(String id) => state = TtsPlaybackState(sourceId: id);
+}
+
 void main() {
   late DateTime now;
   setUp(() => now = DateTime(2026, 6, 8, 10));
@@ -69,6 +80,7 @@ void main() {
         actualBlocks: recorded,
         overrides: [
           currentDraftPlanProvider.overrideWith((ref, date) => plan),
+          ttsPlaybackControllerProvider.overrideWith(_Playback.new),
           configFlagProvider.overrideWith(
             (ref, name) =>
                 Stream.value(name == enableCompanionFlag && companion),
@@ -128,6 +140,31 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await pump(tester, Completer<DraftPlan?>().future);
     expect(find.byKey(const Key('day_planner_briefing')), findsNothing);
+  });
+
+  testWidgets('a plan with nothing on it says so', (tester) async {
+    await pump(tester, _plan(const []));
+    expect(headline(tester), 'Nothing is planned yet.');
+  });
+
+  testWidgets("her mouth follows the planner's reply being read aloud, and "
+      'nothing else', (tester) async {
+    String speaker() =>
+        tester.widget<CompanionSpeaker>(find.byType(CompanionSpeaker)).sourceId;
+    final plan = _plan([_block('Feed', 9, 11)]);
+    await pump(tester, plan, companion: true);
+    final silent = speaker();
+    final playback =
+        ProviderScope.containerOf(
+            tester.element(find.byType(DayPlannerBriefing)),
+          ).read(ttsPlaybackControllerProvider.notifier) as _Playback
+          ..play('someone-else');
+    await tester.pump();
+    expect(speaker(), silent);
+
+    playback.play(dayPlannerReplySourceId('m2'));
+    await tester.pump();
+    expect(speaker(), dayPlannerReplySourceId('m2'));
   });
 
   testWidgets('counts the leaving time, due work, recorded time and goals; '

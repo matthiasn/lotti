@@ -1044,6 +1044,24 @@ void main() {
       );
     });
 
+    test('of two leaving times the earlier one counts', () {
+      expect(
+        diff(
+          [
+            block('late', 21, 24, type: PlannedBlockType.buffer),
+            leaving,
+          ],
+          [
+            {
+              'action': 'added',
+              'to': {'title': 'Walk', 'start': at(19), 'end': at(20)},
+            },
+          ],
+        ),
+        allOf(contains('18:00'), contains('"Walk"')),
+      );
+    });
+
     test('does not blame a call for late work it leaves alone', () {
       expect(
         diff(

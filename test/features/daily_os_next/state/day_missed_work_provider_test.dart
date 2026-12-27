@@ -101,6 +101,14 @@ void main() {
     expect(only.block.start, DateTime(2026, 6, 8, 13));
   });
 
+  test('a task with no name of its own goes by its block', () {
+    final only = missed(
+      [_block('ice', 13, 14)],
+      tasks: const {'ice': LiveTaskMetadata()},
+    ).single.single;
+    expect(only.title, 'Planned ice');
+  });
+
   test('leaves out closed and deleted tasks, and dropped or finished '
       'blocks', () {
     expect(

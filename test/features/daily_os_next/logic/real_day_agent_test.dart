@@ -389,6 +389,64 @@ void main() {
       expect(movedOn.canUndo, isFalse);
     });
 
+    test('a dropped block that is gone still reads its name, category and '
+        'time', () async {
+      const agentId = 'day-agent-001';
+      when(() => bench.dayAgentService.getDayAgentForDate(any())).thenAnswer(
+        (_) async => makeTestIdentity(
+          id: agentId,
+          agentId: agentId,
+          kind: AgentKinds.dayAgent,
+        ),
+      );
+      final start = DateTime(_asOf.year, _asOf.month, _asOf.day, 9);
+      final walk = PlannedBlock(
+        id: 'walk',
+        categoryId: 'health',
+        title: 'Walk',
+        startTime: start,
+        endTime: start.add(const Duration(hours: 1)),
+      );
+      ChangeItem dropped(Map<String, dynamic> applied) => ChangeItem(
+        toolName: 'drop_block',
+        humanSummary: 'Drop it',
+        status: ChangeItemStatus.confirmed,
+        args: <String, dynamic>{'blockId': 'walk', 'applied': applied},
+      );
+      when(() => bench.journalDb.getCategoryById('health')).thenAnswer(
+        (_) async =>
+            CategoryTestUtils.createTestCategory(id: 'health', name: 'Health'),
+      );
+      final repository = MockAgentRepository();
+      when(() => bench.planService.agentRepository).thenReturn(repository);
+      when(() => repository.getEntity('drops')).thenAnswer(
+        (_) async => buildChangeSet(
+          agentId: agentId,
+          id: 'drops',
+          items: [
+            dropped({'before': walk.toJson()}),
+            dropped(const {}),
+          ],
+        ),
+      );
+      final dayId = dayAgentIdForDate(_asOf);
+      when(
+        () => bench.planService.draftPlanForDay(agentId: agentId, dayId: dayId),
+      ).thenAnswer((_) async => buildDayPlan(agentId: agentId, dayId: dayId));
+
+      final [known, unknown] = (await bench.adapter.diffForId(
+        _asOf,
+        'drops',
+      ))!.changes;
+
+      expect(known.title, 'Walk');
+      expect(known.category.name, 'Health');
+      expect(known.fromStart, start);
+      expect(known.canUndo, isTrue);
+      expect(unknown.title, 'Drop it');
+      expect(unknown.canUndo, isFalse);
+    });
+
     test('undoDiff takes back the given changes for the agent of the day, and '
         'throws without one', () async {
       when(

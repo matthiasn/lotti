@@ -193,7 +193,8 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await pump(tester, const [], plan: plan);
-    expect(find.text(messages.dailyOsPlannerReplyDone), findsOneWidget);
+    await tester.tap(find.text(messages.dailyOsPlannerReplyDone));
+    expect(replies, [messages.dailyOsPlannerReplyDone]);
   });
 
   testWidgets('one piece of missed work is named with its time, and one tap '

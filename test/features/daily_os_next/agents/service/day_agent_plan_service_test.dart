@@ -2249,6 +2249,27 @@ void main() {
           expect(blocks().single.startTime, DateTime(2026, 5, 25, 9));
         });
 
+        test(
+          'keeps what a later accepted change did to the same block',
+          () async {
+            seedPlan(defaultSeedBlocks());
+            await accept([
+              moveBlockItem(),
+              // Same times: only the type and the reason change.
+              moveBlockItem(type: 'manual').withArgs({
+                ...moveBlockItem(type: 'manual').args,
+                'blockReason': 'By hand.',
+              }),
+            ]);
+
+            await undo([0]);
+
+            expect(blocks().single.startTime, DateTime(2026, 5, 25, 9));
+            expect(blocks().single.type, PlannedBlockType.manual);
+            expect(blocks().single.reason, 'By hand.');
+          },
+        );
+
         test('refuses, writing nothing, when the block has moved on or the '
             'change was never accepted', () async {
           seedPlan(defaultSeedBlocks());

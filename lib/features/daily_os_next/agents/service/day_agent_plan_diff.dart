@@ -584,16 +584,25 @@ List<PlannedBlock> undoPlanDiffItem(
       if (block.id != id)
         block
       else if (before != null)
-        // A rename or a task tied to the block since then is kept.
-        before.copyWith(
-          title: block.title == after?.title ? before.title : block.title,
-          taskId: block.taskId == after?.taskId ? before.taskId : block.taskId,
-          categoryId: block.categoryId == after?.categoryId
-              ? before.categoryId
-              : block.categoryId,
-        ),
+        _takenBack(block, before: before, after: after),
     if (live == null) ?before,
   ];
+}
+
+/// [live] with only what turned [before] into [after] taken back, field by
+/// field: whatever was changed since — a new name, a linked task, another type
+/// — stays.
+PlannedBlock _takenBack(
+  PlannedBlock live, {
+  required PlannedBlock before,
+  required PlannedBlock? after,
+}) {
+  final was = before.toJson();
+  final became = after?.toJson() ?? const <String, dynamic>{};
+  return PlannedBlock.fromJson({
+    for (final MapEntry(:key, :value) in live.toJson().entries)
+      key: value == became[key] ? was[key] : value,
+  });
 }
 
 /// [item] waiting for a verdict again, without what applying it had kept.

@@ -433,7 +433,9 @@ Accepting keeps the block as it was and as it became in the item's args
 (`applied`), in the accepting write. `undoPlanDiff` puts it back and sets the
 item to pending, one revision later, so a merge on another device keeps the
 undo. The decision row is soft-deleted, so the planner does not learn from a
-verdict that was taken back. A rename or a task linked since is kept. Once the
+verdict that was taken back. Only the fields
+the change set go back: a rename, a linked task or a type changed since stays.
+Once the
 block was moved, dropped or completed again — or for a change accepted before
 this was kept — there is no Undo, and the writer refuses one.
 
