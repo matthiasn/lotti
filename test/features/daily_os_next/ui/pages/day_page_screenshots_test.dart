@@ -1155,6 +1155,7 @@ Future<void> _pumpDayPage(
   List<AgentChatMessage>? chat,
   DraftPlan? plan,
   bool changesAccepted = false,
+  bool proposesChanges = true,
 }) async {
   applyScreenshotDevice(tester, device);
   final actuals = actualBlocks ?? _actuals();
@@ -1195,7 +1196,7 @@ Future<void> _pumpDayPage(
           // manual's Project Waddle story.
           dayAgentProvider.overrideWithValue(
             _ManualDailyOsAgent(
-              live: hasPlan && !showPlannerReview,
+              live: hasPlan && !showPlannerReview && proposesChanges,
               accepted: changesAccepted,
             ),
           ),
@@ -2016,6 +2017,7 @@ void main() {
               showPlannerReview: false,
               chat: chat,
               plan: missed ? _missedPlan() : null,
+              proposesChanges: false,
             );
             if (deviceCase.viewport == 'desktop' && missed) {
               await _switchToAgendaView(tester);
@@ -2210,6 +2212,7 @@ void main() {
       textScale: 2,
       companion: true,
       showPlannerReview: false,
+      proposesChanges: false,
       chat: const [],
     );
     await captureScreenshot(tester, 'daily_os_planner_opening_mini_ts20');
