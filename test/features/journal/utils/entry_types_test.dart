@@ -14,6 +14,7 @@ void main() {
         'JournalEvent',
         'JournalAudio',
         'JournalImage',
+        'JournalVideo',
         'CheckIn',
         'MeasurementEntry',
         'SurveyEntry',

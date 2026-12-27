@@ -10,6 +10,7 @@ const List<String> entryTypes = [
   'JournalEvent',
   'JournalAudio',
   'JournalImage',
+  'JournalVideo',
   'CheckIn',
   'MeasurementEntry',
   'SurveyEntry',

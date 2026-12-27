@@ -87,6 +87,7 @@ import 'package:lotti/features/tasks/state/task_people_ports.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_month_providers.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/logic/media/open_video.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/relationship_cascade.dart';
 import 'package:lotti/main.dart';
@@ -274,8 +275,11 @@ Future<ProfileContext> bootstrapProfileServices(
     ..registerSingleton<WindowService>(
       WindowService(
         disposeServices: () => disposeGeneration(logDisposalError),
-        // Stops a playing recording before the window closes.
-        playerDisposer: AudioPlayerController.disposeActivePlayer,
+        // Stops a playing recording or video before the window closes.
+        playerDisposer: () async {
+          await OpenVideo.close();
+          await AudioPlayerController.disposeActivePlayer();
+        },
         beforeLogFlush: () async {
           lifecycleHolder.dispose();
           flushPendingFrameworkErrorSummaries();

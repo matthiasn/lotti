@@ -213,6 +213,12 @@ abstract class AppLocalizations {
   /// **'Opens your gallery or file picker.'**
   String get addActionImportImageHint;
 
+  /// No description provided for @addActionImportVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a video'**
+  String get addActionImportVideo;
+
   /// No description provided for @addActionStartTimer.
   ///
   /// In en, this message translates to:
@@ -19453,6 +19459,12 @@ abstract class AppLocalizations {
   /// **'Timer'**
   String get journalLinkedEntriesActivityFilterTimer;
 
+  /// No description provided for @journalLinkedEntriesActivityFilterVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get journalLinkedEntriesActivityFilterVideos;
+
   /// No description provided for @journalLinkedEntriesFilterModalTitle.
   ///
   /// In en, this message translates to:
@@ -33743,6 +33755,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlink Task'**
   String get unlinkTaskTitle;
+
+  /// No description provided for @videoCannotPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'This video can\'t be played.'**
+  String get videoCannotPlay;
+
+  /// No description provided for @videoExitFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit full screen'**
+  String get videoExitFullScreen;
+
+  /// No description provided for @videoFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get videoFullScreen;
+
+  /// No description provided for @videoNotOnThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This video isn\'t on this device yet. One that is too large for your sync server stays on the device it was added on.'**
+  String get videoNotOnThisDevice;
+
+  /// No description provided for @videoPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause video'**
+  String get videoPause;
+
+  /// No description provided for @videoPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play video'**
+  String get videoPlay;
+
+  /// No description provided for @videoStaysOnThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Too large for your sync server, so this video stays on this device.'**
+  String get videoStaysOnThisDevice;
+
+  /// No description provided for @videoTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Video timeline'**
+  String get videoTimeline;
 
   /// No description provided for @viewMenuTitle.
   ///

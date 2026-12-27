@@ -22,6 +22,7 @@ import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai_consumption/database/consumption_database.dart';
 import 'package:lotti/features/ai_consumption/repository/consumption_repository.dart';
 import 'package:lotti/features/sync/deep_backfill/deep_backfill_stores.dart';
+import 'package:lotti/utils/video_utils.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -117,8 +118,8 @@ void main() {
     });
 
     test('reads the file size of each live image and audio entry in the '
-        'range, 0 for a missing file, and makes no claim for a deletion or '
-        'an entry without media', () async {
+        'range, 0 for a missing file, and makes no claim for a deletion, an '
+        'entry without media or a file the server would not take', () async {
       final date = DateTime.utc(2024);
       Metadata meta(String id, {bool deleted = false}) => Metadata(
         id: id,
@@ -167,6 +168,7 @@ void main() {
         image('m3', deleted: true),
         audio('m4'),
         video('m5'),
+        video('m6'),
         image('z9'),
       ]) {
         await db.upsertJournalDbEntity(toDbEntity(entity));
@@ -175,6 +177,8 @@ void main() {
       writeFile('/images/2024-01-01/m3.jpg', 7);
       writeFile('/audio/2024-01-01/m4.aac', 9);
       writeFile('/videos/2024-01-01/m5.mp4', 11);
+      writeFile('/videos/2024-01-01/m6.mp4', 13);
+      writeFile(staysHereMarkerPath('/videos/2024-01-01/m6.mp4'), 1);
       writeFile('/images/2024-01-01/z9.jpg', 3);
 
       // 'a' and 'b' (setUp) are text entries: no media. 'z9' lies past the

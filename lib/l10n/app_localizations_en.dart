@@ -61,6 +61,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addActionImportImageHint => 'Opens your gallery or file picker.';
 
   @override
+  String get addActionImportVideo => 'Import a video';
+
+  @override
   String get addActionStartTimer => 'Start a timer';
 
   @override
@@ -11741,6 +11744,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalLinkedEntriesActivityFilterTimer => 'Timer';
 
   @override
+  String get journalLinkedEntriesActivityFilterVideos => 'Videos';
+
+  @override
   String get journalLinkedEntriesFilterModalTitle => 'Filter & Sort';
 
   @override
@@ -20495,6 +20501,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unlinkTaskTitle => 'Unlink Task';
+
+  @override
+  String get videoCannotPlay => 'This video can\'t be played.';
+
+  @override
+  String get videoExitFullScreen => 'Exit full screen';
+
+  @override
+  String get videoFullScreen => 'Full screen';
+
+  @override
+  String get videoNotOnThisDevice =>
+      'This video isn\'t on this device yet. One that is too large for your sync server stays on the device it was added on.';
+
+  @override
+  String get videoPause => 'Pause video';
+
+  @override
+  String get videoPlay => 'Play video';
+
+  @override
+  String get videoStaysOnThisDevice =>
+      'Too large for your sync server, so this video stays on this device.';
+
+  @override
+  String get videoTimeline => 'Video timeline';
 
   @override
   String get viewMenuTitle => 'View';

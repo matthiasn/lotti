@@ -417,6 +417,7 @@ void main() {
         final paths = [
           videoPath,
           videoPosterPath(videoPath),
+          staysHereMarkerPath(videoPath),
           '$videoPath.json',
         ];
         for (final path in paths) {

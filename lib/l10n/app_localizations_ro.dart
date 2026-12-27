@@ -62,6 +62,9 @@ class AppLocalizationsRo extends AppLocalizations {
       'Deschide galeria sau selectorul de fișiere.';
 
   @override
+  String get addActionImportVideo => 'Importați un videoclip';
+
+  @override
   String get addActionStartTimer => 'Porniți un cronometru';
 
   @override
@@ -12014,6 +12017,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get journalLinkedEntriesActivityFilterTimer => 'Cronometru';
 
   @override
+  String get journalLinkedEntriesActivityFilterVideos => 'Videoclipuri';
+
+  @override
   String get journalLinkedEntriesFilterModalTitle => 'Filtrare și sortare';
 
   @override
@@ -21009,6 +21015,32 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get unlinkTaskTitle => 'Deconectați sarcina';
+
+  @override
+  String get videoCannotPlay => 'Acest videoclip nu poate fi redat.';
+
+  @override
+  String get videoExitFullScreen => 'Ieșiți din ecranul complet';
+
+  @override
+  String get videoFullScreen => 'Ecran complet';
+
+  @override
+  String get videoNotOnThisDevice =>
+      'Acest videoclip nu este încă pe acest dispozitiv. Dacă este prea mare pentru serverul dumneavoastră de sincronizare, rămâne pe dispozitivul pe care l-ați adăugat.';
+
+  @override
+  String get videoPause => 'Întrerupeți videoclipul';
+
+  @override
+  String get videoPlay => 'Redați videoclipul';
+
+  @override
+  String get videoStaysOnThisDevice =>
+      'Prea mare pentru serverul dumneavoastră de sincronizare, așa că acest videoclip rămâne pe acest dispozitiv.';
+
+  @override
+  String get videoTimeline => 'Cronologia videoclipului';
 
   @override
   String get viewMenuTitle => 'Vizualizare';

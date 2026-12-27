@@ -61,6 +61,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get addActionImportImageHint => 'Åbner dit galleri eller filvælgeren.';
 
   @override
+  String get addActionImportVideo => 'Importér en video';
+
+  @override
   String get addActionStartTimer => 'Start en timer';
 
   @override
@@ -11783,6 +11786,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get journalLinkedEntriesActivityFilterTimer => 'Timer';
 
   @override
+  String get journalLinkedEntriesActivityFilterVideos => 'Videoer';
+
+  @override
   String get journalLinkedEntriesFilterModalTitle => 'Filtrér og sortér';
 
   @override
@@ -20599,6 +20605,32 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get unlinkTaskTitle => 'Afkoblingsopgave';
+
+  @override
+  String get videoCannotPlay => 'Denne video kan ikke afspilles.';
+
+  @override
+  String get videoExitFullScreen => 'Afslut fuld skærm';
+
+  @override
+  String get videoFullScreen => 'Fuld skærm';
+
+  @override
+  String get videoNotOnThisDevice =>
+      'Denne video er ikke på denne enhed endnu. Er den for stor til din synkroniseringsserver, bliver den på den enhed, hvor du tilføjede den.';
+
+  @override
+  String get videoPause => 'Sæt video på pause';
+
+  @override
+  String get videoPlay => 'Afspil video';
+
+  @override
+  String get videoStaysOnThisDevice =>
+      'For stor til din synkroniseringsserver, så denne video bliver på denne enhed.';
+
+  @override
+  String get videoTimeline => 'Videoens tidslinje';
 
   @override
   String get viewMenuTitle => 'Udsigt';

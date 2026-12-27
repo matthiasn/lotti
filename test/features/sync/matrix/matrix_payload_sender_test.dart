@@ -19,6 +19,7 @@ import 'package:lotti/features/sync/tuning.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/file_utils.dart';
+import 'package:lotti/utils/video_utils.dart';
 import 'package:matrix/matrix.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -1009,6 +1010,13 @@ void main() {
           '/entries/big.json',
           if (blob) '/images/big.jpg',
         ]);
+        expect(
+          File(
+            staysHereMarkerPath('${documentsDirectory.path}/images/big.jpg'),
+          ).existsSync(),
+          !blob,
+          reason: 'what stays here is marked beside the file',
+        );
       });
     }
 
@@ -1492,6 +1500,24 @@ void main() {
             'references them — a text-only child adds no upload',
       );
     });
+
+    test(
+      'a blob larger than the server takes is left out, the rest is sent',
+      () async {
+        // The image has 8 bytes, the recording 9.
+        when(uploadStub.client.getConfig).thenAnswer(
+          (_) async => MediaConfig(mUploadSize: 8),
+        );
+
+        final sent = await sendBundle(includeAttachments: true);
+
+        expect(sent.result, isNotNull);
+        expect(sent.uploaded, [
+          '/images/child.jpg',
+          '/outbox_bundles/bundle-1.json',
+        ]);
+      },
+    );
 
     test('a bundle of ordinary updates uploads the manifest alone', () async {
       final sent = await sendBundle(includeAttachments: false);

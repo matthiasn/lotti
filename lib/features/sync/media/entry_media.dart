@@ -1,12 +1,14 @@
 import 'dart:io';
 
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/audio_utils.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/utils/video_utils.dart';
+import 'package:matrix/matrix.dart';
 
-/// The file an image, audio or video entry carries: where this device keeps it, and
-/// the documents-relative path it travels under.
+/// The file an image, audio or video entry carries: where this device keeps
+/// it, and the documents-relative path it travels under.
 typedef EntryMedia = ({File file, String relativePath});
 
 /// The media of [entity], or null for entry types that carry none.
@@ -46,5 +48,36 @@ Future<int> mediaFileLength(File file) async {
     return await file.length();
   } on FileSystemException {
     return 0;
+  }
+}
+
+/// Whether the server takes a file as large as [file]. A larger one stays on
+/// this device and its entry is sent without it: retrying would fail every
+/// time and hold up the outbox. Asked before the file is read, so a large
+/// video is never loaded into memory for nothing. When the limit is unknown
+/// the upload itself decides.
+///
+/// The answer is kept beside the file ([staysHereMarkerPath]), for the entry
+/// to say so and for the deep backfill not to offer what cannot be sent.
+Future<bool> fitsServer(Client client, File file, DomainLogger logger) async {
+  try {
+    final limit = (await client.getConfig()).mUploadSize;
+    if (limit == null) return true;
+    final length = await mediaFileLength(file);
+    final fits = length <= limit;
+    final marker = File(staysHereMarkerPath(file.path));
+    if (fits) {
+      if (marker.existsSync()) await marker.delete();
+    } else {
+      await marker.writeAsString('$limit');
+      logger.log(
+        LogDomain.sync,
+        'media stays on this device: bytes=$length limit=$limit',
+        subDomain: 'sendMatrixMsg',
+      );
+    }
+    return fits;
+  } catch (_) {
+    return true;
   }
 }

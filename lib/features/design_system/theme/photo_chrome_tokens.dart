@@ -7,9 +7,10 @@
 /// strength with white glyphs. Nothing here lerps between light and dark, and
 /// none of it is a Figma variable in this repo's export.
 ///
-/// Two tokens, both named by the 2026-09-08 People design (direction 2b) and
-/// each used in exactly one place: the person hero's banner strip. Keep it
-/// that way — chrome over a themed surface has the theme's own tokens.
+/// Two tokens, both named by the 2026-09-08 People design (direction 2b) for
+/// the person hero's banner strip. The glass is also under the marks on photo
+/// thumbnails and under a video's play mark, length and controls. Neither
+/// belongs over a themed surface, which has the theme's own tokens.
 library;
 
 import 'dart:ui';

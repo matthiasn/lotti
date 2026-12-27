@@ -2,6 +2,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/journal/ui/widgets/list_cards/card_image_widget.dart';
+import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/themes/colors.dart';
@@ -10,7 +11,7 @@ import 'package:lotti/utils/entry_tools.dart';
 import 'package:lotti/widgets/cards/index.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A modern journal image card: a square photo thumbnail leads (it is the
+/// A modern journal card for a photo or a video: a square thumbnail leads (it is the
 /// type's identity), followed by the same content-first title and de-emphasized
 /// relative-date meta row used by every other list card. When the underlying
 /// file is missing, a framed image glyph stands in so the row never collapses
@@ -25,7 +26,8 @@ class ModernJournalImageCard extends StatelessWidget {
   /// Square thumbnail size; also drives the card's height.
   static const double _thumbnailSize = 104;
 
-  final JournalImage item;
+  /// A [JournalImage] or a [JournalVideo].
+  final JournalEntity item;
 
   /// Whether this entry is the one open in the desktop detail pane.
   final bool selected;
@@ -57,7 +59,10 @@ class ModernJournalImageCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: Row(
         children: [
-          _ImageThumbnail(item: item, size: _thumbnailSize),
+          if (item case final JournalVideo video)
+            VideoThumbnail(video, size: _thumbnailSize)
+          else if (item case final JournalImage image)
+            _ImageThumbnail(item: image, size: _thumbnailSize),
           Expanded(
             child: Padding(
               padding: EdgeInsets.symmetric(
@@ -75,7 +80,13 @@ class ModernJournalImageCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           caption.isEmpty
-                              ? context.messages.entryTypeLabelJournalImage
+                              ? item is JournalVideo
+                                    ? context
+                                          .messages
+                                          .entryTypeLabelJournalVideo
+                                    : context
+                                          .messages
+                                          .entryTypeLabelJournalImage
                               : caption,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -174,7 +185,7 @@ class _ImageThumbnail extends StatelessWidget {
 class _StatusIndicators extends StatelessWidget {
   const new({required this.item});
 
-  final JournalImage item;
+  final JournalEntity item;
 
   @override
   Widget build(BuildContext context) {

@@ -6,6 +6,7 @@ import 'package:lotti/features/profiles/model/profile.dart';
 import 'package:lotti/features/profiles/model/profile_context.dart';
 import 'package:lotti/features/profiles/repository/profile_registry.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/logic/media/open_video.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
 import 'package:lotti/services/app_lifecycle_holder.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -331,6 +332,7 @@ class ProfileSwitcher {
     }
     // A running timer is stopped, its end written, by the ServiceDisposer's
     // first step, for a switch as for quitting the app.
+    await _step(failures, 'OpenVideo.close', OpenVideo.close);
     await _step(
       failures,
       'AudioPlayerController.disposeActivePlayer',

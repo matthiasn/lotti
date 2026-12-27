@@ -841,6 +841,70 @@ void main() {
         expect(find.byType(DsActionRow), findsNothing);
       },
     );
+
+    testWidgets(
+      'tapping ImportVideoItem runs the importer and pops the sheet',
+      (tester) async {
+        const linkedId = 'import-video-linked-id';
+        const categoryId = 'import-video-cat-id';
+
+        // The importer is platform-dependent: on Linux/Windows it opens a
+        // desktop file dialog (`openFiles`), elsewhere the gallery picker
+        // (`importImageAssets`). Stub both to a no-op (cancelled dialog /
+        // denied permissions) so the importer returns early and the sheet
+        // pops on any host platform.
+        mockPhotoManagerDenied();
+        addTearDown(clearPhotoManagerMock);
+        final originalFileSelector = FileSelectorPlatform.instance;
+        FileSelectorPlatform.instance = FakeFileSelectorPlatform();
+        addTearDown(() => FileSelectorPlatform.instance = originalFileSelector);
+
+        final mockTrigger = MockAutomaticImageAnalysisTrigger();
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: withServiceOverrides([
+              automaticImageAnalysisTriggerProvider.overrideWithValue(
+                mockTrigger,
+              ),
+            ]),
+            child: makeTestableWidget2(
+              Builder(
+                builder: (ctx) => Scaffold(
+                  body: ElevatedButton(
+                    onPressed: () {
+                      showModalBottomSheet<void>(
+                        context: ctx,
+                        builder: (_) => const ImportVideoItem(
+                          linkedId,
+                          categoryId: categoryId,
+                        ),
+                      );
+                    },
+                    child: const Text('Open'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(DsActionRow), findsOneWidget);
+
+        await tester.tap(find.byType(DsActionRow));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pumpAndSettle();
+
+        // After tap, the bottom sheet should be dismissed (the importer
+        // returned early — cancelled dialog / denied permissions — then
+        // context.mounted was true so Navigator.pop() ran).
+        expect(find.byType(DsActionRow), findsNothing);
+      },
+    );
   });
 
   // -------------------------------------------------------------------------

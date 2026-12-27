@@ -17,6 +17,7 @@ import 'package:lotti/features/journal/model/entry_state.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/entry_summary_providers.dart';
 import 'package:lotti/features/journal/state/journal_detail_slots.dart';
+import 'package:lotti/features/journal/ui/widgets/collapsible_body.dart';
 import 'package:lotti/features/journal/ui/widgets/editor/editor_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/entry_detail_footer.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/habit_summary.dart';
@@ -28,6 +29,7 @@ import 'package:lotti/features/journal/ui/widgets/entry_details/workout_summary.
 import 'package:lotti/features/journal/ui/widgets/entry_details_borders.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_image_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_labels_display.dart';
+import 'package:lotti/features/journal/ui/widgets/entry_video_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/list_cards/card_image_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/list_cards/journal_card.dart';
 import 'package:lotti/features/journal/ui/widgets/nested_ai_responses_widget.dart';
@@ -334,7 +336,10 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
 
     final isCollapsible =
         linkedFrom != null &&
-        (item is JournalImage || item is JournalAudio || item is JournalEntry);
+        (item is JournalImage ||
+            item is JournalVideo ||
+            item is JournalAudio ||
+            item is JournalEntry);
     // Audio log entries default to the compressed view: `collapsed` is
     // nullable on the link, so null means "no explicit user choice" and only
     // audio reads that as collapsed — a recording's full transcript is the
@@ -515,6 +520,7 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
       final body = <Widget>[
         if (hasLabels) EntryLabelsDisplay(entryId: itemId),
         if (item is JournalImage) EntryImageWidget(item),
+        if (item is JournalVideo) EntryVideoWidget(item),
         // Payload-first read order: the structured value / summary line (e.g.
         // "Habit completed: Flossing", "Coverage: 55%", the health value, the
         // audio player) leads directly under the timestamp, and the free-text
@@ -564,6 +570,7 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
     // Date is shown in the header, not duplicated here.
     final collapsibleBody = <Widget>[
       if (item is JournalImage) EntryImageWidget(item),
+      if (item is JournalVideo) EntryVideoWidget(item),
       ?audioSection,
       if (hasLabels) EntryLabelsDisplay(entryId: itemId),
       if (!shouldHideEditor)
@@ -601,7 +608,7 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
         // collapsed — the inverse of the body below, on the same animation.
         // Tapping it expands, same as the header chevron.
         if (item is JournalAudio)
-          _CollapsibleBody(
+          CollapsibleBody(
             isCollapsed: !isCollapsed,
             child: _CollapsedAudioOneLiner(
               audio: item,
@@ -609,7 +616,7 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
             ),
           ),
         if (item is JournalImage)
-          _CollapsibleBody(
+          CollapsibleBody(
             isCollapsed: !isCollapsed,
             child: _CollapsedImagePreview(
               image: item,
@@ -618,7 +625,7 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
           ),
         // Outside the fold: a collapsed recording still says it is waiting.
         if (item is JournalAudio) RecordingCorrections(item),
-        _CollapsibleBody(
+        CollapsibleBody(
           isCollapsed: isCollapsed,
           child: expandedContent,
         ),
@@ -909,86 +916,5 @@ class _CollapsedImagePreview extends ConsumerWidget {
     final text = image.entryText?.plainText.trim();
     if (text == null || text.isEmpty) return null;
     return text.replaceAll(RegExp(r'\s+'), ' ');
-  }
-}
-
-/// Animates expand/collapse with synchronized size and opacity transitions.
-///
-/// Uses [SizeTransition] (clips from bottom, no squishing) combined with
-/// [FadeTransition] for a smooth reveal/hide effect.
-class _CollapsibleBody extends StatefulWidget {
-  const new({
-    required this.isCollapsed,
-    required this.child,
-  });
-
-  final bool isCollapsed;
-  final Widget child;
-
-  @override
-  State<_CollapsibleBody> createState() => _CollapsibleBodyState();
-}
-
-class _CollapsibleBodyState extends State<_CollapsibleBody>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _sizeAnimation;
-  late final Animation<double> _opacityAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: AppTheme.collapseAnimationDuration,
-      vsync: this,
-      value: widget.isCollapsed ? 0.0 : 1.0,
-    );
-    // Symmetric smooth easing in BOTH directions. The old easeOutCubic reverse
-    // curve front-loaded the collapse (most of the height vanished in the first
-    // frames), so it lurched and felt abrupt next to the eased expand;
-    // easeInOutCubic both ways gives the same calm accel/decel opening and
-    // closing.
-    _sizeAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOutCubic,
-    );
-    // Tie content opacity to the box being open in BOTH directions (no separate
-    // reverse curve): it fades in only once the box has grown on expand, and
-    // fades out before the box shrinks on collapse, so the content never
-    // visibly squishes as the height changes.
-    _opacityAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.3, 1, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void didUpdateWidget(_CollapsibleBody oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.isCollapsed != oldWidget.isCollapsed) {
-      if (widget.isCollapsed) {
-        _controller.reverse();
-      } else {
-        _controller.forward();
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SizeTransition(
-      sizeFactor: _sizeAnimation,
-      alignment: AlignmentGeometry.topStart,
-      child: FadeTransition(
-        opacity: _opacityAnimation,
-        child: widget.child,
-      ),
-    );
   }
 }

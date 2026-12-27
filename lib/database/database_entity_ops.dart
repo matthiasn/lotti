@@ -562,6 +562,7 @@ mixin _JournalDbEntityOps
           final fullPath = getFullVideoPath(video);
           await _deleteFileIfExists(fullPath);
           await _deleteFileIfExists(videoPosterPath(fullPath));
+          await _deleteFileIfExists(staysHereMarkerPath(fullPath));
           await _deleteFileIfExists('$fullPath.json');
         },
         orElse: () async {

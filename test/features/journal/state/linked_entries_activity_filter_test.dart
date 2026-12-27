@@ -109,11 +109,12 @@ void main() {
   });
 
   group('LinkedEntryActivityFilter enum', () {
-    test('exposes exactly Timer / Audio / Images / Code', () {
+    test('exposes exactly Timer / Audio / Images / Videos / Code', () {
       expect(LinkedEntryActivityFilter.values, [
         LinkedEntryActivityFilter.timer,
         LinkedEntryActivityFilter.audio,
         LinkedEntryActivityFilter.images,
+        LinkedEntryActivityFilter.videos,
         LinkedEntryActivityFilter.code,
       ]);
     });

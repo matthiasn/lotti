@@ -62,6 +62,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Abre sua galeria ou o seletor de arquivos.';
 
   @override
+  String get addActionImportVideo => 'Importar um vídeo';
+
+  @override
   String get addActionStartTimer => 'Iniciar um temporizador';
 
   @override
@@ -11916,6 +11919,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get journalLinkedEntriesActivityFilterTimer => 'Temporizador';
 
   @override
+  String get journalLinkedEntriesActivityFilterVideos => 'Vídeos';
+
+  @override
   String get journalLinkedEntriesFilterModalTitle => 'Filtrar e classificar';
 
   @override
@@ -20808,6 +20814,32 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get unlinkTaskTitle => 'Desvincular tarefa';
+
+  @override
+  String get videoCannotPlay => 'Não é possível reproduzir este vídeo.';
+
+  @override
+  String get videoExitFullScreen => 'Sair da tela cheia';
+
+  @override
+  String get videoFullScreen => 'Tela cheia';
+
+  @override
+  String get videoNotOnThisDevice =>
+      'Este vídeo ainda não está neste dispositivo. Se for grande demais para o seu servidor de sincronização, ele fica no dispositivo em que você o adicionou.';
+
+  @override
+  String get videoPause => 'Pausar vídeo';
+
+  @override
+  String get videoPlay => 'Reproduzir vídeo';
+
+  @override
+  String get videoStaysOnThisDevice =>
+      'Grande demais para o seu servidor de sincronização, então este vídeo fica neste dispositivo.';
+
+  @override
+  String get videoTimeline => 'Linha do tempo do vídeo';
 
   @override
   String get viewMenuTitle => 'Ver';

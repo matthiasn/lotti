@@ -18,3 +18,7 @@ String getFullVideoPath(JournalVideo video, {String? documentsDirectory}) =>
 /// Where this device keeps the preview picture of the video at [videoPath].
 /// It is made on each device and never synced.
 String videoPosterPath(String videoPath) => '$videoPath.jpg';
+
+/// The file beside [mediaPath] that says the sync server would not take it,
+/// so it stays on this device.
+String staysHereMarkerPath(String mediaPath) => '$mediaPath.local';

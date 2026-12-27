@@ -13,8 +13,9 @@ Future<Duration?> readVideoFacts(
   Player Function() createPlayer = Player.new,
 }) async {
   const patience = Duration(seconds: 5);
-  final player = createPlayer();
+  Player? player;
   try {
+    player = createPlayer();
     final platform = player.platform;
     if (platform is NativePlayer) {
       // Decoding stays on the CPU: a hardware frame cannot be scaled here.
@@ -46,6 +47,19 @@ Future<Duration?> readVideoFacts(
   } on Object {
     return null;
   } finally {
-    await player.dispose();
+    await player?.dispose();
   }
 }
+
+Future<void> _posterQueue = Future.value();
+final Map<String, Future<void>> _posters = {};
+
+/// Makes the preview picture of the video at [path] when this device has none
+/// yet, as for one that arrived through sync. One at a time, and once per run
+/// of the app: a video without a usable picture is not opened again and again.
+Future<void> ensureVideoPoster(
+  String path, {
+  Future<Duration?> Function(String path) readFacts = readVideoFacts,
+}) => _posters[path] ??= _posterQueue = _posterQueue.then(
+  (_) async => readFacts(path),
+);

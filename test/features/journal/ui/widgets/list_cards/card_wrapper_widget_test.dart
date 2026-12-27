@@ -11,6 +11,7 @@ import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/journal/ui/widgets/list_cards/card_wrapper_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/list_cards/journal_card.dart';
 import 'package:lotti/features/journal/ui/widgets/list_cards/journal_image_card.dart';
+import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
@@ -20,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../../../helpers/fake_video.dart';
 import '../../../../../mocks/mocks.dart';
 import '../../../../../test_helper.dart';
 import '../../../../../widget_test_utils.dart';
@@ -217,6 +219,23 @@ void main() {
       // Assert
       expect(find.byType(ModernJournalImageCard), findsOneWidget);
       expect(find.byType(ModernJournalCard), findsNothing);
+    });
+
+    testWidgets('a video gets the same card, titled as a video', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        RiverpodWidgetTestBench(
+          child: CardWrapperWidget(item: testVideo('fjord')),
+        ),
+      );
+      // Lets the file watcher's bounded poll run out: the file is not here.
+      await tester.pump(const Duration(seconds: 3));
+
+      expect(find.byType(ModernJournalImageCard), findsOneWidget);
+      expect(find.byType(VideoThumbnail), findsOneWidget);
+      expect(find.text('Video'), findsOneWidget);
+      expect(find.text('00:08'), findsOneWidget);
     });
 
     testWidgets('renders a Task through the shared ModernJournalCard '

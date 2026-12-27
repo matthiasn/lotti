@@ -63,6 +63,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvre ta galerie ou le sélecteur de fichiers.';
 
   @override
+  String get addActionImportVideo => 'Importer une vidéo';
+
+  @override
   String get addActionStartTimer => 'Démarrer un minuteur';
 
   @override
@@ -11969,6 +11972,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get journalLinkedEntriesActivityFilterTimer => 'Minuteur';
 
   @override
+  String get journalLinkedEntriesActivityFilterVideos => 'Vidéos';
+
+  @override
   String get journalLinkedEntriesFilterModalTitle => 'Filtrer et trier';
 
   @override
@@ -20929,6 +20935,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get unlinkTaskTitle => 'Délier la tâche';
+
+  @override
+  String get videoCannotPlay => 'Impossible de lire cette vidéo.';
+
+  @override
+  String get videoExitFullScreen => 'Quitter le plein écran';
+
+  @override
+  String get videoFullScreen => 'Plein écran';
+
+  @override
+  String get videoNotOnThisDevice =>
+      'Cette vidéo n\'est pas encore sur cet appareil. Si elle est trop volumineuse pour ton serveur de synchronisation, elle reste sur l\'appareil où tu l\'as ajoutée.';
+
+  @override
+  String get videoPause => 'Mettre la vidéo en pause';
+
+  @override
+  String get videoPlay => 'Lire la vidéo';
+
+  @override
+  String get videoStaysOnThisDevice =>
+      'Trop volumineuse pour ton serveur de synchronisation : cette vidéo reste sur cet appareil.';
+
+  @override
+  String get videoTimeline => 'Chronologie de la vidéo';
 
   @override
   String get viewMenuTitle => 'Affichage';

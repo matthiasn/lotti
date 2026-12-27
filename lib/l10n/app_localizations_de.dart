@@ -63,6 +63,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Öffnet deine Galerie oder Dateiauswahl.';
 
   @override
+  String get addActionImportVideo => 'Video importieren';
+
+  @override
   String get addActionStartTimer => 'Timer starten';
 
   @override
@@ -11866,6 +11869,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get journalLinkedEntriesActivityFilterTimer => 'Timer';
 
   @override
+  String get journalLinkedEntriesActivityFilterVideos => 'Videos';
+
+  @override
   String get journalLinkedEntriesFilterModalTitle => 'Filtern & Sortieren';
 
   @override
@@ -20750,6 +20756,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get unlinkTaskTitle => 'Verknüpfung aufheben';
+
+  @override
+  String get videoCannotPlay => 'Dieses Video lässt sich nicht abspielen.';
+
+  @override
+  String get videoExitFullScreen => 'Vollbild beenden';
+
+  @override
+  String get videoFullScreen => 'Vollbild';
+
+  @override
+  String get videoNotOnThisDevice =>
+      'Dieses Video ist noch nicht auf diesem Gerät. Ist es zu groß für deinen Sync-Server, bleibt es auf dem Gerät, auf dem du es hinzugefügt hast.';
+
+  @override
+  String get videoPause => 'Video pausieren';
+
+  @override
+  String get videoPlay => 'Video abspielen';
+
+  @override
+  String get videoStaysOnThisDevice =>
+      'Zu groß für deinen Sync-Server, deshalb bleibt dieses Video auf diesem Gerät.';
+
+  @override
+  String get videoTimeline => 'Video-Zeitleiste';
 
   @override
   String get viewMenuTitle => 'Ansicht';

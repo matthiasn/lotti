@@ -61,6 +61,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get addActionImportImageHint => 'Otevře galerii nebo výběr souborů.';
 
   @override
+  String get addActionImportVideo => 'Importovat video';
+
+  @override
   String get addActionStartTimer => 'Spustit časovač';
 
   @override
@@ -11943,6 +11946,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get journalLinkedEntriesActivityFilterTimer => 'Časovač';
 
   @override
+  String get journalLinkedEntriesActivityFilterVideos => 'Videa';
+
+  @override
   String get journalLinkedEntriesFilterModalTitle => 'Filtrovat a řadit';
 
   @override
@@ -20897,6 +20903,32 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get unlinkTaskTitle => 'Zrušit propojení úkolu';
+
+  @override
+  String get videoCannotPlay => 'Toto video nelze přehrát.';
+
+  @override
+  String get videoExitFullScreen => 'Ukončit celou obrazovku';
+
+  @override
+  String get videoFullScreen => 'Celá obrazovka';
+
+  @override
+  String get videoNotOnThisDevice =>
+      'Toto video zatím není v tomto zařízení. Pokud je pro tvůj synchronizační server příliš velké, zůstává v zařízení, kde bylo přidáno.';
+
+  @override
+  String get videoPause => 'Pozastavit video';
+
+  @override
+  String get videoPlay => 'Přehrát video';
+
+  @override
+  String get videoStaysOnThisDevice =>
+      'Příliš velké pro tvůj synchronizační server, proto toto video zůstává v tomto zařízení.';
+
+  @override
+  String get videoTimeline => 'Časová osa videa';
 
   @override
   String get viewMenuTitle => 'Zobrazit';

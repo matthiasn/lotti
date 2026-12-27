@@ -42,7 +42,6 @@ void main() {
         privateStatuses: const [true, false],
         flaggedStatuses: [for (final f in EntryFlag.values) f.index],
         ids: null,
-        categoryIds: null,
       )).cast<JournalVideo>();
 
   test(
