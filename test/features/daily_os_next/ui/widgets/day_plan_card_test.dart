@@ -392,6 +392,33 @@ void main() {
     expect(find.text(messages.designSystemUndoLabel), findsNothing);
   });
 
+  testWidgets('saved changes to a live plan are counted as changes', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      PlanDiff(
+        id: 'diff-1',
+        currentPlan: DraftPlan.emptyForDay(_day),
+        changes: [
+          PlanDiffChange(
+            id: 'c0',
+            itemIndex: 0,
+            kind: PlanDiffChangeKind.dropped,
+            title: 'Standup',
+            category: _category,
+            reason: 'Cancelled.',
+            fromStart: _at(9),
+            fromEnd: _at(10),
+            decision: PlanDiffChangeDecision.accepted,
+          ),
+        ],
+      ),
+    );
+    expect(find.text(messages.dailyOsPlanCardSavedChanges(1)), findsOneWidget);
+    expect(find.text(messages.dailyOsPlanCardSavedBlocks(1)), findsNothing);
+  });
+
   testWidgets('a discarded draft and a replaced one each say so', (
     tester,
   ) async {

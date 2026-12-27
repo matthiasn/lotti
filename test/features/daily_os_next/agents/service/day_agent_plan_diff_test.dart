@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart'
@@ -51,6 +52,38 @@ void main() {
       'categoryId': 'cat-1',
     };
   }
+
+  test('planBlocksAfter leaves out what was taken off, decided, or changes a '
+      'block that is gone', () {
+    ChangeItem drop(
+      String blockId, {
+      bool removed = false,
+      ChangeItemStatus status = ChangeItemStatus.pending,
+    }) => ChangeItem(
+      toolName: 'drop_block',
+      args: {
+        'blockId': blockId,
+        PlanItemArgs.removed: ?(removed ? true : null),
+      },
+      humanSummary: 'Drop $blockId',
+      status: status,
+    );
+    final after = planBlocksAfter(
+      [
+        block(id: 'later', startHour: 14, endHour: 15),
+        block(id: 'kept'),
+        block(id: 'decided', startHour: 11, endHour: 12),
+        block(id: 'dropped', startHour: 12, endHour: 13),
+      ],
+      [
+        drop('gone'),
+        drop('kept', removed: true),
+        drop('decided', status: ChangeItemStatus.rejected),
+        drop('dropped'),
+      ],
+    );
+    expect([for (final block in after) block.id], ['kept', 'decided', 'later']);
+  });
 
   group('parsePlanDiffChange', () {
     test('a proposed remainder survives into the change args', () {

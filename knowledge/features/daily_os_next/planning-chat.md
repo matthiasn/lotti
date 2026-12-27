@@ -400,6 +400,10 @@ There is one waiting draft per day; the older ones' items are retracted.
   plan. `canUndo` is false for sets without that record, while a newer draft
   waits, and once a block it changed is no longer as `after` says: Undo never
   overwrites a later save or edit.
+- **A device on an older build** decides the rows one by one, which leaves the
+  set `partiallyResolved`. A draft in that state still waits:
+  `pendingPlanDiffsForDay` returns it, its open rows can be edited, and a newer
+  draft retires them.
 - **Keep as draft** folds the card (`keptPlanCardsProvider`, in memory). It
   writes nothing.
 

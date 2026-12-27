@@ -527,7 +527,9 @@ void main() {
             ),
           ).thenAnswer((invocation) async {
             final owner = invocation.positionalArguments.single as String;
-            return owner == dailyOsPlannerAgentId
+            return owner == dailyOsPlannerAgentId &&
+                    invocation.namedArguments[#subtype] ==
+                        ChangeSetStatus.pending.name
                 ? <AgentDomainEntity>[coordinatorDiff]
                 : <AgentDomainEntity>[];
           });

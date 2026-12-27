@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
+import 'package:lotti/classes/agents/proposal_ledger_status.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -285,26 +286,20 @@ class DayAgentPlanDrafts {
     };
     var decided = false;
     for (final item in set.items) {
-      switch (item.status) {
-        case ChangeItemStatus.confirmed:
-          final known = item.toolName == 'add_block'
-              ? item.args[PlanItemArgs.newBlockId] is String
-              : item.args[PlanItemArgs.before] is Map;
-          final after = switch (item.args[PlanItemArgs.after]) {
-            final Map<dynamic, dynamic> json => PlannedBlock.fromJson(
-              json.cast<String, dynamic>(),
-            ),
-            _ => null,
-          };
-          if (!known || plan == null || blocks[changedBlockId(item)] != after) {
-            return false;
-          }
-          decided = true;
-        case ChangeItemStatus.rejected:
-          decided = true;
-        case ChangeItemStatus.retracted:
-        case ChangeItemStatus.pending:
-        case ChangeItemStatus.deferred:
+      if (item.status == ChangeItemStatus.rejected) decided = true;
+      if (item.status != ChangeItemStatus.confirmed) continue;
+      decided = true;
+      final known = item.toolName == 'add_block'
+          ? item.args[PlanItemArgs.newBlockId] is String
+          : item.args[PlanItemArgs.before] is Map;
+      final after = switch (item.args[PlanItemArgs.after]) {
+        final Map<dynamic, dynamic> json => PlannedBlock.fromJson(
+          json.cast<String, dynamic>(),
+        ),
+        _ => null,
+      };
+      if (!known || plan == null || blocks[changedBlockId(item)] != after) {
+        return false;
       }
     }
     if (!decided) return false;
@@ -483,7 +478,7 @@ class DayAgentPlanDrafts {
   ) async {
     final edited = await syncService.runInTransaction(() async {
       final set = await _require(changeSetId);
-      if (set.status != ChangeSetStatus.pending) {
+      if (!isPendingLike(set.status)) {
         throw DayAgentCaptureException(
           '$changeSetId no longer waits for a decision',
         );

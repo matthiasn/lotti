@@ -6,6 +6,7 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/classes/day_agent_plan_models.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/agents/agent_db_conversions.dart';
@@ -238,6 +239,41 @@ void main() {
       expect(notified, containsAll([_agentId, waiting.id]));
     });
 
+    test(
+      'keeps the energy the planner saw in the day until it is saved',
+      () async {
+        final result = await withClock(
+          Clock.fixed(_now),
+          () => service.executeTool(
+            agentId: _agentId,
+            threadId: 'thread',
+            runKey: 'run',
+            toolName: DayAgentToolNames.draftDayPlan,
+            args: {
+              'dayId': _dayId,
+              'blocks': [_raw('Weigh the fish', 9)],
+              'energyBands': [
+                {
+                  'start': _at(9).toIso8601String(),
+                  'end': _at(11).toIso8601String(),
+                  'level': 'high',
+                  'label': 'Fresh',
+                },
+              ],
+            },
+            draftWaits: true,
+          ),
+        );
+        final output = jsonDecode(result.output) as Map<String, Object?>;
+        await save(output['changeSetId']! as String);
+        final band = plan()!.energyBands.single;
+        expect(
+          (band.start, band.end, band.level),
+          (_at(9), _at(11), DayAgentEnergyLevel.high),
+        );
+      },
+    );
+
     test('outside the chat it still writes the plan', () async {
       await call([_raw('Weigh the fish', 9)], draftWaits: false);
       expect(planned(), ['Weigh the fish 9']);
@@ -451,6 +487,100 @@ void main() {
         expect(plan()!.data.leftOpenTaskIds, ['t3']);
       },
     );
+  });
+
+  test('a card saved row by row keeps waiting with the others, and a newer '
+      'draft retires only those', () async {
+    Future<ChangeSetEntity> saveRow(
+      String id,
+      int index, {
+      List<String> open = const [],
+    }) => withClock(
+      Clock.fixed(_now),
+      () => service.acceptPlanDiff(
+        agentId: _agentId,
+        changeSetId: id,
+        itemIndices: [index],
+        leaveOpenTaskIds: open,
+      ),
+    );
+    final first = await draft([
+      _raw('Weigh the fish', 9),
+      _raw('Count the eggs', 11),
+      _raw('Sweep the ice', 13),
+    ]);
+    await saveRow(first.id, 0);
+    await saveRow(first.id, 1, open: ['t2']);
+    expect(plan()!.data.leftOpenTaskIds, ['t2']);
+    final taken = await service.drafts.setRemoved(
+      changeSetId: first.id,
+      index: 2,
+      removed: true,
+    );
+    expect(isRemovedPlanItem(taken.items.last), isTrue);
+
+    final second = await draft([
+      _raw('Weigh the fish', 9),
+      _raw('Count the eggs', 15),
+    ]);
+    expect(
+      [for (final item in set(first.id).items) item.status],
+      [
+        ChangeItemStatus.confirmed,
+        ChangeItemStatus.confirmed,
+        ChangeItemStatus.retracted,
+      ],
+    );
+
+    // With the newer draft let go, the saved rows can be taken back; the
+    // retired one stays gone.
+    await service.revertPlanDiff(agentId: _agentId, changeSetId: second.id);
+    final reopened = await undo(first.id);
+    expect(plan(), isNull);
+    expect(
+      [for (final item in reopened.items) item.status],
+      [
+        ChangeItemStatus.pending,
+        ChangeItemStatus.pending,
+        ChangeItemStatus.retracted,
+      ],
+    );
+  });
+
+  test('a change that is not on the card, and a card that does not exist, '
+      'are refused', () async {
+    final waiting = await draft([_raw('Weigh the fish', 9)]);
+    Future<ChangeSetEntity> remove(String id, int index) =>
+        service.drafts.setRemoved(changeSetId: id, index: index, removed: true);
+    await expectLater(
+      remove(waiting.id, 1),
+      refusal('no longer waits for a decision'),
+    );
+    await expectLater(remove('plan_draft:none', 0), refusal('not found'));
+    expect(set(waiting.id), waiting);
+  });
+
+  test('work without a task that was taken off stays off by its title, until '
+      'it is drafted again', () async {
+    final first = await draft([
+      _raw('Weigh the fish', 9),
+      _raw('Count the eggs', 11),
+    ]);
+    await service.drafts.setRemoved(
+      changeSetId: first.id,
+      index: 1,
+      removed: true,
+    );
+    List<String> setAside(ChangeSetEntity draft) => [
+      for (final gone in DayAgentPlanDrafts.setAsideIn(draft)) gone.title,
+    ];
+    final second = await draft([_raw('Weigh the fish', 10)]);
+    expect(setAside(second), ['Count the eggs']);
+    final third = await draft([
+      _raw('Weigh the fish', 10),
+      _raw('count the eggs', 12),
+    ]);
+    expect(setAside(third), isEmpty);
   });
 
   group('undo', () {

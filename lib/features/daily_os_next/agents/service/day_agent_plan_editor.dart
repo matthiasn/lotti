@@ -4,6 +4,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/agents/change_set.dart';
+import 'package:lotti/classes/agents/proposal_ledger_status.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
@@ -78,16 +79,19 @@ class DayAgentPlanEditor {
     // grows with every diff the user has ever acted on, never has to be read.
     final entities = <AgentDomainEntity>[
       for (final ownerId in ownerIds)
-        ...await agentRepository.getEntitiesByAgentIdAndSubtype(
-          ownerId,
-          type: 'changeSet',
-          subtype: ChangeSetStatus.pending.name,
-        ),
+        for (final status in [
+          ChangeSetStatus.pending,
+          ChangeSetStatus.partiallyResolved,
+        ])
+          ...await agentRepository.getEntitiesByAgentIdAndSubtype(
+            ownerId,
+            type: 'changeSet',
+            subtype: status.name,
+          ),
     ];
-    // A change set can stay `pending` overall while individual items have
-    // already been confirmed/rejected (the user accepted one row out of
-    // three). Sets with nothing left to decide are dropped, but the items
-    // stay whole: resolving a change names its index among the stored
+    // A draft of which some rows are decided — a device on a build from before
+    // ADR 0231 decides them one by one — still waits with the others. Sets
+    // with nothing left to decide are dropped, but the items stay whole: resolving a change names its index among the stored
     // items, so the decided ones must keep their places.
     final diffs =
         entities
@@ -96,7 +100,8 @@ class DayAgentPlanEditor {
               (cs) =>
                   cs.taskId == planId &&
                   cs.deletedAt == null &&
-                  cs.status == ChangeSetStatus.pending,
+                  (cs.status == ChangeSetStatus.pending ||
+                      isPlanDraftId(cs.id) && isPendingLike(cs.status)),
             )
             .where(
               (cs) => cs.items.any(
