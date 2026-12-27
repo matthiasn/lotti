@@ -21069,10 +21069,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelPicturedPosts => 'Jen příspěvky s fotkami nebo videi';
 
   @override
-  String get timeTunnelPicturedPostsHint =>
-      'Bez čistě textových, třeba přání k narozeninám';
-
-  @override
   String get timeTunnelPlay => 'Přehrát můj rok';
 
   @override
@@ -21104,10 +21100,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelShowPosts => 'Zobrazit příspěvky ze sociálních sítí';
-
-  @override
-  String get timeTunnelShowPostsHint =>
-      'Importované třeba z Facebooku nebo Instagramu';
 
   @override
   String get timeTunnelShowQuiet => 'Zobrazit tiché vzpomínky';

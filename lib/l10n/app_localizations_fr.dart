@@ -21105,10 +21105,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get timeTunnelPicturedPosts => 'Seulement avec photos ou vidéos';
 
   @override
-  String get timeTunnelPicturedPostsHint =>
-      'Sans les publications de texte seul, comme les vœux d’anniversaire';
-
-  @override
   String get timeTunnelPlay => 'Revivre mon année';
 
   @override
@@ -21141,10 +21137,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get timeTunnelShowPosts =>
       'Afficher les publications des réseaux sociaux';
-
-  @override
-  String get timeTunnelShowPostsHint =>
-      'Ce que tu as importé, par exemple de Facebook ou d’Instagram';
 
   @override
   String get timeTunnelShowQuiet => 'Afficher les souvenirs discrets';

@@ -111,14 +111,8 @@ void main() {
         ('Calm flight', 'Straight to the next memory, without rushing'),
         ('Light tick', 'A short tap for each memory you pass'),
         ('Show quiet memories', 'Until you leave the tunnel'),
-        (
-          'Show social media posts',
-          'What you imported, such as from Facebook or Instagram',
-        ),
-        (
-          'Only posts with photos or videos',
-          'Leaves out posts of words alone, such as birthday wishes',
-        ),
+        ('Show social media posts', null),
+        ('Only posts with photos or videos', null),
         ('Show tracked time', 'The hours of each week, with the memories'),
       ]) {
         expect(at(tester, title).subtitle, hint);

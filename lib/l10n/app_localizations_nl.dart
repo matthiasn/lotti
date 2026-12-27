@@ -20846,10 +20846,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Alleen berichten met foto’s of video’s';
 
   @override
-  String get timeTunnelPicturedPostsHint =>
-      'Zonder berichten met alleen tekst, zoals verjaardagswensen';
-
-  @override
   String get timeTunnelPlay => 'Mijn jaar afspelen';
 
   @override
@@ -20880,10 +20876,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get timeTunnelShowPosts => 'Berichten van sociale media tonen';
-
-  @override
-  String get timeTunnelShowPostsHint =>
-      'Wat je hebt geïmporteerd, bijvoorbeeld van Facebook of Instagram';
 
   @override
   String get timeTunnelShowQuiet => 'Rustende herinneringen tonen';

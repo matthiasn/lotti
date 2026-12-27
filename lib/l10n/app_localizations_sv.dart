@@ -20801,10 +20801,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeTunnelPicturedPosts => 'Bara inlägg med bilder eller videor';
 
   @override
-  String get timeTunnelPicturedPostsHint =>
-      'Utan inlägg med bara text, till exempel födelsedagshälsningar';
-
-  @override
   String get timeTunnelPlay => 'Spela upp mitt år';
 
   @override
@@ -20836,10 +20832,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get timeTunnelShowPosts => 'Visa inlägg från sociala medier';
-
-  @override
-  String get timeTunnelShowPostsHint =>
-      'Det du har importerat, till exempel från Facebook eller Instagram';
 
   @override
   String get timeTunnelShowQuiet => 'Visa vilande minnen';

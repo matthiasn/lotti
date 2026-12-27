@@ -21187,10 +21187,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Doar postări cu fotografii sau videoclipuri';
 
   @override
-  String get timeTunnelPicturedPostsHint =>
-      'Fără cele numai cu text, cum ar fi urările de ziua de naștere';
-
-  @override
   String get timeTunnelPlay => 'Redați anul meu';
 
   @override
@@ -21222,10 +21218,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelShowPosts => 'Afișați postările de pe rețelele sociale';
-
-  @override
-  String get timeTunnelShowPostsHint =>
-      'Ce ați importat, de exemplu de pe Facebook sau Instagram';
 
   @override
   String get timeTunnelShowQuiet => 'Afișați amintirile discrete';

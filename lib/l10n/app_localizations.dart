@@ -33816,12 +33816,6 @@ abstract class AppLocalizations {
   /// **'Only posts with photos or videos'**
   String get timeTunnelPicturedPosts;
 
-  /// No description provided for @timeTunnelPicturedPostsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Leaves out posts of words alone, such as birthday wishes'**
-  String get timeTunnelPicturedPostsHint;
-
   /// No description provided for @timeTunnelPlay.
   ///
   /// In en, this message translates to:
@@ -33881,12 +33875,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show social media posts'**
   String get timeTunnelShowPosts;
-
-  /// No description provided for @timeTunnelShowPostsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'What you imported, such as from Facebook or Instagram'**
-  String get timeTunnelShowPostsHint;
 
   /// No description provided for @timeTunnelShowQuiet.
   ///

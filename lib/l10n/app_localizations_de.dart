@@ -20921,10 +20921,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timeTunnelPicturedPosts => 'Nur Beiträge mit Fotos oder Videos';
 
   @override
-  String get timeTunnelPicturedPostsHint =>
-      'Ohne reine Textbeiträge, etwa Geburtstagsgrüße';
-
-  @override
   String get timeTunnelPlay => 'Mein Jahr abspielen';
 
   @override
@@ -20956,10 +20952,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get timeTunnelShowPosts => 'Social-Media-Beiträge zeigen';
-
-  @override
-  String get timeTunnelShowPostsHint =>
-      'Was du importiert hast, etwa von Facebook oder Instagram';
 
   @override
   String get timeTunnelShowQuiet => 'Ruhende Erinnerungen zeigen';

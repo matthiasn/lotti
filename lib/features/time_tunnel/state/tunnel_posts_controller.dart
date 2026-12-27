@@ -11,8 +11,8 @@ final NotifierProvider<TunnelPostsController, bool> tunnelPostsProvider =
       () => TunnelPostsController('TIME_TUNNEL_POSTS', byDefault: true),
     );
 
-/// Whether of those only the ones with a photo or a video show, which leaves out
-/// birthday wishes and the like. Off until it is turned on.
+/// Whether of those only the ones with a photo or a video show. Off
+/// until it is turned on.
 final NotifierProvider<TunnelPostsController, bool>
 tunnelPicturedPostsProvider = NotifierProvider<TunnelPostsController, bool>(
   () => TunnelPostsController('TIME_TUNNEL_PICTURED_POSTS', byDefault: false),

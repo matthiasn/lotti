@@ -20770,10 +20770,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelPicturedPosts => 'Kun opslag med billeder eller videoer';
 
   @override
-  String get timeTunnelPicturedPostsHint =>
-      'Uden opslag med kun tekst, f.eks. fødselsdagshilsner';
-
-  @override
   String get timeTunnelPlay => 'Afspil mit år';
 
   @override
@@ -20805,10 +20801,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get timeTunnelShowPosts => 'Vis opslag fra sociale medier';
-
-  @override
-  String get timeTunnelShowPostsHint =>
-      'Det du har importeret, f.eks. fra Facebook eller Instagram';
 
   @override
   String get timeTunnelShowQuiet => 'Vis hvilende minder';

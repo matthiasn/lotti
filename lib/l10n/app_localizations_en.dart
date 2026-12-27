@@ -20668,10 +20668,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelPicturedPosts => 'Only posts with photos or videos';
 
   @override
-  String get timeTunnelPicturedPostsHint =>
-      'Leaves out posts of words alone, such as birthday wishes';
-
-  @override
   String get timeTunnelPlay => 'Play my year';
 
   @override
@@ -20703,10 +20699,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeTunnelShowPosts => 'Show social media posts';
-
-  @override
-  String get timeTunnelShowPostsHint =>
-      'What you imported, such as from Facebook or Instagram';
 
   @override
   String get timeTunnelShowQuiet => 'Show quiet memories';
