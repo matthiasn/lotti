@@ -1,6 +1,9 @@
 # Knowledge Bundle Update Log
 
 ## 2026-12-26
+* **Update**: [Events](features/events.md) — the overview filters by status and by a
+  missing final report, the map shows all places when none is from during the event, and
+  an event can be completed without a report (ADR 0228).
 * **Update**: [Time tunnel](features/time_tunnel.md) — the flight from memory to memory is
   the only way through it. Travel by depth and the ride are left to the year in space.
 * **Update**: [Task documents](features/documents.md) — a document's row always says when

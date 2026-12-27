@@ -19,8 +19,10 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   plus opens the full **Add** menu for photos, notes and the rest. The
   **Tasks** section appears once the first task is linked.
 - **Finds a moment fast.** The overview's search field matches event titles and
-  notes as you type, and the filter narrows to one or more categories — the
-  same header, filter sheet and removable chips as the Tasks tab.
+  notes as you type, and the filter narrows by status and by category, and to
+  events with no final report, in any combination — the same header, filter
+  sheet and removable chips as the Tasks tab. **Still to complete** stands for
+  tentative, planned, ongoing and rescheduled.
 - **Keeps the list tight.** A card on the overview shows its cover photo when
   the event has one. Without one the card is only as tall as its text, so a
   run of plans without photos does not fill the screen with empty colour.
@@ -41,7 +43,12 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   memos were recorded. It opens on what was recorded between the event's start
   and end, so a memo recorded at home afterwards does not put home on the map;
   **Show all linked entries**, in the section's `⋮` menu, adds the rest until
-  the page is left.
+  the page is left. When no usable place was recorded in between, as with an
+  event that starts and ends at once, it shows them all from the start, one
+  recorded at home included; switching that off hides them until the page is left.
+- **Is completed whenever the user says so.** No report is needed for it. When
+  there is no final one, a short message offers to write it, and goes away by
+  itself or when closed.
 - **Says what happened.** With an event agent attached, its recap's one-liner
   reads under the title, and a small **AI summary** link below opens the whole
   recap; each photo on the timeline carries the one-line caption its image
@@ -65,7 +72,7 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   that comes from nothing is underlined until it is kept, changed or removed. What
   is said into the report's record button changes it: shorter, something left out,
   something added. *Confirm and close* makes
-  it final and the event completed, which nothing else does, and asks how new the
+  it final and the event completed, and asks how new the
   event was and how strongly it was felt. A closed
   report can still be edited, and what was recorded later can be added; the user
   then confirms it again. Its history always leads back to what they confirmed.
@@ -103,7 +110,7 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
 
 ## What it owns
 
-The events overview, its search and category filter, and its grouping; the event detail page and its hero
+The events overview, its search and filters, and its grouping; the event detail page and its hero
 interactions; the pure view models and mapping logic behind both; and the linked
 event card other surfaces render.
 

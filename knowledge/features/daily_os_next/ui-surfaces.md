@@ -768,9 +768,9 @@ keyed by item id.
   ([day_events_provider.dart](../../../lib/features/daily_os_next/state/day_events_provider.dart)):
   every event that touches that local day (`JournalDb.getEventsBetween`), whatever its
   status, by start. Today they are followed by the events of the two days before that
-  took place and are not completed, which closing their report does
-  ([events](../events.md#the-report)), so one that is never written up is gone
-  from the page after two days. A row has the start, the status as icon and word, the
+  took place and are not completed
+  ([events](../events.md#the-hero-is-the-interaction-surface)), so one left as it is
+  is gone from the page after two days. A row has the start, the status as icon and word, the
   title and a chevron to the event's page; one that started on another day names the
   weekday. None are folded, as their status is what the group is there to say. The
   "N of M done" leaves out those that were called off. With the Events feature off, or

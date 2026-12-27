@@ -41,7 +41,7 @@ import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/demo/seed/demo_ids.dart';
 import 'package:lotti/features/design_system/components/chips/active_filter_chip.dart';
-import 'package:lotti/features/design_system/components/task_filters/design_system_filter_selection_modal.dart';
+import 'package:lotti/features/design_system/components/task_filters/design_system_task_filter_sheet.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
@@ -115,43 +115,29 @@ class _ManualEventsOverviewController extends EventsOverviewController {
 
   final List<ResolvedEvent> _events;
 
-  EventsOverviewState _snapshot({
-    Set<String> categoryIds = const {},
-    String query = '',
-  }) => EventsOverviewState(
+  EventsOverviewState _snapshot([
+    EventsFilter filter = const EventsFilter(),
+  ]) => EventsOverviewState(
     events: _events
         .where(
           (event) =>
-              categoryIds.isEmpty ||
-              categoryIds.contains(event.event.meta.categoryId),
+              filter.categoryIds.isEmpty ||
+              filter.categoryIds.contains(event.event.meta.categoryId),
         )
-        .where((event) => eventMatchesQuery(event.event, query))
+        .where((event) => eventMatchesQuery(event.event, filter.query))
         .toList(),
     hasMore: false,
-    categoryIds: categoryIds,
-    query: query,
+    filter: filter,
   );
 
   @override
   Future<EventsOverviewState> build() async => _snapshot();
 
   @override
-  Future<void> setQuery(String query) async {
+  Future<void> changeFilter(EventsFilter Function(EventsFilter) change) async {
     state = AsyncData(
-      _snapshot(categoryIds: state.value?.categoryIds ?? {}, query: query),
+      _snapshot(change(state.value?.filter ?? const EventsFilter())),
     );
-  }
-
-  @override
-  Future<void> setCategoryIds(Set<String> categoryIds) async {
-    state = AsyncData(
-      _snapshot(categoryIds: categoryIds, query: state.value?.query ?? ''),
-    );
-  }
-
-  @override
-  Future<void> clearFilters() async {
-    state = AsyncData(_snapshot());
   }
 }
 
@@ -1127,7 +1113,11 @@ void main() {
         );
         await container
             .read(eventsOverviewControllerProvider.notifier)
-            .setCategoryIds({categories[0].id, categories[1].id});
+            .changeFilter(
+              (it) => it.copyWith(
+                categoryIds: {categories[0].id, categories[1].id},
+              ),
+            );
         await settleFrames(tester, 6);
         expect(find.byType(ActiveFilterChip), findsNWidgets(2));
         await captureScreenshot(
@@ -1149,7 +1139,7 @@ void main() {
         );
         await tester.tap(find.byIcon(LottiIcons.filter));
         await settleFrames(tester, 12);
-        expect(find.byType(DesignSystemFilterSelectionPage), findsOneWidget);
+        expect(find.byType(DesignSystemTaskFilterSheet), findsOneWidget);
         await captureScreenshot(
           tester,
           'events_filter_modal_${viewport}_$theme',

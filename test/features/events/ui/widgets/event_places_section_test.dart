@@ -102,17 +102,25 @@ void main() {
     expect(dotLatitudes(tester), [_venue.latitude]);
   });
 
-  testWidgets('says so, and requests no map, when nothing was recorded then', (
+  testWidgets('shows every place when none is from during the event, and says '
+      'so when asked for those only', (tester) async {
+    await pumpCard(tester, duringEvent: const []);
+    expect(dotLatitudes(tester), [_venue.latitude, _home.latitude]);
+    expect(find.text(_noneDuringEvent), findsNothing);
+
+    await openOptions(tester);
+    expect(switchValue(tester), isTrue);
+    await flip(tester);
+    expect(find.text(_noneDuringEvent), findsOneWidget);
+    expect(find.byType(FlutterMap), findsNothing);
+  });
+
+  testWidgets('goes back to the places of the event once there is one', (
     tester,
   ) async {
     await pumpCard(tester, duringEvent: const []);
-    expect(find.text(_noneDuringEvent), findsOneWidget);
-    expect(find.byType(FlutterMap), findsNothing);
-
-    await openOptions(tester);
-    await flip(tester);
-    expect(find.text(_noneDuringEvent), findsNothing);
-    expect(dotLatitudes(tester), [_venue.latitude, _home.latitude]);
+    await pumpCard(tester, duringEvent: [_venue]);
+    expect(dotLatitudes(tester), [_venue.latitude]);
   });
 
   testWidgets('the switch still works after the section has gone', (

@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/events/state/event_view_mapping.dart';
+import 'package:lotti/features/events/state/events_controller.dart';
 import 'package:lotti/features/events/state/events_overview_controller.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/features/events/ui/widgets/events_filter_modal.dart';
@@ -14,6 +16,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/themes/event_status_colors.dart';
 import 'package:lotti/themes/theme.dart';
 import 'package:lotti/utils/color.dart';
 import 'package:lotti/widgets/nav_bar/mobile_navigation_launcher.dart';
@@ -41,7 +44,7 @@ MobileNavDockAction eventsTabDockAction(BuildContext context) =>
 /// Route-level page for the Events overview.
 ///
 /// Watches [eventsOverviewControllerProvider] — a paged, searchable,
-/// category-filterable source that loads the archive a page at a time — maps
+/// filterable source that loads the archive a page at a time — maps
 /// the loaded events into localized cards and time sections, and renders them
 /// in [EventsOverviewView]. "Now" for the Upcoming/past split and the relative
 /// date labels comes from `clock.now()`, so a pinned clock pins the sections.
@@ -109,41 +112,70 @@ class EventsOverviewPage extends ConsumerWidget {
     );
 
     final categories = getIt<EntitiesCacheService>().sortedCategories;
-    final selected = data.categoryIds;
-    // Chips follow the filter sheet's order — Unassigned, then the sorted
-    // categories — rather than the order the ids were picked in. A category
-    // deleted since it was picked has no chip to show.
-    final activeCategories = <EventCategoryFilter>[
-      if (selected.contains(''))
-        EventCategoryFilter(
-          id: '',
+    final filter = data.filter;
+    final neutral = context.designTokens.colors.text.mediumEmphasis;
+    final brightness = Theme.of(context).brightness;
+    void change(EventsFilter Function(EventsFilter) change) =>
+        unawaited(controller.changeFilter(change));
+    void removeStatus(String id) => change(
+      (it) => it.copyWith(statusIds: it.statusIds.difference({id})),
+    );
+    void removeCategory(String id) => change(
+      (it) => it.copyWith(categoryIds: it.categoryIds.difference({id})),
+    );
+    // Chips follow the filter sheet's order rather than the order things were
+    // picked in. A category deleted since it was picked has no chip to show.
+    final activeFilters = [
+      if (filter.statusIds.contains(EventsFilter.toCompleteId))
+        EventsActiveFilter(
+          label: messages.eventsFilterToComplete,
+          color: neutral,
+          onRemove: () => removeStatus(EventsFilter.toCompleteId),
+        ),
+      for (final status in EventStatus.values)
+        if (filter.statusIds.contains(status.name))
+          EventsActiveFilter(
+            label: status.localizedLabel(context),
+            color: status.colorForBrightness(brightness),
+            icon: status.icon,
+            onRemove: () => removeStatus(status.name),
+          ),
+      if (filter.categoryIds.contains(''))
+        EventsActiveFilter(
           label: messages.tasksQuickFilterUnassignedLabel,
-          color: context.designTokens.colors.text.mediumEmphasis,
+          color: neutral,
+          onRemove: () => removeCategory(''),
         ),
       for (final category in categories)
-        if (selected.contains(category.id))
-          EventCategoryFilter(
-            id: category.id,
+        if (filter.categoryIds.contains(category.id))
+          EventsActiveFilter(
             label: category.name,
             color: colorFromCssHex(category.color),
+            onRemove: () => removeCategory(category.id),
           ),
+      if (filter.withoutFinalReport)
+        EventsActiveFilter(
+          label: messages.eventsFilterWithoutFinalReport,
+          color: neutral,
+          onRemove: () =>
+              change((it) => it.copyWith(withoutFinalReport: false)),
+        ),
     ];
 
     return EventsOverviewView(
       sections: sections,
-      query: data.query,
-      activeCategories: activeCategories,
+      query: filter.query,
+      activeFilters: activeFilters,
       onQueryChanged: (query) => unawaited(controller.setQuery(query)),
       onFilterPressed: () => unawaited(
         showEventsFilterModal(
           context: context,
-          selectedCategoryIds: selected,
+          filter: controller.requestedFilter,
           categories: categories,
-          onApplied: (ids) => unawaited(controller.setCategoryIds(ids)),
+          onApplied: (applied) =>
+              change((it) => applied.copyWith(query: it.query)),
         ),
       ),
-      onRemoveCategory: (id) =>
-          unawaited(controller.setCategoryIds(selected.difference({id}))),
       onClearFilters: () => unawaited(controller.clearFilters()),
       onOpenEvent: (event) => beamToNamed('/events/${event.id}'),
       onCreate: () => unawaited(createEventAndOpen()),

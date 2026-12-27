@@ -12612,6 +12612,18 @@ abstract class AppLocalizations {
   /// **'There is nothing new to write from.'**
   String get eventReportNothingNew;
 
+  /// Under 'Completed' in the message shown after an event was completed that has no final report. Completing it worked; this is only a suggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'It has no final report yet.'**
+  String get eventReportNudge;
+
+  /// The button in that message. Opens the editor for a new report, or the draft there is.
+  ///
+  /// In en, this message translates to:
+  /// **'Write report'**
+  String get eventReportNudgeAction;
+
   /// Asks how the event was, on one that has no report yet.
   ///
   /// In en, this message translates to:
@@ -12738,11 +12750,23 @@ abstract class AppLocalizations {
   /// **'Delete event'**
   String get eventsDeleteEvent;
 
+  /// A choice in the status filter of the events list, and its chip: every event that is not completed and was not cancelled, missed or postponed.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to complete'**
+  String get eventsFilterToComplete;
+
   /// No description provided for @eventsFilterTooltip.
   ///
   /// In en, this message translates to:
   /// **'Filter events'**
   String get eventsFilterTooltip;
+
+  /// A switch in the filter of the events list, and its chip: only events whose report was not confirmed as final.
+  ///
+  /// In en, this message translates to:
+  /// **'No final report'**
+  String get eventsFilterWithoutFinalReport;
 
   /// Answer to how strongly an event was felt: the middle one.
   ///
@@ -12959,12 +12983,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Completed'**
   String get eventsStatusCompleted;
-
-  /// Under the status Completed in the event status picker, and said when it is picked while the event's report is not closed: closing the report is what completes the event.
-  ///
-  /// In en, this message translates to:
-  /// **'An event is completed by closing its report.'**
-  String get eventsStatusCompletedByReport;
 
   /// No description provided for @eventsStatusMissed.
   ///

@@ -5402,6 +5402,14 @@
   "@eventReportNothingNew": {
     "description": "Nothing was written because every recording is in the report already."
   },
+  "eventReportNudge": "It has no final report yet.",
+  "@eventReportNudge": {
+    "description": "Under 'Completed' in the message shown after an event was completed that has no final report. Completing it worked; this is only a suggestion."
+  },
+  "eventReportNudgeAction": "Write report",
+  "@eventReportNudgeAction": {
+    "description": "The button in that message. Opens the editor for a new report, or the draft there is."
+  },
   "eventReportOffer": "How was it? Say it in one sentence or in ten. The more you say, the longer the report.",
   "@eventReportOffer": {
     "description": "Asks how the event was, on one that has no report yet."
@@ -5497,7 +5505,15 @@
   },
   "eventsChangeCover": "Change cover",
   "eventsDeleteEvent": "Delete event",
+  "eventsFilterToComplete": "Still to complete",
+  "@eventsFilterToComplete": {
+    "description": "A choice in the status filter of the events list, and its chip: every event that is not completed and was not cancelled, missed or postponed."
+  },
   "eventsFilterTooltip": "Filter events",
+  "eventsFilterWithoutFinalReport": "No final report",
+  "@eventsFilterWithoutFinalReport": {
+    "description": "A switch in the filter of the events list, and its chip: only events whose report was not confirmed as final."
+  },
   "eventsIntensityClear": "Clearly",
   "@eventsIntensityClear": {
     "description": "Answer to how strongly an event was felt: the middle one."
@@ -5607,10 +5623,6 @@
   "eventsSectionUpcoming": "Upcoming",
   "eventsStatusCancelled": "Cancelled",
   "eventsStatusCompleted": "Completed",
-  "eventsStatusCompletedByReport": "An event is completed by closing its report.",
-  "@eventsStatusCompletedByReport": {
-    "description": "Under the status Completed in the event status picker, and said when it is picked while the event's report is not closed: closing the report is what completes the event."
-  },
   "eventsStatusMissed": "Missed",
   "eventsStatusOngoing": "Ongoing",
   "eventsStatusPickerTitle": "Status",

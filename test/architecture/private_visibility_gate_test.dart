@@ -84,6 +84,10 @@ const _ungatedDeclarations = <String, String>{
   'lib/database/database_task_document_queries.dart:getTaskDocumentVersions':
       'the versions of a document the caller holds, read only through that '
       'document, which the private filter has already let through (ADR 0167)',
+  'lib/database/database_task_document_queries.dart:'
+          'getHolderIdsOfClosedDocuments':
+      'which entries hold a closed document, so an event whose report is '
+      'hidden is not listed as having none; ids only',
   'lib/database/database_project_queries.dart:getTaskIdsForProjects':
       'id-to-id resolution for project ids the caller holds; no row content',
   'lib/database/database_project_queries.dart:getExistingProjectIds':

@@ -118,7 +118,6 @@ void main() {
       WidgetTester tester,
       EventStatus current, {
       Brightness brightness = Brightness.light,
-      bool isReportClosed = false,
     }) async {
       final results = <EventStatus?>[];
       await tester.pumpWidget(
@@ -135,7 +134,6 @@ void main() {
                       child: Scaffold(
                         body: EventStatusModalContent(
                           current: current,
-                          isReportClosed: isReportClosed,
                         ),
                       ),
                     ),
@@ -168,32 +166,6 @@ void main() {
         everyElement(DesignSystemSelectionRowType.singleSelect),
       );
     });
-
-    for (final isReportClosed in [false, true]) {
-      testWidgets(
-        isReportClosed
-            ? 'has nothing to add once the report is closed'
-            : 'says that closing the report completes the event',
-        (tester) async {
-          await pumpContent(
-            tester,
-            EventStatus.planned,
-            isReportClosed: isReportClosed,
-          );
-          expect(
-            {
-              for (final status in EventStatus.values)
-                status: ?_rowWidget(tester, status).subtitle,
-            },
-            {
-              if (!isReportClosed)
-                EventStatus.completed:
-                    'An event is completed by closing its report.',
-            },
-          );
-        },
-      );
-    }
 
     for (final brightness in Brightness.values) {
       testWidgets(
@@ -273,7 +245,6 @@ void main() {
                 await showEventStatusPicker(
                   context: context,
                   current: current,
-                  isReportClosed: false,
                 ),
               ),
               child: const Text('open picker'),

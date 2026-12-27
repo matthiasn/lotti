@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/get_it.dart';
@@ -35,6 +37,72 @@ class ResolvedEvent {
   final Set<String> pendingCoverIds;
 }
 
+/// What narrows the Events overview. Every part narrows on its own, and
+/// together they all have to match.
+@immutable
+class EventsFilter {
+  const new({
+    this.query = '',
+    this.categoryIds = const {},
+    this.statusIds = const {},
+    this.withoutFinalReport = false,
+  });
+
+  /// Stands in [statusIds] for every event that took place, or still may, and
+  /// is not completed: the ones the Day page waits for too. One that was called
+  /// off is not to be completed.
+  static const toCompleteId = 'toComplete';
+
+  /// The search text as typed. Matching trims it; keeping it verbatim lets the
+  /// search field round-trip exactly what the user entered.
+  final String query;
+
+  /// Selected categories (empty = all; `''` = events without a category).
+  final Set<String> categoryIds;
+
+  /// Selected statuses by name, and [toCompleteId]; empty = all.
+  final Set<String> statusIds;
+
+  /// Only events without a closed report, whatever their status. One that is
+  /// still a draft, or was changed since it was closed, is not final.
+  final bool withoutFinalReport;
+
+  bool matchesStatus(EventStatus status) =>
+      statusIds.isEmpty ||
+      statusIds.contains(status.name) ||
+      (statusIds.contains(toCompleteId) &&
+          status.tookPlace &&
+          status != EventStatus.completed);
+
+  EventsFilter copyWith({
+    String? query,
+    Set<String>? categoryIds,
+    Set<String>? statusIds,
+    bool? withoutFinalReport,
+  }) => EventsFilter(
+    query: query ?? this.query,
+    categoryIds: categoryIds ?? this.categoryIds,
+    statusIds: statusIds ?? this.statusIds,
+    withoutFinalReport: withoutFinalReport ?? this.withoutFinalReport,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is EventsFilter &&
+      other.query == query &&
+      setEquals(other.categoryIds, categoryIds) &&
+      setEquals(other.statusIds, statusIds) &&
+      other.withoutFinalReport == withoutFinalReport;
+
+  @override
+  int get hashCode => Object.hash(
+    query,
+    Object.hashAllUnordered(categoryIds),
+    Object.hashAllUnordered(statusIds),
+    withoutFinalReport,
+  );
+}
+
 /// How many events the overview loads per page — the initial load and each
 /// subsequent scroll fetch. Keeps the initial load light on accounts with
 /// hundreds of events instead of querying and resolving every cover up front.
@@ -45,25 +113,27 @@ const eventsPageSize = 60;
 /// cover image. Pure-ish glue: all side effects go through `getIt`, so it is
 /// straightforward to test with mocked services.
 ///
-/// [categoryIds] narrows to those categories when non-empty; `''` stands for
-/// events without a category, matching the Tasks filter's "Unassigned".
+/// The categories of [filter] narrow in the database; `''` stands for events
+/// without a category, matching the Tasks filter's "Unassigned".
 ///
-/// A non-blank [query] narrows to events whose title or note text contains it
-/// (see [eventMatchesQuery]). The full-text index does not carry event titles,
-/// so the match runs here over the whole category scope and is paged
-/// afterwards — events are few enough that this stays cheap, and only the
+/// The rest of it is matched here over the whole category scope and paged
+/// afterwards: the full-text index does not carry event titles (see
+/// [eventMatchesQuery]), and no column holds an event's status or whether its
+/// report is closed. Events are few enough that this stays cheap, and only the
 /// returned page resolves covers.
 Future<List<ResolvedEvent>> loadResolvedEventsPage({
   required int limit,
   required int offset,
-  Set<String> categoryIds = const {},
-  String query = '',
+  EventsFilter filter = const EventsFilter(),
 }) async {
   final db = getIt<JournalDb>();
   final cache = getIt<EntitiesCacheService>();
   final showPrivate = cache.showPrivateEntries;
-  final trimmedQuery = query.trim();
-  final searching = trimmedQuery.isNotEmpty;
+  final categoryIds = filter.categoryIds;
+  final scanning =
+      filter.query.trim().isNotEmpty ||
+      filter.statusIds.isNotEmpty ||
+      filter.withoutFinalReport;
 
   final entities = await db.getJournalEntities(
     types: const ['JournalEvent'],
@@ -72,23 +142,31 @@ Future<List<ResolvedEvent>> loadResolvedEventsPage({
     privateStatuses: showPrivate ? const [true, false] : const [false],
     flaggedStatuses: const [1, 0],
     categoryIds: categoryIds.isEmpty ? null : categoryIds,
-    limit: searching ? _searchScopeLimit : limit,
-    offset: searching ? 0 : offset,
+    limit: scanning ? _scanScopeLimit : limit,
+    offset: scanning ? 0 : offset,
   );
   var events = entities.whereType<JournalEvent>();
-  if (searching) {
+  if (scanning) {
+    final withFinalReport = filter.withoutFinalReport
+        ? await db.getHolderIdsOfClosedDocuments()
+        : const <String>{};
     events = events
-        .where((event) => eventMatchesQuery(event, trimmedQuery))
+        .where(
+          (event) =>
+              eventMatchesQuery(event, filter.query) &&
+              filter.matchesStatus(event.data.status) &&
+              !withFinalReport.contains(event.meta.id),
+        )
         .skip(offset)
         .take(limit);
   }
   return _resolveEventCovers(db, cache, events.toList());
 }
 
-/// Upper bound on the events a search scans. Far above any real archive of
+/// Upper bound on the events a filter scans. Far above any real archive of
 /// meaningful moments; it exists so a pathological database cannot turn one
 /// keystroke into an unbounded read.
-const _searchScopeLimit = 10000;
+const _scanScopeLimit = 10000;
 
 /// Whether [event] matches the overview search [query]: a case-insensitive
 /// substring of its title or its note text, so typing "gal" finds

@@ -16,8 +16,8 @@ const int dayEventsLookBackDays = 2;
 
 /// The events of the local day `date`, whatever their status, the first to
 /// start first. Today they are followed by those of the
-/// [dayEventsLookBackDays] days before that still wait to be completed, which
-/// closing their report does (ADR 0218), the latest first.
+/// [dayEventsLookBackDays] days before that still wait to be completed, the
+/// latest first.
 ///
 /// Empty while the Events feature is off, as no page opens an event then.
 /// Reloads when an event changes, the private flag flips or the day is over.

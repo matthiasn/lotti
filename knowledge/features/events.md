@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-25T14:22:17Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-26T18:00:00Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -31,7 +31,7 @@ sources:
   - id: places
     resource: ../../lib/features/events/ui/widgets/event_places_section.dart
     title: EventPlacesSection — the map of where the event was, and the sheet that widens it
-    last_modified: 2026-12-23
+    last_modified: 2026-12-26
   - id: report-writer
     resource: ../../lib/features/events/service/event_report_writer.dart
     title: EventReportWriter — the report from what the user says about the event, and changed by what they say of it
@@ -79,7 +79,7 @@ flowchart TD
     DB[(JournalDb + EntitiesCacheService)]
 
     subgraph Overview
-      ESP[eventsOverviewControllerProvider<br/>query + categoryIds<br/>EVENT + LINK_CHANGED + pending cover refresh<br/>loadResolvedEventsPage paged] -->|ResolvedEvent page| OP[EventsOverviewPage]
+      ESP[eventsOverviewControllerProvider<br/>EventsFilter<br/>EVENT + LINK_CHANGED + pending cover refresh<br/>loadResolvedEventsPage paged] -->|ResolvedEvent page| OP[EventsOverviewPage]
       OP -->|eventCardDataFromEvent<br/>+ groupEventsIntoSections| OV[EventsOverviewView]
       OV --> CARD[EventCard / EventFeatureCard]
     end
@@ -116,7 +116,7 @@ The overview header is the shared `TabSectionHeader` the Projects and
 Logbook tabs use — title and bell, a full-width search field, and a *Filters*
 chip leading the lane beneath it — and the page, header and card grid share one content column
 (`detailContentInsets`), so the title, the field and the first card start on
-the same edge. There is no events-only chip row: the category filter works the
+the same edge. There is no events-only chip row: the filters work the
 way the Tasks filter does.
 
 **A card is only as tall as what it has to show.** An event with a cover gets
@@ -142,8 +142,8 @@ Grid rows align their cards to the top, so a row can mix both heights.
 flowchart LR
   %% draw: {"focal":["AF"]}
     Field[Search field] -->|every edit| SQ[setQuery]
-    Funnel[Filter funnel] --> Modal[showEventsFilterModal<br/>shared filter modal,<br/>category page only]
-    Modal -->|Apply| SC[setCategoryIds]
+    Funnel[Filter funnel] --> Modal[showEventsFilterModal<br/>status, category,<br/>no final report]
+    Modal -->|Apply| SC[changeFilter]
     Chip[ActiveFilterChip] -->|remove one| SC
     ClearAll["Clear all"] --> CF[clearFilters]
     SQ --> AF[_applyFilters<br/>generation++]
@@ -158,15 +158,15 @@ flowchart LR
 **Search is a substring match over the title and the note text, run in Dart.**
 The full-text index does not carry event titles (`Fts5Db.insertText` indexes a
 title only for tasks), so matching there would miss the one field a user
-searches by. With a query, `loadResolvedEventsPage` reads the whole category
-scope, keeps `eventMatchesQuery` hits and pages *those*; without one it pages in
-the database as before. Covers resolve only for the returned page either way.
+searches by. With a query, a status or *No final report*,
+`loadResolvedEventsPage` reads the whole category scope, keeps the hits and pages
+*those*; without any of them it pages in the database. Covers resolve only for the returned page either way.
 
 **Every keystroke reloads, and only the newest one lands.** Like the Tasks
 search there is no debounce; `_applyFilters` bumps the generation that already
 guards `loadMore` and sync refreshes, so a slow earlier keystroke cannot
 overwrite a later result. Filter changes merge against the *requested* filter
-(`_requestedQuery`, `_requestedCategoryIds`), which runs ahead of the committed
+(`_requested`, an `EventsFilter`), which runs ahead of the committed
 state while a load is in flight — otherwise a category picked before the query
 landed would drop the query, and a clear typed before it landed would look like
 a no-op. A sync refresh reloads that requested filter too, and every committed
@@ -175,13 +175,27 @@ filter cannot land on the new list. The previous list stays on screen while a re
 runs, and a filter that matches nothing shows an empty state that offers
 **Clear all** rather than a blank page.
 
-**Categories are multi-select, behind the Filters chip.** `showEventsFilterModal` is
-the shared `showDesignSystemFilterModal` with only the category field — Unassigned
-(`''`) first, then each category with its icon and colour. With a single field
-the shared modal opens straight on that field's page (see
-[Tasks filtering](tasks/filtering.md#the-filter-modal)). Applied categories show
-as `ActiveFilterChip`s in their own colours, the Filters chip is selected, and from two
-narrowings up — the query counts as one — a **Clear all** chip ends the session.
+**What narrows the list is one `EventsFilter`, and its parts narrow together.**
+`showEventsFilterModal` is the shared `showDesignSystemFilterModal` with two fields and
+a switch:
+
+- **Status**, multi-select: *Still to complete* first, then every `EventStatus`. The
+  first stands for what took place or is to (`EventStatus.tookPlace`) and is not
+  completed, the same events the Day page asks about; a cancelled, missed or postponed
+  one is found by its own status. Several add up.
+- **Category**, multi-select: Unassigned (`''`) first, then each with its icon and colour.
+- ***No final report***, whatever the status. A report is final while the version on
+  show is the one the user closed (`TaskDocumentData.isClosed`), so a draft and a report
+  changed since count as none. Of two on one event the newer decides, as on its page. `JournalDb.getHolderIdsOfClosedDocuments` reads this
+  through the same links the event's page does, and does not leave out private reports:
+  an event whose report is only hidden is not listed as having none. Closing a report
+  need not write the event, and one unlinked belongs to an event that is not on the list,
+  so while this is on the list also reloads on `TASK_DOCUMENT` and on any link change.
+
+What is applied shows as `ActiveFilterChip`s in the order of the sheet, the Filters chip
+is selected, and from two narrowings up — the query counts as one — a **Clear all** chip
+ends the session. *Clear* in the sheet takes back the switch too, as its toggle
+`narrows`.
 
 **New event** is the page's `DesignSystemFloatingActionButton`, a bare glyph
 like Projects'. On phones the navigation launcher docks it instead
@@ -208,7 +222,7 @@ query, the flag gate and the status rule live with the lane, in
 [Daily OS UI surfaces](daily_os_next/ui-surfaces.md#tracked-time).
 
 The Agenda lists the events of the day with their status, and today also those of the
-two days before that still wait to be completed (`DayEventsSection`).
+two days before that took place and are not completed (`DayEventsSection`).
 
 # The hero is the interaction surface
 
@@ -216,11 +230,14 @@ Title is tap-to-edit; category and status pills open shared pickers (the
 status picker in `event_status_picker.dart` is the titled, icon-led
 `DesignSystemSelectionRow` list the task and project status pickers use, and
 re-picking the current status resolves to `null` so nothing is written).
-**Closing its report is what completes an event**
-([ADR 0218](../../docs/adr/0218-an-event-is-completed-by-closing-its-report.md)):
-the row for *Completed* says so until the report is closed. Picked before that, it
-opens the report that is still open, or, with none, says it again; it writes
-nothing. Every status surface takes its icon and colour from `EventStatusColors` in
+**An event is completed by picking *Completed*, or by closing its report**
+([ADR 0228](../../docs/adr/0228-an-event-is-completed-without-a-report.md)).
+The pick is written first (`JournalRepository.changeEventData`). Only then, and only
+when the event has no closed report, a toast says that there is none yet and offers
+**Write report**: the draft's page when there is one, or else the editor for a report
+written by hand. It leaves by itself or when closed, and never touches the status. When
+the event's only report is hidden as private it says nothing.
+Every status surface takes its icon and colour from `EventStatusColors` in
 `lib/themes/event_status_colors.dart` — the task icon palette, deeper on light
 surfaces; the hero pill always asks for the dark shade because it sits on a
 black chip over the cover photo. The date
@@ -425,7 +442,7 @@ The event's own location is not on it: that is where the event was typed in.
 (`EventDetailData.placesDuringEvent`), because an entry linked afterwards can
 hold the user's home. *Show all linked entries* adds the rest
 (`EventDetailData.places`): a switch in the `DsActionModal` behind the section
-header's `⋮`, off on every visit and never stored. `wasRecordedDuring`
+header's `⋮`, never stored. It starts off when there are places from during the event. `wasRecordedDuring`
 (`lib/logic/event_places.dart`) decides which is which, and leans towards hiding. The
 [time tunnel's mini map](time_tunnel.md#the-mini-map) follows it too:
 
@@ -433,10 +450,12 @@ header's `⋮`, off on every visit and never stored. `wasRecordedDuring`
   the entry's `dateFrom` and its location's `createdAt`. A note typed at home
   and dated back into the event keeps the location of where it was typed; only
   the second time gives it away.
-- **No span, no places.** A new event starts and ends at the same instant, and
-  an end before the start brackets nothing. The card then says that no place
-  was recorded between start and end, and no map mounts, so no tile is
-  requested.
+- **No span, nothing during it.** A new event starts and ends at the same instant, and
+  an end before the start brackets nothing.
+- **With nothing from during the event, all are shown**, and the switch is on. Only the
+  entries linked to this event are ever read, so no other event's places can appear.
+  Switched off, the card says that no place was recorded between start and end, and no
+  map mounts, so no tile is requested. The mini map has no such fallback.
 - Without any usable location there is no section.
 
 The page scrolls over the map; how the map itself is moved is
@@ -472,7 +491,8 @@ stateDiagram-v2
 </details>
 
 - **It is offered once the event has started** (`eventHasStartedProvider`), unless that
-  was cancelled, missed or postponed, and shown wherever there is one: it cannot wait for the event to be completed, as it is what completes it.
+  was cancelled, missed or postponed, and shown wherever there is one, whether the event
+  is completed or not.
 - **It is made of what the user says about the event**
   ([ADR 0221](../../docs/adr/0221-a-report-is-as-long-as-what-was-said.md)). The section asks
   how it was. The memo recorded from there (`EntryCreationService.startRecording`) is

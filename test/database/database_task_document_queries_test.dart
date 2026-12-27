@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/journal_db/config_flags.dart';
 import 'package:lotti/utils/consts.dart';
@@ -46,14 +48,32 @@ void main() {
   Future<void> document(
     String id, {
     required int second,
+    int millisecond = 0,
     bool deleted = false,
     bool private = false,
     bool hidden = false,
     bool linkRemoved = false,
     String taskId = 'task-1',
+    int? closedNumber,
   }) async {
-    final entry = taskDocumentEntry(clock: {'a': 1}, id: id);
-    final at = taskDocFixtureEpoch.add(Duration(seconds: second));
+    final shown = version('version-2', number: 2, documentId: id).ref;
+    final entry = taskDocumentEntry(
+      clock: {'a': 1},
+      id: id,
+      current: shown,
+      closings: closedNumber == null
+          ? null
+          : [
+              TaskDocumentClosing(
+                versionId: 'version-$closedNumber',
+                title: 'Report',
+                closedAt: taskDocFixtureEpoch,
+              ),
+            ],
+    );
+    final at = taskDocFixtureEpoch.add(
+      Duration(seconds: second, milliseconds: millisecond),
+    );
     await db!.updateJournalEntity(
       entry.copyWith(
         meta: entry.meta.copyWith(
@@ -169,6 +189,70 @@ void main() {
           (await db!.getDeletedTaskDocuments('task-1')).map((d) => d.id),
           ['public'],
         );
+      },
+    );
+
+    test(
+      'getHolderIdsOfClosedDocuments names who holds a document closed as it '
+      'stands, hidden as private or not',
+      () async {
+        for (final (id, closedNumber) in [
+          ('draft', null),
+          ('changed-since', 1),
+          ('closed', 2),
+        ]) {
+          await document(
+            id,
+            second: 1,
+            taskId: 'has-$id',
+            closedNumber: closedNumber,
+          );
+        }
+        Future<void> closed(
+          String id, {
+          bool deleted = false,
+          bool private = false,
+          bool hidden = false,
+          bool linkRemoved = false,
+        }) => document(
+          id,
+          second: 1,
+          taskId: 'has-$id',
+          closedNumber: 2,
+          deleted: deleted,
+          private: private,
+          hidden: hidden,
+          linkRemoved: linkRemoved,
+        );
+        await document(
+          'z-older',
+          second: 1,
+          taskId: 'has-newer-draft',
+          closedNumber: 2,
+        );
+        // In the same second, which is all the column tells apart.
+        await document(
+          'newer',
+          second: 1,
+          millisecond: 5,
+          taskId: 'has-newer-draft',
+        );
+        await closed('private', private: true);
+        await closed('deleted', deleted: true);
+        await closed('hidden', hidden: true);
+        await closed('unlinked', linkRemoved: true);
+        await db!.upsertConfigFlag(
+          const ConfigFlag(
+            name: privateFlag,
+            description: 'Show private entries?',
+            status: false,
+          ),
+        );
+
+        expect(await db!.getHolderIdsOfClosedDocuments(), {
+          'has-closed',
+          'has-private',
+        });
       },
     );
 

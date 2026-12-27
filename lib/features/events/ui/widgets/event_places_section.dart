@@ -13,7 +13,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Opens on [duringEvent] alone. An entry recorded afterwards can hold the
 /// user's home, so the rest of [all] shows only once they ask for it in the
-/// sheet behind the header's menu button, and the choice is not remembered.
+/// sheet behind the header's menu button. When nothing was recorded during the
+/// event, as in one without a span, it opens on [all] instead, with the switch
+/// in that sheet on. What they pick there is not remembered.
 class EventPlacesSection extends StatefulWidget {
   const new({required this.duringEvent, required this.all, super.key});
 
@@ -27,17 +29,20 @@ class EventPlacesSection extends StatefulWidget {
 class _EventPlacesSectionState extends State<EventPlacesSection> {
   // Not disposed: the open sheet can outlive the section, when sync takes the
   // last located entry away, and its switch must still work.
-  final ValueNotifier<bool> _showAll = ValueNotifier(false);
+  // Null until the user picks.
+  final ValueNotifier<bool?> _picked = ValueNotifier(null);
+
+  bool _showsAll(bool? picked) => picked ?? widget.duringEvent.isEmpty;
 
   Future<void> _openOptions() => DsActionModal.show<void>(
     context: context,
     title: context.messages.eventsPlacesSection,
     builder: (context) => ValueListenableBuilder(
-      valueListenable: _showAll,
-      builder: (context, showAll, _) => DesignSystemFilterToggleRow(
+      valueListenable: _picked,
+      builder: (context, picked, _) => DesignSystemFilterToggleRow(
         label: context.messages.eventsPlacesShowAll,
-        value: showAll,
-        onChanged: (value) => _showAll.value = value,
+        value: _showsAll(picked),
+        onChanged: (value) => _picked.value = value,
       ),
     ),
   );
@@ -60,9 +65,9 @@ class _EventPlacesSectionState extends State<EventPlacesSection> {
         DesignSystemSectionCard(
           padding: EdgeInsets.all(tokens.spacing.step3),
           child: ValueListenableBuilder(
-            valueListenable: _showAll,
-            builder: (context, showAll, _) {
-              final shown = showAll ? widget.all : widget.duringEvent;
+            valueListenable: _picked,
+            builder: (context, picked, _) {
+              final shown = _showsAll(picked) ? widget.all : widget.duringEvent;
               if (shown.isEmpty) {
                 return Padding(
                   padding: EdgeInsets.all(tokens.spacing.step3),

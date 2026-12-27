@@ -7674,6 +7674,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não há nada de novo a partir do qual escrever.';
 
   @override
+  String get eventReportNudge => 'Ainda não tem um relato final.';
+
+  @override
+  String get eventReportNudgeAction => 'Escrever relato';
+
+  @override
   String get eventReportOffer =>
       'Como foi? Diz numa frase ou em dez. Quanto mais disseres, mais longo fica o relato.';
 
@@ -7775,7 +7781,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get eventsDeleteEvent => 'Excluir evento';
 
   @override
+  String get eventsFilterToComplete => 'Por concluir';
+
+  @override
   String get eventsFilterTooltip => 'Filtrar eventos';
+
+  @override
+  String get eventsFilterWithoutFinalReport => 'Sem relato final';
 
   @override
   String get eventsIntensityClear => 'Claramente';
@@ -7907,10 +7919,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get eventsStatusCompleted => 'Concluído';
-
-  @override
-  String get eventsStatusCompletedByReport =>
-      'Um evento fica concluído quando fechas o seu relato.';
 
   @override
   String get eventsStatusMissed => 'Perdido';

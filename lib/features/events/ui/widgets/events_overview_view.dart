@@ -17,11 +17,11 @@ import 'package:lotti/widgets/nav_bar/mobile_navigation_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The Events overview: a memory-forward, photo-led wall of event cards,
-/// grouped into time sections, searchable and filterable by category.
+/// grouped into time sections, searchable and filterable.
 ///
 /// Pure/presentational — it takes already-resolved [sections] and renders the
 /// shared tab header (title, search field, filter funnel), the removable chips
-/// of the active category filter, and a responsive card layout: featured
+/// of the active filters, and a responsive card layout: featured
 /// sections become full-width hero cards, ordinary sections become a
 /// width-filling card grid. Header and cards share one content column, so the
 /// title, the search field and the first card start on the same edge. A page
@@ -30,10 +30,9 @@ class EventsOverviewView extends StatelessWidget {
   const new({
     required this.sections,
     this.query = '',
-    this.activeCategories = const [],
+    this.activeFilters = const [],
     this.onQueryChanged,
     this.onFilterPressed,
-    this.onRemoveCategory,
     this.onClearFilters,
     this.onOpenEvent,
     this.onCreate,
@@ -47,20 +46,16 @@ class EventsOverviewView extends StatelessWidget {
   /// The search text, seeded into the header's field.
   final String query;
 
-  /// Categories currently narrowing the list, rendered as removable chips.
-  final List<EventCategoryFilter> activeCategories;
+  /// What currently narrows the list, rendered as removable chips.
+  final List<EventsActiveFilter> activeFilters;
 
   /// Called on every edit of the search field, and with `''` when cleared.
   final ValueChanged<String>? onQueryChanged;
 
-  /// Opens the category filter. The funnel tints while [activeCategories]
-  /// is non-empty.
+  /// Opens the filter. The funnel tints while [activeFilters] is non-empty.
   final VoidCallback? onFilterPressed;
 
-  /// Removes one category from the filter (the chip's id).
-  final ValueChanged<String>? onRemoveCategory;
-
-  /// Drops the query and every category at once.
+  /// Drops the query and every filter at once.
   final VoidCallback? onClearFilters;
 
   final ValueChanged<EventCardData>? onOpenEvent;
@@ -80,8 +75,7 @@ class EventsOverviewView extends StatelessWidget {
   /// Target card width; column count is derived from the available width.
   static const double _targetCardWidth = 280;
 
-  bool get _isFiltered =>
-      activeCategories.isNotEmpty || query.trim().isNotEmpty;
+  bool get _isFiltered => activeFilters.isNotEmpty || query.trim().isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -148,19 +142,18 @@ class EventsOverviewView extends StatelessWidget {
                       query: query,
                       searchHint: context.messages.eventsSearchHint,
                       filterTooltip: context.messages.eventsFilterTooltip,
-                      filtersActive: activeCategories.isNotEmpty,
+                      filtersActive: activeFilters.isNotEmpty,
                       onSearchChanged: (value) => onQueryChanged?.call(value),
                       onSearchCleared: () => onQueryChanged?.call(''),
                       onSearchPressed: (value) => onQueryChanged?.call(value),
                       onFilterPressed: () => onFilterPressed?.call(),
                     ),
                   ),
-                  if (activeCategories.isNotEmpty)
+                  if (activeFilters.isNotEmpty)
                     SliverToBoxAdapter(
                       child: _ActiveFilters(
-                        categories: activeCategories,
+                        filters: activeFilters,
                         searchActive: query.trim().isNotEmpty,
-                        onRemoveCategory: onRemoveCategory,
                         onClearFilters: onClearFilters,
                       ),
                     ),
@@ -306,22 +299,20 @@ class EventsOverviewView extends StatelessWidget {
   }
 }
 
-/// The active category filter as removable chips — the same row the Tasks and
-/// Projects tabs render under their header. Each chip wears its category's
-/// own colour, so a category reads as one colour on the chip and on its cards.
+/// The active filters as removable chips — the same row the Tasks and Projects
+/// tabs render under their header. A chip wears the colour of its category or
+/// status, so either reads as one colour on the chip and on the cards.
 /// From two narrowings up (the search query counts as one), a "Clear all"
 /// chip ends the whole filter session in one tap.
 class _ActiveFilters extends StatelessWidget {
   const new({
-    required this.categories,
+    required this.filters,
     required this.searchActive,
-    required this.onRemoveCategory,
     required this.onClearFilters,
   });
 
-  final List<EventCategoryFilter> categories;
+  final List<EventsActiveFilter> filters;
   final bool searchActive;
-  final ValueChanged<String>? onRemoveCategory;
   final VoidCallback? onClearFilters;
 
   @override
@@ -329,7 +320,7 @@ class _ActiveFilters extends StatelessWidget {
     final tokens = context.designTokens;
     final clearAll = onClearFilters;
     final showClearAll =
-        clearAll != null && categories.length + (searchActive ? 1 : 0) >= 2;
+        clearAll != null && filters.length + (searchActive ? 1 : 0) >= 2;
 
     return DetailContentWidth(
       child: Padding(
@@ -344,11 +335,12 @@ class _ActiveFilters extends StatelessWidget {
             spacing: tokens.spacing.step3,
             runSpacing: tokens.spacing.step3,
             children: [
-              for (final category in categories)
+              for (final filter in filters)
                 ActiveFilterChip(
-                  label: category.label,
-                  accentColor: category.color,
-                  onRemove: () => onRemoveCategory?.call(category.id),
+                  label: filter.label,
+                  accentColor: filter.color,
+                  leadingIcon: filter.icon,
+                  onRemove: filter.onRemove,
                 ),
               // No extra leading pad (unlike the row's single-chip removals):
               // when the action wraps, a pad would indent it off the column

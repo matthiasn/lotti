@@ -7702,6 +7702,12 @@ class AppLocalizationsRo extends AppLocalizations {
       'Nu există nimic nou din care să se scrie.';
 
   @override
+  String get eventReportNudge => 'Încă nu are un raport definitiv.';
+
+  @override
+  String get eventReportNudgeAction => 'Scrieți raportul';
+
+  @override
   String get eventReportOffer =>
       'Cum a fost? Spuneți într-o propoziție sau în zece. Cu cât spuneți mai mult, cu atât raportul va fi mai lung.';
 
@@ -7810,7 +7816,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventsDeleteEvent => 'Ștergeți evenimentul';
 
   @override
+  String get eventsFilterToComplete => 'Încă de finalizat';
+
+  @override
   String get eventsFilterTooltip => 'Filtrați evenimentele';
+
+  @override
+  String get eventsFilterWithoutFinalReport => 'Fără raport definitiv';
 
   @override
   String get eventsIntensityClear => 'Clar';
@@ -7943,10 +7955,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get eventsStatusCompleted => 'Finalizat';
-
-  @override
-  String get eventsStatusCompletedByReport =>
-      'Un eveniment este finalizat când închideți raportul lui.';
 
   @override
   String get eventsStatusMissed => 'Ratat';
