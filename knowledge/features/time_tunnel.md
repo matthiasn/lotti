@@ -1001,14 +1001,19 @@ one test for both.
   to the app: the day of joining first, then the posts with a photo. The rest are
   lights. They never lead a week and come last where cards need room
   (`_placingRank`).
-- **A post is named by its platform.** The card shows its text, else its title, its
+- **A post is named by its platform**, and one on somebody else's timeline by that too:
+  "Facebook → Olive" (`SocialPostData.whereabouts`). The name comes from Facebook's own line
+  about the post, whose wording is known in English and German only. The card shows its text, else its title, its
   town, or that it is a photo or a video, in the language of the app. Its picture is the first of
   `SocialPostData.mediaIds` whose file is on this device.
 - **The tunnel begins with them.** `getEntryYears` counts posts, so the timeline
   goes back to the day of joining.
 - **A switch hides them**: *Show social media posts* in the view options
-  (`tunnelPostsProvider`), on until it is turned off and kept on this device. The controller
-  reads both lengths of the life, with posts and without, so the switch reads nothing again.
+  (`tunnelPostsProvider`), on until it is turned off and kept on this device. A second one,
+  *Only posts with photos or videos* (`tunnelPicturedPostsProvider`, off), leaves out birthday
+  wishes and the like; a photo the user added counts, and the day of joining stays. Both come
+  to one of `TunnelPosts`. The controller reads the length of the life for each of those, so a
+  switch reads nothing again.
 - **They stay out of what is told.** `monthFacts` and `monthFactIds` skip them, so the
   biographer never sees one ([ADR 0230](../../docs/adr/0230-imported-social-posts-are-entries.md)).
   They are no reason for a banner of the month and never the voice of an event.

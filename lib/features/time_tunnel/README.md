@@ -111,7 +111,8 @@ its own once **Time tunnel** is on under Settings → Sections.
   travels to the user's other devices with the entry.
 - **Shows what was posted elsewhere.** Posts imported from Facebook or Instagram are
   memories too, at most two cards a week, and the tunnel goes back to the day the user joined.
-  *Show social media posts* in the view options hides them.
+  The view options hide them, or show only those with photos or videos. A post on
+  somebody else's timeline says whose.
 - **Shows where in the year you are.** Rings of light mark the months, the
   walls drift from winter blue through spring green and summer coral to autumn
   violet.
