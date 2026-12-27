@@ -45,6 +45,7 @@ import 'package:lotti/features/relationships/ui/widgets/unsorted_capture_offer.d
 import 'package:lotti/features/tasks/state/task_due_day_provider.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/image_import.dart';
+import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/nav_service.dart';
@@ -392,6 +393,17 @@ class _RelationshipDetailsPageState
             // the trigger's analysis never runs for it; it still belongs on
             // the timeline, through the same logged link.
             onExisting: (entryId) => trigger.putOnTimeline(
+              personId: relationshipId,
+              entryId: entryId,
+            ),
+          );
+        case PersonCreateChoice.videos:
+          final trigger = ref.read(personPhotoTimelineTriggerProvider);
+          await importVideosForPlatform(
+            context,
+            linkedId: relationshipId,
+            categoryId: categoryId,
+            onImported: (entryId) => trigger.putOnTimeline(
               personId: relationshipId,
               entryId: entryId,
             ),

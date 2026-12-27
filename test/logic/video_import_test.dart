@@ -53,14 +53,17 @@ void main() {
       );
       await real.persistenceLogic.createDbEntity(note);
 
+      final imported = <String>[];
       final count = await importVideoXFiles(
         [XFile(file('Clip.MP4').path)],
         linkedId: note.meta.id,
+        onImported: (id) async => imported.add(id),
         readFacts: facts,
       );
 
       expect(count, 1);
       final video = (await stored()).single;
+      expect(imported, [video.meta.id]);
       expect(video.data.capturedAt, day);
       expect(video.meta.dateFrom, day);
       expect(video.data.duration, const Duration(seconds: 8));

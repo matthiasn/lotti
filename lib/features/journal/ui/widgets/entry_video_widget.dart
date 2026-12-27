@@ -15,6 +15,7 @@ import 'package:lotti/logic/media/open_video.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
 import 'package:lotti/themes/theme.dart' show numericBadgeFontFeatures;
 import 'package:lotti/utils/entry_tools.dart';
+import 'package:lotti/utils/platform.dart';
 import 'package:lotti/utils/video_utils.dart';
 import 'package:lotti/widgets/media/image_viewer_orientation_scope.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,16 +27,45 @@ import 'package:media_kit_video/media_kit_video.dart';
 final videoSurfaceProvider = Provider<Widget Function(Player player)>(
   // The native texture needs a device.
   // coverage:ignore-start
-  (ref) =>
-      (player) => Video(
-        controller: VideoController(player),
-        // The preview picture shows through until the first frame is drawn.
-        fill: Colors.transparent,
-        controls: null,
-      ),
+  (ref) => (player) {
+    final video = Video(
+      controller: VideoController(player),
+      // The preview picture shows through until the first frame is drawn.
+      fill: Colors.transparent,
+      controls: null,
+    );
+    return isLinux ? TurnedVideo(player: player, child: video) : video;
+  },
   // coverage:ignore-end
   name: 'videoSurfaceProvider',
 );
+
+/// Turns a phone's sideways recording upright on Linux, where mpv must not:
+/// drawing in software, it aborts the whole app on a video that says it is
+/// turned (ADR 0229). The player opens such a video with `video-rotate` off.
+class TurnedVideo extends StatelessWidget {
+  const new({required this.player, required this.child, super.key});
+
+  final Player player;
+  final Widget child;
+
+  Future<int> _quarterTurns(int? width) async {
+    final native = player.platform;
+    if (width == null || native is! NativePlayer) return 0;
+    final degrees = await native.getProperty(
+      'current-tracks/video/demux-rotation',
+    );
+    return (int.tryParse(degrees) ?? 0) ~/ 90;
+  }
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder(
+    // A video has its width once it is open, and its turn with it.
+    stream: player.stream.width.asyncMap(_quarterTurns),
+    builder: (_, turns) =>
+        RotatedBox(quarterTurns: turns.data ?? 0, child: child),
+  );
+}
 
 /// A [JournalVideo] in its entry: the preview picture, which plays in place
 /// when tapped, or why there is nothing to play on this device.
@@ -70,6 +100,10 @@ class _EntryVideoWidgetState extends ConsumerState<EntryVideoWidget> {
       _player = player;
       _surface = ref.read(videoSurfaceProvider)(player);
     });
+    final native = player.platform;
+    if (isLinux && native is NativePlayer) {
+      await native.setProperty('video-rotate', 'no');
+    }
     await player.open(Media(path));
   }
 

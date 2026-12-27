@@ -15770,6 +15770,18 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String relationshipCheckInVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count videí',
+      few: '$count videa',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get relationshipContactLinked => 'Kontaktní údaje zkopírovány';
 
   @override

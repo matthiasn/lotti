@@ -5613,6 +5613,7 @@
   },
   "relationshipCheckInsLabel": "Check-ins",
   "relationshipCheckInTitle": "Check-in mit {name}",
+  "relationshipCheckInVideoCount": "{count, plural, =1{1 Video} other{{count} Videos}}",
   "relationshipContactLinked": "Kontaktdaten übernommen",
   "relationshipContactLinkFailed": "Kontaktdaten konnten nicht gespeichert werden",
   "relationshipContactMissing": "Dieser Kontakt ist nicht auf diesem Gerät",

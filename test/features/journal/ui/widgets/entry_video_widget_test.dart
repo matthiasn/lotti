@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -10,12 +11,15 @@ import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/media/open_video.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
+import 'package:lotti/utils/platform.dart' as platform;
 import 'package:lotti/utils/video_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/fake_video.dart';
 import '../../../../helpers/fallbacks.dart';
+import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 
 class _Audio extends AudioPlayerController {
@@ -54,16 +58,23 @@ void main() {
     folder.deleteSync(recursive: true);
   });
 
-  Future<void> show(WidgetTester tester, Widget child) async {
+  Future<void> show(
+    WidgetTester tester,
+    Widget child, {
+    Player Function()? makePlayer,
+  }) async {
     await tester.pumpWidget(
       makeTestableWidget(
         child,
         overrides: [
           audioPlayerControllerProvider.overrideWith(() => audio),
-          playerFactoryProvider.overrideWithValue(() {
-            players.add(FakeVideoPlayer());
-            return players.last;
-          }),
+          playerFactoryProvider.overrideWithValue(
+            makePlayer ??
+                () {
+                  players.add(FakeVideoPlayer());
+                  return players.last;
+                },
+          ),
           videoSurfaceProvider.overrideWithValue(
             (Player _) => const ColoredBox(key: surface, color: Colors.blue),
           ),
@@ -253,5 +264,63 @@ void main() {
     expect(find.byKey(surface), findsOneWidget);
     expect(players.single.isPlaying, isTrue);
     expect(players.single.disposed, isFalse);
+  });
+
+  group('on Linux, where mpv must not turn a picture itself', () {
+    late MockNativePlayer native;
+
+    setUp(() {
+      native = MockNativePlayer();
+      when(() => native.setProperty(any(), any())).thenAnswer((_) async {});
+      final before = platform.isLinux;
+      platform.isLinux = true;
+      addTearDown(() => platform.isLinux = before);
+    });
+
+    testWidgets('mpv is told so before the video opens', (tester) async {
+      final player = FakeVideoPlayer();
+      when(() => player.platform).thenReturn(native);
+      players.add(player);
+      await show(
+        tester,
+        EntryVideoWidget(onDevice('fjord')),
+        makePlayer: () => player,
+      );
+      await play(tester);
+
+      verifyInOrder([
+        () => native.setProperty('video-rotate', 'no'),
+        () => player.open(any()),
+      ]);
+    });
+
+    for (final (degrees, turns) in [('270', 3), ('90', 1), ('', 0)]) {
+      testWidgets('a video turned by "$degrees" is shown upright', (
+        tester,
+      ) async {
+        final player = MockPlayer();
+        final streams = MockPlayerStream();
+        final widths = StreamController<int?>();
+        addTearDown(widths.close);
+        when(() => player.platform).thenReturn(native);
+        when(() => player.stream).thenReturn(streams);
+        when(() => streams.width).thenAnswer((_) => widths.stream);
+        when(
+          () => native.getProperty('current-tracks/video/demux-rotation'),
+        ).thenAnswer((_) async => degrees);
+        await show(
+          tester,
+          TurnedVideo(player: player, child: const SizedBox()),
+        );
+        widths.add(1280);
+        await tester.pump();
+        await tester.pump();
+
+        expect(
+          tester.widget<RotatedBox>(find.byType(RotatedBox)).quarterTurns,
+          turns,
+        );
+      });
+    }
   });
 }

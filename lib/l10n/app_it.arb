@@ -6164,6 +6164,7 @@
   },
   "relationshipCheckInsLabel": "Contatti registrati",
   "relationshipCheckInTitle": "Contatto con {name}",
+  "relationshipCheckInVideoCount": "{count, plural, =1{1 video} other{{count} video}}",
   "relationshipContactLinked": "Recapiti copiati",
   "relationshipContactLinkFailed": "Impossibile salvare i recapiti",
   "relationshipContactMissing": "Quel contatto non è su questo dispositivo",

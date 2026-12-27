@@ -25412,6 +25412,12 @@ abstract class AppLocalizations {
   /// **'Check-in with {name}'**
   String relationshipCheckInTitle(String name);
 
+  /// No description provided for @relationshipCheckInVideoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 video} other{{count} videos}}'**
+  String relationshipCheckInVideoCount(int count);
+
   /// Toast confirming contact channels were copied onto the person
   ///
   /// In en, this message translates to:

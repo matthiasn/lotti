@@ -11,6 +11,7 @@ import 'package:lotti/features/events/state/event_view_mapping.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/fake_video.dart';
 import '../../../test_data/test_data.dart';
 import '../../relationships/helpers/test_people.dart';
 import '../test_utils.dart';
@@ -400,6 +401,22 @@ void main() {
       expect(entry.endTimeLabel, '14:00');
       expect(entry.durationLabel, '1h');
       expect(entry.text, 'test entry text');
+    });
+
+    test('maps a video to a video timeline entry with its caption', () {
+      final video = testVideo('fjord').copyWith(
+        entryText: const EntryText(plainText: ' First ferry of the day '),
+      );
+      final entry = eventTimelineEntryFor(
+        video,
+        timeLabel: '21:30',
+        formatTime: fakeClock,
+        imageProviderFor: fakeImage,
+      );
+      expect(entry!.kind, EventTimelineKind.video);
+      expect(entry.video, video);
+      expect(entry.entryId, 'fjord');
+      expect(entry.text, 'First ferry of the day');
     });
 
     test('maps an audio entry to an audio timeline entry with a duration', () {

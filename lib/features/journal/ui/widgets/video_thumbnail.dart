@@ -8,7 +8,9 @@ import 'package:lotti/features/design_system/theme/photo_chrome_tokens.dart';
 import 'package:lotti/features/journal/ui/widgets/journal_image_resolver.dart';
 import 'package:lotti/logic/media/video_facts.dart';
 import 'package:lotti/themes/theme.dart' show numericBadgeFontFeatures;
+import 'package:lotti/utils/document_path_guard.dart';
 import 'package:lotti/utils/entry_tools.dart';
+import 'package:lotti/utils/file_utils.dart';
 import 'package:lotti/utils/video_utils.dart';
 import 'package:lotti/widgets/media/file_watcher_mixin.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,6 +64,11 @@ class _VideoFileResolverState extends ConsumerState<VideoFileResolver>
   @override
   Widget build(BuildContext context) {
     final path = getFullVideoPath(widget.video);
+    // The directory and file name arrive by sync: a path a peer pointed
+    // outside the documents directory is neither read nor written beside.
+    if (!isInsideDocuments(getDocumentsDirectory().path, path)) {
+      return widget.builder(context, (path: path, exists: false, poster: null));
+    }
     setupFileWatcher(path);
     final poster = File(videoPosterPath(path));
     final hasPoster = poster.existsSync();
@@ -74,25 +81,34 @@ class _VideoFileResolverState extends ConsumerState<VideoFileResolver>
   }
 }
 
-/// A square preview of [video], with a play mark and, when the square has
-/// room for it, the video's length.
+/// A preview of [video] that is [size] wide, with a play mark and, where
+/// there is room beside the mark, the video's length.
 class VideoThumbnail extends StatelessWidget {
-  const new(this.video, {required this.size, super.key});
+  const new(
+    this.video, {
+    required this.size,
+    this.aspectRatio = 1,
+    super.key,
+  });
 
   final JournalVideo video;
   final double size;
+
+  /// Width over height, at least 1.
+  final double aspectRatio;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final duration = video.data.duration;
-    final roomy = size >= ControlSizes.mediaThumbnail;
+    final roomy = size > ControlSizes.mediaThumbnail;
     return VideoFileResolver(
       video: video,
       builder: (context, resolved) => ClipRRect(
         borderRadius: BorderRadius.circular(tokens.radii.s),
-        child: SizedBox.square(
-          dimension: size,
+        child: SizedBox(
+          width: size,
+          height: size / aspectRatio,
           child: Stack(
             fit: StackFit.expand,
             children: [

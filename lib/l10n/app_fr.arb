@@ -5613,6 +5613,7 @@
   },
   "relationshipCheckInsLabel": "Échanges",
   "relationshipCheckInTitle": "Échange avec {name}",
+  "relationshipCheckInVideoCount": "{count, plural, =1{1 vidéo} other{{count} vidéos}}",
   "relationshipContactLinked": "Coordonnées copiées",
   "relationshipContactLinkFailed": "Impossible d’enregistrer les coordonnées",
   "relationshipContactMissing": "Ce contact n’est pas sur cet appareil",

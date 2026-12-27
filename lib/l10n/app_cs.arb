@@ -5620,6 +5620,7 @@
   },
   "relationshipCheckInsLabel": "Záznamy kontaktů",
   "relationshipCheckInTitle": "Kontakt s {name}",
+  "relationshipCheckInVideoCount": "{count, plural, =1{1 video} few{{count} videa} other{{count} videí}}",
   "relationshipContactLinked": "Kontaktní údaje zkopírovány",
   "relationshipContactLinkFailed": "Kontaktní údaje se nepodařilo uložit",
   "relationshipContactMissing": "Tento kontakt v tomto zařízení není",

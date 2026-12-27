@@ -51,8 +51,11 @@ abstract class CheckInData with _$CheckInData {
 }
 
 /// Whether [entity] is something a check-in holds as one of its entries: a
-/// typed comment, a recording or a photo (ADR 0062). Here rather than with
+/// typed comment, a recording, a photo or a video (ADR 0062). Here rather than with
 /// the People feature because moving a person's category moves what their
 /// check-ins hold too (`EntryCategoryMove`), below any feature.
 bool isCheckInEntryKind(JournalEntity entity) =>
-    entity is JournalEntry || entity is JournalAudio || entity is JournalImage;
+    entity is JournalEntry ||
+    entity is JournalAudio ||
+    entity is JournalImage ||
+    entity is JournalVideo;

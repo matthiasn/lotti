@@ -111,7 +111,7 @@ class EventsActiveFilter {
   final VoidCallback onRemove;
 }
 
-enum EventTimelineKind { photo, note, audio, timeRecording }
+enum EventTimelineKind { photo, video, note, audio, timeRecording }
 
 @immutable
 class EventPhoto {
@@ -162,6 +162,7 @@ class EventTimelineEntry {
     this.endTimeLabel,
     this.summary,
     this.recording,
+    this.video,
   });
 
   final String timeLabel;
@@ -187,6 +188,9 @@ class EventTimelineEntry {
   /// The recording behind an [EventTimelineKind.audio] beat, whose transcript
   /// corrections the row asks about.
   final JournalAudio? recording;
+
+  /// The video behind an [EventTimelineKind.video] beat.
+  final JournalVideo? video;
 }
 
 /// The project the event belongs to.

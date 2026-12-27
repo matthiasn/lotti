@@ -13,6 +13,7 @@ const paletteJumpKinds = <String, PaletteJumpKind>{
   'JournalEntry': PaletteJumpKind.entry,
   'JournalAudio': PaletteJumpKind.entry,
   'JournalImage': PaletteJumpKind.entry,
+  'JournalVideo': PaletteJumpKind.entry,
 };
 
 /// The palette's title search over the search index ([Fts5Db.searchTitles]):

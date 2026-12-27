@@ -92,11 +92,12 @@ Future<JournalVideo?> importVideoFile(
 }
 
 /// Imports the videos among [files], as dropped on the app or picked in a file
-/// dialog. Returns how many were stored.
+/// dialog. [onImported] runs once for each. Returns how many were stored.
 Future<int> importVideoXFiles(
   List<XFile> files, {
   String? linkedId,
   String? categoryId,
+  Future<void> Function(String videoId)? onImported,
   VideoFactsReader readFacts = readVideoFacts,
 }) async {
   var stored = 0;
@@ -113,7 +114,9 @@ Future<int> importVideoXFiles(
       categoryId: categoryId,
       readFacts: readFacts,
     );
-    if (video != null) stored++;
+    if (video == null) continue;
+    stored++;
+    await onImported?.call(video.meta.id);
   }
   return stored;
 }
@@ -124,6 +127,7 @@ Future<void> importVideosForPlatform(
   BuildContext context, {
   String? linkedId,
   String? categoryId,
+  Future<void> Function(String videoId)? onImported,
 }) async {
   if (isLinux || isWindows) {
     await importVideoXFiles(
@@ -134,6 +138,7 @@ Future<void> importVideosForPlatform(
       ),
       linkedId: linkedId,
       categoryId: categoryId,
+      onImported: onImported,
     );
     return;
   }
@@ -155,7 +160,7 @@ Future<void> importVideosForPlatform(
     final place = await asset.latlngAsync();
     final hasPlace =
         place != null && (place.latitude != 0 || place.longitude != 0);
-    await importVideoFile(
+    final video = await importVideoFile(
       file,
       key: '${asset.id}:${asset.createDateTime.toUtc()}',
       capturedAt: asset.createDateTime,
@@ -173,6 +178,7 @@ Future<void> importVideosForPlatform(
       linkedId: linkedId,
       categoryId: categoryId,
     );
+    if (video != null) await onImported?.call(video.meta.id);
   }
   // coverage:ignore-end
 }

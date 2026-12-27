@@ -15560,6 +15560,17 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String relationshipCheckInVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count video\'s',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get relationshipContactLinked => 'Contactgegevens gekopieerd';
 
   @override

@@ -12,6 +12,7 @@ import 'package:lotti/logic/persistence_update_ops.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../helpers/fake_video.dart';
 import '../helpers/fallbacks.dart';
 import '../mocks/mocks.dart';
 import '../test_data/test_data.dart';
@@ -94,6 +95,7 @@ void main() {
     for (final (label, entity) in <(String, JournalEntity)>[
       ('audio', testAudioEntry),
       ('image', testImageEntry),
+      ('video', testVideo('fjord')),
     ]) {
       for (final (flag, expected) in [
         (EntryFlag.import, EntryFlag.none),

@@ -6,13 +6,14 @@ import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/database/search_hit.dart';
 
 /// The kinds a task is found through: its own text, and the text of what
-/// belongs to it — the entries, recordings, photos and AI responses linked
+/// belongs to it — the entries, recordings, photos, videos and AI responses linked
 /// from it, and its checklists and their items.
 const taskSearchTypes = <String>{
   taskEntityTypeName,
   'JournalEntry',
   'JournalAudio',
   'JournalImage',
+  'JournalVideo',
   'Checklist',
   'ChecklistItem',
   'AiResponse',

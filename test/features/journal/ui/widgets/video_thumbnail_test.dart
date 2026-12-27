@@ -54,6 +54,26 @@ void main() {
     expect(find.byType(Image), findsOneWidget);
   });
 
+  testWidgets('a synced path outside the documents directory is left alone', (
+    tester,
+  ) async {
+    final outside = Directory.systemTemp.createTempSync('elsewhere');
+    addTearDown(() => outside.deleteSync(recursive: true));
+    File('${outside.path}/secret.mp4').writeAsBytesSync([1]);
+    final hostile = testVideo('hostile');
+    final video = hostile.copyWith(
+      data: hostile.data.copyWith(
+        videoDirectory: '/../${outside.path.split('/').last}/',
+        videoFile: 'secret.mp4',
+      ),
+    );
+    expect(File(getFullVideoPath(video)).existsSync(), isTrue);
+
+    await show(tester, VideoThumbnail(video, size: 104));
+
+    expect(made, isEmpty);
+  });
+
   testWidgets('the length shows only where there is room for it', (
     tester,
   ) async {

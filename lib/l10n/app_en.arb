@@ -11275,6 +11275,14 @@
       }
     }
   },
+  "relationshipCheckInVideoCount": "{count, plural, =1{1 video} other{{count} videos}}",
+  "@relationshipCheckInVideoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "relationshipContactLinked": "Contact details copied",
   "@relationshipContactLinked": {
     "description": "Toast confirming contact channels were copied onto the person"

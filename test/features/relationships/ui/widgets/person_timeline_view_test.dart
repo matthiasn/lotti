@@ -18,6 +18,7 @@ import 'package:lotti/features/design_system/components/captions/ds_tiered_text.
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_card.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/features/relationships/model/person_timeline.dart';
 import 'package:lotti/features/relationships/state/relationship_proposal_providers.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_timeline_view.dart';
@@ -29,6 +30,7 @@ import 'package:lotti/widgets/transcript/transcript_status.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fake_video.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../test_data/transcript_corrections.dart';
@@ -152,6 +154,37 @@ void main() {
       ),
     ),
   );
+
+  testWidgets('a video is a row of its own and opens on a tap', (tester) async {
+    final video = testVideo('fjord');
+    getIt.registerSingleton<Directory>(Directory.systemTemp);
+    addTearDown(() => getIt.unregister<Directory>());
+    await pump(tester, timeline(checkIns: [], entries: [video], tasks: []));
+    // Lets the file watcher's bounded poll run out: the file is not here.
+    await tester.pump(const Duration(seconds: 3));
+
+    expect(find.textContaining('Video'), findsOneWidget);
+    await tester.tap(find.byType(VideoThumbnail));
+    expect(opened, ['entry fjord']);
+  });
+
+  testWidgets('a check-in counts the videos it holds', (tester) async {
+    late String? label;
+    await tester.pumpWidget(
+      makeTestableWidget(
+        Builder(
+          builder: (context) {
+            label = checkInHoldsLabelOf(context, [
+              testVideo('one'),
+              testVideo('two'),
+            ]);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(label, '2 videos');
+  });
 
   testWidgets('a heading, then upcoming first and the months after, each row '
       'saying when and what it is', (tester) async {

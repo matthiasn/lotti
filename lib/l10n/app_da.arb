@@ -6164,6 +6164,7 @@
   },
   "relationshipCheckInsLabel": "Check-ins",
   "relationshipCheckInTitle": "Check-in med {name}",
+  "relationshipCheckInVideoCount": "{count, plural, =1{1 video} other{{count} videoer}}",
   "relationshipContactLinked": "Kontaktoplysninger kopieret",
   "relationshipContactLinkFailed": "Kunne ikke gemme kontaktoplysningerne",
   "relationshipContactMissing": "Den kontakt findes ikke på denne enhed",

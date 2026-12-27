@@ -6163,6 +6163,7 @@
   },
   "relationshipCheckInsLabel": "Registos",
   "relationshipCheckInTitle": "Contato com {name}",
+  "relationshipCheckInVideoCount": "{count, plural, =1{1 vídeo} other{{count} vídeos}}",
   "relationshipContactLinked": "Dados de contacto copiados",
   "relationshipContactLinkFailed": "Não foi possível guardar os dados de contacto",
   "relationshipContactMissing": "Esse contacto não está neste dispositivo",

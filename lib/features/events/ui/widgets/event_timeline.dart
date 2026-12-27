@@ -11,6 +11,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/features/journal/ui/widgets/recording_corrections.dart';
 import 'package:lotti/features/journal/ui/widgets/time_span_bar.dart';
+import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/themes/theme_text_styles.dart';
 import 'package:lotti/widgets/transcript/folded_words.dart';
@@ -124,6 +125,10 @@ class _EventTimelineRow extends StatelessWidget {
         LottiIcons.image,
         messages.eventsTimelinePhoto,
       ),
+      EventTimelineKind.video => (
+        LottiIcons.video,
+        messages.entryTypeLabelJournalVideo,
+      ),
       EventTimelineKind.note => (LottiIcons.note, messages.eventsTimelineNote),
       // A recording without a well-formed span reads as the note it is.
       EventTimelineKind.timeRecording when span == null => (
@@ -139,7 +144,7 @@ class _EventTimelineRow extends StatelessWidget {
 
     final body = switch (entry.kind) {
       EventTimelineKind.photo => null,
-      EventTimelineKind.note =>
+      EventTimelineKind.video || EventTimelineKind.note =>
         words == null ? null : FoldedWords(id: id, words: words),
       EventTimelineKind.timeRecording => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -175,15 +180,27 @@ class _EventTimelineRow extends StatelessWidget {
 
     final entryId = entry.entryId;
     final openPhoto = onOpenPhoto;
-    final footer = entry.kind == EventTimelineKind.photo
-        ? _PhotoFooter(
-            photos: entry.photos,
-            caption: words,
-            onTap: openPhoto == null || entryId == null
-                ? null
-                : () => openPhoto(entryId),
-          )
-        : null;
+    final footer = switch (entry.video) {
+      final video? => Align(
+        alignment: AlignmentDirectional.centerStart,
+        // As large as a photo's.
+        child: LayoutBuilder(
+          builder: (_, constraints) => VideoThumbnail(
+            video,
+            size: EventTimelinePhotoThumbnail.extentFor(constraints.maxWidth),
+            aspectRatio: 16 / 9,
+          ),
+        ),
+      ),
+      _ when entry.kind == EventTimelineKind.photo => _PhotoFooter(
+        photos: entry.photos,
+        caption: words,
+        onTap: openPhoto == null || entryId == null
+            ? null
+            : () => openPhoto(entryId),
+      ),
+      _ => null,
+    };
 
     final open = onOpenEntry;
     final unlink = onUnlinkEntry;

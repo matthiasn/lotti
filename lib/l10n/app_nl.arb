@@ -6163,6 +6163,7 @@
   },
   "relationshipCheckInsLabel": "Check-ins",
   "relationshipCheckInTitle": "Check-in met {name}",
+  "relationshipCheckInVideoCount": "{count, plural, =1{1 video} other{{count} video's}}",
   "relationshipContactLinked": "Contactgegevens gekopieerd",
   "relationshipContactLinkFailed": "Kon de contactgegevens niet opslaan",
   "relationshipContactMissing": "Dat contact staat niet op dit apparaat",

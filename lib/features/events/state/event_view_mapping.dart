@@ -62,6 +62,13 @@ EventTimelineEntry? eventTimelineEntryFor(
         ),
       ],
     ),
+    final JournalVideo video => EventTimelineEntry(
+      timeLabel: timeLabel,
+      kind: EventTimelineKind.video,
+      entryId: video.meta.id,
+      text: _trimmedNote(video),
+      video: video,
+    ),
     final JournalAudio audio => EventTimelineEntry(
       timeLabel: timeLabel,
       kind: EventTimelineKind.audio,

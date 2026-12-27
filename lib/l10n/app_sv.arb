@@ -6164,6 +6164,7 @@
   },
   "relationshipCheckInsLabel": "Avstämningar",
   "relationshipCheckInTitle": "Avstämning med {name}",
+  "relationshipCheckInVideoCount": "{count, plural, =1{1 video} other{{count} videor}}",
   "relationshipContactLinked": "Kontaktuppgifter kopierade",
   "relationshipContactLinkFailed": "Kunde inte spara kontaktuppgifterna",
   "relationshipContactMissing": "Den kontakten finns inte på den här enheten",

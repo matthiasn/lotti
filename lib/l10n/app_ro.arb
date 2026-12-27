@@ -5613,6 +5613,7 @@
   },
   "relationshipCheckInsLabel": "Înregistrări",
   "relationshipCheckInTitle": "Contact cu {name}",
+  "relationshipCheckInVideoCount": "{count, plural, =1{1 videoclip} few{{count} videoclipuri} other{{count} de videoclipuri}}",
   "relationshipContactLinked": "Datele de contact au fost copiate",
   "relationshipContactLinkFailed": "Datele de contact nu au putut fi salvate",
   "relationshipContactMissing": "Acel contact nu se află pe acest dispozitiv",
