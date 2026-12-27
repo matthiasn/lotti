@@ -266,8 +266,9 @@ new generation's startup hydration sees it.
   automatic stale reseed, the stale wipe in `enterDemo`) only while the catalog
   is not larger (`DemoMediaConsent.coversCatalog`). When it is, Reset and the
   automatic reseed ask first, with the new size
-  (`demoMediaBytesToConfirmAgain`); dismissing the prompt leaves the old world as
-  it is. In a world that stays, an older yes still lets its own photos finish.
+  (`demoMediaBytesForReseed`); dismissing the prompt leaves the old world as
+  it is. They ask as well when the old world has no record at all: nothing inside
+  the new world would ask, and its events would stay without photos. In a world that stays, an older yes still lets its own photos finish.
 - **Worlds from before the record** have none, so they download nothing more
   until the user is asked; files already on disk stay.
 
@@ -310,6 +311,11 @@ or corrupt objects download to `.part`, pass the catalog checksum, and rename
 atomically inside that guest root. Individual failures are
 logged and contained; the ThumbHash stand-ins stay on screen and the next
 startup retries the incomplete catalog.
+
+Each file that lands is announced with its image id through
+`UpdateNotifications.notifyUiOnly`. A cover widget watches its file and needs no
+word; the time tunnel looks for a file only when it reads the year, so it puts
+the photo on its event when the id comes.
 
 `DemoMediaHydrator.progress` publishes the successfully verified or installed
 catalog count against the manifest-owned total, plus any failed or cancelled

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
@@ -450,6 +451,75 @@ void main() {
     expect(saved, isFalse);
     verifyNever(() => repository.setMark(any(), any()));
     expect(container.read(tunnelYearControllerProvider).isLoading, isTrue);
+  });
+
+  group('a cover that is not on the device yet', () {
+    late File file;
+
+    setUp(() {
+      final folder = Directory.systemTemp.createTempSync('tunnel_cover_');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      file = File('${folder.path}/liftoff.webp');
+    });
+
+    TunnelSources waiting() => TunnelSources(
+      now: penguinTunnelNow,
+      events: [
+        TunnelEventSource(
+          id: 'liftoff',
+          at: penguinTunnelNow.subtract(const Duration(days: 9)),
+          title: 'Lift-off',
+          summary: 'Up we go.',
+          mediaCount: 2,
+          stars: 4,
+          awaitedPhoto: (id: 'photo', path: file.path),
+        ),
+      ],
+    );
+
+    test('shows once its file arrives, and all else stays', () async {
+      when(() => repository.load(any())).thenAnswer((_) async => waiting());
+      await load();
+      final before = moment('liftoff');
+      expect(before.photoPath, isNull);
+      final states = <AsyncValue<TunnelYear>>[];
+      container.listen(
+        tunnelYearControllerProvider,
+        (_, next) => states.add(next),
+      );
+
+      // Told of it before the file is there, or of another one.
+      changes.add({'photo'});
+      await pumpEventQueue();
+      file.writeAsBytesSync([1]);
+      changes.add({'elsewhere'});
+      await pumpEventQueue();
+      expect(states, isEmpty);
+
+      changes.add({'photo'});
+      await pumpEventQueue();
+      expect(states.single.isLoading, isFalse);
+      final after = moment('liftoff');
+      expect(after.photoPath, file.path);
+      expect(after.title, before.title);
+      expect(after.at, before.at);
+
+      // It is there now: nothing is left to wait for.
+      changes.add({'photo'});
+      await pumpEventQueue();
+      expect(states, hasLength(1));
+      verify(() => repository.load(any())).called(1);
+    });
+
+    test('shows when it arrives while the year is being read', () async {
+      when(() => repository.load(any())).thenAnswer((_) async {
+        final read = waiting();
+        file.writeAsBytesSync([1]);
+        return read;
+      });
+      await load();
+      expect(moment('liftoff').photoPath, file.path);
+    });
   });
 
   test('a failed load is an error, not an empty year', () async {

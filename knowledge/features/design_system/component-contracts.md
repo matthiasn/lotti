@@ -1282,7 +1282,9 @@ turn into decorative fiction.
 `DesignSystemChipSize.compactPillTouch` retains caption typography and pill
 radii while using the touch chip's minimum interaction height (`spacing.step9`).
 Its painted pill stays at content height and is centered inside the full target;
-tapping the transparent outer target still activates it. Scoped query filters
+tapping the transparent outer target still activates it. Hover and
+press colour the pill alone, and keyboard focus puts a ring around it: ink over
+the target would be a blob more than twice as high as the pill. Scoped query filters
 use this variant. Hover/selection retain the shared palette, and ordinary
 `compactPill` metrics remain unchanged.
 
@@ -1294,8 +1296,8 @@ than half its target, so two rows laid by a `Wrap` stand a whole target's
 slack apart, several times the gap between neighbours, and the second row
 reads as a group of its own. With the taller pill, rows laid edge to edge
 (`runSpacing` zero) sit about as far apart as chips side by side, and what
-can be tapped is close to what is drawn. The companion chat's task setup uses
-it; a single row of filters keeps `compactPillTouch`.
+can be tapped is close to what is drawn. The companion chat's task setup and,
+on touch, the tags of the time tunnel's opened card use it; a single row of filters keeps `compactPillTouch`.
 
 `DesignSystemChip.mutedLabel` draws the label in `text.mediumEmphasis`, the
 ink the chip's glyph and chevron accessories already wear. It is for a chip

@@ -1344,13 +1344,13 @@ void main() {
         final gateway = buildGateway();
         await enterWithOldYes(gateway);
 
-        expect(await gateway.demoMediaBytesToConfirmAgain(), catalogBytes);
+        expect(await gateway.demoMediaBytesForReseed(), catalogBytes);
         await gateway.resetDemo(
           locale: const Locale('en'),
           downloadMedia: true,
         );
         expect(await photosChosen(gateway), isTrue);
-        expect(await gateway.demoMediaBytesToConfirmAgain(), 0);
+        expect(await gateway.demoMediaBytesForReseed(), 0);
       });
 
       test('is not carried over by a reset on its own', () async {
@@ -1395,9 +1395,11 @@ void main() {
       }
     });
 
-    test('reset of a world without the choice stays without it', () async {
+    test('a world without the choice is asked about before a reset, which '
+        'takes no yes by itself', () async {
       final gateway = buildGateway();
       await enterFresh(gateway);
+      expect(await gateway.demoMediaBytesForReseed(), catalogBytes);
 
       await gateway.resetDemo(locale: const Locale('en'));
 

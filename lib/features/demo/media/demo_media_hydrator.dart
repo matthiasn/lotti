@@ -69,6 +69,7 @@ class DemoMediaHydrator {
     required this.assets,
     required this.download,
     this.onError,
+    this.onDownloaded,
     this.concurrency = 3,
     this.closeDownloader,
     DemoMediaFileDigest? digestFile,
@@ -81,6 +82,7 @@ class DemoMediaHydrator {
     required Directory root,
     required List<DemoMediaAsset> assets,
     DemoMediaHydrationError? onError,
+    void Function(DemoMediaAsset asset)? onDownloaded,
     int concurrency = 3,
     Duration requestTimeout = const Duration(seconds: 20),
     http.Client? client,
@@ -91,6 +93,7 @@ class DemoMediaHydrator {
       assets: assets,
       concurrency: concurrency,
       onError: onError,
+      onDownloaded: onDownloaded,
       download: (uri) async {
         final response = await httpClient.get(uri).timeout(requestTimeout);
         if (response.statusCode != HttpStatus.ok) {
@@ -109,6 +112,9 @@ class DemoMediaHydrator {
   final List<DemoMediaAsset> assets;
   final int concurrency;
   final DemoMediaHydrationError? onError;
+
+  /// Told of each file once it is in place.
+  final void Function(DemoMediaAsset asset)? onDownloaded;
   final DemoMediaDownload download;
   final void Function()? closeDownloader;
   final DemoMediaFileDigest _digestFile;
@@ -166,6 +172,7 @@ class DemoMediaHydrator {
           final installed = await _hydrateAsset(asset);
           if (installed) {
             downloaded++;
+            onDownloaded?.call(asset);
           } else {
             cancelled++;
           }

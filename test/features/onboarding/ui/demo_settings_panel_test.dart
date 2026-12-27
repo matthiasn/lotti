@@ -366,7 +366,7 @@ void main() {
         'launcher', (tester) async {
       when(() => gateway.isDemoActive).thenReturn(true);
       when(gateway.demoProfileExists).thenAnswer((_) async => true);
-      when(gateway.demoMediaBytesToConfirmAgain).thenAnswer((_) async => 0);
+      when(gateway.demoMediaBytesForReseed).thenAnswer((_) async => 0);
       when(
         () => gateway.resetDemo(locale: any(named: 'locale')),
       ).thenAnswer((_) async {});

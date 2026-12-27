@@ -389,6 +389,7 @@ class TimeTunnelRepository {
             .where((image) => image.meta.id == event.data.coverArtId)
             .firstOrNull ??
         defaultEventCover(images, linkedAt: photoLinkedAt);
+    final photoPath = cover == null ? null : _photoOnDevice(cover);
     var projectId = ownProjectId;
     var media = 0;
     for (final entry in linked) {
@@ -424,7 +425,10 @@ class TimeTunnelRepository {
       novelty: event.data.novelty,
       intensity: event.data.intensity,
       color: category?.color == null ? null : colorFromCssHex(category!.color),
-      photoPath: cover == null ? null : _photoOnDevice(cover),
+      photoPath: photoPath,
+      awaitedPhoto: cover == null || photoPath != null
+          ? null
+          : (id: cover.meta.id, path: getFullImagePath(cover)),
       places: eventPlaces(event, linked),
     );
   }

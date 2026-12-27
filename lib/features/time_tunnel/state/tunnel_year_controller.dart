@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
@@ -178,10 +179,12 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
       ..listen(tunnelPostsProvider, (_, _) {
         if (_years.isNotEmpty) _show(_years);
       });
-    final changes = ref
-        .read(updateNotificationsProvider)
-        .updateStream
-        .listen(_refreshAround);
+    final changes = ref.read(updateNotificationsProvider).updateStream.listen((
+      ids,
+    ) {
+      _refreshAround(ids);
+      _showArrivedPhotos(ids);
+    });
     ref.onDispose(changes.cancel);
     _today = clock.now();
     // Waited for below; until then its failure is nobody's.
@@ -214,7 +217,11 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
       // One that cannot be read leaves the year without it, not closed.
       final light = await _readLight(goalId, read.now);
       if (!ref.mounted || ref.read(tunnelGoalProvider) == goalId) {
-        return light == null ? read : read.withGoal(light.goal, light.byDay);
+        // A cover can have arrived while the year was read.
+        final year = read.withArrivedPhotos(
+          (photo) => File(photo.path).existsSync(),
+        );
+        return light == null ? year : year.withGoal(light.goal, light.byDay);
       }
     }
   }
@@ -296,6 +303,19 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
       _readAround(shown).ignore();
     } else if (isAround) {
       _around = null;
+    }
+  }
+
+  /// Puts the covers among [ids] whose files have arrived on their events.
+  void _showArrivedPhotos(Set<String> ids) {
+    final years = [
+      for (final year in _years)
+        year.withArrivedPhotos(
+          (photo) => ids.contains(photo.id) && File(photo.path).existsSync(),
+        ),
+    ];
+    if (years.indexed.any((it) => !identical(it.$2, _years[it.$1]))) {
+      _show(years);
     }
   }
 
