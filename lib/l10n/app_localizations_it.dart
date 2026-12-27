@@ -7562,6 +7562,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get entryTypeLabelJournalImage => 'Fotografie';
 
   @override
+  String get entryTypeLabelJournalVideo => 'Video';
+
+  @override
   String get entryTypeLabelMeasurementEntry => 'Misura';
 
   @override

@@ -131,6 +131,14 @@ extension JournalEntityTombstone on JournalEntity {
           duration: data.duration,
         ),
       ),
+      JournalVideo(:final data) => JournalEntity.journalVideo(
+        meta: tombstoneMeta,
+        data: VideoData(
+          capturedAt: data.capturedAt,
+          videoFile: data.videoFile,
+          videoDirectory: data.videoDirectory,
+        ),
+      ),
       _ => JournalEntity.journalEntry(meta: tombstoneMeta),
     };
   }
@@ -193,6 +201,23 @@ abstract class ImageData with _$ImageData {
   }) = _ImageData;
 
   factory fromJson(Map<String, dynamic> json) => _$ImageDataFromJson(json);
+}
+
+@freezed
+abstract class VideoData with _$VideoData {
+  const factory({
+    required DateTime capturedAt,
+    required String videoFile,
+
+    /// Documents-relative, with a leading and a trailing slash, like
+    /// [ImageData.imageDirectory].
+    required String videoDirectory,
+
+    /// Null when the file does not say, or no player has opened it yet.
+    Duration? duration,
+  }) = _VideoData;
+
+  factory fromJson(Map<String, dynamic> json) => _$VideoDataFromJson(json);
 }
 
 @freezed
@@ -276,6 +301,13 @@ sealed class JournalEntity with _$JournalEntity {
     EntryText? entryText,
     Geolocation? geolocation,
   }) = JournalImage;
+
+  const factory journalVideo({
+    required Metadata meta,
+    required VideoData data,
+    EntryText? entryText,
+    Geolocation? geolocation,
+  }) = JournalVideo;
 
   const factory journalAudio({
     required Metadata meta,
@@ -477,6 +509,9 @@ extension JournalEntityExtension on JournalEntity {
 
       case JournalImage():
         ids.add(imageNotification);
+
+      case JournalVideo():
+        ids.add(videoNotification);
 
       case JournalAudio():
         ids.add(audioNotification);

@@ -31,6 +31,7 @@ import 'package:lotti/utils/audio_utils.dart';
 import 'package:lotti/utils/file_utils.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/utils/stored_instant.dart';
+import 'package:lotti/utils/video_utils.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 part 'database.g.dart';

@@ -2963,6 +2963,7 @@
   "entryTypeLabelJournalEntry": "Text",
   "entryTypeLabelJournalEvent": "Eveniment",
   "entryTypeLabelJournalImage": "Foto",
+  "entryTypeLabelJournalVideo": "Videoclip",
   "entryTypeLabelMeasurementEntry": "Măsurătoare",
   "entryTypeLabelPerson": "Persoană",
   "entryTypeLabelPullRequest": "Pull request",

@@ -7576,6 +7576,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get entryTypeLabelJournalImage => 'Fotografie';
 
   @override
+  String get entryTypeLabelJournalVideo => 'Video';
+
+  @override
   String get entryTypeLabelMeasurementEntry => 'Naměřeno';
 
   @override

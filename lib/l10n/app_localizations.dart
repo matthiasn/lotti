@@ -12432,6 +12432,12 @@ abstract class AppLocalizations {
   /// **'Photo'**
   String get entryTypeLabelJournalImage;
 
+  /// No description provided for @entryTypeLabelJournalVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get entryTypeLabelJournalVideo;
+
   /// No description provided for @entryTypeLabelMeasurementEntry.
   ///
   /// In en, this message translates to:

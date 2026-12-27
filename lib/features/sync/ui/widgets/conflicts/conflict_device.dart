@@ -111,6 +111,7 @@ String conflictEntryTypeLabel(
 ) => switch (entity) {
   JournalEntry() => messages.entryTypeLabelJournalEntry,
   JournalImage() => messages.entryTypeLabelJournalImage,
+  JournalVideo() => messages.entryTypeLabelJournalVideo,
   JournalAudio() => messages.entryTypeLabelJournalAudio,
   Task() => messages.entryTypeLabelTask,
   JournalEvent() => messages.entryTypeLabelJournalEvent,

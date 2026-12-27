@@ -163,6 +163,28 @@ class MatrixPayloadSender {
     }
   }
 
+  /// Whether the server takes a file as large as [file]. One that is too large
+  /// stays on this device and its entry is sent without it: retrying would
+  /// fail every time and hold up the outbox. Asked before the file is read, so
+  /// a large video is never loaded into memory for nothing. When the limit is
+  /// unknown the upload itself decides.
+  Future<bool> _fitsServer(Room room, File file) async {
+    try {
+      final limit = (await room.client.getConfig()).mUploadSize;
+      if (limit == null) return true;
+      final length = await mediaFileLength(file);
+      if (length <= limit) return true;
+      loggingService.log(
+        LogDomain.sync,
+        'media stays on this device: bytes=$length limit=$limit',
+        subDomain: 'sendMatrixMsg',
+      );
+      return false;
+    } catch (_) {
+      return true;
+    }
+  }
+
   /// Verifies the immutable wire descriptor before another message references
   /// it. An SDK upload can return an event id whose decrypted content is empty;
   /// acknowledging that upload would strand its payload on every receiver.
@@ -384,7 +406,7 @@ class MatrixPayloadSender {
     final media = sendAttachments
         ? entryMedia(journalEntity, documentsDirectory: documentsDirectory)
         : null;
-    if (media != null) {
+    if (media != null && await _fitsServer(room, media.file)) {
       final sent = await sendFile(
         room: room,
         fullPath: media.file.path,

@@ -2963,6 +2963,7 @@
   "entryTypeLabelJournalEntry": "Texto",
   "entryTypeLabelJournalEvent": "Evento",
   "entryTypeLabelJournalImage": "Foto",
+  "entryTypeLabelJournalVideo": "Vídeo",
   "entryTypeLabelMeasurementEntry": "Medición",
   "entryTypeLabelPerson": "Persona",
   "entryTypeLabelPullRequest": "Pull request",

@@ -710,6 +710,291 @@ $AiWorkAttributionCopyWith<$Res>? get aiAttribution {
 
 
 /// @nodoc
+mixin _$VideoData {
+
+ DateTime get capturedAt; String get videoFile;/// Documents-relative, with a leading and a trailing slash, like
+/// [ImageData.imageDirectory].
+ String get videoDirectory;/// Null when the file does not say, or no player has opened it yet.
+ Duration? get duration;
+/// Create a copy of VideoData
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$VideoDataCopyWith<VideoData> get copyWith => _$VideoDataCopyWithImpl<VideoData>(this as VideoData, _$identity);
+
+  /// Serializes this VideoData to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as VideoData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is VideoData&&(identical(other.capturedAt, _this.capturedAt) || other.capturedAt == _this.capturedAt)&&(identical(other.videoFile, _this.videoFile) || other.videoFile == _this.videoFile)&&(identical(other.videoDirectory, _this.videoDirectory) || other.videoDirectory == _this.videoDirectory)&&(identical(other.duration, _this.duration) || other.duration == _this.duration));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as VideoData;
+  return Object.hash(runtimeType,_this.capturedAt,_this.videoFile,_this.videoDirectory,_this.duration);
+}
+
+@override
+String toString() {
+  final _this = this as VideoData;
+  return 'VideoData(capturedAt: ${_this.capturedAt}, videoFile: ${_this.videoFile}, videoDirectory: ${_this.videoDirectory}, duration: ${_this.duration})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $VideoDataCopyWith<$Res>  {
+  factory $VideoDataCopyWith(VideoData value, $Res Function(VideoData) _then) = _$VideoDataCopyWithImpl;
+@useResult
+$Res call({
+ DateTime capturedAt, String videoFile, String videoDirectory, Duration? duration
+});
+
+
+
+
+}
+/// @nodoc
+class _$VideoDataCopyWithImpl<$Res>
+    implements $VideoDataCopyWith<$Res> {
+  _$VideoDataCopyWithImpl(this._self, this._then);
+
+  final VideoData _self;
+  final $Res Function(VideoData) _then;
+
+/// Create a copy of VideoData
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? capturedAt = null,Object? videoFile = null,Object? videoDirectory = null,Object? duration = freezed,}) {
+  return _then(VideoData(
+capturedAt: null == capturedAt ? _self.capturedAt : capturedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,videoFile: null == videoFile ? _self.videoFile : videoFile // ignore: cast_nullable_to_non_nullable
+as String,videoDirectory: null == videoDirectory ? _self.videoDirectory : videoDirectory // ignore: cast_nullable_to_non_nullable
+as String,duration: freezed == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
+as Duration?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [VideoData].
+extension VideoDataPatterns on VideoData {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _VideoData value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _VideoData() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _VideoData value)  $default,){
+final _that = this;
+switch (_that) {
+case _VideoData():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _VideoData value)?  $default,){
+final _that = this;
+switch (_that) {
+case _VideoData() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime capturedAt,  String videoFile,  String videoDirectory,  Duration? duration)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _VideoData() when $default != null:
+return $default(_that.capturedAt,_that.videoFile,_that.videoDirectory,_that.duration);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime capturedAt,  String videoFile,  String videoDirectory,  Duration? duration)  $default,) {final _that = this;
+switch (_that) {
+case _VideoData():
+return $default(_that.capturedAt,_that.videoFile,_that.videoDirectory,_that.duration);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime capturedAt,  String videoFile,  String videoDirectory,  Duration? duration)?  $default,) {final _that = this;
+switch (_that) {
+case _VideoData() when $default != null:
+return $default(_that.capturedAt,_that.videoFile,_that.videoDirectory,_that.duration);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _VideoData implements VideoData {
+  const _VideoData({required this.capturedAt, required this.videoFile, required this.videoDirectory, this.duration});
+  factory _VideoData.fromJson(Map<String, dynamic> json) => _$VideoDataFromJson(json);
+
+@override final  DateTime capturedAt;
+@override final  String videoFile;
+/// Documents-relative, with a leading and a trailing slash, like
+/// [ImageData.imageDirectory].
+@override final  String videoDirectory;
+/// Null when the file does not say, or no player has opened it yet.
+@override final  Duration? duration;
+
+/// Create a copy of VideoData
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$VideoDataCopyWith<_VideoData> get copyWith => __$VideoDataCopyWithImpl<_VideoData>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$VideoDataToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VideoData&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt)&&(identical(other.videoFile, videoFile) || other.videoFile == videoFile)&&(identical(other.videoDirectory, videoDirectory) || other.videoDirectory == videoDirectory)&&(identical(other.duration, duration) || other.duration == duration));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,capturedAt,videoFile,videoDirectory,duration);
+}
+
+@override
+String toString() {
+    return 'VideoData(capturedAt: $capturedAt, videoFile: $videoFile, videoDirectory: $videoDirectory, duration: $duration)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$VideoDataCopyWith<$Res> implements $VideoDataCopyWith<$Res> {
+  factory _$VideoDataCopyWith(_VideoData value, $Res Function(_VideoData) _then) = __$VideoDataCopyWithImpl;
+@override @useResult
+$Res call({
+ DateTime capturedAt, String videoFile, String videoDirectory, Duration? duration
+});
+
+
+
+
+}
+/// @nodoc
+class __$VideoDataCopyWithImpl<$Res>
+    implements _$VideoDataCopyWith<$Res> {
+  __$VideoDataCopyWithImpl(this._self, this._then);
+
+  final _VideoData _self;
+  final $Res Function(_VideoData) _then;
+
+/// Create a copy of VideoData
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? capturedAt = null,Object? videoFile = null,Object? videoDirectory = null,Object? duration = freezed,}) {
+  return _then(_VideoData(
+capturedAt: null == capturedAt ? _self.capturedAt : capturedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,videoFile: null == videoFile ? _self.videoFile : videoFile // ignore: cast_nullable_to_non_nullable
+as String,videoDirectory: null == videoDirectory ? _self.videoDirectory : videoDirectory // ignore: cast_nullable_to_non_nullable
+as String,duration: freezed == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
+as Duration?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$AudioData {
 
  DateTime get dateFrom; DateTime get dateTo; String get audioFile; String get audioDirectory; Duration get duration; bool get autoTranscribeWasActive; String? get language; List<AudioTranscript>? get transcripts; Map<String, AudioTranscriptTiming> get transcriptTimings; DayAudioContext? get dayContext;/// The calendar day the recording is about, as that day's UTC midnight
@@ -1729,6 +2014,10 @@ JournalEntity _$JournalEntityFromJson(
           return JournalImage.fromJson(
             json
           );
+                case 'journalVideo':
+          return JournalVideo.fromJson(
+            json
+          );
                 case 'journalAudio':
           return JournalAudio.fromJson(
             json
@@ -1938,12 +2227,13 @@ extension JournalEntityPatterns on JournalEntity {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( JournalEntry value)?  journalEntry,TResult Function( JournalImage value)?  journalImage,TResult Function( JournalAudio value)?  journalAudio,TResult Function( Task value)?  task,TResult Function( JournalEvent value)?  event,TResult Function( ChecklistItem value)?  checklistItem,TResult Function( Checklist value)?  checklist,TResult Function( QuantitativeEntry value)?  quantitative,TResult Function( MeasurementEntry value)?  measurement,TResult Function( AiResponseEntry value)?  aiResponse,TResult Function( WorkoutEntry value)?  workout,TResult Function( HabitCompletionEntry value)?  habitCompletion,TResult Function( SurveyEntry value)?  survey,TResult Function( DayPlanEntry value)?  dayPlan,TResult Function( RatingEntry value)?  rating,TResult Function( ProjectEntry value)?  project,TResult Function( RelationshipEntry value)?  relationship,TResult Function( CheckInEntry value)?  checkIn,TResult Function( GoalEntry value)?  goal,TResult Function( PullRequestEntry value)?  pullRequest,TResult Function( TaskDocumentEntry value)?  taskDocument,TResult Function( TaskDocumentVersionEntry value)?  taskDocumentVersion,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( JournalEntry value)?  journalEntry,TResult Function( JournalImage value)?  journalImage,TResult Function( JournalVideo value)?  journalVideo,TResult Function( JournalAudio value)?  journalAudio,TResult Function( Task value)?  task,TResult Function( JournalEvent value)?  event,TResult Function( ChecklistItem value)?  checklistItem,TResult Function( Checklist value)?  checklist,TResult Function( QuantitativeEntry value)?  quantitative,TResult Function( MeasurementEntry value)?  measurement,TResult Function( AiResponseEntry value)?  aiResponse,TResult Function( WorkoutEntry value)?  workout,TResult Function( HabitCompletionEntry value)?  habitCompletion,TResult Function( SurveyEntry value)?  survey,TResult Function( DayPlanEntry value)?  dayPlan,TResult Function( RatingEntry value)?  rating,TResult Function( ProjectEntry value)?  project,TResult Function( RelationshipEntry value)?  relationship,TResult Function( CheckInEntry value)?  checkIn,TResult Function( GoalEntry value)?  goal,TResult Function( PullRequestEntry value)?  pullRequest,TResult Function( TaskDocumentEntry value)?  taskDocument,TResult Function( TaskDocumentVersionEntry value)?  taskDocumentVersion,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case JournalEntry() when journalEntry != null:
 return journalEntry(_that);case JournalImage() when journalImage != null:
-return journalImage(_that);case JournalAudio() when journalAudio != null:
+return journalImage(_that);case JournalVideo() when journalVideo != null:
+return journalVideo(_that);case JournalAudio() when journalAudio != null:
 return journalAudio(_that);case Task() when task != null:
 return task(_that);case JournalEvent() when event != null:
 return event(_that);case ChecklistItem() when checklistItem != null:
@@ -1981,12 +2271,13 @@ return taskDocumentVersion(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( JournalEntry value)  journalEntry,required TResult Function( JournalImage value)  journalImage,required TResult Function( JournalAudio value)  journalAudio,required TResult Function( Task value)  task,required TResult Function( JournalEvent value)  event,required TResult Function( ChecklistItem value)  checklistItem,required TResult Function( Checklist value)  checklist,required TResult Function( QuantitativeEntry value)  quantitative,required TResult Function( MeasurementEntry value)  measurement,required TResult Function( AiResponseEntry value)  aiResponse,required TResult Function( WorkoutEntry value)  workout,required TResult Function( HabitCompletionEntry value)  habitCompletion,required TResult Function( SurveyEntry value)  survey,required TResult Function( DayPlanEntry value)  dayPlan,required TResult Function( RatingEntry value)  rating,required TResult Function( ProjectEntry value)  project,required TResult Function( RelationshipEntry value)  relationship,required TResult Function( CheckInEntry value)  checkIn,required TResult Function( GoalEntry value)  goal,required TResult Function( PullRequestEntry value)  pullRequest,required TResult Function( TaskDocumentEntry value)  taskDocument,required TResult Function( TaskDocumentVersionEntry value)  taskDocumentVersion,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( JournalEntry value)  journalEntry,required TResult Function( JournalImage value)  journalImage,required TResult Function( JournalVideo value)  journalVideo,required TResult Function( JournalAudio value)  journalAudio,required TResult Function( Task value)  task,required TResult Function( JournalEvent value)  event,required TResult Function( ChecklistItem value)  checklistItem,required TResult Function( Checklist value)  checklist,required TResult Function( QuantitativeEntry value)  quantitative,required TResult Function( MeasurementEntry value)  measurement,required TResult Function( AiResponseEntry value)  aiResponse,required TResult Function( WorkoutEntry value)  workout,required TResult Function( HabitCompletionEntry value)  habitCompletion,required TResult Function( SurveyEntry value)  survey,required TResult Function( DayPlanEntry value)  dayPlan,required TResult Function( RatingEntry value)  rating,required TResult Function( ProjectEntry value)  project,required TResult Function( RelationshipEntry value)  relationship,required TResult Function( CheckInEntry value)  checkIn,required TResult Function( GoalEntry value)  goal,required TResult Function( PullRequestEntry value)  pullRequest,required TResult Function( TaskDocumentEntry value)  taskDocument,required TResult Function( TaskDocumentVersionEntry value)  taskDocumentVersion,}){
 final _that = this;
 switch (_that) {
 case JournalEntry():
 return journalEntry(_that);case JournalImage():
-return journalImage(_that);case JournalAudio():
+return journalImage(_that);case JournalVideo():
+return journalVideo(_that);case JournalAudio():
 return journalAudio(_that);case Task():
 return task(_that);case JournalEvent():
 return event(_that);case ChecklistItem():
@@ -2020,12 +2311,13 @@ return taskDocumentVersion(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( JournalEntry value)?  journalEntry,TResult? Function( JournalImage value)?  journalImage,TResult? Function( JournalAudio value)?  journalAudio,TResult? Function( Task value)?  task,TResult? Function( JournalEvent value)?  event,TResult? Function( ChecklistItem value)?  checklistItem,TResult? Function( Checklist value)?  checklist,TResult? Function( QuantitativeEntry value)?  quantitative,TResult? Function( MeasurementEntry value)?  measurement,TResult? Function( AiResponseEntry value)?  aiResponse,TResult? Function( WorkoutEntry value)?  workout,TResult? Function( HabitCompletionEntry value)?  habitCompletion,TResult? Function( SurveyEntry value)?  survey,TResult? Function( DayPlanEntry value)?  dayPlan,TResult? Function( RatingEntry value)?  rating,TResult? Function( ProjectEntry value)?  project,TResult? Function( RelationshipEntry value)?  relationship,TResult? Function( CheckInEntry value)?  checkIn,TResult? Function( GoalEntry value)?  goal,TResult? Function( PullRequestEntry value)?  pullRequest,TResult? Function( TaskDocumentEntry value)?  taskDocument,TResult? Function( TaskDocumentVersionEntry value)?  taskDocumentVersion,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( JournalEntry value)?  journalEntry,TResult? Function( JournalImage value)?  journalImage,TResult? Function( JournalVideo value)?  journalVideo,TResult? Function( JournalAudio value)?  journalAudio,TResult? Function( Task value)?  task,TResult? Function( JournalEvent value)?  event,TResult? Function( ChecklistItem value)?  checklistItem,TResult? Function( Checklist value)?  checklist,TResult? Function( QuantitativeEntry value)?  quantitative,TResult? Function( MeasurementEntry value)?  measurement,TResult? Function( AiResponseEntry value)?  aiResponse,TResult? Function( WorkoutEntry value)?  workout,TResult? Function( HabitCompletionEntry value)?  habitCompletion,TResult? Function( SurveyEntry value)?  survey,TResult? Function( DayPlanEntry value)?  dayPlan,TResult? Function( RatingEntry value)?  rating,TResult? Function( ProjectEntry value)?  project,TResult? Function( RelationshipEntry value)?  relationship,TResult? Function( CheckInEntry value)?  checkIn,TResult? Function( GoalEntry value)?  goal,TResult? Function( PullRequestEntry value)?  pullRequest,TResult? Function( TaskDocumentEntry value)?  taskDocument,TResult? Function( TaskDocumentVersionEntry value)?  taskDocumentVersion,}){
 final _that = this;
 switch (_that) {
 case JournalEntry() when journalEntry != null:
 return journalEntry(_that);case JournalImage() when journalImage != null:
-return journalImage(_that);case JournalAudio() when journalAudio != null:
+return journalImage(_that);case JournalVideo() when journalVideo != null:
+return journalVideo(_that);case JournalAudio() when journalAudio != null:
 return journalAudio(_that);case Task() when task != null:
 return task(_that);case JournalEvent() when event != null:
 return event(_that);case ChecklistItem() when checklistItem != null:
@@ -2062,11 +2354,12 @@ return taskDocumentVersion(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( Metadata meta,  EntryText? entryText,  Geolocation? geolocation)?  journalEntry,TResult Function( Metadata meta,  ImageData data,  EntryText? entryText,  Geolocation? geolocation)?  journalImage,TResult Function( Metadata meta,  AudioData data,  EntryText? entryText,  Geolocation? geolocation)?  journalAudio,TResult Function( Metadata meta,  TaskData data,  EntryText? entryText,  Geolocation? geolocation)?  task,TResult Function( Metadata meta,  EventData data,  EntryText? entryText,  Geolocation? geolocation)?  event,TResult Function( Metadata meta,  ChecklistItemData data,  EntryText? entryText,  Geolocation? geolocation)?  checklistItem,TResult Function( Metadata meta,  ChecklistData data,  EntryText? entryText,  Geolocation? geolocation)?  checklist,TResult Function( Metadata meta,  QuantitativeData data,  EntryText? entryText,  Geolocation? geolocation)?  quantitative,TResult Function( Metadata meta,  MeasurementData data,  EntryText? entryText,  Geolocation? geolocation)?  measurement,TResult Function( Metadata meta,  AiResponseData data,  EntryText? entryText,  Geolocation? geolocation)?  aiResponse,TResult Function( Metadata meta,  WorkoutData data,  EntryText? entryText,  Geolocation? geolocation)?  workout,TResult Function( Metadata meta,  HabitCompletionData data,  EntryText? entryText,  Geolocation? geolocation)?  habitCompletion,TResult Function( Metadata meta,  SurveyData data,  EntryText? entryText,  Geolocation? geolocation)?  survey,TResult Function( Metadata meta,  DayPlanData data,  EntryText? entryText,  Geolocation? geolocation)?  dayPlan,TResult Function( Metadata meta,  RatingData data,  EntryText? entryText,  Geolocation? geolocation)?  rating,TResult Function( Metadata meta,  ProjectData data,  EntryText? entryText,  Geolocation? geolocation)?  project,TResult Function( Metadata meta,  RelationshipData data,  EntryText? entryText,  Geolocation? geolocation)?  relationship,TResult Function( Metadata meta,  CheckInData data,  EntryText? entryText,  Geolocation? geolocation)?  checkIn,TResult Function( Metadata meta,  GoalData data,  EntryText? entryText,  Geolocation? geolocation)?  goal,TResult Function( Metadata meta,  PullRequestData data,  EntryText? entryText,  Geolocation? geolocation)?  pullRequest,TResult Function( Metadata meta,  TaskDocumentData data,  EntryText? entryText,  Geolocation? geolocation)?  taskDocument,TResult Function( Metadata meta,  TaskDocumentVersionData data,  EntryText? entryText,  Geolocation? geolocation)?  taskDocumentVersion,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( Metadata meta,  EntryText? entryText,  Geolocation? geolocation)?  journalEntry,TResult Function( Metadata meta,  ImageData data,  EntryText? entryText,  Geolocation? geolocation)?  journalImage,TResult Function( Metadata meta,  VideoData data,  EntryText? entryText,  Geolocation? geolocation)?  journalVideo,TResult Function( Metadata meta,  AudioData data,  EntryText? entryText,  Geolocation? geolocation)?  journalAudio,TResult Function( Metadata meta,  TaskData data,  EntryText? entryText,  Geolocation? geolocation)?  task,TResult Function( Metadata meta,  EventData data,  EntryText? entryText,  Geolocation? geolocation)?  event,TResult Function( Metadata meta,  ChecklistItemData data,  EntryText? entryText,  Geolocation? geolocation)?  checklistItem,TResult Function( Metadata meta,  ChecklistData data,  EntryText? entryText,  Geolocation? geolocation)?  checklist,TResult Function( Metadata meta,  QuantitativeData data,  EntryText? entryText,  Geolocation? geolocation)?  quantitative,TResult Function( Metadata meta,  MeasurementData data,  EntryText? entryText,  Geolocation? geolocation)?  measurement,TResult Function( Metadata meta,  AiResponseData data,  EntryText? entryText,  Geolocation? geolocation)?  aiResponse,TResult Function( Metadata meta,  WorkoutData data,  EntryText? entryText,  Geolocation? geolocation)?  workout,TResult Function( Metadata meta,  HabitCompletionData data,  EntryText? entryText,  Geolocation? geolocation)?  habitCompletion,TResult Function( Metadata meta,  SurveyData data,  EntryText? entryText,  Geolocation? geolocation)?  survey,TResult Function( Metadata meta,  DayPlanData data,  EntryText? entryText,  Geolocation? geolocation)?  dayPlan,TResult Function( Metadata meta,  RatingData data,  EntryText? entryText,  Geolocation? geolocation)?  rating,TResult Function( Metadata meta,  ProjectData data,  EntryText? entryText,  Geolocation? geolocation)?  project,TResult Function( Metadata meta,  RelationshipData data,  EntryText? entryText,  Geolocation? geolocation)?  relationship,TResult Function( Metadata meta,  CheckInData data,  EntryText? entryText,  Geolocation? geolocation)?  checkIn,TResult Function( Metadata meta,  GoalData data,  EntryText? entryText,  Geolocation? geolocation)?  goal,TResult Function( Metadata meta,  PullRequestData data,  EntryText? entryText,  Geolocation? geolocation)?  pullRequest,TResult Function( Metadata meta,  TaskDocumentData data,  EntryText? entryText,  Geolocation? geolocation)?  taskDocument,TResult Function( Metadata meta,  TaskDocumentVersionData data,  EntryText? entryText,  Geolocation? geolocation)?  taskDocumentVersion,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case JournalEntry() when journalEntry != null:
 return journalEntry(_that.meta,_that.entryText,_that.geolocation);case JournalImage() when journalImage != null:
-return journalImage(_that.meta,_that.data,_that.entryText,_that.geolocation);case JournalAudio() when journalAudio != null:
+return journalImage(_that.meta,_that.data,_that.entryText,_that.geolocation);case JournalVideo() when journalVideo != null:
+return journalVideo(_that.meta,_that.data,_that.entryText,_that.geolocation);case JournalAudio() when journalAudio != null:
 return journalAudio(_that.meta,_that.data,_that.entryText,_that.geolocation);case Task() when task != null:
 return task(_that.meta,_that.data,_that.entryText,_that.geolocation);case JournalEvent() when event != null:
 return event(_that.meta,_that.data,_that.entryText,_that.geolocation);case ChecklistItem() when checklistItem != null:
@@ -2104,11 +2397,12 @@ return taskDocumentVersion(_that.meta,_that.data,_that.entryText,_that.geolocati
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( Metadata meta,  EntryText? entryText,  Geolocation? geolocation)  journalEntry,required TResult Function( Metadata meta,  ImageData data,  EntryText? entryText,  Geolocation? geolocation)  journalImage,required TResult Function( Metadata meta,  AudioData data,  EntryText? entryText,  Geolocation? geolocation)  journalAudio,required TResult Function( Metadata meta,  TaskData data,  EntryText? entryText,  Geolocation? geolocation)  task,required TResult Function( Metadata meta,  EventData data,  EntryText? entryText,  Geolocation? geolocation)  event,required TResult Function( Metadata meta,  ChecklistItemData data,  EntryText? entryText,  Geolocation? geolocation)  checklistItem,required TResult Function( Metadata meta,  ChecklistData data,  EntryText? entryText,  Geolocation? geolocation)  checklist,required TResult Function( Metadata meta,  QuantitativeData data,  EntryText? entryText,  Geolocation? geolocation)  quantitative,required TResult Function( Metadata meta,  MeasurementData data,  EntryText? entryText,  Geolocation? geolocation)  measurement,required TResult Function( Metadata meta,  AiResponseData data,  EntryText? entryText,  Geolocation? geolocation)  aiResponse,required TResult Function( Metadata meta,  WorkoutData data,  EntryText? entryText,  Geolocation? geolocation)  workout,required TResult Function( Metadata meta,  HabitCompletionData data,  EntryText? entryText,  Geolocation? geolocation)  habitCompletion,required TResult Function( Metadata meta,  SurveyData data,  EntryText? entryText,  Geolocation? geolocation)  survey,required TResult Function( Metadata meta,  DayPlanData data,  EntryText? entryText,  Geolocation? geolocation)  dayPlan,required TResult Function( Metadata meta,  RatingData data,  EntryText? entryText,  Geolocation? geolocation)  rating,required TResult Function( Metadata meta,  ProjectData data,  EntryText? entryText,  Geolocation? geolocation)  project,required TResult Function( Metadata meta,  RelationshipData data,  EntryText? entryText,  Geolocation? geolocation)  relationship,required TResult Function( Metadata meta,  CheckInData data,  EntryText? entryText,  Geolocation? geolocation)  checkIn,required TResult Function( Metadata meta,  GoalData data,  EntryText? entryText,  Geolocation? geolocation)  goal,required TResult Function( Metadata meta,  PullRequestData data,  EntryText? entryText,  Geolocation? geolocation)  pullRequest,required TResult Function( Metadata meta,  TaskDocumentData data,  EntryText? entryText,  Geolocation? geolocation)  taskDocument,required TResult Function( Metadata meta,  TaskDocumentVersionData data,  EntryText? entryText,  Geolocation? geolocation)  taskDocumentVersion,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( Metadata meta,  EntryText? entryText,  Geolocation? geolocation)  journalEntry,required TResult Function( Metadata meta,  ImageData data,  EntryText? entryText,  Geolocation? geolocation)  journalImage,required TResult Function( Metadata meta,  VideoData data,  EntryText? entryText,  Geolocation? geolocation)  journalVideo,required TResult Function( Metadata meta,  AudioData data,  EntryText? entryText,  Geolocation? geolocation)  journalAudio,required TResult Function( Metadata meta,  TaskData data,  EntryText? entryText,  Geolocation? geolocation)  task,required TResult Function( Metadata meta,  EventData data,  EntryText? entryText,  Geolocation? geolocation)  event,required TResult Function( Metadata meta,  ChecklistItemData data,  EntryText? entryText,  Geolocation? geolocation)  checklistItem,required TResult Function( Metadata meta,  ChecklistData data,  EntryText? entryText,  Geolocation? geolocation)  checklist,required TResult Function( Metadata meta,  QuantitativeData data,  EntryText? entryText,  Geolocation? geolocation)  quantitative,required TResult Function( Metadata meta,  MeasurementData data,  EntryText? entryText,  Geolocation? geolocation)  measurement,required TResult Function( Metadata meta,  AiResponseData data,  EntryText? entryText,  Geolocation? geolocation)  aiResponse,required TResult Function( Metadata meta,  WorkoutData data,  EntryText? entryText,  Geolocation? geolocation)  workout,required TResult Function( Metadata meta,  HabitCompletionData data,  EntryText? entryText,  Geolocation? geolocation)  habitCompletion,required TResult Function( Metadata meta,  SurveyData data,  EntryText? entryText,  Geolocation? geolocation)  survey,required TResult Function( Metadata meta,  DayPlanData data,  EntryText? entryText,  Geolocation? geolocation)  dayPlan,required TResult Function( Metadata meta,  RatingData data,  EntryText? entryText,  Geolocation? geolocation)  rating,required TResult Function( Metadata meta,  ProjectData data,  EntryText? entryText,  Geolocation? geolocation)  project,required TResult Function( Metadata meta,  RelationshipData data,  EntryText? entryText,  Geolocation? geolocation)  relationship,required TResult Function( Metadata meta,  CheckInData data,  EntryText? entryText,  Geolocation? geolocation)  checkIn,required TResult Function( Metadata meta,  GoalData data,  EntryText? entryText,  Geolocation? geolocation)  goal,required TResult Function( Metadata meta,  PullRequestData data,  EntryText? entryText,  Geolocation? geolocation)  pullRequest,required TResult Function( Metadata meta,  TaskDocumentData data,  EntryText? entryText,  Geolocation? geolocation)  taskDocument,required TResult Function( Metadata meta,  TaskDocumentVersionData data,  EntryText? entryText,  Geolocation? geolocation)  taskDocumentVersion,}) {final _that = this;
 switch (_that) {
 case JournalEntry():
 return journalEntry(_that.meta,_that.entryText,_that.geolocation);case JournalImage():
-return journalImage(_that.meta,_that.data,_that.entryText,_that.geolocation);case JournalAudio():
+return journalImage(_that.meta,_that.data,_that.entryText,_that.geolocation);case JournalVideo():
+return journalVideo(_that.meta,_that.data,_that.entryText,_that.geolocation);case JournalAudio():
 return journalAudio(_that.meta,_that.data,_that.entryText,_that.geolocation);case Task():
 return task(_that.meta,_that.data,_that.entryText,_that.geolocation);case JournalEvent():
 return event(_that.meta,_that.data,_that.entryText,_that.geolocation);case ChecklistItem():
@@ -2142,11 +2436,12 @@ return taskDocumentVersion(_that.meta,_that.data,_that.entryText,_that.geolocati
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( Metadata meta,  EntryText? entryText,  Geolocation? geolocation)?  journalEntry,TResult? Function( Metadata meta,  ImageData data,  EntryText? entryText,  Geolocation? geolocation)?  journalImage,TResult? Function( Metadata meta,  AudioData data,  EntryText? entryText,  Geolocation? geolocation)?  journalAudio,TResult? Function( Metadata meta,  TaskData data,  EntryText? entryText,  Geolocation? geolocation)?  task,TResult? Function( Metadata meta,  EventData data,  EntryText? entryText,  Geolocation? geolocation)?  event,TResult? Function( Metadata meta,  ChecklistItemData data,  EntryText? entryText,  Geolocation? geolocation)?  checklistItem,TResult? Function( Metadata meta,  ChecklistData data,  EntryText? entryText,  Geolocation? geolocation)?  checklist,TResult? Function( Metadata meta,  QuantitativeData data,  EntryText? entryText,  Geolocation? geolocation)?  quantitative,TResult? Function( Metadata meta,  MeasurementData data,  EntryText? entryText,  Geolocation? geolocation)?  measurement,TResult? Function( Metadata meta,  AiResponseData data,  EntryText? entryText,  Geolocation? geolocation)?  aiResponse,TResult? Function( Metadata meta,  WorkoutData data,  EntryText? entryText,  Geolocation? geolocation)?  workout,TResult? Function( Metadata meta,  HabitCompletionData data,  EntryText? entryText,  Geolocation? geolocation)?  habitCompletion,TResult? Function( Metadata meta,  SurveyData data,  EntryText? entryText,  Geolocation? geolocation)?  survey,TResult? Function( Metadata meta,  DayPlanData data,  EntryText? entryText,  Geolocation? geolocation)?  dayPlan,TResult? Function( Metadata meta,  RatingData data,  EntryText? entryText,  Geolocation? geolocation)?  rating,TResult? Function( Metadata meta,  ProjectData data,  EntryText? entryText,  Geolocation? geolocation)?  project,TResult? Function( Metadata meta,  RelationshipData data,  EntryText? entryText,  Geolocation? geolocation)?  relationship,TResult? Function( Metadata meta,  CheckInData data,  EntryText? entryText,  Geolocation? geolocation)?  checkIn,TResult? Function( Metadata meta,  GoalData data,  EntryText? entryText,  Geolocation? geolocation)?  goal,TResult? Function( Metadata meta,  PullRequestData data,  EntryText? entryText,  Geolocation? geolocation)?  pullRequest,TResult? Function( Metadata meta,  TaskDocumentData data,  EntryText? entryText,  Geolocation? geolocation)?  taskDocument,TResult? Function( Metadata meta,  TaskDocumentVersionData data,  EntryText? entryText,  Geolocation? geolocation)?  taskDocumentVersion,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( Metadata meta,  EntryText? entryText,  Geolocation? geolocation)?  journalEntry,TResult? Function( Metadata meta,  ImageData data,  EntryText? entryText,  Geolocation? geolocation)?  journalImage,TResult? Function( Metadata meta,  VideoData data,  EntryText? entryText,  Geolocation? geolocation)?  journalVideo,TResult? Function( Metadata meta,  AudioData data,  EntryText? entryText,  Geolocation? geolocation)?  journalAudio,TResult? Function( Metadata meta,  TaskData data,  EntryText? entryText,  Geolocation? geolocation)?  task,TResult? Function( Metadata meta,  EventData data,  EntryText? entryText,  Geolocation? geolocation)?  event,TResult? Function( Metadata meta,  ChecklistItemData data,  EntryText? entryText,  Geolocation? geolocation)?  checklistItem,TResult? Function( Metadata meta,  ChecklistData data,  EntryText? entryText,  Geolocation? geolocation)?  checklist,TResult? Function( Metadata meta,  QuantitativeData data,  EntryText? entryText,  Geolocation? geolocation)?  quantitative,TResult? Function( Metadata meta,  MeasurementData data,  EntryText? entryText,  Geolocation? geolocation)?  measurement,TResult? Function( Metadata meta,  AiResponseData data,  EntryText? entryText,  Geolocation? geolocation)?  aiResponse,TResult? Function( Metadata meta,  WorkoutData data,  EntryText? entryText,  Geolocation? geolocation)?  workout,TResult? Function( Metadata meta,  HabitCompletionData data,  EntryText? entryText,  Geolocation? geolocation)?  habitCompletion,TResult? Function( Metadata meta,  SurveyData data,  EntryText? entryText,  Geolocation? geolocation)?  survey,TResult? Function( Metadata meta,  DayPlanData data,  EntryText? entryText,  Geolocation? geolocation)?  dayPlan,TResult? Function( Metadata meta,  RatingData data,  EntryText? entryText,  Geolocation? geolocation)?  rating,TResult? Function( Metadata meta,  ProjectData data,  EntryText? entryText,  Geolocation? geolocation)?  project,TResult? Function( Metadata meta,  RelationshipData data,  EntryText? entryText,  Geolocation? geolocation)?  relationship,TResult? Function( Metadata meta,  CheckInData data,  EntryText? entryText,  Geolocation? geolocation)?  checkIn,TResult? Function( Metadata meta,  GoalData data,  EntryText? entryText,  Geolocation? geolocation)?  goal,TResult? Function( Metadata meta,  PullRequestData data,  EntryText? entryText,  Geolocation? geolocation)?  pullRequest,TResult? Function( Metadata meta,  TaskDocumentData data,  EntryText? entryText,  Geolocation? geolocation)?  taskDocument,TResult? Function( Metadata meta,  TaskDocumentVersionData data,  EntryText? entryText,  Geolocation? geolocation)?  taskDocumentVersion,}) {final _that = this;
 switch (_that) {
 case JournalEntry() when journalEntry != null:
 return journalEntry(_that.meta,_that.entryText,_that.geolocation);case JournalImage() when journalImage != null:
-return journalImage(_that.meta,_that.data,_that.entryText,_that.geolocation);case JournalAudio() when journalAudio != null:
+return journalImage(_that.meta,_that.data,_that.entryText,_that.geolocation);case JournalVideo() when journalVideo != null:
+return journalVideo(_that.meta,_that.data,_that.entryText,_that.geolocation);case JournalAudio() when journalAudio != null:
 return journalAudio(_that.meta,_that.data,_that.entryText,_that.geolocation);case Task() when task != null:
 return task(_that.meta,_that.data,_that.entryText,_that.geolocation);case JournalEvent() when event != null:
 return event(_that.meta,_that.data,_that.entryText,_that.geolocation);case ChecklistItem() when checklistItem != null:
@@ -2380,6 +2675,129 @@ $MetadataCopyWith<$Res> get meta {
 $ImageDataCopyWith<$Res> get data {
   
   return $ImageDataCopyWith<$Res>(_self.data, (value) {
+    return _then(_self.copyWith(data: value));
+  });
+}/// Create a copy of JournalEntity
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$EntryTextCopyWith<$Res>? get entryText {
+    if (_self.entryText == null) {
+    return null;
+  }
+
+  return $EntryTextCopyWith<$Res>(_self.entryText!, (value) {
+    return _then(_self.copyWith(entryText: value));
+  });
+}/// Create a copy of JournalEntity
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$GeolocationCopyWith<$Res>? get geolocation {
+    if (_self.geolocation == null) {
+    return null;
+  }
+
+  return $GeolocationCopyWith<$Res>(_self.geolocation!, (value) {
+    return _then(_self.copyWith(geolocation: value));
+  });
+}
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class JournalVideo implements JournalEntity {
+  const JournalVideo({required this.meta, required this.data, this.entryText, this.geolocation,  String? $type}): $type = $type ?? 'journalVideo';
+  factory JournalVideo.fromJson(Map<String, dynamic> json) => _$JournalVideoFromJson(json);
+
+@override final  Metadata meta;
+ final  VideoData data;
+@override final  EntryText? entryText;
+@override final  Geolocation? geolocation;
+
+@JsonKey(name: 'runtimeType')
+final String $type;
+
+
+/// Create a copy of JournalEntity
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$JournalVideoCopyWith<JournalVideo> get copyWith => _$JournalVideoCopyWithImpl<JournalVideo>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$JournalVideoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalVideo&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.data, data) || other.data == data)&&(identical(other.entryText, entryText) || other.entryText == entryText)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,meta,data,entryText,geolocation);
+}
+
+@override
+String toString() {
+    return 'JournalEntity.journalVideo(meta: $meta, data: $data, entryText: $entryText, geolocation: $geolocation)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $JournalVideoCopyWith<$Res> implements $JournalEntityCopyWith<$Res> {
+  factory $JournalVideoCopyWith(JournalVideo value, $Res Function(JournalVideo) _then) = _$JournalVideoCopyWithImpl;
+@override @useResult
+$Res call({
+ Metadata meta, VideoData data, EntryText? entryText, Geolocation? geolocation
+});
+
+
+@override $MetadataCopyWith<$Res> get meta;$VideoDataCopyWith<$Res> get data;@override $EntryTextCopyWith<$Res>? get entryText;@override $GeolocationCopyWith<$Res>? get geolocation;
+
+}
+/// @nodoc
+class _$JournalVideoCopyWithImpl<$Res>
+    implements $JournalVideoCopyWith<$Res> {
+  _$JournalVideoCopyWithImpl(this._self, this._then);
+
+  final JournalVideo _self;
+  final $Res Function(JournalVideo) _then;
+
+/// Create a copy of JournalEntity
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? meta = null,Object? data = null,Object? entryText = freezed,Object? geolocation = freezed,}) {
+  return _then(JournalVideo(
+meta: null == meta ? _self.meta : meta // ignore: cast_nullable_to_non_nullable
+as Metadata,data: null == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as VideoData,entryText: freezed == entryText ? _self.entryText : entryText // ignore: cast_nullable_to_non_nullable
+as EntryText?,geolocation: freezed == geolocation ? _self.geolocation : geolocation // ignore: cast_nullable_to_non_nullable
+as Geolocation?,
+  ));
+}
+
+/// Create a copy of JournalEntity
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$MetadataCopyWith<$Res> get meta {
+  
+  return $MetadataCopyWith<$Res>(_self.meta, (value) {
+    return _then(_self.copyWith(meta: value));
+  });
+}/// Create a copy of JournalEntity
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$VideoDataCopyWith<$Res> get data {
+  
+  return $VideoDataCopyWith<$Res>(_self.data, (value) {
     return _then(_self.copyWith(data: value));
   });
 }/// Create a copy of JournalEntity

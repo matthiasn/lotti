@@ -7560,6 +7560,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get entryTypeLabelJournalImage => 'Foto';
 
   @override
+  String get entryTypeLabelJournalVideo => 'Vídeo';
+
+  @override
   String get entryTypeLabelMeasurementEntry => 'Medición';
 
   @override

@@ -138,6 +138,14 @@ void main() {
           imageDirectory: '/images/2024-01-01/',
         ),
       );
+      JournalEntity video(String id) => JournalVideo(
+        meta: meta(id),
+        data: VideoData(
+          capturedAt: date,
+          videoFile: '$id.mp4',
+          videoDirectory: '/videos/2024-01-01/',
+        ),
+      );
       JournalEntity audio(String id) => JournalAudio(
         meta: meta(id),
         data: AudioData(
@@ -158,6 +166,7 @@ void main() {
         image('m2'),
         image('m3', deleted: true),
         audio('m4'),
+        video('m5'),
         image('z9'),
       ]) {
         await db.upsertJournalDbEntity(toDbEntity(entity));
@@ -165,6 +174,7 @@ void main() {
       writeFile('/images/2024-01-01/m1.jpg', 5);
       writeFile('/images/2024-01-01/m3.jpg', 7);
       writeFile('/audio/2024-01-01/m4.aac', 9);
+      writeFile('/videos/2024-01-01/m5.mp4', 11);
       writeFile('/images/2024-01-01/z9.jpg', 3);
 
       // 'a' and 'b' (setUp) are text entries: no media. 'z9' lies past the
@@ -173,6 +183,7 @@ void main() {
         'm1': 5,
         'm2': 0,
         'm4': 9,
+        'm5': 11,
       });
     });
 

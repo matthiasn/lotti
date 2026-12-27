@@ -398,6 +398,7 @@ const goalEntityTypeName = 'Goal';
 String entityTypeName(JournalEntity entity) => entity.map(
   journalEntry: (_) => 'JournalEntry',
   journalImage: (_) => 'JournalImage',
+  journalVideo: (_) => 'JournalVideo',
   journalAudio: (_) => 'JournalAudio',
   task: (_) => taskEntityTypeName,
   event: (_) => 'JournalEvent',

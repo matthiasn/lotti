@@ -189,6 +189,14 @@ void main() {
         meta: _meta('entry'),
         entryText: const EntryText(plainText: 'text'),
       ),
+      'JournalVideo': JournalEntity.journalVideo(
+        meta: _meta('video'),
+        data: VideoData(
+          videoFile: 'video.mp4',
+          videoDirectory: '/videos/',
+          capturedAt: _baseTime,
+        ),
+      ),
       'JournalImage': JournalEntity.journalImage(
         meta: _meta('image'),
         data: ImageData(
@@ -512,6 +520,7 @@ void main() {
         // shape if someone changes the helper later.
         journalEntry: (_) => throw StateError('unexpected variant'),
         journalImage: (_) => throw StateError('unexpected variant'),
+        journalVideo: (_) => throw StateError('unexpected variant'),
         journalAudio: (_) => throw StateError('unexpected variant'),
         event: (_) => throw StateError('unexpected variant'),
         aiResponse: (_) => throw StateError('unexpected variant'),

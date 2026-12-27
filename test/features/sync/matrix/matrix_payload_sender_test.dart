@@ -984,6 +984,34 @@ void main() {
       expect(uploaded, ['/entries/resend.json', '/images/resend.jpg']);
     });
 
+    for (final (label, limit, blob) in [
+      ('larger than the server takes stays here, the entry is sent', 11, false),
+      ('exactly as large as the server takes is sent', 12, true),
+    ]) {
+      test('a file $label', () async {
+        when(
+          () => journalDb.getConfigFlag(resendAttachments),
+        ).thenAnswer((_) async => false);
+        when(uploadStub.client.getConfig).thenAnswer(
+          (_) async => MediaConfig(mUploadSize: limit),
+        );
+
+        final uploaded = await uploadedPathsFor(
+          const SyncMessage.journalEntity(
+            id: 'big',
+            jsonPath: '/entries/big.json',
+            vectorClock: VectorClock({'hostA': 1}),
+            status: SyncEntryStatus.initial,
+          ) as SyncJournalEntity,
+        );
+
+        expect(uploaded, [
+          '/entries/big.json',
+          if (blob) '/images/big.jpg',
+        ]);
+      });
+    }
+
     test('an ordinary update uploads the JSON only', () async {
       when(
         () => journalDb.getConfigFlag(resendAttachments),

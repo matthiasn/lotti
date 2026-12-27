@@ -60,6 +60,31 @@ void main() {
       expect(media.relativePath, '/images/2024-01-01/photo.jpg');
     });
 
+    test('resolves a video, also one from a Windows device', () {
+      final video = JournalVideo(
+        meta: meta,
+        data: VideoData(
+          capturedAt: date,
+          videoFile: 'clip.mp4',
+          videoDirectory: r'\videos\2024-01-01\',
+        ),
+      );
+
+      final media = entryMedia(video, documentsDirectory: documents)!;
+
+      expect(
+        media.file.path,
+        p.join(documents.path, 'videos', '2024-01-01', 'clip.mp4'),
+      );
+      expect(
+        entryMedia(
+          video.copyWith.data(videoDirectory: '/videos/2024-01-01/'),
+          documentsDirectory: documents,
+        )!.relativePath,
+        '/videos/2024-01-01/clip.mp4',
+      );
+    });
+
     test('resolves an audio entry under the documents directory', () {
       final audio = JournalAudio(
         meta: meta,

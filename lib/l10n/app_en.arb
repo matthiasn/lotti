@@ -5296,6 +5296,7 @@
   "entryTypeLabelJournalEntry": "Text",
   "entryTypeLabelJournalEvent": "Event",
   "entryTypeLabelJournalImage": "Photo",
+  "entryTypeLabelJournalVideo": "Video",
   "entryTypeLabelMeasurementEntry": "Measured",
   "entryTypeLabelPerson": "Person",
   "entryTypeLabelPullRequest": "Pull request",

@@ -3,8 +3,9 @@ import 'dart:io';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/utils/audio_utils.dart';
 import 'package:lotti/utils/image_utils.dart';
+import 'package:lotti/utils/video_utils.dart';
 
-/// The file an image or audio entry carries: where this device keeps it, and
+/// The file an image, audio or video entry carries: where this device keeps it, and
 /// the documents-relative path it travels under.
 typedef EntryMedia = ({File file, String relativePath});
 
@@ -28,6 +29,12 @@ EntryMedia? entryMedia(
   JournalAudio() => (
     file: File(AudioUtils.getAudioPath(entity, documentsDirectory)),
     relativePath: AudioUtils.getRelativeAudioPath(entity),
+  ),
+  JournalVideo() => (
+    file: File(
+      getFullVideoPath(entity, documentsDirectory: documentsDirectory.path),
+    ),
+    relativePath: getRelativeVideoPath(entity),
   ),
   _ => null,
 };

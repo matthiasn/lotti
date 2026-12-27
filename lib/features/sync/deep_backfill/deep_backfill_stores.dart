@@ -164,7 +164,7 @@ class JournalDeepBackfillStore extends DeepBackfillStore {
     );
   }
 
-  /// Reads the file size of every live image and audio entry in the range,
+  /// Reads the file size of every live image, audio and video entry in the range,
   /// resolved as the payload sender resolves it: the size advertised is the
   /// size of the file an answer would carry.
   @override
@@ -180,11 +180,12 @@ class JournalDeepBackfillStore extends DeepBackfillStore {
         .customSelect(
           'SELECT id, serialized FROM journal '
           '${where.isEmpty ? 'WHERE' : '$where AND'} deleted = 0 '
-          'AND type IN (?, ?)',
+          'AND type IN (?, ?, ?)',
           variables: [
             ...variables,
             Variable.withString('JournalImage'),
             Variable.withString('JournalAudio'),
+            Variable.withString('JournalVideo'),
           ],
         )
         .get();

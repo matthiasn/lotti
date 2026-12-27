@@ -18,6 +18,7 @@ import 'package:lotti/utils/atomic_write.dart';
 import 'package:lotti/utils/audio_utils.dart';
 import 'package:lotti/utils/file_utils.dart';
 import 'package:lotti/utils/image_utils.dart';
+import 'package:lotti/utils/video_utils.dart';
 
 /// Smart loader that ensures JSON presence/currency based on an incoming vector
 /// clock. Exact-generation envelopes are parsed directly from their referenced
@@ -322,6 +323,12 @@ class SmartJournalEntityLoader implements SyncJournalEntityLoader {
           AudioUtils.getRelativeAudioPath(e),
           entryId: e.meta.id,
           mediaType: 'audio',
+        );
+      case JournalVideo():
+        await _ensureMediaFile(
+          getRelativeVideoPath(e),
+          entryId: e.meta.id,
+          mediaType: 'video',
         );
       default:
         return; // No media to ensure

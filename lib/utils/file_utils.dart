@@ -7,6 +7,7 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/atomic_write.dart';
 import 'package:lotti/utils/audio_utils.dart';
 import 'package:lotti/utils/image_utils.dart';
+import 'package:lotti/utils/video_utils.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
@@ -21,6 +22,7 @@ String folderForJournalEntity(JournalEntity journalEntity) {
     event: (_) => 'events',
     aiResponse: (_) => 'ai_responses',
     journalImage: (_) => 'images',
+    journalVideo: (_) => 'videos',
     measurement: (_) => 'measurement',
     quantitative: (_) => 'quantitative',
     workout: (_) => 'workout',
@@ -46,6 +48,7 @@ String typeSuffix(JournalEntity journalEntity) {
     journalAudio: (_) => 'audio',
     journalEntry: (_) => 'text',
     journalImage: (_) => 'image',
+    journalVideo: (_) => 'video',
     measurement: (_) => 'measurement',
     quantitative: (_) => 'quantitative',
     workout: (_) => 'workout',
@@ -77,6 +80,7 @@ String relativeEntityPath(JournalEntity journalEntity) {
         '${getRelativeImagePath(journalImage)}.json',
     journalAudio: (journalAudio) =>
         '${AudioUtils.getRelativeAudioPath(journalAudio)}.json',
+    journalVideo: (video) => '${getRelativeVideoPath(video)}.json',
     orElse: () {
       final df = DateFormat('yyyy-MM-dd');
       final dateSubFolder = df.format(journalEntity.meta.createdAt);

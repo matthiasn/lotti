@@ -3235,6 +3235,7 @@
   "entryTypeLabelJournalEntry": "Tekst",
   "entryTypeLabelJournalEvent": "Begivenhed",
   "entryTypeLabelJournalImage": "Foto",
+  "entryTypeLabelJournalVideo": "Video",
   "entryTypeLabelMeasurementEntry": "Målt",
   "entryTypeLabelPerson": "Person",
   "entryTypeLabelPullRequest": "Pull request",
