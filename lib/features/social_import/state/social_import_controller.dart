@@ -106,6 +106,9 @@ final socialImportControllerProvider =
 class SocialImportController extends Notifier<SocialImportState> {
   bool _stop = false;
 
+  /// The photos and videos in the totals, over every run of the import.
+  Set<String> _counted = {};
+
   @override
   SocialImportState build() => const SocialImportStart();
 
@@ -196,6 +199,7 @@ class SocialImportController extends Notifier<SocialImportState> {
       _ => (null, null),
     };
     if (preview == null) return;
+    if (before == null) _counted = {};
     _stop = false;
     var done = 0;
     SocialImportResult sum(SocialImportResult result) => (
@@ -217,6 +221,7 @@ class SocialImportController extends Notifier<SocialImportState> {
             .store(
               preview.export.posts,
               archivePaths: [for (final file in preview.files) file.path],
+              counted: _counted,
               categoryId: preview.categoryId,
               isCancelled: () => _stop,
               onProgress: (stored, soFar) {

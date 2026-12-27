@@ -172,9 +172,11 @@ void main() {
     String? categoryId,
     bool Function()? isCancelled,
     void Function(int done, SocialImportResult soFar)? onProgress,
+    Set<String>? counted,
   }) => service.store(
     posts,
     archivePaths: zips ?? [zipOf(const [])],
+    counted: counted ?? {},
     categoryId: categoryId,
     isCancelled: isCancelled,
     onProgress: onProgress,
@@ -878,14 +880,17 @@ void main() {
     ];
     // Stopped before the last post, then gone on with.
     var done = 0;
-    await store(
+    final counted = <String>{};
+    final stopped = await store(
       posts,
       zips: zips,
+      counted: counted,
       onProgress: (stored, _) => done = stored,
       isCancelled: () => done == 59,
     );
     expect(await linked(), [1, 1, 0]);
-    await store(posts, zips: zips);
+    final rest = await store(posts, zips: zips, counted: counted);
+    expect((stopped.photos, rest.photos), (1, 0));
     expect(await linked(), [1, 1, 1]);
 
     final photo = (await entries('JournalImage')).single.meta.id;

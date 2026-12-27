@@ -163,6 +163,14 @@ void main() {
     final finished = state() as SocialImportFinished;
     expect(finished.end, SocialImportEnd.complete);
     expect(finished.result.posts, 3);
+    // The next import starts to count anew.
+    await controller().chooseFiles();
+    await controller().run();
+    expect(service.countedBefore, [
+      <String>{},
+      {'photo 1'},
+      <String>{},
+    ]);
   });
 
   test('an import that breaks off keeps its count and can go on', () async {

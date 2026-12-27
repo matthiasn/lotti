@@ -110,9 +110,12 @@ class SocialImportService {
     );
   }
 
+  /// Stores [posts]. [counted] are the photos and videos an earlier run of this
+  /// import has counted; those of this one are added.
   Future<SocialImportResult> store(
     List<SocialExportPost> posts, {
     required List<String> archivePaths,
+    required Set<String> counted,
     String? categoryId,
     void Function(int done, SocialImportResult soFar)? onProgress,
     bool Function()? isCancelled,
@@ -122,7 +125,6 @@ class SocialImportService {
     var (missing, unreadable, failed) = (0, 0, 0);
     var done = 0;
     // One that several posts share is one photo, as in the preview.
-    final counted = <String>{};
     void count(String id, SocialExportMedia media) {
       if (!counted.add(id)) return;
       media.isVideo ? videos++ : photos++;
