@@ -185,13 +185,14 @@ class DayAgentPlanWriter {
       ),
     );
 
-    await _persistVerdict(
+    final updatedPlan = apply && pendingByIndex.isNotEmpty
+        ? _withBlocks(plan, mutatedBlocks, now)
+        : null;
+    await _writeVerdict(updatedChangeSet, decisions, updatedPlan);
+    _announceVerdict(
       agentId: agentId,
       changeSet: updatedChangeSet,
-      decisions: decisions,
-      updatedPlan: apply && pendingByIndex.isNotEmpty
-          ? _withBlocks(plan, mutatedBlocks, now)
-          : null,
+      plan: updatedPlan,
     );
     return updatedChangeSet;
   }
@@ -206,6 +207,20 @@ class DayAgentPlanWriter {
     required List<int> itemIndices,
   }) async {
     await reads.requireIdentity(agentId);
+    // Read and written as one, so no other write lands in between and the
+    // plan, the change and its decision always agree.
+    final (:changeSet, :plan) = await syncService.runInTransaction(
+      () => _undo(agentId, changeSetId, itemIndices),
+    );
+    _announceVerdict(agentId: agentId, changeSet: changeSet, plan: plan);
+    return changeSet;
+  }
+
+  Future<({ChangeSetEntity changeSet, DayPlanEntity plan})> _undo(
+    String agentId,
+    String changeSetId,
+    List<int> itemIndices,
+  ) async {
     final changeSet = await agentRepository.getEntity(changeSetId);
     if (changeSet is! ChangeSetEntity ||
         changeSet.deletedAt != null ||
@@ -252,13 +267,9 @@ class DayAgentPlanWriter {
         now: now,
       ),
     );
-    await _persistVerdict(
-      agentId: agentId,
-      changeSet: reopened,
-      decisions: decisions,
-      updatedPlan: _withBlocks(plan, blocks, now),
-    );
-    return reopened;
+    final restored = _withBlocks(plan, blocks, now);
+    await _writeVerdict(reopened, decisions, restored);
+    return (changeSet: reopened, plan: restored);
   }
 
   /// [plan] holding [blocks], in the order of the day.
@@ -283,30 +294,31 @@ class DayAgentPlanWriter {
     );
   }
 
-  /// Writes a verdict's rows as one, then announces them.
-  Future<void> _persistVerdict({
+  /// Writes a verdict's rows as one.
+  Future<void> _writeVerdict(
+    ChangeSetEntity changeSet,
+    List<ChangeDecisionEntity> decisions,
+    DayPlanEntity? plan,
+  ) => syncService.runInTransaction(() async {
+    await syncService.upsertEntity(changeSet);
+    for (final decision in decisions) {
+      await syncService.upsertEntity(decision);
+    }
+    if (plan != null) await syncService.upsertEntity(plan);
+  });
+
+  void _announceVerdict({
     required String agentId,
     required ChangeSetEntity changeSet,
-    required List<ChangeDecisionEntity> decisions,
-    required DayPlanEntity? updatedPlan,
-  }) async {
-    await syncService.runInTransaction(() async {
-      await syncService.upsertEntity(changeSet);
-      for (final decision in decisions) {
-        await syncService.upsertEntity(decision);
-      }
-      if (updatedPlan != null) {
-        await syncService.upsertEntity(updatedPlan);
-      }
-    });
-
+    required DayPlanEntity? plan,
+  }) {
     onPersistedStateChanged
       ?..call(agentId)
       ..call(changeSet.id);
-    if (updatedPlan != null) {
+    if (plan != null) {
       onPersistedStateChanged
-        ?..call(updatedPlan.dayId)
-        ..call(updatedPlan.id);
+        ?..call(plan.dayId)
+        ..call(plan.id);
     }
   }
 

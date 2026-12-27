@@ -42,9 +42,10 @@ void main() {
     FutureOr<List<TimeBlock>> Function()? recorded,
     DateTime? day,
     int? then,
+    DateTime? from,
   }) {
     final seen = <List<DayMissedTask>>[];
-    final start = _day.add(const Duration(hours: 15));
+    final start = from ?? _day.add(const Duration(hours: 15));
     fakeAsync((async) {
       final container = ProviderContainer(
         overrides: [
@@ -77,7 +78,9 @@ void main() {
       settle();
       seen.add(container.read(provider));
       if (then != null) {
-        async.elapse(Duration(hours: then - 15));
+        async.elapse(
+          _day.add(Duration(hours: then)).difference(start),
+        );
         settle();
         seen.add(container.read(provider));
       }
@@ -139,6 +142,30 @@ void main() {
       isEmpty,
     );
     expect(missed(blocks, day: DateTime(2026, 6, 7)).single, isEmpty);
+  });
+
+  test('a day watched from the evening before is read again once it begins, '
+      'and claims nothing once it is over', () {
+    final blocks = [_block('ice', 10, 11)];
+    final [eve, during] = missed(
+      blocks,
+      from: DateTime(2026, 6, 7, 21),
+      then: 12,
+    );
+    expect(eve, isEmpty);
+    expect(during.single.taskId, 'ice');
+
+    final [evening, after] = missed(blocks, then: 25);
+    expect(evening, hasLength(1));
+    expect(after, isEmpty);
+  });
+
+  test('goes by the block that ended last, not the one that began last', () {
+    final only = missed([
+      _block('ice', 9, 14),
+      _block('ice', 10, 11),
+    ]).single.single;
+    expect(only.block.end, DateTime(2026, 6, 8, 14));
   });
 
   test('notices a block that ends while it is watched', () {

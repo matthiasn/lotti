@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart'
+    show DayAgentCaptureException;
 import 'package:lotti/features/daily_os_next/logic/day_agent_interface.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
@@ -91,12 +93,15 @@ class _DayPlanChangesState extends ConsumerState<DayPlanChanges> {
     final container = ProviderScope.containerOf(context, listen: false);
     try {
       await verdict(agent);
-    } on Object {
+    } on Object catch (error) {
       // The change stays as it was; say so.
       if (mounted) {
         context.showToast(
           tone: DesignSystemToastTone.error,
-          title: failure ?? context.messages.changeSetConfirmError,
+          // Refused for what the plan holds now; anything else may work again.
+          title: failure != null && error is DayAgentCaptureException
+              ? failure
+              : context.messages.changeSetConfirmError,
           replaceCurrent: true,
         );
       }

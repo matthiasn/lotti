@@ -34,6 +34,14 @@ void main() {
         );
       });
 
+      test('reads the day in local time, however the times were stored', () {
+        final stored = block(18, midnight).copyWith(
+          startTime: DateTime(2026, 6, 8, 18).toUtc(),
+          endTime: midnight.toUtc(),
+        );
+        expect(leaveTimeOf([stored]), DateTime(2026, 6, 8, 18));
+      });
+
       test('is no evening work, no short buffer and no dropped block', () {
         expect(
           leaveTimeOf([

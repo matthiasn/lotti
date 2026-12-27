@@ -5,7 +5,7 @@ description: Each day's plan as one persisted conversation with that day's plann
 resource: ../../../lib/features/daily_os_next/agents/service/day_planner_chat_service.dart
 tags: [daily-os, planning-chat, day-agent, evening-plan, banner, goal-follow]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-12-06T23:30:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-28T00:30:00Z }
 stale_after: 2027-03-06
 sources:
   - id: service
@@ -434,7 +434,9 @@ Accepting keeps the block as it was and as it became in the item's args
 item to pending, one revision later, so a merge on another device keeps the
 undo. The decision row is soft-deleted, so the planner does not learn from a
 verdict that was taken back. Only the fields
-the change set go back: a rename, a linked task or a type changed since stays.
+the change set go back: a rename or a type changed since stays, and a task
+linked since keeps its name and category. All of it is read and written in one
+transaction.
 Once the
 block was moved, dropped or completed again — or for a change accepted before
 this was kept — there is no Undo, and the writer refuses one.

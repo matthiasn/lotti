@@ -2437,7 +2437,7 @@
   "dailyOsPlanChangeAcceptAll": "Přijmout vše ({count})",
   "dailyOsPlanChangeFrom": "Od {time}",
   "dailyOsPlanChangeUndoError": "Plán se mezitím změnil, nejde to vrátit.",
-  "dailyOsPlannerBriefingDue": "Hotovo {done} z {total} s dnešním termínem",
+  "dailyOsPlannerBriefingDue": "Hotovo {done} z {total} s termínem v tento den",
   "dailyOsPlannerBriefingFirst": "Nejdřív v {time}: {title}.",
   "dailyOsPlannerBriefingGoals": "{count, plural, =1{1 cíl splněn} few{{count} cíle splněny} other{{count} cílů splněno}}",
   "dailyOsPlannerBriefingLeaving": "Odchod v {time}",

@@ -2270,6 +2270,55 @@ void main() {
           },
         );
 
+        test('a task linked since keeps its name and category', () async {
+          seedPlan(defaultSeedBlocks());
+          await accept([
+            moveBlockItem().withArgs({
+              ...moveBlockItem().args,
+              'categoryId': 'life',
+            }),
+          ]);
+          expect(blocks().single.categoryId, 'life');
+          final plan = agentEntities[planEntityId]! as DayPlanEntity;
+          agentEntities[planEntityId] = plan.copyWith(
+            data: plan.data.copyWith(
+              plannedBlocks: [blocks().single.copyWith(taskId: 'task-life')],
+            ),
+          );
+
+          await undo([0]);
+
+          final block = blocks().single;
+          expect(block.startTime, DateTime(2026, 5, 25, 9));
+          expect((block.taskId, block.categoryId), ('task-life', 'life'));
+        });
+
+        test('reads the plan inside the transaction that writes it', () async {
+          seedPlan(defaultSeedBlocks());
+          await accept([moveBlockItem()]);
+          var depth = 0;
+          final readAt = <int>[];
+          syncService.transactionDelegate = <T>(action) async {
+            depth++;
+            try {
+              return await action();
+            } finally {
+              depth--;
+            }
+          };
+          when(() => agentRepository.getEntity('plan_diff:test-1')).thenAnswer((
+            _,
+          ) async {
+            readAt.add(depth);
+            return agentEntities['plan_diff:test-1'];
+          });
+
+          await undo([0]);
+
+          expect(readAt, [1]);
+          expect(blocks().single.startTime, DateTime(2026, 5, 25, 9));
+        });
+
         test('refuses, writing nothing, when the block has moved on or the '
             'change was never accepted', () async {
           seedPlan(defaultSeedBlocks());

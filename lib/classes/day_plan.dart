@@ -182,13 +182,14 @@ extension PlannedBlockX on PlannedBlock {
       runsToDayEnd(startTime, endTime);
 }
 
-/// Whether [start]..[end] lasts until the end of [start]'s day, give or take
-/// the minute a "23:59" leaves over.
-bool runsToDayEnd(DateTime start, DateTime end) => !end.isBefore(
-  DateTime(start.year, start.month, start.day, 23, 59),
-);
+/// Whether [start]..[end] lasts until the end of [start]'s local day, give or
+/// take the minute a "23:59" leaves over.
+bool runsToDayEnd(DateTime start, DateTime end) {
+  final day = start.toLocal();
+  return !end.isBefore(DateTime(day.year, day.month, day.day, 23, 59));
+}
 
-/// When the user leaves on the day of [blocks], or null when none says so
+/// When the user leaves on the day of [blocks], in local time, or null when none says so
 /// ([PlannedBlockX.isLeaving]).
 DateTime? leaveTimeOf(Iterable<PlannedBlock> blocks) {
   DateTime? leaves;
@@ -198,7 +199,7 @@ DateTime? leaveTimeOf(Iterable<PlannedBlock> blocks) {
       leaves = block.startTime;
     }
   }
-  return leaves;
+  return leaves?.toLocal();
 }
 
 /// A reference to a task pinned to a specific category for the day.

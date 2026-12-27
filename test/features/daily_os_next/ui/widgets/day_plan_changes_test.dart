@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart'
+    show DayAgentCaptureException;
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_plan_changes.dart';
@@ -112,11 +114,19 @@ void main() {
     ]);
     expect(find.text(messages.dailyOsPlanChangeUndoError), findsNothing);
 
-    agent.undoError = StateError('its block has changed since');
+    agent.undoError = const DayAgentCaptureException('its block has changed');
     await tester.tap(find.text(messages.designSystemUndoLabel));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text(messages.dailyOsPlanChangeUndoError), findsOneWidget);
+
+    // A failed save is no reason to give up on it.
+    agent.undoError = const FormatException('disk full');
+    await tester.tap(find.text(messages.designSystemUndoLabel));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(messages.changeSetConfirmError), findsOneWidget);
+    expect(find.text(messages.dailyOsPlanChangeUndoError), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(minutes: 1));
   });

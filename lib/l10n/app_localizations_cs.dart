@@ -5980,7 +5980,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String dailyOsPlannerBriefingDue(int done, int total) {
-    return 'Hotovo $done z $total s dnešním termínem';
+    return 'Hotovo $done z $total s termínem v tento den';
   }
 
   @override

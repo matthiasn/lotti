@@ -878,13 +878,14 @@ void main() {
     );
     Task task(String id, {bool done = false}) => TestTaskFactory.create(
       id: id,
+      categoryId: 'work',
       title: 'Task $id',
       status: done
           ? TaskStatus.done(id: 's', createdAt: _day, utcOffset: 0)
           : TaskStatus.open(id: 's', createdAt: _day, utcOffset: 0),
     );
 
-    Future<DayChatContext> load({DateTime? now}) {
+    Future<DayChatContext> load({DateTime? now, Set<String>? allowed}) {
       stubMessages(const []);
       final entry = JournalEntity.journalEntry(
         meta: Metadata(
@@ -932,6 +933,7 @@ void main() {
         planDate: _day,
         now: now ?? DateTime(2026, 6, 8, 15),
         pendingMessageIds: const [],
+        allowedCategoryIds: allowed,
         plan: makeTestDayPlan(
           dayId: 'dayplan-2026-06-08',
           planDate: _day,
@@ -958,6 +960,20 @@ void main() {
         ]);
       },
     );
+
+    test('keeps back a task that moved out of the categories the planner may '
+        'see', () async {
+      expect(
+        (await load(allowed: {'work'})).toJson()['missedTasks'],
+        [
+          {'taskId': 'open', 'title': 'Task open'},
+        ],
+      );
+      expect(
+        (await load(allowed: {'elsewhere'})).toJson()['missedTasks'],
+        isEmpty,
+      );
+    });
 
     test('is asked of today only', () async {
       for (final now in [DateTime(2026, 6, 7, 21), DateTime(2026, 6, 9, 9)]) {
@@ -1083,6 +1099,44 @@ void main() {
       expect(
         context(const []).checkLeaving(DayAgentToolNames.draftDayPlan, {
           'blocks': [work],
+        }),
+        isNull,
+      );
+    });
+
+    test('an addition is a new block even under the id of the leaving one', () {
+      expect(
+        diff(
+          [leaving],
+          [
+            {
+              'action': 'added',
+              'blockId': 'leaving',
+              'to': {
+                'title': 'Walk',
+                'start': at(19),
+                'end': at(20),
+                'type': 'ai',
+              },
+            },
+          ],
+        ),
+        contains('"Walk"'),
+      );
+    });
+
+    test('work a draft keeps as dropped does not run late', () {
+      expect(
+        context([leaving]).checkLeaving(DayAgentToolNames.draftDayPlan, {
+          'blocks': [
+            leave(18)['to'],
+            {
+              'title': 'Walk',
+              'start': at(19),
+              'end': at(20),
+              'state': 'dropped',
+            },
+          ],
         }),
         isNull,
       );

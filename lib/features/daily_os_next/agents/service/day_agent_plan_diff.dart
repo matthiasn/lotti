@@ -591,7 +591,8 @@ List<PlannedBlock> undoPlanDiffItem(
 
 /// [live] with only what turned [before] into [after] taken back, field by
 /// field: whatever was changed since — a new name, a linked task, another type
-/// — stays.
+/// — stays. A block tied to another task since keeps that task's name and
+/// category with it.
 PlannedBlock _takenBack(
   PlannedBlock live, {
   required PlannedBlock before,
@@ -599,9 +600,12 @@ PlannedBlock _takenBack(
 }) {
   final was = before.toJson();
   final became = after?.toJson() ?? const <String, dynamic>{};
+  final kept = live.taskId == after?.taskId
+      ? const <String>{}
+      : const {'taskId', 'title', 'categoryId'};
   return PlannedBlock.fromJson({
     for (final MapEntry(:key, :value) in live.toJson().entries)
-      key: value == became[key] ? was[key] : value,
+      key: value == became[key] && !kept.contains(key) ? was[key] : value,
   });
 }
 

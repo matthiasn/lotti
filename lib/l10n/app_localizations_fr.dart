@@ -6093,12 +6093,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String dailyOsPlannerOpenerFull(String planned) {
-    return '$planned sont prévues, et la journée est pleine.';
+    return 'Temps prévu : $planned. La journée est pleine.';
   }
 
   @override
   String dailyOsPlannerOpenerLeaving(String planned, String time) {
-    return '$planned sont prévues, et tu pars à $time.';
+    return 'Temps prévu : $planned. Tu pars à $time.';
   }
 
   @override
@@ -6108,7 +6108,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String dailyOsPlannerOpenerOver(String planned, String over) {
-    return '$planned sont prévues, $over de plus que ce que la journée peut contenir.';
+    return 'Temps prévu : $planned, soit $over de plus que ce que la journée peut contenir.';
   }
 
   @override
@@ -6117,7 +6117,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String dailyOsPlannerOpenerPlanned(String planned, String free) {
-    return '$planned sont prévues et $free sont libres.';
+    return 'Temps prévu : $planned. Temps libre : $free.';
   }
 
   @override

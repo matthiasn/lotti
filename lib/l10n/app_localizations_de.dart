@@ -5918,7 +5918,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String dailyOsPlannerBriefingDue(int done, int total) {
-    return '$done von $total fälligen erledigt';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$done von $total fälligen Aufgaben erledigt',
+      one: '$done von 1 fälligen Aufgabe erledigt',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6016,12 +6022,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String dailyOsPlannerOpenerFull(String planned) {
-    return '$planned sind geplant, und der Tag ist voll.';
+    return 'Geplant: $planned. Der Tag ist voll.';
   }
 
   @override
   String dailyOsPlannerOpenerLeaving(String planned, String time) {
-    return '$planned sind geplant, und du gehst um $time.';
+    return 'Geplant: $planned. Du gehst um $time.';
   }
 
   @override
@@ -6031,7 +6037,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String dailyOsPlannerOpenerOver(String planned, String over) {
-    return '$planned sind geplant, $over mehr, als in den Tag passt.';
+    return 'Geplant: $planned. Das ist $over mehr, als in den Tag passt.';
   }
 
   @override
@@ -6040,7 +6046,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String dailyOsPlannerOpenerPlanned(String planned, String free) {
-    return '$planned sind geplant und $free sind frei.';
+    return 'Geplant: $planned. Noch frei: $free.';
   }
 
   @override

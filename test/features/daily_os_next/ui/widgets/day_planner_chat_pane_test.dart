@@ -44,6 +44,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/entity_factories.dart';
 import '../../../../mocks/mocks.dart';
+import '../../../../test_utils/screenshot_harness.dart' show loadAppFonts;
 import '../../../agents/test_data/ai_config_factories.dart';
 import '../../../tts/test_utils.dart';
 import '../../test_utils.dart';
@@ -81,6 +82,7 @@ Future<ResolvedInferenceProvider> _dictation() =>
     throw UnimplementedError('dictation target');
 
 void main() {
+  setUpAll(loadAppFonts);
   late MockDayPlannerChatService service;
   late MockDayRecapKeeper recaps;
   setUp(() => recaps = MockDayRecapKeeper());

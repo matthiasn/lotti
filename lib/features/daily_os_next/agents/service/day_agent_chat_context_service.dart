@@ -275,7 +275,9 @@ class DayChatContext {
     for (final (index, entry) in raw.indexed) {
       if (entry is! Map) continue;
       final id = entry[isDraft ? 'id' : 'blockId'] as Object?;
-      final key = id is String ? id : '#$index';
+      // An addition is a new block, whatever id the call puts on it.
+      final key = id is String && entry['action'] != 'added' ? id : '#$index';
+      if (isDraft && entry['state'] == PlannedBlockState.dropped.name) continue;
       if (!isDraft && entry['action'] == 'dropped') {
         after.remove(key);
         continue;
@@ -483,7 +485,12 @@ class DayAgentChatContextService {
       ],
       appointments: await _appointments(planDate),
       leftovers: await _leftovers(planDate, now),
-      missedTasks: await _missedTasks(plan, planDate, now),
+      missedTasks: await _missedTasks(
+        plan,
+        planDate,
+        now,
+        allowedCategoryIds,
+      ),
       openTasks: openTasks,
       categories: await _categories(allowedCategoryIds),
       availableMinutes: availableMinutes,
@@ -504,6 +511,7 @@ class DayAgentChatContextService {
     DayPlanEntity? plan,
     DateTime planDate,
     DateTime now,
+    Set<String>? allowed,
   ) async {
     final day = localDay(planDate);
     if (plan == null || day != localDay(now)) return const [];
@@ -533,7 +541,9 @@ class DayAgentChatContextService {
       ))
         if (entity is Task &&
             entity.meta.deletedAt == null &&
-            !isClosedTask(entity))
+            !isClosedTask(entity) &&
+            // It may have moved out of the planner's reach since it was planned.
+            categoryAllowed(entity.meta.categoryId, allowed))
           entity.meta.id: entity.data.title,
     };
     return [

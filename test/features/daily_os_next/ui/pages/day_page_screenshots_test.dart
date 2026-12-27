@@ -69,7 +69,9 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_coach_section.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_briefing.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_opener.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_timeline.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_week_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/sidebar_calendar.dart';
@@ -751,16 +753,6 @@ class _ManualDailyOsAgent extends MockDayAgent {
   @override
   Future<List<PlanDiff>> pendingDiffsForDate(DateTime date) async {
     if (!live) return const [];
-    final currentPlan = _plan();
-    final updatedBlocks = [
-      for (final block in currentPlan.blocks)
-        if (block.id == 'blk-followup')
-          block.copyWith(start: _at(13, 30), end: _at(15))
-        else if (block.id == 'blk-slides')
-          block.copyWith(start: _at(15), end: _at(16, 30))
-        else
-          block,
-    ];
     return [
       PlanDiff(
         id: 'diff-project-waddle-launch-buffer',
@@ -805,10 +797,26 @@ class _ManualDailyOsAgent extends MockDayAgent {
             canUndo: accepted,
           ),
         ],
-        updatedPlan: currentPlan.copyWith(blocks: updatedBlocks),
+        updatedPlan: _acceptedPlan(),
       ),
     ];
   }
+}
+
+/// The plan once both proposed changes are accepted.
+DraftPlan _acceptedPlan() {
+  final plan = _plan();
+  return plan.copyWith(
+    blocks: [
+      for (final block in plan.blocks)
+        if (block.id == 'blk-followup')
+          block.copyWith(start: _at(13, 30), end: _at(15))
+        else if (block.id == 'blk-slides')
+          block.copyWith(start: _at(15), end: _at(16, 30))
+        else
+          block,
+    ],
+  );
 }
 
 /// The day after the Legal question's time went by without it, and with a
@@ -2029,6 +2037,11 @@ void main() {
               await settleFrames(tester);
             }
             await tester.pump(const Duration(seconds: 3));
+            expect(find.byType(DayPlannerBriefing), findsOneWidget);
+            expect(
+              find.byType(DayPlannerMissedWork),
+              missed ? findsOneWidget : findsNothing,
+            );
             await captureScreenshot(
               tester,
               'daily_os_planner_${name}_${deviceCase.viewport}_$theme',
@@ -2047,9 +2060,19 @@ void main() {
             brightness: brightness,
             showPlannerReview: false,
             chat: _changeChat,
+            plan: _acceptedPlan(),
             changesAccepted: true,
           );
           await tester.pump(const Duration(seconds: 3));
+          expect(
+            find.text(
+              tester
+                  .element(find.byType(DayPlannerBriefing))
+                  .messages
+                  .designSystemUndoLabel,
+            ),
+            findsNWidgets(2),
+          );
           await captureScreenshot(
             tester,
             'daily_os_plan_change_accepted_${deviceCase.viewport}_$theme',
@@ -2217,6 +2240,8 @@ void main() {
       proposesChanges: false,
       chat: const [],
     );
+    expect(find.byType(DayPlannerBriefing), findsOneWidget);
+    expect(find.byKey(const Key('day_planner_opener_leave')), findsOneWidget);
     await captureScreenshot(tester, 'daily_os_planner_opening_mini_ts20');
   });
 

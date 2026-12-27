@@ -6064,7 +6064,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String dailyOsPlannerMissedOne(String title, String time) {
-    return '$title era planificat pentru $time și nu are timp înregistrat. Unde îl punem?';
+    return 'Sarcina „$title” era planificată pentru $time și nu are timp înregistrat. Unde o punem?';
   }
 
   @override
@@ -6096,12 +6096,12 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String dailyOsPlannerOpenerFull(String planned) {
-    return '$planned sunt planificate, iar ziua este plină.';
+    return 'Timp planificat: $planned. Ziua este plină.';
   }
 
   @override
   String dailyOsPlannerOpenerLeaving(String planned, String time) {
-    return '$planned sunt planificate, iar dumneavoastră plecați la $time.';
+    return 'Timp planificat: $planned. Plecați la $time.';
   }
 
   @override
@@ -6111,7 +6111,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String dailyOsPlannerOpenerOver(String planned, String over) {
-    return '$planned sunt planificate, cu $over mai mult decât încape în zi.';
+    return 'Timp planificat: $planned, cu $over mai mult decât încape în zi.';
   }
 
   @override
@@ -6120,7 +6120,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String dailyOsPlannerOpenerPlanned(String planned, String free) {
-    return '$planned sunt planificate și $free sunt libere.';
+    return 'Timp planificat: $planned. Timp liber: $free.';
   }
 
   @override

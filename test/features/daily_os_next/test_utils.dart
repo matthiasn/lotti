@@ -190,7 +190,7 @@ class RecordingDayAgent implements DayAgentInterface {
 
   /// The `itemIndices` of every [undoDiff] call, and what it throws, if set.
   final List<List<int>> undoIndices = [];
-  Error? undoError;
+  Exception? undoError;
 
   @override
   Future<void> undoDiff(PlanDiff diff, {required List<int> itemIndices}) async {
