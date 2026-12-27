@@ -20847,15 +20847,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelBiographerWriteNow => 'Napiš to hned';
 
   @override
-  String get timeTunnelCalm => 'Klidně';
-
-  @override
-  String get timeTunnelCalmFlight => 'Klidný let';
-
-  @override
-  String get timeTunnelCalmHint => 'Rovnou k další vzpomínce, beze spěchu';
-
-  @override
   String timeTunnelChapter(String month) {
     return 'Tvůj měsíc: $month';
   }

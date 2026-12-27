@@ -106,7 +106,7 @@ class TunnelReadout extends StatelessWidget {
 }
 
 /// The row at the bottom. Every control has its own place in it, wherever the
-/// traveller is: play and pause, calm travel, and today at the end.
+/// traveller is: play and pause, and today at the end.
 ///
 /// [stepwise] is for a traveller who is not to be flown: the ride becomes one
 /// memory after the other, each at a tap.
@@ -117,7 +117,6 @@ class TunnelActions extends StatelessWidget {
     required this.onPlay,
     required this.onNext,
     required this.onHome,
-    required this.onCalm,
     super.key,
   });
 
@@ -129,7 +128,6 @@ class TunnelActions extends StatelessWidget {
   final VoidCallback onPlay;
   final VoidCallback onNext;
   final VoidCallback onHome;
-  final VoidCallback onCalm;
 
   /// Within this depth of now the traveller has arrived.
   static const double _atNow = 0.3;
@@ -177,14 +175,6 @@ class TunnelActions extends StatelessWidget {
                   ),
                 ),
               ),
-            if (plays && !stepwise)
-              _Toggle(
-                key: const ValueKey('timeTunnelCalm'),
-                icon: LottiIcons.eco,
-                label: messages.timeTunnelCalm,
-                isOn: motion.calm,
-                onPressed: onCalm,
-              ),
             const Spacer(),
             _kept(
               visible: !atNow,
@@ -206,35 +196,3 @@ class TunnelActions extends StatelessWidget {
 }
 
 /// A choice that stays: a ring once it is on, bare until then.
-class _Toggle extends StatelessWidget {
-  const new({
-    required this.icon,
-    required this.label,
-    required this.isOn,
-    required this.onPressed,
-    super.key,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool isOn;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isOn ? context.designTokens.colors.interactive.enabled : null;
-    return MergeSemantics(
-      child: Semantics(
-        toggled: isOn,
-        child: DsGlassRoundButton(
-          icon: icon,
-          semanticLabel: label,
-          backgroundColor: isOn ? null : Colors.transparent,
-          iconColor: color,
-          outlineColor: color,
-          onPressed: onPressed,
-        ),
-      ),
-    );
-  }
-}

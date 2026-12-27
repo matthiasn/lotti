@@ -20583,15 +20583,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeTunnelBiographerWriteNow => 'Skriv det nu';
 
   @override
-  String get timeTunnelCalm => 'Lugnt';
-
-  @override
-  String get timeTunnelCalmFlight => 'Lugn flygning';
-
-  @override
-  String get timeTunnelCalmHint => 'Rakt till nästa minne, utan brådska';
-
-  @override
   String timeTunnelChapter(String month) {
     return 'Din $month';
   }

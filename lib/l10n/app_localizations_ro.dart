@@ -20964,15 +20964,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelBiographerWriteNow => 'Scrieți-l acum';
 
   @override
-  String get timeTunnelCalm => 'Calm';
-
-  @override
-  String get timeTunnelCalmFlight => 'Zbor liniștit';
-
-  @override
-  String get timeTunnelCalmHint => 'Direct la următoarea amintire, fără grabă';
-
-  @override
   String timeTunnelChapter(String month) {
     return 'Luna dumneavoastră: $month';
   }

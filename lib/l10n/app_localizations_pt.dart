@@ -20761,15 +20761,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timeTunnelBiographerWriteNow => 'Escreve-o agora';
 
   @override
-  String get timeTunnelCalm => 'Calmo';
-
-  @override
-  String get timeTunnelCalmFlight => 'Voo calmo';
-
-  @override
-  String get timeTunnelCalmHint => 'Direto para a próxima memória, sem pressa';
-
-  @override
   String timeTunnelChapter(String month) {
     return 'O teu $month';
   }

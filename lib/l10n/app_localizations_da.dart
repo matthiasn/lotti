@@ -20552,15 +20552,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelBiographerWriteNow => 'Skriv det nu';
 
   @override
-  String get timeTunnelCalm => 'Rolig';
-
-  @override
-  String get timeTunnelCalmFlight => 'Rolig flyvning';
-
-  @override
-  String get timeTunnelCalmHint => 'Direkte til næste minde, uden hast';
-
-  @override
   String timeTunnelChapter(String month) {
     return 'Din $month';
   }

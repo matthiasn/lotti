@@ -19,7 +19,6 @@ import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_goal_reader.dart';
-import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
@@ -899,16 +898,6 @@ void main() {
     expect(motion.speed, 0);
     // It came to rest on the memory next to it, not where it was going.
     expect(motion.focused!.step, lessThan(3));
-  });
-
-  testWidgets('Calm is a choice that the travel follows', (tester) async {
-    await pump(tester);
-    final motion = layer(tester).motion;
-    expect(motion.calm, isFalse);
-    container.read(tunnelCalmProvider.notifier).toggle().ignore();
-    await tester.pumpAndSettle();
-    expect(motion.calm, isTrue);
-    expect(motion.sway, 0);
   });
 
   testWidgets('a long press keeps a memory quiet, and can be undone', (

@@ -12,7 +12,6 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_rest.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
-import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_tick_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/time_tunnel_page.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_controls.dart';
@@ -811,7 +810,7 @@ void main() {
       expect(ticks, inExclusiveRange(0, motion.track!.steps.length ~/ 2));
     });
 
-    testWidgets('is off where it was turned off, with calm flight, reduced '
+    testWidgets('is off where it was turned off, with reduced '
         'motion or a screen reader, and on a desktop', (tester) async {
       Future<void> stays({
         Map<String, String> stored = const {},
@@ -831,7 +830,6 @@ void main() {
       }
 
       await stays(stored: {tunnelTickKey: 'false'});
-      await stays(stored: {tunnelCalmKey: 'true'});
       await stays(isStill: true);
       await stays(isSpoken: true);
       platform.isMobile = false;

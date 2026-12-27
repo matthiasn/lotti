@@ -389,7 +389,7 @@ class YearSpaceWorld {
   }
 
   void _moveCamera(double dt, double z, Size size) {
-    final flying = motion.isRiding && !motion.calm;
+    final flying = motion.isRiding;
     if (flying) _roundTime += dt;
     if (!flying && _riding < 0.001) _roundTime = 0;
     _riding += ((flying ? 1 : 0) - _riding) * math.min(1, dt * 1.4);
@@ -403,7 +403,7 @@ class YearSpaceWorld {
       yearSpaceRound(_roundTime),
       _riding,
     );
-    final sway = motion.calm ? 0.0 : 0.012;
+    const sway = 0.012;
     final (c, s) = (math.cos(_turn), math.sin(_turn));
     final position = Vector3(
       view.x * c + view.z * s + math.sin(_time * 1.7) * sway,

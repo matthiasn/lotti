@@ -60,10 +60,8 @@ class TunnelMotionController extends ChangeNotifier {
   /// lands on is further than the top speed would carry it.
   static const double flingDecay = 3;
 
-  /// The fastest a flick carries, in depth per second, and the fastest on a
-  /// calm ride.
+  /// The fastest a flick carries, in depth per second.
   static const double maxFlingSpeed = 26;
-  static const double maxCalmFlingSpeed = 9;
 
   /// Week depths close this share of the gap per second.
   static const double depthEase = 7;
@@ -116,8 +114,6 @@ class TunnelMotionController extends ChangeNotifier {
   double _push = 0;
   double _heading = 1;
   bool _isFast = false;
-  bool _calm = false;
-  double _sway = 1;
   TunnelTrack? _track;
   double _step = 0;
   double _stepBefore = 0;
@@ -214,8 +210,8 @@ class TunnelMotionController extends ChangeNotifier {
       ? (_reduceMotion ? 0 : _trackSpeed)
       : _velocity.abs() + _push;
 
-  /// The speed the dust shows. A ride has no streaks, nor has calm travel.
-  double get streakSpeed => _calm || isRiding ? 0 : speed;
+  /// The speed the dust shows. A ride has no streaks.
+  double get streakSpeed => isRiding ? 0 : speed;
 
   /// Whether travel is too fast to read by. It has to slow down well below
   /// the speed that made it fast, so words do not flicker.
@@ -284,24 +280,6 @@ class TunnelMotionController extends ChangeNotifier {
   static bool _isStop(TunnelPlacedMoment it) =>
       it.moment.isEvent && !it.isPoint && !it.moment.isQuiet;
 
-  /// How much of the path's meander shows; none of it on a calm ride.
-  double get sway => _sway;
-
-  bool get calm => _calm;
-
-  /// A gentler way to travel: no streaks, a straight path, slower flicks and
-  /// an even ride.
-  set calm(bool value) {
-    if (_calm == value) return;
-    _calm = value;
-    if (_reduceMotion) {
-      _sway = value ? 0 : 1;
-    } else {
-      _start();
-    }
-    notifyListeners();
-  }
-
   /// Whether animations are disabled in system settings.
   bool get reduceMotion => _reduceMotion;
 
@@ -318,12 +296,10 @@ class TunnelMotionController extends ChangeNotifier {
         speed > 0 ||
         _flight != null ||
         _wheel != 0 ||
-        !identical(_depths, _target) ||
-        _sway != _swayTarget;
+        !identical(_depths, _target);
     _ride = null;
     _halt();
     _depths = _target;
-    _sway = _swayTarget;
     _others = 1;
     if (_track case final track?) _put(track.nearest(_step));
     if (redraw) notifyListeners();
@@ -441,7 +417,7 @@ class TunnelMotionController extends ChangeNotifier {
   /// there takes. Who is not to be flown is there at once.
   void _flyTo(TunnelStep to, {double? decay}) {
     final distance = to.step - _step;
-    if (_reduceMotion || _calm || distance == 0) {
+    if (_reduceMotion || distance == 0) {
       _jumpToStep(to);
       return;
     }
@@ -503,7 +479,7 @@ class TunnelMotionController extends ChangeNotifier {
   /// The finger left at [pace] memories per second.
   void _release(TunnelTrack track, double pace) {
     final landing = track.landing(_step, pace);
-    if (!_calm && !_reduceMotion) {
+    if (!_reduceMotion) {
       _flyTo(landing.at, decay: landing.decay);
     } else if (tunnelSettles(pace)) {
       _jumpToStep(landing.at);
@@ -537,8 +513,9 @@ class TunnelMotionController extends ChangeNotifier {
   void press(int count) => switch (_track) {
     // One that is held down must not make the memories flash where each is
     // there at once: it stays where it is.
-    final track? when (_calm || _reduceMotion) && _closeLimit.isFull =>
-      _jumpToStep(track.nearest(_step)),
+    final track? when _reduceMotion && _closeLimit.isFull => _jumpToStep(
+      track.nearest(_step),
+    ),
     final track? => _goBy(track, count),
     null => travel(count * depthPerKey),
   };
@@ -572,8 +549,8 @@ class TunnelMotionController extends ChangeNotifier {
     }
     if (_reduceMotion) return;
     final speed = (pixelsPerSecond * depthPerDragPixel).clamp(
-      -_maxSpeed,
-      _maxSpeed,
+      -maxFlingSpeed,
+      maxFlingSpeed,
     );
     final z = cameraZ;
     final limit = _depths.zOf(_limit);
@@ -616,7 +593,7 @@ class TunnelMotionController extends ChangeNotifier {
     _push = 0;
     _landing = _depths.tauOf(z);
     final distance = z - cameraZ;
-    _velocity = (distance * flingDecay).clamp(-_maxSpeed, _maxSpeed);
+    _velocity = (distance * flingDecay).clamp(-maxFlingSpeed, maxFlingSpeed);
     _decay = distance == 0 ? flingDecay : _velocity / distance;
     if (_velocity.abs() > _restSpeed) {
       _heading = _velocity.sign;
@@ -652,7 +629,6 @@ class TunnelMotionController extends ChangeNotifier {
       stops: [
         for (final placed in stops) placed.depthIn(_target).clamp(0.0, limit),
       ],
-      calm: _calm,
     );
     _rideTime = 0;
     _start();
@@ -780,8 +756,6 @@ class TunnelMotionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  double get _maxSpeed => _calm ? maxCalmFlingSpeed : maxFlingSpeed;
-
   double get _othersTarget => _track == null && (isRiding || _isFast) ? 0 : 1;
 
   double get _awayTarget => switch (focused) {
@@ -790,8 +764,6 @@ class TunnelMotionController extends ChangeNotifier {
     final at? => tunnelAway((_step - at.step).abs(), _pace),
     null => 0,
   };
-
-  double get _swayTarget => _calm ? 0 : 1;
 
   void _start() {
     if (_ticker.isActive) return;
@@ -804,7 +776,7 @@ class TunnelMotionController extends ChangeNotifier {
     if (_flight != null || _wheel != 0 || _pace != 0) return;
     if (_track != null && _closeLimit.isBusy) return;
     if (_away != _awayTarget) return;
-    if (moving || _sway != _swayTarget || !identical(_depths, _target)) return;
+    if (moving || !identical(_depths, _target)) return;
     if (_others != _othersTarget) return;
     _ticker.stop();
   }
@@ -823,10 +795,6 @@ class TunnelMotionController extends ChangeNotifier {
     var changed = false;
     if (!identical(_depths, _target)) {
       _depths = _depths.toward(_target, math.min(1, seconds * depthEase));
-      changed = true;
-    }
-    if (_sway != _swayTarget) {
-      _sway = tunnelEased(_sway, _swayTarget, seconds * depthEase);
       changed = true;
     }
     if (_others != _othersTarget) {

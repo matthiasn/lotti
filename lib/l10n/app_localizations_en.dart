@@ -20448,16 +20448,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelBiographerWriteNow => 'Write it now';
 
   @override
-  String get timeTunnelCalm => 'Calm';
-
-  @override
-  String get timeTunnelCalmFlight => 'Calm flight';
-
-  @override
-  String get timeTunnelCalmHint =>
-      'Straight to the next memory, without rushing';
-
-  @override
   String timeTunnelChapter(String month) {
     return 'Your $month';
   }

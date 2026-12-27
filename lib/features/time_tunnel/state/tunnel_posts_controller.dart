@@ -5,7 +5,7 @@ import 'package:lotti/providers/local_preferences.dart';
 const _source = 'time_tunnel_posts';
 
 /// Whether the tunnel of this device shows the posts imported from social media. On
-/// until it is turned off. It outlives the screen, like the calm way to travel.
+/// until it is turned off. It outlives the screen.
 final NotifierProvider<TunnelPostsController, bool> tunnelPostsProvider =
     NotifierProvider<TunnelPostsController, bool>(
       () => TunnelPostsController('TIME_TUNNEL_POSTS', byDefault: true),

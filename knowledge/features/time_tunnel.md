@@ -708,7 +708,7 @@ stateDiagram-v2
 - **`TunnelCloseLimit` holds that limit while the pace changes.** It counts each memory
   as it is drawn more than half of the way up close, also before it is in focus
   (`tunnelCloseShare` says how far), and holds one too many back at half of the way until there
-  is room. With calm flight a key held down stays where it is meanwhile, while a flick goes on
+  is room. With reduced motion a key held down stays where it is meanwhile, while a flick goes on
   and its memory waits at half. **Do not loosen this**: it is a
   limit for people sensitive to flashing. `TunnelMotionController.closenessOf` is what is drawn.
 - **`tunnelFlightLayout` stands in for `tunnelLayout`.** `TunnelMotionController.layoutOf`
@@ -746,8 +746,7 @@ A drag moves `tau` directly; on release the velocity decays. `dragEnd` works out
 asks `tunnelLanding` for the best memory around it, and sets the speed that
 decays exactly there. A summary is chosen only with no event near. Each frame
 moves by the exact integral of the decay, so the landing is the same at any
-frame rate. Flicks are capped (`maxFlingSpeed`, lower when
-calm); one whose memory lies past that reach slows down more gently instead. A slow release
+frame rate. Flicks are capped (`maxFlingSpeed`); one whose memory lies past that reach slows down more gently instead. A slow release
 settles only on a memory right beside it.
 
 **The ride** (`TunnelRide`) is a function from seconds to depth, computed once
@@ -789,10 +788,6 @@ stateDiagram-v2
 A ride that is taken over ends where it is, or glides to a memory right beside
 it. `play` goes on from there: only the stops further back are left. With none
 left it starts over from now, through the dark.
-
-**Calm** (`tunnelCalmProvider`, stored on the device) lowers the flick cap,
-slows the ride further, straightens the path (`sway` 0) and drops the streaks
-of manual travel too.
 
 The camera stops a fixed *depth* short of the tunnel's end (`maxTau`), not a
 share of the last week. A last week made deep by marks would otherwise keep
@@ -1126,7 +1121,7 @@ flowchart LR
 
 </details>
 
-- **What is shared.** The last year (`TunnelYearController.lastYear`), the depths, the ride and its stops, *Calm*, the
+- **What is shared.** The last year (`TunnelYearController.lastYear`), the depths, the ride and its stops, the
   readout, the buttons and the opened card (`openTunnelMoment`). A memory mark
   set on either page is the same mark.
 - **What is drawn.** A ring per month with a tick per day, and memories as panes
@@ -1142,8 +1137,8 @@ flowchart LR
 - **A refresh keeps what is up.** `YearSpaceWorld.show` keeps every ring and pane
   both years hold, and paints a face again only when it reads differently.
 - **The camera** rests behind her shoulder and flies a 26-second round about
-  her during a ride (`yearSpaceRound`). In calm mode it stays put, and
-  with reduced motion the world's clock stands still.
+  her during a ride (`yearSpaceRound`). With
+  reduced motion the world's clock stands still.
 - **One button for a screen reader.** The world is pixels, so the page puts a
   semantic button over it for `yearSpaceAtHand`, the memory beside the traveller,
   and announces it after *Next memory*.

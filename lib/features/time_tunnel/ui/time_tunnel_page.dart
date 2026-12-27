@@ -17,7 +17,6 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_start.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_track.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
-import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_tick_controller.dart';
@@ -132,11 +131,6 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
         }
       }
     }, fireImmediately: true);
-    ref.listenManual(
-      tunnelCalmProvider,
-      (_, calm) => _motion.calm = calm,
-      fireImmediately: true,
-    );
     // Only read when a card opens, or a memory passes: without a listener they
     // would not know yet.
     ref
@@ -307,7 +301,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
 
   /// A light tick for each memory that comes up close on the way.
   void _tick(TunnelStep passed) {
-    if (!isMobile || _stepwise || _motion.calm) return;
+    if (!isMobile || _stepwise) return;
     if (ref.read(tunnelTickProvider)) HapticFeedback.selectionClick().ignore();
   }
 
@@ -459,7 +453,6 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
         TunnelProjection(
           size: size,
           cameraZ: _motion.cameraZ,
-          sway: _motion.sway,
         ),
       );
       final resting = _motion.focused?.id;

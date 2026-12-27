@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
-import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_tick_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_flight_sheets.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_rest_view.dart';
@@ -108,7 +107,6 @@ void main() {
       await bench.pump(tester);
       await open(tester, 'timeTunnelOptions');
       for (final (title, hint) in [
-        ('Calm flight', 'Straight to the next memory, without rushing'),
         ('Light tick', 'A short tap for each memory you pass'),
         ('Show quiet memories', 'Until you leave the tunnel'),
         ('Show social media posts', null),
@@ -123,20 +121,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(at(tester, 'Show quiet memories').value, isTrue);
 
-      // With calm flight there is no tick, and it cannot be switched on.
-      expect(at(tester, 'Light tick').value, isTrue);
-      await tester.tap(find.text('Calm flight'));
-      await tester.pumpAndSettle();
-      expect(bench.motion(tester).calm, isTrue);
-      expect(at(tester, 'Light tick').value, isFalse);
-      expect(at(tester, 'Light tick').enabled, isFalse);
-      await tester.tap(find.text('Light tick'), warnIfMissed: false);
-      await tester.pumpAndSettle();
-      expect(bench.container.read(tunnelTickProvider), isTrue);
-
-      await tester.tap(find.text('Calm flight'));
-      await tester.pumpAndSettle();
-      expect(bench.container.read(tunnelCalmProvider), isFalse);
       expect(at(tester, 'Light tick').value, isTrue);
       await tester.tap(find.text('Light tick'));
       await tester.pumpAndSettle();
