@@ -90,7 +90,8 @@ Another device can sync during an import, so what a batch looked up is asked aga
   meanwhile, and a link the user removed stays removed: only a pair that never had one
   gets it.
 - `moveUnlessThere` never replaces a photo file that is there, except an empty one. An
-  import deletes only files it made itself (`made`).
+  import deletes only files it made itself (`made`), and the AVIF or WebP file it
+  converts, which no entry ever names.
 
 # Adding a platform
 

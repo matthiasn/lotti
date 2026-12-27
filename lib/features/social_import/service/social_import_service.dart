@@ -121,6 +121,13 @@ class SocialImportService {
     var (added, photos, videos) = (0, 0, 0);
     var (missing, unreadable, failed) = (0, 0, 0);
     var done = 0;
+    // One that several posts share is one photo, as in the preview.
+    final counted = <String>{};
+    void count(String id, SocialExportMedia media) {
+      if (!counted.add(id)) return;
+      media.isVideo ? videos++ : photos++;
+    }
+
     SocialImportResult result({bool cancelled = false}) => (
       posts: added,
       photos: photos,
@@ -186,10 +193,9 @@ class SocialImportService {
               if (!here.contains(id) && !_isHere(stored[id])) continue;
               final isAttached =
                   links.contains((postId, id)) || await _attach(postId, id);
-              if (isAttached &&
-                  _isUnattached(stored[postId], id, links) &&
-                  here.add(id)) {
-                media.isVideo ? videos++ : photos++;
+              if (isAttached && _isUnattached(stored[postId], id, links)) {
+                here.add(id);
+                count(id, media);
               }
               continue;
             }
@@ -212,7 +218,7 @@ class SocialImportService {
                   failed++;
                 case true:
                   here.add(id);
-                  media.isVideo ? videos++ : photos++;
+                  count(id, media);
               }
             }
           }

@@ -597,6 +597,31 @@ void main() {
     }
   });
 
+  test('a photo that posts far apart share is counted once', () async {
+    // More posts than are stored at a time lie between the two.
+    final posts = [
+      _post('0', media: [_photo('ice')]),
+      for (var i = 1; i <= 50; i++) _post('$i'),
+      _post('51', media: [_photo('ice')]),
+    ];
+    await store(posts);
+
+    final result = await store(
+      posts,
+      zips: [
+        zipOf(['ice.jpg']),
+      ],
+    );
+
+    expect(result.photos, 1);
+    expect(
+      await real.journalDb.getLinkedEntities(
+        SocialImportService.postIdOf(posts.last),
+      ),
+      hasLength(1),
+    );
+  });
+
   test('a photo that a deleted post shares goes to the other one', () async {
     final posts = [
       _post('1', media: [_photo('ice')]),
