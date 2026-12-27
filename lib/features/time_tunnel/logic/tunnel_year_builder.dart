@@ -472,8 +472,11 @@ TunnelYear buildTunnelYear(
         // A month holds what the whole tunnel does.
         if (filter != null && filter.kind != TunnelFilterKind.month)
           for (final checkIn in ownCheckIns)
-            // An event can have a hundred photos: two of a week show, as ever.
-            if (checkIn.checkIn.kind != TunnelCheckInKind.photo) checkIn,
+            // An event can have a hundred photos, and a category as many posts:
+            // two of a week show, as ever.
+            if (checkIn.checkIn.kind != TunnelCheckInKind.photo &&
+                !checkIn.checkIn.isPost)
+              checkIn,
       },
       showQuiet: showQuiet,
       aboutPerson: (id) => about(personIds: [?id]),
@@ -594,7 +597,8 @@ DateTime _dayOf(DateTime at) => DateTime(at.year, at.month, at.day);
 
 /// The check-ins as moments. Up to two of each week show their words: those
 /// that mattered first, then the owner's own best moments, then those of a
-/// day that also held an event, then the newest. A hard talk never does.
+/// day that also held an event, then the newest. A hard talk never does. So do
+/// two imported posts beside them: the day of joining, then those with a photo.
 ///
 /// They weigh nothing: the days they tell of have their events for that. Only
 /// a mark gives one room. Those in [fills] are what a narrowed year is about:
@@ -611,7 +615,12 @@ List<TunnelMoment> _checkIns(
 }) {
   int rank(TunnelCheckInSource it) =>
       (marks[it.id] == TunnelMark.mattered ? 4 : 0) +
-      (it.checkIn.quote != null ? 2 : 0) +
+      switch (it.checkIn) {
+        TunnelCheckIn(kind: TunnelCheckInKind.joined) => 3,
+        TunnelCheckIn(isPost: true) when it.photoPath != null => 2,
+        TunnelCheckIn(quote: _?) => 2,
+        _ => 0,
+      } +
       (eventDays.contains(_dayOf(it.at)) ? 1 : 0);
   final ranked = [...checkIns]
     ..sort((a, b) {
@@ -620,7 +629,7 @@ List<TunnelMoment> _checkIns(
       final byDate = b.at.compareTo(a.at);
       return byDate != 0 ? byDate : a.id.compareTo(b.id);
     });
-  final shownInWeek = <int, int>{};
+  final shownInWeek = <(int, {bool isPost}), int>{};
   final moments = <TunnelMoment>[];
   for (final it in ranked) {
     final isFull = fills.contains(it);
@@ -629,7 +638,8 @@ List<TunnelMoment> _checkIns(
         (it.checkIn.words == null && it.photoPath == null) ||
         it.wasHard ||
         it.staysLight;
-    final week = weekOf(it.at);
+    // Posts take no room from what was said to the app.
+    final week = (weekOf(it.at), isPost: it.checkIn.isPost);
     // Its place among those of its week that show their words.
     final place = isHeldBack || mark == TunnelMark.quiet
         ? null
@@ -650,7 +660,7 @@ List<TunnelMoment> _checkIns(
         photoPath: it.photoPath,
         places: [?it.place],
         isLight: isHeldBack || !isFull && (place ?? 0) >= tunnelCheckInsPerWeek,
-        leadsWeek: place == 0,
+        leadsWeek: place == 0 && !it.checkIn.isPost,
         about: aboutPerson(it.personId),
       ),
     );

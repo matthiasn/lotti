@@ -12,7 +12,6 @@ import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
 import 'package:lotti/features/time_tunnel/service/tunnel_month_banners.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/l10n/app_localizations.dart';
-import 'package:lotti/l10n/device_messages.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/manual_language_controller.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
@@ -31,12 +30,8 @@ const Set<String> _memoryTokens = {
   linkNotification,
 };
 
-/// In the language chosen for the app, or else that of the device.
 AppLocalizations _messages(Ref ref) =>
-    switch (ref.watch(manualLanguageControllerProvider).value) {
-      final chosen? => lookupAppLocalizations(chosen.locale),
-      null => deviceMessages(),
-    };
+    tunnelMessages(ref.watch(manualLanguageControllerProvider).value);
 
 String _nameOf(DateTime month, AppLocalizations messages) =>
     DateFormat('LLLL', messages.localeName).format(month);

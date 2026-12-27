@@ -20784,6 +20784,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelShowIn => 'Vis i tidstunnelen';
 
   @override
+  String get timeTunnelShowPosts => 'Vis opslag fra sociale medier';
+
+  @override
+  String get timeTunnelShowPostsHint =>
+      'Det du har importeret, f.eks. fra Facebook eller Instagram';
+
+  @override
   String get timeTunnelShowQuiet => 'Vis hvilende minder';
 
   @override

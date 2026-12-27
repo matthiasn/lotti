@@ -356,6 +356,7 @@ class _MemoryRow extends StatelessWidget {
       switch (checkIn) {
         null when moment.isSummary => LottiIcons.folder,
         null => LottiIcons.eventConfirmed,
+        _ when checkIn.isPost => LottiIcons.chat,
         _ when checkIn.recording != null => LottiIcons.voice,
         _ => LottiIcons.note,
       },

@@ -268,6 +268,7 @@ class _DayRows extends ConsumerWidget {
               icon: switch (placed.moment.checkIn) {
                 null when placed.moment.isSummary => LottiIcons.folder,
                 null => LottiIcons.eventConfirmed,
+                final checkIn when checkIn.isPost => LottiIcons.chat,
                 final checkIn when checkIn.recording != null =>
                   LottiIcons.voice,
                 _ => LottiIcons.note,

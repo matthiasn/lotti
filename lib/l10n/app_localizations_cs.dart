@@ -21083,6 +21083,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelShowIn => 'Zobrazit v tunelu času';
 
   @override
+  String get timeTunnelShowPosts => 'Zobrazit příspěvky ze sociálních sítí';
+
+  @override
+  String get timeTunnelShowPostsHint =>
+      'Importované třeba z Facebooku nebo Instagramu';
+
+  @override
   String get timeTunnelShowQuiet => 'Zobrazit tiché vzpomínky';
 
   @override

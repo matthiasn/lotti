@@ -1040,7 +1040,7 @@ void main() {
         (_) async => penguinTunnelSources(checkIns: penguinCheckIns()),
       );
       when(
-        () => repository.life(any()),
+        () => repository.life(any(), withPosts: any(named: 'withPosts')),
       ).thenAnswer((_) async => const (first: null, years: <int>[]));
       when(() => repository.loadDay(any())).thenAnswer((_) async => const []);
       when(() => repository.loadAround(any())).thenAnswer((_) async => null);
@@ -1121,12 +1121,13 @@ void main() {
     /// A life of four years: each with an event a month before its end, and one
     /// that is kept quiet.
     void livedLonger({List<int> fails = const []}) {
-      when(() => year.life(any())).thenAnswer(
-        (_) async => (
-          first: penguinTunnelNow.subtract(const Duration(days: 1400)),
-          years: const [2026, 2025, 2024, 2023],
-        ),
-      );
+      when(() => year.life(any(), withPosts: any(named: 'withPosts')))
+          .thenAnswer(
+            (_) async => (
+              first: penguinTunnelNow.subtract(const Duration(days: 1400)),
+              years: const [2026, 2025, 2024, 2023],
+            ),
+          );
       for (final back in [1, 2, 3]) {
         when(() => year.load(any(), yearsBack: back)).thenAnswer((_) async {
           if (fails.contains(back)) throw StateError('damaged');

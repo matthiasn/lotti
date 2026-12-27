@@ -145,6 +145,22 @@ void main() {
       expect(tunnelVoiceOf(scene, placed('ice-shelf')), isNull);
     });
 
+    test('a post is never the voice of an event', () {
+      final scene = TunnelScene(
+        penguinTunnelYear(
+          checkIns: [penguinPost('post', DateTime(2026, 12, 12, 20))],
+        ),
+        freeMomentColor: const Color(0xFFFFFFFF),
+      );
+      TunnelPlacedMoment placed(String id) =>
+          scene.moments.firstWhere((it) => it.moment.id == id);
+      expect(tunnelVoiceOf(scene, placed('market')), isNull);
+      expect(
+        tunnelVoiceOf(scene, placed('post'))?.words,
+        'The herring have names.',
+      );
+    });
+
     test('the hours of its week come with the most first', () {
       final times = tunnelWeekTimesOf(scene, placed('market'));
       expect(times, isNotEmpty);

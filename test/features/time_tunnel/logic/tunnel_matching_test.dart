@@ -5,6 +5,8 @@ import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../test_utils.dart';
+
 void main() {
   final at = DateTime(2026, 6, 6);
   TunnelEventSource event(
@@ -101,6 +103,31 @@ void main() {
     expect(kitchen.events, {'soup'});
     expect(kitchen.projects, {'menu'});
     expect(kitchen.checkInsOf, {'krill': 0});
+  });
+
+  test('a post belongs to its category and to nobody', () {
+    Iterable<String> posts(TunnelFilter? filter) => tunnelMatching(
+      TunnelSources(
+        now: at,
+        checkIns: [
+          penguinPost('soup', at, categoryId: 'kitchen'),
+          penguinPost('none', at),
+        ],
+      ),
+      const [],
+      const {},
+      filter,
+    ).checkIns.map((it) => it.id);
+
+    expect(posts(null), ['soup', 'none']);
+    for (final (kind, id, kept) in [
+      (TunnelFilterKind.category, 'kitchen', ['soup']),
+      (TunnelFilterKind.category, 'colony', <String>[]),
+      (TunnelFilterKind.project, 'menu', <String>[]),
+      (TunnelFilterKind.person, 'krill', <String>[]),
+    ]) {
+      expect(posts(TunnelFilter(kind, id)), kept, reason: '$kind $id');
+    }
   });
 
   test('of a month, all of it: its moments are picked later', () {

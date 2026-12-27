@@ -14638,6 +14638,8 @@
   "@timeTunnelShowIn": {
     "description": "Menu item of an event, a project or a category: opens the time tunnel at it."
   },
+  "timeTunnelShowPosts": "Show social media posts",
+  "timeTunnelShowPostsHint": "What you imported, such as from Facebook or Instagram",
   "timeTunnelShowQuiet": "Show quiet memories",
   "timeTunnelShowQuietHint": "Until you leave the tunnel",
   "timeTunnelShowThatWeek": "Show all of that week",

@@ -190,6 +190,7 @@ class TunnelCheckInSource {
     this.staysLight = false,
     this.photoPath,
     this.place,
+    this.categoryId,
   });
 
   final String id;
@@ -198,8 +199,11 @@ class TunnelCheckInSource {
   final DateTime at;
   final TunnelCheckIn checkIn;
 
-  /// The photo it is, on this device.
+  /// The photo it is, or the first one of a post, on this device.
   final String? photoPath;
+
+  /// The category of a post.
+  final String? categoryId;
 
   /// Where it was recorded, if that was on the day it is about.
   final Geolocation? place;
@@ -237,6 +241,7 @@ class TunnelCheckInSource {
       staysLight: staysLight,
       photoPath: photoPath,
       place: place,
+      categoryId: categoryId,
     );
   }
 }
@@ -286,6 +291,14 @@ class TunnelSources {
     checkIns: [
       for (final checkIn in checkIns)
         if (checkIn.id == id) checkIn.withHighlight(highlight) else checkIn,
+    ],
+  );
+
+  /// These sources without what was imported from social media.
+  TunnelSources withoutPosts() => _copy(
+    checkIns: [
+      for (final checkIn in checkIns)
+        if (!checkIn.checkIn.isPost) checkIn,
     ],
   );
 

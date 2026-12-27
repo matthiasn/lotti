@@ -9,6 +9,7 @@ import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
@@ -1258,6 +1259,99 @@ void main() {
             ]),
           ),
           {'warm'},
+        );
+      });
+
+      test('two posts of a week show beside them, those with a photo first, '
+          'and none before the day of joining', () {
+        final own = [for (var i = 0; i < 4; i++) _said('d$i', day(i))];
+        final posts = [
+          for (var i = 0; i < 4; i++) penguinPost('p$i', day(i)),
+        ];
+        final all = moments([...own, ...posts]);
+        expect(all, hasLength(8));
+        expect(shown(all), {'d3', 'd2', 'p3', 'p2'});
+        // A post never has a place before an event.
+        expect(all['p3']!.leadsWeek, isFalse);
+        expect(all['d3']!.leadsWeek, isTrue);
+
+        final photos = [
+          penguinPost('one', day(0), photoPath: '/1.jpg'),
+          ...posts,
+          penguinPost('two', day(1), photoPath: '/2.jpg'),
+        ];
+        expect(shown(moments(photos)), {'one', 'two'});
+        final joined = penguinPost(
+          'joined',
+          day(0),
+          kind: TunnelCheckInKind.joined,
+        );
+        expect(shown(moments([...photos, joined])), {'joined', 'two'});
+      });
+
+      test('of a category it shows its posts, two of a week as ever', () {
+        final year = buildTunnelYear(
+          TunnelSources(
+            now: _now,
+            categories: [_category('ice')],
+            checkIns: [
+              for (var i = 0; i < 4; i++)
+                penguinPost('p$i', day(i), categoryId: 'ice'),
+              penguinPost('other', day(5)),
+              _said('own', day(5)),
+            ],
+          ),
+          filter: const TunnelFilter(TunnelFilterKind.category, 'ice'),
+        );
+        final all = {for (final it in year.moments) it.id: it};
+        expect(all.keys, unorderedEquals(['p0', 'p1', 'p2', 'p3']));
+        expect(shown(all), {'p3', 'p2'});
+      });
+
+      test('ten years with 300 posts each leave all else as it is', () {
+        final said = [
+          for (var week = 0; week < 520; week++)
+            _said(
+              'own$week',
+              _now.subtract(Duration(days: 7 * week + 3)),
+            ),
+        ];
+        final posts = [
+          for (var i = 0; i < 3000; i++)
+            penguinPost(
+              'p$i',
+              _now.subtract(Duration(hours: 29 * i + 5)),
+              photoPath: i.isEven ? '/$i.jpg' : null,
+            ),
+        ];
+        TunnelYear build(List<TunnelCheckInSource> checkIns) =>
+            buildTunnelYears(
+              [
+                for (var back = 0; back < 10; back++)
+                  if (_now.subtract(Duration(days: 364 * back)) case final end)
+                    TunnelSources(
+                      now: end,
+                      checkIns: [
+                        for (final it in checkIns)
+                          if (it.at.isBefore(end) &&
+                              !it.at.isBefore(
+                                end.subtract(const Duration(days: 364)),
+                              ))
+                            it,
+                      ],
+                    ),
+              ],
+              lifeWeeks: 520,
+            );
+        final all = {
+          for (final it in build([...said, ...posts]).moments) it.id: it,
+        };
+        expect(all, hasLength(3520));
+        final cards = shown(all);
+        expect(cards.where((id) => id.startsWith('own')), hasLength(520));
+        expect(
+          cards.where((id) => id.startsWith('p')).length,
+          inInclusiveRange(1000, 2 * 521),
         );
       });
 

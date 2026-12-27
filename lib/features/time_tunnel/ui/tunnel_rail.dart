@@ -196,7 +196,9 @@ class TunnelRailPainter extends CustomPainter {
     for (final TunnelPlacedMoment(:moment, :color) in memories) {
       canvas.drawCircle(
         Offset(tunnelShareOfYear(moment.at) * size.width, _line),
-        moment.photoPath == null ? _dot : _photoDot,
+        moment.photoPath == null || moment.checkIn?.isPost == true
+            ? _dot
+            : _photoDot,
         Paint()..color = color,
       );
     }

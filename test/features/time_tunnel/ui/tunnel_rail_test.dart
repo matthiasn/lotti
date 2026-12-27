@@ -5,6 +5,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_rail.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../flight_bench.dart';
+import '../test_utils.dart';
 
 void main() {
   final rail = find.byType(TunnelRail);
@@ -61,6 +62,38 @@ void main() {
     it = painter(tester);
     expect(it.year, 2025);
     expect(it.memories.map((it) => it.moment.at.year).toSet(), {2025});
+  });
+
+  testWidgets('a photo makes the dot of an event larger, not that of a post', (
+    tester,
+  ) async {
+    Future<Set<double>> radii(String? photo) async {
+      final bench = FlightBench(
+        photoOf: (id) => id == 'market' ? photo : null,
+        checkIns: [
+          penguinPost('post', DateTime(2026, 12, 9), photoPath: '/a.jpg'),
+        ],
+      );
+      await bench.pump(tester);
+      expect(
+        painter(tester).memories.map((it) => it.moment.id),
+        contains('post'),
+      );
+      final found = <double>{};
+      expect(
+        painted,
+        paints..everything((method, arguments) {
+          if (method == #drawCircle) found.add(arguments[1] as double);
+          return true;
+        }),
+      );
+      return found;
+    }
+
+    // The dots and the ring of the traveller, and then the large dot too.
+    expect(await radii(null), hasLength(2));
+    await tester.pumpWidget(const SizedBox());
+    expect(await radii('/b.jpg'), hasLength(3));
   });
 
   testWidgets('a tap or a drag flies to the memory next to it', (

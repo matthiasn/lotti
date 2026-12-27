@@ -62,7 +62,7 @@ void main() {
       ),
     );
     when(
-      () => years.life(any()),
+      () => years.life(any(), withPosts: any(named: 'withPosts')),
     ).thenAnswer((_) async => const (first: null, years: <int>[]));
     final goals = _MockGoals();
     when(() => goals.read(any(), any())).thenAnswer(
@@ -348,9 +348,11 @@ void main() {
     );
 
     setUp(() {
-      when(() => years.life(any())).thenAnswer(
-        (_) async => (first: DateTime(2025, 3, 4), years: const [2026, 2025]),
-      );
+      when(() => years.life(any(), withPosts: any(named: 'withPosts')))
+          .thenAnswer(
+            (_) async =>
+                (first: DateTime(2025, 3, 4), years: const [2026, 2025]),
+          );
       when(
         () => years.load(any(), yearsBack: 1),
       ).thenAnswer((_) => older.future);

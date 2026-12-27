@@ -6,6 +6,7 @@ import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 
 /// Card sizes in design units at the plane in focus. The heights are what
@@ -229,7 +230,7 @@ List<TunnelPlacedMoment> _placeYear(
 /// Who has a place first. Finished projects: they are few, and events would
 /// crowd them out. Then the events with a photo or a mark, which are what a
 /// year is looked at for. Then one check-in of each week, which the other
-/// events would leave no room.
+/// events would leave no room. Imported posts take what is left.
 double _placingRank(TunnelMoment moment) {
   final group = switch (moment) {
     TunnelMoment(isSummary: true) => 3,
@@ -237,6 +238,7 @@ double _placingRank(TunnelMoment moment) {
         when moment.photoPath != null || moment.mark == TunnelMark.mattered =>
       2,
     TunnelMoment(leadsWeek: true) => 1,
+    TunnelMoment(checkIn: TunnelCheckIn(isPost: true)) => -1,
     _ => 0,
   };
   return 100.0 * group + tunnelMomentRank(moment);

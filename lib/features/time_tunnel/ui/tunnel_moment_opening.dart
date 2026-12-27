@@ -61,11 +61,14 @@ String tunnelDistance(BuildContext context, double tau) =>
       ),
     };
 
-/// What a check-in is about: the goal, the person, or the day. Around an event,
-/// what it is.
+/// What a check-in is about: the goal, the person, or the day. For a post its
+/// platform, and around an event what it is.
 String _aboutLine(BuildContext context, TunnelCheckIn checkIn) =>
     switch (checkIn.kind) {
-      TunnelCheckInKind.goal || TunnelCheckInKind.person => checkIn.name,
+      TunnelCheckInKind.goal ||
+      TunnelCheckInKind.person ||
+      TunnelCheckInKind.post ||
+      TunnelCheckInKind.joined => checkIn.name,
       TunnelCheckInKind.day => context.messages.timeTunnelYourDay,
       TunnelCheckInKind.report => context.messages.timeTunnelReport,
       TunnelCheckInKind.recording => context.messages.eventsVoiceNote,

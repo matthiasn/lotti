@@ -20682,6 +20682,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelShowIn => 'Show in time tunnel';
 
   @override
+  String get timeTunnelShowPosts => 'Show social media posts';
+
+  @override
+  String get timeTunnelShowPostsHint =>
+      'What you imported, such as from Facebook or Instagram';
+
+  @override
   String get timeTunnelShowQuiet => 'Show quiet memories';
 
   @override

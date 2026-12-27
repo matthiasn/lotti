@@ -8155,6 +8155,8 @@
   "timeTunnelReport": "Resoconto",
   "timeTunnelShowEverything": "Mostra tutto",
   "timeTunnelShowIn": "Mostra nel tunnel del tempo",
+  "timeTunnelShowPosts": "Mostra i post dei social",
+  "timeTunnelShowPostsHint": "Quello che hai importato, per esempio da Facebook o Instagram",
   "timeTunnelShowQuiet": "Mostra i ricordi in silenzio",
   "timeTunnelShowQuietHint": "Finché non lasci il tunnel",
   "timeTunnelShowThatWeek": "Mostra tutta quella settimana",

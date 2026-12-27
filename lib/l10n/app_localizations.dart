@@ -33840,6 +33840,18 @@ abstract class AppLocalizations {
   /// **'Show in time tunnel'**
   String get timeTunnelShowIn;
 
+  /// No description provided for @timeTunnelShowPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show social media posts'**
+  String get timeTunnelShowPosts;
+
+  /// No description provided for @timeTunnelShowPostsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you imported, such as from Facebook or Instagram'**
+  String get timeTunnelShowPostsHint;
+
   /// No description provided for @timeTunnelShowQuiet.
   ///
   /// In en, this message translates to:

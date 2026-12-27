@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_month.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
@@ -152,6 +154,26 @@ void main() {
     ]);
     // The best words can be heard, beside the way to all of them.
     expect(find.byType(TunnelQuotePlayer), findsOneWidget);
+  });
+
+  testWidgets('a post says where it was, and leads to its entry', (
+    tester,
+  ) async {
+    final post = penguinPost('post', day(9));
+    final went = await pump(tester, [
+      TunnelMoment(
+        id: post.id,
+        at: post.at,
+        title: post.checkIn.words!,
+        cue: '',
+        weight: 0,
+        checkIn: post.checkIn,
+      ),
+    ]);
+    expect(find.byIcon(LottiIcons.chat), findsOneWidget);
+    expect(find.text('Facebook · Nov 9'), findsOneWidget);
+    await tester.tap(find.text('The herring have names.'));
+    expect(went, ['/journal/post']);
   });
 
   testWidgets('one whose tab is off leads nowhere, and is there', (

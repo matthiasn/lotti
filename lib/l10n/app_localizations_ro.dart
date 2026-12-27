@@ -21200,6 +21200,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelShowIn => 'Afișați în tunelul timpului';
 
   @override
+  String get timeTunnelShowPosts => 'Afișați postările de pe rețelele sociale';
+
+  @override
+  String get timeTunnelShowPostsHint =>
+      'Ce ați importat, de exemplu de pe Facebook sau Instagram';
+
+  @override
   String get timeTunnelShowQuiet => 'Afișați amintirile discrete';
 
   @override

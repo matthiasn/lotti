@@ -9,6 +9,7 @@ import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/goals/model/goal_checkin_day.dart';
@@ -18,12 +19,16 @@ import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_goal_reader.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_goal_controller.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_posts_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
+import 'package:lotti/l10n/app_localizations_de.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
+import 'package:lotti/providers/manual_language_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../classes/social_post_fixtures.dart';
 import '../../../mocks/mocks.dart';
 import '../test_utils.dart';
 
@@ -59,7 +64,7 @@ void main() {
       () => repository.load(any()),
     ).thenAnswer((_) async => penguinTunnelSources());
     when(
-      () => repository.life(any()),
+      () => repository.life(any(), withPosts: any(named: 'withPosts')),
     ).thenAnswer((_) async => const (first: null, years: <int>[]));
     when(() => repository.setMark(any(), any())).thenAnswer((_) async => true);
     logging = MockLoggingService();
@@ -476,6 +481,17 @@ void main() {
         );
     await db.updateJournalEntity(event('shared', private: false));
     await db.updateJournalEntity(event('secret', private: true));
+    await db.updateJournalEntity(
+      socialPostEntry(
+        id: 'joined',
+        at: DateTime(2026, 5, 13),
+        text: null,
+        data: const SocialPostData(
+          platform: SocialPlatform.facebook,
+          kind: SocialPostKind.joined,
+        ),
+      ),
+    );
 
     final agents = MockAgentRepository();
     when(
@@ -497,6 +513,9 @@ void main() {
           journalDbProvider.overrideWithValue(db),
           agentRepositoryProvider.overrideWithValue(agents),
           persistenceLogicProvider.overrideWithValue(MockPersistenceLogic()),
+          manualLanguageControllerProvider.overrideWithBuild(
+            (_, _) => ManualLanguage.german,
+          ),
           if (withCache) entitiesCacheServiceProvider.overrideWithValue(cache),
         ],
       );
@@ -513,6 +532,11 @@ void main() {
     // when the provider is built.
     final wired = wire(withCache: true).read(timeTunnelRepositoryProvider);
     expect(await eventIds(wired), ['shared']);
+    // What has no words is named in the language chosen for the app.
+    expect(
+      (await wired.load(DateTime(2026, 12, 21))).checkIns.single.checkIn.words,
+      AppLocalizationsDe().socialPostJoined('Facebook'),
+    );
     showPrivate = true;
     expect(await eventIds(wired), unorderedEquals(['shared', 'secret']));
     showPrivate = false;
@@ -575,7 +599,8 @@ void main() {
 
     test('is the goal picked while only the first entry was awaited', () async {
       final life = Completer<TunnelLife>();
-      when(() => repository.life(any())).thenAnswer((_) => life.future);
+      when(() => repository.life(any(), withPosts: any(named: 'withPosts')))
+          .thenAnswer((_) => life.future);
       final loaded = load();
       await pumpEventQueue();
       await pick('run');
@@ -975,12 +1000,13 @@ void main() {
 
     setUp(() {
       asked.clear();
-      when(() => repository.life(any())).thenAnswer(
-        (_) async => (
-          first: penguinTunnelNow.subtract(const Duration(days: 1200)),
-          years: const [2026, 2025, 2024, 2023],
-        ),
-      );
+      when(() => repository.life(any(), withPosts: any(named: 'withPosts')))
+          .thenAnswer(
+            (_) async => (
+              first: penguinTunnelNow.subtract(const Duration(days: 1200)),
+              years: const [2026, 2025, 2024, 2023],
+            ),
+          );
       when(
         () => repository.load(any(), yearsBack: any(named: 'yearsBack')),
       ).thenAnswer((call) async {
@@ -999,7 +1025,7 @@ void main() {
       final said = penguinTunnelNow.subtract(const Duration(days: 363));
       final about = goalCheckInDayChoices(said).last;
       when(
-        () => repository.life(any()),
+        () => repository.life(any(), withPosts: any(named: 'withPosts')),
       ).thenAnswer((_) async => (first: said, years: const [2026, 2025]));
       final year = await load();
       expect(
@@ -1009,6 +1035,53 @@ void main() {
       expect(year.hasOlder, isTrue);
       // It is still the day it was said.
       expect(year.firstEntry, said);
+    });
+
+    test('go back to the first post only while posts are shown', () async {
+      final own = penguinTunnelNow.subtract(const Duration(days: 500));
+      final joined = penguinTunnelNow.subtract(const Duration(days: 1200));
+      when(
+        () => repository.life(any(), withPosts: false),
+      ).thenAnswer((_) async => (first: own, years: const [2026, 2025]));
+      when(() => repository.life(any())).thenAnswer(
+        (_) async => (first: joined, years: const [2026, 2025, 2024, 2023]),
+      );
+      when(
+        () => repository.load(any(), yearsBack: any(named: 'yearsBack')),
+      ).thenAnswer((call) async {
+        final year = yearOf(call.namedArguments[#yearsBack] as int);
+        return TunnelSources(
+          now: year.now,
+          events: year.events,
+          checkIns: [
+            penguinPost(
+              'post-${year.events.single.id}',
+              year.now.subtract(const Duration(days: 40)),
+            ),
+          ],
+        );
+      });
+      List<String> moments() => [for (final it in shown().moments) it.id];
+      final posts = container.read(tunnelPostsProvider.notifier);
+
+      await load();
+      final whole = shown().lifeWeeks;
+      expect(shown().firstEntry, joined);
+      expect(moments(), contains('post-event-0'));
+
+      await posts.toggle();
+      expect(shown().firstEntry, own);
+      expect(shown().lifeYears, [2026, 2025]);
+      expect(moments(), ['event-0']);
+      expect(controller().lastYear!.moments.map((it) => it.id), ['event-0']);
+
+      // Hidden from the start, it is only as long as what is the owner's own.
+      container.invalidate(tunnelYearControllerProvider);
+      await container.read(tunnelYearControllerProvider.future);
+      expect(shown().lifeWeeks, lessThan(whole));
+      await posts.toggle();
+      expect(shown().lifeWeeks, whole);
+      expect(moments(), contains('post-event-0'));
     });
 
     test('count among what one can go to', () async {

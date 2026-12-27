@@ -314,6 +314,11 @@ void main() {
               recording: spoken ? penguinRecording(id, day, '') : null,
             ),
           ),
+        penguinPost(
+          'posted',
+          day.add(const Duration(hours: 12)),
+          words: 'This was posted.',
+        ),
       ];
       await pump(
         tester,
@@ -328,6 +333,7 @@ void main() {
       for (final (text, icon) in [
         ('This was spoken.', LottiIcons.voice),
         ('This was typed.', LottiIcons.note),
+        ('This was posted.', LottiIcons.chat),
       ]) {
         final row = tester.getCenter(find.text(text)).dy;
         expect(
@@ -338,7 +344,7 @@ void main() {
         await tester.pumpAndSettle();
         await open(tester);
       }
-      expect(opened, ['spoken', 'typed']);
+      expect(opened, ['spoken', 'typed', 'posted']);
     });
 
     for (final (name, place) in [

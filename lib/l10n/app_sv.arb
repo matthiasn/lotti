@@ -8155,6 +8155,8 @@
   "timeTunnelReport": "Rapport",
   "timeTunnelShowEverything": "Visa allt",
   "timeTunnelShowIn": "Visa i tidstunneln",
+  "timeTunnelShowPosts": "Visa inlägg från sociala medier",
+  "timeTunnelShowPostsHint": "Det du har importerat, till exempel från Facebook eller Instagram",
   "timeTunnelShowQuiet": "Visa vilande minnen",
   "timeTunnelShowQuietHint": "Tills du lämnar tunneln",
   "timeTunnelShowThatWeek": "Visa hela den veckan",

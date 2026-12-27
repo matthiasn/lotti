@@ -142,6 +142,27 @@ void main() {
     ]);
   });
 
+  test('an imported post goes to no model, neither its words nor its id', () {
+    final post = penguinPost('post', DateTime(2026, 11, 8));
+    final month = monthOf([
+      event('feast', 11),
+      TunnelMoment(
+        id: post.id,
+        at: post.at,
+        title: post.checkIn.words!,
+        cue: '',
+        weight: 0,
+        checkIn: post.checkIn,
+      ),
+    ]);
+    expect(month.others.single.id, 'post');
+    expect(monthFactIds(month), {'feast'});
+    expect(
+      monthFacts(month, access(month), time: const {}, withWords: true).single,
+      contains('The feast'),
+    );
+  });
+
   test('without words it is names and days alone', () {
     final month = monthOf([
       event('seals', 5, report: 'Eleven seals.'),

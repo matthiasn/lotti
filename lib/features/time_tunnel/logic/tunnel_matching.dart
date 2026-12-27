@@ -81,7 +81,12 @@ tunnelMatching(
         ? around
         : [
             for (final checkIn in sources.checkIns)
-              if (isPerson && checkIn.personId == id) checkIn,
+              if (switch (filter.kind) {
+                TunnelFilterKind.person => checkIn.personId == id,
+                TunnelFilterKind.category => checkIn.categoryId == id,
+                _ => false,
+              })
+                checkIn,
           ],
   );
 }

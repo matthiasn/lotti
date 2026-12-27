@@ -16,9 +16,17 @@ import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_goal_reader.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_goal_controller.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_posts_controller.dart';
+import 'package:lotti/l10n/app_localizations.dart';
+import 'package:lotti/l10n/device_messages.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
+import 'package:lotti/providers/manual_language_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
+
+/// In the language [chosen] for the app, or else that of the device.
+AppLocalizations tunnelMessages(ManualLanguage? chosen) =>
+    chosen == null ? deviceMessages() : lookupAppLocalizations(chosen.locale);
 
 final timeTunnelRepositoryProvider = Provider<TimeTunnelRepository>(
   (ref) => TimeTunnelRepository(
@@ -27,6 +35,8 @@ final timeTunnelRepositoryProvider = Provider<TimeTunnelRepository>(
     persistenceLogic: ref.watch(persistenceLogicProvider),
     showPrivate: () =>
         ref.read(entitiesCacheServiceProvider)?.showPrivateEntries ?? false,
+    messages: () =>
+        tunnelMessages(ref.read(manualLanguageControllerProvider).value),
   ),
   name: 'timeTunnelRepositoryProvider',
 );
@@ -120,10 +130,10 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   /// What has been read, the last year first. Empty until there is one.
   List<TunnelSources> _years = const [];
 
-  /// How long the tunnel is, read or not, and the years with something in them.
-  int _lifeWeeks = tunnelWeekCount;
-  List<int> _lifeYears = const [];
-  DateTime? _firstEntry;
+  /// When the entries begin and the years with something in them: with the
+  /// imported posts, and without.
+  TunnelLife _life = (first: null, years: const []);
+  TunnelLife _lifeWithoutPosts = (first: null, years: const []);
 
   /// The day of the visit: every year is counted back from it.
   DateTime _today = DateTime(0);
@@ -163,7 +173,11 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     final repository = ref.watch(timeTunnelRepositoryProvider);
     // What the visit before changed is stored before the year is read.
     await ref.watch(tunnelSavesProvider).last;
-    ref.listen(tunnelGoalProvider, (_, id) => _lightBy(id));
+    ref
+      ..listen(tunnelGoalProvider, (_, id) => _lightBy(id))
+      ..listen(tunnelPostsProvider, (_, _) {
+        if (_years.isNotEmpty) _show(_years);
+      });
     final changes = ref
         .read(updateNotificationsProvider)
         .updateStream
@@ -171,16 +185,16 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     ref.onDispose(changes.cancel);
     _today = clock.now();
     // Waited for below; until then its failure is nobody's.
-    final life = repository.life(_today)..ignore();
+    final life = Future.wait([
+      repository.life(_today),
+      repository.life(_today, withPosts: false),
+    ])..ignore();
     final year = await _readYear(0, after: life);
-    final (:first, years: lifeYears) = await life;
+    final [all, withoutPosts] = await life;
+    _life = all;
+    _lifeWithoutPosts = withoutPosts;
     _years = [year];
     _stored = year.marks;
-    // What was said first can be about a day before.
-    final from = first == null ? null : goalCheckInDayChoices(first).last;
-    _lifeWeeks = tunnelLifeWeeks(from, year.now);
-    _lifeYears = lifeYears;
-    _firstEntry = first;
     _endsAt = null;
     _shownWeeks = 0;
     return _build();
@@ -297,11 +311,16 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     if (_years.isNotEmpty) _show(_years);
   }
 
+  /// What has been read, as far as the owner wants to see it.
+  List<TunnelSources> get _wantedYears => ref.read(tunnelPostsProvider)
+      ? _years
+      : [for (final year in _years) year.withoutPosts()];
+
   /// The last year alone, however much more has been read.
   TunnelYear? get lastYear => _years.isEmpty
       ? null
       : buildTunnelYears(
-          [_years.first],
+          [_wantedYears.first],
           filter: _filter,
           around: _aroundSources,
         );
@@ -312,7 +331,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     if (_years.isEmpty) return const [];
     final counts = <TunnelFilter, ({TunnelAbout about, int count})>{};
     final all = buildTunnelYears(
-      _years,
+      _wantedYears,
       lifeWeeks: _years.length * tunnelWeekCount,
       showQuiet: _showQuiet,
     ).moments;
@@ -459,19 +478,30 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     final around = _aroundSources;
     // A photo or a note does not count for the length of a life, but what led up
     // to an event has to be reached.
-    final first = around.map((source) => source.at).minOrNull;
+    final aroundFrom = around.map((source) => source.at).minOrNull;
+    final life = ref.read(tunnelPostsProvider) ? _life : _lifeWithoutPosts;
+    final now = _years.first.now;
+    // What was said first can be about a day before.
+    final from = switch (life.first) {
+      null => null,
+      final first => goalCheckInDayChoices(first).last,
+    };
     final lifeWeeks = [
-      [_lifeWeeks, _shownWeeks, tunnelLifeWeeks(first, _years.first.now)].max,
+      [
+        tunnelLifeWeeks(from, now),
+        _shownWeeks,
+        tunnelLifeWeeks(aroundFrom, now),
+      ].max,
       ?_endsAt,
     ].min;
     return buildTunnelYears(
-      _years.take((lifeWeeks / tunnelWeekCount).ceil()).toList(),
+      _wantedYears.take((lifeWeeks / tunnelWeekCount).ceil()).toList(),
       lifeWeeks: lifeWeeks,
       lifeYears: {
-        ..._lifeYears,
+        ...life.years,
         for (final source in around) source.at.year,
       }.sorted((a, b) => b.compareTo(a)),
-      firstEntry: _endsAt == null ? _firstEntry : null,
+      firstEntry: _endsAt == null ? life.first : null,
       filter: _filter,
       alsoWeek: _alsoWeek,
       showQuiet: _showQuiet,

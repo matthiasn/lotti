@@ -20996,6 +20996,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timeTunnelShowIn => 'Mostrar no túnel do tempo';
 
   @override
+  String get timeTunnelShowPosts => 'Mostrar publicações das redes sociais';
+
+  @override
+  String get timeTunnelShowPostsHint =>
+      'O que importaste, por exemplo do Facebook ou do Instagram';
+
+  @override
   String get timeTunnelShowQuiet => 'Mostrar memórias em silêncio';
 
   @override

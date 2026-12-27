@@ -12,6 +12,7 @@ import 'package:lotti/widgets/settings/settings_switch_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../flight_bench.dart';
+import '../test_utils.dart';
 
 void main() {
   Future<void> open(WidgetTester tester, String key) async {
@@ -38,6 +39,37 @@ void main() {
       addTearDown(() => platform.isMobile = before);
     }
 
+    testWidgets('without posts from social media the flight goes on at the '
+        'memory next to them', (tester) async {
+      final bench = FlightBench(
+        checkIns: [
+          ...penguinCheckIns(),
+          penguinPost('post', DateTime(2026, 12, 9)),
+        ],
+      );
+      await bench.pump(tester);
+      Set<String> shown() => {
+        for (final it in bench.scene(tester).moments) it.moment.id,
+      };
+      final all = shown();
+      bench.motion(tester).flyTo('post');
+      await tester.pumpAndSettle();
+      expect(bench.focus(tester), 'The herring have names.');
+
+      await open(tester, 'timeTunnelOptions');
+      await tester.tap(find.text('Show social media posts'));
+      await tester.pumpAndSettle();
+      await close(tester);
+      expect(shown(), all.difference({'post'}));
+      expect(shown(), contains(bench.motion(tester).focused!.id));
+      expect(tester.takeException(), isNull);
+
+      await open(tester, 'timeTunnelOptions');
+      await tester.tap(find.text('Show social media posts'));
+      await tester.pumpAndSettle();
+      expect(shown(), all);
+    });
+
     testWidgets('each choice says what it does, and works at once', (
       tester,
     ) async {
@@ -49,6 +81,10 @@ void main() {
         ('Calm flight', 'Straight to the next memory, without rushing'),
         ('Light tick', 'A short tap for each memory you pass'),
         ('Show quiet memories', 'Until you leave the tunnel'),
+        (
+          'Show social media posts',
+          'What you imported, such as from Facebook or Instagram',
+        ),
         ('Show tracked time', 'The hours of each week, with the memories'),
       ]) {
         expect(at(tester, title).subtitle, hint);

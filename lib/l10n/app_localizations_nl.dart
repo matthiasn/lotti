@@ -20858,6 +20858,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeTunnelShowIn => 'Tonen in de tijdtunnel';
 
   @override
+  String get timeTunnelShowPosts => 'Berichten van sociale media tonen';
+
+  @override
+  String get timeTunnelShowPostsHint =>
+      'Wat je hebt geïmporteerd, bijvoorbeeld van Facebook of Instagram';
+
+  @override
   String get timeTunnelShowQuiet => 'Rustende herinneringen tonen';
 
   @override

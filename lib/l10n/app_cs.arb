@@ -7495,6 +7495,8 @@
   "timeTunnelReport": "Zpráva",
   "timeTunnelShowEverything": "Zobrazit vše",
   "timeTunnelShowIn": "Zobrazit v tunelu času",
+  "timeTunnelShowPosts": "Zobrazit příspěvky ze sociálních sítí",
+  "timeTunnelShowPostsHint": "Importované třeba z Facebooku nebo Instagramu",
   "timeTunnelShowQuiet": "Zobrazit tiché vzpomínky",
   "timeTunnelShowQuietHint": "Dokud tunel neopustíš",
   "timeTunnelShowThatWeek": "Zobrazit celý ten týden",
