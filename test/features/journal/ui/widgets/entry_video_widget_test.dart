@@ -291,6 +291,19 @@ void main() {
     expect(find.bySemanticsLabel('Play video'), findsOneWidget);
   });
 
+  testWidgets('says so too when that is found out while the entry is open', (
+    tester,
+  ) async {
+    final video = onDevice('large');
+    await show(tester, EntryVideoWidget(video));
+    expect(find.textContaining('stays on this device.'), findsNothing);
+
+    File(staysHereMarkerPath(getFullVideoPath(video))).writeAsStringSync('1');
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.textContaining('stays on this device.'), findsOneWidget);
+  });
+
   testWidgets('a file that never gives a picture says it cannot be played', (
     tester,
   ) async {

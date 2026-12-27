@@ -70,9 +70,8 @@ Future<int> mediaFileLength(File file) async {
 Future<bool> fitsServer(Client client, File file, DomainLogger logger) async {
   try {
     final limit = (await client.getConfig()).mUploadSize;
-    if (limit == null) return true;
     final length = await mediaFileLength(file);
-    final fits = length <= limit;
+    final fits = limit == null || length <= limit;
     final marker = File(staysHereMarkerPath(file.path));
     if (fits) {
       if (marker.existsSync()) await marker.delete();

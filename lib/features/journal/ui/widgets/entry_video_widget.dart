@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +16,7 @@ import 'package:lotti/themes/theme.dart' show numericBadgeFontFeatures;
 import 'package:lotti/utils/entry_tools.dart';
 import 'package:lotti/utils/platform.dart';
 import 'package:lotti/utils/video_utils.dart';
+import 'package:lotti/widgets/media/file_watcher_mixin.dart';
 import 'package:lotti/widgets/media/image_viewer_orientation_scope.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
@@ -191,7 +191,6 @@ class _EntryVideoWidgetState extends ConsumerState<EntryVideoWidget> {
         final surface = _surface;
         final duration = widget.video.data.duration;
         final poster = resolved.poster;
-        final staysHere = File(staysHereMarkerPath(resolved.path)).existsSync();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -258,11 +257,7 @@ class _EntryVideoWidgetState extends ConsumerState<EntryVideoWidget> {
                 icon: LottiIcons.warning,
                 text: messages.videoCannotPlay,
               ),
-            if (staysHere)
-              _VideoNote(
-                icon: LottiIcons.cloudOff,
-                text: messages.videoStaysOnThisDevice,
-              ),
+            _StaysHereNote(staysHereMarkerPath(resolved.path)),
           ],
         );
       },
@@ -279,6 +274,35 @@ class _NoPoster extends StatelessWidget {
     aspectRatio: 16 / 9,
     child: ColoredBox(color: context.designTokens.colors.background.level03),
   );
+}
+
+/// Says that the server does not take the video, also when that is found out
+/// while the entry is open: sending leaves a file at [marker].
+class _StaysHereNote extends StatefulWidget {
+  const new(this.marker);
+
+  final String marker;
+
+  @override
+  State<_StaysHereNote> createState() => _StaysHereNoteState();
+}
+
+class _StaysHereNoteState extends State<_StaysHereNote> with FileWatcherMixin {
+  @override
+  void dispose() {
+    disposeFileWatcher();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    setupFileWatcher(widget.marker);
+    if (!fileExists) return const SizedBox.shrink();
+    return _VideoNote(
+      icon: LottiIcons.cloudOff,
+      text: context.messages.videoStaysOnThisDevice,
+    );
+  }
 }
 
 /// One quiet line about the video.

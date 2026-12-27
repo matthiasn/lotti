@@ -161,6 +161,18 @@ void main() {
       },
     );
 
+    test('a server that names no limit is offered the file again', () async {
+      final file = ofLength(5);
+      final marker = File(staysHereMarkerPath(file.path));
+      await fitsServer(client, file, MockDomainLogger());
+      expect(marker.existsSync(), isTrue);
+      when(() => client.getConfig()).thenAnswer((_) async => MediaConfig());
+
+      expect(await fitsServer(client, file, MockDomainLogger()), isTrue);
+
+      expect(marker.existsSync(), isFalse);
+    });
+
     test(
       'a file too large is not sent when that cannot be written down',
       () async {
