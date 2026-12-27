@@ -275,6 +275,29 @@ void main() {
       expect(tops, [...tops]..sort());
     });
 
+    testWidgets('a heading stands right on top of its first task, on the same '
+        'left edge', (tester) async {
+      await pumpSections(
+        tester,
+        TaskLinkGroups(
+          flat: const [],
+          typed: [
+            entry(
+              id: 'follow',
+              title: 'Next step',
+              kind: TaskLinkKind.followsUp,
+              direction: TaskLinkDirection.incoming,
+            ),
+          ],
+        ),
+      );
+
+      final heading = tester.getRect(find.text('Follow-up'));
+      final title = tester.getRect(find.text('Next step'));
+      expect(title.left, heading.left);
+      expect(title.top - heading.bottom, dsTokensLight.spacing.step2);
+    });
+
     testWidgets('maxRows counts over all groups and leaves no empty heading', (
       tester,
     ) async {

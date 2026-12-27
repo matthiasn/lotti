@@ -173,17 +173,16 @@ class LinkedTaskSectionHeader extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsets.only(
         // Where the rows below start their own content.
-        DesignSystemListItem.contentInset(
+        left: DesignSystemListItem.contentInset(
           tokens,
           DesignSystemListItemSize.small,
         ),
         // The space goes above the label, never below: it belongs to the row
         // under it, which brings the small gap between the two.
-        tightTop ? tokens.spacing.step2 : tokens.spacing.step4,
-        tokens.spacing.step5,
-        0,
+        top: tightTop ? tokens.spacing.step2 : tokens.spacing.step4,
+        right: tokens.spacing.step5,
       ),
       // The accent glyph occupies a reserved column that plain headers leave
       // empty, so every section label starts on the same left rail rather
