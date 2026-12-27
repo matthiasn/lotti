@@ -24,6 +24,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:research_package/model.dart';
 
+import '../helpers/fake_video.dart';
 import '../helpers/path_provider.dart';
 import '../mocks/mocks.dart' show MockPathProviderPlatform;
 
@@ -324,6 +325,7 @@ void main() {
     for (final (entity, folder, suffix) in <(JournalEntity, String, String)>[
       (audioEntity, 'audio', 'audio'),
       (imageEntity, 'images', 'image'),
+      (testVideo('fjord'), 'videos', 'video'),
     ]) {
       test('folderForJournalEntity/typeSuffix for $folder entity', () {
         expect(folderForJournalEntity(entity), folder);

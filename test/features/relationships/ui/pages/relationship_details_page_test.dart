@@ -33,6 +33,7 @@ import 'package:lotti/features/relationships/service/check_in_transcription_serv
 import 'package:lotti/features/relationships/service/contact_launcher.dart';
 import 'package:lotti/features/relationships/service/pending_interaction_store.dart';
 import 'package:lotti/features/relationships/service/person_capture_sorter.dart';
+import 'package:lotti/features/relationships/service/person_photo_timeline_trigger.dart';
 import 'package:lotti/features/relationships/state/person_capture_providers.dart';
 import 'package:lotti/features/relationships/state/relationship_agent_providers.dart';
 import 'package:lotti/features/relationships/ui/pages/relationship_details_page.dart';
@@ -47,6 +48,7 @@ import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
+import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -1110,7 +1112,11 @@ void main() {
 
     late List<String> beamed;
 
-    Future<void> pumpTimeline(WidgetTester tester, {int more = 0}) async {
+    Future<void> pumpTimeline(
+      WidgetTester tester, {
+      int more = 0,
+      List<Override> overrides = const [],
+    }) async {
       when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
         (_) async => relationship(),
       );
@@ -1129,6 +1135,7 @@ void main() {
       setTestSurfaceSize(tester, phone);
       await pumpPage(
         tester,
+        overrides: overrides,
         timelineEntries: [coffee, note, pinned],
         mediaQueryData: const MediaQueryData(size: phone),
       );
@@ -1434,6 +1441,43 @@ void main() {
         find.byKey(const ValueKey('check-in-inline-recorder')),
         findsNothing,
       );
+    });
+
+    testWidgets('+ Add puts a chosen video on the timeline', (tester) async {
+      final importer = MockVideoImporter();
+      final trigger = MockPersonPhotoTimelineTrigger();
+      when(
+        () => trigger.putOnTimeline(
+          personId: any(named: 'personId'),
+          entryId: any(named: 'entryId'),
+        ),
+      ).thenAnswer((_) async {});
+      when(
+        () => importer.importForPlatform(
+          any(),
+          linkedId: 'rel-1',
+          categoryId: any(named: 'categoryId'),
+          onImported: any(named: 'onImported'),
+        ),
+      ).thenAnswer(
+        (call) =>
+            (call.namedArguments[#onImported] as Future<void> Function(String))(
+              'fjord',
+            ),
+      );
+      await pumpTimeline(
+        tester,
+        overrides: [
+          videoImporterProvider.overrideWithValue(importer),
+          personPhotoTimelineTriggerProvider.overrideWithValue(trigger),
+        ],
+      );
+
+      await withClock(Clock.fixed(now), () => addFromMenu(tester, 'videos'));
+
+      verify(
+        () => trigger.putOnTimeline(personId: 'rel-1', entryId: 'fjord'),
+      ).called(1);
     });
 
     testWidgets('+ Add plans a meeting with the person, in its own sheet', (

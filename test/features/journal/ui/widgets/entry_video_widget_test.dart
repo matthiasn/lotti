@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/audio_player_state.dart';
@@ -140,6 +141,64 @@ void main() {
     await tester.pump();
     expect(find.text('00:05 / 00:08'), findsOneWidget);
   });
+
+  testWidgets('the pointer over a playing video shows its controls', (
+    tester,
+  ) async {
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTraditional;
+    addTearDown(
+      () => FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic,
+    );
+    await show(tester, EntryVideoWidget(onDevice('fjord')));
+    await play(tester);
+    expect(find.text('00:00 / 00:08'), findsNothing);
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(find.byKey(surface)));
+    await tester.pump();
+
+    expect(find.text('00:00 / 00:08'), findsOneWidget);
+  });
+
+  for (final (name, poster) in [
+    ('without a preview picture', null),
+    ('whose preview picture is damaged', [1, 2, 3]),
+  ]) {
+    testWidgets('a video $name still plays', (tester) async {
+      final video = testVideo('bare');
+      final path = putVideoFile(video, poster: false);
+      if (poster != null) {
+        File(videoPosterPath(path)).writeAsBytesSync(poster);
+      }
+      await tester.runAsync(() async {
+        await show(tester, EntryVideoWidget(video));
+        if (poster == null) return;
+        final failed = Completer<void>();
+        tester
+            .widget<Image>(find.byType(Image))
+            .image
+            .resolve(ImageConfiguration.empty)
+            .addListener(
+              ImageStreamListener(
+                (_, _) {},
+                onError: (_, _) => failed.complete(),
+              ),
+            );
+        await failed.future;
+      });
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(RawImage), findsNothing);
+      expect(tester.getSize(find.byType(EntryVideoWidget)).height, isPositive);
+      await play(tester);
+      expect(players.single.isPlaying, isTrue);
+    });
+  }
 
   testWidgets('starting a second video closes the first', (tester) async {
     await show(
@@ -281,6 +340,23 @@ void main() {
     expect(find.byKey(surface), findsOneWidget);
     expect(players.single.isPlaying, isTrue);
     expect(players.single.disposed, isFalse);
+  });
+
+  testWidgets('the button that opened full screen also leaves it', (
+    tester,
+  ) async {
+    await show(tester, EntryVideoWidget(onDevice('fjord')));
+    await play(tester);
+    await tester.tap(find.bySemanticsLabel('Pause video'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Full screen'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(surface), findsNWidgets(2));
+
+    await tester.tap(find.byTooltip('Exit full screen'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(surface), findsOneWidget);
   });
 
   group('on Linux, where mpv must not turn a picture itself', () {

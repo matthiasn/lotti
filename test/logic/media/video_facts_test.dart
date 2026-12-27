@@ -10,6 +10,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/fake_video.dart';
 import '../../helpers/fallbacks.dart';
+import '../../mocks/mocks.dart';
 
 void main() {
   late Directory folder;
@@ -44,6 +45,36 @@ void main() {
     expect(length, const Duration(seconds: 8));
     expect(File(videoPosterPath(path)).readAsBytesSync(), [7, 8]);
     expect(player.disposed, isTrue);
+  });
+
+  test('has mpv decode on the CPU and make the picture small', () async {
+    final native = MockNativePlayer();
+    when(() => native.setProperty(any(), any())).thenAnswer((_) async {});
+    when(() => player.platform).thenReturn(native);
+
+    await readVideoFacts(path, createPlayer: () => player);
+
+    verifyInOrder([
+      () => native.setProperty('hwdec', 'no'),
+      () => native.setProperty('vf', any(that: contains('scale='))),
+      () => player.open(any(), play: false),
+    ]);
+  });
+
+  test('waits for the first picture of a video that opens slowly', () async {
+    final widths = StreamController<int?>();
+    addTearDown(widths.close);
+    player.width = null;
+    final stream = player.stream;
+    when(() => stream.width).thenAnswer((_) => widths.stream);
+
+    final facts = readVideoFacts(path, createPlayer: () => player);
+    await pumpEventQueue();
+    verifyNever(() => player.screenshot());
+    widths.add(960);
+    await facts;
+
+    expect(File(videoPosterPath(path)).existsSync(), isTrue);
   });
 
   test('keeps a preview picture that is already there', () async {

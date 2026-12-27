@@ -20,6 +20,7 @@ import 'package:lotti/features/journal/ui/widgets/category_selection_icon_button
 import 'package:lotti/features/journal/ui/widgets/entry_details/entry_datetime_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/entry_detail_header.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/switch_icon_widget.dart';
+import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/features/ratings/repository/rating_repository.dart';
 import 'package:lotti/features/ratings/ui/session_rating_modal.dart';
 import 'package:lotti/get_it.dart';
@@ -35,6 +36,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../../../helpers/fake_video.dart';
 import '../../../../../../helpers/fallbacks.dart';
 import '../../../../../../helpers/path_provider.dart';
 import '../../../../../../mocks/mocks.dart';
@@ -1757,6 +1759,39 @@ void main() {
           await tester.pump();
         }
         expect(thumbnailGlyph, findsOneWidget);
+      });
+
+      testWidgets('shows the preview picture of a collapsed video', (
+        tester,
+      ) async {
+        final video = testVideo('fjord');
+        when(
+          () => mockJournalDb.journalEntityById(video.meta.id),
+        ).thenAnswer((_) async => video);
+
+        await tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            EntryDetailHeader(
+              entryId: video.meta.id,
+              inLinkedEntries: true,
+              isCollapsible: true,
+              isCollapsed: true,
+              onToggleCollapse: () {},
+            ),
+            overrides: [
+              skillEntityProvider.overrideWith(skillEntityFromJournal),
+            ],
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(
+          tester.widget<VideoThumbnail>(find.byType(VideoThumbnail)).video,
+          video,
+        );
+        // Lets the file watcher's bounded poll run out.
+        await tester.pump(const Duration(seconds: 3));
       });
     });
   });
