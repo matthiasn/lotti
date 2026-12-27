@@ -6,11 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
+import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/create/create_entry.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
+import 'package:lotti/features/tasks/state/task_link_groups_controller.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/link_created_feedback.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/relationship_type_selector.dart';
+import 'package:lotti/features/tasks/ui/linked_tasks/task_relationship_sections.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/task_search_picker_body.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -20,41 +23,47 @@ import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Modal for searching and selecting a task to link to the current task, with
-/// a relationship-type + direction picker (defaults to a plain "Link", today's
-/// behavior, unchanged when untouched).
+/// The relations offered as chips; the rest are behind "More…".
+const _commonRelations = [
+  DirectedRelation(EntryLinkType.basic),
+  DirectedRelation(EntryLinkType.blocks, inverse: true),
+  DirectedRelation(EntryLinkType.followsUp, inverse: true),
+];
+
+/// The one way to add a linked task: a field that names a new task or finds
+/// one there is, and chips that say how it belongs to this one ("Related"
+/// until something else is picked).
 ///
-/// Shows a relationship picker plus a search field and list of candidate
-/// tasks. Excludes the current task, and any task that already holds the
-/// relationship currently selected — but not tasks linked by some *other*
-/// relationship, which remain valid candidates.
+/// Creating or picking links the task, closes the sheet and leaves the user on
+/// the task they came from. A task that is linked already stays in the list
+/// and says so, but cannot be picked: its link is changed from the page's
+/// "•••" menu.
 class LinkTaskModal extends ConsumerStatefulWidget {
   const new({
     required this.currentTaskId,
-    required this.existingRelations,
+    this.keyboardInset = 0,
     super.key,
   });
 
-  /// The ID of the current task (to exclude from results).
+  /// The task that gets the link.
   final String currentTaskId;
 
-  /// Relationships the current task already holds, so the candidate list can
-  /// exclude only the ones that would duplicate the selected relation.
-  final Set<ExistingRelation> existingRelations;
+  /// See [ModalUtils.maxModalHeight].
+  final double keyboardInset;
 
-  /// Shows the modal and returns the selected task, or null if cancelled.
+  /// Shows the sheet and returns the task that was linked, or null if it was
+  /// closed without one.
   static Future<Task?> show({
     required BuildContext context,
     required String currentTaskId,
-    required Set<ExistingRelation> existingRelations,
   }) {
     return ModalUtils.showSinglePageModal<Task>(
       context: context,
-      title: context.messages.linkExistingTaskTitle,
+      title: context.messages.linkedTasksAddTitle,
       padding: EdgeInsets.zero,
-      builder: (_) => LinkTaskModal(
+      builder: (sheetContext) => LinkTaskModal(
         currentTaskId: currentTaskId,
-        existingRelations: existingRelations,
+        keyboardInset: MediaQuery.viewInsetsOf(sheetContext).bottom,
       ),
     );
   }
@@ -64,7 +73,7 @@ class LinkTaskModal extends ConsumerStatefulWidget {
 }
 
 class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
-  DirectedRelation _relation = const DirectedRelation(EntryLinkType.basic);
+  DirectedRelation _relation = _commonRelations.first;
 
   /// A link has already been committed by this sheet.
   ///
@@ -75,8 +84,24 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
   /// backstop that keeps the invariant true regardless.
   bool _linkCommitted = false;
 
-  Future<void> _selectTask(Task task) =>
-      _commitLink(task, _captureCommitDeps());
+  /// The task this sheet created, while its link is still to be written.
+  Task? _createdTask;
+
+  Future<void> _selectTask(Task task) => _commitLink(
+    task,
+    _captureCommitDeps(),
+    isNew: task.id == _createdTask?.id,
+  );
+
+  Future<void> _pickRelation() async {
+    final choice = await showRelationshipSheet(
+      context: context,
+      selected: _relation,
+    );
+    if (choice is RelationChosen && mounted) {
+      setState(() => _relation = choice.relation);
+    }
+  }
 
   /// Everything committing a link needs that lives on the widget tree.
   ///
@@ -89,7 +114,6 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
     repository: ref.read(journalRepositoryProvider),
     persistence: ref.read(persistenceLogicProvider),
     messages: context.messages,
-    phrase: directedRelationLabel(context, _relation),
   );
 
   /// Writes exactly one edge for [task] under [deps]' relation, confirms it,
@@ -98,7 +122,11 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
   /// Every message goes through [deps] rather than `context`, so the whole
   /// path is valid after dismissal; `mounted` gates only the pop, which is
   /// the one step that genuinely needs a live route.
-  Future<void> _commitLink(Task task, _LinkCommitDeps deps) async {
+  Future<void> _commitLink(
+    Task task,
+    _LinkCommitDeps deps, {
+    required bool isNew,
+  }) async {
     final swap = deps.relation.inverse;
     final fromId = swap ? task.meta.id : widget.currentTaskId;
     final toId = swap ? widget.currentTaskId : task.meta.id;
@@ -111,7 +139,7 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
 
     if (!created) {
       // Only a blocking link can fail the cycle guard. Reporting a cycle for
-      // a "Relates to" or "Duplicates" pick named a cause that cannot apply
+      // a "Related" or "Duplicate of" pick named a cause that cannot apply
       // and a remedy — choose a different task — that would not help.
       showLinkFailureMessage(
         messenger: deps.messenger,
@@ -127,31 +155,32 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
 
     showLinkCreatedFeedback(
       messages: deps.messages,
-      phrase: deps.phrase,
+      title: isNew
+          ? deps.messages.linkedTasksCreated
+          : deps.messages.linkedTasksLinked,
       messenger: deps.messenger,
       repository: deps.repository,
       relation: deps.relation,
       fromId: fromId,
       toId: toId,
       linkedTaskTitle: task.data.title,
+      createdTask: isNew ? task : null,
     );
     if (mounted) Navigator.of(context).pop(task);
   }
 
-  /// Creates the task a search miss described, ready to be linked.
+  /// Creates the task the field names, ready to be linked.
   ///
   /// No `linkedId`: that would write a plain link the caller would then have
-  /// to unpick whenever a typed relation was chosen — the dance the card's
-  /// overflow flow has to do because it creates before it knows the relation.
-  /// Here the relation is already selected above the search field, so the
-  /// task is created bare and [_selectTask] writes exactly one edge.
+  /// to unpick whenever a typed relation was chosen. The relation is already
+  /// selected below the field, so the task is created bare and [_selectTask] writes exactly one edge.
   /// `inheritContextFrom` still carries the anchor's project *and privacy*
   /// across, which `linkedId` would otherwise have been doing; without it the
   /// new task is missing from that project's lists and rollups, and a task
   /// created from inside a private task's picker persists as public.
   ///
   /// The category is likewise inherited from the task being linked from: a
-  /// task created from inside another task's link picker belongs with it, and
+  /// task created from inside another task belongs with it, and
   /// leaving it uncategorized would drop it out of every category-scoped
   /// view the parent appears in.
   Future<Task?> _createTask(String title) async {
@@ -172,9 +201,8 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
         );
     if (created == null) return null;
 
-    // Same follow-up the card's create flow performs, so a task created here
-    // is not left behind on category-agent assignment. The `With` variant
-    // takes the pre-captured service rather than a WidgetRef.
+    // A task created here gets its category's agent like any other. The `With`
+    // variant takes the pre-captured service rather than a WidgetRef.
     unawaited(
       autoAssignCategoryAgentWith(
         agentService,
@@ -183,7 +211,10 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
       ),
     );
 
-    if (mounted) return created;
+    if (mounted) {
+      _createdTask = created;
+      return created;
+    }
 
     // Dismissed while the write was in flight. The task exists and the user
     // asked for it to be linked; returning null here would leave it created,
@@ -195,57 +226,107 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
     // pop that followed that link, not an abandonment, and a second edge here
     // would be one the user never asked for.
     if (_linkCommitted) return null;
-    await _commitLink(created, deps);
+    await _commitLink(created, deps, isNew: true);
     return null;
+  }
+
+  /// Every task that is linked already, with what its row says instead of its
+  /// category.
+  Map<String, String> _linkedLabels(BuildContext context) {
+    final groups = ref
+        .watch(taskLinkGroupsControllerProvider(widget.currentTaskId))
+        .value;
+    return {
+      for (final entry in [...?groups?.flat, ...?groups?.typed])
+        entry.task.meta.id: context.messages.linkedTasksAlreadyLinked(
+          directedRelationLabel(context, relationOfTaskLink(entry)),
+        ),
+    };
   }
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-
-    // The relation panel expands inline rather than over its host, so it adds
-    // its full height to this sheet. Bounded at the measure the picker already
-    // uses, the open panel takes its space from the result list instead of
-    // pushing the sheet to the full height of the screen. It does not stop the
-    // sheet resizing altogether — only an overlay-rendered panel would, which
-    // is a change to the shared dropdown rather than to this modal.
-    final maxHeight = math
-        .min(MediaQuery.sizeOf(context).height * 0.9, 640)
+    final height = math
+        .min(
+          // The sheet's title bar is on top of this.
+          ModalUtils.maxModalHeight(
+                context,
+                keyboardInset: widget.keyboardInset,
+              ) -
+              context.designTokens.spacing.step10,
+          640,
+        )
         .toDouble();
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: maxHeight),
+    return TaskSearchPickerBody(
+      nameFirst: true,
+      height: math.max(0, height),
+      excludeIds: {widget.currentTaskId},
+      linkedLabels: _linkedLabels(context),
+      onTaskSelected: _selectTask,
+      onCreateTask: _createTask,
+      belowSearch: _RelationChips(
+        selected: _relation,
+        onSelected: (relation) => setState(() => _relation = relation),
+        onMore: _pickRelation,
+      ),
+    );
+  }
+}
+
+/// "Add it as": the common relations, and "More…" for the others — which reads
+/// as the one picked there, once one is.
+class _RelationChips extends StatelessWidget {
+  const new({
+    required this.selected,
+    required this.onSelected,
+    required this.onMore,
+  });
+
+  final DirectedRelation selected;
+  final ValueChanged<DirectedRelation> onSelected;
+  final VoidCallback onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final spacing = tokens.spacing;
+    final isOther = !_commonRelations.contains(selected);
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: spacing.step5),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              tokens.spacing.step5,
-              tokens.spacing.step5,
-              tokens.spacing.step5,
-              // Matches the container inset: the gap between the two fields
-              // was tighter than the gap around them.
-              tokens.spacing.step5,
-            ),
-            child: RelationshipTypeSelector(
-              selected: _relation,
-              onChanged: (relation) => setState(() => _relation = relation),
+          Text(
+            context.messages.linkedTasksAddAs,
+            style: tokens.typography.styles.others.caption.copyWith(
+              color: tokens.colors.text.mediumEmphasis,
             ),
           ),
-          Flexible(
-            child: TaskSearchPickerBody(
-              topInset: false,
-              excludeIds: {
-                widget.currentTaskId,
-                // Only the tasks that already hold *this* relation — a pair may
-                // legitimately hold several different ones.
-                for (final existing in widget.existingRelations)
-                  if (existing.relation == _relation) existing.taskId,
-              },
-              onTaskSelected: _selectTask,
-              onCreateTask: _createTask,
-            ),
+          Wrap(
+            spacing: spacing.step3,
+            children: [
+              for (final relation in _commonRelations)
+                DesignSystemChip(
+                  key: ValueKey('relation-chip-${relation.id}'),
+                  label: directedRelationLabel(context, relation),
+                  size: DesignSystemChipSize.pillTouch,
+                  outlined: true,
+                  selected: relation == selected,
+                  onPressed: () => onSelected(relation),
+                ),
+              DesignSystemChip(
+                key: const ValueKey('relation-chip-more'),
+                label: isOther
+                    ? directedRelationLabel(context, selected)
+                    : context.messages.linkedTasksMoreRelations,
+                size: DesignSystemChipSize.pillTouch,
+                outlined: true,
+                selected: isOther,
+                onPressed: onMore,
+              ),
+            ],
           ),
         ],
       ),
@@ -265,7 +346,6 @@ class _LinkCommitDeps {
     required this.repository,
     required this.persistence,
     required this.messages,
-    required this.phrase,
   });
 
   final DirectedRelation relation;
@@ -273,7 +353,4 @@ class _LinkCommitDeps {
   final JournalRepository repository;
   final PersistenceLogic persistence;
   final AppLocalizations messages;
-
-  /// The relation's localized phrase, resolved while a context still existed.
-  final String phrase;
 }

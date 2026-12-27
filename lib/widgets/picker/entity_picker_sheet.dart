@@ -91,6 +91,11 @@ class EntityPickerSheet extends ConsumerStatefulWidget {
     this.topInset = true,
     this.rowSize = DesignSystemListItemSize.medium,
     this.showSelectedMarker = true,
+    this.createFirst = false,
+    this.belowSearch,
+    this.listHeading,
+    this.autofocus,
+    this.height,
     super.key,
   }) : assert(
          mode == PickerMode.single || stagedNotifier != null,
@@ -187,12 +192,33 @@ class EntityPickerSheet extends ConsumerStatefulWidget {
   /// [DesignSystemSelectionRow.showSelectedMarker].
   final bool showSelectedMarker;
 
+  /// Puts the create row above the rows rather than below them: for a sheet
+  /// whose field first names something new. An empty field then submits
+  /// nothing, as nothing was named or looked for.
+  final bool createFirst;
+
+  /// Content between the search field and the rows, scrolling with them.
+  final Widget? belowSearch;
+
+  /// The line above the rows for the current trimmed query, shown only while
+  /// there are rows.
+  final String Function(String query)? listHeading;
+
+  /// Whether the field takes the focus when the sheet opens. When null, only
+  /// on wide windows, where no keyboard covers the rows.
+  final bool? autofocus;
+
+  /// A height the sheet keeps whatever it lists. When null it is as tall as
+  /// its rows need, up to the modal's limit.
+  final double? height;
+
   @override
   ConsumerState<EntityPickerSheet> createState() => _EntityPickerSheetState();
 }
 
 class _EntityPickerSheetState extends ConsumerState<EntityPickerSheet> {
   final _searchController = TextEditingController();
+  final _scrollController = ScrollController();
 
   /// The settled query — the single thing every visible part of the sheet is
   /// derived from: which rows exist, whether the create row is offered, the
@@ -223,6 +249,7 @@ class _EntityPickerSheetState extends ConsumerState<EntityPickerSheet> {
   void dispose() {
     _debounce?.cancel();
     _searchController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -232,6 +259,12 @@ class _EntityPickerSheetState extends ConsumerState<EntityPickerSheet> {
     _debounce?.cancel();
     _debounce = null;
     _resolveGeneration++;
+    _settle(value);
+  }
+
+  /// Shows [value]'s rows, from the first one.
+  void _settle(String value) {
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
     setState(() => _query = value);
   }
 
@@ -277,7 +310,7 @@ class _EntityPickerSheetState extends ConsumerState<EntityPickerSheet> {
       // Deliberately swallowed — see above.
     }
     if (!mounted || generation != _resolveGeneration) return;
-    setState(() => _query = value);
+    _settle(value);
   }
 
   /// The rows and create-row verdict for the settled query.
@@ -323,13 +356,16 @@ class _EntityPickerSheetState extends ConsumerState<EntityPickerSheet> {
       }
     }
 
+    if (widget.createFirst && _query.trim().isEmpty) return;
+
     final resolved = _resolveEntries();
     if (resolved.showCreate) {
       unawaited(_create());
-    } else if (!_multi && resolved.items.isNotEmpty) {
+    } else if (!_multi) {
       // Single mode: Enter applies the first match, the standard search-box
       // behaviour.
-      await widget.onPick?.call(resolved.items.first.id);
+      final first = resolved.items.where((item) => item.enabled).firstOrNull;
+      if (first != null) await widget.onPick?.call(first.id);
     }
     // Multi mode: Enter is intentionally a no-op — there is no single "submit"
     // target; selection is toggled per row and committed via the Apply footer.
@@ -387,7 +423,8 @@ class _EntityPickerSheetState extends ConsumerState<EntityPickerSheet> {
     final resolved = _resolveEntries();
     final entries = resolved.items;
     final showCreate = resolved.showCreate;
-    final showEmptyState = entries.isEmpty && !showCreate;
+    final showEmptyState =
+        entries.isEmpty && !showCreate && widget.belowSearch == null;
 
     // What the modal leaves for the sheet: its own limit less the title bar it
     // puts on top. Anything taller and the modal's page scrolls beneath the
@@ -403,7 +440,10 @@ class _EntityPickerSheetState extends ConsumerState<EntityPickerSheet> {
     // that full height — a fixed `Expanded` list here previously left a large
     // blank surface under a 2-3 row result set (design-review-panel finding).
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: maxHeight),
+      constraints: BoxConstraints(
+        minHeight: widget.height ?? 0,
+        maxHeight: widget.height ?? maxHeight,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -424,7 +464,9 @@ class _EntityPickerSheetState extends ConsumerState<EntityPickerSheet> {
               // Wide windows only: on a phone this would raise the keyboard
               // over the very results the field filters, and the list is the
               // point of the sheet.
-              autofocus: MediaQuery.sizeOf(context).width >= kDesktopBreakpoint,
+              autofocus:
+                  widget.autofocus ??
+                  MediaQuery.sizeOf(context).width >= kDesktopBreakpoint,
               controller: _searchController,
               hintText: widget.searchHintText,
               semanticsLabel: widget.searchHintText,
@@ -468,7 +510,21 @@ class _EntityPickerSheetState extends ConsumerState<EntityPickerSheet> {
     Set<String> staged,
     bool showCreate,
   ) {
+    final query = _query.trim();
+    final createRow = showCreate
+        ? _PickerCreateRow(
+            query: query,
+            // Null while a create is in flight so the row reads as
+            // unavailable rather than silently swallowing a second tap.
+            onTap: _creating ? null : _create,
+            rowKey: widget.createRowKey,
+            visibleLabel: widget.createLabel?.call(query),
+            semanticsLabel: widget.createSemanticsLabel?.call(query),
+          )
+        : null;
+    final heading = entries.isEmpty ? null : widget.listHeading?.call(query);
     return ListView(
+      controller: _scrollController,
       shrinkWrap: true,
       padding: EdgeInsets.only(
         // Single-select lists still need a closing gap: without it the last
@@ -478,17 +534,28 @@ class _EntityPickerSheetState extends ConsumerState<EntityPickerSheet> {
             : tokens.spacing.step5,
       ),
       children: [
-        for (final entry in entries) _row(entry, staged),
-        if (showCreate)
-          _PickerCreateRow(
-            query: _query.trim(),
-            // Null while a create is in flight so the row reads as
-            // unavailable rather than silently swallowing a second tap.
-            onTap: _creating ? null : _create,
-            rowKey: widget.createRowKey,
-            visibleLabel: widget.createLabel?.call(_query.trim()),
-            semanticsLabel: widget.createSemanticsLabel?.call(_query.trim()),
+        ?widget.belowSearch,
+        if (widget.createFirst) ?createRow,
+        if (heading != null)
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              tokens.spacing.step5,
+              tokens.spacing.step4,
+              tokens.spacing.step5,
+              tokens.spacing.step2,
+            ),
+            child: Semantics(
+              header: true,
+              child: Text(
+                heading,
+                style: tokens.typography.styles.others.caption.copyWith(
+                  color: tokens.colors.text.mediumEmphasis,
+                ),
+              ),
+            ),
           ),
+        for (final entry in entries) _row(entry, staged),
+        if (!widget.createFirst) ?createRow,
       ],
     );
   }

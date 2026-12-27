@@ -1,0 +1,76 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
+import 'package:lotti/features/design_system/components/cards/ds_edge_action_card.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../test_helper.dart';
+
+void main() {
+  const pill = Key('pill');
+
+  Future<List<String>> pump(
+    WidgetTester tester, {
+    Widget? child,
+    double textScale = 1,
+  }) async {
+    final taps = <String>[];
+    await tester.pumpWidget(
+      WidgetTestBench(
+        mediaQueryData: MediaQueryData(
+          size: const Size(390, 844),
+          textScaler: TextScaler.linear(textScale),
+        ),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 390,
+            child: DsEdgeActionCard(
+              actionKey: pill,
+              label: 'Add pebble',
+              onTap: () => taps.add('add'),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+    return taps;
+  }
+
+  testWidgets('the pill is centred on the top border and takes taps above it', (
+    tester,
+  ) async {
+    final taps = await pump(tester, child: const Text('Pebbles'));
+
+    final card = tester.getRect(find.byType(DesignSystemSectionCard));
+    final button = tester.getRect(find.byKey(pill));
+    expect(button.center.dy, card.top);
+    expect(button.height, TapTargets.compact);
+
+    await tester.tapAt(button.topCenter + const Offset(0, 2));
+    await tester.tapAt(button.bottomCenter - const Offset(0, 2));
+    expect(taps, ['add', 'add']);
+  });
+
+  testWidgets('without content the pill stands alone, in the same place', (
+    tester,
+  ) async {
+    await pump(tester, child: const Text('Pebbles'));
+    final withCard = tester.getRect(find.byKey(pill));
+
+    final taps = await pump(tester);
+
+    expect(find.byType(DesignSystemSectionCard), findsNothing);
+    expect(tester.getRect(find.byKey(pill)), withCard);
+    await tester.tap(find.byKey(pill));
+    expect(taps, ['add']);
+  });
+
+  testWidgets('large text moves the pill inside the card', (tester) async {
+    await pump(tester, child: const Text('Pebbles'), textScale: 2);
+
+    final card = tester.getRect(find.byType(DesignSystemSectionCard));
+    expect(tester.getRect(find.byKey(pill)).top, greaterThan(card.top));
+  });
+}

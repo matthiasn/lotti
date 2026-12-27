@@ -397,7 +397,7 @@ row — for the wrong photo added. The rows sit in one
 so the timeline is the same card material as the rest of the page.
 
 **The Tasks section is the task page's linked-tasks card.** Each linked `Task`
-is a `LinkedTaskRow` (status glyph, title, chevron; never manage mode) in one
+is a `LinkedTaskRow` (status glyph and title) in one
 `DesignSystemSectionCard`, divided by `DesignSystemDivider`, and opens through
 `onOpenTask`. A task therefore looks the same on an event as on the task it is
 linked to.

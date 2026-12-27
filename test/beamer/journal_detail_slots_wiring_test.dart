@@ -10,6 +10,7 @@ import 'package:lotti/features/github/ui/track_pull_requests_item.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_card_wrapper.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_item_row.dart';
 import 'package:lotti/features/tasks/ui/checklists/linked_from_checklist_widget.dart';
+import 'package:lotti/features/tasks/ui/linked_tasks/linked_tasks_actions.dart';
 import 'package:lotti/features/tasks/ui/pages/task_details_page.dart';
 
 void main() {
@@ -78,6 +79,13 @@ void main() {
     final section = appJournalDetailSlots.linkedFromChecklist!(item);
     expect(section, isA<LinkedFromChecklistWidget>());
     expect((section as LinkedFromChecklistWidget).item, same(item));
+  });
+
+  test("a task's linked-task rows are the add sheet and the link editor", () {
+    expect(appJournalDetailSlots.linkedTaskAction, same(addLinkedTaskAction));
+    expect(appJournalDetailSlots.taskMenuActions, [
+      same(editLinkedTasksAction),
+    ]);
   });
 
   test(

@@ -1,6 +1,9 @@
 # Knowledge Bundle Update Log
 
 ## 2026-12-27
+* **Update**: [Typed relationships](features/tasks/relationships.md) — one sheet creates
+  or finds a linked task, a link is changed or removed in the same list of relations, and
+  a task that is linked already stays in the sheet and says how.
 * **Creation**: [Videos](features/journal/videos.md) — a video is an entry of its own:
   import, the preview picture each device makes, the player, sync and purge (ADR 0229).
 * **Creation**: [Social import](features/social_import.md) — how a Facebook export becomes

@@ -25,10 +25,10 @@ typedef ChecklistItemBodyBuilder = Widget Function({
 /// checklists.
 typedef LinkedFromChecklistBuilder = Widget Function(ChecklistItem item);
 
-/// Builds an extra action for the create-entry list on a task, or returns
-/// null when there is none to offer. Called while the list builds, with its
-/// [WidgetRef], so it may watch providers.
-typedef TaskCreateActionBuilder = Widget? Function(
+/// Builds an extra action for the create-entry list or the `•••` menu of a
+/// task, or returns null when there is none to offer. Called while the list
+/// builds, with its [WidgetRef], so it may watch providers.
+typedef TaskActionBuilder = Widget? Function(
   WidgetRef ref,
   String taskId,
 );
@@ -47,7 +47,9 @@ class JournalDetailSlots {
     this.checklistBody,
     this.checklistItemBody,
     this.linkedFromChecklist,
+    this.linkedTaskAction,
     this.taskCreateActions = const [],
+    this.taskMenuActions = const [],
   });
 
   final TaskDetailPageBuilder? taskDetailPage;
@@ -56,9 +58,16 @@ class JournalDetailSlots {
   final ChecklistItemBodyBuilder? checklistItemBody;
   final LinkedFromChecklistBuilder? linkedFromChecklist;
 
+  /// The create-entry list's row for a linked task, on a task. Other entries
+  /// offer the journal's own row, which creates a task and opens it.
+  final TaskActionBuilder? linkedTaskAction;
+
   /// Extra rows the create-entry list offers on a task, in this order, each
   /// left out when its builder returns null.
-  final List<TaskCreateActionBuilder> taskCreateActions;
+  final List<TaskActionBuilder> taskCreateActions;
+
+  /// Extra rows a task's `•••` menu offers, under the same rules.
+  final List<TaskActionBuilder> taskMenuActions;
 }
 
 /// The [JournalDetailSlots] the composition root wires.

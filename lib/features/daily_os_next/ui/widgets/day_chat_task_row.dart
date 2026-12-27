@@ -71,7 +71,6 @@ class DayChatTaskRow extends ConsumerWidget {
         ),
         LinkedTaskRow(
           data: LinkedTaskRowData(task: task, oneLiner: preview.oneLiner),
-          manageMode: false,
         ),
       ],
     );

@@ -21,7 +21,9 @@ void main() {
   /// tap target and the same reserve mirrored on the leading edge.
   final titleBoxWidth = ScreenshotViewport.phone.width - (2 * 80);
 
-  const locales = ['en', 'de', 'fr', 'es', 'ro', 'cs'];
+  final locales = {
+    for (final locale in AppLocalizations.supportedLocales) locale.languageCode,
+  };
 
   /// Strings must fit unscaled. Beyond that the shared modal title is bounded
   /// to one line with an ellipsis (ModalUtils.modalTitle), so a large text
@@ -51,10 +53,10 @@ void main() {
       );
 
       final titles = <String, String>{
-        'linkExistingTaskTitle': messages.linkExistingTaskTitle,
-        'createNewLinkedTaskTitle': messages.createNewLinkedTaskTitle,
+        'linkedTasksAddTitle': messages.linkedTasksAddTitle,
+        'linkedTasksRelationQuestion': messages.linkedTasksRelationQuestion,
+        'linkedTasksTitle': messages.linkedTasksTitle,
         'taskBlockerPickerTitle': messages.taskBlockerPickerTitle,
-        'editLinkTypeTitle': messages.editLinkTypeTitle,
       };
 
       for (final entry in titles.entries) {

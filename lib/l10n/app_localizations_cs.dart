@@ -5209,12 +5209,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Přidat poznámku, seznam, hlasovou poznámku, obrázek a další';
 
   @override
-  String get createNewLinkedTask => 'Vytvořit nový propojený úkol…';
-
-  @override
-  String get createNewLinkedTaskTitle => 'Nový úkol';
-
-  @override
   String get customColor => 'Vlastní barva';
 
   @override
@@ -7450,17 +7444,8 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get editLinkTypeCounterpartLabel => 'Propojený úkol';
-
-  @override
   String get editLinkTypeFailedMessage =>
       'Vztah se nepodařilo upravit. Zkuste to prosím znovu.';
-
-  @override
-  String get editLinkTypeTitle => 'Upravit vztah';
-
-  @override
-  String get editLinkTypeTooltip => 'Upravit vztah';
 
   @override
   String get editMenuTitle => 'Upravit';
@@ -12436,69 +12421,130 @@ class AppLocalizationsCs extends AppLocalizations {
       'Propojení se nepodařilo vytvořit. Zkus to prosím znovu.';
 
   @override
-  String get linkDirectionLabel => 'Tento úkol…';
-
-  @override
   String get linkedTaskImageBadge => 'Z propojené úlohy';
 
   @override
-  String get linkedTasksBlockedBySectionTitle => 'Blokováno';
+  String get linkedTasksAdd => 'Přidat propojený úkol';
 
   @override
-  String get linkedTasksEmptyAction => 'Propojit úkol…';
+  String get linkedTasksAddAs => 'Přidat jako';
 
   @override
-  String get linkedTasksEmptyHint => 'Propoj tento úkol s jiným úkolem.';
+  String get linkedTasksAddHint => 'Pojmenuj nový úkol, nebo nějaký najdi';
 
   @override
-  String get linkedTasksMenuTooltip => 'Možnosti propojených úkolů';
+  String get linkedTasksAddTitle => 'O jaký úkol jde?';
+
+  @override
+  String linkedTasksAlreadyLinked(String relation) {
+    return 'Už propojeno · $relation';
+  }
+
+  @override
+  String get linkedTasksCreated => 'Vytvořeno a propojeno';
+
+  @override
+  String linkedTasksCreateNamed(String title) {
+    return 'Vytvořit „$title“';
+  }
+
+  @override
+  String get linkedTasksEdit => 'Upravit propojené úkoly';
+
+  @override
+  String get linkedTasksLinked => 'Propojeno';
+
+  @override
+  String get linkedTasksLinkHeading => 'Propojit existující';
+
+  @override
+  String get linkedTasksMoreRelations => 'Více…';
+
+  @override
+  String get linkedTasksOrLinkHeading => 'Nebo propojit existující';
+
+  @override
+  String get linkedTasksRelationQuestion => 'Jak spolu souvisí?';
+
+  @override
+  String get linkedTasksRemove => 'Odebrat propojení';
+
+  @override
+  String get linkedTasksRemoved => 'Propojení odebráno';
+
+  @override
+  String linkedTasksShowAll(int count) {
+    return 'Zobrazit všech $count';
+  }
 
   @override
   String get linkedTasksTitle => 'Propojené úkoly';
 
   @override
-  String get linkExistingTask => 'Propojit existující úkol…';
+  String get linkPhraseBasic => 'Související';
 
   @override
-  String get linkExistingTaskTitle => 'Propojit';
-
-  @override
-  String get linkPhraseBasic => 'Souvisí s';
-
-  @override
-  String get linkPhraseBlocksInverse => 'Je blokováno';
+  String get linkPhraseBlocksInverse => 'Blokováno';
 
   @override
   String get linkPhraseBlocksPrimary => 'Blokuje';
 
   @override
-  String get linkPhraseDuplicatesInverse => 'Je duplikováno';
+  String get linkPhraseDuplicatesInverse => 'Duplikováno';
 
   @override
   String get linkPhraseDuplicatesPrimary => 'Duplikuje';
 
   @override
-  String get linkPhraseFixesInverse => 'Je opraveno';
+  String get linkPhraseFixesInverse => 'Opraveno';
 
   @override
   String get linkPhraseFixesPrimary => 'Opravuje';
 
   @override
-  String get linkPhraseFollowsUpInverse => 'Má návaznost';
+  String get linkPhraseFollowsUpInverse => 'Navazující';
 
   @override
   String get linkPhraseFollowsUpPrimary => 'Navazuje na';
 
   @override
-  String get linkPhraseSupersedesInverse => 'Je nahrazeno';
+  String get linkPhraseSupersedesInverse => 'Nahrazeno';
 
   @override
   String get linkPhraseSupersedesPrimary => 'Nahrazuje';
 
   @override
-  String linkPickerCreateTaskSemanticLabel(String title) {
-    return 'Vytvořit úkol: $title';
-  }
+  String get linkSentenceBasic => 'Jen spolu souvisejí';
+
+  @override
+  String get linkSentenceBlocksInverse => 'Musí být hotový před tímto úkolem';
+
+  @override
+  String get linkSentenceBlocksPrimary => 'Tento úkol musí být hotový před ním';
+
+  @override
+  String get linkSentenceDuplicatesInverse => 'Je duplikátem tohoto úkolu';
+
+  @override
+  String get linkSentenceDuplicatesPrimary => 'Tento úkol je jeho duplikátem';
+
+  @override
+  String get linkSentenceFixesInverse => 'Opravuje tento úkol';
+
+  @override
+  String get linkSentenceFixesPrimary => 'Tento úkol ho opravuje';
+
+  @override
+  String get linkSentenceFollowsUpInverse => 'Navazuje na tento úkol';
+
+  @override
+  String get linkSentenceFollowsUpPrimary => 'Tento úkol navazuje na něj';
+
+  @override
+  String get linkSentenceSupersedesInverse => 'Nahrazuje tento úkol';
+
+  @override
+  String get linkSentenceSupersedesPrimary => 'Tento úkol ho nahrazuje';
 
   @override
   String linkSummaryBasic(Object target) {
@@ -12593,9 +12639,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String linkSummarySupersedesPrimary(Object target) {
     return 'Tento úkol nahrazuje $target';
   }
-
-  @override
-  String get linkTaskButton => 'Propojit';
 
   @override
   String get listPaneHideTooltip => 'Skrýt seznam';
@@ -13045,9 +13088,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get maintenanceSyncDefinitionsDescription =>
       'Synchronizovat měřitelné údaje, dashboardy, návyky, kategorie a AI nastavení';
-
-  @override
-  String get manageLinks => 'Spravovat propojení…';
 
   @override
   String markdownRemoteImageBlocked(String host) {
@@ -21361,10 +21401,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get unlinkButton => 'Zrušit propojení';
-
-  @override
-  String get unlinkTaskConfirm =>
-      'Opravdu chceš zrušit propojení tohoto úkolu?';
 
   @override
   String unlinkTaskConfirmNamed(String title) {

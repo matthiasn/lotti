@@ -3742,11 +3742,6 @@
   "createEntryLabel": "Create new entry",
   "createEntryTitle": "Add",
   "createEntryTriggerHintFull": "Add a note, a checklist, a voice note, an image and more",
-  "createNewLinkedTask": "Create new linked task…",
-  "createNewLinkedTaskTitle": "New linked task",
-  "@createNewLinkedTaskTitle": {
-    "description": "Modal title. Same wording as the control that opens it, without the trailing ellipsis — the modal is the further UI the ellipsis promises, so it must not promise it again."
-  },
   "customColor": "Custom Color",
   "dailyOsBriefingEmpty": "Nothing is due, planned or recorded for this day yet.",
   "@dailyOsBriefingEmpty": {
@@ -5247,13 +5242,7 @@
       }
     }
   },
-  "editLinkTypeCounterpartLabel": "Linked task",
-  "@editLinkTypeCounterpartLabel": {
-    "description": "Caption above the name of the task on the other end of the link being edited."
-  },
   "editLinkTypeFailedMessage": "Couldn't update the relationship. Please try again.",
-  "editLinkTypeTitle": "Edit relationship",
-  "editLinkTypeTooltip": "Edit relationship",
   "editMenuTitle": "Edit",
   "editorDiscardChanges": "Discard changes",
   "editorInsertDivider": "Insert divider",
@@ -9282,38 +9271,67 @@
   "@linkCreateFailedMessage": {
     "description": "Shown when creating a link fails for a relation that is not \"blocks\", where a blocking-cycle explanation would be wrong."
   },
-  "linkDirectionLabel": "This task…",
   "linkedTaskImageBadge": "From linked task",
-  "linkedTasksBlockedBySectionTitle": "Blocked by",
-  "linkedTasksEmptyAction": "Link a task…",
-  "linkedTasksEmptyHint": "Connect this task to another task.",
-  "linkedTasksMenuTooltip": "Linked tasks options",
-  "linkedTasksTitle": "Linked tasks",
-  "linkExistingTask": "Link existing task…",
-  "linkExistingTaskTitle": "Link existing task",
-  "@linkExistingTaskTitle": {
-    "description": "Modal title. Same wording as the control that opens it, without the trailing ellipsis — the modal is the further UI the ellipsis promises, so it must not promise it again."
+  "linkedTasksAdd": "Add linked task",
+  "linkedTasksAddAs": "Add it as",
+  "linkedTasksAddHint": "Name a new task or find one",
+  "linkedTasksAddTitle": "What is the task?",
+  "linkedTasksAlreadyLinked": "Already linked · {relation}",
+  "@linkedTasksAlreadyLinked": {
+    "placeholders": {
+      "relation": {
+        "type": "String"
+      }
+    }
   },
-  "linkPhraseBasic": "Relates to",
-  "linkPhraseBlocksInverse": "Is blocked by",
-  "linkPhraseBlocksPrimary": "Blocks",
-  "linkPhraseDuplicatesInverse": "Is duplicated by",
-  "linkPhraseDuplicatesPrimary": "Duplicates",
-  "linkPhraseFixesInverse": "Is fixed by",
-  "linkPhraseFixesPrimary": "Fixes",
-  "linkPhraseFollowsUpInverse": "Has follow-up",
-  "linkPhraseFollowsUpPrimary": "Follows up on",
-  "linkPhraseSupersedesInverse": "Is superseded by",
-  "linkPhraseSupersedesPrimary": "Supersedes",
-  "linkPickerCreateTaskSemanticLabel": "Create task: {title}",
-  "@linkPickerCreateTaskSemanticLabel": {
+  "linkedTasksCreated": "Created and linked",
+  "linkedTasksCreateNamed": "Create “{title}”",
+  "@linkedTasksCreateNamed": {
     "placeholders": {
       "title": {
         "type": "String"
       }
-    },
-    "description": "Spoken name for the link picker's create row. States that activating it creates a task rather than selecting an existing one."
+    }
   },
+  "linkedTasksEdit": "Edit linked tasks",
+  "linkedTasksLinked": "Linked",
+  "linkedTasksLinkHeading": "Link one you have",
+  "linkedTasksMoreRelations": "More…",
+  "linkedTasksOrLinkHeading": "Or link one you have",
+  "linkedTasksRelationQuestion": "How are they related?",
+  "linkedTasksRemove": "Remove link",
+  "linkedTasksRemoved": "Link removed",
+  "linkedTasksShowAll": "Show all {count}",
+  "@linkedTasksShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "linkedTasksTitle": "Linked tasks",
+  "linkPhraseBasic": "Related",
+  "linkPhraseBlocksInverse": "Blocked by",
+  "linkPhraseBlocksPrimary": "Blocks",
+  "linkPhraseDuplicatesInverse": "Duplicated by",
+  "linkPhraseDuplicatesPrimary": "Duplicate of",
+  "linkPhraseFixesInverse": "Fixed by",
+  "linkPhraseFixesPrimary": "Fixes",
+  "linkPhraseFollowsUpInverse": "Follow-up",
+  "linkPhraseFollowsUpPrimary": "Follows up on",
+  "linkPhraseSupersedesInverse": "Replaced by",
+  "linkPhraseSupersedesPrimary": "Replaces",
+  "linkSentenceBasic": "They are just related",
+  "linkSentenceBlocksInverse": "It has to be done before this task",
+  "linkSentenceBlocksPrimary": "This task has to be done before it",
+  "linkSentenceDuplicatesInverse": "It is a duplicate of this task",
+  "linkSentenceDuplicatesPrimary": "This task is a duplicate of it",
+  "linkSentenceFixesInverse": "It fixes this task",
+  "linkSentenceFixesPrimary": "This task fixes it",
+  "linkSentenceFollowsUpInverse": "It comes after this task",
+  "linkSentenceFollowsUpPrimary": "This task comes after it",
+  "linkSentenceSupersedesInverse": "It replaces this task",
+  "linkSentenceSupersedesPrimary": "This task replaces it",
   "linkSummaryBasic": "This task relates to {target}",
   "@linkSummaryBasic": {
     "placeholders": {
@@ -9390,10 +9408,6 @@
     "placeholders": {
       "target": {}
     }
-  },
-  "linkTaskButton": "Link",
-  "@linkTaskButton": {
-    "description": "Short verb label for the Linked Tasks card header action that opens the link picker. Mirrors the Done button occupying the same slot in manage mode."
   },
   "listPaneHideTooltip": "Hide list",
   "listPaneShowTooltip": "Show list",
@@ -9621,7 +9635,6 @@
   "maintenanceReSyncStart": "Start",
   "maintenanceSyncDefinitions": "Sync measurables, dashboards, habits, categories, AI settings",
   "maintenanceSyncDefinitionsDescription": "Sync measurables, dashboards, habits, categories, and AI settings",
-  "manageLinks": "Manage links…",
   "markdownRemoteImageBlocked": "Image from {host} not loaded",
   "@markdownRemoteImageBlocked": {
     "description": "Shown in place of an image in AI or agent text: the app does not fetch remote images there, so a prompt-injected URL cannot leak data. host is where the image would have come from.",
@@ -14871,7 +14884,6 @@
     "description": "Section header on the unified Goals page for habits that belong to no goal."
   },
   "unlinkButton": "Unlink",
-  "unlinkTaskConfirm": "Are you sure you want to unlink this task?",
   "unlinkTaskConfirmNamed": "Unlink “{title}”? The task itself is not deleted.",
   "@unlinkTaskConfirmNamed": {
     "description": "Unlink confirmation naming the task being unlinked. The rows it is reached from carry two faint glyphs each, so an anonymous \"this task\" cannot tell the user which link they hit.",

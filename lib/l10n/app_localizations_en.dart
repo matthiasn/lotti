@@ -5127,12 +5127,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add a note, a checklist, a voice note, an image and more';
 
   @override
-  String get createNewLinkedTask => 'Create new linked task…';
-
-  @override
-  String get createNewLinkedTaskTitle => 'New linked task';
-
-  @override
   String get customColor => 'Custom Color';
 
   @override
@@ -7309,17 +7303,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get editLinkTypeCounterpartLabel => 'Linked task';
-
-  @override
   String get editLinkTypeFailedMessage =>
       'Couldn\'t update the relationship. Please try again.';
-
-  @override
-  String get editLinkTypeTitle => 'Edit relationship';
-
-  @override
-  String get editLinkTypeTooltip => 'Edit relationship';
 
   @override
   String get editMenuTitle => 'Edit';
@@ -12224,69 +12209,130 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t create the link. Please try again.';
 
   @override
-  String get linkDirectionLabel => 'This task…';
-
-  @override
   String get linkedTaskImageBadge => 'From linked task';
 
   @override
-  String get linkedTasksBlockedBySectionTitle => 'Blocked by';
+  String get linkedTasksAdd => 'Add linked task';
 
   @override
-  String get linkedTasksEmptyAction => 'Link a task…';
+  String get linkedTasksAddAs => 'Add it as';
 
   @override
-  String get linkedTasksEmptyHint => 'Connect this task to another task.';
+  String get linkedTasksAddHint => 'Name a new task or find one';
 
   @override
-  String get linkedTasksMenuTooltip => 'Linked tasks options';
+  String get linkedTasksAddTitle => 'What is the task?';
+
+  @override
+  String linkedTasksAlreadyLinked(String relation) {
+    return 'Already linked · $relation';
+  }
+
+  @override
+  String get linkedTasksCreated => 'Created and linked';
+
+  @override
+  String linkedTasksCreateNamed(String title) {
+    return 'Create “$title”';
+  }
+
+  @override
+  String get linkedTasksEdit => 'Edit linked tasks';
+
+  @override
+  String get linkedTasksLinked => 'Linked';
+
+  @override
+  String get linkedTasksLinkHeading => 'Link one you have';
+
+  @override
+  String get linkedTasksMoreRelations => 'More…';
+
+  @override
+  String get linkedTasksOrLinkHeading => 'Or link one you have';
+
+  @override
+  String get linkedTasksRelationQuestion => 'How are they related?';
+
+  @override
+  String get linkedTasksRemove => 'Remove link';
+
+  @override
+  String get linkedTasksRemoved => 'Link removed';
+
+  @override
+  String linkedTasksShowAll(int count) {
+    return 'Show all $count';
+  }
 
   @override
   String get linkedTasksTitle => 'Linked tasks';
 
   @override
-  String get linkExistingTask => 'Link existing task…';
+  String get linkPhraseBasic => 'Related';
 
   @override
-  String get linkExistingTaskTitle => 'Link existing task';
-
-  @override
-  String get linkPhraseBasic => 'Relates to';
-
-  @override
-  String get linkPhraseBlocksInverse => 'Is blocked by';
+  String get linkPhraseBlocksInverse => 'Blocked by';
 
   @override
   String get linkPhraseBlocksPrimary => 'Blocks';
 
   @override
-  String get linkPhraseDuplicatesInverse => 'Is duplicated by';
+  String get linkPhraseDuplicatesInverse => 'Duplicated by';
 
   @override
-  String get linkPhraseDuplicatesPrimary => 'Duplicates';
+  String get linkPhraseDuplicatesPrimary => 'Duplicate of';
 
   @override
-  String get linkPhraseFixesInverse => 'Is fixed by';
+  String get linkPhraseFixesInverse => 'Fixed by';
 
   @override
   String get linkPhraseFixesPrimary => 'Fixes';
 
   @override
-  String get linkPhraseFollowsUpInverse => 'Has follow-up';
+  String get linkPhraseFollowsUpInverse => 'Follow-up';
 
   @override
   String get linkPhraseFollowsUpPrimary => 'Follows up on';
 
   @override
-  String get linkPhraseSupersedesInverse => 'Is superseded by';
+  String get linkPhraseSupersedesInverse => 'Replaced by';
 
   @override
-  String get linkPhraseSupersedesPrimary => 'Supersedes';
+  String get linkPhraseSupersedesPrimary => 'Replaces';
 
   @override
-  String linkPickerCreateTaskSemanticLabel(String title) {
-    return 'Create task: $title';
-  }
+  String get linkSentenceBasic => 'They are just related';
+
+  @override
+  String get linkSentenceBlocksInverse => 'It has to be done before this task';
+
+  @override
+  String get linkSentenceBlocksPrimary => 'This task has to be done before it';
+
+  @override
+  String get linkSentenceDuplicatesInverse => 'It is a duplicate of this task';
+
+  @override
+  String get linkSentenceDuplicatesPrimary => 'This task is a duplicate of it';
+
+  @override
+  String get linkSentenceFixesInverse => 'It fixes this task';
+
+  @override
+  String get linkSentenceFixesPrimary => 'This task fixes it';
+
+  @override
+  String get linkSentenceFollowsUpInverse => 'It comes after this task';
+
+  @override
+  String get linkSentenceFollowsUpPrimary => 'This task comes after it';
+
+  @override
+  String get linkSentenceSupersedesInverse => 'It replaces this task';
+
+  @override
+  String get linkSentenceSupersedesPrimary => 'This task replaces it';
 
   @override
   String linkSummaryBasic(Object target) {
@@ -12381,9 +12427,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String linkSummarySupersedesPrimary(Object target) {
     return 'This task supersedes $target';
   }
-
-  @override
-  String get linkTaskButton => 'Link';
 
   @override
   String get listPaneHideTooltip => 'Hide list';
@@ -12800,9 +12843,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get maintenanceSyncDefinitionsDescription =>
       'Sync measurables, dashboards, habits, categories, and AI settings';
-
-  @override
-  String get manageLinks => 'Manage links…';
 
   @override
   String markdownRemoteImageBlocked(String host) {
@@ -20941,9 +20981,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unlinkButton => 'Unlink';
-
-  @override
-  String get unlinkTaskConfirm => 'Are you sure you want to unlink this task?';
 
   @override
   String unlinkTaskConfirmNamed(String title) {

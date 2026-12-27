@@ -167,8 +167,8 @@ controllableLinkedTaskTitleProvider =
       LinkedTaskTitleNotifier.new,
     );
 
-/// Moves the linked tasks from the plain-link bucket into the typed one, which
-/// `TaskRelationshipSections` renders with its own section headers.
+/// Moves the first linked task from the plain-link bucket into the typed one,
+/// which `TaskRelationshipSections` renders under a heading of its own.
 ///
 /// `TaskLinkGroups.totalCount` is `flat.length + typed.length`, so this changes
 /// the band's height while leaving the count identical — the shape of a synced
@@ -212,13 +212,13 @@ TaskLinkGroups hLinkGroups({
           meta: testTask.meta.copyWith(id: 'follow-up-task-$i'),
           data: testTask.data.copyWith(title: '$title $i'),
         ),
-        kind: typed ? TaskLinkKind.blocks : TaskLinkKind.basic,
+        kind: typed && i == 0 ? TaskLinkKind.blocks : TaskLinkKind.basic,
         direction: TaskLinkDirection.outgoing,
       ),
   ];
   return TaskLinkGroups(
-    flat: typed ? const [] : entries,
-    typed: typed ? entries : const [],
+    flat: typed ? entries.skip(1).toList() : entries,
+    typed: typed ? entries.take(1).toList() : const [],
   );
 }
 

@@ -1,50 +1,11 @@
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
+import 'package:lotti/features/design_system/components/task_list_items/design_system_task_status_glyph.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/tasks/ui/linked_tasks/link_created_feedback.dart';
 import 'package:lotti/features/tasks/ui/utils.dart';
 import 'package:lotti/features/tasks/util/task_navigation.dart';
-import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// The trailing rail a browse-mode row on the linked-tasks card carries: just
-/// the chevron's own slot, as tall as the row's content needs.
-///
-/// Narrow on purpose. It used to reserve the width of manage mode's two action
-/// boxes (2 x step9) so that toggling Manage never re-wrapped a title; but in
-/// the everyday browse view that left ~96pt of empty column right of a lone
-/// chevron, which on a phone broke titles and one-liners at about two thirds of
-/// the card. Browse mode now gives the text the full width, and manage mode —
-/// where the two actions really are there — takes its own wider rail, so
-/// entering Manage re-wraps the text once, deliberately.
-///
-/// The height is shared with the manage-mode actions (step7), so rows still do
-/// not change height on toggle: that is what keeps the card from jumping.
-///
-/// step7 tall, not step9. A step9 rail is the list item's whole content box,
-/// and the item's own step3 padding then lands *outside* it — putting every row
-/// at 68pt for a chevron that is not even a tap target, since the whole row is.
-/// The rail carries the height the row's content actually needs; the breathing
-/// room around it is the list item's job, not this box's. Row height lands at
-/// 52pt: content 32, plus the item's 2x step3 padding and its 2x step1 focus
-/// border.
-///
-/// The slot is step6, less the focus border DesignSystemListItem adds on this
-/// side. That border pushes the rail's right edge 2pt further in than the
-/// card's own padding, which is exactly the residual that kept this glyph off
-/// the checklist card's trailing axis. [child] is centred in it, so a chevron
-/// lands on the card header's trailing axis. Shared with the empty card so its
-/// rail cannot drift from the populated one.
-Widget linkedRowTrailingRail(BuildContext context, {required Widget child}) {
-  final tokens = context.designTokens;
-  return SizedBox(
-    width: tokens.spacing.step6 - tokens.spacing.step1 * 2,
-    height: tokens.spacing.step7,
-    child: Center(child: child),
-  );
-}
 
 /// One row's content: the other task in the link.
 ///
@@ -57,28 +18,17 @@ class LinkedTaskRowData {
   final String? oneLiner;
 }
 
-/// A single row in the linked-tasks card: status glyph, title, optional AI
-/// one-liner subtitle, and either a chevron (browse mode) or edit/unlink
-/// buttons (manage mode, only for whichever of [onEdit]/[onUnlink] is
-/// supplied). Shared by the flat plain-link list and the typed relationship
-/// sections — one template for every row on the card.
+/// A linked task: its status, its title and, where an agent wrote one, its
+/// one-line summary in the agent's violet. Tapping it opens the task.
 class LinkedTaskRow extends StatelessWidget {
   const new({
     required this.data,
-    required this.manageMode,
-    this.onEdit,
     this.onOpen,
-    this.onUnlink,
+    this.onEdit,
     super.key,
   });
 
   final LinkedTaskRowData data;
-  final bool manageMode;
-
-  /// Opens the edit-relationship modal for this row's link. Null hides the
-  /// edit affordance even in manage mode (used for rows with no relationship
-  /// to retype, e.g. none today, but kept optional for forward compat).
-  final Future<void> Function()? onEdit;
 
   /// Overrides what tapping the row does. Null keeps the default — open the
   /// linked task's detail view. Supplied by surfaces that must dismiss
@@ -86,13 +36,9 @@ class LinkedTaskRow extends StatelessWidget {
   /// the barrier, and the tap reads as doing nothing at all.
   final VoidCallback? onOpen;
 
-  /// Invoked after the user confirms the unlink dialog. Returns the number of
-  /// links removed: a delete that matches nothing returns zero and throws
-  /// nothing, so without the count a no-op unlink is indistinguishable from a
-  /// successful one and the row simply stays put. Null hides the unlink
-  /// affordance even in manage mode (falls back to the plain chevron) rather
-  /// than showing a control that does nothing.
-  final Future<int> Function()? onUnlink;
+  /// What a long press or a right click does: the quick way to change or
+  /// remove the link.
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -100,199 +46,44 @@ class LinkedTaskRow extends StatelessWidget {
     final task = data.task;
     final oneLiner = data.oneLiner;
     final hasOneLiner = oneLiner != null && oneLiner.isNotEmpty;
-
-    final showActions = manageMode && (onEdit != null || onUnlink != null);
     final statusLabel = taskLabelFromStatusString(
       task.data.status.toDbString,
       context,
     );
 
-    return DesignSystemListItem(
-      // Navigable in manage mode too: the edit/unlink buttons are additive,
-      // so nulling this only produced a row that looked tappable and wasn't.
-      onTap:
-          onOpen ??
-          () => openLinkedTaskDetail(context: context, taskId: task.id),
-      title: task.data.title,
-      titleMaxLines: null,
-      size: DesignSystemListItemSize.small,
-      semanticsLabel: [
-        task.data.title,
-        if (hasOneLiner) oneLiner,
-        statusLabel,
-      ].join(', '),
-      leading: StatusGlyph(
-        status: task.data.status,
-        tooltip: statusLabel,
-      ),
-      subtitleSpans: hasOneLiner
-          ? [
-              TextSpan(
-                text: oneLiner,
-                style: tokens.typography.styles.others.caption.copyWith(
-                  color: tokens.colors.aiCard.accent,
-                ),
-              ),
-            ]
-          : null,
-      subtitleMaxLines: null,
-      // The list item's default subtitle ink is medium, which on the
-      // narrow layout tied the status with the section eyebrow grouping it
-      // and flattened the three roles the wide layout ranks.
-      subtitleEmphasis: tokens.colors.text.lowEmphasis,
-      trailingExtra: showActions
-          ? SizedBox(
-              // Pinned to the width of two actions, so a row that offers only
-              // one still leaves the title the same space as one that offers
-              // two. Wider than the browse chevron's slot: the text re-wraps
-              // once on entering Manage, in exchange for using the full width
-              // everywhere else.
-              width: tokens.spacing.step9 * 2,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (onEdit != null)
-                    _RowAction(
-                      tooltip: context.messages.editLinkTypeTooltip,
-                      onPressed: () => onEdit?.call(),
-                      // Not LottiIcons.edit — that glyph is StatusGlyph's
-                      // own icon for TaskStatus.groomed, so a Groomed row in
-                      // manage mode would show the same pencil twice with two
-                      // different meanings right next to each other.
-                      icon: LottiIcons.compare,
-                      // The mode exists to retype relationships, so its
-                      // verb outranks its escape hatch.
-                      emphasis: tokens.colors.text.mediumEmphasis,
-                    ),
-                  if (onUnlink != null)
-                    _RowAction(
-                      tooltip: context.messages.unlinkButton,
-                      onPressed: () => _confirmUnlink(context),
-                      // Not LottiIcons.close — that glyph is
-                      // StatusGlyph's own icon for TaskStatus.rejected, so
-                      // a Rejected row in manage mode showed the same mark
-                      // twice with two different meanings. Same collision
-                      // the edit action already avoids for Groomed.
-                      icon: LottiIcons.linkOff,
-                      // Quieter than its neighbour, not louder: the
-                      // confirmation modal is what makes unlinking safe,
-                      // and painting the destructive action as the
-                      // brightest mark on the row only draws the eye to it.
-                    ),
-                ],
-              ),
-            )
-          : linkedRowTrailingRail(
-              context,
-              child: Icon(
-                // Not Material's `arrow_forward_ios`, which is a thin, tall iOS
-                // chevron: against the checklist card's pencil it read as a
-                // different weight class entirely, and it was sized off the
-                // *spacing* scale rather than the glyph scale, so it came out at 12
-                // against the pencil's 20.
-                LottiIcons.chevronRight,
-                size: IconSizes.m,
-                color: tokens.colors.text.lowEmphasis,
-              ),
-            ),
-    );
-  }
-
-  Future<void> _confirmUnlink(BuildContext context) async {
-    // The shared confirmation modal, not a raw AlertDialog: this was the last
-    // place in the feature that dropped out of the design system and rendered
-    // Material defaults inside an otherwise tokenised surface.
-    final confirmed = await showConfirmationModal(
-      context: context,
-      title: context.messages.unlinkTaskTitle,
-      // Names the task. The rows this is reached from carry two faint glyphs
-      // each, so "this task" cannot tell the user which link they actually
-      // hit — on the feature's only irreversible action.
-      message: context.messages.unlinkTaskConfirmNamed(data.task.data.title),
-      confirmLabel: context.messages.unlinkButton,
-      cancelLabel: context.messages.cancelButton,
-    );
-    if (!confirmed) return;
-
-    try {
-      final removed = await onUnlink?.call();
-      if (removed != null && removed <= 0 && context.mounted) {
-        showLinkFailureMessage(
-          messenger: ScaffoldMessenger.of(context),
-          message: context.messages.unlinkTaskFailedMessage,
-        );
-      }
-    } catch (_) {
-      if (context.mounted) {
-        showLinkFailureMessage(
-          messenger: ScaffoldMessenger.of(context),
-          message: context.messages.unlinkTaskFailedMessage,
-        );
-      }
-    }
-  }
-}
-
-/// One manage-mode action on a [LinkedTaskRow]. `step9` wide, so two sit in a
-/// rail of the same width on every row, and `step7`
-/// tall to match [linkedRowTrailingRail] — rows must not change height when the
-/// mode is toggled.
-///
-/// 48x32, not the 48x48 square this was: the square is the list item's entire
-/// content box, so the row's own padding stacked on top of it and every row —
-/// in both modes — cost 68pt. The full Material minimum is kept on the axis
-/// where these two actions are told apart, since they sit side by side and a
-/// horizontal mis-tap is the one that fires the wrong action. Vertically the
-/// row's step3 padding sits immediately above and below each button and belongs
-/// to the row's own tap target, so a high or low tap opens the task rather than
-/// landing on nothing. Do not take the width below `step9`: an earlier 40pt
-/// square was under the minimum on both axes at once.
-class _RowAction extends StatelessWidget {
-  const new({
-    required this.tooltip,
-    required this.onPressed,
-    required this.icon,
-    this.emphasis,
-  });
-
-  final String tooltip;
-  final VoidCallback onPressed;
-  final IconData icon;
-  final Color? emphasis;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      // No compact density: it shrank the button 4pt inside its own
-      // constraints, which both undercut the 48pt target and made the action
-      // pair a different height from the chevron reserving the same box. The
-      // rail is wide enough for two full-size buttons.
-      padding: EdgeInsets.zero,
-      style: IconButton.styleFrom(
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-      // Tight, not minimums: two of these have to fit the exact rail the
-      // browse chevron reserves, and their height has to match it, or toggling
-      // the mode resizes every row on the card.
-      constraints: BoxConstraints.tightFor(
-        width: tokens.spacing.step9,
-        height: tokens.spacing.step7,
-      ),
-      icon: Icon(
-        icon,
-        size: tokens.spacing.step5,
-        color: emphasis ?? tokens.colors.text.lowEmphasis,
+    return GestureDetector(
+      onLongPress: onEdit,
+      onSecondaryTap: onEdit,
+      child: DesignSystemListItem(
+        onTap:
+            onOpen ??
+            () => openLinkedTaskDetail(context: context, taskId: task.id),
+        titleContent: Text(
+          task.data.title,
+          style: tokens.typography.styles.subtitle.subtitle2.copyWith(
+            color: tokens.colors.text.highEmphasis,
+          ),
+        ),
+        titleMaxLines: null,
+        size: DesignSystemListItemSize.small,
+        semanticsLabel: [
+          task.data.title,
+          if (hasOneLiner) oneLiner,
+          statusLabel,
+        ].join(', '),
+        leading: StatusGlyph(
+          status: task.data.status,
+          tooltip: statusLabel,
+        ),
+        subtitle: hasOneLiner ? oneLiner : null,
+        subtitleEmphasis: tokens.colors.aiCard.accent,
       ),
     );
   }
 }
 
-/// Task-status icon + color glyph, shared by every linked-task row and the
-/// task search picker.
+/// A task's status mark, shared by every linked-task row and the task picker;
+/// [tooltip] names the status.
 class StatusGlyph extends StatelessWidget {
   const new({required this.status, this.tooltip, super.key});
 
@@ -301,22 +92,13 @@ class StatusGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    final tokens = context.designTokens;
-    final icon = Icon(
-      taskIconFromStatusString(status.toDbString),
-      size: tokens.spacing.step5,
-      color: taskColorFromStatusString(
-        status.toDbString,
-        brightness: brightness,
-      ),
-    );
+    final glyph = DesignSystemTaskStatusGlyph(status: status);
     final message = tooltip;
-    if (message == null) return icon;
+    if (message == null) return glyph;
     return Tooltip(
       message: message,
       excludeFromSemantics: true,
-      child: icon,
+      child: glyph,
     );
   }
 }

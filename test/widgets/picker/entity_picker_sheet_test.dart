@@ -48,27 +48,41 @@ void main() {
     int titleMaxLines = 1,
     bool showSelectedMarker = true,
     Future<void> Function(String query)? onQueryResolve,
+    bool createFirst = false,
+    Widget? belowSearch,
+    String Function(String query)? listHeading,
+    bool? autofocus,
+    double? height,
   }) async {
     await tester.pumpWidget(
       WidgetTestBench(
+        // Loose, so a sheet with a height of its own can take it.
         child: Material(
-          child: EntityPickerSheet(
-            mode: mode,
-            titleMaxLines: titleMaxLines,
-            showSelectedMarker: showSelectedMarker,
-            entriesBuilder: entriesBuilder,
-            searchHintText: 'Search',
-            emptyMessage: 'Nothing here',
-            selectedId: selectedId,
-            stagedNotifier: staged,
-            // Single mode requires an onPick; default to a no-op for tests that
-            // don't assert on picking.
-            onPick: onPick ?? (mode == PickerMode.single ? (_) {} : null),
-            createFromQuery: createFromQuery,
-            shouldShowCreate: shouldShowCreate,
-            createRowKey: const ValueKey('create'),
-            createLabel: createLabel,
-            onQueryResolve: onQueryResolve,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: EntityPickerSheet(
+              mode: mode,
+              titleMaxLines: titleMaxLines,
+              showSelectedMarker: showSelectedMarker,
+              entriesBuilder: entriesBuilder,
+              searchHintText: 'Search',
+              emptyMessage: 'Nothing here',
+              selectedId: selectedId,
+              stagedNotifier: staged,
+              // Single mode requires an onPick; default to a no-op for tests that
+              // don't assert on picking.
+              onPick: onPick ?? (mode == PickerMode.single ? (_) {} : null),
+              createFromQuery: createFromQuery,
+              shouldShowCreate: shouldShowCreate,
+              createRowKey: const ValueKey('create'),
+              createLabel: createLabel,
+              onQueryResolve: onQueryResolve,
+              createFirst: createFirst,
+              belowSearch: belowSearch,
+              listHeading: listHeading,
+              autofocus: autofocus,
+              height: height,
+            ),
           ),
         ),
       ),
@@ -468,6 +482,128 @@ void main() {
           .value;
       expect(checked('beta'), isTrue);
       expect(checked('alpha'), isFalse);
+    });
+  });
+
+  group('a sheet that starts with a name', () {
+    late List<String> created;
+    late List<String> picked;
+    setUp(() {
+      created = [];
+      picked = [];
+    });
+
+    Future<void> pumpNaming(
+      WidgetTester tester, {
+      List<PickerItem>? items,
+      bool Function(String query)? shouldShowCreate,
+      double? height,
+    }) => pumpSheet(
+      tester,
+      mode: PickerMode.single,
+      entriesBuilder: (_) => items ?? [item('alpha')],
+      onPick: picked.add,
+      createFromQuery: (query) async {
+        created.add(query);
+        return null;
+      },
+      shouldShowCreate: shouldShowCreate ?? (query) => query.isNotEmpty,
+      createFirst: true,
+      belowSearch: const Text('Chips'),
+      listHeading: (query) => query.isEmpty ? 'Yours' : 'Or yours',
+      autofocus: true,
+      height: height,
+    );
+
+    double top(WidgetTester tester, Finder finder) =>
+        tester.getTopLeft(finder).dy;
+
+    testWidgets('shows the extra row, then create, heading and items', (
+      tester,
+    ) async {
+      await pumpNaming(tester);
+      expect(find.text('Yours'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'new');
+      await tester.pumpAndSettle();
+
+      final order = [
+        top(tester, find.byType(TextField)),
+        top(tester, find.text('Chips')),
+        top(tester, find.byKey(const ValueKey('create'))),
+        top(tester, find.text('Or yours')),
+        top(tester, find.text('alpha')),
+      ];
+      expect(order, [...order]..sort());
+    });
+
+    testWidgets('without items there is no heading and no empty message', (
+      tester,
+    ) async {
+      await pumpNaming(tester, items: const []);
+
+      expect(find.text('Yours'), findsNothing);
+      expect(find.text('Nothing here'), findsNothing);
+      expect(find.text('Chips'), findsOneWidget);
+    });
+
+    testWidgets('Enter creates what was typed, and nothing while empty', (
+      tester,
+    ) async {
+      await pumpNaming(tester);
+
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(created, isEmpty);
+      expect(picked, isEmpty);
+
+      await tester.enterText(find.byType(TextField), 'new');
+      await tester.pumpAndSettle();
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(created, ['new']);
+      expect(picked, isEmpty);
+    });
+
+    testWidgets('Enter passes over rows that cannot be picked', (tester) async {
+      await pumpNaming(
+        tester,
+        items: [item('taken', enabled: false), item('free')],
+        shouldShowCreate: (_) => false,
+      );
+
+      await tester.enterText(find.byType(TextField), 'e');
+      await tester.pumpAndSettle();
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+
+      expect(picked, ['free']);
+    });
+
+    testWidgets('holds a given height, however few rows there are', (
+      tester,
+    ) async {
+      await pumpNaming(tester, items: const [], height: 420);
+
+      expect(tester.getSize(find.byType(EntityPickerSheet)).height, 420);
+    });
+
+    testWidgets('a new query starts at the top of its results', (
+      tester,
+    ) async {
+      await pumpNaming(
+        tester,
+        items: [for (var i = 0; i < 40; i++) item('item $i')],
+        height: 420,
+      );
+      await tester.drag(find.text('item 3'), const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(find.text('item 0').hitTestable(), findsNothing);
+
+      await tester.enterText(find.byType(TextField), 'item');
+      await tester.pumpAndSettle();
+
+      expect(find.text('item 0').hitTestable(), findsOneWidget);
     });
   });
 

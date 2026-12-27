@@ -7,6 +7,7 @@ import 'package:lotti/database/database.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/repository/clipboard_images.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
+import 'package:lotti/features/journal/state/journal_detail_slots.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/initial_modal_page_content.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/modern_action_items.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
@@ -66,9 +67,13 @@ void main() {
   ProviderScope buildWrapper(
     JournalEntity? entry, {
     bool clipboardHasImage = false,
+    List<TaskActionBuilder> taskMenuActions = const [],
   }) {
     return ProviderScope(
       overrides: withServiceOverrides([
+        journalDetailSlotsProvider.overrideWithValue(
+          JournalDetailSlots(taskMenuActions: taskMenuActions),
+        ),
         clipboardHasImageProvider.overrideWith(
           (ref) async => clipboardHasImage,
         ),
@@ -164,6 +169,27 @@ void main() {
   });
 
   group('InitialModalPageContent ModernSetTaskLanguageItem integration', () {
+    testWidgets('a task shows the rows features above the journal offer', (
+      tester,
+    ) async {
+      Widget? action(WidgetRef ref, String taskId) => Text('row for $taskId');
+      Widget? nothing(WidgetRef ref, String taskId) => null;
+      final task = taskEntry();
+
+      await tester.pumpWidget(
+        buildWrapper(task, taskMenuActions: [nothing, action]),
+      );
+      await tester.pump();
+      expect(find.text('row for ${task.id}'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        buildWrapper(testTextEntry, taskMenuActions: [nothing, action]),
+      );
+      await tester.pump();
+      expect(find.textContaining('row for'), findsNothing);
+    });
+
     testWidgets('shows Set language action for tasks', (tester) async {
       await tester.pumpWidget(buildWrapper(taskEntry()));
       await tester.pump();

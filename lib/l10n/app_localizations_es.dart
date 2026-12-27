@@ -5197,12 +5197,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Añadir una nota, una lista, una nota de voz, una imagen y más';
 
   @override
-  String get createNewLinkedTask => 'Crear nueva tarea vinculada…';
-
-  @override
-  String get createNewLinkedTaskTitle => 'Nueva tarea';
-
-  @override
   String get customColor => 'Color personalizado';
 
   @override
@@ -7434,17 +7428,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get editLinkTypeCounterpartLabel => 'Tarea vinculada';
-
-  @override
   String get editLinkTypeFailedMessage =>
       'No se pudo actualizar la relación. Inténtalo de nuevo.';
-
-  @override
-  String get editLinkTypeTitle => 'Editar relación';
-
-  @override
-  String get editLinkTypeTooltip => 'Editar relación';
 
   @override
   String get editMenuTitle => 'Editar';
@@ -12403,69 +12388,132 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo crear el vínculo. Inténtalo de nuevo.';
 
   @override
-  String get linkDirectionLabel => 'Esta tarea…';
-
-  @override
   String get linkedTaskImageBadge => 'De tarea vinculada';
 
   @override
-  String get linkedTasksBlockedBySectionTitle => 'Bloqueada por';
+  String get linkedTasksAdd => 'Añadir tarea vinculada';
 
   @override
-  String get linkedTasksEmptyAction => 'Vincular una tarea…';
+  String get linkedTasksAddAs => 'Añadirla como';
 
   @override
-  String get linkedTasksEmptyHint => 'Conecta esta tarea con otra tarea.';
+  String get linkedTasksAddHint => 'Nombra una tarea nueva o busca una';
 
   @override
-  String get linkedTasksMenuTooltip => 'Opciones de tareas vinculadas';
+  String get linkedTasksAddTitle => '¿Cuál es la tarea?';
+
+  @override
+  String linkedTasksAlreadyLinked(String relation) {
+    return 'Ya vinculada · $relation';
+  }
+
+  @override
+  String get linkedTasksCreated => 'Creada y vinculada';
+
+  @override
+  String linkedTasksCreateNamed(String title) {
+    return 'Crear «$title»';
+  }
+
+  @override
+  String get linkedTasksEdit => 'Editar tareas vinculadas';
+
+  @override
+  String get linkedTasksLinked => 'Vinculada';
+
+  @override
+  String get linkedTasksLinkHeading => 'Vincular una que ya tienes';
+
+  @override
+  String get linkedTasksMoreRelations => 'Más…';
+
+  @override
+  String get linkedTasksOrLinkHeading => 'O vincula una que ya tienes';
+
+  @override
+  String get linkedTasksRelationQuestion => '¿Cómo se relacionan?';
+
+  @override
+  String get linkedTasksRemove => 'Eliminar vínculo';
+
+  @override
+  String get linkedTasksRemoved => 'Vínculo eliminado';
+
+  @override
+  String linkedTasksShowAll(int count) {
+    return 'Mostrar las $count';
+  }
 
   @override
   String get linkedTasksTitle => 'Tareas vinculadas';
 
   @override
-  String get linkExistingTask => 'Vincular tarea existente…';
+  String get linkPhraseBasic => 'Relacionada';
 
   @override
-  String get linkExistingTaskTitle => 'Vincular';
-
-  @override
-  String get linkPhraseBasic => 'Se relaciona con';
-
-  @override
-  String get linkPhraseBlocksInverse => 'Está bloqueada por';
+  String get linkPhraseBlocksInverse => 'Bloqueada por';
 
   @override
   String get linkPhraseBlocksPrimary => 'Bloquea';
 
   @override
-  String get linkPhraseDuplicatesInverse => 'Está duplicada por';
+  String get linkPhraseDuplicatesInverse => 'Duplicada por';
 
   @override
   String get linkPhraseDuplicatesPrimary => 'Duplica';
 
   @override
-  String get linkPhraseFixesInverse => 'Está corregida por';
+  String get linkPhraseFixesInverse => 'Corregida por';
 
   @override
   String get linkPhraseFixesPrimary => 'Corrige';
 
   @override
-  String get linkPhraseFollowsUpInverse => 'Tiene como seguimiento';
+  String get linkPhraseFollowsUpInverse => 'Seguimiento';
 
   @override
   String get linkPhraseFollowsUpPrimary => 'Da seguimiento a';
 
   @override
-  String get linkPhraseSupersedesInverse => 'Está reemplazada por';
+  String get linkPhraseSupersedesInverse => 'Reemplazada por';
 
   @override
   String get linkPhraseSupersedesPrimary => 'Reemplaza';
 
   @override
-  String linkPickerCreateTaskSemanticLabel(String title) {
-    return 'Crear tarea: $title';
-  }
+  String get linkSentenceBasic => 'Solo están relacionadas';
+
+  @override
+  String get linkSentenceBlocksInverse =>
+      'Tiene que hacerse antes que esta tarea';
+
+  @override
+  String get linkSentenceBlocksPrimary => 'Esta tarea tiene que hacerse antes';
+
+  @override
+  String get linkSentenceDuplicatesInverse => 'Es un duplicado de esta tarea';
+
+  @override
+  String get linkSentenceDuplicatesPrimary =>
+      'Esta tarea es un duplicado de ella';
+
+  @override
+  String get linkSentenceFixesInverse => 'Corrige esta tarea';
+
+  @override
+  String get linkSentenceFixesPrimary => 'Esta tarea la corrige';
+
+  @override
+  String get linkSentenceFollowsUpInverse => 'Viene después de esta tarea';
+
+  @override
+  String get linkSentenceFollowsUpPrimary => 'Esta tarea viene después de ella';
+
+  @override
+  String get linkSentenceSupersedesInverse => 'Reemplaza a esta tarea';
+
+  @override
+  String get linkSentenceSupersedesPrimary => 'Esta tarea la reemplaza';
 
   @override
   String linkSummaryBasic(Object target) {
@@ -12565,9 +12613,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String linkSummarySupersedesPrimary(Object target) {
     return 'Esta tarea sustituye a $target';
   }
-
-  @override
-  String get linkTaskButton => 'Vincular';
 
   @override
   String get listPaneHideTooltip => 'Ocultar lista';
@@ -13008,9 +13053,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get maintenanceSyncDefinitionsDescription =>
       'Sincronizar valores medibles, paneles, hábitos, categorías y ajustes de IA';
-
-  @override
-  String get manageLinks => 'Gestionar vínculos…';
 
   @override
   String markdownRemoteImageBlocked(String host) {
@@ -21288,10 +21330,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get unlinkButton => 'Desvincular';
-
-  @override
-  String get unlinkTaskConfirm =>
-      '¿Estás seguro de que quieres desvincular esta tarea?';
 
   @override
   String unlinkTaskConfirmNamed(String title) {

@@ -5,6 +5,7 @@ import 'package:lotti/features/journal/state/journal_detail_slots.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_card_wrapper.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_item_row.dart';
 import 'package:lotti/features/tasks/ui/checklists/linked_from_checklist_widget.dart';
+import 'package:lotti/features/tasks/ui/linked_tasks/linked_tasks_actions.dart';
 import 'package:lotti/features/tasks/ui/pages/task_details_page.dart';
 
 /// The app's [JournalDetailSlots]: the tasks, checklist, event and GitHub
@@ -25,8 +26,10 @@ final appJournalDetailSlots = JournalDetailSlots(
             index: 0,
           ),
   linkedFromChecklist: LinkedFromChecklistWidget.new,
+  linkedTaskAction: addLinkedTaskAction,
   taskCreateActions: const [
     newDocumentAction,
     pullRequestTrackingAction,
   ],
+  taskMenuActions: const [editLinkedTasksAction],
 );

@@ -489,7 +489,6 @@ void main() {
           rows.map((row) => row.data.task.data.title),
           ['Book the venue', 'Share the album'],
         );
-        expect(rows.every((row) => !row.manageMode), isTrue);
         // Both rows share one section card, a divider between them.
         final card = find.ancestor(
           of: find.byType(LinkedTaskRow).first,
@@ -1114,8 +1113,6 @@ void main() {
         size: _tallMobile,
       );
 
-      // Each openable task row carries an "open" chevron and is tappable.
-      expect(find.byIcon(LottiIcons.chevronRight), findsNWidgets(2));
       await tester.tap(find.text('Share the album'));
       await tester.pump();
       expect(opened, ['task-2']);

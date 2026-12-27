@@ -1934,8 +1934,8 @@ void main() {
         // TaskLinkGroupsController re-emits whenever the resolved entries
         // differ, not only when links are added or removed. totalCount is
         // flat + typed, so a link moving between those buckets — a synced
-        // link-type change — resizes the band (typed links render with their
-        // own section headers) while the count stays identical. The band sits
+        // link-type change — resizes the band (each relation has a heading of
+        // its own) while the count stays identical. The band sits
         // below the proposals, so that resize must reflow underneath them
         // with no offset correction.
         tester.view.physicalSize = const Size(800, 400);
@@ -1950,7 +1950,7 @@ void main() {
             ...hControllableSuggestionOverrides(),
           ]),
         );
-        container.read(controllableLinkedTaskCountProvider.notifier).set(1);
+        container.read(controllableLinkedTaskCountProvider.notifier).set(2);
 
         await tester.pumpWidget(
           UncontrolledProviderScope(

@@ -39,13 +39,13 @@ flowchart LR
   Detail --> FocusCtl["TaskFocusController"]
 
   Detail --> Checklists["Checklist widgets + controllers"]
-  Detail --> LinkedTasks["LinkedTasks widgets + controller"]
+  Detail --> LinkedTasks["LinkedTasks widgets"]
   Detail --> Progress["TaskProgressController"]
   Detail --> Header["Header wrappers"]
 
   Checklists --> ChecklistRepo["ChecklistRepository"]
   Progress --> ProgressRepo["TaskProgressRepository"]
-  LinkedTasks --> LinkedEntries["Linked entry providers"]
+  LinkedTasks --> LinkedEntries["TaskLinkGroupsController"]
 
   Filters["Task filter UI"] --> PageCtl["JournalPageController(showTasks=true)"]
   PageCtl --> DB["JournalDb / FTS / vector search"]

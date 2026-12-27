@@ -246,11 +246,11 @@ void main() {
   test('uses primary and inverse labels for every typed relationship', () {
     final messages = AppLocalizationsEn();
     const expected = {
-      GraphEdgeKind.blocks: ('Blocks', 'Is blocked by'),
-      GraphEdgeKind.followsUp: ('Follows up on', 'Has follow-up'),
-      GraphEdgeKind.duplicates: ('Duplicates', 'Is duplicated by'),
-      GraphEdgeKind.fixes: ('Fixes', 'Is fixed by'),
-      GraphEdgeKind.supersedes: ('Supersedes', 'Is superseded by'),
+      GraphEdgeKind.blocks: ('Blocks', 'Blocked by'),
+      GraphEdgeKind.followsUp: ('Follows up on', 'Follow-up'),
+      GraphEdgeKind.duplicates: ('Duplicate of', 'Duplicated by'),
+      GraphEdgeKind.fixes: ('Fixes', 'Fixed by'),
+      GraphEdgeKind.supersedes: ('Replaces', 'Replaced by'),
     };
 
     for (final entry in expected.entries) {

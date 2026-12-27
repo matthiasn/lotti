@@ -148,7 +148,7 @@ class EventDetailView extends StatelessWidget {
 
   /// Opens a linked task's detail page (receives the task id). When null a
   /// row opens its task the way the task page's linked tasks do
-  /// (`LinkedTaskRow`'s own navigation), so its chevron is never a dead end.
+  /// (`LinkedTaskRow`'s own navigation), so a tap is never a dead end.
   final ValueChanged<String>? onOpenTask;
 
   /// Provider-backed AI summary card injected by the page (the event agent's
@@ -389,7 +389,6 @@ class EventDetailView extends StatelessWidget {
               LinkedTaskRow(
                 key: ValueKey('event-task-${task.meta.id}'),
                 data: LinkedTaskRowData(task: task),
-                manageMode: false,
                 onOpen: onOpenTask == null
                     ? null
                     : () => onOpenTask!(task.meta.id),

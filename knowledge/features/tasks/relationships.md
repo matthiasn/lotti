@@ -5,7 +5,7 @@ description: Five typed link semantics stored as one row each, presented as one 
 resource: ../../../lib/features/tasks/repository/task_dependency_resolver.dart
 tags: [tasks, links, dependencies, adr-0042, adr-0106]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-01T12:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-27T12:00:00Z }
 stale_after: 2027-02-01
 sources:
   - id: entry-link
@@ -57,38 +57,53 @@ rows.
 
 ## Type and direction are one choice, not two
 
-`RelationshipTypeSelector` renders a **single** dropdown completing the sentence
-"This task… ⟨Blocks⟩", whose list holds all eleven directed relations: the
-symmetric plain link ("Relates to", the default) plus each of the five types in
-both directions. A `DirectedRelation` carries the type and its `inverse` flag
-together, so callers never reconcile two independent values.
+A relation is picked from **one** list of eleven: the symmetric plain link
+("Related", the default) plus each of the five types in both directions. A
+`DirectedRelation` carries the type and its `inverse` flag together, so callers
+never reconcile two independent values.
 
-An earlier iteration split this into six type chips plus a separate
-primary/inverse toggle. Because a `blocks` link's primary phrase *is* the word
-"Blocks", the selected chip and the toggle's first segment displayed the same
-word stacked a few pixels apart for four of the five directional types — which
-reviewers and test users consistently read as a duplicated or contradictory
-control. Every established issue tracker presents relations as one flat list of
-directed phrases; this now does too.
+The add sheet offers the three common ones as chips, *Related*, *Blocked by* and
+*Follow-up*; *More…* opens the whole list (`showRelationshipSheet`), where each
+relation is a sentence about the other task ("It has to be done before this
+task"), and then carries the relation picked there. Changing a link opens the
+same list. The group headings on the card use the short phrase
+(`directedRelationLabel`).
 
 Picking an inverse phrase **swaps `fromId`/`toId` before persisting**, so the
 canonical stored direction is always the one the table lists — a `blocks` link's
 `fromId` is always the blocker.
 
 `PersistenceLogic.createLink` guards `EntryLinkType.blocks` against cycles,
-surfaced as a snackbar on rejection; see [cycles](#cycles-guarded-on-one-device-reported-across-devices).
+surfaced as a toast on rejection; see [cycles](#cycles-guarded-on-one-device-reported-across-devices).
 
-The candidate list excludes only tasks that already hold *the relation currently
-selected*, recomputed as that selection changes — not every task the anchor
-already touches. The schema's `UNIQUE(from_id, to_id, type)` lets one pair hold
-several relationships, and direction is part of the identity, so the inverse of
-an existing link stays offerable.
+## One sheet to create or find
 
-Committing is **one tap** — picking a candidate creates the link and pops. That
-speed is the point, so it is not gated behind a confirm step; instead the commit
-is followed by a SnackBar naming the relation written, with an Undo that removes
-exactly that `(fromId, toId, type)` triple. Undo can therefore only take back the
-edge the message is about, never another relationship the same pair holds.
+"Add linked task", on the card and in a task's Add sheet (`addLinkedTaskAction`),
+opens `LinkTaskModal`. It asks *What is the task?*, and its one field both names
+a new task and finds one there is. With a name typed, *Create
+“…”* is the first row and the matching tasks follow under a heading. Enter takes
+the first row, and does nothing while the field is empty. No create row is
+offered while the search still loads, nor for a title another task has, so an
+existing task is not made twice. The sheet has one height from the start and
+stays above the on-screen keyboard.
+
+A task that is already linked stays in the list, last, cannot be picked, and
+says how it is linked. The store still allows a second relation between the same
+pair (`UNIQUE(from_id, to_id, type)`), and the task agent may propose one; the
+sheet does not offer it.
+
+Committing is **one tap**. A toast then offers Undo, which removes exactly the
+`(fromId, toId, type)` triple just written, never another relation of the pair.
+Undo of a task created in the sheet deletes that task too, but only while
+nothing was changed in it, written into it or linked from it since.
+
+## Changing and removing a link
+
+A long press or a right click on a row, or *Edit linked tasks* in the task's
+`•••` menu (`editLinkedTasksAction`, a list of all links), opens the relation
+list for that link (`editTaskLink`). A tap stores the choice on the same row
+(`updateLinkType`). *Remove link* tombstones it, with an Undo that revives it.
+The rows on the card carry no buttons for either.
 
 # Blockedness is derived, not stored
 
@@ -195,7 +210,7 @@ shapes and failure-representation needs. See
 
 `DirectedRelation` lives in
 `../../../lib/classes/directed_relation.dart` (pure Dart, no
-Flutter import) and is re-exported by the picker file, so the UI and the task
+Flutter import) and is re-exported by `relationship_type_selector.dart`, so the UI and the task
 agent cannot drift apart on what a phrase means. Beyond the localized picker
 labels, each relation carries a stable `wireName`
 (`blocks` / `is_blocked_by` / … / `relates_to`) that the task agent's
