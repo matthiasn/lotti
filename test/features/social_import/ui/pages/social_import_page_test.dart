@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/social_post_data.dart';
+import 'package:lotti/features/social_import/model/social_export.dart';
 import 'package:lotti/classes/journal_page_state.dart';
 import 'package:lotti/features/journal/state/journal_page_controller.dart';
 import 'package:lotti/features/social_import/service/social_export_reader.dart';
@@ -132,6 +134,41 @@ void main() {
       expect(find.text('1 post shows its likes'), findsOneWidget);
       expect(find.text('2 posts have no date'), findsOneWidget);
       expect(find.text('facebook-pip.zip'), findsOneWidget);
+    });
+
+    testWidgets('says how many stories the export has, also the next time', (
+      tester,
+    ) async {
+      final export = penguinExport();
+      SocialExportPost story(String key) => SocialExportPost(
+        key: key,
+        at: DateTime(2020, 12, 3),
+        data: const SocialPostData(
+          platform: SocialPlatform.instagram,
+          kind: SocialPostKind.story,
+        ),
+      );
+      service.planned = (
+        newPosts: 2,
+        newPhotos: 2,
+        newVideos: 0,
+        known: 4,
+        deleted: 0,
+      );
+      await show(
+        tester,
+        export: (
+          posts: [...export.posts, story('story:1'), story('story:2')],
+          undated: 0,
+          missingPhotos: 0,
+          missingVideos: 0,
+        ),
+      );
+
+      await tap(tester, 'Choose ZIP files');
+
+      expect(find.text('2 new posts'), findsOneWidget);
+      expect(find.text('The export has 2 stories'), findsOneWidget);
     });
 
     testWidgets('says nothing of likes when the export has none', (

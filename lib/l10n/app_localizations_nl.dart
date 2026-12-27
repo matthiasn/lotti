@@ -18215,7 +18215,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get socialImportStep2Body =>
-      'De HTML-indeling kan niet worden gelezen.';
+      'Kies bij Instagram ook je verhalen. De HTML-indeling kan niet worden gelezen.';
 
   @override
   String get socialImportStep2Title => 'Kies berichten, en JSON als indeling';
@@ -18245,6 +18245,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get socialImportStopping => 'Bezig met stoppen…';
+
+  @override
+  String socialImportStoryCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'De export bevat $countString verhalen',
+      one: 'De export bevat 1 verhaal',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get socialImportSubtitle => 'Haal oude berichten naar je tijdlijn';
@@ -18339,6 +18354,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get socialPostLikesTitle => 'Likes';
+
+  @override
+  String socialPostStory(String platform) {
+    return '$platform-verhaal';
+  }
 
   @override
   String socialPostWith(String names) {

@@ -39,6 +39,8 @@ voice notes to, and nothing of them may leave their devices.
 - A build before this one cannot read a `socialPost` and keeps nothing of it
   until it is updated.
 - Two posts of the same second on one platform become one.
+- An Instagram story is a post of the kind `story`. It outlives the day it was
+  shown for, as the export keeps it.
 - A post shared on Facebook and Instagram is there once for each.
 - An imported photo is also a row of its own in the Logbook and on the Day page.
 - The [time tunnel](../../knowledge/features/time_tunnel.md#imported-posts) begins

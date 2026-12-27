@@ -40,7 +40,7 @@ TunnelCheckInSource _sourceOf(
     isPictured: linked.any((it) => it is JournalImage || it is JournalVideo),
     checkIn: TunnelCheckIn(
       kind: isJoined ? TunnelCheckInKind.joined : TunnelCheckInKind.post,
-      name: isJoined ? platform : data.whereabouts,
+      name: isJoined ? platform : data.whereabouts(messages),
       path: '/journal/${meta.id}',
       summary: isJoined
           ? messages.socialPostJoined(platform)

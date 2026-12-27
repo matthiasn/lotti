@@ -123,11 +123,15 @@ chosen together are both read. It runs in an isolate, so it can hold no services
 | File | Becomes |
 |---|---|
 | `your_instagram_activity/media/posts_N.json` | Posts with their likes, keyed by their second |
+| `your_instagram_activity/media/stories.json` | One post of the kind `story` per story, shown as "Instagram story" |
 | `signup_details.json`, in some exports | The day the user joined |
 
 - **`posts.json` beside it is not read.** It holds the same posts in another form,
   without likes, a second copy of each first picture, and those the user archived.
-  Archived posts and stories are left out.
+  Archived posts are left out.
+- A story is written down like the photo of a post of one, so both are read the same way.
+  Its key begins with `story:`: a story and a post of the same second are two entries,
+  while stories of the same second are one. `onePostPerKey` joins their photos and texts.
 - A post of one photo has its time and words with the photo; only one of several has
   them itself.
 - Places are the photos' coordinates, never names.

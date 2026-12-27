@@ -997,7 +997,7 @@ one test for both.
   lights. They never lead a week and come last where cards need room
   (`_placingRank`).
 - **A post is named by its platform**, and one on somebody else's timeline by that too:
-  "Facebook → Olive" (`SocialPostData.whereabouts`). The name comes from Facebook's own line
+  "Facebook → Olive" (`SocialPostData.whereabouts`). A story is an "Instagram story". The name comes from Facebook's own line
   about the post, whose wording is known in English and German only. The card shows its text, else its title, its
   town, or that it is a photo or a video, in the language of the app. Its picture is the first of
   `SocialPostData.mediaIds` whose file is on this device.

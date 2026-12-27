@@ -152,6 +152,20 @@ void main() {
     expect(wish.words, 'Happy birthday!');
   });
 
+  test('a story says that it is one, and is a post like any other', () {
+    final story = read(
+      socialPostEntry(
+        text: 'Seal on the ice',
+        data: const SocialPostData(
+          platform: SocialPlatform.instagram,
+          kind: SocialPostKind.story,
+        ),
+      ),
+    ).checkIn;
+    expect(story.name, 'Instagram story');
+    expect(story.kind, TunnelCheckInKind.post);
+  });
+
   test('the day of joining is one of its own', () {
     final joined = read(
       socialPostEntry(

@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 
 part 'social_post_data.freezed.dart';
 part 'social_post_data.g.dart';
@@ -18,6 +19,9 @@ enum SocialPlatform {
 
 enum SocialPostKind {
   post,
+
+  /// Was gone from the platform after a day.
+  story,
 
   /// The day the user joined the platform, where their timeline begins.
   joined,
@@ -81,9 +85,14 @@ extension SocialPostTimeline on SocialPostData {
     return name == match?.namedGroup('author') ? null : name;
   }
 
-  /// Where it was posted: "Facebook", or "Facebook → Olive".
-  String get whereabouts => [
-    platform.label,
+  /// "Instagram", or "Instagram story".
+  String platformName(AppLocalizations messages) => kind == SocialPostKind.story
+      ? messages.socialPostStory(platform.label)
+      : platform.label;
+
+  /// Where it was posted: "Facebook", "Facebook → Olive" or "Instagram story".
+  String whereabouts(AppLocalizations messages) => [
+    platformName(messages),
     if (onTimelineOf case final name?) '→ $name',
   ].join(' ');
 }

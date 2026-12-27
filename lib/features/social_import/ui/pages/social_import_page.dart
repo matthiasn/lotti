@@ -162,6 +162,9 @@ class _Preview extends ConsumerWidget {
         .where((it) => it.data.kind == SocialPostKind.joined)
         .firstOrNull;
     final places = export.posts.where((it) => it.data.place != null).length;
+    final stories = export.posts
+        .where((it) => it.data.kind == SocialPostKind.story)
+        .length;
     final likes = export.posts.where((it) => it.data.likes != null).length;
     final missing = export.missingPhotos + export.missingVideos;
     final isFirstImport = plan.known == 0 && plan.deleted == 0;
@@ -190,6 +193,8 @@ class _Preview extends ConsumerWidget {
                 DateFormat.yMMMMd(messages.localeName).format(joined.at),
               ),
             ),
+          if (stories > 0)
+            (LottiIcons.image, messages.socialImportStoryCount(stories)),
           if (places > 0 && isFirstImport)
             (LottiIcons.location, messages.socialImportPlaceCount(places)),
           if (likes > 0 && isFirstImport)

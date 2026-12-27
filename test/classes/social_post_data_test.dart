@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/social_post_data.dart';
+import 'package:lotti/l10n/app_localizations_en.dart';
 
 import 'social_post_fixtures.dart';
 
@@ -11,6 +12,8 @@ JournalEntity _stored(JournalEntity entity) => JournalEntity.fromJson(
 );
 
 void main() {
+  final messages = AppLocalizationsEn();
+
   test('a post keeps its comments, likes and links when stored', () {
     final post = socialPostEntry(
       data: SocialPostData(
@@ -72,10 +75,22 @@ void main() {
     ]) {
       expect(post(title).onTimelineOf, name, reason: title);
     }
-    expect(post(null).whereabouts, 'Facebook');
+    expect(post(null).whereabouts(messages), 'Facebook');
     expect(
-      post("Pip wrote on Olive's timeline.").whereabouts,
+      post("Pip wrote on Olive's timeline.").whereabouts(messages),
       'Facebook → Olive',
     );
+  });
+
+  test('a story says that it is one, also once stored', () {
+    final story = socialPostEntry(
+      data: const SocialPostData(
+        platform: SocialPlatform.instagram,
+        kind: SocialPostKind.story,
+      ),
+    );
+    final data = (_stored(story) as SocialPostEntry).data;
+    expect(data.platformName(messages), 'Instagram story');
+    expect(data.whereabouts(messages), 'Instagram story');
   });
 }
