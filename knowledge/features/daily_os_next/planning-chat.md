@@ -394,10 +394,12 @@ There is one waiting draft per day; the older ones' items are retracted.
   writes the counted tasks to `DayPlanData.leftOpenTaskIds`. It then calls
   `EveningPlanPrompts.onDayPlanned`.
 - **Undo** puts back the plan and the items. Saving records on each item the
-  block as it was (`before`), and on the first the earlier left-open ids and
-  whether the plan was created, so undoing the save of a first draft removes the
-  plan. `canUndo` is false for sets without that record and while a newer draft
-  waits.
+  block as it was (`before`) and as it left it (`after`). On the first it
+  records the ids it left open, those left open earlier that it gave a slot, and
+  whether it created the plan, so undoing the save of a first draft removes the
+  plan. `canUndo` is false for sets without that record, while a newer draft
+  waits, and once a block it changed is no longer as `after` says: Undo never
+  overwrites a later save or edit.
 - **Keep as draft** folds the card (`keptPlanCardsProvider`, in memory). It
   writes nothing.
 

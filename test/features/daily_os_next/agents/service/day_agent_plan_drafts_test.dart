@@ -532,6 +532,92 @@ void main() {
       expect(planned(), ['Weigh the fish 14']);
     });
 
+    test('is not offered once a later save or the user changed one of its '
+        'blocks, and overwrites nothing', () async {
+      Future<bool> undoable(String id) =>
+          service.drafts.canUndo(agentId: _agentId, set: set(id));
+      final first = await draft([
+        _raw('Weigh the fish', 9, id: 'a'),
+        _raw('Count the eggs', 11),
+      ]);
+      await save(first.id);
+      final fish = plan()!.data.plannedBlocks.first.id;
+
+      final second = await draft([
+        _raw('Weigh the fish', 14, id: fish),
+        _raw('Count the eggs', 11),
+      ]);
+      await save(second.id);
+      expect(await undoable(second.id), isTrue);
+      expect(await undoable(first.id), isFalse);
+      await expectLater(undo(first.id), refusal('can no longer be undone'));
+      expect(planned(), ['Count the eggs 11', 'Weigh the fish 14']);
+
+      // Back where the first save left it, that one can be undone again.
+      await undo(second.id);
+      await service.revertPlanDiff(agentId: _agentId, changeSetId: second.id);
+      expect(await undoable(first.id), isTrue);
+
+      final live = plan()!;
+      entities[_planId] = live.copyWith(
+        data: live.data.copyWith(
+          plannedBlocks: [
+            for (final block in live.data.plannedBlocks)
+              if (block.id == fish)
+                block.copyWith(title: 'Weigh it')
+              else
+                block,
+          ],
+        ),
+      );
+      expect(await undoable(first.id), isFalse);
+    });
+
+    test('of a dropped block is refused once that block is back', () async {
+      final a = _block('a', 'Weigh the fish', 9);
+      final b = _block('b', 'Count the eggs', 10);
+      seedPlan([a, b]);
+      final waiting = await draft([_raw('Weigh the fish', 9, id: 'a')]);
+      final saved = await save(waiting.id);
+      expect(planned(), ['Weigh the fish 9']);
+      expect(
+        await service.drafts.canUndo(agentId: _agentId, set: saved),
+        isTrue,
+      );
+      seedPlan([a, b]);
+      expect(
+        await service.drafts.canUndo(agentId: _agentId, set: saved),
+        isFalse,
+      );
+      entities.remove(_planId);
+      expect(
+        await service.drafts.canUndo(agentId: _agentId, set: saved),
+        isFalse,
+      );
+    });
+
+    test('leaves a task open again that was left open before the save gave it '
+        'a slot', () async {
+      seedPlan([_block('a', 'Weigh the fish', 9)]);
+      final live = plan()!;
+      entities[_planId] = live.copyWith(
+        data: live.data.copyWith(leftOpenTaskIds: ['t2', 't3']),
+      );
+      final waiting = await draft([
+        _raw('Weigh the fish', 9, id: 'a'),
+        _raw('Task t2', 11, taskId: 't2'),
+      ]);
+      await save(waiting.id);
+      expect(plan()!.data.leftOpenTaskIds, ['t3']);
+
+      final reopened = await undo(waiting.id);
+      expect(plan()!.data.leftOpenTaskIds, unorderedEquals(['t2', 't3']));
+      expect(
+        reopened.items.first.args.keys,
+        isNot(contains(PlanItemArgs.scheduledLeftOpen)),
+      );
+    });
+
     test('of a discarded draft brings its rows back', () async {
       final waiting = await draft([_raw('Weigh the fish', 9)]);
       await service.revertPlanDiff(

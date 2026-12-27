@@ -45,7 +45,8 @@ saved day off.
   goal and the briefing count it from then.
 - The change set syncs like any other. A device on an older build shows the
   draft's rows as single proposals once the day has a plan, and nothing before.
-- Undo is refused once a newer draft waits, and for change sets decided before
+- Undo is refused once a newer draft waits, once a block it changed was
+  changed again, and for change sets decided before
   this change, which kept no record of the earlier blocks.
 - *Keep as draft* folds the card for the session only; the draft waits either
   way.

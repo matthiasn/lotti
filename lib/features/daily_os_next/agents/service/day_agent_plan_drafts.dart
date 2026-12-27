@@ -213,7 +213,7 @@ class DayAgentPlanDrafts {
 
   /// Takes back what saving or discarding [changeSetId] did: its blocks leave
   /// or return to where they were, the due tasks it left open are open
-  /// questions again, a plan it created goes, and the card waits once more.
+  /// questions again and those it gave a slot are left open again, a plan it created goes, and the card waits once more.
   Future<ChangeSetEntity> undo({
     required String agentId,
     required String changeSetId,
@@ -241,6 +241,7 @@ class DayAgentPlanDrafts {
       items[0] = items.first.copyWith(
         args: {...items.first.args}
           ..remove(PlanItemArgs.leftOpen)
+          ..remove(PlanItemArgs.scheduledLeftOpen)
           ..remove(PlanItemArgs.createdPlan),
       );
       for (var i = 0; i < items.length; i++) {
@@ -268,13 +269,20 @@ class DayAgentPlanDrafts {
   }
 
   /// Whether [undo] can take [set] back: it was decided, kept what undoing
-  /// it needs — a change accepted before that was recorded has none — and no
-  /// newer draft builds on what it saved.
+  /// it needs — a change accepted before that was recorded has none — no
+  /// newer draft builds on what it saved, and every block it changed is still
+  /// as it left it, so undoing overwrites no later change.
   Future<bool> canUndo({
     required String agentId,
     required ChangeSetEntity set,
   }) async {
     if (set.status != ChangeSetStatus.resolved) return false;
+    final dayId = dayIdFromPlanEntityId(set.taskId);
+    final plan = await reads.draftPlanForDay(agentId: agentId, dayId: dayId);
+    final blocks = {
+      for (final block in plan?.data.plannedBlocks ?? const <PlannedBlock>[])
+        block.id: block,
+    };
     var decided = false;
     for (final item in set.items) {
       switch (item.status) {
@@ -282,7 +290,15 @@ class DayAgentPlanDrafts {
           final known = item.toolName == 'add_block'
               ? item.args[PlanItemArgs.newBlockId] is String
               : item.args[PlanItemArgs.before] is Map;
-          if (!known) return false;
+          final after = switch (item.args[PlanItemArgs.after]) {
+            final Map<dynamic, dynamic> json => PlannedBlock.fromJson(
+              json.cast<String, dynamic>(),
+            ),
+            _ => null,
+          };
+          if (!known || plan == null || blocks[changedBlockId(item)] != after) {
+            return false;
+          }
           decided = true;
         case ChangeItemStatus.rejected:
           decided = true;
@@ -294,7 +310,7 @@ class DayAgentPlanDrafts {
     if (!decided) return false;
     final waiting = await pendingPlanDiffs(
       agentId: agentId,
-      dayId: dayIdFromPlanEntityId(set.taskId),
+      dayId: dayId,
     );
     return !waiting.any((other) => isPlanDraftId(other.id));
   }
@@ -323,6 +339,7 @@ class DayAgentPlanDrafts {
         blocks.add(before);
       }
     }
+    final planned = {for (final block in blocks) ?block.taskId};
     final undone = planWithBlocks(
       plan,
       blocks,
@@ -330,6 +347,12 @@ class DayAgentPlanDrafts {
       leftOpenTaskIds: [
         for (final id in plan.data.leftOpenTaskIds)
           if (!leftOpen.contains(id)) id,
+        for (final id
+            in _strings(
+                  set.items.first.args[PlanItemArgs.scheduledLeftOpen],
+                ) ??
+                const <String>[])
+          if (!planned.contains(id)) id,
       ],
     );
     return blocks.isEmpty &&

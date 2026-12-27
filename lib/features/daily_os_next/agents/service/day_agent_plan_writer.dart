@@ -189,6 +189,20 @@ class DayAgentPlanWriter {
       );
     }
 
+    // Taken once all are applied, so two changes to one block agree on it.
+    final blocksAfter = {for (final block in mutatedBlocks) block.id: block};
+    for (final index in applied.keys) {
+      final args = updatedItems[index].args;
+      final after = blocksAfter[changedBlockId(updatedItems[index])];
+      updatedItems[index] = updatedItems[index].copyWith(
+        args: {
+          for (final MapEntry(:key, :value) in args.entries)
+            if (key != PlanItemArgs.after) key: value,
+          PlanItemArgs.after: ?after?.toJson(),
+        },
+      );
+    }
+
     final planned = {for (final block in mutatedBlocks) ?block.taskId};
     final leftOpen = [
       if (applied.isNotEmpty)
@@ -196,10 +210,19 @@ class DayAgentPlanWriter {
           if (!planned.contains(id) && !plan.data.leftOpenTaskIds.contains(id))
             id,
     ];
-    if (leftOpen.isNotEmpty || (stored == null && applied.isNotEmpty)) {
+    final scheduledLeftOpen = [
+      if (applied.isNotEmpty)
+        for (final id in plan.data.leftOpenTaskIds)
+          if (planned.contains(id)) id,
+    ];
+    if (leftOpen.isNotEmpty ||
+        scheduledLeftOpen.isNotEmpty ||
+        (stored == null && applied.isNotEmpty)) {
       final args = {
         ...updatedItems.first.args,
         if (leftOpen.isNotEmpty) PlanItemArgs.leftOpen: leftOpen,
+        if (scheduledLeftOpen.isNotEmpty)
+          PlanItemArgs.scheduledLeftOpen: scheduledLeftOpen,
         if (stored == null) PlanItemArgs.createdPlan: true,
       };
       updatedItems[0] = pendingByIndex.containsKey(0)

@@ -29,15 +29,28 @@ abstract final class PlanItemArgs {
   /// The block as it was before a move or a drop was applied, as JSON.
   static const before = 'before';
 
+  /// The block as saving left it, as JSON; absent for a dropped one. Undo is
+  /// offered only while the plan still holds it like this.
+  static const after = 'after';
+
   /// On a set's first item: the plan-level fields of a drafted day.
   static const draft = 'draft';
 
   /// On a set's first item: the due tasks saving it left open.
   static const leftOpen = 'leftOpen';
 
+  /// On a set's first item: the tasks left open earlier that saving it gave a
+  /// slot.
+  static const scheduledLeftOpen = 'scheduledLeftOpen';
+
   /// On a set's first item: saving it created the day's plan.
   static const createdPlan = 'createdPlan';
 }
+
+/// The id of the block [item] adds, moves or drops.
+Object? changedBlockId(ChangeItem item) => item.toolName == 'add_block'
+    ? item.args[PlanItemArgs.newBlockId]
+    : item.args['blockId'];
 
 /// Whether the user took [item] off its card.
 bool isRemovedPlanItem(ChangeItem item) =>

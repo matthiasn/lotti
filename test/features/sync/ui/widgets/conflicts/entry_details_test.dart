@@ -194,6 +194,7 @@ final Map<String, Map<String, (Object?, Set<EntryField>)>> _changes =
           ],
           {EntryField.dayPlan},
         ),
+        'leftOpenTaskIds': (['t'], {EntryField.dayPlan}),
       },
       'Rating': {
         'timeEntryId': ('t', {EntryField.other}),
