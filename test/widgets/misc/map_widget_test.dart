@@ -162,6 +162,45 @@ void main() {
       expect(_camera(tester).zoom, before);
     });
 
+    testWidgets(
+      'leaves the camera where the user moved it, when one of several '
+      'gets its ring',
+      (tester) async {
+        final other = _at(_alexanderplatz.$1, _alexanderplatz.$2);
+        await rings(tester, [_at(latitude, longitude), other]);
+        final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+        map.mapController!.move(const LatLng(50, 10), 5);
+        await tester.pump();
+
+        expect(await rings(tester, [berlin, other]), hasLength(1));
+        expect(_camera(tester).zoom, 5);
+        expect(_camera(tester).center.latitude, closeTo(50, 1e-6));
+      },
+    );
+
+    testWidgets('keeps its size at the end of the map, north and south', (
+      tester,
+    ) async {
+      for (final at in [84.999, -84.999]) {
+        await tester.pumpWidget(const SizedBox());
+        final (_, radius) = (await rings(tester, [
+          _at(at, 0).copyWith(accuracy: 20000),
+        ])).single;
+        final camera = _camera(tester);
+        final inward = camera.latLngToScreenOffset(
+          LatLng(at - at.sign * 20000 / 111200, 0),
+        );
+        expect(
+          radius,
+          closeTo(
+            (camera.latLngToScreenOffset(LatLng(at, 0)) - inward).distance,
+            0.5,
+          ),
+        );
+        expect(radius, greaterThan(10));
+      }
+    });
+
     testWidgets('is not what a phone recorded', (tester) async {
       expect(
         await rings(tester, [

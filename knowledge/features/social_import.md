@@ -133,8 +133,9 @@ the town's size as its `accuracy`, estimated from how many people live there (`C
 so [maps draw a ring](../architecture/shared-widgets.md#the-trail) instead of claiming a spot. An
 import adds that to a post from before, too.
 
-Posts show in the Logbook, where they have a type filter, and in search. Not on the Day
-page, where only their photos and videos do, nor in the [time tunnel](time_tunnel.md).
+Posts show in the Logbook, where they have a type filter, in search, and in the
+[time tunnel](time_tunnel.md#imported-posts). Not on the Day page, where only their photos
+and videos do.
 
 # No AI
 

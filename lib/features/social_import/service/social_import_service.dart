@@ -290,9 +290,13 @@ class SocialImportService {
     postId,
     (post) => post is SocialPostEntry
         ? post.copyWith(
-            geolocation: post.geolocation?.copyWith(
-              accuracy: post.geolocation?.accuracy ?? place?.accuracy,
-            ),
+            geolocation: switch (post.geolocation) {
+              Geolocation(accuracy: null) && final stored
+                  when stored.latitude == place?.latitude &&
+                      stored.longitude == place?.longitude =>
+                stored.copyWith(accuracy: place?.accuracy),
+              final stored => stored,
+            },
             data: post.data.copyWith(
               mediaIds: {...post.data.mediaIds, ...ids}.toList(),
             ),

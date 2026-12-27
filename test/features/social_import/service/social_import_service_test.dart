@@ -451,6 +451,11 @@ void main() {
 
     await store([_post('1', place: nuuk())]);
     expect(await stored(), nuuk());
+    // The size of another town says nothing about this one.
+    await store([
+      _post('1', place: nuuk(30000).copyWith(latitude: 40.71)),
+    ]);
+    expect(await stored(), nuuk());
     await store([_post('1', place: nuuk(1400))]);
     expect(await stored(), nuuk(1400));
     await store([_post('1', place: nuuk(9000))]);

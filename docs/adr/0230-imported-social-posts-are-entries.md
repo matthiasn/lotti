@@ -40,5 +40,6 @@ voice notes to, and nothing of them may leave their devices.
 - Two posts of the same second on one platform become one.
 - A post shared on Facebook and Instagram is there once for each.
 - An imported photo is also a row of its own in the Logbook and on the Day page.
-- The [time tunnel](../../knowledge/features/time_tunnel.md) does not show posts
-  yet.
+- The [time tunnel](../../knowledge/features/time_tunnel.md#imported-posts) begins
+  with the first post. It shows at most two cards with posts a week, beside the
+  user's own check-ins, and a switch hides them all.

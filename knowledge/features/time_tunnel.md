@@ -56,6 +56,10 @@ sources:
     resource: ../../lib/features/time_tunnel/repository/tunnel_check_in_reader.dart
     title: TunnelCheckInReader — what the user said, and the way back to it
     last_modified: 2026-12-23
+  - id: posts
+    resource: ../../lib/features/time_tunnel/repository/tunnel_post_reader.dart
+    title: tunnelPosts — imported posts as memories, with their picture and name
+    last_modified: 2026-12-27
   - id: tab
     resource: ../../lib/beamer/tunnel_tab.dart
     title: TunnelTab — when the scene is there, and the ways out of it and back
@@ -543,7 +547,7 @@ stateDiagram-v2
 | Contact | A `CheckInEntry` for the person, or an event linked to the person that took place ([ADR 0200](../../docs/adr/0200-an-event-with-a-person-counts-as-contact.md)) |
 | Moment | A `JournalEvent` that took place in the year |
 | Moment on a current | In this order: the project the event is linked with directly, the project of a task it is linked with, then for a trip the event that shares its category while the trip is open ([ADR 0219](../../docs/adr/0219-an-event-belongs-to-a-project-directly.md)). A project that is hidden right now is as good as none. An event with none of them sits on the thread of its category, and one without a category beside a person who was there |
-| Check-in | What the user said on a goal, with a person or about the day. See [Check-ins](#check-ins) |
+| Check-in | What the user said on a goal, with a person, about the day or on social media. See [Check-ins](#check-ins) |
 | The report on an event | `readTunnelReports`: the document linked from the event that was closed, with the text that was confirmed last, also where it was changed since. In full, then two lines of the agent's text |
 | Summary | The end of a project or trip inside the year |
 | Cue and full text | `oneLiner` and [`episode`](agents/project-and-event-agents.md#the-episode), else `tldr`, of the current report of the entry's event or project agent |
@@ -967,6 +971,7 @@ check-in while that tab is on (`NavService.canBeamTo`); see
 |------|---------|---------|----------|
 | Goal | recordings and typed entries linked from a `GoalEntry`, on the day they are about (`GoalCheckIn.day`) | the recording's audio summary, else `whatHappened` of the coach's `GoalCheckInSummary` | `goalCheckInPath`, or the entry while the goal has no agent |
 | Person | a `CheckInEntry` with words or a recording; the newest recording speaks for it | the recording's audio summary | `/people/<id>/check-ins/<id>` |
+| Post | a `SocialPostEntry`, read by `tunnelPosts`; see [Imported posts](#imported-posts) | none | `/journal/<id>` |
 | Day | recordings linked from the day's plan ([Planning chat](daily_os_next/planning-chat.md#what-was-said-about-the-day)), else the planner's summary of the day | `DaySummaryEntity` | `/calendar/plan/<date>` |
 
 A check-in shows its [best moment](speech/best-moment.md), else its summary,
@@ -985,6 +990,28 @@ else how it begins. A recording filed under two goals is one light.
   is the one test for all of this.
 - **Words are read before a photo covers them.** An event starts to grow only
   after the check-in in front of it, down to a shortest run-up (`_reachOf`).
+
+## Imported posts
+
+[Posts imported from social media](social_import.md) are check-ins of the kind `post`, and
+the day the user joined a platform is one of the kind `joined`. `TunnelCheckIn.isPost` is the
+one test for both.
+
+- **They have two cards a week of their own**, so they take none from what the user said
+  to the app: the day of joining first, then the posts with a photo. The rest are
+  lights. They never lead a week and come last where cards need room
+  (`_placingRank`).
+- **A post is named by its platform.** The card shows its text, else its title, its
+  town, or that it is a photo or a video, in the language of the app. Its picture is the first of
+  `SocialPostData.mediaIds` whose file is on this device.
+- **The tunnel begins with them.** `getEntryYears` counts posts, so the timeline
+  goes back to the day of joining.
+- **A switch hides them**: *Show social media posts* in the view options
+  (`tunnelPostsProvider`), on until it is turned off and kept on this device. The controller
+  reads both lengths of the life, with posts and without, so the switch reads nothing again.
+- **They stay out of what is told.** `monthFacts` and `monthFactIds` skip them, so the
+  biographer never sees one ([ADR 0230](../../docs/adr/0230-imported-social-posts-are-entries.md)).
+  They are no reason for a banner of the month and never the voice of an event.
 
 **An opened check-in can be heard.** `TunnelQuotePlayer` plays the best moment
 with a player of its own (`playerFactoryProvider`), from the start to the end

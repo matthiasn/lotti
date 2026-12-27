@@ -125,8 +125,14 @@ class _MapWidgetState extends State<MapWidget> {
     final (before, reachesBefore) = (_trail, _reaches);
     _trail = _trailOf(widget.locations);
     _reaches = _reachesOf(widget.locations);
-    if (const SetEquality<LatLng>().equals(before.toSet(), _trail.toSet()) &&
-        const MapEquality<LatLng, double>().equals(reachesBefore, _reaches)) {
+    final places = _trail.toSet();
+    // Only the ring of a single place decides what the map shows.
+    if (const SetEquality<LatLng>().equals(before.toSet(), places) &&
+        (places.length > 1 ||
+            const MapEquality<LatLng, double>().equals(
+              reachesBefore,
+              _reaches,
+            ))) {
       return;
     }
     // Without places before, the map mounts now and fits itself.
@@ -177,7 +183,13 @@ class _MapWidgetState extends State<MapWidget> {
                 reaches: [
                   for (final MapEntry(key: place, value: reach)
                       in _reaches.entries)
-                    (place, _endsOf(place, reach).first),
+                    (
+                      place,
+                      // Towards the equator, where the map never ends.
+                      place.latitude > 0
+                          ? _endsOf(place, reach).last
+                          : _endsOf(place, reach).first,
+                    ),
                 ],
               ),
               const MapGestures(),
