@@ -27,7 +27,7 @@ void main() {
     gateway = MockDemoModeGateway();
     // Nothing left to download unless a test says otherwise: no prompt.
     when(gateway.demoMediaBytesAwaitingChoice).thenAnswer((_) async => 0);
-    when(gateway.demoMediaBytesToConfirmAgain).thenAnswer((_) async => 0);
+    when(gateway.demoMediaBytesForReseed).thenAnswer((_) async => 0);
   });
 
   Widget host({
@@ -339,7 +339,7 @@ void main() {
     group('when the photos have outgrown the earlier yes', () {
       Future<void> tapReset(WidgetTester tester) async {
         when(
-          gateway.demoMediaBytesToConfirmAgain,
+          gateway.demoMediaBytesForReseed,
         ).thenAnswer((_) async => 35824802);
         when(
           () => gateway.resetDemo(

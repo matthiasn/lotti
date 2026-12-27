@@ -128,6 +128,7 @@ class TunnelEventSource {
     this.intensity,
     this.color,
     this.photoPath,
+    this.awaitedPhoto,
     this.places = const [],
     this.report,
     this.isSummaryByAgent = false,
@@ -173,8 +174,33 @@ class TunnelEventSource {
   /// The event's cover photo on this device.
   final String? photoPath;
 
+  /// The cover whose file is not on this device yet, and where it will be.
+  final ({String id, String path})? awaitedPhoto;
+
   /// Where it was, as far as something was recorded there; see `eventPlaces`.
   final List<Geolocation> places;
+
+  /// This event with its awaited cover, which has arrived.
+  TunnelEventSource withArrivedPhoto() => TunnelEventSource(
+    id: id,
+    at: at,
+    title: title,
+    projectId: projectId,
+    categoryId: categoryId,
+    personIds: personIds,
+    oneLiner: oneLiner,
+    summary: summary,
+    mediaCount: mediaCount,
+    stars: stars,
+    novelty: novelty,
+    intensity: intensity,
+    color: color,
+    photoPath: awaitedPhoto?.path ?? photoPath,
+    places: places,
+    report: report,
+    isSummaryByAgent: isSummaryByAgent,
+    hasAround: hasAround,
+  );
 }
 
 /// A check-in with a goal, a person or the day.
@@ -299,6 +325,25 @@ class TunnelSources {
     ],
   );
 
+  /// These sources with the awaited covers that [hasArrived], or the very same
+  /// where none has.
+  TunnelSources withArrivedPhotos(
+    bool Function(({String id, String path}) photo) hasArrived,
+  ) {
+    final arrived = {
+      for (final event in events)
+        if (event.awaitedPhoto case final photo? when hasArrived(photo))
+          event.id,
+    };
+    if (arrived.isEmpty) return this;
+    return _copy(
+      events: [
+        for (final event in events)
+          if (arrived.contains(event.id)) event.withArrivedPhoto() else event,
+      ],
+    );
+  }
+
   /// These sources with only the [wanted] ones of what was imported from social
   /// media.
   TunnelSources withPosts(TunnelPosts wanted) => _copy(
@@ -321,6 +366,7 @@ class TunnelSources {
       _copy(goal: goal, goalByDay: byDay);
 
   TunnelSources _copy({
+    List<TunnelEventSource>? events,
     List<TunnelCheckInSource>? checkIns,
     Map<String, TunnelMark>? marks,
     TunnelGoal? goal,
@@ -330,7 +376,7 @@ class TunnelSources {
     categories: categories,
     projects: projects,
     people: people,
-    events: events,
+    events: events ?? this.events,
     checkIns: checkIns ?? this.checkIns,
     goal: goal ?? this.goal,
     goalByDay: goalByDay ?? this.goalByDay,

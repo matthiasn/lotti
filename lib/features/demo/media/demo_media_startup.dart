@@ -111,11 +111,17 @@ Future<void> registerDemoMediaHydration({
     );
   }
 
+  // For what looks for a photo's file only once, as the time tunnel does.
+  final updateNotifications = serviceLocator<UpdateNotifications>();
+  void onDownloaded(DemoMediaAsset asset) =>
+      updateNotifications.notifyUiOnly({asset.id});
+
   final hydrator = download == null
       ? DemoMediaHydrator.network(
           root: profile.root,
           assets: requiredAssets,
           onError: onError,
+          onDownloaded: onDownloaded,
           client: client,
         )
       : DemoMediaHydrator(
@@ -124,6 +130,7 @@ Future<void> registerDemoMediaHydration({
           download: download,
           closeDownloader: closeDownloader,
           onError: onError,
+          onDownloaded: onDownloaded,
         );
   serviceLocator.registerSingleton<DemoMediaHydrator>(
     hydrator,

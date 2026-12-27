@@ -1,5 +1,6 @@
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
@@ -139,6 +140,77 @@ void main() {
 
       expect(taps, 1);
     });
+
+    for (final size in [
+      DesignSystemChipSize.compactPillTouch,
+      DesignSystemChipSize.pillTouch,
+    ]) {
+      testWidgets('${size.name} answers pointer and keyboard on the pill, not '
+          'on the target around it', (tester) async {
+        // Off the chip, which sits in the corner.
+        const away = Offset(700, 500);
+        await _pumpChip(
+          tester,
+          DesignSystemChip(
+            label: 'Notes',
+            size: size,
+            onPressed: () {},
+          ),
+        );
+        final colors = dsTokensLight.colors.surface;
+        final resting = _chipDecoration(tester).color;
+        final ink = tester.widget<InkWell>(find.byType(InkWell)).overlayColor;
+        for (final state in [
+          WidgetState.hovered,
+          WidgetState.pressed,
+          WidgetState.focused,
+        ]) {
+          expect(ink?.resolve({state}), Colors.transparent);
+        }
+
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        addTearDown(mouse.removePointer);
+        await mouse.addPointer(location: away);
+        await mouse.moveTo(tester.getCenter(find.byType(DesignSystemChip)));
+        await tester.pump();
+        expect(_chipDecoration(tester).color, colors.hover);
+        await mouse.moveTo(away);
+        await tester.pump();
+        expect(_chipDecoration(tester).color, resting);
+      });
+    }
+
+    for (final outlined in [false, true]) {
+      testWidgets('a selected touch pill, outlined $outlined, wears a ring '
+          'under keyboard focus, keeps its fill and does not move', (
+        tester,
+      ) async {
+        await _pumpChip(
+          tester,
+          DesignSystemChip(
+            label: 'Notes',
+            size: DesignSystemChipSize.compactPillTouch,
+            selected: true,
+            outlined: outlined,
+            onPressed: () {},
+          ),
+        );
+        BorderSide side() =>
+            (_chipDecoration(tester).shape as RoundedRectangleBorder).side;
+        final fill = _chipDecoration(tester).color;
+        final label = tester.getRect(find.text('Notes'));
+        final pill = tester.getSize(find.byType(Ink));
+        expect(side().width, outlined ? 1 : 0);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        expect(side().width, 2);
+        expect(side().color, dsTokensLight.colors.interactive.enabled);
+        expect(_chipDecoration(tester).color, fill);
+        expect(tester.getRect(find.text('Notes')), label);
+        expect(tester.getSize(find.byType(Ink)), pill);
+      });
+    }
 
     testWidgets(
       'outlined filters stay quiet until selected and retain activation semantics',

@@ -1,16 +1,17 @@
 import 'dart:async';
-
 import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/tunnel_view.dart';
+import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
+import 'package:lotti/utils/platform.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../classes/task_document_fixtures.dart';
@@ -173,6 +174,37 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await open(tester, _placed(), about: about);
     expect(find.text('Pebble'), findsNothing);
+  });
+
+  testWidgets('its tags sit close together with a mouse, and keep a full '
+      'target each on touch', (tester) async {
+    final wasDesktop = isDesktop;
+    addTearDown(() => isDesktop = wasDesktop);
+    final about = [
+      for (final name in ['Admiral Pebble', 'Commander Pip', 'Dr. Flaps'])
+        (
+          filter: TunnelFilter(TunnelFilterKind.person, name),
+          name: name,
+          color: _pink,
+        ),
+    ];
+    final spacing = dsTokensDark.spacing;
+    Rect tag(String name) =>
+        tester.getRect(find.widgetWithText(DesignSystemChip, name));
+
+    isDesktop = true;
+    await open(tester, _placed(), about: about, onFilter: (_) {});
+    expect(tag('Admiral Pebble').height, lessThan(spacing.step6));
+    expect(
+      tag('Dr. Flaps').top - tag('Admiral Pebble').bottom,
+      spacing.step3,
+    );
+
+    await tester.pumpWidget(const SizedBox());
+    isDesktop = false;
+    await open(tester, _placed(), about: about, onFilter: (_) {});
+    expect(tag('Admiral Pebble').height, spacing.step9);
+    expect(tag('Dr. Flaps').top, tag('Admiral Pebble').bottom);
   });
 
   testWidgets('leads to everything around an event', (tester) async {

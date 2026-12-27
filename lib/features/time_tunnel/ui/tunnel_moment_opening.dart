@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
@@ -129,6 +130,11 @@ void openTunnelMoment(
   final closed = showTunnelOpenedCard(
     context,
     placed: placed,
+    photo: tunnelYearControllerProvider.select(
+      (year) => year.value?.moments
+          .firstWhereOrNull((it) => it.id == moment.id)
+          ?.photoPath,
+    ),
     mark: mark,
     kindLine: checkIn != null
         ? '${_aboutLine(context, checkIn)} · $when'

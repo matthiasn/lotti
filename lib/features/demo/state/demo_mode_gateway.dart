@@ -172,16 +172,14 @@ class DemoModeGateway {
   }
 
   /// Bytes to ask about before the demo world is wiped and seeded again, or 0
-  /// when there is nothing to ask: its user never chose the photos, or chose a
-  /// download at least as large as today's catalog.
-  Future<int> demoMediaBytesToConfirmAgain() async {
+  /// when there is nothing to ask: its user chose a download at least as large
+  /// as today's catalog. Without that the new world would have no photos, and
+  /// nobody inside it would be asked.
+  Future<int> demoMediaBytesForReseed() async {
     final existing = await findDemoProfile();
     if (existing == null) return 0;
     final root = registry.rootFor(existing);
-    if (!await DemoMediaConsent.isGranted(root) ||
-        await DemoMediaConsent.coversCatalog(root)) {
-      return 0;
-    }
+    if (await DemoMediaConsent.coversCatalog(root)) return 0;
     return totalDemoMediaBytes(demoMediaCatalog);
   }
 
@@ -207,8 +205,8 @@ class DemoModeGateway {
   /// begins, so the caller can raise blocking progress only for the run
   /// that actually reseeds — an up-to-date world must not flash one.
   ///
-  /// [confirmDownload] is asked before that when the photos have outgrown the
-  /// user's earlier yes ([demoMediaBytesToConfirmAgain]). Null puts the reseed
+  /// [confirmDownload] is asked before that, unless an earlier yes covers the
+  /// photos of today ([demoMediaBytesForReseed]). Null puts the reseed
   /// off; without the callback the world is reseeded without photos.
   Future<bool> refreshStaleDemoWorld({
     required Locale locale,
@@ -221,7 +219,7 @@ class DemoModeGateway {
     if (await _hasCurrentSeed(existing)) return false;
     if (await _activeWorldHasUserWork(existing)) return false;
     var downloadMedia = false;
-    final bytes = await demoMediaBytesToConfirmAgain();
+    final bytes = await demoMediaBytesForReseed();
     if (bytes > 0 && confirmDownload != null) {
       final choice = await confirmDownload(bytes);
       if (choice == null) return false;

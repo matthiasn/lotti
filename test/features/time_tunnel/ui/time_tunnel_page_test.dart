@@ -28,6 +28,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_flight_sheets.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_flight_view.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_rest_view.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_switch.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
@@ -327,6 +328,52 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(motion.step, step);
     });
+  });
+
+  testWidgets('a photo that arrives shows on the card in the tunnel and on the '
+      'open one', (tester) async {
+    final sources = TunnelSources(
+      now: penguinTunnelNow,
+      events: [
+        TunnelEventSource(
+          id: 'treaty',
+          at: penguinTunnelNow.subtract(const Duration(days: 2)),
+          title: 'The Ice Treaty is signed',
+          awaitedPhoto: const (id: 'photo', path: '/tmp/no-such-photo.webp'),
+        ),
+      ],
+    );
+    await pump(
+      tester,
+      loads: [
+        () async => buildTunnelYear(sources),
+        () async => buildTunnelYear(sources.withArrivedPhotos((_) => true)),
+      ],
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(atRest('The Ice Treaty is signed'));
+    await tester.pumpAndSettle();
+    final open = find.byType(TunnelOpenedCard);
+    expect(open, findsOneWidget);
+    expect(find.byType(TunnelPhoto), findsNothing);
+    final body = find.descendant(
+      of: open,
+      matching: find.byType(SingleChildScrollView),
+    );
+    final before = tester.element(body);
+
+    container.invalidate(tunnelYearControllerProvider);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: open, matching: find.byType(TunnelPhoto)),
+      findsOneWidget,
+    );
+    // The text stays where it was read to.
+    expect(tester.element(body), same(before));
+    await tester.tap(find.descendant(of: open, matching: closeButton));
+    await tester.pumpAndSettle();
+    expect(open, findsNothing);
+    expect(find.byType(TunnelPhoto), findsWidgets);
   });
 
   testWidgets('a card opens to its full text, and a mark is saved', (

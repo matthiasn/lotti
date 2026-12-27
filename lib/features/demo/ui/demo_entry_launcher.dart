@@ -71,15 +71,14 @@ Future<void> launchStaleDemoRefresh(
 
 /// Wipes, reseeds and re-enters the demo world. Same progress/failure
 /// contract as [launchDemoEnter]. The reseeded world keeps the choice the old
-/// one carried; it asks about the photos only when they have outgrown an
-/// earlier yes. Because the flow ends INSIDE the freshly seeded demo world (a
+/// one carried, and asks about the photos when there is none that covers them. Because the flow ends INSIDE the freshly seeded demo world (a
 /// generation switch), no completion toast is possible or needed — the
 /// reseeded world itself is the confirmation.
 Future<void> launchDemoReset(
   BuildContext context, {
   DemoModeGateway? gateway,
 }) => _launch(context, gateway, (g, locale, showProgress) async {
-  final bytes = await g.demoMediaBytesToConfirmAgain();
+  final bytes = await g.demoMediaBytesForReseed();
   bool? downloadMedia = false;
   if (bytes > 0) {
     if (!context.mounted) return;
