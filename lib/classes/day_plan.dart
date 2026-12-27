@@ -222,6 +222,11 @@ abstract class DayPlanData with _$DayPlanData {
 
     /// References to tasks pinned to categories
     @Default([]) List<PinnedTaskRef> pinnedTasks,
+
+    /// The tasks due on this day the user chose to leave without a slot when
+    /// they saved the plan. The planner reads it as their decision: such a
+    /// task is not asked about, or planned in, again.
+    @Default([]) List<String> leftOpenTaskIds,
   }) = _DayPlanData;
 
   factory fromJson(Map<String, dynamic> json) => _$DayPlanDataFromJson(json);

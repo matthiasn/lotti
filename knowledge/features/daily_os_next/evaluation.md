@@ -42,10 +42,13 @@ measures.
 [planning chat](planning-chat.md) does: every turn goes through
 `DayPlannerChatService` into a real chat wake on the pipeline harness. A case
 (`day_planner_chat_eval_cases.dart`) is one conversation — a first turn that
-should draft the day, then, once the day is committed, a change request that
-should come back as a proposal. The four cases cover a morning check-in with
-fixed times, an overcommitted afternoon, planning tomorrow the evening before,
-and "plan tomorrow for me" with nothing named.
+should draft the day, then a change request that should come back as a proposal
+on a live day and as a redraft on one still ahead. The runner saves each draft
+from its card in between, as the user would
+([ADR 0231](../../../docs/adr/0231-a-drafted-day-waits-for-save.md)). The cases
+cover a morning check-in with fixed times, an overcommitted afternoon, planning
+tomorrow the evening before, "plan tomorrow for me" with nothing named, work no
+task holds yet, and "leave the rest open".
 
 ```sh
 set -a; source .env; set +a

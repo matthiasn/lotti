@@ -1751,6 +1751,75 @@ void main() {
       },
     );
 
+    testWidgets('a proposed block nobody saved is an outline alone, says so to '
+        'a screen reader, and cannot be edited, renamed or moved', (
+      tester,
+    ) async {
+      _setView(tester, const Size(1280, 900));
+      final semantics = tester.ensureSemantics();
+      TimeBlock block(String id, int hour, {required bool unsaved}) =>
+          TimeBlock(
+            id: id,
+            title: id,
+            start: DateTime(2026, 5, 25, hour),
+            end: DateTime(2026, 5, 25, hour + 1),
+            type: TimeBlockType.manual,
+            state: TimeBlockState.drafted,
+            category: _work,
+            unsaved: unsaved,
+          );
+      await tester.pumpWidget(
+        _wrap(
+          DayTimeline(
+            draft: _draftWithBlocks(
+              blocks: [
+                block('Saved', 8, unsaved: false),
+                block('Proposed', 10, unsaved: true),
+              ],
+            ),
+            onRenameBlock: (_, _) {},
+            onEditBlock: (_) {},
+            clock: () => DateTime(2026, 5, 25, 7, 15),
+          ),
+          size: const Size(1280, 900),
+        ),
+      );
+      await tester.pump();
+
+      DayBlock widgetOf(String title) => tester.widget<DayBlock>(
+        find.ancestor(of: find.text(title), matching: find.byType(DayBlock)),
+      );
+      Finder inBlock(String title, Finder matching) => find.descendant(
+        of: find.byWidget(widgetOf(title)),
+        matching: matching,
+      );
+      Color? fill(String title) => tester
+          .widgetList<Ink>(inBlock(title, find.byType(Ink)))
+          .map((ink) => (ink.decoration as BoxDecoration?)?.color)
+          .first;
+      expect(fill('Saved')!.a, 1);
+      expect(fill('Proposed'), Colors.transparent);
+      expect(inBlock('Proposed', find.byType(DsDashedBorder)), findsOneWidget);
+
+      expect(inBlock('Saved', find.byIcon(LottiIcons.edit)), findsWidgets);
+      expect(inBlock('Proposed', find.byIcon(LottiIcons.edit)), findsNothing);
+
+      final messages = tester.element(find.byType(DayTimeline)).messages;
+      expect(
+        find.bySemanticsLabel(
+          RegExp('Proposed.*${messages.dailyOsPlanCardNotSaved}'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(
+          RegExp('Saved, .*${messages.dailyOsPlanCardNotSaved}'),
+        ),
+        findsNothing,
+      );
+      semantics.dispose();
+    });
+
     testWidgets(
       'editable plan blocks expose edit icons while standalone titles keep '
       'their inline rename shortcut',

@@ -119,9 +119,9 @@ hosts the conversation:
   day changes: stepping to tomorrow with the chat docked shows tomorrow's chat.
 
 The pane is the shared `AgentChatView` with its voice-first composer, so the
-chat's recorder is the planning recorder. Changes the planner proposes to a
-live day (one that has begun) wait under the thread as `DiffRow`s with Accept
-and Reject each.
+chat's recorder is the planning recorder. A day the planner drafts, and changes
+it proposes to a live one, wait on [a card](planning-chat.md#the-plan-card)
+until the user saves.
 
 On a wide window it is open beside the day until the user closes it. It
 opens from the Day footer's **Plan**, from the route
@@ -185,8 +185,9 @@ five children — back, masthead, toggle, actions, week strip:
   the room left covers its measured width** — the segmented control
   shrink-wraps to a minimum and would otherwise paint over its neighbours.
 
-Two nudges can sit in the slot under the header; both render nothing when
-there is nothing to say. `KnowledgeNudge` — proposed learnings awaiting
+Two nudges can sit in the slot under the header, and a third row is pinned
+under it, above what scrolls: "Draft not saved", while a drafted day waits and
+the chat is closed. All render nothing when there is nothing to say. `KnowledgeNudge` — proposed learnings awaiting
 confirmation — is a caption line with the `aiCard.accent` sparkle and no
 surface of its own, so the page has one agent surface, not two. The setup
 nudge (no inference route, or no name to address the user by) is a plain row
@@ -626,7 +627,9 @@ alone, with the words as tooltip and semantics; "Done" keeps its word.
 - **Blocks.** Ranges write a shared period once (`1:00–2:30 PM`,
   `formatClockRange`). A planned block still to come reads at full strength
   and one already past recedes a step; drafted and committed blocks share the
-  same dashed outline, since nothing signs a plan off. Its
+  same dashed outline, since nothing signs a plan off. A block the planner
+  drafted that nobody saved (`TimeBlock.unsaved`) is that outline alone, with
+  no fill, stripe or pencil. A planned block's
   category stripe is full strength and its dashed outline is stronger on a
   light canvas (`timelinePlannedOutlineAlpha`). A block too short for its
   time on its own line leads with the time; a recording still running leads
@@ -1089,8 +1092,8 @@ fails on any `dailyOs*` catalog value carrying a fully capitalised word.
 There is no *Looks good* and no *Wrap up*: the user's say over a day is the
 chat. Without a plan the chat drafts one, whatever the day. A plan for a
 day still ahead is redrafted; once its day has begun the plan is live
-(`planLive`) and the chat changes it only by proposals the user accepts or
-rejects. `checkDraft` checks liveness again when a draft is written: a wake
+(`planLive`) and the chat proposes changes to it. Either waits on one card until
+the user saves it ([ADR 0231](../../../docs/adr/0231-a-drafted-day-waits-for-save.md)). `checkDraft` checks liveness again when a draft is written: a wake
 that crosses midnight has its redraft refused, with the instruction to use
 `propose_plan_diff` — nothing forces the proposal (see
 [planning chat](planning-chat.md)). A plan stored as

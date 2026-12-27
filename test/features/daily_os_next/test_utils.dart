@@ -6,15 +6,13 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 /// Canonical recording fake for [DayAgentInterface], shared by the
 /// daily_os_next page tests (capture / day / refine).
 ///
-/// Records the arguments of the mutating calls — [deletePlanForDate],
-/// [acceptDiff], [revertDiff] — and returns configurable
-/// results. Every other interface
-/// member is a benign default stub.
+/// Records the arguments of the mutating calls — [deletePlanForDate] and
+/// what the plan card does — and returns configurable results. Every other
+/// interface member is a benign default stub.
 class RecordingDayAgent implements DayAgentInterface {
   new({
     this.diff,
-    this.acceptedPlan,
-    this.acceptGate,
+    this.diffGate,
     this.renameError,
     this.editError,
     this.editErrorOnCall,
@@ -105,10 +103,6 @@ class RecordingDayAgent implements DayAgentInterface {
   /// The pending change [pendingDiffsForDate] reports, when set.
   final PlanDiff? diff;
 
-  /// Plan returned by [acceptDiff]; defaults to the accepted diff's
-  /// `updatedPlan`.
-  final DraftPlan? acceptedPlan;
-
   /// When set, [renameBlock] throws this error.
   final Error? renameError;
 
@@ -142,19 +136,19 @@ class RecordingDayAgent implements DayAgentInterface {
   /// Most recent plan returned by [editBlock].
   DraftPlan? lastEditedPlan;
 
-  /// When set, [acceptDiff] blocks on this future before returning, keeping
-  /// a whole-diff accept or a per-row resolve in flight.
-  final Future<void>? acceptGate;
+  /// When set, every write from a plan card waits for this future, keeping
+  /// the tap in flight; one that fails fails the write.
+  final Future<void>? diffGate;
 
   // ---- Recorded state ----
 
   DateTime? deletedFor;
   int deleteCount = 0;
 
-  PlanDiff? capturedDiff;
-  List<int>? acceptIndices;
-  List<int>? revertIndices;
-  DraftPlan? revertOriginalPlan;
+  /// Every write from a plan card, in order: its name, the diff, and what it
+  /// was about — the tasks left open, the change taken off or put back, or
+  /// the task and its slot.
+  final List<({String action, String diffId, Object? about})> diffWrites = [];
 
   DraftPlan? capturedPlan;
 
@@ -167,26 +161,37 @@ class RecordingDayAgent implements DayAgentInterface {
     return true;
   }
 
-  @override
-  Future<DraftPlan> acceptDiff(PlanDiff diff, {List<int>? itemIndices}) async {
-    capturedDiff = diff;
-    acceptIndices = itemIndices;
-    final gate = acceptGate;
-    if (gate != null) await gate;
-    return acceptedPlan ?? diff.updatedPlan;
+  Future<void> _diffWrite(String action, PlanDiff diff, [Object? about]) async {
+    diffWrites.add((action: action, diffId: diff.id, about: about));
+    await diffGate;
   }
 
   @override
-  Future<DraftPlan> revertDiff({
-    required PlanDiff diff,
-    required DraftPlan originalPlan,
-    List<int>? itemIndices,
-  }) async {
-    capturedDiff = diff;
-    revertIndices = itemIndices;
-    revertOriginalPlan = originalPlan;
-    return originalPlan;
-  }
+  Future<void> saveDiff(
+    PlanDiff diff, {
+    List<String> leaveOpenTaskIds = const [],
+  }) => _diffWrite('save', diff, leaveOpenTaskIds);
+
+  @override
+  Future<void> discardDiff(PlanDiff diff) => _diffWrite('discard', diff);
+
+  @override
+  Future<void> undoDiff(PlanDiff diff) => _diffWrite('undo', diff);
+
+  @override
+  Future<void> setChangeRemoved(
+    PlanDiff diff,
+    PlanDiffChange change, {
+    required bool removed,
+  }) => _diffWrite(removed ? 'remove' : 'put back', diff, change.id);
+
+  @override
+  Future<void> addTaskToDiff(
+    PlanDiff diff, {
+    required String taskId,
+    required DateTime start,
+    required DateTime end,
+  }) => _diffWrite('add', diff, (taskId: taskId, start: start, end: end));
 
   @override
   Future<DraftPlan> renameBlock({

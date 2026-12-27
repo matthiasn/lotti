@@ -615,6 +615,7 @@ class DayAgentWorkflow with AgentErrorLogging {
             dayId: resolvedDayId,
             planningSnapshotAt: planningSnapshotAt,
             planningBaselinePlan: chatContext?.plan,
+            draftWaits: chatContext != null,
             toolName: toolName,
             args: args,
           ),

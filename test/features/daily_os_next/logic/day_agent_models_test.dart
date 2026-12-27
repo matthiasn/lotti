@@ -352,7 +352,7 @@ void main() {
       );
       expect(
         PlanDiffChangeKind.values.map((e) => e.name),
-        ['moved', 'added', 'dropped', 'newTask'],
+        ['moved', 'added', 'dropped'],
       );
       expect(
         PlanDiffChangeDecision.values.map((e) => e.name),
@@ -362,21 +362,80 @@ void main() {
   });
 
   group('value-object field contracts', () {
-    test('PlanDiff carries its changes and the post-apply plan', () {
-      final updated = DraftPlan(
-        dayDate: DateTime(2024, 3, 15),
-        blocks: const [],
-        bands: const [],
-        capacityMinutes: 480,
-        scheduledMinutes: 60,
+    test('resultingBlocks is the day as saving would leave it: kept changes '
+        'applied by start, what was taken off left as it is', () {
+      final day = DateTime(2024, 3, 15);
+      const category = DayAgentCategory(
+        id: 'c',
+        name: 'Work',
+        colorHex: '3366CC',
+      );
+      TimeBlock block(
+        String id,
+        int hour, {
+        TimeBlockState state = TimeBlockState.committed,
+      }) => TimeBlock(
+        id: id,
+        title: id,
+        start: day.copyWith(hour: hour),
+        end: day.copyWith(hour: hour + 1),
+        type: TimeBlockType.manual,
+        state: state,
+        category: category,
+      );
+      PlanDiffChange change(
+        String id,
+        PlanDiffChangeKind kind, {
+        String? blockId,
+        int? toHour,
+        bool removed = false,
+        PlanDiffChangeDecision decision = PlanDiffChangeDecision.pending,
+      }) => PlanDiffChange(
+        id: id,
+        kind: kind,
+        title: id,
+        category: category,
+        reason: '',
+        blockId: blockId,
+        removed: removed,
+        decision: decision,
+        toStart: toHour == null ? null : day.copyWith(hour: toHour),
+        toEnd: toHour == null ? null : day.copyWith(hour: toHour + 1),
       );
       final diff = PlanDiff(
         id: 'd1',
-        changes: const [],
-        updatedPlan: updated,
+        changes: [
+          change('late', PlanDiffChangeKind.added, toHour: 18),
+          change('moved', PlanDiffChangeKind.moved, blockId: 'a', toHour: 12),
+          change('drop', PlanDiffChangeKind.dropped, blockId: 'b'),
+          change(
+            'kept off',
+            PlanDiffChangeKind.dropped,
+            blockId: 'c',
+            removed: true,
+          ),
+          change(
+            'saved before',
+            PlanDiffChangeKind.added,
+            toHour: 7,
+            decision: PlanDiffChangeDecision.accepted,
+          ),
+        ],
+        currentPlan: DraftPlan.emptyForDay(day).copyWith(
+          blocks: [
+            block('a', 9),
+            block('b', 10),
+            block('c', 11),
+            block('gone', 8, state: TimeBlockState.dropped),
+          ],
+        ),
       );
-      expect(diff.updatedPlan.scheduledMinutes, 60);
-      expect(diff.changes, isEmpty);
+
+      expect(
+        diff.resultingBlocks.map((b) => (b.title, b.start.hour, b.unsaved)),
+        [('c', 11, false), ('moved', 12, true), ('late', 18, true)],
+      );
+      expect(diff.waits, isTrue);
     });
   });
 }

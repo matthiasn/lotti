@@ -568,7 +568,7 @@ class _DiffProvidingAgent extends MockDayAgent {
       PlanDiff(
         id: 'diff-1',
         changes: const [],
-        updatedPlan: DraftPlan.emptyForDay(date),
+        currentPlan: DraftPlan.emptyForDay(date),
       ),
     ];
   }

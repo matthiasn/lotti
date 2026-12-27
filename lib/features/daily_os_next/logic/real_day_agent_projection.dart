@@ -52,6 +52,7 @@ extension RealDayAgentProjection on RealDayAgent {
       capacityMinutes: entity.capacityMinutes,
       scheduledMinutes: scheduledMinutes,
       agendaItems: _agendaFor(blocks),
+      leftOpenTaskIds: entity.data.leftOpenTaskIds,
     );
   }
 
@@ -176,14 +177,12 @@ extension RealDayAgentProjection on RealDayAgent {
     }
   }
 
-  /// Projects a refine ChangeSetEntity onto the UI's PlanDiff. The
-  /// `updatedPlan` slot is set to [currentPlan] for now — accepting
-  /// the diff triggers a real plan refetch in [acceptDiff], so the
-  /// Refine screen renders the diff list against today's baseline and
-  /// the new timeline appears only after the user confirms.
+  /// Projects a stored change set onto the card the user decides on, against
+  /// [currentPlan], the plan as saved.
   Future<PlanDiff> _projectPlanDiff({
     required ChangeSetEntity changeSet,
     required DraftPlan currentPlan,
+    bool canUndo = false,
   }) async {
     final blocksById = {for (final b in currentPlan.blocks) b.id: b};
     final changes = <PlanDiffChange>[];
@@ -200,7 +199,17 @@ extension RealDayAgentProjection on RealDayAgent {
     return PlanDiff(
       id: changeSet.id,
       changes: changes,
-      updatedPlan: currentPlan,
+      currentPlan: currentPlan,
+      isDraft: isPlanDraftId(changeSet.id),
+      replaced: changeSet.items.every(
+        (item) => item.status == ChangeItemStatus.retracted,
+      ),
+      canUndo: canUndo,
+      leftOpenCount:
+          switch (changeSet.items.firstOrNull?.args[PlanItemArgs.leftOpen]) {
+            final List<dynamic> ids => ids.length,
+            _ => 0,
+          },
     );
   }
 
@@ -233,6 +242,7 @@ extension RealDayAgentProjection on RealDayAgent {
     final title =
         (args['title'] as String?) ?? existing?.title ?? item.humanSummary;
     final reason = (args['reason'] as String?) ?? item.humanSummary;
+    final isDraft = isPlanDraftId(changeId);
     final toStart = parseDate(args['toStart']);
     final toEnd = parseDate(args['toEnd']);
 
@@ -241,7 +251,12 @@ extension RealDayAgentProjection on RealDayAgent {
       kind: kind,
       title: title,
       category: category,
-      reason: reason,
+      // A drafted day says why in the planner's words, not row by row.
+      reason: isDraft ? '' : reason,
+      blockId: blockId,
+      taskId: (args['taskId'] as String?) ?? existing?.taskId,
+      removed: isRemovedPlanItem(item),
+      timeSuggested: isDraft && args[PlanItemArgs.userTimed] != true,
       fromStart: existing?.start,
       fromEnd: existing?.end,
       toStart: toStart,

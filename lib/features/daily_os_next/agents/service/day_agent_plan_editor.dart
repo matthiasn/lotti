@@ -295,16 +295,20 @@ class DayAgentPlanEditor {
   /// selected change cannot be applied (e.g., the target `blockId` is no
   /// longer present), nothing is written. Items already resolved are
   /// skipped silently — re-issuing accept against a partially-resolved set
-  /// is safe.
+  /// is safe. A change the user took off the card is rejected, and
+  /// [leaveOpenTaskIds] are recorded as left open; see
+  /// [DayAgentPlanWriter.resolvePlanDiff].
   Future<ChangeSetEntity> acceptPlanDiff({
     required String agentId,
     required String changeSetId,
     List<int>? itemIndices,
+    List<String> leaveOpenTaskIds = const [],
   }) async {
     return writer.resolvePlanDiff(
       agentId: agentId,
       changeSetId: changeSetId,
       itemIndices: itemIndices,
+      leaveOpenTaskIds: leaveOpenTaskIds,
       apply: true,
     );
   }
