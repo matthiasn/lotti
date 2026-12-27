@@ -4417,7 +4417,6 @@
   "linkCreateFailedMessage": "Legătura nu a putut fi creată. Vă rugăm să încercați din nou.",
   "linkedTaskImageBadge": "Din sarcina legată",
   "linkedTasksAdd": "Adăugați o sarcină legată",
-  "linkedTasksAddAs": "Adăugați-o ca",
   "linkedTasksAddHint": "Denumiți o sarcină nouă sau căutați una",
   "linkedTasksAddTitle": "Care este sarcina?",
   "linkedTasksAlreadyLinked": "Deja legată · {relation}",

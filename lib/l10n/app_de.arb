@@ -4417,7 +4417,6 @@
   "linkCreateFailedMessage": "Die Verknüpfung konnte nicht erstellt werden. Bitte versuche es erneut.",
   "linkedTaskImageBadge": "Von verknüpfter Aufgabe",
   "linkedTasksAdd": "Verknüpfte Aufgabe hinzufügen",
-  "linkedTasksAddAs": "Hinzufügen als",
   "linkedTasksAddHint": "Neue Aufgabe benennen oder eine finden",
   "linkedTasksAddTitle": "Was ist die Aufgabe?",
   "linkedTasksAlreadyLinked": "Schon verknüpft · {relation}",

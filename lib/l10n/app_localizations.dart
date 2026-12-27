@@ -20269,12 +20269,6 @@ abstract class AppLocalizations {
   /// **'Add linked task'**
   String get linkedTasksAdd;
 
-  /// No description provided for @linkedTasksAddAs.
-  ///
-  /// In en, this message translates to:
-  /// **'Add it as'**
-  String get linkedTasksAddAs;
-
   /// No description provided for @linkedTasksAddHint.
   ///
   /// In en, this message translates to:

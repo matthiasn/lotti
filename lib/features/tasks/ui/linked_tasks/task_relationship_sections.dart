@@ -1,5 +1,6 @@
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
+import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/state/task_link_groups_controller.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/linked_task_row.dart';
@@ -99,6 +100,7 @@ class TaskRelationshipSections extends StatelessWidget {
         children.add(
           LinkedTaskRow(
             key: ValueKey(entry.linkId),
+            isUnderHeading: entry == entries.first,
             data: LinkedTaskRowData(
               task: entry.task,
               oneLiner: oneLinersByTaskId[entry.task.meta.id],
@@ -172,16 +174,16 @@ class LinkedTaskSectionHeader extends StatelessWidget {
     );
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        tokens.spacing.step5,
-        // Bound to the rows below it, not floated between two sections, and
-        // only just: the gap below the label is the step1 here plus the row's
-        // own step3 top padding, so a step4 above clears it by the smallest
-        // margin that still groups the label downward. Anything larger (this
-        // was step7 between sections) stopped reading as a tighter-than-below
-        // gap and started reading as empty card.
+        // Where the rows below start their own content.
+        DesignSystemListItem.contentInset(
+          tokens,
+          DesignSystemListItemSize.small,
+        ),
+        // The space goes above the label, never below: it belongs to the row
+        // under it, which brings the small gap between the two.
         tightTop ? tokens.spacing.step2 : tokens.spacing.step4,
         tokens.spacing.step5,
-        tokens.spacing.step1,
+        0,
       ),
       // The accent glyph occupies a reserved column that plain headers leave
       // empty, so every section label starts on the same left rail rather

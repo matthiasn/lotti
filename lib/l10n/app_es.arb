@@ -4417,7 +4417,6 @@
   "linkCreateFailedMessage": "No se pudo crear el vínculo. Inténtalo de nuevo.",
   "linkedTaskImageBadge": "De tarea vinculada",
   "linkedTasksAdd": "Añadir tarea vinculada",
-  "linkedTasksAddAs": "Añadirla como",
   "linkedTasksAddHint": "Nombra una tarea nueva o busca una",
   "linkedTasksAddTitle": "¿Cuál es la tarea?",
   "linkedTasksAlreadyLinked": "Ya vinculada · {relation}",

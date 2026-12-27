@@ -4424,7 +4424,6 @@
   "linkCreateFailedMessage": "Propojení se nepodařilo vytvořit. Zkus to prosím znovu.",
   "linkedTaskImageBadge": "Z propojené úlohy",
   "linkedTasksAdd": "Přidat propojený úkol",
-  "linkedTasksAddAs": "Přidat jako",
   "linkedTasksAddHint": "Pojmenuj nový úkol, nebo nějaký najdi",
   "linkedTasksAddTitle": "O jaký úkol jde?",
   "linkedTasksAlreadyLinked": "Už propojeno · {relation}",

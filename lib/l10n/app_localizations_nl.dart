@@ -12290,9 +12290,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get linkedTasksAdd => 'Gekoppelde taak toevoegen';
 
   @override
-  String get linkedTasksAddAs => 'Toevoegen als';
-
-  @override
   String get linkedTasksAddHint =>
       'Geef een nieuwe taak een naam of zoek er een';
 

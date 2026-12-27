@@ -12423,9 +12423,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get linkedTasksAdd => 'Přidat propojený úkol';
 
   @override
-  String get linkedTasksAddAs => 'Přidat jako';
-
-  @override
   String get linkedTasksAddHint => 'Pojmenuj nový úkol, nebo nějaký najdi';
 
   @override

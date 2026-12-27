@@ -4850,7 +4850,6 @@
   "linkCreateFailedMessage": "Linket kunne ikke oprettes. Prøv igen.",
   "linkedTaskImageBadge": "Fra linket opgave",
   "linkedTasksAdd": "Tilføj linket opgave",
-  "linkedTasksAddAs": "Tilføj den som",
   "linkedTasksAddHint": "Navngiv en ny opgave, eller find en",
   "linkedTasksAddTitle": "Hvad er opgaven?",
   "linkedTasksAlreadyLinked": "Allerede linket · {relation}",

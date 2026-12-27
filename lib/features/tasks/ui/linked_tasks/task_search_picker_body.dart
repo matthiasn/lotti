@@ -81,8 +81,9 @@ class TaskSearchPickerBody extends ConsumerStatefulWidget {
 
   /// Tasks that cannot be picked, by id, each with the line that says why.
   /// They stay listed, last: left out, a search for one would seem to say
-  /// that the task does not exist.
-  final Map<String, String> linkedLabels;
+  /// that the task does not exist. Null while it is not known which they are:
+  /// no task can be picked then, but a new one can be named.
+  final Map<String, String>? linkedLabels;
 
   /// See [EntityPickerSheet.belowSearch].
   final Widget? belowSearch;
@@ -277,7 +278,7 @@ class _TaskSearchPickerBodyState extends ConsumerState<TaskSearchPickerBody> {
   /// first, and those that cannot be picked last.
   List<Task> _ordered(List<Task> tasks, String query) {
     int rank(Task task) {
-      if (widget.linkedLabels.containsKey(task.meta.id)) return 2;
+      if (_isLinked(task)) return 2;
       return task.data.title.trim().toLowerCase() == query ? 0 : 1;
     }
 
@@ -286,8 +287,11 @@ class _TaskSearchPickerBodyState extends ConsumerState<TaskSearchPickerBody> {
     ];
   }
 
+  bool _isLinked(Task task) =>
+      widget.linkedLabels?.containsKey(task.meta.id) ?? false;
+
   PickerItem _categoryItem(Task task) {
-    final linked = widget.linkedLabels[task.meta.id];
+    final linked = widget.linkedLabels?[task.meta.id];
     final category = ref
         .read(entitiesCacheServiceProvider)
         ?.getCategoryById(task.meta.categoryId)
@@ -303,7 +307,7 @@ class _TaskSearchPickerBodyState extends ConsumerState<TaskSearchPickerBody> {
         ?subtitle,
         taskLabelFromStatusString(task.data.status.toDbString, context),
       ].join(', '),
-      enabled: linked == null,
+      enabled: widget.linkedLabels != null && linked == null,
     );
   }
 
@@ -372,8 +376,7 @@ class _TaskSearchPickerBodyState extends ConsumerState<TaskSearchPickerBody> {
     return !_candidatePool(trimmed)
         .where(
           (task) =>
-              !widget.excludeIds.contains(task.meta.id) &&
-              !widget.linkedLabels.containsKey(task.meta.id),
+              !widget.excludeIds.contains(task.meta.id) && !_isLinked(task),
         )
         .any((task) => task.data.title.trim().toLowerCase() == lowered);
   }

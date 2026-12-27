@@ -44,7 +44,7 @@ const duplicates = DirectedRelation(EntryLinkType.duplicates);
 class _Groups extends TaskLinkGroupsController {
   new(this._groups);
 
-  final TaskLinkGroups _groups;
+  final FutureOr<TaskLinkGroups> _groups;
 
   @override
   Future<TaskLinkGroups> build() async => _groups;
@@ -78,7 +78,7 @@ void main() {
     // Pumps a button that opens the modal, taps it, and settles.
     Future<void> openModal(
       WidgetTester tester, {
-      TaskLinkGroups groups = TaskLinkGroups.empty,
+      FutureOr<TaskLinkGroups> groups = TaskLinkGroups.empty,
       MediaQueryData? mediaQueryData,
       MockJournalRepository? journalRepo,
     }) async {
@@ -475,6 +475,45 @@ void main() {
         );
         expect(find.text('What is the task?'), findsOneWidget);
       });
+
+      testWidgets('until the links are known no task can be picked, but one '
+          'can be named', (tester) async {
+        stubTasks([buildTask(id: 'other-task', title: 'Calibrate feeder')]);
+        final groups = Completer<TaskLinkGroups>();
+        await openModal(tester, groups: groups.future);
+
+        await tester.tap(find.text('Calibrate feeder'));
+        await tester.pump();
+        verifyNever(
+          () => mockPersistenceLogic.createLink(
+            fromId: any(named: 'fromId'),
+            toId: any(named: 'toId'),
+            linkType: any(named: 'linkType'),
+          ),
+        );
+        await search(tester, 'Order pebbles');
+        expect(
+          find.byKey(const ValueKey('link-picker-create')),
+          findsOneWidget,
+        );
+        await search(tester, '');
+
+        groups.complete(TaskLinkGroups.empty);
+        await tester.pump();
+        await tester.pump();
+        await tester.tap(find.text('Calibrate feeder'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        verify(
+          () => mockPersistenceLogic.createLink(
+            fromId: 'current-task',
+            toId: 'other-task',
+            // ignore: avoid_redundant_argument_values
+            linkType: EntryLinkType.basic,
+          ),
+        ).called(1);
+      });
     });
 
     for (final (label, status) in [
@@ -849,6 +888,43 @@ void main() {
       expect(chip(tester, 'followsUp.inverse').label, 'Follow-up');
       expect(chip(tester, 'more').label, 'More…');
       expect(chip(tester, 'more').selected, isFalse);
+    });
+
+    testWidgets('a link that lands while "More…" is open closes both sheets', (
+      tester,
+    ) async {
+      stubTasks([buildTask(id: 'other-task', title: 'Calibrate feeder')]);
+      final write = Completer<bool>();
+      when(
+        () => mockPersistenceLogic.createLink(
+          fromId: any(named: 'fromId'),
+          toId: any(named: 'toId'),
+          // ignore: avoid_redundant_argument_values
+          linkType: EntryLinkType.basic,
+        ),
+      ).thenAnswer((_) => write.future);
+      await openModal(tester);
+
+      await tester.tap(find.text('Calibrate feeder'));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('relation-chip-more')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        find.byKey(const ValueKey('relation-blocks.primary')),
+        findsOneWidget,
+      );
+
+      write.complete(true);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 900));
+
+      expect(
+        find.byKey(const ValueKey('relation-blocks.primary')),
+        findsNothing,
+      );
+      expect(find.text('What is the task?'), findsNothing);
+      expect(find.text('Open Modal'), findsOneWidget);
     });
 
     testWidgets(
@@ -1243,6 +1319,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
       }
 
+      final deletedTasks = <String>[];
+
       Finder createRow() => find.byKey(const ValueKey('link-picker-create'));
 
       testWidgets(
@@ -1377,11 +1455,19 @@ void main() {
 
       /// Creates "Write the guide" in the sheet, then presses Undo while the
       /// store holds [stored] for it.
-      Future<MockJournalRepository> createThenUndo(
+      ///
+      /// With [relinkedAs] the first link write fails, and the task is found
+      /// again under that title, as it is stored by then.
+      ///
+      /// The store asks the deletion's condition as it writes, so
+      /// [deletedTasks] holds only what a user would see gone.
+      Future<void> createThenUndo(
         WidgetTester tester, {
         required Task Function(Task created) stored,
         List<JournalEntity> linked = const [],
+        String? relinkedAs,
       }) async {
+        deletedTasks.clear();
         stubTasks([]);
         final created = buildTask(id: 'new-task', title: 'Write the guide');
         when(
@@ -1408,14 +1494,47 @@ void main() {
           () => repo.getLinkedEntitiesIncludingPrivate(linkedTo: 'new-task'),
         ).thenAnswer((_) async => linked);
         when(
-          () => repo.deleteJournalEntity(any()),
-        ).thenAnswer((_) async => true);
+          () => repo.deleteJournalEntity(any(), onlyIf: any(named: 'onlyIf')),
+        ).thenAnswer((invocation) async {
+          final onlyIf =
+              invocation.namedArguments[#onlyIf] as Future<bool> Function();
+          if (!await onlyIf()) return false;
+          deletedTasks.add(invocation.positionalArguments.single as String);
+          return true;
+        });
+        var isFirstWrite = true;
+        when(
+          () => mockPersistenceLogic.createLink(
+            fromId: any(named: 'fromId'),
+            toId: any(named: 'toId'),
+            // ignore: avoid_redundant_argument_values
+            linkType: EntryLinkType.basic,
+          ),
+        ).thenAnswer((_) async {
+          final isLinked = relinkedAs == null || !isFirstWrite;
+          isFirstWrite = false;
+          return isLinked;
+        });
 
         await openWithCategory(tester, journalRepo: repo);
         await search(tester, 'Write the guide');
         await tester.tap(createRow());
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
+        if (relinkedAs != null) {
+          when(
+            () => anyMatchIds(mockFts5Db),
+          ).thenAnswer((_) async => <String>['new-task']);
+          when(
+            () => mockJournalDb.getJournalEntitiesForIds(any()),
+          ).thenAnswer((_) async => [stored(created)]);
+          await search(tester, relinkedAs);
+          await tester.tap(find.text(relinkedAs).last);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+          // The confirmation takes the failure's place.
+          await tester.pump(const Duration(milliseconds: 600));
+        }
         expect(find.text('Created and linked'), findsOneWidget);
         await tester.tap(find.text('Undo').last);
         await tester.pump();
@@ -1427,13 +1546,15 @@ void main() {
             linkType: 'BasicLink',
           ),
         ).called(1);
-        return repo;
+        // Nothing to report: what Undo says it does, it did.
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byIcon(LottiIcons.error), findsNothing);
       }
 
       testWidgets('Undo takes the created task back with its link', (
         tester,
       ) async {
-        final repo = await createThenUndo(
+        await createThenUndo(
           tester,
           // A new write stamp alone is no change of the user's.
           stored: (task) => task.copyWith(
@@ -1441,7 +1562,19 @@ void main() {
           ),
         );
 
-        verify(() => repo.deleteJournalEntity('new-task')).called(1);
+        expect(deletedTasks, ['new-task']);
+      });
+
+      testWidgets('Undo keeps a created task that was renamed before it could '
+          'be linked', (tester) async {
+        await createThenUndo(
+          tester,
+          stored: (task) =>
+              task.copyWith(data: task.data.copyWith(title: 'The handbook')),
+          relinkedAs: 'The handbook',
+        );
+
+        expect(deletedTasks, isEmpty);
       });
 
       for (final (what, stored, linked) in [
@@ -1478,13 +1611,13 @@ void main() {
         testWidgets('Undo keeps a created task that $what since', (
           tester,
         ) async {
-          final repo = await createThenUndo(
+          await createThenUndo(
             tester,
             stored: stored,
             linked: linked,
           );
 
-          verifyNever(() => repo.deleteJournalEntity(any()));
+          expect(deletedTasks, isEmpty);
         });
       }
 

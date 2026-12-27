@@ -12211,9 +12211,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkedTasksAdd => 'Add linked task';
 
   @override
-  String get linkedTasksAddAs => 'Add it as';
-
-  @override
   String get linkedTasksAddHint => 'Name a new task or find one';
 
   @override

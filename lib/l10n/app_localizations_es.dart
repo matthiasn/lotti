@@ -12390,9 +12390,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get linkedTasksAdd => 'Añadir tarea vinculada';
 
   @override
-  String get linkedTasksAddAs => 'Añadirla como';
-
-  @override
   String get linkedTasksAddHint => 'Nombra una tarea nueva o busca una';
 
   @override

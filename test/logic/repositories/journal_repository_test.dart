@@ -711,6 +711,62 @@ void main() {
         });
       }
 
+      for (final holds in [true, false]) {
+        test('a condition is asked as the tombstone is written, and '
+            '${holds ? 'lets it through' : 'keeps the entry'}', () async {
+          final entry = testJournalEntry();
+          var isWriting = false;
+          when(
+            () => mockJournalDb.journalEntityById(entry.id),
+          ).thenAnswer((_) async => entry);
+          when(
+            () => mockJournalDb.isStoredVersion(entry.id, any()),
+          ).thenAnswer((_) async => true);
+          when(
+            () => mockPersistenceLogic.updateMetadata(
+              any(),
+              deletedAt: any(named: 'deletedAt'),
+            ),
+          ).thenAnswer(
+            (invocation) async =>
+                invocation.positionalArguments.first as Metadata,
+          );
+          when(
+            () => mockPersistenceLogic.updateDbEntity(
+              any(),
+              precondition: any(named: 'precondition'),
+            ),
+          ).thenAnswer((invocation) async {
+            isWriting = true;
+            final precondition =
+                invocation.namedArguments[#precondition]
+                    as Future<bool> Function();
+            final isApplied = await precondition();
+            isWriting = false;
+            return isApplied;
+          });
+          when(
+            () => mockJournalDb.journalEntityByIdIncludingDeleted(entry.id),
+          ).thenAnswer((_) async => entry);
+          when(() => mockTimeService.getCurrent()).thenReturn(null);
+          when(
+            () => mockNotificationService.updateBadge(),
+          ).thenAnswer((_) async {});
+
+          final asked = <bool>[];
+          final isDeleted = await repository.deleteJournalEntity(
+            entry.id,
+            onlyIf: () async {
+              asked.add(isWriting);
+              return holds;
+            },
+          );
+
+          expect(isDeleted, holds);
+          expect(asked, [true]);
+        });
+      }
+
       test('a tombstone that committed although work after the write threw '
           'is reported as deleted', () async {
         // updateDbEntity answers null too when the search index or the

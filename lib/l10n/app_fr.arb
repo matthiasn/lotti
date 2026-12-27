@@ -4417,7 +4417,6 @@
   "linkCreateFailedMessage": "Impossible de créer le lien. Réessaie.",
   "linkedTaskImageBadge": "De la tâche liée",
   "linkedTasksAdd": "Ajouter une tâche liée",
-  "linkedTasksAddAs": "L’ajouter comme",
   "linkedTasksAddHint": "Nomme une nouvelle tâche ou trouves-en une",
   "linkedTasksAddTitle": "Quelle est la tâche ?",
   "linkedTasksAlreadyLinked": "Déjà liée · {relation}",

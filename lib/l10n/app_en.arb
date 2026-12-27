@@ -9272,7 +9272,6 @@
   },
   "linkedTaskImageBadge": "From linked task",
   "linkedTasksAdd": "Add linked task",
-  "linkedTasksAddAs": "Add it as",
   "linkedTasksAddHint": "Name a new task or find one",
   "linkedTasksAddTitle": "What is the task?",
   "linkedTasksAlreadyLinked": "Already linked · {relation}",

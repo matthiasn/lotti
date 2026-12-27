@@ -25,6 +25,7 @@ class LinkedTaskRow extends StatelessWidget {
     required this.data,
     this.onOpen,
     this.onEdit,
+    this.isUnderHeading = false,
     super.key,
   });
 
@@ -39,6 +40,9 @@ class LinkedTaskRow extends StatelessWidget {
   /// What a long press or a right click does: the quick way to change or
   /// remove the link.
   final VoidCallback? onEdit;
+
+  /// Set on the first row of a group, which sits close under its heading.
+  final bool isUnderHeading;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +70,7 @@ class LinkedTaskRow extends StatelessWidget {
         ),
         titleMaxLines: null,
         size: DesignSystemListItemSize.small,
+        topPadding: isUnderHeading ? tokens.spacing.step1 : null,
         semanticsLabel: [
           task.data.title,
           if (hasOneLiner) oneLiner,

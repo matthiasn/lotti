@@ -90,7 +90,8 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
   Future<void> _selectTask(Task task) => _commitLink(
     task,
     _captureCommitDeps(),
-    isNew: task.id == _createdTask?.id,
+    // Not [task], which a search may have read again since.
+    createdTask: task.id == _createdTask?.id ? _createdTask : null,
   );
 
   Future<void> _pickRelation() async {
@@ -125,7 +126,7 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
   Future<void> _commitLink(
     Task task,
     _LinkCommitDeps deps, {
-    required bool isNew,
+    required Task? createdTask,
   }) async {
     final swap = deps.relation.inverse;
     final fromId = swap ? task.meta.id : widget.currentTaskId;
@@ -155,7 +156,7 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
 
     showLinkCreatedFeedback(
       messages: deps.messages,
-      title: isNew
+      title: createdTask != null
           ? deps.messages.linkedTasksCreated
           : deps.messages.linkedTasksLinked,
       messenger: deps.messenger,
@@ -164,9 +165,14 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
       fromId: fromId,
       toId: toId,
       linkedTaskTitle: task.data.title,
-      createdTask: isNew ? task : null,
+      createdTask: createdTask,
     );
-    if (mounted) Navigator.of(context).pop(task);
+    if (!mounted) return;
+    // "More…" may have been opened on top of this sheet meanwhile.
+    final sheet = ModalRoute.of(context);
+    Navigator.of(context)
+      ..popUntil((route) => route == sheet)
+      ..pop(task);
   }
 
   /// Creates the task the field names, ready to be linked.
@@ -226,18 +232,19 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
     // pop that followed that link, not an abandonment, and a second edge here
     // would be one the user never asked for.
     if (_linkCommitted) return null;
-    await _commitLink(created, deps, isNew: true);
+    await _commitLink(created, deps, createdTask: created);
     return null;
   }
 
   /// Every task that is linked already, with what its row says instead of its
-  /// category.
-  Map<String, String> _linkedLabels(BuildContext context) {
+  /// category. Null while the links are not known.
+  Map<String, String>? _linkedLabels(BuildContext context) {
     final groups = ref
         .watch(taskLinkGroupsControllerProvider(widget.currentTaskId))
         .value;
+    if (groups == null) return null;
     return {
-      for (final entry in [...?groups?.flat, ...?groups?.typed])
+      for (final entry in [...groups.flat, ...groups.typed])
         entry.task.meta.id: context.messages.linkedTasksAlreadyLinked(
           directedRelationLabel(context, relationOfTaskLink(entry)),
         ),
@@ -274,8 +281,8 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
   }
 }
 
-/// "Add it as": the common relations, and "More…" for the others — which reads
-/// as the one picked there, once one is.
+/// The common relations, and "More…" for the others — which reads as the one
+/// picked there, once one is.
 class _RelationChips extends StatelessWidget {
   const new({
     required this.selected,
@@ -299,7 +306,7 @@ class _RelationChips extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            context.messages.linkedTasksAddAs,
+            context.messages.linkedTasksRelationQuestion,
             style: tokens.typography.styles.others.caption.copyWith(
               color: tokens.colors.text.mediumEmphasis,
             ),

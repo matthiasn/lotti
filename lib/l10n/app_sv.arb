@@ -4850,7 +4850,6 @@
   "linkCreateFailedMessage": "Länken kunde inte skapas. Försök igen.",
   "linkedTaskImageBadge": "Från länkad uppgift",
   "linkedTasksAdd": "Lägg till länkad uppgift",
-  "linkedTasksAddAs": "Lägg till den som",
   "linkedTasksAddHint": "Namnge en ny uppgift eller hitta en",
   "linkedTasksAddTitle": "Vad är uppgiften?",
   "linkedTasksAlreadyLinked": "Redan länkad · {relation}",

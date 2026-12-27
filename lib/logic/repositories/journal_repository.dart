@@ -254,7 +254,14 @@ class JournalRepository {
   /// DeleteReportsFailure), and the entry page stays open on an entry that
   /// is still there — so answering true for a write that never happened
   /// would leave a deleted item alive and listed nowhere.
-  Future<bool> deleteJournalEntity(String journalEntityId) async {
+  ///
+  /// With [onlyIf], the entry is deleted only while that holds: it is asked in
+  /// the transaction that writes the deletion, so nothing can change between
+  /// the answer and the write. A person or an image does not support it.
+  Future<bool> deleteJournalEntity(
+    String journalEntityId, {
+    Future<bool> Function()? onlyIf,
+  }) async {
     try {
       final persistenceLogic = _services.persistenceLogic();
       final journalDb = _services.journalDb();
@@ -293,6 +300,13 @@ class JournalRepository {
             deletedAt: DateTime.now(),
           ),
         ),
+        write: onlyIf == null
+            ? null
+            : (updated, precondition) => persistenceLogic.updateDbEntity(
+                updated,
+                precondition: () async =>
+                    await precondition() && await onlyIf(),
+              ),
       );
       // A write reported as failed can have committed: `updateDbEntity`
       // answers null too when work after the commit throws (the search

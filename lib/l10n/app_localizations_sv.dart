@@ -12276,9 +12276,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get linkedTasksAdd => 'Lägg till länkad uppgift';
 
   @override
-  String get linkedTasksAddAs => 'Lägg till den som';
-
-  @override
   String get linkedTasksAddHint => 'Namnge en ny uppgift eller hitta en';
 
   @override

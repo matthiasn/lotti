@@ -4849,7 +4849,6 @@
   "linkCreateFailedMessage": "De koppeling kon niet worden gemaakt. Probeer het opnieuw.",
   "linkedTaskImageBadge": "Van verbonden taak",
   "linkedTasksAdd": "Gekoppelde taak toevoegen",
-  "linkedTasksAddAs": "Toevoegen als",
   "linkedTasksAddHint": "Geef een nieuwe taak een naam of zoek er een",
   "linkedTasksAddTitle": "Wat is de taak?",
   "linkedTasksAlreadyLinked": "Al gekoppeld · {relation}",

@@ -12332,9 +12332,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get linkedTasksAdd => 'Verknüpfte Aufgabe hinzufügen';
 
   @override
-  String get linkedTasksAddAs => 'Hinzufügen als';
-
-  @override
   String get linkedTasksAddHint => 'Neue Aufgabe benennen oder eine finden';
 
   @override

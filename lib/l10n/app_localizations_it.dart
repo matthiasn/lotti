@@ -12401,9 +12401,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get linkedTasksAdd => 'Aggiungi attività collegata';
 
   @override
-  String get linkedTasksAddAs => 'Aggiungila come';
-
-  @override
   String get linkedTasksAddHint =>
       'Dai un nome a una nuova attività o cercane una';
 

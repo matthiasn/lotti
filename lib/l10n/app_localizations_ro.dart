@@ -12496,9 +12496,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get linkedTasksAdd => 'Adăugați o sarcină legată';
 
   @override
-  String get linkedTasksAddAs => 'Adăugați-o ca';
-
-  @override
   String get linkedTasksAddHint => 'Denumiți o sarcină nouă sau căutați una';
 
   @override

@@ -25,8 +25,8 @@ const _undoWindow = Duration(seconds: 10);
 /// The cost is a mis-tap, or the right task under the wrong relation, so
 /// undoing it is one more tap.
 ///
-/// [createdTask] is the task when the same tap also created it: Undo then
-/// takes the task back too, unless something was added to it meanwhile.
+/// [createdTask] is the task as it was created, when the same sheet created
+/// it: Undo then takes the task back too, unless it was changed meanwhile.
 ///
 /// Shown on [messenger] rather than the modal's own context because the modal
 /// pops as part of committing — capture the messenger before popping. For the
@@ -63,8 +63,15 @@ void showLinkCreatedFeedback({
       // never matched, which is a failed undo that threw nothing.
       if (removed <= 0) return false;
       if (createdTask == null) return true;
-      if (!await _isUntouched(repository, createdTask)) return true;
-      return repository.deleteJournalEntity(createdTask.id);
+      var isKept = false;
+      final isDeleted = await repository.deleteJournalEntity(
+        createdTask.id,
+        onlyIf: () async {
+          isKept = !await _isUntouched(repository, createdTask);
+          return !isKept;
+        },
+      );
+      return isDeleted || isKept;
     },
   );
 }

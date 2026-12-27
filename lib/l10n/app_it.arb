@@ -4850,7 +4850,6 @@
   "linkCreateFailedMessage": "Non è stato possibile creare il collegamento. Riprova.",
   "linkedTaskImageBadge": "Da un'attività collegata",
   "linkedTasksAdd": "Aggiungi attività collegata",
-  "linkedTasksAddAs": "Aggiungila come",
   "linkedTasksAddHint": "Dai un nome a una nuova attività o cercane una",
   "linkedTasksAddTitle": "Qual è l’attività?",
   "linkedTasksAlreadyLinked": "Già collegata · {relation}",

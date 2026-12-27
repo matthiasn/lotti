@@ -12445,9 +12445,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get linkedTasksAdd => 'Ajouter une tâche liée';
 
   @override
-  String get linkedTasksAddAs => 'L’ajouter comme';
-
-  @override
   String get linkedTasksAddHint => 'Nomme une nouvelle tâche ou trouves-en une';
 
   @override

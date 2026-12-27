@@ -4849,7 +4849,6 @@
   "linkCreateFailedMessage": "Não foi possível criar a ligação. Tenta novamente.",
   "linkedTaskImageBadge": "Da tarefa vinculada",
   "linkedTasksAdd": "Adicionar tarefa vinculada",
-  "linkedTasksAddAs": "Adicionar como",
   "linkedTasksAddHint": "Dê nome a uma nova tarefa ou encontre uma",
   "linkedTasksAddTitle": "Qual é a tarefa?",
   "linkedTasksAlreadyLinked": "Já vinculada · {relation}",

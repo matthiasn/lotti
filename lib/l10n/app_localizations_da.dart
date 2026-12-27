@@ -12255,9 +12255,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get linkedTasksAdd => 'Tilføj linket opgave';
 
   @override
-  String get linkedTasksAddAs => 'Tilføj den som';
-
-  @override
   String get linkedTasksAddHint => 'Navngiv en ny opgave, eller find en';
 
   @override
