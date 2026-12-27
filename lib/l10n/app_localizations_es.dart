@@ -18144,7 +18144,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ya puedes borrar los archivos ZIP. Lotti tiene sus propias copias de las fotos y los vídeos.';
 
   @override
-  String get socialImportDoneBody => 'ya están en tu cronología.';
+  String get socialImportDoneBody => 'Ya en tu cronología.';
 
   @override
   String socialImportFailed(int count) {
@@ -18394,7 +18394,7 @@ class AppLocalizationsEs extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'Quedan $countString. Nada se importa dos veces, así que puedes seguir cuando quieras.';
+    return 'Por importar: $countString. Nada se importa dos veces, así que puedes seguir cuando quieras.';
   }
 
   @override

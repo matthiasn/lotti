@@ -17934,7 +17934,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Du kan nu slette ZIP-filerne. Lotti har sine egne kopier af billederne og videoerne.';
 
   @override
-  String get socialImportDoneBody => 'er nu i din tidslinje.';
+  String get socialImportDoneBody => 'Nu i din tidslinje.';
 
   @override
   String socialImportFailed(int count) {

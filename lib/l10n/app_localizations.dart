@@ -29403,7 +29403,7 @@ abstract class AppLocalizations {
   /// No description provided for @socialImportDoneBody.
   ///
   /// In en, this message translates to:
-  /// **'are now in your timeline.'**
+  /// **'Now in your timeline.'**
   String get socialImportDoneBody;
 
   /// No description provided for @socialImportFailed.
@@ -29595,7 +29595,7 @@ abstract class AppLocalizations {
   /// No description provided for @socialImportStoppedBody.
   ///
   /// In en, this message translates to:
-  /// **'{count} are still to come. Nothing is imported twice, so you can go on any time.'**
+  /// **'{count} still to come. Nothing is imported twice, so you can go on any time.'**
   String socialImportStoppedBody(int count);
 
   /// No description provided for @socialImportStopping.

@@ -24,6 +24,8 @@ import 'package:lotti/classes/relationship_data.dart';
 import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/journal/model/entry_state.dart';
+import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/journal_card_ports.dart';
 import 'package:lotti/features/journal/ui/widgets/cover_art_thumbnail.dart';
 import 'package:lotti/features/journal/ui/widgets/list_cards/journal_card.dart';
@@ -85,6 +87,16 @@ class _LoadingChecklistCompletion extends ChecklistCompletionController {
   @override
   Future<ChecklistCompletionState> build() =>
       Completer<ChecklistCompletionState>().future;
+}
+
+/// Loads until [_loaded] completes.
+class _SlowEntryController extends EntryController {
+  new(this._loaded);
+
+  final Future<EntryState?> _loaded;
+
+  @override
+  Future<EntryState?> build() => _loaded;
 }
 
 void main() {
@@ -314,6 +326,49 @@ void main() {
             .map((it) => it.imageId),
         ['first'],
       );
+    });
+
+    testWidgets('the text of an imported post does not wrap anew when its '
+        'photo has loaded', (tester) async {
+      final loaded = Completer<EntryState?>();
+      final words = List.filled(20, 'penguin').join(' ');
+      await tester.pumpWidget(
+        makeTestableWidget(
+          ModernJournalCard(
+            item: socialPostEntry(
+              text: words,
+              data: const SocialPostData(
+                platform: SocialPlatform.instagram,
+                mediaIds: ['first'],
+              ),
+            ),
+          ),
+          overrides: [
+            entryControllerProvider(
+              'first',
+            ).overrideWith(() => _SlowEntryController(loaded.future)),
+          ],
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      final text = find.text(words, findRichText: true).first;
+      expect(find.byType(CoverArtThumbnail), findsNothing);
+      final before = tester.getRect(text);
+
+      loaded.complete(
+        EntryState.saved(
+          entryId: 'first',
+          entry: testImageEntry,
+          showMap: false,
+          isFocused: false,
+          shouldShowEditorToolBar: false,
+        ),
+      );
+
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.byType(CoverArtThumbnail), findsOneWidget);
+      expect(tester.getRect(text), before);
     });
 
     testWidgets('an imported post that has only a video shows that', (

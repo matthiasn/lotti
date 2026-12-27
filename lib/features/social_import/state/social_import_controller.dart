@@ -135,11 +135,13 @@ class SocialImportController extends Notifier<SocialImportState> {
       state = stateBefore;
       return;
     }
+    final (kept, replaced) = (<PickedZip>[], <PickedZip>[]);
+    for (final old in before) {
+      (picked.any((it) => it.name == old.name) ? replaced : kept).add(old);
+    }
+    if (replaced.isNotEmpty) await _forget(replaced);
     await _read(
-      [
-        ...before.where((old) => !picked.any((it) => it.name == old.name)),
-        ...picked,
-      ],
+      [...kept, ...picked],
       categoryId: switch (stateBefore) {
         SocialImportPreview(:final categoryId) when adding => categoryId,
         _ => null,

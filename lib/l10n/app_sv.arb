@@ -7116,7 +7116,7 @@
   "socialImportDamagedTitle": "Den här filen går inte att läsa",
   "socialImportDeletedCount": "{count, plural, =1{1 inlägg som du har raderat förblir raderat.} other{{count} inlägg som du har raderat förblir raderade.}}",
   "socialImportDeleteZips": "Nu kan du radera ZIP-filerna. Lotti har egna kopior av fotona och videorna.",
-  "socialImportDoneBody": "finns nu i din tidslinje.",
+  "socialImportDoneBody": "Nu i din tidslinje.",
   "socialImportFailed": "{count, plural, =1{1 post kunde inte sparas} other{{count} poster kunde inte sparas}}",
   "socialImportFilesTitle": "2. Lägg till filerna här",
   "socialImportGoOn": "Fortsätt",

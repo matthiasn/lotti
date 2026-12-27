@@ -851,12 +851,15 @@ class _FirstMedium extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
     final size = tokens.spacing.step10;
-    return switch (ref.watch(entryControllerProvider(id)).value?.entry) {
+    final medium = ref.watch(entryControllerProvider(id));
+    return switch (medium.value?.entry) {
       final JournalVideo video => VideoThumbnail(video, size: size),
       JournalImage() => ClipRRect(
         borderRadius: BorderRadius.circular(tokens.radii.s),
         child: CoverArtThumbnail(imageId: id, size: size),
       ),
+      // Its room is kept, or the text beside it would wrap anew.
+      _ when medium.isLoading => SizedBox.square(dimension: size),
       _ => const SizedBox.shrink(),
     };
   }

@@ -6518,7 +6518,7 @@
   "socialImportDamagedTitle": "Ce fichier est illisible",
   "socialImportDeletedCount": "{count, plural, =1{1 publication que tu as supprimée reste supprimée.} other{{count} publications que tu as supprimées restent supprimées.}}",
   "socialImportDeleteZips": "Tu peux maintenant supprimer les fichiers ZIP. Lotti a ses propres copies des photos et vidéos.",
-  "socialImportDoneBody": "sont maintenant dans ta chronologie.",
+  "socialImportDoneBody": "Désormais dans ta chronologie.",
   "socialImportFailed": "{count, plural, =1{1 entrée n’a pas pu être enregistrée} other{{count} entrées n’ont pas pu être enregistrées}}",
   "socialImportFilesTitle": "2. Ajoute les fichiers ici",
   "socialImportGoOn": "Continuer",

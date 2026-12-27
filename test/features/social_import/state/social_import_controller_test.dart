@@ -63,6 +63,8 @@ void main() {
 
       expect(picker.kept.last.single.name, 'one.zip');
       expect(read.last, ['/zips/one.zip', '/zips/two.zip']);
+      // The first copy of it is of no use any more.
+      expect(picker.forgotten.single.name, 'one.zip');
     },
   );
 

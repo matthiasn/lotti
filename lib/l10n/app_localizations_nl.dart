@@ -17991,7 +17991,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je kunt de ZIP-bestanden nu verwijderen. Lotti heeft eigen kopieën van de foto’s en video’s.';
 
   @override
-  String get socialImportDoneBody => 'staan nu in je tijdlijn.';
+  String get socialImportDoneBody => 'Nu in je tijdlijn.';
 
   @override
   String socialImportFailed(int count) {
@@ -18240,7 +18240,7 @@ class AppLocalizationsNl extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'Er komen er nog $countString. Niets wordt dubbel geïmporteerd, dus je kunt altijd verdergaan.';
+    return 'Nog te gaan: $countString. Niets wordt dubbel geïmporteerd, dus je kunt altijd verdergaan.';
   }
 
   @override

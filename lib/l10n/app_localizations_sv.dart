@@ -17960,7 +17960,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Nu kan du radera ZIP-filerna. Lotti har egna kopior av fotona och videorna.';
 
   @override
-  String get socialImportDoneBody => 'finns nu i din tidslinje.';
+  String get socialImportDoneBody => 'Nu i din tidslinje.';
 
   @override
   String socialImportFailed(int count) {

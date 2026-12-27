@@ -18288,7 +18288,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Acum puteți șterge fișierele ZIP. Lotti are propriile copii ale fotografiilor și videoclipurilor.';
 
   @override
-  String get socialImportDoneBody => 'sunt acum în cronologia dumneavoastră.';
+  String get socialImportDoneBody => 'Acum în cronologia dumneavoastră.';
 
   @override
   String socialImportFailed(int count) {
@@ -18549,7 +18549,7 @@ class AppLocalizationsRo extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'Mai sunt $countString. Nimic nu este importat de două ori, așa că puteți continua oricând.';
+    return 'Rămase: $countString. Nimic nu este importat de două ori, așa că puteți continua oricând.';
   }
 
   @override

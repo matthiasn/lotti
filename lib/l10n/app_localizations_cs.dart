@@ -18197,7 +18197,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'Soubory ZIP teď můžeš smazat. Lotti má vlastní kopie fotek a videí.';
 
   @override
-  String get socialImportDoneBody => 'máš teď na své časové ose.';
+  String get socialImportDoneBody => 'Teď na tvé časové ose.';
 
   @override
   String socialImportFailed(int count) {

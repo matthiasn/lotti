@@ -18230,7 +18230,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Tu peux maintenant supprimer les fichiers ZIP. Lotti a ses propres copies des photos et vidéos.';
 
   @override
-  String get socialImportDoneBody => 'sont maintenant dans ta chronologie.';
+  String get socialImportDoneBody => 'Désormais dans ta chronologie.';
 
   @override
   String socialImportFailed(int count) {

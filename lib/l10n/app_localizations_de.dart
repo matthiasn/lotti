@@ -18062,7 +18062,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du kannst die ZIP-Dateien jetzt löschen. Lotti hat eigene Kopien der Fotos und Videos.';
 
   @override
-  String get socialImportDoneBody => 'sind jetzt in deiner Timeline.';
+  String get socialImportDoneBody => 'Jetzt in deiner Timeline.';
 
   @override
   String socialImportFailed(int count) {
@@ -18311,7 +18311,7 @@ class AppLocalizationsDe extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '$countString fehlen noch. Nichts wird doppelt importiert, du kannst also jederzeit weitermachen.';
+    return 'Noch offen: $countString. Nichts wird doppelt importiert, du kannst also jederzeit weitermachen.';
   }
 
   @override

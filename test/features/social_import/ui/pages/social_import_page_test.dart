@@ -257,7 +257,7 @@ void main() {
       service.gate!.complete();
       await tester.pump();
       await tester.pump();
-      expect(find.textContaining('2 are still to come.'), findsOneWidget);
+      expect(find.textContaining('2 still to come.'), findsOneWidget);
       expect(find.textContaining('delete the ZIP files'), findsNothing);
 
       await tap(tester, 'Go on');

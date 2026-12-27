@@ -12699,7 +12699,7 @@
     }
   },
   "socialImportDeleteZips": "You can now delete the ZIP files. Lotti has its own copies of the photos and videos.",
-  "socialImportDoneBody": "are now in your timeline.",
+  "socialImportDoneBody": "Now in your timeline.",
   "socialImportFailed": "{count, plural, =1{1 entry could not be saved} other{{count} entries could not be saved}}",
   "@socialImportFailed": {
     "placeholders": {
@@ -12837,7 +12837,7 @@
   "socialImportStep3Title": "Wait for the email",
   "socialImportStepsTitle": "1. Get your export from Facebook or Instagram",
   "socialImportStop": "Stop the import",
-  "socialImportStoppedBody": "{count} are still to come. Nothing is imported twice, so you can go on any time.",
+  "socialImportStoppedBody": "{count} still to come. Nothing is imported twice, so you can go on any time.",
   "@socialImportStoppedBody": {
     "placeholders": {
       "count": {

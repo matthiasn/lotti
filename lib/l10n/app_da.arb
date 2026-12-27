@@ -7116,7 +7116,7 @@
   "socialImportDamagedTitle": "Denne fil kan ikke læses",
   "socialImportDeletedCount": "{count, plural, =1{1 opslag, du har slettet, forbliver slettet.} other{{count} opslag, du har slettet, forbliver slettet.}}",
   "socialImportDeleteZips": "Du kan nu slette ZIP-filerne. Lotti har sine egne kopier af billederne og videoerne.",
-  "socialImportDoneBody": "er nu i din tidslinje.",
+  "socialImportDoneBody": "Nu i din tidslinje.",
   "socialImportFailed": "{count, plural, =1{1 post kunne ikke gemmes} other{{count} poster kunne ikke gemmes}}",
   "socialImportFilesTitle": "2. Tilføj filerne her",
   "socialImportGoOn": "Fortsæt",

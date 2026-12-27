@@ -6525,7 +6525,7 @@
   "socialImportDamagedTitle": "Tento soubor nelze přečíst",
   "socialImportDeletedCount": "{count, plural, =1{1 smazaný příspěvek zůstane smazaný.} few{{count} smazané příspěvky zůstanou smazané.} other{{count} smazaných příspěvků zůstane smazaných.}}",
   "socialImportDeleteZips": "Soubory ZIP teď můžeš smazat. Lotti má vlastní kopie fotek a videí.",
-  "socialImportDoneBody": "máš teď na své časové ose.",
+  "socialImportDoneBody": "Teď na tvé časové ose.",
   "socialImportFailed": "{count, plural, =1{1 záznam nešlo uložit} few{{count} záznamy nešlo uložit} other{{count} záznamů nešlo uložit}}",
   "socialImportFilesTitle": "2. Přidej soubory sem",
   "socialImportGoOn": "Pokračovat",
