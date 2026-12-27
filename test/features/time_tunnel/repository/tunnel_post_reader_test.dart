@@ -126,6 +126,32 @@ void main() {
     expect(read(post, [own, away]).photoPath, isNull);
   });
 
+  test(
+    'has a picture, also one that is not here yet or that the user added',
+    () {
+      final post = wordless(mediaIds: ['away']);
+      expect(read(post).isPictured, isFalse);
+      expect(read(post, [photo('away', onDevice: false)]).isPictured, isTrue);
+      expect(read(post, [photo('own')]).isPictured, isTrue);
+      expect(read(post, [testVideo('film')]).isPictured, isTrue);
+      expect(read(post, [testTextEntry]).isPictured, isFalse);
+    },
+  );
+
+  test("a wish on somebody's timeline says on whose", () {
+    final wish = read(
+      socialPostEntry(
+        text: 'Happy birthday!',
+        data: const SocialPostData(
+          platform: SocialPlatform.facebook,
+          title: "Pip wrote on Olive's timeline.",
+        ),
+      ),
+    ).checkIn;
+    expect(wish.name, 'Facebook → Olive');
+    expect(wish.words, 'Happy birthday!');
+  });
+
   test('the day of joining is one of its own', () {
     final joined = read(
       socialPostEntry(

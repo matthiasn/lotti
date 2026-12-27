@@ -14620,6 +14620,8 @@
     "description": "Menu item of a person: opens the time tunnel with only what was shared with them."
   },
   "timeTunnelOwnWords": "In your own words",
+  "timeTunnelPicturedPosts": "Only posts with photos or videos",
+  "timeTunnelPicturedPostsHint": "Leaves out posts of words alone, such as birthday wishes",
   "timeTunnelPlay": "Play my year",
   "timeTunnelPlayRecording": "Play the whole recording",
   "timeTunnelQuieted": "Kept quiet. It stays a point of light until you tap it.",

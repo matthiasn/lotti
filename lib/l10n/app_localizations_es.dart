@@ -21010,6 +21010,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get timeTunnelOwnWords => 'Con tus propias palabras';
 
   @override
+  String get timeTunnelPicturedPosts => 'Solo publicaciones con fotos o vídeos';
+
+  @override
+  String get timeTunnelPicturedPostsHint =>
+      'Sin las que solo tienen texto, como las felicitaciones de cumpleaños';
+
+  @override
   String get timeTunnelPlay => 'Reproducir mi año';
 
   @override

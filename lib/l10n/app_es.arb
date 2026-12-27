@@ -7483,6 +7483,8 @@
   "timeTunnelOpenReport": "Abrir el informe",
   "timeTunnelOurTime": "Nuestro tiempo",
   "timeTunnelOwnWords": "Con tus propias palabras",
+  "timeTunnelPicturedPosts": "Solo publicaciones con fotos o vídeos",
+  "timeTunnelPicturedPostsHint": "Sin las que solo tienen texto, como las felicitaciones de cumpleaños",
   "timeTunnelPlay": "Reproducir mi año",
   "timeTunnelPlayRecording": "Reproducir la grabación completa",
   "timeTunnelQuieted": "En silencio: queda como un punto de luz hasta que lo tocas.",

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_posts_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:mocktail/mocktail.dart';
@@ -34,7 +35,9 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    container.listen(tunnelPostsProvider, (_, _) {});
+    container
+      ..listen(tunnelShownPostsProvider, (_, _) {})
+      ..listen(tunnelPicturedPostsProvider, (_, _) {});
     await pumpEventQueue();
     return container;
   }
@@ -50,5 +53,18 @@ void main() {
     expect(second.read(tunnelPostsProvider), isFalse);
     await second.read(tunnelPostsProvider.notifier).toggle();
     expect((await start()).read(tunnelPostsProvider), isTrue);
+  });
+
+  test('both choices come to what is shown, and outlive a restart', () async {
+    final first = await start();
+    expect(first.read(tunnelShownPostsProvider), TunnelPosts.all);
+    await first.read(tunnelPicturedPostsProvider.notifier).toggle();
+    expect(first.read(tunnelShownPostsProvider), TunnelPosts.pictured);
+    expect(stored, {'TIME_TUNNEL_PICTURED_POSTS': 'true'});
+
+    final second = await start();
+    expect(second.read(tunnelShownPostsProvider), TunnelPosts.pictured);
+    await second.read(tunnelPostsProvider.notifier).toggle();
+    expect(second.read(tunnelShownPostsProvider), TunnelPosts.none);
   });
 }

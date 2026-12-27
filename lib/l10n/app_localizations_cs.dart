@@ -21066,6 +21066,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelOwnWords => 'Tvými vlastními slovy';
 
   @override
+  String get timeTunnelPicturedPosts => 'Jen příspěvky s fotkami nebo videi';
+
+  @override
+  String get timeTunnelPicturedPostsHint =>
+      'Bez čistě textových, třeba přání k narozeninám';
+
+  @override
   String get timeTunnelPlay => 'Přehrát můj rok';
 
   @override

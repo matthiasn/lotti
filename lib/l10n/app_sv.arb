@@ -8150,6 +8150,8 @@
   "timeTunnelOpenReport": "Öppna rapporten",
   "timeTunnelOurTime": "Vår tid",
   "timeTunnelOwnWords": "Med dina egna ord",
+  "timeTunnelPicturedPosts": "Bara inlägg med bilder eller videor",
+  "timeTunnelPicturedPostsHint": "Utan inlägg med bara text, till exempel födelsedagshälsningar",
   "timeTunnelPlay": "Spela upp mitt år",
   "timeTunnelPlayRecording": "Spela hela inspelningen",
   "timeTunnelQuieted": "Vilar nu: en ljuspunkt tills du trycker på den.",

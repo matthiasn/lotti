@@ -20842,6 +20842,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeTunnelOwnWords => 'In je eigen woorden';
 
   @override
+  String get timeTunnelPicturedPosts =>
+      'Alleen berichten met foto’s of video’s';
+
+  @override
+  String get timeTunnelPicturedPostsHint =>
+      'Zonder berichten met alleen tekst, zoals verjaardagswensen';
+
+  @override
   String get timeTunnelPlay => 'Mijn jaar afspelen';
 
   @override

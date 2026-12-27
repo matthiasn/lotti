@@ -20767,6 +20767,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelOwnWords => 'Med dine egne ord';
 
   @override
+  String get timeTunnelPicturedPosts => 'Kun opslag med billeder eller videoer';
+
+  @override
+  String get timeTunnelPicturedPostsHint =>
+      'Uden opslag med kun tekst, f.eks. fødselsdagshilsner';
+
+  @override
   String get timeTunnelPlay => 'Afspil mit år';
 
   @override

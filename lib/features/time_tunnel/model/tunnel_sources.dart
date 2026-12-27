@@ -189,6 +189,7 @@ class TunnelCheckInSource {
     this.mark = TunnelMark.none,
     this.staysLight = false,
     this.photoPath,
+    this.isPictured = false,
     this.place,
     this.categoryId,
   });
@@ -201,6 +202,9 @@ class TunnelCheckInSource {
 
   /// The photo it is, or the first one of a post, on this device.
   final String? photoPath;
+
+  /// Whether a post has a photo or a video, on this device or not yet.
+  final bool isPictured;
 
   /// The category of a post.
   final String? categoryId;
@@ -240,6 +244,7 @@ class TunnelCheckInSource {
       mark: mark,
       staysLight: staysLight,
       photoPath: photoPath,
+      isPictured: isPictured,
       place: place,
       categoryId: categoryId,
     );
@@ -294,11 +299,20 @@ class TunnelSources {
     ],
   );
 
-  /// These sources without what was imported from social media.
-  TunnelSources withoutPosts() => _copy(
+  /// These sources with only the [wanted] ones of what was imported from social
+  /// media.
+  TunnelSources withPosts(TunnelPosts wanted) => _copy(
     checkIns: [
-      for (final checkIn in checkIns)
-        if (!checkIn.checkIn.isPost) checkIn,
+      for (final source in checkIns)
+        if (!source.checkIn.isPost ||
+            switch (wanted) {
+              TunnelPosts.all => true,
+              TunnelPosts.pictured =>
+                source.isPictured ||
+                    source.checkIn.kind == TunnelCheckInKind.joined,
+              TunnelPosts.none => false,
+            })
+          source,
     ],
   );
 

@@ -54,6 +54,40 @@ abstract class SocialPostData with _$SocialPostData {
   factory fromJson(Map<String, dynamic> json) => _$SocialPostDataFromJson(json);
 }
 
+/// Facebook's line about a post on somebody else's timeline, in the languages it
+/// is known in: "Pip wrote on Olive's timeline."
+final _onTimeline = [
+  RegExp(
+    r"^(?<author>.+?) (?:wrote|posted|shared|added) (?:.+ )?(?:on|to) (?<name>.+?)['’]s? timeline\b",
+    caseSensitive: false,
+  ),
+  RegExp(
+    r'^(?<author>.+?) hat (?:.+ )?in (?:die|der) Chronik von (?<name>.+?) (?:geschrieben|gepostet|geteilt)\b',
+  ),
+  RegExp(
+    r"^(?<author>.+?) hat (?:.+ )?in (?<name>.+?)(?:s|['’]) Chronik\b",
+  ),
+];
+
+extension SocialPostTimeline on SocialPostData {
+  /// On whose timeline the user posted this, as a birthday wish. Null on their
+  /// own, and where the platform's line is not one that is known.
+  String? get onTimelineOf {
+    final match = _onTimeline
+        .map((it) => it.firstMatch(title ?? ''))
+        .nonNulls
+        .firstOrNull;
+    final name = match?.namedGroup('name');
+    return name == match?.namedGroup('author') ? null : name;
+  }
+
+  /// Where it was posted: "Facebook", or "Facebook → Olive".
+  String get whereabouts => [
+    platform.label,
+    if (onTimelineOf case final name?) '→ $name',
+  ].join(' ');
+}
+
 @freezed
 abstract class SocialComment with _$SocialComment {
   const factory({

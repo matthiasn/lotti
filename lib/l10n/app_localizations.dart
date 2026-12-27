@@ -33810,6 +33810,18 @@ abstract class AppLocalizations {
   /// **'In your own words'**
   String get timeTunnelOwnWords;
 
+  /// No description provided for @timeTunnelPicturedPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Only posts with photos or videos'**
+  String get timeTunnelPicturedPosts;
+
+  /// No description provided for @timeTunnelPicturedPostsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves out posts of words alone, such as birthday wishes'**
+  String get timeTunnelPicturedPostsHint;
+
   /// No description provided for @timeTunnelPlay.
   ///
   /// In en, this message translates to:

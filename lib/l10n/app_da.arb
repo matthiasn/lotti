@@ -8150,6 +8150,8 @@
   "timeTunnelOpenReport": "Åbn rapporten",
   "timeTunnelOurTime": "Vores tid",
   "timeTunnelOwnWords": "Med dine egne ord",
+  "timeTunnelPicturedPosts": "Kun opslag med billeder eller videoer",
+  "timeTunnelPicturedPostsHint": "Uden opslag med kun tekst, f.eks. fødselsdagshilsner",
   "timeTunnelPlay": "Afspil mit år",
   "timeTunnelPlayRecording": "Afspil hele optagelsen",
   "timeTunnelQuieted": "Hviler nu: et lyspunkt, indtil du trykker på det.",

@@ -21183,6 +21183,14 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelOwnWords => 'Cu propriile dumneavoastră cuvinte';
 
   @override
+  String get timeTunnelPicturedPosts =>
+      'Doar postări cu fotografii sau videoclipuri';
+
+  @override
+  String get timeTunnelPicturedPostsHint =>
+      'Fără cele numai cu text, cum ar fi urările de ziua de naștere';
+
+  @override
   String get timeTunnelPlay => 'Redați anul meu';
 
   @override

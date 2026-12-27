@@ -13,6 +13,7 @@ import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/goals/model/goal_checkin_day.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -54,6 +55,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(TunnelMark.none);
+    registerFallbackValue(TunnelPosts.all);
     registerFallbackValue(_chosen);
     registerFallbackValue(DateTime(2026));
   });
@@ -64,7 +66,7 @@ void main() {
       () => repository.load(any()),
     ).thenAnswer((_) async => penguinTunnelSources());
     when(
-      () => repository.life(any(), withPosts: any(named: 'withPosts')),
+      () => repository.life(any(), posts: any(named: 'posts')),
     ).thenAnswer((_) async => const (first: null, years: <int>[]));
     when(() => repository.setMark(any(), any())).thenAnswer((_) async => true);
     logging = MockLoggingService();
@@ -599,7 +601,7 @@ void main() {
 
     test('is the goal picked while only the first entry was awaited', () async {
       final life = Completer<TunnelLife>();
-      when(() => repository.life(any(), withPosts: any(named: 'withPosts')))
+      when(() => repository.life(any(), posts: any(named: 'posts')))
           .thenAnswer((_) => life.future);
       final loaded = load();
       await pumpEventQueue();
@@ -1000,13 +1002,12 @@ void main() {
 
     setUp(() {
       asked.clear();
-      when(() => repository.life(any(), withPosts: any(named: 'withPosts')))
-          .thenAnswer(
-            (_) async => (
-              first: penguinTunnelNow.subtract(const Duration(days: 1200)),
-              years: const [2026, 2025, 2024, 2023],
-            ),
-          );
+      when(() => repository.life(any(), posts: any(named: 'posts'))).thenAnswer(
+        (_) async => (
+          first: penguinTunnelNow.subtract(const Duration(days: 1200)),
+          years: const [2026, 2025, 2024, 2023],
+        ),
+      );
       when(
         () => repository.load(any(), yearsBack: any(named: 'yearsBack')),
       ).thenAnswer((call) async {
@@ -1025,7 +1026,7 @@ void main() {
       final said = penguinTunnelNow.subtract(const Duration(days: 363));
       final about = goalCheckInDayChoices(said).last;
       when(
-        () => repository.life(any(), withPosts: any(named: 'withPosts')),
+        () => repository.life(any(), posts: any(named: 'posts')),
       ).thenAnswer((_) async => (first: said, years: const [2026, 2025]));
       final year = await load();
       expect(
@@ -1041,7 +1042,7 @@ void main() {
       final own = penguinTunnelNow.subtract(const Duration(days: 500));
       final joined = penguinTunnelNow.subtract(const Duration(days: 1200));
       when(
-        () => repository.life(any(), withPosts: false),
+        () => repository.life(any(), posts: TunnelPosts.none),
       ).thenAnswer((_) async => (first: own, years: const [2026, 2025]));
       when(() => repository.life(any())).thenAnswer(
         (_) async => (first: joined, years: const [2026, 2025, 2024, 2023]),
@@ -1063,11 +1064,23 @@ void main() {
       });
       List<String> moments() => [for (final it in shown().moments) it.id];
       final posts = container.read(tunnelPostsProvider.notifier);
+      final pictured = container.read(tunnelPicturedPostsProvider.notifier);
+      final album = penguinTunnelNow.subtract(const Duration(days: 900));
+      when(
+        () => repository.life(any(), posts: TunnelPosts.pictured),
+      ).thenAnswer(
+        (_) async => (first: album, years: const [2026, 2025, 2024]),
+      );
 
       await load();
       final whole = shown().lifeWeeks;
       expect(shown().firstEntry, joined);
       expect(moments(), contains('post-event-0'));
+
+      await pictured.toggle();
+      expect(shown().firstEntry, album);
+      expect(moments(), ['event-0']);
+      await pictured.toggle();
 
       await posts.toggle();
       expect(shown().firstEntry, own);

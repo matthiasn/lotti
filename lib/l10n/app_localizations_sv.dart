@@ -20798,6 +20798,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeTunnelOwnWords => 'Med dina egna ord';
 
   @override
+  String get timeTunnelPicturedPosts => 'Bara inlägg med bilder eller videor';
+
+  @override
+  String get timeTunnelPicturedPostsHint =>
+      'Utan inlägg med bara text, till exempel födelsedagshälsningar';
+
+  @override
   String get timeTunnelPlay => 'Spela upp mitt år';
 
   @override

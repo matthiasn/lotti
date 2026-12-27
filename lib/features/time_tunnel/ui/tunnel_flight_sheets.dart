@@ -106,6 +106,16 @@ class TunnelViewOptions extends ConsumerWidget {
             onChanged: (_) => ref.read(tunnelPostsProvider.notifier).toggle(),
           ),
         ),
+        _inset(
+          SettingsSwitchRow(
+            title: messages.timeTunnelPicturedPosts,
+            subtitle: messages.timeTunnelPicturedPostsHint,
+            value: ref.watch(tunnelPicturedPostsProvider),
+            enabled: ref.watch(tunnelPostsProvider),
+            onChanged: (_) =>
+                ref.read(tunnelPicturedPostsProvider.notifier).toggle(),
+          ),
+        ),
         visit(
           hours,
           messages.timeTunnelShowTime,

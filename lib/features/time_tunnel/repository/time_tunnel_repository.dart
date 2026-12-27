@@ -18,6 +18,7 @@ import 'package:lotti/features/insights/logic/time_bucketing.dart';
 import 'package:lotti/features/insights/model/insights_models.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_threads.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_around_reader.dart';
@@ -80,14 +81,17 @@ class TimeTunnelRepository {
   /// The language of the app, for a post that has no words of its own.
   final AppLocalizations Function() _messages;
 
-  /// How far back the entries go for a tunnel opened on [today], counting
-  /// imported posts or not.
-  Future<TunnelLife> life(DateTime today, {bool withPosts = true}) =>
-      _db.getEntryYears(
-        before: _tomorrow(today),
-        withPosts: withPosts,
-        showPrivate: _showPrivate(),
-      );
+  /// How far back the entries go for a tunnel opened on [today] that shows
+  /// these of the imported [posts].
+  Future<TunnelLife> life(
+    DateTime today, {
+    TunnelPosts posts = TunnelPosts.all,
+  }) => _db.getEntryYears(
+    before: _tomorrow(today),
+    withPosts: posts != TunnelPosts.none,
+    onlyPicturedPosts: posts == TunnelPosts.pictured,
+    showPrivate: _showPrivate(),
+  );
 
   /// Everything the tunnel draws for the 52 weeks ending with [today], or for as
   /// many that end [yearsBack] times 52 weeks before, but for the goal that

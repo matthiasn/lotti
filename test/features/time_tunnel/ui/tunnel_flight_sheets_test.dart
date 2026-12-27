@@ -70,6 +70,36 @@ void main() {
       expect(shown(), all);
     });
 
+    testWidgets('only posts with pictures leaves out the birthday wishes', (
+      tester,
+    ) async {
+      const only = 'Only posts with photos or videos';
+      final bench = FlightBench(
+        checkIns: [
+          ...penguinCheckIns(),
+          penguinPost('wish', DateTime(2026, 12, 9)),
+          penguinPost('album', DateTime(2026, 12, 2), isPictured: true),
+        ],
+      );
+      await bench.pump(tester);
+      Set<String> shown() => {
+        for (final it in bench.scene(tester).moments) it.moment.id,
+      };
+      final all = shown();
+      expect(all, containsAll(['wish', 'album']));
+
+      await open(tester, 'timeTunnelOptions');
+      await tester.tap(find.text(only));
+      await tester.pumpAndSettle();
+      expect(shown(), all.difference({'wish'}));
+
+      // Without any posts there is nothing to choose from.
+      await tester.tap(find.text('Show social media posts'));
+      await tester.pumpAndSettle();
+      expect(at(tester, only).enabled, isFalse);
+      expect(shown(), all.difference({'wish', 'album'}));
+    });
+
     testWidgets('each choice says what it does, and works at once', (
       tester,
     ) async {
@@ -84,6 +114,10 @@ void main() {
         (
           'Show social media posts',
           'What you imported, such as from Facebook or Instagram',
+        ),
+        (
+          'Only posts with photos or videos',
+          'Leaves out posts of words alone, such as birthday wishes',
         ),
         ('Show tracked time', 'The hours of each week, with the memories'),
       ]) {

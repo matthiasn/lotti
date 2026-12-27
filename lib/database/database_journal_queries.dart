@@ -326,11 +326,13 @@ mixin _JournalDbJournalQueries on _$JournalDb, _JournalDbConfigFlags {
   /// When the first event, check-in, recording or tracked time [before] a date
   /// was, and the calendar years that hold any, the newest first. A recording of
   /// January that is filed under a day of the year before counts for that one.
-  /// Imported posts count too, unless [withPosts] is false.
+  /// Imported posts count too, unless [withPosts] is false; with
+  /// [onlyPicturedPosts] only those with a photo or a video, and the day of joining.
   Future<({DateTime? first, List<int> years})> getEntryYears({
     required DateTime before,
     required bool showPrivate,
     bool withPosts = true,
+    bool onlyPicturedPosts = false,
   }) async {
     // Tracked time is by far the most of it, and has an index of its own that
     // holds all that is asked here.
@@ -356,7 +358,19 @@ mixin _JournalDbJournalQueries on _$JournalDb, _JournalDbConfigFlags {
           FROM journal
           WHERE type IN
               ('JournalEvent', 'CheckIn', 'JournalAudio', 'SocialPost')
-            AND (type != 'SocialPost' OR ?3)
+            AND (type != 'SocialPost' OR ?3 AND (
+              NOT ?4
+              OR json_extract(serialized, '$.data.kind') = 'joined'
+              OR EXISTS (
+                SELECT 1 FROM linked_entries
+                JOIN journal AS picture ON picture.id = linked_entries.to_id
+                WHERE linked_entries.from_id = journal.id
+                  AND linked_entries.hidden = FALSE
+                  AND picture.type IN ('JournalImage', 'JournalVideo')
+                  AND picture.deleted = FALSE
+                  AND picture.private IN (FALSE, ?2)
+              )
+            ))
             AND deleted = FALSE
             AND date_from < ?1
             AND private IN (FALSE, ?2)
@@ -368,8 +382,9 @@ mixin _JournalDbJournalQueries on _$JournalDb, _JournalDbConfigFlags {
         Variable<DateTime>(before),
         Variable<bool>(showPrivate),
         Variable<bool>(withPosts),
+        Variable<bool>(onlyPicturedPosts),
       ],
-      readsFrom: {journal},
+      readsFrom: {journal, linkedEntries},
     ).get();
     return (
       first: rows.map((row) => row.read<DateTime>('first')).minOrNull,

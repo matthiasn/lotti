@@ -18,6 +18,15 @@ enum TunnelCheckInKind {
   photo,
 }
 
+/// Which of the posts imported from social media the tunnel shows.
+enum TunnelPosts {
+  all,
+
+  /// Those with a photo or a video, and the day the owner joined.
+  pictured,
+  none,
+}
+
 /// Something the owner said, and the way back to the original.
 @immutable
 class TunnelCheckIn {
@@ -34,8 +43,8 @@ class TunnelCheckIn {
 
   final TunnelCheckInKind kind;
 
-  /// The goal's title, the person's name, the event's title, or the platform of
-  /// a post. Empty for a day.
+  /// The goal's title, the person's name, the event's title, or where a
+  /// post is: its platform, and whose timeline if that is not the owner's own. Empty for a day.
   final String name;
 
   /// The entry of the goal or the person. Null for the others.

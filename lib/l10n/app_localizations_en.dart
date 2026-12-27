@@ -20665,6 +20665,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelOwnWords => 'In your own words';
 
   @override
+  String get timeTunnelPicturedPosts => 'Only posts with photos or videos';
+
+  @override
+  String get timeTunnelPicturedPostsHint =>
+      'Leaves out posts of words alone, such as birthday wishes';
+
+  @override
   String get timeTunnelPlay => 'Play my year';
 
   @override
