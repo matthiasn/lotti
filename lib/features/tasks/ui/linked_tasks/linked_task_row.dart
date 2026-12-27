@@ -19,7 +19,8 @@ class LinkedTaskRowData {
 }
 
 /// A linked task: its status, its title and, where an agent wrote one, its
-/// one-line summary in the agent's violet. Tapping it opens the task.
+/// short summary in the agent's violet, on up to three lines. Tapping it opens
+/// the task.
 class LinkedTaskRow extends StatelessWidget {
   const new({
     required this.data,
@@ -81,6 +82,7 @@ class LinkedTaskRow extends StatelessWidget {
           tooltip: statusLabel,
         ),
         subtitle: hasOneLiner ? oneLiner : null,
+        subtitleMaxLines: 3,
         subtitleEmphasis: tokens.colors.aiCard.accent,
       ),
     );

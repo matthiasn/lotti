@@ -88,14 +88,18 @@ existing task is not made twice. The sheet has one height from the start and
 stays above the on-screen keyboard.
 
 A task that is already linked stays in the list, last, cannot be picked, and
-says how it is linked. The store still allows a second relation between the same
+says how it is linked. Until the links are known, no existing task can be picked,
+but a new one can be named. The store still allows a second relation between the same
 pair (`UNIQUE(from_id, to_id, type)`), and the task agent may propose one; the
 sheet does not offer it.
 
 Committing is **one tap**. A toast then offers Undo, which removes exactly the
 `(fromId, toId, type)` triple just written, never another relation of the pair.
 Undo of a task created in the sheet deletes that task too, but only while
-nothing was changed in it, written into it or linked from it since.
+nothing was changed in it, written into it or linked from it since it was created.
+That is asked in the transaction that writes the deletion
+(`JournalRepository.deleteJournalEntity`, `onlyIf`), so an edit that lands
+meanwhile keeps the task.
 
 ## Changing and removing a link
 

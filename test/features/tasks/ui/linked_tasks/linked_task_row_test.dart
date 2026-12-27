@@ -58,13 +58,16 @@ void main() {
     );
 
     testWidgets(
-      'shows the whole title, and the AI one-liner on one line in violet',
+      'shows the whole title, and the AI one-liner in violet on up to three '
+      'lines',
       (tester) async {
         const title =
             'Show AI one-liner summaries in linked task rows and task list cards';
         const oneLiner =
             'PR #3866 merged — AI task taglines now preserve all of the context '
-            'needed to understand this linked task';
+            'needed to understand this linked task, and the ones after it, and '
+            'the ones after those, and every other task that anyone could ever '
+            'think of linking to it from a phone';
         await tester.pumpWidget(
           WidgetTestBench(
             child: Align(
@@ -82,9 +85,13 @@ void main() {
         final tokens = tester.element(find.byType(LinkedTaskRow)).designTokens;
         expect(tester.widget<Text>(find.text(title)).maxLines, isNull);
         final summary = tester.widget<Text>(find.text(oneLiner));
-        expect(summary.maxLines, 1);
+        final style = summary.style!;
+        expect(
+          tester.getSize(find.text(oneLiner)).height,
+          moreOrLessEquals(3 * style.fontSize! * style.height!, epsilon: 1),
+        );
         expect(summary.overflow, TextOverflow.ellipsis);
-        expect(summary.style?.color, tokens.colors.aiCard.accent);
+        expect(style.color, tokens.colors.aiCard.accent);
         // A screen reader hears all of it, and the status.
         expect(
           find.bySemanticsLabel(

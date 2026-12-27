@@ -5,7 +5,7 @@
   once, or pick one you already have. Tasks that are already linked stay in the
   list and say how, and Undo takes a task you just created back with its link.
 - **The list of linked tasks is shorter and easier to read.** Each row shows the
-  task's status, its title and one line of its summary, and a long list shows
+  task's status, its title and up to three lines of its summary, and a long list shows
   its first five tasks until you ask for the rest.
 - **A link is changed or removed in plain words.** Press and hold a linked task,
   right-click it, or choose "Edit linked tasks" in the task's menu, and pick how

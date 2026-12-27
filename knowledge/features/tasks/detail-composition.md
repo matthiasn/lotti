@@ -223,7 +223,7 @@ report refreshes the card without one query and stream subscription per row.
 When the linked-id set changes, the widget retains the last resolved taglines
 for ids that remain in the card while the new batch key loads; added rows can
 arrive without a subtitle, but established rows never flash back to empty.
-A row shows the whole title and one line of the AI subtitle; a screen reader
+A row shows the whole title and up to three lines of the AI subtitle; a screen reader
 hears all of both. Status is carried once by the leading glyph of the task list; its localized
 meaning is available from the glyph tooltip on hover or long press and remains
 part of the row's accessibility label, instead of consuming inline text space.
