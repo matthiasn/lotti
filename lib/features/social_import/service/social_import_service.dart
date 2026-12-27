@@ -110,6 +110,7 @@ class SocialImportService {
     void Function(int done, SocialImportResult soFar)? onProgress,
     bool Function()? isCancelled,
   }) async {
+    bool isStopped() => isCancelled?.call() ?? false;
     var (added, photos, videos) = (0, 0, 0);
     var (missing, unreadable, failed) = (0, 0, 0);
     var done = 0;
@@ -125,9 +126,7 @@ class SocialImportService {
 
     try {
       for (final batch in _batchesOf(posts)) {
-        if (isCancelled?.call() ?? false) {
-          return result(cancelled: true);
-        }
+        if (isStopped()) return result(cancelled: true);
         final stored = await _storedOf(batch);
         final links = {
           for (final link
@@ -162,18 +161,21 @@ class SocialImportService {
         );
 
         final here = <String>{};
-        for (final post in batch) {
+        // False when it was stopped between two photos, which the next import
+        // adds: a photo that is not here yet is added to a post that is.
+        Future<bool> storeWhole(SocialExportPost post) async {
           final postId = postIdOf(post);
-          if (stored[postId]?.isDeleted ?? false) continue;
+          if (stored[postId]?.isDeleted ?? false) return true;
           final isNew = stored[postId] == null;
           if (isNew) {
             if (!await _storePost(postId, post, categoryId)) {
               failed++;
-              continue;
+              return true;
             }
             added++;
           }
           for (final media in post.media) {
+            if (isStopped()) return false;
             final id = _mediaId(post, media);
             // Removed once taken, so one named by two posts is stored once.
             final fresh = wanted.remove(id);
@@ -202,22 +204,34 @@ class SocialImportService {
               }
             }
           }
-          if (!isNew) {
-            await _addMediaIds(postId, {
-              for (final media in post.media)
-                if (here.contains(_mediaId(post, media))) _mediaId(post, media),
-            });
+          final ids = {
+            for (final media in post.media) _mediaId(post, media),
+          }.where((id) => here.contains(id) || _isHere(stored[id]));
+          if (!isNew && !await _addMediaIds(postId, ids)) failed++;
+          return true;
+        }
+
+        for (final post in batch) {
+          if (isStopped() || !await storeWhole(post)) break;
+          done++;
+          onProgress?.call(done, result());
+        }
+        // Unpacked, but no entry came of it.
+        for (final id in wanted.keys) {
+          final file = targets[id]?.target;
+          if (unpacked.contains(file) && await _isUnknown(id)) {
+            await _delete(file!);
           }
         }
-        onProgress?.call(done += batch.length, result());
       }
     } catch (_) {
-      // What this batch stored before it broke off counts too.
+      // What was stored of a post before it broke off counts too.
       onProgress?.call(done, result());
       rethrow;
     }
 
-    return result();
+    // It can be stopped within the last post, too.
+    return result(cancelled: done < posts.length);
   }
 
   static bool _isHere(JournalEntity? entry) =>
@@ -266,18 +280,17 @@ class SocialImportService {
 
   /// Counts the photos [ids] among those that came with the post, when an album
   /// has grown since its last export. All else stays as the user has it.
-  Future<void> _addMediaIds(String postId, Set<String> ids) async {
-    final post = await _db.journalEntityById(postId);
-    if (post is! SocialPostEntry) return;
-    final all = {...post.data.mediaIds, ...ids}.toList();
-    if (all.length == post.data.mediaIds.length) return;
-    await _persistence.updateDbEntity(
-      post.copyWith(
-        meta: await _persistence.updateMetadata(post.meta),
-        data: post.data.copyWith(mediaIds: all),
-      ),
-    );
-  }
+  Future<bool> _addMediaIds(String postId, Iterable<String> ids) =>
+      _persistence.updateEntity(
+        postId,
+        (post) => post is SocialPostEntry
+            ? post.copyWith(
+                data: post.data.copyWith(
+                  mediaIds: {...post.data.mediaIds, ...ids}.toList(),
+                ),
+              )
+            : null,
+      );
 
   /// Whether the journal never had [id]. Asked again as it is written: a
   /// deletion can sync while the files are being unpacked.
@@ -295,7 +308,7 @@ class SocialImportService {
     if (_converted.contains(media.extension)) {
       name = '$id.jpg';
       final readable = await _toJpeg(file, p.join(p.dirname(file), name));
-      await File(file).delete();
+      await _delete(file);
       if (!readable) return null;
     }
     final meta = await _persistence.createMetadata(
@@ -329,6 +342,16 @@ class SocialImportService {
           precondition: () => _isUnknown(id),
         ) ??
         false;
+  }
+
+  /// A file that cannot be deleted, as Windows keeps one that is still open,
+  /// is no reason to stop an import.
+  static Future<void> _delete(String file) async {
+    try {
+      await File(file).delete();
+    } on FileSystemException {
+      // It stays behind, unused.
+    }
   }
 
   /// The id of the entry that [post] becomes.

@@ -54,7 +54,8 @@ stateDiagram-v2
 </details>
 
 `SocialImportController` is not disposed with its page, so the user can leave
-while an import runs. *Finished* says whether it was complete, stopped or broke off,
+while an import runs. Every post counts as progress, and *Stop* takes effect after the
+photo at hand: the next run adds the photos its post still lacks. *Finished* says whether it was complete, stopped or broke off,
 as on a full disk; the last two can go on, and the counts add up over the runs.
 
 # Nothing large in memory
@@ -76,7 +77,8 @@ was never there is written. That is asked once more in the write itself, as a de
 can sync meanwhile. So a later ZIP adds the photos an earlier one lacked, a stopped
 import goes on where it was, and a photo two posts share is stored once and linked to
 both. A link that was removed stays removed: only a pair that never had one gets it. Of
-a post that is here, an import changes nothing but `mediaIds`, when its album has grown.
+a post that is here, an import changes nothing but `mediaIds`, when its album has grown,
+and builds on what the user wrote meanwhile (`updateEntity`).
 
 # Adding a platform
 
@@ -99,7 +101,9 @@ chosen together are both read. It runs in an isolate, so it can hold no services
   [`repairMetaText`](../../lib/features/social_import/logic/meta_text.dart) undoes it.
 - **It has no likes and none of other people's comments**, in JSON or HTML.
 - Photos can be AVIF or WebP. Both become JPEG
-  (`pictureToJpeg`), because Flutter shows neither everywhere.
+  (`pictureToJpeg`), because Flutter shows neither everywhere. The system reads them
+  where it can, else the player. Both have a time limit, closing the player included:
+  it answers its calls one after the other, so one that hangs would hold up the import.
 
 ## What Instagram's holds
 

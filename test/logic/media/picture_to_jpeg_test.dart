@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:lotti/logic/media/picture_to_jpeg.dart';
@@ -56,6 +57,67 @@ void main() {
     expect(pixel.r, lessThan(15));
     expect(folder.listSync(), hasLength(1));
     expect(player.disposed, isTrue);
+  });
+
+  test('what the system can read does not need the player', () async {
+    final source = File('${folder.path}/ice.webp')
+      ..writeAsBytesSync(
+        img.encodePng(
+          img.fill(
+            img.Image(width: 5, height: 3),
+            color: img.ColorRgb8(250, 0, 0),
+          ),
+        ),
+      );
+
+    final isRead = await pictureToJpeg(
+      source.path,
+      target,
+      createPlayer: () => throw StateError('not needed'),
+    );
+
+    expect(isRead, isTrue);
+    final jpeg = img.decodeJpg(File(target).readAsBytesSync())!;
+    expect((jpeg.width, jpeg.height), (5, 3));
+    expect(jpeg.getPixel(2, 1).r, greaterThan(240));
+    expect(jpeg.getPixel(2, 1).b, lessThan(15));
+  });
+
+  test('a fault the player reports ends the wait', () async {
+    final heights = StreamController<int?>();
+    addTearDown(heights.close);
+    player.width = null;
+    final stream = player.stream;
+    when(() => stream.height).thenAnswer((_) => heights.stream);
+    when(
+      () => player.setVideoTrack(any()),
+    ).thenAnswer((_) async => player.fail());
+
+    // Without a limit of its own, as that would end it as well.
+    final isRead = await pictureToJpeg(
+      'ice.avif',
+      target,
+      createPlayer: () => player,
+      patience: const Duration(days: 1),
+    );
+
+    expect(isRead, isFalse);
+    expect(player.disposed, isTrue);
+  });
+
+  test('a player that hangs is left behind', () {
+    when(
+      () => player.open(any(), play: any(named: 'play')),
+    ).thenAnswer((_) => Completer<void>().future);
+    when(player.dispose).thenAnswer((_) => Completer<void>().future);
+
+    fakeAsync((async) {
+      bool? isRead;
+      convert().then((it) => isRead = it);
+      async.elapse(const Duration(seconds: 30));
+
+      expect(isRead, isFalse);
+    });
   });
 
   test('waits for the picture to be decoded', () async {

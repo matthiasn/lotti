@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/logic/media/video_facts.dart';
 import 'package:lotti/utils/video_utils.dart';
@@ -106,6 +107,24 @@ void main() {
       const Duration(seconds: 8),
     );
     expect(File(videoPosterPath(path)).existsSync(), isFalse);
+  });
+
+  test('a player that hangs is left behind', () {
+    when(
+      () => player.open(any(), play: any(named: 'play')),
+    ).thenAnswer((_) => Completer<void>().future);
+    when(player.dispose).thenAnswer((_) => Completer<void>().future);
+
+    fakeAsync((async) {
+      Object? length = 'none yet';
+      readVideoFacts(
+        path,
+        createPlayer: () => player,
+      ).then((it) => length = it);
+      async.elapse(const Duration(seconds: 30));
+
+      expect(length, isNull);
+    });
   });
 
   test('a device without a player gives no facts', () async {

@@ -9,8 +9,10 @@ import 'package:lotti/features/social_import/service/social_import_service.dart'
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
+import 'package:lotti/utils/file_utils.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/utils/video_utils.dart';
+import 'package:path/path.dart' as p;
 
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/real_journal_persistence.dart';
@@ -36,6 +38,31 @@ class _RefusingPersistenceLogic extends PersistenceLogic {
 
   /// Runs right before an entry is written.
   Future<void> Function(JournalEntity entry)? beforeWrite;
+
+  /// Runs once, after an entry was read to be changed and before that is
+  /// written.
+  Future<void> Function()? meanwhile;
+
+  @override
+  Future<bool?> updateDbEntity(
+    JournalEntity journalEntity, {
+    String? linkedId,
+    bool enqueueSync = true,
+    Future<void> Function()? beforeNotify,
+    Future<bool> Function()? precondition,
+  }) async {
+    final first = meanwhile;
+    meanwhile = null;
+    await first?.call();
+    if (refused.contains(journalEntity.meta.id)) return null;
+    return super.updateDbEntity(
+      journalEntity,
+      linkedId: linkedId,
+      enqueueSync: enqueueSync,
+      beforeNotify: beforeNotify,
+      precondition: precondition,
+    );
+  }
 
   @override
   Future<bool?> createDbEntity(
@@ -309,7 +336,42 @@ void main() {
       throwsA(isA<FileSystemException>()),
     );
 
-    expect((reported.single.posts, reported.single.photos), (2, 1));
+    expect((reported.last.posts, reported.last.photos), (2, 1));
+  });
+
+  test('stops between two photos of a post, and the next import adds the '
+      'rest', () async {
+    final names = ['ice', 'snow', 'seal'];
+    final posts = [
+      _post('1', media: [for (final name in names) _photo(name)]),
+    ];
+    final zips = [
+      zipOf([for (final name in names) '$name.jpg']),
+    ];
+    var stopped = false;
+    journal.beforeWrite = (entry) async => stopped = entry is JournalImage;
+    Iterable<File> files() =>
+        Directory(p.join(getDocumentsDirectory().path, 'images'))
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((it) => it.path.endsWith('.jpg'));
+
+    final first = await store(posts, zips: zips, isCancelled: () => stopped);
+
+    expect((first.posts, first.photos, first.cancelled), (1, 1, true));
+    // What was unpacked for nothing is gone again.
+    expect(files(), hasLength(1));
+
+    final second = await store(posts, zips: zips);
+
+    expect((second.posts, second.photos, second.cancelled), (0, 2, false));
+    expect(files(), hasLength(3));
+    expect(
+      await real.journalDb.getLinkedEntities(
+        SocialImportService.postIdOf(posts.single),
+      ),
+      hasLength(3),
+    );
   });
 
   test('a photo two days share is found where its entry says', () async {
@@ -371,6 +433,57 @@ void main() {
     expect(after.data.mediaIds, hasLength(2));
     expect(after.data.mediaIds.first, before.data.mediaIds.single);
     expect(after.entryText?.plainText, 'My own words');
+  });
+
+  test('what the user writes while an album grows is kept', () async {
+    final zips = [
+      zipOf(['ice.jpg', 'snow.jpg']),
+    ];
+    await store([
+      _post('1', media: [_photo('ice')]),
+    ], zips: zips);
+    final before = (await entries('SocialPost')).single as SocialPostEntry;
+    journal.meanwhile = () async => real.persistenceLogic.updateDbEntity(
+      before.copyWith(
+        meta: await real.persistenceLogic.updateMetadata(before.meta),
+        entryText: const EntryText(plainText: 'My own words'),
+      ),
+    );
+
+    await store([
+      _post('1', media: [_photo('ice'), _photo('snow')]),
+    ], zips: zips);
+
+    final after = (await entries('SocialPost')).single as SocialPostEntry;
+    expect(after.data.mediaIds, hasLength(2));
+    expect(after.entryText?.plainText, 'My own words');
+  });
+
+  test('an album that could not be changed is told, and made whole by the '
+      'next import', () async {
+    final zips = [
+      zipOf(['ice.jpg', 'snow.jpg']),
+    ];
+    final grown = [
+      _post('1', media: [_photo('ice'), _photo('snow')]),
+    ];
+    await store([
+      _post('1', media: [_photo('ice')]),
+    ], zips: zips);
+    final id = SocialImportService.postIdOf(grown.single);
+    Future<int> photos() async =>
+        ((await real.journalDb.journalEntityById(id))! as SocialPostEntry)
+            .data
+            .mediaIds
+            .length;
+
+    journal.refused.add(id);
+    expect((await store(grown, zips: zips)).failed, 1);
+    expect(await photos(), 1);
+
+    journal.refused.clear();
+    expect((await store(grown, zips: zips)).failed, 0);
+    expect(await photos(), 2);
   });
 
   test('a photo Flutter cannot show everywhere becomes a JPEG', () async {
@@ -519,7 +632,7 @@ void main() {
   test('a shared photo from a later ZIP is added to every post that names '
       'it, and a link the user removed stays removed', () async {
     final posts = [
-      // Far enough apart to be stored in batches of their own.
+      // Far enough apart to be unpacked separately.
       for (var i = 0; i < 60; i++)
         _post('$i', media: [if (i == 0 || i == 1 || i == 59) _photo('ice')]),
     ];
@@ -536,12 +649,12 @@ void main() {
       zipOf(['ice.jpg']),
     ];
     // Stopped before the last post, then gone on with.
-    var batches = 0;
+    var done = 0;
     await store(
       posts,
       zips: zips,
-      onProgress: (_, _) => batches++,
-      isCancelled: () => batches == 1,
+      onProgress: (stored, _) => done = stored,
+      isCancelled: () => done == 59,
     );
     expect(await linked(), [1, 1, 0]);
     await store(posts, zips: zips);
@@ -565,15 +678,15 @@ void main() {
       final first = await store(
         posts,
         onProgress: (done, _) => seen.add(done),
-        isCancelled: () => seen.isNotEmpty,
+        isCancelled: () => seen.length == 7,
       );
-      expect((first.posts, first.cancelled, seen.length), (50, true, 1));
+      expect((first.posts, first.cancelled, seen.length), (7, true, 7));
 
       final second = await store(
         posts,
         onProgress: (done, _) => seen.add(done),
       );
-      expect((second.posts, second.cancelled), (70, false));
+      expect((second.posts, second.cancelled), (113, false));
       expect(seen.last, 120);
       expect(await entries('SocialPost'), hasLength(120));
     },
