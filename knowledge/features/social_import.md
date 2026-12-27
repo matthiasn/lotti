@@ -125,6 +125,8 @@ chosen together are both read. It runs in an isolate, so it can hold no services
 
 `SocialPostHeading` stands above the text (platform, town, who was tagged) and
 `SocialPostAttachments` below it (photos, videos, links, likes, comments).
+**Likes can be typed in** (`SocialPostLikes`), as Facebook's export has none: one number for all
+reactions. An import never changes the likes of a post that is there already.
 `SocialPostData.mediaIds` says what came with the post, so the linked entries below
 list only what the user added. The town is the nearest in the
 [city list](../../lib/map/cities.dart), next to the place's own name where there is one.

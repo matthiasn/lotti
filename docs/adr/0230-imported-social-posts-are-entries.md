@@ -31,7 +31,8 @@ voice notes to, and nothing of them may leave their devices.
 5. **No AI reads imported posts.** A caption goes into the post's text and not
    into its photo's entry, whose text agents and search by meaning may read.
 6. **Likes and comments show only where the export has them.** Facebook's has
-   neither, Instagram's has likes, and Lotti fetches neither.
+   neither, Instagram's has likes, and Lotti fetches neither. The user can
+   type in the number of likes; an import leaves it as it is.
 
 ## Consequences
 

@@ -883,6 +883,14 @@ void main() {
       expect(find.text('27 likes'), findsOneWidget);
     });
 
+    testWidgets('likes can be added to a post of nothing but words', (
+      tester,
+    ) async {
+      await show(tester, socialPostEntry());
+
+      expect(find.text('Add likes'), findsOneWidget);
+    });
+
     testWidgets('the day the user joined has nothing to edit', (tester) async {
       await show(
         tester,

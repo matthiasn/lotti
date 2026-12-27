@@ -18250,6 +18250,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get socialImportYourFiles => 'Dine filer';
 
   @override
+  String get socialPostAddLikes => 'Tilføj likes';
+
+  @override
   String socialPostJoined(String platform) {
     return 'Du blev medlem af $platform';
   }
@@ -18268,6 +18271,16 @@ class AppLocalizationsDa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialPostLikesHint =>
+      'Alle reaktioner tilsammen. Lad feltet være tomt, hvis du ikke ved det.';
+
+  @override
+  String get socialPostLikesInvalid => 'Skriv et helt tal.';
+
+  @override
+  String get socialPostLikesTitle => 'Likes';
 
   @override
   String socialPostWith(String names) {

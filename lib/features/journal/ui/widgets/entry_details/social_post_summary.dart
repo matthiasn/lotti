@@ -8,6 +8,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/photo_chrome_tokens.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/journal/ui/widgets/cover_art_thumbnail.dart';
+import 'package:lotti/features/journal/ui/widgets/entry_details/social_post_likes.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_image_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_video_widget.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -98,11 +99,7 @@ class SocialPostAttachments extends ConsumerWidget {
               ),
             ),
           ),
-        if (data.likes case final likes?)
-          _Fact(
-            LottiIcons.favorite,
-            context.messages.socialPostLikes(likes),
-          ),
+        SocialPostLikes(post),
         for (final comment in data.comments) _Comment(comment),
       ],
     );

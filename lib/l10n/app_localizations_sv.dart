@@ -18277,6 +18277,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get socialImportYourFiles => 'Dina filer';
 
   @override
+  String get socialPostAddLikes => 'Lägg till gilla-markeringar';
+
+  @override
   String socialPostJoined(String platform) {
     return 'Du gick med i $platform';
   }
@@ -18295,6 +18298,16 @@ class AppLocalizationsSv extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialPostLikesHint =>
+      'Alla reaktioner tillsammans. Lämna tomt om du inte vet.';
+
+  @override
+  String get socialPostLikesInvalid => 'Skriv ett heltal.';
+
+  @override
+  String get socialPostLikesTitle => 'Gilla-markeringar';
 
   @override
   String socialPostWith(String names) {

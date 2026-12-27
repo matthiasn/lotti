@@ -18621,6 +18621,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get socialImportYourFiles => 'Fișierele dumneavoastră';
 
   @override
+  String get socialPostAddLikes => 'Adăugați aprecieri';
+
+  @override
   String socialPostJoined(String platform) {
     return 'V-ați înscris pe $platform';
   }
@@ -18640,6 +18643,16 @@ class AppLocalizationsRo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialPostLikesHint =>
+      'Toate reacțiile la un loc. Lăsați gol dacă nu știți.';
+
+  @override
+  String get socialPostLikesInvalid => 'Introduceți un număr întreg.';
+
+  @override
+  String get socialPostLikesTitle => 'Aprecieri';
 
   @override
   String socialPostWith(String names) {

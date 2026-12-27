@@ -12879,6 +12879,7 @@
     }
   },
   "socialImportYourFiles": "Your files",
+  "socialPostAddLikes": "Add likes",
   "socialPostJoined": "You joined {platform}",
   "@socialPostJoined": {
     "placeholders": {
@@ -12896,6 +12897,9 @@
       }
     }
   },
+  "socialPostLikesHint": "All reactions together. Leave it empty if you don’t know.",
+  "socialPostLikesInvalid": "Enter a whole number.",
+  "socialPostLikesTitle": "Likes",
   "socialPostWith": "with {names}",
   "@socialPostWith": {
     "placeholders": {

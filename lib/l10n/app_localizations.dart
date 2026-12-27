@@ -29652,6 +29652,12 @@ abstract class AppLocalizations {
   /// **'Your files'**
   String get socialImportYourFiles;
 
+  /// No description provided for @socialPostAddLikes.
+  ///
+  /// In en, this message translates to:
+  /// **'Add likes'**
+  String get socialPostAddLikes;
+
   /// No description provided for @socialPostJoined.
   ///
   /// In en, this message translates to:
@@ -29663,6 +29669,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 like} other{{count} likes}}'**
   String socialPostLikes(int count);
+
+  /// No description provided for @socialPostLikesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All reactions together. Leave it empty if you don’t know.'**
+  String get socialPostLikesHint;
+
+  /// No description provided for @socialPostLikesInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number.'**
+  String get socialPostLikesInvalid;
+
+  /// No description provided for @socialPostLikesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Likes'**
+  String get socialPostLikesTitle;
 
   /// No description provided for @socialPostWith.
   ///

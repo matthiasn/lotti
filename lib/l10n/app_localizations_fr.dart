@@ -18551,6 +18551,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get socialImportYourFiles => 'Tes fichiers';
 
   @override
+  String get socialPostAddLikes => 'Ajouter des j’aime';
+
+  @override
   String socialPostJoined(String platform) {
     return 'Tu as rejoint $platform';
   }
@@ -18570,6 +18573,16 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialPostLikesHint =>
+      'Toutes les réactions ensemble. Laisse vide si tu ne sais pas.';
+
+  @override
+  String get socialPostLikesInvalid => 'Saisis un nombre entier.';
+
+  @override
+  String get socialPostLikesTitle => 'J’aime';
 
   @override
   String socialPostWith(String names) {

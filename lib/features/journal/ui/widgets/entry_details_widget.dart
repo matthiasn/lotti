@@ -540,7 +540,7 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
             stabilizeGeneratedText:
                 item is JournalImage || item is JournalAudio,
           ),
-        if (item is SocialPostEntry && _hasAttachments(item.data))
+        if (item is SocialPostEntry && item.data.kind != SocialPostKind.joined)
           SocialPostAttachments(item),
       ];
       return Column(
@@ -638,12 +638,6 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
       ],
     );
   }
-
-  static bool _hasAttachments(SocialPostData data) =>
-      data.mediaIds.isNotEmpty ||
-      data.links.isNotEmpty ||
-      data.comments.isNotEmpty ||
-      data.likes != null;
 
   /// Who made a generated or analysed image, as a caption under it. It
   /// renders nothing for a photo with no AI work behind it, so it brings its

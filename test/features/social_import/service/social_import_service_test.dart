@@ -425,6 +425,7 @@ void main() {
       before.copyWith(
         meta: await real.persistenceLogic.updateMetadata(before.meta),
         entryText: const EntryText(plainText: 'My own words'),
+        data: before.data.copyWith(likes: 12),
       ),
     );
 
@@ -436,6 +437,7 @@ void main() {
     expect(after.data.mediaIds, hasLength(2));
     expect(after.data.mediaIds.first, before.data.mediaIds.single);
     expect(after.entryText?.plainText, 'My own words');
+    expect(after.data.likes, 12);
   });
 
   test('a post from before learns how exact its place is, once', () async {

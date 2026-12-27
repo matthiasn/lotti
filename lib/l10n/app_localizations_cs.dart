@@ -18529,6 +18529,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get socialImportYourFiles => 'Tvoje soubory';
 
   @override
+  String get socialPostAddLikes => 'Přidat počet lajků';
+
+  @override
   String socialPostJoined(String platform) {
     return 'Registrace na $platform';
   }
@@ -18547,6 +18550,16 @@ class AppLocalizationsCs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialPostLikesHint =>
+      'Všechny reakce dohromady. Když počet neznáš, nech pole prázdné.';
+
+  @override
+  String get socialPostLikesInvalid => 'Zadej celé číslo.';
+
+  @override
+  String get socialPostLikesTitle => 'Lajky';
 
   @override
   String socialPostWith(String names) {
