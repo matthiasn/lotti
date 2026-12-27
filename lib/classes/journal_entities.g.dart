@@ -706,3 +706,25 @@ Map<String, dynamic> _$TaskDocumentVersionEntryToJson(
   'geolocation': instance.geolocation,
   'runtimeType': instance.$type,
 };
+
+SocialPostEntry _$SocialPostEntryFromJson(Map<String, dynamic> json) =>
+    SocialPostEntry(
+      meta: Metadata.fromJson(json['meta'] as Map<String, dynamic>),
+      data: SocialPostData.fromJson(json['data'] as Map<String, dynamic>),
+      entryText: json['entryText'] == null
+          ? null
+          : EntryText.fromJson(json['entryText'] as Map<String, dynamic>),
+      geolocation: json['geolocation'] == null
+          ? null
+          : Geolocation.fromJson(json['geolocation'] as Map<String, dynamic>),
+      $type: json['runtimeType'] as String?,
+    );
+
+Map<String, dynamic> _$SocialPostEntryToJson(SocialPostEntry instance) =>
+    <String, dynamic>{
+      'meta': instance.meta,
+      'data': instance.data,
+      'entryText': instance.entryText,
+      'geolocation': instance.geolocation,
+      'runtimeType': instance.$type,
+    };

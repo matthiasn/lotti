@@ -25,6 +25,7 @@ import '../features/agents/query/query_audio_test_utils.dart';
 import '../features/github/pull_request_fixtures.dart';
 import '../helpers/entity_factories.dart';
 import '../test_data/test_data.dart';
+import 'social_post_fixtures.dart';
 import 'task_document_fixtures.dart';
 
 void main() {
@@ -701,6 +702,13 @@ void main() {
         expect(taskDocumentVersionEntry().hasOwnTaskSection, isFalse);
       },
     );
+
+    test('an imported post notifies socialPostNotification', () {
+      expect(
+        socialPostEntry(id: 'entity-1').affectedIds,
+        <String>{'entity-1', socialPostNotification},
+      );
+    });
 
     test('a task document notifies taskDocumentNotification', () {
       expect(

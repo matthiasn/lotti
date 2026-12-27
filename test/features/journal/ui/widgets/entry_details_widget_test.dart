@@ -18,6 +18,7 @@ import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
@@ -39,6 +40,7 @@ import 'package:lotti/features/journal/ui/widgets/entry_details/entry_datetime_w
 import 'package:lotti/features/journal/ui/widgets/entry_details/habit_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/entry_detail_header.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/measurement_summary.dart';
+import 'package:lotti/features/journal/ui/widgets/entry_details/social_post_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details_borders.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_image_widget.dart';
@@ -70,6 +72,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../classes/social_post_fixtures.dart';
 import '../../../../classes/task_document_fixtures.dart';
 import '../../../../helpers/path_provider.dart';
 import '../../../../helpers/service_overrides.dart';
@@ -837,6 +840,66 @@ void main() {
   // ---------------------------------------------------------------------------
   // Coverage tests: branches reachable only with specific entry types/flags.
   // ---------------------------------------------------------------------------
+
+  group('EntryDetailsWidget imported posts', () {
+    setUp(() async {
+      await _registerEntryDetailsMocks();
+    });
+    tearDown(getIt.reset);
+
+    Future<void> show(WidgetTester tester, SocialPostEntry post) async {
+      await tester.pumpWidget(
+        makeTestableWidget(
+          EntryDetailsWidget(
+            itemId: post.meta.id,
+            showAiEntry: false,
+          ),
+          overrides: [
+            entryControllerProvider(
+              post.meta.id,
+            ).overrideWith(() => _FakeEntryController(post)),
+          ],
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    testWidgets('a post stands between its facts and what came with it, and '
+        'its text can be edited', (tester) async {
+      await show(
+        tester,
+        socialPostEntry(
+          data: const SocialPostData(
+            platform: SocialPlatform.instagram,
+            likes: 27,
+          ),
+        ),
+      );
+
+      final top = tester.getTopLeft(find.byType(SocialPostHeading)).dy;
+      final text = tester.getTopLeft(find.byType(EditorWidget)).dy;
+      final below = tester.getTopLeft(find.byType(SocialPostAttachments)).dy;
+      expect([top, text, below], [top, text, below]..sort());
+      expect(find.text('27 likes'), findsOneWidget);
+    });
+
+    testWidgets('the day the user joined has nothing to edit', (tester) async {
+      await show(
+        tester,
+        socialPostEntry(
+          text: null,
+          data: const SocialPostData(
+            platform: SocialPlatform.facebook,
+            kind: SocialPostKind.joined,
+          ),
+        ),
+      );
+
+      expect(find.text('You joined Facebook'), findsOneWidget);
+      expect(find.byType(EditorWidget), findsNothing);
+      expect(find.byType(SocialPostAttachments), findsNothing);
+    });
+  });
 
   group('EntryDetailsWidget coverage – task & deleted branches', () {
     setUpAll(setFakeDocumentsPath);

@@ -1,0 +1,74 @@
+import 'dart:io';
+
+import 'package:archive/archive.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/social_import/service/social_archive.dart';
+import 'package:path/path.dart' as p;
+
+import '../social_export_fixtures.dart';
+
+void main() {
+  late Directory folder;
+
+  setUp(() => folder = Directory.systemTemp.createTempSync('social_archive'));
+  tearDown(() => folder.deleteSync(recursive: true));
+
+  test('several ZIPs read as one export', () {
+    final archive = SocialArchive.open([
+      writeZip(folder, '1.zip', {'posts/a.json': '{"text": "Grüße"}'}),
+      writeZip(folder, '2.zip', {
+        'media/b.jpg': [1, 2, 3],
+      }),
+    ]);
+    addTearDown(archive.close);
+
+    expect(archive.names, ['posts/a.json', 'media/b.jpg']);
+    expect(archive.readJson('posts/a.json'), {'text': 'Grüße'});
+    expect(archive.sizeOf('media/b.jpg'), 3);
+    expect(archive.sizeOf('media/gone.jpg'), isNull);
+  });
+
+  test('a file is unpacked where it is asked for, whatever its name says', () {
+    final archive = SocialArchive.open([
+      writeZip(folder, 'a.zip', {
+        '../../escape.jpg': [1, 2, 3],
+      }),
+    ]);
+    addTearDown(archive.close);
+    final target = p.join(folder.path, 'photo.jpg');
+
+    archive.extract('../../escape.jpg', target);
+
+    expect(File(target).readAsBytesSync(), [1, 2, 3]);
+    expect(
+      folder.listSync().map((file) => p.basename(file.path)),
+      unorderedEquals(['a.zip', 'photo.jpg']),
+    );
+  });
+
+  test('a ZIP that was cut off or is none is refused', () {
+    final whole = File(
+      writeZip(folder, 'a.zip', {'posts/a.json': '{}' * 200}),
+    );
+    final cut = File(p.join(folder.path, 'cut.zip'))
+      ..writeAsBytesSync(whole.readAsBytesSync().sublist(0, 100));
+    final page = File(p.join(folder.path, 'page.zip'))
+      ..writeAsStringSync('<html></html>' * 20);
+
+    for (final file in [cut, page]) {
+      expect(
+        () => SocialArchive.open([whole.path, file.path]),
+        throwsA(isA<ArchiveException>()),
+      );
+    }
+  });
+
+  test('a file that is no JSON says so', () {
+    final archive = SocialArchive.open([
+      writeZip(folder, 'a.zip', {'posts/a.json': '{"text": '}),
+    ]);
+    addTearDown(archive.close);
+
+    expect(() => archive.readJson('posts/a.json'), throwsFormatException);
+  });
+}

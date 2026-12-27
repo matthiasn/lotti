@@ -1,0 +1,173 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_riverpod/misc.dart';
+import 'package:lotti/classes/social_post_data.dart';
+import 'package:lotti/features/social_import/model/social_export.dart';
+import 'package:lotti/features/social_import/service/social_export_reader.dart';
+import 'package:lotti/features/social_import/service/social_import_service.dart';
+import 'package:lotti/features/social_import/service/zip_picker.dart';
+import 'package:lotti/features/social_import/state/social_import_controller.dart';
+import 'package:lotti/map/cities.dart';
+import 'package:lotti/providers/service_providers.dart';
+
+import '../../mocks/mocks.dart';
+
+PickedZip zip(String name, {int bytes = 412300000}) =>
+    (name: name, path: '/zips/$name', bytes: bytes);
+
+class FakeZipPicker implements ZipPicker {
+  List<PickedZip> next = [];
+  Exception? fault;
+  bool keepsCopies = false;
+
+  /// Holds the choice until completed.
+  Completer<void>? gate;
+  final kept = <List<PickedZip>>[];
+  final forgotten = <PickedZip>[];
+
+  @override
+  Future<List<PickedZip>> pick({List<PickedZip> keeping = const []}) async {
+    kept.add(keeping);
+    await gate?.future;
+    if (fault case final fault?) throw fault;
+    return next;
+  }
+
+  @override
+  Future<void> forget(List<PickedZip> files) async {
+    if (keepsCopies) throw const FileSystemException('busy');
+    forgotten.addAll(files);
+  }
+}
+
+/// Stores each post with a photo, one after the other.
+class FakeSocialImportService implements SocialImportService {
+  SocialImportPlan planned = (
+    newPosts: 3,
+    newPhotos: 3,
+    newVideos: 0,
+    known: 0,
+    deleted: 0,
+  );
+
+  /// What the import has to leave out.
+  ({int missing, int unreadable, int failed}) leftOut = (
+    missing: 0,
+    unreadable: 0,
+    failed: 0,
+  );
+
+  /// Holds the import after its first post, or after [holdAt], until
+  /// completed.
+  Completer<void>? gate;
+  int holdAt = 1;
+
+  /// The disk is full once so many posts are stored.
+  int? breaksAfter;
+  String? categoryId;
+  int runs = 0;
+  int _stored = 0;
+
+  @override
+  Future<SocialImportPlan> plan(
+    List<SocialExportPost> posts,
+    SocialPlatform platform,
+  ) async => planned;
+
+  @override
+  Future<SocialImportResult> store(
+    List<SocialExportPost> posts, {
+    required SocialPlatform platform,
+    required List<String> archivePaths,
+    String? categoryId,
+    void Function(int done, SocialImportResult soFar)? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    runs++;
+    this.categoryId = categoryId;
+    final before = _stored;
+    SocialImportResult result({bool cancelled = false}) => (
+      posts: _stored - before,
+      photos: _stored - before,
+      videos: 0,
+      missing: leftOut.missing,
+      unreadable: leftOut.unreadable,
+      failed: leftOut.failed,
+      cancelled: cancelled,
+    );
+    for (var done = 0; done < posts.length; done++) {
+      if (isCancelled?.call() ?? false) return result(cancelled: true);
+      if (done == breaksAfter) {
+        throw const FileSystemException('No space left on device');
+      }
+      if (done >= _stored) _stored++;
+      onProgress?.call(done + 1, result());
+      if (done + 1 == holdAt) await gate?.future;
+    }
+    return result();
+  }
+}
+
+/// An export of an invented penguin: joined in 2009, 3 posts until 2014.
+SocialExport penguinExport({
+  int undated = 0,
+  int missingPhotos = 0,
+  bool hasLikes = true,
+}) => (
+  platform: SocialPlatform.facebook,
+  posts: [
+    SocialExportPost(
+      key: 'joined',
+      at: DateTime(2009, 3, 14),
+      data: const SocialPostData(
+        platform: SocialPlatform.facebook,
+        kind: SocialPostKind.joined,
+      ),
+    ),
+    SocialExportPost(
+      key: 'fjord',
+      at: DateTime(2012, 6),
+      text: 'Out on the fjord',
+      data: SocialPostData(
+        platform: SocialPlatform.facebook,
+        place: 'Nuuk, Greenland',
+        likes: hasLikes ? 38 : null,
+      ),
+    ),
+    SocialExportPost(
+      key: 'ice',
+      at: DateTime(2014, 6),
+      data: const SocialPostData(platform: SocialPlatform.facebook),
+    ),
+  ],
+  undated: undated,
+  missingPhotos: missingPhotos,
+  missingVideos: 0,
+);
+
+List<Override> socialImportOverrides({
+  required FakeZipPicker picker,
+  required FakeSocialImportService service,
+  SocialExport? export,
+  void Function(List<String> paths)? onRead,
+}) => [
+  zipPickerProvider.overrideWithValue(picker),
+  socialImportServiceProvider.overrideWithValue(service),
+  citiesSourceProvider.overrideWithValue(() async => ''),
+  domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+  socialExportReaderProvider.overrideWithValue((
+    paths, {
+    required citiesSource,
+  }) async {
+    onRead?.call(paths);
+    if (paths.first.contains('html')) {
+      throw const SocialExportException(SocialExportProblem.html);
+    }
+    if (paths.first.contains('beach')) {
+      throw const SocialExportException(SocialExportProblem.unknown);
+    }
+    if (paths.first.contains('crash')) throw StateError('crash');
+    return export ?? penguinExport();
+  }),
+];

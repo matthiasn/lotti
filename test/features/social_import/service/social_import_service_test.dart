@@ -1,0 +1,362 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/social_post_data.dart';
+import 'package:lotti/features/social_import/model/social_export.dart';
+import 'package:lotti/features/social_import/service/social_import_service.dart';
+import 'package:lotti/utils/image_utils.dart';
+import 'package:lotti/utils/video_utils.dart';
+
+import '../../../helpers/fallbacks.dart';
+import '../../../helpers/real_journal_persistence.dart';
+import '../social_export_fixtures.dart';
+
+final _day = DateTime(2012, 3, 15, 10);
+
+SocialExportMedia _photo(String name, {String extension = 'jpg'}) =>
+    SocialExportMedia(
+      key: name,
+      path: 'posts/media/$name.$extension',
+      at: _day,
+    );
+
+SocialExportPost _post(
+  String key, {
+  List<SocialExportMedia> media = const [],
+}) => SocialExportPost(
+  key: key,
+  at: _day,
+  text: 'Post $key',
+  data: const SocialPostData(platform: SocialPlatform.facebook),
+  media: media,
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  final real = RealJournalPersistence();
+  late Directory folder;
+  late SocialImportService service;
+
+  setUpAll(registerAllFallbackValues);
+
+  setUp(() async {
+    await real.setUp();
+    folder = Directory.systemTemp.createTempSync('social_import');
+    service = SocialImportService(
+      db: real.journalDb,
+      persistence: real.persistenceLogic,
+      readVideo: (path) async => const Duration(seconds: 8),
+      toJpeg: (source, target) async {
+        final picture = File(source).readAsStringSync();
+        if (picture.contains('broken')) return false;
+        File(target).writeAsStringSync('jpeg of $picture');
+        return true;
+      },
+    );
+  });
+
+  tearDown(() async {
+    await real.tearDown();
+    folder.deleteSync(recursive: true);
+  });
+
+  String zipOf(List<String> photos) => writeZip(folder, 'export.zip', {
+    for (final name in photos) 'posts/media/$name': name.codeUnits,
+  });
+
+  Future<SocialImportResult> store(
+    List<SocialExportPost> posts, {
+    List<String>? zips,
+    String? categoryId,
+    bool Function()? isCancelled,
+    void Function(int done, SocialImportResult soFar)? onProgress,
+  }) => service.store(
+    posts,
+    platform: SocialPlatform.facebook,
+    archivePaths: zips ?? [zipOf(const [])],
+    categoryId: categoryId,
+    isCancelled: isCancelled,
+    onProgress: onProgress,
+  );
+
+  Future<List<JournalEntity>> entries(String type) async =>
+      real.journalDb.getJournalEntities(
+        types: [type],
+        starredStatuses: const [true, false],
+        privateStatuses: const [true, false],
+        flaggedStatuses: const [0, 1],
+        ids: null,
+      );
+
+  test('a post is stored at its own date with its photo linked', () async {
+    final result = await store(
+      [
+        _post('1', media: [_photo('ice')]),
+      ],
+      zips: [
+        zipOf(['ice.jpg']),
+      ],
+      categoryId: 'memories',
+    );
+
+    expect((result.posts, result.photos, result.failed), (1, 1, 0));
+    final post = (await entries('SocialPost')).single as SocialPostEntry;
+    expect(post.meta.dateFrom, _day);
+    expect(post.meta.categoryId, 'memories');
+    expect(post.entryText?.plainText, 'Post 1\n');
+
+    final image =
+        (await real.journalDb.getLinkedEntities(post.meta.id)).single
+            as JournalImage;
+    // Agents read a photo's text, and imported posts go to none.
+    expect(image.entryText, isNull);
+    expect(image.meta.categoryId, 'memories');
+    expect(File(getFullImagePath(image)).readAsStringSync(), 'ice.jpg');
+  });
+
+  test('a second import adds only what is new', () async {
+    final zips = [
+      zipOf(['ice.jpg', 'snow.jpg']),
+    ];
+    await store([
+      _post('1', media: [_photo('ice')]),
+    ], zips: zips);
+
+    final again = await store([
+      _post('1', media: [_photo('ice'), _photo('snow')]),
+      _post('2'),
+    ], zips: zips);
+
+    expect((again.posts, again.photos), (1, 1));
+    expect(await entries('SocialPost'), hasLength(2));
+    expect(await entries('JournalImage'), hasLength(2));
+  });
+
+  test('what the user wrote since stays as they wrote it', () async {
+    await store([_post('1')]);
+    final post = (await entries('SocialPost')).single;
+    await real.persistenceLogic.updateEntity(
+      post.meta.id,
+      (stored) => stored.copyWith(meta: stored.meta.copyWith(starred: true)),
+    );
+
+    await store([_post('1')]);
+
+    expect((await entries('SocialPost')).single.meta.starred, isTrue);
+  });
+
+  test(
+    'a post the user deleted does not come back, nor do its photos',
+    () async {
+      final zips = [
+        zipOf(['ice.jpg', 'snow.jpg']),
+      ];
+      await store([
+        _post('1', media: [_photo('ice')]),
+      ], zips: zips);
+      final post = (await entries('SocialPost')).single;
+      await real.journalRepository().deleteJournalEntity(post.meta.id);
+
+      final again = await store([
+        _post('1', media: [_photo('ice'), _photo('snow')]),
+      ], zips: zips);
+
+      expect((again.posts, again.photos, again.missing), (0, 0, 0));
+      expect(await entries('SocialPost'), isEmpty);
+    },
+  );
+
+  test('says what it had to leave out, and stores the rest', () async {
+    final result = await store(
+      [
+        _post(
+          '1',
+          media: [
+            _photo('gone'),
+            _photo('broken', extension: 'avif'),
+            _photo('odd', extension: 'psd'),
+            _photo('ice'),
+          ],
+        ),
+      ],
+      zips: [
+        zipOf(['broken.avif', 'odd.psd', 'ice.jpg']),
+      ],
+    );
+
+    expect((result.posts, result.photos), (1, 1));
+    expect((result.missing, result.unreadable, result.failed), (1, 2, 0));
+    final post = (await entries('SocialPost')).single as SocialPostEntry;
+    expect(post.data.mediaIds, hasLength(4));
+  });
+
+  test('a photo Flutter cannot show everywhere becomes a JPEG', () async {
+    await store(
+      [
+        _post('1', media: [_photo('ice', extension: 'avif')]),
+      ],
+      zips: [
+        zipOf(['ice.avif']),
+      ],
+    );
+
+    final image = (await entries('JournalImage')).single as JournalImage;
+    final file = File(getFullImagePath(image));
+    expect(image.data.imageFile, endsWith('.jpg'));
+    expect(file.readAsStringSync(), 'jpeg of ice.avif');
+    expect(file.parent.listSync().whereType<File>(), hasLength(1));
+  });
+
+  test('a video is an entry of its own, with its length', () async {
+    final result = await store(
+      [
+        _post('1', media: [_photo('seal', extension: 'mp4')]),
+      ],
+      zips: [
+        zipOf(['seal.mp4']),
+      ],
+    );
+
+    expect((result.photos, result.videos), (0, 1));
+    final video = (await entries('JournalVideo')).single as JournalVideo;
+    expect(video.data.duration, const Duration(seconds: 8));
+    expect(File(getFullVideoPath(video)).readAsStringSync(), 'seal.mp4');
+    final post = (await entries('SocialPost')).single as SocialPostEntry;
+    expect(post.data.mediaIds, [video.meta.id]);
+  });
+
+  test('a photo that posts share is stored once and shown in each', () async {
+    final zips = [
+      zipOf(['ice.jpg']),
+    ];
+    final result = await store([
+      _post('1', media: [_photo('ice')]),
+      _post('2', media: [_photo('ice')]),
+    ], zips: zips);
+    expect(result.photos, 1);
+
+    await store([
+      _post('3', media: [_photo('ice')]),
+    ], zips: zips);
+
+    expect(await entries('JournalImage'), hasLength(1));
+    for (final post in await entries('SocialPost')) {
+      expect(
+        await real.journalDb.getLinkedEntities(post.meta.id),
+        hasLength(1),
+      );
+    }
+  });
+
+  test('a photo that a deleted post shares goes to the other one', () async {
+    final posts = [
+      _post('1', media: [_photo('ice')]),
+      _post('2', media: [_photo('ice')]),
+    ];
+    // Both without the photo, which is in a later ZIP.
+    await store(posts);
+    final gone = SocialImportService.postIdOf(
+      SocialPlatform.facebook,
+      posts[0],
+    );
+    final kept = SocialImportService.postIdOf(
+      SocialPlatform.facebook,
+      posts[1],
+    );
+    await real.journalRepository().deleteJournalEntity(gone);
+
+    await store(
+      posts,
+      zips: [
+        zipOf(['ice.jpg']),
+      ],
+    );
+
+    expect(await real.journalDb.getLinkedEntities(gone), isEmpty);
+    expect(await real.journalDb.getLinkedEntities(kept), hasLength(1));
+  });
+
+  test('a ZIP that went away stops the import', () async {
+    await expectLater(
+      store(
+        [
+          _post('1', media: [_photo('ice')]),
+        ],
+        zips: ['${folder.path}/gone.zip'],
+      ),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('plans what is new, what is here and what was deleted', () async {
+    final zips = [
+      zipOf(['ice.jpg', 'snow.jpg', 'seal.mp4']),
+    ];
+    await store([
+      _post('1', media: [_photo('ice')]),
+      _post('2'),
+    ], zips: zips);
+    final second = (await entries('SocialPost')).firstWhere(
+      (it) => it.entryText!.plainText.startsWith('Post 2'),
+    );
+    await real.journalRepository().deleteJournalEntity(second.meta.id);
+
+    final plan = await service.plan([
+      _post('1', media: [_photo('ice'), _photo('snow')]),
+      _post('2', media: [_photo('gone')]),
+      _post(
+        '3',
+        media: [
+          _photo('snow'),
+          _photo('seal', extension: 'mp4'),
+        ],
+      ),
+    ], SocialPlatform.facebook);
+
+    expect((plan.newPosts, plan.known, plan.deleted), (1, 1, 1));
+    expect((plan.newPhotos, plan.newVideos), (1, 1));
+  });
+
+  test('a photo that arrives with a later ZIP is added to its post', () async {
+    final posts = [
+      _post('1', media: [_photo('ice')]),
+    ];
+    await store(posts);
+
+    final later = await store(
+      posts,
+      zips: [
+        zipOf(['ice.jpg']),
+      ],
+    );
+
+    expect((later.posts, later.photos), (0, 1));
+    final post = (await entries('SocialPost')).single;
+    expect(await real.journalDb.getLinkedEntities(post.meta.id), hasLength(1));
+  });
+
+  test(
+    'cancelling keeps what is stored, and the next import goes on',
+    () async {
+      final posts = [for (var i = 0; i < 120; i++) _post('$i')];
+      final seen = <int>[];
+
+      final first = await store(
+        posts,
+        onProgress: (done, _) => seen.add(done),
+        isCancelled: () => seen.isNotEmpty,
+      );
+      expect((first.posts, first.cancelled, seen.length), (50, true, 1));
+
+      final second = await store(
+        posts,
+        onProgress: (done, _) => seen.add(done),
+      );
+      expect((second.posts, second.cancelled), (70, false));
+      expect(seen.last, 120);
+      expect(await entries('SocialPost'), hasLength(120));
+    },
+  );
+}

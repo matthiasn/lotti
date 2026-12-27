@@ -7,9 +7,11 @@ import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_data.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/database/search_document.dart';
 import 'package:research_package/model.dart';
 
+import '../classes/social_post_fixtures.dart';
 import '../classes/task_document_fixtures.dart';
 import '../features/github/pull_request_fixtures.dart';
 import '../test_data/test_data.dart';
@@ -123,6 +125,30 @@ void main() {
       expect(documentOf(taskDocumentVersionEntry()).isEmpty, isTrue);
     },
   );
+
+  test('an imported post is found by its text, its album, its place, '
+      'who was tagged and what others wrote under it', () {
+    final document = documentOf(
+      socialPostEntry(
+        data: const SocialPostData(
+          platform: SocialPlatform.facebook,
+          title: 'Ice shelf',
+          place: 'Nuuk, Greenland',
+          people: ['Olive'],
+          comments: [
+            SocialComment(text: 'Lovely!', author: 'Pingu Example'),
+            SocialComment(text: 'Wow'),
+          ],
+        ),
+      ),
+    );
+    expect(document.title, 'Ice shelf');
+    expect(document.body, 'First day on the ice.');
+    expect(
+      document.extra,
+      'Nuuk, Greenland\nOlive\nPingu Example\nLovely!\nWow',
+    );
+  });
 
   test('a check-in is found by its topics and next-time notes', () {
     final checkIn = JournalEntity.checkIn(

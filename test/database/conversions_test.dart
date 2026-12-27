@@ -30,6 +30,7 @@ import 'package:lotti/database/conversions.dart';
 import 'package:lotti/database/database.dart';
 import 'package:research_package/model.dart';
 
+import '../classes/social_post_fixtures.dart';
 import '../classes/task_document_fixtures.dart';
 import '../test_data/test_data.dart';
 
@@ -304,6 +305,7 @@ void main() {
       ),
       'TaskDocument': taskDocumentEntry(clock: {'a': 1}),
       'TaskDocumentVersion': taskDocumentVersionEntry(),
+      'SocialPost': socialPostEntry(),
     };
 
     entries.forEach((expectedType, entity) {
@@ -540,6 +542,7 @@ void main() {
         pullRequest: (_) => throw StateError('unexpected variant'),
         taskDocument: (_) => throw StateError('unexpected variant'),
         taskDocumentVersion: (_) => throw StateError('unexpected variant'),
+        socialPost: (_) => throw StateError('unexpected variant'),
       );
     }
 

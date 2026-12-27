@@ -13,6 +13,7 @@ IconData entryTypeIcon(String type) {
     'JournalAudio' => LottiIcons.mic,
     'JournalImage' => LottiIcons.image,
     'JournalVideo' => LottiIcons.video,
+    'SocialPost' => LottiIcons.chat,
     // A check-in row leads with its interaction's glyph (call, message, …);
     // the filter names the kind as a whole with the People tab's own.
     'CheckIn' => LottiIcons.people,

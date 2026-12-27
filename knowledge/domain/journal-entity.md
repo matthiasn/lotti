@@ -1,7 +1,7 @@
 ---
 type: Domain Model
 title: JournalEntity
-description: The twenty-three-variant union every recorded journal entry is, what sits outside it, and the shared Metadata envelope that carries identity, time, ownership and sync state.
+description: The twenty-four-variant union every recorded journal entry is, what sits outside it, and the shared Metadata envelope that carries identity, time, ownership and sync state.
 resource: ../../lib/classes/journal_entities.dart
 tags: [domain, journal-entity, metadata, freezed]
 status: stable
@@ -18,7 +18,7 @@ sources:
     last_modified: 2026-07-22
 ---
 
-# One union, twenty-three variants
+# One union, twenty-four variants
 
 Every entry the user *records* is a `JournalEntity` — a Freezed union whose
 variants are:
@@ -26,14 +26,15 @@ variants are:
 `journalEntry`, `journalImage`, `journalVideo`, `journalAudio`, `task`, `event`, `checklistItem`,
 `checklist`, `quantitative`, `measurement`, `aiResponse`, `workout`,
 `habitCompletion`, `survey`, `dayPlan`, `rating`, `project`, `relationship`,
-`checkIn`, `goal`, `pullRequest`, `taskDocument`, `taskDocumentVersion`.
+`checkIn`, `goal`, `pullRequest`, `taskDocument`, `taskDocumentVersion`,
+[`socialPost`](../features/social_import.md).
 
 That breadth is why the [journal feature](../features/journal/) is the app's
 substrate rather than a note-taking screen: create, browse, search, link, focus
 and delete are implemented **once** over the union, and each variant contributes
 its own detail widget.
 
-![One union, twenty-three variants](diagrams/journal-entity-1.svg)
+![One union, twenty-four variants](diagrams/journal-entity-1.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -42,7 +43,7 @@ its own detail widget.
 classDiagram
   %% draw: {"focal":["JournalEntity"]}
   class JournalEntity {
-    <<Freezed union — 23 variants>>
+    <<Freezed union — 24 variants>>
     Metadata meta
   }
   class Metadata {
@@ -88,6 +89,7 @@ classDiagram
   JournalEntity <|-- PullRequestEntry
   JournalEntity <|-- TaskDocumentEntry
   JournalEntity <|-- TaskDocumentVersionEntry
+  JournalEntity <|-- SocialPostEntry
 
   Task o-- TaskData : payload
   JournalEvent o-- EventData : payload

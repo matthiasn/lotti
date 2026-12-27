@@ -122,6 +122,7 @@ void main() {
       'agents',
       'daily-os',
       'sync',
+      'social-import',
       'definitions',
       'preferences',
       'advanced',

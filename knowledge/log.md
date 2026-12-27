@@ -3,6 +3,8 @@
 ## 2026-12-27
 * **Creation**: [Videos](features/journal/videos.md) — a video is an entry of its own:
   import, the preview picture each device makes, the player, sync and purge (ADR 0229).
+* **Creation**: [Social import](features/social_import.md) — how a Facebook export becomes
+  entries, what makes a second import harmless, and why no AI reads them (ADR 0230).
 
 ## 2026-12-26
 * **Update**: [Events](features/events.md) — the overview filters by status and by a

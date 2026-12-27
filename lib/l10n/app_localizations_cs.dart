@@ -7594,6 +7594,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get entryTypeLabelQuantitativeEntry => 'Zdraví';
 
   @override
+  String get entryTypeLabelSocialPost => 'Příspěvek ze sociálních sítí';
+
+  @override
   String get entryTypeLabelSurveyEntry => 'Průzkum';
 
   @override
@@ -18122,6 +18125,433 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get skillsSectionTitle => 'Dovednosti';
+
+  @override
+  String get socialImportAddFile => 'Přidat další soubor';
+
+  @override
+  String get socialImportAnother => 'Importovat další export';
+
+  @override
+  String get socialImportBrokenBody =>
+      'Zařízení nemohlo uložit soubor. Zkontroluj, že je dost volného místa, a pak pokračuj. Nic se neimportuje dvakrát.';
+
+  @override
+  String get socialImportBrokenTitle => 'Import se zastavil';
+
+  @override
+  String get socialImportCanLeave =>
+      'Tuto stránku můžeš opustit. Import pokračuje.';
+
+  @override
+  String get socialImportCategory => 'Kategorie (nepovinné)';
+
+  @override
+  String socialImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Příspěvky podle let, $from až $to. Nejvíc v roce $year: $countString.';
+  }
+
+  @override
+  String get socialImportChooseFiles => 'Vybrat soubory ZIP';
+
+  @override
+  String get socialImportChooseOther => 'Vybrat jiný soubor';
+
+  @override
+  String get socialImportCityCredit => 'Názvy měst: GeoNames, CC BY 4.0';
+
+  @override
+  String get socialImportDamagedBody =>
+      'Stažení možná není úplné. Stáhni export znovu a pak vyber nový soubor.';
+
+  @override
+  String get socialImportDamagedTitle => 'Tento soubor nelze přečíst';
+
+  @override
+  String socialImportDeletedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString smazaných příspěvků zůstane smazaných.',
+      few: '$countString smazané příspěvky zůstanou smazané.',
+      one: '1 smazaný příspěvek zůstane smazaný.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportDeleteZips =>
+      'Soubory ZIP teď můžeš smazat. Lotti má vlastní kopie fotek a videí.';
+
+  @override
+  String get socialImportDoneBody => 'máš teď na své časové ose.';
+
+  @override
+  String socialImportFailed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString záznamů nešlo uložit',
+      few: '$countString záznamy nešlo uložit',
+      one: '1 záznam nešlo uložit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportFilesTitle => '2. Přidej soubory sem';
+
+  @override
+  String get socialImportGoOn => 'Pokračovat';
+
+  @override
+  String get socialImportGoToBeginning => 'Přejít na začátek';
+
+  @override
+  String get socialImportHtmlBody =>
+      'Lotti umí číst jen formát JSON. Požádej Facebook o export znovu a vyber formát JSON.';
+
+  @override
+  String get socialImportHtmlTitle => 'Tento export je v HTML';
+
+  @override
+  String socialImportJoined(String date) {
+    return 'Registrace proběhla $date. To bude začátek tvé časové osy.';
+  }
+
+  @override
+  String socialImportKnownCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString příspěvků už tu je. Tvé poznámky, fotky a změny zůstanou, jak jsou.',
+      few:
+          '$countString příspěvky už tu jsou. Tvé poznámky, fotky a změny zůstanou, jak jsou.',
+      one: '1 příspěvek už tu je. Tvé poznámky, fotky a změny zůstanou, jak jsou.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString položek nešlo importovat',
+      few: '$countString položky nešlo importovat',
+      one: '1 položku nešlo importovat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportLikeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString příspěvků ukazuje, kolika lidem se líbily',
+      few: '$countString příspěvky ukazují, kolika lidem se líbily',
+      one: '1 příspěvek ukazuje, kolika lidem se líbil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportMissing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString fotek nebo videí není v exportu',
+      few: '$countString fotky nebo videa nejsou v exportu',
+      one: '1 fotka nebo video není v exportu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportNewPostCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString nových příspěvků',
+      few: '$countString nové příspěvky',
+      one: '1 nový příspěvek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportNothingNew => 'Vše z tohoto exportu už tu je';
+
+  @override
+  String get socialImportPartBody =>
+      'Příspěvky je zmiňují, ale v těchto souborech nejsou. Tvůj export nejspíš přišel ve více částech. Přidej ostatní, nebo importuj bez nich.';
+
+  @override
+  String socialImportPartTitle(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Chybí $countString fotek a videí',
+      few: 'Chybí $countString fotky a videa',
+      one: 'Chybí 1 fotka nebo video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportPhotoCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString fotek',
+      few: '$countString fotky',
+      one: '1 fotka',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportPlaceCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString příspěvků má místo',
+      few: '$countString příspěvky mají místo',
+      one: '1 příspěvek má místo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportPostCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString příspěvků',
+      few: '$countString příspěvky',
+      one: '1 příspěvek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportPrivacy =>
+      'Soubory se čtou v tomto zařízení. Importované příspěvky se pak synchronizují do tvých vlastních zařízení jako všechny tvé záznamy. Neposílají se žádné AI.';
+
+  @override
+  String socialImportProgress(int total, String year) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'z $totalString. Právě rok $year.';
+  }
+
+  @override
+  String get socialImportReading => 'Čtu tvůj export…';
+
+  @override
+  String get socialImportShowInLogbook => 'Zobrazit v Zápisníku';
+
+  @override
+  String socialImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importovat $countString příspěvků',
+      few: 'Importovat $countString příspěvky',
+      one: 'Importovat 1 příspěvek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportStep1Body =>
+      'Tvoje informace a oprávnění, pak export tvých informací.';
+
+  @override
+  String get socialImportStep1Title => 'Otevři Centrum účtů';
+
+  @override
+  String get socialImportStep2Body => 'Formát HTML nelze přečíst.';
+
+  @override
+  String get socialImportStep2Title => 'Vyber příspěvky a formát JSON';
+
+  @override
+  String get socialImportStep3Body =>
+      'Facebooku to může trvat hodiny i dny. Pak si stáhni soubory ZIP.';
+
+  @override
+  String get socialImportStep3Title => 'Počkej na e-mail';
+
+  @override
+  String get socialImportStepsTitle => '1. Získej svůj export z Facebooku';
+
+  @override
+  String get socialImportStop => 'Zastavit import';
+
+  @override
+  String socialImportStoppedBody(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Zbývá $countString. Nic se neimportuje dvakrát, takže můžeš kdykoli pokračovat.';
+  }
+
+  @override
+  String get socialImportStopping => 'Zastavuji…';
+
+  @override
+  String get socialImportSubtitle =>
+      'Přenes staré příspěvky na svou časovou osu';
+
+  @override
+  String get socialImportTitle => 'Importovat sociální sítě';
+
+  @override
+  String socialImportUndated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString příspěvků nemá datum',
+      few: '$countString příspěvky nemají datum',
+      one: '1 příspěvek nemá datum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportUnknownBody =>
+      'Tohle nevypadá jako export z Facebooku. Zkontroluj, že máš vybraný správný soubor.';
+
+  @override
+  String get socialImportUnknownTitle =>
+      'Nenalezeny žádné příspěvky z Facebooku';
+
+  @override
+  String socialImportUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString fotek nebo videí nelze přečíst',
+      few: '$countString fotky nebo videa nelze přečíst',
+      one: '1 fotku nebo video nelze přečíst',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportVideoCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString videí',
+      few: '$countString videa',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportYourFiles => 'Tvoje soubory';
+
+  @override
+  String socialPostJoined(String platform) {
+    return 'Registrace na $platform';
+  }
+
+  @override
+  String socialPostLikes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Líbí se $countString lidem',
+      one: 'Líbí se 1 člověku',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialPostWith(String names) {
+    return 's $names';
+  }
 
   @override
   String get speechModalSelectLanguage => 'Vyber jazyk';

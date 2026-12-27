@@ -86,6 +86,7 @@ class _EntryCardScaffold extends StatelessWidget {
     required this.iconColor,
     required this.title,
     required this.dateLabel,
+    this.source,
     this.metaChips = const [],
     this.secondary,
     this.trailing,
@@ -96,6 +97,9 @@ class _EntryCardScaffold extends StatelessWidget {
   final Color iconColor;
   final Widget title;
   final String dateLabel;
+
+  /// Where the entry came from, named after its date.
+  final String? source;
   final List<Widget> metaChips;
   final Widget? secondary;
   final Widget? trailing;
@@ -130,7 +134,10 @@ class _EntryCardScaffold extends StatelessWidget {
               // A lone metric on an otherwise bare card (Weight, a
               // measurement) shares the meta row with the date: one fact does
               // not need its own band, and the feed skims two rows tighter.
-              if (metaChips.length == 1 && secondary == null && !showLabels)
+              if (metaChips.length == 1 &&
+                  secondary == null &&
+                  source == null &&
+                  !showLabels)
                 Row(
                   children: [
                     Flexible(child: _MetaRow(dateLabel: dateLabel)),
@@ -139,7 +146,7 @@ class _EntryCardScaffold extends StatelessWidget {
                   ],
                 )
               else ...[
-                _MetaRow(dateLabel: dateLabel),
+                _MetaRow(dateLabel: [dateLabel, ?source].join(' · ')),
                 if (metaChips.isNotEmpty) ...[
                   SizedBox(height: tokens.spacing.step2),
                   Wrap(

@@ -1,0 +1,110 @@
+---
+type: Feature Module
+title: Social import
+description: How a social media export becomes journal entries - reading ZIPs from disk, one parser per platform, ids that make a second import harmless, and what a post shows.
+resource: ../../lib/features/social_import/
+tags: [social, import, media, privacy]
+status: stable
+generated: { by: claude-code/opus-5.6, at: 2026-12-27T21:00:00Z }
+stale_after: 2027-06-27
+sources:
+  - id: controller
+    resource: ../../lib/features/social_import/state/social_import_controller.dart
+    title: Where an import stands
+    last_modified: 2026-12-27
+  - id: service
+    resource: ../../lib/features/social_import/service/social_import_service.dart
+    title: Planning and storing
+    last_modified: 2026-12-27
+  - id: facebook
+    resource: ../../lib/features/social_import/logic/facebook_export_parser.dart
+    title: Facebook's export
+    last_modified: 2026-12-27
+---
+
+*Settings → Import social media* turns the export of a network into
+`SocialPostEntry` entries, with their photos and videos linked from them
+([ADR 0230](../../docs/adr/0230-imported-social-posts-are-entries.md)). Facebook is
+the only platform so far.
+
+# The way of an import
+
+![The way of an import](diagrams/social_import-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Start
+  Start --> Reading: files chosen
+  Reading --> Start: none chosen, or no export
+  Reading --> Preview: posts read and compared
+  Preview --> Reading: another file added
+  Preview --> Running: import
+  Running --> Finished: complete, stopped or broken off
+  Finished --> Running: go on
+  Finished --> Start: import another export
+```
+
+</details>
+
+`SocialImportController` is not disposed with its page, so the user can leave
+while an import runs. *Finished* says whether it was complete, stopped or broke off,
+as on a full disk; the last two can go on, and the counts add up over the runs.
+
+# Nothing large in memory
+
+- [`SocialArchive`](../../lib/features/social_import/service/social_archive.dart)
+  reads the ZIPs from disk. An export can come in several, which count as one.
+- Parsing and unpacking run in isolates, 50 posts at a time. A file is unpacked to a
+  `.part` name and renamed when complete.
+- **Android has its own picker**, `ZipPickerPlugin.kt`. The `file_selector` plugin
+  loads each chosen file whole. It copies the ZIPs into the cache, and
+  `ZipPicker.forget` deletes the copies after a complete import.
+
+# Importing twice
+
+The id of a post and of each photo follows from the platform and a key its parser
+gives. `plan` and `store` look the ids up, deleted ones included, and only an id that
+was never there is written. So a later ZIP adds the photos an earlier one lacked, a
+stopped import goes on where it was, and a photo two posts share is stored once and
+linked to both.
+
+# Adding a platform
+
+Implement `SocialExportParser` and add it to `_parsers` in
+[`social_export_reader.dart`](../../lib/features/social_import/service/social_export_reader.dart).
+It gets the open archive and returns posts. `matches` decides whether an export is its
+own. It runs in an isolate, so it can hold no services.
+
+## What Facebook's holds
+
+| File under `your_facebook_activity/posts/` | Becomes |
+|---|---|
+| `your_posts…_N.json` | Posts, keyed by their second: there are no post ids |
+| `album/N.json` | One post per album and day (UTC), without photos already in a post |
+| `your_uncategorized_photos.json`, `your_videos.json` | One post per day |
+| `profile_information.json` (elsewhere) | The day the user joined |
+
+- **Text is encoded twice**: UTF-8 bytes written as Latin-1.
+  [`repairMetaText`](../../lib/features/social_import/logic/meta_text.dart) undoes it.
+- **It has no likes and none of other people's comments**, in JSON or HTML.
+- Photos can be AVIF or WebP. Both become JPEG
+  (`pictureToJpeg`), because Flutter shows neither everywhere.
+
+# What a post shows
+
+`SocialPostHeading` stands above the text (platform, town, who was tagged) and
+`SocialPostAttachments` below it (photos, videos, links, likes, comments).
+`SocialPostData.mediaIds` says what came with the post, so the linked entries below
+list only what the user added. The town is the nearest in the
+[city list](../../lib/map/cities.dart), next to the place's own name where there is one.
+
+Posts show in the Logbook, where they have a type filter, and in search. Not on the Day
+page, where only their photos and videos do, nor in the [time tunnel](time_tunnel.md).
+
+# No AI
+
+No agent, chat or embedding reads a `socialPost`. **A caption goes into the post's text,
+never into its photo's `entryText`**: the companion's search reads the text of photos.
