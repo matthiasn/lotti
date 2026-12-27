@@ -28,9 +28,9 @@ class FakeVideoPlayer extends MockPlayer {
         height: width,
       ),
     );
-    when(() => open(any())).thenAnswer((call) async {
+    when(() => open(any(), play: any(named: 'play'))).thenAnswer((call) async {
       opened.add((call.positionalArguments.first as Media).uri);
-      await play();
+      if (call.namedArguments[#play] != false) await play();
     });
     when(playOrPause).thenAnswer((_) async => isPlaying ? _stop() : play());
     when(pause).thenAnswer((_) async => _stop());

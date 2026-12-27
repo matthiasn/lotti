@@ -7,15 +7,24 @@ abstract final class OpenVideo {
   static ({Player player, void Function() onClosed})? _open;
   static final Set<Future<void>> _closing = {};
 
+  /// Whether it was paused since [opened]. One that is still being set up must
+  /// then not start playing.
+  static bool get wasPaused => _wasPaused;
+  static bool _wasPaused = false;
+
   /// Makes [player] the open one. [onClosed] runs when it is closed, before
   /// the player is disposed.
   static void opened(Player player, {required void Function() onClosed}) {
     close();
+    _wasPaused = false;
     _open = (player: player, onClosed: onClosed);
   }
 
   /// Pauses it, as before a recording starts.
-  static Future<void> pause() async => _open?.player.pause();
+  static Future<void> pause() async {
+    _wasPaused = true;
+    await _open?.player.pause();
+  }
 
   /// Done once every player that was open is gone, also one that another
   /// caller is closing.

@@ -304,6 +304,23 @@ void main() {
     expect(find.textContaining('stays on this device.'), findsOneWidget);
   });
 
+  testWidgets('no longer says so once the server takes the video', (
+    tester,
+  ) async {
+    final video = onDevice('large');
+    final marker = File(staysHereMarkerPath(getFullVideoPath(video)))
+      ..writeAsStringSync('1');
+    await show(tester, EntryVideoWidget(video));
+    // In a test run the watcher looks again on every build anyway.
+    platform.isTestEnv = false;
+    addTearDown(() => platform.isTestEnv = true);
+
+    marker.deleteSync();
+    await show(tester, EntryVideoWidget(video));
+
+    expect(find.textContaining('stays on this device.'), findsNothing);
+  });
+
   testWidgets('a file that never gives a picture says it cannot be played', (
     tester,
   ) async {
@@ -396,8 +413,55 @@ void main() {
 
       verifyInOrder([
         () => native.setProperty('video-rotate', 'no'),
-        () => player.open(any()),
+        () => player.open(any(), play: any(named: 'play')),
       ]);
+    });
+
+    testWidgets('a recording that starts before the video opens keeps it '
+        'paused', (tester) async {
+      final ready = Completer<void>();
+      when(
+        () => native.setProperty(any(), any()),
+      ).thenAnswer((_) => ready.future);
+      final player = FakeVideoPlayer();
+      when(() => player.platform).thenReturn(native);
+      await show(
+        tester,
+        EntryVideoWidget(onDevice('fjord')),
+        makePlayer: () => player,
+      );
+      await play(tester);
+
+      await OpenVideo.pause();
+      ready.complete();
+      await tester.pump();
+
+      expect(player.opened, hasLength(1));
+      expect(player.isPlaying, isFalse);
+    });
+
+    testWidgets('leaving before the video opens does not open it', (
+      tester,
+    ) async {
+      final ready = Completer<void>();
+      when(
+        () => native.setProperty(any(), any()),
+      ).thenAnswer((_) => ready.future);
+      final player = FakeVideoPlayer();
+      when(() => player.platform).thenReturn(native);
+      await show(
+        tester,
+        EntryVideoWidget(onDevice('fjord')),
+        makePlayer: () => player,
+      );
+      await play(tester);
+
+      await show(tester, const SizedBox());
+      ready.complete();
+      await tester.pump();
+
+      expect(player.disposed, isTrue);
+      expect(player.opened, isEmpty);
     });
 
     for (final (degrees, turns) in [('270', 3), ('90', 1), ('', 0)]) {

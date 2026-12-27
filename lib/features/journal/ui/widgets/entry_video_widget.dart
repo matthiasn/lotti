@@ -110,8 +110,14 @@ class _EntryVideoWidgetState extends ConsumerState<EntryVideoWidget> {
     final native = player.platform;
     if (isLinux && native is NativePlayer) {
       await native.setProperty('video-rotate', 'no');
+      if (_player != player) return;
     }
-    await player.open(Media(path));
+    // From here on the player itself puts a pause after the opening.
+    await player.open(Media(path), play: !OpenVideo.wasPaused);
+  }
+
+  void _pause() {
+    if (_player != null) OpenVideo.pause();
   }
 
   void _closed() {
@@ -125,7 +131,7 @@ class _EntryVideoWidgetState extends ConsumerState<EntryVideoWidget> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Off while the entry is folded away or another page covers it.
-    if (!TickerMode.valuesOf(context).enabled) _player?.pause();
+    if (!TickerMode.valuesOf(context).enabled) _pause();
   }
 
   @override
@@ -173,7 +179,7 @@ class _EntryVideoWidgetState extends ConsumerState<EntryVideoWidget> {
     ref.listen(
       audioPlayerControllerProvider.select((state) => state.status),
       (_, status) {
-        if (status == AudioPlayerStatus.playing) _player?.pause();
+        if (status == AudioPlayerStatus.playing) _pause();
       },
     );
     final tokens = context.designTokens;
@@ -296,7 +302,8 @@ class _StaysHereNoteState extends State<_StaysHereNote> with FileWatcherMixin {
 
   @override
   Widget build(BuildContext context) {
-    setupFileWatcher(widget.marker);
+    // The marker goes again once the server takes the video.
+    setupFileWatcher(widget.marker, forceReset: fileExists);
     if (!fileExists) return const SizedBox.shrink();
     return _VideoNote(
       icon: LottiIcons.cloudOff,
