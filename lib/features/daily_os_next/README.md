@@ -32,6 +32,11 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   Overdue and undated work goes in only when you name it, so a long backlog
   never fills the day
   ([ADR 0198](../../../docs/adr/0198-overdue-work-is-not-due-today.md)).
+- **Opens the chat on the day as it stands.** What is planned now and next, and
+  what is done, head the chat. On a day with a plan the planner asks where work
+  you did not get to should go, or whether you have to leave at a set time. It
+  remembers that time as a block of the plan and plans before it
+  ([ADR 0231](../../../docs/adr/0231-the-planner-chat-knows-the-day.md)).
 - **Starts today with your coach.** Today's Agenda opens with the coach's
   card: one line on the goals that need you and the tasks that wait, *Play
   aloud*, and *Go through today*, the page's one filled button. Under it,
@@ -52,7 +57,8 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   ([Task lines of a day](../../../knowledge/features/daily_os_next/task-lines.md)).
 - **Changes a day under way only with your say.** A day still ahead is
   redrafted as you talk; once it has begun, what you ask for comes back as
-  proposed changes under the chat, each with Accept and Reject. A plan
+  proposed changes under the chat, each with Accept and Reject. An accepted
+  one can be undone until its block changes again. A plan
   committed before the sign-off step was removed counts as begun too. There is
   no sign-off step.
 - **Respects what's real.** The plan knows about tasks already tracked today, due

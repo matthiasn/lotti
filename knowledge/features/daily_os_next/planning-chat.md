@@ -15,7 +15,7 @@ sources:
   - id: context
     resource: ../../../lib/features/daily_os_next/agents/service/day_agent_chat_context_service.dart
     title: DayChatContext — what a chat wake sees
-    last_modified: 2026-12-18
+    last_modified: 2026-12-27
   - id: controller
     resource: ../../../lib/features/daily_os_next/state/day_planner_chat_controller.dart
     title: DayPlannerChatController and the open state
@@ -23,11 +23,23 @@ sources:
   - id: pane
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart
     title: DayPlannerChatPane, DayPlannerChatPage and the proposals
-    last_modified: 2026-12-07
+    last_modified: 2026-12-27
   - id: opener
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_planner_opener.dart
     title: DayPlannerOpener — the planner speaks first in an empty chat
-    last_modified: 2026-12-18
+    last_modified: 2026-12-27
+  - id: briefing
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_planner_briefing.dart
+    title: DayPlannerBriefing — the day at the head of the chat
+    last_modified: 2026-12-27
+  - id: missed
+    resource: ../../../lib/features/daily_os_next/state/day_missed_work_provider.dart
+    title: dayMissedWorkProvider — work whose time went by unrecorded
+    last_modified: 2026-12-27
+  - id: adr-0231
+    resource: ../../../docs/adr/0231-the-planner-chat-knows-the-day.md
+    title: ADR 0231 — The planner chat knows the day
+    last_modified: 2026-12-27
   - id: task-row
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_chat_task_row.dart
     title: DayChatTaskRow — a task the planner made, with its category selector
@@ -149,6 +161,8 @@ as the `<day_chat>` prompt section:
 | `dueTasks` | the ids of the `openTasks` due on the plan day's local date (`planDate`): the day's non-negotiables. A task that fell due earlier is overdue, not due ([ADR 0198](../../../docs/adr/0198-overdue-work-is-not-due-today.md)) |
 | `fitsAvailable` | every unblocked task of `dueTasks`, whether the day has room or not, and nothing else: overdue, undated and in-progress work goes in only when the user names it; empty when the day has no time left |
 | `categories` | the live, active categories the agent may touch (`allowedCategoryIds`; all when empty), `{id, name}` by name; private ones follow the device's privacy toggle (`getAllCategories`) |
+| `missedTasks` | the open tasks of today's plan whose every block has ended with no time recorded on them that day (`missedTaskIds`), `{taskId, title}` in plan order; empty for any other day |
+| `leaveAt` | when the user leaves, read from the plan ([below](#when-the-user-leaves)); absent when it does not say |
 | `planLive`, `plan` | the day plan as it stands; live once its day has begun, or when a legacy plan was committed |
 
 The prompt's day-chat rules tell the planner to act before it answers:
@@ -195,6 +209,10 @@ Where they disagree with the general planning guidance, the chat rules win:
   kept even when it has passed, so they can plan the morning late or record
   what they did ([ADR 0183](../../../docs/adr/0183-any-hour-of-the-day-can-be-planned.md)).
   With no categories at all it proposes no task and asks the user to add one.
+- **Missed work gets a decision.** Asked to replan the rest of the day, the
+  planner moves or drops every one of `missedTasks` and leaves the work still
+  ahead where it is. Nothing recorded is not the same as not done, so it asks
+  rather than says so.
 
 The model broke these rules however plainly the prompt put them, so a chat
 draft is checked before it is written (`DayChatContext.checkDraft`, called by
@@ -217,6 +235,12 @@ draft is checked before it is written (`DayChatContext.checkDraft`, called by
   any due task, and asks which work to plan. That reply is held once, then
   stands.
 - A block with a `userTime` — the time the user gave it — starts then.
+
+A draft or a proposed change that runs past the time the user leaves, or a
+draft that forgets that time, is refused once per wake with the reason
+(`DayChatContext.checkLeaving`); the same call then passes, since the user may
+have asked for just that. Late work a proposed change does not touch is left
+alone, unless the change is what sets the leaving time.
 
 `blocks` is read as the writer reads it (`objectListArg`, so a JSON-encoded
 string counts); what it cannot read is left for the writer to refuse.
@@ -268,9 +292,48 @@ stateDiagram-v2
 
 </details>
 
+For today and the days ahead the pane is headed by `DayPlannerBriefing`: the
+companion (when she is switched on), what is planned now and next, and a line
+of counts — leaving time, due work done, recorded time, goals met. It is
+counted from the plan, `dayTallyProvider` and the recorded time, never written
+by a model, and is rewritten when a block starts or ends. It is large in an
+empty chat and small once there are messages; then the bust shows only on a
+phone, where the chat covers the day's own companion, and she gives way to
+large text. Its height is capped and it scrolls within that.
+
+![The pane](diagrams/planning-chat-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+    state "Asks about fixed appointments" as Unplanned
+    state "Asks where missed work should go" as Missed
+    state "Asks about leaving, or what to change" as Planned
+    state "Conversation" as Thread
+    [*] --> Unplanned: no plan
+    [*] --> Missed: a plan with missed work
+    [*] --> Planned: any other plan
+    Unplanned --> Thread: first message
+    Missed --> Thread: first message
+    Planned --> Thread: first message
+```
+
+</details>
+
 An empty chat for today or a day ahead opens with the planner speaking
 first, drawn at once from local data with no wake: `DayPlannerOpener`, the
-view's `emptyState`, names the open tasks due on the day
+view's `emptyState`. What it asks follows the plan. With a plan it says how
+full the day is, in the figures of the day's own summary, and asks whether the
+user has to leave at a set time; that answer needs a time, so its reply starts
+in the composer instead of being sent. When work was missed
+(`dayMissedWorkProvider`, the same rule the planner is told) it names that work
+and offers "Replan the rest of today" (`DayPlannerMissedWork`). Once there are
+messages, the same question appears under the thread for work whose time ended
+after the last one. The Agenda marks the same tasks "No time recorded".
+
+Without a plan it names the open tasks due on the day
 (`dayOpenDueTasksProvider`, earliest due first; five, then a count), says it plans
 those in first, and asks about fixed appointments. "No fixed appointments,
 plan my day" is one tap away as a suggested quick reply, sent as the user's
@@ -306,12 +369,14 @@ its own words, only under the latest reply and not while a turn is in flight.
 prefix is a task proposal and draws as a `DayChatTaskProposal` (below); any
 other is a plan change, read live from `pendingPlanDiffsProvider(day)`, so every
 change shows under the reply that proposed it as a `DiffRow` — Accept and
-Reject while it waits, how it was decided after. Under the thread,
+Reject while it waits, how it was decided after, with **Undo** on an accepted
+one ([below](#taking-a-change-back)). Under the thread,
 `_ProposedChanges` lists only the pending changes no reply carries (proposed
 outside the chat). Both go through `DayPlanChanges`, where Accept and Reject
 resolve that one change (`acceptDiff` / `revertDiff` with
 `PlanDiffChange.itemIndex`, its index among the stored change set's items) and
-reload the diffs and the plan. `propose_plan_diff` drops a move that leaves its
+reload the diffs and the plan. Two or more waiting changes also get one
+**Accept all**. `propose_plan_diff` drops a move that leaves its
 block as it is, so no card asks about nothing, and refuses a proposal made
 only of such moves. `pendingPlanDiffsForDay` keeps a set's decided
 items in place for that reason: renumbering after a decision would resolve the
@@ -335,9 +400,46 @@ Ways in:
 - the Front door's day action, which sends the words to today's chat and opens
   it (see [front agent](../front_agent.md)).
 
+# When the user leaves
+
+The plan remembers it as an ordinary block: a `buffer` from that time until the
+day ends (`PlannedBlockX.isLeaving`, `leaveTimeOf`). So it syncs, shows on the
+timeline, and is proposed, accepted and undone like any change. It is no work:
+it takes no capacity in the day's totals or `scheduledMinutes`, the time left
+to plan ends at it, and only its first hour stays open on the timeline.
+[ADR 0231](../../../docs/adr/0231-the-planner-chat-knows-the-day.md) says why
+it is not a field of its own.
+
+# Taking a change back
+
+![Taking a change back](diagrams/planning-chat-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  %% draw: {"focal":["Accepted"]}
+    [*] --> Pending: propose_plan_diff
+    Pending --> Accepted: Accept
+    Pending --> Rejected: Reject
+    Accepted --> Pending: Undo, while the block is as accepted
+    Rejected --> [*]
+```
+
+</details>
+
+Accepting keeps the block as it was and as it became in the item's args
+(`applied`), in the accepting write. `undoPlanDiff` puts it back and sets the
+item to pending, one revision later, so a merge on another device keeps the
+undo. The decision row is soft-deleted, so the planner does not learn from a
+verdict that was taken back. A rename or a task linked since is kept. Once the
+block was moved, dropped or completed again — or for a change accepted before
+this was kept — there is no Undo, and the writer refuses one.
+
 # A proposed task
 
-![A proposed task](diagrams/planning-chat-3.svg)
+![A proposed task](diagrams/planning-chat-5.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -396,7 +498,7 @@ device. It is not the planning goal's banner: that goal's own sweep would
 retire it the moment its day is done, and a goal banner opens the goal rather
 than the chat.
 
-![A proposed task](diagrams/planning-chat-4.svg)
+![A proposed task](diagrams/planning-chat-6.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -427,7 +529,7 @@ went, and that is worth hearing again. Only the planner can tell the two
 apart, so the audio waits for its answer in `DayRecapKeeper`
 ([day_recap_keeper.dart](../../../lib/features/daily_os_next/services/day_recap_keeper.dart)).
 
-![What was said about the day](diagrams/planning-chat-5.svg)
+![What was said about the day](diagrams/planning-chat-7.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -465,7 +567,7 @@ stateDiagram-v2
 
 # What raises the prompt
 
-![What raises the prompt](diagrams/planning-chat-6.svg)
+![What raises the prompt](diagrams/planning-chat-8.svg)
 
 <details>
 <summary>Mermaid source</summary>
