@@ -5,12 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/video_utils.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../helpers/fallbacks.dart';
 import '../helpers/real_journal_persistence.dart';
+import '../mocks/mocks.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -35,8 +38,12 @@ void main() {
     ..writeAsBytesSync(const [1, 2, 3])
     ..setLastModifiedSync(day);
 
-  VideoImporter importer({VideoFactsReader? readFacts}) => VideoImporter(
-    persistence: real.persistenceLogic,
+  VideoImporter importer({
+    VideoFactsReader? readFacts,
+    PersistenceLogic? persistence,
+  }) => VideoImporter(
+    db: real.journalDb,
+    persistence: persistence ?? real.persistenceLogic,
     logger: getIt<DomainLogger>(),
     readFacts: readFacts ?? (_) async => const Duration(seconds: 8),
   );
@@ -114,16 +121,61 @@ void main() {
 
     expect(video, isNull);
     expect(await stored(), isEmpty);
-    final videos = Directory(
-      '${getFullVideoPath(_anyVideo(day)).split('/videos/').first}/videos',
-    );
-    expect(
-      videos.existsSync()
-          ? videos.listSync(recursive: true).whereType<File>()
-          : const <File>[],
-      isEmpty,
-    );
+    expect(videoFiles(day), isEmpty);
   });
+
+  for (final entryStored in [false, true]) {
+    test(
+      entryStored
+          ? 'a failed link is no success, and the stored entry keeps its file'
+          : 'an entry the journal did not take is no success and leaves no file',
+      () async {
+        final persistence = MockPersistenceLogic();
+        when(
+          () => persistence.createMetadata(
+            dateFrom: day,
+            dateTo: day,
+            uuidV5Input: any(named: 'uuidV5Input'),
+            flag: EntryFlag.import,
+          ),
+        ).thenAnswer((_) async => _anyVideo(day).meta);
+        when(
+          () => persistence.createDbEntity(
+            any(),
+            linkedId: 'note',
+            shouldAddGeolocation: false,
+          ),
+        ).thenAnswer((call) async {
+          if (entryStored) {
+            await real.journalDb.updateJournalEntity(
+              call.positionalArguments.first as JournalEntity,
+            );
+          }
+          return null;
+        });
+        final imported = <String>[];
+
+        final count = await importer(persistence: persistence).importXFiles(
+          [XFile(file('clip.mp4').path)],
+          linkedId: 'note',
+          onImported: (id) async => imported.add(id),
+        );
+
+        expect(count, 0);
+        expect(imported, isEmpty);
+        expect(videoFiles(day), hasLength(entryStored ? 1 : 0));
+      },
+    );
+  }
+}
+
+List<File> videoFiles(DateTime day) {
+  final videos = Directory(
+    '${getFullVideoPath(_anyVideo(day)).split('/videos/').first}/videos',
+  );
+  return videos.existsSync()
+      ? videos.listSync(recursive: true).whereType<File>().toList()
+      : [];
 }
 
 JournalVideo _anyVideo(DateTime day) => JournalVideo(

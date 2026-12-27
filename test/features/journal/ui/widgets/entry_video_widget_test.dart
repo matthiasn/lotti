@@ -194,6 +194,23 @@ void main() {
     expect(players.single.isPlaying, isFalse);
   });
 
+  testWidgets('going on with the video pauses the recording again', (
+    tester,
+  ) async {
+    await show(tester, EntryVideoWidget(onDevice('fjord')));
+    await play(tester);
+    audio.startPlaying();
+    // One frame for the video to hear of it, one for its button.
+    await tester.pump();
+    await tester.pump();
+    expect(audio.pauses, 1);
+
+    await play(tester);
+
+    expect(players.single.isPlaying, isTrue);
+    expect(audio.pauses, 2);
+  });
+
   testWidgets('leaving the entry closes the player', (tester) async {
     await show(tester, EntryVideoWidget(onDevice('fjord')));
     await play(tester);

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:lotti/classes/audio_recorder_constants.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/database.dart';
 import 'package:lotti/logic/media/video_facts.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -25,6 +26,7 @@ typedef VideoFactsReader = Future<Duration?> Function(String path);
 
 final videoImporterProvider = Provider<VideoImporter>(
   (ref) => VideoImporter(
+    db: ref.watch(journalDbProvider),
     persistence: ref.watch(persistenceLogicProvider),
     logger: ref.watch(domainLoggerProvider),
   ),
@@ -35,11 +37,13 @@ final videoImporterProvider = Provider<VideoImporter>(
 /// file.
 class VideoImporter {
   const new({
+    required this._db,
     required this._persistence,
     required this._logger,
     this._readFacts = readVideoFacts,
   });
 
+  final JournalDb _db;
   final PersistenceLogic _persistence;
   final DomainLogger _logger;
   final VideoFactsReader _readFacts;
@@ -93,12 +97,19 @@ class VideoImporter {
         copied = await part.rename(target.path);
       }
       video = video.copyWith.data(duration: await _readFacts(target.path));
-      await _persistence.createDbEntity(
+      final verdict = await _persistence.createDbEntity(
         video,
         linkedId: linkedId,
         shouldAddGeolocation: false,
       );
-      return video;
+      // False is an entry that was there before. Null is a failure, already
+      // logged: of the entry, or of its link with the entry stored, and then
+      // the file is needed.
+      if (verdict != null) return video;
+      if (await _db.journalEntityById(meta.id) == null) {
+        await copied?.delete();
+      }
+      return null;
     } catch (exception, stackTrace) {
       _logger.error(
         LogDomain.persistence,

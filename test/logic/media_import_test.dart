@@ -192,6 +192,7 @@ void main() {
       speechRepository: speech,
       domainLogger: getIt<DomainLogger>(),
       videoImporter: VideoImporter(
+        db: journal.journalDb,
         persistence: journal.persistenceLogic,
         logger: getIt<DomainLogger>(),
         readFacts: (_) async => duration,

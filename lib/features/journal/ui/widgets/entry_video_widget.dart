@@ -82,13 +82,13 @@ class _EntryVideoWidgetState extends ConsumerState<EntryVideoWidget> {
   Player? _player;
   Widget? _surface;
   StreamSubscription<String>? _errors;
+  StreamSubscription<bool>? _playing;
   bool _failed = false;
 
   void _pauseRecording() =>
       ref.read(audioPlayerControllerProvider.notifier).pause();
 
   Future<void> _start(String path) async {
-    _pauseRecording();
     final player = ref.read(playerFactoryProvider)();
     OpenVideo.opened(player, onClosed: _closed);
     // mpv also reports faults it plays past; only a video that never gets a
@@ -98,6 +98,10 @@ class _EntryVideoWidgetState extends ConsumerState<EntryVideoWidget> {
       setState(() => _failed = true);
       OpenVideo.close();
     });
+    // However it comes to play: the first tap, a later one, a key, full screen.
+    _playing = player.stream.playing
+        .where((playing) => playing)
+        .listen((_) => _pauseRecording());
     setState(() {
       _failed = false;
       _player = player;
@@ -112,6 +116,7 @@ class _EntryVideoWidgetState extends ConsumerState<EntryVideoWidget> {
 
   void _closed() {
     _errors?.cancel();
+    _playing?.cancel();
     if (_player == null) return;
     setState(() => _player = _surface = null);
   }
@@ -365,6 +370,8 @@ class _VideoStageState extends State<_VideoStage> {
             fit: StackFit.expand,
             children: [
               Semantics(
+                // Else it merges with the time beside it.
+                container: true,
                 button: true,
                 label: isPlaying ? messages.videoPause : messages.videoPlay,
                 child: GestureDetector(

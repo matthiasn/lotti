@@ -363,6 +363,7 @@ void main() {
             speechRepository: MockSpeechRepository(),
             domainLogger: mockLogger,
             videoImporter: VideoImporter(
+              db: mockJournalDb,
               persistence: mockPersistenceLogic,
               logger: mockLogger,
             ),
