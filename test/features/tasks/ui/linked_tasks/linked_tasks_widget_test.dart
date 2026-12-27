@@ -493,6 +493,51 @@ void main() {
     });
   });
 
+  testWidgets('another task starts folded, whatever the last one showed', (
+    tester,
+  ) async {
+    TaskLinkGroups groups(String prefix) => TaskLinkGroups(
+      flat: [
+        for (var i = 0; i < 7; i++)
+          TaskLinkEntry(
+            linkId: 'link-$prefix$i',
+            task: buildTask(id: '$prefix$i', title: '$prefix $i'),
+            kind: TaskLinkKind.basic,
+            direction: TaskLinkDirection.outgoing,
+          ),
+      ],
+      typed: const [],
+    );
+    Future<void> pumpTask(String taskId) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: withServiceOverrides([
+            for (final id in ['first', 'second']) ...[
+              linkableTasksOverride(id, exists: true),
+              taskLinkGroupsControllerProvider(id).overrideWith(
+                () => _ControllableTaskLinkGroupsController(groups(id)),
+              ),
+            ],
+            taskOneLinersProvider.overrideWith((ref, _) async => const {}),
+          ]),
+          child: WidgetTestBench(child: LinkedTasksWidget(taskId: taskId)),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    await pumpTask('first');
+    await tester.tap(find.text('Show all 7'));
+    await tester.pump();
+    expect(find.byType(LinkedTaskRow), findsNWidgets(7));
+
+    await pumpTask('second');
+
+    expect(find.text('second 0'), findsOneWidget);
+    expect(find.byType(LinkedTaskRow), findsNWidgets(5));
+  });
+
   // The button has no room to wrap on the border, so it must hold the longest
   // label at every text size.
   for (final scale in [1.0, 1.6, 2.5]) {

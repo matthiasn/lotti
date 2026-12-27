@@ -122,6 +122,26 @@ void main() {
     );
   });
 
+  testWidgets('links that are no task relation read as plainly related', (
+    tester,
+  ) async {
+    final context = await pumpContext(tester);
+
+    for (final type in [
+      EntryLinkType.rating,
+      EntryLinkType.project,
+      EntryLinkType.relationship,
+      EntryLinkType.charter,
+      EntryLinkType.goal,
+    ]) {
+      expect(
+        directedRelationSentence(context, DirectedRelation(type)),
+        'They are just related',
+        reason: type.name,
+      );
+    }
+  });
+
   group('showRelationshipSheet', () {
     late Future<RelationshipChoice?> answer;
 
