@@ -717,22 +717,29 @@ void main() {
             .where((it) => !it.path.endsWith('.json'))
             .toList();
 
-    test('a post deleted there gets no more photos', () async {
+    test('a post deleted there gets no more photos, and one it shares goes to '
+        'the other post', () async {
+      final other = _post('2', media: [_photo('snow')]);
       journal.beforeWrite = (entry) async {
         if (entry is! JournalImage) return;
         await real.journalRepository().deleteJournalEntity(postId);
       };
 
       final result = await store(
-        posts,
+        [...posts, other],
         zips: [
           zipOf(['ice.jpg', 'snow.jpg']),
         ],
       );
 
-      expect(result.photos, 0);
-      expect(await entries('JournalImage'), isEmpty);
-      expect(files(), isEmpty);
+      expect((result.photos, result.failed), (1, 1));
+      expect(
+        await real.journalDb.getLinkedEntities(
+          SocialImportService.postIdOf(other),
+        ),
+        hasLength(1),
+      );
+      expect(files(), hasLength(1));
     });
 
     for (final (extension, stored) in [('jpg', 'jpg'), ('avif', 'jpg')]) {
