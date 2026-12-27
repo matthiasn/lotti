@@ -93,6 +93,85 @@ ui.Path _line(WidgetTester tester) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  group('a place known only roughly', () {
+    Future<List<(Offset, double)>> rings(
+      WidgetTester tester,
+      List<Geolocation> places,
+    ) async {
+      await tester.pumpWidget(
+        makeTestableWidget2(
+          Scaffold(body: MapWidget(locations: places)),
+          overrides: [mapTilesOverride()],
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final rings = <(Offset, double)>[];
+      expect(
+        _ground(tester),
+        paints..everything((method, arguments) {
+          if (method == #drawCircle &&
+              (arguments[2] as Paint).style == PaintingStyle.stroke) {
+            rings.add((arguments[0] as Offset, arguments[1] as double));
+          }
+          return true;
+        }),
+      );
+      return rings;
+    }
+
+    final (latitude, longitude) = _brandenburgGate;
+    final berlin = _at(latitude, longitude).copyWith(accuracy: 20000);
+
+    testWidgets('has a ring as wide as the town, all of it in view', (
+      tester,
+    ) async {
+      final (centre, radius) = (await rings(tester, [berlin])).single;
+
+      final camera = _camera(tester);
+      expect(centre, dotOffsets(tester).single);
+      final edge = camera.screenOffsetToLatLng(centre + Offset(radius, 0));
+      expect(
+        const Distance().distance(LatLng(latitude, longitude), edge),
+        closeTo(20000, 300),
+      );
+      expect(
+        (Offset.zero & camera.size).contains(centre - Offset(0, radius)) &&
+            (Offset.zero & camera.size).contains(centre + Offset(0, radius)),
+        isTrue,
+      );
+    });
+
+    testWidgets('gets its ring when that is learned later', (tester) async {
+      expect(await rings(tester, [_at(latitude, longitude)]), isEmpty);
+      final before = _camera(tester).zoom;
+
+      expect(await rings(tester, [berlin]), hasLength(1));
+      expect(_camera(tester).zoom, lessThan(before));
+    });
+
+    testWidgets('leaves the camera to the places among several', (
+      tester,
+    ) async {
+      final gate = _at(_alexanderplatz.$1, _alexanderplatz.$2);
+      await rings(tester, [_at(latitude, longitude), gate]);
+      final before = _camera(tester).zoom;
+      await tester.pumpWidget(const SizedBox());
+
+      expect(await rings(tester, [berlin, gate]), hasLength(1));
+      expect(_camera(tester).zoom, before);
+    });
+
+    testWidgets('is not what a phone recorded', (tester) async {
+      expect(
+        await rings(tester, [
+          _at(latitude, longitude).copyWith(accuracy: 80),
+        ]),
+        isEmpty,
+      );
+    });
+  });
+
   group('MapWidget', () {
     Widget createTestWidget({
       Geolocation? geolocation,

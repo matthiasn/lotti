@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/features/social_import/service/social_export_reader.dart';
 import 'package:path/path.dart' as p;
@@ -38,6 +39,11 @@ void main() {
       export.posts.map((it) => it.data.place).nonNulls,
       ['Café Aurora, Nuuk'],
     );
+    // A place with a name of its own is exact.
+    expect(
+      export.posts.map((it) => it.place).nonNulls.single.accuracy,
+      isNull,
+    );
     expect((export.missingPhotos, export.missingVideos), (0, 0));
   });
 
@@ -60,7 +66,26 @@ void main() {
           .nonNulls,
       ['Nuuk, Greenland'],
     );
+    // All that is known is the town, so that is how exact it is.
+    final spot = export.posts
+        .where((it) => it.data.platform == SocialPlatform.instagram)
+        .map((it) => it.place)
+        .nonNulls
+        .single;
+    expect(spot.reach, closeTo(1400, 100));
   });
+
+  test(
+    'a place without a name or a town near it is not exact either',
+    () async {
+      final export = await readSocialExport([
+        writeZip(folder, 'instagram.zip', instagramExport()),
+      ], citiesSource: '=Fiji\nIceport\t-16.80\t179.95\t20\n');
+
+      final post = export.posts.singleWhere((it) => it.place != null);
+      expect((post.data.place, post.place!.reach), (null, 1000));
+    },
+  );
 
   test('counts the photos and videos that the files do not hold', () async {
     final export = await read(facebookExport(photos: null));

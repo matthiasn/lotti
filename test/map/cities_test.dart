@@ -24,6 +24,16 @@ void main() {
     expect(at(52.400, 13.050), 'Potsdam, Germany');
   });
 
+  test('a town reaches as far as its people need', () {
+    double km(double latitude, double longitude) =>
+        cities.near(latitude, longitude)!.radius / 1000;
+
+    expect(km(53.55, 9.99), closeTo(14, 1));
+    expect(km(64.175, -51.735), closeTo(1.4, 0.2));
+    final village = Cities.parse('=Fiji\nIceport\t-16.80\t179.95\t1\n');
+    expect(village.near(-16.8, 179.95)!.radius, 1000);
+  });
+
   test('the open sea is near no town', () {
     expect(at(0, -30), isNull);
   });

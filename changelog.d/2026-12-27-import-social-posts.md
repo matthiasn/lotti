@@ -4,5 +4,6 @@
   Settings → Import social media. Each post becomes an entry at its own date,
   with its photos, videos and town, on Facebook the people you tagged and on
   Instagram its likes, and you can add photos and voice notes to it like to any
-  other entry. The files are read on your device, no AI sees the posts, and
+  other entry. Instagram only says which town a post is from, so the map draws a
+  ring around it. The files are read on your device, no AI sees the posts, and
   importing the same export again adds nothing twice.

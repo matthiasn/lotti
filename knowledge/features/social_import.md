@@ -128,6 +128,10 @@ chosen together are both read. It runs in an isolate, so it can hold no services
 `SocialPostData.mediaIds` says what came with the post, so the linked entries below
 list only what the user added. The town is the nearest in the
 [city list](../../lib/map/cities.dart), next to the place's own name where there is one.
+Instagram names no place, and its coordinates are only those of the town. Such a place gets
+the town's size as its `accuracy`, estimated from how many people live there (`City.radius`),
+so [maps draw a ring](../architecture/shared-widgets.md#the-trail) instead of claiming a spot. An
+import adds that to a post from before, too.
 
 Posts show in the Logbook, where they have a type filter, and in search. Not on the Day
 page, where only their photos and videos do, nor in the [time tunnel](time_tunnel.md).

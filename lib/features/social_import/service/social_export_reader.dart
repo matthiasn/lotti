@@ -94,17 +94,20 @@ SocialExport _read(List<String> paths, String citiesSource) {
 /// The place's own name with its town, or the town with its country.
 SocialExportPost _withTown(SocialExportPost post, Cities cities) {
   final at = post.place;
-  final town = at == null ? null : cities.near(at.latitude, at.longitude);
-  if (town == null) return post;
+  if (at == null) return post;
+  final town = cities.near(at.latitude, at.longitude);
   final name = post.data.place;
-  if (name != null && name.toLowerCase().contains(town.name.toLowerCase())) {
+  if (name == null) {
+    // Without a name it is no more than the town that is known.
+    return post.withData(
+      post.data.copyWith(
+        place: town == null ? null : '${town.name}, ${town.country}',
+      ),
+      place: at.copyWith(accuracy: town?.radius ?? smallestTown),
+    );
+  }
+  if (town == null || name.toLowerCase().contains(town.name.toLowerCase())) {
     return post;
   }
-  return post.withData(
-    post.data.copyWith(
-      place:
-          '${name ?? town.name}, '
-          '${name == null ? town.country : town.name}',
-    ),
-  );
+  return post.withData(post.data.copyWith(place: '$name, ${town.name}'));
 }

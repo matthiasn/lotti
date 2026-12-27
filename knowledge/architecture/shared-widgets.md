@@ -86,6 +86,10 @@ recorded within some 100 m is one place. The place that is looked at is white wi
 (`paintHere`): the traveller of the tunnel, and what the list of a day has in view. A map of a
 page has none.
 
+A place known only to a kilometre or worse (`Geolocation.reach`, from its `accuracy`) has a
+ring around its dot on the map of a page: it is probably somewhere in there. The camera
+holds the whole ring when it is the only place.
+
 ## Names of streets
 
 They are on the tiles anyway (the layer `street_labels`), so they cost no request: main roads

@@ -11,6 +11,17 @@ typedef City = ({
   int thousands,
 });
 
+/// The radius of the smallest town, in metres.
+const smallestTown = 1000.0;
+
+extension CityReach on City {
+  /// How far the town goes from its middle, in metres. The list has no bounds,
+  /// so this is the circle its people fill at 3,000 to the square kilometre:
+  /// 14 km for Hamburg, 1.4 km for Nuuk.
+  double get radius =>
+      math.max(smallestTown, math.sqrt(thousands * 1e9 / (3000 * math.pi)));
+}
+
 /// The towns of the world with 15,000 people or more, to name a place without
 /// a network. From GeoNames, CC BY 4.0; built by `tool/cities/`.
 class Cities {

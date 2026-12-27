@@ -45,12 +45,15 @@ class SocialExportPost {
   final Geolocation? place;
   final List<SocialExportMedia> media;
 
-  SocialExportPost withData(SocialPostData data) => SocialExportPost(
+  SocialExportPost withData(
+    SocialPostData data, {
+    Geolocation? place,
+  }) => SocialExportPost(
     key: key,
     at: at,
     data: data,
     text: text,
-    place: place,
+    place: place ?? this.place,
     media: media,
   );
 }

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/features/social_import/model/social_export.dart';
@@ -91,7 +92,9 @@ SocialExportPost _post(
   String key, {
   List<SocialExportMedia> media = const [],
   SocialPlatform platform = SocialPlatform.facebook,
+  Geolocation? place,
 }) => SocialExportPost(
+  place: place,
   key: key,
   at: _day,
   text: 'Post $key',
@@ -433,6 +436,25 @@ void main() {
     expect(after.data.mediaIds, hasLength(2));
     expect(after.data.mediaIds.first, before.data.mediaIds.single);
     expect(after.entryText?.plainText, 'My own words');
+  });
+
+  test('a post from before learns how exact its place is, once', () async {
+    Geolocation nuuk([double? accuracy]) => Geolocation(
+      createdAt: _day,
+      latitude: 64.18,
+      longitude: -51.72,
+      geohashString: 'nuuk',
+      accuracy: accuracy,
+    );
+    Future<Geolocation?> stored() async =>
+        (await entries('SocialPost')).single.geolocation;
+
+    await store([_post('1', place: nuuk())]);
+    expect(await stored(), nuuk());
+    await store([_post('1', place: nuuk(1400))]);
+    expect(await stored(), nuuk(1400));
+    await store([_post('1', place: nuuk(9000))]);
+    expect(await stored(), nuuk(1400));
   });
 
   test('what the user writes while an album grows is kept', () async {

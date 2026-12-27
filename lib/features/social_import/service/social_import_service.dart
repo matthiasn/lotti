@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/audio_recorder_constants.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/social_import/model/social_export.dart';
@@ -207,7 +208,7 @@ class SocialImportService {
           final ids = {
             for (final media in post.media) _mediaId(post, media),
           }.where((id) => here.contains(id) || _isHere(stored[id]));
-          if (!isNew && !await _addMediaIds(postId, ids)) failed++;
+          if (!isNew && !await _complete(postId, ids, post.place)) failed++;
           return true;
         }
 
@@ -279,18 +280,25 @@ class SocialImportService {
       false;
 
   /// Counts the photos [ids] among those that came with the post, when an album
-  /// has grown since its last export. All else stays as the user has it.
-  Future<bool> _addMediaIds(String postId, Iterable<String> ids) =>
-      _persistence.updateEntity(
-        postId,
-        (post) => post is SocialPostEntry
-            ? post.copyWith(
-                data: post.data.copyWith(
-                  mediaIds: {...post.data.mediaIds, ...ids}.toList(),
-                ),
-              )
-            : null,
-      );
+  /// has grown since its last export, and notes how exact its [place] is
+  /// where that is not known yet. All else stays as the user has it.
+  Future<bool> _complete(
+    String postId,
+    Iterable<String> ids,
+    Geolocation? place,
+  ) => _persistence.updateEntity(
+    postId,
+    (post) => post is SocialPostEntry
+        ? post.copyWith(
+            geolocation: post.geolocation?.copyWith(
+              accuracy: post.geolocation?.accuracy ?? place?.accuracy,
+            ),
+            data: post.data.copyWith(
+              mediaIds: {...post.data.mediaIds, ...ids}.toList(),
+            ),
+          )
+        : null,
+  );
 
   /// Whether the journal never had [id]. Asked again as it is written: a
   /// deletion can sync while the files are being unpacked.
