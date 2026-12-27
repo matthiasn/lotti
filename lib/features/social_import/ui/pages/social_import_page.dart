@@ -333,7 +333,7 @@ class _Finished extends ConsumerWidget {
           icon: LottiIcons.calendar,
           onPressed: () => beamToNamed(
             '/journal/'
-            '${SocialImportService.postIdOf(export.platform, export.posts.first)}',
+            '${SocialImportService.postIdOf(export.posts.first)}',
           ),
         ),
       const _LogbookButton(),

@@ -18154,7 +18154,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get socialImportHtmlBody =>
-      'O Lotti só lê o formato JSON. Pede de novo a exportação ao Facebook e escolhe JSON como formato.';
+      'O Lotti só lê o formato JSON. Pede de novo a exportação e escolhe JSON como formato.';
 
   @override
   String get socialImportHtmlTitle => 'Esta exportação está em HTML';
@@ -18357,13 +18357,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get socialImportStep3Body =>
-      'O Facebook pode demorar horas ou dias. Depois transfere os ficheiros ZIP.';
+      'Pode demorar horas ou dias. Depois transfere os ficheiros ZIP.';
 
   @override
   String get socialImportStep3Title => 'Espera pelo e-mail';
 
   @override
-  String get socialImportStepsTitle => '1. Obtém a tua exportação do Facebook';
+  String get socialImportStepsTitle =>
+      '1. Obtém a tua exportação do Facebook ou do Instagram';
 
   @override
   String get socialImportStop => 'Parar a importação';
@@ -18404,11 +18405,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Isto não parece uma exportação do Facebook. Verifica se escolheste o ficheiro certo.';
+      'Isto não parece uma exportação do Facebook ou do Instagram. Verifica se escolheste o ficheiro certo.';
 
   @override
-  String get socialImportUnknownTitle =>
-      'Nenhuma publicação do Facebook encontrada';
+  String get socialImportUnknownTitle => 'Nenhuma publicação encontrada';
 
   @override
   String socialImportUnreadable(int count) {

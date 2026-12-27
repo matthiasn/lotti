@@ -18317,7 +18317,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get socialImportHtmlBody =>
-      'Lotti poate citi doar formatul JSON. Cereți din nou exportul de la Facebook și alegeți formatul JSON.';
+      'Lotti poate citi doar formatul JSON. Cereți din nou exportul și alegeți formatul JSON.';
 
   @override
   String get socialImportHtmlTitle => 'Acest export este în HTML';
@@ -18531,13 +18531,14 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get socialImportStep3Body =>
-      'Facebook poate avea nevoie de ore sau zile. Apoi descărcați fișierele ZIP.';
+      'Poate dura ore sau zile. Apoi descărcați fișierele ZIP.';
 
   @override
   String get socialImportStep3Title => 'Așteptați e-mailul';
 
   @override
-  String get socialImportStepsTitle => '1. Obțineți exportul de la Facebook';
+  String get socialImportStepsTitle =>
+      '1. Obțineți exportul de la Facebook sau Instagram';
 
   @override
   String get socialImportStop => 'Opriți importul';
@@ -18579,10 +18580,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Nu pare un export Facebook. Verificați dacă ați ales fișierul corect.';
+      'Nu pare un export de la Facebook sau Instagram. Verificați dacă ați ales fișierul corect.';
 
   @override
-  String get socialImportUnknownTitle => 'Nu s-au găsit postări Facebook';
+  String get socialImportUnknownTitle => 'Nu s-au găsit postări';
 
   @override
   String socialImportUnreadable(int count) {

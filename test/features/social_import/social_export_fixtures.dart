@@ -146,3 +146,100 @@ Map<String, Object> facebookExport({
         '$root$posts/media/$path': photos,
   };
 }
+
+/// An Instagram export of the same penguin: a photo, a post of several with a
+/// video, and a post that is there without its likes. [photos] are as in
+/// [facebookExport].
+Map<String, Object> instagramExport({List<int>? photos = const [1, 2, 3]}) {
+  const posts = 'your_instagram_activity/media';
+  Map<String, Object?> media(
+    String path,
+    DateTime at, {
+    String title = '',
+    Map<String, Object?>? exif,
+  }) => {
+    'uri': 'media/posts/$path',
+    'creation_timestamp': seconds(at),
+    'media_metadata': {
+      if (exif != null)
+        'photo_metadata': {
+          'exif_data': [
+            exif,
+            {'device_id': 'penguin-phone'},
+          ],
+        },
+      'camera_metadata': {'has_camera_metadata': false},
+    },
+    'title': title,
+    'cross_post_source': {'source_app': 'FB'},
+  };
+  return {
+    '$posts/posts_1.json': jsonEncode([
+      {
+        'media': [
+          media(
+            '201909/kayak_1.jpg',
+            DateTime.utc(2019, 9, 8, 14),
+            title: garbled('Kajak um elf 🛶'),
+            exif: {
+              'latitude': 64.18,
+              'longitude': -51.72,
+              'date_time_original': '20190907T221500',
+            },
+          ),
+        ],
+        'like_count': 27,
+      },
+      {
+        'media': [
+          media('201911/ice_2.jpg', DateTime.utc(2019, 11, 2, 8)),
+          media('201911/seal_3.mp4', DateTime.utc(2019, 11, 2, 9)),
+        ],
+        'title': garbled('Zwei Tage im Eis'),
+        'creation_timestamp': seconds(DateTime.utc(2019, 11, 3)),
+        'like_count': 0,
+      },
+      {
+        'media': [media('201801/old_4.jpg', DateTime.utc(2018))],
+      },
+    ]),
+    // The same posts once more, and one the penguin archived.
+    '$posts/posts.json': jsonEncode([
+      {
+        'timestamp': seconds(DateTime.utc(2019, 9, 8, 14)),
+        'media': <Object>[],
+        'label_values': <Object>[],
+      },
+    ]),
+    '$posts/archived_posts.json': jsonEncode({
+      'ig_archived_post_media': [
+        {
+          'media': [media('201801/hidden_5.jpg', DateTime.utc(2018, 1, 2))],
+        },
+      ],
+    }),
+    'security_and_login_information/login_and_profile_creation/'
+        'signup_details.json': jsonEncode({
+      'account_history_registration_info': [
+        {
+          'string_map_data': {
+            'Benutzername': {'href': '', 'value': 'pip', 'timestamp': 0},
+            'Zeit': {
+              'href': '',
+              'value': '',
+              'timestamp': seconds(DateTime.utc(2011, 5, 6)),
+            },
+          },
+        },
+      ],
+    }),
+    if (photos != null)
+      for (final path in [
+        '201909/kayak_1.jpg',
+        '201911/ice_2.jpg',
+        '201911/seal_3.mp4',
+        '201801/old_4.jpg',
+      ])
+        'media/posts/$path': photos,
+  };
+}

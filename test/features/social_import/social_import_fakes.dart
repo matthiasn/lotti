@@ -72,13 +72,11 @@ class FakeSocialImportService implements SocialImportService {
   @override
   Future<SocialImportPlan> plan(
     List<SocialExportPost> posts,
-    SocialPlatform platform,
   ) async => planned;
 
   @override
   Future<SocialImportResult> store(
     List<SocialExportPost> posts, {
-    required SocialPlatform platform,
     required List<String> archivePaths,
     String? categoryId,
     void Function(int done, SocialImportResult soFar)? onProgress,
@@ -115,7 +113,6 @@ SocialExport penguinExport({
   int missingPhotos = 0,
   bool hasLikes = true,
 }) => (
-  platform: SocialPlatform.facebook,
   posts: [
     SocialExportPost(
       key: 'joined',

@@ -29,13 +29,37 @@ void main() {
   test('reads a Facebook export and names the town of a place', () async {
     final export = await read(facebookExport());
 
-    expect(export.platform, SocialPlatform.facebook);
+    expect(
+      {for (final post in export.posts) post.data.platform},
+      {SocialPlatform.facebook},
+    );
     expect(export.posts.first.data.kind, SocialPostKind.joined);
     expect(
       export.posts.map((it) => it.data.place).nonNulls,
       ['Café Aurora, Nuuk'],
     );
     expect((export.missingPhotos, export.missingVideos), (0, 0));
+  });
+
+  test('reads exports of two platforms chosen together, by time', () async {
+    final export = await readSocialExport([
+      writeZip(folder, 'facebook.zip', facebookExport()),
+      writeZip(folder, 'instagram.zip', instagramExport()),
+    ], citiesSource: _cities);
+
+    expect(
+      export.posts.map((it) => it.data.platform).toSet(),
+      {SocialPlatform.facebook, SocialPlatform.instagram},
+    );
+    final times = [for (final it in export.posts) it.at];
+    expect(times, [...times]..sort());
+    expect(
+      export.posts
+          .where((it) => it.data.platform == SocialPlatform.instagram)
+          .map((it) => it.data.place)
+          .nonNulls,
+      ['Nuuk, Greenland'],
+    );
   });
 
   test('counts the photos and videos that the files do not hold', () async {

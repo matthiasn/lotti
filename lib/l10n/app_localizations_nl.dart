@@ -18019,7 +18019,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get socialImportHtmlBody =>
-      'Lotti kan alleen de JSON-indeling lezen. Vraag de export opnieuw aan bij Facebook en kies JSON als indeling.';
+      'Lotti kan alleen de JSON-indeling lezen. Vraag de export opnieuw aan en kies JSON als indeling.';
 
   @override
   String get socialImportHtmlTitle => 'Deze export is in HTML';
@@ -18222,13 +18222,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get socialImportStep3Body =>
-      'Facebook kan er uren of dagen over doen. Download daarna de ZIP-bestanden.';
+      'Dat kan uren of dagen duren. Download daarna de ZIP-bestanden.';
 
   @override
   String get socialImportStep3Title => 'Wacht op de e-mail';
 
   @override
-  String get socialImportStepsTitle => '1. Haal je export op bij Facebook';
+  String get socialImportStepsTitle =>
+      '1. Haal je export op bij Facebook of Instagram';
 
   @override
   String get socialImportStop => 'Importeren stoppen';
@@ -18268,10 +18269,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Dit lijkt geen Facebook-export. Controleer of je het juiste bestand hebt gekozen.';
+      'Dit lijkt geen export van Facebook of Instagram. Controleer of je het juiste bestand hebt gekozen.';
 
   @override
-  String get socialImportUnknownTitle => 'Geen Facebook-berichten gevonden';
+  String get socialImportUnknownTitle => 'Geen berichten gevonden';
 
   @override
   String socialImportUnreadable(int count) {

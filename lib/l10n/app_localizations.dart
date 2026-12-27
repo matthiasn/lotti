@@ -29433,7 +29433,7 @@ abstract class AppLocalizations {
   /// No description provided for @socialImportHtmlBody.
   ///
   /// In en, this message translates to:
-  /// **'Lotti can only read the JSON format. Ask Facebook for the export again and choose JSON as the format.'**
+  /// **'Lotti can only read the JSON format. Ask for the export again and choose JSON as the format.'**
   String get socialImportHtmlBody;
 
   /// No description provided for @socialImportHtmlTitle.
@@ -29571,7 +29571,7 @@ abstract class AppLocalizations {
   /// No description provided for @socialImportStep3Body.
   ///
   /// In en, this message translates to:
-  /// **'Facebook can take hours or days. Then download the ZIP files.'**
+  /// **'It can take hours or days. Then download the ZIP files.'**
   String get socialImportStep3Body;
 
   /// No description provided for @socialImportStep3Title.
@@ -29583,7 +29583,7 @@ abstract class AppLocalizations {
   /// No description provided for @socialImportStepsTitle.
   ///
   /// In en, this message translates to:
-  /// **'1. Get your export from Facebook'**
+  /// **'1. Get your export from Facebook or Instagram'**
   String get socialImportStepsTitle;
 
   /// No description provided for @socialImportStop.
@@ -29625,13 +29625,13 @@ abstract class AppLocalizations {
   /// No description provided for @socialImportUnknownBody.
   ///
   /// In en, this message translates to:
-  /// **'This doesn’t look like a Facebook export. Check that you picked the right file.'**
+  /// **'This doesn’t look like an export from Facebook or Instagram. Check that you picked the right file.'**
   String get socialImportUnknownBody;
 
   /// No description provided for @socialImportUnknownTitle.
   ///
   /// In en, this message translates to:
-  /// **'No Facebook posts found'**
+  /// **'No posts found'**
   String get socialImportUnknownTitle;
 
   /// No description provided for @socialImportUnreadable.

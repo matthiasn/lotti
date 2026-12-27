@@ -18226,7 +18226,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get socialImportHtmlBody =>
-      'Lotti umí číst jen formát JSON. Požádej Facebook o export znovu a vyber formát JSON.';
+      'Lotti umí číst jen formát JSON. Požádej o export znovu a vyber formát JSON.';
 
   @override
   String get socialImportHtmlTitle => 'Tento export je v HTML';
@@ -18439,13 +18439,14 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get socialImportStep3Body =>
-      'Facebooku to může trvat hodiny i dny. Pak si stáhni soubory ZIP.';
+      'Může to trvat hodiny i dny. Pak si stáhni soubory ZIP.';
 
   @override
   String get socialImportStep3Title => 'Počkej na e-mail';
 
   @override
-  String get socialImportStepsTitle => '1. Získej svůj export z Facebooku';
+  String get socialImportStepsTitle =>
+      '1. Získej svůj export z Facebooku nebo Instagramu';
 
   @override
   String get socialImportStop => 'Zastavit import';
@@ -18487,11 +18488,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Tohle nevypadá jako export z Facebooku. Zkontroluj, že máš vybraný správný soubor.';
+      'Tohle nevypadá jako export z Facebooku nebo Instagramu. Zkontroluj, že máš vybraný správný soubor.';
 
   @override
-  String get socialImportUnknownTitle =>
-      'Nenalezeny žádné příspěvky z Facebooku';
+  String get socialImportUnknownTitle => 'Nenalezeny žádné příspěvky';
 
   @override
   String socialImportUnreadable(int count) {

@@ -20,12 +20,16 @@ sources:
     resource: ../../lib/features/social_import/logic/facebook_export_parser.dart
     title: Facebook's export
     last_modified: 2026-12-27
+  - id: instagram
+    resource: ../../lib/features/social_import/logic/instagram_export_parser.dart
+    title: Instagram's export
+    last_modified: 2026-12-27
 ---
 
 *Settings → Import social media* turns the export of a network into
 `SocialPostEntry` entries, with their photos and videos linked from them
-([ADR 0230](../../docs/adr/0230-imported-social-posts-are-entries.md)). Facebook is
-the only platform so far.
+([ADR 0230](../../docs/adr/0230-imported-social-posts-are-entries.md)). It reads
+Facebook and Instagram, also both in one go.
 
 # The way of an import
 
@@ -75,8 +79,9 @@ linked to both.
 
 Implement `SocialExportParser` and add it to `_parsers` in
 [`social_export_reader.dart`](../../lib/features/social_import/service/social_export_reader.dart).
-It gets the open archive and returns posts. `matches` decides whether an export is its
-own. It runs in an isolate, so it can hold no services.
+It gets the open archive and returns posts that name their platform. `matches` decides
+whether an export is its own; every parser that matches runs, so ZIPs of two platforms
+chosen together are both read. It runs in an isolate, so it can hold no services.
 
 ## What Facebook's holds
 
@@ -92,6 +97,22 @@ own. It runs in an isolate, so it can hold no services.
 - **It has no likes and none of other people's comments**, in JSON or HTML.
 - Photos can be AVIF or WebP. Both become JPEG
   (`pictureToJpeg`), because Flutter shows neither everywhere.
+
+## What Instagram's holds
+
+| File | Becomes |
+|---|---|
+| `your_instagram_activity/media/posts_N.json` | Posts with their likes, keyed by their second |
+| `signup_details.json`, in some exports | The day the user joined |
+
+- **`posts.json` beside it is not read.** It holds the same posts in another form,
+  without likes, a second copy of each first picture, and those the user archived.
+  Archived posts and stories are left out.
+- A post of one photo has its time and words with the photo; only one of several has
+  them itself.
+- Places are the photos' coordinates, never names.
+- Texts are encoded like Facebook's. What both share is in
+  [`meta_export.dart`](../../lib/features/social_import/logic/meta_export.dart).
 
 # What a post shows
 

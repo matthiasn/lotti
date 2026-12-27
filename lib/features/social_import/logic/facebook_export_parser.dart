@@ -1,11 +1,8 @@
 import 'package:collection/collection.dart';
-import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/social_post_data.dart';
-import 'package:lotti/features/social_import/logic/meta_text.dart';
+import 'package:lotti/features/social_import/logic/meta_export.dart';
 import 'package:lotti/features/social_import/model/social_export.dart';
 import 'package:lotti/features/social_import/service/social_archive.dart';
-import 'package:lotti/utils/geohash.dart';
-import 'package:path/path.dart' as p;
 
 /// Reads the JSON export of a Facebook profile: the user's own posts, the
 /// photos and videos that belong to none, and the day they joined.
@@ -39,12 +36,12 @@ class FacebookExportParser implements SocialExportParser {
     var undated = 0;
     void add(SocialExportPost post) => byKey.update(
       post.key,
-      (same) => _merged(same, post),
+      (same) => mergedPosts(same, post),
       ifAbsent: () => post,
     );
 
-    for (final item in read(_posts).expand(_list)) {
-      final post = _post(archive, _map(item));
+    for (final item in read(_posts).expand(metaList)) {
+      final post = _post(archive, metaMap(item));
       post == null ? undated++ : add(post);
     }
 
@@ -53,41 +50,34 @@ class FacebookExportParser implements SocialExportParser {
       for (final post in byKey.values)
         for (final media in post.media) media.key,
     };
-    for (final album in read(_album).map(_map)) {
+    for (final album in read(_album).map(metaMap)) {
       _byDay(
         archive,
-        _list(album['photos']),
+        metaList(album['photos']),
         except: posted,
-        title: _text(album['name']),
-        text: _text(album['description']),
+        title: metaText(album['name']),
+        text: metaText(album['description']),
       ).forEach(add);
     }
-    for (final file in read(_loose).map(_map)) {
+    for (final file in read(_loose).map(metaMap)) {
       _byDay(
         archive,
-        file.values.expand(_list),
+        file.values.expand(metaList),
         except: posted,
       ).forEach(add);
     }
 
     final joined = read(_profile)
         .map(
-          (file) =>
-              _time(_map(_map(file)['profile_v2'])['registration_timestamp']),
+          (file) => metaTime(
+            metaMap(metaMap(file)['profile_v2'])['registration_timestamp'],
+          ),
         )
         .nonNulls
         .firstOrNull;
     return (
       posts: [
-        if (joined != null)
-          SocialExportPost(
-            key: 'joined',
-            at: joined,
-            data: SocialPostData(
-              platform: platform,
-              kind: SocialPostKind.joined,
-            ),
-          ),
+        if (joined != null) joinedPost(platform, joined),
         ...byKey.values,
       ].sortedBy((post) => post.at),
       undated: undated,
@@ -95,40 +85,43 @@ class FacebookExportParser implements SocialExportParser {
   }
 
   SocialExportPost? _post(SocialArchive archive, Map<String, Object?> item) {
-    final at = _time(item['timestamp']);
+    final at = metaTime(item['timestamp']);
     if (at == null) return null;
-    final attached = _list(
+    final attached = metaList(
       item['attachments'],
-    ).expand((it) => _list(_map(it)['data'])).map(_map).toList();
+    ).expand((it) => metaList(metaMap(it)['data'])).map(metaMap).toList();
     final place = attached
-        .map((it) => _map(it['place']))
+        .map((it) => metaMap(it['place']))
         .firstWhereOrNull((it) => it.isNotEmpty);
     return SocialExportPost(
       key: '${at.millisecondsSinceEpoch ~/ 1000}',
       at: at,
-      text: _joined([
-        for (final it in _list(item['data'])) _text(_map(it)['post']),
-        for (final it in attached) _text(it['text']),
+      text: joinedTexts([
+        for (final it in metaList(item['data'])) metaText(metaMap(it)['post']),
+        for (final it in attached) metaText(it['text']),
         // Not into the photo's own entry, whose text agents can read.
-        for (final it in attached) _text(_map(it['media'])['description']),
+        for (final it in attached)
+          metaText(metaMap(it['media'])['description']),
       ]),
-      place: _location(_map(place?['coordinate']), at),
-      media: _distinct([
-        for (final it in attached) ?_media(archive, _map(it['media']), at),
+      place: metaLocation(metaMap(place?['coordinate']), at),
+      media: distinctMedia([
+        for (final it in attached)
+          ?metaMedia(archive, metaMap(it['media']), at),
       ]),
       data: SocialPostData(
         platform: platform,
-        title: _text(item['title']),
-        place: _text(place?['name']),
+        title: metaText(item['title']),
+        place: metaText(place?['name']),
         links: {
           for (final it in attached)
-            ?_text(_map(it['external_context'])['url']),
+            ?metaText(metaMap(it['external_context'])['url']),
         }.toList(),
         people: {
-          for (final it in _list(item['tags'])) ?_text(_map(it)['name']),
+          for (final it in metaList(item['tags']))
+            ?metaText(metaMap(it)['name']),
         }.toList(),
         comments: [
-          for (final it in attached) ..._comments(_map(it['media'])),
+          for (final it in attached) ..._comments(metaMap(it['media'])),
         ],
       ),
     );
@@ -144,10 +137,10 @@ class FacebookExportParser implements SocialExportParser {
     String? text,
   }) sync* {
     final days = <DateTime, List<(SocialExportMedia, Map<String, Object?>)>>{};
-    for (final item in items.map(_map)) {
-      final at = _time(item['creation_timestamp']);
+    for (final item in items.map(metaMap)) {
+      final at = metaTime(item['creation_timestamp']);
       if (at == null) continue;
-      final media = _media(archive, item, at);
+      final media = metaMedia(archive, item, at);
       if (media == null || !except.add(media.key)) continue;
       // By the day in UTC: the user's own would make it another post when they
       // import again from another time zone.
@@ -164,9 +157,9 @@ class FacebookExportParser implements SocialExportParser {
       yield SocialExportPost(
         key: 'album:${title ?? ''}:${day.toIso8601String().substring(0, 10)}',
         at: media.first.at,
-        text: _joined([
+        text: joinedTexts([
           if (day == first) text,
-          for (final it in found) _text(it.$2['description']),
+          for (final it in found) metaText(it.$2['description']),
         ]),
         media: media,
         data: SocialPostData(
@@ -178,100 +171,13 @@ class FacebookExportParser implements SocialExportParser {
     }
   }
 
-  SocialExportMedia? _media(
-    SocialArchive archive,
-    Map<String, Object?> media,
-    DateTime postedAt,
-  ) {
-    final uri = _text(media['uri']);
-    if (uri == null || p.url.extension(uri).isEmpty) return null;
-    final created = _time(media['creation_timestamp']) ?? postedAt;
-    final exif = _map(media['media_metadata']).values
-        .expand((it) => _list(_map(it)['exif_data']))
-        .map((it) => _time(_map(it)['taken_timestamp']))
-        .nonNulls;
-    return SocialExportMedia(
-      // Without its folder and type, which differ between exports.
-      key:
-          '${p.url.basenameWithoutExtension(uri)}'
-          ':${created.millisecondsSinceEpoch ~/ 1000}',
-      path: archive.find(uri) ?? uri,
-      at: postedAt,
-      takenAt: exif.firstOrNull,
-    );
-  }
-
   static List<SocialComment> _comments(Map<String, Object?> media) => [
-    for (final it in _list(media['comments']).map(_map))
-      if (_text(it['comment']) case final text?)
+    for (final it in metaList(media['comments']).map(metaMap))
+      if (metaText(it['comment']) case final text?)
         SocialComment(
           text: text,
-          author: _text(it['author']),
-          at: _time(it['timestamp']),
+          author: metaText(it['author']),
+          at: metaTime(it['timestamp']),
         ),
   ];
-
-  static Geolocation? _location(Map<String, Object?> coordinate, DateTime at) {
-    if (coordinate case {
-      'latitude': final num latitude,
-      'longitude': final num longitude,
-    }) {
-      final place = Geolocation(
-        createdAt: at,
-        latitude: latitude.toDouble(),
-        longitude: longitude.toDouble(),
-        geohashString: '',
-      );
-      if (!place.isPlottable) return null;
-      return place.copyWith(
-        geohashString: getGeoHash(
-          latitude: place.latitude,
-          longitude: place.longitude,
-        ),
-      );
-    }
-    return null;
-  }
-
-  /// Two items of the same second are one post, listed twice or in two files.
-  static SocialExportPost _merged(SocialExportPost a, SocialExportPost b) =>
-      SocialExportPost(
-        key: a.key,
-        at: a.at,
-        text: _joined([a.text, b.text]),
-        place: a.place ?? b.place,
-        media: _distinct([...a.media, ...b.media]),
-        data: a.data.copyWith(
-          title: a.data.title ?? b.data.title,
-          place: a.data.place ?? b.data.place,
-          links: {...a.data.links, ...b.data.links}.toList(),
-          people: {...a.data.people, ...b.data.people}.toList(),
-          comments: {...a.data.comments, ...b.data.comments}.toList(),
-        ),
-      );
-
-  static List<SocialExportMedia> _distinct(List<SocialExportMedia> media) => {
-    for (final it in media) it.key: it,
-  }.values.toList();
-
-  static String? _joined(Iterable<String?> texts) {
-    final distinct = texts.nonNulls.toSet();
-    return distinct.isEmpty ? null : distinct.join('\n\n');
-  }
-
-  static List<Object?> _list(Object? value) => value is List ? value : const [];
-
-  static Map<String, Object?> _map(Object? value) =>
-      value is Map<String, Object?> ? value : const {};
-
-  static String? _text(Object? value) {
-    if (value is! String) return null;
-    final text = repairMetaText(value).trim();
-    return text.isEmpty ? null : text;
-  }
-
-  /// Seconds since 1970. Zero and less stand for "not known".
-  static DateTime? _time(Object? value) => value is int && value > 0
-      ? DateTime.fromMillisecondsSinceEpoch(value * 1000)
-      : null;
 }

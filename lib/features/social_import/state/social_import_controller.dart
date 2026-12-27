@@ -149,7 +149,7 @@ class SocialImportController extends Notifier<SocialImportState> {
       );
       final plan = await ref
           .read(socialImportServiceProvider)
-          .plan(export.posts, export.platform);
+          .plan(export.posts);
       state = SocialImportPreview(files: files, export: export, plan: plan);
     } on SocialExportException catch (exception) {
       state = SocialImportStart(files: files, problem: exception.problem);
@@ -203,7 +203,6 @@ class SocialImportController extends Notifier<SocialImportState> {
             .read(socialImportServiceProvider)
             .store(
               preview.export.posts,
-              platform: preview.export.platform,
               archivePaths: [for (final file in preview.files) file.path],
               categoryId: preview.categoryId,
               isCancelled: () => _stop,

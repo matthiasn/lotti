@@ -782,6 +782,19 @@
       "status": "documented"
     },
     {
+      "id": "settings-social-import",
+      "title": "Import social media",
+      "kind": "settings-page",
+      "source": "lib/features/settings/domain/settings_tree_data.dart",
+      "sourcePattern": "'social-import'",
+      "locator": "settings:social-import",
+      "routes": [
+        "/settings/social-import"
+      ],
+      "page": "reference/social-import",
+      "status": "planned"
+    },
+    {
       "id": "settings-definitions-hub",
       "title": "Definitions hub",
       "kind": "settings-page",

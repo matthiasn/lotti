@@ -12712,7 +12712,7 @@
   "socialImportFilesTitle": "2. Add the files here",
   "socialImportGoOn": "Go on",
   "socialImportGoToBeginning": "Go to the beginning",
-  "socialImportHtmlBody": "Lotti can only read the JSON format. Ask Facebook for the export again and choose JSON as the format.",
+  "socialImportHtmlBody": "Lotti can only read the JSON format. Ask for the export again and choose JSON as the format.",
   "socialImportHtmlTitle": "This export is in HTML",
   "socialImportJoined": "You joined on {date}. That becomes the start of your timeline.",
   "@socialImportJoined": {
@@ -12833,9 +12833,9 @@
   "socialImportStep1Title": "Open Accounts Center",
   "socialImportStep2Body": "The HTML format can’t be read.",
   "socialImportStep2Title": "Choose posts, and JSON as the format",
-  "socialImportStep3Body": "Facebook can take hours or days. Then download the ZIP files.",
+  "socialImportStep3Body": "It can take hours or days. Then download the ZIP files.",
   "socialImportStep3Title": "Wait for the email",
-  "socialImportStepsTitle": "1. Get your export from Facebook",
+  "socialImportStepsTitle": "1. Get your export from Facebook or Instagram",
   "socialImportStop": "Stop the import",
   "socialImportStoppedBody": "{count} are still to come. Nothing is imported twice, so you can go on any time.",
   "@socialImportStoppedBody": {
@@ -12858,8 +12858,8 @@
       }
     }
   },
-  "socialImportUnknownBody": "This doesn’t look like a Facebook export. Check that you picked the right file.",
-  "socialImportUnknownTitle": "No Facebook posts found",
+  "socialImportUnknownBody": "This doesn’t look like an export from Facebook or Instagram. Check that you picked the right file.",
+  "socialImportUnknownTitle": "No posts found",
   "socialImportUnreadable": "{count, plural, =1{1 photo or video can’t be read} other{{count} photos or videos can’t be read}}",
   "@socialImportUnreadable": {
     "placeholders": {

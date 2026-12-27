@@ -1,13 +1,17 @@
 import 'dart:isolate';
 
 import 'package:archive/archive.dart';
-import 'package:lotti/classes/social_post_data.dart';
+import 'package:collection/collection.dart';
 import 'package:lotti/features/social_import/logic/facebook_export_parser.dart';
+import 'package:lotti/features/social_import/logic/instagram_export_parser.dart';
 import 'package:lotti/features/social_import/model/social_export.dart';
 import 'package:lotti/features/social_import/service/social_archive.dart';
 import 'package:lotti/map/cities.dart';
 
-const List<SocialExportParser> _parsers = [FacebookExportParser()];
+const List<SocialExportParser> _parsers = [
+  FacebookExportParser(),
+  InstagramExportParser(),
+];
 
 /// Why the chosen files cannot be imported.
 enum SocialExportProblem {
@@ -30,9 +34,8 @@ class SocialExportException implements Exception {
   String toString() => 'SocialExportException: ${problem.name}';
 }
 
-/// An export that can be imported.
+/// What can be imported, by time. The files can be exports of several platforms.
 typedef SocialExport = ({
-  SocialPlatform platform,
   List<SocialExportPost> posts,
 
   /// Posts that say no date and are left out.
@@ -44,7 +47,7 @@ typedef SocialExport = ({
 });
 
 /// Reads the export in the ZIPs at [paths] on an isolate of its own, whichever
-/// platform it is from. [citiesSource] names the town a post is from.
+/// platforms they are from. [citiesSource] names the town a post is from.
 ///
 /// Throws a [SocialExportException] when they are no export.
 Future<SocialExport> readSocialExport(
@@ -60,14 +63,17 @@ SocialExport _read(List<String> paths, String citiesSource) {
     throw const SocialExportException(SocialExportProblem.damaged);
   }
   try {
-    final parser = _parsers.where((it) => it.matches(archive)).firstOrNull;
-    if (parser == null) {
+    final parsers = _parsers.where((it) => it.matches(archive));
+    if (parsers.isEmpty) {
       final isHtml = archive.names.any((name) => name.endsWith('.html'));
       throw SocialExportException(
         isHtml ? SocialExportProblem.html : SocialExportProblem.unknown,
       );
     }
-    final (:posts, :undated) = parser.parse(archive);
+    final contents = [for (final it in parsers) it.parse(archive)];
+    final posts = [
+      for (final it in contents) ...it.posts,
+    ].sortedBy((post) => post.at);
     final missing = [
       for (final post in posts)
         for (final media in post.media)
@@ -75,9 +81,8 @@ SocialExport _read(List<String> paths, String citiesSource) {
     ];
     final cities = Cities.parse(citiesSource);
     return (
-      platform: parser.platform,
       posts: [for (final post in posts) _withTown(post, cities)],
-      undated: undated,
+      undated: contents.map((it) => it.undated).sum,
       missingPhotos: missing.where((it) => !it.isVideo).length,
       missingVideos: missing.where((it) => it.isVideo).length,
     );

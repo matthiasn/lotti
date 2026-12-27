@@ -19,8 +19,8 @@ voice notes to, and nothing of them may leave their devices.
    user links later is listed below it.
 2. **Ids follow from the export** (`social:<platform>:post:<key>`). A second
    import adds only what is new, changes nothing the user edited and brings
-   nothing back that they deleted. For Facebook the key is the second of the
-   post, because its exports carry no post ids.
+   nothing back that they deleted. For Facebook and Instagram the key is the
+   second of the post, because their exports carry no post ids.
 3. **One parser per platform behind `SocialExportParser`.** Reading the ZIPs,
    storing, progress and the pages are shared. A field that is missing or odd
    counts as missing; it never stops an import.
@@ -31,13 +31,14 @@ voice notes to, and nothing of them may leave their devices.
 5. **No AI reads imported posts.** A caption goes into the post's text and not
    into its photo's entry, whose text agents and search by meaning may read.
 6. **Likes and comments show only where the export has them.** Facebook's has
-   neither, and Lotti does not fetch them.
+   neither, Instagram's has likes, and Lotti fetches neither.
 
 ## Consequences
 
 - A build before this one cannot read a `socialPost` and keeps nothing of it
   until it is updated.
-- Two Facebook posts of the same second become one.
+- Two posts of the same second on one platform become one.
+- A post shared on Facebook and Instagram is there once for each.
 - An imported photo is also a row of its own in the Logbook and on the Day page.
 - The [time tunnel](../../knowledge/features/time_tunnel.md) does not show posts
   yet.

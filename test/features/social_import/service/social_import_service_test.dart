@@ -24,11 +24,12 @@ SocialExportMedia _photo(String name, {String extension = 'jpg'}) =>
 SocialExportPost _post(
   String key, {
   List<SocialExportMedia> media = const [],
+  SocialPlatform platform = SocialPlatform.facebook,
 }) => SocialExportPost(
   key: key,
   at: _day,
   text: 'Post $key',
-  data: const SocialPostData(platform: SocialPlatform.facebook),
+  data: SocialPostData(platform: platform),
   media: media,
 );
 
@@ -74,7 +75,6 @@ void main() {
     void Function(int done, SocialImportResult soFar)? onProgress,
   }) => service.store(
     posts,
-    platform: SocialPlatform.facebook,
     archivePaths: zips ?? [zipOf(const [])],
     categoryId: categoryId,
     isCancelled: isCancelled,
@@ -114,6 +114,20 @@ void main() {
     expect(image.entryText, isNull);
     expect(image.meta.categoryId, 'memories');
     expect(File(getFullImagePath(image)).readAsStringSync(), 'ice.jpg');
+  });
+
+  test('posts of the same second on two platforms are two posts', () async {
+    final posts = [
+      for (final platform in [
+        SocialPlatform.facebook,
+        SocialPlatform.instagram,
+      ])
+        _post('1', platform: platform),
+    ];
+    await store(posts);
+
+    expect(await entries('SocialPost'), hasLength(2));
+    expect((await service.plan(posts)).known, 2);
   });
 
   test('a second import adds only what is new', () async {
@@ -258,11 +272,9 @@ void main() {
     // Both without the photo, which is in a later ZIP.
     await store(posts);
     final gone = SocialImportService.postIdOf(
-      SocialPlatform.facebook,
       posts[0],
     );
     final kept = SocialImportService.postIdOf(
-      SocialPlatform.facebook,
       posts[1],
     );
     await real.journalRepository().deleteJournalEntity(gone);
@@ -313,7 +325,7 @@ void main() {
           _photo('seal', extension: 'mp4'),
         ],
       ),
-    ], SocialPlatform.facebook);
+    ]);
 
     expect((plan.newPosts, plan.known, plan.deleted), (1, 1, 1));
     expect((plan.newPhotos, plan.newVideos), (1, 1));

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_page_state.dart';
-import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/features/journal/state/journal_page_controller.dart';
 import 'package:lotti/features/social_import/service/social_export_reader.dart';
 import 'package:lotti/features/social_import/service/social_import_service.dart';
@@ -98,7 +97,7 @@ void main() {
 
     for (final (file, title) in [
       ('html.zip', 'This export is in HTML'),
-      ('beach.zip', 'No Facebook posts found'),
+      ('beach.zip', 'No posts found'),
       ('crash.zip', 'This file can’t be read'),
     ]) {
       testWidgets('$file: says what is wrong and offers another choice', (
@@ -307,7 +306,6 @@ void main() {
 
       await tap(tester, 'Go to the beginning');
       final first = SocialImportService.postIdOf(
-        SocialPlatform.facebook,
         penguinExport().posts.first,
       );
       verify(() => nav.beamToNamed('/journal/$first')).called(1);
