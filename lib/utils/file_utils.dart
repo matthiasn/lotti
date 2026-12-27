@@ -39,6 +39,7 @@ String folderForJournalEntity(JournalEntity journalEntity) {
     pullRequest: (_) => 'pull_requests',
     taskDocument: (_) => 'task_documents',
     taskDocumentVersion: (_) => 'task_document_versions',
+    socialPost: (_) => 'social_posts',
   );
 }
 
@@ -67,6 +68,7 @@ String typeSuffix(JournalEntity journalEntity) {
     pullRequest: (_) => 'pull_request',
     taskDocument: (_) => 'task_document',
     taskDocumentVersion: (_) => 'task_document_version',
+    socialPost: (_) => 'social_post',
   );
 }
 

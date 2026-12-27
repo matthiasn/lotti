@@ -45,6 +45,7 @@ import 'package:lotti/features/settings/ui/pages/categories/category_details_pag
 import 'package:lotti/features/settings/ui/pages/flags_page.dart';
 import 'package:lotti/features/settings/ui/pages/health_import_page.dart';
 import 'package:lotti/features/settings/ui/pages/sections_page.dart';
+import 'package:lotti/features/social_import/ui/pages/social_import_page.dart';
 import 'package:lotti/features/speech_dictionary/ui/pages/speech_dictionary_details_page.dart';
 import 'package:lotti/features/speech_dictionary/ui/pages/speech_dictionary_list_page.dart';
 import 'package:lotti/features/sync/ui/backfill_settings_page.dart';
@@ -104,6 +105,12 @@ final SettingsRouteTable settingsRoutes = SettingsRouteTable(
       url: '/settings/onboarding',
       page: (_, _) => const OnboardingSettingsPage(),
       panel: (_, _) => const OnboardingSettingsBody(),
+      scrollable: true,
+    ),
+    'social-import': SettingsRoute(
+      url: '/settings/social-import',
+      page: (_, _) => const SocialImportPage(),
+      panel: (_, _) => const SocialImportBody(),
       scrollable: true,
     ),
     'demo': SettingsRoute(

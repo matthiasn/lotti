@@ -12468,6 +12468,12 @@ abstract class AppLocalizations {
   /// **'Health'**
   String get entryTypeLabelQuantitativeEntry;
 
+  /// No description provided for @entryTypeLabelSocialPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Social media post'**
+  String get entryTypeLabelSocialPost;
+
   /// No description provided for @entryTypeLabelSurveyEntry.
   ///
   /// In en, this message translates to:
@@ -29310,6 +29316,384 @@ abstract class AppLocalizations {
   /// **'Skills'**
   String get skillsSectionTitle;
 
+  /// No description provided for @socialImportAddFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another file'**
+  String get socialImportAddFile;
+
+  /// No description provided for @socialImportAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Import another export'**
+  String get socialImportAnother;
+
+  /// No description provided for @socialImportBrokenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device could not save a file. Check that there is enough free space, then go on. Nothing is imported twice.'**
+  String get socialImportBrokenBody;
+
+  /// No description provided for @socialImportBrokenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The import stopped'**
+  String get socialImportBrokenTitle;
+
+  /// No description provided for @socialImportCanLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'You can leave this page. The import goes on.'**
+  String get socialImportCanLeave;
+
+  /// No description provided for @socialImportCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category (optional)'**
+  String get socialImportCategory;
+
+  /// No description provided for @socialImportChartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts per year, {from} to {to}. Most in {year}: {count}.'**
+  String socialImportChartLabel(int count, String from, String to, String year);
+
+  /// No description provided for @socialImportChooseFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose ZIP files'**
+  String get socialImportChooseFiles;
+
+  /// No description provided for @socialImportChooseOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another file'**
+  String get socialImportChooseOther;
+
+  /// No description provided for @socialImportCityCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'City names: GeoNames, CC BY 4.0'**
+  String get socialImportCityCredit;
+
+  /// No description provided for @socialImportDamagedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The download may be incomplete. Download the export again, then choose the new file.'**
+  String get socialImportDamagedBody;
+
+  /// No description provided for @socialImportDamagedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This file can’t be read'**
+  String get socialImportDamagedTitle;
+
+  /// No description provided for @socialImportDeletedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 post you deleted stays deleted.} other{{count} posts you deleted stay deleted.}}'**
+  String socialImportDeletedCount(int count);
+
+  /// No description provided for @socialImportDeleteZips.
+  ///
+  /// In en, this message translates to:
+  /// **'You can now delete the ZIP files. Lotti has its own copies of the photos and videos.'**
+  String get socialImportDeleteZips;
+
+  /// No description provided for @socialImportDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Now in your timeline.'**
+  String get socialImportDoneBody;
+
+  /// No description provided for @socialImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry could not be saved} other{{count} entries could not be saved}}'**
+  String socialImportFailed(int count);
+
+  /// No description provided for @socialImportFilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Add the files here'**
+  String get socialImportFilesTitle;
+
+  /// No description provided for @socialImportGoOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on'**
+  String get socialImportGoOn;
+
+  /// No description provided for @socialImportGoToBeginning.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the beginning'**
+  String get socialImportGoToBeginning;
+
+  /// No description provided for @socialImportHtmlBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Lotti can only read the JSON format. Ask for the export again and choose JSON as the format.'**
+  String get socialImportHtmlBody;
+
+  /// No description provided for @socialImportHtmlTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This export is in HTML'**
+  String get socialImportHtmlTitle;
+
+  /// No description provided for @socialImportJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'You joined on {date}. That becomes the start of your timeline.'**
+  String socialImportJoined(String date);
+
+  /// No description provided for @socialImportKnownCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 post is already here. Your notes, photos and changes on it stay as they are.} other{{count} posts are already here. Your notes, photos and changes on them stay as they are.}}'**
+  String socialImportKnownCount(int count);
+
+  /// No description provided for @socialImportLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing could not be imported} other{{count} things could not be imported}}'**
+  String socialImportLeftOut(int count);
+
+  /// No description provided for @socialImportLikeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 post shows its likes} other{{count} posts show their likes}}'**
+  String socialImportLikeCount(int count);
+
+  /// No description provided for @socialImportMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo or video is not in the export} other{{count} photos or videos are not in the export}}'**
+  String socialImportMissing(int count);
+
+  /// No description provided for @socialImportNewPostCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new post} other{{count} new posts}}'**
+  String socialImportNewPostCount(int count);
+
+  /// No description provided for @socialImportNothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in this export is already here'**
+  String get socialImportNothingNew;
+
+  /// No description provided for @socialImportPartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The posts mention them, but they aren’t in these files. Your export probably came in several parts. Add the others, or import without them.'**
+  String get socialImportPartBody;
+
+  /// No description provided for @socialImportPartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo or video is missing} other{{count} photos and videos are missing}}'**
+  String socialImportPartTitle(int count);
+
+  /// No description provided for @socialImportPhotoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo} other{{count} photos}}'**
+  String socialImportPhotoCount(int count);
+
+  /// No description provided for @socialImportPlaceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 post has a place} other{{count} posts have a place}}'**
+  String socialImportPlaceCount(int count);
+
+  /// No description provided for @socialImportPostCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 post} other{{count} posts}}'**
+  String socialImportPostCount(int count);
+
+  /// No description provided for @socialImportPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'The files are read on this device. Imported posts then sync to your own devices, like all your entries. They are not sent to any AI.'**
+  String get socialImportPrivacy;
+
+  /// No description provided for @socialImportProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total}. Now at {year}.'**
+  String socialImportProgress(int total, String year);
+
+  /// No description provided for @socialImportReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your export…'**
+  String get socialImportReading;
+
+  /// No description provided for @socialImportShowInLogbook.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in the Logbook'**
+  String get socialImportShowInLogbook;
+
+  /// No description provided for @socialImportStart.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Import 1 post} other{Import {count} posts}}'**
+  String socialImportStart(int count);
+
+  /// No description provided for @socialImportStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your information and permissions, then export your information.'**
+  String get socialImportStep1Body;
+
+  /// No description provided for @socialImportStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Accounts Center'**
+  String get socialImportStep1Title;
+
+  /// No description provided for @socialImportStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'The HTML format can’t be read.'**
+  String get socialImportStep2Body;
+
+  /// No description provided for @socialImportStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose posts, and JSON as the format'**
+  String get socialImportStep2Title;
+
+  /// No description provided for @socialImportStep3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'It can take hours or days. Then download the ZIP files.'**
+  String get socialImportStep3Body;
+
+  /// No description provided for @socialImportStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the email'**
+  String get socialImportStep3Title;
+
+  /// No description provided for @socialImportStepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Get your export from Facebook or Instagram'**
+  String get socialImportStepsTitle;
+
+  /// No description provided for @socialImportStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the import'**
+  String get socialImportStop;
+
+  /// No description provided for @socialImportStoppedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} still to come. Nothing is imported twice, so you can go on any time.'**
+  String socialImportStoppedBody(int count);
+
+  /// No description provided for @socialImportStopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping…'**
+  String get socialImportStopping;
+
+  /// No description provided for @socialImportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring old posts into your timeline'**
+  String get socialImportSubtitle;
+
+  /// No description provided for @socialImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import social media'**
+  String get socialImportTitle;
+
+  /// No description provided for @socialImportUndated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 post has no date} other{{count} posts have no date}}'**
+  String socialImportUndated(int count);
+
+  /// No description provided for @socialImportUnknownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This doesn’t look like an export from Facebook or Instagram. Check that you picked the right file.'**
+  String get socialImportUnknownBody;
+
+  /// No description provided for @socialImportUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts found'**
+  String get socialImportUnknownTitle;
+
+  /// No description provided for @socialImportUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo or video can’t be read} other{{count} photos or videos can’t be read}}'**
+  String socialImportUnreadable(int count);
+
+  /// No description provided for @socialImportVideoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 video} other{{count} videos}}'**
+  String socialImportVideoCount(int count);
+
+  /// No description provided for @socialImportYourFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Your files'**
+  String get socialImportYourFiles;
+
+  /// No description provided for @socialPostAddLikes.
+  ///
+  /// In en, this message translates to:
+  /// **'Add likes'**
+  String get socialPostAddLikes;
+
+  /// No description provided for @socialPostJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'You joined {platform}'**
+  String socialPostJoined(String platform);
+
+  /// No description provided for @socialPostLikes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 like} other{{count} likes}}'**
+  String socialPostLikes(int count);
+
+  /// No description provided for @socialPostLikesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All reactions together. Leave it empty if you don’t know.'**
+  String get socialPostLikesHint;
+
+  /// No description provided for @socialPostLikesInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number.'**
+  String get socialPostLikesInvalid;
+
+  /// No description provided for @socialPostLikesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Likes'**
+  String get socialPostLikesTitle;
+
+  /// No description provided for @socialPostWith.
+  ///
+  /// In en, this message translates to:
+  /// **'with {names}'**
+  String socialPostWith(String names);
+
   /// No description provided for @speechModalSelectLanguage.
   ///
   /// In en, this message translates to:
@@ -33479,6 +33863,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show in time tunnel'**
   String get timeTunnelShowIn;
+
+  /// No description provided for @timeTunnelShowPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show social media posts'**
+  String get timeTunnelShowPosts;
+
+  /// No description provided for @timeTunnelShowPostsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you imported, such as from Facebook or Instagram'**
+  String get timeTunnelShowPostsHint;
 
   /// No description provided for @timeTunnelShowQuiet.
   ///

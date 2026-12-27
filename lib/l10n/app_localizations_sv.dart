@@ -7495,6 +7495,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get entryTypeLabelQuantitativeEntry => 'Hälsa';
 
   @override
+  String get entryTypeLabelSocialPost => 'Inlägg på sociala medier';
+
+  @override
   String get entryTypeLabelSurveyEntry => 'Undersökning';
 
   @override
@@ -17888,6 +17891,430 @@ class AppLocalizationsSv extends AppLocalizations {
   String get skillsSectionTitle => 'Färdigheter';
 
   @override
+  String get socialImportAddFile => 'Lägg till en fil till';
+
+  @override
+  String get socialImportAnother => 'Importera en export till';
+
+  @override
+  String get socialImportBrokenBody =>
+      'Enheten kunde inte spara en fil. Kontrollera att det finns tillräckligt med ledigt utrymme och fortsätt sedan. Inget importeras två gånger.';
+
+  @override
+  String get socialImportBrokenTitle => 'Importen stannade';
+
+  @override
+  String get socialImportCanLeave =>
+      'Du kan lämna den här sidan. Importen fortsätter.';
+
+  @override
+  String get socialImportCategory => 'Kategori (valfritt)';
+
+  @override
+  String socialImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Inlägg per år, $from till $to. Flest $year: $countString.';
+  }
+
+  @override
+  String get socialImportChooseFiles => 'Välj ZIP-filer';
+
+  @override
+  String get socialImportChooseOther => 'Välj en annan fil';
+
+  @override
+  String get socialImportCityCredit => 'Ortnamn: GeoNames, CC BY 4.0';
+
+  @override
+  String get socialImportDamagedBody =>
+      'Nedladdningen kan vara ofullständig. Ladda ner exporten igen och välj sedan den nya filen.';
+
+  @override
+  String get socialImportDamagedTitle => 'Den här filen går inte att läsa';
+
+  @override
+  String socialImportDeletedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString inlägg som du har raderat förblir raderade.',
+      one: '1 inlägg som du har raderat förblir raderat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportDeleteZips =>
+      'Nu kan du radera ZIP-filerna. Lotti har egna kopior av fotona och videorna.';
+
+  @override
+  String get socialImportDoneBody => 'Nu i din tidslinje.';
+
+  @override
+  String socialImportFailed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString poster kunde inte sparas',
+      one: '1 post kunde inte sparas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportFilesTitle => '2. Lägg till filerna här';
+
+  @override
+  String get socialImportGoOn => 'Fortsätt';
+
+  @override
+  String get socialImportGoToBeginning => 'Gå till början';
+
+  @override
+  String get socialImportHtmlBody =>
+      'Lotti kan bara läsa JSON-formatet. Be om exporten igen och välj JSON som format.';
+
+  @override
+  String get socialImportHtmlTitle => 'Den här exporten är i HTML';
+
+  @override
+  String socialImportJoined(String date) {
+    return 'Du gick med den $date. Det blir början på din tidslinje.';
+  }
+
+  @override
+  String socialImportKnownCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString inlägg finns redan här. Dina anteckningar, foton och ändringar förblir som de är.',
+      one: '1 inlägg finns redan här. Dina anteckningar, foton och ändringar förblir som de är.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString objekt kunde inte importeras',
+      one: '1 objekt kunde inte importeras',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportLikeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString inlägg visar sina gilla-markeringar',
+      one: '1 inlägg visar sina gilla-markeringar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportMissing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString foton eller videor finns inte i exporten',
+      one: '1 foto eller video finns inte i exporten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportNewPostCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString nya inlägg',
+      one: '1 nytt inlägg',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportNothingNew =>
+      'Allt i den här exporten finns redan här';
+
+  @override
+  String get socialImportPartBody =>
+      'Inläggen nämner dem, men de finns inte i de här filerna. Din export kom troligen i flera delar. Lägg till de andra, eller importera utan dem.';
+
+  @override
+  String socialImportPartTitle(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString foton och videor saknas',
+      one: '1 foto eller video saknas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportPhotoCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString foton',
+      one: '1 foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportPlaceCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString inlägg har en plats',
+      one: '1 inlägg har en plats',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportPostCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString inlägg',
+      one: '1 inlägg',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportPrivacy =>
+      'Filerna läses på den här enheten. Importerade inlägg synkas sedan till dina egna enheter, som alla dina poster. De skickas inte till någon AI.';
+
+  @override
+  String socialImportProgress(int total, String year) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'av $totalString. Nu vid $year.';
+  }
+
+  @override
+  String get socialImportReading => 'Läser din export…';
+
+  @override
+  String get socialImportShowInLogbook => 'Visa i loggboken';
+
+  @override
+  String socialImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importera $countString inlägg',
+      one: 'Importera 1 inlägg',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportStep1Body =>
+      'Din information och behörigheter, och sedan exportera din information.';
+
+  @override
+  String get socialImportStep1Title => 'Öppna Kontocenter';
+
+  @override
+  String get socialImportStep2Body => 'HTML-formatet kan inte läsas.';
+
+  @override
+  String get socialImportStep2Title => 'Välj inlägg, och JSON som format';
+
+  @override
+  String get socialImportStep3Body =>
+      'Det kan ta timmar eller dagar. Ladda sedan ner ZIP-filerna.';
+
+  @override
+  String get socialImportStep3Title => 'Vänta på mejlet';
+
+  @override
+  String get socialImportStepsTitle =>
+      '1. Hämta din export från Facebook eller Instagram';
+
+  @override
+  String get socialImportStop => 'Stoppa importen';
+
+  @override
+  String socialImportStoppedBody(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString återstår. Inget importeras två gånger, så du kan fortsätta när som helst.';
+  }
+
+  @override
+  String get socialImportStopping => 'Stoppar…';
+
+  @override
+  String get socialImportSubtitle => 'Hämta in gamla inlägg i din tidslinje';
+
+  @override
+  String get socialImportTitle => 'Importera sociala medier';
+
+  @override
+  String socialImportUndated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString inlägg saknar datum',
+      one: '1 inlägg saknar datum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportUnknownBody =>
+      'Det här ser inte ut som en export från Facebook eller Instagram. Kontrollera att du valde rätt fil.';
+
+  @override
+  String get socialImportUnknownTitle => 'Inga inlägg hittades';
+
+  @override
+  String socialImportUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString foton eller videor går inte att läsa',
+      one: '1 foto eller video går inte att läsa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportVideoCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString videor',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportYourFiles => 'Dina filer';
+
+  @override
+  String get socialPostAddLikes => 'Lägg till gilla-markeringar';
+
+  @override
+  String socialPostJoined(String platform) {
+    return 'Du gick med i $platform';
+  }
+
+  @override
+  String socialPostLikes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString gilla-markeringar',
+      one: '1 gilla-markering',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialPostLikesHint =>
+      'Alla reaktioner tillsammans. Lämna tomt om du inte vet.';
+
+  @override
+  String get socialPostLikesInvalid => 'Skriv ett heltal.';
+
+  @override
+  String get socialPostLikesTitle => 'Gilla-markeringar';
+
+  @override
+  String socialPostWith(String names) {
+    return 'med $names';
+  }
+
+  @override
   String get speechModalSelectLanguage => 'Välj språk';
 
   @override
@@ -20399,6 +20826,13 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get timeTunnelShowIn => 'Visa i tidstunneln';
+
+  @override
+  String get timeTunnelShowPosts => 'Visa inlägg från sociala medier';
+
+  @override
+  String get timeTunnelShowPostsHint =>
+      'Det du har importerat, till exempel från Facebook eller Instagram';
 
   @override
   String get timeTunnelShowQuiet => 'Visa vilande minnen';

@@ -7619,6 +7619,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get entryTypeLabelQuantitativeEntry => 'Sănătate';
 
   @override
+  String get entryTypeLabelSocialPost => 'Postare pe rețelele sociale';
+
+  @override
   String get entryTypeLabelSurveyEntry => 'Sondaj';
 
   @override
@@ -18215,6 +18218,448 @@ class AppLocalizationsRo extends AppLocalizations {
   String get skillsSectionTitle => 'Competențe';
 
   @override
+  String get socialImportAddFile => 'Adăugați alt fișier';
+
+  @override
+  String get socialImportAnother => 'Importați alt export';
+
+  @override
+  String get socialImportBrokenBody =>
+      'Acest dispozitiv nu a putut salva un fișier. Verificați dacă există suficient spațiu liber, apoi continuați. Nimic nu este importat de două ori.';
+
+  @override
+  String get socialImportBrokenTitle => 'Importul s-a oprit';
+
+  @override
+  String get socialImportCanLeave =>
+      'Puteți părăsi această pagină. Importul continuă.';
+
+  @override
+  String get socialImportCategory => 'Categorie (opțional)';
+
+  @override
+  String socialImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Postări pe an, de la $from la $to. Cele mai multe în $year: $countString.';
+  }
+
+  @override
+  String get socialImportChooseFiles => 'Alegeți fișiere ZIP';
+
+  @override
+  String get socialImportChooseOther => 'Alegeți alt fișier';
+
+  @override
+  String get socialImportCityCredit => 'Numele orașelor: GeoNames, CC BY 4.0';
+
+  @override
+  String get socialImportDamagedBody =>
+      'Descărcarea poate fi incompletă. Descărcați din nou exportul, apoi alegeți fișierul nou.';
+
+  @override
+  String get socialImportDamagedTitle => 'Acest fișier nu poate fi citit';
+
+  @override
+  String socialImportDeletedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de postări șterse rămân șterse.',
+      few: '$countString postări șterse rămân șterse.',
+      one: '1 postare ștearsă rămâne ștearsă.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportDeleteZips =>
+      'Acum puteți șterge fișierele ZIP. Lotti are propriile copii ale fotografiilor și videoclipurilor.';
+
+  @override
+  String get socialImportDoneBody => 'Acum în cronologia dumneavoastră.';
+
+  @override
+  String socialImportFailed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de intrări nu au putut fi salvate',
+      few: '$countString intrări nu au putut fi salvate',
+      one: '1 intrare nu a putut fi salvată',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportFilesTitle => '2. Adăugați fișierele aici';
+
+  @override
+  String get socialImportGoOn => 'Continuați';
+
+  @override
+  String get socialImportGoToBeginning => 'Mergeți la început';
+
+  @override
+  String get socialImportHtmlBody =>
+      'Lotti poate citi doar formatul JSON. Cereți din nou exportul și alegeți formatul JSON.';
+
+  @override
+  String get socialImportHtmlTitle => 'Acest export este în HTML';
+
+  @override
+  String socialImportJoined(String date) {
+    return 'V-ați înscris la $date. Acesta devine începutul cronologiei dumneavoastră.';
+  }
+
+  @override
+  String socialImportKnownCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString de postări sunt deja aici. Notele, fotografiile și modificările dumneavoastră rămân așa cum sunt.',
+      few:
+          '$countString postări sunt deja aici. Notele, fotografiile și modificările dumneavoastră rămân așa cum sunt.',
+      one: '1 postare este deja aici. Notele, fotografiile și modificările dumneavoastră rămân așa cum sunt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de elemente nu au putut fi importate',
+      few: '$countString elemente nu au putut fi importate',
+      one: '1 element nu a putut fi importat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportLikeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de postări arată aprecierile',
+      few: '$countString postări arată aprecierile',
+      one: '1 postare arată aprecierile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportMissing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de fotografii sau videoclipuri nu sunt în export',
+      few: '$countString fotografii sau videoclipuri nu sunt în export',
+      one: '1 fotografie sau videoclip nu este în export',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportNewPostCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de postări noi',
+      few: '$countString postări noi',
+      one: '1 postare nouă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportNothingNew =>
+      'Tot ce conține acest export este deja aici';
+
+  @override
+  String get socialImportPartBody =>
+      'Postările le menționează, dar nu sunt în aceste fișiere. Probabil exportul a venit în mai multe părți. Adăugați-le pe celelalte sau importați fără ele.';
+
+  @override
+  String socialImportPartTitle(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Lipsesc $countString de fotografii și videoclipuri',
+      few: 'Lipsesc $countString fotografii și videoclipuri',
+      one: 'Lipsește 1 fotografie sau videoclip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportPhotoCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de fotografii',
+      few: '$countString fotografii',
+      one: '1 fotografie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportPlaceCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de postări au un loc',
+      few: '$countString postări au un loc',
+      one: '1 postare are un loc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportPostCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de postări',
+      few: '$countString postări',
+      one: '1 postare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportPrivacy =>
+      'Fișierele sunt citite pe acest dispozitiv. Postările importate se sincronizează apoi cu propriile dispozitive, ca toate intrările dumneavoastră. Nu sunt trimise niciunei IA.';
+
+  @override
+  String socialImportProgress(int total, String year) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'din $totalString. Acum la $year.';
+  }
+
+  @override
+  String get socialImportReading => 'Se citește exportul…';
+
+  @override
+  String get socialImportShowInLogbook => 'Afișați în Jurnal';
+
+  @override
+  String socialImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importați $countString de postări',
+      few: 'Importați $countString postări',
+      one: 'Importați 1 postare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportStep1Body =>
+      'Informațiile și permisiunile dumneavoastră, apoi exportați informațiile.';
+
+  @override
+  String get socialImportStep1Title => 'Deschideți Centrul de conturi';
+
+  @override
+  String get socialImportStep2Body => 'Formatul HTML nu poate fi citit.';
+
+  @override
+  String get socialImportStep2Title => 'Alegeți postările și formatul JSON';
+
+  @override
+  String get socialImportStep3Body =>
+      'Poate dura ore sau zile. Apoi descărcați fișierele ZIP.';
+
+  @override
+  String get socialImportStep3Title => 'Așteptați e-mailul';
+
+  @override
+  String get socialImportStepsTitle =>
+      '1. Obțineți exportul de la Facebook sau Instagram';
+
+  @override
+  String get socialImportStop => 'Opriți importul';
+
+  @override
+  String socialImportStoppedBody(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Rămase: $countString. Nimic nu este importat de două ori, așa că puteți continua oricând.';
+  }
+
+  @override
+  String get socialImportStopping => 'Se oprește…';
+
+  @override
+  String get socialImportSubtitle =>
+      'Aduceți postările vechi în cronologia dumneavoastră';
+
+  @override
+  String get socialImportTitle => 'Importați rețele sociale';
+
+  @override
+  String socialImportUndated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de postări nu au dată',
+      few: '$countString postări nu au dată',
+      one: '1 postare nu are dată',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportUnknownBody =>
+      'Nu pare un export de la Facebook sau Instagram. Verificați dacă ați ales fișierul corect.';
+
+  @override
+  String get socialImportUnknownTitle => 'Nu s-au găsit postări';
+
+  @override
+  String socialImportUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de fotografii sau videoclipuri nu pot fi citite',
+      few: '$countString fotografii sau videoclipuri nu pot fi citite',
+      one: '1 fotografie sau videoclip nu poate fi citit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportVideoCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de videoclipuri',
+      few: '$countString videoclipuri',
+      one: '1 videoclip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportYourFiles => 'Fișierele dumneavoastră';
+
+  @override
+  String get socialPostAddLikes => 'Adăugați aprecieri';
+
+  @override
+  String socialPostJoined(String platform) {
+    return 'V-ați înscris pe $platform';
+  }
+
+  @override
+  String socialPostLikes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de aprecieri',
+      few: '$countString aprecieri',
+      one: '1 apreciere',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialPostLikesHint =>
+      'Toate reacțiile la un loc. Lăsați gol dacă nu știți.';
+
+  @override
+  String get socialPostLikesInvalid => 'Introduceți un număr întreg.';
+
+  @override
+  String get socialPostLikesTitle => 'Aprecieri';
+
+  @override
+  String socialPostWith(String names) {
+    return 'cu $names';
+  }
+
+  @override
   String get speechModalSelectLanguage => 'Selectați limba';
 
   @override
@@ -20766,6 +21211,13 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelShowIn => 'Afișați în tunelul timpului';
+
+  @override
+  String get timeTunnelShowPosts => 'Afișați postările de pe rețelele sociale';
+
+  @override
+  String get timeTunnelShowPostsHint =>
+      'Ce ați importat, de exemplu de pe Facebook sau Instagram';
 
   @override
   String get timeTunnelShowQuiet => 'Afișați amintirile discrete';

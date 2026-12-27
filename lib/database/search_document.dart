@@ -94,6 +94,18 @@ SearchDocument searchDocumentFor(
       body: text.trim().isNotEmpty ? text : response.data.response,
       extra: '',
     ),
+    socialPost: (post) => SearchDocument(
+      title: post.data.title ?? '',
+      body: text,
+      extra: _joined([
+        post.data.place,
+        ...post.data.people,
+        for (final comment in post.data.comments) ...[
+          comment.author,
+          comment.text,
+        ],
+      ]),
+    ),
     pullRequest: (pr) => SearchDocument(
       title: pr.data.snapshot?.title ?? '',
       body: _joined([pr.data.snapshot?.body, text]),

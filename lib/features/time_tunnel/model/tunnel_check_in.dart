@@ -1,9 +1,22 @@
 import 'package:flutter/foundation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 
-/// What a check-in is about: a goal, a person, or the day itself. Around an event
-/// it is what there is about that: its report, a recording, a note or a photo.
-enum TunnelCheckInKind { goal, person, day, report, recording, note, photo }
+/// What a check-in is about: a goal, a person, or the day itself. A post is
+/// what the owner said on a social platform. Around an event it is what there is
+/// about that: its report, a recording, a note or a photo.
+enum TunnelCheckInKind {
+  goal,
+  person,
+  day,
+  post,
+
+  /// The day the owner joined a social platform.
+  joined,
+  report,
+  recording,
+  note,
+  photo,
+}
 
 /// Something the owner said, and the way back to the original.
 @immutable
@@ -21,7 +34,8 @@ class TunnelCheckIn {
 
   final TunnelCheckInKind kind;
 
-  /// The goal's title, the person's name, or the event's title. Empty for a day.
+  /// The goal's title, the person's name, the event's title, or the platform of
+  /// a post. Empty for a day.
   final String name;
 
   /// The entry of the goal or the person. Null for the others.
@@ -41,6 +55,10 @@ class TunnelCheckIn {
 
   /// Whether it is an entry a mark can sit on.
   final bool canMark;
+
+  /// Whether it was imported from a social platform.
+  bool get isPost =>
+      kind == TunnelCheckInKind.post || kind == TunnelCheckInKind.joined;
 
   /// The passage chosen from the recording, in the owner's own words.
   String? get quote => recording?.data.highlight?.quote;

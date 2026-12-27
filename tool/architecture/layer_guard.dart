@@ -85,6 +85,7 @@ const featureOrder = <String>[
   'onboarding',
   'system_health',
   'time_tunnel',
+  'social_import',
   'settings',
   'relationships',
   'events',

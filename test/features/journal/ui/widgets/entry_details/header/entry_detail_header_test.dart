@@ -36,6 +36,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../../../classes/social_post_fixtures.dart';
 import '../../../../../../helpers/fake_video.dart';
 import '../../../../../../helpers/fallbacks.dart';
 import '../../../../../../helpers/path_provider.dart';
@@ -224,6 +225,43 @@ void main() {
 
       // The toggle flips the flag of the entry as stored.
       expect(toggled().meta.flag, EntryFlag.import);
+    });
+
+    testWidgets('the date leads the page of a note but not that of an '
+        'imported post', (tester) async {
+      Future<double?> dateSizeOf(JournalEntity entry) async {
+        when(
+          () => mockJournalDb.journalEntityById(entry.meta.id),
+        ).thenAnswer((_) async => entry);
+        await tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            EntryDetailHeader(key: UniqueKey(), entryId: entry.meta.id),
+            overrides: [
+              skillEntityProvider.overrideWith(skillEntityFromJournal),
+            ],
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        return tester
+            .widget<Text>(
+              find.descendant(
+                of: find.byType(EntryDatetimeWidget),
+                matching: find.byType(Text),
+              ),
+            )
+            .style
+            ?.fontSize;
+      }
+
+      final ofNote = await dateSizeOf(testTextEntry);
+      final ofPost = await dateSizeOf(socialPostEntry());
+
+      expect(ofPost, lessThan(ofNote!));
+      expect(
+        ofPost,
+        dsTokensLight.typography.styles.others.caption.fontSize,
+      );
     });
 
     testWidgets(

@@ -7,6 +7,7 @@ import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/journal/state/linked_entries_activity_filter.dart';
@@ -29,6 +30,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../classes/social_post_fixtures.dart';
 import '../../../../helpers/path_provider.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
@@ -748,6 +750,49 @@ void main() {
       );
       await pumpWith([deleted, analysis, prompt, linkedTask]);
       expect(find.text(messages.logbookNoMatchesTitle), findsOneWidget);
+    });
+
+    testWidgets('below an imported post stands what the user added, not the '
+        'photos the post shows itself', (tester) async {
+      final photo = testImageEntry.copyWith(
+        meta: testImageEntry.meta.copyWith(id: 'photo'),
+      );
+      final post = socialPostEntry(
+        data: const SocialPostData(
+          platform: SocialPlatform.facebook,
+          mediaIds: ['photo'],
+        ),
+      );
+      final added = [photo, testTextEntry];
+      mockLinkedEntries([
+        for (final entry in added)
+          EntryLink.basic(
+            id: 'link-${entry.meta.id}',
+            fromId: post.meta.id,
+            toId: entry.meta.id,
+            createdAt: DateTime(2024, 1, 2),
+            updatedAt: DateTime(2024, 1, 2),
+            vectorClock: null,
+          ),
+      ]);
+      for (final entry in added) {
+        when(
+          () => mockJournalDb.journalEntityById(entry.meta.id),
+        ).thenAnswer((_) async => entry);
+      }
+
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(LinkedEntriesWidget(post)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widgetList<EntryDetailsWidget>(find.byType(EntryDetailsWidget))
+            .map((it) => it.itemId),
+        [testTextEntry.meta.id],
+      );
+      expect(find.byType(LinkedEntriesActivityFilterBar), findsNothing);
     });
 
     for (final eventsEnabled in [false, true]) {

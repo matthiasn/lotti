@@ -7,6 +7,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_goal_controller.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_posts_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_tick_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_goal_picker.dart';
@@ -96,6 +97,14 @@ class TunnelViewOptions extends ConsumerWidget {
           quiet,
           messages.timeTunnelShowQuiet,
           messages.timeTunnelShowQuietHint,
+        ),
+        _inset(
+          SettingsSwitchRow(
+            title: messages.timeTunnelShowPosts,
+            subtitle: messages.timeTunnelShowPostsHint,
+            value: ref.watch(tunnelPostsProvider),
+            onChanged: (_) => ref.read(tunnelPostsProvider.notifier).toggle(),
+          ),
         ),
         visit(
           hours,

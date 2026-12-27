@@ -5,13 +5,17 @@ import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/pull_request_data.dart';
+import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
+import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/journal_card_ports.dart';
+import 'package:lotti/features/journal/ui/widgets/cover_art_thumbnail.dart';
 import 'package:lotti/features/journal/ui/widgets/time_recording_icon.dart';
 import 'package:lotti/features/journal/ui/widgets/time_span_bar.dart';
+import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
 import 'package:lotti/features/labels/ui/widgets/label_chip.dart';
 import 'package:lotti/get_it.dart';
@@ -288,6 +292,7 @@ class _EntryCardContent extends StatelessWidget {
         iconColor: _categoryColor(context, item),
         title: _titleText(context, _firstLine(version.data.markdown)),
       ),
+      final SocialPostEntry post => _socialPostCard(context, post),
     };
   }
 
@@ -306,6 +311,7 @@ class _EntryCardContent extends StatelessWidget {
     required Widget title,
     List<Widget> metaChips = const [],
     Widget? secondary,
+    String? source,
     bool opensElsewhere = false,
   }) {
     final indicators = _statusIndicators(context);
@@ -323,6 +329,7 @@ class _EntryCardContent extends StatelessWidget {
       iconColor: iconColor,
       title: title,
       dateLabel: entryDateLabel(context, item.meta.dateFrom),
+      source: source,
       metaChips: metaChips,
       secondary: secondary,
       trailing: trailing,
@@ -365,6 +372,50 @@ class _EntryCardContent extends StatelessWidget {
         }
         return remainder ?? timeSpan;
       }(),
+    );
+  }
+
+  /// An imported post: what it says, with its first photo beside it.
+  Widget _socialPostCard(BuildContext context, SocialPostEntry post) {
+    final tokens = context.designTokens;
+    final data = post.data;
+    final isJoined = data.kind == SocialPostKind.joined;
+    final likes = data.likes;
+    final card = _scaffold(
+      context,
+      icon: isJoined ? LottiIcons.personAdd : LottiIcons.chat,
+      iconColor: _categoryColor(context, item),
+      title: isJoined
+          ? _titleText(
+              context,
+              context.messages.socialPostJoined(data.platform.label),
+            )
+          : _contentTitle(
+              context,
+              post.entryText,
+              fallback: data.title ?? context.messages.entryTypeLabelSocialPost,
+            ),
+      secondary: isJoined ? null : _contentRemainder(context, post.entryText),
+      source: isJoined ? null : data.platform.label,
+      metaChips: [
+        if (data.place case final place?)
+          _metricChip(context, icon: LottiIcons.location, label: place),
+        if (likes != null)
+          _metricChip(
+            context,
+            icon: LottiIcons.favorite,
+            label: nf.format(likes),
+          ),
+      ],
+    );
+    if (data.mediaIds.isEmpty) return card;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: tokens.spacing.step3,
+      children: [
+        Expanded(child: card),
+        _FirstMedium(data.mediaIds.first),
+      ],
     );
   }
 
@@ -787,5 +838,29 @@ class _EntryCardContent extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+/// The first photo or video of an imported post, once it is on this device.
+class _FirstMedium extends ConsumerWidget {
+  const new(this.id);
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.designTokens;
+    final size = tokens.spacing.step10;
+    final medium = ref.watch(entryControllerProvider(id));
+    return switch (medium.value?.entry) {
+      final JournalVideo video => VideoThumbnail(video, size: size),
+      JournalImage() => ClipRRect(
+        borderRadius: BorderRadius.circular(tokens.radii.s),
+        child: CoverArtThumbnail(imageId: id, size: size),
+      ),
+      // Its room is kept, or the text beside it would wrap anew.
+      _ when medium.isLoading => SizedBox.square(dimension: size),
+      _ => const SizedBox.shrink(),
+    };
   }
 }

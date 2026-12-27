@@ -207,7 +207,7 @@ void main() {
             sut.loadPendingEntryTypes().then((v) => pending = v);
             async.flushMicrotasks();
 
-            expect(pending, {'CheckIn', 'JournalVideo'});
+            expect(pending, {'CheckIn', 'JournalVideo', 'SocialPost'});
           });
         });
       }
@@ -242,13 +242,13 @@ void main() {
           async.flushMicrotasks();
           expect(
             pending,
-            {'CheckIn', 'JournalVideo'},
-            reason: 'neither was on offer',
+            {'CheckIn', 'JournalVideo', 'SocialPost'},
+            reason: 'none was on offer',
           );
 
           sut.saveEntryTypes(
             {'Task'},
-            offered: {'Task', 'CheckIn', 'JournalVideo'},
+            offered: {'Task', 'CheckIn', 'JournalVideo', 'SocialPost'},
           );
           async.flushMicrotasks();
 
@@ -260,6 +260,7 @@ void main() {
                   ...JournalFilterPersistence.legacyReconciledEntryTypes,
                   'CheckIn',
                   'JournalVideo',
+                  'SocialPost',
                 ]..sort(),
               ),
             ),

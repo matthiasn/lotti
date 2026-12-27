@@ -24,6 +24,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:research_package/model.dart';
 
+import '../classes/social_post_fixtures.dart';
 import '../helpers/fake_video.dart';
 import '../helpers/path_provider.dart';
 import '../mocks/mocks.dart' show MockPathProviderPlatform;
@@ -218,6 +219,16 @@ void main() {
 
       final path = entityPath(testEntity, Directory(''));
       expect(path, '/pull_requests/2021-11-30/test-id.pull_request.json');
+    });
+
+    test('JSON file name for an imported post', () {
+      expect(
+        entityPath(
+          socialPostEntry(id: 'test-id', at: DateTime(2012, 3, 15)),
+          Directory(''),
+        ),
+        '/social_posts/2012-03-15/test-id.social_post.json',
+      );
     });
 
     test('JSON file names for a task document and its versions', () async {

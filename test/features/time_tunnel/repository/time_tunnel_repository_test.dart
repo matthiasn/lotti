@@ -17,6 +17,7 @@ import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/relationship_data.dart';
+import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/tunnel_view.dart';
@@ -32,6 +33,7 @@ import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../classes/social_post_fixtures.dart';
 import '../../../classes/task_document_fixtures.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/real_journal_persistence.dart';
@@ -847,6 +849,51 @@ void main() {
     expect(summary('noted'), 'We danced until the ice sang.');
     expect(sources.events.any((event) => event.isSummaryByAgent), isFalse);
     expect(summary('bare'), isNull);
+  });
+
+  test('imported posts are there with their photo, private ones only when '
+      'shown', () async {
+    final at = DateTime(2026, 6, 5, 18);
+    final day = _meta('photo', at);
+    final image = testImageEntry.copyWith(
+      meta: day,
+      data: testImageEntry.data.copyWith(
+        imageDirectory: '/images/',
+        imageFile: 'photo.jpg',
+      ),
+    );
+    final file = File(getFullImagePath(image))..createSync(recursive: true);
+    addTearDown(file.delete);
+    final post = socialPostEntry(
+      id: 'skating',
+      at: at,
+      data: const SocialPostData(
+        platform: SocialPlatform.instagram,
+        mediaIds: ['photo'],
+      ),
+    );
+    final secret = socialPostEntry(id: 'secret', at: at);
+    await save(image);
+    await save(post);
+    await save(secret.copyWith(meta: secret.meta.copyWith(private: true)));
+    await save(socialPostEntry(id: 'older', at: DateTime(2012, 3, 15)));
+    await link('skating', 'photo');
+
+    final it = (await repository.load(_today)).checkIns.single;
+    expect(it.id, 'skating');
+    expect(it.photoPath, file.path);
+    expect(it.checkIn.name, 'Instagram');
+    showPrivate = true;
+    expect(
+      (await repository.load(_today)).checkIns.map((it) => it.id),
+      unorderedEquals(['skating', 'secret']),
+    );
+    // They are where the tunnel begins, and no reason to look back on a month.
+    expect((await repository.life(_today)).first, DateTime(2012, 3, 15));
+    expect(
+      await repository.holdsMemories(DateTime(2026, 6), DateTime(2026, 7)),
+      isFalse,
+    );
   });
 
   test('a month holds memories when something took place or was said in '

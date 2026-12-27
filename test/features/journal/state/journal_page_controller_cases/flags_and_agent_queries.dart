@@ -28,12 +28,12 @@ void _registerFlagsAndAgentQueries(JournalControllerTestSetup setup) {
 
           expect(
             controller.state.selectedEntryTypes.toSet(),
-            {'Task', 'JournalEntry', 'JournalVideo', 'CheckIn'},
+            {'Task', 'JournalEntry', 'JournalVideo', 'SocialPost', 'CheckIn'},
           );
           verify(
             () => setup.mockSettingsDb.saveSettingsItem(
               'SELECTED_ENTRY_TYPES',
-              '["CheckIn","JournalEntry","JournalVideo","Task"]',
+              '["CheckIn","JournalEntry","JournalVideo","SocialPost","Task"]',
             ),
           ).called(greaterThanOrEqualTo(1));
         });
@@ -57,12 +57,12 @@ void _registerFlagsAndAgentQueries(JournalControllerTestSetup setup) {
 
           expect(
             controller.state.selectedEntryTypes.toSet(),
-            {'Task', 'JournalEntry', 'JournalVideo', 'CheckIn'},
+            {'Task', 'JournalEntry', 'JournalVideo', 'SocialPost', 'CheckIn'},
           );
           verify(
             () => setup.mockSettingsDb.saveSettingsItem(
               'SELECTED_ENTRY_TYPES',
-              '["CheckIn","JournalEntry","JournalVideo","Task"]',
+              '["CheckIn","JournalEntry","JournalVideo","SocialPost","Task"]',
             ),
           ).called(1);
         });
@@ -80,7 +80,7 @@ void _registerFlagsAndAgentQueries(JournalControllerTestSetup setup) {
 
           expect(
             controller.state.selectedEntryTypes.toSet(),
-            {'Task', 'JournalEntry', 'JournalVideo'},
+            {'Task', 'JournalEntry', 'JournalVideo', 'SocialPost'},
           );
           verifyNever(
             () => setup.mockSettingsDb.saveSettingsItem(
@@ -94,7 +94,7 @@ void _registerFlagsAndAgentQueries(JournalControllerTestSetup setup) {
 
           expect(
             controller.state.selectedEntryTypes.toSet(),
-            {'Task', 'JournalEntry', 'JournalVideo', 'CheckIn'},
+            {'Task', 'JournalEntry', 'JournalVideo', 'SocialPost', 'CheckIn'},
           );
         });
       });

@@ -133,6 +133,9 @@ const checkInNotification = 'CHECK_IN';
 const goalNotification = 'GOAL';
 const pullRequestNotification = 'PULL_REQUEST';
 const taskDocumentNotification = 'TASK_DOCUMENT';
+
+/// An imported social media post was added, changed or deleted.
+const socialPostNotification = 'SOCIAL_POST';
 const categoriesNotification = 'CATEGORIES_CHANGED';
 const habitsNotification = 'HABITS_CHANGED';
 const dashboardsNotification = 'DASHBOARDS_CHANGED';

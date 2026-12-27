@@ -17,6 +17,7 @@ import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/database.dart';
 import 'package:research_package/model.dart';
 
+import '../../../../../classes/social_post_fixtures.dart';
 import '../../../../../classes/task_document_fixtures.dart';
 import '../../../../../test_data/test_data.dart';
 
@@ -150,6 +151,18 @@ Conflict conflictOf(
 final Map<String, (JournalEntity, String)> entriesOfEveryType = {
   'Text': (JournalEntry(meta: metaOf()), ''),
   'Photo': (testImageEntry.copyWith(entryText: null), ''),
+  'Video': (
+    JournalVideo(
+      meta: metaOf(),
+      data: VideoData(
+        capturedAt: DateTime(2024, 3, 15),
+        videoFile: 'launch.mp4',
+        videoDirectory: '/videos/2024-03-15/',
+      ),
+    ),
+    '',
+  ),
+  'Social media post': (socialPostEntry(text: null), ''),
   'Audio': (testAudioEntry.copyWith(entryText: null), ''),
   'Task': (taskOf(title: 'Ship'), 'Ship'),
   'Event': (testRehearsalEvent, testRehearsalEvent.data.title),

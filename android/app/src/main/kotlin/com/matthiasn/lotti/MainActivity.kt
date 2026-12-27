@@ -15,5 +15,6 @@ class MainActivity: FlutterFragmentActivity() {
         flutterEngine.plugins.add(FlutterHealthFitPlugin())
         flutterEngine.plugins.add(FlutterNativeTimezonePlugin())
         flutterEngine.plugins.add(LottiLocationPlugin())
+        flutterEngine.plugins.add(ZipPickerPlugin())
     }
 } 

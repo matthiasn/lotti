@@ -23,6 +23,7 @@ what it does for a user; these describe how it runs.
 * [Habits](habits.md) - recurring definitions reconciled with completion entries.
 * [Ratings](ratings.md) - catalog-driven structured judgments.
 * [Surveys](surveys.md) - predefined questionnaires scored at submission.
+* [Social import](social_import.md) - a social media export as journal entries: ZIPs read from disk, one parser per platform, a second import that adds only what is new.
 
 # Organising and insight
 

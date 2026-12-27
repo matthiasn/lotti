@@ -189,7 +189,7 @@ TunnelCheckIn? tunnelVoiceOf(TunnelScene scene, TunnelPlacedMoment placed) {
   TunnelCheckIn? voice;
   for (final TunnelPlacedMoment(moment: other) in scene.moments) {
     final checkIn = other.checkIn;
-    if (checkIn == null || other.staysLight) continue;
+    if (checkIn == null || checkIn.isPost || other.staysLight) continue;
     if (other.at.dayAtMidnight != day) continue;
     if (checkIn.quote != null) return checkIn;
     voice ??= checkIn;

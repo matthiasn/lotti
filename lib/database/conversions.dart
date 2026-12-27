@@ -46,9 +46,11 @@ JournalDbEntity toDbEntity(JournalEntity entity) {
   entity.mapOrNull(
     journalAudio: (item) => geolocation = item.geolocation,
     journalImage: (item) => geolocation = item.geolocation,
+    journalVideo: (item) => geolocation = item.geolocation,
     journalEntry: (item) => geolocation = item.geolocation,
     measurement: (item) => geolocation = item.geolocation,
     task: (item) => geolocation = item.geolocation,
+    socialPost: (item) => geolocation = item.geolocation,
   );
 
   final taskStatus = entity.maybeMap(
@@ -419,4 +421,5 @@ String entityTypeName(JournalEntity entity) => entity.map(
   pullRequest: (_) => 'PullRequest',
   taskDocument: (_) => 'TaskDocument',
   taskDocumentVersion: (_) => 'TaskDocumentVersion',
+  socialPost: (_) => 'SocialPost',
 );

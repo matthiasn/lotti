@@ -5302,6 +5302,7 @@
   "entryTypeLabelPerson": "Person",
   "entryTypeLabelPullRequest": "Pull request",
   "entryTypeLabelQuantitativeEntry": "Health",
+  "entryTypeLabelSocialPost": "Social media post",
   "entryTypeLabelSurveyEntry": "Survey",
   "entryTypeLabelTask": "Task",
   "entryTypeLabelWorkoutEntry": "Workout",
@@ -12659,6 +12660,254 @@
   "sidebarWakesQueuedLabel": "Queued",
   "sidebarWakesWorkingLabel": "Working",
   "skillsSectionTitle": "Skills",
+  "socialImportAddFile": "Add another file",
+  "socialImportAnother": "Import another export",
+  "socialImportBrokenBody": "This device could not save a file. Check that there is enough free space, then go on. Nothing is imported twice.",
+  "socialImportBrokenTitle": "The import stopped",
+  "socialImportCanLeave": "You can leave this page. The import goes on.",
+  "socialImportCategory": "Category (optional)",
+  "socialImportChartLabel": "Posts per year, {from} to {to}. Most in {year}: {count}.",
+  "@socialImportChartLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "socialImportChooseFiles": "Choose ZIP files",
+  "socialImportChooseOther": "Choose another file",
+  "socialImportCityCredit": "City names: GeoNames, CC BY 4.0",
+  "socialImportDamagedBody": "The download may be incomplete. Download the export again, then choose the new file.",
+  "socialImportDamagedTitle": "This file can’t be read",
+  "socialImportDeletedCount": "{count, plural, =1{1 post you deleted stays deleted.} other{{count} posts you deleted stay deleted.}}",
+  "@socialImportDeletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportDeleteZips": "You can now delete the ZIP files. Lotti has its own copies of the photos and videos.",
+  "socialImportDoneBody": "Now in your timeline.",
+  "socialImportFailed": "{count, plural, =1{1 entry could not be saved} other{{count} entries could not be saved}}",
+  "@socialImportFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportFilesTitle": "2. Add the files here",
+  "socialImportGoOn": "Go on",
+  "socialImportGoToBeginning": "Go to the beginning",
+  "socialImportHtmlBody": "Lotti can only read the JSON format. Ask for the export again and choose JSON as the format.",
+  "socialImportHtmlTitle": "This export is in HTML",
+  "socialImportJoined": "You joined on {date}. That becomes the start of your timeline.",
+  "@socialImportJoined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "socialImportKnownCount": "{count, plural, =1{1 post is already here. Your notes, photos and changes on it stay as they are.} other{{count} posts are already here. Your notes, photos and changes on them stay as they are.}}",
+  "@socialImportKnownCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportLeftOut": "{count, plural, =1{1 thing could not be imported} other{{count} things could not be imported}}",
+  "@socialImportLeftOut": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportLikeCount": "{count, plural, =1{1 post shows its likes} other{{count} posts show their likes}}",
+  "@socialImportLikeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportMissing": "{count, plural, =1{1 photo or video is not in the export} other{{count} photos or videos are not in the export}}",
+  "@socialImportMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportNewPostCount": "{count, plural, =1{1 new post} other{{count} new posts}}",
+  "@socialImportNewPostCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportNothingNew": "Everything in this export is already here",
+  "socialImportPartBody": "The posts mention them, but they aren’t in these files. Your export probably came in several parts. Add the others, or import without them.",
+  "socialImportPartTitle": "{count, plural, =1{1 photo or video is missing} other{{count} photos and videos are missing}}",
+  "@socialImportPartTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportPhotoCount": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@socialImportPhotoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportPlaceCount": "{count, plural, =1{1 post has a place} other{{count} posts have a place}}",
+  "@socialImportPlaceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportPostCount": "{count, plural, =1{1 post} other{{count} posts}}",
+  "@socialImportPostCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportPrivacy": "The files are read on this device. Imported posts then sync to your own devices, like all your entries. They are not sent to any AI.",
+  "socialImportProgress": "of {total}. Now at {year}.",
+  "@socialImportProgress": {
+    "placeholders": {
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "socialImportReading": "Reading your export…",
+  "socialImportShowInLogbook": "Show in the Logbook",
+  "socialImportStart": "{count, plural, =1{Import 1 post} other{Import {count} posts}}",
+  "@socialImportStart": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportStep1Body": "Your information and permissions, then export your information.",
+  "socialImportStep1Title": "Open Accounts Center",
+  "socialImportStep2Body": "The HTML format can’t be read.",
+  "socialImportStep2Title": "Choose posts, and JSON as the format",
+  "socialImportStep3Body": "It can take hours or days. Then download the ZIP files.",
+  "socialImportStep3Title": "Wait for the email",
+  "socialImportStepsTitle": "1. Get your export from Facebook or Instagram",
+  "socialImportStop": "Stop the import",
+  "socialImportStoppedBody": "{count} still to come. Nothing is imported twice, so you can go on any time.",
+  "@socialImportStoppedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportStopping": "Stopping…",
+  "socialImportSubtitle": "Bring old posts into your timeline",
+  "socialImportTitle": "Import social media",
+  "socialImportUndated": "{count, plural, =1{1 post has no date} other{{count} posts have no date}}",
+  "@socialImportUndated": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportUnknownBody": "This doesn’t look like an export from Facebook or Instagram. Check that you picked the right file.",
+  "socialImportUnknownTitle": "No posts found",
+  "socialImportUnreadable": "{count, plural, =1{1 photo or video can’t be read} other{{count} photos or videos can’t be read}}",
+  "@socialImportUnreadable": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportVideoCount": "{count, plural, =1{1 video} other{{count} videos}}",
+  "@socialImportVideoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialImportYourFiles": "Your files",
+  "socialPostAddLikes": "Add likes",
+  "socialPostJoined": "You joined {platform}",
+  "@socialPostJoined": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "socialPostLikes": "{count, plural, =1{1 like} other{{count} likes}}",
+  "@socialPostLikes": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "socialPostLikesHint": "All reactions together. Leave it empty if you don’t know.",
+  "socialPostLikesInvalid": "Enter a whole number.",
+  "socialPostLikesTitle": "Likes",
+  "socialPostWith": "with {names}",
+  "@socialPostWith": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "speechModalSelectLanguage": "Select Language",
   "speechModalTitle": "Speech Recognition",
   "speechNoAudioRecorded": "No audio was recorded. Try again.",
@@ -14393,6 +14642,8 @@
   "@timeTunnelShowIn": {
     "description": "Menu item of an event, a project or a category: opens the time tunnel at it."
   },
+  "timeTunnelShowPosts": "Show social media posts",
+  "timeTunnelShowPostsHint": "What you imported, such as from Facebook or Instagram",
   "timeTunnelShowQuiet": "Show quiet memories",
   "timeTunnelShowQuietHint": "Until you leave the tunnel",
   "timeTunnelShowThatWeek": "Show all of that week",

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/ai/state/consts.dart';
@@ -24,6 +25,7 @@ import 'package:lotti/features/journal/ui/widgets/entry_details/habit_summary.da
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/entry_detail_header.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/health_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/measurement_summary.dart';
+import 'package:lotti/features/journal/ui/widgets/entry_details/social_post_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/survey_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/workout_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details_borders.dart';
@@ -360,6 +362,7 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
       ChecklistItem() ||
       AiResponseEntry() ||
       RatingEntry() => true,
+      SocialPostEntry(:final data) => data.kind == SocialPostKind.joined,
       _ => false,
     };
 
@@ -519,6 +522,7 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
     if (!isCollapsible) {
       final body = <Widget>[
         if (hasLabels) EntryLabelsDisplay(entryId: itemId),
+        if (item is SocialPostEntry) SocialPostHeading(item),
         if (item is JournalImage) EntryImageWidget(item),
         if (item is JournalVideo) EntryVideoWidget(item),
         // Payload-first read order: the structured value / summary line (e.g.
@@ -536,6 +540,8 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
             stabilizeGeneratedText:
                 item is JournalImage || item is JournalAudio,
           ),
+        if (item is SocialPostEntry && item.data.kind != SocialPostKind.joined)
+          SocialPostAttachments(item),
       ];
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

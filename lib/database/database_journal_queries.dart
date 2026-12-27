@@ -326,9 +326,11 @@ mixin _JournalDbJournalQueries on _$JournalDb, _JournalDbConfigFlags {
   /// When the first event, check-in, recording or tracked time [before] a date
   /// was, and the calendar years that hold any, the newest first. A recording of
   /// January that is filed under a day of the year before counts for that one.
+  /// Imported posts count too, unless [withPosts] is false.
   Future<({DateTime? first, List<int> years})> getEntryYears({
     required DateTime before,
     required bool showPrivate,
+    bool withPosts = true,
   }) async {
     // Tracked time is by far the most of it, and has an index of its own that
     // holds all that is asked here.
@@ -352,7 +354,9 @@ mixin _JournalDbJournalQueries on _$JournalDb, _JournalDbConfigFlags {
             THEN substr(json_extract(serialized, '$.data.referencedDay'), 1, 4)
           END AS filed
           FROM journal
-          WHERE type IN ('JournalEvent', 'CheckIn', 'JournalAudio')
+          WHERE type IN
+              ('JournalEvent', 'CheckIn', 'JournalAudio', 'SocialPost')
+            AND (type != 'SocialPost' OR ?3)
             AND deleted = FALSE
             AND date_from < ?1
             AND private IN (FALSE, ?2)
@@ -360,7 +364,11 @@ mixin _JournalDbJournalQueries on _$JournalDb, _JournalDbConfigFlags {
         GROUP BY year
         ORDER BY year DESC
       ''',
-      variables: [Variable<DateTime>(before), Variable<bool>(showPrivate)],
+      variables: [
+        Variable<DateTime>(before),
+        Variable<bool>(showPrivate),
+        Variable<bool>(withPosts),
+      ],
       readsFrom: {journal},
     ).get();
     return (

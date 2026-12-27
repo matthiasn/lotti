@@ -149,14 +149,15 @@ String _wordsOf(JournalEntity note) {
       : words;
 }
 
-/// A person's summary is an agent's account of how things are now.
+/// A person's summary is an agent's account of how things are now, and imported
+/// posts go to no model: they hold what other people are called and said.
 Iterable<TunnelMoment> _memoriesOf(TunnelMonth month) => [
   ?month.hero,
   ...month.events,
   ?month.ended,
   ?month.voice,
   ...month.others,
-].where((it) => !it.isPerson);
+].where((it) => !it.isPerson && it.checkIn?.isPost != true);
 
 String _short(String words) {
   final line = words.replaceAll(RegExp(r'\s+'), ' ').trim();

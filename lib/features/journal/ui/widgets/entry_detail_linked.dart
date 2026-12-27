@@ -52,7 +52,18 @@ class LinkedEntriesWidget extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
   ) {
-    final orderedLinks = ref.watch(sortedLinkedEntriesProvider(item.id));
+    final post = switch (item) {
+      final SocialPostEntry post => post,
+      _ => null,
+    };
+    // An imported post shows what came with it itself; only what the user
+    // added is listed.
+    final shownInPost = post?.data.mediaIds.toSet() ?? const <String>{};
+    final orderedLinks = [
+      for (final link in ref.watch(sortedLinkedEntriesProvider(item.id)))
+        if (!shownInPost.contains(link.toId)) link,
+    ];
+    final showActivityFilters = this.showActivityFilters && post == null;
 
     // The filters apply only while their bar is there to undo them: a
     // list whose host hides the bar shows everything, so a filter set

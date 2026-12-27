@@ -750,3 +750,24 @@ List<TunnelCheckInSource> penguinCheckIns() {
     ),
   ];
 }
+
+/// An imported post of a penguin.
+TunnelCheckInSource penguinPost(
+  String id,
+  DateTime at, {
+  String? words = 'The herring have names.',
+  String? photoPath,
+  String? categoryId,
+  TunnelCheckInKind kind = TunnelCheckInKind.post,
+}) => TunnelCheckInSource(
+  id: id,
+  at: at,
+  photoPath: photoPath,
+  categoryId: categoryId,
+  checkIn: TunnelCheckIn(
+    kind: kind,
+    name: 'Facebook',
+    path: '/journal/$id',
+    ownWords: words,
+  ),
+);

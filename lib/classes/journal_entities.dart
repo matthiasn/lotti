@@ -17,6 +17,7 @@ import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/pull_request_data.dart';
 import 'package:lotti/classes/rating_data.dart';
 import 'package:lotti/classes/relationship_data.dart';
+import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/transcript_correction.dart';
@@ -458,6 +459,15 @@ sealed class JournalEntity with _$JournalEntity {
     Geolocation? geolocation,
   }) = TaskDocumentVersionEntry;
 
+  /// A post imported from the user's own export of a social platform — see
+  /// [SocialPostData].
+  const factory socialPost({
+    required Metadata meta,
+    required SocialPostData data,
+    EntryText? entryText,
+    Geolocation? geolocation,
+  }) = SocialPostEntry;
+
   factory fromJson(Map<String, dynamic> json) => _$JournalEntityFromJson(json);
 }
 
@@ -571,6 +581,9 @@ extension JournalEntityExtension on JournalEntity {
         ids
           ..add(version.data.documentId)
           ..add(taskDocumentNotification);
+
+      case SocialPostEntry():
+        ids.add(socialPostNotification);
     }
 
     return ids;

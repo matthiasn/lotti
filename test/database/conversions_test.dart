@@ -24,12 +24,14 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/pull_request_data.dart';
 import 'package:lotti/classes/relationship_data.dart';
+import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/conversions.dart';
 import 'package:lotti/database/database.dart';
 import 'package:research_package/model.dart';
 
+import '../classes/social_post_fixtures.dart';
 import '../classes/task_document_fixtures.dart';
 import '../test_data/test_data.dart';
 
@@ -304,6 +306,7 @@ void main() {
       ),
       'TaskDocument': taskDocumentEntry(clock: {'a': 1}),
       'TaskDocumentVersion': taskDocumentVersionEntry(),
+      'SocialPost': socialPostEntry(),
     };
 
     entries.forEach((expectedType, entity) {
@@ -454,6 +457,36 @@ void main() {
     expect(dbEntity.geohashString, 'geo11.0');
   });
 
+  test('toDbEntity extracts geolocation from JournalVideo', () {
+    final dbEntity = toDbEntity(
+      JournalEntity.journalVideo(
+        meta: _meta('video-geo'),
+        data: VideoData(
+          capturedAt: _baseTime,
+          videoFile: 'video.mp4',
+          videoDirectory: '/videos/',
+        ),
+        geolocation: _geo(14),
+      ),
+    );
+    expect(dbEntity.latitude, 14);
+    expect(dbEntity.longitude, 14.1);
+    expect(dbEntity.geohashString, 'geo14.0');
+  });
+
+  test('toDbEntity extracts geolocation from an imported post', () {
+    final dbEntity = toDbEntity(
+      JournalEntity.socialPost(
+        meta: _meta('post-geo'),
+        data: const SocialPostData(platform: SocialPlatform.instagram),
+        geolocation: _geo(13),
+      ),
+    );
+    expect(dbEntity.latitude, 13);
+    expect(dbEntity.longitude, 13.1);
+    expect(dbEntity.geohashString, 'geo13.0');
+  });
+
   test('toDbEntity extracts geolocation from JournalEntry', () {
     final entry = JournalEntity.journalEntry(
       meta: _meta('entry-geo'),
@@ -540,6 +573,7 @@ void main() {
         pullRequest: (_) => throw StateError('unexpected variant'),
         taskDocument: (_) => throw StateError('unexpected variant'),
         taskDocumentVersion: (_) => throw StateError('unexpected variant'),
+        socialPost: (_) => throw StateError('unexpected variant'),
       );
     }
 

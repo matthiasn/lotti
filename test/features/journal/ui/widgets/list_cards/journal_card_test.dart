@@ -21,11 +21,16 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/pull_request_data.dart';
 import 'package:lotti/classes/relationship_data.dart';
+import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/journal/model/entry_state.dart';
+import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/journal_card_ports.dart';
+import 'package:lotti/features/journal/ui/widgets/cover_art_thumbnail.dart';
 import 'package:lotti/features/journal/ui/widgets/list_cards/journal_card.dart';
 import 'package:lotti/features/journal/ui/widgets/time_span_bar.dart';
+import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
 import 'package:lotti/features/labels/ui/widgets/label_chip.dart';
 import 'package:lotti/features/relationships/state/relationships_providers.dart';
@@ -34,6 +39,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/task_progress_controller.dart';
 import 'package:lotti/services/db_notification.dart';
+import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/services/time_service.dart';
@@ -46,11 +52,14 @@ import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 import 'package:research_package/model.dart';
 
+import '../../../../../classes/social_post_fixtures.dart';
 import '../../../../../classes/task_document_fixtures.dart';
+import '../../../../../helpers/fake_entry_controller.dart';
 import '../../../../../helpers/fake_video.dart';
 import '../../../../../helpers/task_progress_test_controller.dart';
 import '../../../../../mocks/mocks.dart'
     show
+        MockEditorStateService,
         MockEntitiesCacheService,
         MockJournalDb,
         MockTimeService,
@@ -78,6 +87,16 @@ class _LoadingChecklistCompletion extends ChecklistCompletionController {
   @override
   Future<ChecklistCompletionState> build() =>
       Completer<ChecklistCompletionState>().future;
+}
+
+/// Loads until [_loaded] completes.
+class _SlowEntryController extends EntryController {
+  new(this._loaded);
+
+  final Future<EntryState?> _loaded;
+
+  @override
+  Future<EntryState?> build() => _loaded;
 }
 
 void main() {
@@ -117,6 +136,7 @@ void main() {
       ..registerSingleton<TimeService>(mockTimeService)
       ..registerSingleton<NavService>(mockNavService)
       ..registerSingleton<Directory>(tempDir)
+      ..registerSingleton<EditorStateService>(MockEditorStateService())
       ..registerSingleton<JournalDb>(mockJournalDb);
 
     when(() => mockTimeService.linkedFrom).thenReturn(null);
@@ -236,6 +256,187 @@ void main() {
         expect(find.textContaining('##'), findsNothing);
       },
     );
+
+    testWidgets(
+      'an imported post is titled with its text, else with its album, else as '
+      'a post',
+      (tester) async {
+        await tester.pumpWidget(
+          makeTestableWidget(ModernJournalCard(item: socialPostEntry())),
+        );
+        expect(find.text('First day on the ice.'), findsOneWidget);
+        expect(find.textContaining(' · Facebook'), findsOneWidget);
+        expect(find.byIcon(LottiIcons.location), findsNothing);
+        expect(find.byIcon(LottiIcons.favorite), findsNothing);
+
+        await tester.pumpWidget(
+          makeTestableWidget(
+            ModernJournalCard(item: socialPostEntry(text: null)),
+          ),
+        );
+        expect(find.text('Social media post'), findsOneWidget);
+
+        await tester.pumpWidget(
+          makeTestableWidget(
+            ModernJournalCard(
+              item: socialPostEntry(
+                text: null,
+                data: const SocialPostData(
+                  platform: SocialPlatform.facebook,
+                  title: 'Ice shelf',
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(find.text('Ice shelf'), findsOneWidget);
+        expect(find.text('Social media post'), findsNothing);
+      },
+    );
+
+    testWidgets('an imported post shows its place, likes and first photo', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        makeTestableWidget(
+          ModernJournalCard(
+            item: socialPostEntry(
+              data: const SocialPostData(
+                platform: SocialPlatform.instagram,
+                place: 'Nuuk, Greenland',
+                likes: 38,
+                mediaIds: ['first', 'second'],
+              ),
+            ),
+          ),
+          overrides: [
+            entryControllerProvider(
+              'first',
+            ).overrideWith(() => FakeEntryController(testImageEntry)),
+          ],
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text('Nuuk, Greenland'), findsOneWidget);
+      expect(find.text('38'), findsOneWidget);
+      expect(
+        tester
+            .widgetList<CoverArtThumbnail>(find.byType(CoverArtThumbnail))
+            .map((it) => it.imageId),
+        ['first'],
+      );
+    });
+
+    testWidgets('the text of an imported post does not wrap anew when its '
+        'photo has loaded', (tester) async {
+      final loaded = Completer<EntryState?>();
+      final words = List.filled(20, 'penguin').join(' ');
+      await tester.pumpWidget(
+        makeTestableWidget(
+          ModernJournalCard(
+            item: socialPostEntry(
+              text: words,
+              data: const SocialPostData(
+                platform: SocialPlatform.instagram,
+                mediaIds: ['first'],
+              ),
+            ),
+          ),
+          overrides: [
+            entryControllerProvider(
+              'first',
+            ).overrideWith(() => _SlowEntryController(loaded.future)),
+          ],
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      final text = find.text(words, findRichText: true).first;
+      expect(find.byType(CoverArtThumbnail), findsNothing);
+      final before = tester.getRect(text);
+
+      loaded.complete(
+        EntryState.saved(
+          entryId: 'first',
+          entry: testImageEntry,
+          showMap: false,
+          isFocused: false,
+          shouldShowEditorToolBar: false,
+        ),
+      );
+
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.byType(CoverArtThumbnail), findsOneWidget);
+      expect(tester.getRect(text), before);
+    });
+
+    testWidgets('an imported post that has only a video shows that', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        makeTestableWidget(
+          ModernJournalCard(
+            item: socialPostEntry(
+              data: const SocialPostData(
+                platform: SocialPlatform.facebook,
+                mediaIds: ['fjord'],
+              ),
+            ),
+          ),
+          overrides: [
+            entryControllerProvider(
+              'fjord',
+            ).overrideWith(() => FakeEntryController(testVideo('fjord'))),
+          ],
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.byType(VideoThumbnail), findsOneWidget);
+    });
+
+    testWidgets('the only fact of an imported post stands below its date, '
+        'which it would cut short', (tester) async {
+      await tester.pumpWidget(
+        makeTestableWidget(
+          ModernJournalCard(
+            item: socialPostEntry(
+              data: const SocialPostData(
+                platform: SocialPlatform.facebook,
+                place: 'Giza, Egypt',
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        tester.getTopLeft(find.text('Giza, Egypt')).dy,
+        greaterThan(
+          tester.getBottomLeft(find.textContaining(' · Facebook')).dy,
+        ),
+      );
+    });
+
+    testWidgets('the day the user joined says just that', (tester) async {
+      await tester.pumpWidget(
+        makeTestableWidget(
+          ModernJournalCard(
+            item: socialPostEntry(
+              text: null,
+              data: const SocialPostData(
+                platform: SocialPlatform.facebook,
+                kind: SocialPostKind.joined,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('You joined Facebook'), findsOneWidget);
+      expect(find.textContaining(' · Facebook'), findsNothing);
+    });
 
     testWidgets(
       'a pull request renders as a merge row titled with its snapshot, or '

@@ -218,6 +218,21 @@ class MapGround {
     ];
   }
 
+  /// The ring around [at] that a place known only roughly is probably in.
+  void paintReach(Canvas canvas, Offset at, double radius) {
+    final color = colors.tokens.colors.interactive.enabled;
+    canvas
+      ..drawCircle(at, radius, Paint()..color = color.withValues(alpha: 0.15))
+      ..drawCircle(
+        at,
+        radius,
+        Paint()
+          ..color = color.withValues(alpha: 0.7)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = colors.tokens.spacing.step1,
+      );
+  }
+
   /// How much a leg shows that stays back.
   static const double faintLeg = 0.5;
 

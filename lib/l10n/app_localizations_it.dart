@@ -7580,6 +7580,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get entryTypeLabelQuantitativeEntry => 'Salute';
 
   @override
+  String get entryTypeLabelSocialPost => 'Post sui social';
+
+  @override
   String get entryTypeLabelSurveyEntry => 'Indagine';
 
   @override
@@ -18087,6 +18090,430 @@ class AppLocalizationsIt extends AppLocalizations {
   String get skillsSectionTitle => 'Competenze';
 
   @override
+  String get socialImportAddFile => 'Aggiungi un altro file';
+
+  @override
+  String get socialImportAnother => 'Importa un’altra esportazione';
+
+  @override
+  String get socialImportBrokenBody =>
+      'Questo dispositivo non è riuscito a salvare un file. Controlla che ci sia spazio libero, poi continua. Nulla viene importato due volte.';
+
+  @override
+  String get socialImportBrokenTitle => 'L’importazione si è fermata';
+
+  @override
+  String get socialImportCanLeave =>
+      'Puoi lasciare questa pagina. L’importazione continua.';
+
+  @override
+  String get socialImportCategory => 'Categoria (facoltativa)';
+
+  @override
+  String socialImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Post per anno, dal $from al $to. Il massimo nel $year: $countString.';
+  }
+
+  @override
+  String get socialImportChooseFiles => 'Scegli file ZIP';
+
+  @override
+  String get socialImportChooseOther => 'Scegli un altro file';
+
+  @override
+  String get socialImportCityCredit => 'Nomi delle città: GeoNames, CC BY 4.0';
+
+  @override
+  String get socialImportDamagedBody =>
+      'Forse il download è incompleto. Scarica di nuovo l’esportazione, poi scegli il nuovo file.';
+
+  @override
+  String get socialImportDamagedTitle => 'Questo file non è leggibile';
+
+  @override
+  String socialImportDeletedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString post che hai eliminato restano eliminati.',
+      one: '1 post che hai eliminato resta eliminato.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportDeleteZips =>
+      'Ora puoi eliminare i file ZIP. Lotti ha le proprie copie di foto e video.';
+
+  @override
+  String get socialImportDoneBody => 'Ora nella tua cronologia.';
+
+  @override
+  String socialImportFailed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString voci non sono state salvate',
+      one: '1 voce non è stata salvata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportFilesTitle => '2. Aggiungi i file qui';
+
+  @override
+  String get socialImportGoOn => 'Continua';
+
+  @override
+  String get socialImportGoToBeginning => 'Vai all’inizio';
+
+  @override
+  String get socialImportHtmlBody =>
+      'Lotti legge solo il formato JSON. Richiedi di nuovo l’esportazione e scegli JSON come formato.';
+
+  @override
+  String get socialImportHtmlTitle => 'Questa esportazione è in HTML';
+
+  @override
+  String socialImportJoined(String date) {
+    return 'Ti sei iscritto il $date. Sarà l’inizio della tua cronologia.';
+  }
+
+  @override
+  String socialImportKnownCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString post sono già qui. Le tue note, foto e modifiche restano come sono.',
+      one: '1 post è già qui. Le tue note, foto e modifiche restano come sono.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString elementi non sono stati importati',
+      one: '1 elemento non è stato importato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportLikeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString post mostrano i loro mi piace',
+      one: '1 post mostra i suoi mi piace',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportMissing(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString foto o video non sono nell’esportazione',
+      one: '1 foto o video non è nell’esportazione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportNewPostCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString nuovi post',
+      one: '1 nuovo post',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportNothingNew =>
+      'Tutto ciò che è in questa esportazione è già qui';
+
+  @override
+  String get socialImportPartBody =>
+      'I post li citano, ma non sono in questi file. Probabilmente la tua esportazione è arrivata in più parti. Aggiungi le altre o importa senza.';
+
+  @override
+  String socialImportPartTitle(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mancano $countString foto e video',
+      one: 'Manca 1 foto o video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportPhotoCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString foto',
+      one: '1 foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportPlaceCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString post hanno un luogo',
+      one: '1 post ha un luogo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportPostCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString post',
+      one: '1 post',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportPrivacy =>
+      'I file vengono letti su questo dispositivo. I post importati si sincronizzano poi con i tuoi dispositivi, come tutte le tue voci. Non vengono inviati a nessuna IA.';
+
+  @override
+  String socialImportProgress(int total, String year) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'di $totalString. Ora al $year.';
+  }
+
+  @override
+  String get socialImportReading => 'Lettura della tua esportazione…';
+
+  @override
+  String get socialImportShowInLogbook => 'Mostra nel Diario';
+
+  @override
+  String socialImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importa $countString post',
+      one: 'Importa 1 post',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportStep1Body =>
+      'Le tue informazioni e autorizzazioni, poi esporta le tue informazioni.';
+
+  @override
+  String get socialImportStep1Title => 'Apri il Centro gestione account';
+
+  @override
+  String get socialImportStep2Body => 'Il formato HTML non può essere letto.';
+
+  @override
+  String get socialImportStep2Title => 'Scegli i post e JSON come formato';
+
+  @override
+  String get socialImportStep3Body =>
+      'Possono volerci ore o giorni. Poi scarica i file ZIP.';
+
+  @override
+  String get socialImportStep3Title => 'Aspetta l’e-mail';
+
+  @override
+  String get socialImportStepsTitle =>
+      '1. Ottieni la tua esportazione da Facebook o Instagram';
+
+  @override
+  String get socialImportStop => 'Interrompi l’importazione';
+
+  @override
+  String socialImportStoppedBody(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Ancora da importare: $countString. Nulla viene importato due volte, quindi puoi continuare quando vuoi.';
+  }
+
+  @override
+  String get socialImportStopping => 'Interruzione…';
+
+  @override
+  String get socialImportSubtitle => 'Porta i vecchi post nella tua cronologia';
+
+  @override
+  String get socialImportTitle => 'Importa dai social';
+
+  @override
+  String socialImportUndated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString post non hanno una data',
+      one: '1 post non ha una data',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportUnknownBody =>
+      'Non sembra un’esportazione di Facebook o Instagram. Controlla di aver scelto il file giusto.';
+
+  @override
+  String get socialImportUnknownTitle => 'Nessun post trovato';
+
+  @override
+  String socialImportUnreadable(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString foto o video non sono leggibili',
+      one: '1 foto o video non è leggibile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String socialImportVideoCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString video',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialImportYourFiles => 'I tuoi file';
+
+  @override
+  String get socialPostAddLikes => 'Aggiungi mi piace';
+
+  @override
+  String socialPostJoined(String platform) {
+    return 'Ti sei iscritto a $platform';
+  }
+
+  @override
+  String socialPostLikes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString mi piace',
+      one: '1 mi piace',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get socialPostLikesHint =>
+      'Tutte le reazioni insieme. Lascia vuoto se non lo sai.';
+
+  @override
+  String get socialPostLikesInvalid => 'Inserisci un numero intero.';
+
+  @override
+  String get socialPostLikesTitle => 'Mi piace';
+
+  @override
+  String socialPostWith(String names) {
+    return 'con $names';
+  }
+
+  @override
   String get speechModalSelectLanguage => 'Seleziona la lingua';
 
   @override
@@ -20615,6 +21042,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get timeTunnelShowIn => 'Mostra nel tunnel del tempo';
+
+  @override
+  String get timeTunnelShowPosts => 'Mostra i post dei social';
+
+  @override
+  String get timeTunnelShowPostsHint =>
+      'Quello che hai importato, per esempio da Facebook o Instagram';
 
   @override
   String get timeTunnelShowQuiet => 'Mostra i ricordi in silenzio';

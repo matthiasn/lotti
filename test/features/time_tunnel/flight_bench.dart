@@ -199,15 +199,16 @@ class FlightBench {
         );
       });
     }
-    when(() => repository.life(any())).thenAnswer(
-      (_) async => (
-        first: first ?? past.lastOrNull?.at,
-        years: {
-          2026,
-          for (final event in past) event.at.year,
-        }.toList(),
-      ),
-    );
+    when(() => repository.life(any(), withPosts: any(named: 'withPosts')))
+        .thenAnswer(
+          (_) async => (
+            first: first ?? past.lastOrNull?.at,
+            years: {
+              2026,
+              for (final event in past) event.at.year,
+            }.toList(),
+          ),
+        );
     when(() => repository.loadDay(any())).thenAnswer((_) async => const []);
     when(() => repository.loadAround(any())).thenAnswer((_) async => null);
     when(

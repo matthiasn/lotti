@@ -22,6 +22,9 @@ import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_around_reader.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_check_in_reader.dart';
+import 'package:lotti/features/time_tunnel/repository/tunnel_post_reader.dart';
+import 'package:lotti/l10n/app_localizations.dart';
+import 'package:lotti/l10n/device_messages.dart';
 import 'package:lotti/logic/event_cover.dart';
 import 'package:lotti/logic/event_places.dart';
 import 'package:lotti/logic/persistence_logic.dart';
@@ -64,6 +67,7 @@ class TimeTunnelRepository {
     required AgentRepository agentRepository,
     required PersistenceLogic persistenceLogic,
     required this._showPrivate,
+    this._messages = deviceMessages,
   }) : _db = journalDb,
        _agents = agentRepository,
        _persistence = persistenceLogic;
@@ -73,11 +77,17 @@ class TimeTunnelRepository {
   final PersistenceLogic _persistence;
   final bool Function() _showPrivate;
 
-  /// How far back the entries go for a tunnel opened on [today].
-  Future<TunnelLife> life(DateTime today) => _db.getEntryYears(
-    before: _tomorrow(today),
-    showPrivate: _showPrivate(),
-  );
+  /// The language of the app, for a post that has no words of its own.
+  final AppLocalizations Function() _messages;
+
+  /// How far back the entries go for a tunnel opened on [today], counting
+  /// imported posts or not.
+  Future<TunnelLife> life(DateTime today, {bool withPosts = true}) =>
+      _db.getEntryYears(
+        before: _tomorrow(today),
+        withPosts: withPosts,
+        showPrivate: _showPrivate(),
+      );
 
   /// Everything the tunnel draws for the 52 weeks ending with [today], or for as
   /// many that end [yearsBack] times 52 weeks before, but for the goal that
@@ -91,6 +101,7 @@ class TimeTunnelRepository {
       people,
       eventEntries,
       checkInEntries,
+      postEntries,
       timeRows,
     ) = await (
       _db.getAllCategories(),
@@ -98,6 +109,7 @@ class TimeTunnelRepository {
       _db.getRelationships(),
       _entries('JournalEvent', yearStart, now),
       _entries('CheckIn', yearStart, now),
+      _entries('SocialPost', yearStart, now),
       // Whole days: where the clocks change, a year ends an hour off midnight.
       _db.insightsTimeRows(
         start: DateTime(yearStart.year, yearStart.month, yearStart.day),
@@ -141,7 +153,7 @@ class TimeTunnelRepository {
         for (final task in entries.whereType<Task>()) task.meta.id,
     };
     final checkIns = checkInEntries.whereType<CheckInEntry>().toList();
-    final (projectByTask, photoLinks, closedReports, spoken) = await (
+    final (projectByTask, photoLinks, closedReports, said, ofPosts) = await (
       _db.getProjectIdMapForTasks(taskIds),
       _photoLinkTimes(linked),
       readTunnelReports(_db, linked),
@@ -151,7 +163,16 @@ class TimeTunnelRepository {
         withPeople: checkIns,
         names: {for (final person in people) person.meta.id: person.data.title},
       ),
+      _linkedEntries({for (final post in postEntries) post.meta.id}),
     ).wait;
+    final spoken = [
+      ...said,
+      ...tunnelPosts(
+        postEntries.whereType<SocialPostEntry>(),
+        linked: ofPosts,
+        messages: _messages(),
+      ),
+    ];
 
     return TunnelSources(
       now: now,
@@ -610,10 +631,10 @@ class TimeTunnelRepository {
   }
 
   Future<Map<String, List<JournalEntity>>> _linkedEntries(
-    Set<String> eventIds,
+    Set<String> ids,
   ) async {
     final linked = <String, List<JournalEntity>>{};
-    for (final chunk in _chunks(eventIds.toList())) {
+    for (final chunk in _chunks(ids.toList())) {
       linked.addAll(await _db.getBulkLinkedEntities(chunk.toSet()));
     }
     return linked;

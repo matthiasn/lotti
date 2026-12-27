@@ -193,6 +193,7 @@ void main() {
         'agents',
         'daily-os',
         'sync',
+        'social-import',
         'definitions',
         'preferences',
         'advanced',
@@ -227,8 +228,8 @@ void main() {
       // personal-preference leaves (theming / keyboard shortcuts /
       // recording style / speech) collapse into `preferences`; config
       // flags reparent under `advanced`. Root reads as
-      // Onboarding · AI · Agents · Daily OS · Sync · Definitions ·
-      // Preferences · Advanced · Manual.
+      // Onboarding · AI · Agents · Daily OS · Sync · Import
+      // social media · Definitions · Preferences · Advanced · Manual.
       final rootIds = _tree().map((n) => n.id).toList();
       expect(rootIds, [
         'whats-new',
@@ -239,6 +240,7 @@ void main() {
         'agents',
         'daily-os',
         'sync',
+        'social-import',
         'definitions',
         'preferences',
         'advanced',
@@ -699,6 +701,7 @@ void main() {
         'daily-os',
         // Sync branch is gated by enableMatrix — flag off drops the
         // entire Sync surface, matching the mobile root list.
+        'social-import',
         'definitions',
         'preferences',
         'advanced',

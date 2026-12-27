@@ -28,4 +28,9 @@ extension GeolocationPlot on Geolocation {
   /// latitude 0 a source without a fix reports.
   bool get isPlottable =>
       latitude != 0 && latitude.abs() <= 90 && longitude.abs() <= 180;
+
+  /// How far around it the real place can be, in metres, when all that is
+  /// known is the town or the region. Null for a place that is as good as
+  /// exact, as one from a phone is.
+  double? get reach => (accuracy ?? 0) >= 1000 ? accuracy : null;
 }

@@ -39,6 +39,7 @@ import 'package:lotti/features/settings/ui/pages/advanced/manual_language_settin
 import 'package:lotti/features/settings/ui/pages/flags_page.dart';
 import 'package:lotti/features/settings/ui/pages/health_import_page.dart';
 import 'package:lotti/features/settings/ui/pages/sections_page.dart';
+import 'package:lotti/features/social_import/ui/pages/social_import_page.dart';
 import 'package:lotti/features/speech_dictionary/ui/pages/speech_dictionary_list_page.dart';
 import 'package:lotti/features/sync/ui/backfill_settings_page.dart';
 import 'package:lotti/features/sync/ui/matrix_sync_maintenance_page.dart';
@@ -217,6 +218,7 @@ void main() {
       'definitions/habits': (HabitSettingsPage, HabitSettingsBody),
       'definitions/dashboards': (DashboardSettingsPage, DashboardSettingsBody),
       'definitions/measurables': (MeasurablesPage, MeasurablesBody),
+      'social-import': (SocialImportPage, SocialImportBody),
       'preferences': (SettingsMobileBranchPage, null),
       'preferences/theming': (ThemingPage, ThemingBody),
       'preferences/animations': (

@@ -32,6 +32,11 @@ SettingsTreeLabelResolver settingsTreeLabelsFor(BuildContext context) {
           title: m.demoBannerLabel,
           desc: m.demoSettingsTrySubtitle,
         );
+      case 'social-import':
+        return (
+          title: m.socialImportTitle,
+          desc: m.socialImportSubtitle,
+        );
       case 'sections':
         return (
           title: m.settingsSectionsTitle,

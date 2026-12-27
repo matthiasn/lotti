@@ -12,6 +12,7 @@ import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/conversions.dart';
@@ -209,15 +210,26 @@ void main() {
         JournalEntity.journalEntry(meta: meta('note', DateTime(2020))),
         checkIn(meta('gone', DateTime(2019), deleted: true)),
         checkIn(meta('hidden', DateTime(2018, 5, 6), private: true)),
+        JournalEntity.socialPost(
+          meta: meta('joined', DateTime(2021, 3, 14)),
+          data: const SocialPostData(platform: SocialPlatform.facebook),
+        ),
       ]) {
         await db.updateJournalEntity(it);
       }
       final open = await read();
-      expect(open.first, newYear);
-      expect(open.years, [2026, 2024]);
+      expect(open.first, DateTime(2021, 3, 14));
+      expect(open.years, [2026, 2024, 2021]);
+      final own = await db.getEntryYears(
+        before: DateTime(2026, 12, 22),
+        showPrivate: false,
+        withPosts: false,
+      );
+      expect(own.first, newYear);
+      expect(own.years, [2026, 2024]);
       final all = await read(showPrivate: true);
       expect(all.first, DateTime(2018, 5, 6));
-      expect(all.years, [2026, 2024, 2018]);
+      expect(all.years, [2026, 2024, 2021, 2018]);
 
       // Told over New Year, about the last day of the year before.
       final told = DateTime(2024, 1, 2);
@@ -235,8 +247,8 @@ void main() {
         ),
       );
       final filed = await read();
-      expect(filed.first, newYear);
-      expect(filed.years, [2026, 2024, 2023]);
+      expect(filed.first, DateTime(2021, 3, 14));
+      expect(filed.years, [2026, 2024, 2023, 2021]);
     });
   });
 

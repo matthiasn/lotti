@@ -14,6 +14,7 @@ import 'package:lotti/services/logging_service.dart';
 import 'package:lotti/utils/device_datetime.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/utils/platform.dart';
+import 'package:lotti/widgets/media/file_watcher_mixin.dart';
 import 'package:lotti/widgets/media/image_viewer_orientation_scope.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photo_view/photo_view.dart';
@@ -23,8 +24,9 @@ import 'package:photo_view/photo_view.dart';
 /// Decodes the file through a [ResizeImage] sized to the viewport (so large
 /// photos are downsampled to the displayed resolution), tapping opens a
 /// full-screen, zoomable hero view ([HeroPhotoViewRouteWrapper]). A decode
-/// error evicts the exact cache key and renders nothing.
-class EntryImageWidget extends ConsumerWidget {
+/// error evicts the exact cache key and renders nothing. A photo whose file has
+/// yet to sync shows once it is there.
+class EntryImageWidget extends ConsumerStatefulWidget {
   const new(this.journalImage, {super.key});
 
   final JournalImage journalImage;
@@ -34,10 +36,24 @@ class EntryImageWidget extends ConsumerWidget {
   static const double maxHeight = 400;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EntryImageWidget> createState() => _EntryImageWidgetState();
+}
+
+class _EntryImageWidgetState extends ConsumerState<EntryImageWidget>
+    with FileWatcherMixin {
+  @override
+  void dispose() {
+    disposeFileWatcher();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final journalImage = widget.journalImage;
     final provider = entryControllerProvider(journalImage.meta.id);
     final notifier = ref.read(provider.notifier);
     final file = File(getFullImagePath(journalImage));
+    setupFileWatcher(file.path);
     final focusNode = notifier.focusNode;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
@@ -48,7 +64,10 @@ class EntryImageWidget extends ConsumerWidget {
     final imageProvider = ResizeImage(
       FileImage(file),
       width: (screenWidth * devicePixelRatio).round().clamp(1, 10000),
-      height: (maxHeight * devicePixelRatio).round().clamp(1, 10000),
+      height: (EntryImageWidget.maxHeight * devicePixelRatio).round().clamp(
+        1,
+        10000,
+      ),
       policy: ResizeImagePolicy.fit,
     );
 
@@ -68,8 +87,13 @@ class EntryImageWidget extends ConsumerWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(context.designTokens.radii.s),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: maxHeight),
+            constraints: const BoxConstraints(
+              maxHeight: EntryImageWidget.maxHeight,
+            ),
             child: Image(
+              // The same provider is not asked twice, so one that failed for
+              // want of the file needs a new Image once it is there.
+              key: ValueKey(fileExists),
               image: imageProvider,
               fit: BoxFit.contain,
               errorBuilder: (context, error, stackTrace) {
