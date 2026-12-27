@@ -116,6 +116,7 @@ class DesignSystemChip extends StatefulWidget {
 class _DesignSystemChipState extends State<DesignSystemChip> {
   bool _hovered = false;
   bool _pressed = false;
+  bool _focused = false;
 
   @override
   void didUpdateWidget(covariant DesignSystemChip oldWidget) {
@@ -145,7 +146,16 @@ class _DesignSystemChipState extends State<DesignSystemChip> {
     );
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(sizeSpec.cornerRadius),
-      side: widget.outlined
+      side: _focused
+          // Drawn where it takes no more room than the resting outline.
+          ? BorderSide(
+              color: tokens.colors.interactive.enabled,
+              width: BorderWidths.emphasis,
+              strokeAlign: widget.outlined
+                  ? BorderSide.strokeAlignCenter
+                  : BorderSide.strokeAlignOutside,
+            )
+          : widget.outlined
           ? BorderSide(
               color: widget.selected && !widget.quietSelection
                   ? tokens.colors.interactive.enabled
@@ -207,6 +217,15 @@ class _DesignSystemChipState extends State<DesignSystemChip> {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(sizeSpec.cornerRadius),
+        // The pill itself answers the pointer, and wears a ring for the
+        // keyboard. Ink over the target around it would be a blob twice as
+        // high as the pill.
+        overlayColor: separateTarget
+            ? const WidgetStatePropertyAll(Colors.transparent)
+            : null,
+        onFocusChange: separateTarget && widget.forcedState == null
+            ? (value) => setState(() => _focused = value)
+            : null,
         onTap: widget.onPressed,
         onHover: widget.forcedState == null && enabled
             ? (value) => setState(() => _hovered = value)

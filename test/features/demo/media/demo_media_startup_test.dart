@@ -166,6 +166,8 @@ void main() {
       seededBytes,
     );
     expect(services.isRegistered<DemoMediaHydrator>(), isTrue);
+    // For the time tunnel, which looks for the file only once.
+    verify(() => updateNotifications.notifyUiOnly({seeded.id})).called(1);
   });
 
   group('without the choice to download', () {

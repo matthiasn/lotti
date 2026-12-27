@@ -809,6 +809,17 @@ void main() {
         await photo('missing', onDevice: false);
         await link('liftoff', 'missing');
         expect(await shown(), isNull);
+
+        // The tunnel knows what it waits for, and where that will be.
+        final waiting = event(await repository.load(_today), 'liftoff');
+        final awaited = waiting.awaitedPhoto!;
+        expect(awaited.id, 'missing');
+        final file = File(awaited.path);
+        await file.create(recursive: true);
+        addTearDown(file.delete);
+        expect(await shown(), awaited.path);
+        final there = event(await repository.load(_today), 'liftoff');
+        expect(there.awaitedPhoto, isNull);
       });
 
       test('that is private shows only with private entries', () async {

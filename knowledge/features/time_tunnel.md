@@ -5,7 +5,7 @@ description: The journal back to its first entry as a scene to travel through. W
 resource: ../../lib/features/time_tunnel
 tags: [time-tunnel, timeline, visualization, custom-painter, memory-mark]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-26T18:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-27T21:40:03Z }
 stale_after: 2027-04-03
 sources:
   - id: builder
@@ -551,7 +551,7 @@ stateDiagram-v2
 | The report on an event | `readTunnelReports`: the document linked from the event that was closed, with the text that was confirmed last, also where it was changed since. In full, then two lines of the agent's text |
 | Summary | The end of a project or trip inside the year |
 | Cue and full text | `oneLiner` and [`episode`](agents/project-and-event-agents.md#the-episode), else `tldr`, of the current report of the entry's event or project agent |
-| Photo on a card | The cover the Events pages show: `coverArtId`, else `defaultEventCover`, the photo linked first. A private photo is read only while the private switch is on. A photo whose file is not on this device yet leaves the plain card |
+| Photo on a card | The cover the Events pages show: `coverArtId`, else `defaultEventCover`, the photo linked first. A private photo is read only while the private switch is on. A photo whose file is not on this device yet leaves the plain card, and is kept as `awaitedPhoto`: once `updateStream` names it and the file is there, `TunnelYearController` puts it on the card without reading the year again |
 | Colour of the walls | The date in focus alone: `TunnelStyle.season` blends the four `TunnelSceneHues.seasons` |
 | Hours of a week, on its card and on the rail | `TunnelScene.weekTimes`: `TunnelYear.daySeconds` added up per category. The seconds come from `bucketize`, as in the time analysis: parallel timers in one category count once. Time in no category, or in one that does not show, is neutral |
 | *All of that day* | `showTunnelDay`, for the day of the opened memory. Times come from the loaded year; what they were tracked on is read by `tunnelDayEntriesProvider`. An entry goes to the task that gives it its category: the newest one that has any. What was done on a task comes from `dayTaskNotesProvider` ([Task lines of a day](daily_os_next/task-lines.md)) |

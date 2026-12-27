@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/audio_highlight.dart';
 import 'package:lotti/classes/task_document_data.dart';
@@ -16,6 +18,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_check_in_words.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/utils/platform.dart';
 import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,6 +36,7 @@ Future<void> showTunnelOpenedCard(
   required String kindLine,
   required Future<bool> Function(TunnelMark mark) onMark,
   required VoidCallback? onGo,
+  ProviderListenable<String?>? photo,
   Future<bool> Function(AudioHighlight highlight)? onHighlight,
   List<TunnelAbout> about = const [],
   ValueChanged<TunnelFilter>? onFilter,
@@ -53,6 +57,7 @@ Future<void> showTunnelOpenedCard(
       data: DesignSystemTheme.dark(),
       child: TunnelOpenedCard(
         placed: placed,
+        photo: photo,
         mark: mark,
         kindLine: kindLine,
         onMark: onMark,
@@ -84,13 +89,14 @@ Future<void> showTunnelOpenedCard(
   );
 }
 
-class TunnelOpenedCard extends StatefulWidget {
+class TunnelOpenedCard extends ConsumerStatefulWidget {
   const new({
     required this.placed,
     required this.mark,
     required this.kindLine,
     required this.onMark,
     required this.onGo,
+    this.photo,
     this.onHighlight,
     this.about = const [],
     this.onFilter,
@@ -100,6 +106,9 @@ class TunnelOpenedCard extends StatefulWidget {
   });
 
   final TunnelPlacedMoment placed;
+
+  /// Its photo as the year has it now: one can arrive while the card is open.
+  final ProviderListenable<String?>? photo;
 
   /// Changes at once on a request, and back when a save fails, also one from
   /// before this card was opened.
@@ -125,10 +134,10 @@ class TunnelOpenedCard extends StatefulWidget {
   final VoidCallback? onDay;
 
   @override
-  State<TunnelOpenedCard> createState() => _TunnelOpenedCardState();
+  ConsumerState<TunnelOpenedCard> createState() => _TunnelOpenedCardState();
 }
 
-class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
+class _TunnelOpenedCardState extends ConsumerState<TunnelOpenedCard> {
   /// The widest the opened card gets, in logical pixels.
   static const double _maxWidth = 340;
 
@@ -148,7 +157,11 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
     final moment = widget.placed.moment;
     final styles = tokens.typography.styles;
     final radius = Radius.circular(tokens.radii.m);
-    final photo = moment.photoPath;
+    final arrived = switch (widget.photo) {
+      null => null,
+      final photo => ref.watch(photo),
+    };
+    final photo = arrived ?? moment.photoPath;
     final body = moment.body ?? (moment.cue.isEmpty ? null : moment.cue);
     return SafeArea(
       minimum: EdgeInsets.all(tokens.spacing.step6),
@@ -180,6 +193,8 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                       ),
                     ),
                   Flexible(
+                    // Keeps its place in the text when a photo arrives above.
+                    key: const ValueKey('body'),
                     flex: photo == null ? 1 : 2,
                     // All of it scrolls, so a short screen or large text
                     // cuts nothing off.
@@ -256,10 +271,15 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                           ],
                           if (widget.onFilter case final onFilter?
                               when widget.about.isNotEmpty) ...[
-                            SizedBox(height: tokens.spacing.step4),
+                            SizedBox(
+                              height: isDesktop
+                                  ? tokens.spacing.step5
+                                  : tokens.spacing.step4,
+                            ),
                             Wrap(
-                              spacing: tokens.spacing.step2,
-                              runSpacing: tokens.spacing.step2,
+                              spacing: tokens.spacing.step3,
+                              // On touch the targets already keep the rows apart.
+                              runSpacing: isDesktop ? tokens.spacing.step3 : 0,
                               children: [
                                 for (final (:filter, :name, :color)
                                     in widget.about)
@@ -278,7 +298,9 @@ class _TunnelOpenedCardState extends State<TunnelOpenedCard> {
                                       size: IconSizes.xs,
                                       color: color,
                                     ),
-                                    size: DesignSystemChipSize.compactPillTouch,
+                                    size: isDesktop
+                                        ? DesignSystemChipSize.compactPill
+                                        : DesignSystemChipSize.pillTouch,
                                     onPressed: () => onFilter(filter),
                                   ),
                               ],
