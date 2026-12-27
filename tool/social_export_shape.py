@@ -62,6 +62,10 @@ for number, z in enumerate(zips, 1):
           f'encrypted {any(i.flag_bits & 1 for i in infos)}')
     for name, n in sorted(collections.Counter(general(i.filename) for i in infos).items()):
         print(f'{n:6}  {name}')
+    clips = [i.file_size / 1e6 for i in infos if re.search(r'\.(mp4|mov|m4v|webm|3gp|avi)$', i.filename.lower())]
+    if clips:
+        print(f'videos: {len(clips)}, {sum(clips):.0f} MB, largest {max(clips):.0f} MB, '
+              + ', '.join(f'over {m} MB: {sum(c > m for c in clips)}' for m in (20, 50, 100, 500)))
     for i in infos:
         n = i.filename.lower()
         if not n.endswith('.json') or UNWANTED.search(n) or not WANTED.search(n):
