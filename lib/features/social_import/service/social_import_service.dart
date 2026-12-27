@@ -39,6 +39,8 @@ typedef SocialImportResult = ({
 /// How an export compares with what is in the journal.
 typedef SocialImportPlan = ({
   int newPosts,
+
+  /// Those that came to a post, or were here and not yet part of it.
   int newPhotos,
   int newVideos,
 
@@ -78,6 +80,7 @@ class SocialImportService {
     final seen = <String>{};
     for (final batch in _batchesOf(posts)) {
       final stored = await _storedOf(batch);
+      final links = await _linksOf(batch);
       for (final post in batch) {
         final before = stored[postIdOf(post)];
         if (before == null) {
@@ -90,7 +93,10 @@ class SocialImportService {
         }
         for (final media in post.media) {
           final id = _mediaId(post, media);
-          if (stored.containsKey(id) || !seen.add(id)) continue;
+          final isMissing =
+              !stored.containsKey(id) ||
+              _isHere(stored[id]) && _isUnattached(before, id, links);
+          if (!isMissing || !seen.add(id)) continue;
           media.isVideo ? videos++ : photos++;
         }
       }
@@ -129,13 +135,7 @@ class SocialImportService {
       for (final batch in _batchesOf(posts)) {
         if (isStopped()) return result(cancelled: true);
         final stored = await _storedOf(batch);
-        final links = {
-          for (final link
-              in await _db.linksForEntryIdsBidirectionalIncludingRemoved({
-                for (final post in batch) postIdOf(post),
-              }))
-            (link.fromId, link.toId),
-        };
+        final links = await _linksOf(batch);
         final wanted = <String, SocialExportMedia>{};
         for (final post in batch) {
           if (stored[postIdOf(post)]?.isDeleted ?? false) continue;
@@ -156,7 +156,7 @@ class SocialImportService {
                 ),
               ),
         };
-        final (:unpacked, :absent) = await _unpackInBackground(
+        final (:unpacked, :absent, :made) = await _unpackInBackground(
           archivePaths,
           targets.values.toList(),
         );
@@ -177,14 +177,19 @@ class SocialImportService {
           }
           for (final media in post.media) {
             if (isStopped()) return false;
+            // Its deletion can sync while its photos are being stored.
+            if (await _isDeleted(postId)) return true;
             final id = _mediaId(post, media);
             // Removed once taken, so one named by two posts is stored once.
             final fresh = wanted.remove(id);
             if (fresh == null) {
-              // A link that was there and is gone was removed by the user.
-              if ((here.contains(id) || _isHere(stored[id])) &&
-                  !links.contains((postId, id))) {
-                await _persistence.createLink(fromId: postId, toId: id);
+              if (!here.contains(id) && !_isHere(stored[id])) continue;
+              final isAttached =
+                  links.contains((postId, id)) || await _attach(postId, id);
+              if (isAttached &&
+                  _isUnattached(stored[postId], id, links) &&
+                  here.add(id)) {
+                media.isVideo ? videos++ : photos++;
               }
               continue;
             }
@@ -194,7 +199,13 @@ class SocialImportService {
             } else if (!unpacked.contains(file)) {
               unreadable++;
             } else {
-              switch (await _storeMedia(id, fresh, file!, postId)) {
+              switch (await _storeMedia(
+                id,
+                fresh,
+                file!,
+                postId,
+                isMade: made.contains(file),
+              )) {
                 case null:
                   unreadable++;
                 case false:
@@ -220,7 +231,7 @@ class SocialImportService {
         // Unpacked, but no entry came of it.
         for (final id in wanted.keys) {
           final file = targets[id]?.target;
-          if (unpacked.contains(file) && await _isUnknown(id)) {
+          if (made.contains(file) && await _isUnknown(id)) {
             await _delete(file!);
           }
         }
@@ -238,6 +249,17 @@ class SocialImportService {
   static bool _isHere(JournalEntity? entry) =>
       entry != null && !entry.isDeleted;
 
+  /// Whether an import broke off before the photo [id] was part of [post],
+  /// which is here from then. A link that was there and is gone was removed by
+  /// the user, so [links] has those too.
+  static bool _isUnattached(
+    JournalEntity? post,
+    String id,
+    Set<(String, String)> links,
+  ) =>
+      post is SocialPostEntry &&
+      (!links.contains((post.meta.id, id)) || !post.data.mediaIds.contains(id));
+
   static Iterable<List<SocialExportPost>> _batchesOf(
     List<SocialExportPost> posts,
   ) => posts.slices(_postsPerBatch);
@@ -254,6 +276,28 @@ class SocialImportService {
     }))
       entry.meta.id: entry,
   };
+
+  /// The links of [posts], the removed ones included.
+  Future<Set<(String, String)>> _linksOf(
+    List<SocialExportPost> posts,
+  ) async => {
+    for (final link in await _db.linksForEntryIdsBidirectionalIncludingRemoved({
+      for (final post in posts) postIdOf(post),
+    }))
+      (link.fromId, link.toId),
+  };
+
+  /// Links the photo [id] to its post, unless the two ever had a link: a
+  /// removal can sync during the import.
+  Future<bool> _attach(String postId, String id) => _persistence.createLink(
+    fromId: postId,
+    toId: id,
+    precondition: () async =>
+        !await _isDeleted(postId) &&
+        !(await _db.linksForEntryIdsBidirectionalIncludingRemoved({
+          postId,
+        })).any((it) => it.fromId == postId && it.toId == id),
+  );
 
   Future<bool> _storePost(
     String id,
@@ -309,19 +353,31 @@ class SocialImportService {
   Future<bool> _isUnknown(String id) async =>
       (await _db.getJournalEntitiesForIdsIncludingDeleted({id})).isEmpty;
 
-  /// Null when [file] cannot be shown, and then it is removed again.
+  Future<bool> _isDeleted(String id) async =>
+      (await _db.getJournalEntitiesForIdsIncludingDeleted({
+        id,
+      })).any((it) => it.isDeleted);
+
+  /// Null when [file] cannot be shown, and then it is removed again, as it is
+  /// when the journal does not take its entry. A file that was there before
+  /// this import, which has not [isMade] it, stays.
   Future<bool?> _storeMedia(
     String id,
     SocialExportMedia media,
     String file,
-    String postId,
-  ) async {
+    String postId, {
+    required bool isMade,
+  }) async {
     var name = p.basename(file);
+    var (path, isOwn) = (file, isMade);
     if (_converted.contains(media.extension)) {
       name = '$id.jpg';
-      final readable = await _toJpeg(file, p.join(p.dirname(file), name));
+      path = p.join(p.dirname(file), name);
+      final jpeg = File('$file.jpg');
+      final readable = await _toJpeg(file, jpeg.path);
       await _delete(file);
       if (!readable) return null;
+      isOwn = moveUnlessThere(jpeg, path);
     }
     final meta = await _persistence.createMetadata(
       id: id,
@@ -329,7 +385,8 @@ class SocialImportService {
       dateTo: media.at,
     );
     final takenAt = media.takenAt ?? media.at;
-    return await _persistence.createDbEntity(
+    final isStored =
+        await _persistence.createDbEntity(
           media.isVideo
               ? JournalEntity.journalVideo(
                   meta: meta,
@@ -337,7 +394,7 @@ class SocialImportService {
                     capturedAt: takenAt,
                     videoFile: name,
                     videoDirectory: _directoryOf(media),
-                    duration: await _readVideo(file),
+                    duration: await _readVideo(path),
                   ),
                 )
               : JournalEntity.journalImage(
@@ -351,9 +408,12 @@ class SocialImportService {
                 ),
           linkedId: postId,
           shouldAddGeolocation: false,
-          precondition: () => _isUnknown(id),
+          precondition: () async =>
+              await _isUnknown(id) && !await _isDeleted(postId),
         ) ??
         false;
+    if (!isStored && isOwn && await _isUnknown(id)) await _delete(path);
+    return isStored;
   }
 
   /// A file that cannot be deleted, as Windows keeps one that is still open,
@@ -393,13 +453,17 @@ class SocialImportService {
 }
 
 /// Unpacks [files] in an isolate of its own. `unpacked` are the targets that are
-/// there now, `absent` those whose source the ZIPs do not hold; one that is too
-/// large or damaged is in neither. A full disk stops the import.
-Future<({Set<String> unpacked, Set<String> absent})> _unpackInBackground(
+/// there now, `made` those of them that were not there before, `absent` those
+/// whose source the ZIPs do not hold; one that is too large or damaged is in
+/// none. A full disk stops the import.
+Future<({Set<String> unpacked, Set<String> absent, Set<String> made})>
+_unpackInBackground(
   List<String> archivePaths,
   List<_Unpack> files,
 ) async {
-  if (files.isEmpty) return (unpacked: <String>{}, absent: <String>{});
+  if (files.isEmpty) {
+    return (unpacked: <String>{}, absent: <String>{}, made: <String>{});
+  }
   return Isolate.run(() {
     final archive = SocialArchive.open(archivePaths);
     try {
@@ -407,12 +471,17 @@ Future<({Set<String> unpacked, Set<String> absent})> _unpackInBackground(
         for (final (:source, :target) in files)
           if (archive.sizeOf(source) == null) target,
       };
+      final isMade = {
+        for (final (:source, :target) in files)
+          if (!absent.contains(target))
+            target: ?_unpack(archive, source, target),
+      };
       return (
         absent: absent,
-        unpacked: {
-          for (final (:source, :target) in files)
-            if (!absent.contains(target) && _unpack(archive, source, target))
-              target,
+        unpacked: isMade.keys.toSet(),
+        made: {
+          for (final MapEntry(key: target, value: isNew) in isMade.entries)
+            if (isNew) target,
         },
       );
     } finally {
@@ -421,20 +490,20 @@ Future<({Set<String> unpacked, Set<String> absent})> _unpackInBackground(
   });
 }
 
-bool _unpack(SocialArchive archive, String source, String target) {
+/// Whether it made the file, and null when it cannot.
+bool? _unpack(SocialArchive archive, String source, String target) {
   final isVideo = videoExtensions.contains(
     p.extension(source).replaceFirst('.', '').toLowerCase(),
   );
   if (!isVideo &&
       archive.sizeOf(source)! > ImageImportConstants.maxFileSizeBytes) {
-    return false;
+    return null;
   }
   try {
-    archive.extract(source, target);
-    return true;
+    return archive.extract(source, target);
   } on FileSystemException {
     rethrow;
   } on Exception {
-    return false;
+    return null;
   }
 }

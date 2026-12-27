@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -36,6 +37,29 @@ class _RefusingPersistenceLogic extends PersistenceLogic {
   new() : super(services: buildPersistenceServices());
 
   final refused = <String>{};
+
+  /// Runs right before a link is written on its own.
+  Future<void> Function(String fromId, String toId)? beforeLink;
+
+  @override
+  Future<bool> createLink({
+    required String fromId,
+    required String toId,
+    bool collapsed = false,
+    bool hidden = false,
+    EntryLinkType linkType = EntryLinkType.basic,
+    Future<bool> Function()? precondition,
+  }) async {
+    await beforeLink?.call(fromId, toId);
+    return super.createLink(
+      fromId: fromId,
+      toId: toId,
+      collapsed: collapsed,
+      hidden: hidden,
+      linkType: linkType,
+      precondition: precondition,
+    );
+  }
 
   /// Runs right before an entry is written.
   Future<void> Function(JournalEntity entry)? beforeWrite;
@@ -609,6 +633,149 @@ void main() {
       ),
       throwsA(isA<Exception>()),
     );
+  });
+
+  group('an import that broke off before a photo was part of its post', () {
+    final posts = [
+      _post('1', media: [_photo('ice'), _photo('snow')]),
+    ];
+    final postId = SocialImportService.postIdOf(posts.single);
+    final photoId = MetadataService.deterministicId(
+      'social:facebook:media:ice',
+    );
+    late List<String> zips;
+
+    setUp(() async {
+      zips = [
+        zipOf(['ice.jpg', 'snow.jpg']),
+      ];
+      await store(posts, zips: zips);
+      expect((await service.plan(posts)).newPhotos, 0);
+    });
+
+    Future<Iterable<String>> attached() async =>
+        (await real.journalDb.getLinkedEntities(postId)).map((it) => it.id);
+
+    test('is told in the preview, and made whole', () async {
+      await real.journalDb.customStatement(
+        "DELETE FROM linked_entries WHERE to_id = '$photoId'",
+      );
+      expect((await service.plan(posts)).newPhotos, 1);
+
+      final result = await store(posts, zips: zips);
+
+      expect((result.posts, result.photos, result.failed), (0, 1, 0));
+      expect(await attached(), contains(photoId));
+      expect((await service.plan(posts)).newPhotos, 0);
+    });
+
+    test('is told when only its number of photos is short', () async {
+      await real.persistenceLogic.updateEntity(postId, (post) {
+        final it = post as SocialPostEntry;
+        return it.copyWith(
+          data: it.data.copyWith(mediaIds: [it.data.mediaIds.last]),
+        );
+      });
+      expect((await service.plan(posts)).newPhotos, 1);
+
+      expect((await store(posts, zips: zips)).photos, 1);
+      expect((await service.plan(posts)).newPhotos, 0);
+    });
+
+    test('leaves out what the user removed, also while it runs', () async {
+      final link = (await real.journalDb.linksForEntryIdsBidirectional({
+        postId,
+      })).firstWhere((it) => it.toId == photoId);
+      await real.journalDb.customStatement(
+        "DELETE FROM linked_entries WHERE to_id = '$photoId'",
+      );
+      // The removal arrives from another device after the import has looked.
+      journal.beforeLink = (_, _) async {
+        await real.journalDb.upsertEntryLink(link);
+        await real.journalRepository().removeLink(
+          fromId: postId,
+          toId: photoId,
+        );
+      };
+
+      expect((await store(posts, zips: zips)).photos, 0);
+      expect(await attached(), isNot(contains(photoId)));
+      expect((await service.plan(posts)).newPhotos, 0);
+    });
+  });
+
+  group('while another device syncs', () {
+    final posts = [
+      _post('1', media: [_photo('ice'), _photo('snow')]),
+    ];
+    final postId = SocialImportService.postIdOf(posts.single);
+
+    List<File> files() =>
+        Directory(p.join(getDocumentsDirectory().path, 'images'))
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((it) => !it.path.endsWith('.json'))
+            .toList();
+
+    test('a post deleted there gets no more photos', () async {
+      journal.beforeWrite = (entry) async {
+        if (entry is! JournalImage) return;
+        await real.journalRepository().deleteJournalEntity(postId);
+      };
+
+      final result = await store(
+        posts,
+        zips: [
+          zipOf(['ice.jpg', 'snow.jpg']),
+        ],
+      );
+
+      expect(result.photos, 0);
+      expect(await entries('JournalImage'), isEmpty);
+      expect(files(), isEmpty);
+    });
+
+    for (final (extension, stored) in [('jpg', 'jpg'), ('avif', 'jpg')]) {
+      test('a photo file it sent stays as it is ($extension)', () async {
+        final zips = [
+          zipOf(['ice.$extension']),
+        ];
+        final post = _post(
+          '1',
+          media: [_photo('ice', extension: extension)],
+        );
+        await store([post], zips: zips);
+        final image = (await entries('JournalImage')).single as JournalImage;
+        final file = File(getFullImagePath(image))
+          ..writeAsStringSync('from the phone');
+        expect(file.path, endsWith('.$stored'));
+        await real.journalDb.customStatement('DELETE FROM journal');
+
+        // Its entry arrives first, so the import's own is refused.
+        journal.refused.add(image.meta.id);
+        expect((await store([post], zips: zips)).failed, 1);
+        expect(file.readAsStringSync(), 'from the phone');
+
+        journal.refused.clear();
+        expect((await store([post], zips: zips)).photos, 1);
+        expect(file.readAsStringSync(), 'from the phone');
+        expect(files(), hasLength(1));
+      });
+    }
+
+    test('an empty file, as a crash leaves it, is replaced', () async {
+      final zips = [
+        zipOf(['ice.jpg']),
+      ];
+      final post = _post('1', media: [_photo('ice')]);
+      await store([post], zips: zips);
+      final file = files().single..writeAsStringSync('');
+      await real.journalDb.customStatement('DELETE FROM journal');
+
+      await store([post], zips: zips);
+
+      expect(file.readAsStringSync(), 'ice.jpg');
+    });
   });
 
   test('plans what is new, what is here and what was deleted', () async {

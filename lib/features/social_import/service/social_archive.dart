@@ -58,14 +58,14 @@ class SocialArchive {
   int? sizeOf(String name) => _files[name]?.size;
 
   /// Unpacks the file [name] to [target], which is there only once it is
-  /// complete.
-  void extract(String name, String target) {
+  /// complete. False when a file was there already, and that one stays.
+  bool extract(String name, String target) {
     final partial = File('$target.part');
     final output = OutputFileStream(partial.path);
     try {
       _files[name]!.writeContent(output);
       output.closeSync();
-      partial.renameSync(target);
+      return moveUnlessThere(partial, target);
     } catch (_) {
       output.closeSync();
       if (partial.existsSync()) partial.deleteSync();
@@ -78,4 +78,17 @@ class SocialArchive {
       stream.closeSync();
     }
   }
+}
+
+/// Moves [made] to [target], or deletes it and says false when a file is there:
+/// another device can have sent the same photo meanwhile. An empty file is what
+/// a crash leaves, and is replaced.
+bool moveUnlessThere(File made, String target) {
+  final there = File(target);
+  if (there.existsSync() && there.lengthSync() > 0) {
+    made.deleteSync();
+    return false;
+  }
+  made.renameSync(target);
+  return true;
 }
