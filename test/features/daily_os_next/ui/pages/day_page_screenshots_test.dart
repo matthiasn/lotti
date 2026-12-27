@@ -709,7 +709,7 @@ class _ScreenshotPreferencesController extends DailyOsPreferencesController {
 /// deterministic so every capture tells the same connected Project Waddle
 /// story.
 class _ManualDailyOsAgent extends MockDayAgent {
-  new({this.live = false})
+  new({this.live = false, this.accepted = false})
     : super(
         pendingLatency: Duration.zero,
         triageLatency: Duration.zero,
@@ -720,6 +720,13 @@ class _ManualDailyOsAgent extends MockDayAgent {
   /// Only a live plan (its day begun) has proposals; one still ahead is
   /// redrafted instead.
   final bool live;
+
+  /// Whether the user has accepted the changes it proposed.
+  final bool accepted;
+
+  PlanDiffChangeDecision get _decision => accepted
+      ? PlanDiffChangeDecision.accepted
+      : PlanDiffChangeDecision.pending;
 
   /// The task the planner proposed in the chat, waiting for Create or Skip.
   @override
@@ -775,6 +782,7 @@ class _ManualDailyOsAgent extends MockDayAgent {
             fromEnd: _at(14, 30),
             toStart: _at(13, 30),
             toEnd: _at(15),
+            decision: _decision,
           ),
           PlanDiffChange(
             id: 'change-protect-feeder-demo',
@@ -792,12 +800,37 @@ class _ManualDailyOsAgent extends MockDayAgent {
             fromEnd: _at(16),
             toStart: _at(15),
             toEnd: _at(16, 30),
+            decision: _decision,
           ),
         ],
         updatedPlan: currentPlan.copyWith(blocks: updatedBlocks),
       ),
     ];
   }
+}
+
+/// The day after the Legal question's time went by without it, and with a
+/// set time to leave: a buffer until the day ends.
+DraftPlan _missedPlan() {
+  final plan = _plan();
+  return plan.copyWith(
+    blocks: [
+      for (final block in plan.blocks)
+        if (block.id == 'blk-email')
+          block.copyWith(start: _at(15), end: _at(15, 45))
+        else
+          block,
+      TimeBlock(
+        id: 'blk-leaving',
+        title: _t('Leaving', 'Feierabend'),
+        start: _at(18),
+        end: DateTime(_day.year, _day.month, _day.day + 1),
+        type: TimeBlockType.buffer,
+        state: TimeBlockState.drafted,
+        category: _admin,
+      ),
+    ],
+  );
 }
 
 /// The planner's answer once it drafted the day.
@@ -1120,6 +1153,8 @@ Future<void> _pumpDayPage(
   bool briefing = false,
   bool hasPlan = true,
   List<AgentChatMessage>? chat,
+  DraftPlan? plan,
+  bool changesAccepted = false,
 }) async {
   applyScreenshotDevice(tester, device);
   final actuals = actualBlocks ?? _actuals();
@@ -1132,7 +1167,7 @@ Future<void> _pumpDayPage(
   final categories = _categoryCache();
   if (chat != null) getIt.registerSingleton<EntitiesCacheService>(categories);
   await withClock(Clock.fixed(_now), () async {
-    final draft = !hasPlan ? DraftPlan.emptyForDay(_day) : _plan();
+    final draft = !hasPlan ? DraftPlan.emptyForDay(_day) : plan ?? _plan();
     await primeManualDemoCoverArt(
       tester,
       documentsDirectory: documentsDirectory,
@@ -1159,7 +1194,10 @@ Future<void> _pumpDayPage(
           // The day's agent, answering Refine and Reconcile with the
           // manual's Project Waddle story.
           dayAgentProvider.overrideWithValue(
-            _ManualDailyOsAgent(live: hasPlan && !showPlannerReview),
+            _ManualDailyOsAgent(
+              live: hasPlan && !showPlannerReview,
+              accepted: changesAccepted,
+            ),
           ),
           agentIsRunningProvider.overrideWith(
             (ref, agentId) => Stream.value(false),
@@ -1961,6 +1999,60 @@ void main() {
         },
       );
 
+      // The chat as it opens: on a planned day nothing was said about yet,
+      // and on one whose morning was talked through but went another way.
+      for (final (name, chat, missed) in [
+        ('opening', const <AgentChatMessage>[], false),
+        ('missed', _draftChat, true),
+      ]) {
+        testWidgets(
+          'daily OS planner $name ${deviceCase.viewport} — $theme',
+          (tester) async {
+            await _pumpDayPage(
+              tester,
+              device: deviceCase.device,
+              brightness: brightness,
+              companion: true,
+              showPlannerReview: false,
+              chat: chat,
+              plan: missed ? _missedPlan() : null,
+            );
+            if (deviceCase.viewport == 'desktop' && missed) {
+              await _switchToAgendaView(tester);
+              await tester.ensureVisible(
+                find.byKey(const ValueKey('ag-email')),
+              );
+              await settleFrames(tester);
+            }
+            await tester.pump(const Duration(seconds: 3));
+            await captureScreenshot(
+              tester,
+              'daily_os_planner_${name}_${deviceCase.viewport}_$theme',
+            );
+          },
+        );
+      }
+
+      // The same changes once accepted.
+      testWidgets(
+        'daily OS plan change accepted ${deviceCase.viewport} — $theme',
+        (tester) async {
+          await _pumpDayPage(
+            tester,
+            device: deviceCase.device,
+            brightness: brightness,
+            showPlannerReview: false,
+            chat: _changeChat,
+            changesAccepted: true,
+          );
+          await tester.pump(const Duration(seconds: 3));
+          await captureScreenshot(
+            tester,
+            'daily_os_plan_change_accepted_${deviceCase.viewport}_$theme',
+          );
+        },
+      );
+
       // A change asked of the live day: the planner's proposal waits
       // in its reply, one card per move, for Accept or Reject.
       testWidgets(
@@ -2109,6 +2201,18 @@ void main() {
     await _switchToAgendaView(tester);
     expect(find.byType(AgendaView), findsOneWidget);
     await captureScreenshot(tester, 'day_mini_07_agenda_dark_ts20');
+  });
+
+  testWidgets('mini planner chat opening — dark, 2.0x text', (tester) async {
+    await _pumpDayPage(
+      tester,
+      device: miniDevice,
+      textScale: 2,
+      companion: true,
+      showPlannerReview: false,
+      chat: const [],
+    );
+    await captureScreenshot(tester, 'daily_os_planner_opening_mini_ts20');
   });
 
   testWidgets('mini timeline — dark, 2.0x text', (tester) async {
