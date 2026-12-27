@@ -72,7 +72,7 @@ class _VideoFileResolverState extends ConsumerState<VideoFileResolver>
     setupFileWatcher(path);
     final poster = File(videoPosterPath(path));
     final hasPoster = poster.existsSync();
-    if (fileExists && !hasPoster) unawaited(_makePoster(path));
+    if (fileExists && !hasPoster) _makePoster(path);
     return widget.builder(context, (
       path: path,
       exists: fileExists,

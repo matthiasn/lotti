@@ -891,11 +891,10 @@ class _DayLogRowState extends State<_DayLogRow> {
                         if (entry.entity case final JournalVideo video
                             when !isIndex)
                           Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              DayRowScaffold.inset(context),
-                              0,
-                              DayRowScaffold.inset(context),
-                              tokens.spacing.step4,
+                            padding: EdgeInsets.only(
+                              left: DayRowScaffold.inset(context),
+                              right: DayRowScaffold.inset(context),
+                              bottom: tokens.spacing.step4,
                             ),
                             child: LayoutBuilder(
                               builder: (_, constraints) => VideoThumbnail(

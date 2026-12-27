@@ -14,6 +14,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/health_import.dart';
 import 'package:lotti/logic/media_import.dart';
 import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -361,6 +362,10 @@ void main() {
             categoryId: testTask.meta.categoryId,
             speechRepository: MockSpeechRepository(),
             domainLogger: mockLogger,
+            videoImporter: VideoImporter(
+              persistence: mockPersistenceLogic,
+              logger: mockLogger,
+            ),
           );
         });
 

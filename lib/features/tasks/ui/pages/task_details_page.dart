@@ -36,6 +36,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/media_import.dart';
 import 'package:lotti/logic/repositories/speech_repository.dart';
+import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -784,6 +785,7 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage>
         linkedId: task.meta.id,
         speechRepository: ref.read(speechRepositoryProvider),
         domainLogger: ref.read(domainLoggerProvider),
+        videoImporter: ref.read(videoImporterProvider),
         categoryId: task.meta.categoryId,
         analysisTrigger: ref.read(automaticImageAnalysisTriggerProvider),
       ),

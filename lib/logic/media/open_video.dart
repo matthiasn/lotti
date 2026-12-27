@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:media_kit/media_kit.dart';
 
 /// The video whose player is open. There is at most one: opening another
@@ -11,7 +9,7 @@ abstract final class OpenVideo {
   /// Makes [player] the open one. [onClosed] runs when it is closed, before
   /// the player is disposed.
   static void opened(Player player, {required void Function() onClosed}) {
-    unawaited(close());
+    close();
     _open = (player: player, onClosed: onClosed);
   }
 

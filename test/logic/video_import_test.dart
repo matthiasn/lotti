@@ -4,7 +4,9 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/video_import.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/video_utils.dart';
 
 import '../helpers/fallbacks.dart';
@@ -33,7 +35,11 @@ void main() {
     ..writeAsBytesSync(const [1, 2, 3])
     ..setLastModifiedSync(day);
 
-  Future<Duration?> facts(String path) async => const Duration(seconds: 8);
+  VideoImporter importer({VideoFactsReader? readFacts}) => VideoImporter(
+    persistence: real.persistenceLogic,
+    logger: getIt<DomainLogger>(),
+    readFacts: readFacts ?? (_) async => const Duration(seconds: 8),
+  );
 
   Future<List<JournalVideo>> stored() async =>
       (await real.journalDb.getJournalEntities(
@@ -54,11 +60,10 @@ void main() {
       await real.persistenceLogic.createDbEntity(note);
 
       final imported = <String>[];
-      final count = await importVideoXFiles(
+      final count = await importer().importXFiles(
         [XFile(file('Clip.MP4').path)],
         linkedId: note.meta.id,
         onImported: (id) async => imported.add(id),
-        readFacts: facts,
       );
 
       expect(count, 1);
@@ -77,8 +82,8 @@ void main() {
   test('the same video again keeps the one entry', () async {
     final files = [XFile(file('clip.mov').path)];
 
-    await importVideoXFiles(files, readFacts: facts);
-    await importVideoXFiles(files, readFacts: facts);
+    await importer().importXFiles(files);
+    await importer().importXFiles(files);
 
     expect(await stored(), hasLength(1));
   });
@@ -86,11 +91,11 @@ void main() {
   test(
     'other files are left alone, a missing one does not stop the rest',
     () async {
-      final count = await importVideoXFiles([
+      final count = await importer().importXFiles([
         XFile(file('notes.txt').path),
         XFile('${folder.path}/gone.mp4'),
         XFile(file('clip.webm').path),
-      ], readFacts: facts);
+      ]);
 
       expect(count, 1);
       expect((await stored()).single.data.videoFile, endsWith('.webm'));
@@ -98,12 +103,14 @@ void main() {
   );
 
   test('a video that could not be stored leaves no file behind', () async {
-    final video = await importVideoFile(
-      file('clip.mp4'),
-      key: 'clip',
-      capturedAt: day,
-      readFacts: (_) => throw const FileSystemException('no space'),
-    );
+    final video =
+        await importer(
+          readFacts: (_) => throw const FileSystemException('no space'),
+        ).importFile(
+          file('clip.mp4'),
+          key: 'clip',
+          capturedAt: day,
+        );
 
     expect(video, isNull);
     expect(await stored(), isEmpty);

@@ -3,7 +3,6 @@ import 'package:lotti/logic/audio_import.dart';
 import 'package:lotti/logic/image_analysis_trigger.dart';
 import 'package:lotti/logic/image_import.dart';
 import 'package:lotti/logic/media/audio_metadata_extractor.dart';
-import 'package:lotti/logic/media/video_facts.dart';
 import 'package:lotti/logic/repositories/speech_repository.dart';
 import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -18,10 +17,10 @@ Future<void> handleDroppedMediaFiles(
   required String linkedId,
   required SpeechRepository speechRepository,
   required DomainLogger domainLogger,
+  required VideoImporter videoImporter,
   String? categoryId,
   ImageAnalysisTrigger? analysisTrigger,
   AudioMetadataReader? audioMetadataReader,
-  VideoFactsReader videoFactsReader = readVideoFacts,
 }) async {
   bool hasExt(Set<String> exts) =>
       files.any((f) => exts.contains(f.name.split('.').last.toLowerCase()));
@@ -35,11 +34,10 @@ Future<void> handleDroppedMediaFiles(
     );
   }
   if (hasExt(videoExtensions)) {
-    await importVideoXFiles(
+    await videoImporter.importXFiles(
       files,
       linkedId: linkedId,
       categoryId: categoryId,
-      readFacts: videoFactsReader,
     );
   }
   if (hasExt(AudioImportConstants.supportedExtensions)) {

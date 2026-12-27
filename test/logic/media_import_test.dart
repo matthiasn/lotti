@@ -8,7 +8,9 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/media_import.dart';
 import 'package:lotti/logic/repositories/speech_repository.dart';
+import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:lotti/utils/video_utils.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as path;
 
@@ -189,6 +191,11 @@ void main() {
       categoryId: categoryId,
       speechRepository: speech,
       domainLogger: getIt<DomainLogger>(),
+      videoImporter: VideoImporter(
+        persistence: journal.persistenceLogic,
+        logger: getIt<DomainLogger>(),
+        readFacts: (_) async => duration,
+      ),
       audioMetadataReader: (_) async => duration,
       analysisTrigger: trigger,
     );
@@ -219,14 +226,21 @@ void main() {
   }
 
   group('handleDroppedMediaFiles', () {
-    test('a mixed drop preserves both files, their dates and the explicit category', () async {
+    test('a mixed drop preserves every file, their dates and the explicit category', () async {
       final linked = await drop([
         await source('voice.M4A', 'audio content'),
         await source('notes.txt', 'ignore me'),
         await source('photo.PNG', 'image content'),
+        await source('clip.MOV', 'video content'),
       ], categoryId: 'drop-category');
 
-      expect(linked, hasLength(2));
+      expect(linked, hasLength(3));
+      final video = linked.whereType<JournalVideo>().single;
+      expect(video.data.duration, duration);
+      expect(
+        await File(getFullVideoPath(video)).readAsString(),
+        'video content',
+      );
       final image = linked.whereType<JournalImage>().single;
       final audio = linked.whereType<JournalAudio>().single;
       expect(image.data.capturedAt, modified);

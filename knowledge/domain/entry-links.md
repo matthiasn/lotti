@@ -108,7 +108,7 @@ relationships while keeping each one singular.
 
 **A type does not always imply an endpoint type.** `relationship` binds a
 `RelationshipEntry` to everything on its timeline: check-ins, linked tasks,
-notes, voice notes, photos and meetings (ADR 0138), so a
+notes, voice notes, photos, videos and meetings (ADR 0138), so a
 `RelationshipLink` row alone does not say which it is. Consumers that want one
 kind must resolve the endpoint's journal `type` — see
 `JournalDb.getLiveTasksByIds` and `getLiveEntitiesOfTypesByIds`, which filter on the indexed column so a person's whole history is never deserialized just to be discarded.

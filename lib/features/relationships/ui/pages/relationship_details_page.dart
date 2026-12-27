@@ -399,15 +399,17 @@ class _RelationshipDetailsPageState
           );
         case PersonCreateChoice.videos:
           final trigger = ref.read(personPhotoTimelineTriggerProvider);
-          await importVideosForPlatform(
-            context,
-            linkedId: relationshipId,
-            categoryId: categoryId,
-            onImported: (entryId) => trigger.putOnTimeline(
-              personId: relationshipId,
-              entryId: entryId,
-            ),
-          );
+          await ref
+              .read(videoImporterProvider)
+              .importForPlatform(
+                context,
+                linkedId: relationshipId,
+                categoryId: categoryId,
+                onImported: (entryId) => trigger.putOnTimeline(
+                  personId: relationshipId,
+                  entryId: entryId,
+                ),
+              );
         case PersonCreateChoice.checkIn:
           await _openComposer(context, latest: latest);
         case PersonCreateChoice.meeting:

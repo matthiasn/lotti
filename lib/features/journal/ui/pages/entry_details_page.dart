@@ -29,6 +29,7 @@ import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/media_import.dart';
 import 'package:lotti/logic/repositories/speech_repository.dart';
+import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/widgets/layout/empty_scaffold.dart';
@@ -302,6 +303,7 @@ class _EntryDetailsPageState extends ConsumerState<EntryDetailsPage>
           linkedId: item.meta.id,
           speechRepository: ref.read(speechRepositoryProvider),
           domainLogger: ref.read(domainLoggerProvider),
+          videoImporter: ref.read(videoImporterProvider),
           categoryId: item.meta.categoryId,
           analysisTrigger: ref.read(automaticImageAnalysisTriggerProvider),
         ),

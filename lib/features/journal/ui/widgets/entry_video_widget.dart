@@ -84,8 +84,11 @@ class _EntryVideoWidgetState extends ConsumerState<EntryVideoWidget> {
   StreamSubscription<String>? _errors;
   bool _failed = false;
 
+  void _pauseRecording() =>
+      ref.read(audioPlayerControllerProvider.notifier).pause();
+
   Future<void> _start(String path) async {
-    unawaited(ref.read(audioPlayerControllerProvider.notifier).pause());
+    _pauseRecording();
     final player = ref.read(playerFactoryProvider)();
     OpenVideo.opened(player, onClosed: _closed);
     // mpv also reports faults it plays past; only a video that never gets a
@@ -93,7 +96,7 @@ class _EntryVideoWidgetState extends ConsumerState<EntryVideoWidget> {
     _errors = player.stream.error.listen((_) {
       if (player.state.width != null) return;
       setState(() => _failed = true);
-      unawaited(OpenVideo.close());
+      OpenVideo.close();
     });
     setState(() {
       _failed = false;
@@ -108,7 +111,7 @@ class _EntryVideoWidgetState extends ConsumerState<EntryVideoWidget> {
   }
 
   void _closed() {
-    unawaited(_errors?.cancel());
+    _errors?.cancel();
     if (_player == null) return;
     setState(() => _player = _surface = null);
   }
@@ -117,14 +120,14 @@ class _EntryVideoWidgetState extends ConsumerState<EntryVideoWidget> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Off while the entry is folded away or another page covers it.
-    if (!TickerMode.valuesOf(context).enabled) unawaited(_player?.pause());
+    if (!TickerMode.valuesOf(context).enabled) _player?.pause();
   }
 
   @override
   void dispose() {
     if (_player != null) {
       _player = null;
-      unawaited(OpenVideo.close());
+      OpenVideo.close();
     }
     super.dispose();
   }
@@ -165,7 +168,7 @@ class _EntryVideoWidgetState extends ConsumerState<EntryVideoWidget> {
     ref.listen(
       audioPlayerControllerProvider.select((state) => state.status),
       (_, status) {
-        if (status == AudioPlayerStatus.playing) unawaited(_player?.pause());
+        if (status == AudioPlayerStatus.playing) _player?.pause();
       },
     );
     final tokens = context.designTokens;
@@ -224,7 +227,7 @@ class _EntryVideoWidgetState extends ConsumerState<EntryVideoWidget> {
                           child: Material(
                             type: MaterialType.transparency,
                             child: InkWell(
-                              onTap: () => unawaited(_start(resolved.path)),
+                              onTap: () => _start(resolved.path),
                               child: const Center(
                                 child: VideoPlayMark(size: IconSizes.xl),
                               ),
@@ -344,7 +347,7 @@ class _VideoStageState extends State<_VideoStage> {
       initialData: player.state.playing,
       builder: (context, playing) {
         final isPlaying = playing.data ?? false;
-        void toggle() => unawaited(player.playOrPause());
+        void toggle() => player.playOrPause();
         final showControls =
             !isPlaying ||
             _attended ||
@@ -429,7 +432,7 @@ class _VideoControls extends StatelessWidget {
                     total: total,
                     enabled: total > Duration.zero,
                     semanticLabel: messages.videoTimeline,
-                    onSeek: (to) => unawaited(player.seek(to)),
+                    onSeek: player.seek,
                   ),
                 ),
                 SizedBox(width: tokens.spacing.step3),

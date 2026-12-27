@@ -113,13 +113,15 @@ releasing the service's dependencies.
 
 # Media attachments: one decision, two places
 
-Whether a `SyncJournalEntity` send carries the entry's image or audio blob is
+Whether a `SyncJournalEntity` send carries the entry's image, video or audio blob is
 decided by `shouldSendJournalAttachments`
 (`lib/features/sync/model/sync_attachment_policy.dart`). Media rides along when
 the entry is new to every peer (`SyncEntryStatus.initial`), when the payload
 opts in via `SyncJournalEntity.includeAttachments`, or when the
 `resend_attachments` config flag is on. An ordinary edit sends JSON only — the
-blob is immutable for the life of the entry and the peer already has it.
+blob is immutable for the life of the entry and the peer already has it. A file
+above the server's upload limit is not sent (`fitsServer`); its entry is, and the
+[video](../journal/videos.md#sync-and-purge) says that it stays on its device.
 
 Two collaborators consult that one function, and they must agree:
 

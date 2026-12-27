@@ -859,13 +859,11 @@ void main() {
         FileSelectorPlatform.instance = FakeFileSelectorPlatform();
         addTearDown(() => FileSelectorPlatform.instance = originalFileSelector);
 
-        final mockTrigger = MockAutomaticImageAnalysisTrigger();
-
         await tester.pumpWidget(
           ProviderScope(
             overrides: withServiceOverrides([
-              automaticImageAnalysisTriggerProvider.overrideWithValue(
-                mockTrigger,
+              persistenceLogicProvider.overrideWithValue(
+                MockPersistenceLogic(),
               ),
             ]),
             child: makeTestableWidget2(

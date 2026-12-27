@@ -369,14 +369,14 @@ class ImportImageItem extends ConsumerWidget {
 
 /// Create-menu item that imports videos from the gallery or a file dialog as
 /// entries linked to `linkedFromId`.
-class ImportVideoItem extends StatelessWidget {
+class ImportVideoItem extends ConsumerWidget {
   const new(this.linkedFromId, {this.categoryId, super.key});
 
   final String? linkedFromId;
   final String? categoryId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return DsActionRow(
       tone: DsActionRowTone.accent,
       icon: LottiIcons.video,
@@ -384,11 +384,13 @@ class ImportVideoItem extends StatelessWidget {
       subtitle: context.messages.addActionImportImageHint,
       trailing: DsActionRowTrailing.chevron,
       onTap: () async {
-        await importVideosForPlatform(
-          context,
-          linkedId: linkedFromId,
-          categoryId: categoryId,
-        );
+        await ref
+            .read(videoImporterProvider)
+            .importForPlatform(
+              context,
+              linkedId: linkedFromId,
+              categoryId: categoryId,
+            );
         if (context.mounted) Navigator.of(context).pop();
       },
     );
