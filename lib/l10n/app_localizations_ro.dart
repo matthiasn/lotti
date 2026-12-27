@@ -18524,7 +18524,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get socialImportStep1Title => 'Deschideți Centrul de conturi';
 
   @override
-  String get socialImportStep2Body => 'Formatul HTML nu poate fi citit.';
+  String get socialImportStep2Body =>
+      'Pentru Instagram, alegeți și poveștile dvs. Formatul HTML nu poate fi citit.';
 
   @override
   String get socialImportStep2Title => 'Alegeți postările și formatul JSON';
@@ -18554,6 +18555,22 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get socialImportStopping => 'Se oprește…';
+
+  @override
+  String socialImportStoryCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exportul conține $countString de povești',
+      few: 'Exportul conține $countString povești',
+      one: 'Exportul conține 1 poveste',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get socialImportSubtitle =>
@@ -18653,6 +18670,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get socialPostLikesTitle => 'Aprecieri';
+
+  @override
+  String socialPostStory(String platform) {
+    return 'Poveste $platform';
+  }
 
   @override
   String socialPostWith(String names) {

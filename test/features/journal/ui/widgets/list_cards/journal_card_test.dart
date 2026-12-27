@@ -349,6 +349,33 @@ void main() {
       expect(find.textContaining('Facebook → Olive'), findsOneWidget);
     });
 
+    for (final (text, title) in [
+      ('Seal on the ice', 'Seal on the ice'),
+      (null, 'Instagram story'),
+    ]) {
+      testWidgets('an imported story says once that it is one: $text', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          makeTestableWidget(
+            ModernJournalCard(
+              item: socialPostEntry(
+                text: text,
+                data: const SocialPostData(
+                  platform: SocialPlatform.instagram,
+                  kind: SocialPostKind.story,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(find.textContaining('Instagram story'), findsOneWidget);
+        expect(find.text(title), findsOneWidget);
+      });
+    }
+
     testWidgets('the text of an imported post does not wrap anew when its '
         'photo has loaded', (tester) async {
       final loaded = Completer<EntryState?>();

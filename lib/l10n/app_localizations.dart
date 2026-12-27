@@ -29559,7 +29559,7 @@ abstract class AppLocalizations {
   /// No description provided for @socialImportStep2Body.
   ///
   /// In en, this message translates to:
-  /// **'The HTML format can’t be read.'**
+  /// **'For Instagram, choose your stories too. The HTML format can’t be read.'**
   String get socialImportStep2Body;
 
   /// No description provided for @socialImportStep2Title.
@@ -29603,6 +29603,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stopping…'**
   String get socialImportStopping;
+
+  /// No description provided for @socialImportStoryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The export has 1 story} other{The export has {count} stories}}'**
+  String socialImportStoryCount(int count);
 
   /// No description provided for @socialImportSubtitle.
   ///
@@ -29687,6 +29693,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Likes'**
   String get socialPostLikesTitle;
+
+  /// No description provided for @socialPostStory.
+  ///
+  /// In en, this message translates to:
+  /// **'{platform} story'**
+  String socialPostStory(String platform);
 
   /// No description provided for @socialPostWith.
   ///

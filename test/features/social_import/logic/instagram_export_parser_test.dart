@@ -138,6 +138,108 @@ void main() {
     expect((post.data.likes, post.place), (null, null));
   });
 
+  group('stories', () {
+    Map<String, Object?> story(
+      String file,
+      int second, {
+      String title = '',
+      Map<String, Object?>? exif,
+    }) => {
+      'uri': 'media/stories/202012/$file',
+      'creation_timestamp': second,
+      'title': title,
+      'media_metadata': {
+        'video_metadata': {
+          'exif_data': [?exif],
+        },
+      },
+      'cross_post_source': {'source_app': 'FB'},
+    };
+    String file(List<Object?> stories) => jsonEncode({'ig_stories': stories});
+    const path = 'your_instagram_activity/media/stories.json';
+
+    test('each is an entry of its own, with its video, words and place', () {
+      final content = parse({
+        path: file([
+          story('ice_1.jpg', 300),
+          story(
+            'seal_2.mp4',
+            200,
+            title: garbled('Robbe auf Eis 🦭'),
+            exif: {'latitude': 64.18, 'longitude': -51.72},
+          ),
+        ]),
+      });
+
+      expect(
+        {for (final it in content.posts) it.data.kind},
+        {SocialPostKind.story},
+      );
+      final [seal, ice] = content.posts;
+      expect(seal.text, 'Robbe auf Eis 🦭');
+      expect((seal.place?.latitude, seal.place?.longitude), (64.18, -51.72));
+      expect(seal.media.single.isVideo, isTrue);
+      expect(seal.media.single.path, 'media/stories/202012/seal_2.mp4');
+      expect((ice.text, ice.place, ice.data.likes), (null, null, null));
+      expect(ice.at.millisecondsSinceEpoch, 300000);
+    });
+
+    test('a story and a post of the same second are two', () {
+      final posts = parse({
+        path: file([story('ice_1.jpg', 100)]),
+        'your_instagram_activity/media/posts_1.json': jsonEncode([
+          {
+            'media': [
+              {'uri': 'media/posts/a.jpg', 'creation_timestamp': 100},
+            ],
+          },
+        ]),
+      }).posts;
+
+      expect({for (final it in posts) it.key}, {'100', 'story:ice_1:100'});
+    });
+
+    test('stories posted at once are one each, listed twice they are not', () {
+      final posts = parse({
+        path: file([story('ice_1.jpg', 100), story('seal_2.mp4', 100)]),
+        'your_instagram_activity/media/stories_1.json': file([
+          story('ice_1.jpg', 100),
+        ]),
+      }).posts;
+
+      expect(posts, hasLength(2));
+      expect(
+        {for (final it in posts) it.media.single.path},
+        {
+          'media/stories/202012/ice_1.jpg',
+          'media/stories/202012/seal_2.mp4',
+        },
+      );
+    });
+
+    test('an export of stories alone is one of Instagram', () {
+      expect(read({path: file([])}, parser.matches), isTrue);
+    });
+
+    test('one without a date is counted, and an odd file stops nothing', () {
+      expect(
+        parse({
+          path: file([
+            {'uri': 'media/stories/a.jpg'},
+            'not a story',
+          ]),
+        }).undated,
+        2,
+      );
+      expect(
+        parse({
+          path: jsonEncode(['odd']),
+        }).posts,
+        isEmpty,
+      );
+    });
+  });
+
   test('a Facebook export is not taken for one', () {
     expect(read(facebookExport(), parser.matches), isFalse);
     expect(read(instagramExport(), parser.matches), isTrue);

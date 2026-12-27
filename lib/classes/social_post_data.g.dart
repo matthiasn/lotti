@@ -54,6 +54,7 @@ const _$SocialPlatformEnumMap = {
 
 const _$SocialPostKindEnumMap = {
   SocialPostKind.post: 'post',
+  SocialPostKind.story: 'story',
   SocialPostKind.joined: 'joined',
 };
 

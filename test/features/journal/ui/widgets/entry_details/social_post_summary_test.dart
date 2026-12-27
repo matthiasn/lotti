@@ -129,6 +129,23 @@ void main() {
       }
     });
 
+    testWidgets('stands that it was a story', (tester) async {
+      await tester.pumpWidget(
+        makeTestableWidget(
+          SocialPostHeading(
+            socialPostEntry(
+              data: const SocialPostData(
+                platform: SocialPlatform.instagram,
+                kind: SocialPostKind.story,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Instagram story'), findsOneWidget);
+    });
+
     testWidgets('stands that the user joined on that day', (tester) async {
       await tester.pumpWidget(
         makeTestableWidget(

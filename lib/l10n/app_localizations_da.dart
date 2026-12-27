@@ -18157,7 +18157,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get socialImportStep1Title => 'Åbn Kontocenter';
 
   @override
-  String get socialImportStep2Body => 'HTML-formatet kan ikke læses.';
+  String get socialImportStep2Body =>
+      'Vælg også dine historier ved Instagram. HTML-formatet kan ikke læses.';
 
   @override
   String get socialImportStep2Title => 'Vælg opslag, og JSON som format';
@@ -18187,6 +18188,21 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get socialImportStopping => 'Stopper…';
+
+  @override
+  String socialImportStoryCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Eksporten har $countString historier',
+      one: 'Eksporten har 1 historie',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get socialImportSubtitle => 'Hent gamle opslag ind i din tidslinje';
@@ -18281,6 +18297,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get socialPostLikesTitle => 'Likes';
+
+  @override
+  String socialPostStory(String platform) {
+    return '$platform-historie';
+  }
 
   @override
   String socialPostWith(String names) {

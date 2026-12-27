@@ -40,7 +40,7 @@ class SocialPostHeading extends StatelessWidget {
           spacing: tokens.spacing.step2,
           runSpacing: tokens.spacing.step2,
           children: [
-            _Fact(LottiIcons.chat, data.platform.label),
+            _Fact(LottiIcons.chat, data.platformName(messages)),
             if (data.place case final place?) _Fact(LottiIcons.location, place),
           ],
         ),

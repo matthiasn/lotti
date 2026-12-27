@@ -18432,7 +18432,8 @@ class AppLocalizationsCs extends AppLocalizations {
   String get socialImportStep1Title => 'Otevři Centrum účtů';
 
   @override
-  String get socialImportStep2Body => 'Formát HTML nelze přečíst.';
+  String get socialImportStep2Body =>
+      'U Instagramu vyber i své příběhy. Formát HTML nelze přečíst.';
 
   @override
   String get socialImportStep2Title => 'Vyber příspěvky a formát JSON';
@@ -18462,6 +18463,22 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get socialImportStopping => 'Zastavuji…';
+
+  @override
+  String socialImportStoryCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'V exportu je $countString příběhů',
+      few: 'V exportu jsou $countString příběhy',
+      one: 'V exportu je 1 příběh',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get socialImportSubtitle =>
@@ -18560,6 +18577,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get socialPostLikesTitle => 'Lajky';
+
+  @override
+  String socialPostStory(String platform) {
+    return 'Příběh · $platform';
+  }
 
   @override
   String socialPostWith(String names) {

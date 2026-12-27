@@ -12831,7 +12831,7 @@
   },
   "socialImportStep1Body": "Your information and permissions, then export your information.",
   "socialImportStep1Title": "Open Accounts Center",
-  "socialImportStep2Body": "The HTML format can’t be read.",
+  "socialImportStep2Body": "For Instagram, choose your stories too. The HTML format can’t be read.",
   "socialImportStep2Title": "Choose posts, and JSON as the format",
   "socialImportStep3Body": "It can take hours or days. Then download the ZIP files.",
   "socialImportStep3Title": "Wait for the email",
@@ -12847,6 +12847,15 @@
     }
   },
   "socialImportStopping": "Stopping…",
+  "socialImportStoryCount": "{count, plural, =1{The export has 1 story} other{The export has {count} stories}}",
+  "@socialImportStoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "socialImportSubtitle": "Bring old posts into your timeline",
   "socialImportTitle": "Import social media",
   "socialImportUndated": "{count, plural, =1{1 post has no date} other{{count} posts have no date}}",
@@ -12900,6 +12909,14 @@
   "socialPostLikesHint": "All reactions together. Leave it empty if you don’t know.",
   "socialPostLikesInvalid": "Enter a whole number.",
   "socialPostLikesTitle": "Likes",
+  "socialPostStory": "{platform} story",
+  "@socialPostStory": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "socialPostWith": "with {names}",
   "@socialPostWith": {
     "placeholders": {

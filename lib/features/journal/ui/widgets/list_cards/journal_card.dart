@@ -380,6 +380,10 @@ class _EntryCardContent extends StatelessWidget {
     final tokens = context.designTokens;
     final data = post.data;
     final isJoined = data.kind == SocialPostKind.joined;
+    // Then its name is its title, and not said twice.
+    final isWordlessStory =
+        data.kind == SocialPostKind.story &&
+        (post.entryText?.plainText.trim() ?? '').isEmpty;
     final likes = data.likes;
     final card = _scaffold(
       context,
@@ -393,10 +397,14 @@ class _EntryCardContent extends StatelessWidget {
           : _contentTitle(
               context,
               post.entryText,
-              fallback: data.title ?? context.messages.entryTypeLabelSocialPost,
+              fallback: isWordlessStory
+                  ? data.platformName(context.messages)
+                  : data.title ?? context.messages.entryTypeLabelSocialPost,
             ),
       secondary: isJoined ? null : _contentRemainder(context, post.entryText),
-      source: isJoined ? null : data.whereabouts,
+      source: isJoined || isWordlessStory
+          ? null
+          : data.whereabouts(context.messages),
       metaChips: [
         if (data.place case final place?)
           _metricChip(context, icon: LottiIcons.location, label: place),

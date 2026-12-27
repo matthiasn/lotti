@@ -18067,7 +18067,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get socialImportStep1Title => 'Open Accounts Center';
 
   @override
-  String get socialImportStep2Body => 'The HTML format can’t be read.';
+  String get socialImportStep2Body =>
+      'For Instagram, choose your stories too. The HTML format can’t be read.';
 
   @override
   String get socialImportStep2Title => 'Choose posts, and JSON as the format';
@@ -18097,6 +18098,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get socialImportStopping => 'Stopping…';
+
+  @override
+  String socialImportStoryCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The export has $countString stories',
+      one: 'The export has 1 story',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get socialImportSubtitle => 'Bring old posts into your timeline';
@@ -18191,6 +18207,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get socialPostLikesTitle => 'Likes';
+
+  @override
+  String socialPostStory(String platform) {
+    return '$platform story';
+  }
 
   @override
   String socialPostWith(String names) {
