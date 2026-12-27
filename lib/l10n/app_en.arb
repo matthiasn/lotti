@@ -3928,6 +3928,10 @@
   "dailyOsNextAgendaStateInProgress": "In progress",
   "dailyOsNextAgendaStateOpen": "Open",
   "dailyOsNextAgendaStateOverdue": "Overdue",
+  "dailyOsNextAgendaStateUntouched": "No time recorded",
+  "@dailyOsNextAgendaStateUntouched": {
+    "description": "Agenda row: the planned time of an open task went by and no time was recorded on it that day."
+  },
   "dailyOsNextAgendaTaskTotals": "Time per task",
   "@dailyOsNextAgendaTaskTotals": {
     "description": "Daily OS agenda: heading over the day's recorded time summed per task."
@@ -4322,6 +4326,82 @@
       }
     }
   },
+  "dailyOsPlanChangeAcceptAll": "Accept all ({count})",
+  "@dailyOsPlanChangeAcceptAll": {
+    "description": "Button under several proposed changes: accepts every one still waiting.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsPlanChangeFrom": "From {time}",
+  "@dailyOsPlanChangeFrom": {
+    "description": "Time on a proposed change that lasts until the day ends, such as leaving.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsPlanChangeUndoError": "The plan has changed since, so this can't be undone.",
+  "@dailyOsPlanChangeUndoError": {
+    "description": "Toast when an accepted plan change cannot be taken back."
+  },
+  "dailyOsPlannerBriefingDue": "{done} of {total} due done",
+  "@dailyOsPlannerBriefingDue": {
+    "description": "Day planner chat counts line: how many of the tasks due on the day are done.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsPlannerBriefingFirst": "First at {time}: {title}.",
+  "@dailyOsPlannerBriefingFirst": {
+    "description": "Day planner chat headline before the day's first block.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsPlannerBriefingGoals": "{count, plural, =1{1 goal met} other{{count} goals met}}",
+  "@dailyOsPlannerBriefingGoals": {
+    "description": "Day planner chat counts line: goals met on the day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsPlannerBriefingLeaving": "Leaving at {time}",
+  "@dailyOsPlannerBriefingLeaving": {
+    "description": "Day planner chat counts line: when the user leaves for the day.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsPlannerBriefingNow": "Now: {title}, until {time}.",
+  "@dailyOsPlannerBriefingNow": {
+    "description": "Day planner chat headline: the block planned for this moment.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dailyOsPlannerChatClose": "Close the chat",
   "dailyOsPlannerChatEmpty": "Tell me what this day should hold. I'll draft the plan beside you and change it as we talk.",
   "dailyOsPlannerChatHint": "What do you want to get done?",
@@ -4330,9 +4410,38 @@
   "dailyOsPlannerChatReadAloud": "Read reply aloud",
   "dailyOsPlannerChatSending": "Planning…",
   "dailyOsPlannerChatTitle": "Planner",
+  "dailyOsPlannerMissedMany": "{count, plural, other{{count} planned tasks have no time recorded. Where should they go?}}",
+  "@dailyOsPlannerMissedMany": {
+    "description": "Day planner chat, over a list of open tasks whose planned time went by without recorded time.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsPlannerMissedOne": "{title} was planned for {time}, and no time is recorded on it. Where should it go?",
+  "@dailyOsPlannerMissedOne": {
+    "description": "Day planner chat: one open task whose planned time went by without recorded time.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dailyOsPlannerOpenerAsk": "Any fixed appointments before I plan the day?",
   "@dailyOsPlannerOpenerAsk": {
     "description": "Day planner chat opener question when nothing is due: asks for fixed appointments before planning."
+  },
+  "dailyOsPlannerOpenerAskChange": "What should change?",
+  "@dailyOsPlannerOpenerAskChange": {
+    "description": "Day planner chat opener question on a day that has a plan."
+  },
+  "dailyOsPlannerOpenerAskLeaving": "Do you have to leave at a set time?",
+  "@dailyOsPlannerOpenerAskLeaving": {
+    "description": "Day planner chat opener question."
   },
   "dailyOsPlannerOpenerAskWithDue": "I'll plan those in first. Any fixed appointments?",
   "@dailyOsPlannerOpenerAskWithDue": {
@@ -4347,6 +4456,27 @@
       }
     }
   },
+  "dailyOsPlannerOpenerFull": "{planned} is planned, and the day is full.",
+  "@dailyOsPlannerOpenerFull": {
+    "description": "Day planner chat opener on a day whose plan leaves no time free.",
+    "placeholders": {
+      "planned": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsPlannerOpenerLeaving": "{planned} is planned, and you leave at {time}.",
+  "@dailyOsPlannerOpenerLeaving": {
+    "description": "Day planner chat opener on a day the user leaves at a known time.",
+    "placeholders": {
+      "planned": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dailyOsPlannerOpenerMore": "and {count} more",
   "@dailyOsPlannerOpenerMore": {
     "description": "Day planner chat opener, after the shown due tasks: how many more are due.",
@@ -4356,9 +4486,49 @@
       }
     }
   },
+  "dailyOsPlannerOpenerOver": "{planned} is planned, {over} more than the day holds.",
+  "@dailyOsPlannerOpenerOver": {
+    "description": "Day planner chat opener on an overfull day.",
+    "placeholders": {
+      "planned": {
+        "type": "String"
+      },
+      "over": {
+        "type": "String"
+      }
+    }
+  },
   "dailyOsPlannerOpenerPlanIt": "No fixed appointments, plan my day",
   "@dailyOsPlannerOpenerPlanIt": {
     "description": "Tappable reply in the day planner chat opener: the user has no fixed appointments and asks the planner to plan the day. Sent as the user's own message."
+  },
+  "dailyOsPlannerOpenerPlanned": "{planned} is planned and {free} is free.",
+  "@dailyOsPlannerOpenerPlanned": {
+    "description": "Day planner chat opener on a planned day: planned and free time.",
+    "placeholders": {
+      "planned": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsPlannerReplyDone": "What did I get done today?",
+  "@dailyOsPlannerReplyDone": {
+    "description": "Suggested message to the day planner."
+  },
+  "dailyOsPlannerReplyLeave": "I have to leave at…",
+  "@dailyOsPlannerReplyLeave": {
+    "description": "Suggested start of a message to the day planner; the user adds the time where the ellipsis at the end is, so it must stay last."
+  },
+  "dailyOsPlannerReplyReplan": "Replan the rest of today",
+  "@dailyOsPlannerReplyReplan": {
+    "description": "Suggested message to the day planner."
+  },
+  "dailyOsPlannerReplyTooMuch": "That's too much for one day",
+  "@dailyOsPlannerReplyTooMuch": {
+    "description": "Suggested message to the day planner: the plan holds too much."
   },
   "dailyOsPlannerTaskProposalCreate": "Create task",
   "dailyOsPlannerTaskProposalSkip": "Skip",

@@ -783,6 +783,7 @@ class _ManualDailyOsAgent extends MockDayAgent {
             toStart: _at(13, 30),
             toEnd: _at(15),
             decision: _decision,
+            canUndo: accepted,
           ),
           PlanDiffChange(
             id: 'change-protect-feeder-demo',
@@ -801,6 +802,7 @@ class _ManualDailyOsAgent extends MockDayAgent {
             toStart: _at(15),
             toEnd: _at(16, 30),
             decision: _decision,
+            canUndo: accepted,
           ),
         ],
         updatedPlan: currentPlan.copyWith(blocks: updatedBlocks),

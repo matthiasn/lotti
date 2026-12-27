@@ -215,7 +215,7 @@ String composeDayHeadline(
   final next = briefing.next;
   return [
     if (tally?.focusTitle case final focus?)
-      _withoutDoubledStop(
+      withoutDoubledStop(
         tally!.focusDone
             ? messages.dailyOsNextBriefingFocusDone(focus)
             : messages.dailyOsNextBriefingFocus(focus),
@@ -231,7 +231,7 @@ String composeDayHeadline(
             next.taskId == tally?.focusTaskId)
           messages.dailyOsNextBriefingNextFocus(clockLabel(next.start))
         else
-          _withoutDoubledStop(
+          withoutDoubledStop(
             messages.dailyOsNextBriefingNext(
               clockLabel(next.start),
               nextTitle ?? next.title,
@@ -250,7 +250,7 @@ String composeDayHeadline(
 /// [sentence] without the full stop a template adds after a title that
 /// already ends its own sentence: "…: Is a penguin a passenger?" rather than
 /// "…passenger?.".
-String _withoutDoubledStop(String sentence) => sentence.replaceFirstMapped(
+String withoutDoubledStop(String sentence) => sentence.replaceFirstMapped(
   RegExp(r'([?!.…])\.$'),
   (match) => match.group(1)!,
 );

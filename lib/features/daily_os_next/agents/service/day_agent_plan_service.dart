@@ -187,6 +187,17 @@ class DayAgentPlanService {
     itemIndices: itemIndices,
   );
 
+  /// Takes back accepted changes of [changeSetId], putting their blocks back.
+  Future<ChangeSetEntity> undoPlanDiff({
+    required String agentId,
+    required String changeSetId,
+    required List<int> itemIndices,
+  }) => _editor.undoPlanDiff(
+    agentId: agentId,
+    changeSetId: changeSetId,
+    itemIndices: itemIndices,
+  );
+
   /// Rename a standalone planned block in place.
   Future<DayPlanEntity> renameBlock({
     required String agentId,

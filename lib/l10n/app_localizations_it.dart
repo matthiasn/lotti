@@ -5469,6 +5469,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dailyOsNextAgendaStateOverdue => 'Scaduto';
 
   @override
+  String get dailyOsNextAgendaStateUntouched => 'Nessun tempo registrato';
+
+  @override
   String get dailyOsNextAgendaTaskTotals => 'Tempo per attività';
 
   @override
@@ -5945,6 +5948,51 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String dailyOsPlanChangeAcceptAll(int count) {
+    return 'Accetta tutto ($count)';
+  }
+
+  @override
+  String dailyOsPlanChangeFrom(String time) {
+    return 'Dalle $time';
+  }
+
+  @override
+  String get dailyOsPlanChangeUndoError =>
+      'Il piano è cambiato nel frattempo, non si può annullare.';
+
+  @override
+  String dailyOsPlannerBriefingDue(int done, int total) {
+    return '$done di $total in scadenza fatte';
+  }
+
+  @override
+  String dailyOsPlannerBriefingFirst(String time, String title) {
+    return 'Per prima cosa alle $time: $title.';
+  }
+
+  @override
+  String dailyOsPlannerBriefingGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count obiettivi raggiunti',
+      one: '1 obiettivo raggiunto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlannerBriefingLeaving(String time) {
+    return 'Uscita alle $time';
+  }
+
+  @override
+  String dailyOsPlannerBriefingNow(String title, String time) {
+    return 'Ora: $title, fino alle $time.';
+  }
+
+  @override
   String get dailyOsPlannerChatClose => 'Chiudi la chat';
 
   @override
@@ -5970,8 +6018,30 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dailyOsPlannerChatTitle => 'Pianificatore';
 
   @override
+  String dailyOsPlannerMissedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count attività pianificate non hanno tempo registrato. Dove le mettiamo?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlannerMissedOne(String title, String time) {
+    return '$title era previsto per le $time e non c\'è tempo registrato. Dove lo mettiamo?';
+  }
+
+  @override
   String get dailyOsPlannerOpenerAsk =>
       'Hai appuntamenti fissi prima che pianifichi la giornata?';
+
+  @override
+  String get dailyOsPlannerOpenerAskChange => 'Cosa deve cambiare?';
+
+  @override
+  String get dailyOsPlannerOpenerAskLeaving => 'Devi uscire a un\'ora precisa?';
 
   @override
   String get dailyOsPlannerOpenerAskWithDue =>
@@ -5989,13 +6059,45 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String dailyOsPlannerOpenerFull(String planned) {
+    return '$planned pianificate, e la giornata è piena.';
+  }
+
+  @override
+  String dailyOsPlannerOpenerLeaving(String planned, String time) {
+    return '$planned pianificate, ed esci alle $time.';
+  }
+
+  @override
   String dailyOsPlannerOpenerMore(int count) {
     return 'e altre $count';
   }
 
   @override
+  String dailyOsPlannerOpenerOver(String planned, String over) {
+    return '$planned pianificate, $over in più di quanto stia nella giornata.';
+  }
+
+  @override
   String get dailyOsPlannerOpenerPlanIt =>
       'Nessun appuntamento fisso, pianifica la mia giornata';
+
+  @override
+  String dailyOsPlannerOpenerPlanned(String planned, String free) {
+    return '$planned pianificate e $free libere.';
+  }
+
+  @override
+  String get dailyOsPlannerReplyDone => 'Cosa ho fatto oggi?';
+
+  @override
+  String get dailyOsPlannerReplyLeave => 'Devo uscire alle…';
+
+  @override
+  String get dailyOsPlannerReplyReplan => 'Ripianifica il resto della giornata';
+
+  @override
+  String get dailyOsPlannerReplyTooMuch => 'È troppo per un solo giorno';
 
   @override
   String get dailyOsPlannerTaskProposalCreate => 'Crea attività';

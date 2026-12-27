@@ -29,7 +29,12 @@ class TimelineFoldingState {
       final effectiveStart = block.start.isBefore(dayStart)
           ? dayStart
           : block.start;
-      final effectiveEnd = block.end.isAfter(dayEnd) ? dayEnd : block.end;
+      // The hour the user leaves in stays in sight; the rest of the evening
+      // folds like any empty stretch.
+      final blockEnd = block.isLeaving
+          ? block.start.add(const Duration(hours: 1))
+          : block.end;
+      final effectiveEnd = blockEnd.isAfter(dayEnd) ? dayEnd : blockEnd;
       if (!effectiveStart.isBefore(effectiveEnd)) continue;
 
       final start = effectiveStart.hour;

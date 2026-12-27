@@ -173,6 +173,32 @@ abstract class PlannedBlock with _$PlannedBlock {
 /// Extension for duration calculation on PlannedBlock.
 extension PlannedBlockX on PlannedBlock {
   Duration get duration => endTime.difference(startTime);
+
+  /// Whether this block says when the user leaves: a `buffer` from then until
+  /// the day ends ([runsToDayEnd]). It is no work, so it takes no capacity.
+  bool get isLeaving =>
+      type == PlannedBlockType.buffer &&
+      state != PlannedBlockState.dropped &&
+      runsToDayEnd(startTime, endTime);
+}
+
+/// Whether [start]..[end] lasts until the end of [start]'s day, give or take
+/// the minute a "23:59" leaves over.
+bool runsToDayEnd(DateTime start, DateTime end) => !end.isBefore(
+  DateTime(start.year, start.month, start.day, 23, 59),
+);
+
+/// When the user leaves on the day of [blocks], or null when none says so
+/// ([PlannedBlockX.isLeaving]).
+DateTime? leaveTimeOf(Iterable<PlannedBlock> blocks) {
+  DateTime? leaves;
+  for (final block in blocks) {
+    if (!block.isLeaving) continue;
+    if (leaves == null || block.startTime.isBefore(leaves)) {
+      leaves = block.startTime;
+    }
+  }
+  return leaves;
 }
 
 /// A reference to a task pinned to a specific category for the day.

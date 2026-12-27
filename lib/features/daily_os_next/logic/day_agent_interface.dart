@@ -70,6 +70,11 @@ abstract class DayAgentInterface {
     List<int>? itemIndices,
   });
 
+  /// Takes back accepted changes of [diff]: their blocks go back to where
+  /// they were and the changes wait for a verdict again. Throws when a block
+  /// has changed since ([PlanDiffChange.canUndo] says so beforehand).
+  Future<void> undoDiff(PlanDiff diff, {required List<int> itemIndices});
+
   /// Renames a **standalone** block (no backing task) in place —
   /// the inline title-edit affordance on Agenda cards and Day blocks.
   /// Task-linked titles are edited on the task itself, never here;

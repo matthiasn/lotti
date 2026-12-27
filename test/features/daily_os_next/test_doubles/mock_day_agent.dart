@@ -77,6 +77,12 @@ class MockDayAgent implements DayAgentInterface {
   );
 
   @override
+  Future<void> undoDiff(
+    PlanDiff diff, {
+    required List<int> itemIndices,
+  }) async {}
+
+  @override
   Future<DraftPlan> renameBlock({
     required DraftPlan plan,
     required String blockId,

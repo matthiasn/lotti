@@ -10,7 +10,20 @@ import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_leftovers.dart';
+import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
+import 'package:lotti/features/daily_os_next/logic/day_missed_blocks.dart';
+import 'package:lotti/features/daily_os_next/logic/recorded_time.dart';
 import 'package:lotti/utils/daily_os_preferences_keys.dart';
+import 'package:lotti/utils/day_agent_capture_helpers.dart' show isClosedTask;
+
+/// A block as a planner call would leave it; `touched` when the call names it.
+typedef _PlannedSpan = ({
+  String title,
+  DateTime start,
+  DateTime end,
+  bool buffer,
+  bool touched,
+});
 
 /// How much of a day's planning chat a wake replays besides the turn it
 /// answers.
@@ -37,6 +50,7 @@ class DayChatContext {
     this.plan,
     this.planLive = false,
     this.planDate,
+    this.missedTasks = const [],
   });
 
   /// The day this chat plans; with none, nothing counts as due.
@@ -59,6 +73,13 @@ class DayChatContext {
             task,
     ];
   }
+
+  /// The open tasks whose time on today's plan went by with no time recorded
+  /// on them ([missedTaskIds]), in plan order.
+  final List<({String taskId, String title})> missedTasks;
+
+  /// When the user leaves, as the plan says it.
+  DateTime? get leaveAt => leaveTimeOf(plan?.data.plannedBlocks ?? const []);
 
   /// The user's words this wake answers, oldest first.
   final List<String> pendingMessages;
@@ -223,6 +244,93 @@ class DayChatContext {
               'again.';
   }
 
+  /// What a `draft_day_plan` or `propose_plan_diff` call gets wrong about the
+  /// time the user leaves, or null: work planned past it, or a draft that
+  /// forgets it. Work the call leaves alone counts only when the call sets a
+  /// leaving time. The wake raises it once and then lets the call pass, since
+  /// the user may well plan something for after they left.
+  String? checkLeaving(String toolName, Map<String, dynamic> args) {
+    final isDraft = toolName == DayAgentToolNames.draftDayPlan;
+    final List<Object?> raw;
+    try {
+      raw = isDraft
+          ? objectListArg(args['blocks'], 'blocks')
+          : objectListArg(args['changes'], 'changes');
+    } on DayAgentCaptureException {
+      return null; // The writer refuses it in its own words.
+    }
+    final standing = leaveAt;
+    final after = <String, _PlannedSpan>{
+      if (!isDraft)
+        for (final block in plan?.data.plannedBlocks ?? const <PlannedBlock>[])
+          if (block.state != PlannedBlockState.dropped)
+            block.id: (
+              title: block.title ?? '',
+              start: block.startTime,
+              end: block.endTime,
+              buffer: block.type == PlannedBlockType.buffer,
+              touched: false,
+            ),
+    };
+    for (final (index, entry) in raw.indexed) {
+      if (entry is! Map) continue;
+      final id = entry[isDraft ? 'id' : 'blockId'] as Object?;
+      final key = id is String ? id : '#$index';
+      if (!isDraft && entry['action'] == 'dropped') {
+        after.remove(key);
+        continue;
+      }
+      final to = isDraft ? entry : entry['to'];
+      if (to is! Map) continue;
+      final before = after[key];
+      final start = _time(to['start']) ?? before?.start;
+      final end = _time(to['end']) ?? before?.end;
+      if (start == null || end == null) continue;
+      after[key] = (
+        title: to['title'] is String
+            ? to['title'] as String
+            : before?.title ?? '',
+        start: start,
+        end: end,
+        buffer: to['type'] is String
+            ? to['type'] == PlannedBlockType.buffer.name
+            : before?.buffer ?? false,
+        touched: true,
+      );
+    }
+    _PlannedSpan? leaving;
+    for (final span in after.values) {
+      if (!span.buffer || !runsToDayEnd(span.start, span.end)) continue;
+      if (leaving == null || span.start.isBefore(leaving.start)) leaving = span;
+    }
+    if (isDraft && leaving == null && standing != null) {
+      return 'Error: the plan says the user leaves at ${_hm(standing)} and '
+          'this draft forgets it. Keep that `buffer` block until the end of '
+          'the day and plan around it. Only when they took it back in this '
+          'chat, make the same call again.';
+    }
+    if (leaving == null) return null;
+    final leaves = leaving.start;
+    final late = [
+      for (final span in after.values)
+        if (!span.buffer &&
+            span.end.isAfter(leaves) &&
+            (span.touched || leaving.touched))
+          '"${span.title}"',
+    ];
+    if (late.isEmpty) return null;
+    return 'Error: the user leaves at ${_hm(leaves)} and ${late.join(', ')} '
+        'runs past it. Move each before then or drop it, in this same call. '
+        'Only when they asked for that time in this chat, make the same call '
+        'again.';
+  }
+
+  static DateTime? _time(Object? text) =>
+      text is String ? DateTime.tryParse(text)?.toLocal() : null;
+
+  static String _hm(DateTime time) =>
+      '${'${time.hour}'.padLeft(2, '0')}:${'${time.minute}'.padLeft(2, '0')}';
+
   /// "HH:mm" from an ISO-8601 time or an "H:mm" clock reading, or null.
   static String? _clock(Object? text) {
     if (text is! String) return null;
@@ -304,7 +412,12 @@ class DayChatContext {
         for (final category in categories)
           {'id': category.id, 'name': category.name},
       ],
+      'missedTasks': [
+        for (final task in missedTasks)
+          {'taskId': task.taskId, 'title': task.title},
+      ],
       'planLive': planLive,
+      'leaveAt': ?leaveAt?.toIso8601String(),
       'plan': plan == null
           ? null
           : {
@@ -370,6 +483,7 @@ class DayAgentChatContextService {
       ],
       appointments: await _appointments(planDate),
       leftovers: await _leftovers(planDate, now),
+      missedTasks: await _missedTasks(plan, planDate, now),
       openTasks: openTasks,
       categories: await _categories(allowedCategoryIds),
       availableMinutes: availableMinutes,
@@ -383,6 +497,49 @@ class DayAgentChatContextService {
           (!localDay(planDate).isAfter(localDay(now)) ||
               plan.data.status is DayPlanStatusCommitted),
     );
+  }
+
+  /// See [DayChatContext.missedTasks]; none on any day but today.
+  Future<List<({String taskId, String title})>> _missedTasks(
+    DayPlanEntity? plan,
+    DateTime planDate,
+    DateTime now,
+  ) async {
+    final day = localDay(planDate);
+    if (plan == null || day != localDay(now)) return const [];
+    final recorded = await loadRecordedTimeInputs(
+      journalDb,
+      rangeStart: day,
+      rangeEnd: DateTime(day.year, day.month, day.day + 1),
+    );
+    final missed = missedTaskIds(
+      [
+        for (final block in plan.data.plannedBlocks)
+          if (block.state != PlannedBlockState.dropped &&
+              block.state != PlannedBlockState.completed)
+            (taskId: block.taskId, end: block.endTime),
+      ],
+      recordedTaskIds: {
+        // No event is recorded on a task, so the Events flag makes no odds.
+        for (final entry in recorded.resolve(eventsEnabled: false))
+          ?entry.taskId,
+      },
+      now: now,
+    );
+    if (missed.isEmpty) return const [];
+    final tasks = {
+      for (final entity in await journalDb.getJournalEntitiesForIdsUnordered(
+        missed.toSet(),
+      ))
+        if (entity is Task &&
+            entity.meta.deletedAt == null &&
+            !isClosedTask(entity))
+          entity.meta.id: entity.data.title,
+    };
+    return [
+      for (final id in missed)
+        if (tasks[id] case final title?) (taskId: id, title: title),
+    ];
   }
 
   Future<List<({String title, DateTime start, DateTime end})>> _appointments(

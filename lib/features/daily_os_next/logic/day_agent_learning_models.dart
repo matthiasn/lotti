@@ -23,6 +23,7 @@ class PlanDiffChange {
     this.toEnd,
     this.decision = PlanDiffChangeDecision.pending,
     this.itemIndex,
+    this.canUndo = false,
   });
 
   final String id;
@@ -44,6 +45,10 @@ class PlanDiffChange {
   /// This change's position among the stored change set's items — the index
   /// accepting or rejecting it must name. Null when no stored set backs it.
   final int? itemIndex;
+
+  /// Whether this accepted change can still be taken back: its block is as
+  /// the change left it.
+  final bool canUndo;
 }
 
 /// A task the planner proposed in the day chat for work the user named that

@@ -9,6 +9,8 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_block_actions.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_diff.dart'
+    show appliedBlockOf, canUndoAppliedBlock;
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_service.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_interface.dart';
@@ -232,6 +234,25 @@ class RealDayAgent implements DayAgentInterface {
       );
     }
     return _projectDayPlan(plan, originalPlan.dayDate);
+  }
+
+  @override
+  Future<void> undoDiff(
+    PlanDiff diff, {
+    required List<int> itemIndices,
+  }) async {
+    final date = diff.updatedPlan.dayDate;
+    final identity = await dayAgentService.getDayAgentForDate(date);
+    if (identity is! AgentIdentityEntity) {
+      throw DayAgentInteractionException(
+        'No day agent exists for ${dayAgentIdForDate(date)}.',
+      );
+    }
+    await planService.undoPlanDiff(
+      agentId: identity.agentId,
+      changeSetId: diff.id,
+      itemIndices: itemIndices,
+    );
   }
 
   @override

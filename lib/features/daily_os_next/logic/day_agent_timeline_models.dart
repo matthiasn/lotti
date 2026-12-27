@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_capture_models.dart';
 
 /// What surface produced a [TimeBlock].
@@ -84,6 +85,13 @@ class TimeBlock {
   final String? location;
 
   Duration get duration => end.difference(start);
+
+  /// Whether this block says when the user leaves, as
+  /// [PlannedBlockX.isLeaving] does: no work, so it takes no capacity.
+  bool get isLeaving =>
+      type == TimeBlockType.buffer &&
+      state != TimeBlockState.dropped &&
+      runsToDayEnd(start, end);
 
   /// The journal entry id of the time recording this block projects, or
   /// null when the block is not a tracked recording (drafted/agent/cal

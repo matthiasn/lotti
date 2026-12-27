@@ -155,18 +155,23 @@ DateTime? advertisedPlanningStart({
 /// The model is otherwise asked to derive this itself, and does not: measured
 /// as 780 minutes scheduled against 480 of capacity. Zero is a real answer and
 /// is stated rather than suppressed. It sizes new work, never limits *when*
-/// work may sit: today's earlier hours stay plannable.
+/// work may sit: today's earlier hours stay plannable. A day the user leaves
+/// at [leaveAt] ends then.
 int remainingPlanningMinutes({
   required DateTime planDate,
   required DateTime now,
   required int capacityMinutes,
+  DateTime? leaveAt,
 }) {
   if (draftPlanningWindowClosed(planDate: planDate, now: now)) return 0;
   final advertised = advertisedPlanningStart(planDate: planDate, now: now);
   final dayStart = localDay(planDate);
   if (advertised == null && localDay(now) == dayStart) return 0;
   final dayEnd = DateTime(dayStart.year, dayStart.month, dayStart.day + 1);
-  final byClock = dayEnd.difference(advertised ?? dayStart).inMinutes;
+  final end = leaveAt ?? dayEnd;
+  final from = advertised ?? dayStart;
+  if (!end.isAfter(from)) return 0;
+  final byClock = end.difference(from).inMinutes;
   return byClock < capacityMinutes ? byClock : capacityMinutes;
 }
 
@@ -447,7 +452,9 @@ List<PinnedTaskRef> pinnedTasksFor(List<PlannedBlock> blocks) {
 /// figure compared against the day's capacity.
 int scheduledMinutesFor(List<PlannedBlock> blocks) {
   return blocks
-      .where((block) => block.state != PlannedBlockState.dropped)
+      .where(
+        (block) => block.state != PlannedBlockState.dropped && !block.isLeaving,
+      )
       .fold<int>(0, (sum, block) => sum + block.duration.inMinutes);
 }
 

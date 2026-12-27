@@ -339,6 +339,7 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
       planDate: planDate,
       now: now,
       capacityMinutes: config.capacityMinutes,
+      leaveAt: leaveTimeOf(refineBaseline?.data.plannedBlocks ?? const []),
     );
     // The clock bounds hold for refine too — `proposePlanDiff` enforces the
     // same past-start guard — so the temporal fields are *added to* the refine
@@ -366,15 +367,16 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
   }) async {
     final service = chatContextService;
     if (service == null || !wakeContext.isChatWake) return null;
+    final plan = await planService?.draftPlanForDay(
+      agentId: agentIdentity.agentId,
+      dayId: wakeContext.dayId,
+    );
     return service.load(
       agentId: agentIdentity.agentId,
       planDate: planDate,
       now: now,
       pendingMessageIds: wakeContext.chatMessageIds,
-      plan: await planService?.draftPlanForDay(
-        agentId: agentIdentity.agentId,
-        dayId: wakeContext.dayId,
-      ),
+      plan: plan,
       openTasks:
           await captureService?.buildTaskCorpusSnapshot(
             allowedCategoryIds: agentIdentity.allowedCategoryIds,
@@ -387,6 +389,7 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
         planDate: planDate,
         now: now,
         capacityMinutes: config.capacityMinutes,
+        leaveAt: leaveTimeOf(plan?.data.plannedBlocks ?? const []),
       ),
     );
   }

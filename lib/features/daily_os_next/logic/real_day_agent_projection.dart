@@ -41,9 +41,12 @@ extension RealDayAgentProjection on RealDayAgent {
       for (final band in entity.energyBands) _projectEnergyBand(band),
     ];
     // Dropped blocks should not contribute to the capacity meter, but buffers
-    // still reserve real minutes in the user's day.
+    // still reserve real minutes in the user's day — but not the one that
+    // says when they leave.
     final scheduledMinutes = blocks
-        .where((block) => block.state != TimeBlockState.dropped)
+        .where(
+          (block) => block.state != TimeBlockState.dropped && !block.isLeaving,
+        )
         .fold<int>(0, (sum, block) => sum + block.duration.inMinutes);
     return DraftPlan(
       dayDate: dayDate,
@@ -220,18 +223,29 @@ extension RealDayAgentProjection on RealDayAgent {
     final args = item.args;
     final blockId = args['blockId'] as String?;
     final existing = blockId != null ? blocksById[blockId] : null;
+    // What an accepted change did: the live block already stands where the
+    // change put it, so the card must read where it came from here.
+    final applied = appliedBlockOf(item);
+    final before = applied?.before;
+    final live = blocksById[applied?.after?.id ?? before?.id];
     DateTime? parseDate(Object? raw) {
       if (raw is! String) return null;
       return DateTime.tryParse(raw);
     }
 
     final categoryId =
-        (args['categoryId'] as String?) ?? existing?.category.id ?? '';
+        (args['categoryId'] as String?) ??
+        existing?.category.id ??
+        before?.categoryId ??
+        '';
     final category = categoryId.isEmpty
         ? RealDayAgent._fallbackCategory
         : await _resolveCategory(categoryId);
     final title =
-        (args['title'] as String?) ?? existing?.title ?? item.humanSummary;
+        (args['title'] as String?) ??
+        existing?.title ??
+        before?.title ??
+        item.humanSummary;
     final reason = (args['reason'] as String?) ?? item.humanSummary;
     final toStart = parseDate(args['toStart']);
     final toEnd = parseDate(args['toEnd']);
@@ -242,8 +256,8 @@ extension RealDayAgentProjection on RealDayAgent {
       title: title,
       category: category,
       reason: reason,
-      fromStart: existing?.start,
-      fromEnd: existing?.end,
+      fromStart: before?.startTime ?? existing?.start,
+      fromEnd: before?.endTime ?? existing?.end,
       toStart: toStart,
       toEnd: toEnd,
       decision: switch (item.status) {
@@ -254,6 +268,14 @@ extension RealDayAgentProjection on RealDayAgent {
         ChangeItemStatus.deferred => PlanDiffChangeDecision.pending,
       },
       itemIndex: itemIndex,
+      canUndo:
+          applied != null &&
+          canUndoAppliedBlock(
+            applied,
+            live == null
+                ? null
+                : (start: live.start, end: live.end, state: live.state.name),
+          ),
     );
   }
 }

@@ -188,6 +188,17 @@ class RecordingDayAgent implements DayAgentInterface {
     return originalPlan;
   }
 
+  /// The `itemIndices` of every [undoDiff] call, and what it throws, if set.
+  final List<List<int>> undoIndices = [];
+  Error? undoError;
+
+  @override
+  Future<void> undoDiff(PlanDiff diff, {required List<int> itemIndices}) async {
+    capturedDiff = diff;
+    undoIndices.add(itemIndices);
+    if (undoError case final error?) throw error;
+  }
+
   @override
   Future<DraftPlan> renameBlock({
     required DraftPlan plan,

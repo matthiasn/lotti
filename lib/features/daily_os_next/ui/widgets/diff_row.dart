@@ -1,3 +1,4 @@
+import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/category_chip.dart';
@@ -21,6 +22,7 @@ class DiffRow extends StatelessWidget {
     this.acceptLabel,
     this.rejectLabel,
     this.onCategoryTap,
+    this.onUndo,
     super.key,
   });
 
@@ -37,6 +39,9 @@ class DiffRow extends StatelessWidget {
   /// Opens a category choice from the category, while the change waits.
   final VoidCallback? onCategoryTap;
 
+  /// Takes an accepted change back, while that is still possible.
+  final VoidCallback? onUndo;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
@@ -45,68 +50,87 @@ class DiffRow extends StatelessWidget {
         change.kind == PlanDiffChangeKind.dropped ||
         decision == PlanDiffChangeDecision.rejected;
 
-    return Opacity(
-      opacity: decided ? 0.55 : 1,
-      child: Container(
-        decoration: BoxDecoration(
-          color: tokens.colors.background.level02,
-          borderRadius: BorderRadius.circular(tokens.radii.l),
-          border: Border.all(color: tokens.colors.decorative.level01),
-        ),
-        padding: EdgeInsets.all(tokens.spacing.step5),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+    // Once decided, what it was steps back; how it was decided, and the way
+    // back, stay in full ink.
+    return Container(
+      decoration: BoxDecoration(
+        color: tokens.colors.background.level02,
+        borderRadius: BorderRadius.circular(tokens.radii.l),
+        border: Border.all(color: tokens.colors.decorative.level01),
+      ),
+      padding: EdgeInsets.all(tokens.spacing.step5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Opacity(
+            opacity: decided ? 0.55 : 1,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _ChangeBadge(change: change),
-                SizedBox(width: tokens.spacing.step3),
-                Flexible(
-                  child: _Category(
-                    change: change,
-                    onTap: decided || resolving ? null : onCategoryTap,
+                Row(
+                  children: [
+                    _ChangeBadge(change: change),
+                    SizedBox(width: tokens.spacing.step3),
+                    Flexible(
+                      child: _Category(
+                        change: change,
+                        onTap: decided || resolving ? null : onCategoryTap,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: tokens.spacing.step3),
+                Text(
+                  change.title,
+                  // A card title on the task page's tier, the size and weight
+                  // of the timeline block it moves.
+                  style: tokens.typography.styles.subtitle.subtitle2.copyWith(
+                    color: tokens.colors.text.highEmphasis,
+                    decoration: lineThrough ? TextDecoration.lineThrough : null,
                   ),
                 ),
+                if (change.fromStart != null || change.toStart != null) ...[
+                  SizedBox(height: tokens.spacing.step2),
+                  _TimeChipsRow(change: change),
+                ],
+                if (change.reason.isNotEmpty) ...[
+                  SizedBox(height: tokens.spacing.step2),
+                  Text(
+                    change.reason,
+                    style: tokens.typography.styles.body.bodySmall.copyWith(
+                      color: tokens.colors.text.mediumEmphasis,
+                    ),
+                  ),
+                ],
               ],
             ),
-            SizedBox(height: tokens.spacing.step3),
-            Text(
-              change.title,
-              // A card title on the task page's tier, the size and weight
-              // of the timeline block it moves.
-              style: tokens.typography.styles.subtitle.subtitle2.copyWith(
-                color: tokens.colors.text.highEmphasis,
-                decoration: lineThrough ? TextDecoration.lineThrough : null,
-              ),
+          ),
+          SizedBox(height: tokens.spacing.step4),
+          if (decided && !resolving)
+            Wrap(
+              spacing: tokens.spacing.step3,
+              runSpacing: tokens.spacing.step2,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                _DecisionPill(decision: decision),
+                if (onUndo case final undo?)
+                  DesignSystemButton(
+                    onPressed: undo,
+                    label: context.messages.designSystemUndoLabel,
+                    variant: DesignSystemButtonVariant.tertiary,
+                  ),
+              ],
+            )
+          else
+            _DecisionButtonRow(
+              resolving: resolving,
+              onAccept: onAccept,
+              onReject: onReject,
+              acceptLabel:
+                  acceptLabel ?? context.messages.dailyOsNextRefineAccept,
+              rejectLabel: rejectLabel ?? context.messages.changeSetSwipeReject,
             ),
-            if (change.fromStart != null || change.toStart != null) ...[
-              SizedBox(height: tokens.spacing.step2),
-              _TimeChipsRow(change: change),
-            ],
-            if (change.reason.isNotEmpty) ...[
-              SizedBox(height: tokens.spacing.step2),
-              Text(
-                change.reason,
-                style: tokens.typography.styles.body.bodySmall.copyWith(
-                  color: tokens.colors.text.mediumEmphasis,
-                ),
-              ),
-            ],
-            SizedBox(height: tokens.spacing.step4),
-            if (decided)
-              _DecisionPill(decision: decision)
-            else
-              _DecisionButtonRow(
-                resolving: resolving,
-                onAccept: onAccept,
-                onReject: onReject,
-                acceptLabel:
-                    acceptLabel ?? context.messages.dailyOsNextRefineAccept,
-                rejectLabel:
-                    rejectLabel ?? context.messages.changeSetSwipeReject,
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -357,7 +381,12 @@ class _TimeChipsRow extends StatelessWidget {
           ),
         if (change.toStart != null && change.toEnd != null)
           _TimeChip(
-            label: formatClockRange(context, change.toStart!, change.toEnd!),
+            // Until the day ends, as leaving is: only its start says anything.
+            label: runsToDayEnd(change.toStart!, change.toEnd!)
+                ? context.messages.dailyOsPlanChangeFrom(
+                    formatClock(context, change.toStart!),
+                  )
+                : formatClockRange(context, change.toStart!, change.toEnd!),
             color: accent,
           ),
       ],

@@ -327,6 +327,18 @@ class DayAgentPlanEditor {
     );
   }
 
+  /// Takes back accepted changes of [changeSetId]; see
+  /// [DayAgentPlanWriter.undoPlanDiff].
+  Future<ChangeSetEntity> undoPlanDiff({
+    required String agentId,
+    required String changeSetId,
+    required List<int> itemIndices,
+  }) => writer.undoPlanDiff(
+    agentId: agentId,
+    changeSetId: changeSetId,
+    itemIndices: itemIndices,
+  );
+
   /// Rename a **standalone** planned block in place — the inline
   /// title-edit affordance on Agenda cards and Day blocks (handoff v2
   /// item 3). Task-linked blocks take their titles from the task and

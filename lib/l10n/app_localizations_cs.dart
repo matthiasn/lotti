@@ -5483,6 +5483,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextAgendaStateOverdue => 'Po termínu';
 
   @override
+  String get dailyOsNextAgendaStateUntouched => 'Žádný zaznamenaný čas';
+
+  @override
   String get dailyOsNextAgendaTaskTotals => 'Čas podle úkolů';
 
   @override
@@ -5962,6 +5965,52 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String dailyOsPlanChangeAcceptAll(int count) {
+    return 'Přijmout vše ($count)';
+  }
+
+  @override
+  String dailyOsPlanChangeFrom(String time) {
+    return 'Od $time';
+  }
+
+  @override
+  String get dailyOsPlanChangeUndoError =>
+      'Plán se mezitím změnil, nejde to vrátit.';
+
+  @override
+  String dailyOsPlannerBriefingDue(int done, int total) {
+    return 'Hotovo $done z $total s dnešním termínem';
+  }
+
+  @override
+  String dailyOsPlannerBriefingFirst(String time, String title) {
+    return 'Nejdřív v $time: $title.';
+  }
+
+  @override
+  String dailyOsPlannerBriefingGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cílů splněno',
+      few: '$count cíle splněny',
+      one: '1 cíl splněn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlannerBriefingLeaving(String time) {
+    return 'Odchod v $time';
+  }
+
+  @override
+  String dailyOsPlannerBriefingNow(String title, String time) {
+    return 'Teď: $title, do $time.';
+  }
+
+  @override
   String get dailyOsPlannerChatClose => 'Zavřít chat';
 
   @override
@@ -5987,8 +6036,30 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsPlannerChatTitle => 'Plánovač';
 
   @override
+  String dailyOsPlannerMissedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count naplánovaných úkolů nemá zaznamenaný čas. Kam s nimi?',
+      few: '$count naplánované úkoly nemají zaznamenaný čas. Kam s nimi?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlannerMissedOne(String title, String time) {
+    return '$title bylo v plánu na $time a nemá zaznamenaný žádný čas. Kam s tím?';
+  }
+
+  @override
   String get dailyOsPlannerOpenerAsk =>
       'Máš nějaké pevné schůzky, než naplánuju den?';
+
+  @override
+  String get dailyOsPlannerOpenerAskChange => 'Co se má změnit?';
+
+  @override
+  String get dailyOsPlannerOpenerAskLeaving => 'Musíš odejít v určitý čas?';
 
   @override
   String get dailyOsPlannerOpenerAskWithDue =>
@@ -6007,13 +6078,45 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String dailyOsPlannerOpenerFull(String planned) {
+    return 'Naplánováno je $planned a den je plný.';
+  }
+
+  @override
+  String dailyOsPlannerOpenerLeaving(String planned, String time) {
+    return 'Naplánováno je $planned a odcházíš v $time.';
+  }
+
+  @override
   String dailyOsPlannerOpenerMore(int count) {
     return 'a $count další';
   }
 
   @override
+  String dailyOsPlannerOpenerOver(String planned, String over) {
+    return 'Naplánováno je $planned, o $over víc, než se do dne vejde.';
+  }
+
+  @override
   String get dailyOsPlannerOpenerPlanIt =>
       'Žádné pevné schůzky, naplánuj můj den';
+
+  @override
+  String dailyOsPlannerOpenerPlanned(String planned, String free) {
+    return 'Naplánováno je $planned, volno je $free.';
+  }
+
+  @override
+  String get dailyOsPlannerReplyDone => 'Co mám dnes hotové?';
+
+  @override
+  String get dailyOsPlannerReplyLeave => 'Musím odejít v…';
+
+  @override
+  String get dailyOsPlannerReplyReplan => 'Přeplánuj zbytek dne';
+
+  @override
+  String get dailyOsPlannerReplyTooMuch => 'To je na jeden den moc';
 
   @override
   String get dailyOsPlannerTaskProposalCreate => 'Vytvořit úkol';
