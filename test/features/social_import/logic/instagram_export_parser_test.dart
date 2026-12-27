@@ -71,6 +71,23 @@ void main() {
     expect({for (final it in post.media) it.at}, {post.at});
   });
 
+  test('an item listed in two files is one post', () {
+    final item = {
+      'media': [
+        {'uri': 'media/posts/a.jpg', 'creation_timestamp': 100},
+      ],
+    };
+    final posts = parse({
+      'media/posts_1.json': jsonEncode([item]),
+      'media/posts_2.json': jsonEncode([
+        {...item, 'like_count': 5},
+      ]),
+    }).posts;
+
+    expect(posts.single.media, hasLength(1));
+    expect(posts.single.data.likes, 5);
+  });
+
   test('no likes is not the same as not knowing them', () {
     final posts = parse(instagramExport()).posts;
 

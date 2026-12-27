@@ -3,9 +3,15 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/social_import/service/social_export_reader.dart';
+import 'package:lotti/features/social_import/service/zip_picker.dart';
 import 'package:lotti/features/social_import/state/social_import_controller.dart';
+import 'package:lotti/providers/service_providers.dart';
 
+import '../../../helpers/fallbacks.dart';
+import '../../../helpers/real_journal_persistence.dart';
+import '../social_export_fixtures.dart';
 import '../social_import_fakes.dart';
 
 void main() {
@@ -169,6 +175,55 @@ void main() {
     expect(
       (state() as SocialImportFinished).end,
       SocialImportEnd.complete,
+    );
+  });
+
+  test('an Instagram export ends up in the journal', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    registerAllFallbackValues();
+    final real = RealJournalPersistence();
+    await real.setUp();
+    addTearDown(real.tearDown);
+    final folder = Directory.systemTemp.createTempSync('instagram_import');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    // Without the video, whose length only the player can tell.
+    final path = writeZip(
+      folder,
+      'instagram.zip',
+      instagramExport()..removeWhere((name, _) => name.endsWith('.mp4')),
+    );
+    picker.next = [(name: 'instagram.zip', path: path, bytes: 1)];
+    // All but the file dialog is as in the app.
+    container = ProviderContainer(
+      overrides: [
+        zipPickerProvider.overrideWithValue(picker),
+        journalDbProvider.overrideWithValue(real.journalDb),
+        persistenceLogicProvider.overrideWithValue(real.persistenceLogic),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await controller().chooseFiles();
+    final preview = state() as SocialImportPreview;
+    expect((preview.plan.newPosts, preview.export.missingVideos), (4, 1));
+    await controller().run();
+
+    final result = (state() as SocialImportFinished).result;
+    expect((result.posts, result.photos, result.missing), (4, 3, 1));
+    final posts = (await real.journalDb.getJournalEntities(
+      types: ['SocialPost'],
+      starredStatuses: const [true, false],
+      privateStatuses: const [true, false],
+      flaggedStatuses: const [0, 1],
+      ids: null,
+    )).cast<SocialPostEntry>();
+    final kayak = posts.singleWhere((it) => it.data.likes == 27);
+    expect(kayak.entryText?.plainText, 'Kajak um elf 🛶\n');
+    // From the city list the app ships.
+    expect(kayak.data.place, 'Nuuk, Greenland');
+    expect(
+      await real.journalDb.getLinkedEntities(kayak.meta.id),
+      [isA<JournalImage>()],
     );
   });
 

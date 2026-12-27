@@ -5,6 +5,9 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/features/social_import/model/social_export.dart';
 import 'package:lotti/features/social_import/service/social_import_service.dart';
+import 'package:lotti/get_it.dart';
+import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/utils/video_utils.dart';
 
@@ -20,6 +23,33 @@ SocialExportMedia _photo(String name, {String extension = 'jpg'}) =>
       path: 'posts/media/$name.$extension',
       at: _day,
     );
+
+/// A journal that takes no entry in [refused].
+class _RefusingPersistenceLogic extends PersistenceLogic {
+  new() : super(services: buildPersistenceServices());
+
+  final refused = <String>{};
+
+  @override
+  Future<bool?> createDbEntity(
+    JournalEntity journalEntity, {
+    bool shouldAddGeolocation = true,
+    bool enqueueSync = true,
+    String? linkedId,
+    bool linkCollapsed = false,
+    Future<bool> Function()? precondition,
+  }) async =>
+      !refused.contains(journalEntity.meta.id) &&
+      (await super.createDbEntity(
+            journalEntity,
+            shouldAddGeolocation: shouldAddGeolocation,
+            enqueueSync: enqueueSync,
+            linkedId: linkedId,
+            linkCollapsed: linkCollapsed,
+            precondition: precondition,
+          ) ??
+          false);
+}
 
 SocialExportPost _post(
   String key, {
@@ -39,11 +69,14 @@ void main() {
   final real = RealJournalPersistence();
   late Directory folder;
   late SocialImportService service;
+  late _RefusingPersistenceLogic journal;
 
   setUpAll(registerAllFallbackValues);
 
   setUp(() async {
-    await real.setUp();
+    await real.setUp(
+      persistenceLogic: () => journal = _RefusingPersistenceLogic(),
+    );
     folder = Directory.systemTemp.createTempSync('social_import');
     service = SocialImportService(
       db: real.journalDb,
@@ -204,6 +237,47 @@ void main() {
     expect((result.missing, result.unreadable, result.failed), (1, 2, 0));
     final post = (await entries('SocialPost')).single as SocialPostEntry;
     expect(post.data.mediaIds, hasLength(4));
+  });
+
+  test('what the journal does not take is counted, and comes with the next '
+      'import', () async {
+    final posts = [
+      _post('1', media: [_photo('ice')]),
+      _post('2'),
+    ];
+    final zips = [
+      zipOf(['ice.jpg']),
+    ];
+    final photo = MetadataService.deterministicId('social:facebook:media:ice');
+    journal.refused.addAll([SocialImportService.postIdOf(posts[1]), photo]);
+
+    final first = await store(posts, zips: zips);
+    expect((first.posts, first.photos, first.failed), (1, 0, 2));
+
+    journal.refused.clear();
+    final second = await store(posts, zips: zips);
+    expect((second.posts, second.photos, second.failed), (1, 1, 0));
+  });
+
+  test('a photo that cannot be written stops the import', () async {
+    final posts = [
+      _post('1', media: [_photo('ice')]),
+    ];
+    final zips = [
+      zipOf(['ice.jpg']),
+    ];
+    await store(posts, zips: zips);
+    final image = (await entries('JournalImage')).single as JournalImage;
+    // Something else is in its place, and the journal has forgotten it.
+    final file = File(getFullImagePath(image))..deleteSync();
+    Directory('${file.path}/inside').createSync(recursive: true);
+    await real.journalDb.customStatement('DELETE FROM journal');
+
+    await expectLater(
+      store(posts, zips: zips),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(await entries('SocialPost'), isEmpty);
   });
 
   test('a photo Flutter cannot show everywhere becomes a JPEG', () async {

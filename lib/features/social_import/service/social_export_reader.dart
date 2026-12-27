@@ -29,9 +29,6 @@ class SocialExportException implements Exception {
   const new(this.problem);
 
   final SocialExportProblem problem;
-
-  @override
-  String toString() => 'SocialExportException: ${problem.name}';
 }
 
 /// What can be imported, by time. The files can be exports of several platforms.

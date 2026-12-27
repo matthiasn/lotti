@@ -46,6 +46,24 @@ void main() {
     );
   });
 
+  test('a file that cannot be written leaves nothing half done', () {
+    final archive = SocialArchive.open([
+      writeZip(folder, 'a.zip', {
+        'photo.jpg': [1, 2, 3],
+      }),
+    ]);
+    addTearDown(archive.close);
+    // A folder is in the way.
+    final target = p.join(folder.path, 'taken');
+    Directory(p.join(target, 'inside')).createSync(recursive: true);
+
+    expect(
+      () => archive.extract('photo.jpg', target),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(File('$target.part').existsSync(), isFalse);
+  });
+
   test('a ZIP that was cut off or is none is refused', () {
     final whole = File(
       writeZip(folder, 'a.zip', {'posts/a.json': '{}' * 200}),
