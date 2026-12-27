@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/classes/social_post_data.dart';
-import 'package:lotti/features/social_import/model/social_export.dart';
 import 'package:lotti/classes/journal_page_state.dart';
+import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/features/journal/state/journal_page_controller.dart';
+import 'package:lotti/features/social_import/model/social_export.dart';
 import 'package:lotti/features/social_import/service/social_export_reader.dart';
 import 'package:lotti/features/social_import/service/social_import_service.dart';
 import 'package:lotti/features/social_import/ui/pages/social_import_page.dart';
