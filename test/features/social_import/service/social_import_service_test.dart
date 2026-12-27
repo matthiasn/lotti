@@ -356,9 +356,6 @@ void main() {
       for (var i = 0; i < 60; i++)
         _post('$i', media: [if (i == 0 || i == 1 || i == 59) _photo('ice')]),
     ];
-    final zips = [
-      zipOf(['ice.jpg']),
-    ];
     Future<List<int>> linked() async => [
       for (final i in [0, 1, 59])
         (await real.journalDb.getLinkedEntities(
@@ -368,6 +365,9 @@ void main() {
     await store(posts);
     expect(await linked(), [0, 0, 0]);
 
+    final zips = [
+      zipOf(['ice.jpg']),
+    ];
     await store(posts, zips: zips);
     expect(await linked(), [1, 1, 1]);
 
