@@ -4,10 +4,11 @@ import 'package:lotti/logic/image_analysis_trigger.dart';
 import 'package:lotti/logic/image_import.dart';
 import 'package:lotti/logic/media/audio_metadata_extractor.dart';
 import 'package:lotti/logic/repositories/speech_repository.dart';
+import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/services/domain_logging.dart';
 
-/// Routes dropped media [files] (from `MediaDropTarget`) to the image/audio
-/// importers by extension. Supports both images and audio files; if
+/// Routes dropped media [files] (from `MediaDropTarget`) to the image, video
+/// and audio importers by extension. If
 /// [analysisTrigger] is provided, imported images are queued for automatic
 /// analysis (fire-and-forget). Audio entries are written through
 /// [speechRepository].
@@ -16,6 +17,7 @@ Future<void> handleDroppedMediaFiles(
   required String linkedId,
   required SpeechRepository speechRepository,
   required DomainLogger domainLogger,
+  required VideoImporter videoImporter,
   String? categoryId,
   ImageAnalysisTrigger? analysisTrigger,
   AudioMetadataReader? audioMetadataReader,
@@ -29,6 +31,13 @@ Future<void> handleDroppedMediaFiles(
       linkedId: linkedId,
       categoryId: categoryId,
       analysisTrigger: analysisTrigger,
+    );
+  }
+  if (hasExt(videoExtensions)) {
+    await videoImporter.importXFiles(
+      files,
+      linkedId: linkedId,
+      categoryId: categoryId,
     );
   }
   if (hasExt(AudioImportConstants.supportedExtensions)) {

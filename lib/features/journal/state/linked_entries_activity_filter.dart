@@ -4,7 +4,7 @@ import 'package:lotti/classes/journal_entities.dart';
 /// Activity kinds surfaced as toggle pills above the linked entries list.
 ///
 /// Each kind maps a slice of [JournalEntity] subtypes to a single filter
-/// pill (Timer / Audio / Images / Code). Entity types not covered by any
+/// pill (Timer / Audio / Images / Videos / Code). Entity types not covered by any
 /// kind are always visible — the pills only filter "task activities".
 ///
 /// Checklists are intentionally absent: they have a dedicated section at
@@ -14,6 +14,7 @@ enum LinkedEntryActivityFilter {
   timer,
   audio,
   images,
+  videos,
   code;
 
   /// Returns the pill kind a [entity] belongs to, or `null` when the entity
@@ -27,6 +28,7 @@ enum LinkedEntryActivityFilter {
       JournalEntry() => LinkedEntryActivityFilter.timer,
       JournalAudio() => LinkedEntryActivityFilter.audio,
       JournalImage() => LinkedEntryActivityFilter.images,
+      JournalVideo() => LinkedEntryActivityFilter.videos,
       AiResponseEntry() =>
         entity.data.type == AiResponseType.promptGeneration
             ? LinkedEntryActivityFilter.code

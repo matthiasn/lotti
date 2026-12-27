@@ -19,6 +19,7 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 
+import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/features/speech/state/audio_waveform_provider.dart';
 import 'package:lotti/features/speech/ui/widgets/audio_player.dart';
 import 'package:lotti/get_it.dart';
@@ -34,6 +35,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/entity_factories.dart';
+import '../../../../helpers/fake_video.dart';
 import '../../../../helpers/journal_image_fixtures.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
@@ -909,6 +911,26 @@ void main() {
       greaterThan(220),
     );
     expect(focus(tester).inView, {'talk'});
+  });
+
+  testWidgets('shows a video as wide as its row, and counts it by its kind', (
+    tester,
+  ) async {
+    final video = testVideo('fjord').copyWith(meta: logMeta('fjord', logAt(9)));
+    putVideoFile(video);
+    await pump(
+      tester,
+      () => [
+        DayLogEntry(logNote('ramp', logAt(8), 'Ask about the ramp.')),
+        DayLogEntry(video),
+      ],
+      size: const Size(390, 1200),
+    );
+
+    final picture = tester.getSize(find.byType(VideoThumbnail));
+    expect(picture.width, greaterThan(300));
+    expect(picture.width / picture.height, closeTo(16 / 9, 0.01));
+    expect(find.text('Videos 1'), findsOneWidget);
   });
 
   testWidgets('goes back to the whole day at once with animations off', (

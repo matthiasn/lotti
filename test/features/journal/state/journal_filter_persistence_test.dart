@@ -199,7 +199,7 @@ void main() {
         ('saved before the record existed', null),
         ('with a malformed record', 'not json'),
       ]) {
-        test('CheckIn is pending for a selection $label', () {
+        test('what came since is pending for a selection $label', () {
           fakeAsync((async) {
             stubReconciled(raw);
 
@@ -207,7 +207,7 @@ void main() {
             sut.loadPendingEntryTypes().then((v) => pending = v);
             async.flushMicrotasks();
 
-            expect(pending, {'CheckIn'});
+            expect(pending, {'CheckIn', 'JournalVideo'});
           });
         });
       }
@@ -240,9 +240,16 @@ void main() {
           late Set<String> pending;
           sut.loadPendingEntryTypes().then((v) => pending = v);
           async.flushMicrotasks();
-          expect(pending, {'CheckIn'}, reason: 'CheckIn was not on offer');
+          expect(
+            pending,
+            {'CheckIn', 'JournalVideo'},
+            reason: 'neither was on offer',
+          );
 
-          sut.saveEntryTypes({'Task'}, offered: {'Task', 'CheckIn'});
+          sut.saveEntryTypes(
+            {'Task'},
+            offered: {'Task', 'CheckIn', 'JournalVideo'},
+          );
           async.flushMicrotasks();
 
           verify(
@@ -252,6 +259,7 @@ void main() {
                 [
                   ...JournalFilterPersistence.legacyReconciledEntryTypes,
                   'CheckIn',
+                  'JournalVideo',
                 ]..sort(),
               ),
             ),

@@ -13,6 +13,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/audio_utils.dart';
 import 'package:lotti/utils/image_utils.dart';
+import 'package:lotti/utils/video_utils.dart';
 import 'package:matrix/matrix.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as path;
@@ -462,6 +463,54 @@ void main() {
         throwsA(isA<FileSystemException>()),
       );
       verify(descriptor.downloadAndDecryptAttachment).called(1);
+    });
+
+    test('ensures missing video media via AttachmentIndex', () async {
+      final date = DateTime(2024, 3, 15);
+      final video = JournalVideo(
+        meta: Metadata(
+          id: 'video-1',
+          createdAt: date,
+          updatedAt: date,
+          dateFrom: date,
+          dateTo: date,
+        ),
+        data: VideoData(
+          capturedAt: date,
+          videoFile: 'clip.mp4',
+          videoDirectory: '/videos/2024-03-15/',
+        ),
+      );
+      final media = getRelativeVideoPath(video);
+      File(path.join(tempDir.path, stripLeadingSlashes('$media.json')))
+        ..createSync(recursive: true)
+        ..writeAsStringSync(jsonEncode(video.toJson()));
+
+      final index = RecordedAttachmentStack();
+      final ev = MockEvent();
+      when(() => ev.eventId).thenReturn(const EventId('evt-video'));
+      when(() => ev.attachmentMimetype).thenReturn('video/mp4');
+      when(() => ev.content).thenReturn({'relativePath': media});
+      when(ev.downloadAndDecryptAttachment).thenAnswer(
+        (_) async => MatrixFile(
+          bytes: Uint8List.fromList([1, 2, 3]),
+          name: 'clip.mp4',
+        ),
+      );
+      index.record(ev);
+
+      await SmartJournalEntityLoader(
+        attachmentIndex: index.index,
+        attachmentFetcher: index.fetcher,
+        loggingService: loggingService,
+      ).load(jsonPath: '$media.json');
+
+      expect(
+        File(
+          path.join(tempDir.path, stripLeadingSlashes(media)),
+        ).readAsBytesSync(),
+        [1, 2, 3],
+      );
     });
 
     test('ensures missing image media via AttachmentIndex', () async {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -9,10 +10,13 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/features/events/ui/widgets/event_timeline.dart';
 import 'package:lotti/features/journal/ui/widgets/time_span_bar.dart';
+import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
+import 'package:lotti/get_it.dart';
 import 'package:lotti/widgets/transcript/folded_words.dart';
 import 'package:lotti/widgets/transcript/recording_transcript.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../helpers/fake_video.dart';
 import '../../../../test_data/transcript_corrections.dart';
 import '../../../../test_utils/broken_image_provider.dart';
 import '../../../../test_utils/ready_image_provider.dart';
@@ -144,6 +148,30 @@ void main() {
     durationLabel: '30m',
     text: 'Loading the cargo pods.',
   );
+
+  testWidgets('a video shows its preview and caption, and opens on a tap', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    getIt.registerSingleton<Directory>(Directory.systemTemp);
+    addTearDown(() => getIt.unregister<Directory>());
+    await pumpTimeline(tester, [
+      EventTimelineEntry(
+        timeLabel: '19:10',
+        kind: EventTimelineKind.video,
+        entryId: 'fjord',
+        text: 'First ferry of the day.',
+        video: testVideo('fjord'),
+      ),
+    ], onOpenEntry: opened.add);
+    // Lets the file watcher's bounded poll run out: the file is not here.
+    await tester.pump(const Duration(seconds: 3));
+
+    expect(find.text('19:10 · Video'), findsOneWidget);
+    expect(find.text('First ferry of the day.'), findsOneWidget);
+    await tester.tap(find.byType(VideoThumbnail));
+    expect(opened, ['fjord']);
+  });
 
   group('rows', () {
     testWidgets('each entry is a design-system timeline row naming its time '

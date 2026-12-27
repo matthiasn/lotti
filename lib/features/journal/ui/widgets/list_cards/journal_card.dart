@@ -77,6 +77,25 @@ class _EntryCardContent extends StatelessWidget {
         ),
         secondary: _contentRemainder(context, img.entryText),
       ),
+      final JournalVideo video => _scaffold(
+        context,
+        icon: LottiIcons.video,
+        iconColor: _categoryColor(context, item),
+        title: _contentTitle(
+          context,
+          video.entryText,
+          fallback: context.messages.entryTypeLabelJournalVideo,
+        ),
+        secondary: _contentRemainder(context, video.entryText),
+        metaChips: [
+          if (video.data.duration case final duration?)
+            _metricChip(
+              context,
+              icon: LottiIcons.video,
+              label: formatElapsed(duration),
+            ),
+        ],
+      ),
       final Task t => _taskScaffold(context, t),
       final JournalEvent ev => _scaffold(
         context,

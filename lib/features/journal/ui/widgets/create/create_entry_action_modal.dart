@@ -136,6 +136,8 @@ class _CreateEntryMenuList extends ConsumerWidget {
             categoryId: categoryId,
             analysisTrigger: imageAnalysisTrigger,
           ),
+        if (isMacOS || isMobile || isLinux || isWindows)
+          ImportVideoItem(linkedFromId, categoryId: categoryId),
         if (isMacOS || isLinux)
           CreateScreenshotItem(
             linkedFromId,

@@ -27,7 +27,9 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/audio_utils.dart';
 import 'package:lotti/utils/file_utils.dart';
 import 'package:lotti/utils/image_utils.dart';
+import 'package:lotti/utils/video_utils.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:path/path.dart' as p;
 
 import '../classes/task_document_fixtures.dart';
 import '../features/github/pull_request_fixtures.dart';
@@ -391,6 +393,77 @@ void main() {
 
         expect(File(imagePath).existsSync(), isFalse);
         expect(File(jsonPath).existsSync(), isFalse);
+      });
+
+      test('removes a video, its preview picture and JSON', () async {
+        final deletionTime = DateTime(2024, 1, 3, 9);
+        final video = JournalVideo(
+          meta: Metadata(
+            id: 'video-to-delete',
+            createdAt: deletionTime,
+            updatedAt: deletionTime,
+            dateFrom: deletionTime,
+            dateTo: deletionTime,
+            deletedAt: deletionTime,
+          ),
+          data: VideoData(
+            capturedAt: deletionTime,
+            videoFile: 'clip.mp4',
+            videoDirectory: '/videos/2024/01/03/',
+          ),
+        );
+        await db!.updateJournalEntity(video);
+
+        final videoPath = getFullVideoPath(video);
+        final paths = [
+          videoPath,
+          videoPosterPath(videoPath),
+          staysHereMarkerPath(videoPath),
+          '$videoPath.json',
+        ];
+        for (final path in paths) {
+          File(path)
+            ..createSync(recursive: true)
+            ..writeAsBytesSync(const [7, 8, 9]);
+        }
+
+        await db!.purgeDeleted(backup: false).drain<void>();
+
+        for (final path in paths) {
+          expect(File(path).existsSync(), isFalse, reason: path);
+        }
+      });
+
+      test('a synced path that leads out of the documents directory deletes '
+          'nothing there', () async {
+        final outside = File(
+          p.join(getIt<Directory>().parent.path, 'purge-bystander.mp4'),
+        )..writeAsBytesSync(const [1]);
+        addTearDown(() {
+          if (outside.existsSync()) outside.deleteSync();
+        });
+        final deletionTime = DateTime(2024, 1, 3, 9);
+        final video = JournalVideo(
+          meta: Metadata(
+            id: 'video-elsewhere',
+            createdAt: deletionTime,
+            updatedAt: deletionTime,
+            dateFrom: deletionTime,
+            dateTo: deletionTime,
+            deletedAt: deletionTime,
+          ),
+          data: VideoData(
+            capturedAt: deletionTime,
+            videoFile: 'purge-bystander.mp4',
+            videoDirectory: '/videos/../../',
+          ),
+        );
+        expect(p.equals(getFullVideoPath(video), outside.path), isTrue);
+        await db!.updateJournalEntity(video);
+
+        await db!.purgeDeleted(backup: false).drain<void>();
+
+        expect(outside.existsSync(), isTrue);
       });
 
       test('removes audio files and JSON', () async {

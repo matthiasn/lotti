@@ -76,7 +76,7 @@ composition, create/import actions, and scroll/focus behaviour.
 
 The layer operates on `JournalEntity` **variants**, not one canonical entry type:
 `JournalEntry`, `Task`, `JournalEvent`, `JournalAudio`, `JournalImage`,
-`MeasurementEntry`, `SurveyEntry`, `WorkoutEntry`, `HabitCompletionEntry`,
+[`JournalVideo`](videos.md), `MeasurementEntry`, `SurveyEntry`, `WorkoutEntry`, `HabitCompletionEntry`,
 `Checklist`, `ChecklistItem`, `AiResponseEntry`, `RatingEntry`, among others.
 
 **That breadth is why the feature is large.** It is not "the text note feature" —
@@ -201,7 +201,7 @@ ones.
 The feature owns the generic creation surfaces above domain-specific creation
 logic — `CreateEntryModal`, `FloatingAddActionButton`, `EntryActionBar`,
 `create_entry_items.dart` and `ImagePasteController` — covering text entries,
-tasks, events, audio recordings, timer entries inside a parent, image import,
+tasks, events, audio recordings, timer entries inside a parent, image and [video](videos.md) import,
 screenshots, clipboard paste, and drag-and-drop onto the detail page.
 
 Where a create starts decides what it is linked to. The logbook list creates a
@@ -257,7 +257,7 @@ Three integration details are easy to miss:
 - **Creating a timer from a linked context polls for the new linked entry** and
   then publishes a focus intent, so the page scrolls to the fresh timer entry.
 
-Image and audio entries add a desktop-only file-manager reveal action to the
+Image, video and audio entries add a desktop-only file-manager reveal action to the
 existing Actions sheet without changing the entity model.
 
 # Constraints

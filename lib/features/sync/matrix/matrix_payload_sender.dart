@@ -384,7 +384,8 @@ class MatrixPayloadSender {
     final media = sendAttachments
         ? entryMedia(journalEntity, documentsDirectory: documentsDirectory)
         : null;
-    if (media != null) {
+    if (media != null &&
+        await fitsServer(room.client, media.file, loggingService)) {
       final sent = await sendFile(
         room: room,
         fullPath: media.file.path,
@@ -809,6 +810,7 @@ class MatrixPayloadSender {
         subDomain: 'sendMatrixMsg.outboxBundle.attachment',
       );
 
+      if (!await fitsServer(room.client, media.file, loggingService)) continue;
       final sent = await sendFile(
         room: room,
         fullPath: media.file.path,

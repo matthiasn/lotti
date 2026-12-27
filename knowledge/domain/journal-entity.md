@@ -1,29 +1,29 @@
 ---
 type: Domain Model
 title: JournalEntity
-description: The twenty-two-variant union every recorded journal entry is, what sits outside it, and the shared Metadata envelope that carries identity, time, ownership and sync state.
+description: The twenty-three-variant union every recorded journal entry is, what sits outside it, and the shared Metadata envelope that carries identity, time, ownership and sync state.
 resource: ../../lib/classes/journal_entities.dart
 tags: [domain, journal-entity, metadata, freezed]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-21T19:35:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-27T17:00:00Z }
 stale_after: 2027-07-12
 sources:
   - id: entities
     resource: ../../lib/classes/journal_entities.dart
     title: JournalEntity union and Metadata
-    last_modified: 2026-12-21
+    last_modified: 2026-12-27
   - id: db
     resource: ../../lib/database/database.dart
     title: JournalDb — the storage side
     last_modified: 2026-07-22
 ---
 
-# One union, twenty-two variants
+# One union, twenty-three variants
 
 Every entry the user *records* is a `JournalEntity` — a Freezed union whose
 variants are:
 
-`journalEntry`, `journalImage`, `journalAudio`, `task`, `event`, `checklistItem`,
+`journalEntry`, `journalImage`, `journalVideo`, `journalAudio`, `task`, `event`, `checklistItem`,
 `checklist`, `quantitative`, `measurement`, `aiResponse`, `workout`,
 `habitCompletion`, `survey`, `dayPlan`, `rating`, `project`, `relationship`,
 `checkIn`, `goal`, `pullRequest`, `taskDocument`, `taskDocumentVersion`.
@@ -33,7 +33,7 @@ substrate rather than a note-taking screen: create, browse, search, link, focus
 and delete are implemented **once** over the union, and each variant contributes
 its own detail widget.
 
-![One union, twenty-two variants](diagrams/journal-entity-1.svg)
+![One union, twenty-three variants](diagrams/journal-entity-1.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -42,7 +42,7 @@ its own detail widget.
 classDiagram
   %% draw: {"focal":["JournalEntity"]}
   class JournalEntity {
-    <<Freezed union — 22 variants>>
+    <<Freezed union — 23 variants>>
     Metadata meta
   }
   class Metadata {
@@ -67,6 +67,7 @@ classDiagram
 
   JournalEntity <|-- JournalEntry
   JournalEntity <|-- JournalImage
+  JournalEntity <|-- JournalVideo
   JournalEntity <|-- JournalAudio
   JournalEntity <|-- Task
   JournalEntity <|-- JournalEvent
@@ -153,7 +154,7 @@ A few consequences worth stating:
 - **A purge keeps the tombstone and drops the rest.** `JournalDb.purgeDeleted`
   — reachable from *Settings → Advanced → Maintenance*, and irreversible by its
   own confirmation copy — deletes the files of every row flagged `deleted` and
-  compacts the row to a tombstone: a `JournalEntry` with no text, whatever the entry was, holding only the id, the dates, the vector clock, `deletedAt` and `purgedAt` (`JournalEntityTombstone.toPurgedTombstone`). An image or audio recording keeps its variant and the fields that name its file, so a build before #4534 that stores the tombstone still finds the file to delete ([ADR 0131](../../docs/adr/0131-current-builds-repair-what-old-builds-left.md)). The clock is the
+  compacts the row to a tombstone: a `JournalEntry` with no text, whatever the entry was, holding only the id, the dates, the vector clock, `deletedAt` and `purgedAt` (`JournalEntityTombstone.toPurgedTombstone`). An image, video or audio recording keeps its variant and the fields that name its file, so a build before #4534 that stores the tombstone still finds the file to delete ([ADR 0131](../../docs/adr/0131-current-builds-repair-what-old-builds-left.md)). The clock is the
   deletion's, so it is still the deletion: backfill serves it, a late copy is
   refused, and a concurrent edit is a conflict
   ([ADR 0095](../../docs/adr/0095-a-purge-keeps-the-deletion.md)). A tombstone
@@ -163,7 +164,7 @@ A few consequences worth stating:
 # Where variant data lives
 
 Variant-specific payloads are separate classes — `TaskData`, `ChecklistData`,
-`ChecklistItemData`, `EventData`, `AudioData`, `ImageData`, `AiResponseData`,
+`ChecklistItemData`, `EventData`, `AudioData`, `ImageData`, `VideoData`, `AiResponseData`,
 `MeasurementData`, `DayPlanData` and so on — so the envelope stays uniform while
 each kind carries what it needs.
 

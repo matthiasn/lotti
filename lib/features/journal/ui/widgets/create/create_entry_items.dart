@@ -15,6 +15,7 @@ import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/image_analysis_trigger.dart';
 import 'package:lotti/logic/image_import.dart';
+import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -361,6 +362,36 @@ class ImportImageItem extends ConsumerWidget {
         if (context.mounted) {
           Navigator.of(context).pop();
         }
+      },
+    );
+  }
+}
+
+/// Create-menu item that imports videos from the gallery or a file dialog as
+/// entries linked to `linkedFromId`.
+class ImportVideoItem extends ConsumerWidget {
+  const new(this.linkedFromId, {this.categoryId, super.key});
+
+  final String? linkedFromId;
+  final String? categoryId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return DsActionRow(
+      tone: DsActionRowTone.accent,
+      icon: LottiIcons.video,
+      title: context.messages.addActionImportVideo,
+      subtitle: context.messages.addActionImportImageHint,
+      trailing: DsActionRowTrailing.chevron,
+      onTap: () async {
+        await ref
+            .read(videoImporterProvider)
+            .importForPlatform(
+              context,
+              linkedId: linkedFromId,
+              categoryId: categoryId,
+            );
+        if (context.mounted) Navigator.of(context).pop();
       },
     );
   }

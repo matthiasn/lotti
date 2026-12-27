@@ -62,6 +62,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Abre tu galería o el selector de archivos.';
 
   @override
+  String get addActionImportVideo => 'Importar un vídeo';
+
+  @override
   String get addActionStartTimer => 'Iniciar un temporizador';
 
   @override
@@ -7560,6 +7563,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get entryTypeLabelJournalImage => 'Foto';
 
   @override
+  String get entryTypeLabelJournalVideo => 'Vídeo';
+
+  @override
   String get entryTypeLabelMeasurementEntry => 'Medición';
 
   @override
@@ -11924,6 +11930,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get journalLinkedEntriesActivityFilterTimer => 'Temporizador';
 
   @override
+  String get journalLinkedEntriesActivityFilterVideos => 'Vídeos';
+
+  @override
   String get journalLinkedEntriesFilterModalTitle => 'Filtrar y ordenar';
 
   @override
@@ -15694,6 +15703,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String relationshipCheckInTitle(String name) {
     return 'Contacto con $name';
+  }
+
+  @override
+  String relationshipCheckInVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vídeos',
+      one: '1 vídeo',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -20836,6 +20856,32 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get unlinkTaskTitle => 'Desvincular tarea';
+
+  @override
+  String get videoCannotPlay => 'No se puede reproducir este vídeo.';
+
+  @override
+  String get videoExitFullScreen => 'Salir de pantalla completa';
+
+  @override
+  String get videoFullScreen => 'Pantalla completa';
+
+  @override
+  String get videoNotOnThisDevice =>
+      'Este vídeo aún no está en este dispositivo. Si es demasiado grande para tu servidor de sincronización, se queda en el dispositivo donde lo añadiste.';
+
+  @override
+  String get videoPause => 'Pausar vídeo';
+
+  @override
+  String get videoPlay => 'Reproducir vídeo';
+
+  @override
+  String get videoStaysOnThisDevice =>
+      'Demasiado grande para tu servidor de sincronización, así que este vídeo se queda en este dispositivo.';
+
+  @override
+  String get videoTimeline => 'Línea de tiempo del vídeo';
 
   @override
   String get viewMenuTitle => 'Vista';

@@ -7,6 +7,7 @@ IconData dayLogIcon(DayLogKind kind) => switch (kind) {
   .recording => LottiIcons.mic,
   .time => LottiIcons.timer,
   .photo => LottiIcons.image,
+  .video => LottiIcons.video,
   .note => LottiIcons.note,
 };
 
@@ -14,6 +15,7 @@ String dayLogKind(BuildContext context, DayLogKind kind) => switch (kind) {
   .recording => context.messages.eventsVoiceNote,
   .time => context.messages.eventsTimelineTimeRecording,
   .photo => context.messages.eventsTimelinePhoto,
+  .video => context.messages.entryTypeLabelJournalVideo,
   .note => context.messages.eventsTimelineNote,
 };
 

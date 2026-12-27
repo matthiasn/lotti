@@ -558,6 +558,18 @@ mixin _JournalDbEntityOps
           await _deleteFileIfExists(fullPath);
           await _deleteFileIfExists('$fullPath.json');
         },
+        journalVideo: (JournalVideo video) async {
+          final fullPath = getFullVideoPath(video);
+          // The path arrives by sync: nothing outside the app's own folder is
+          // ever deleted.
+          if (!isInsideDocuments(getDocumentsDirectory().path, fullPath)) {
+            return;
+          }
+          await _deleteFileIfExists(fullPath);
+          await _deleteFileIfExists(videoPosterPath(fullPath));
+          await _deleteFileIfExists(staysHereMarkerPath(fullPath));
+          await _deleteFileIfExists('$fullPath.json');
+        },
         orElse: () async {
           // For all other entry types, just delete the JSON file
           final docDir = getDocumentsDirectory();

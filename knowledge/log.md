@@ -1,5 +1,9 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-27
+* **Creation**: [Videos](features/journal/videos.md) — a video is an entry of its own:
+  import, the preview picture each device makes, the player, sync and purge (ADR 0229).
+
 ## 2026-12-26
 * **Update**: [Events](features/events.md) — the overview filters by status and by a
   missing final report, the map shows all places when none is from during the event, and

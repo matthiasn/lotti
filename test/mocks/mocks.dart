@@ -201,6 +201,7 @@ import 'package:lotti/features/recent_searches/state/recent_searches_repository.
 import 'package:lotti/features/relationships/repository/person_timeline_repository.dart';
 import 'package:lotti/features/relationships/repository/relationship_repository.dart';
 import 'package:lotti/features/relationships/runtime/relationship_agent_phase_a.dart';
+import 'package:lotti/features/relationships/service/person_photo_timeline_trigger.dart';
 import 'package:lotti/features/relationships/service/person_recording_summarizer.dart';
 import 'package:lotti/features/relationships/service/relationship_agent_service.dart';
 import 'package:lotti/features/relationships/service/relationship_chat_service.dart';
@@ -280,6 +281,7 @@ import 'package:lotti/logic/repositories/task_progress_repository.dart';
 import 'package:lotti/logic/services/geolocation_service.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/logic/sleep_asleep_backfill_service.dart';
+import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -1949,6 +1951,11 @@ class MockSpeechDictionaryService extends Mock
 class MockPlayer extends Mock implements Player;
 
 class MockNativePlayer extends Mock implements NativePlayer;
+
+class MockVideoImporter extends Mock implements VideoImporter;
+
+class MockPersonPhotoTimelineTrigger extends Mock
+    implements PersonPhotoTimelineTrigger;
 
 class MockPlayerState extends Mock implements PlayerState;
 

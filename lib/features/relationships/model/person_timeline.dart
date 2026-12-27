@@ -81,6 +81,19 @@ final class TimelinePhotos extends PersonTimelineItem {
   DateTime get at => photos.first.meta.dateFrom;
 }
 
+/// A video of or for the person.
+final class TimelineVideo extends PersonTimelineItem {
+  const new(this.video);
+
+  final JournalVideo video;
+
+  @override
+  String get id => video.meta.id;
+
+  @override
+  DateTime get at => video.meta.dateFrom;
+}
+
 /// A task for the person.
 final class TimelineTask extends PersonTimelineItem {
   const new(this.task);
@@ -136,6 +149,8 @@ enum PersonTimelineFilter {
   /// Typed notes and voice notes.
   notes,
   tasks,
+
+  /// Photos and videos.
   photos,
   meetings;
 
@@ -144,7 +159,7 @@ enum PersonTimelineFilter {
     checkIns => item is TimelineCheckIn,
     notes => item is TimelineNote || item is TimelineVoiceNote,
     tasks => item is TimelineTask,
-    photos => item is TimelinePhotos,
+    photos => item is TimelinePhotos || item is TimelineVideo,
     meetings => item is TimelineMeeting,
   };
 }
@@ -208,8 +223,8 @@ const personTimelineFiltersFrom = 8;
 
 /// Builds a person's timeline.
 ///
-/// [entries] are the notes, voice notes, photos and meetings on the
-/// person's timeline (`PersonTimelineRepository.getTimelineEntries`);
+/// [entries] are the notes, voice notes, photos, videos and meetings on
+/// the person's timeline (`PersonTimelineRepository.getTimelineEntries`);
 /// [checkInEntries] what each check-in holds; [now] is the device's local
 /// time, the reference for *Upcoming*, *Today* and *This week*. Days are
 /// compared on the calendar day each stored time names, so the sections
@@ -241,6 +256,8 @@ PersonTimeline buildPersonTimeline({
         rows.add(TimelineVoiceNote(entry));
       case JournalImage():
         photos.add(entry);
+      case JournalVideo():
+        rows.add(TimelineVideo(entry));
       case JournalEvent():
         rows.add(TimelineMeeting(entry));
       default:

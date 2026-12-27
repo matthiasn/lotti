@@ -23,11 +23,12 @@ void main() {
     Future<List<DayLogEntry>> load({bool showPrivate = false}) =>
         loadDayLog(bench.journalDb, logDay, showPrivate: showPrivate);
 
-    test('has the four kinds of the day in the order they happened', () async {
+    test('has every kind of the day in the order they happened', () async {
       for (final entity in [
         logNote('late', logAt(23, 59), 'Good night'),
         logPhoto('photo', logAt(9)),
         logAudio('audio', logAt(12)),
+        logVideo('video', logAt(13)),
         logTime('time', logAt(9), minutes: 30),
         logNote('early', logAt(0), 'Up early'),
         logNote('before', logAt(-1, 59), 'The day before'),
@@ -46,6 +47,7 @@ void main() {
           ('time', DayLogKind.time),
           ('photo', DayLogKind.photo),
           ('audio', DayLogKind.recording),
+          ('video', DayLogKind.video),
           ('late', DayLogKind.note),
         ],
       );

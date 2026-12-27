@@ -28,12 +28,12 @@ void _registerFlagsAndAgentQueries(JournalControllerTestSetup setup) {
 
           expect(
             controller.state.selectedEntryTypes.toSet(),
-            {'Task', 'JournalEntry', 'CheckIn'},
+            {'Task', 'JournalEntry', 'JournalVideo', 'CheckIn'},
           );
           verify(
             () => setup.mockSettingsDb.saveSettingsItem(
               'SELECTED_ENTRY_TYPES',
-              '["CheckIn","JournalEntry","Task"]',
+              '["CheckIn","JournalEntry","JournalVideo","Task"]',
             ),
           ).called(greaterThanOrEqualTo(1));
         });
@@ -57,12 +57,12 @@ void _registerFlagsAndAgentQueries(JournalControllerTestSetup setup) {
 
           expect(
             controller.state.selectedEntryTypes.toSet(),
-            {'Task', 'JournalEntry', 'CheckIn'},
+            {'Task', 'JournalEntry', 'JournalVideo', 'CheckIn'},
           );
           verify(
             () => setup.mockSettingsDb.saveSettingsItem(
               'SELECTED_ENTRY_TYPES',
-              '["CheckIn","JournalEntry","Task"]',
+              '["CheckIn","JournalEntry","JournalVideo","Task"]',
             ),
           ).called(1);
         });
@@ -80,7 +80,7 @@ void _registerFlagsAndAgentQueries(JournalControllerTestSetup setup) {
 
           expect(
             controller.state.selectedEntryTypes.toSet(),
-            {'Task', 'JournalEntry'},
+            {'Task', 'JournalEntry', 'JournalVideo'},
           );
           verifyNever(
             () => setup.mockSettingsDb.saveSettingsItem(
@@ -94,7 +94,7 @@ void _registerFlagsAndAgentQueries(JournalControllerTestSetup setup) {
 
           expect(
             controller.state.selectedEntryTypes.toSet(),
-            {'Task', 'JournalEntry', 'CheckIn'},
+            {'Task', 'JournalEntry', 'JournalVideo', 'CheckIn'},
           );
         });
       });

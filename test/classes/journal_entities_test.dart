@@ -208,6 +208,30 @@ void main() {
       );
     });
 
+    test('a video tombstone keeps the path of its file', () {
+      final data = VideoData(
+        capturedAt: DateTime(2024, 3, 15),
+        videoFile: 'clip.mp4',
+        videoDirectory: '/videos/2024-03-15/',
+      );
+      final tombstone = JournalVideo(
+        meta: testImageEntry.meta.copyWith(deletedAt: deletedAt),
+        data: data.copyWith(duration: const Duration(seconds: 8)),
+        entryText: testImageEntry.entryText,
+      ).toPurgedTombstone(purgedAt);
+
+      expect(tombstone.isPurgedTombstone, isTrue);
+      expect(tombstone.entryText, isNull);
+      expect((tombstone as JournalVideo).data, data);
+      expect(
+        JournalEntity.fromJson(
+          jsonDecode(jsonEncode(tombstone)) as Map<String, dynamic>,
+        ),
+        tombstone,
+      );
+      expect(tombstone.affectedIds, {tombstone.id, videoNotification});
+    });
+
     test('an audio tombstone keeps its file and duration, not its '
         'transcripts', () {
       final audio = testAudioEntryWithTranscripts.copyWith(

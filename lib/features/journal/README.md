@@ -3,7 +3,7 @@
 The journal is Lotti's entry workspace — the place where everything the user
 records lives, and the substrate almost every other feature builds on.
 
-An "entry" here is not just a note. Tasks, events, voice recordings, photos,
+An "entry" here is not just a note. Tasks, events, voice recordings, photos, videos,
 measurements, survey responses, workouts, habit completions, checklists, AI
 responses and ratings are all journal entries with different shapes.
 
@@ -33,6 +33,9 @@ responses and ratings are all journal entries with different shapes.
 - **Shows photos at their natural shape.** The full-screen image viewer contains
   and centers portrait or landscape images, and on iOS and Android it follows
   phone rotation until the viewer closes.
+- **Plays videos in place.** A video shows its preview picture and length, and
+  plays in its entry or full screen. Nothing plays by itself. One that is too
+  large to sync stays on its device and says so.
 - **Never silently loses an edit.** Unsaved text is kept as a draft, survives
   navigating away, and can be discarded deliberately.
 - **Corrects times honestly.** Start and end times are edited together with a

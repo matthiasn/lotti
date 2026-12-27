@@ -15,6 +15,7 @@
   "addActionCreateTaskHint": "Creates a new task and opens it.",
   "addActionImportImage": "Import an image",
   "addActionImportImageHint": "Opens your gallery or file picker.",
+  "addActionImportVideo": "Import a video",
   "addActionStartTimer": "Start a timer",
   "addActionStartTimerHint": "Begins tracking time right away.",
   "addHabitCommentLabel": "Comment",
@@ -5296,6 +5297,7 @@
   "entryTypeLabelJournalEntry": "Text",
   "entryTypeLabelJournalEvent": "Event",
   "entryTypeLabelJournalImage": "Photo",
+  "entryTypeLabelJournalVideo": "Video",
   "entryTypeLabelMeasurementEntry": "Measured",
   "entryTypeLabelPerson": "Person",
   "entryTypeLabelPullRequest": "Pull request",
@@ -9050,6 +9052,7 @@
   "journalLinkedEntriesActivityFilterCode": "Code",
   "journalLinkedEntriesActivityFilterImages": "Images",
   "journalLinkedEntriesActivityFilterTimer": "Timer",
+  "journalLinkedEntriesActivityFilterVideos": "Videos",
   "journalLinkedEntriesFilterModalTitle": "Filter & Sort",
   "journalLinkedEntriesShowFlaggedOnly": "Show flagged entries only",
   "journalLinkedEntriesShowHidden": "Show hidden entries",
@@ -11269,6 +11272,14 @@
     "placeholders": {
       "name": {
         "type": "String"
+      }
+    }
+  },
+  "relationshipCheckInVideoCount": "{count, plural, =1{1 video} other{{count} videos}}",
+  "@relationshipCheckInVideoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -14607,6 +14618,14 @@
   },
   "unlinkTaskFailedMessage": "Couldn't unlink the task. Please try again.",
   "unlinkTaskTitle": "Unlink Task",
+  "videoCannotPlay": "This video can't be played.",
+  "videoExitFullScreen": "Exit full screen",
+  "videoFullScreen": "Full screen",
+  "videoNotOnThisDevice": "This video isn't on this device yet. One that is too large for your sync server stays on the device it was added on.",
+  "videoPause": "Pause video",
+  "videoPlay": "Play video",
+  "videoStaysOnThisDevice": "Too large for your sync server, so this video stays on this device.",
+  "videoTimeline": "Video timeline",
   "viewMenuTitle": "View",
   "viewMenuZoomIn": "Zoom In",
   "viewMenuZoomOut": "Zoom Out",

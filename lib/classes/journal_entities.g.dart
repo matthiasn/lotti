@@ -98,6 +98,23 @@ Map<String, dynamic> _$ImageDataToJson(_ImageData instance) =>
       'gpsTimestamp': ?instance.gpsTimestamp?.toIso8601String(),
     };
 
+_VideoData _$VideoDataFromJson(Map<String, dynamic> json) => _VideoData(
+  capturedAt: DateTime.parse(json['capturedAt'] as String),
+  videoFile: json['videoFile'] as String,
+  videoDirectory: json['videoDirectory'] as String,
+  duration: json['duration'] == null
+      ? null
+      : Duration(microseconds: (json['duration'] as num).toInt()),
+);
+
+Map<String, dynamic> _$VideoDataToJson(_VideoData instance) =>
+    <String, dynamic>{
+      'capturedAt': instance.capturedAt.toIso8601String(),
+      'videoFile': instance.videoFile,
+      'videoDirectory': instance.videoDirectory,
+      'duration': instance.duration?.inMicroseconds,
+    };
+
 _AudioData _$AudioDataFromJson(Map<String, dynamic> json) => _AudioData(
   dateFrom: DateTime.parse(json['dateFrom'] as String),
   dateTo: DateTime.parse(json['dateTo'] as String),
@@ -231,6 +248,27 @@ JournalImage _$JournalImageFromJson(Map<String, dynamic> json) => JournalImage(
 );
 
 Map<String, dynamic> _$JournalImageToJson(JournalImage instance) =>
+    <String, dynamic>{
+      'meta': instance.meta,
+      'data': instance.data,
+      'entryText': instance.entryText,
+      'geolocation': instance.geolocation,
+      'runtimeType': instance.$type,
+    };
+
+JournalVideo _$JournalVideoFromJson(Map<String, dynamic> json) => JournalVideo(
+  meta: Metadata.fromJson(json['meta'] as Map<String, dynamic>),
+  data: VideoData.fromJson(json['data'] as Map<String, dynamic>),
+  entryText: json['entryText'] == null
+      ? null
+      : EntryText.fromJson(json['entryText'] as Map<String, dynamic>),
+  geolocation: json['geolocation'] == null
+      ? null
+      : Geolocation.fromJson(json['geolocation'] as Map<String, dynamic>),
+  $type: json['runtimeType'] as String?,
+);
+
+Map<String, dynamic> _$JournalVideoToJson(JournalVideo instance) =>
     <String, dynamic>{
       'meta': instance.meta,
       'data': instance.data,

@@ -15,6 +15,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/photo_chrome_tokens.dart';
 import 'package:lotti/features/journal/ui/widgets/list_cards/card_image_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/recording_corrections.dart';
+import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/features/relationships/model/person_timeline.dart';
 import 'package:lotti/features/relationships/state/relationship_proposal_providers.dart';
 import 'package:lotti/features/relationships/ui/shared/ds_choice_pills.dart';
@@ -108,6 +109,7 @@ String? checkInHoldsLabelOf(BuildContext context, List<JournalEntity> entries) {
   final messages = context.messages;
   final recordings = entries.whereType<JournalAudio>().length;
   final photos = entries.whereType<JournalImage>().length;
+  final videos = entries.whereType<JournalVideo>().length;
   // A blank comment — started and not yet written — holds nothing.
   final comments = entries
       .whereType<JournalEntry>()
@@ -116,6 +118,7 @@ String? checkInHoldsLabelOf(BuildContext context, List<JournalEntity> entries) {
   final parts = [
     if (recordings > 0) messages.relationshipCheckInRecordingCount(recordings),
     if (photos > 0) messages.relationshipCheckInPhotoCount(photos),
+    if (videos > 0) messages.relationshipCheckInVideoCount(videos),
     if (comments > 0) messages.relationshipCheckInCommentCount(comments),
   ];
   return parts.isEmpty ? null : parts.join(' · ');
@@ -473,6 +476,19 @@ class PersonTimelineRow extends StatelessWidget {
         awaiting: null,
         footer: _PhotoStrip(photos: row.photos, onOpen: actions.openEntry),
         onTap: () => actions.openEntry(row.photos.first),
+      ),
+      final TimelineVideo row => (
+        icon: LottiIcons.video,
+        kind: messages.entryTypeLabelJournalVideo,
+        time: at(row.at),
+        tail: const <String>[],
+        text: row.video.entryText?.plainText.trim(),
+        awaiting: null,
+        footer: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: VideoThumbnail(row.video, size: ControlSizes.mediaThumbnail),
+        ),
+        onTap: () => actions.openEntry(row.video),
       ),
       final TimelineTask row => (
         // A task's kind, not a checkbox: the tile marks the row, and a box

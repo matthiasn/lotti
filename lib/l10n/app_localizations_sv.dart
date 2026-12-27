@@ -62,6 +62,9 @@ class AppLocalizationsSv extends AppLocalizations {
       'Öppnar ditt galleri eller filväljaren.';
 
   @override
+  String get addActionImportVideo => 'Importera en video';
+
+  @override
   String get addActionStartTimer => 'Starta en timer';
 
   @override
@@ -7477,6 +7480,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get entryTypeLabelJournalImage => 'Foto';
 
   @override
+  String get entryTypeLabelJournalVideo => 'Video';
+
+  @override
   String get entryTypeLabelMeasurementEntry => 'Uppmätt';
 
   @override
@@ -11801,6 +11807,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get journalLinkedEntriesActivityFilterTimer => 'Timer';
 
   @override
+  String get journalLinkedEntriesActivityFilterVideos => 'Videor';
+
+  @override
   String get journalLinkedEntriesFilterModalTitle => 'Filtrera och sortera';
 
   @override
@@ -15529,6 +15538,17 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String relationshipCheckInTitle(String name) {
     return 'Avstämning med $name';
+  }
+
+  @override
+  String relationshipCheckInVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count videor',
+      one: '1 video',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -20626,6 +20646,32 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get unlinkTaskTitle => 'Koppla bort uppgiften';
+
+  @override
+  String get videoCannotPlay => 'Den här videon kan inte spelas upp.';
+
+  @override
+  String get videoExitFullScreen => 'Avsluta helskärm';
+
+  @override
+  String get videoFullScreen => 'Helskärm';
+
+  @override
+  String get videoNotOnThisDevice =>
+      'Den här videon finns inte på den här enheten än. Är den för stor för din synkserver stannar den på enheten där du lade till den.';
+
+  @override
+  String get videoPause => 'Pausa video';
+
+  @override
+  String get videoPlay => 'Spela upp video';
+
+  @override
+  String get videoStaysOnThisDevice =>
+      'För stor för din synkserver, så den här videon stannar på den här enheten.';
+
+  @override
+  String get videoTimeline => 'Videons tidslinje';
 
   @override
   String get viewMenuTitle => 'Vy';

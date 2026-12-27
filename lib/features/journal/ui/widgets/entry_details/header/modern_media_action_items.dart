@@ -15,6 +15,7 @@ import 'package:lotti/utils/file_utils.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/utils/media_file_actions.dart';
 import 'package:lotti/utils/platform.dart';
+import 'package:lotti/utils/video_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -73,7 +74,7 @@ class ModernShowInFileManagerItem extends ConsumerWidget {
 
     if (entryState == null ||
         entry == null ||
-        entry is! JournalImage && entry is! JournalAudio ||
+        !_hasMediaFile(entry) ||
         resolvedPlatform == MediaFilePlatform.unsupported) {
       return const SizedBox.shrink();
     }
@@ -85,9 +86,7 @@ class ModernShowInFileManagerItem extends ConsumerWidget {
         Navigator.of(context).pop();
 
         try {
-          final filePath = entry is JournalImage
-              ? getFullImagePath(entry)
-              : await AudioUtils.getFullAudioPath(entry as JournalAudio);
+          final filePath = await _mediaPathOf(entry);
           // The directory and file name arrive by sync: a path a peer pointed
           // outside the documents directory is refused, never revealed.
           if (!isInsideDocuments(getDocumentsDirectory().path, filePath)) {
@@ -127,6 +126,15 @@ class ModernShowInFileManagerItem extends ConsumerWidget {
   }
 }
 
+bool _hasMediaFile(JournalEntity entry) =>
+    entry is JournalImage || entry is JournalAudio || entry is JournalVideo;
+
+Future<String> _mediaPathOf(JournalEntity entry) async => switch (entry) {
+  final JournalImage image => getFullImagePath(image),
+  final JournalVideo video => getFullVideoPath(video),
+  _ => await AudioUtils.getFullAudioPath(entry as JournalAudio),
+};
+
 void _captureMediaFileActionException(
   Object error,
   StackTrace stackTrace,
@@ -156,8 +164,7 @@ class ModernShareItem extends ConsumerWidget {
     final entryState = ref.watch(provider).value;
     final entry = entryState?.entry;
 
-    if (entryState == null ||
-        entry is! JournalImage && entry is! JournalAudio) {
+    if (entryState == null || entry == null || !_hasMediaFile(entry)) {
       return const SizedBox.shrink();
     }
 
@@ -194,12 +201,7 @@ class ModernShareItem extends ConsumerWidget {
           return;
         }
 
-        if (entry is JournalImage) {
-          await share(getFullImagePath(entry));
-        }
-        if (entry is JournalAudio) {
-          await share(await AudioUtils.getFullAudioPath(entry));
-        }
+        await share(await _mediaPathOf(entry));
       },
     );
   }

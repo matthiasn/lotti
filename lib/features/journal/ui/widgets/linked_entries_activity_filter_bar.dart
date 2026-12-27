@@ -29,12 +29,10 @@ class LinkedEntriesActivityFilterBar extends ConsumerWidget {
     final notifier = ref.read(
       linkedEntriesActivityFilterControllerProvider(entryId).notifier,
     );
-    final hasCodingPrompt = ref.watch(
+    bool hasAny(LinkedEntryActivityFilter kind) => ref.watch(
       resolvedOutgoingLinkedEntriesProvider(entryId).select(
         (entities) => entities.any(
-          (entity) =>
-              LinkedEntryActivityFilter.fromEntity(entity) ==
-              LinkedEntryActivityFilter.code,
+          (entity) => LinkedEntryActivityFilter.fromEntity(entity) == kind,
         ),
       ),
     );
@@ -63,9 +61,11 @@ class LinkedEntriesActivityFilterBar extends ConsumerWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: LinkedEntryActivityFilter.values
                   .where(
-                    (kind) =>
-                        kind != LinkedEntryActivityFilter.code ||
-                        hasCodingPrompt,
+                    (kind) => switch (kind) {
+                      LinkedEntryActivityFilter.videos ||
+                      LinkedEntryActivityFilter.code => hasAny(kind),
+                      _ => true,
+                    },
                   )
                   .map(
                     (kind) => _ActivityPill(
@@ -197,6 +197,10 @@ class _ActivityPill extends StatelessWidget {
       LinkedEntryActivityFilter.images => (
         messages.journalLinkedEntriesActivityFilterImages,
         LottiIcons.image,
+      ),
+      LinkedEntryActivityFilter.videos => (
+        messages.journalLinkedEntriesActivityFilterVideos,
+        LottiIcons.video,
       ),
       LinkedEntryActivityFilter.code => (
         messages.journalLinkedEntriesActivityFilterCode,

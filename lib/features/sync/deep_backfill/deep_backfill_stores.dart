@@ -25,6 +25,7 @@ import 'package:lotti/features/sync/embedding_vectors/embedding_vectors_sync.dar
 import 'package:lotti/features/sync/media/entry_media.dart';
 import 'package:lotti/services/outbox_service.dart';
 import 'package:lotti/utils/file_utils.dart';
+import 'package:lotti/utils/video_utils.dart';
 
 /// Resends one record's current version, decoded from its `serialized`
 /// column.
@@ -164,8 +165,8 @@ class JournalDeepBackfillStore extends DeepBackfillStore {
     );
   }
 
-  /// Reads the file size of every live image and audio entry in the range,
-  /// resolved as the payload sender resolves it: the size advertised is the
+  /// Reads the file size of every live image, audio and video entry in the
+  /// range, resolved as the payload sender resolves it: the size advertised is the
   /// size of the file an answer would carry.
   @override
   Future<Map<String, int>> mediaSizes({
@@ -180,11 +181,12 @@ class JournalDeepBackfillStore extends DeepBackfillStore {
         .customSelect(
           'SELECT id, serialized FROM journal '
           '${where.isEmpty ? 'WHERE' : '$where AND'} deleted = 0 '
-          'AND type IN (?, ?)',
+          'AND type IN (?, ?, ?)',
           variables: [
             ...variables,
             Variable.withString('JournalImage'),
             Variable.withString('JournalAudio'),
+            Variable.withString('JournalVideo'),
           ],
         )
         .get();
@@ -194,7 +196,12 @@ class JournalDeepBackfillStore extends DeepBackfillStore {
         fromSerialized(row.read<String>('serialized')),
         documentsDirectory: _docs,
       );
-      if (media == null) continue;
+      // A file the server would not take is not offered: every other device
+      // would ask for it on every run, and never get it.
+      if (media == null ||
+          File(staysHereMarkerPath(media.file.path)).existsSync()) {
+        continue;
+      }
       sizes[row.read<String>('id')] = await mediaFileLength(media.file);
     }
     return sizes;

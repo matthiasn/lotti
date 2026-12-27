@@ -47,6 +47,7 @@ import 'package:path/path.dart' as p;
 import 'package:research_package/model.dart';
 
 import '../../../../../classes/task_document_fixtures.dart';
+import '../../../../../helpers/fake_video.dart';
 import '../../../../../helpers/task_progress_test_controller.dart';
 import '../../../../../mocks/mocks.dart'
     show
@@ -532,6 +533,29 @@ void main() {
 
       expect(find.text(imageEntry.entryText!.plainText), findsOneWidget);
       expect(find.byIcon(LottiIcons.image), findsOneWidget);
+    });
+
+    testWidgets('renders a video with its text and length', (tester) async {
+      final video = testVideo('fjord').copyWith(
+        entryText: const EntryText(plainText: 'Out on the fjord'),
+      );
+
+      await tester.pumpWidget(
+        makeTestableWidget(ModernJournalCard(item: video)),
+      );
+
+      expect(find.text('Out on the fjord'), findsOneWidget);
+      expect(find.text('00:08'), findsOneWidget);
+    });
+
+    testWidgets('names a video that has no text', (tester) async {
+      await tester.pumpWidget(
+        makeTestableWidget(
+          ModernJournalCard(item: testVideo('fjord', duration: null)),
+        ),
+      );
+
+      expect(find.text('Video'), findsOneWidget);
     });
 
     testWidgets('audio mic glyph is tinted with the token accent', (

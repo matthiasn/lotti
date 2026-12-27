@@ -61,6 +61,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get addActionImportImageHint => 'Opent je galerij of bestandskiezer.';
 
   @override
+  String get addActionImportVideo => 'Video importeren';
+
+  @override
   String get addActionStartTimer => 'Timer starten';
 
   @override
@@ -7492,6 +7495,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get entryTypeLabelJournalImage => 'Foto';
 
   @override
+  String get entryTypeLabelJournalVideo => 'Video';
+
+  @override
   String get entryTypeLabelMeasurementEntry => 'Gemeten';
 
   @override
@@ -11813,6 +11819,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get journalLinkedEntriesActivityFilterTimer => 'Timer';
 
   @override
+  String get journalLinkedEntriesActivityFilterVideos => 'Video\'s';
+
+  @override
   String get journalLinkedEntriesFilterModalTitle => 'Filteren & sorteren';
 
   @override
@@ -15548,6 +15557,17 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String relationshipCheckInTitle(String name) {
     return 'Check-in met $name';
+  }
+
+  @override
+  String relationshipCheckInVideoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count video\'s',
+      one: '1 video',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -20669,6 +20689,32 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get unlinkTaskTitle => 'Taak loskoppelen';
+
+  @override
+  String get videoCannotPlay => 'Deze video kan niet worden afgespeeld.';
+
+  @override
+  String get videoExitFullScreen => 'Volledig scherm sluiten';
+
+  @override
+  String get videoFullScreen => 'Volledig scherm';
+
+  @override
+  String get videoNotOnThisDevice =>
+      'Deze video staat nog niet op dit apparaat. Is hij te groot voor je synchronisatieserver, dan blijft hij op het apparaat waarop je hem hebt toegevoegd.';
+
+  @override
+  String get videoPause => 'Video pauzeren';
+
+  @override
+  String get videoPlay => 'Video afspelen';
+
+  @override
+  String get videoStaysOnThisDevice =>
+      'Te groot voor je synchronisatieserver, dus deze video blijft op dit apparaat.';
+
+  @override
+  String get videoTimeline => 'Tijdlijn van de video';
 
   @override
   String get viewMenuTitle => 'Beeld';

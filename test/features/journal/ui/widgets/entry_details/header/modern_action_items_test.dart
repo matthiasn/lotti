@@ -56,6 +56,7 @@ import 'package:share_plus_platform_interface/share_plus_platform_interface.dart
 
 import '../../../../../../helpers/fake_entry_controller.dart';
 import '../../../../../../helpers/fake_linked_entries_controller.dart';
+import '../../../../../../helpers/fake_video.dart';
 import '../../../../../../helpers/service_overrides.dart';
 import '../../../../../../mocks/mocks.dart';
 import '../../../../../../test_data/test_data.dart';
@@ -464,6 +465,30 @@ void main() {
       await tester.pump();
 
       expect(revealedPath, '${documentsDirectory.path}/images/test.jpg');
+    });
+
+    testWidgets('reveals video file path on tap', (tester) async {
+      String? revealedPath;
+      await tester.pumpWidget(
+        _buildWithRoute(
+          overrides: [createEntryControllerOverride(testVideo('fjord'))],
+          child: ModernShowInFileManagerItem(
+            entryId: 'fjord',
+            platform: MediaFilePlatform.macos,
+            onShowInFileManager: (filePath) async => revealedPath = filePath,
+          ),
+        ),
+      );
+
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.tap(find.byType(DsActionRow));
+      await tester.pump();
+
+      expect(
+        revealedPath,
+        '${documentsDirectory.path}/videos/2024-03-15/fjord.mp4',
+      );
     });
 
     testWidgets('refuses a synced path that leaves the documents directory', (

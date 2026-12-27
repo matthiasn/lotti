@@ -14,6 +14,7 @@ import 'package:lotti/features/journal/ui/widgets/linked_entries_activity_filter
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../helpers/fake_video.dart';
 import '../../../../test_utils/screenshot_harness.dart' show loadAppFonts;
 import '../../../../widget_test_utils.dart';
 
@@ -89,6 +90,24 @@ void main() {
     );
     expect(codeChip.leadingIcon, LottiIcons.code);
     expect(codeChip.selected, isTrue);
+  });
+
+  testWidgets('Videos pill appears only when a video is linked', (
+    tester,
+  ) async {
+    await pumpBar(tester);
+    expect(find.text('Videos'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await pumpBar(
+      tester,
+      overrides: [
+        resolvedOutgoingLinkedEntriesProvider(entryId).overrideWith(
+          (_) => [testVideo('fjord')],
+        ),
+      ],
+    );
+    expect(find.text('Videos'), findsOneWidget);
   });
 
   Finder kindChip(String label) => find.widgetWithText(DesignSystemChip, label);

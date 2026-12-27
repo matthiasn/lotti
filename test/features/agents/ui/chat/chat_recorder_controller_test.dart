@@ -22,6 +22,7 @@ import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
 import 'package:lotti/features/tts/model/tts_playback_state.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/logic/media/open_video.dart';
 import 'package:lotti/logic/repositories/speech_repository.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/platform.dart' as platform;
@@ -31,6 +32,8 @@ import 'package:path_provider/path_provider.dart';
 // ignore_for_file: unnecessary_lambdas
 import 'package:record/record.dart' as record;
 
+import '../../../../helpers/fake_video.dart';
+import '../../../../helpers/fallbacks.dart';
 import '../../../../helpers/path_provider.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
@@ -128,6 +131,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() {
+    registerAllFallbackValues();
     registerFallbackValue(const record.RecordConfig());
     registerFallbackValue(const Duration(milliseconds: 50));
     registerFallbackValue(InsightLevel.info);
@@ -212,7 +216,13 @@ void main() {
         -40,
       ]);
       await controller.cancel();
+
+      final video = FakeVideoPlayer();
+      await video.play();
+      OpenVideo.opened(video, onClosed: () {});
+      addTearDown(OpenVideo.close);
       await controller.start();
+      expect(video.isPlaying, isFalse);
       expect(
         container.read(chatRecorderControllerProvider).elapsed,
         Duration.zero,

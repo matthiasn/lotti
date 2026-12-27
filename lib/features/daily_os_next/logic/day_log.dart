@@ -4,7 +4,7 @@ import 'package:lotti/database/database.dart';
 import 'package:lotti/features/daily_os_next/logic/day_tracked_work.dart';
 import 'package:lotti/utils/entry_tools.dart';
 
-enum DayLogKind { recording, time, photo, note }
+enum DayLogKind { recording, time, photo, video, note }
 
 enum DayPart { morning, afternoon, evening }
 
@@ -22,6 +22,7 @@ class DayLogEntry {
   DayLogKind get kind => switch (entity) {
     JournalAudio() => .recording,
     JournalImage() => .photo,
+    JournalVideo() => .video,
     _ when isTimeRecordingSpan(entity.meta.dateTo.difference(at)) => .time,
     _ => .note,
   };
@@ -45,7 +46,7 @@ class DayLogEntry {
       : .evening;
 }
 
-/// The recordings, tracked time, photos and notes that began on [day], in the
+/// The recordings, tracked time, photos, videos and notes that began on [day], in the
 /// order they happened.
 Future<List<DayLogEntry>> loadDayLog(
   JournalDb db,
@@ -54,7 +55,12 @@ Future<List<DayLogEntry>> loadDayLog(
 }) async {
   final from = DateTime(day.year, day.month, day.day);
   final entities = [
-    for (final type in ['JournalAudio', 'JournalEntry', 'JournalImage'])
+    for (final type in [
+      'JournalAudio',
+      'JournalEntry',
+      'JournalImage',
+      'JournalVideo',
+    ])
       ...await db.getEntriesMadeBetween(
         type: type,
         from: from,

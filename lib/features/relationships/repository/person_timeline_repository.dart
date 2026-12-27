@@ -22,8 +22,8 @@ typedef RecordingSummaries = ({
 });
 
 /// The journal `type`s a person's timeline holds through a [RelationshipLink]
-/// besides their check-ins and tasks: notes, voice notes, photos and
-/// meetings (ADR 0138).
+/// besides their check-ins and tasks: notes, voice notes, photos, videos
+/// and meetings (ADR 0138).
 ///
 /// Check-ins are not resolved through this set — they are read through the
 /// indexed `subtype` column, as everywhere in the feature — and tasks keep
@@ -32,6 +32,7 @@ const personTimelineEntryTypes = {
   'JournalEntry',
   'JournalAudio',
   'JournalImage',
+  'JournalVideo',
   'JournalEvent',
 };
 

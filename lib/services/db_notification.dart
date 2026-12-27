@@ -122,6 +122,7 @@ const surveyNotification = 'SURVEY';
 const eventNotification = 'EVENT';
 const audioNotification = 'AUDIO';
 const imageNotification = 'IMAGE';
+const videoNotification = 'VIDEO';
 const workoutNotification = 'WORKOUT';
 const aiResponseNotification = 'AI_RESPONSE';
 const dayPlanNotification = 'DAY_PLAN';

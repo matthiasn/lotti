@@ -11,6 +11,7 @@ import 'package:lotti/features/journal/ui/widgets/category_selection_icon_button
 import 'package:lotti/features/journal/ui/widgets/entry_details/entry_datetime_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/extended_header_modal.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/switch_icon_widget.dart';
+import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/features/ratings/ui/session_rating_modal.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/themes/colors.dart';
@@ -353,6 +354,8 @@ class _EntryDetailHeaderState extends ConsumerState<EntryDetailHeader> {
             child: Row(
               children: [
                 if (entry is JournalImage) _buildImageThumbnail(entry),
+                if (entry is JournalVideo)
+                  VideoThumbnail(entry, size: AppTheme.thumbnailSize),
                 if (entry is JournalAudio) _buildAudioIcon(context),
                 if (entry is JournalEntry) _buildTextIcon(context),
                 SizedBox(width: tokens.spacing.step3),

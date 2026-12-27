@@ -7,6 +7,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/relationships/model/person_timeline.dart';
 
+import '../../../helpers/fake_video.dart';
 import '../../../test_data/test_data.dart';
 
 void main() {
@@ -300,6 +301,7 @@ void main() {
         note('note', DateTime(2026, 10, 13)),
         voice('voice', DateTime(2026, 10, 12)),
         photo('photo', DateTime(2026, 10, 11)),
+        testVideo('video'),
         meeting('coffee', DateTime(2026, 10, 18)),
       ],
       tasks: [task('task', DateTime(2026, 10, 10))],
@@ -313,13 +315,14 @@ void main() {
         'note',
         'voice',
         'photo',
+        'video',
         'coffee',
         'task',
       },
       PersonTimelineFilter.checkIns: {'call', 'call-2', 'call-3'},
       PersonTimelineFilter.notes: {'note', 'voice'},
       PersonTimelineFilter.tasks: {'task'},
-      PersonTimelineFilter.photos: {'photo'},
+      PersonTimelineFilter.photos: {'photo', 'video'},
       PersonTimelineFilter.meetings: {'coffee'},
     };
 
@@ -339,7 +342,7 @@ void main() {
         }, expected);
         // The count is the unfiltered timeline's, so the filter bar does not
         // vanish under the user once a narrow filter is on.
-        expect(timeline.itemCount, 8);
+        expect(timeline.itemCount, 9);
       });
     }
   });

@@ -9,9 +9,9 @@ import 'package:lotti/themes/theme.dart' show numericBadgeFontFeatures;
 import 'package:material_ui/material_ui.dart';
 
 /// Per-row dispatcher for the journal list: [ModernJournalImageCard] for
-/// images, [ModernJournalCard] for everything else (including tasks, which
-/// share the same card anatomy as the rest of the feed), wrapped in a
-/// [RepaintBoundary] so scroll repaints stay isolated per row.
+/// images and videos, [ModernJournalCard] for everything else (including
+/// tasks, which share the same card anatomy as the rest of the feed), wrapped
+/// in a [RepaintBoundary] so scroll repaints stay isolated per row.
 ///
 /// When `vectorDistance` is set (vector-search results), a color-coded distance
 /// badge is overlaid in the corner (greener = closer; see
@@ -44,6 +44,8 @@ class CardWrapperWidget extends ConsumerWidget {
     Widget buildCard({required bool selected}) => item.maybeMap(
       journalImage: (JournalImage image) =>
           ModernJournalImageCard(item: image, selected: selected),
+      journalVideo: (video) =>
+          ModernJournalImageCard(item: video, selected: selected),
       orElse: () => ModernJournalCard(item: item, selected: selected),
     );
 

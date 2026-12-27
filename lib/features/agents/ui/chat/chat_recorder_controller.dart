@@ -16,6 +16,7 @@ import 'package:lotti/features/ai/services/audio_transcription_service.dart';
 import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/logic/audio_import.dart';
+import 'package:lotti/logic/media/open_video.dart';
 import 'package:lotti/logic/repositories/speech_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -260,6 +261,8 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
         await ref.read(ttsPlaybackControllerProvider.notifier).stop();
         if (!ref.mounted || currentOpId != _operationId) return;
       }
+      await OpenVideo.pause();
+      if (!ref.mounted || currentOpId != _operationId) return;
 
       nativeStartAttempted = true;
       await recorder.start(

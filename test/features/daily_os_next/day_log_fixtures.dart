@@ -71,6 +71,16 @@ JournalImage logPhoto(String id, DateTime at, {(num, num)? place}) =>
       geolocation: _place(place),
     );
 
+JournalVideo logVideo(String id, DateTime at) => JournalVideo(
+  meta: logMeta(id, at),
+  data: VideoData(
+    capturedAt: at,
+    videoFile: '$id.mp4',
+    videoDirectory: '/videos/',
+    duration: const Duration(seconds: 8),
+  ),
+);
+
 JournalEntry logTime(
   String id,
   DateTime at, {

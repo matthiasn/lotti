@@ -6,6 +6,12 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
+    <!-- The gallery picker on Android 13 and newer, where
+         READ_EXTERNAL_STORAGE no longer opens it. It needs both kinds to
+         list either, and the third to offer only what the user selects. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <!-- One-shot location for new entries, read by LottiLocationPlugin over
          the platform LocationManager, in the foreground only. Both are
          declared so Android 12+ can offer approximate location instead. -->

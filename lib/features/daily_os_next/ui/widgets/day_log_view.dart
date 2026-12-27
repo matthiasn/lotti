@@ -26,6 +26,7 @@ import 'package:lotti/features/design_system/components/chips/design_system_chip
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/features/speech/ui/widgets/audio_player.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamed;
@@ -564,6 +565,10 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
                   ),
                 ),
                 .photo => (messages.eventsPhotosSection, null),
+                .video => (
+                  messages.journalLinkedEntriesActivityFilterVideos,
+                  null,
+                ),
                 .note => (messages.queryNotes, null),
               }
               case (final name, final length))
@@ -883,6 +888,22 @@ class _DayLogRowState extends State<_DayLogRow> {
                                 )
                               : title,
                         ),
+                        if (entry.entity case final JournalVideo video
+                            when !isIndex)
+                          Padding(
+                            padding: EdgeInsets.only(
+                              left: DayRowScaffold.inset(context),
+                              right: DayRowScaffold.inset(context),
+                              bottom: tokens.spacing.step4,
+                            ),
+                            child: LayoutBuilder(
+                              builder: (_, constraints) => VideoThumbnail(
+                                video,
+                                size: constraints.maxWidth,
+                                aspectRatio: 16 / 9,
+                              ),
+                            ),
+                          ),
                         // As wide as the row, or it stood beside an empty column.
                         if (photo != null && !isIndex)
                           DayPhoto(
