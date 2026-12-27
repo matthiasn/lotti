@@ -104,11 +104,11 @@ class VideoImporter {
       );
       // False is an entry that was there before. Null is a failure, already
       // logged: of the entry, or of its link with the entry stored, and then
-      // the file is needed.
+      // the file is needed. So it is kept when the journal cannot say.
       if (verdict != null) return video;
-      if (await _db.journalEntityById(meta.id) == null) {
-        await copied?.delete();
-      }
+      final copy = copied;
+      copied = null;
+      if (await _db.journalEntityById(meta.id) == null) await copy?.delete();
       return null;
     } catch (exception, stackTrace) {
       _logger.error(

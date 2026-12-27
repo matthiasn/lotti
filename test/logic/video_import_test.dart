@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/database.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/video_import.dart';
@@ -39,10 +40,11 @@ void main() {
     ..setLastModifiedSync(day);
 
   VideoImporter importer({
+    JournalDb? db,
     VideoFactsReader? readFacts,
     PersistenceLogic? persistence,
   }) => VideoImporter(
-    db: real.journalDb,
+    db: db ?? real.journalDb,
     persistence: persistence ?? real.persistenceLogic,
     logger: getIt<DomainLogger>(),
     readFacts: readFacts ?? (_) async => const Duration(seconds: 8),
@@ -124,12 +126,18 @@ void main() {
     expect(videoFiles(day), isEmpty);
   });
 
-  for (final entryStored in [false, true]) {
+  for (final (label, entryStored, canLookUp) in [
+    ('an entry the journal did not take is no success, no file', false, true),
+    ('a failed link is no success, the entry keeps its file', true, true),
+    ('the file stays when the journal cannot be asked', true, false),
+  ]) {
     test(
-      entryStored
-          ? 'a failed link is no success, and the stored entry keeps its file'
-          : 'an entry the journal did not take is no success and leaves no file',
+      label,
       () async {
+        final unreadable = MockJournalDb();
+        when(
+          () => unreadable.journalEntityById(any()),
+        ).thenAnswer((_) async => throw StateError('locked'));
         final persistence = MockPersistenceLogic();
         when(
           () => persistence.createMetadata(
@@ -155,11 +163,15 @@ void main() {
         });
         final imported = <String>[];
 
-        final count = await importer(persistence: persistence).importXFiles(
-          [XFile(file('clip.mp4').path)],
-          linkedId: 'note',
-          onImported: (id) async => imported.add(id),
-        );
+        final count =
+            await importer(
+              db: canLookUp ? null : unreadable,
+              persistence: persistence,
+            ).importXFiles(
+              [XFile(file('clip.mp4').path)],
+              linkedId: 'note',
+              onImported: (id) async => imported.add(id),
+            );
 
         expect(count, 0);
         expect(imported, isEmpty);
