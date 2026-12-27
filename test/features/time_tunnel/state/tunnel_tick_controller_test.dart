@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_tick_controller.dart';
@@ -51,4 +53,33 @@ void main() {
     await second.read(tunnelTickProvider.notifier).toggle();
     expect((await start()).read(tunnelTickProvider), isTrue);
   });
+
+  test(
+    'a choice still being saved holds when the tunnel is opened again',
+    () async {
+      // Regression: the choice went with the screen, and the next visit read
+      // the value from before the save.
+      final saving = Completer<int>();
+      when(
+        () => settings.saveSettingsItem(any(), any()),
+      ).thenAnswer((_) => saving.future);
+      final container = ProviderContainer(
+        overrides: [
+          settingsDbProvider.overrideWithValue(settings),
+          domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+        ],
+      );
+      addTearDown(container.dispose);
+      final visit = container.listen(tunnelTickProvider, (_, _) {});
+      await pumpEventQueue();
+      final saved = container.read(tunnelTickProvider.notifier).toggle();
+      visit.close();
+      await pumpEventQueue();
+      container.listen(tunnelTickProvider, (_, _) {});
+      await pumpEventQueue();
+      expect(container.read(tunnelTickProvider), isFalse);
+      saving.complete(1);
+      await saved;
+    },
+  );
 }

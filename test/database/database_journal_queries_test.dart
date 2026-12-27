@@ -227,6 +227,55 @@ void main() {
       );
       expect(own.first, newYear);
       expect(own.years, [2026, 2024]);
+
+      // Posts with a picture: a wish has none, an album has one that is not
+      // private, deleted or unlinked, and the day of joining counts anyway.
+      Future<List<int>> pictured({bool showPrivate = false}) async =>
+          (await db.getEntryYears(
+            before: DateTime(2026, 12, 22),
+            showPrivate: showPrivate,
+            onlyPicturedPosts: true,
+          )).years;
+      expect(await pictured(), [2026, 2024]);
+      Future<void> link(String toId, {bool hidden = false}) =>
+          db.upsertEntryLink(
+            EntryLink.basic(
+              id: 'link-$toId',
+              fromId: 'joined',
+              toId: toId,
+              createdAt: newYear,
+              updatedAt: newYear,
+              vectorClock: null,
+              hidden: hidden,
+            ),
+          );
+      Future<void> image(
+        String id, {
+        bool deleted = false,
+        bool private = false,
+      }) => db.updateJournalEntity(
+        JournalEntity.journalImage(
+          meta: meta(id, newYear, deleted: deleted, private: private),
+          data: ImageData(
+            capturedAt: newYear,
+            imageId: id,
+            imageFile: '$id.jpg',
+            imageDirectory: '/images/',
+          ),
+        ),
+      );
+      await image('gone photo', deleted: true);
+      await image('hidden photo', private: true);
+      await image('unlinked photo');
+      await link('gone photo');
+      await link('hidden photo');
+      await link('unlinked photo', hidden: true);
+      await link('now');
+      expect(await pictured(), [2026, 2024]);
+      expect(await pictured(showPrivate: true), [2026, 2024, 2021, 2018]);
+      await image('photo');
+      await link('photo');
+      expect(await pictured(), [2026, 2024, 2021]);
       final all = await read(showPrivate: true);
       expect(all.first, DateTime(2018, 5, 6));
       expect(all.years, [2026, 2024, 2021, 2018]);

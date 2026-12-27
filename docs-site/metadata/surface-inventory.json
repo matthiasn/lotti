@@ -791,8 +791,8 @@
       "routes": [
         "/settings/social-import"
       ],
-      "page": "reference/social-import",
-      "status": "planned"
+      "page": "sync-and-data/social-import",
+      "status": "verified"
     },
     {
       "id": "settings-definitions-hub",

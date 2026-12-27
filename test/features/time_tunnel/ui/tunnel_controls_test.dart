@@ -1,4 +1,3 @@
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/glass_action_bar.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -159,7 +158,6 @@ void main() {
           onPlay: () => calls.add('play'),
           onNext: () => calls.add('next'),
           onHome: () => calls.add('home'),
-          onCalm: () => calls.add('calm'),
         ),
       );
     }
@@ -172,23 +170,14 @@ void main() {
       ),
     );
 
-    testWidgets('at now the year can be played, calmly if picked', (
+    testWidgets('at now the year can be played', (
       tester,
     ) async {
       build(tester, penguinTunnelYear());
       await show(tester);
       expect(find.text('Today').hitTestable(), findsNothing);
       await tester.tap(find.bySemanticsLabel('Play my year'));
-      await tester.tap(find.bySemanticsLabel('Calm'));
-      expect(calls, ['play', 'calm']);
-      expect(button(tester, 'timeTunnelCalm').outlineColor, isNull);
-      SemanticsNode calm() =>
-          tester.getSemantics(find.byKey(const ValueKey('timeTunnelCalm')));
-      expect(calm(), isSemantics(label: 'Calm', isToggled: false));
-      motion.calm = true;
-      await tester.pumpAndSettle();
-      expect(button(tester, 'timeTunnelCalm').outlineColor, isNotNull);
-      expect(calm(), isSemantics(label: 'Calm', isToggled: true));
+      expect(calls, ['play']);
     });
 
     testWidgets('further back it plays on from the same place, and there is a '
@@ -196,11 +185,9 @@ void main() {
       build(tester, penguinTunnelYear());
       await show(tester);
       final play = tester.getRect(find.bySemanticsLabel('Play my year'));
-      final calm = tester.getRect(find.bySemanticsLabel('Calm'));
       motion.jumpToWeek(motion.tau + 5);
       await tester.pump();
       expect(tester.getRect(find.bySemanticsLabel('Play my year')), play);
-      expect(tester.getRect(find.bySemanticsLabel('Calm')), calm);
       expect(find.bySemanticsLabel('Next memory'), findsNothing);
       await tester.tap(find.bySemanticsLabel('Play my year'));
       await tester.tap(find.text('Today'));
@@ -226,7 +213,6 @@ void main() {
     ) async {
       build(tester, penguinTunnelYear());
       await show(tester, stepwise: true);
-      expect(find.bySemanticsLabel('Calm'), findsNothing);
       await tester.tap(find.bySemanticsLabel('Next memory'));
       motion.jumpToWeek(motion.tau + 5);
       await tester.pump();
@@ -245,7 +231,6 @@ void main() {
       build(tester, buildTunnelYear(TunnelSources(now: penguinTunnelNow)));
       await show(tester);
       expect(find.bySemanticsLabel('Play my year'), findsNothing);
-      expect(find.bySemanticsLabel('Calm'), findsNothing);
     });
   });
 }

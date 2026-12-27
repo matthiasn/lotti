@@ -396,7 +396,7 @@ class _EntryCardContent extends StatelessWidget {
               fallback: data.title ?? context.messages.entryTypeLabelSocialPost,
             ),
       secondary: isJoined ? null : _contentRemainder(context, post.entryText),
-      source: isJoined ? null : data.platform.label,
+      source: isJoined ? null : data.whereabouts,
       metaChips: [
         if (data.place case final place?)
           _metricChip(context, icon: LottiIcons.location, label: place),

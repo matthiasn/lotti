@@ -21,8 +21,8 @@ its own once **Time tunnel** is on under Settings → Sections.
   what was said, with the memories just before and after and the hours of that week
   around it. A tap opens it, with *All of that day* behind it. A rail below has a dot for
   every memory of the year. The button in the middle leads to every year and to
-  everybody and everything to fly through, and *View options* holds calm flight, the
-  tick, quiet memories, tracked time and what lights the year.
+  everybody and everything to fly through, and *View options* holds the tick,
+  quiet memories, imported posts, tracked time and what lights the year.
 - **Goes on past the last year, to the first entry.** Older years come up while
   the traveller is on the way, and nothing already seen moves. The other years stand
   beside the button in the middle, and a tap goes to the last memory of one. Narrowed to
@@ -111,7 +111,8 @@ its own once **Time tunnel** is on under Settings → Sections.
   travels to the user's other devices with the entry.
 - **Shows what was posted elsewhere.** Posts imported from Facebook or Instagram are
   memories too, at most two cards a week, and the tunnel goes back to the day the user joined.
-  *Show social media posts* in the view options hides them.
+  The view options hide them, or show only those with photos or videos. A post on
+  somebody else's timeline says whose.
 - **Shows where in the year you are.** Rings of light mark the months, the
   walls drift from winter blue through spring green and summer coral to autumn
   violet.
@@ -148,9 +149,9 @@ It needs 3D graphics. A device that cannot start them shows a line saying so.
 
 Reading the years from the local databases, turning them into the view model,
 the depth and projection math, the scene painter, the cards and the controls.
-It stores five values: the memory mark on an entry's metadata, the best moment
+It stores the memory mark on an entry's metadata, the best moment
 the user chose on a recording, the place of a category's thread on the category,
-and the *Calm* choice and the goal that lights the year, which stay on the device.
+and, on the device only, what is picked in *View options*.
 
 The notes on a month are ordinary journal entries, and its chapter is a
 [document](../documents/README.md) with versions.
@@ -170,7 +171,7 @@ lib/features/time_tunnel/
 │                 a month, what the biographer is told and asked for
 ├── repository/   reads a year, the check-ins and the goal, saves a mark or a best moment
 ├── service/      the banner of a month that is over, the biographer
-├── state/        the loaded years, travel through them, the Calm choice, the picked goal,
+├── state/        the loaded years, travel through them, what is picked for this device,
 │                 the notes on a month, its chapter and the conversation about it
 └── ui/           page, light painter, cards, photo, opened card, a check-in's words and voice,
     │             all of a day, mini map, controls, the pages of the months

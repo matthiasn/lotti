@@ -159,12 +159,16 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
     categoryId: categoryId,
   );
 
+  /// Links [fromId] to [toId]; false when nothing was written, as the link is
+  /// there already or [precondition], which runs in the write's transaction,
+  /// does not hold. Without one, a link that was removed comes back.
   Future<bool> createLink({
     required String fromId,
     required String toId,
     bool collapsed = false,
     bool hidden = false,
     EntryLinkType linkType = EntryLinkType.basic,
+    Future<bool> Function()? precondition,
   }) async {
     // Creation-time cycle guard (ADR 0042 §5), checked here as a fast path
     // before a clock is reserved, and again inside the write's transaction
@@ -214,12 +218,14 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
         // can have stored a link since that closes a cycle with this one.
         // Checked again in the write's transaction, the check and the write
         // are one step (ADR 0106).
-        final res = guardCycle
+        Future<bool> isRefused() async =>
+            guardCycle &&
+                await wouldCreateBlocksCycle(fromId: fromId, toId: toId) ||
+            precondition != null && !await precondition();
+        final res = guardCycle || precondition != null
             ? await journalDb.transaction(
                 () async =>
-                    await wouldCreateBlocksCycle(fromId: fromId, toId: toId)
-                    ? 0
-                    : journalDb.upsertEntryLink(link),
+                    await isRefused() ? 0 : journalDb.upsertEntryLink(link),
               )
             : await journalDb.upsertEntryLink(link);
         if (res == 0) return false;

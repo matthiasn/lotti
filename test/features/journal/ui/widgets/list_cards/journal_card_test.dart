@@ -328,6 +328,27 @@ void main() {
       );
     });
 
+    testWidgets('an imported wish says on whose timeline it is', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        makeTestableWidget(
+          ModernJournalCard(
+            item: socialPostEntry(
+              text: 'Happy birthday!',
+              data: const SocialPostData(
+                platform: SocialPlatform.facebook,
+                title: "Pip wrote on Olive's timeline.",
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.textContaining('Facebook → Olive'), findsOneWidget);
+    });
+
     testWidgets('the text of an imported post does not wrap anew when its '
         'photo has loaded', (tester) async {
       final loaded = Completer<EntryState?>();

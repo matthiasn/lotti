@@ -261,29 +261,27 @@ void main() {
     }
 
     test('passes every stop slowly and ends on the oldest', () {
-      for (final calm in [false, true]) {
-        final ride = TunnelRide.throughYear(from: 0, stops: stops, calm: calm);
-        const frame = 1 / 60;
-        final slowAt = <double, double>{for (final stop in stops) stop: 0};
-        var before = ride.depthAt(0);
-        expect(before, 0);
-        for (var t = frame; t <= ride.seconds; t += frame) {
-          final z = ride.depthAt(t);
-          final speed = (z - before).abs() / frame;
-          for (final stop in stops) {
-            if ((z - stop).abs() < 0.2 && speed < 0.5) {
-              slowAt[stop] = slowAt[stop]! + frame;
-            }
+      final ride = TunnelRide.throughYear(from: 0, stops: stops);
+      const frame = 1 / 60;
+      final slowAt = <double, double>{for (final stop in stops) stop: 0};
+      var before = ride.depthAt(0);
+      expect(before, 0);
+      for (var t = frame; t <= ride.seconds; t += frame) {
+        final z = ride.depthAt(t);
+        final speed = (z - before).abs() / frame;
+        for (final stop in stops) {
+          if ((z - stop).abs() < 0.2 && speed < 0.5) {
+            slowAt[stop] = slowAt[stop]! + frame;
           }
-          before = z;
         }
-        expect(ride.depthAt(ride.seconds), 38.7);
-        expect(ride.depthAt(ride.seconds + 5), 38.7);
-        // Long enough to look at a photo and read the words, longest on the
-        // oldest.
-        expect(slowAt.values, everyElement(greaterThan(2.4)));
-        expect(slowAt[38.7], greaterThan(3.5));
+        before = z;
       }
+      expect(ride.depthAt(ride.seconds), 38.7);
+      expect(ride.depthAt(ride.seconds + 5), 38.7);
+      // Long enough to look at a photo and read the words, longest on the
+      // oldest.
+      expect(slowAt.values, everyElement(greaterThan(2.4)));
+      expect(slowAt[38.7], greaterThan(3.5));
     });
 
     test('never hurries, however far apart the stops are', () {
@@ -294,11 +292,6 @@ void main() {
         final ride = hurry(TunnelRide.throughYear(from: 0, stops: far));
         expect(ride.speed, lessThan(4.3));
         expect(ride.push, lessThan(4));
-        final calm = hurry(
-          TunnelRide.throughYear(from: 0, stops: far, calm: true),
-        );
-        expect(calm.speed, lessThan(ride.speed));
-        expect(calm.push, lessThan(4));
       }
     });
 
@@ -311,13 +304,10 @@ void main() {
       expect(ride.depthAt(ride.seconds), 38);
     });
 
-    test('a full year takes about three quarters of a minute, calm rather '
-        'longer', () {
+    test('a full year takes about three quarters of a minute', () {
       final full = [for (var i = 1; i <= 8; i++) i * 4.8];
       final ride = TunnelRide.throughYear(from: 0, stops: full);
       expect(ride.seconds, inInclusiveRange(40, 50));
-      final calm = TunnelRide.throughYear(from: 0, stops: full, calm: true);
-      expect(calm.seconds, inInclusiveRange(ride.seconds + 5, 65));
     });
   });
 }

@@ -40,6 +40,7 @@ class _RacingPersistenceLogic extends PersistenceLogic {
     bool collapsed = false,
     bool hidden = false,
     EntryLinkType linkType = EntryLinkType.basic,
+    Future<bool> Function()? precondition,
   }) async =>
       !refuseLinks &&
       await super.createLink(
@@ -48,6 +49,7 @@ class _RacingPersistenceLogic extends PersistenceLogic {
         collapsed: collapsed,
         hidden: hidden,
         linkType: linkType,
+        precondition: precondition,
       );
 
   @override

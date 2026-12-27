@@ -20624,16 +20624,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeTunnelBiographerWriteNow => 'Schrijf het nu';
 
   @override
-  String get timeTunnelCalm => 'Rustig';
-
-  @override
-  String get timeTunnelCalmFlight => 'Rustige vlucht';
-
-  @override
-  String get timeTunnelCalmHint =>
-      'Rechtstreeks naar de volgende herinnering, zonder haast';
-
-  @override
   String timeTunnelChapter(String month) {
     return 'Jouw $month';
   }
@@ -20842,6 +20832,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeTunnelOwnWords => 'In je eigen woorden';
 
   @override
+  String get timeTunnelPicturedPosts =>
+      'Alleen berichten met foto’s of video’s';
+
+  @override
   String get timeTunnelPlay => 'Mijn jaar afspelen';
 
   @override
@@ -20872,10 +20866,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get timeTunnelShowPosts => 'Berichten van sociale media tonen';
-
-  @override
-  String get timeTunnelShowPostsHint =>
-      'Wat je hebt geïmporteerd, bijvoorbeeld van Facebook of Instagram';
 
   @override
   String get timeTunnelShowQuiet => 'Rustende herinneringen tonen';

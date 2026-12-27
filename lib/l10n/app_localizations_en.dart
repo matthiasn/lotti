@@ -20448,16 +20448,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelBiographerWriteNow => 'Write it now';
 
   @override
-  String get timeTunnelCalm => 'Calm';
-
-  @override
-  String get timeTunnelCalmFlight => 'Calm flight';
-
-  @override
-  String get timeTunnelCalmHint =>
-      'Straight to the next memory, without rushing';
-
-  @override
   String timeTunnelChapter(String month) {
     return 'Your $month';
   }
@@ -20665,6 +20655,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelOwnWords => 'In your own words';
 
   @override
+  String get timeTunnelPicturedPosts => 'Only posts with photos or videos';
+
+  @override
   String get timeTunnelPlay => 'Play my year';
 
   @override
@@ -20696,10 +20689,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeTunnelShowPosts => 'Show social media posts';
-
-  @override
-  String get timeTunnelShowPostsHint =>
-      'What you imported, such as from Facebook or Instagram';
 
   @override
   String get timeTunnelShowQuiet => 'Show quiet memories';

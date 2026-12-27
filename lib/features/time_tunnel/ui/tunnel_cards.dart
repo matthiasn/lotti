@@ -543,7 +543,6 @@ class TunnelCardFlowDelegate extends FlowDelegate {
       TunnelProjection(
         size: context.size,
         cameraZ: motion.cameraZ,
-        sway: motion.sway,
       ),
     );
     for (final (i, placed) in inSight.indexed) {

@@ -479,38 +479,30 @@ void main() {
       expect(motion.cameraZ, closeTo(10, 1e-9));
     });
 
-    testWidgets('no flick is faster than the cap, and slower when calm', (
-      tester,
-    ) async {
-      for (final (calm, most) in [
-        (false, TunnelMotionController.maxFlingSpeed),
-        (true, TunnelMotionController.maxCalmFlingSpeed),
-      ]) {
-        create(tester, _even)
-          ..calm = calm
-          ..dragStart()
-          ..dragEnd(90000);
-        expect(motion.speed, closeTo(most, 1e-9));
-        expect(motion.streakSpeed, calm ? 0 : motion.speed);
-        await tester.pumpAndSettle();
-        expect(motion.cameraZ, closeTo(most / 3, 0.02));
-      }
+    testWidgets('no flick is faster than the cap', (tester) async {
+      const most = TunnelMotionController.maxFlingSpeed;
+      create(tester, _even)
+        ..dragStart()
+        ..dragEnd(90000);
+      expect(motion.speed, closeTo(most, 1e-9));
+      expect(motion.streakSpeed, motion.speed);
+      await tester.pumpAndSettle();
+      expect(motion.cameraZ, closeTo(most / 3, 0.02));
     });
 
     testWidgets('a memory past the reach of the cap is landed on without '
         'breaking it', (tester) async {
-      // Regression: the flick was sped up to reach it, to 15 when calm.
+      // Regression: the flick was sped up to reach it.
       create(tester, _even)
-        ..setWeeks(_even, moments: [_memory('far', 5 / 0.75)])
-        ..calm = true
+        ..setWeeks(_even, moments: [_memory('far', 11 / 0.75)])
         ..dragStart()
         ..dragEnd(90000);
       expect(
         motion.speed,
-        closeTo(TunnelMotionController.maxCalmFlingSpeed, 1e-9),
+        closeTo(TunnelMotionController.maxFlingSpeed, 1e-9),
       );
       await tester.pumpAndSettle();
-      expect(motion.cameraZ, closeTo(5, 1e-9));
+      expect(motion.cameraZ, closeTo(11, 1e-9));
     });
 
     testWidgets('fast travel stays fast until it is well below that', (
@@ -666,23 +658,6 @@ void main() {
       expect(motion.tau, 0);
     });
 
-    testWidgets('calm straightens the path, at once with reduced motion', (
-      tester,
-    ) async {
-      withMemories(tester).calm = true;
-      expect(motion.sway, 1);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(motion.sway, inExclusiveRange(0, 1));
-      await tester.pumpAndSettle();
-      expect(motion.sway, 0);
-      motion
-        ..setReduceMotion(value: true)
-        ..calm = false;
-      expect(motion.sway, 1);
-      expect(motion.isAnimating, isFalse);
-    });
-
     testWidgets('reduced motion ends a ride where it is', (tester) async {
       withMemories(tester).play(onEnd: () {});
       await tester.pump();
@@ -721,23 +696,15 @@ void main() {
       tester,
     ) async {
       // Regression: the speed of the drag was added on top of the cap.
-      for (final calm in [true, false]) {
-        create(tester, _even)
-          ..calm = calm
-          ..dragStart()
-          ..dragBy(100)
-          ..dragEnd(90000);
-        expect(
-          motion.speed,
-          closeTo(
-            calm
-                ? TunnelMotionController.maxCalmFlingSpeed
-                : TunnelMotionController.maxFlingSpeed,
-            1e-9,
-          ),
-        );
-        await tester.pumpAndSettle();
-      }
+      create(tester, _even)
+        ..dragStart()
+        ..dragBy(100)
+        ..dragEnd(90000);
+      expect(
+        motion.speed,
+        closeTo(TunnelMotionController.maxFlingSpeed, 1e-9),
+      );
+      await tester.pumpAndSettle();
     });
 
     testWidgets('a ride that starts while the depths still ease starts on the '
@@ -1035,45 +1002,42 @@ void main() {
       expectAt('m5');
     });
 
-    testWidgets('calm, or with animations disabled, a flick goes to the next '
+    testWidgets('with animations disabled a flick goes to the next '
         'memory at once', (tester) async {
-      for (final reduced in [false, true]) {
-        flight(tester);
-        reduced ? motion.setReduceMotion(value: true) : motion.calm = true;
-        motion
-          ..dragStart()
-          ..dragEnd(5000);
-        expect(motion.step, 1);
-        motion
-          ..dragBy(30)
-          ..dragEnd(-5000);
-        expect(motion.step, 0);
-        await tester.pumpAndSettle();
-        motion
-          ..dragBy(60)
-          ..dragEnd(10);
-        expect(motion.step, 1);
-        motion.press(4);
-        expect(motion.step, 5);
-        await tester.pumpAndSettle();
-        motion.scrollBy(60);
-        await tester.pumpAndSettle();
-        expectAt('m7');
+      flight(tester).setReduceMotion(value: true);
+      motion
+        ..dragStart()
+        ..dragEnd(5000);
+      expect(motion.step, 1);
+      motion
+        ..dragBy(30)
+        ..dragEnd(-5000);
+      expect(motion.step, 0);
+      await tester.pumpAndSettle();
+      motion
+        ..dragBy(60)
+        ..dragEnd(10);
+      expect(motion.step, 1);
+      motion.press(4);
+      expect(motion.step, 5);
+      await tester.pumpAndSettle();
+      motion.scrollBy(60);
+      await tester.pumpAndSettle();
+      expectAt('m7');
 
-        // Three in one second are enough: a key has to wait then, and nobody is
-        // left between two memories. The wheel goes on all the same.
-        motion
-          ..press(1)
-          ..press(1)
-          ..press(1)
-          ..dragStart()
-          ..dragBy(30)
-          ..press(1);
-        expect(motion.step, 9);
-        motion.scrollBy(60);
-        await tester.pumpAndSettle();
-        expectAt('m11');
-      }
+      // Three in one second are enough: a key has to wait then, and nobody is
+      // left between two memories. The wheel goes on all the same.
+      motion
+        ..press(1)
+        ..press(1)
+        ..press(1)
+        ..dragStart()
+        ..dragBy(30)
+        ..press(1);
+      expect(motion.step, 9);
+      motion.scrollBy(60);
+      await tester.pumpAndSettle();
+      expectAt('m11');
     });
 
     testWidgets(
@@ -1178,7 +1142,7 @@ void main() {
               ),
           ];
           flight(tester, moments: moments, years: 2)
-            ..calm = seed % 4 == 0
+            ..setReduceMotion(value: seed % 4 == 0)
             ..jumpToWeek(random.nextInt(count) * 0.2);
           startCounting();
           look(moments);
@@ -1224,7 +1188,7 @@ void main() {
         for (var i = 1; i <= 9; i++)
           _memory('m$i', i * 1.0, weight: i == 4 ? 1 : 0.5, hasPhoto: true),
       ];
-      flight(tester, moments: moments).calm = true;
+      flight(tester, moments: moments).setReduceMotion(value: true);
       await tester.pumpAndSettle();
       motion.jumpTo(moments.first);
       await tester.pumpAndSettle();
@@ -1269,9 +1233,9 @@ void main() {
       expect(motion.isAnimating, isFalse);
     });
 
-    testWidgets('a flick with calm flight always goes on by one, and the one '
+    testWidgets('a flick with reduced motion goes on by one, and the one '
         'too many waits at half of the way', (tester) async {
-      flight(tester).calm = true;
+      flight(tester).setReduceMotion(value: true);
       await tester.pumpAndSettle();
       Future<void> flick() async {
         motion
@@ -1293,12 +1257,12 @@ void main() {
       expect(motion.away, 0);
     });
 
-    testWidgets('a key held down with calm flight does not make memories '
+    testWidgets('a key held down with reduced motion does not make memories '
         'flash', (tester) async {
       flight(
         tester,
         moments: [for (var i = 0; i < 40; i++) _memory('m$i', i * 1.0)],
-      ).calm = true;
+      ).setReduceMotion(value: true);
       await tester.pumpAndSettle();
       final seen = <double>[];
       for (var i = 0; i < 90; i++) {
@@ -1370,7 +1334,7 @@ void main() {
 
     testWidgets('what is held back is drawn that way', (tester) async {
       final all = memories(9);
-      flight(tester, moments: all).calm = true;
+      flight(tester, moments: all).setReduceMotion(value: true);
       await tester.pumpAndSettle();
       all.skip(1).take(4).forEach(motion.jumpTo);
       final layout = motion.layoutOf(

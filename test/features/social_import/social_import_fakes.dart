@@ -67,6 +67,9 @@ class FakeSocialImportService implements SocialImportService {
   int? breaksAfter;
   String? categoryId;
   int runs = 0;
+
+  /// The photos counted before each run. Each run counts one, named after it.
+  final List<Set<String>> countedBefore = [];
   int _stored = 0;
 
   @override
@@ -78,11 +81,14 @@ class FakeSocialImportService implements SocialImportService {
   Future<SocialImportResult> store(
     List<SocialExportPost> posts, {
     required List<String> archivePaths,
+    required Set<String> counted,
     String? categoryId,
     void Function(int done, SocialImportResult soFar)? onProgress,
     bool Function()? isCancelled,
   }) async {
     runs++;
+    countedBefore.add({...counted});
+    counted.add('photo $runs');
     this.categoryId = categoryId;
     final before = _stored;
     SocialImportResult result({bool cancelled = false}) => (

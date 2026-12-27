@@ -13,12 +13,12 @@ import 'package:lotti/features/demo/state/demo_mode_gateway.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_projection.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_goal_reader.dart';
-import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
@@ -947,16 +947,6 @@ void main() {
     expect(motion.focused!.step, lessThan(3));
   });
 
-  testWidgets('Calm is a choice that the travel follows', (tester) async {
-    await pump(tester);
-    final motion = layer(tester).motion;
-    expect(motion.calm, isFalse);
-    container.read(tunnelCalmProvider.notifier).toggle().ignore();
-    await tester.pumpAndSettle();
-    expect(motion.calm, isTrue);
-    expect(motion.sway, 0);
-  });
-
   testWidgets('a long press keeps a memory quiet, and can be undone', (
     tester,
   ) async {
@@ -1081,13 +1071,14 @@ void main() {
     setUp(() {
       registerFallbackValue(DateTime(2026));
       registerFallbackValue(TunnelMark.none);
+      registerFallbackValue(TunnelPosts.all);
       planned = [];
       final repository = year = _MockRepository();
       when(() => repository.load(any())).thenAnswer(
         (_) async => penguinTunnelSources(checkIns: penguinCheckIns()),
       );
       when(
-        () => repository.life(any(), withPosts: any(named: 'withPosts')),
+        () => repository.life(any(), posts: any(named: 'posts')),
       ).thenAnswer((_) async => const (first: null, years: <int>[]));
       when(() => repository.loadDay(any())).thenAnswer((_) async => const []);
       when(() => repository.loadAround(any())).thenAnswer((_) async => null);
@@ -1168,13 +1159,12 @@ void main() {
     /// A life of four years: each with an event a month before its end, and one
     /// that is kept quiet.
     void livedLonger({List<int> fails = const []}) {
-      when(() => year.life(any(), withPosts: any(named: 'withPosts')))
-          .thenAnswer(
-            (_) async => (
-              first: penguinTunnelNow.subtract(const Duration(days: 1400)),
-              years: const [2026, 2025, 2024, 2023],
-            ),
-          );
+      when(() => year.life(any(), posts: any(named: 'posts'))).thenAnswer(
+        (_) async => (
+          first: penguinTunnelNow.subtract(const Duration(days: 1400)),
+          years: const [2026, 2025, 2024, 2023],
+        ),
+      );
       for (final back in [1, 2, 3]) {
         when(() => year.load(any(), yearsBack: back)).thenAnswer((_) async {
           if (fails.contains(back)) throw StateError('damaged');

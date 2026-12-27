@@ -52,4 +52,30 @@ void main() {
     );
     expect(_stored(joined), joined);
   });
+
+  test('knows on whose timeline a post is', () {
+    SocialPostData post(String? title) =>
+        SocialPostData(platform: SocialPlatform.facebook, title: title);
+    for (final (title, name) in [
+      ("Pip wrote on Olive's timeline.", 'Olive'),
+      ('Pip Penguin posted on Dr. Flipper’s timeline.', 'Dr. Flipper'),
+      ("Pip shared a link to Olive's timeline.", 'Olive'),
+      ("Pip wrote on Silas' timeline.", 'Silas'),
+      ('Pip hat in die Chronik von Olive geschrieben.', 'Olive'),
+      ('Pip hat in Olives Chronik geschrieben.', 'Olive'),
+      ('Pip hat etwas in Silas’ Chronik gepostet.', 'Silas'),
+      ("Pip posted on Pip's timeline.", null),
+      ('Pip updated his status.', null),
+      ('Pip added a new photo.', null),
+      ('Südpol', null),
+      (null, null),
+    ]) {
+      expect(post(title).onTimelineOf, name, reason: title);
+    }
+    expect(post(null).whereabouts, 'Facebook');
+    expect(
+      post("Pip wrote on Olive's timeline.").whereabouts,
+      'Facebook → Olive',
+    );
+  });
 }

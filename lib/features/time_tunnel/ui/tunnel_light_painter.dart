@@ -91,7 +91,6 @@ class TunnelLightPainter extends CustomPainter {
     final projection = TunnelProjection(
       size: size,
       cameraZ: cameraZ,
-      sway: motion.sway,
     );
 
     canvas

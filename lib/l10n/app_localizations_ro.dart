@@ -20964,15 +20964,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelBiographerWriteNow => 'Scrieți-l acum';
 
   @override
-  String get timeTunnelCalm => 'Calm';
-
-  @override
-  String get timeTunnelCalmFlight => 'Zbor liniștit';
-
-  @override
-  String get timeTunnelCalmHint => 'Direct la următoarea amintire, fără grabă';
-
-  @override
   String timeTunnelChapter(String month) {
     return 'Luna dumneavoastră: $month';
   }
@@ -21183,6 +21174,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelOwnWords => 'Cu propriile dumneavoastră cuvinte';
 
   @override
+  String get timeTunnelPicturedPosts =>
+      'Doar postări cu fotografii sau videoclipuri';
+
+  @override
   String get timeTunnelPlay => 'Redați anul meu';
 
   @override
@@ -21214,10 +21209,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get timeTunnelShowPosts => 'Afișați postările de pe rețelele sociale';
-
-  @override
-  String get timeTunnelShowPostsHint =>
-      'Ce ați importat, de exemplu de pe Facebook sau Instagram';
 
   @override
   String get timeTunnelShowQuiet => 'Afișați amintirile discrete';

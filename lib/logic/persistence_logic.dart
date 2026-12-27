@@ -185,12 +185,14 @@ class PersistenceLogic implements PersistenceLogicContract {
     bool collapsed = false,
     bool hidden = false,
     EntryLinkType linkType = EntryLinkType.basic,
+    Future<bool> Function()? precondition,
   }) => _entries.createLink(
     fromId: fromId,
     toId: toId,
     collapsed: collapsed,
     hidden: hidden,
     linkType: linkType,
+    precondition: precondition,
   );
 
   @override

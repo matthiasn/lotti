@@ -37,9 +37,10 @@ TunnelCheckInSource _sourceOf(
     mark: tunnelMarkOf(post),
     place: tunnelPlaceOf(post, meta.dateFrom),
     photoPath: picture?.path,
+    isPictured: linked.any((it) => it is JournalImage || it is JournalVideo),
     checkIn: TunnelCheckIn(
       kind: isJoined ? TunnelCheckInKind.joined : TunnelCheckInKind.post,
-      name: platform,
+      name: isJoined ? platform : data.whereabouts,
       path: '/journal/${meta.id}',
       summary: isJoined
           ? messages.socialPostJoined(platform)

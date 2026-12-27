@@ -7,7 +7,7 @@ const tunnelGoalKey = 'TIME_TUNNEL_GOAL';
 const _source = 'time_tunnel_goal';
 
 /// The goal that lights the tunnel on this device. Null for the steps, which
-/// it starts with. It outlives the screen, like the calm way to travel.
+/// it starts with. It outlives the screen.
 final NotifierProvider<TunnelGoalController, String?> tunnelGoalProvider =
     NotifierProvider<TunnelGoalController, String?>(TunnelGoalController.new);
 

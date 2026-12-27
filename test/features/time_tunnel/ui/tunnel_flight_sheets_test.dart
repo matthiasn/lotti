@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
-import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_tick_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_flight_sheets.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_rest_view.dart';
@@ -70,6 +69,36 @@ void main() {
       expect(shown(), all);
     });
 
+    testWidgets('only posts with pictures leaves out the birthday wishes', (
+      tester,
+    ) async {
+      const only = 'Only posts with photos or videos';
+      final bench = FlightBench(
+        checkIns: [
+          ...penguinCheckIns(),
+          penguinPost('wish', DateTime(2026, 12, 9)),
+          penguinPost('album', DateTime(2026, 12, 2), isPictured: true),
+        ],
+      );
+      await bench.pump(tester);
+      Set<String> shown() => {
+        for (final it in bench.scene(tester).moments) it.moment.id,
+      };
+      final all = shown();
+      expect(all, containsAll(['wish', 'album']));
+
+      await open(tester, 'timeTunnelOptions');
+      await tester.tap(find.text(only));
+      await tester.pumpAndSettle();
+      expect(shown(), all.difference({'wish'}));
+
+      // Without any posts there is nothing to choose from.
+      await tester.tap(find.text('Show social media posts'));
+      await tester.pumpAndSettle();
+      expect(at(tester, only).enabled, isFalse);
+      expect(shown(), all.difference({'wish', 'album'}));
+    });
+
     testWidgets('each choice says what it does, and works at once', (
       tester,
     ) async {
@@ -78,13 +107,10 @@ void main() {
       await bench.pump(tester);
       await open(tester, 'timeTunnelOptions');
       for (final (title, hint) in [
-        ('Calm flight', 'Straight to the next memory, without rushing'),
         ('Light tick', 'A short tap for each memory you pass'),
         ('Show quiet memories', 'Until you leave the tunnel'),
-        (
-          'Show social media posts',
-          'What you imported, such as from Facebook or Instagram',
-        ),
+        ('Show social media posts', null),
+        ('Only posts with photos or videos', null),
         ('Show tracked time', 'The hours of each week, with the memories'),
       ]) {
         expect(at(tester, title).subtitle, hint);
@@ -95,20 +121,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(at(tester, 'Show quiet memories').value, isTrue);
 
-      // With calm flight there is no tick, and it cannot be switched on.
-      expect(at(tester, 'Light tick').value, isTrue);
-      await tester.tap(find.text('Calm flight'));
-      await tester.pumpAndSettle();
-      expect(bench.motion(tester).calm, isTrue);
-      expect(at(tester, 'Light tick').value, isFalse);
-      expect(at(tester, 'Light tick').enabled, isFalse);
-      await tester.tap(find.text('Light tick'), warnIfMissed: false);
-      await tester.pumpAndSettle();
-      expect(bench.container.read(tunnelTickProvider), isTrue);
-
-      await tester.tap(find.text('Calm flight'));
-      await tester.pumpAndSettle();
-      expect(bench.container.read(tunnelCalmProvider), isFalse);
       expect(at(tester, 'Light tick').value, isTrue);
       await tester.tap(find.text('Light tick'));
       await tester.pumpAndSettle();

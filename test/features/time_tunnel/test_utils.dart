@@ -759,10 +759,12 @@ TunnelCheckInSource penguinPost(
   String? photoPath,
   String? categoryId,
   TunnelCheckInKind kind = TunnelCheckInKind.post,
+  bool isPictured = false,
 }) => TunnelCheckInSource(
   id: id,
   at: at,
   photoPath: photoPath,
+  isPictured: isPictured || photoPath != null,
   categoryId: categoryId,
   checkIn: TunnelCheckIn(
     kind: kind,

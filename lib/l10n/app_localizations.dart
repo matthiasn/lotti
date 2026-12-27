@@ -33474,24 +33474,6 @@ abstract class AppLocalizations {
   /// **'Write it now'**
   String get timeTunnelBiographerWriteNow;
 
-  /// No description provided for @timeTunnelCalm.
-  ///
-  /// In en, this message translates to:
-  /// **'Calm'**
-  String get timeTunnelCalm;
-
-  /// No description provided for @timeTunnelCalmFlight.
-  ///
-  /// In en, this message translates to:
-  /// **'Calm flight'**
-  String get timeTunnelCalmFlight;
-
-  /// No description provided for @timeTunnelCalmHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Straight to the next memory, without rushing'**
-  String get timeTunnelCalmHint;
-
   /// The heading above the text the user makes with the biographer about a month. month is the name of the month alone, such as November. The text is called a chapter in the code, not on the screen.
   ///
   /// In en, this message translates to:
@@ -33810,6 +33792,12 @@ abstract class AppLocalizations {
   /// **'In your own words'**
   String get timeTunnelOwnWords;
 
+  /// No description provided for @timeTunnelPicturedPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Only posts with photos or videos'**
+  String get timeTunnelPicturedPosts;
+
   /// No description provided for @timeTunnelPlay.
   ///
   /// In en, this message translates to:
@@ -33869,12 +33857,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show social media posts'**
   String get timeTunnelShowPosts;
-
-  /// No description provided for @timeTunnelShowPostsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'What you imported, such as from Facebook or Instagram'**
-  String get timeTunnelShowPostsHint;
 
   /// No description provided for @timeTunnelShowQuiet.
   ///

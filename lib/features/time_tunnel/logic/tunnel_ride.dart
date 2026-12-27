@@ -115,12 +115,10 @@ class TunnelRide {
   /// Through the year from [from]: a glide to each of [stops], which are
   /// depths from near to far, a slow drift past it, and a longer one past the
   /// last, where the ride ends. It never hurries: however long the way to the
-  /// next stop is, the top speed stays below what the eye can follow. A [calm]
-  /// ride makes the same stops slower still.
+  /// next stop is, the top speed stays below what the eye can follow.
   factory throughYear({
     required double from,
     required List<double> stops,
-    bool calm = false,
   }) {
     final legs = <_Leg>[];
     var at = from;
@@ -133,7 +131,7 @@ class TunnelRide {
       // Never back over where it sets off, into the year after.
       final before = math.max(from, stop - _drift);
       final distance = (before - at).abs();
-      go(before, calm ? 2 + distance / 2 : 1.5 + 0.35 * distance);
+      go(before, 1.5 + 0.35 * distance);
       go(stop, index == stops.length - 1 ? 3.5 : 2.4, drift: true);
     }
     return TunnelRide._(legs);

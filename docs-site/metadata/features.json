@@ -431,6 +431,16 @@
       ]
     },
     {
+      "id": "social-import",
+      "title": "Social media import",
+      "page": "sync-and-data/social-import",
+      "status": "verified",
+      "screenshotCases": [
+        "social-import/start",
+        "social-import/preview"
+      ]
+    },
+    {
       "id": "sync-conflicts",
       "title": "Sync conflict resolution",
       "page": "sync-and-data/conflicts",

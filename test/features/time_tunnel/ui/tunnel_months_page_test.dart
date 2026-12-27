@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_month.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -42,6 +43,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(DateTime(2026));
+    registerFallbackValue(TunnelPosts.all);
     registerFallbackValue(TunnelMonth(DateTime(2026), const [], const []));
     registerFallbackValue((
       languageCode: '',
@@ -62,7 +64,7 @@ void main() {
       ),
     );
     when(
-      () => years.life(any(), withPosts: any(named: 'withPosts')),
+      () => years.life(any(), posts: any(named: 'posts')),
     ).thenAnswer((_) async => const (first: null, years: <int>[]));
     final goals = _MockGoals();
     when(() => goals.read(any(), any())).thenAnswer(
@@ -348,11 +350,9 @@ void main() {
     );
 
     setUp(() {
-      when(() => years.life(any(), withPosts: any(named: 'withPosts')))
-          .thenAnswer(
-            (_) async =>
-                (first: DateTime(2025, 3, 4), years: const [2026, 2025]),
-          );
+      when(() => years.life(any(), posts: any(named: 'posts'))).thenAnswer(
+        (_) async => (first: DateTime(2025, 3, 4), years: const [2026, 2025]),
+      );
       when(
         () => years.load(any(), yearsBack: 1),
       ).thenAnswer((_) => older.future);

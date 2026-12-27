@@ -9,7 +9,6 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
-import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/space/year_space_cards.dart';
@@ -51,33 +50,27 @@ class _YearInSpacePageState extends ConsumerState<YearInSpacePage>
   void initState() {
     super.initState();
     final light = TunnelStyle.fromTokens(dsTokensDark).light;
-    ref
-      ..listenManual(tunnelYearControllerProvider, (_, next) {
-        if (next.value == null) return;
-        // The last year only, also where the tunnel has read more of them.
-        final year = ref.read(tunnelYearControllerProvider.notifier).lastYear;
-        if (year == null) return;
-        final scene = TunnelScene(year, freeMomentColor: light);
-        final memories = yearSpaceMemories(
-          scene.moments,
-          TunnelDepths(tunnelWeekDepths(year.weeks)),
-        );
-        _motion.setWeeks(year.weeks, moments: memories);
-        setState(() {
-          _scene = scene;
-          _memories = memories;
-        });
-        if (_opened case (:final id, :final mark)) {
-          for (final moment in year.moments) {
-            if (moment.id == id) mark.value = moment.mark;
-          }
-        }
-      }, fireImmediately: true)
-      ..listenManual(
-        tunnelCalmProvider,
-        (_, calm) => _motion.calm = calm,
-        fireImmediately: true,
+    ref.listenManual(tunnelYearControllerProvider, (_, next) {
+      if (next.value == null) return;
+      // The last year only, also where the tunnel has read more of them.
+      final year = ref.read(tunnelYearControllerProvider.notifier).lastYear;
+      if (year == null) return;
+      final scene = TunnelScene(year, freeMomentColor: light);
+      final memories = yearSpaceMemories(
+        scene.moments,
+        TunnelDepths(tunnelWeekDepths(year.weeks)),
       );
+      _motion.setWeeks(year.weeks, moments: memories);
+      setState(() {
+        _scene = scene;
+        _memories = memories;
+      });
+      if (_opened case (:final id, :final mark)) {
+        for (final moment in year.moments) {
+          if (moment.id == id) mark.value = moment.mark;
+        }
+      }
+    }, fireImmediately: true);
   }
 
   @override
@@ -267,7 +260,6 @@ class _YearInSpacePageState extends ConsumerState<YearInSpacePage>
                   onPlay: () => _motion.play(onEnd: () => _cutTo(null)),
                   onNext: () => _cutTo(_motion.nextStop),
                   onHome: () => _cutTo(null),
-                  onCalm: ref.read(tunnelCalmProvider.notifier).toggle,
                 ),
               ),
           ],

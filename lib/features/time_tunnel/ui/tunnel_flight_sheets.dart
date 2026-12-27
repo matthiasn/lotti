@@ -5,7 +5,6 @@ import 'package:lotti/features/design_system/components/chips/design_system_chip
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
-import 'package:lotti/features/time_tunnel/state/tunnel_calm_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_goal_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_posts_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_tick_controller.dart';
@@ -53,7 +52,6 @@ class TunnelViewOptions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final messages = context.messages;
-    final calm = ref.watch(tunnelCalmProvider);
     final tick = ref.watch(tunnelTickProvider);
     final goals = ref.watch(tunnelGoalChoicesProvider).value ?? const [];
     final light = ref.watch(tunnelGoalProvider);
@@ -74,22 +72,13 @@ class TunnelViewOptions extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.designTokens.spacing.step3,
       children: [
-        _inset(
-          SettingsSwitchRow(
-            title: messages.timeTunnelCalmFlight,
-            subtitle: messages.timeTunnelCalmHint,
-            value: calm,
-            onChanged: (_) => ref.read(tunnelCalmProvider.notifier).toggle(),
-          ),
-        ),
         // Only a phone can be felt.
         if (platform.isMobile)
           _inset(
             SettingsSwitchRow(
               title: messages.timeTunnelTick,
               subtitle: messages.timeTunnelTickHint,
-              value: tick && !calm,
-              enabled: !calm,
+              value: tick,
               onChanged: (_) => ref.read(tunnelTickProvider.notifier).toggle(),
             ),
           ),
@@ -101,9 +90,17 @@ class TunnelViewOptions extends ConsumerWidget {
         _inset(
           SettingsSwitchRow(
             title: messages.timeTunnelShowPosts,
-            subtitle: messages.timeTunnelShowPostsHint,
             value: ref.watch(tunnelPostsProvider),
             onChanged: (_) => ref.read(tunnelPostsProvider.notifier).toggle(),
+          ),
+        ),
+        _inset(
+          SettingsSwitchRow(
+            title: messages.timeTunnelPicturedPosts,
+            value: ref.watch(tunnelPicturedPostsProvider),
+            enabled: ref.watch(tunnelPostsProvider),
+            onChanged: (_) =>
+                ref.read(tunnelPicturedPostsProvider.notifier).toggle(),
           ),
         ),
         visit(

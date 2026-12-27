@@ -20847,15 +20847,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelBiographerWriteNow => 'Napiš to hned';
 
   @override
-  String get timeTunnelCalm => 'Klidně';
-
-  @override
-  String get timeTunnelCalmFlight => 'Klidný let';
-
-  @override
-  String get timeTunnelCalmHint => 'Rovnou k další vzpomínce, beze spěchu';
-
-  @override
   String timeTunnelChapter(String month) {
     return 'Tvůj měsíc: $month';
   }
@@ -21066,6 +21057,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelOwnWords => 'Tvými vlastními slovy';
 
   @override
+  String get timeTunnelPicturedPosts => 'Jen příspěvky s fotkami nebo videi';
+
+  @override
   String get timeTunnelPlay => 'Přehrát můj rok';
 
   @override
@@ -21097,10 +21091,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelShowPosts => 'Zobrazit příspěvky ze sociálních sítí';
-
-  @override
-  String get timeTunnelShowPostsHint =>
-      'Importované třeba z Facebooku nebo Instagramu';
 
   @override
   String get timeTunnelShowQuiet => 'Zobrazit tiché vzpomínky';

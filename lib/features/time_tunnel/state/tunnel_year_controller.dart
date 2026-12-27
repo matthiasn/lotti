@@ -12,6 +12,7 @@ import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/time_tunnel_repository.dart';
@@ -131,10 +132,9 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   /// What has been read, the last year first. Empty until there is one.
   List<TunnelSources> _years = const [];
 
-  /// When the entries begin and the years with something in them: with the
-  /// imported posts, and without.
-  TunnelLife _life = (first: null, years: const []);
-  TunnelLife _lifeWithoutPosts = (first: null, years: const []);
+  /// When the entries begin and the years with something in them, for each of
+  /// [TunnelPosts].
+  List<TunnelLife> _lives = const [];
 
   /// The day of the visit: every year is counted back from it.
   DateTime _today = DateTime(0);
@@ -176,7 +176,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     await ref.watch(tunnelSavesProvider).last;
     ref
       ..listen(tunnelGoalProvider, (_, id) => _lightBy(id))
-      ..listen(tunnelPostsProvider, (_, _) {
+      ..listen(tunnelShownPostsProvider, (_, _) {
         if (_years.isNotEmpty) _show(_years);
       });
     final changes = ref.read(updateNotificationsProvider).updateStream.listen((
@@ -189,13 +189,11 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     _today = clock.now();
     // Waited for below; until then its failure is nobody's.
     final life = Future.wait([
-      repository.life(_today),
-      repository.life(_today, withPosts: false),
+      for (final posts in TunnelPosts.values)
+        repository.life(_today, posts: posts),
     ])..ignore();
     final year = await _readYear(0, after: life);
-    final [all, withoutPosts] = await life;
-    _life = all;
-    _lifeWithoutPosts = withoutPosts;
+    _lives = await life;
     _years = [year];
     _stored = year.marks;
     _endsAt = null;
@@ -332,9 +330,12 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
   }
 
   /// What has been read, as far as the owner wants to see it.
-  List<TunnelSources> get _wantedYears => ref.read(tunnelPostsProvider)
-      ? _years
-      : [for (final year in _years) year.withoutPosts()];
+  List<TunnelSources> get _wantedYears {
+    final posts = ref.read(tunnelShownPostsProvider);
+    return posts == TunnelPosts.all
+        ? _years
+        : [for (final year in _years) year.withPosts(posts)];
+  }
 
   /// The last year alone, however much more has been read.
   TunnelYear? get lastYear => _years.isEmpty
@@ -499,7 +500,7 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     // A photo or a note does not count for the length of a life, but what led up
     // to an event has to be reached.
     final aroundFrom = around.map((source) => source.at).minOrNull;
-    final life = ref.read(tunnelPostsProvider) ? _life : _lifeWithoutPosts;
+    final life = _lives[ref.read(tunnelShownPostsProvider).index];
     final now = _years.first.now;
     // What was said first can be about a day before.
     final from = switch (life.first) {

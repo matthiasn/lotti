@@ -9,6 +9,7 @@ import 'package:lotti/features/daily_os_next/logic/day_log.dart';
 import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
@@ -133,6 +134,7 @@ class FlightBench {
   }) : _view = ValueNotifier(view) {
     registerFallbackValue(DateTime(2026));
     registerFallbackValue(TunnelMark.none);
+    registerFallbackValue(TunnelPosts.all);
     final past = older ?? _older;
     TunnelSources withPhotos(TunnelSources it) => TunnelSources(
       now: it.now,
@@ -199,16 +201,15 @@ class FlightBench {
         );
       });
     }
-    when(() => repository.life(any(), withPosts: any(named: 'withPosts')))
-        .thenAnswer(
-          (_) async => (
-            first: first ?? past.lastOrNull?.at,
-            years: {
-              2026,
-              for (final event in past) event.at.year,
-            }.toList(),
-          ),
-        );
+    when(() => repository.life(any(), posts: any(named: 'posts'))).thenAnswer(
+      (_) async => (
+        first: first ?? past.lastOrNull?.at,
+        years: {
+          2026,
+          for (final event in past) event.at.year,
+        }.toList(),
+      ),
+    );
     when(() => repository.loadDay(any())).thenAnswer((_) async => const []);
     when(() => repository.loadAround(any())).thenAnswer((_) async => null);
     when(
