@@ -84,10 +84,15 @@ class InstagramExportParser implements SocialExportParser {
             .firstOrNull;
     if (at == null) return null;
     final likes = item['like_count'];
+    final media = distinctMedia([
+      for (final it in attached) ?metaMedia(archive, it, at),
+    ]);
+    final second = '${at.millisecondsSinceEpoch ~/ 1000}';
     return SocialExportPost(
-      key:
-          '${kind == SocialPostKind.story ? 'story:' : ''}'
-          '${at.millisecondsSinceEpoch ~/ 1000}',
+      // Several stories can be posted at once, but a story has only one file.
+      key: kind == SocialPostKind.story
+          ? 'story:${media.firstOrNull?.key ?? second}'
+          : second,
       at: at,
       text: joinedTexts([
         metaText(item['title']),
@@ -98,9 +103,7 @@ class InstagramExportParser implements SocialExportParser {
           .map((it) => metaLocation(it, at))
           .nonNulls
           .firstOrNull,
-      media: distinctMedia([
-        for (final it in attached) ?metaMedia(archive, it, at),
-      ]),
+      media: media,
       data: SocialPostData(
         platform: platform,
         kind: kind,

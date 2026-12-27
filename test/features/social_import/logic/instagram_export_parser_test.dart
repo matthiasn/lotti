@@ -196,7 +196,25 @@ void main() {
         ]),
       }).posts;
 
-      expect({for (final it in posts) it.key}, {'100', 'story:100'});
+      expect({for (final it in posts) it.key}, {'100', 'story:ice_1:100'});
+    });
+
+    test('stories posted at once are one each, listed twice they are not', () {
+      final posts = parse({
+        path: file([story('ice_1.jpg', 100), story('seal_2.mp4', 100)]),
+        'your_instagram_activity/media/stories_1.json': file([
+          story('ice_1.jpg', 100),
+        ]),
+      }).posts;
+
+      expect(posts, hasLength(2));
+      expect(
+        {for (final it in posts) it.media.single.path},
+        {
+          'media/stories/202012/ice_1.jpg',
+          'media/stories/202012/seal_2.mp4',
+        },
+      );
     });
 
     test('an export of stories alone is one of Instagram', () {
