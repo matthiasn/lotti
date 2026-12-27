@@ -32,39 +32,34 @@ class FacebookExportParser implements SocialExportParser {
     Iterable<Object?> read(RegExp files) =>
         archive.names.where(files.hasMatch).sorted().map(archive.readJson);
 
-    final byKey = <String, SocialExportPost>{};
+    final found = <SocialExportPost>[];
     var undated = 0;
-    void add(SocialExportPost post) => byKey.update(
-      post.key,
-      (same) => mergedPosts(same, post),
-      ifAbsent: () => post,
-    );
-
     for (final item in read(_posts).expand(metaList)) {
       final post = _post(archive, metaMap(item));
-      post == null ? undated++ : add(post);
+      post == null ? undated++ : found.add(post);
     }
 
     // An album lists its photos again that came with a post.
     final posted = {
-      for (final post in byKey.values)
+      for (final post in found)
         for (final media in post.media) media.key,
     };
     for (final album in read(_album).map(metaMap)) {
-      _byDay(
-        archive,
-        metaList(album['photos']),
-        except: posted,
-        title: metaText(album['name']),
-        text: metaText(album['description']),
-      ).forEach(add);
+      found.addAll(
+        _byDay(
+          archive,
+          metaList(album['photos']),
+          except: posted,
+          isAlbum: true,
+          title: metaText(album['name']),
+          text: metaText(album['description']),
+        ),
+      );
     }
     for (final file in read(_loose).map(metaMap)) {
-      _byDay(
-        archive,
-        file.values.expand(metaList),
-        except: posted,
-      ).forEach(add);
+      found.addAll(
+        _byDay(archive, file.values.expand(metaList), except: posted),
+      );
     }
 
     final joined = read(_profile)
@@ -78,7 +73,7 @@ class FacebookExportParser implements SocialExportParser {
     return (
       posts: [
         if (joined != null) joinedPost(platform, joined),
-        ...byKey.values,
+        ...onePostPerKey(found),
       ].sortedBy((post) => post.at),
       undated: undated,
     );
@@ -133,18 +128,26 @@ class FacebookExportParser implements SocialExportParser {
     SocialArchive archive,
     Iterable<Object?> items, {
     required Set<String> except,
+    bool isAlbum = false,
     String? title,
     String? text,
   }) sync* {
+    final all = [
+      for (final item in items.map(metaMap))
+        if (metaTime(item['creation_timestamp']) case final at?)
+          if (metaMedia(archive, item, at) case final media?) (media, item),
+    ];
+    // An album is told by its first photo: it has no id, and its name can
+    // change from one export to the next.
+    final album = isAlbum
+        ? all.map((it) => it.$1).sortedBy((it) => it.at).firstOrNull?.key
+        : null;
     final days = <DateTime, List<(SocialExportMedia, Map<String, Object?>)>>{};
-    for (final item in items.map(metaMap)) {
-      final at = metaTime(item['creation_timestamp']);
-      if (at == null) continue;
-      final media = metaMedia(archive, item, at);
-      if (media == null || !except.add(media.key)) continue;
+    for (final (media, item) in all) {
+      if (!except.add(media.key)) continue;
       // By the day in UTC: the user's own would make it another post when they
       // import again from another time zone.
-      final utc = at.toUtc();
+      final utc = media.at.toUtc();
       days
           .putIfAbsent(DateTime.utc(utc.year, utc.month, utc.day), () => [])
           .add((media, item));
@@ -155,7 +158,7 @@ class FacebookExportParser implements SocialExportParser {
       found.sortBy((it) => it.$1.at);
       final media = [for (final it in found) it.$1];
       yield SocialExportPost(
-        key: 'album:${title ?? ''}:${day.toIso8601String().substring(0, 10)}',
+        key: 'album:${album ?? ''}:${day.toIso8601String().substring(0, 10)}',
         at: media.first.at,
         text: joinedTexts([
           if (day == first) text,

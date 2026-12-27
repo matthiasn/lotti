@@ -28,19 +28,11 @@ class InstagramExportParser implements SocialExportParser {
     Iterable<Object?> read(RegExp files) =>
         archive.names.where(files.hasMatch).sorted().map(archive.readJson);
 
-    final byKey = <String, SocialExportPost>{};
+    final found = <SocialExportPost>[];
     var undated = 0;
     for (final item in read(_posts).expand(metaList)) {
       final post = _post(archive, metaMap(item));
-      if (post == null) {
-        undated++;
-      } else {
-        byKey.update(
-          post.key,
-          (same) => mergedPosts(same, post),
-          ifAbsent: () => post,
-        );
-      }
+      post == null ? undated++ : found.add(post);
     }
 
     // The names of the fields follow the user's language.
@@ -56,7 +48,7 @@ class InstagramExportParser implements SocialExportParser {
     return (
       posts: [
         if (joined != null) joinedPost(platform, joined),
-        ...byKey.values,
+        ...onePostPerKey(found),
       ].sortedBy((post) => post.at),
       undated: undated,
     );

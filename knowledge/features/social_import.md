@@ -60,7 +60,8 @@ as on a full disk; the last two can go on, and the counts add up over the runs.
 # Nothing large in memory
 
 - [`SocialArchive`](../../lib/features/social_import/service/social_archive.dart)
-  reads the ZIPs from disk. An export can come in several, which count as one.
+  reads the ZIPs from disk and checks their checksums. An export can come in several,
+  which count as one.
 - Parsing and unpacking run in isolates, 50 posts at a time. A file is unpacked to a
   `.part` name and renamed when complete.
 - **Android has its own picker**, `ZipPickerPlugin.kt`. The `file_selector` plugin
@@ -71,9 +72,11 @@ as on a full disk; the last two can go on, and the counts add up over the runs.
 
 The id of a post and of each photo follows from the platform and a key its parser
 gives. `plan` and `store` look the ids up, deleted ones included, and only an id that
-was never there is written. So a later ZIP adds the photos an earlier one lacked, a
-stopped import goes on where it was, and a photo two posts share is stored once and
-linked to both.
+was never there is written. That is asked once more in the write itself, as a deletion
+can sync meanwhile. So a later ZIP adds the photos an earlier one lacked, a stopped
+import goes on where it was, and a photo two posts share is stored once and linked to
+both. A link that was removed stays removed: only a pair that never had one gets it. Of
+a post that is here, an import changes nothing but `mediaIds`, when its album has grown.
 
 # Adding a platform
 
@@ -88,7 +91,7 @@ chosen together are both read. It runs in an isolate, so it can hold no services
 | File under `your_facebook_activity/posts/` | Becomes |
 |---|---|
 | `your_posts…_N.json` | Posts, keyed by their second: there are no post ids |
-| `album/N.json` | One post per album and day (UTC), without photos already in a post |
+| `album/N.json` | One post per album and day (UTC), without photos already in a post. An album is told by its first photo, as its name can change |
 | `your_uncategorized_photos.json`, `your_videos.json` | One post per day |
 | `profile_information.json` (elsewhere) | The day the user joined |
 

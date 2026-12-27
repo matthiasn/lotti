@@ -81,23 +81,28 @@ SocialExportPost joinedPost(SocialPlatform platform, DateTime at) =>
       data: SocialPostData(platform: platform, kind: SocialPostKind.joined),
     );
 
-/// Two items of the same second are one post, listed twice or in two files.
-SocialExportPost mergedPosts(SocialExportPost a, SocialExportPost b) =>
-    SocialExportPost(
-      key: a.key,
-      at: a.at,
-      text: joinedTexts([a.text, b.text]),
-      place: a.place ?? b.place,
-      media: distinctMedia([...a.media, ...b.media]),
-      data: a.data.copyWith(
-        title: a.data.title ?? b.data.title,
-        place: a.data.place ?? b.data.place,
-        likes: a.data.likes ?? b.data.likes,
-        links: {...a.data.links, ...b.data.links}.toList(),
-        people: {...a.data.people, ...b.data.people}.toList(),
-        comments: {...a.data.comments, ...b.data.comments}.toList(),
-      ),
-    );
+/// Items of the same second are one post, listed twice or in two files.
+Iterable<SocialExportPost> onePostPerKey(Iterable<SocialExportPost> posts) =>
+    posts.groupListsBy((post) => post.key).values.map(_merged);
+
+SocialExportPost _merged(List<SocialExportPost> same) {
+  final data = same.map((it) => it.data);
+  return SocialExportPost(
+    key: same.first.key,
+    at: same.first.at,
+    text: joinedTexts(same.map((it) => it.text)),
+    place: same.map((it) => it.place).nonNulls.firstOrNull,
+    media: distinctMedia([for (final it in same) ...it.media]),
+    data: same.first.data.copyWith(
+      title: data.map((it) => it.title).nonNulls.firstOrNull,
+      place: data.map((it) => it.place).nonNulls.firstOrNull,
+      likes: data.map((it) => it.likes).nonNulls.firstOrNull,
+      links: {for (final it in data) ...it.links}.toList(),
+      people: {for (final it in data) ...it.people}.toList(),
+      comments: {for (final it in data) ...it.comments}.toList(),
+    ),
+  );
+}
 
 List<SocialExportMedia> distinctMedia(List<SocialExportMedia> media) => {
   for (final it in media) it.key: it,
@@ -119,7 +124,9 @@ String? metaText(Object? value) {
   return text.isEmpty ? null : text;
 }
 
-/// Seconds since 1970. Zero and less stand for "not known".
-DateTime? metaTime(Object? value) => value is int && value > 0
+/// Seconds since 1970. Zero and less stand for "not known", and more than a
+/// [DateTime] can hold is no date.
+DateTime? metaTime(Object? value) =>
+    value is int && value > 0 && value <= 8640000000000
     ? DateTime.fromMillisecondsSinceEpoch(value * 1000)
     : null;

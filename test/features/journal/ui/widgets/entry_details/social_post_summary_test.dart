@@ -216,6 +216,24 @@ void main() {
       expect(find.byType(EntryVideoWidget), findsOneWidget);
     });
 
+    testWidgets('a video keeps its player when the one above it goes', (
+      tester,
+    ) async {
+      final [first, second] = [testVideo('fjord'), testVideo('seal')];
+      State<StatefulWidget> stateOf(JournalVideo video) => tester.state(
+        find.byWidgetPredicate(
+          (it) => it is EntryVideoWidget && it.video.meta.id == video.meta.id,
+        ),
+      );
+      await showAttachments(tester, media: [first, second]);
+      final before = stateOf(second);
+
+      await showAttachments(tester, media: [second], added: [first]);
+
+      expect(find.byType(EntryVideoWidget), findsOneWidget);
+      expect(stateOf(second), same(before));
+    });
+
     testWidgets('likes and comments, with name and date where known', (
       tester,
     ) async {

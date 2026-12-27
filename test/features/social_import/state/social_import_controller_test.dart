@@ -127,6 +127,19 @@ void main() {
     expect(picker.forgotten.single.name, 'one.zip');
   });
 
+  test('a further part keeps the category, another import does not', () async {
+    picker.next = [zip('one.zip')];
+    await controller().chooseFiles();
+    controller().selectCategory('memories');
+    picker.next = [zip('two.zip')];
+
+    await controller().chooseFiles(adding: true);
+    expect((state() as SocialImportPreview).categoryId, 'memories');
+
+    await controller().chooseFiles();
+    expect((state() as SocialImportPreview).categoryId, isNull);
+  });
+
   test('goes on where it was stopped and counts both runs', () async {
     picker.next = [zip('one.zip')];
     await controller().chooseFiles();

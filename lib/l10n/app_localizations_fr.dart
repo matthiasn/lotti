@@ -18340,6 +18340,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$countString nouvelles publications',
       one: '1 nouvelle publication',
+      zero: '0 nouvelle publication',
     );
     return '$_temp0';
   }
@@ -18408,6 +18409,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$countString publications',
       one: '1 publication',
+      zero: '0 publication',
     );
     return '$_temp0';
   }
@@ -18564,6 +18566,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$countString j’aime',
       one: '1 j’aime',
+      zero: '0 j’aime',
     );
     return '$_temp0';
   }

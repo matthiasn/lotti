@@ -152,6 +152,42 @@ void main() {
     expect(posts.single.data.people, ['Pip']);
   });
 
+  test('words said twice in one second are kept once, others between', () {
+    final posts = parsePosts([
+      for (final text in ['Snow!', 'Ice!', 'Snow!'])
+        {
+          'timestamp': 100,
+          'data': [
+            {'post': text},
+          ],
+        },
+    ]).posts;
+
+    expect(posts.single.text, 'Snow!\n\nIce!');
+  });
+
+  test('an album that was renamed is the same posts', () {
+    Set<String> keysOf(String name) => {
+      for (final post in parse({
+        'posts/your_posts_1.json': '[]',
+        'posts/album/0.json': jsonEncode({
+          'name': name,
+          'photos': [
+            for (final (index, day) in [3, 1, 1].indexed)
+              {
+                'uri': 'posts/media/$index.jpg',
+                'creation_timestamp': seconds(DateTime.utc(2015, 3, day)),
+              },
+          ],
+        }),
+      }).posts)
+        post.key,
+    };
+
+    expect(keysOf('Trip'), hasLength(2));
+    expect(keysOf('Holiday'), keysOf('Trip'));
+  });
+
   test('comments with names are kept where an export has them', () {
     final posts = parsePosts([
       {
@@ -184,6 +220,8 @@ void main() {
       {'title': 'No date'},
       'not a post',
       {'timestamp': 0},
+      // More than a date can be.
+      {'timestamp': 8640000000001},
       {
         'timestamp': 100,
         'title': 7,
@@ -205,7 +243,7 @@ void main() {
       },
     ]);
 
-    expect(content.undated, 3);
+    expect(content.undated, 4);
     final post = content.posts.single;
     expect(post.data.title, isNull);
     expect(post.media, isEmpty);

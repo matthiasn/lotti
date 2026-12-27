@@ -207,6 +207,26 @@ void main() {
       expect(resize.height, 1200);
     });
 
+    testWidgets('a photo that is still to sync shows once it is there', (
+      tester,
+    ) async {
+      final image = buildJournalImage();
+      final file = File(getFullImagePath(image));
+      State<StatefulWidget> shown() => tester.state(find.byType(Image));
+
+      await tester.pumpWidget(makeSubject(image));
+      final failed = shown();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(shown(), same(failed));
+
+      file.parent.createSync(recursive: true);
+      file.writeAsBytesSync(_transparentPng);
+      await tester.pump(const Duration(milliseconds: 150));
+
+      // Only a new Image reads the file again.
+      expect(shown(), isNot(same(failed)));
+    });
+
     testWidgets('decodes via ResizeImage with a positive cacheHeight cap', (
       tester,
     ) async {

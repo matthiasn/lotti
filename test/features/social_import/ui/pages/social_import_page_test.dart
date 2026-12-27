@@ -295,6 +295,9 @@ void main() {
         ),
         findsOneWidget,
       );
+      // The files are still needed, and the first post may be what failed.
+      expect(find.textContaining('delete the ZIP files'), findsNothing);
+      expect(find.text('Go to the beginning'), findsNothing);
     });
 
     testWidgets('leads to the first post, then takes another export', (

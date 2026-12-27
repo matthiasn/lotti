@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/features/social_import/model/social_export.dart';
@@ -17,18 +18,24 @@ import '../social_export_fixtures.dart';
 
 final _day = DateTime(2012, 3, 15, 10);
 
-SocialExportMedia _photo(String name, {String extension = 'jpg'}) =>
-    SocialExportMedia(
-      key: name,
-      path: 'posts/media/$name.$extension',
-      at: _day,
-    );
+SocialExportMedia _photo(
+  String name, {
+  String extension = 'jpg',
+  DateTime? at,
+}) => SocialExportMedia(
+  key: name,
+  path: 'posts/media/$name.$extension',
+  at: at ?? _day,
+);
 
 /// A journal that takes no entry in [refused].
 class _RefusingPersistenceLogic extends PersistenceLogic {
   new() : super(services: buildPersistenceServices());
 
   final refused = <String>{};
+
+  /// Runs right before an entry is written.
+  Future<void> Function(JournalEntity entry)? beforeWrite;
 
   @override
   Future<bool?> createDbEntity(
@@ -38,17 +45,19 @@ class _RefusingPersistenceLogic extends PersistenceLogic {
     String? linkedId,
     bool linkCollapsed = false,
     Future<bool> Function()? precondition,
-  }) async =>
-      !refused.contains(journalEntity.meta.id) &&
-      (await super.createDbEntity(
-            journalEntity,
-            shouldAddGeolocation: shouldAddGeolocation,
-            enqueueSync: enqueueSync,
-            linkedId: linkedId,
-            linkCollapsed: linkCollapsed,
-            precondition: precondition,
-          ) ??
-          false);
+  }) async {
+    await beforeWrite?.call(journalEntity);
+    return !refused.contains(journalEntity.meta.id) &&
+        (await super.createDbEntity(
+              journalEntity,
+              shouldAddGeolocation: shouldAddGeolocation,
+              enqueueSync: enqueueSync,
+              linkedId: linkedId,
+              linkCollapsed: linkCollapsed,
+              precondition: precondition,
+            ) ??
+            false);
+  }
 }
 
 SocialExportPost _post(
@@ -85,6 +94,9 @@ void main() {
       toJpeg: (source, target) async {
         final picture = File(source).readAsStringSync();
         if (picture.contains('broken')) return false;
+        if (picture.contains('full')) {
+          throw const FileSystemException('No space left on device');
+        }
         File(target).writeAsStringSync('jpeg of $picture');
         return true;
       },
@@ -280,6 +292,87 @@ void main() {
     expect(await entries('SocialPost'), isEmpty);
   });
 
+  test('an import that breaks off says what it had stored', () async {
+    final reported = <SocialImportResult>[];
+
+    await expectLater(
+      store(
+        [
+          _post('1', media: [_photo('ice')]),
+          _post('2', media: [_photo('full', extension: 'avif')]),
+        ],
+        zips: [
+          zipOf(['ice.jpg', 'full.avif']),
+        ],
+        onProgress: (_, soFar) => reported.add(soFar),
+      ),
+      throwsA(isA<FileSystemException>()),
+    );
+
+    expect((reported.single.posts, reported.single.photos), (2, 1));
+  });
+
+  test('a photo two days share is found where its entry says', () async {
+    await store(
+      [
+        _post('1', media: [_photo('ice')]),
+        _post('2', media: [_photo('ice', at: DateTime(2013))]),
+      ],
+      zips: [
+        zipOf(['ice.jpg']),
+      ],
+    );
+
+    final image = (await entries('JournalImage')).single as JournalImage;
+    expect(File(getFullImagePath(image)).existsSync(), isTrue);
+  });
+
+  test(
+    'an entry whose deletion syncs during the import stays deleted',
+    () async {
+      final posts = [_post('1'), _post('2')];
+      final gone = SocialImportService.postIdOf(posts.first);
+      journal.beforeWrite = (entry) async {
+        if (entry.meta.id != gone) return;
+        await real.journalDb.updateJournalEntity(
+          entry.copyWith(meta: entry.meta.copyWith(deletedAt: _day)),
+        );
+      };
+
+      await store(posts);
+
+      expect(
+        (await entries('SocialPost')).map((it) => it.meta.id),
+        [SocialImportService.postIdOf(posts.last)],
+      );
+    },
+  );
+
+  test('a photo an album has gained counts as part of its post', () async {
+    final zips = [
+      zipOf(['ice.jpg', 'snow.jpg']),
+    ];
+    await store([
+      _post('1', media: [_photo('ice')]),
+    ], zips: zips);
+    final before = (await entries('SocialPost')).single as SocialPostEntry;
+    await real.persistenceLogic.updateDbEntity(
+      before.copyWith(
+        meta: await real.persistenceLogic.updateMetadata(before.meta),
+        entryText: const EntryText(plainText: 'My own words'),
+      ),
+    );
+
+    await store([
+      _post('1', media: [_photo('ice'), _photo('snow')]),
+    ], zips: zips);
+
+    final after = (await entries('SocialPost')).single as SocialPostEntry;
+    expect(after.data.mediaIds, hasLength(2));
+    expect(after.data.mediaIds.first, before.data.mediaIds.single);
+    expect(after.entryText?.plainText, 'My own words');
+  });
+
   test('a photo Flutter cannot show everywhere becomes a JPEG', () async {
     await store(
       [
@@ -442,6 +535,15 @@ void main() {
     final zips = [
       zipOf(['ice.jpg']),
     ];
+    // Stopped before the last post, then gone on with.
+    var batches = 0;
+    await store(
+      posts,
+      zips: zips,
+      onProgress: (_, _) => batches++,
+      isCancelled: () => batches == 1,
+    );
+    expect(await linked(), [1, 1, 0]);
     await store(posts, zips: zips);
     expect(await linked(), [1, 1, 1]);
 

@@ -117,11 +117,14 @@ class ZipPickerPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
             else -> listOfNotNull(data?.data)
         }
         thread {
+            val copies = mutableListOf<File>()
             try {
-                val files = uris.map(::copy)
+                val files = uris.map { copy(it, copies) }
                 mainHandler.post { result.success(files) }
             } catch (exception: Exception) {
-                // No space left, or the provider took the file away.
+                // No space left, or the provider took the file away. Dart
+                // gets no path, so nobody else would delete these.
+                copies.forEach { it.delete() }
                 mainHandler.post {
                     result.error("copy_failed", exception.message, null)
                 }
@@ -130,18 +133,15 @@ class ZipPickerPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
         return true
     }
 
-    private fun copy(uri: Uri): Map<String, String> {
+    /** Adds the file it writes to [copies], also when that breaks off. */
+    private fun copy(uri: Uri, copies: MutableList<File>): Map<String, String> {
         folder.mkdirs()
         val target = File(folder, "${UUID.randomUUID()}.zip")
-        try {
-            val input = context.contentResolver.openInputStream(uri)
-                ?: throw IOException("Cannot open the chosen file")
-            input.use { source ->
-                target.outputStream().use { source.copyTo(it) }
-            }
-        } catch (exception: Exception) {
-            target.delete()
-            throw exception
+        copies.add(target)
+        val input = context.contentResolver.openInputStream(uri)
+            ?: throw IOException("Cannot open the chosen file")
+        input.use { source ->
+            target.outputStream().use { source.copyTo(it) }
         }
         return mapOf("name" to nameOf(uri), "path" to target.path)
     }

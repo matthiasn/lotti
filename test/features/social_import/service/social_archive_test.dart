@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
@@ -79,6 +80,28 @@ void main() {
         throwsA(isA<ArchiveException>()),
       );
     }
+  });
+
+  test('a file that changed since it was packed is refused', () {
+    final zip = File(p.join(folder.path, 'a.zip'))
+      ..writeAsBytesSync(
+        ZipEncoder().encodeBytes(
+          Archive()..addFile(
+            ArchiveFile.string('posts/a.json', '{"timestamp": 100}')
+              ..compression = CompressionType.none,
+          ),
+        ),
+      );
+    final bytes = latin1.decode(zip.readAsBytesSync());
+    expect(bytes, contains('100}'));
+    zip.writeAsBytesSync(latin1.encode(bytes.replaceFirst('100}', '900}')));
+
+    final archive = SocialArchive.open([zip.path]);
+    addTearDown(archive.close);
+    expect(
+      () => archive.readJson('posts/a.json'),
+      throwsA(isA<ArchiveException>()),
+    );
   });
 
   test('a file that is no JSON says so', () {

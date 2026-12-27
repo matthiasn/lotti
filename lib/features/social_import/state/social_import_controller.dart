@@ -135,13 +135,19 @@ class SocialImportController extends Notifier<SocialImportState> {
       state = stateBefore;
       return;
     }
-    await _read([
-      ...before.where((old) => !picked.any((it) => it.name == old.name)),
-      ...picked,
-    ]);
+    await _read(
+      [
+        ...before.where((old) => !picked.any((it) => it.name == old.name)),
+        ...picked,
+      ],
+      categoryId: switch (stateBefore) {
+        SocialImportPreview(:final categoryId) when adding => categoryId,
+        _ => null,
+      },
+    );
   }
 
-  Future<void> _read(List<PickedZip> files) async {
+  Future<void> _read(List<PickedZip> files, {String? categoryId}) async {
     try {
       final export = await ref.read(socialExportReaderProvider)(
         [for (final file in files) file.path],
@@ -150,7 +156,12 @@ class SocialImportController extends Notifier<SocialImportState> {
       final plan = await ref
           .read(socialImportServiceProvider)
           .plan(export.posts);
-      state = SocialImportPreview(files: files, export: export, plan: plan);
+      state = SocialImportPreview(
+        files: files,
+        export: export,
+        plan: plan,
+        categoryId: categoryId,
+      );
     } on SocialExportException catch (exception) {
       state = SocialImportStart(files: files, problem: exception.problem);
     } on Object catch (exception, stackTrace) {

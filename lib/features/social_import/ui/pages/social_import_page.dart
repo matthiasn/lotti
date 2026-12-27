@@ -327,7 +327,8 @@ class _Finished extends ConsumerWidget {
           icon: LottiIcons.download,
           onPressed: _controller(ref).run,
         )
-      else if (state.preview.plan.deleted == 0)
+      // The first post may be one the user deleted or that was not saved.
+      else if (state.preview.plan.deleted == 0 && result.failed == 0)
         _WideButton(
           label: messages.socialImportGoToBeginning,
           icon: LottiIcons.calendar,
@@ -338,7 +339,9 @@ class _Finished extends ConsumerWidget {
         ),
       const _LogbookButton(),
       if (isComplete) ...[
-        _Note(messages.socialImportDeleteZips),
+        // Whoever wants what is missing still needs the files.
+        if (result.unreadable == 0 && result.failed == 0)
+          _Note(messages.socialImportDeleteZips),
         _WideButton(
           label: messages.socialImportAnother,
           icon: LottiIcons.add,

@@ -18236,6 +18236,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$countString publicações novas',
       one: '1 publicação nova',
+      zero: '0 publicações novas',
     );
     return '$_temp0';
   }
@@ -18303,6 +18304,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$countString publicações',
       one: '1 publicação',
+      zero: '0 publicações',
     );
     return '$_temp0';
   }
@@ -18459,6 +18461,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$countString gostos',
       one: '1 gosto',
+      zero: '0 gostos',
     );
     return '$_temp0';
   }

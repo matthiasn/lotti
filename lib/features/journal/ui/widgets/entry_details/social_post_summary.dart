@@ -85,7 +85,7 @@ class SocialPostAttachments extends ConsumerWidget {
         else if (images.isNotEmpty)
           SocialPostPhotos(images),
         for (final video in media.whereType<JournalVideo>())
-          EntryVideoWidget(video),
+          EntryVideoWidget(video, key: ValueKey(video.meta.id)),
         for (final link in data.links)
           InkWell(
             onTap: () => handleMarkdownLinkTap(link, link),

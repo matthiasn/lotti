@@ -17,7 +17,7 @@ class SocialArchive {
         streams.add(stream);
         for (final file in ZipDecoder().decodeStream(
           stream,
-          throwOnError: true,
+          verify: true,
         )) {
           if (file.isFile && !file.name.startsWith('__MACOSX/')) {
             files[file.name] = file;

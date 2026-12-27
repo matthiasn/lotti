@@ -51,9 +51,9 @@ typedef SocialImportPlan = ({
 typedef _Unpack = ({String source, String target});
 
 /// Stores the posts of an export as journal entries, their photos and videos
-/// linked from them. It adds only what was never there: a second import
-/// changes no entry and brings none back that the user deleted. Nothing here
-/// uses the network or a model.
+/// linked from them. It adds only what was never there: a second import brings
+/// nothing back that the user deleted, and changes of a post that is here only
+/// which photos came with it. Nothing here uses the network or a model.
 class SocialImportService {
   const new({
     required this._db,
@@ -113,9 +113,6 @@ class SocialImportService {
     var (added, photos, videos) = (0, 0, 0);
     var (missing, unreadable, failed) = (0, 0, 0);
     var done = 0;
-    // Photos and videos this run added. Every post that names one gets it, also
-    // a post from an earlier import, which lacked it until now.
-    final here = <String>{};
     SocialImportResult result({bool cancelled = false}) => (
       posts: added,
       photos: photos,
@@ -126,73 +123,98 @@ class SocialImportService {
       cancelled: cancelled,
     );
 
-    for (final batch in _batchesOf(posts)) {
-      if (isCancelled?.call() ?? false) {
-        return result(cancelled: true);
-      }
-      final stored = await _storedOf(batch);
-      final wanted = <String, SocialExportMedia>{
-        for (final post in batch)
-          if (!(stored[postIdOf(post)]?.isDeleted ?? false))
-            for (final media in post.media)
-              if (!stored.containsKey(_mediaId(post, media)))
-                _mediaId(post, media): media,
-      };
-      final targets = {
-        for (final MapEntry(key: id, value: media) in wanted.entries)
-          if (_canStore(media))
-            id: (
-              source: media.path,
-              target: p.join(
-                await createAssetDirectory(_directoryOf(media)),
-                '$id.${media.extension}',
+    try {
+      for (final batch in _batchesOf(posts)) {
+        if (isCancelled?.call() ?? false) {
+          return result(cancelled: true);
+        }
+        final stored = await _storedOf(batch);
+        final links = {
+          for (final link
+              in await _db.linksForEntryIdsBidirectionalIncludingRemoved({
+                for (final post in batch) postIdOf(post),
+              }))
+            (link.fromId, link.toId),
+        };
+        final wanted = <String, SocialExportMedia>{};
+        for (final post in batch) {
+          if (stored[postIdOf(post)]?.isDeleted ?? false) continue;
+          for (final media in post.media) {
+            final id = _mediaId(post, media);
+            // The first post that names it says which folder it goes to.
+            if (!stored.containsKey(id)) wanted.putIfAbsent(id, () => media);
+          }
+        }
+        final targets = {
+          for (final MapEntry(key: id, value: media) in wanted.entries)
+            if (_canStore(media))
+              id: (
+                source: media.path,
+                target: p.join(
+                  await createAssetDirectory(_directoryOf(media)),
+                  '$id.${media.extension}',
+                ),
               ),
-            ),
-      };
-      final (:unpacked, :absent) = await _unpackInBackground(
-        archivePaths,
-        targets.values.toList(),
-      );
+        };
+        final (:unpacked, :absent) = await _unpackInBackground(
+          archivePaths,
+          targets.values.toList(),
+        );
 
-      for (final post in batch) {
-        final postId = postIdOf(post);
-        if (stored[postId]?.isDeleted ?? false) continue;
-        final isNew = stored[postId] == null;
-        if (isNew) {
-          if (!await _storePost(postId, post, categoryId)) {
-            failed++;
-            continue;
-          }
-          added++;
-        }
-        for (final media in post.media) {
-          final id = _mediaId(post, media);
-          // Removed once taken, so one named by two posts is stored once.
-          if (wanted.remove(id) == null) {
-            if (here.contains(id) || (isNew && _isHere(stored[id]))) {
-              await _persistence.createLink(fromId: postId, toId: id);
+        final here = <String>{};
+        for (final post in batch) {
+          final postId = postIdOf(post);
+          if (stored[postId]?.isDeleted ?? false) continue;
+          final isNew = stored[postId] == null;
+          if (isNew) {
+            if (!await _storePost(postId, post, categoryId)) {
+              failed++;
+              continue;
             }
-            continue;
+            added++;
           }
-          final file = targets[id]?.target;
-          if (absent.contains(file)) {
-            missing++;
-          } else if (!unpacked.contains(file)) {
-            unreadable++;
-          } else {
-            switch (await _storeMedia(id, media, file!, postId)) {
-              case null:
-                unreadable++;
-              case false:
-                failed++;
-              case true:
-                here.add(id);
-                media.isVideo ? videos++ : photos++;
+          for (final media in post.media) {
+            final id = _mediaId(post, media);
+            // Removed once taken, so one named by two posts is stored once.
+            final fresh = wanted.remove(id);
+            if (fresh == null) {
+              // A link that was there and is gone was removed by the user.
+              if ((here.contains(id) || _isHere(stored[id])) &&
+                  !links.contains((postId, id))) {
+                await _persistence.createLink(fromId: postId, toId: id);
+              }
+              continue;
+            }
+            final file = targets[id]?.target;
+            if (absent.contains(file)) {
+              missing++;
+            } else if (!unpacked.contains(file)) {
+              unreadable++;
+            } else {
+              switch (await _storeMedia(id, fresh, file!, postId)) {
+                case null:
+                  unreadable++;
+                case false:
+                  failed++;
+                case true:
+                  here.add(id);
+                  media.isVideo ? videos++ : photos++;
+              }
             }
           }
+          if (!isNew) {
+            await _addMediaIds(postId, {
+              for (final media in post.media)
+                if (here.contains(_mediaId(post, media))) _mediaId(post, media),
+            });
+          }
         }
+        onProgress?.call(done += batch.length, result());
       }
-      onProgress?.call(done += batch.length, result());
+    } catch (_) {
+      // What this batch stored before it broke off counts too.
+      onProgress?.call(done, result());
+      rethrow;
     }
 
     return result();
@@ -238,8 +260,29 @@ class SocialImportService {
           geolocation: post.place,
         ),
         shouldAddGeolocation: false,
+        precondition: () => _isUnknown(id),
       ) ??
       false;
+
+  /// Counts the photos [ids] among those that came with the post, when an album
+  /// has grown since its last export. All else stays as the user has it.
+  Future<void> _addMediaIds(String postId, Set<String> ids) async {
+    final post = await _db.journalEntityById(postId);
+    if (post is! SocialPostEntry) return;
+    final all = {...post.data.mediaIds, ...ids}.toList();
+    if (all.length == post.data.mediaIds.length) return;
+    await _persistence.updateDbEntity(
+      post.copyWith(
+        meta: await _persistence.updateMetadata(post.meta),
+        data: post.data.copyWith(mediaIds: all),
+      ),
+    );
+  }
+
+  /// Whether the journal never had [id]. Asked again as it is written: a
+  /// deletion can sync while the files are being unpacked.
+  Future<bool> _isUnknown(String id) async =>
+      (await _db.getJournalEntitiesForIdsIncludingDeleted({id})).isEmpty;
 
   /// Null when [file] cannot be shown, and then it is removed again.
   Future<bool?> _storeMedia(
@@ -283,6 +326,7 @@ class SocialImportService {
                 ),
           linkedId: postId,
           shouldAddGeolocation: false,
+          precondition: () => _isUnknown(id),
         ) ??
         false;
   }
