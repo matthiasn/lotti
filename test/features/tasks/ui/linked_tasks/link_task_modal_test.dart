@@ -1433,7 +1433,13 @@ void main() {
       testWidgets('Undo takes the created task back with its link', (
         tester,
       ) async {
-        final repo = await createThenUndo(tester, stored: (task) => task);
+        final repo = await createThenUndo(
+          tester,
+          // A new write stamp alone is no change of the user's.
+          stored: (task) => task.copyWith(
+            meta: task.meta.copyWith(updatedAt: DateTime(2026)),
+          ),
+        );
 
         verify(() => repo.deleteJournalEntity('new-task')).called(1);
       });
@@ -1443,6 +1449,17 @@ void main() {
           'was edited',
           (Task task) =>
               task.copyWith(data: task.data.copyWith(title: 'The guide')),
+          <JournalEntity>[],
+        ),
+        (
+          'was starred',
+          (Task task) => task.copyWith(meta: task.meta.copyWith(starred: true)),
+          <JournalEntity>[],
+        ),
+        (
+          'got a label',
+          (Task task) =>
+              task.copyWith(meta: task.meta.copyWith(labelIds: ['label-1'])),
           <JournalEntity>[],
         ),
         (

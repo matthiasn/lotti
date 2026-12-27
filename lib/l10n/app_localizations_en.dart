@@ -8542,10 +8542,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get githubLinkNotStored => 'The link could not be saved. Try again.';
 
   @override
-  String get githubLinkPullRequestHint =>
-      'Follow its checks, reviews and status here.';
-
-  @override
   String get githubLinkPullRequestTitle => 'Link a pull request';
 
   @override

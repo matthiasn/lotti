@@ -8694,10 +8694,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível salvar o vínculo. Tente de novo.';
 
   @override
-  String get githubLinkPullRequestHint =>
-      'Acompanhe aqui as verificações, revisões e o status.';
-
-  @override
   String get githubLinkPullRequestTitle => 'Vincular uma pull request';
 
   @override

@@ -6213,7 +6213,6 @@
   "githubLinkNotAPullRequest": "That is not a pull request.",
   "githubLinkNotGitHub": "That is not a link to github.com.",
   "githubLinkNotStored": "The link could not be saved. Try again.",
-  "githubLinkPullRequestHint": "Follow its checks, reviews and status here.",
   "githubLinkPullRequestTitle": "Link a pull request",
   "githubLinkUrlHint": "https://github.com/owner/repo/pull/123",
   "githubLinkUrlLabel": "URL or owner/repo#123",

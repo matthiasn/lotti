@@ -8702,10 +8702,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Propojení se nepodařilo uložit. Zkus to znovu.';
 
   @override
-  String get githubLinkPullRequestHint =>
-      'Sleduj tady jeho kontroly, revize a stav.';
-
-  @override
   String get githubLinkPullRequestTitle => 'Propojit pull request';
 
   @override

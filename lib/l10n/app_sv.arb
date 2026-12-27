@@ -3611,7 +3611,6 @@
   "githubLinkNotAPullRequest": "Det är inte en pull request.",
   "githubLinkNotGitHub": "Det är inte en länk till github.com.",
   "githubLinkNotStored": "Kopplingen kunde inte sparas. Försök igen.",
-  "githubLinkPullRequestHint": "Följ dess kontroller, granskningar och status här.",
   "githubLinkPullRequestTitle": "Koppla en pull request",
   "githubLinkUrlHint": "https://github.com/agare/repo/pull/123",
   "githubLinkUrlLabel": "URL eller ägare/repo#123",

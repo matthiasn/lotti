@@ -3610,7 +3610,6 @@
   "githubLinkNotAPullRequest": "Dat is geen pull request.",
   "githubLinkNotGitHub": "Dat is geen link naar github.com.",
   "githubLinkNotStored": "De koppeling kon niet worden opgeslagen. Probeer het opnieuw.",
-  "githubLinkPullRequestHint": "Volg hier de checks, reviews en status.",
   "githubLinkPullRequestTitle": "Pull request koppelen",
   "githubLinkUrlHint": "https://github.com/eigenaar/repo/pull/123",
   "githubLinkUrlLabel": "URL of eigenaar/repo#123",

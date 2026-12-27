@@ -3610,7 +3610,6 @@
   "githubLinkNotAPullRequest": "Isso não é uma pull request.",
   "githubLinkNotGitHub": "Isso não é um link para github.com.",
   "githubLinkNotStored": "Não foi possível salvar o vínculo. Tente de novo.",
-  "githubLinkPullRequestHint": "Acompanhe aqui as verificações, revisões e o status.",
   "githubLinkPullRequestTitle": "Vincular uma pull request",
   "githubLinkUrlHint": "https://github.com/dono/repo/pull/123",
   "githubLinkUrlLabel": "URL ou dono/repo#123",

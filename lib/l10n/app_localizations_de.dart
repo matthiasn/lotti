@@ -8636,10 +8636,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Verknüpfung konnte nicht gespeichert werden. Versuch es noch einmal.';
 
   @override
-  String get githubLinkPullRequestHint =>
-      'Verfolge hier seine Checks, Reviews und seinen Status.';
-
-  @override
   String get githubLinkPullRequestTitle => 'Pull-Request verknüpfen';
 
   @override

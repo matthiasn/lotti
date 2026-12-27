@@ -73,6 +73,13 @@ void showLinkCreatedFeedback({
 Future<bool> _isUntouched(JournalRepository repository, Task created) async {
   final stored = await repository.getJournalEntityById(created.id);
   if (stored is! Task || stored.data != created.data) return false;
+  // A label, a star, a category or privacy is a change too; only the write
+  // stamps may differ.
+  final meta = stored.meta.copyWith(
+    updatedAt: created.meta.updatedAt,
+    vectorClock: created.meta.vectorClock,
+  );
+  if (meta != created.meta) return false;
   if (stored.entryText?.plainText.trim().isNotEmpty ?? false) return false;
   final linked = await repository.getLinkedEntitiesIncludingPrivate(
     linkedTo: created.id,

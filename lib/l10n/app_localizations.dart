@@ -14262,12 +14262,6 @@ abstract class AppLocalizations {
   /// **'The link could not be saved. Try again.'**
   String get githubLinkNotStored;
 
-  /// No description provided for @githubLinkPullRequestHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Follow its checks, reviews and status here.'**
-  String get githubLinkPullRequestHint;
-
   /// No description provided for @githubLinkPullRequestTitle.
   ///
   /// In en, this message translates to:

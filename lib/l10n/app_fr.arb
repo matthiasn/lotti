@@ -3325,7 +3325,6 @@
   "githubLinkNotAPullRequest": "Ce n'est pas une pull request.",
   "githubLinkNotGitHub": "Ce n'est pas un lien vers github.com.",
   "githubLinkNotStored": "Le lien n'a pas pu être enregistré. Réessaie.",
-  "githubLinkPullRequestHint": "Suis ici ses vérifications, ses revues et son état.",
   "githubLinkPullRequestTitle": "Lier une pull request",
   "githubLinkUrlHint": "https://github.com/proprietaire/depot/pull/123",
   "githubLinkUrlLabel": "URL ou proprietaire/depot#123",

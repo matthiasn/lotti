@@ -8610,10 +8610,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'De koppeling kon niet worden opgeslagen. Probeer het opnieuw.';
 
   @override
-  String get githubLinkPullRequestHint =>
-      'Volg hier de checks, reviews en status.';
-
-  @override
   String get githubLinkPullRequestTitle => 'Pull request koppelen';
 
   @override

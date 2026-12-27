@@ -10,3 +10,5 @@
 - **A link is changed or removed in plain words.** Press and hold a linked task,
   right-click it, or choose "Edit linked tasks" in the task's menu, and pick how
   the two are related, or remove the link.
+- **A task's pull requests match its linked tasks.** "Link a pull request" sits
+  on the card's border, and stands alone while none is linked.

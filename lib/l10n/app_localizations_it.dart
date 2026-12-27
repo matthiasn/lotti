@@ -8681,10 +8681,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile salvare il collegamento. Riprova.';
 
   @override
-  String get githubLinkPullRequestHint =>
-      'Segui qui i suoi controlli, le revisioni e lo stato.';
-
-  @override
   String get githubLinkPullRequestTitle => 'Collega una pull request';
 
   @override

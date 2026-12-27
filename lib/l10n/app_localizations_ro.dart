@@ -8737,10 +8737,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Legătura nu a putut fi salvată. Încercați din nou.';
 
   @override
-  String get githubLinkPullRequestHint =>
-      'Urmăriți aici verificările, revizuirile și starea acestuia.';
-
-  @override
   String get githubLinkPullRequestTitle => 'Legați un pull request';
 
   @override

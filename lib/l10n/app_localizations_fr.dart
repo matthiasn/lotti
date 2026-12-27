@@ -8720,10 +8720,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le lien n\'a pas pu être enregistré. Réessaie.';
 
   @override
-  String get githubLinkPullRequestHint =>
-      'Suis ici ses vérifications, ses revues et son état.';
-
-  @override
   String get githubLinkPullRequestTitle => 'Lier une pull request';
 
   @override

@@ -3611,7 +3611,6 @@
   "githubLinkNotAPullRequest": "Det er ikke en pull request.",
   "githubLinkNotGitHub": "Det er ikke et link til github.com.",
   "githubLinkNotStored": "Linket kunne ikke gemmes. Prøv igen.",
-  "githubLinkPullRequestHint": "Følg dens tjek, reviews og status her.",
   "githubLinkPullRequestTitle": "Knyt en pull request",
   "githubLinkUrlHint": "https://github.com/ejer/repo/pull/123",
   "githubLinkUrlLabel": "URL eller ejer/repo#123",

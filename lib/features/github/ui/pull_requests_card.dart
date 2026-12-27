@@ -2,9 +2,9 @@ import 'package:lotti/features/design_system/components/dividers/design_system_d
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The card pull requests sit in — on a task's page and under the
-/// companion's reply — so both read as one thing: [children] top to
-/// bottom, a header over the rows.
+/// The card pull requests sit in under the companion's reply: [children] top
+/// to bottom, a header over the rows. A task's page has its own
+/// (`TaskPullRequestsSection`), of the same rows.
 class PullRequestsCard extends StatelessWidget {
   const new({required this.children, super.key});
 
@@ -33,7 +33,7 @@ class PullRequestsCard extends StatelessWidget {
   }
 }
 
-/// [rows] inside a [PullRequestsCard], edge to edge with a hairline between
+/// [rows] inside a card, edge to edge with a hairline between
 /// them, as the linked-tasks card lays out its rows: a row's hover fill runs
 /// the card's full width, square, and covers the hairline beside it.
 class PullRequestRowList extends StatelessWidget {

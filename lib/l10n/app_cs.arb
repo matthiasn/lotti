@@ -3332,7 +3332,6 @@
   "githubLinkNotAPullRequest": "To není pull request.",
   "githubLinkNotGitHub": "To není odkaz na github.com.",
   "githubLinkNotStored": "Propojení se nepodařilo uložit. Zkus to znovu.",
-  "githubLinkPullRequestHint": "Sleduj tady jeho kontroly, revize a stav.",
   "githubLinkPullRequestTitle": "Propojit pull request",
   "githubLinkUrlHint": "https://github.com/vlastnik/repo/pull/123",
   "githubLinkUrlLabel": "URL nebo vlastnik/repo#123",

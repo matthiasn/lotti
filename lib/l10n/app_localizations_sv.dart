@@ -8593,10 +8593,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Kopplingen kunde inte sparas. Försök igen.';
 
   @override
-  String get githubLinkPullRequestHint =>
-      'Följ dess kontroller, granskningar och status här.';
-
-  @override
   String get githubLinkPullRequestTitle => 'Koppla en pull request';
 
   @override

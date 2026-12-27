@@ -3325,7 +3325,6 @@
   "githubLinkNotAPullRequest": "Acesta nu este un pull request.",
   "githubLinkNotGitHub": "Acesta nu este un link către github.com.",
   "githubLinkNotStored": "Legătura nu a putut fi salvată. Încercați din nou.",
-  "githubLinkPullRequestHint": "Urmăriți aici verificările, revizuirile și starea acestuia.",
   "githubLinkPullRequestTitle": "Legați un pull request",
   "githubLinkUrlHint": "https://github.com/proprietar/repo/pull/123",
   "githubLinkUrlLabel": "URL sau proprietar/repo#123",

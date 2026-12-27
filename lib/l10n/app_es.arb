@@ -3325,7 +3325,6 @@
   "githubLinkNotAPullRequest": "Eso no es una pull request.",
   "githubLinkNotGitHub": "Eso no es un enlace a github.com.",
   "githubLinkNotStored": "No se pudo guardar el vínculo. Inténtalo de nuevo.",
-  "githubLinkPullRequestHint": "Sigue aquí sus comprobaciones, revisiones y estado.",
   "githubLinkPullRequestTitle": "Vincular una pull request",
   "githubLinkUrlHint": "https://github.com/propietario/repo/pull/123",
   "githubLinkUrlLabel": "URL o propietario/repo#123",

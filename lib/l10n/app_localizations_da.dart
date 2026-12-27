@@ -8577,10 +8577,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get githubLinkNotStored => 'Linket kunne ikke gemmes. Prøv igen.';
 
   @override
-  String get githubLinkPullRequestHint =>
-      'Følg dens tjek, reviews og status her.';
-
-  @override
   String get githubLinkPullRequestTitle => 'Knyt en pull request';
 
   @override
