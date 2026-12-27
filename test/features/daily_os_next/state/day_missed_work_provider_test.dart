@@ -67,12 +67,18 @@ void main() {
       );
       final provider = dayMissedWorkProvider(day ?? _day);
       container.listen(provider, (_, _) {});
-      async.flushMicrotasks();
+      // The tasks are read only once the plan and the recorded time are.
+      void settle() {
+        for (var i = 0; i < 5; i++) {
+          async.elapse(Duration.zero);
+        }
+      }
+
+      settle();
       seen.add(container.read(provider));
       if (then != null) {
-        async
-          ..elapse(Duration(hours: then - 15))
-          ..flushMicrotasks();
+        async.elapse(Duration(hours: then - 15));
+        settle();
         seen.add(container.read(provider));
       }
       container.dispose();
