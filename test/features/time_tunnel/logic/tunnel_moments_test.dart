@@ -31,12 +31,13 @@ TunnelMoment _moment(
   bool isSummary = false,
   Color? color,
   String? photoPath,
+  double weight = 0.5,
 }) => TunnelMoment(
   id: id,
   at: at,
   title: id,
   cue: '',
-  weight: 0.5,
+  weight: weight,
   currentId: currentId,
   isSummary: isSummary,
   color: color,
@@ -315,7 +316,9 @@ void main() {
 
   test('a post with a photo takes no place from an event', () {
     final day = DateTime(2026, 5, 20, 12);
-    final events = [for (var i = 0; i < 30; i++) _moment('m$i', day)];
+    final events = [
+      for (var i = 0; i < 30; i++) _moment('m$i', day, weight: 0.2),
+    ];
     Set<String> cards(List<TunnelMoment> moments) => {
       for (final it in _place(moments))
         if (!it.isPoint) it.moment.id,
