@@ -4,6 +4,46 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.156]
+
+### Added
+
+- **The planner chat opens with your day.** It shows what is planned now and
+  next, what is done and how much time you have tracked. When a day already
+  has a plan, it no longer asks whether to make one.
+- **Work you did not get to is brought up.** When the time planned for a task
+  has gone by with no time recorded on it, the Agenda says so and the planner
+  chat asks where it should go. One tap replans the rest of the day.
+- **The planner remembers when you have to leave.** Tell it once: the time
+  shows on your day, takes nothing from your planned hours, and work is
+  planned before it.
+- **The planner helps with a goal that is behind.** When today can still move
+  it, the planner chat says how far the goal is and offers a place on your
+  day: after something you already planned, or at a free time. Say yes and it
+  waits on the plan card like any other change; say "Not today" and it is not
+  brought up again that day. On a full day it says there is no room.
+
+### Changed
+
+- **The planner chat keeps less clutter.** The replies you could tap
+  disappear once you have answered, so the history holds only what was said.
+  The button that reads a reply aloud now sits beside its words instead of on
+  a line of its own below.
+- **A phone that has been away catches up with your other devices much
+  faster.** Hundreds of waiting messages are now worked through with far
+  fewer writes to storage and several small downloads at a time, in the same
+  order as before.
+
+### Fixed
+
+- **The map of your day no longer flies off to places you never went.** Some
+  entries only have a rough location, such as a town looked up from your
+  internet connection, which can be many kilometers off. On a day that also
+  has precise locations, the Map tab now leaves out the ones that can be more
+  than 100 m wrong. A day with nothing better still shows them, and the saved
+  locations stay as they are. You can turn this off under Settings → Daily
+  OS.
+
 ## [1.1.155]
 
 ### Added

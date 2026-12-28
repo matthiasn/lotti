@@ -40,6 +40,17 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.156" date="2026-12-28">
+      <description>
+        <p>Added: the planner chat opens with your day. It shows what is planned now and next, what is done and how much time you have tracked. When a day already has a plan, it no longer asks whether to make one.</p>
+        <p>Added: work you did not get to is brought up. When the time planned for a task has gone by with no time recorded on it, the Agenda says so and the planner chat asks where it should go. One tap replans the rest of the day.</p>
+        <p>Added: the planner remembers when you have to leave. Tell it once: the time shows on your day, takes nothing from your planned hours, and work is planned before it.</p>
+        <p>Added: the planner helps with a goal that is behind. When today can still move it, the planner chat says how far the goal is and offers a place on your day: after something you already planned, or at a free time. Say yes and it waits on the plan card like any other change; say "Not today" and it is not brought up again that day. On a full day it says there is no room.</p>
+        <p>Changed: the planner chat keeps less clutter. The replies you could tap disappear once you have answered, so the history holds only what was said. The button that reads a reply aloud now sits beside its words instead of on a line of its own below.</p>
+        <p>Changed: a phone that has been away catches up with your other devices much faster. Hundreds of waiting messages are now worked through with far fewer writes to storage and several small downloads at a time, in the same order as before.</p>
+        <p>Fixed: the map of your day no longer flies off to places you never went. Some entries only have a rough location, such as a town looked up from your internet connection, which can be many kilometers off. On a day that also has precise locations, the Map tab now leaves out the ones that can be more than 100 m wrong. A day with nothing better still shows them, and the saved locations stay as they are. You can turn this off under Settings → Daily OS.</p>
+      </description>
+    </release>
     <release version="1.1.155" date="2026-12-28">
       <description>
         <p>Added: filter events by status, and find those without a final report. The filter on the Events page now has a status, with "Still to complete" first for tentative, planned, ongoing and rescheduled events, and a "No final report" switch. Both work together with categories and search, show as chips, and are cleared one by one or all at once.</p>
