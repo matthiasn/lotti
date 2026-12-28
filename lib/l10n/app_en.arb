@@ -4508,6 +4508,55 @@
   "dailyOsPlannerChatReadAloud": "Read reply aloud",
   "dailyOsPlannerChatSending": "Planning…",
   "dailyOsPlannerChatTitle": "Planner",
+  "dailyOsPlannerGoalAskAfter": "Shall I add {item} after {block}?",
+  "@dailyOsPlannerGoalAskAfter": {
+    "description": "In the day planner chat: asks to add a habit or task ({item}) after a block of the plan ({block}).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "block": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsPlannerGoalAskAt": "Shall I add {item} at {time}?",
+  "@dailyOsPlannerGoalAskAt": {
+    "description": "In the day planner chat: asks to add a habit or task ({item}) at a time.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsPlannerGoalBehind": "{title} is behind.",
+  "@dailyOsPlannerGoalBehind": {
+    "description": "In the day planner chat: a goal is behind. Said before the planner asks to add it.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsPlannerGoalBehindCount": "{title} is behind, {count}.",
+  "@dailyOsPlannerGoalBehindCount": {
+    "description": "In the day planner chat: a goal is behind, with its count. {count} is a phrase such as \"1 of 3 this week\".",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsPlannerGoalNoRoom": "There's no room left for it today.",
+  "@dailyOsPlannerGoalNoRoom": {
+    "description": "In the day planner chat, after a goal was said to be behind: the day has no room to add it."
+  },
   "dailyOsPlannerMissedMany": "{count, plural, other{{count} planned tasks have no time recorded. Where should they go?}}",
   "@dailyOsPlannerMissedMany": {
     "description": "Day planner chat, over a list of open tasks whose planned time went by without recorded time.",
@@ -4612,6 +4661,10 @@
       }
     }
   },
+  "dailyOsPlannerReplyAddIt": "Yes, add it",
+  "@dailyOsPlannerReplyAddIt": {
+    "description": "Tappable reply: yes, add what was offered to the plan."
+  },
   "dailyOsPlannerReplyDone": "What did I get done today?",
   "@dailyOsPlannerReplyDone": {
     "description": "Suggested message to the day planner."
@@ -4620,6 +4673,10 @@
   "@dailyOsPlannerReplyLeave": {
     "description": "Suggested start of a message to the day planner; the user adds the time where the ellipsis at the end is, so it must stay last."
   },
+  "dailyOsPlannerReplyNotToday": "Not today",
+  "@dailyOsPlannerReplyNotToday": {
+    "description": "Tappable reply: do not add it today."
+  },
   "dailyOsPlannerReplyReplan": "Replan the rest of today",
   "@dailyOsPlannerReplyReplan": {
     "description": "Suggested message to the day planner."
@@ -4627,6 +4684,30 @@
   "dailyOsPlannerReplyTooMuch": "That's too much for one day",
   "@dailyOsPlannerReplyTooMuch": {
     "description": "Suggested message to the day planner: the plan holds too much."
+  },
+  "dailyOsPlannerSayAddAfter": "Add {item} after {block}",
+  "@dailyOsPlannerSayAddAfter": {
+    "description": "The message sent as the user's own when they take the offer.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "block": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsPlannerSayAddAt": "Add {item} at {time}",
+  "@dailyOsPlannerSayAddAt": {
+    "description": "The message sent as the user's own when they take the offer, with a time.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "dailyOsPlannerTaskProposalCreate": "Create task",
   "dailyOsPlannerTaskProposalSkip": "Skip",

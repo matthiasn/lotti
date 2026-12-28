@@ -154,6 +154,7 @@ _DayPlanData _$DayPlanDataFromJson(Map<String, dynamic> json) => _DayPlanData(
           ?.map((e) => e as String)
           .toList() ??
       const [],
+  askedGoalId: json['askedGoalId'] as String?,
 );
 
 Map<String, dynamic> _$DayPlanDataToJson(_DayPlanData instance) =>
@@ -166,4 +167,5 @@ Map<String, dynamic> _$DayPlanDataToJson(_DayPlanData instance) =>
       'plannedBlocks': instance.plannedBlocks,
       'pinnedTasks': instance.pinnedTasks,
       'leftOpenTaskIds': instance.leftOpenTaskIds,
+      'askedGoalId': instance.askedGoalId,
     };

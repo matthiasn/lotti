@@ -120,6 +120,11 @@ class AgentReplySurface {
         ...(c['ids']! as List).whereType<String>(),
   ];
 
+  /// Whether it offers replies to tap: a question of its own.
+  bool get hasQuickReplies => components.any(
+    (c) => c['component'] == AgentReplyComponents.quickReplies,
+  );
+
   /// Whether it draws nothing but the agent's words: such a reply needs no
   /// surface.
   bool get wordsOnly =>

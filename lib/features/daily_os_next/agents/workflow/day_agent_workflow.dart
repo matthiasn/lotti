@@ -62,6 +62,8 @@ import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_strategy.
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_tracing_inference_repository.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_wake_trace.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
+import 'package:lotti/features/daily_os_next/logic/day_goal_offer.dart'
+    show goalOfferMinutes;
 import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/domain_logging.dart';

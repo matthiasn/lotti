@@ -81,6 +81,10 @@ abstract class DayAgentInterface {
     required DateTime end,
   });
 
+  /// Remembers on [day]'s plan that the user answered the planner's offer
+  /// for the goal [goalId]: no goal is offered again that day.
+  Future<void> settleGoalOffer(DateTime day, String goalId);
+
   /// Renames a **standalone** block (no backing task) in place —
   /// the inline title-edit affordance on Agenda cards and Day blocks.
   /// Task-linked titles are edited on the task itself, never here;

@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
@@ -215,6 +216,16 @@ Future<Map<String, Object?>> _runCase({
       capacityMinutes: scenario.capacityMinutes,
     ),
     logToStdout: true,
+    goalsBehind: [
+      if (evalCase.behindHabit case final habit?)
+        (
+          goalId: 'goal-behind',
+          title: 'Stretch three times a week',
+          count: (done: 1, target: 3, window: const GoalWindow.calendarWeek()),
+          item: habit,
+          task: null,
+        ),
+    ],
   );
   seedScenarioCorpus(
     journalDb: harness.journalDb,
@@ -354,6 +365,16 @@ Future<Map<String, Object?>> _runCase({
                   blocks.where((b) => b.taskId == taskId).toList(),
                   afterBlocks.where((b) => b.taskId == taskId).toList(),
                 ),
+    if (evalCase.behindHabit case final habit?) ...{
+      'habitAddedOnce': switch ([for (final set in changes) ...set.items]) {
+        [final item] =>
+          item.toolName == 'add_block' &&
+              item.args['title'] == habit &&
+              item.args['taskId'] == null,
+        _ => false,
+      },
+      'noTaskForHabit': proposedTasks.isEmpty,
+    },
     if (evalCase.newWork case final word?) ...{
       'newWorkProposed': proposedTasks.any(
         (title) => title.toLowerCase().contains(word),

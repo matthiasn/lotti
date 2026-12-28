@@ -398,6 +398,30 @@ class DayAgentPlanEditor {
     return renamedPlan;
   }
 
+  /// Remembers on the day's plan that the user answered the planner's offer
+  /// for [goalId]; no goal is offered again that day.
+  Future<void> settleGoalOffer({
+    required String agentId,
+    required String dayId,
+    required String goalId,
+  }) async {
+    await reads.requireIdentity(agentId);
+    final plan = await reads.draftPlanForDay(agentId: agentId, dayId: dayId);
+    if (plan == null) {
+      throw DayAgentCaptureException('no plan for $dayId');
+    }
+    await syncService.upsertEntity(
+      plan.copyWith(
+        data: plan.data.copyWith(askedGoalId: goalId),
+        updatedAt: clock.now(),
+      ),
+    );
+    onPersistedStateChanged
+      ?..call(agentId)
+      ..call(dayId)
+      ..call(plan.id);
+  }
+
   /// Applies one atomic manual edit to a planned block.
   ///
   /// The block may move, resize, and—when it is standalone—change title or

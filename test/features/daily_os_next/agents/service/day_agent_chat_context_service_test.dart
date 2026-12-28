@@ -9,12 +9,14 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_diff.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
+import 'package:lotti/features/daily_os_next/logic/day_goal_offer.dart';
 import 'package:lotti/utils/daily_os_preferences_keys.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -1075,6 +1077,83 @@ void main() {
       for (final now in [DateTime(2026, 6, 7, 21), DateTime(2026, 6, 9, 9)]) {
         expect((await load(now: now)).toJson()['missedTasks'], isEmpty);
       }
+    });
+  });
+
+  group('goals that are behind', () {
+    final step = TestTaskFactory.create(
+      id: 'step',
+      categoryId: 'work',
+      title: 'Order the ice',
+    );
+    final goals = <DayGoalBehind>[
+      (
+        goalId: 'goal-fit',
+        title: 'Fit for the ice',
+        count: (done: 1, target: 3, window: const GoalWindow.calendarWeek()),
+        item: 'Stretch',
+        task: null,
+      ),
+      (
+        goalId: 'goal-colony',
+        title: 'Move the colony',
+        count: null,
+        item: step.data.title,
+        task: step.copyWith(
+          data: step.data.copyWith(estimate: const Duration(minutes: 45)),
+        ),
+      ),
+    ];
+
+    Future<Object?> load({DateTime? now, Set<String>? allowed}) async {
+      stubMessages(const []);
+      final context =
+          await DayAgentChatContextService(
+            agentRepository: repository,
+            journalDb: journalDb,
+            settingsDb: settingsDb,
+            goalsBehind: () => goals,
+          ).load(
+            agentId: _agentId,
+            planDate: _day,
+            now: now ?? DateTime(2026, 6, 8, 15),
+            pendingMessageIds: const [],
+            allowedCategoryIds: allowed,
+            plan: null,
+          );
+      return context.toJson()['goalsBehind'];
+    }
+
+    const fit = {
+      'goal': 'Fit for the ice',
+      'count': {'done': 1, 'target': 3, 'periodDays': 7},
+      'habit': 'Stretch',
+    };
+
+    test(
+      'are told by title, count and what to do next, nothing more',
+      () async {
+        expect(await load(), [
+          fit,
+          {
+            'goal': 'Move the colony',
+            'nextStep': {
+              'taskId': 'step',
+              'title': 'Order the ice',
+              'estimateMinutes': 45,
+            },
+          },
+        ]);
+      },
+    );
+
+    test('are told for today only', () async {
+      expect(await load(now: DateTime(2026, 6, 7, 21)), isEmpty);
+      expect(await load(now: DateTime(2026, 6, 9, 9)), isEmpty);
+    });
+
+    test('keep back one whose task the planner may not see', () async {
+      expect(await load(allowed: {'elsewhere'}), [fit]);
     });
   });
 

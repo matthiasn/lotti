@@ -13,6 +13,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_draft
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_leftovers.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
+import 'package:lotti/features/daily_os_next/logic/day_goal_offer.dart';
 import 'package:lotti/features/daily_os_next/logic/day_missed_blocks.dart';
 import 'package:lotti/features/daily_os_next/logic/recorded_time.dart';
 import 'package:lotti/utils/daily_os_preferences_keys.dart';
@@ -53,6 +54,7 @@ class DayChatContext {
     this.planLive = false,
     this.planDate,
     this.missedTasks = const [],
+    this.goalsBehind = const [],
     this.draft,
   });
 
@@ -96,6 +98,10 @@ class DayChatContext {
   /// The open tasks whose time on today's plan went by with no time recorded
   /// on them ([missedTaskIds]), in plan order.
   final List<({String taskId, String title})> missedTasks;
+
+  /// The goals that are behind and that today can still move, as the Goals
+  /// page reads them; none on any day but today.
+  final List<DayGoalBehind> goalsBehind;
 
   /// When the user leaves, as the plan says it.
   DateTime? get leaveAt => leaveTimeOf(
@@ -458,6 +464,26 @@ class DayChatContext {
         for (final task in missedTasks)
           {'taskId': task.taskId, 'title': task.title},
       ],
+      'goalsBehind': [
+        for (final goal in goalsBehind)
+          {
+            'goal': goal.title,
+            if (goal.count case (:final done, :final target, :final window))
+              'count': {
+                'done': done,
+                'target': target,
+                'periodDays': window.lengthInDays(planDate ?? clock.now()),
+              },
+            if (goal.task case final task?)
+              'nextStep': {
+                'taskId': task.meta.id,
+                'title': goal.item,
+                'estimateMinutes': ?task.data.estimate?.inMinutes,
+              }
+            else
+              'habit': goal.item,
+          },
+      ],
       if (_leftOut.isNotEmpty) 'leftOut': [..._leftOut],
       if (draft case final draft?) 'unsavedDraft': _draftJson(draft),
       'planLive': planLive,
@@ -512,11 +538,15 @@ class DayAgentChatContextService {
     required this.agentRepository,
     required this.journalDb,
     required this.settingsDb,
+    this.goalsBehind,
   });
 
   final AgentRepository agentRepository;
   final JournalDb journalDb;
   final SettingsDb settingsDb;
+
+  /// Reads today's [DayChatContext.goalsBehind].
+  final List<DayGoalBehind> Function()? goalsBehind;
 
   /// The chat context of the day agent [agentId] for [planDate], answering
   /// the user turns [pendingMessageIds], around the current [plan] and the
@@ -555,6 +585,13 @@ class DayAgentChatContextService {
         now,
         allowedCategoryIds,
       ),
+      goalsBehind: [
+        if (localDay(planDate) == localDay(now))
+          for (final goal in goalsBehind?.call() ?? const <DayGoalBehind>[])
+            if (goal.task == null ||
+                categoryAllowed(goal.task!.meta.categoryId, allowedCategoryIds))
+              goal,
+      ],
       openTasks: openTasks,
       categories: await _categories(allowedCategoryIds),
       availableMinutes: availableMinutes,

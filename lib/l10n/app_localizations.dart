@@ -9858,6 +9858,36 @@ abstract class AppLocalizations {
   /// **'Planner'**
   String get dailyOsPlannerChatTitle;
 
+  /// In the day planner chat: asks to add a habit or task ({item}) after a block of the plan ({block}).
+  ///
+  /// In en, this message translates to:
+  /// **'Shall I add {item} after {block}?'**
+  String dailyOsPlannerGoalAskAfter(String item, String block);
+
+  /// In the day planner chat: asks to add a habit or task ({item}) at a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Shall I add {item} at {time}?'**
+  String dailyOsPlannerGoalAskAt(String item, String time);
+
+  /// In the day planner chat: a goal is behind. Said before the planner asks to add it.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} is behind.'**
+  String dailyOsPlannerGoalBehind(String title);
+
+  /// In the day planner chat: a goal is behind, with its count. {count} is a phrase such as "1 of 3 this week".
+  ///
+  /// In en, this message translates to:
+  /// **'{title} is behind, {count}.'**
+  String dailyOsPlannerGoalBehindCount(String title, String count);
+
+  /// In the day planner chat, after a goal was said to be behind: the day has no room to add it.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no room left for it today.'**
+  String get dailyOsPlannerGoalNoRoom;
+
   /// Day planner chat, over a list of open tasks whose planned time went by without recorded time.
   ///
   /// In en, this message translates to:
@@ -9936,6 +9966,12 @@ abstract class AppLocalizations {
   /// **'{planned} is planned and {free} is free.'**
   String dailyOsPlannerOpenerPlanned(String planned, String free);
 
+  /// Tappable reply: yes, add what was offered to the plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, add it'**
+  String get dailyOsPlannerReplyAddIt;
+
   /// Suggested message to the day planner.
   ///
   /// In en, this message translates to:
@@ -9948,6 +9984,12 @@ abstract class AppLocalizations {
   /// **'I have to leave at…'**
   String get dailyOsPlannerReplyLeave;
 
+  /// Tappable reply: do not add it today.
+  ///
+  /// In en, this message translates to:
+  /// **'Not today'**
+  String get dailyOsPlannerReplyNotToday;
+
   /// Suggested message to the day planner.
   ///
   /// In en, this message translates to:
@@ -9959,6 +10001,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That\'s too much for one day'**
   String get dailyOsPlannerReplyTooMuch;
+
+  /// The message sent as the user's own when they take the offer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {item} after {block}'**
+  String dailyOsPlannerSayAddAfter(String item, String block);
+
+  /// The message sent as the user's own when they take the offer, with a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {item} at {time}'**
+  String dailyOsPlannerSayAddAt(String item, String time);
 
   /// No description provided for @dailyOsPlannerTaskProposalCreate.
   ///

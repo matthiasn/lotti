@@ -56,6 +56,7 @@ extension RealDayAgentProjection on RealDayAgent {
       scheduledMinutes: scheduledMinutes,
       agendaItems: _agendaFor(blocks),
       leftOpenTaskIds: entity.data.leftOpenTaskIds,
+      askedGoalId: entity.data.askedGoalId,
     );
   }
 

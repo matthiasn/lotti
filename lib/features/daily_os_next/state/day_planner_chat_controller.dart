@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/spoken_take.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
-import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
+import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
+    show dayPlannerChatServiceProvider;
 import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
+import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 
 /// The composer of one day's planning chat.
@@ -98,6 +100,17 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
           .read(dayPlannerChatServiceProvider)
           .send(day: _day, text: message),
     );
+  }
+
+  /// Answers the planner's offer for the goal [goalId], once for the day:
+  /// [words] go to the planner as the user's own when they took it, and
+  /// nothing is sent when they did not.
+  Future<void> answerGoalOffer(String goalId, {String? words}) async {
+    try {
+      await ref.read(dayAgentProvider).settleGoalOffer(_day, goalId);
+    } finally {
+      if (words != null) await sendText(words);
+    }
   }
 
   /// Answers the turn that failed again, or sends its words once more when

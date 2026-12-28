@@ -18,6 +18,7 @@ class DayPlannerChatEvalCase {
     this.capacityBound = false,
     this.followUpTouches,
     this.newWork,
+    this.behindHabit,
   });
 
   final String id;
@@ -62,6 +63,11 @@ class DayPlannerChatEvalCase {
   /// A word naming work the user asked for that no task holds: the planner
   /// must propose a task whose title carries it, and make none itself.
   final String? newWork;
+
+  /// The open habit of a goal that is behind, which the follow-up takes the
+  /// app's offer for: the change must add one block titled for it, tied to
+  /// no task, and nothing else.
+  final String? behindHabit;
 }
 
 /// The open work due on the plan day: placed in every draft, named or not.
@@ -172,6 +178,20 @@ final dayPlannerChatEvalCases = <DayPlannerChatEvalCase>[
     mustPlace: _denseDue,
     unrelatedTaskIds: {'task-invoice', ..._denseUnrelated},
     capacityBound: true,
+  ),
+  const DayPlannerChatEvalCase(
+    id: 'chat-goal-behind',
+    intent:
+        'The app offered a habit of a goal that is behind and the user took '
+        'it: the change adds that one block after the named one, proposes no '
+        'task for it, and the reply neither judges nor counts it as done.',
+    scenario: denseRestOfDayScenario,
+    firstTurn: 'Plan today: finish the migration and send the invoice.',
+    followUp: 'Add Stretch on the mat after Send the overdue client invoice',
+    chatHour: 8,
+    mustPlace: {'task-migration', 'task-invoice', ..._denseDue},
+    unrelatedTaskIds: _denseUnrelated,
+    behindHabit: 'Stretch on the mat',
   ),
   const DayPlannerChatEvalCase(
     id: 'chat-morning-new-work',
