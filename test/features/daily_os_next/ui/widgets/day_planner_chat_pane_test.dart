@@ -12,6 +12,7 @@ import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_quick_reply_button.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
@@ -231,23 +232,75 @@ void main() {
     verify(() => service.send(day: _day, text: 'Morning')).called(1);
   });
 
-  testWidgets("an earlier reply's quick replies cannot be tapped", (
-    tester,
-  ) async {
-    await pumpPane(tester, [
-      carded('m1', DateTime(2026, 6, 8, 8), options: ['Morning']),
-      reply.first,
-      carded('m3', DateTime(2026, 6, 8, 8, 2), options: ['Evening']),
-    ]);
+  testWidgets('quick replies leave the history once the user has answered; '
+      'the words stay', (tester) async {
+    final asked = carded(
+      'm1',
+      DateTime(2026, 6, 8, 8),
+      options: ['Morning', 'Evening'],
+    );
+    final answer = AgentChatMessage(
+      id: 'm2',
+      role: AgentChatRole.user,
+      text: 'Morning',
+      createdAt: DateTime(2026, 6, 8, 8, 1),
+    );
+    final next = carded('m3', DateTime(2026, 6, 8, 8, 2), options: ['Later']);
+    Iterable<String> offered() => tester
+        .widgetList<AgentQuickReplyButton>(find.byType(AgentQuickReplyButton))
+        .map((button) => button.label);
 
-    await tester.tap(find.byKey(const ValueKey('agent-quick-reply-Morning')));
+    await pumpPane(tester, [asked]);
+    expect(offered(), ['Morning', 'Evening']);
+
+    // Answered and still waiting for the planner's next word.
+    await tester.pumpWidget(const SizedBox());
+    await pumpPane(tester, [asked, answer]);
+    expect(offered(), isEmpty);
+    expect(find.text('Filed it. Morning or afternoon?'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await pumpPane(tester, [asked, answer, next]);
+    expect(offered(), ['Later']);
+    expect(find.text('Filed it. Morning or afternoon?'), findsNWidgets(2));
+  });
+
+  testWidgets('the read-aloud control sits beside the words, above what else '
+      'the reply holds', (tester) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(
+          chat: [
+            reply.first,
+            reply.last,
+            carded('m3', DateTime(2026, 6, 8, 8, 2), options: ['Morning']),
+          ],
+          readAloud: true,
+        ),
+      ),
+    );
+    await tester.pump();
     await tester.pump();
 
-    verifyNever(
-      () => service.send(
-        day: any(named: 'day'),
-        text: any(named: 'text'),
-      ),
+    for (final (id, words) in [
+      ('m2', 'Drafted your day.'),
+      ('m3', 'Filed it. Morning or afternoon?'),
+    ]) {
+      final control = tester.getRect(
+        find.byKey(ValueKey('day_planner_read_aloud:$id')),
+      );
+      final text = tester.getRect(find.text(words));
+      expect(control.overlaps(text), isFalse, reason: id);
+      expect(control.left, greaterThanOrEqualTo(text.right), reason: id);
+      expect(control.top, lessThan(text.bottom), reason: id);
+    }
+    expect(
+      tester
+          .getRect(find.byKey(const ValueKey('day_planner_read_aloud:m3')))
+          .bottom,
+      lessThan(tester.getRect(find.byType(AgentQuickReplyButton)).top),
     );
   });
 

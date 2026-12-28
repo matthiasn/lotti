@@ -271,30 +271,37 @@ class DayPlannerChatPane extends ConsumerWidget {
                   ),
                 ],
               ),
-              attachmentBuilder: canSpeak
-                  ? (context, message) =>
-                        message.role == AgentChatRole.agent &&
-                            message.text.trim().isNotEmpty
-                        ? _ReadAloudReply(message: message, voice: voice)
-                        : null
-                  : null,
-              replyBodyBuilder: (context, message, prose) =>
-                  switch (AgentReplySurfaces.surfaceOf(context, message.id)) {
-                    null => null,
-                    final surface => AgentReplyScope(
+              replyBodyBuilder: (context, message, prose) {
+                final speaks = canSpeak && message.text.trim().isNotEmpty;
+                Widget words(String markdown) => speaks
+                    ? _SpokenReply(
+                        message: message,
+                        voice: voice,
+                        child: prose(markdown),
+                      )
+                    : prose(markdown);
+                return switch (AgentReplySurfaces.surfaceOf(
+                  context,
+                  message.id,
+                )) {
+                  null => speaks ? words(message.text) : null,
+                  final surface => AgentReplyScope(
+                    surface: surface,
+                    prose: words,
+                    canReply:
+                        !composer.isSending && message.id == latestReplyId,
+                    // Answered, or overtaken by a later reply: what could
+                    // have been tapped is no longer worth the room.
+                    showQuickReplies: message.id == thread?.lastOrNull?.id,
+                    madeTask: (taskId) => DayChatTaskRow(taskId: taskId),
+                    proposal: (id) => DayChatProposal(day: day, proposalId: id),
+                    child: A2uiSurface(
+                      key: ObjectKey(surface),
                       surface: surface,
-                      prose: prose,
-                      canReply:
-                          !composer.isSending && message.id == latestReplyId,
-                      madeTask: (taskId) => DayChatTaskRow(taskId: taskId),
-                      proposal: (id) =>
-                          DayChatProposal(day: day, proposalId: id),
-                      child: A2uiSurface(
-                        key: ObjectKey(surface),
-                        surface: surface,
-                      ),
                     ),
-                  },
+                  ),
+                };
+              },
             ),
           ),
         ),
@@ -322,27 +329,37 @@ class DayPlannerChatPage extends StatelessWidget {
   );
 }
 
-/// A planner reply's words read aloud, with a toast when the voice fails
-/// for that reply.
-class _ReadAloudReply extends ConsumerWidget {
-  const new({required this.message, required this.voice});
+/// A planner reply's words with the control that reads them aloud beside
+/// them, and a toast when the voice fails for that reply.
+class _SpokenReply extends ConsumerWidget {
+  const new({
+    required this.message,
+    required this.voice,
+    required this.child,
+  });
 
   final AgentChatMessage message;
   final TtsCloudRoute? voice;
+
+  /// The reply's words, drawn.
+  final Widget child;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sourceId = dayPlannerReplySourceId(message.id);
     listenForPlaybackFailure(ref, context, sourceId);
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: SummaryReadAloudButton(
-        key: ValueKey('day_planner_read_aloud:${message.id}'),
-        sourceId: sourceId,
-        text: message.text,
-        cloudRoute: voice,
-        playLabel: context.messages.dailyOsPlannerChatReadAloud,
-      ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: child),
+        SummaryReadAloudButton(
+          key: ValueKey('day_planner_read_aloud:${message.id}'),
+          sourceId: sourceId,
+          text: message.text,
+          cloudRoute: voice,
+          playLabel: context.messages.dailyOsPlannerChatReadAloud,
+        ),
+      ],
     );
   }
 }
