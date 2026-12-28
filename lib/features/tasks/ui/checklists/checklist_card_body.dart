@@ -50,8 +50,9 @@ class _BodyState extends ConsumerState<Body> {
   bool _showAll = false;
   bool _showDone = false;
 
-  /// Items being typed in, which no fold takes away: the words would be lost.
-  final Set<String> _editing = {};
+  /// Items being typed in, and where. Such a row stays, whatever is folded or
+  /// checked off, or the words would be lost; the other section waits for it.
+  final Map<String, ChecklistSection> _editing = {};
 
   @override
   void didUpdateWidget(Body oldWidget) {
@@ -66,9 +67,22 @@ class _BodyState extends ConsumerState<Body> {
     }
   }
 
-  void _onEditingChanged(String itemId, {required bool isEditing}) => setState(
-    () => isEditing ? _editing.add(itemId) : _editing.remove(itemId),
+  void _onEditingChanged(
+    String itemId,
+    ChecklistSection section, {
+    required bool isEditing,
+  }) => setState(
+    () => isEditing ? _editing[itemId] = section : _editing.remove(itemId),
   );
+
+  /// The [folded] items of [section], less those being typed in there, plus
+  /// those being typed in in the other one.
+  Set<String> _waiting(ChecklistSection section, Iterable<String> folded) => {
+    for (final id in folded)
+      if (_editing[id] != section) id,
+    for (final MapEntry(key: id, :value) in _editing.entries)
+      if (value != section) id,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -104,8 +118,8 @@ class _BodyState extends ConsumerState<Body> {
     final isLong = open.length > _longList;
     // The field stands under the last open item, so all of them show.
     final waiting = isLong && !_showAll && !_adding
-        ? open.skip(_collapsedRows).toSet().difference(_editing)
-        : const <String>{};
+        ? open.skip(_collapsedRows)
+        : const <String>[];
     final behindTheLine = [
       if (done > 0)
         if (open.isEmpty && archived == 0 && done > 1)
@@ -122,7 +136,7 @@ class _BodyState extends ConsumerState<Body> {
         _Items(
           key: const ValueKey('open'),
           itemIds: widget.itemIds,
-          waiting: waiting,
+          waiting: _waiting(ChecklistSection.open, waiting),
           checklistId: widget.checklistId,
           taskId: widget.taskId,
           section: ChecklistSection.open,
@@ -168,13 +182,14 @@ class _BodyState extends ConsumerState<Body> {
             label: behindTheLine.join(' · '),
             onTap: () => setState(() => _showDone = !_showDone),
           ),
-        if (_showDone || widget.itemIds.any(_editing.contains))
+        if (_showDone || _editing.containsValue(ChecklistSection.done))
           _Items(
             key: const ValueKey('done'),
             itemIds: widget.itemIds,
-            waiting: _showDone
-                ? const {}
-                : widget.itemIds.toSet().difference(_editing),
+            waiting: _waiting(
+              ChecklistSection.done,
+              _showDone ? const [] : widget.itemIds,
+            ),
             checklistId: widget.checklistId,
             taskId: widget.taskId,
             section: ChecklistSection.done,
@@ -202,7 +217,11 @@ class _Items extends StatefulWidget {
   final String checklistId;
   final String taskId;
   final ChecklistSection section;
-  final void Function(String itemId, {required bool isEditing})
+  final void Function(
+    String itemId,
+    ChecklistSection section, {
+    required bool isEditing,
+  })
   onEditingChanged;
 
   @override
@@ -244,8 +263,11 @@ class _ItemsState extends State<_Items> {
                 taskId: widget.taskId,
                 index: index,
                 section: widget.section,
-                onEditingChanged: (isEditing) =>
-                    widget.onEditingChanged(itemId, isEditing: isEditing),
+                onEditingChanged: (isEditing) => widget.onEditingChanged(
+                  itemId,
+                  widget.section,
+                  isEditing: isEditing,
+                ),
               ),
             ),
       ],

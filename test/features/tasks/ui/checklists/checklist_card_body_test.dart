@@ -269,6 +269,46 @@ void main() {
     }
   });
 
+  testWidgets('checking an item being typed in keeps it until it is saved', (
+    tester,
+  ) async {
+    await pump(tester, [_item('a'), _item('b', isChecked: true)]);
+    await tap(tester, ChecklistCardKeys.done);
+    Finder a(String section) => find
+        .descendant(
+          of: find.byKey(ValueKey(section)),
+          matching: find.byKey(const ValueKey('row-cl-1-a')),
+        )
+        .hitTestable();
+
+    await tester.tap(find.text('Item a').hitTestable().first);
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'Half a thought');
+    ProviderScope.containerOf(tester.element(find.byType(Body)))
+        .read(
+          checklistItemControllerProvider(const (
+            id: 'a',
+            taskId: 'task-1',
+          )).notifier,
+        )
+        .updateChecked(checked: true);
+    await tester.pump();
+    await tester.pump(checklistCompletionAnimationDuration);
+    await tester.pump(checklistCompletionFadeDuration * 2);
+    expect(find.text('Half a thought').hitTestable(), findsOneWidget);
+    expect(a('done'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), '');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    await tester.pump(checklistCompletionFadeDuration * 2);
+    await tester.pump(checklistCompletionFadeDuration * 2);
+    expect(find.byType(TextField), findsNothing);
+    expect(a('open'), findsNothing);
+    expect(a('done'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   group('adding', () {
     testWidgets('the line becomes a field that takes one item after another', (
       tester,

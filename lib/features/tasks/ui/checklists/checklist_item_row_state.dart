@@ -621,7 +621,8 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
       return RepaintBoundary(
         child: SizeFadeCollapse(
           duration: checklistCompletionFadeDuration,
-          collapsed: !_showRow,
+          // Not with unsaved words in it.
+          collapsed: !_showRow && !_isEditing,
           child: child,
         ),
       );

@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/service_overrides.dart';
 import '../../../../test_helper.dart';
+import '../../../../test_utils/screenshot_harness.dart';
 import '../../../../widget_test_utils.dart';
 
 class _Item extends ChecklistItemController {
@@ -43,6 +44,7 @@ class _Item extends ChecklistItemController {
 
 void main() {
   setUpAll(setUpTestGetIt);
+  setUpAll(loadAppFonts);
   tearDownAll(tearDownTestGetIt);
 
   late List<String> calls;
