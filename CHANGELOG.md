@@ -4,6 +4,88 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.155]
+
+### Added
+
+- **Filter events by status, and find those without a final report.** The
+  filter on the Events page now has a status, with *Still to complete* first
+  for tentative, planned, ongoing and rescheduled events, and a *No final
+  report* switch. Both work together with categories and search, show as
+  chips, and are cleared one by one or all at once.
+- **Bring your old Facebook posts, Instagram posts and Instagram stories into
+  Lotti.** Ask for an export of your information in the JSON format, then
+  choose its ZIP files under Settings → Import social media. Each post or
+  story becomes an entry at its own date, with its photos, videos and town,
+  on Facebook the people you tagged and on Instagram the likes of a post, and
+  you can add photos and voice notes to it like to any other entry. You can
+  type in likes yourself, as Facebook leaves them out. Posts show in the time
+  tunnel, which now goes back to them, too. Its view options can hide them,
+  or show only those with photos or videos, and a post on somebody else's
+  timeline says whose. Instagram only says which town a post is from, so the
+  map draws a ring around it. The files are read on your device, no AI sees
+  the posts, and importing the same export again adds nothing twice.
+- **Add videos to your journal.** *Import a video* in the Add menu takes them
+  from your photo library or, on Linux and Windows, from a file, and you can
+  drop them on an entry. A video plays in its entry or full screen, and shows
+  in the Logbook, on the Day page, and on the timelines of events and people.
+  Videos sync to your other devices. One that is larger than your server
+  accepts stays on the device it was added on, and its entry says so.
+
+### Changed
+
+- **An event can be completed without a report.** Picking *Completed* used to
+  lead to the report instead. It now completes the event, and a short message
+  offers to write the report if there is no final one.
+- **Adding a linked task takes one step.** "Add linked task" now sits on the
+  border of the task's linked tasks, and stands alone while there are none.
+  It asks what the task is: type a name to create a new task that is linked
+  at once, or pick one you already have. Tasks that are already linked stay
+  in the list and say how, and Undo takes a task you just created back with
+  its link.
+- **The list of linked tasks is shorter and easier to read.** Each row shows
+  the task's status, its title and up to three lines of its summary, and a
+  long list shows its first five tasks until you ask for the rest.
+- **A link is changed or removed in plain words.** Press and hold a linked
+  task, right-click it, or choose "Edit linked tasks" in the task's menu, and
+  pick how the two are related, or remove the link.
+- **A task's pull requests match its linked tasks.** "Link a pull request"
+  sits on the card's border, and stands alone while none is linked.
+- **The planner's draft waits until you save it.** What the planner drafts in
+  the day's chat now comes as one card. **×** takes a block off it and *Put
+  back* returns it. Until you save, the blocks stand on the day as dashed
+  outlines and your plan is unchanged; afterwards the card folds to one line
+  with *Undo*. Changes to a day already under way use the same card instead
+  of *Accept* and *Reject* on each.
+
+### Removed
+
+- **Calm flight in the time tunnel.** It moved in jerks. Reduced motion in
+  your device's settings still takes you from memory to memory without
+  flying.
+
+### Fixed
+
+- **The map on an event no longer stays empty when nothing was recorded
+  between its start and end.** It then shows every place of the entries
+  linked to the event, also when the event starts and ends at the same time.
+- **"Leave the rest open" is taken as an answer.** The planner no longer puts
+  due tasks back into the plan after you asked it to leave them out. The card
+  says how many due tasks have no slot. Save anyway to leave them open, or
+  fill a free stretch with one of them.
+- **Photos now appear in the time tunnel as soon as they are downloaded.** In
+  the demo world the tunnel looked for the photos of its events only when it
+  was opened, so events stayed without a picture while the download was still
+  running, although their own pages already showed it. Each photo now takes
+  its place on the card when it arrives.
+- **Resetting the demo world asks about its photos.** A world that was set up
+  without photos was replaced by another one without them, and nothing said
+  that they could be downloaded.
+- **The tags on an opened card in the time tunnel sit close together.** With
+  a mouse the rows of people, project and category were far apart, and the
+  one under the pointer lit up in a shape more than twice its height. On
+  phones the tags are larger and easier to hit.
+
 ## [1.1.154]
 
 ### Added
