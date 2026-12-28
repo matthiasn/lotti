@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: claude-code/fable-5.2, at: 2026-12-21T16:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-28T12:00:00Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
@@ -3744,6 +3744,8 @@ Both read the same thing through one catalog (ADR 0196).
   listener sits in a provider of its own that watches nothing: inside a
   provider that rebuilds, it is closed from the moment the provider is
   marked for its rebuild until the rebuild runs.
+- **The day's planner offers a goal that is behind.** It reads the same
+  entries; see [planning chat](daily_os_next/planning-chat.md#a-goal-that-is-behind).
 - **The last whole reading is kept.** `goalHomeSettledEntriesProvider`
   returns the entries as last read whole. While a goal is read again (a new
   goal arrived, a sync landed) every surface on it keeps its rows and its

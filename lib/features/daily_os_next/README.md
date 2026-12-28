@@ -40,6 +40,10 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   you did not get to should go, or whether you have to leave at a set time. It
   remembers that time as a block of the plan and plans before it
   ([ADR 0232](../../../docs/adr/0232-the-planner-chat-knows-the-day.md)).
+- **Offers a goal that is behind a place on today.** Once a day, after work you
+  did not get to: the goal's count, and where its habit or next step would fit.
+  Yes puts it on the plan card; "Not today" holds for the day
+  ([ADR 0233](../../../docs/adr/0233-the-planner-offers-a-goal-that-is-behind.md)).
 - **Starts today with your coach.** Today's Agenda opens with the coach's
   card: one line on the goals that need you and the tasks that wait, *Play
   aloud*, and *Go through today*, the page's one filled button. Under it,
