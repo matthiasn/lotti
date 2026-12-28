@@ -130,6 +130,7 @@ void main() {
 
     final converted = convert();
     await listening.future;
+    await pumpEventQueue();
     verifyNever(() => player.screenshot(format: null));
     player.width = 16;
     heights.add(16);
