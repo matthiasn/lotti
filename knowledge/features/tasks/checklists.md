@@ -1,17 +1,17 @@
 ---
 type: Feature Module
 title: Checklists
-description: The checklist subsystem, how its membership lists are written and read across devices, its celebration and collapse motion contract, and the sorting state machine.
+description: The checklist subsystem, how its membership lists are written and read across devices, the card with its name on the edge, and its celebration and collapse motion contract.
 resource: ../../../lib/features/tasks/ui/checklists
 tags: [tasks, checklists, motion, accessibility, tla]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-04T12:00:00Z }
-stale_after: 2027-01-25
+generated: { by: claude-code/opus-5.6, at: 2026-12-28T12:00:00Z }
+stale_after: 2027-03-28
 sources:
   - id: ui
     resource: ../../../lib/features/tasks/ui/checklists
     title: Checklist widgets
-    last_modified: 2026-09-22
+    last_modified: 2026-12-28
   - id: task-details
     resource: ../../../lib/features/tasks/ui/pages/task_details_page.dart
     title: Task details toast scope
@@ -30,12 +30,12 @@ sources:
     last_modified: 2026-07-26
   - id: motion
     resource: ../../../lib/features/design_system/components/motion
-    title: SizeFadeCollapse and SizeFadeEntrance
-    last_modified: 2026-07-25
-  - id: sorting-state
-    resource: ../../../lib/features/tasks/state/checklists_sorting_controller.dart
-    title: Checklist sorting controller
-    last_modified: 2026-08-02
+    title: SizeFadeCollapse, SizeFadeEntrance and StrikethroughWipe
+    last_modified: 2026-12-28
+  - id: edge-card
+    resource: ../../../lib/features/design_system/components/cards/ds_edge_action_card.dart
+    title: DsEdgeActionCard — a card whose control sits on its top border
+    last_modified: 2026-12-28
   - id: membership
     resource: ../../../lib/classes/membership_list.dart
     title: Membership list changes
@@ -160,8 +160,9 @@ and `ChecklistItemController` state is refreshed by an update notification
 some time after its row changes, so it only decides *what* to change: an item
 check, rename or archive is a change of those fields applied to the stored
 item (`ChecklistRepository.updateChecklistItem`), so it never writes an old
-back-link or title back. The agent's item tools write the same way. `ChecklistsWidget` keeps the order of a drag only until the
-task's own list changes, so a checklist that arrives later is shown.
+back-link or title back. The agent's item tools write the same way. `ChecklistsWidget` renders
+the task's own list and keeps no order beside it, so a checklist that arrives
+later is shown; only the open reorder sheet holds the order being made.
 
 **An operation that writes several rows records its intent first.** Creating
 and listing items, moving an item (its back-link, the target's list, the
@@ -289,26 +290,73 @@ the active task undo toast inside the detail pane on desktop, above the sticky
 action bar on every platform, without letting an offstage journal page dispatch
 the same provider update through the app-wide messenger.
 
-# The sorting state machine
+# One control: the name on the card's edge
 
-![The sorting state machine](diagrams/checklists-5.svg)
+A checklist is a `DsEdgeActionCard`, like the documents, linked tasks and pull
+requests around it: a pill on the card's top border carries the progress ring,
+the checklist's name and its count (`2/4`; none without items), and everything
+inside the card is the items. The name is the card's **only** control. It opens
+`showChecklistOptions`, a sheet of what can be done, offering only what applies:
+
+| Option | Offered |
+|---|---|
+| Rename | always |
+| Reorder items | with two or more open items; lists only those |
+| Copy as text, Share | with any item |
+| Add another checklist | on a task page |
+| Reorder checklists | on a task page with two or more |
+| Delete checklist | always, and asks first |
+
+There is no sorting mode. Both reorder options open `showReorderSheet`, a list
+that saves the whole order after each drop, through `updateItemOrder` and
+`updateChecklistOrder` — intents over what the sheet showed, so an id that
+arrived meanwhile keeps its place.
+
+A checklist can be added in three places: that sheet, the task's **Add** action,
+and, on a task without one, a lone *Add a checklist* pill where the first card's
+name will be. The page hides that pill (`offerFirst`) while its first-run block
+offers the same. A checklist added from `ChecklistsWidget` opens with its field
+for the first item ready.
+
+# Inside the card
+
+`Body` watches each item once and sorts it into open, done or archived:
+
+![Inside the card](diagrams/checklists-5.svg)
 
 <details>
 <summary>Mermaid source</summary>
 
 ```mermaid
 stateDiagram-v2
-  %% draw: {"focal":["Sorting"]}
-  [*] --> Normal
-  Normal --> Sorting: enterSortingMode(preExpansionStates)
-  Sorting --> Normal: exitSortingMode()
+  %% draw: {"focal":["Open"]}
+  [*] --> Open: item added
+  Open --> Held: checked or archived
+  Held --> Open: undone in time
+  Held --> Done: 1150 ms, then the row leaves
+  Done --> Open: unchecked or restored
 ```
 
 </details>
 
-In sorting mode checklist cards collapse, large drag handles appear, pre-sort
-expansion states are stored, and widgets restore their previous expansion when
-sorting ends.
+- **Open items** come first. More than seven start with five and a *Show all*
+  line; while an item is being added they all show, because the field stands at
+  their end.
+- **Add an item** is a quiet line that becomes `ChecklistInlineField` in place.
+  Enter stores the item and empties the field for the next; an empty Enter,
+  *Done* or Escape closes it.
+- **Done items** wait behind one line that counts them (*2 done · 1 archived*,
+  *All 4 done*). The pill's count leaves archived items out, so they are counted
+  apart here.
+
+Every line sits on `ChecklistRowFrame`'s columns. A row is a checkbox and its
+words, with no grip, pencil or divider: tapping the words turns them into the
+same `ChecklistInlineField`, holding the row (a mouse drags at once) moves it
+within the list or to another checklist, and swiping archives or deletes. While
+its words are being typed a row neither swipes nor drags.
+
+**A row keeps its index in the full item list**, not its place on screen, because
+a drop inserts by that index.
 
 # Celebration
 
@@ -346,19 +394,16 @@ It used to sit in a resting circular "well" that made the target visible at rest
 — which drew a square inside a circle, two shapes for one control. The well is
 gone; the target is not.
 
-# Filters and swipes are the design system's
+# Swipes are the design system's
 
-Open / Done / All are `DesignSystemChip`s (compact pill) on the card's leading
-edge — a filter control, not a filled tab band. A row swipes through
+A row swipes through
 `DesignSystemSwipeActions`: right archives (or restores an archived item), left
 deletes with the undo window described above; each revealed band names its
 action, and the row snaps back while its own state does the rest. The trigger
 distance is the shared `DesignSystemSwipeActions.threshold`. The AI completion
 suggestion opens as a `DsActionModal` with a `DesignSystemModalActionBar`.
 
-The drag-grip icon sits at a low 0.2 alpha (a long-press anywhere on the row
-starts the drag), so the repeating grip texture does not compete with the checkbox
-and title. **The empty checkbox draws its outline at medium emphasis / 2 px**, not
+**The empty checkbox draws its outline at medium emphasis / 2 px**, not
 the faint low-emphasis 1.5 px it used to: an unchecked control must stay visible
 against the dark card for low-vision users. That is control legibility, not the
 metadata-chip emphasis tiering.
@@ -431,23 +476,24 @@ Both checklist ids and linked-item ids **seed their existing set on first
 render**; only ids arriving later play the one-shot entrance, so background
 refreshes do not replay initial-load motion.
 
-Card expansion uses **width-stable cross-fade endpoints**: the hidden endpoint
-keeps the card's full horizontal constraint and collapses only height, preventing
-Flutter from relaying out the outgoing body at progressively narrower widths.
-Filter-empty summaries are limited to one ellipsized line, so completion and
-collapse animations cannot stack individual letters under narrow or scaled
-layouts.
+# Checking an item off
 
-# Checking an item off under a filter
-
-Under the Open filter (`hideIfChecked`) or Done filter (`hideIfUnchecked`), a row
-that stops matching leaves the list. It holds its completed state for 1150 ms —
+A row belongs to a `ChecklistSection` and shows only while its item does; with
+the done items open, each item has a row in both sections and one of them is
+collapsed. An open row whose item is checked or archived holds its completed state for 1150 ms —
 long enough to read the checkmark and strike-through — then collapses over 300 ms
-through `SizeFadeCollapse`.
+through `SizeFadeCollapse`. The row among the done items waits the same time, so
+the item is never in both places, and the collapsed one of the two never
+celebrates.
+
+**The wipe replaces the title rather than covering it.** The struck copy is
+see-through (low emphasis), so `StrikethroughWipe` clips the plain copy away as
+the struck one is revealed; painted over it, a done title would read at full
+strength.
 
 **`SizeFadeCollapse` drives the reserved height, the paint scale *and* the opacity
-from a single tween**, so the row leaves as one piece: checkbox, title, drag grip
-and edit affordance all shrink by the same factor at the same instant. The scale
+from a single tween**, so the row leaves as one piece: checkbox and title
+shrink by the same factor at the same instant. The scale
 and height share one anchor (top-start), which keeps painted size equal to
 reserved size on every frame.
 
@@ -467,8 +513,7 @@ Reduced motion snaps the collapse. A collapsing row is `IgnorePointer`ed,
 can neither be tapped nor announced — but its subtree keeps ticking, so an
 in-flight strike-through wipe or checkbox pop is not frozen half-played.
 
-**The collapse is reversible**: unchecking under the Open filter, or a filter flip
-that makes the row match again, runs the same tween backwards.
+**The collapse is reversible**: unchecking an item runs the same tween backwards.
 
 `SizeFadeCollapse` is the exit counterpart to `SizeFadeEntrance` and lives in the
 **design system**, not in checklist code.

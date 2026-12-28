@@ -676,9 +676,10 @@ Most section cards render on `TaskDetailSectionCard`: solid `background.level02`
 shadow**. This matches the task-list item surface, so the detail page reads as
 part of the same system.
 
-**Linked tasks, pull requests and documents are `DsEdgeActionCard`s**: a `DesignSystemSectionCard`
+**Linked tasks, pull requests, documents and checklists are `DsEdgeActionCard`s**: a `DesignSystemSectionCard`
 whose one action, a `DsEdgePill` on the top border, also names it, so the card has
-no title and no other header control. Without a link, linked tasks and pull
+no title and no other header control. A checklist's pill is
+[its name, ring and count](checklists.md#one-control-the-name-on-the-cards-edge), and opens what can be done with it. Without a link, linked tasks and pull
 requests show the pill alone, where it will sit on the card. Above `TextScales.large` the pill moves inside
 the card. The room the pill's upper half needs belongs to the widget, or taps there
 would be lost. The linked-tasks card groups its rows by relation and shows five of

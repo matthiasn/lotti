@@ -92,8 +92,8 @@ CONSTANTS
     RebaseTask,        \* the task's list is written on the stored row, and
                        \* every other task write keeps the stored list
     RebaseItems,       \* item writes are built on the stored item
-    WidgetFollowsTask, \* ChecklistsWidget drops its own order when the
-                       \* task's list changes
+    WidgetFollowsTask, \* ChecklistsWidget shows no order but the task's
+                       \* once the task's list changes
     IntentLog,         \* a multi-row operation records its intent first,
                        \* and the next start finishes it
     DeleteReportsFailure, \* a failed delete is reported as one, so its
@@ -446,7 +446,7 @@ Receive ==
                    crashes, failures>>
 
 \* An update notification reaches a screen, which re-reads its row. With
-\* WidgetFollowsTask, ChecklistsWidget drops its own order when the task's
+\* WidgetFollowsTask, ChecklistsWidget shows no order but the task's once its
 \* list changes under it.
 RefreshList(c) ==
     /\ up

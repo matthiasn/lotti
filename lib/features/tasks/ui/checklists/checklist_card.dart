@@ -180,7 +180,7 @@ class ChecklistCard extends ConsumerWidget {
             ),
           ),
         ),
-        onTap: () => unawaited(_showOptions(context, ref, name)),
+        onTap: () => _showOptions(context, ref, name),
         // The card paints its own fill, so the lines' ink needs a Material
         // above it.
         child: Material(

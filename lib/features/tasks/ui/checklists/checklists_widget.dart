@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/cards/ds_edge_action_card.dart';
@@ -109,7 +107,7 @@ class _ChecklistsWidgetState extends ConsumerState<ChecklistsWidget> {
         child: DsEdgeActionCard(
           actionKey: ChecklistsWidget.addFirstKey,
           label: context.messages.taskFirstRunAddChecklist,
-          onTap: () => unawaited(_add(task)),
+          onTap: () => _add(task),
         ),
       );
     }
@@ -128,18 +126,16 @@ class _ChecklistsWidgetState extends ConsumerState<ChecklistsWidget> {
               categoryId: task.categoryId,
               taskId: widget.task.id,
               startAdding: id == _justAdded,
-              onAddChecklist: () => unawaited(_add(task)),
+              onAddChecklist: () => _add(task),
               onReorderChecklists: checklists.length < 2
                   ? null
-                  : () => unawaited(
-                      showReorderSheet(
-                        context: context,
-                        title: context.messages.checklistsReorder,
-                        entries: checklists,
-                        onReorder: ref
-                            .read(provider.notifier)
-                            .updateChecklistOrder,
-                      ),
+                  : () => showReorderSheet(
+                      context: context,
+                      title: context.messages.checklistsReorder,
+                      entries: checklists,
+                      onReorder: ref
+                          .read(provider.notifier)
+                          .updateChecklistOrder,
                     ),
             ),
           ),
