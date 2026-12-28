@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 252" width="420" height="252" role="img" aria-labelledby="checklists-5-title checklists-5-desc" data-source-hash="e50205966f7e1597">
-<title id="checklists-5-title">The sorting state machine</title>
-<desc id="checklists-5-desc">State machine covering Normal, Sorting.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 616 412" width="616" height="412" role="img" aria-labelledby="checklists-5-title checklists-5-desc" data-source-hash="e54f9115ba40f861">
+<title id="checklists-5-title">Inside the card</title>
+<desc id="checklists-5-desc">State machine covering Open, Held, Done.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,13 +83,19 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="420" height="252" rx="10"/>
-<path class="edge" d="M386,144 L386,156 Q386,164 378,164 L240,164 Q232,164 232,172 L232,188" marker-end="url(#ah)"/>
-<path class="edge" d="M190,188 L190,64" marker-end="url(#ah)"/>
-<path class="edge" d="M220,64 L220,79.5 Q220,84 215.5,84 L215.5,84 Q211,84 211,88.5 L211,188" marker-end="url(#ah)"/>
-<rect class="mask" x="24" y="108" width="160" height="36" rx="3"/><text class="label mono" style="font-size:11px" x="104" y="121.2" text-anchor="middle">enterSortingMode</text><text class="label mono" style="font-size:11px" x="104" y="137.2" text-anchor="middle">(preExpansionStates)</text>
-<rect class="mask" x="218" y="116" width="136" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="286" y="129.2" text-anchor="middle">exitSortingMode()</text>
-<circle class="dot" cx="386" cy="136" r="7"/>
-<rect class="node" x="169" y="188" width="84" height="40" rx="6"/><text class="name" x="211" y="211.8" text-anchor="middle">Normal</text>
-<rect class="node focal" x="161" y="24" width="88" height="40" rx="6"/><text class="name" x="205" y="47.8" text-anchor="middle">Sorting</text>
+<rect class="bg" x="0" y="0" width="616" height="412" rx="10"/>
+<path class="edge" d="M308,228 L308,240 Q308,248 300,248 L284,248 Q276,248 276,256 L276,346" marker-end="url(#ah)"/>
+<path class="edge" d="M249,346 L249,334 Q249,326 241,326 L166,326 Q158,326 158,318 L158,64" marker-end="url(#ah)"/>
+<path class="edge" d="M174,64 L174,83.5 Q174,84 173.5,84 L173.5,84 Q173,84 173,84.5 L173,304 Q173,312 181,312 L254,312 Q262,312 262,320 L262,346" marker-end="url(#ah)"/>
+<path class="edge" d="M190,64 L190,76 Q190,84 198,84 L433,84 Q441,84 441,92 L441,188" marker-end="url(#ah)"/>
+<path class="edge" d="M441,228 L441,304 Q441,312 433,312 L297,312 Q289,312 289,320 L289,346" marker-end="url(#ah)"/>
+<rect class="mask" x="194" y="272" width="76" height="20" rx="3"/><text class="label" x="232" y="285.2" text-anchor="middle">item added</text>
+<rect class="mask" x="24" y="198" width="128" height="20" rx="3"/><text class="label" x="88" y="211.2" text-anchor="middle">checked or archived</text>
+<rect class="mask" x="180" y="198" width="96" height="20" rx="3"/><text class="label" x="228" y="211.2" text-anchor="middle">undone in time</text>
+<rect class="mask" x="448" y="108" width="144" height="36" rx="3"/><text class="label" x="520" y="121.2" text-anchor="middle">1150 ms, then the row</text><text class="label" x="520" y="137.2" text-anchor="middle">leaves</text>
+<rect class="mask" x="291" y="272" width="144" height="20" rx="3"/><text class="label" x="363" y="285.2" text-anchor="middle">unchecked or restored</text>
+<circle class="dot" cx="308" cy="220" r="7"/>
+<rect class="node focal" x="235" y="346" width="68" height="40" rx="6"/><text class="name" x="269" y="369.8" text-anchor="middle">Open</text>
+<rect class="node" x="142" y="24" width="64" height="40" rx="6"/><text class="name" x="174" y="47.8" text-anchor="middle">Held</text>
+<rect class="node" x="407" y="188" width="68" height="40" rx="6"/><text class="name" x="441" y="211.8" text-anchor="middle">Done</text>
 </svg>

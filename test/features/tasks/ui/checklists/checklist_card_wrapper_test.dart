@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,19 +10,17 @@ import 'package:lotti/features/ai/functions/checklist_completion_functions.dart'
 import 'package:lotti/features/ai/services/checklist_completion_service.dart';
 import 'package:lotti/features/checklist/services/correction_capture_service.dart';
 import 'package:lotti/features/checklist/ui/correction_undo_snackbar.dart';
-import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/repository/app_clipboard_service.dart';
 import 'package:lotti/features/tasks/state/checklist_completion_controller.dart';
 import 'package:lotti/features/tasks/state/checklist_controller.dart';
 import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_card.dart';
+import 'package:lotti/features/tasks/ui/checklists/checklist_card_body.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_card_wrapper.dart';
+import 'package:lotti/features/tasks/ui/checklists/checklist_sheets.dart';
 import 'package:lotti/features/tasks/ui/checklists/drag_utils.dart';
-import 'package:lotti/features/tasks/ui/title_text_field.dart';
 import 'package:lotti/services/share_service.dart';
-import 'package:lotti/utils/platform.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../helpers/service_overrides.dart';
 import '../../../../test_helper.dart';
@@ -139,15 +136,6 @@ class _FakeChecklistItemController extends ChecklistItemController {
   Future<ChecklistItem?> build() async => _item;
 }
 
-class _FakeCompletionRateController extends ChecklistCompletionRateController {
-  new(this._rate) : super(const (id: 'fake', taskId: null));
-
-  final double _rate;
-
-  @override
-  Future<double> build() async => _rate;
-}
-
 class _FakeCompletionController extends ChecklistCompletionController {
   new(this._state) : super(const (id: 'fake', taskId: null));
 
@@ -198,6 +186,17 @@ class _ClipboardSpy {
   }
 }
 
+/// Opens the sheet behind the checklist's name and taps [option].
+Future<void> _choose(WidgetTester tester, ChecklistOption option) async {
+  await tester.tap(find.byKey(ChecklistCardKeys.name));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.tap(find.byKey(ValueKey('checklist-option-${option.name}')));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 /// Pumps the [ChecklistCardWrapper] with the given configuration.
 ///
 /// Returns a `({_ClipboardSpy clip, _FakeChecklistController controller})`
@@ -206,7 +205,6 @@ Future<({_ClipboardSpy clip, _FakeChecklistController controller})> _pump(
   WidgetTester tester, {
   Checklist? checklist,
   List<ChecklistItem> items = const [],
-  double completionRate = 0.0,
   ChecklistCompletionState completionCounts = const (
     completedCount: 0,
     totalCount: 2,
@@ -217,8 +215,6 @@ Future<({_ClipboardSpy clip, _FakeChecklistController controller})> _pump(
   /// to inject a throwing controller for a specific item id.
   List<Override> extraItemOverrides = const [],
   String? categoryId,
-  bool? initiallyExpanded,
-  void Function(String, bool)? onExpansionChanged,
 }) async {
   final cl = checklist ?? _makeChecklist();
   final clipSpy = _ClipboardSpy();
@@ -248,9 +244,6 @@ Future<({_ClipboardSpy clip, _FakeChecklistController controller})> _pump(
           id: cl.id,
           taskId: 'task-1',
         )).overrideWith(() => controller),
-        checklistCompletionRateControllerProvider(
-          (id: cl.id, taskId: 'task-1'),
-        ).overrideWith(() => _FakeCompletionRateController(completionRate)),
         checklistCompletionControllerProvider(
           (id: cl.id, taskId: 'task-1'),
         ).overrideWith(() => _FakeCompletionController(completionCounts)),
@@ -269,8 +262,6 @@ Future<({_ClipboardSpy clip, _FakeChecklistController controller})> _pump(
           entryId: cl.id,
           taskId: 'task-1',
           categoryId: categoryId,
-          initiallyExpanded: initiallyExpanded,
-          onExpansionChanged: onExpansionChanged,
         ),
       ),
     ),
@@ -340,9 +331,6 @@ void main() {
             )).overrideWith(
               () => _FakeChecklistController(null),
             ),
-            checklistCompletionRateControllerProvider(
-              (id: 'missing', taskId: 'task-1'),
-            ).overrideWith(() => _FakeCompletionRateController(0)),
             checklistCompletionControllerProvider(
               (id: 'missing', taskId: 'task-1'),
             ).overrideWith(
@@ -384,15 +372,7 @@ void main() {
       final result = await _pump(tester, items: [item1, item2]);
       final clip = result.clip;
 
-      // Open the popup menu (the "more_vert" icon).
-      await tester.tap(find.byIcon(LottiIcons.moreVertical));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      // Tap the export option.
-      await tester.tap(find.byIcon(LottiIcons.copy));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await _choose(tester, ChecklistOption.copy);
 
       expect(clip.lastWritten, isNotNull);
       expect(clip.lastWritten, contains('Task A'));
@@ -411,13 +391,7 @@ void main() {
           completionCounts: const (completedCount: 0, totalCount: 0),
         );
 
-        // Open the popup menu.
-        await tester.tap(find.byIcon(LottiIcons.moreVertical));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        // Tap export.
-        await tester.tap(find.byIcon(LottiIcons.copy));
+        tester.widget<ChecklistCard>(find.byType(ChecklistCard)).onCopy();
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
 
@@ -441,9 +415,6 @@ void main() {
                 id: cl.id,
                 taskId: 'task-1',
               )).overrideWith(() => _FakeChecklistController(cl)),
-              checklistCompletionRateControllerProvider(
-                (id: cl.id, taskId: 'task-1'),
-              ).overrideWith(() => _FakeCompletionRateController(0)),
               checklistCompletionControllerProvider(
                 (id: cl.id, taskId: 'task-1'),
               ).overrideWith(
@@ -475,13 +446,7 @@ void main() {
         await tester.pump();
         await tester.pump();
 
-        // Open menu and tap export.
-        await tester.tap(find.byIcon(LottiIcons.moreVertical));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.tap(find.byIcon(LottiIcons.copy));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
+        await _choose(tester, ChecklistOption.copy);
 
         // Should show the error snackbar.
         expect(find.byType(SnackBar), findsOneWidget);
@@ -526,12 +491,10 @@ void main() {
     testWidgets('passes completion counts to ChecklistCard', (tester) async {
       await _pump(
         tester,
-        completionRate: 0.5,
         completionCounts: const (completedCount: 3, totalCount: 6),
       );
 
       final card = tester.widget<ChecklistCard>(find.byType(ChecklistCard));
-      expect(card.completionRate, 0.5);
       expect(card.completedCount, 3);
       expect(card.totalCount, 6);
     });
@@ -556,9 +519,6 @@ void main() {
               id: cl.id,
               taskId: 'task-1',
             )).overrideWith(() => _FakeChecklistController(cl)),
-            checklistCompletionRateControllerProvider(
-              (id: cl.id, taskId: 'task-1'),
-            ).overrideWith(() => _FakeCompletionRateController(0)),
             checklistCompletionControllerProvider(
               (id: cl.id, taskId: 'task-1'),
             ).overrideWith(
@@ -604,23 +564,14 @@ void main() {
       final result = await _pump(
         tester,
         checklist: cl,
-        initiallyExpanded: true,
       );
 
-      // Tap the title text to enter edit mode.
-      final titleText = find.text('Old Title');
-      await tester.ensureVisible(titleText);
-      await tester.tap(titleText);
+      await _choose(tester, ChecklistOption.rename);
+      await tester.enterText(find.byType(TextField), 'New Title');
       await tester.pump();
-
-      // There should now be a TitleTextField for editing.
-      expect(find.byType(TitleTextField), findsOneWidget);
-
-      // Enter a new title and submit via Enter key.
-      final titleField = find.byType(TitleTextField);
-      await tester.enterText(titleField, 'New Title');
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.tap(find.text('Save'));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
 
       // The wrapper must have wired onTitleSave → notifier.updateTitle.
       expect(result.controller.lastUpdatedTitle, 'New Title');
@@ -645,19 +596,12 @@ void main() {
           tester,
           checklist: clWithCat,
           items: [_makeItem()],
-          initiallyExpanded: true,
         );
 
-        // The add-item field is keyed as 'add-input-<checklistId>'.
-        // Use enterText directly (it focuses the field internally) rather
-        // than tapping first, since the field may be partially off-screen in
-        // the constrained test viewport.
-        final addFieldFinder = find.byKey(
-          ValueKey('add-input-${clWithCat.id}'),
-        );
-        await tester.enterText(addFieldFinder, 'Buy bread');
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.tap(find.byKey(ChecklistCardKeys.add));
         await tester.pump();
+        await tester.enterText(find.byType(TextField), 'Buy bread');
+        await tester.testTextInput.receiveAction(TextInputAction.next);
         await tester.pump();
 
         // Verify the controller received the correct call.
@@ -673,24 +617,19 @@ void main() {
       '_resolveItems logs and recovers when an item provider throws',
       (tester) async {
         // A checklist with one item whose provider will throw.
-        // completionRate = 1.0 causes the "All Done" empty state so that
-        // ChecklistItemRow is never rendered — avoids ErrorWidget in the
-        // widget tree while still exercising the catchError branch in
-        // _resolveItems (lines 65–74) during the export flow.
         final cl = _makeChecklist(linkedItems: ['item-error']);
         final corrNotifier = _FakeCorrectionCaptureNotifier();
         final clipSpy = _ClipboardSpy();
 
         await tester.pumpWidget(
           ProviderScope(
+            // Riverpod would keep trying, and the copy waiting.
+            retry: (_, _) => null,
             overrides: withServiceOverrides([
               checklistControllerProvider((
                 id: cl.id,
                 taskId: 'task-1',
               )).overrideWith(() => _FakeChecklistController(cl)),
-              checklistCompletionRateControllerProvider(
-                (id: cl.id, taskId: 'task-1'),
-              ).overrideWith(() => _FakeCompletionRateController(1)),
               checklistCompletionControllerProvider(
                 (id: cl.id, taskId: 'task-1'),
               ).overrideWith(
@@ -705,9 +644,6 @@ void main() {
               checklistCompletionServiceProvider.overrideWith(
                 _FakeCompletionService.new,
               ),
-              // The item provider throws to exercise the catchError branch.
-              // With completionRate=1, the "All Done" empty state is shown
-              // instead of ChecklistItemRow, so ErrorWidget is never built.
               checklistItemControllerProvider((
                 id: 'item-error',
                 taskId: 'task-1',
@@ -724,49 +660,16 @@ void main() {
         await tester.pump();
         await tester.pump();
 
-        // Open the popup menu and trigger export.  The export calls
-        // _resolveItems which hits the catchError branch (lines 65–74).
-        // After recovering, the resolved list is empty → "nothing to export".
-        await tester.tap(find.byIcon(LottiIcons.moreVertical));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.tap(find.byIcon(LottiIcons.copy));
+        // The row itself has no words to show for a failed item.
+        tester.takeException();
+        tester.widget<ChecklistCard>(find.byType(ChecklistCard)).onCopy();
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
 
+        // Recovered, the list is empty: nothing to copy.
         // A snackbar (warning: nothing to export) is shown — confirming the
         // error branch was traversed without crashing the widget.
         expect(find.byType(SnackBar), findsOneWidget);
-      },
-    );
-
-    // ── onExpansionChanged wiring ─────────────────────────────────────────
-
-    testWidgets(
-      'onExpansionChanged forwards checklist id and expansion state',
-      (tester) async {
-        final cl = _makeChecklist(id: 'cl-xyz', title: 'Expanding');
-
-        final calls = <(String, bool)>[];
-        await _pump(
-          tester,
-          checklist: cl,
-          initiallyExpanded: true,
-          onExpansionChanged: (id, expanded) => calls.add((id, expanded)),
-        );
-
-        // The initial post-frame callback fires with isExpanded = true.
-        await tester.pump();
-        expect(calls.any((c) => c.$1 == 'cl-xyz'), isTrue);
-
-        // Tap the chevron to collapse.
-        final chevron = find.byIcon(LottiIcons.expand);
-        await tester.ensureVisible(chevron);
-        await tester.tap(chevron);
-        await tester.pump();
-
-        // After collapse, the last call should be (id, false).
-        expect(calls.last, ('cl-xyz', false));
       },
     );
 
@@ -789,13 +692,7 @@ void main() {
 
       await _pump(tester, items: [item1, item2]);
 
-      // Open the popup menu and tap Share.
-      await tester.tap(find.byIcon(LottiIcons.moreVertical));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.byIcon(LottiIcons.share));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await _choose(tester, ChecklistOption.share);
 
       expect(spy.lastText, isNotNull);
       expect(spy.lastText, contains('Buy apples'));
@@ -819,10 +716,7 @@ void main() {
           completionCounts: const (completedCount: 0, totalCount: 0),
         );
 
-        await tester.tap(find.byIcon(LottiIcons.moreVertical));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.tap(find.byIcon(LottiIcons.share));
+        tester.widget<ChecklistCard>(find.byType(ChecklistCard)).onShare();
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
 
@@ -845,49 +739,10 @@ void main() {
         // Open the popup menu and tap Share — this will throw inside
         // onShareMarkdown; the catch block (lines 238-246) should log via
         // DomainLogger without propagating the exception.
-        await tester.tap(find.byIcon(LottiIcons.moreVertical));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.tap(find.byIcon(LottiIcons.share));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
+        await _choose(tester, ChecklistOption.share);
 
         // No snackbar — the error is logged silently, not shown to the user.
         expect(find.byType(SnackBar), findsNothing);
-      },
-    );
-
-    // ── Export markdown with share-hint path ─────────────────────────────
-
-    testWidgets(
-      'export shows share-hint message when not yet seen (non-test env)',
-      (tester) async {
-        // Initialize SharedPreferences with no stored values so that
-        // getBool('seen_checklist_share_hint') returns null → seen = false.
-        SharedPreferences.setMockInitialValues({});
-
-        // Temporarily pretend we are not in the test environment so that
-        // shouldShowShareHint = !isTestEnv && !seen evaluates to true
-        // (lines 201–206).
-        isTestEnv = false;
-        addTearDown(() => isTestEnv = true);
-
-        final item1 = _makeItem(title: 'Task H');
-        final result = await _pump(tester, items: [item1]);
-
-        await tester.tap(find.byIcon(LottiIcons.moreVertical));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.tap(find.byIcon(LottiIcons.copy));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        // Clipboard should still be written.
-        expect(result.clip.lastWritten, isNotNull);
-        expect(result.clip.lastWritten, contains('Task H'));
-        // A snackbar should appear (with the share-hint appended to the
-        // copied message, exercising the shouldShowShareHint = true branch).
-        expect(find.byType(SnackBar), findsOneWidget);
       },
     );
   });

@@ -1,6 +1,7 @@
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/chips/ds_edge_pill.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/themes/theme.dart' show numericBadgeFontFeatures;
 import 'package:material_ui/material_ui.dart';
 
 /// A section card named by its one action: [label] is a pill on the card's
@@ -11,6 +12,9 @@ import 'package:material_ui/material_ui.dart';
 /// sit on the border, so it stays in place when the first entry brings the
 /// card in around it.
 ///
+/// A card that has a name of its own wears it as the [label], with [leading]
+/// and [detail] around it; the pill then opens what can be done with the card.
+///
 /// The room above the border belongs to this widget, since Flutter drops taps
 /// outside a widget's box. Above [TextScales.large] the pill moves inside the
 /// card, where enlarged words have room.
@@ -19,6 +23,9 @@ class DsEdgeActionCard extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.actionKey,
+    this.leading,
+    this.detail,
+    this.semanticsLabel,
     this.child,
     super.key,
   });
@@ -26,6 +33,16 @@ class DsEdgeActionCard extends StatelessWidget {
   /// What the pill says and does, e.g. "New document".
   final String label;
   final VoidCallback onTap;
+
+  /// Stands in for the plus before the [label].
+  final Widget? leading;
+
+  /// A short, quiet addition after the [label], such as a count. The label
+  /// gives way to it when room runs out.
+  final String? detail;
+
+  /// What a screen reader says for the pill; the [label] when null.
+  final String? semanticsLabel;
 
   /// Key of the pill.
   final Key? actionKey;
@@ -39,7 +56,14 @@ class DsEdgeActionCard extends StatelessWidget {
     final child = this.child;
     final largeText =
         MediaQuery.textScalerOf(context).scale(1) > TextScales.large;
-    final pill = _ActionPill(key: actionKey, label: label, onTap: onTap);
+    final pill = _ActionPill(
+      key: actionKey,
+      label: label,
+      onTap: onTap,
+      leading: leading,
+      detail: detail,
+      semanticsLabel: semanticsLabel,
+    );
 
     if (child == null) {
       return Padding(
@@ -96,7 +120,10 @@ class DsEdgeActionCard extends StatelessWidget {
           height: TapTargets.compact,
           child: Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: FittedBox(fit: BoxFit.scaleDown, child: pill),
+            // A name the user wrote ends early; our own words shrink.
+            child: leading == null
+                ? FittedBox(fit: BoxFit.scaleDown, child: pill)
+                : pill,
           ),
         ),
       ],
@@ -105,18 +132,29 @@ class DsEdgeActionCard extends StatelessWidget {
 }
 
 class _ActionPill extends StatelessWidget {
-  const new({required this.label, required this.onTap, super.key});
+  const new({
+    required this.label,
+    required this.onTap,
+    this.leading,
+    this.detail,
+    this.semanticsLabel,
+    super.key,
+  });
 
   final String label;
   final VoidCallback onTap;
+  final Widget? leading;
+  final String? detail;
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final ink = tokens.colors.interactive.enabled;
+    final style = tokens.typography.styles.others.caption;
     return DsEdgePill(
       onTap: onTap,
-      semanticsLabel: label,
+      semanticsLabel: semanticsLabel ?? label,
       // The section card's own surface, not an agent card's: what the user
       // adds here is theirs.
       fillColor: tokens.colors.background.level02,
@@ -125,16 +163,26 @@ class _ActionPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: tokens.spacing.step2,
         children: [
-          Icon(LottiIcons.add, size: IconSizes.s, color: ink),
+          leading ?? Icon(LottiIcons.add, size: IconSizes.s, color: ink),
           Flexible(
             child: Text(
               label,
-              style: tokens.typography.styles.others.caption.copyWith(
+              maxLines: leading == null ? null : 1,
+              overflow: leading == null ? null : TextOverflow.ellipsis,
+              style: style.copyWith(
                 color: ink,
                 fontWeight: tokens.typography.weight.semiBold,
               ),
             ),
           ),
+          if (detail case final detail?)
+            Text(
+              detail,
+              style: style.copyWith(
+                color: tokens.colors.text.mediumEmphasis,
+                fontFeatures: numericBadgeFontFeatures,
+              ),
+            ),
         ],
       ),
     );

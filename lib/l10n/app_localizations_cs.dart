@@ -3950,7 +3950,10 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get checklistAddItem => 'Přidat novou položku';
+  String get checklistAddAnother => 'Přidat další kontrolní seznam';
+
+  @override
+  String get checklistAddItem => 'Přidat položku';
 
   @override
   String checklistAiConfidenceLabel(String level) {
@@ -3967,7 +3970,14 @@ class AppLocalizationsCs extends AppLocalizations {
   String get checklistAiSuggestionTitle => 'Návrh AI';
 
   @override
-  String get checklistAllDone => 'Všechny položky splněny!';
+  String checklistAllDoneCount(int count) {
+    return 'Vše hotovo ($count)';
+  }
+
+  @override
+  String checklistArchivedCount(int count) {
+    return 'Archivováno: $count';
+  }
 
   @override
   String get checklistCollapseTooltip => 'Sbalit';
@@ -3978,14 +3988,24 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get checklistCopied => 'Kontrolní seznam zkopírován';
+
+  @override
+  String get checklistCopyAsText => 'Kopírovat jako text';
+
+  @override
   String get checklistDelete => 'Smazat kontrolní seznam?';
 
   @override
-  String get checklistExpandTooltip => 'Rozbalit';
+  String get checklistDeleteAction => 'Smazat kontrolní seznam';
 
   @override
-  String get checklistExportAsMarkdown =>
-      'Exportovat kontrolní seznam jako Markdown';
+  String checklistDoneCount(int count) {
+    return 'Hotovo: $count';
+  }
+
+  @override
+  String get checklistExpandTooltip => 'Rozbalit';
 
   @override
   String get checklistExportFailed => 'Export selhal';
@@ -4014,6 +4034,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get checklistItemDeleteWarning => 'Tuto akci nelze vrátit zpět.';
 
   @override
+  String get checklistItemHint => 'Co je potřeba udělat?';
+
+  @override
+  String get checklistItemsReorder => 'Změnit pořadí položek';
+
+  @override
   String get checklistItemSwipeArchive => 'Archivovat';
 
   @override
@@ -4023,29 +4049,24 @@ class AppLocalizationsCs extends AppLocalizations {
   String get checklistItemSwipeRestore => 'Obnovit';
 
   @override
-  String get checklistMarkdownCopied =>
-      'Kontrolní seznam zkopírován jako Markdown';
-
-  @override
-  String get checklistMoreTooltip => 'Více';
-
-  @override
-  String get checklistNoneDone => 'Zatím žádné dokončené položky.';
-
-  @override
   String get checklistNothingToExport => 'Žádné položky k exportu';
 
   @override
-  String get checklistProgressSemantics => 'Průběh kontrolního seznamu';
+  String get checklistRename => 'Přejmenovat';
+
+  @override
+  String get checklistRenameTitle => 'Jak se jmenuje?';
 
   @override
   String get checklistShare => 'Sdílet';
 
   @override
-  String get checklistShareHint => 'Dlouhé stisknutí pro sdílení';
+  String checklistShowAllOpen(int count) {
+    return 'Zobrazit všechny otevřené položky ($count)';
+  }
 
   @override
-  String get checklistsReorder => 'Přeuspořádat';
+  String get checklistsReorder => 'Změnit pořadí seznamů';
 
   @override
   String citationSource(String number) {

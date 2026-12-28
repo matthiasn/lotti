@@ -6480,10 +6480,16 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 word} other{{count} words}}'**
   String checkInWordCount(int count);
 
+  /// No description provided for @checklistAddAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another checklist'**
+  String get checklistAddAnother;
+
   /// No description provided for @checklistAddItem.
   ///
   /// In en, this message translates to:
-  /// **'Add a new item'**
+  /// **'Add an item'**
   String get checklistAddItem;
 
   /// Confidence level label in the AI suggestion dialog
@@ -6510,11 +6516,17 @@ abstract class AppLocalizations {
   /// **'AI Suggestion'**
   String get checklistAiSuggestionTitle;
 
-  /// No description provided for @checklistAllDone.
+  /// No description provided for @checklistAllDoneCount.
   ///
   /// In en, this message translates to:
-  /// **'All items completed!'**
-  String get checklistAllDone;
+  /// **'All {count} done'**
+  String checklistAllDoneCount(int count);
+
+  /// No description provided for @checklistArchivedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} archived'**
+  String checklistArchivedCount(int count);
 
   /// No description provided for @checklistCollapseTooltip.
   ///
@@ -6528,23 +6540,41 @@ abstract class AppLocalizations {
   /// **'{completed}/{total} done'**
   String checklistCompletedShort(int completed, int total);
 
+  /// No description provided for @checklistCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist copied'**
+  String get checklistCopied;
+
+  /// No description provided for @checklistCopyAsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as text'**
+  String get checklistCopyAsText;
+
   /// No description provided for @checklistDelete.
   ///
   /// In en, this message translates to:
   /// **'Delete checklist?'**
   String get checklistDelete;
 
+  /// No description provided for @checklistDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete checklist'**
+  String get checklistDeleteAction;
+
+  /// No description provided for @checklistDoneCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done'**
+  String checklistDoneCount(int count);
+
   /// No description provided for @checklistExpandTooltip.
   ///
   /// In en, this message translates to:
   /// **'Expand'**
   String get checklistExpandTooltip;
-
-  /// No description provided for @checklistExportAsMarkdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Export checklist as Markdown'**
-  String get checklistExportAsMarkdown;
 
   /// No description provided for @checklistExportFailed.
   ///
@@ -6594,6 +6624,18 @@ abstract class AppLocalizations {
   /// **'This action cannot be undone.'**
   String get checklistItemDeleteWarning;
 
+  /// No description provided for @checklistItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What needs to be done?'**
+  String get checklistItemHint;
+
+  /// No description provided for @checklistItemsReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder items'**
+  String get checklistItemsReorder;
+
   /// Label on the band revealed by swiping a checklist item.
   ///
   /// In en, this message translates to:
@@ -6612,35 +6654,23 @@ abstract class AppLocalizations {
   /// **'Restore'**
   String get checklistItemSwipeRestore;
 
-  /// No description provided for @checklistMarkdownCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Checklist copied as Markdown'**
-  String get checklistMarkdownCopied;
-
-  /// No description provided for @checklistMoreTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'More'**
-  String get checklistMoreTooltip;
-
-  /// No description provided for @checklistNoneDone.
-  ///
-  /// In en, this message translates to:
-  /// **'No completed items yet.'**
-  String get checklistNoneDone;
-
   /// No description provided for @checklistNothingToExport.
   ///
   /// In en, this message translates to:
   /// **'No items to export'**
   String get checklistNothingToExport;
 
-  /// No description provided for @checklistProgressSemantics.
+  /// No description provided for @checklistRename.
   ///
   /// In en, this message translates to:
-  /// **'Checklist progress'**
-  String get checklistProgressSemantics;
+  /// **'Rename'**
+  String get checklistRename;
+
+  /// No description provided for @checklistRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it called?'**
+  String get checklistRenameTitle;
 
   /// No description provided for @checklistShare.
   ///
@@ -6648,16 +6678,16 @@ abstract class AppLocalizations {
   /// **'Share'**
   String get checklistShare;
 
-  /// No description provided for @checklistShareHint.
+  /// No description provided for @checklistShowAllOpen.
   ///
   /// In en, this message translates to:
-  /// **'Long press to share'**
-  String get checklistShareHint;
+  /// **'Show all {count} open items'**
+  String checklistShowAllOpen(int count);
 
   /// No description provided for @checklistsReorder.
   ///
   /// In en, this message translates to:
-  /// **'Reorder'**
+  /// **'Reorder checklists'**
   String get checklistsReorder;
 
   /// Screen-reader name of the numbered badge an answer shows for a source it cites, e.g. [1].

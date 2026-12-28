@@ -11,11 +11,14 @@ import 'package:lotti/database/database.dart';
 import 'package:lotti/database/editor_db.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/database/sync_db.dart';
+import 'package:lotti/features/design_system/components/cards/ds_edge_action_card.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_entrance.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/model/entry_state.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
+import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/features/tasks/state/checklist_controller.dart';
+import 'package:lotti/features/tasks/ui/checklists/checklist_card_body.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_card_wrapper.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklists_widget.dart';
 import 'package:lotti/get_it.dart';
@@ -30,7 +33,6 @@ import 'package:lotti/services/outbox_service.dart';
 import 'package:lotti/services/secure_storage.dart';
 import 'package:lotti/services/time_service.dart';
 import 'package:lotti/services/vector_clock_service.dart';
-import 'package:lotti/widgets/cards/task_detail_section_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -123,10 +125,46 @@ class _DelayedChecklistController extends ChecklistController {
   Future<Checklist?> build() => _result;
 }
 
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 350));
+  await tester.pump(const Duration(milliseconds: 350));
+}
+
+/// Opens "Reorder checklists" behind the first checklist's name.
+Future<void> _openReorderSheet(WidgetTester tester) async {
+  await tester.tap(find.byKey(ChecklistCardKeys.name).first);
+  await _settle(tester);
+  await tester.tap(find.text('Reorder checklists'));
+  await _settle(tester);
+}
+
+/// Moves the sheet's row called [label] with a screen reader's [action].
+Future<void> _moveInSheet(
+  WidgetTester tester,
+  String label,
+  String action,
+) async {
+  final row = tester.getSemantics(
+    find.descendant(
+      of: find.byType(ReorderableListView),
+      matching: find.text(label),
+    ),
+  );
+  // ignore: deprecated_member_use
+  tester.binding.pipelineOwner.semanticsOwner!.performAction(
+    row.id,
+    SemanticsAction.customAction,
+    CustomSemanticsAction.getIdentifier(CustomSemanticsAction(label: action)),
+  );
+  await _settle(tester);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
+    registerFallbackValue(FakeTask());
     final mockUpdateNotifications = MockUpdateNotifications();
     final mockJournalDb = MockJournalDb();
     final mockPersistenceLogic = MockPersistenceLogic();
@@ -284,6 +322,8 @@ void main() {
     Widget createTestWidget({
       List<String>? checklistIds,
       Task? task,
+      bool offerFirst = true,
+      EntryCreationService? creationService,
     }) {
       final testTask = task ?? mockTask;
       final taskWithIds = testTask.copyWith(
@@ -300,11 +340,14 @@ void main() {
           checklistRepositoryProvider.overrideWithValue(
             mockChecklistRepository,
           ),
+          if (creationService != null)
+            entryCreationServiceProvider.overrideWithValue(creationService),
         ]),
         child: WidgetTestBench(
           child: ChecklistsWidget(
             entryId: testTask.id,
             task: testTask,
+            offerFirst: offerFirst,
           ),
         ),
       );
@@ -316,23 +359,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pump(const Duration(milliseconds: 350));
 
-      // Debug: Check if ChecklistsWidget is rendered
-      expect(find.byType(ChecklistsWidget), findsOneWidget);
-
-      // Debug: Print widget tree
-      await tester.pump();
-
-      // Two checklists -> two TaskDetailSectionCard checklist cards, one per
-      // checklist (post-migration from ModernBaseCard).
-      expect(find.byType(TaskDetailSectionCard), findsNWidgets(2));
       expect(find.byType(ChecklistCardWrapper), findsNWidgets(2));
       expect(find.text('Checklist 1'), findsOneWidget);
       expect(find.text('Checklist 2'), findsOneWidget);
-      // The inline `+` add button has been removed — adding a checklist now
-      // lives on the FAB's create-entry menu (CreateChecklistItem).
-      expect(find.byIcon(LottiIcons.add), findsNothing);
-      // Checklists-level sort menu is shown when there are multiple checklists
-      expect(find.byKey(const Key('checklists-menu')), findsOneWidget);
+      expect(find.byKey(ChecklistsWidget.addFirstKey), findsNothing);
       final entrances = tester
           .widgetList<SizeFadeEntrance>(find.byType(SizeFadeEntrance))
           .toList();
@@ -342,46 +372,6 @@ void main() {
         isTrue,
       );
     });
-
-    testWidgets(
-      'a card header stays pinned in place across expand/collapse',
-      (tester) async {
-        await tester.pumpWidget(createTestWidget());
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.pump(const Duration(milliseconds: 350));
-
-        final title = find.text('Checklist 1');
-        final chevron = find.byIcon(LottiIcons.expand).first;
-        final titleBefore = tester.getTopLeft(title);
-        final chevronBefore = tester.getCenter(chevron);
-
-        await tester.tap(chevron);
-        await tester.pump(const Duration(milliseconds: 400));
-        await tester.pump(const Duration(milliseconds: 400));
-
-        expect(
-          tester.getTopLeft(title),
-          titleBefore,
-          reason: 'title moved on collapse',
-        );
-        expect(
-          tester.getCenter(chevron),
-          chevronBefore,
-          reason: 'chevron moved on collapse',
-        );
-
-        await tester.tap(chevron);
-        await tester.pump(const Duration(milliseconds: 400));
-        await tester.pump(const Duration(milliseconds: 400));
-
-        expect(
-          tester.getTopLeft(title),
-          titleBefore,
-          reason: 'title moved on re-expand',
-        );
-      },
-    );
 
     testWidgets('animates a checklist added after the initial task build', (
       tester,
@@ -462,7 +452,7 @@ void main() {
 
       final entrance = tester.widget<SizeFadeEntrance>(
         find.byKey(
-          const ValueKey('checklist-entrance-checklist1-task1'),
+          const ValueKey('checklist-checklist1-task1'),
           skipOffstage: false,
         ),
       );
@@ -540,7 +530,7 @@ void main() {
 
       final firstEntrance = tester.widget<SizeFadeEntrance>(
         find.byKey(
-          const ValueKey('checklist-entrance-checklist1-task1'),
+          const ValueKey('checklist-checklist1-task1'),
           skipOffstage: false,
         ),
       );
@@ -553,30 +543,18 @@ void main() {
 
       expect(
         find.byKey(
-          const ValueKey('checklist-entrance-checklist1-task1'),
+          const ValueKey('checklist-checklist1-task1'),
           skipOffstage: false,
         ),
         findsNothing,
       );
       final secondEntrance = tester.widget<SizeFadeEntrance>(
         find.byKey(
-          const ValueKey('checklist-entrance-checklist2-task2'),
+          const ValueKey('checklist-checklist2-task2'),
           skipOffstage: false,
         ),
       );
       expect(secondEntrance.animate, isFalse);
-    });
-
-    testWidgets('hides menu button when only one checklist', (tester) async {
-      await tester.pumpWidget(createTestWidget(checklistIds: ['checklist1']));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.pump(const Duration(milliseconds: 350));
-
-      // Checklists-level sort menu is hidden when there's only one checklist
-      expect(find.byKey(const Key('checklists-menu')), findsNothing);
-      expect(find.byType(ChecklistCardWrapper), findsOneWidget);
-      expect(find.text('Checklist 1'), findsOneWidget);
     });
 
     testWidgets(
@@ -624,22 +602,161 @@ void main() {
       },
     );
 
-    testWidgets('hides the section entirely when there are no checklists', (
+    testWidgets('a task whose checklists are all gone offers a first one, but '
+        'not while one is loading', (tester) async {
+      final loading = Completer<Checklist?>();
+      const gone = (id: 'checklist1', taskId: 'task1');
+      const late = (id: 'checklist2', taskId: 'task1');
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: withServiceOverrides([
+            entryControllerProvider('task1').overrideWith(
+              () => MockEntryController(mockEntry: mockTask),
+            ),
+            checklistRepositoryProvider.overrideWithValue(
+              mockChecklistRepository,
+            ),
+            checklistControllerProvider(gone).overrideWith(
+              () => _StubChecklistController(null, gone),
+            ),
+            checklistControllerProvider(late).overrideWith(
+              () => _DelayedChecklistController(loading.future, late),
+            ),
+          ]),
+          child: WidgetTestBench(
+            child: ChecklistsWidget(entryId: 'task1', task: mockTask),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(ChecklistsWidget.addFirstKey), findsNothing);
+
+      loading.complete(null);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(ChecklistsWidget.addFirstKey), findsOneWidget);
+    });
+
+    testWidgets('a task without a checklist offers the first one, once per '
+        'tap', (tester) async {
+      final service = MockEntryCreationService();
+      final pending = Completer<JournalEntity?>();
+      when(
+        () => service.createChecklist(task: any(named: 'task')),
+      ).thenAnswer((_) => pending.future);
+      await tester.pumpWidget(
+        createTestWidget(checklistIds: [], creationService: service),
+      );
+      await tester.pump();
+      expect(find.byType(ChecklistCardWrapper), findsNothing);
+
+      await tester.tap(find.byKey(ChecklistsWidget.addFirstKey));
+      await tester.pump();
+      await tester.tap(find.byKey(ChecklistsWidget.addFirstKey));
+      await tester.pump();
+
+      final task =
+          verify(
+                () => service.createChecklist(task: captureAny(named: 'task')),
+              ).captured.single
+              as Task;
+      expect(task.id, mockTask.id);
+      pending.complete(null);
+      await tester.pump();
+    });
+
+    testWidgets('shows nothing where the page offers the first one elsewhere', (
       tester,
     ) async {
-      await tester.pumpWidget(createTestWidget(checklistIds: []));
+      await tester.pumpWidget(
+        createTestWidget(checklistIds: [], offerFirst: false),
+      );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.pump(const Duration(milliseconds: 350));
-
-      // No cards, no header text, no sort menu — the whole section collapses
-      // so the empty state doesn't dangle in the layout. Adding the first
-      // checklist is exclusively via the FAB.
-      expect(find.byType(ChecklistCardWrapper), findsNothing);
-      expect(find.text('Checklists'), findsNothing);
-      expect(find.byIcon(LottiIcons.add), findsNothing);
-      expect(find.byKey(const Key('checklists-menu')), findsNothing);
+      expect(find.byKey(ChecklistsWidget.addFirstKey), findsNothing);
+      expect(find.text('Add a checklist'), findsNothing);
     });
+
+    testWidgets('a checklist added from another one opens ready to type in', (
+      tester,
+    ) async {
+      final service = MockEntryCreationService();
+      final second = await getIt<JournalDb>().journalEntityById('checklist2');
+      final oneChecklist = mockTask.copyWith(
+        data: mockTask.data.copyWith(checklistIds: const ['checklist1']),
+      );
+      final controller = _MutableEntryController(oneChecklist);
+      when(
+        () => service.createChecklist(task: any(named: 'task')),
+      ).thenAnswer((_) async {
+        controller.emit(mockTask);
+        return second;
+      });
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: withServiceOverrides([
+            entryControllerProvider('task1').overrideWith(() => controller),
+            checklistRepositoryProvider.overrideWithValue(
+              mockChecklistRepository,
+            ),
+            entryCreationServiceProvider.overrideWithValue(service),
+          ]),
+          child: WidgetTestBench(
+            child: ChecklistsWidget(entryId: 'task1', task: oneChecklist),
+          ),
+        ),
+      );
+      await _settle(tester);
+      expect(find.byKey(ChecklistCardKeys.addField), findsNothing);
+
+      await tester.tap(find.text('Checklist 1'));
+      await _settle(tester);
+      // A single checklist has none to change places with.
+      expect(find.text('Reorder checklists'), findsNothing);
+      await tester.tap(find.text('Add another checklist'));
+      await _settle(tester);
+
+      expect(find.text('Checklist 2'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('checklist-checklist2-task1')),
+          matching: find.byKey(ChecklistCardKeys.addField),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(ChecklistCardKeys.addField), findsOneWidget);
+    });
+
+    for (final (move, from) in [
+      ('Move down', 'Checklist 1'),
+      ('Move up', 'Checklist 2'),
+    ]) {
+      testWidgets('"$move" in the reorder sheet saves the new order', (
+        tester,
+      ) async {
+        final controller = MockEntryController(mockEntry: mockTask);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: withServiceOverrides([
+              entryControllerProvider('task1').overrideWith(() => controller),
+              checklistRepositoryProvider.overrideWithValue(
+                mockChecklistRepository,
+              ),
+            ]),
+            child: WidgetTestBench(
+              child: ChecklistsWidget(entryId: 'task1', task: mockTask),
+            ),
+          ),
+        );
+        await _settle(tester);
+        await _openReorderSheet(tester);
+        await _moveInSheet(tester, from, move);
+
+        expect(controller.updateChecklistOrderCalls, [
+          ['checklist2', 'checklist1'],
+        ]);
+      });
+    }
 
     testWidgets('returns SizedBox.shrink when entry is null', (tester) async {
       await tester.pumpWidget(
@@ -659,7 +776,7 @@ void main() {
       );
 
       expect(find.byType(SizedBox), findsOneWidget);
-      expect(find.byType(TaskDetailSectionCard), findsNothing);
+      expect(find.byType(DsEdgeActionCard), findsNothing);
     });
 
     testWidgets('returns SizedBox.shrink when entry is not a Task', (
@@ -697,89 +814,7 @@ void main() {
       );
 
       expect(find.byType(SizedBox), findsOneWidget);
-      expect(find.byType(TaskDetailSectionCard), findsNothing);
-    });
-
-    testWidgets('calls createChecklist when add button is pressed', (
-      tester,
-    ) async {
-      final testDate = DateTime(2024, 3, 15, 10, 30);
-      final newChecklist = JournalEntity.checklist(
-        meta: Metadata(
-          id: 'new-checklist',
-          createdAt: testDate,
-          updatedAt: testDate,
-          dateFrom: testDate,
-          dateTo: testDate,
-          starred: false,
-          private: false,
-        ),
-        data: const ChecklistData(
-          title: 'Todos',
-          linkedChecklistItems: [],
-          linkedTasks: ['task1'],
-        ),
-      );
-
-      when(
-        () => mockChecklistRepository.createChecklist(
-          taskId: any(named: 'taskId'),
-        ),
-      ).thenAnswer(
-        (_) async => (
-          checklist: newChecklist,
-          createdItems: <({String id, String title, bool isChecked})>[],
-        ),
-      );
-
-      await tester.pumpWidget(createTestWidget());
-
-      // The add button is rendered but tapping requires full widget tree
-      // await tester.tap(find.byIcon(LottiIcons.add));
-      // await tester.pump();
-
-      // verify(() => mockChecklistRepository.createChecklist(taskId: 'task1'))
-      //     .called(1);
-    });
-
-    testWidgets('reorders checklists correctly', (tester) async {
-      final controller = MockEntryController(mockEntry: mockTask);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: withServiceOverrides([
-            entryControllerProvider('task1').overrideWith(
-              () => controller,
-            ),
-            checklistRepositoryProvider.overrideWithValue(
-              mockChecklistRepository,
-            ),
-          ]),
-          child: WidgetTestBench(
-            child: ChecklistsWidget(
-              entryId: 'task1',
-              task: mockTask,
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.pump(const Duration(milliseconds: 350));
-
-      // Test that ReorderableListView exists
-      // Multiple instances may exist in the widget tree
-      expect(find.byType(ReorderableListView), findsWidgets);
-
-      // More detailed reordering tests require ChecklistCardWrapper widgets to render
-    });
-
-    testWidgets('renders ChecklistsWidget with checklist data', (
-      tester,
-    ) async {
-      await tester.pumpWidget(createTestWidget());
-
-      expect(find.byType(ChecklistsWidget), findsOneWidget);
+      expect(find.byType(DsEdgeActionCard), findsNothing);
     });
 
     testWidgets('handles null checklistIds correctly', (tester) async {
@@ -791,210 +826,9 @@ void main() {
 
       // With empty checklists, no ChecklistCardWrapper widgets are rendered
       expect(find.byType(ChecklistCardWrapper), findsNothing);
-      // Checklists-level sort menu is hidden when there are no checklists
-      expect(find.byKey(const Key('checklists-menu')), findsNothing);
-      // ChecklistSuggestionsWidget requires AI providers to be mocked
-      // expect(find.byType(ChecklistSuggestionsWidget), findsOneWidget);
+      await tester.pump();
+      expect(find.byKey(ChecklistsWidget.addFirstKey), findsOneWidget);
     });
-
-    testWidgets('can enter sorting mode via menu', (tester) async {
-      await tester.pumpWidget(createTestWidget());
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.pump(const Duration(milliseconds: 350));
-
-      // Open the checklists-level sort menu
-      await tester.tap(find.byKey(const Key('checklists-menu')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.pump(const Duration(milliseconds: 350));
-
-      // Test that the menu contains the sort option
-      expect(find.byIcon(LottiIcons.sort), findsOneWidget);
-
-      // Tap on sort option
-      await tester.tap(find.byIcon(LottiIcons.sort));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.pump(const Duration(milliseconds: 350));
-
-      // Test that the widget supports reordering
-      // Multiple ReorderableListView widgets may exist in the tree
-      expect(find.byType(ReorderableListView), findsWidgets);
-
-      // Detailed order preservation testing requires ChecklistCardWrapper widgets to render
-    });
-
-    testWidgets(
-      'shows Done button in sorting mode and tapping it exits sorting mode',
-      (tester) async {
-        await tester.pumpWidget(createTestWidget());
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.pump(const Duration(milliseconds: 350));
-
-        // Initially no FilledButton (the sorting-mode Done button) is shown
-        expect(find.byType(FilledButton), findsNothing);
-
-        // Enter sorting mode via the menu
-        await tester.tap(find.byKey(const Key('checklists-menu')));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.tap(find.byIcon(LottiIcons.sort));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.pump(const Duration(milliseconds: 350));
-
-        // The FilledButton "Done" is shown during sorting mode.
-        // Note: "Done" text also appears in checklist filter tabs, so we find
-        // the button specifically by widget type.
-        expect(find.byType(FilledButton), findsOneWidget);
-
-        // Tap the FilledButton to exit sorting mode (_exitSortingMode)
-        await tester.tap(find.byType(FilledButton));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.pump(const Duration(milliseconds: 350));
-
-        // FilledButton disappears after exiting sorting mode
-        expect(find.byType(FilledButton), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'onReorderItem moving item down (newIndex > oldIndex) exercises the '
-      'newIndex - 1 branch and calls updateChecklistOrder',
-      (tester) async {
-        final controller = MockEntryController(mockEntry: mockTask);
-
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: withServiceOverrides([
-              entryControllerProvider('task1').overrideWith(
-                () => controller,
-              ),
-              checklistRepositoryProvider.overrideWithValue(
-                mockChecklistRepository,
-              ),
-            ]),
-            child: WidgetTestBench(
-              child: ChecklistsWidget(
-                entryId: 'task1',
-                task: mockTask,
-              ),
-            ),
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.pump(const Duration(milliseconds: 350));
-
-        // Enter sorting mode so drag handles (and semantics) appear
-        await tester.tap(find.byKey(const Key('checklists-menu')));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.tap(find.byIcon(LottiIcons.sort));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.pump(const Duration(milliseconds: 350));
-
-        // Use the "Move down" semantics action on the first checklist item.
-        // Flutter's SliverReorderableList calls _handleReorderItem(0, 0+2=2).
-        // Inside _handleReorderItem, because newIndex(2) > oldIndex(0),
-        // Flutter adjusts: newIndex = 2-1 = 1. Then onReorderItem(0, 1) fires.
-        // The widget's onReorderItem handler hits the newIndex > oldIndex branch
-        // (line 104-105): insertionIndex = newIndex - 1 = 0.
-        // This exercises all previously uncovered lines 101-112.
-        final firstItemNode = tester.getSemantics(find.text('Checklist 1'));
-        final moveDownId = CustomSemanticsAction.getIdentifier(
-          const CustomSemanticsAction(label: 'Move down'),
-        );
-        // ignore: deprecated_member_use
-        tester.binding.pipelineOwner.semanticsOwner!.performAction(
-          firstItemNode.id,
-          SemanticsAction.customAction,
-          moveDownId,
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.pump(const Duration(milliseconds: 350));
-
-        // The callback was invoked once — covering lines 101-112 (onReorderItem
-        // body, setState, updateChecklistOrder call).
-        expect(controller.updateChecklistOrderCalls, hasLength(1));
-        // With (oldIndex=0, newIndex=1) the newIndex>oldIndex branch fires:
-        // insertionIndex = 1-1 = 0, so the list is reinserted at position 0.
-        expect(
-          controller.updateChecklistOrderCalls.first,
-          ['checklist1', 'checklist2'],
-        );
-      },
-    );
-
-    testWidgets(
-      'onReorderItem moving item up (newIndex <= oldIndex) updates order via semantics',
-      (tester) async {
-        final controller = MockEntryController(mockEntry: mockTask);
-
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: withServiceOverrides([
-              entryControllerProvider('task1').overrideWith(
-                () => controller,
-              ),
-              checklistRepositoryProvider.overrideWithValue(
-                mockChecklistRepository,
-              ),
-            ]),
-            child: WidgetTestBench(
-              child: ChecklistsWidget(
-                entryId: 'task1',
-                task: mockTask,
-              ),
-            ),
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.pump(const Duration(milliseconds: 350));
-
-        // Enter sorting mode so the list becomes reorderable
-        await tester.tap(find.byKey(const Key('checklists-menu')));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.tap(find.byIcon(LottiIcons.sort));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.pump(const Duration(milliseconds: 350));
-
-        // Use the "Move up" semantics action on the second checklist item.
-        // _handleReorderItem(1, 0) → newIndex(0) <= oldIndex(1) → no adjustment
-        // → onReorderItem(1, 0) → reordered list: [checklist2, checklist1]
-        final secondItemNode = tester.getSemantics(find.text('Checklist 2'));
-        final moveUpId = CustomSemanticsAction.getIdentifier(
-          const CustomSemanticsAction(label: 'Move up'),
-        );
-        // ignore: deprecated_member_use
-        tester.binding.pipelineOwner.semanticsOwner!.performAction(
-          secondItemNode.id,
-          SemanticsAction.customAction,
-          moveUpId,
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 350));
-        await tester.pump(const Duration(milliseconds: 350));
-
-        // updateChecklistOrder should have been called with the reversed order
-        expect(controller.updateChecklistOrderCalls, hasLength(1));
-        expect(
-          controller.updateChecklistOrderCalls.first,
-          ['checklist2', 'checklist1'],
-        );
-      },
-    );
 
     testWidgets(
       'a checklist the task lists after a drag is shown — the dragged order '
@@ -1024,12 +858,6 @@ void main() {
           ),
         );
         final controller = _RecordingEntryController(mockTask);
-        Future<void> settle() async {
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 350));
-          await tester.pump(const Duration(milliseconds: 350));
-        }
-
         await tester.pumpWidget(
           ProviderScope(
             overrides: withServiceOverrides([
@@ -1043,21 +871,11 @@ void main() {
             ),
           ),
         );
-        await settle();
-        await tester.tap(find.byKey(const Key('checklists-menu')));
-        await settle();
-        await tester.tap(find.byIcon(LottiIcons.sort));
-        await settle();
-        final secondItemNode = tester.getSemantics(find.text('Checklist 2'));
-        // ignore: deprecated_member_use
-        tester.binding.pipelineOwner.semanticsOwner!.performAction(
-          secondItemNode.id,
-          SemanticsAction.customAction,
-          CustomSemanticsAction.getIdentifier(
-            const CustomSemanticsAction(label: 'Move up'),
-          ),
-        );
-        await settle();
+        await _settle(tester);
+        await _openReorderSheet(tester);
+        await _moveInSheet(tester, 'Checklist 2', 'Move up');
+        await tester.tap(find.byIcon(LottiIcons.close));
+        await _settle(tester);
         expect(controller.updateChecklistOrderCalls, [
           ['checklist2', 'checklist1'],
         ]);
@@ -1071,7 +889,7 @@ void main() {
             ),
           ),
         );
-        await settle();
+        await _settle(tester);
 
         expect(find.text('Checklist 3'), findsOneWidget);
         expect(

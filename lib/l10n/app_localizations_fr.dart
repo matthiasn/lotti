@@ -3946,7 +3946,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get checklistAddItem => 'Ajouter un nouvel élément';
+  String get checklistAddAnother => 'Ajouter une autre liste de contrôle';
+
+  @override
+  String get checklistAddItem => 'Ajouter un élément';
 
   @override
   String checklistAiConfidenceLabel(String level) {
@@ -3963,7 +3966,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get checklistAiSuggestionTitle => 'Suggestion IA';
 
   @override
-  String get checklistAllDone => 'Tous les éléments sont terminés !';
+  String checklistAllDoneCount(int count) {
+    return 'Tout est terminé ($count)';
+  }
+
+  @override
+  String checklistArchivedCount(int count) {
+    return 'Archivés : $count';
+  }
 
   @override
   String get checklistCollapseTooltip => 'Réduire';
@@ -3974,14 +3984,24 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get checklistCopied => 'Liste copiée';
+
+  @override
+  String get checklistCopyAsText => 'Copier en texte';
+
+  @override
   String get checklistDelete => 'Supprimer la liste de contrôle ?';
 
   @override
-  String get checklistExpandTooltip => 'Développer';
+  String get checklistDeleteAction => 'Supprimer la liste de contrôle';
 
   @override
-  String get checklistExportAsMarkdown =>
-      'Exporter la liste de contrôle en Markdown';
+  String checklistDoneCount(int count) {
+    return 'Terminés : $count';
+  }
+
+  @override
+  String get checklistExpandTooltip => 'Développer';
 
   @override
   String get checklistExportFailed => 'Échec de l\'exportation';
@@ -4011,6 +4031,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette action ne peut pas être annulée.';
 
   @override
+  String get checklistItemHint => 'Que faut-il faire ?';
+
+  @override
+  String get checklistItemsReorder => 'Réorganiser les éléments';
+
+  @override
   String get checklistItemSwipeArchive => 'Archiver';
 
   @override
@@ -4020,29 +4046,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get checklistItemSwipeRestore => 'Restaurer';
 
   @override
-  String get checklistMarkdownCopied => 'Liste de contrôle copiée en Markdown';
-
-  @override
-  String get checklistMoreTooltip => 'Plus';
-
-  @override
-  String get checklistNoneDone => 'Aucun élément terminé pour le moment.';
-
-  @override
   String get checklistNothingToExport => 'Aucun élément à exporter';
 
   @override
-  String get checklistProgressSemantics =>
-      'Progression de la liste de contrôle';
+  String get checklistRename => 'Renommer';
+
+  @override
+  String get checklistRenameTitle => 'Comment s’appelle-t-elle ?';
 
   @override
   String get checklistShare => 'Partager';
 
   @override
-  String get checklistShareHint => 'Appui long pour partager';
+  String checklistShowAllOpen(int count) {
+    return 'Afficher les $count éléments ouverts';
+  }
 
   @override
-  String get checklistsReorder => 'Réorganiser';
+  String get checklistsReorder => 'Réorganiser les listes';
 
   @override
   String citationSource(String number) {

@@ -1043,6 +1043,39 @@ void main() {
         },
       );
 
+      test('adds one item after another, also once the page is gone', () async {
+        final first = Completer<ChecklistItem?>();
+        final titles = <String>[];
+        when(
+          () => mockChecklistRepository.addItemToChecklist(
+            title: any(named: 'title'),
+            isChecked: any(named: 'isChecked'),
+            checklistId: any(named: 'checklistId'),
+            categoryId: any(named: 'categoryId'),
+          ),
+        ).thenAnswer((invocation) async {
+          titles.add(invocation.namedArguments[#title] as String);
+          return titles.length == 1 ? first.future : makeItem('second');
+        });
+        final container = await loaded();
+        final notifier = notifierOf(container);
+        final ids = [
+          for (final title in ['First', 'Second'])
+            notifier.createChecklistItem(
+              title,
+              isChecked: false,
+              categoryId: null,
+            ),
+        ];
+        await pumpEventQueue();
+        expect(titles, ['First']);
+
+        container.dispose();
+        first.complete(makeItem('first'));
+        expect(await Future.wait(ids), ['first', 'second']);
+        expect(titles, ['First', 'Second']);
+      });
+
       test('returns null when title is null', () async {
         final container = await loaded();
 
