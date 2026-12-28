@@ -105,6 +105,46 @@ void main() {
     ]);
   });
 
+  test('a photo only the short list names is asked for too, once', () {
+    Map<String, Object?> photo(String name) => {
+      'type': 'photo',
+      'media_url_https': 'https://pbs.twimg.com/media/$name.jpg',
+    };
+    final posts = parseTweets([
+      {
+        'id_str': '1',
+        'created_at': 'Sat Mar 15 10:00:00 +0000 2014',
+        'entities': {
+          'media': [photo('ice')],
+        },
+      },
+      {
+        'id_str': '2',
+        'created_at': 'Sat Mar 15 11:00:00 +0000 2014',
+        'entities': {
+          'media': [photo('ice')],
+        },
+        'extended_entities': {
+          'media': [photo('ice'), photo('seal')],
+        },
+      },
+      {
+        'id_str': '3',
+        'created_at': 'Sat Mar 15 12:00:00 +0000 2014',
+        'entities': {
+          'media': [photo('ice')],
+        },
+        'extended_entities': {'media': <Object?>[]},
+      },
+    ]).posts;
+
+    expect(posts.map((it) => [for (final media in it.media) media.key]), [
+      ['1-ice'],
+      ['2-ice', '2-seal'],
+      ['3-ice'],
+    ]);
+  });
+
   test('a video that is held is the video, whatever its name', () {
     final post = parse({
       ...xExport(root: 'twitter-2024/', photos: null),

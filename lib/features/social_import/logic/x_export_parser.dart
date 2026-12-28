@@ -169,13 +169,18 @@ class XExportParser implements SocialExportParser {
     return [
       ...holds,
       for (final name in {
-        for (final it in metaList(
-          metaMap(tweet['extended_entities'])['media'],
-        ).map(metaMap))
-          ?named(it),
+        for (final it in _attached(tweet)) ?named(it),
       })
         if (!there.contains(name)) '$folder/$name',
     ];
+  }
+
+  /// What the post says came with it. `extended_entities` lists it all, and
+  /// `entities` only the first, so that one is read where the other has none.
+  static Iterable<Map<String, Object?>> _attached(Map<String, Object?> tweet) {
+    final all = metaList(metaMap(tweet['extended_entities'])['media']);
+    return (all.isEmpty ? metaList(metaMap(tweet['entities'])['media']) : all)
+        .map(metaMap);
   }
 
   /// The address of the version of a video with the most bits per second.

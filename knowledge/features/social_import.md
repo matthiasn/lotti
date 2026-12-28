@@ -5,8 +5,8 @@ description: How a social media export becomes journal entries - reading ZIPs fr
 resource: ../../lib/features/social_import/
 tags: [social, import, media, privacy]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-27T23:00:00Z }
-stale_after: 2027-06-27
+generated: { by: claude-code/fable-5.2, at: 2026-12-28T14:30:00Z }
+stale_after: 2027-06-28
 sources:
   - id: controller
     resource: ../../lib/features/social_import/state/social_import_controller.dart
