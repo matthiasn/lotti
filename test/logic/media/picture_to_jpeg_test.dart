@@ -121,13 +121,15 @@ void main() {
   });
 
   test('waits for the picture to be decoded', () async {
-    final heights = StreamController<int?>();
+    final listening = Completer<void>();
+    final heights = StreamController<int?>(onListen: listening.complete);
     addTearDown(heights.close);
     player.width = null;
     final stream = player.stream;
     when(() => stream.height).thenAnswer((_) => heights.stream);
 
     final converted = convert();
+    await listening.future;
     await pumpEventQueue();
     verifyNever(() => player.screenshot(format: null));
     player.width = 16;
