@@ -70,7 +70,6 @@ import 'package:lotti/features/tasks/state/task_due_views_provider.dart';
 import 'package:lotti/features/tasks/state/task_live_data_provider.dart';
 import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/link_task_modal.dart';
-import 'package:lotti/features/tasks/ui/linked_tasks/relationship_type_selector.dart';
 import 'package:lotti/features/tasks/ui/pages/task_details_page.dart';
 import 'package:lotti/features/tasks/ui/pages/tasks_root_page.dart';
 import 'package:lotti/features/tasks/ui/pages/tasks_tab_page.dart';
@@ -87,6 +86,7 @@ import 'package:lotti/logic/health_import.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/project_lookup_providers.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/link_service.dart';
@@ -1445,12 +1445,6 @@ void main() {
           LinkTaskModal.show(
             context: context,
             currentTaskId: world.orbitalHabitatTask.id,
-            existingRelations: {
-              ExistingRelation(
-                taskId: world.fishFeederTask.id,
-                relation: const DirectedRelation(EntryLinkType.basic),
-              ),
-            },
           ),
         );
         await settleFrames(tester, 30);
@@ -1465,7 +1459,7 @@ void main() {
             (widget) =>
                 widget is Semantics &&
                 widget.properties.header == true &&
-                widget.properties.label == messages.linkExistingTaskTitle,
+                widget.properties.label == messages.linkedTasksAddTitle,
           ),
           findsOneWidget,
         );
@@ -2034,6 +2028,9 @@ Future<void> _pumpTaskSurface(
             for (final task in world.taskBrowseTasks)
               createEntryControllerOverride(task),
             ...hTaskDetailsPageOverrides(),
+            entitiesCacheServiceProvider.overrideWithValue(
+              getIt<EntitiesCacheService>(),
+            ),
             ...extraOverrides,
           ]),
           child: MaterialApp(

@@ -1,48 +1,16 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/task.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/dropdowns/design_system_dropdown.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/state/task_link_groups_controller.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/linked_task_row.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/task_relationship_sections.dart';
-import 'package:lotti/get_it.dart';
-import 'package:lotti/logic/repositories/journal_repository.dart';
-import 'package:lotti/services/db_notification.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/entity_factories.dart';
-import '../../../../helpers/fallbacks.dart';
-import '../../../../mocks/mocks.dart';
 import '../../../../test_helper.dart';
 
-class _FakeTaskLinkGroupsController extends TaskLinkGroupsController {
-  new(this._groups);
-  final TaskLinkGroups _groups;
-
-  @override
-  Future<TaskLinkGroups> build() async => _groups;
-}
-
 void main() {
-  const anchorTaskId = 'anchor-task';
-
-  setUp(() {
-    registerAllFallbackValues();
-    final mockUpdateNotifications = MockUpdateNotifications();
-    when(
-      () => mockUpdateNotifications.updateStream,
-    ).thenAnswer((_) => const Stream.empty());
-    getIt.registerSingleton<UpdateNotifications>(mockUpdateNotifications);
-  });
-
-  tearDown(() async {
-    await getIt.reset();
-  });
-
   TaskLinkEntry entry({
     required String id,
     required String title,
@@ -56,48 +24,26 @@ void main() {
     direction: direction,
   );
 
-  Future<MockJournalRepository> pumpSections(
+  Future<List<TaskLinkEntry>> pumpSections(
     WidgetTester tester,
     TaskLinkGroups groups, {
-    bool manageMode = false,
     Map<String, String> oneLinersByTaskId = const {},
+    int? maxRows,
+    bool tapEdits = false,
   }) async {
-    final journalRepo = MockJournalRepository();
-    when(
-      () => journalRepo.removeTypedLink(
-        fromId: any(named: 'fromId'),
-        toId: any(named: 'toId'),
-        linkType: any(named: 'linkType'),
-      ),
-    ).thenAnswer((_) async => 1);
-    when(
-      () => journalRepo.updateLinkType(
-        linkId: any(named: 'linkId'),
-        newType: any(named: 'newType'),
-        swapDirection: any(named: 'swapDirection'),
-      ),
-    ).thenAnswer((_) async => true);
-
+    final edited = <TaskLinkEntry>[];
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          taskLinkGroupsControllerProvider(
-            anchorTaskId,
-          ).overrideWith(() => _FakeTaskLinkGroupsController(groups)),
-          journalRepositoryProvider.overrideWithValue(journalRepo),
-        ],
-        child: WidgetTestBench(
-          child: TaskRelationshipSections(
-            taskId: anchorTaskId,
-            manageMode: manageMode,
-            oneLinersByTaskId: oneLinersByTaskId,
-          ),
+      WidgetTestBench(
+        child: TaskRelationshipSections(
+          groups: groups,
+          oneLinersByTaskId: oneLinersByTaskId,
+          maxRows: maxRows,
+          tapEdits: tapEdits,
+          onEdit: edited.add,
         ),
       ),
     );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    return journalRepo;
+    return edited;
   }
 
   group('TaskRelationshipSections', () {
@@ -124,12 +70,12 @@ void main() {
       expect(row.data.oneLiner, 'Unblocks the launch review');
     });
 
-    testWidgets('renders nothing when there are no typed relationships', (
+    testWidgets('renders nothing without links', (
       tester,
     ) async {
       await pumpSections(tester, TaskLinkGroups.empty);
 
-      expect(find.text('Is blocked by'), findsNothing);
+      expect(find.text('Blocked by'), findsNothing);
       expect(find.byType(Divider), findsNothing);
     });
 
@@ -159,7 +105,7 @@ void main() {
 
         // Each direction is its own section, titled with the very phrase the
         // picker offers for it.
-        expect(find.text('Is blocked by'), findsOneWidget);
+        expect(find.text('Blocked by'), findsOneWidget);
         expect(find.text('Blocks'), findsOneWidget);
         expect(find.text('Blocker Task'), findsOneWidget);
         expect(find.text('Blocked Task'), findsOneWidget);
@@ -193,7 +139,7 @@ void main() {
 
         // Two direction-specific headers, not one merged "Follow-ups" group.
         expect(find.text('Follows up on'), findsOneWidget);
-        expect(find.text('Has follow-up'), findsOneWidget);
+        expect(find.text('Follow-up'), findsOneWidget);
         expect(find.text('Follow-ups'), findsNothing);
         // Each row sits under its own header, so no row repeats the phrase.
         expect(find.text('Outgoing Follow-up'), findsOneWidget);
@@ -234,15 +180,15 @@ void main() {
 
         const allHeaders = [
           'Blocks',
-          'Is blocked by',
+          'Blocked by',
           'Follows up on',
-          'Has follow-up',
-          'Duplicates',
-          'Is duplicated by',
+          'Follow-up',
+          'Duplicate of',
+          'Duplicated by',
           'Fixes',
-          'Is fixed by',
-          'Supersedes',
-          'Is superseded by',
+          'Fixed by',
+          'Replaces',
+          'Replaced by',
         ];
         final headers = tester
             .widgetList<Text>(find.byType(Text))
@@ -252,7 +198,7 @@ void main() {
 
         // Blocked-by leads; the two incoming entries render their inverse
         // phrases; the outgoing counterpart sections stay absent.
-        expect(headers, ['Is blocked by', 'Is fixed by', 'Is superseded by']);
+        expect(headers, ['Blocked by', 'Fixed by', 'Replaced by']);
       },
     );
 
@@ -286,7 +232,7 @@ void main() {
               find.byType(LinkedTaskSectionHeader),
             )
             .toList();
-        final blockedBy = headers.firstWhere((h) => h.title == 'Is blocked by');
+        final blockedBy = headers.firstWhere((h) => h.title == 'Blocked by');
         final blocks = headers.firstWhere((h) => h.title == 'Blocks');
 
         expect(blockedBy.accent, isNotNull);
@@ -297,225 +243,132 @@ void main() {
       },
     );
 
-    testWidgets('unlinking a typed row calls removeTypedLink with its own '
-        'db type string', (tester) async {
-      final repo = await pumpSections(
+    testWidgets('plain links close the list, under a heading of their own', (
+      tester,
+    ) async {
+      await pumpSections(
         tester,
         TaskLinkGroups(
-          flat: const [],
+          flat: [
+            entry(
+              id: 'plain',
+              title: 'Plain link',
+              kind: TaskLinkKind.basic,
+              direction: TaskLinkDirection.incoming,
+            ),
+          ],
           typed: [
             entry(
-              id: 'blocker',
-              title: 'Blocker Task',
-              kind: TaskLinkKind.blocks,
+              id: 'follow',
+              title: 'Next step',
+              kind: TaskLinkKind.followsUp,
               direction: TaskLinkDirection.incoming,
             ),
           ],
         ),
-        manageMode: true,
       );
 
-      await tester.tap(find.byIcon(LottiIcons.linkOff));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.widgetWithText(DesignSystemButton, 'Unlink'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      verify(
-        () => repo.removeTypedLink(
-          fromId: 'blocker',
-          toId: anchorTaskId,
-          linkType: 'BlocksLink',
-        ),
-      ).called(1);
+      final tops = [
+        for (final text in ['Follow-up', 'Next step', 'Related', 'Plain link'])
+          tester.getTopLeft(find.text(text)).dy,
+      ];
+      expect(tops, [...tops]..sort());
     });
 
-    testWidgets('unlinking an outgoing row uses the anchor task as fromId', (
-      tester,
-    ) async {
-      final repo = await pumpSections(
+    testWidgets('a heading stands right on top of its first task, on the same '
+        'left edge', (tester) async {
+      await pumpSections(
         tester,
         TaskLinkGroups(
           flat: const [],
           typed: [
             entry(
-              id: 'blocked',
-              title: 'Blocked Task',
-              kind: TaskLinkKind.blocks,
-              direction: TaskLinkDirection.outgoing,
+              id: 'follow',
+              title: 'Next step',
+              kind: TaskLinkKind.followsUp,
+              direction: TaskLinkDirection.incoming,
             ),
           ],
         ),
-        manageMode: true,
       );
 
-      await tester.tap(find.byIcon(LottiIcons.linkOff));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.widgetWithText(DesignSystemButton, 'Unlink'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      verify(
-        () => repo.removeTypedLink(
-          fromId: anchorTaskId,
-          toId: 'blocked',
-          linkType: 'BlocksLink',
-        ),
-      ).called(1);
+      final heading = tester.getRect(find.text('Follow-up'));
+      final title = tester.getRect(find.text('Next step'));
+      expect(title.left, heading.left);
+      expect(title.top - heading.bottom, dsTokensLight.spacing.step2);
     });
 
-    testWidgets(
-      'editing an incoming row opens the modal pre-selected to the inverse '
-      'phrase, and flipping it back persists as a direction swap',
-      (tester) async {
-        final repo = await pumpSections(
-          tester,
-          TaskLinkGroups(
-            flat: const [],
-            typed: [
-              entry(
-                id: 'blocker',
-                title: 'Blocker Task',
-                kind: TaskLinkKind.blocks,
-                direction: TaskLinkDirection.incoming,
-              ),
-            ],
-          ),
-          manageMode: true,
-        );
+    testWidgets('maxRows counts over all groups and leaves no empty heading', (
+      tester,
+    ) async {
+      TaskLinkEntry follow(int i) => entry(
+        id: 'follow-$i',
+        title: 'Step $i',
+        kind: TaskLinkKind.followsUp,
+        direction: TaskLinkDirection.incoming,
+      );
+      await pumpSections(
+        tester,
+        TaskLinkGroups(
+          flat: [
+            entry(
+              id: 'plain',
+              title: 'Plain link',
+              kind: TaskLinkKind.basic,
+              direction: TaskLinkDirection.outgoing,
+            ),
+          ],
+          typed: [follow(1), follow(2), follow(3)],
+        ),
+        maxRows: 2,
+      );
 
-        await tester.tap(find.byIcon(LottiIcons.compare));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(LinkedTaskRow), findsNWidgets(2));
+      expect(find.text('Step 3'), findsNothing);
+      expect(find.text('Related'), findsNothing);
+    });
 
-        expect(find.text('Edit relationship'), findsOneWidget);
+    testWidgets('a long press or right click edits that link', (tester) async {
+      final blocker = entry(
+        id: 'blocker',
+        title: 'Blocker Task',
+        kind: TaskLinkKind.blocks,
+        direction: TaskLinkDirection.incoming,
+      );
+      final edited = await pumpSections(
+        tester,
+        TaskLinkGroups(flat: const [], typed: [blocker]),
+      );
 
-        // An incoming blocks edge reads as "Is blocked by" — the inverse
-        // phrase for the same stored row.
-        final dropdown = tester.widget<DesignSystemDropdown>(
-          find.byType(DesignSystemDropdown),
-        );
-        expect(dropdown.inputLabel, 'Is blocked by');
-        expect(
-          tester
-              .widget<DesignSystemButton>(
-                find.widgetWithText(DesignSystemButton, 'Save'),
-              )
-              .onPressed,
-          isNull,
-        );
+      await tester.longPress(find.text('Blocker Task'));
+      expect(edited, [blocker]);
 
-        dropdown.onItemPressed!(
-          dropdown.items.firstWhere((item) => item.label == 'Blocks'),
-        );
-        await tester.pump();
-        await tester.tap(find.widgetWithText(DesignSystemButton, 'Save'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(
+        find.text('Blocker Task'),
+        buttons: kSecondaryButton,
+      );
+      expect(edited, [blocker, blocker]);
+    });
 
-        verify(
-          () => repo.updateLinkType(
-            linkId: 'link-blocker',
-            newType: EntryLinkType.blocks,
-            swapDirection: true,
-          ),
-        ).called(1);
-      },
-    );
+    testWidgets('a tap edits too where the list is there for editing', (
+      tester,
+    ) async {
+      final blocker = entry(
+        id: 'blocker',
+        title: 'Blocker Task',
+        kind: TaskLinkKind.blocks,
+        direction: TaskLinkDirection.incoming,
+      );
+      final edited = await pumpSections(
+        tester,
+        TaskLinkGroups(flat: const [], typed: [blocker]),
+        tapEdits: true,
+      );
 
-    testWidgets(
-      'editing an outgoing row opens on the primary phrase, and flipping it '
-      'persists as a direction swap from the opposite baseline',
-      (tester) async {
-        final repo = await pumpSections(
-          tester,
-          TaskLinkGroups(
-            flat: const [],
-            typed: [
-              entry(
-                id: 'blocked',
-                title: 'Blocked Task',
-                kind: TaskLinkKind.blocks,
-                direction: TaskLinkDirection.outgoing,
-              ),
-            ],
-          ),
-          manageMode: true,
-        );
+      await tester.tap(find.text('Blocker Task'));
 
-        await tester.tap(find.byIcon(LottiIcons.compare));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        final dropdown = tester.widget<DesignSystemDropdown>(
-          find.byType(DesignSystemDropdown),
-        );
-        expect(dropdown.inputLabel, 'Blocks');
-
-        dropdown.onItemPressed!(
-          dropdown.items.firstWhere((item) => item.label == 'Is blocked by'),
-        );
-        await tester.pump();
-        await tester.tap(find.widgetWithText(DesignSystemButton, 'Save'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        verify(
-          () => repo.updateLinkType(
-            linkId: 'link-blocked',
-            newType: EntryLinkType.blocks,
-            swapDirection: true,
-          ),
-        ).called(1);
-      },
-    );
-
-    testWidgets(
-      'changing the type before Save persists the newly selected type',
-      (tester) async {
-        final repo = await pumpSections(
-          tester,
-          TaskLinkGroups(
-            flat: const [],
-            typed: [
-              entry(
-                id: 'followup',
-                title: 'Follow-up Task',
-                kind: TaskLinkKind.followsUp,
-                direction: TaskLinkDirection.outgoing,
-              ),
-            ],
-          ),
-          manageMode: true,
-        );
-
-        await tester.tap(find.byIcon(LottiIcons.compare));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        // Switch the relation from "Follows up on" to "Blocks" before saving.
-        final dropdown = tester.widget<DesignSystemDropdown>(
-          find.byType(DesignSystemDropdown),
-        );
-        dropdown.onItemPressed!(
-          dropdown.items.firstWhere((item) => item.label == 'Blocks'),
-        );
-        await tester.pump();
-        await tester.tap(find.widgetWithText(DesignSystemButton, 'Save'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        verify(
-          () => repo.updateLinkType(
-            linkId: 'link-followup',
-            newType: EntryLinkType.blocks,
-            swapDirection: false,
-          ),
-        ).called(1);
-      },
-    );
+      expect(edited, [blocker]);
+    });
 
     testWidgets(
       'a section label sits closer to the rows it labels than to the section '
@@ -556,7 +409,7 @@ void main() {
             .resolve(TextDirection.ltr);
 
         final first = insetsOf('Follows up on');
-        final second = insetsOf('Has follow-up');
+        final second = insetsOf('Follow-up');
 
         // The gap below a label is its own bottom inset plus the small list
         // row's top padding. A between-section label has to clear that to
@@ -567,8 +420,7 @@ void main() {
         expect(second.top, greaterThan(gapBelow));
         expect(second.top, lessThanOrEqualTo(gapBelow * 1.5));
 
-        // The first label follows the card header's own bottom padding, so it
-        // is tighter still rather than stacking two full gaps.
+        // The card already keeps the first label clear of its top edge.
         expect(first.top, lessThan(second.top));
       },
     );
@@ -598,7 +450,7 @@ void main() {
           ),
         );
 
-        expect(find.text('Is blocked by'), findsOneWidget);
+        expect(find.text('Blocked by'), findsOneWidget);
         expect(find.byIcon(LottiIcons.block), findsNothing);
       },
     );

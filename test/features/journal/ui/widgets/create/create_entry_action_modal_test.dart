@@ -260,6 +260,10 @@ void main() {
           findsOneWidget,
         );
         expect(find.byIcon(LottiIcons.timer), findsNothing);
+        // The task's own sheet, which can also link one that exists, stands
+        // in for the row that only creates.
+        expect(find.text(messages.linkedTasksAdd), findsOneWidget);
+        expect(find.text(messages.addActionCreateLinkedTask), findsNothing);
         // A task can hold any number of documents, so the row is always
         // offered on one.
         expect(find.text(messages.taskDocumentsAddAction), findsOneWidget);

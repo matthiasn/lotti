@@ -147,7 +147,7 @@ void main() {
     );
 
     expect(find.text('Blocks · 1'), findsOneWidget);
-    expect(find.text('Has follow-up · 1'), findsOneWidget);
+    expect(find.text('Follow-up · 1'), findsOneWidget);
     expect(find.text('note / log · 1'), findsOneWidget);
     expect(find.text('blocked full readable title'), findsOneWidget);
 

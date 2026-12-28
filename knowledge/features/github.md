@@ -62,7 +62,7 @@ sources:
     title: TaskPullRequestsSection — the task's pull request card
   - id: card
     resource: ../../lib/features/github/ui/pull_requests_card.dart
-    title: PullRequestsCard and PullRequestRowList — the card and divided rows the task page and the companion share
+    title: PullRequestRowList, the divided rows the task page and the companion share, and the companion's card
     last_modified: 2026-11-12
   - id: providers
     resource: ../../lib/features/github/state/github_providers.dart
@@ -565,12 +565,14 @@ turned on again.
 
 # In the task
 
-`TaskPullRequestsSection` shows the task's pull requests in their own card
-(`PullRequestsCard`, the rows edge to edge with a hairline between them by
-`PullRequestRowList`, as the linked-tasks card lays out its rows, so a
-row's square hover fill spans the card and covers the hairline beside it —
-the same card the companion's chat draws a pull request in, under its task:
-see [front agent](front_agent.md)),
+`TaskPullRequestsSection` shows the task's pull requests in their own card,
+a `DsEdgeActionCard` as the linked tasks and documents are
+([section surfaces](tasks/detail-composition.md#section-surfaces)): *Link a pull
+request* on its top border names it and is its one control. The rows run edge to
+edge with a hairline between them (`PullRequestRowList`), so a row's square hover
+fill spans the card and covers the hairline beside it. The companion's chat draws
+the same rows in a card of its own, under their task (`PullRequestsCard`, see
+[front agent](front_agent.md)). The section comes
 directly after its linked tasks, once the task tracks pull requests or while
 one is linked (`taskShowsPullRequestsProvider`, next section). Each row
 leads with its state's glyph (`PullRequestGlyph`: open and draft neutral,
@@ -613,8 +615,7 @@ latest at the top (`distinctPullRequests`). One whose opening is not known
 yet — never refreshed, or stored before the field — comes after them,
 highest number first.
 
-With nothing linked the card is one worded action; otherwise its header
-carries "+". Both open the link modal: a field for a pasted URL or
+With nothing linked there is no card, only the button. It opens the link modal: a field for a pasted URL or
 `owner/repo#123`, and below it — framed as the field is, on the sheet's own
 surface — the open pull requests of the task's repository that no task holds, newest
 first — GitHub is asked for them by creation, and the list is sorted again

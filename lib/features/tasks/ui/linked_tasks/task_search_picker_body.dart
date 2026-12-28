@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/conversions.dart';
@@ -12,6 +13,7 @@ import 'package:lotti/features/tasks/ui/linked_tasks/linked_task_row.dart';
 import 'package:lotti/features/tasks/ui/utils.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/widgets/picker/entity_picker_sheet.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,13 +25,17 @@ import 'package:material_ui/material_ui.dart';
 /// labels use) with loading/empty states. Knows nothing about link types,
 /// persistence, or navigation — callers own what happens when a task is
 /// picked via [onTaskSelected].
-class TaskSearchPickerBody extends StatefulWidget {
+class TaskSearchPickerBody extends ConsumerStatefulWidget {
   const new({
     required this.excludeIds,
     required this.onTaskSelected,
     this.taskStatuses = allTaskStatuses,
     this.topInset = true,
     this.onCreateTask,
+    this.nameFirst = false,
+    this.linkedLabels = const {},
+    this.belowSearch,
+    this.height,
     super.key,
   });
 
@@ -59,20 +65,38 @@ class TaskSearchPickerBody extends StatefulWidget {
 
   /// Creates a task titled after the current query, or null on failure.
   ///
-  /// Supplied, a search that matches nothing offers to create the task the
-  /// user just described instead of dead-ending on "No tasks found" — the
-  /// query is already the title. The created task is fed straight back
-  /// through [onTaskSelected], so creating and picking are the same act and
-  /// the caller's linking, confirmation and undo all happen unchanged.
+  /// Supplied, a search offers to create the task it describes unless one of
+  /// that title exists. The created task is fed straight back through
+  /// [onTaskSelected], so creating and picking are the same act and the
+  /// caller's linking, confirmation and undo all happen unchanged.
   ///
   /// Null (the default) leaves the picker search-only.
   final Future<Task?> Function(String title)? onCreateTask;
 
+  /// For a sheet whose field names a new task as much as it finds one there
+  /// is: it takes the focus, creating what was typed is the first row, and the
+  /// tasks follow under a heading, each with its category. Needs
+  /// [onCreateTask].
+  final bool nameFirst;
+
+  /// Tasks that cannot be picked, by id, each with the line that says why.
+  /// They stay listed, last: left out, a search for one would seem to say
+  /// that the task does not exist. Null while it is not known which they are:
+  /// no task can be picked then, but a new one can be named.
+  final Map<String, String>? linkedLabels;
+
+  /// See [EntityPickerSheet.belowSearch].
+  final Widget? belowSearch;
+
+  /// See [EntityPickerSheet.height].
+  final double? height;
+
   @override
-  State<TaskSearchPickerBody> createState() => _TaskSearchPickerBodyState();
+  ConsumerState<TaskSearchPickerBody> createState() =>
+      _TaskSearchPickerBodyState();
 }
 
-class _TaskSearchPickerBodyState extends State<TaskSearchPickerBody> {
+class _TaskSearchPickerBodyState extends ConsumerState<TaskSearchPickerBody> {
   List<Task> _tasks = [];
 
   /// The ids that matched [_matchedQuery] in the full-text index.
@@ -244,37 +268,76 @@ class _TaskSearchPickerBodyState extends State<TaskSearchPickerBody> {
                 task.data.title.toLowerCase().contains(queryLower),
           );
 
-    final tokens = context.designTokens;
     return [
-      for (final task in filtered)
-        PickerItem(
-          id: task.meta.id,
-          leading: StatusGlyph(status: task.data.status),
-          title: task.data.title,
-          subtitle: taskLabelFromStatusString(
-            task.data.status.toDbString,
-            context,
-          ),
-          // The same status metadata the card renders one tap away, at the
-          // same ink — it was reading a rank louder here than there.
-          subtitleEmphasis: tokens.colors.text.lowEmphasis,
-          // These rows are one tap from the linked-tasks card's rows and read
-          // identically — same glyph, title and status — but tapping here
-          // *creates a link* where tapping there opens the task. The trailing
-          // mark is the only thing that says which, so it is not decoration:
-          // it is the difference between the two gestures.
-          badges: [
-            Icon(
-              LottiIcons.link,
-              size: tokens.spacing.step5,
-              // Not below the status text beside it: this glyph is the only
-              // thing distinguishing a row that commits from one that
-              // navigates, so it cannot be the quietest mark on the row.
-              color: tokens.colors.interactive.enabled,
-            ),
-          ],
-        ),
+      for (final task in _ordered(filtered.toList(), queryLower))
+        if (widget.nameFirst) _categoryItem(task) else _statusItem(task),
     ];
+  }
+
+  /// [tasks] with the one [query] names in full first, since Enter takes the
+  /// first, and those that cannot be picked last.
+  List<Task> _ordered(List<Task> tasks, String query) {
+    int rank(Task task) {
+      if (_isLinked(task)) return 2;
+      return task.data.title.trim().toLowerCase() == query ? 0 : 1;
+    }
+
+    return [
+      for (var i = 0; i < 3; i++) ...tasks.where((task) => rank(task) == i),
+    ];
+  }
+
+  bool _isLinked(Task task) =>
+      widget.linkedLabels?.containsKey(task.meta.id) ?? false;
+
+  PickerItem _categoryItem(Task task) {
+    final linked = widget.linkedLabels?[task.meta.id];
+    final category = ref
+        .read(entitiesCacheServiceProvider)
+        ?.getCategoryById(task.meta.categoryId)
+        ?.name;
+    final subtitle = linked ?? category;
+    return PickerItem(
+      id: task.meta.id,
+      leading: StatusGlyph(status: task.data.status),
+      title: task.data.title,
+      subtitle: subtitle,
+      semanticLabel: [
+        task.data.title,
+        ?subtitle,
+        taskLabelFromStatusString(task.data.status.toDbString, context),
+      ].join(', '),
+      enabled: widget.linkedLabels != null && linked == null,
+    );
+  }
+
+  PickerItem _statusItem(Task task) {
+    final tokens = context.designTokens;
+    return PickerItem(
+      id: task.meta.id,
+      leading: StatusGlyph(status: task.data.status),
+      title: task.data.title,
+      subtitle: taskLabelFromStatusString(
+        task.data.status.toDbString,
+        context,
+      ),
+      // The same status metadata the card renders one tap away, at the
+      // same ink — it was reading a rank louder here than there.
+      subtitleEmphasis: tokens.colors.text.lowEmphasis,
+      // These rows read like the card's — same glyph, title and status — but
+      // tapping here *creates a link* where tapping there opens the task. The
+      // trailing mark is the only thing that says which.
+      badges: [
+        Icon(
+          LottiIcons.link,
+          size: tokens.spacing.step5,
+          // Not below the status text beside it: this glyph is the only
+          // thing distinguishing a row that commits from one that
+          // navigates, so it cannot be the quietest mark on the row.
+          color: tokens.colors.interactive.enabled,
+        ),
+      ],
+    );
   }
 
   /// Creates the task and registers it locally, returning the id the picker
@@ -304,21 +367,25 @@ class _TaskSearchPickerBodyState extends State<TaskSearchPickerBody> {
   /// duplicate of a task that already exists.
   bool _shouldShowCreate(String query) {
     final trimmed = query.trim();
-    if (trimmed.isEmpty) return false;
+    // Until the tasks are loaded nothing says that this one is new.
+    if (trimmed.isEmpty || _isLoading) return false;
     final lowered = trimmed.toLowerCase();
-    // Against the same filtered set the rows are built from. Checked against
-    // the raw pool, a query exactly matching an *excluded* task — the anchor
-    // itself, or one already holding this relation — hid every row (excluded)
-    // and suppressed the create row too (the excluded task counted as an
-    // existing duplicate), leaving a dead end with neither.
+    // Only against tasks that can be picked. Counting the anchor itself, or a
+    // task that is linked already, would leave a dead end: nothing to pick and
+    // nothing to create.
     return !_candidatePool(trimmed)
-        .where((task) => !widget.excludeIds.contains(task.meta.id))
+        .where(
+          (task) =>
+              !widget.excludeIds.contains(task.meta.id) && !_isLinked(task),
+        )
         .any((task) => task.data.title.trim().toLowerCase() == lowered);
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
+    // A sheet that starts with a name is usable before the tasks are loaded,
+    // and keeps its field where it is when they arrive.
+    if (_isLoading && !widget.nameFirst) {
       return const Center(child: DesignSystemSpinner());
     }
 
@@ -326,6 +393,8 @@ class _TaskSearchPickerBodyState extends State<TaskSearchPickerBody> {
       (task) => !widget.excludeIds.contains(task.meta.id),
     );
 
+    final messages = context.messages;
+    final nameFirst = widget.nameFirst;
     return EntityPickerSheet(
       mode: PickerMode.single,
       entriesBuilder: _entriesBuilder,
@@ -340,10 +409,12 @@ class _TaskSearchPickerBodyState extends State<TaskSearchPickerBody> {
       // Same rank as the linked-tasks card row: one task title, one size,
       // whether it is read on the card or in this modal one tap away.
       rowSize: DesignSystemListItemSize.small,
-      searchHintText: context.messages.searchTasksHint,
+      searchHintText: nameFirst
+          ? messages.linkedTasksAddHint
+          : messages.searchTasksHint,
       emptyMessage: hasCandidates
-          ? context.messages.noTasksFound
-          : context.messages.noTasksToLink,
+          ? messages.noTasksFound
+          : messages.noTasksToLink,
       // Resolved against the same pool the rows were built from. Reading
       // _tasks alone threw on any row that came from a full-text match outside
       // the prefetch window — the picker rendered the task, then died on the
@@ -353,9 +424,19 @@ class _TaskSearchPickerBodyState extends State<TaskSearchPickerBody> {
         if (picked != null) await widget.onTaskSelected(picked);
       },
       createFromQuery: widget.onCreateTask == null ? null : _createFromQuery,
+      createFirst: nameFirst,
+      // The field is the sheet's one question, so the keyboard comes with it.
+      autofocus: nameFirst ? true : null,
+      belowSearch: widget.belowSearch,
+      height: widget.height,
+      listHeading: nameFirst
+          ? (query) => query.isEmpty
+                ? messages.linkedTasksLinkHeading
+                : messages.linkedTasksOrLinkHeading
+          : null,
       shouldShowCreate: _shouldShowCreate,
       createRowKey: const ValueKey('link-picker-create'),
-      createSemanticsLabel: context.messages.linkPickerCreateTaskSemanticLabel,
+      createLabel: messages.linkedTasksCreateNamed,
     );
   }
 }

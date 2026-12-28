@@ -5170,12 +5170,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Notitie, checklist, spraaknotitie, afbeelding en meer toevoegen';
 
   @override
-  String get createNewLinkedTask => 'Nieuwe verbonden taak aanmaken…';
-
-  @override
-  String get createNewLinkedTaskTitle => 'Nieuwe gekoppelde taak';
-
-  @override
   String get customColor => 'Aangepaste kleur';
 
   @override
@@ -7500,17 +7494,8 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get editLinkTypeCounterpartLabel => 'Gekoppelde taak';
-
-  @override
   String get editLinkTypeFailedMessage =>
       'De relatie kon niet worden bijgewerkt. Probeer het opnieuw.';
-
-  @override
-  String get editLinkTypeTitle => 'Relatie bewerken';
-
-  @override
-  String get editLinkTypeTooltip => 'Relatie bewerken';
 
   @override
   String get editMenuTitle => 'Bewerken';
@@ -8757,10 +8742,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get githubLinkNotStored =>
       'De koppeling kon niet worden opgeslagen. Probeer het opnieuw.';
-
-  @override
-  String get githubLinkPullRequestHint =>
-      'Volg hier de checks, reviews en status.';
 
   @override
   String get githubLinkPullRequestTitle => 'Pull request koppelen';
@@ -12437,69 +12418,128 @@ class AppLocalizationsNl extends AppLocalizations {
       'De koppeling kon niet worden gemaakt. Probeer het opnieuw.';
 
   @override
-  String get linkDirectionLabel => 'Deze taak…';
-
-  @override
   String get linkedTaskImageBadge => 'Van verbonden taak';
 
   @override
-  String get linkedTasksBlockedBySectionTitle => 'Geblokkeerd door';
+  String get linkedTasksAdd => 'Gekoppelde taak toevoegen';
 
   @override
-  String get linkedTasksEmptyAction => 'Een taak koppelen…';
+  String get linkedTasksAddHint =>
+      'Geef een nieuwe taak een naam of zoek er een';
 
   @override
-  String get linkedTasksEmptyHint => 'Verbind deze taak met een andere taak.';
+  String get linkedTasksAddTitle => 'Wat is de taak?';
 
   @override
-  String get linkedTasksMenuTooltip => 'Gekoppelde takenopties';
+  String linkedTasksAlreadyLinked(String relation) {
+    return 'Al gekoppeld · $relation';
+  }
+
+  @override
+  String get linkedTasksCreated => 'Aangemaakt en gekoppeld';
+
+  @override
+  String linkedTasksCreateNamed(String title) {
+    return '“$title” aanmaken';
+  }
+
+  @override
+  String get linkedTasksEdit => 'Gekoppelde taken bewerken';
+
+  @override
+  String get linkedTasksLinked => 'Gekoppeld';
+
+  @override
+  String get linkedTasksLinkHeading => 'Koppel er een die je al hebt';
+
+  @override
+  String get linkedTasksMoreRelations => 'Meer…';
+
+  @override
+  String get linkedTasksOrLinkHeading => 'Of koppel er een die je al hebt';
+
+  @override
+  String get linkedTasksRelationQuestion => 'Wat is het verband?';
+
+  @override
+  String get linkedTasksRemove => 'Koppeling verwijderen';
+
+  @override
+  String get linkedTasksRemoved => 'Koppeling verwijderd';
+
+  @override
+  String linkedTasksShowAll(int count) {
+    return 'Alle $count tonen';
+  }
 
   @override
   String get linkedTasksTitle => 'Gekoppelde taken';
 
   @override
-  String get linkExistingTask => 'Bestaande taak koppelen…';
+  String get linkPhraseBasic => 'Gerelateerd';
 
   @override
-  String get linkExistingTaskTitle => 'Bestaande taak koppelen';
-
-  @override
-  String get linkPhraseBasic => 'Hangt samen met';
-
-  @override
-  String get linkPhraseBlocksInverse => 'Wordt geblokkeerd door';
+  String get linkPhraseBlocksInverse => 'Geblokkeerd door';
 
   @override
   String get linkPhraseBlocksPrimary => 'Blokkeert';
 
   @override
-  String get linkPhraseDuplicatesInverse => 'Wordt gedupliceerd door';
+  String get linkPhraseDuplicatesInverse => 'Gedupliceerd door';
 
   @override
   String get linkPhraseDuplicatesPrimary => 'Dupliceert';
 
   @override
-  String get linkPhraseFixesInverse => 'Wordt opgelost door';
+  String get linkPhraseFixesInverse => 'Opgelost door';
 
   @override
   String get linkPhraseFixesPrimary => 'Lost op';
 
   @override
-  String get linkPhraseFollowsUpInverse => 'Heeft een vervolg';
+  String get linkPhraseFollowsUpInverse => 'Vervolg';
 
   @override
   String get linkPhraseFollowsUpPrimary => 'Is een vervolg op';
 
   @override
-  String get linkPhraseSupersedesInverse => 'Wordt vervangen door';
+  String get linkPhraseSupersedesInverse => 'Vervangen door';
 
   @override
   String get linkPhraseSupersedesPrimary => 'Vervangt';
 
   @override
-  String linkPickerCreateTaskSemanticLabel(String title) {
-    return 'Taak maken: $title';
-  }
+  String get linkSentenceBasic => 'Ze horen gewoon bij elkaar';
+
+  @override
+  String get linkSentenceBlocksInverse => 'Die moet af zijn vóór deze taak';
+
+  @override
+  String get linkSentenceBlocksPrimary => 'Deze taak moet eerst af zijn';
+
+  @override
+  String get linkSentenceDuplicatesInverse => 'Die is een dubbel van deze taak';
+
+  @override
+  String get linkSentenceDuplicatesPrimary => 'Deze taak is er een dubbel van';
+
+  @override
+  String get linkSentenceFixesInverse => 'Die lost deze taak op';
+
+  @override
+  String get linkSentenceFixesPrimary => 'Deze taak lost die op';
+
+  @override
+  String get linkSentenceFollowsUpInverse => 'Die komt na deze taak';
+
+  @override
+  String get linkSentenceFollowsUpPrimary => 'Deze taak komt erna';
+
+  @override
+  String get linkSentenceSupersedesInverse => 'Die vervangt deze taak';
+
+  @override
+  String get linkSentenceSupersedesPrimary => 'Deze taak vervangt die';
 
   @override
   String linkSummaryBasic(Object target) {
@@ -12599,9 +12639,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String linkSummarySupersedesPrimary(Object target) {
     return 'Deze taak vervangt $target';
   }
-
-  @override
-  String get linkTaskButton => 'Koppelen';
 
   @override
   String get listPaneHideTooltip => 'Lijst verbergen';
@@ -13024,9 +13061,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get maintenanceSyncDefinitionsDescription =>
       'Meetbare gegevens synchroniseren, dashboards, gewoonten, categorieën en AI-instellingen';
-
-  @override
-  String get manageLinks => 'Links beheren…';
 
   @override
   String markdownRemoteImageBlocked(String host) {
@@ -21253,9 +21287,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get unlinkButton => 'Ontkoppelen';
-
-  @override
-  String get unlinkTaskConfirm => 'Weet u zeker dat u deze taak wilt losmaken?';
 
   @override
   String unlinkTaskConfirmNamed(String title) {

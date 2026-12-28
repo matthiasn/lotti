@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/fts5_db.dart';
+import 'package:lotti/features/tasks/ui/linked_tasks/linked_task_row.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/task_search_picker_body.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -127,6 +129,39 @@ void main() {
     await tester.enterText(find.byType(TextField), query);
     await tester.pump(entityPickerSearchDebounce);
     await tester.pump();
+  }
+
+  for (final (label, status) in [
+    (
+      'On Hold',
+      TaskStatus.onHold(id: 's', createdAt: now, utcOffset: 0, reason: ''),
+    ),
+    ('Groomed', TaskStatus.groomed(id: 's', createdAt: now, utcOffset: 0)),
+    ('Done', TaskStatus.done(id: 's', createdAt: now, utcOffset: 0)),
+    ('Rejected', TaskStatus.rejected(id: 's', createdAt: now, utcOffset: 0)),
+  ]) {
+    testWidgets('a search-only picker names the status "$label"', (
+      tester,
+    ) async {
+      stubTasks([
+        TestTaskFactory.create(
+          id: 'a',
+          title: 'Apple Task',
+          status: status,
+          createdAt: now,
+          dateFrom: now,
+          dateTo: now,
+        ),
+      ]);
+
+      await pumpBody(tester);
+
+      expect(find.text(label), findsOneWidget);
+      expect(
+        tester.widget<StatusGlyph>(find.byType(StatusGlyph)).status,
+        status,
+      );
+    });
   }
 
   testWidgets('no create row at all without onCreateTask', (tester) async {

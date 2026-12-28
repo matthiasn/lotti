@@ -8520,18 +8520,6 @@ abstract class AppLocalizations {
   /// **'Add a note, a checklist, a voice note, an image and more'**
   String get createEntryTriggerHintFull;
 
-  /// No description provided for @createNewLinkedTask.
-  ///
-  /// In en, this message translates to:
-  /// **'Create new linked task…'**
-  String get createNewLinkedTask;
-
-  /// Modal title. Same wording as the control that opens it, without the trailing ellipsis — the modal is the further UI the ellipsis promises, so it must not promise it again.
-  ///
-  /// In en, this message translates to:
-  /// **'New linked task'**
-  String get createNewLinkedTaskTitle;
-
   /// No description provided for @customColor.
   ///
   /// In en, this message translates to:
@@ -12330,29 +12318,11 @@ abstract class AppLocalizations {
   /// **'{megabytes} MB'**
   String downloadSizeMegabytes(String megabytes);
 
-  /// Caption above the name of the task on the other end of the link being edited.
-  ///
-  /// In en, this message translates to:
-  /// **'Linked task'**
-  String get editLinkTypeCounterpartLabel;
-
   /// No description provided for @editLinkTypeFailedMessage.
   ///
   /// In en, this message translates to:
   /// **'Couldn\'t update the relationship. Please try again.'**
   String get editLinkTypeFailedMessage;
-
-  /// No description provided for @editLinkTypeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit relationship'**
-  String get editLinkTypeTitle;
-
-  /// No description provided for @editLinkTypeTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit relationship'**
-  String get editLinkTypeTooltip;
 
   /// No description provided for @editMenuTitle.
   ///
@@ -14423,12 +14393,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The link could not be saved. Try again.'**
   String get githubLinkNotStored;
-
-  /// No description provided for @githubLinkPullRequestHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Follow its checks, reviews and status here.'**
-  String get githubLinkPullRequestHint;
 
   /// No description provided for @githubLinkPullRequestTitle.
   ///
@@ -20425,41 +20389,101 @@ abstract class AppLocalizations {
   /// **'Couldn\'t create the link. Please try again.'**
   String get linkCreateFailedMessage;
 
-  /// No description provided for @linkDirectionLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'This task…'**
-  String get linkDirectionLabel;
-
   /// No description provided for @linkedTaskImageBadge.
   ///
   /// In en, this message translates to:
   /// **'From linked task'**
   String get linkedTaskImageBadge;
 
-  /// No description provided for @linkedTasksBlockedBySectionTitle.
+  /// No description provided for @linkedTasksAdd.
   ///
   /// In en, this message translates to:
-  /// **'Blocked by'**
-  String get linkedTasksBlockedBySectionTitle;
+  /// **'Add linked task'**
+  String get linkedTasksAdd;
 
-  /// No description provided for @linkedTasksEmptyAction.
+  /// No description provided for @linkedTasksAddHint.
   ///
   /// In en, this message translates to:
-  /// **'Link a task…'**
-  String get linkedTasksEmptyAction;
+  /// **'Name a new task or find one'**
+  String get linkedTasksAddHint;
 
-  /// No description provided for @linkedTasksEmptyHint.
+  /// No description provided for @linkedTasksAddTitle.
   ///
   /// In en, this message translates to:
-  /// **'Connect this task to another task.'**
-  String get linkedTasksEmptyHint;
+  /// **'What is the task?'**
+  String get linkedTasksAddTitle;
 
-  /// No description provided for @linkedTasksMenuTooltip.
+  /// No description provided for @linkedTasksAlreadyLinked.
   ///
   /// In en, this message translates to:
-  /// **'Linked tasks options'**
-  String get linkedTasksMenuTooltip;
+  /// **'Already linked · {relation}'**
+  String linkedTasksAlreadyLinked(String relation);
+
+  /// No description provided for @linkedTasksCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created and linked'**
+  String get linkedTasksCreated;
+
+  /// No description provided for @linkedTasksCreateNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Create “{title}”'**
+  String linkedTasksCreateNamed(String title);
+
+  /// No description provided for @linkedTasksEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit linked tasks'**
+  String get linkedTasksEdit;
+
+  /// No description provided for @linkedTasksLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked'**
+  String get linkedTasksLinked;
+
+  /// No description provided for @linkedTasksLinkHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Link one you have'**
+  String get linkedTasksLinkHeading;
+
+  /// No description provided for @linkedTasksMoreRelations.
+  ///
+  /// In en, this message translates to:
+  /// **'More…'**
+  String get linkedTasksMoreRelations;
+
+  /// No description provided for @linkedTasksOrLinkHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Or link one you have'**
+  String get linkedTasksOrLinkHeading;
+
+  /// No description provided for @linkedTasksRelationQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How are they related?'**
+  String get linkedTasksRelationQuestion;
+
+  /// No description provided for @linkedTasksRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove link'**
+  String get linkedTasksRemove;
+
+  /// No description provided for @linkedTasksRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Link removed'**
+  String get linkedTasksRemoved;
+
+  /// No description provided for @linkedTasksShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String linkedTasksShowAll(int count);
 
   /// No description provided for @linkedTasksTitle.
   ///
@@ -20467,28 +20491,16 @@ abstract class AppLocalizations {
   /// **'Linked tasks'**
   String get linkedTasksTitle;
 
-  /// No description provided for @linkExistingTask.
-  ///
-  /// In en, this message translates to:
-  /// **'Link existing task…'**
-  String get linkExistingTask;
-
-  /// Modal title. Same wording as the control that opens it, without the trailing ellipsis — the modal is the further UI the ellipsis promises, so it must not promise it again.
-  ///
-  /// In en, this message translates to:
-  /// **'Link existing task'**
-  String get linkExistingTaskTitle;
-
   /// No description provided for @linkPhraseBasic.
   ///
   /// In en, this message translates to:
-  /// **'Relates to'**
+  /// **'Related'**
   String get linkPhraseBasic;
 
   /// No description provided for @linkPhraseBlocksInverse.
   ///
   /// In en, this message translates to:
-  /// **'Is blocked by'**
+  /// **'Blocked by'**
   String get linkPhraseBlocksInverse;
 
   /// No description provided for @linkPhraseBlocksPrimary.
@@ -20500,19 +20512,19 @@ abstract class AppLocalizations {
   /// No description provided for @linkPhraseDuplicatesInverse.
   ///
   /// In en, this message translates to:
-  /// **'Is duplicated by'**
+  /// **'Duplicated by'**
   String get linkPhraseDuplicatesInverse;
 
   /// No description provided for @linkPhraseDuplicatesPrimary.
   ///
   /// In en, this message translates to:
-  /// **'Duplicates'**
+  /// **'Duplicate of'**
   String get linkPhraseDuplicatesPrimary;
 
   /// No description provided for @linkPhraseFixesInverse.
   ///
   /// In en, this message translates to:
-  /// **'Is fixed by'**
+  /// **'Fixed by'**
   String get linkPhraseFixesInverse;
 
   /// No description provided for @linkPhraseFixesPrimary.
@@ -20524,7 +20536,7 @@ abstract class AppLocalizations {
   /// No description provided for @linkPhraseFollowsUpInverse.
   ///
   /// In en, this message translates to:
-  /// **'Has follow-up'**
+  /// **'Follow-up'**
   String get linkPhraseFollowsUpInverse;
 
   /// No description provided for @linkPhraseFollowsUpPrimary.
@@ -20536,20 +20548,80 @@ abstract class AppLocalizations {
   /// No description provided for @linkPhraseSupersedesInverse.
   ///
   /// In en, this message translates to:
-  /// **'Is superseded by'**
+  /// **'Replaced by'**
   String get linkPhraseSupersedesInverse;
 
   /// No description provided for @linkPhraseSupersedesPrimary.
   ///
   /// In en, this message translates to:
-  /// **'Supersedes'**
+  /// **'Replaces'**
   String get linkPhraseSupersedesPrimary;
 
-  /// Spoken name for the link picker's create row. States that activating it creates a task rather than selecting an existing one.
+  /// No description provided for @linkSentenceBasic.
   ///
   /// In en, this message translates to:
-  /// **'Create task: {title}'**
-  String linkPickerCreateTaskSemanticLabel(String title);
+  /// **'They are just related'**
+  String get linkSentenceBasic;
+
+  /// No description provided for @linkSentenceBlocksInverse.
+  ///
+  /// In en, this message translates to:
+  /// **'It has to be done before this task'**
+  String get linkSentenceBlocksInverse;
+
+  /// No description provided for @linkSentenceBlocksPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'This task has to be done before it'**
+  String get linkSentenceBlocksPrimary;
+
+  /// No description provided for @linkSentenceDuplicatesInverse.
+  ///
+  /// In en, this message translates to:
+  /// **'It is a duplicate of this task'**
+  String get linkSentenceDuplicatesInverse;
+
+  /// No description provided for @linkSentenceDuplicatesPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'This task is a duplicate of it'**
+  String get linkSentenceDuplicatesPrimary;
+
+  /// No description provided for @linkSentenceFixesInverse.
+  ///
+  /// In en, this message translates to:
+  /// **'It fixes this task'**
+  String get linkSentenceFixesInverse;
+
+  /// No description provided for @linkSentenceFixesPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'This task fixes it'**
+  String get linkSentenceFixesPrimary;
+
+  /// No description provided for @linkSentenceFollowsUpInverse.
+  ///
+  /// In en, this message translates to:
+  /// **'It comes after this task'**
+  String get linkSentenceFollowsUpInverse;
+
+  /// No description provided for @linkSentenceFollowsUpPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'This task comes after it'**
+  String get linkSentenceFollowsUpPrimary;
+
+  /// No description provided for @linkSentenceSupersedesInverse.
+  ///
+  /// In en, this message translates to:
+  /// **'It replaces this task'**
+  String get linkSentenceSupersedesInverse;
+
+  /// No description provided for @linkSentenceSupersedesPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'This task replaces it'**
+  String get linkSentenceSupersedesPrimary;
 
   /// No description provided for @linkSummaryBasic.
   ///
@@ -20682,12 +20754,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This task supersedes {target}'**
   String linkSummarySupersedesPrimary(Object target);
-
-  /// Short verb label for the Linked Tasks card header action that opens the link picker. Mirrors the Done button occupying the same slot in manage mode.
-  ///
-  /// In en, this message translates to:
-  /// **'Link'**
-  String get linkTaskButton;
 
   /// No description provided for @listPaneHideTooltip.
   ///
@@ -21343,12 +21409,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync measurables, dashboards, habits, categories, and AI settings'**
   String get maintenanceSyncDefinitionsDescription;
-
-  /// No description provided for @manageLinks.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage links…'**
-  String get manageLinks;
 
   /// Shown in place of an image in AI or agent text: the app does not fetch remote images there, so a prompt-injected URL cannot leak data. host is where the image would have come from.
   ///
@@ -34259,12 +34319,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlink'**
   String get unlinkButton;
-
-  /// No description provided for @unlinkTaskConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to unlink this task?'**
-  String get unlinkTaskConfirm;
 
   /// Unlink confirmation naming the task being unlinked. The rows it is reached from carry two faint glyphs each, so an anonymous "this task" cannot tell the user which link they hit.
   ///

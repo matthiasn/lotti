@@ -684,7 +684,9 @@ A device on an older build skips both variants as undeserializable.
   version with `.value`, so its lines stay while the next version
   loads. Tapping it opens the document page, where everything that can be done
   with the document is: a row has no controls of its own.
-  "New document" is the one way in and opens the New document sheet. It is a
+  "New document" is the one way in and opens the New document sheet. The card is
+  a [`DsEdgeActionCard`](../../lib/features/design_system/components/cards/ds_edge_action_card.dart),
+  as the linked tasks are: the action is a
   [`DsEdgePill`](../../lib/features/design_system/components/chips/ds_edge_pill.dart)
   on the card's top border, the shape and place of *Update* on an
   [agent card](agents/ui-surfaces.md#the-shared-card), in the section card's

@@ -41,6 +41,7 @@ class DesignSystemListItem extends StatefulWidget {
     this.subtitleEmphasis,
     this.subtitleMaxLines = 1,
     this.size = DesignSystemListItemSize.medium,
+    this.topPadding,
     this.leading,
     this.leadingExtra,
     this.trailing,
@@ -105,6 +106,10 @@ class DesignSystemListItem extends StatefulWidget {
   /// plain-text [subtitle] and the [subtitleSpans] paths.
   final int? subtitleMaxLines;
   final DesignSystemListItemSize size;
+
+  /// Replaces the size's own padding above the content, for a row that
+  /// belongs to a heading right above it.
+  final double? topPadding;
   final Widget? leading;
   final Widget? leadingExtra;
   final Widget? trailing;
@@ -267,9 +272,11 @@ class _DesignSystemListItemState extends State<DesignSystemListItem> {
                 label: widget.semanticsLabel,
                 selected: widget.selected,
                 child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: spec.horizontalPadding,
-                    vertical: spec.verticalPadding,
+                  padding: EdgeInsets.fromLTRB(
+                    spec.horizontalPadding,
+                    widget.topPadding ?? spec.verticalPadding,
+                    spec.horizontalPadding,
+                    spec.verticalPadding,
                   ),
                   child: _RowAlign(
                     multiLine: multiLine,

@@ -5207,12 +5207,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Aggiungi una nota, una checklist, una nota vocale, un\'immagine e altro';
 
   @override
-  String get createNewLinkedTask => 'Creare un nuovo compito collegato…';
-
-  @override
-  String get createNewLinkedTaskTitle => 'Nuova attività collegata';
-
-  @override
   String get customColor => 'Colore personalizzato';
 
   @override
@@ -7570,17 +7564,8 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get editLinkTypeCounterpartLabel => 'Attività collegata';
-
-  @override
   String get editLinkTypeFailedMessage =>
       'Non è stato possibile aggiornare la relazione. Riprova.';
-
-  @override
-  String get editLinkTypeTitle => 'Modifica relazione';
-
-  @override
-  String get editLinkTypeTooltip => 'Modifica relazione';
 
   @override
   String get editMenuTitle => 'Modifica';
@@ -8828,10 +8813,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get githubLinkNotStored =>
       'Impossibile salvare il collegamento. Riprova.';
-
-  @override
-  String get githubLinkPullRequestHint =>
-      'Segui qui i suoi controlli, le revisioni e lo stato.';
 
   @override
   String get githubLinkPullRequestTitle => 'Collega una pull request';
@@ -12548,70 +12529,130 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non è stato possibile creare il collegamento. Riprova.';
 
   @override
-  String get linkDirectionLabel => 'Questa attività…';
-
-  @override
   String get linkedTaskImageBadge => 'Da un\'attività collegata';
 
   @override
-  String get linkedTasksBlockedBySectionTitle => 'Bloccata da';
+  String get linkedTasksAdd => 'Aggiungi attività collegata';
 
   @override
-  String get linkedTasksEmptyAction => 'Collega un\'attività…';
+  String get linkedTasksAddHint =>
+      'Dai un nome a una nuova attività o cercane una';
 
   @override
-  String get linkedTasksEmptyHint =>
-      'Collega questa attività a un\'altra attività.';
+  String get linkedTasksAddTitle => 'Qual è l’attività?';
 
   @override
-  String get linkedTasksMenuTooltip => 'Opzioni di attività collegate';
+  String linkedTasksAlreadyLinked(String relation) {
+    return 'Già collegata · $relation';
+  }
+
+  @override
+  String get linkedTasksCreated => 'Creata e collegata';
+
+  @override
+  String linkedTasksCreateNamed(String title) {
+    return 'Crea “$title”';
+  }
+
+  @override
+  String get linkedTasksEdit => 'Modifica attività collegate';
+
+  @override
+  String get linkedTasksLinked => 'Collegata';
+
+  @override
+  String get linkedTasksLinkHeading => 'Collega una che hai già';
+
+  @override
+  String get linkedTasksMoreRelations => 'Altro…';
+
+  @override
+  String get linkedTasksOrLinkHeading => 'Oppure collega una che hai già';
+
+  @override
+  String get linkedTasksRelationQuestion => 'Che legame hanno?';
+
+  @override
+  String get linkedTasksRemove => 'Rimuovi collegamento';
+
+  @override
+  String get linkedTasksRemoved => 'Collegamento rimosso';
+
+  @override
+  String linkedTasksShowAll(int count) {
+    return 'Mostra tutte ($count)';
+  }
 
   @override
   String get linkedTasksTitle => 'Compiti collegati';
 
   @override
-  String get linkExistingTask => 'Collegare il compito esistente…';
+  String get linkPhraseBasic => 'Correlata';
 
   @override
-  String get linkExistingTaskTitle => 'Collega attività esistente';
-
-  @override
-  String get linkPhraseBasic => 'È correlata a';
-
-  @override
-  String get linkPhraseBlocksInverse => 'È bloccata da';
+  String get linkPhraseBlocksInverse => 'Bloccata da';
 
   @override
   String get linkPhraseBlocksPrimary => 'Blocca';
 
   @override
-  String get linkPhraseDuplicatesInverse => 'È duplicata da';
+  String get linkPhraseDuplicatesInverse => 'Duplicata da';
 
   @override
   String get linkPhraseDuplicatesPrimary => 'Duplica';
 
   @override
-  String get linkPhraseFixesInverse => 'È risolta da';
+  String get linkPhraseFixesInverse => 'Risolta da';
 
   @override
   String get linkPhraseFixesPrimary => 'Risolve';
 
   @override
-  String get linkPhraseFollowsUpInverse => 'Ha un seguito';
+  String get linkPhraseFollowsUpInverse => 'Seguito';
 
   @override
   String get linkPhraseFollowsUpPrimary => 'È il seguito di';
 
   @override
-  String get linkPhraseSupersedesInverse => 'È sostituita da';
+  String get linkPhraseSupersedesInverse => 'Sostituita da';
 
   @override
   String get linkPhraseSupersedesPrimary => 'Sostituisce';
 
   @override
-  String linkPickerCreateTaskSemanticLabel(String title) {
-    return 'Crea attività: $title';
-  }
+  String get linkSentenceBasic => 'Sono solo correlate';
+
+  @override
+  String get linkSentenceBlocksInverse => 'Va fatta prima di questa attività';
+
+  @override
+  String get linkSentenceBlocksPrimary => 'Questa attività va fatta prima';
+
+  @override
+  String get linkSentenceDuplicatesInverse =>
+      'È un duplicato di questa attività';
+
+  @override
+  String get linkSentenceDuplicatesPrimary =>
+      'Questa attività ne è un duplicato';
+
+  @override
+  String get linkSentenceFixesInverse => 'Risolve questa attività';
+
+  @override
+  String get linkSentenceFixesPrimary => 'Questa attività la risolve';
+
+  @override
+  String get linkSentenceFollowsUpInverse => 'Viene dopo questa attività';
+
+  @override
+  String get linkSentenceFollowsUpPrimary => 'Questa attività viene dopo';
+
+  @override
+  String get linkSentenceSupersedesInverse => 'Sostituisce questa attività';
+
+  @override
+  String get linkSentenceSupersedesPrimary => 'Questa attività la sostituisce';
 
   @override
   String linkSummaryBasic(Object target) {
@@ -12711,9 +12752,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String linkSummarySupersedesPrimary(Object target) {
     return 'Questa attività sostituisce $target';
   }
-
-  @override
-  String get linkTaskButton => 'Collega';
 
   @override
   String get listPaneHideTooltip => 'Nascondi elenco';
@@ -13145,9 +13183,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get maintenanceSyncDefinitionsDescription =>
       'Sincronizzabili, cruscotti, abitudini, categorie e impostazioni AI';
-
-  @override
-  String get manageLinks => 'Gestire i collegamenti…';
 
   @override
   String markdownRemoteImageBlocked(String host) {
@@ -21426,10 +21461,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get unlinkButton => 'Scollega';
-
-  @override
-  String get unlinkTaskConfirm =>
-      'Sei sicuro di voler sbloccare questo compito?';
 
   @override
   String unlinkTaskConfirmNamed(String title) {

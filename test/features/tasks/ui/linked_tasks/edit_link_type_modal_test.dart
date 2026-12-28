@@ -1,36 +1,59 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_link.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/dropdowns/design_system_dropdown.dart';
-import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
 import 'package:lotti/features/tasks/state/task_link_groups_controller.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/edit_link_type_modal.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_helper.dart';
 
+class _Groups extends TaskLinkGroupsController {
+  new(this._groups);
+
+  final TaskLinkGroups _groups;
+
+  @override
+  Future<TaskLinkGroups> build() async => _groups;
+
+  void push(TaskLinkGroups groups) => state = AsyncData(groups);
+}
+
 void main() {
   setUpAll(registerAllFallbackValues);
 
-  late MockJournalRepository journalRepo;
+  late MockJournalRepository repository;
+  late MockPersistenceLogic persistence;
+  late _Groups groups;
 
   setUp(() {
-    // _EditLinkTypeApplyFooter awaits a HapticFeedback call before popping —
-    // under the test binding that never resolves without a mock handler (see
-    // test/README.md's "Platform-channel calls in widgets" section).
+    // The haptic feedback after a change never resolves in a test without a
+    // handler (test/README.md, "Platform-channel calls in widgets").
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-          return null;
-        });
-    journalRepo = MockJournalRepository();
+        .setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
+    repository = MockJournalRepository();
+    persistence = MockPersistenceLogic();
+    when(
+      () => repository.removeTypedLink(
+        fromId: any(named: 'fromId'),
+        toId: any(named: 'toId'),
+        linkType: any(named: 'linkType'),
+      ),
+    ).thenAnswer((_) async => 1);
+    when(
+      () => repository.updateLinkType(
+        linkId: any(named: 'linkId'),
+        newType: any(named: 'newType'),
+        swapDirection: any(named: 'swapDirection'),
+      ),
+    ).thenAnswer((_) async => true);
   });
 
   tearDown(() {
@@ -38,323 +61,218 @@ void main() {
         .setMockMethodCallHandler(SystemChannels.platform, null);
   });
 
-  DesignSystemDropdown relationDropdown(WidgetTester tester) =>
-      tester.widget<DesignSystemDropdown>(find.byType(DesignSystemDropdown));
+  TaskLinkEntry entry({
+    TaskLinkKind kind = TaskLinkKind.blocks,
+    TaskLinkDirection direction = TaskLinkDirection.incoming,
+  }) => TaskLinkEntry(
+    linkId: 'link-1',
+    task: TestTaskFactory.create(id: 'other', title: 'Calibrate the feeder'),
+    kind: kind,
+    direction: direction,
+  );
 
-  // Drives the relationship dropdown by its own callback — the panel expands
-  // inline inside a Wolt-hosted modal, where hit-testing a row is unreliable.
-  Future<void> pickRelation(WidgetTester tester, String label) async {
-    final dropdown = relationDropdown(tester);
-    dropdown.onItemPressed!(
-      dropdown.items.firstWhere((item) => item.label == label),
-    );
-    await tester.pump();
-  }
-
-  Finder saveButton() => find.widgetWithText(DesignSystemButton, 'Save');
-  Finder closeButton() => find.byIcon(LottiIcons.close);
-
-  Future<void> openModal(
-    WidgetTester tester, {
-    EntryLinkType currentType = EntryLinkType.blocks,
-    TaskLinkDirection currentDirection = TaskLinkDirection.incoming,
-  }) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [journalRepositoryProvider.overrideWithValue(journalRepo)],
-        child: WidgetTestBench(
-          child: Builder(
-            builder: (context) => ElevatedButton(
-              onPressed: () async {
-                await EditLinkTypeModal.show(
-                  context: context,
-                  linkId: 'link-1',
-                  currentType: currentType,
-                  currentDirection: currentDirection,
-                  linkedTaskTitle: 'Calibrate the feeder',
-                );
-              },
-              child: const Text('Open Modal'),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.text('Open Modal'));
+  Future<void> settle(WidgetTester tester) async {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
   }
 
-  void stubUpdateLinkType({required bool result}) {
-    when(
-      () => journalRepo.updateLinkType(
+  /// Opens the list of links and taps [link] in it.
+  Future<void> openLink(WidgetTester tester, TaskLinkEntry link) async {
+    final typed = link.kind != TaskLinkKind.basic;
+    groups = _Groups(
+      TaskLinkGroups(flat: [if (!typed) link], typed: [if (typed) link]),
+    );
+    await tester.pumpWidget(
+      WidgetTestBench(
+        overrides: [
+          journalRepositoryProvider.overrideWithValue(repository),
+          persistenceLogicProvider.overrideWithValue(persistence),
+          taskLinkGroupsControllerProvider(
+            'anchor',
+          ).overrideWith(() => groups),
+        ],
+        child: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () =>
+                showEditLinkedTasksSheet(context: context, taskId: 'anchor'),
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await settle(tester);
+    await tester.tap(find.text('Calibrate the feeder'));
+    await settle(tester);
+  }
+
+  Future<void> choose(WidgetTester tester, String sentence) async {
+    await tester.ensureVisible(find.text(sentence));
+    await tester.pump();
+    await tester.tap(find.text(sentence));
+    await settle(tester);
+  }
+
+  testWidgets('opens on what the link is now', (tester) async {
+    await openLink(tester, entry());
+
+    final selected = tester
+        .widgetList<DesignSystemSelectionRow>(
+          find.byType(DesignSystemSelectionRow),
+        )
+        .where((row) => row.selected);
+    expect(selected.map((row) => row.title), [
+      'It has to be done before this task',
+    ]);
+  });
+
+  for (final (what, sentence, type, swap) in [
+    (
+      'another type, same side',
+      'It fixes this task',
+      EntryLinkType.fixes,
+      false,
+    ),
+    (
+      'the same type from the other side',
+      'This task has to be done before it',
+      EntryLinkType.blocks,
+      true,
+    ),
+    (
+      'another type from the other side',
+      'This task replaces it',
+      EntryLinkType.supersedes,
+      true,
+    ),
+  ]) {
+    testWidgets('one tap stores $what on the same link', (tester) async {
+      await openLink(tester, entry());
+
+      await choose(tester, sentence);
+
+      verify(
+        () => repository.updateLinkType(
+          linkId: 'link-1',
+          newType: type,
+          swapDirection: swap,
+        ),
+      ).called(1);
+    });
+  }
+
+  testWidgets('choosing what it is already writes nothing', (tester) async {
+    await openLink(tester, entry());
+
+    await choose(tester, 'It has to be done before this task');
+
+    verifyNever(
+      () => repository.updateLinkType(
         linkId: any(named: 'linkId'),
         newType: any(named: 'newType'),
         swapDirection: any(named: 'swapDirection'),
       ),
-    ).thenAnswer((_) async => result);
+    );
+  });
+
+  for (final (sentence, message) in [
+    (
+      'This task has to be done before it',
+      'This would create a blocking cycle — choose a different task.',
+    ),
+    (
+      'It fixes this task',
+      "Couldn't update the relationship. Please try again.",
+    ),
+  ]) {
+    testWidgets('a refused "$sentence" says why', (tester) async {
+      when(
+        () => repository.updateLinkType(
+          linkId: any(named: 'linkId'),
+          newType: any(named: 'newType'),
+          swapDirection: any(named: 'swapDirection'),
+        ),
+      ).thenAnswer((_) async => false);
+      await openLink(tester, entry());
+
+      await choose(tester, sentence);
+
+      expect(find.text(message), findsWidgets);
+    });
   }
 
-  group('EditLinkTypeModal', () {
-    testWidgets('opens pre-selected to the current type and phrasing', (
-      tester,
-    ) async {
-      stubUpdateLinkType(result: true);
-
-      await openModal(tester);
-
-      expect(find.text('Edit relationship'), findsOneWidget);
-      // incoming -> the anchor is blocked by the other task -> the inverse
-      // phrase is the control's current value.
-      expect(relationDropdown(tester).inputLabel, 'Is blocked by');
-    });
+  for (final direction in TaskLinkDirection.values) {
+    final outgoing = direction == TaskLinkDirection.outgoing;
+    final fromId = outgoing ? 'anchor' : 'other';
+    final toId = outgoing ? 'other' : 'anchor';
 
     testWidgets(
-      'an outgoing link pre-selects the primary phrasing (not inverse)',
+      'removes an ${direction.name} plain link, and Undo puts it back',
       (tester) async {
-        stubUpdateLinkType(result: true);
-
-        await openModal(tester, currentDirection: TaskLinkDirection.outgoing);
-
-        final dropdown = relationDropdown(tester);
-        expect(dropdown.inputLabel, 'Blocks');
-        expect(
-          dropdown.items.where((i) => i.selected).map((i) => i.label),
-          ['Blocks'],
-        );
-      },
-    );
-
-    testWidgets(
-      'the relation control is visible, not hidden under the sticky Save '
-      'footer — the footer is an overlay, not a sibling',
-      (tester) async {
-        stubUpdateLinkType(result: true);
-
-        await openModal(tester);
-
-        // Driving the dropdown by callback (as the tests below do) cannot
-        // catch occlusion, so assert on geometry: the control must sit fully
-        // above the Save button rather than behind it.
-        final dropdownRect = tester.getRect(
-          find.byType(DesignSystemDropdown),
-        );
-        final saveRect = tester.getRect(saveButton());
-
-        expect(dropdownRect.height, greaterThan(0));
-        expect(
-          dropdownRect.bottom,
-          lessThanOrEqualTo(saveRect.top),
-          reason: 'relation control overlaps the Save footer',
-        );
-      },
-    );
-
-    testWidgets(
-      'Save is inert until the relation actually changes, and arms once it '
-      'does — an identity round-trip would bump the vector clock and enqueue '
-      'a sync message for an edit nobody made',
-      (tester) async {
-        stubUpdateLinkType(result: true);
-
-        await openModal(
-          tester,
-          currentType: EntryLinkType.followsUp,
-          currentDirection: TaskLinkDirection.outgoing,
-        );
-
-        expect(
-          tester.widget<DesignSystemButton>(saveButton()).onPressed,
-          isNull,
-        );
-
-        await pickRelation(tester, 'Duplicates');
-        await tester.pump();
-        expect(
-          tester.widget<DesignSystemButton>(saveButton()).onPressed,
-          isNotNull,
-        );
-
-        // ...and disarms again on returning to the starting relation.
-        await pickRelation(tester, 'Follows up on');
-        await tester.pump();
-        expect(
-          tester.widget<DesignSystemButton>(saveButton()).onPressed,
-          isNull,
-        );
-
-        verifyNever(
-          () => journalRepo.updateLinkType(
-            linkId: any(named: 'linkId'),
-            newType: any(named: 'newType'),
-            swapDirection: any(named: 'swapDirection'),
-          ),
-        );
-      },
-    );
-
-    testWidgets(
-      'selecting a new type before Save persists that type',
-      (tester) async {
-        stubUpdateLinkType(result: true);
-
-        await openModal(
-          tester,
-          currentType: EntryLinkType.followsUp,
-          currentDirection: TaskLinkDirection.outgoing,
-        );
-
-        await pickRelation(tester, 'Duplicates');
-        await tester.tap(saveButton());
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        verify(
-          () => journalRepo.updateLinkType(
-            linkId: 'link-1',
-            newType: EntryLinkType.duplicates,
-            swapDirection: false,
-          ),
-        ).called(1);
-      },
-    );
-
-    testWidgets(
-      'picking the inverse phrase before Save requests a direction flip',
-      (tester) async {
-        stubUpdateLinkType(result: true);
-
-        await openModal(tester, currentDirection: TaskLinkDirection.outgoing);
-
-        await pickRelation(tester, 'Is blocked by');
-        await tester.tap(saveButton());
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        verify(
-          () => journalRepo.updateLinkType(
-            linkId: 'link-1',
-            newType: EntryLinkType.blocks,
-            swapDirection: true,
-          ),
-        ).called(1);
-      },
-    );
-
-    testWidgets(
-      'a second Save while the first is in flight is ignored — swapDirection '
-      'is computed against the pre-edit direction, so a repeat would reverse '
-      'the link back',
-      (tester) async {
-        final gate = Completer<bool>();
         when(
-          () => journalRepo.updateLinkType(
-            linkId: any(named: 'linkId'),
-            newType: any(named: 'newType'),
-            swapDirection: any(named: 'swapDirection'),
+          () => persistence.createLink(
+            fromId: any(named: 'fromId'),
+            toId: any(named: 'toId'),
+            linkType: any(named: 'linkType'),
           ),
-        ).thenAnswer((_) => gate.future);
+        ).thenAnswer((_) async => true);
+        await openLink(
+          tester,
+          entry(kind: TaskLinkKind.basic, direction: direction),
+        );
 
-        await openModal(tester, currentDirection: TaskLinkDirection.outgoing);
-        await pickRelation(tester, 'Is blocked by');
-
-        await tester.tap(saveButton());
-        await tester.pump();
-        await tester.tap(saveButton());
-        await tester.pump();
-
-        gate.complete(true);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
+        await choose(tester, 'Remove link');
 
         verify(
-          () => journalRepo.updateLinkType(
-            linkId: 'link-1',
-            newType: EntryLinkType.blocks,
-            swapDirection: true,
+          () => repository.removeTypedLink(
+            fromId: fromId,
+            toId: toId,
+            linkType: 'BasicLink',
+          ),
+        ).called(1);
+        expect(find.text('Link removed'), findsWidgets);
+
+        await tester.tap(find.text('Undo').last);
+        await settle(tester);
+
+        verify(
+          () => persistence.createLink(
+            fromId: fromId,
+            toId: toId,
+            linkType: any(named: 'linkType'),
           ),
         ).called(1);
       },
     );
+  }
 
-    testWidgets('the close button dismisses without persisting anything', (
-      tester,
-    ) async {
-      await openModal(tester);
+  testWidgets('a removal that removed nothing says so', (tester) async {
+    when(
+      () => repository.removeTypedLink(
+        fromId: any(named: 'fromId'),
+        toId: any(named: 'toId'),
+        linkType: any(named: 'linkType'),
+      ),
+    ).thenAnswer((_) async => 0);
+    await openLink(tester, entry());
 
-      await tester.tap(closeButton());
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+    await choose(tester, 'Remove link');
 
-      verifyNever(
-        () => journalRepo.updateLinkType(
-          linkId: any(named: 'linkId'),
-          newType: any(named: 'newType'),
-          swapDirection: any(named: 'swapDirection'),
-        ),
-      );
-      expect(find.text('Edit relationship'), findsNothing);
-    });
-
-    testWidgets('shows a SnackBar and stays open when the save fails', (
-      tester,
-    ) async {
-      stubUpdateLinkType(result: false);
-
-      await openModal(tester);
-
-      // Save only arms once something changed.
-      await pickRelation(tester, 'Duplicates');
-      await tester.pump();
-      await tester.tap(saveButton());
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      // The repository is confirmed called exactly once (below); the Wolt
-      // sticky-footer host can transiently mount two SnackBar widget
-      // instances for a single logical show (a benign rendering artifact),
-      // so assert on content rather than widget count.
-      verify(
-        () => journalRepo.updateLinkType(
-          linkId: any(named: 'linkId'),
-          newType: any(named: 'newType'),
-          swapDirection: any(named: 'swapDirection'),
-        ),
-      ).called(1);
-      expect(
-        find.text("Couldn't update the relationship. Please try again."),
-        findsWidgets,
-      );
-      expect(find.text('Edit relationship'), findsOneWidget);
-    });
-
-    testWidgets(
-      'a rejected blocks retype names the cycle, not "try again" — the cycle '
-      'guard is the only thing that rejects a retype, and retrying cannot end '
-      'differently',
-      (tester) async {
-        stubUpdateLinkType(result: false);
-
-        await openModal(
-          tester,
-          currentType: EntryLinkType.followsUp,
-          currentDirection: TaskLinkDirection.outgoing,
-        );
-
-        await pickRelation(tester, 'Blocks');
-        await tester.pump();
-        await tester.tap(saveButton());
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        expect(
-          find.text(
-            'This would create a blocking cycle — choose a different task.',
-          ),
-          findsWidgets,
-        );
-      },
+    expect(
+      find.text("Couldn't unlink the task. Please try again."),
+      findsWidgets,
     );
+    expect(find.text('Undo'), findsNothing);
+  });
+
+  testWidgets('the list closes with the last link', (tester) async {
+    await openLink(tester, entry());
+    await choose(tester, 'Remove link');
+    expect(find.text('Linked tasks'), findsOneWidget);
+
+    groups.push(TaskLinkGroups.empty);
+    await settle(tester);
+
+    expect(find.text('Linked tasks'), findsNothing);
   });
 }

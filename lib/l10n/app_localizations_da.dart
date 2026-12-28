@@ -5145,12 +5145,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'Tilføj en note, en tjekliste, en talenote, et billede og mere';
 
   @override
-  String get createNewLinkedTask => 'Opret ny sammenkædet opgave…';
-
-  @override
-  String get createNewLinkedTaskTitle => 'Ny sammenkædet opgave';
-
-  @override
   String get customColor => 'Specialfarve';
 
   @override
@@ -7472,17 +7466,8 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get editLinkTypeCounterpartLabel => 'Sammenkædet opgave';
-
-  @override
   String get editLinkTypeFailedMessage =>
       'Relationen kunne ikke opdateres. Prøv igen.';
-
-  @override
-  String get editLinkTypeTitle => 'Redigér relation';
-
-  @override
-  String get editLinkTypeTooltip => 'Redigér relation';
 
   @override
   String get editMenuTitle => 'Redigering';
@@ -8724,10 +8709,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get githubLinkNotStored => 'Linket kunne ikke gemmes. Prøv igen.';
-
-  @override
-  String get githubLinkPullRequestHint =>
-      'Følg dens tjek, reviews og status her.';
 
   @override
   String get githubLinkPullRequestTitle => 'Knyt en pull request';
@@ -12402,70 +12383,131 @@ class AppLocalizationsDa extends AppLocalizations {
       'Linket kunne ikke oprettes. Prøv igen.';
 
   @override
-  String get linkDirectionLabel => 'Denne opgave…';
-
-  @override
   String get linkedTaskImageBadge => 'Fra linket opgave';
 
   @override
-  String get linkedTasksBlockedBySectionTitle => 'Blokeret af';
+  String get linkedTasksAdd => 'Tilføj linket opgave';
 
   @override
-  String get linkedTasksEmptyAction => 'Kæd en opgave…';
+  String get linkedTasksAddHint => 'Navngiv en ny opgave, eller find en';
 
   @override
-  String get linkedTasksEmptyHint =>
-      'Forbind denne opgave med en anden opgave.';
+  String get linkedTasksAddTitle => 'Hvad er opgaven?';
 
   @override
-  String get linkedTasksMenuTooltip => 'Muligheder for tilknyttede opgaver';
+  String linkedTasksAlreadyLinked(String relation) {
+    return 'Allerede linket · $relation';
+  }
 
   @override
-  String get linkedTasksTitle => 'Sammenkoblede opgaver';
+  String get linkedTasksCreated => 'Oprettet og linket';
 
   @override
-  String get linkExistingTask => 'Link eksisterende opgave…';
+  String linkedTasksCreateNamed(String title) {
+    return 'Opret “$title”';
+  }
 
   @override
-  String get linkExistingTaskTitle => 'Kæd eksisterende opgave';
+  String get linkedTasksEdit => 'Rediger linkede opgaver';
 
   @override
-  String get linkPhraseBasic => 'Relaterer til';
+  String get linkedTasksLinked => 'Linket';
 
   @override
-  String get linkPhraseBlocksInverse => 'Er blokeret af';
+  String get linkedTasksLinkHeading => 'Link en, du har';
+
+  @override
+  String get linkedTasksMoreRelations => 'Flere…';
+
+  @override
+  String get linkedTasksOrLinkHeading => 'Eller link en, du har';
+
+  @override
+  String get linkedTasksRelationQuestion => 'Hvad er forbindelsen?';
+
+  @override
+  String get linkedTasksRemove => 'Fjern link';
+
+  @override
+  String get linkedTasksRemoved => 'Link fjernet';
+
+  @override
+  String linkedTasksShowAll(int count) {
+    return 'Vis alle $count';
+  }
+
+  @override
+  String get linkedTasksTitle => 'Linkede opgaver';
+
+  @override
+  String get linkPhraseBasic => 'Relateret';
+
+  @override
+  String get linkPhraseBlocksInverse => 'Blokeret af';
 
   @override
   String get linkPhraseBlocksPrimary => 'Blokerer';
 
   @override
-  String get linkPhraseDuplicatesInverse => 'Er duplikeret af';
+  String get linkPhraseDuplicatesInverse => 'Duplikeret af';
 
   @override
   String get linkPhraseDuplicatesPrimary => 'Duplikerer';
 
   @override
-  String get linkPhraseFixesInverse => 'Er løst af';
+  String get linkPhraseFixesInverse => 'Løst af';
 
   @override
   String get linkPhraseFixesPrimary => 'Løser';
 
   @override
-  String get linkPhraseFollowsUpInverse => 'Har opfølgning';
+  String get linkPhraseFollowsUpInverse => 'Opfølgning';
 
   @override
   String get linkPhraseFollowsUpPrimary => 'Følger op på';
 
   @override
-  String get linkPhraseSupersedesInverse => 'Er erstattet af';
+  String get linkPhraseSupersedesInverse => 'Erstattet af';
 
   @override
   String get linkPhraseSupersedesPrimary => 'Erstatter';
 
   @override
-  String linkPickerCreateTaskSemanticLabel(String title) {
-    return 'Opret opgave: $title';
-  }
+  String get linkSentenceBasic => 'De er bare relaterede';
+
+  @override
+  String get linkSentenceBlocksInverse =>
+      'Den skal være færdig før denne opgave';
+
+  @override
+  String get linkSentenceBlocksPrimary =>
+      'Denne opgave skal være færdig før den';
+
+  @override
+  String get linkSentenceDuplicatesInverse =>
+      'Den er en dublet af denne opgave';
+
+  @override
+  String get linkSentenceDuplicatesPrimary =>
+      'Denne opgave er en dublet af den';
+
+  @override
+  String get linkSentenceFixesInverse => 'Den løser denne opgave';
+
+  @override
+  String get linkSentenceFixesPrimary => 'Denne opgave løser den';
+
+  @override
+  String get linkSentenceFollowsUpInverse => 'Den kommer efter denne opgave';
+
+  @override
+  String get linkSentenceFollowsUpPrimary => 'Denne opgave kommer efter den';
+
+  @override
+  String get linkSentenceSupersedesInverse => 'Den erstatter denne opgave';
+
+  @override
+  String get linkSentenceSupersedesPrimary => 'Denne opgave erstatter den';
 
   @override
   String linkSummaryBasic(Object target) {
@@ -12565,9 +12607,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String linkSummarySupersedesPrimary(Object target) {
     return 'Denne opgave erstatter $target';
   }
-
-  @override
-  String get linkTaskButton => 'Kæd';
 
   @override
   String get listPaneHideTooltip => 'Skjul liste';
@@ -12988,9 +13027,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get maintenanceSyncDefinitionsDescription =>
       'Synkroniser målbare ting, dashboards, vaner, kategorier og AI-indstillinger';
-
-  @override
-  String get manageLinks => 'Administrer links…';
 
   @override
   String markdownRemoteImageBlocked(String host) {
@@ -21178,10 +21214,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get unlinkButton => 'Fjern tilknytning';
-
-  @override
-  String get unlinkTaskConfirm =>
-      'Er du sikker på, at du vil koble denne opgave fra?';
 
   @override
   String unlinkTaskConfirmNamed(String title) {

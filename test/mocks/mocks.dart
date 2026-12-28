@@ -259,7 +259,6 @@ import 'package:lotti/features/sync/services/synced_audio_inference_dispatcher.d
 import 'package:lotti/features/sync/subscription/sync_subscription_api.dart';
 import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
 import 'package:lotti/features/tasks/state/checklist_controller.dart';
-import 'package:lotti/features/tasks/state/linked_tasks_controller.dart';
 import 'package:lotti/features/tts/cloud/cloud_tts_client.dart';
 import 'package:lotti/features/tts/cloud/cloud_voice_catalog_repository.dart';
 import 'package:lotti/features/tts/engine/supertonic_tts_session.dart';
@@ -1921,18 +1920,6 @@ class MockLinkedFromEntriesController extends LinkedFromEntriesController {
 
   @override
   Future<List<JournalEntity>> build() async => _entities;
-}
-
-class MockLinkedTasksControllerManageMode extends LinkedTasksController {
-  // The production family constructor intentionally names its unused argument
-  // `_`, so a matching super parameter cannot carry the useful test name.
-  // ignore: use_super_parameters
-  new([String taskId = '']) : super(taskId);
-
-  @override
-  LinkedTasksState build() {
-    return const LinkedTasksState(manageMode: true);
-  }
 }
 
 class MockLinkedEntriesController extends LinkedEntriesController {

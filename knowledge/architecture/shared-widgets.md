@@ -269,6 +269,15 @@ They now share one option anatomy, which is also what
 `DesignSystemSelectionRow` builds on. See
 [component contracts](../features/design_system/component-contracts.md).
 
+# A picker that starts with a name
+
+By default the "create from search" row comes last. `createFirst` puts it first
+and leaves Enter without effect while the field is empty; `belowSearch` holds a
+row of chips under the field, `listHeading` names the entities that follow, and
+`height` keeps the sheet's size as results change. The add-linked-task sheet is
+the one user ([relationships](../features/tasks/relationships.md#one-sheet-to-create-or-find)).
+In every picker, Enter skips rows that cannot be picked.
+
 # The entity picker shows one query's answer at a time
 
 `EntityPickerSheet` is the search-and-pick body behind the category, label,

@@ -2,8 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
-import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
-import 'package:lotti/features/design_system/components/chips/ds_edge_pill.dart';
+import 'package:lotti/features/design_system/components/cards/ds_edge_action_card.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -35,13 +34,8 @@ abstract final class TaskDocumentsSectionKeys {
 /// is the way to the first one, so the section never stands empty.
 ///
 /// Documents stand oldest first, by when they were created, which each one
-/// says. The card has no title: "New document" on its top border names it.
-///
-/// That button is a pill in the place and the shape of an agent card's
-/// *Update*. As there, the room above the border belongs
-/// to this widget, since Flutter drops taps outside a widget's box, and above
-/// [TextScales.large] the pill moves inside the card, where enlarged words
-/// have room.
+/// says. The card has no title: "New document" on its top border names it
+/// ([DsEdgeActionCard]).
 class TaskDocumentsSection extends ConsumerWidget {
   const new({required this.taskId, super.key});
 
@@ -50,110 +44,30 @@ class TaskDocumentsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final documents = ref.watch(taskDocumentsProvider(taskId));
-    final tokens = context.designTokens;
-    final spacing = tokens.spacing;
-    final largeText =
-        MediaQuery.textScalerOf(context).scale(1) > TextScales.large;
-    final pill = _NewDocumentPill(taskId: taskId);
-
-    final card = DesignSystemSectionCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (largeText)
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: spacing.step4,
-              ).copyWith(top: spacing.step3),
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: pill,
-              ),
-            )
-          else
-            // Clear of the pill's lower half, so a long title never runs
-            // under it.
-            SizedBox(height: spacing.step3),
-          // Edge to edge with a hairline between rows, as the linked-tasks
-          // and pull-request cards lay theirs out: a row's hover fill runs
-          // the card's full width, square.
-          for (var i = 0; i < documents.length; i++) ...[
-            if (i > 0) const DesignSystemDivider(),
-            TaskDocumentRow(
-              key: ValueKey(documents[i].id),
-              taskId: taskId,
-              document: documents[i],
-            ),
-          ],
-        ],
-      ),
-    );
 
     return Padding(
-      padding: EdgeInsets.only(bottom: spacing.step3),
-      child: largeText
-          ? Padding(
-              padding: EdgeInsets.only(top: spacing.step3),
-              child: card,
-            )
-          : Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: TapTargets.compact / 2),
-                  child: card,
-                ),
-                PositionedDirectional(
-                  top: 0,
-                  start: spacing.step4,
-                  end: spacing.step4,
-                  height: TapTargets.compact,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: FittedBox(fit: BoxFit.scaleDown, child: pill),
-                  ),
-                ),
-              ],
-            ),
-    );
-  }
-}
-
-/// The section's one way in: opens the New document sheet.
-class _NewDocumentPill extends StatelessWidget {
-  const new({required this.taskId});
-
-  final String taskId;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    final label = context.messages.taskDocumentsNew;
-    final ink = tokens.colors.interactive.enabled;
-    return DsEdgePill(
-      key: TaskDocumentsSectionKeys.add,
-      onTap: () => showNewDocumentSheet(context, taskId: taskId),
-      semanticsLabel: label,
-      // The section card's own surface, not an agent card's: what the user
-      // adds here is theirs.
-      fillColor: tokens.colors.background.level02,
-      borderColor: tokens.colors.decorative.level02,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: tokens.spacing.step2,
-        children: [
-          Icon(LottiIcons.add, size: IconSizes.s, color: ink),
-          Flexible(
-            child: Text(
-              label,
-              style: tokens.typography.styles.others.caption.copyWith(
-                color: ink,
-                fontWeight: tokens.typography.weight.semiBold,
+      padding: EdgeInsets.only(bottom: context.designTokens.spacing.step3),
+      child: DsEdgeActionCard(
+        actionKey: TaskDocumentsSectionKeys.add,
+        label: context.messages.taskDocumentsNew,
+        onTap: () => showNewDocumentSheet(context, taskId: taskId),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Edge to edge with a hairline between rows, as the linked-tasks
+            // and pull-request cards lay theirs out: a row's hover fill runs
+            // the card's full width, square.
+            for (var i = 0; i < documents.length; i++) ...[
+              if (i > 0) const DesignSystemDivider(),
+              TaskDocumentRow(
+                key: ValueKey(documents[i].id),
+                taskId: taskId,
+                document: documents[i],
               ),
-            ),
-          ),
-        ],
+            ],
+          ],
+        ),
       ),
     );
   }

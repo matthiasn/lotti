@@ -4,21 +4,23 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_link.dart';
+import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
-import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
-import 'package:lotti/features/design_system/components/dropdowns/design_system_dropdown.dart';
+import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/tasks/state/task_link_groups_controller.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/link_task_modal.dart';
+import 'package:lotti/features/tasks/ui/linked_tasks/linked_task_row.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/relationship_type_selector.dart';
-import 'package:lotti/features/tasks/ui/utils.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -35,6 +37,19 @@ import '../../../../mocks/mocks.dart';
 import '../../../../test_helper.dart';
 import '../../../categories/test_utils.dart';
 
+const blocks = DirectedRelation(EntryLinkType.blocks);
+const blockedBy = DirectedRelation(EntryLinkType.blocks, inverse: true);
+const duplicates = DirectedRelation(EntryLinkType.duplicates);
+
+class _Groups extends TaskLinkGroupsController {
+  new(this._groups);
+
+  final FutureOr<TaskLinkGroups> _groups;
+
+  @override
+  Future<TaskLinkGroups> build() async => _groups;
+}
+
 void main() {
   setUpAll(registerAllFallbackValues);
 
@@ -43,6 +58,7 @@ void main() {
     late MockFts5Db mockFts5Db;
     late MockPersistenceLogic mockPersistenceLogic;
     late MockUpdateNotifications mockUpdateNotifications;
+    late MockEntitiesCacheService cache;
 
     final now = DateTime(2025, 12, 31, 12);
 
@@ -62,13 +78,17 @@ void main() {
     // Pumps a button that opens the modal, taps it, and settles.
     Future<void> openModal(
       WidgetTester tester, {
-      Set<ExistingRelation> existingRelations = const {},
+      FutureOr<TaskLinkGroups> groups = TaskLinkGroups.empty,
       MediaQueryData? mediaQueryData,
       MockJournalRepository? journalRepo,
     }) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: withServiceOverrides([
+            entitiesCacheServiceProvider.overrideWithValue(cache),
+            taskLinkGroupsControllerProvider(
+              'current-task',
+            ).overrideWith(() => _Groups(groups)),
             if (journalRepo != null)
               journalRepositoryProvider.overrideWithValue(journalRepo),
           ]),
@@ -80,7 +100,6 @@ void main() {
                   await LinkTaskModal.show(
                     context: context,
                     currentTaskId: 'current-task',
-                    existingRelations: existingRelations,
                   );
                 },
                 child: const Text('Open Modal'),
@@ -104,18 +123,32 @@ void main() {
       await tester.pump();
     }
 
-    // Drives the relationship dropdown by its own callback. The panel expands
-    // inline inside a Wolt-hosted modal, where hit-testing an expanded row is
-    // unreliable — this repo's established pattern for such controls.
-    Future<void> pickRelation(WidgetTester tester, String label) async {
-      final dropdown = tester.widget<DesignSystemDropdown>(
-        find.byType(DesignSystemDropdown),
-      );
-      dropdown.onItemPressed!(
-        dropdown.items.firstWhere((item) => item.label == label),
-      );
+    /// Picks [relation] as a user does: on its chip, or for the less common
+    /// ones in the sheet behind "More…".
+    Future<void> pickRelation(
+      WidgetTester tester,
+      DirectedRelation relation,
+    ) async {
+      final chip = find.byKey(ValueKey('relation-chip-${relation.id}'));
+      if (chip.evaluate().isNotEmpty) {
+        await tester.tap(chip);
+        await tester.pump();
+        return;
+      }
+      await tester.tap(find.byKey(const ValueKey('relation-chip-more')));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      final row = find.byKey(ValueKey('relation-${relation.id}'));
+      await tester.ensureVisible(row);
+      await tester.pump();
+      await tester.tap(row);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
     }
+
+    DesignSystemChip chip(WidgetTester tester, String id) => tester.widget(
+      find.byKey(ValueKey('relation-chip-$id')),
+    );
 
     void stubTasks(List<Task> tasks) {
       when(
@@ -181,11 +214,15 @@ void main() {
         ),
       ).thenAnswer((_) async => true);
 
-      final cache = MockEntitiesCacheService();
+      cache = MockEntitiesCacheService();
       when(() => cache.sortedCategories).thenReturn([
         CategoryTestUtils.createTestCategory(id: 'cat-a', name: 'A'),
         CategoryTestUtils.createTestCategory(id: 'cat-b', name: 'B'),
       ]);
+
+      when(() => cache.getCategoryById('cat-a')).thenReturn(
+        CategoryTestUtils.createTestCategory(id: 'cat-a', name: 'Ice Garden'),
+      );
 
       getIt
         // EntryController resolves this in a field initializer, so any test
@@ -307,63 +344,15 @@ void main() {
       },
     );
 
-    testWidgets('renders title "Link existing task"', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: getItServiceOverrides(),
-          child: WidgetTestBench(
-            child: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  await LinkTaskModal.show(
-                    context: context,
-                    currentTaskId: 'current-task',
-                    existingRelations: const {},
-                  );
-                },
-                child: const Text('Open Modal'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      // Tap to open modal
-      await tester.tap(find.text('Open Modal'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-
-      expect(find.text('Link existing task'), findsOneWidget);
-    });
-
-    testWidgets('renders search field with hint', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: getItServiceOverrides(),
-          child: WidgetTestBench(
-            child: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  await LinkTaskModal.show(
-                    context: context,
-                    currentTaskId: 'current-task',
-                    existingRelations: const {},
-                  );
-                },
-                child: const Text('Open Modal'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Open Modal'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+    testWidgets('renders title "What is the task?"', (tester) async {
+      await openModal(tester);
 
       // DesignSystemSearch renders the hint both as a visible overlay and as
       // the (transparent) TextField hint, so allow more than one match.
-      expect(find.text('Search tasks…'), findsWidgets);
+      expect(
+        find.text('Name a new task or find one'),
+        findsWidgets,
+      );
       expect(find.byIcon(LottiIcons.search), findsOneWidget);
     });
 
@@ -392,7 +381,7 @@ void main() {
           mediaQueryData: const MediaQueryData(size: Size(1280, 900)),
         );
 
-        expect(find.text('Link existing task'), findsOneWidget);
+        expect(find.text('What is the task?'), findsOneWidget);
         expect(find.byType(DraggableScrollableSheet), findsNothing);
       },
     );
@@ -412,29 +401,7 @@ void main() {
         ),
       ).thenAnswer((_) async => testTasks);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: getItServiceOverrides(),
-          child: WidgetTestBench(
-            child: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  await LinkTaskModal.show(
-                    context: context,
-                    currentTaskId: 'current-task',
-                    existingRelations: const {},
-                  );
-                },
-                child: const Text('Open Modal'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Open Modal'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      await openModal(tester);
 
       expect(find.text('First Task'), findsOneWidget);
       expect(find.text('Second Task'), findsOneWidget);
@@ -455,216 +422,151 @@ void main() {
         ),
       ).thenAnswer((_) async => testTasks);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: getItServiceOverrides(),
-          child: WidgetTestBench(
-            child: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  await LinkTaskModal.show(
-                    context: context,
-                    currentTaskId: 'current-task',
-                    existingRelations: const {},
-                  );
-                },
-                child: const Text('Open Modal'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Open Modal'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      await openModal(tester);
 
       // Current task should be filtered out
       expect(find.text('Current Task'), findsNothing);
       expect(find.text('Other Task'), findsOneWidget);
     });
 
-    testWidgets('excludes already linked tasks from results', (tester) async {
-      final testTasks = [
-        buildTask(id: 'linked-task', title: 'Already Linked'),
-        buildTask(id: 'available-task', title: 'Available Task'),
-      ];
-
-      when(
-        () => mockJournalDb.getTasks(
-          starredStatuses: any(named: 'starredStatuses'),
-          taskStatuses: any(named: 'taskStatuses'),
-          categoryIds: any(named: 'categoryIds'),
-          limit: any(named: 'limit'),
-        ),
-      ).thenAnswer((_) async => testTasks);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: getItServiceOverrides(),
-          child: WidgetTestBench(
-            child: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  await LinkTaskModal.show(
-                    context: context,
-                    currentTaskId: 'current-task',
-                    existingRelations: {
-                      const ExistingRelation(
-                        taskId: 'linked-task',
-                        relation: DirectedRelation(EntryLinkType.basic),
-                      ),
-                    },
-                  );
-                },
-                child: const Text('Open Modal'),
-              ),
-            ),
+    group('tasks that are linked already', () {
+      TaskLinkGroups linked(Task task, {TaskLinkKind? kind}) => TaskLinkGroups(
+        flat: const [],
+        typed: [
+          TaskLinkEntry(
+            linkId: 'link-1',
+            task: task,
+            kind: kind ?? TaskLinkKind.blocks,
+            direction: TaskLinkDirection.incoming,
           ),
-        ),
+        ],
       );
 
-      await tester.tap(find.text('Open Modal'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      testWidgets('stay listed, last, and say how they are linked', (
+        tester,
+      ) async {
+        final task = buildTask(id: 'linked-task', title: 'Calibrate feeder');
+        stubTasks([task, buildTask(id: 'free-task', title: 'Order pebbles')]);
 
-      // Already linked task should be filtered out
-      expect(find.text('Already Linked'), findsNothing);
-      expect(find.text('Available Task'), findsOneWidget);
+        await openModal(tester, groups: linked(task));
+
+        expect(find.text('Already linked · Blocked by'), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.text('Calibrate feeder')).dy,
+          greaterThan(tester.getTopLeft(find.text('Order pebbles')).dy),
+        );
+      });
+
+      testWidgets('cannot be picked, by a tap or by Enter', (tester) async {
+        final task = buildTask(id: 'linked-task', title: 'Calibrate feeder');
+        stubTasks([task]);
+        await openModal(tester, groups: linked(task));
+
+        await tester.tap(find.text('Calibrate feeder'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        verifyNever(
+          () => mockPersistenceLogic.createLink(
+            fromId: any(named: 'fromId'),
+            toId: any(named: 'toId'),
+            linkType: any(named: 'linkType'),
+          ),
+        );
+        expect(find.text('What is the task?'), findsOneWidget);
+      });
+
+      testWidgets('until the links are known no task can be picked, but one '
+          'can be named', (tester) async {
+        stubTasks([buildTask(id: 'other-task', title: 'Calibrate feeder')]);
+        final groups = Completer<TaskLinkGroups>();
+        await openModal(tester, groups: groups.future);
+
+        await tester.tap(find.text('Calibrate feeder'));
+        await tester.pump();
+        verifyNever(
+          () => mockPersistenceLogic.createLink(
+            fromId: any(named: 'fromId'),
+            toId: any(named: 'toId'),
+            linkType: any(named: 'linkType'),
+          ),
+        );
+        await search(tester, 'Order pebbles');
+        expect(
+          find.byKey(const ValueKey('link-picker-create')),
+          findsOneWidget,
+        );
+        await search(tester, '');
+
+        groups.complete(TaskLinkGroups.empty);
+        await tester.pump();
+        await tester.pump();
+        await tester.tap(find.text('Calibrate feeder'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        verify(
+          () => mockPersistenceLogic.createLink(
+            fromId: 'current-task',
+            toId: 'other-task',
+            // ignore: avoid_redundant_argument_values
+            linkType: EntryLinkType.basic,
+          ),
+        ).called(1);
+      });
     });
 
-    testWidgets(
-      'a plain link already held from the OTHER side is excluded too — a plain '
-      'link reads the same from either end, so re-offering it would write a '
-      'second identical row and cost two confirmations to undo one link',
-      (tester) async {
+    for (final (label, status) in [
+      ('Open', TaskStatus.open(id: 's', createdAt: now, utcOffset: 0)),
+      (
+        'Blocked',
+        TaskStatus.blocked(
+          id: 's',
+          createdAt: now,
+          utcOffset: 0,
+          reason: 'Test reason',
+        ),
+      ),
+      ('Done', TaskStatus.done(id: 's', createdAt: now, utcOffset: 0)),
+      ('Rejected', TaskStatus.rejected(id: 's', createdAt: now, utcOffset: 0)),
+    ]) {
+      testWidgets('a task shows its category, and "$label" as a mark a '
+          'screen reader hears', (tester) async {
         stubTasks([
-          buildTask(id: 'linked-task', title: 'Already Linked'),
-          buildTask(id: 'free-task', title: 'Available Task'),
+          TestTaskFactory.create(
+            id: 'other-task',
+            title: 'Order pebbles',
+            status: status,
+            createdAt: now,
+            dateFrom: now,
+            dateTo: now,
+            categoryId: 'cat-a',
+          ),
         ]);
 
-        await openModal(
-          tester,
-          existingRelations: {
-            const ExistingRelation(
-              taskId: 'linked-task',
-              // Recorded from the anchor's side as incoming.
-              relation: DirectedRelation(EntryLinkType.basic, inverse: true),
-            ),
-          },
+        await openModal(tester);
+
+        expect(find.text('Ice Garden'), findsOneWidget);
+        expect(find.text(label), findsNothing);
+        expect(
+          tester.widget<StatusGlyph>(find.byType(StatusGlyph)).status,
+          status,
         );
-
-        expect(find.text('Already Linked'), findsNothing);
-        expect(find.text('Available Task'), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'a directed relation held in the opposite direction is still offered — '
-      '"blocks" and "is blocked by" are different links a pair may both hold',
-      (tester) async {
-        stubTasks([buildTask(id: 'other', title: 'Other Task')]);
-
-        await openModal(
-          tester,
-          existingRelations: {
-            const ExistingRelation(
-              taskId: 'other',
-              relation: DirectedRelation(EntryLinkType.blocks, inverse: true),
-            ),
-          },
+        expect(
+          find.bySemanticsLabel(RegExp('Order pebbles, .*$label')),
+          findsOneWidget,
         );
+      });
+    }
 
-        await pickRelation(tester, 'Blocks');
-        await tester.pump();
-
-        expect(find.text('Other Task'), findsOneWidget);
-      },
-    );
-
-    testWidgets('shows status icons for tasks', (tester) async {
-      final testTasks = [
-        buildTask(
-          title: 'Open Task',
-          status: TaskStatus.open(id: 's1', createdAt: now, utcOffset: 0),
-        ),
-        buildTask(
-          id: 'task-2',
-          title: 'In Progress Task',
-          status: TaskStatus.inProgress(id: 's2', createdAt: now, utcOffset: 0),
-        ),
-      ];
-
-      when(
-        () => mockJournalDb.getTasks(
-          starredStatuses: any(named: 'starredStatuses'),
-          taskStatuses: any(named: 'taskStatuses'),
-          categoryIds: any(named: 'categoryIds'),
-          limit: any(named: 'limit'),
-        ),
-      ).thenAnswer((_) async => testTasks);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: getItServiceOverrides(),
-          child: WidgetTestBench(
-            child: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  await LinkTaskModal.show(
-                    context: context,
-                    currentTaskId: 'current-task',
-                    existingRelations: const {},
-                  );
-                },
-                child: const Text('Open Modal'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Open Modal'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-
-      // Status icons should be present
-      expect(find.byIcon(taskIconFromStatusString('OPEN')), findsOneWidget);
-      expect(
-        find.byIcon(taskIconFromStatusString('IN PROGRESS')),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('shows no tasks message when no tasks available', (
+    testWidgets('without another task the sheet is just the field', (
       tester,
     ) async {
-      // Default mock returns empty list
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: getItServiceOverrides(),
-          child: WidgetTestBench(
-            child: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  await LinkTaskModal.show(
-                    context: context,
-                    currentTaskId: 'current-task',
-                    existingRelations: const {},
-                  );
-                },
-                child: const Text('Open Modal'),
-              ),
-            ),
-          ),
-        ),
-      );
+      await openModal(tester);
 
-      await tester.tap(find.text('Open Modal'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-
-      expect(find.text('No tasks available to link'), findsOneWidget);
+      expect(find.text('Link one you have'), findsNothing);
+      expect(find.text('No tasks available to link'), findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
     });
 
     testWidgets(
@@ -685,96 +587,21 @@ void main() {
           ),
         ).thenAnswer((_) async => testTasks);
 
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: getItServiceOverrides(),
-            child: WidgetTestBench(
-              child: Builder(
-                builder: (context) => ElevatedButton(
-                  onPressed: () async {
-                    await LinkTaskModal.show(
-                      context: context,
-                      currentTaskId: 'current-task',
-                      existingRelations: const {},
-                    );
-                  },
-                  child: const Text('Open Modal'),
-                ),
-              ),
-            ),
-          ),
+        await openModal(tester);
+
+        // Enter search query with no matches
+        await search(tester, 'xyz123');
+
+        // No longer a dead end: the query the user typed is offered as a task
+        // to create. The "No tasks found" message it replaces still exists for
+        // pickers without a create path (the blocker picker).
+        expect(find.text('No tasks found'), findsNothing);
+        expect(
+          find.byKey(const ValueKey('link-picker-create')),
+          findsOneWidget,
         );
-
-        await tester.tap(find.text('Open Modal'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-
-        // All tasks should be visible initially
-        expect(find.text('Apple Task'), findsOneWidget);
-        expect(find.text('Banana Task'), findsOneWidget);
-        expect(find.text('Cherry Task'), findsOneWidget);
-
-        // Typing settles once: the picker waits out the debounce, resolves the
-        // query, and only then advances the list. Nothing moves before that,
-        // so `search` has to cover the whole wait rather than a single pump.
-        await search(tester, 'banana');
-
-        // Only matching task should be visible
-        expect(find.text('Apple Task'), findsNothing);
-        expect(find.text('Banana Task'), findsOneWidget);
-        expect(find.text('Cherry Task'), findsNothing);
       },
     );
-
-    testWidgets('shows no tasks found when search has no matches', (
-      tester,
-    ) async {
-      final testTasks = [
-        buildTask(title: 'Apple Task'),
-      ];
-
-      when(
-        () => mockJournalDb.getTasks(
-          starredStatuses: any(named: 'starredStatuses'),
-          taskStatuses: any(named: 'taskStatuses'),
-          categoryIds: any(named: 'categoryIds'),
-          limit: any(named: 'limit'),
-        ),
-      ).thenAnswer((_) async => testTasks);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: getItServiceOverrides(),
-          child: WidgetTestBench(
-            child: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  await LinkTaskModal.show(
-                    context: context,
-                    currentTaskId: 'current-task',
-                    existingRelations: const {},
-                  );
-                },
-                child: const Text('Open Modal'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Open Modal'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-
-      // Enter search query with no matches
-      await search(tester, 'xyz123');
-
-      // No longer a dead end: the query the user typed is offered as a task
-      // to create. The "No tasks found" message it replaces still exists for
-      // pickers without a create path (the blocker picker).
-      expect(find.text('No tasks found'), findsNothing);
-      expect(find.byKey(const ValueKey('link-picker-create')), findsOneWidget);
-    });
 
     testWidgets(
       'a query that eliminates every result replaces the list with the offer '
@@ -821,29 +648,7 @@ void main() {
         ),
       ).thenAnswer((_) async => testTasks);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: getItServiceOverrides(),
-          child: WidgetTestBench(
-            child: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  await LinkTaskModal.show(
-                    context: context,
-                    currentTaskId: 'current-task',
-                    existingRelations: const {},
-                  );
-                },
-                child: const Text('Open Modal'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Open Modal'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      await openModal(tester);
 
       // Enter search text
       await search(tester, 'search text');
@@ -882,29 +687,7 @@ void main() {
         ),
       ).thenAnswer((_) async => true);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: getItServiceOverrides(),
-          child: WidgetTestBench(
-            child: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  await LinkTaskModal.show(
-                    context: context,
-                    currentTaskId: 'current-task',
-                    existingRelations: const {},
-                  );
-                },
-                child: const Text('Open Modal'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Open Modal'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      await openModal(tester);
 
       // Tap the task
       await tester.tap(find.text('Task to Link'));
@@ -921,7 +704,7 @@ void main() {
         ),
       ).called(1);
       // The modal actually pops on success, not just createLink firing.
-      expect(find.text('Link existing task'), findsNothing);
+      expect(find.text('What is the task?'), findsNothing);
     });
 
     testWidgets(
@@ -946,16 +729,14 @@ void main() {
         ).thenAnswer((_) async => true);
 
         await openModal(tester, journalRepo: repo);
-        await pickRelation(tester, 'Is blocked by');
+        await pickRelation(tester, blockedBy);
         await tester.tap(find.text('Blocker Task'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
 
-        // Names the relation and the task, so the confirmation says what was
-        // actually written rather than just "linked".
-        // Relation as the toast title, task as its description — the one-line
-        // title would ellipsize a real task name away.
-        expect(find.text('Is blocked by'), findsWidgets);
+        // What happened as the toast title, the task as its description — the
+        // one-line title would ellipsize a real task name away.
+        expect(find.text('Linked'), findsOneWidget);
         expect(find.text('Blocker Task'), findsWidgets);
 
         await tester.tap(find.text('Undo').last);
@@ -1048,7 +829,7 @@ void main() {
         ).thenAnswer((_) async => false);
 
         await openModal(tester);
-        await pickRelation(tester, 'Blocks');
+        await pickRelation(tester, blocks);
         await tester.tap(find.text('Blocker Task'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
@@ -1078,7 +859,7 @@ void main() {
         ).thenAnswer((_) async => false);
 
         await openModal(tester);
-        await pickRelation(tester, 'Duplicates');
+        await pickRelation(tester, duplicates);
         await tester.tap(find.text('Other Task'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
@@ -1096,84 +877,153 @@ void main() {
       },
     );
 
-    testWidgets(
-      'a task already linked by one relation stays a candidate for a '
-      'different one — a pair may hold several relationships',
-      (tester) async {
-        stubTasks([buildTask(id: 'linked-task', title: 'Already Linked')]);
+    testWidgets('starts on Related, with the common relations as chips', (
+      tester,
+    ) async {
+      await openModal(tester);
 
-        await openModal(
-          tester,
-          existingRelations: {
-            const ExistingRelation(
-              taskId: 'linked-task',
-              relation: DirectedRelation(EntryLinkType.basic),
-            ),
-          },
-        );
+      expect(chip(tester, 'basic.primary').label, 'Related');
+      expect(chip(tester, 'basic.primary').selected, isTrue);
+      expect(chip(tester, 'blocks.inverse').label, 'Blocked by');
+      expect(chip(tester, 'followsUp.inverse').label, 'Follow-up');
+      expect(chip(tester, 'more').label, 'More…');
+      expect(chip(tester, 'more').selected, isFalse);
+    });
 
-        // Excluded while the duplicate relation is selected...
-        expect(find.text('Already Linked'), findsNothing);
+    testWidgets('a link that lands while "More…" is open closes both sheets', (
+      tester,
+    ) async {
+      stubTasks([buildTask(id: 'other-task', title: 'Calibrate feeder')]);
+      final write = Completer<bool>();
+      when(
+        () => mockPersistenceLogic.createLink(
+          fromId: any(named: 'fromId'),
+          toId: any(named: 'toId'),
+          // ignore: avoid_redundant_argument_values
+          linkType: EntryLinkType.basic,
+        ),
+      ).thenAnswer((_) => write.future);
+      await openModal(tester);
 
-        // ...and offered again as soon as a different one is.
-        await pickRelation(tester, 'Blocks');
-        expect(find.text('Already Linked'), findsOneWidget);
-      },
-    );
+      await tester.tap(find.text('Calibrate feeder'));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('relation-chip-more')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        find.byKey(const ValueKey('relation-blocks.primary')),
+        findsOneWidget,
+      );
 
-    testWidgets(
-      'direction counts as part of the relation — the inverse of an existing '
-      'link is still offerable',
-      (tester) async {
-        stubTasks([buildTask(id: 'blocker-task', title: 'Blocker Task')]);
+      write.complete(true);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 900));
 
-        await openModal(
-          tester,
-          existingRelations: {
-            const ExistingRelation(
-              taskId: 'blocker-task',
-              relation: DirectedRelation(EntryLinkType.blocks),
-            ),
-          },
-        );
-
-        await pickRelation(tester, 'Blocks');
-        expect(find.text('Blocker Task'), findsNothing);
-
-        await pickRelation(tester, 'Is blocked by');
-        expect(find.text('Blocker Task'), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'defaults to the plain link, offered as one directed-relation control',
-      (tester) async {
-        await openModal(tester);
-
-        final dropdown = tester.widget<DesignSystemDropdown>(
-          find.byType(DesignSystemDropdown),
-        );
-        expect(dropdown.inputLabel, 'Relates to');
-        // Type and direction are a single list, so there is no second control.
-        expect(find.byType(DesignSystemDropdown), findsOneWidget);
-        expect(find.byType(DsSegmentedToggle<bool>), findsNothing);
-      },
-    );
+      expect(
+        find.byKey(const ValueKey('relation-blocks.primary')),
+        findsNothing,
+      );
+      expect(find.text('What is the task?'), findsNothing);
+      expect(find.text('Open Modal'), findsOneWidget);
+    });
 
     testWidgets(
-      'picking a directed relation updates the control value in place',
+      'a relation picked behind "More…" takes that chip, and the typed name '
+      'is still there',
       (tester) async {
         await openModal(tester);
+        await search(tester, 'Order pebbles');
 
-        await pickRelation(tester, 'Is blocked by');
+        await pickRelation(tester, duplicates);
 
-        final dropdown = tester.widget<DesignSystemDropdown>(
-          find.byType(DesignSystemDropdown),
+        expect(chip(tester, 'more').label, 'Duplicate of');
+        expect(chip(tester, 'more').selected, isTrue);
+        expect(chip(tester, 'basic.primary').selected, isFalse);
+        expect(
+          tester.widget<TextField>(find.byType(TextField)).controller!.text,
+          'Order pebbles',
         );
-        expect(dropdown.inputLabel, 'Is blocked by');
-        expect(find.byType(DesignSystemDropdown), findsOneWidget);
       },
     );
+
+    testWidgets('the field takes the focus, on a phone too', (tester) async {
+      await openModal(
+        tester,
+        mediaQueryData: const MediaQueryData(size: Size(390, 844)),
+      );
+
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).focusNode,
+        isA<FocusNode>().having((node) => node.hasFocus, 'focus', isTrue),
+      );
+    });
+
+    testWidgets('Enter on an empty field links nothing', (tester) async {
+      stubTasks([buildTask(id: 'other-task', title: 'Other Task')]);
+      await openModal(tester);
+
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump();
+
+      verifyNever(
+        () => mockPersistenceLogic.createLink(
+          fromId: any(named: 'fromId'),
+          toId: any(named: 'toId'),
+          linkType: any(named: 'linkType'),
+        ),
+      );
+    });
+
+    testWidgets(
+      'typing puts Create first and the matching tasks under their own '
+      'heading, on a sheet that keeps its height',
+      (tester) async {
+        stubTasks([
+          buildTask(id: 'a', title: 'Order pebbles for the ramp'),
+          buildTask(id: 'b', title: 'Calibrate feeder'),
+        ]);
+        await openModal(tester);
+        final height = tester.getSize(find.byType(EntityPickerSheet)).height;
+        expect(find.text('Link one you have'), findsOneWidget);
+        expect(find.textContaining('Create'), findsNothing);
+
+        await search(tester, 'Order pebbles');
+
+        final create = tester.getTopLeft(find.text('Create “Order pebbles”'));
+        final heading = tester.getTopLeft(find.text('Or link one you have'));
+        final match = tester.getTopLeft(
+          find.text('Order pebbles for the ramp'),
+        );
+        expect(create.dy, lessThan(heading.dy));
+        expect(heading.dy, lessThan(match.dy));
+        expect(find.text('Calibrate feeder'), findsNothing);
+        expect(tester.getSize(find.byType(EntityPickerSheet)).height, height);
+      },
+    );
+
+    testWidgets('the sheet stays above the on-screen keyboard', (
+      tester,
+    ) async {
+      stubTasks([
+        for (var i = 0; i < 20; i++) buildTask(id: 't$i', title: 'Task $i'),
+      ]);
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await openModal(
+        tester,
+        mediaQueryData: const MediaQueryData(
+          size: Size(390, 844),
+          viewInsets: EdgeInsets.only(bottom: 336),
+        ),
+      );
+
+      expect(
+        tester.getBottomLeft(find.byType(EntityPickerSheet)).dy,
+        lessThanOrEqualTo(844 - 336),
+      );
+    });
 
     testWidgets(
       'selecting "Blocks" creates a blocks link in the primary direction',
@@ -1196,7 +1046,7 @@ void main() {
         ).thenAnswer((_) async => true);
 
         await openModal(tester);
-        await pickRelation(tester, 'Blocks');
+        await pickRelation(tester, blocks);
 
         await tester.tap(find.text('Blocker Task'));
         await tester.pump();
@@ -1233,7 +1083,7 @@ void main() {
         ).thenAnswer((_) async => true);
 
         await openModal(tester);
-        await pickRelation(tester, 'Is blocked by');
+        await pickRelation(tester, blockedBy);
 
         await tester.tap(find.text('Blocker Task'));
         await tester.pump();
@@ -1272,7 +1122,7 @@ void main() {
         ).thenAnswer((_) async => false);
 
         await openModal(tester);
-        await pickRelation(tester, 'Blocks');
+        await pickRelation(tester, blocks);
 
         await tester.tap(find.text('Blocker Task'));
         await tester.pump();
@@ -1290,145 +1140,6 @@ void main() {
         );
       },
     );
-
-    testWidgets('shows status labels for blocked tasks', (tester) async {
-      final blockedTask = buildTask(
-        title: 'Blocked Task',
-        status: TaskStatus.blocked(
-          id: 's1',
-          createdAt: now,
-          utcOffset: 0,
-          reason: 'Test reason',
-        ),
-      );
-
-      when(
-        () => mockJournalDb.getTasks(
-          starredStatuses: any(named: 'starredStatuses'),
-          taskStatuses: any(named: 'taskStatuses'),
-          categoryIds: any(named: 'categoryIds'),
-          limit: any(named: 'limit'),
-        ),
-      ).thenAnswer((_) async => [blockedTask]);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: getItServiceOverrides(),
-          child: WidgetTestBench(
-            child: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  await LinkTaskModal.show(
-                    context: context,
-                    currentTaskId: 'current-task',
-                    existingRelations: const {},
-                  );
-                },
-                child: const Text('Open Modal'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Open Modal'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-
-      expect(find.text('Blocked'), findsOneWidget);
-      expect(find.byIcon(taskIconFromStatusString('BLOCKED')), findsOneWidget);
-    });
-
-    testWidgets('shows status labels for on hold tasks', (tester) async {
-      final onHoldTask = buildTask(
-        title: 'On Hold Task',
-        status: TaskStatus.onHold(
-          id: 's1',
-          createdAt: now,
-          utcOffset: 0,
-          reason: 'Test reason',
-        ),
-      );
-
-      when(
-        () => mockJournalDb.getTasks(
-          starredStatuses: any(named: 'starredStatuses'),
-          taskStatuses: any(named: 'taskStatuses'),
-          categoryIds: any(named: 'categoryIds'),
-          limit: any(named: 'limit'),
-        ),
-      ).thenAnswer((_) async => [onHoldTask]);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: getItServiceOverrides(),
-          child: WidgetTestBench(
-            child: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  await LinkTaskModal.show(
-                    context: context,
-                    currentTaskId: 'current-task',
-                    existingRelations: const {},
-                  );
-                },
-                child: const Text('Open Modal'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Open Modal'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-
-      expect(find.text('On Hold'), findsOneWidget);
-      expect(find.byIcon(taskIconFromStatusString('ON HOLD')), findsOneWidget);
-    });
-
-    testWidgets('shows status labels for groomed tasks', (tester) async {
-      final groomedTask = buildTask(
-        title: 'Groomed Task',
-        status: TaskStatus.groomed(id: 's1', createdAt: now, utcOffset: 0),
-      );
-
-      when(
-        () => mockJournalDb.getTasks(
-          starredStatuses: any(named: 'starredStatuses'),
-          taskStatuses: any(named: 'taskStatuses'),
-          categoryIds: any(named: 'categoryIds'),
-          limit: any(named: 'limit'),
-        ),
-      ).thenAnswer((_) async => [groomedTask]);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: getItServiceOverrides(),
-          child: WidgetTestBench(
-            child: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  await LinkTaskModal.show(
-                    context: context,
-                    currentTaskId: 'current-task',
-                    existingRelations: const {},
-                  );
-                },
-                child: const Text('Open Modal'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Open Modal'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-
-      expect(find.text('Groomed'), findsOneWidget);
-      expect(find.byIcon(taskIconFromStatusString('GROOMED')), findsOneWidget);
-    });
 
     testWidgets('FTS5 matches are used for filtering', (tester) async {
       final testTasks = [
@@ -1450,29 +1161,7 @@ void main() {
         () => anyMatchIds(mockFts5Db, 'special'),
       ).thenAnswer((_) async => ['task-2']);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: getItServiceOverrides(),
-          child: WidgetTestBench(
-            child: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  await LinkTaskModal.show(
-                    context: context,
-                    currentTaskId: 'current-task',
-                    existingRelations: const {},
-                  );
-                },
-                child: const Text('Open Modal'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Open Modal'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      await openModal(tester);
 
       // Enter a search that matches only via FTS5. The lookup runs in
       // TaskSearchPickerBody._resolveQuery, which the picker awaits *before*
@@ -1503,29 +1192,7 @@ void main() {
         () => anyMatchIds(mockFts5Db),
       ).thenAnswer((_) async => throw Exception('FTS5 error'));
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: getItServiceOverrides(),
-          child: WidgetTestBench(
-            child: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  await LinkTaskModal.show(
-                    context: context,
-                    currentTaskId: 'current-task',
-                    existingRelations: const {},
-                  );
-                },
-                child: const Text('Open Modal'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Open Modal'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      await openModal(tester);
 
       // Enter search
       await search(tester, 'test');
@@ -1580,68 +1247,21 @@ void main() {
       },
     );
 
-    testWidgets(
-      'shows no-tasks message when loading tasks throws (catch branch)',
-      (tester) async {
-        // getTasks throws -> _loadTasks catch sets _isLoading = false and
-        // leaves _tasks empty, so the empty-state message is shown.
-        when(
-          () => mockJournalDb.getTasks(
-            starredStatuses: any(named: 'starredStatuses'),
-            taskStatuses: any(named: 'taskStatuses'),
-            categoryIds: any(named: 'categoryIds'),
-            limit: any(named: 'limit'),
-          ),
-        ).thenThrow(Exception('db failure'));
-
-        await openModal(tester);
-
-        // Loading spinner must be gone (catch branch flipped _isLoading)...
-        expect(find.byType(CircularProgressIndicator), findsNothing);
-        // ...and the empty list yields the "no tasks" message.
-        expect(find.text('No tasks available to link'), findsOneWidget);
-      },
-    );
-
-    // Covers the done/rejected arms of both _getStatusLabel and
-    // _getStatusIcon, which the other status tests do not exercise.
-    final terminalStatuses = <String, ({TaskStatus status, IconData icon})>{
-      'Done': (
-        status: TaskStatus.done(id: 's-done', createdAt: now, utcOffset: 0),
-        icon: taskIconFromStatusString('DONE'),
-      ),
-      'Rejected': (
-        status: TaskStatus.rejected(
-          id: 's-rejected',
-          createdAt: now,
-          utcOffset: 0,
+    testWidgets('a failed load still leaves a name to create', (tester) async {
+      when(
+        () => mockJournalDb.getTasks(
+          starredStatuses: any(named: 'starredStatuses'),
+          taskStatuses: any(named: 'taskStatuses'),
+          categoryIds: any(named: 'categoryIds'),
+          limit: any(named: 'limit'),
         ),
-        icon: taskIconFromStatusString('REJECTED'),
-      ),
-    };
+      ).thenThrow(Exception('db failure'));
 
-    for (final entry in terminalStatuses.entries) {
-      final label = entry.key;
-      final status = entry.value.status;
-      final icon = entry.value.icon;
+      await openModal(tester);
+      await search(tester, 'Order pebbles');
 
-      testWidgets('shows $label status label and icon', (tester) async {
-        stubTasks([buildTask(title: '$label Task', status: status)]);
-
-        await openModal(tester);
-
-        expect(find.text(label), findsOneWidget);
-        // Rejected's icon (LottiIcons.close) is also the Wolt modal's own
-        // close button — scope to the picker list so the two don't collide.
-        expect(
-          find.descendant(
-            of: find.byType(EntityPickerSheet),
-            matching: find.byIcon(icon),
-          ),
-          findsOneWidget,
-        );
-      });
-    }
+      expect(find.text('Create “Order pebbles”'), findsOneWidget);
+    });
 
     group('create from a search miss', () {
       // The picker used to dead-end on "No tasks found" for work that simply
@@ -1656,6 +1276,7 @@ void main() {
       Future<void> openWithCategory(
         WidgetTester tester, {
         String? categoryId = 'cat-a',
+        MockJournalRepository? journalRepo,
       }) async {
         final current = TestTaskFactory.create(
           id: 'current-task',
@@ -1668,6 +1289,11 @@ void main() {
         await tester.pumpWidget(
           WidgetTestBench(
             overrides: [
+              taskLinkGroupsControllerProvider(
+                'current-task',
+              ).overrideWith(() => _Groups(TaskLinkGroups.empty)),
+              if (journalRepo != null)
+                journalRepositoryProvider.overrideWithValue(journalRepo),
               createEntryControllerOverride(current),
               projectRepositoryProvider.overrideWithValue(
                 MockProjectRepository(),
@@ -1682,7 +1308,6 @@ void main() {
                 onPressed: () => LinkTaskModal.show(
                   context: context,
                   currentTaskId: 'current-task',
-                  existingRelations: const {},
                 ),
                 child: const Text('Open Modal'),
               ),
@@ -1693,6 +1318,8 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
       }
+
+      final deletedTasks = <String>[];
 
       Finder createRow() => find.byKey(const ValueKey('link-picker-create'));
 
@@ -1729,7 +1356,7 @@ void main() {
           ).thenAnswer((_) async => true);
 
           await openWithCategory(tester);
-          await pickRelation(tester, 'Blocks');
+          await pickRelation(tester, blocks);
           await search(tester, 'Write the guide');
 
           await tester.tap(createRow());
@@ -1765,7 +1392,7 @@ void main() {
 
           // Created, linked, and back where we started — the modal closes and
           // the confirmation names the new task.
-          expect(find.text('Link existing task'), findsNothing);
+          expect(find.text('What is the task?'), findsNothing);
           expect(find.text('Write the guide'), findsWidgets);
         },
       );
@@ -1806,7 +1433,7 @@ void main() {
           await tester.tap(find.byIcon(LottiIcons.close));
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 900));
-          expect(find.text('Link existing task'), findsNothing);
+          expect(find.text('What is the task?'), findsNothing);
 
           write.complete(created);
           await tester.pump();
@@ -1825,6 +1452,205 @@ void main() {
           ).called(1);
         },
       );
+
+      /// Creates "Write the guide" in the sheet, then presses Undo while the
+      /// store holds [stored] for it.
+      ///
+      /// With [relinkedAs] the first link write fails, and the task is found
+      /// again under that title, as it is stored by then.
+      ///
+      /// [createdMeanwhile] is a second task made before that, whose link
+      /// fails as well.
+      ///
+      /// The store asks the deletion's condition as it writes, so
+      /// [deletedTasks] holds only what a user would see gone.
+      Future<void> createThenUndo(
+        WidgetTester tester, {
+        required Task Function(Task created) stored,
+        List<JournalEntity> linked = const [],
+        String? relinkedAs,
+        String? createdMeanwhile,
+      }) async {
+        deletedTasks.clear();
+        stubTasks([]);
+        final created = buildTask(id: 'new-task', title: 'Write the guide');
+        when(
+          () => mockPersistenceLogic.createTaskEntry(
+            data: any(named: 'data'),
+            entryText: any(named: 'entryText'),
+            linkedId: any(named: 'linkedId'),
+            categoryId: any(named: 'categoryId'),
+            labelIds: any(named: 'labelIds'),
+          ),
+        ).thenAnswer((_) async => created);
+        final repo = MockJournalRepository();
+        when(
+          () => repo.removeTypedLink(
+            fromId: any(named: 'fromId'),
+            toId: any(named: 'toId'),
+            linkType: any(named: 'linkType'),
+          ),
+        ).thenAnswer((_) async => 1);
+        when(
+          () => repo.getJournalEntityById('new-task'),
+        ).thenAnswer((_) async => stored(created));
+        when(
+          () => repo.getLinkedEntitiesIncludingPrivate(linkedTo: 'new-task'),
+        ).thenAnswer((_) async => linked);
+        when(
+          () => repo.deleteJournalEntity(any(), onlyIf: any(named: 'onlyIf')),
+        ).thenAnswer((invocation) async {
+          final onlyIf =
+              invocation.namedArguments[#onlyIf] as Future<bool> Function();
+          if (!await onlyIf()) return false;
+          deletedTasks.add(invocation.positionalArguments.single as String);
+          return true;
+        });
+        var failuresLeft = [?relinkedAs, ?createdMeanwhile].length;
+        when(
+          () => mockPersistenceLogic.createLink(
+            fromId: any(named: 'fromId'),
+            toId: any(named: 'toId'),
+            // ignore: avoid_redundant_argument_values
+            linkType: EntryLinkType.basic,
+          ),
+        ).thenAnswer((_) async {
+          return failuresLeft-- <= 0;
+        });
+
+        await openWithCategory(tester, journalRepo: repo);
+        await search(tester, 'Write the guide');
+        await tester.tap(createRow());
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        if (createdMeanwhile != null) {
+          when(
+            () => mockPersistenceLogic.createTaskEntry(
+              data: any(named: 'data'),
+              entryText: any(named: 'entryText'),
+              linkedId: any(named: 'linkedId'),
+              categoryId: any(named: 'categoryId'),
+              labelIds: any(named: 'labelIds'),
+            ),
+          ).thenAnswer(
+            (_) async => buildTask(id: 'second-task', title: createdMeanwhile),
+          );
+          await search(tester, createdMeanwhile);
+          await tester.tap(createRow());
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+        if (relinkedAs != null) {
+          when(
+            () => anyMatchIds(mockFts5Db),
+          ).thenAnswer((_) async => <String>['new-task']);
+          when(
+            () => mockJournalDb.getJournalEntitiesForIds(any()),
+          ).thenAnswer((_) async => [stored(created)]);
+          await search(tester, relinkedAs);
+          await tester.tap(find.text(relinkedAs).last);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+          // The confirmation takes the failure's place.
+          await tester.pump(const Duration(milliseconds: 600));
+        }
+        expect(find.text('Created and linked'), findsOneWidget);
+        await tester.tap(find.text('Undo').last);
+        await tester.pump();
+        await tester.pump();
+        verify(
+          () => repo.removeTypedLink(
+            fromId: 'current-task',
+            toId: 'new-task',
+            linkType: 'BasicLink',
+          ),
+        ).called(1);
+        // Nothing to report: what Undo says it does, it did.
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byIcon(LottiIcons.error), findsNothing);
+      }
+
+      testWidgets('Undo takes the created task back with its link', (
+        tester,
+      ) async {
+        await createThenUndo(
+          tester,
+          // A new write stamp alone is no change of the user's.
+          stored: (task) => task.copyWith(
+            meta: task.meta.copyWith(updatedAt: DateTime(2026)),
+          ),
+        );
+
+        expect(deletedTasks, ['new-task']);
+      });
+
+      testWidgets('Undo takes a created task back although another was created '
+          'before it could be linked', (tester) async {
+        await createThenUndo(
+          tester,
+          stored: (task) => task,
+          createdMeanwhile: 'Order pebbles',
+          relinkedAs: 'Write the guide',
+        );
+
+        expect(deletedTasks, ['new-task']);
+      });
+
+      testWidgets('Undo keeps a created task that was renamed before it could '
+          'be linked', (tester) async {
+        await createThenUndo(
+          tester,
+          stored: (task) =>
+              task.copyWith(data: task.data.copyWith(title: 'The handbook')),
+          relinkedAs: 'The handbook',
+        );
+
+        expect(deletedTasks, isEmpty);
+      });
+
+      for (final (what, stored, linked) in [
+        (
+          'was edited',
+          (Task task) =>
+              task.copyWith(data: task.data.copyWith(title: 'The guide')),
+          <JournalEntity>[],
+        ),
+        (
+          'was starred',
+          (Task task) => task.copyWith(meta: task.meta.copyWith(starred: true)),
+          <JournalEntity>[],
+        ),
+        (
+          'got a label',
+          (Task task) =>
+              task.copyWith(meta: task.meta.copyWith(labelIds: ['label-1'])),
+          <JournalEntity>[],
+        ),
+        (
+          'got a text',
+          (Task task) => task.copyWith(
+            entryText: const EntryText(plainText: 'Start with chapter one'),
+          ),
+          <JournalEntity>[],
+        ),
+        (
+          'got an entry',
+          (Task task) => task,
+          <JournalEntity>[buildTask(id: 'note')],
+        ),
+      ]) {
+        testWidgets('Undo keeps a created task that $what since', (
+          tester,
+        ) async {
+          await createThenUndo(
+            tester,
+            stored: stored,
+            linked: linked,
+          );
+
+          expect(deletedTasks, isEmpty);
+        });
+      }
 
       testWidgets('a failed create leaves the picker open and links nothing', (
         tester,
@@ -1856,7 +1682,7 @@ void main() {
             linkType: any(named: 'linkType'),
           ),
         );
-        expect(find.text('Link existing task'), findsOneWidget);
+        expect(find.text('What is the task?'), findsOneWidget);
       });
     });
   });

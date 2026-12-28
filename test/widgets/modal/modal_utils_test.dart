@@ -1391,6 +1391,23 @@ void main() {
         expect(await maxAt(tester, const Size(1280, 408)), closeTo(360, 0.01));
       });
 
+      testWidgets('a keyboard takes its height out of the window first', (
+        tester,
+      ) async {
+        tester.view
+          ..physicalSize = const Size(390, 800)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        expect(
+          await _buildInContext(
+            tester,
+            (context) => ModalUtils.maxModalHeight(context, keyboardInset: 300),
+          ),
+          closeTo(450, 0.01),
+        );
+      });
+
       testWidgets('a window too short for that margin gets 80% of itself', (
         tester,
       ) async {

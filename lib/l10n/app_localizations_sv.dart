@@ -5150,12 +5150,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Lägg till en anteckning, en checklista, en röstanteckning, en bild med mera';
 
   @override
-  String get createNewLinkedTask => 'Skapa ny länkad uppgift…';
-
-  @override
-  String get createNewLinkedTaskTitle => 'Ny länkad uppgift';
-
-  @override
   String get customColor => 'Specialfärg';
 
   @override
@@ -7485,17 +7479,8 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get editLinkTypeCounterpartLabel => 'Länkad uppgift';
-
-  @override
   String get editLinkTypeFailedMessage =>
       'Relationen kunde inte uppdateras. Försök igen.';
-
-  @override
-  String get editLinkTypeTitle => 'Redigera relation';
-
-  @override
-  String get editLinkTypeTooltip => 'Redigera relation';
 
   @override
   String get editMenuTitle => 'Redigering';
@@ -8740,10 +8725,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get githubLinkNotStored =>
       'Kopplingen kunde inte sparas. Försök igen.';
-
-  @override
-  String get githubLinkPullRequestHint =>
-      'Följ dess kontroller, granskningar och status här.';
 
   @override
   String get githubLinkPullRequestTitle => 'Koppla en pull request';
@@ -12423,35 +12404,64 @@ class AppLocalizationsSv extends AppLocalizations {
       'Länken kunde inte skapas. Försök igen.';
 
   @override
-  String get linkDirectionLabel => 'Den här uppgiften…';
-
-  @override
   String get linkedTaskImageBadge => 'Från länkad uppgift';
 
   @override
-  String get linkedTasksBlockedBySectionTitle => 'Blockeras av';
+  String get linkedTasksAdd => 'Lägg till länkad uppgift';
 
   @override
-  String get linkedTasksEmptyAction => 'Länka en uppgift…';
+  String get linkedTasksAddHint => 'Namnge en ny uppgift eller hitta en';
 
   @override
-  String get linkedTasksEmptyHint =>
-      'Koppla den här uppgiften till en annan uppgift.';
+  String get linkedTasksAddTitle => 'Vad är uppgiften?';
 
   @override
-  String get linkedTasksMenuTooltip => 'Länkade uppgifter alternativ';
+  String linkedTasksAlreadyLinked(String relation) {
+    return 'Redan länkad · $relation';
+  }
+
+  @override
+  String get linkedTasksCreated => 'Skapad och länkad';
+
+  @override
+  String linkedTasksCreateNamed(String title) {
+    return 'Skapa ”$title”';
+  }
+
+  @override
+  String get linkedTasksEdit => 'Redigera länkade uppgifter';
+
+  @override
+  String get linkedTasksLinked => 'Länkad';
+
+  @override
+  String get linkedTasksLinkHeading => 'Länka en du har';
+
+  @override
+  String get linkedTasksMoreRelations => 'Fler…';
+
+  @override
+  String get linkedTasksOrLinkHeading => 'Eller länka en du har';
+
+  @override
+  String get linkedTasksRelationQuestion => 'Hur hör de ihop?';
+
+  @override
+  String get linkedTasksRemove => 'Ta bort länken';
+
+  @override
+  String get linkedTasksRemoved => 'Länken borttagen';
+
+  @override
+  String linkedTasksShowAll(int count) {
+    return 'Visa alla $count';
+  }
 
   @override
   String get linkedTasksTitle => 'Länkade uppgifter';
 
   @override
-  String get linkExistingTask => 'Länka befintlig uppgift…';
-
-  @override
-  String get linkExistingTaskTitle => 'Länka befintlig uppgift';
-
-  @override
-  String get linkPhraseBasic => 'Relaterar till';
+  String get linkPhraseBasic => 'Relaterad';
 
   @override
   String get linkPhraseBlocksInverse => 'Blockeras av';
@@ -12472,7 +12482,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get linkPhraseFixesPrimary => 'Åtgärdar';
 
   @override
-  String get linkPhraseFollowsUpInverse => 'Har uppföljning';
+  String get linkPhraseFollowsUpInverse => 'Uppföljning';
 
   @override
   String get linkPhraseFollowsUpPrimary => 'Följer upp';
@@ -12484,9 +12494,43 @@ class AppLocalizationsSv extends AppLocalizations {
   String get linkPhraseSupersedesPrimary => 'Ersätter';
 
   @override
-  String linkPickerCreateTaskSemanticLabel(String title) {
-    return 'Skapa uppgift: $title';
-  }
+  String get linkSentenceBasic => 'De är bara relaterade';
+
+  @override
+  String get linkSentenceBlocksInverse =>
+      'Den måste vara klar före den här uppgiften';
+
+  @override
+  String get linkSentenceBlocksPrimary =>
+      'Den här uppgiften måste vara klar före den';
+
+  @override
+  String get linkSentenceDuplicatesInverse =>
+      'Den är en dubblett av den här uppgiften';
+
+  @override
+  String get linkSentenceDuplicatesPrimary =>
+      'Den här uppgiften är en dubblett av den';
+
+  @override
+  String get linkSentenceFixesInverse => 'Den åtgärdar den här uppgiften';
+
+  @override
+  String get linkSentenceFixesPrimary => 'Den här uppgiften åtgärdar den';
+
+  @override
+  String get linkSentenceFollowsUpInverse =>
+      'Den kommer efter den här uppgiften';
+
+  @override
+  String get linkSentenceFollowsUpPrimary =>
+      'Den här uppgiften kommer efter den';
+
+  @override
+  String get linkSentenceSupersedesInverse => 'Den ersätter den här uppgiften';
+
+  @override
+  String get linkSentenceSupersedesPrimary => 'Den här uppgiften ersätter den';
 
   @override
   String linkSummaryBasic(Object target) {
@@ -12586,9 +12630,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String linkSummarySupersedesPrimary(Object target) {
     return 'Denna uppgift ersätter $target';
   }
-
-  @override
-  String get linkTaskButton => 'Länka';
 
   @override
   String get listPaneHideTooltip => 'Dölj lista';
@@ -13008,9 +13049,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get maintenanceSyncDefinitionsDescription =>
       'Synkronisera mätbara saker, instrumentpaneler, vanor, kategorier och AI-inställningar';
-
-  @override
-  String get manageLinks => 'Hantera länkar…';
 
   @override
   String markdownRemoteImageBlocked(String host) {
@@ -21209,10 +21247,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get unlinkButton => 'Avlänka';
-
-  @override
-  String get unlinkTaskConfirm =>
-      'Är du säker på att du vill koppla bort denna uppgift?';
 
   @override
   String unlinkTaskConfirmNamed(String title) {

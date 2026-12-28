@@ -105,14 +105,13 @@ class _CreateEntryMenuList extends ConsumerWidget {
             )
             .value ??
         false;
-    // Rows the features above the journal offer on a task — a document, and
-    // pull request tracking while the task has no section for it yet. Each
-    // builder decides whether its row shows.
+    // Rows the features above the journal offer on a task — a linked task, a
+    // document, and pull request tracking while the task has no section for it
+    // yet. Each builder decides whether its row shows.
+    final slots = ref.watch(journalDetailSlotsProvider);
     final taskActions = [
       if (id != null && hostIsTask)
-        for (final action
-            in ref.watch(journalDetailSlotsProvider).taskCreateActions)
-          ?action(ref, id),
+        for (final action in slots.taskCreateActions) ?action(ref, id),
     ];
 
     return DsActionModalList(
@@ -122,7 +121,9 @@ class _CreateEntryMenuList extends ConsumerWidget {
         CreateTextItem(linkedFromId, categoryId: categoryId, host: host),
         if (hostIsTask) CreateChecklistItem(linkedFromId),
         CreateAudioItem(linkedFromId, categoryId: categoryId),
-        if (!hostIsProject)
+        if (id != null && hostIsTask)
+          ?slots.linkedTaskAction?.call(ref, id)
+        else if (!hostIsProject)
           CreateTaskItem(linkedFromId, categoryId: categoryId),
         if (enableEvents) CreateEventItem(linkedFromId, categoryId: categoryId),
         // On a task host the Track time pill IS the timer — offering it here

@@ -325,8 +325,8 @@ class _TaskBlockedByChip extends ConsumerWidget {
         label: result.inCycle
             ? context.messages.taskBlockedInCycleChipLabel
             : context.messages.taskBlockedByChipLabel(blockers.length),
-        // Matches LinkedTaskRow's own browse-mode chevron so a chip that
-        // navigates reads as tappable, not just as a status readout. Neutral,
+        // So a chip that navigates reads as tappable, not just as a status
+        // readout. Neutral,
         // not amber: "go here" is not part of the blocked semantic, and a third
         // amber mark is what made the chip compete with the status pill.
         trailing: Icon(
@@ -351,7 +351,7 @@ class _TaskBlockedByChip extends ConsumerWidget {
     String? picked;
     await ModalUtils.showSinglePageModal<void>(
       context: context,
-      title: context.messages.linkedTasksBlockedBySectionTitle,
+      title: context.messages.linkPhraseBlocksInverse,
       // LinkedTaskRow brings its own step5 horizontal padding, same as every
       // sibling picker in this feature — without this the rows get inset twice.
       padding: EdgeInsets.zero,
@@ -361,7 +361,6 @@ class _TaskBlockedByChip extends ConsumerWidget {
           for (final blocker in blockers)
             LinkedTaskRow(
               data: LinkedTaskRowData(task: blocker),
-              manageMode: false,
               onOpen: () {
                 picked = blocker.id;
                 Navigator.of(modalContext).pop();

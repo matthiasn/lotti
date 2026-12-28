@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// Optional prompt shown right after a task's status is set to Blocked, to
 /// name what's blocking it. Unlike `LinkTaskModal`, the relationship here is
 /// fixed to `blocks` with a fixed direction (the picked task is always the
-/// blocker) — no relationship-type selector.
+/// blocker) — no relation to choose.
 ///
 /// Skippable with zero required interaction: the status write already
 /// completed independently before this modal opens (see
@@ -80,7 +80,7 @@ class BlockingTaskPickerModal extends ConsumerWidget {
       const relation = DirectedRelation(EntryLinkType.blocks, inverse: true);
       showLinkCreatedFeedback(
         messages: context.messages,
-        phrase: directedRelationLabel(context, relation),
+        title: directedRelationLabel(context, relation),
         messenger: messenger,
         repository: repository,
         relation: relation,

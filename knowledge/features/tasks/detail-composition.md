@@ -223,8 +223,8 @@ report refreshes the card without one query and stream subscription per row.
 When the linked-id set changes, the widget retains the last resolved taglines
 for ids that remain in the card while the new batch key loads; added rows can
 arrive without a subtitle, but established rows never flash back to empty.
-Each compact text column lets both the title and AI subtitle wrap to their full
-content. Status is carried once by the coloured leading glyph; its localized
+A row shows the whole title and up to three lines of the AI subtitle; a screen reader
+hears all of both. Status is carried once by the leading glyph of the task list; its localized
 meaning is available from the glyph tooltip on hover or long press and remains
 part of the row's accessibility label, instead of consuming inline text space.
 
@@ -674,8 +674,16 @@ presentational widget takes plain data and emits callbacks.
 Most section cards render on `TaskDetailSectionCard`: solid `background.level02`,
 `radii.l`, a subtle `decorative.level01` border, **no gradient and no drop
 shadow**. This matches the task-list item surface, so the detail page reads as
-part of the same system. `LinkedTasksWidget` does not use the shared widget — it
-replicates the same treatment inline.
+part of the same system.
+
+**Linked tasks, pull requests and documents are `DsEdgeActionCard`s**: a `DesignSystemSectionCard`
+whose one action, a `DsEdgePill` on the top border, also names it, so the card has
+no title and no other header control. Without a link, linked tasks and pull
+requests show the pill alone, where it will sit on the card. Above `TextScales.large` the pill moves inside
+the card. The room the pill's upper half needs belongs to the widget, or taps there
+would be lost. The linked-tasks card groups its rows by relation and shows five of
+them until *Show all* is tapped. While no other task exists to link to, it shows
+nothing at all.
 
 **The AI Summary card is the deliberate exception.** It is
 [`AgentCardShell`](../agents/ui-surfaces.md#the-shared-card): the page's own

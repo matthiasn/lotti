@@ -5220,12 +5220,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Adăugați o notiță, o listă, o notă vocală, o imagine și altele';
 
   @override
-  String get createNewLinkedTask => 'Creați o sarcină nouă asociată…';
-
-  @override
-  String get createNewLinkedTaskTitle => 'Sarcină nouă';
-
-  @override
   String get customColor => 'Culoare personalizată';
 
   @override
@@ -7616,17 +7610,8 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get editLinkTypeCounterpartLabel => 'Sarcină asociată';
-
-  @override
   String get editLinkTypeFailedMessage =>
       'Relația nu a putut fi actualizată. Vă rugăm să încercați din nou.';
-
-  @override
-  String get editLinkTypeTitle => 'Editați relația';
-
-  @override
-  String get editLinkTypeTooltip => 'Editați relația';
 
   @override
   String get editMenuTitle => 'Editați';
@@ -8891,10 +8876,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get githubLinkNotStored =>
       'Legătura nu a putut fi salvată. Încercați din nou.';
-
-  @override
-  String get githubLinkPullRequestHint =>
-      'Urmăriți aici verificările, revizuirile și starea acestuia.';
 
   @override
   String get githubLinkPullRequestTitle => 'Legați un pull request';
@@ -12650,70 +12631,131 @@ class AppLocalizationsRo extends AppLocalizations {
       'Legătura nu a putut fi creată. Vă rugăm să încercați din nou.';
 
   @override
-  String get linkDirectionLabel => 'Această sarcină…';
-
-  @override
   String get linkedTaskImageBadge => 'Din sarcina legată';
 
   @override
-  String get linkedTasksBlockedBySectionTitle => 'Blocată de';
+  String get linkedTasksAdd => 'Adăugați o sarcină legată';
 
   @override
-  String get linkedTasksEmptyAction => 'Legați o sarcină…';
+  String get linkedTasksAddHint => 'Denumiți o sarcină nouă sau căutați una';
 
   @override
-  String get linkedTasksEmptyHint =>
-      'Conectați această sarcină cu o altă sarcină.';
+  String get linkedTasksAddTitle => 'Care este sarcina?';
 
   @override
-  String get linkedTasksMenuTooltip => 'Opțiuni sarcini legate';
+  String linkedTasksAlreadyLinked(String relation) {
+    return 'Deja legată · $relation';
+  }
+
+  @override
+  String get linkedTasksCreated => 'Creată și legată';
+
+  @override
+  String linkedTasksCreateNamed(String title) {
+    return 'Creați „$title”';
+  }
+
+  @override
+  String get linkedTasksEdit => 'Editați sarcinile legate';
+
+  @override
+  String get linkedTasksLinked => 'Legată';
+
+  @override
+  String get linkedTasksLinkHeading => 'Legați una existentă';
+
+  @override
+  String get linkedTasksMoreRelations => 'Mai multe…';
+
+  @override
+  String get linkedTasksOrLinkHeading => 'Sau legați una existentă';
+
+  @override
+  String get linkedTasksRelationQuestion => 'Ce legătură au?';
+
+  @override
+  String get linkedTasksRemove => 'Eliminați legătura';
+
+  @override
+  String get linkedTasksRemoved => 'Legătura a fost eliminată';
+
+  @override
+  String linkedTasksShowAll(int count) {
+    return 'Afișați toate ($count)';
+  }
 
   @override
   String get linkedTasksTitle => 'Sarcini legate';
 
   @override
-  String get linkExistingTask => 'Asociați o sarcină existentă…';
+  String get linkPhraseBasic => 'Înrudită';
 
   @override
-  String get linkExistingTaskTitle => 'Asociați';
-
-  @override
-  String get linkPhraseBasic => 'Are legătură cu';
-
-  @override
-  String get linkPhraseBlocksInverse => 'Este blocată de';
+  String get linkPhraseBlocksInverse => 'Blocată de';
 
   @override
   String get linkPhraseBlocksPrimary => 'Blochează';
 
   @override
-  String get linkPhraseDuplicatesInverse => 'Este duplicată de';
+  String get linkPhraseDuplicatesInverse => 'Duplicată de';
 
   @override
   String get linkPhraseDuplicatesPrimary => 'Duplică';
 
   @override
-  String get linkPhraseFixesInverse => 'Este remediată de';
+  String get linkPhraseFixesInverse => 'Remediată de';
 
   @override
   String get linkPhraseFixesPrimary => 'Remediază';
 
   @override
-  String get linkPhraseFollowsUpInverse => 'Are o continuare';
+  String get linkPhraseFollowsUpInverse => 'Continuare';
 
   @override
   String get linkPhraseFollowsUpPrimary => 'Continuă';
 
   @override
-  String get linkPhraseSupersedesInverse => 'Este înlocuită de';
+  String get linkPhraseSupersedesInverse => 'Înlocuită de';
 
   @override
   String get linkPhraseSupersedesPrimary => 'Înlocuiește';
 
   @override
-  String linkPickerCreateTaskSemanticLabel(String title) {
-    return 'Creați sarcina: $title';
-  }
+  String get linkSentenceBasic => 'Sunt doar înrudite';
+
+  @override
+  String get linkSentenceBlocksInverse =>
+      'Trebuie terminată înaintea acestei sarcini';
+
+  @override
+  String get linkSentenceBlocksPrimary =>
+      'Această sarcină trebuie terminată înaintea ei';
+
+  @override
+  String get linkSentenceDuplicatesInverse =>
+      'Este un duplicat al acestei sarcini';
+
+  @override
+  String get linkSentenceDuplicatesPrimary =>
+      'Această sarcină este un duplicat al ei';
+
+  @override
+  String get linkSentenceFixesInverse => 'Remediază această sarcină';
+
+  @override
+  String get linkSentenceFixesPrimary => 'Această sarcină o remediază';
+
+  @override
+  String get linkSentenceFollowsUpInverse => 'Urmează după această sarcină';
+
+  @override
+  String get linkSentenceFollowsUpPrimary => 'Această sarcină urmează după ea';
+
+  @override
+  String get linkSentenceSupersedesInverse => 'Înlocuiește această sarcină';
+
+  @override
+  String get linkSentenceSupersedesPrimary => 'Această sarcină o înlocuiește';
 
   @override
   String linkSummaryBasic(Object target) {
@@ -12813,9 +12855,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String linkSummarySupersedesPrimary(Object target) {
     return 'Această sarcină înlocuiește $target';
   }
-
-  @override
-  String get linkTaskButton => 'Asociați';
 
   @override
   String get listPaneHideTooltip => 'Ascundeți lista';
@@ -13256,9 +13295,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get maintenanceSyncDefinitionsDescription =>
       'Sincronizați din nou măsurabilele, tablourile de bord, obiceiurile, categoriile și setările AI';
-
-  @override
-  String get manageLinks => 'Gestionați legăturile…';
 
   @override
   String markdownRemoteImageBlocked(String host) {
@@ -21617,10 +21653,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get unlinkButton => 'Eliminați legătura';
-
-  @override
-  String get unlinkTaskConfirm =>
-      'Sigur doriți să deconectați această sarcină?';
 
   @override
   String unlinkTaskConfirmNamed(String title) {

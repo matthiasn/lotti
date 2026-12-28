@@ -81,7 +81,8 @@ project, and relationships to other tasks.
 
 ## What it owns
 
-The task detail surfaces and their header; checklist management; linked-task UI;
+The task detail surfaces and their header; checklist management; linked tasks
+(one sheet to create or find one, `ui/linked_tasks/`);
 task progress calculation; task-specific filter widgets and saved filters; and
 the detail controls for status, category, priority, project, due date, labels,
 estimate and language. Who a task is with is the relationships feature's link,

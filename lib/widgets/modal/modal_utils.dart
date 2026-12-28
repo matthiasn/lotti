@@ -38,8 +38,16 @@ class ModalUtils {
   /// Content that sizes itself to the window must stay inside this less the
   /// title bar, or the page scrolls underneath it and the last rows sit out of
   /// reach.
-  static double maxModalHeight(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
+  ///
+  /// [keyboardInset] is what the on-screen keyboard takes from the window: the
+  /// sheet is laid out in what is left. Content inside the sheet cannot read it
+  /// itself, since the sheet's scaffold has consumed it.
+  static double maxModalHeight(
+    BuildContext context, {
+    double keyboardInset = 0,
+  }) {
+    final window = MediaQuery.sizeOf(context);
+    final size = Size(window.width, window.height - keyboardInset);
     if (size.width < WoltModalConfig.pageBreakpoint) return size.height * 0.9;
     const dialogMinHeight = 360.0;
     const dialogMargin = 48.0;
