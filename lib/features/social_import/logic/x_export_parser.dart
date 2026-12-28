@@ -42,7 +42,7 @@ class XExportParser implements SocialExportParser {
     Iterable<Object?> read(RegExp files) => archive.names
         .where(files.hasMatch)
         .sorted()
-        .expand((name) => metaList(_json(archive.readText(name))));
+        .expand((name) => _json(archive.readText(name)));
 
     // A file of a post begins with the post's id.
     final media = <String, List<String>>{};
@@ -81,7 +81,7 @@ class XExportParser implements SocialExportParser {
     Map<String, List<String>> media,
   ) {
     final at = _time(tweet['created_at']);
-    final id = _string(tweet['id_str']) ?? _string(tweet['id']);
+    final id = _id(tweet['id_str']) ?? _id(tweet['id']);
     if (at == null) return null;
     final entities = metaMap(tweet['entities']);
     final links = [
@@ -203,13 +203,20 @@ class XExportParser implements SocialExportParser {
 
   /// The list a data file assigns: `window.YTD.tweets.part0 = [ … ]`. What
   /// stands before the list is dropped, and nothing of a file that is the list
-  /// alone.
-  static Object? _json(String script) {
+  /// alone. Throws a [FormatException] when it holds no list: its posts would
+  /// be left out without a word.
+  static List<Object?> _json(String script) {
     final start = script.indexOf(RegExp(r'[=\[{]'));
-    return jsonDecode(
+    final json = jsonDecode(
       start >= 0 && script[start] == '=' ? script.substring(start + 1) : script,
     );
+    if (json is! List) throw const FormatException('No list of items');
+    return json;
   }
+
+  /// The id of a post, which is text in the archive and a number elsewhere.
+  /// Both are the same post in the next export.
+  static String? _id(Object? value) => value is int ? '$value' : _string(value);
 
   /// "Wed Oct 10 20:19:24 +0000 2018".
   static DateTime? _time(Object? value) {

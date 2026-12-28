@@ -153,6 +153,8 @@ chosen together are both read. It runs in an isolate, so it can hold no services
 - **The data files are JavaScript**, a JSON list assigned to a variable:
   `window.YTD.tweets.part0 = […]`. `SocialArchive.readText` reads them, and the parser
   drops what stands before the `=`. A post is wrapped in `tweet`, or stands there itself.
+  A file that holds no list counts as damaged, like one that is cut off: read as empty, its
+  posts would be left out without a word.
 - **Every value is text**, numbers too: `favorite_count` is `"12"`. Both are read.
 - **Reposts are left out.** They are somebody else's words, cut off. One is told by
   `retweeted_status`, or by a text that begins with `RT @`: the `retweeted` flag is false
@@ -166,7 +168,8 @@ chosen together are both read. It runs in an isolate, so it can hold no services
   address, a video after the largest of its versions. What a post names and no chosen ZIP
   holds counts as missing; a video only where the post has none at all, as its name is
   less sure.
-- A post without an id is keyed `at:` with its second, which no id can be taken for.
+- An id is text in the archive, and a number is read as the same id. A post without one
+  is keyed `at:` with its second, which no id can be taken for.
 - **A post longer than 280 characters is cut off** in `tweets.js`. Whatever else of the
   archive holds its whole text is not read.
 - The archive holds a web page (`Your archive.html`) beside the data. It is read all the

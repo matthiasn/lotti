@@ -138,6 +138,11 @@ void main() {
       },
     ]).posts;
 
+    expect(posts.map((it) => [for (final media in it.media) media.path]), [
+      ['data/tweets_media/1-ice.jpg'],
+      ['data/tweets_media/2-ice.jpg', 'data/tweets_media/2-seal.jpg'],
+      ['data/tweets_media/3-ice.jpg'],
+    ]);
     expect(posts.map((it) => [for (final media in it.media) media.key]), [
       ['1-ice'],
       ['2-ice', '2-seal'],
@@ -342,6 +347,33 @@ void main() {
     ]).posts.single;
 
     expect(post.text, 'a < b https://example.org/?q=&amp;lt;');
+  });
+
+  test('an id that is a number is the same post, with its files', () {
+    final post = parse({
+      'data/tweets.js': xData('tweets', [
+        {
+          'tweet': {
+            'id': 1002,
+            'created_at': 'Sat Mar 15 10:00:00 +0000 2014',
+          },
+        },
+      ]),
+      'data/tweets_media/1002-fjord.jpg': [1],
+    }).posts.single;
+
+    expect(post.key, '1002');
+    expect(post.media.single.path, 'data/tweets_media/1002-fjord.jpg');
+  });
+
+  test('a data file that holds no list is a format error, not empty', () {
+    for (final content in ['window.YTD.tweets.part0 = {"tweet": {}}', '7']) {
+      expect(
+        () => parse({'data/tweets.js': content}),
+        throwsFormatException,
+        reason: content,
+      );
+    }
   });
 
   test('a data file that is cut off is a format error', () {
