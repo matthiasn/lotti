@@ -30,6 +30,7 @@ void main() {
     expect((components.first as Map)['children'], ['c0', 'c1', 'c2']);
     expect((components[2] as Map)['ids'], ['t-1']);
     expect((components[3] as Map)['options'], ['Keep it']);
+    expect(surface.hasQuickReplies, isTrue);
     expect(surface.wordsOnly, isFalse);
   });
 
@@ -61,6 +62,7 @@ void main() {
       AgentReplyComponents.text,
     ]);
     expect(surface.wordsOnly, isTrue);
+    expect(surface.hasQuickReplies, isFalse);
   });
 
   test('reads back a stored surface and refuses any other shape', () {

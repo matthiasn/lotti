@@ -881,6 +881,17 @@ DraftPlan _missedPlan() {
   );
 }
 
+/// The day without the Legal question: an hour free, after the fish feeder.
+DraftPlan _roomyPlan() {
+  final plan = _plan();
+  return plan.copyWith(
+    blocks: [
+      for (final block in plan.blocks)
+        if (block.id != 'blk-email') block,
+    ],
+  );
+}
+
 /// The planner's answer once it drafted the day.
 String get _draftReply => _t(
   'Here is your day: the fish feeder from 14:30, after the sardine '
@@ -897,6 +908,31 @@ const _planDraftId = 'plan_draft:project-waddle';
 
 /// The task the planner proposed for the Legal question, waiting for Create.
 const _legalProposalId = 'day_task:penguin-passenger';
+
+/// A conversation that settled the day: its last reply asks nothing.
+List<AgentChatMessage> get _savedChat => [
+  AgentChatMessage(
+    id: 'chat-walk-request',
+    role: AgentChatRole.user,
+    text: _t(
+      'Leave the penguin question to Legal, and keep the walk before six.',
+      'Überlass die Pinguin-Frage der Rechtsabteilung, und der Spaziergang '
+          'bleibt vor sechs.',
+    ),
+    createdAt: _at(12, 40),
+  ),
+  AgentChatMessage(
+    id: 'chat-walk-reply',
+    role: AgentChatRole.agent,
+    text: _t(
+      'Done: Legal is off the plan, and the walk stays at 17:30.',
+      'Erledigt: Die Rechtsfrage ist raus, der Spaziergang bleibt um 17:30 '
+          'Uhr.',
+    ),
+    createdAt: _at(12, 41),
+    operationId: 'chat-walk-request',
+  ),
+];
 
 /// The morning's planning chat: what the user asked for, and the planner's
 /// answer once it drafted the day — with the Legal question proposed as a
@@ -1192,6 +1228,14 @@ final _stretchToday = GoalHomeRow(
   ],
 );
 
+/// The same goal behind: nothing planned for it, no next step.
+final _stretchBehind = GoalHomeRow(
+  group: GoalHomeGroup.today,
+  count: _stretchToday.count,
+  openHabits: _stretchToday.openHabits,
+  catchUp: true,
+);
+
 Future<void> _pumpDayPage(
   WidgetTester tester, {
   required ScreenshotDevice device,
@@ -1212,7 +1256,11 @@ Future<void> _pumpDayPage(
 
   /// Whether that draft holds the time the user leaves.
   bool leaving = false,
+
+  /// Whether the stretch goal is behind.
+  bool goalBehind = false,
 }) async {
+  final stretch = goalBehind ? _stretchBehind : _stretchToday;
   applyScreenshotDevice(tester, device);
   final actuals = actualBlocks ?? (drafting ? const <TimeBlock>[] : _actuals());
   final documentsDirectory = _manualDocumentsDirectory;
@@ -1294,7 +1342,9 @@ Future<void> _pumpDayPage(
           activeGoalAgentsProvider.overrideWith((ref) async => [_stretchGoal]),
           goalAgentHealthProvider(_stretchGoal.agentId).overrideWith(
             (ref) async => (
-              trackStatus: GoalTrackStatus.onTrack,
+              trackStatus: goalBehind
+                  ? GoalTrackStatus.offTrack
+                  : GoalTrackStatus.onTrack,
               attainment: null,
               reportOneLiner: null,
               pendingProposals: 0,
@@ -1305,8 +1355,8 @@ Future<void> _pumpDayPage(
             ),
           ),
           goalHomeRowProvider(_stretchGoal.agentId).overrideWithValue((
-            row: _stretchToday,
-            behind: false,
+            row: stretch,
+            behind: goalBehind,
             resolved: true,
           )),
           goalHomeEntriesProvider.overrideWithValue((
@@ -1314,8 +1364,8 @@ Future<void> _pumpDayPage(
               (
                 agentId: _stretchGoal.agentId,
                 title: _stretchGoal.displayName,
-                row: _stretchToday,
-                behind: false,
+                row: stretch,
+                behind: goalBehind,
               ),
               (
                 agentId: 'goal-journal',
@@ -2112,6 +2162,41 @@ void main() {
         );
       }
 
+      // A goal that is behind: offered a place while the day has room, and
+      // under a conversation once its plan is saved.
+      for (final (name, chat, full) in [
+        ('goal', const <AgentChatMessage>[], false),
+        ('goal_full', const <AgentChatMessage>[], true),
+        ('goal_thread', _savedChat, false),
+      ]) {
+        testWidgets(
+          'daily OS planner $name ${deviceCase.viewport} — $theme',
+          (tester) async {
+            await _pumpDayPage(
+              tester,
+              device: deviceCase.device,
+              brightness: brightness,
+              companion: true,
+              showPlannerReview: false,
+              chat: chat,
+              plan: full ? null : _roomyPlan(),
+              proposesChanges: false,
+              goalBehind: true,
+            );
+            await tester.pump(const Duration(seconds: 3));
+            expect(find.byType(DayPlannerGoalOffer), findsOneWidget);
+            expect(
+              find.byKey(const Key('day_planner_goal_yes')),
+              full ? findsNothing : findsOneWidget,
+            );
+            await captureScreenshot(
+              tester,
+              'daily_os_planner_${name}_${deviceCase.viewport}_$theme',
+            );
+          },
+        );
+      }
+
       // A draft that knows when the user leaves: a row like any other, which
       // does not stretch the day's timeline to midnight.
       testWidgets(
@@ -2299,6 +2384,22 @@ void main() {
     expect(find.byType(DayPlannerBriefing), findsOneWidget);
     expect(find.byKey(const Key('day_planner_opener_leave')), findsOneWidget);
     await captureScreenshot(tester, 'daily_os_planner_opening_mini_ts20');
+  });
+
+  testWidgets('mini planner goal behind — dark, 2.0x text', (tester) async {
+    await _pumpDayPage(
+      tester,
+      device: miniDevice,
+      textScale: 2,
+      companion: true,
+      showPlannerReview: false,
+      proposesChanges: false,
+      chat: const [],
+      plan: _roomyPlan(),
+      goalBehind: true,
+    );
+    expect(find.byType(DayPlannerGoalOffer), findsOneWidget);
+    await captureScreenshot(tester, 'daily_os_planner_goal_mini_ts20');
   });
 
   testWidgets('mini timeline — dark, 2.0x text', (tester) async {

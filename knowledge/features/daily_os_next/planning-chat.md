@@ -5,7 +5,7 @@ description: Each day's plan as one persisted conversation with that day's plann
 resource: ../../../lib/features/daily_os_next/agents/service/day_planner_chat_service.dart
 tags: [daily-os, planning-chat, day-agent, evening-plan, banner, goal-follow]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-28T00:30:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-28T12:00:00Z }
 stale_after: 2027-03-06
 sources:
   - id: service
@@ -36,6 +36,14 @@ sources:
     resource: ../../../lib/features/daily_os_next/state/day_missed_work_provider.dart
     title: dayMissedWorkProvider — work whose time went by unrecorded
     last_modified: 2026-12-27
+  - id: goal-offer
+    resource: ../../../lib/features/daily_os_next/logic/day_goal_offer.dart
+    title: goalOfferFor — the goal that is behind and its place on the day
+    last_modified: 2026-12-28
+  - id: adr-0233
+    resource: ../../../docs/adr/0233-the-planner-offers-a-goal-that-is-behind.md
+    title: ADR 0233 — The planner offers a place for a goal that is behind
+    last_modified: 2026-12-28
   - id: adr-0232
     resource: ../../../docs/adr/0232-the-planner-chat-knows-the-day.md
     title: ADR 0232 — The planner chat knows the day
@@ -170,6 +178,7 @@ as the `<day_chat>` prompt section:
 | `fitsAvailable` | every unblocked task of `dueTasks`, whether the day has room or not, and nothing else: overdue, undated and in-progress work goes in only when the user names it; empty when the day has no time left |
 | `categories` | the live, active categories the agent may touch (`allowedCategoryIds`; all when empty), `{id, name}` by name; private ones follow the device's privacy toggle (`getAllCategories`) |
 | `missedTasks` | the open tasks of today's plan whose every block has ended with no time recorded on them that day (`missedTaskIds`), `{taskId, title}` in plan order; empty for any other day |
+| `goalsBehind` | today only: the goals that are behind and that today can still move, least time left first ([below](#a-goal-that-is-behind)): title, count, and the open next step or habit; no check-in and no note. One whose next step sits in a category the agent may not see is left out |
 | `leaveAt` | when the user leaves, read from the plan and the unsaved draft ([below](#when-the-user-leaves)); absent when it does not say |
 | `leftOut` | the tasks the user decided to leave out: left open at a save (`leftOpenTaskIds`), or taken off a waiting draft's card |
 | `planLive`, `plan` | the day plan as saved; live once its day has begun, or when a legacy plan was committed |
@@ -226,6 +235,10 @@ Where they disagree with the general planning guidance, the chat rules win:
   planner moves or drops every one of `missedTasks` and leaves the work still
   ahead where it is. Nothing recorded is not the same as not done, so it asks
   rather than says so.
+- **A goal is planned only when asked.** `goalsBehind` is there for a yes to
+  the app's offer. The planner never raises a goal itself, adds one block for
+  it — the next step's task, or a block titled like the habit, with no task —
+  and neither judges nor counts planning it as progress.
 
 The model broke these rules however plainly the prompt put them, so a chat
 draft is checked before it is written (`DayChatContext.checkDraft`, called by
@@ -326,11 +339,15 @@ large text. Its height is capped and it scrolls within that.
 stateDiagram-v2
     state "Asks about fixed appointments" as Unplanned
     state "Asks where missed work should go" as Missed
+    state "Offers a place for a goal that is behind" as Goal
     state "Asks about leaving, or what to change" as Planned
     state "Conversation" as Thread
     [*] --> Unplanned: no plan
     [*] --> Missed: a plan with missed work
+    [*] --> Goal: a plan with a goal behind
     [*] --> Planned: any other plan
+    Goal --> Planned: "Not today"
+    Goal --> Thread: yes, or another message
     Unplanned --> Thread: first message
     Missed --> Thread: first message
     Planned --> Thread: first message
@@ -348,6 +365,8 @@ in the composer instead of being sent. When work was missed
 and offers "Replan the rest of today" (`DayPlannerMissedWork`). Once there are
 messages, the same question appears under the thread for work whose time ended
 after the last one. The Agenda marks the same tasks "No time recorded".
+With nothing missed and a goal behind, it offers that goal a place instead of
+asking about leaving.
 
 Without a plan it names the open tasks due on the day
 (`dayOpenDueTasksProvider`, earliest due first; five, then a count), says it plans
@@ -412,6 +431,34 @@ Ways in:
 - a retained recording's **Use** on the Day page, which sends its words;
 - the Front door's day action, which sends the words to today's chat and opens
   it (see [front agent](../front_agent.md)).
+
+# A goal that is behind
+
+`dayGoalOfferProvider` picks at most one goal for today's plan, from the
+reading the Goals page uses (`goalHomeSettledEntriesProvider`), so the two
+cannot disagree. `goalsBehind` keeps the goals that are behind and that today
+can still move — an open next step, or a habit open today — and puts the one
+with the least time left first: a period's last day or the step's due date; a
+rolling window has no last day. `goalOfferFor` takes the first that no block of
+the plan holds yet and finds its place: after the first block still ahead with
+room behind it, or else the next free start. It needs the step's estimate, or
+`goalOfferMinutes`; work, the leaving time and the day's capacity all bound it.
+Without room, the offer says so.
+
+`DayPlannerGoalOffer` draws it, in the opener or under the thread. It waits
+while work was missed, a draft or change is to be saved, a turn is on its way
+or failed, or the last reply has replies to tap. A question in its words alone
+does not hold it back: most replies end in "Anything else?". Either answer is
+stored first (`DayPlanData.askedGoalId`, through `settleGoalOffer`): no goal is
+offered again that day, on any device. A "Not today" that cannot be stored says
+so and stays; an accepted offer is sent either way. "Yes, add it" then sends "Add … after …" as the
+user's own turn, and the planner's change waits on its card; "Not today" sends
+nothing. Saving the block records nothing on the goal.
+
+The planner reads the goals as the open chat holds them
+(`dayAgentWorkflowProvider`), so a turn answered without the chat open may be
+told of none. [ADR 0233](../../../docs/adr/0233-the-planner-offers-a-goal-that-is-behind.md)
+says why the app asks and not the model.
 
 # When the user leaves
 

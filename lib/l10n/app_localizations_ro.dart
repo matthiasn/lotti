@@ -6181,6 +6181,29 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsPlannerChatTitle => 'Planificator';
 
   @override
+  String dailyOsPlannerGoalAskAfter(String item, String block) {
+    return 'Doriți să adaug „$item” după „$block”?';
+  }
+
+  @override
+  String dailyOsPlannerGoalAskAt(String item, String time) {
+    return 'Doriți să adaug „$item” la $time?';
+  }
+
+  @override
+  String dailyOsPlannerGoalBehind(String title) {
+    return 'Obiectivul „$title” este în urmă.';
+  }
+
+  @override
+  String dailyOsPlannerGoalBehindCount(String title, String count) {
+    return 'Obiectivul „$title” este în urmă, $count.';
+  }
+
+  @override
+  String get dailyOsPlannerGoalNoRoom => 'Astăzi nu mai este loc pentru asta.';
+
+  @override
   String dailyOsPlannerMissedMany(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6254,16 +6277,32 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get dailyOsPlannerReplyAddIt => 'Da, adăugați';
+
+  @override
   String get dailyOsPlannerReplyDone => 'Ce am făcut astăzi?';
 
   @override
   String get dailyOsPlannerReplyLeave => 'Trebuie să plec la…';
 
   @override
+  String get dailyOsPlannerReplyNotToday => 'Nu astăzi';
+
+  @override
   String get dailyOsPlannerReplyReplan => 'Replanificați restul zilei';
 
   @override
   String get dailyOsPlannerReplyTooMuch => 'Este prea mult pentru o singură zi';
+
+  @override
+  String dailyOsPlannerSayAddAfter(String item, String block) {
+    return 'Adăugați „$item” după „$block”';
+  }
+
+  @override
+  String dailyOsPlannerSayAddAt(String item, String time) {
+    return 'Adăugați „$item” la $time';
+  }
 
   @override
   String get dailyOsPlannerTaskProposalCreate => 'Creați sarcina';

@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/spoken_take.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
-import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
+import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
+    show dayPlannerChatServiceProvider;
 import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
+import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 
 /// The composer of one day's planning chat.
@@ -78,7 +80,10 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
   Future<void> send() => sendText(state.draft);
 
   /// Sends [text] — the draft, or words spoken or tapped.
-  Future<void> sendText(String text) async {
+  Future<void> sendText(String text) => _send(text);
+
+  /// Sends [text] once [first] is through, or has failed.
+  Future<void> _send(String text, {Future<void> Function()? first}) async {
     final message = text.trim();
     if (state.isSending || message.isEmpty) return;
     final recaps = ref.read(dayRecapKeeperProvider);
@@ -94,10 +99,29 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
     await _run(
       message,
       null,
-      () => ref
-          .read(dayPlannerChatServiceProvider)
-          .send(day: _day, text: message),
+      () async {
+        if (first != null) {
+          try {
+            await first();
+          } on Object {
+            // The words matter more than what goes before them.
+          }
+        }
+        await ref
+            .read(dayPlannerChatServiceProvider)
+            .send(day: _day, text: message);
+      },
     );
+  }
+
+  /// Answers the planner's offer for the goal [goalId], once for the day:
+  /// [words] go to the planner as the user's own when they took it, and
+  /// nothing is sent when they did not. Throws when a "not today" could not
+  /// be kept; words that were taken go out either way.
+  Future<void> answerGoalOffer(String goalId, {String? words}) {
+    Future<void> settle() =>
+        ref.read(dayAgentProvider).settleGoalOffer(_day, goalId);
+    return words == null ? settle() : _send(words, first: settle);
   }
 
   /// Answers the turn that failed again, or sends its words once more when

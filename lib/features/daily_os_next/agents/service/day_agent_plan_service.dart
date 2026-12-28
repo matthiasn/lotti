@@ -203,6 +203,17 @@ class DayAgentPlanService {
     itemIndices: itemIndices,
   );
 
+  /// Remembers that the user answered the day's offer for [goalId].
+  Future<void> settleGoalOffer({
+    required String agentId,
+    required String dayId,
+    required String goalId,
+  }) => _editor.settleGoalOffer(
+    agentId: agentId,
+    dayId: dayId,
+    goalId: goalId,
+  );
+
   /// Rename a standalone planned block in place.
   Future<DayPlanEntity> renameBlock({
     required String agentId,

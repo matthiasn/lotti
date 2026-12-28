@@ -6,13 +6,19 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/ui/a2ui/agent_quick_reply_button.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_category_totals.dart';
+import 'package:lotti/features/daily_os_next/logic/day_goal_offer.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_goal_offer_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
+import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
+import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,6 +33,8 @@ const _shownTasks = 5;
 ///   typing ("No fixed appointments, plan my day") one tap away.
 /// - **A plan whose work went by untouched**: that work, and where it should
 ///   go ([DayPlannerMissedWork]).
+/// - **A plan with a goal behind**: how full the day is, and a place for that
+///   goal on it ([DayPlannerGoalOffer]).
 /// - **A plan otherwise**: how full the day is, and whether the user has to
 ///   leave at a set time — or, once the plan knows, what should change.
 ///
@@ -66,7 +74,7 @@ class DayPlannerOpener extends ConsumerWidget {
           ? _unplanned(context, ref)
           : ref.watch(dayMissedWorkProvider(day)).isNotEmpty
           ? DayPlannerMissedWork(day: day, onReply: onReply)
-          : _planned(context, draft),
+          : _planned(context, draft, ref.watch(dayGoalOfferProvider(day))),
     );
   }
 
@@ -114,7 +122,7 @@ class DayPlannerOpener extends ConsumerWidget {
     );
   }
 
-  Widget _planned(BuildContext context, DraftPlan draft) {
+  Widget _planned(BuildContext context, DraftPlan draft, DayGoalOffer? offer) {
     final messages = context.messages;
     final tokens = context.designTokens;
     // The figures of the day's own summary, so the two never disagree.
@@ -143,6 +151,16 @@ class DayPlannerOpener extends ConsumerWidget {
             planned,
             formatMinutesCompact(-free),
           );
+    if (offer != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: tokens.spacing.step3,
+        children: [
+          Text(standing, style: _words(context)),
+          DayPlannerGoalOffer(day: day, offer: offer),
+        ],
+      );
+    }
     final leave = messages.dailyOsPlannerReplyLeave;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -252,6 +270,81 @@ class DayPlannerMissedWork extends ConsumerWidget {
             suggested: index == 0,
             onPressed: () => onReply(reply),
           ),
+      ],
+    );
+  }
+}
+
+/// A goal that is behind, with its count, and the place on the day the
+/// planner would give it — or that the day has no room. Nothing is judged:
+/// the count is all it says. Either answer holds for the day.
+class DayPlannerGoalOffer extends ConsumerWidget {
+  const new({required this.day, required this.offer, super.key});
+
+  final DateTime day;
+  final DayGoalOffer offer;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final messages = context.messages;
+    final (:goal, :spot) = offer;
+    final behind = switch (goal.count) {
+      final count? => messages.dailyOsPlannerGoalBehindCount(
+        goal.title,
+        goalHomeCountLabel(messages, count),
+      ),
+      null => messages.dailyOsPlannerGoalBehind(goal.title),
+    };
+    // The block as the day shows it: by its task's title of now.
+    final block = spot?.after;
+    final after =
+        watchLiveTaskMetadata(ref, block?.taskId).title ?? block?.title;
+    final (ask, words) = switch (spot) {
+      null => (messages.dailyOsPlannerGoalNoRoom, null),
+      (:final start, after: _) when after == null => (
+        messages.dailyOsPlannerGoalAskAt(
+          goal.item,
+          formatClock(context, start),
+        ),
+        messages.dailyOsPlannerSayAddAt(goal.item, formatClock(context, start)),
+      ),
+      _ => (
+        messages.dailyOsPlannerGoalAskAfter(goal.item, after),
+        messages.dailyOsPlannerSayAddAfter(goal.item, after),
+      ),
+    };
+    Future<void> answer([String? words]) async {
+      try {
+        await ref
+            .read(dayPlannerChatControllerProvider(day).notifier)
+            .answerGoalOffer(goal.goalId, words: words);
+      } on Object {
+        if (!context.mounted) return;
+        context.showToast(
+          tone: DesignSystemToastTone.error,
+          title: context.messages.dailyOsNextGenericError,
+          replaceCurrent: true,
+        );
+      }
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: context.designTokens.spacing.step3,
+      children: [
+        Text('$behind $ask', style: _words(context)),
+        if (words != null)
+          AgentQuickReplyButton(
+            key: const Key('day_planner_goal_yes'),
+            label: messages.dailyOsPlannerReplyAddIt,
+            suggested: true,
+            onPressed: () => answer(words),
+          ),
+        AgentQuickReplyButton(
+          key: const Key('day_planner_goal_not_today'),
+          label: messages.dailyOsPlannerReplyNotToday,
+          onPressed: answer,
+        ),
       ],
     );
   }

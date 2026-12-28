@@ -307,6 +307,25 @@ void main() {
       expect(plan.energyBands.map((b) => b.label), ['morning']);
     });
 
+    test("a redraft keeps the day's answered goal offer", () async {
+      final stored = _seedPlan(entities);
+      entities[stored.id] = stored.copyWith(
+        data: stored.data.copyWith(askedGoalId: 'goal-fit'),
+      );
+      final plan = await withClock(
+        Clock.fixed(_openAt),
+        () => writer.persistDraftPlan(
+          agentId: _agentId,
+          dayId: _dayId,
+          planDate: _planDate,
+          rawBlocks: [_blockJson(_block(title: 'Something else'))],
+          runKey: _runKey,
+        ),
+      );
+      expect(plan.data.plannedBlocks.single.title, 'Something else');
+      expect(plan.data.askedGoalId, 'goal-fit');
+    });
+
     test('rejects invented blocks when no baseline exists', () async {
       await expectLater(
         withClock(

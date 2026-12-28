@@ -219,6 +219,21 @@ class RealDayAgent implements DayAgentInterface {
   );
 
   @override
+  Future<void> settleGoalOffer(DateTime day, String goalId) async {
+    final identity = await dayAgentService.getDayAgentForDate(day);
+    if (identity is! AgentIdentityEntity) {
+      throw DayAgentInteractionException(
+        'No day agent exists for ${dayAgentIdForDate(day)}.',
+      );
+    }
+    await planService.settleGoalOffer(
+      agentId: identity.agentId,
+      dayId: dayAgentIdForDate(day),
+      goalId: goalId,
+    );
+  }
+
+  @override
   Future<DraftPlan> renameBlock({
     required DraftPlan plan,
     required String blockId,

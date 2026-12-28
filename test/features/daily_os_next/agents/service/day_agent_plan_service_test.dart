@@ -3179,6 +3179,71 @@ void main() {
       );
     });
 
+    group('settleGoalOffer', () {
+      test('is kept on the plan, whose blocks and decisions stay', () async {
+        final plan = seedPlanEntity(
+          blocks: [
+            PlannedBlock(
+              id: 'block-lunch',
+              categoryId: 'life',
+              startTime: DateTime(2026, 5, 25, 12),
+              endTime: DateTime(2026, 5, 25, 13),
+              title: 'Lunch',
+            ),
+          ],
+        );
+        final later = _now.add(const Duration(hours: 1));
+        await withClock(
+          Clock.fixed(later),
+          () => createService().settleGoalOffer(
+            agentId: _agentId,
+            dayId: _dayId,
+            goalId: 'goal-fit',
+          ),
+        );
+
+        expect(
+          upsertedEntities.single,
+          plan.copyWith(
+            data: plan.data.copyWith(askedGoalId: 'goal-fit'),
+            updatedAt: later,
+          ),
+        );
+        expect(notifications, containsAll([_agentId, _dayId, plan.id]));
+      });
+
+      test('keeps an edit that arrives by sync just before it', () async {
+        final plan = seedPlanEntity();
+        syncService.transactionDelegate = <T>(action) {
+          agentEntities[plan.id] = plan.copyWith(
+            data: plan.data.copyWith(plannedBlocks: const []),
+          );
+          return action();
+        };
+        await createService().settleGoalOffer(
+          agentId: _agentId,
+          dayId: _dayId,
+          goalId: 'goal-fit',
+        );
+
+        final kept = upsertedEntities.single as DayPlanEntity;
+        expect(kept.data.plannedBlocks, isEmpty);
+        expect(kept.data.askedGoalId, 'goal-fit');
+      });
+
+      test('needs a plan to be kept on', () async {
+        await expectLater(
+          createService().settleGoalOffer(
+            agentId: _agentId,
+            dayId: _dayId,
+            goalId: 'goal-fit',
+          ),
+          throwsA(isA<DayAgentCaptureException>()),
+        );
+        expect(upsertedEntities, isEmpty);
+      });
+    });
+
     group('renameBlock', () {
       DayPlanEntity seedRenamablePlan() => seedPlanEntity(
         blocks: [

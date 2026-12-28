@@ -20,6 +20,9 @@ import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_
 import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/features/daily_os_next/state/day_processing_runtime_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
+import 'package:lotti/features/goals/logic/goal_home.dart';
+import 'package:lotti/features/goals/state/goal_home_providers.dart';
+import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
@@ -116,6 +119,40 @@ void main() {
       container.read(dayAgentWorkflowProvider).onDayOver!(DateTime(2026, 6, 8));
 
       verify(() => notes.ensure(DateTime(2026, 6, 8))).called(1);
+    });
+
+    test('tells the planner the goals the Goals page calls behind', () {
+      const row = GoalHomeRow(
+        group: GoalHomeGroup.today,
+        openHabits: [
+          GoalHabitProgressView(
+            habitId: 'stretch',
+            name: 'Stretch',
+            targetCount: 3,
+            days: [],
+            successfulWeeks: null,
+          ),
+        ],
+      );
+      final container = buildContainer([
+        goalHomeSettledEntriesProvider.overrideWithBuild(
+          (ref, notifier) => (
+            entries: const [
+              (agentId: 'g-1', title: 'On track', row: row, behind: false),
+              (agentId: 'g-2', title: 'Fit', row: row, behind: true),
+            ],
+            resolved: true,
+          ),
+        ),
+      ]);
+
+      final told = container
+          .read(dayAgentWorkflowProvider)
+          .chatContextService!
+          .goalsBehind!();
+
+      expect(told.single.goalId, 'g-2');
+      expect(told.single.item, 'Stretch');
     });
 
     test('resolves dependencies and wires persisted-state notifications', () {

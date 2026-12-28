@@ -6158,6 +6158,29 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dailyOsPlannerChatTitle => 'Planejador';
 
   @override
+  String dailyOsPlannerGoalAskAfter(String item, String block) {
+    return 'Adiciono $item depois de $block?';
+  }
+
+  @override
+  String dailyOsPlannerGoalAskAt(String item, String time) {
+    return 'Adiciono $item às $time?';
+  }
+
+  @override
+  String dailyOsPlannerGoalBehind(String title) {
+    return '$title está em atraso.';
+  }
+
+  @override
+  String dailyOsPlannerGoalBehindCount(String title, String count) {
+    return '$title está em atraso, $count.';
+  }
+
+  @override
+  String get dailyOsPlannerGoalNoRoom => 'Hoje já não há espaço para isso.';
+
+  @override
   String dailyOsPlannerMissedMany(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6227,16 +6250,32 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get dailyOsPlannerReplyAddIt => 'Sim, adiciona';
+
+  @override
   String get dailyOsPlannerReplyDone => 'O que fiz hoje?';
 
   @override
   String get dailyOsPlannerReplyLeave => 'Tenho de sair às…';
 
   @override
+  String get dailyOsPlannerReplyNotToday => 'Hoje não';
+
+  @override
   String get dailyOsPlannerReplyReplan => 'Replaneia o resto do dia';
 
   @override
   String get dailyOsPlannerReplyTooMuch => 'É demasiado para um só dia';
+
+  @override
+  String dailyOsPlannerSayAddAfter(String item, String block) {
+    return 'Adiciona $item depois de $block';
+  }
+
+  @override
+  String dailyOsPlannerSayAddAt(String item, String time) {
+    return 'Adiciona $item às $time';
+  }
 
   @override
   String get dailyOsPlannerTaskProposalCreate => 'Criar tarefa';

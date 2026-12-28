@@ -193,6 +193,18 @@ class RecordingDayAgent implements DayAgentInterface {
     required DateTime end,
   }) => _diffWrite('add', diff, (taskId: taskId, start: start, end: end));
 
+  /// The goals whose offer was answered, by [settleGoalOffer].
+  final List<String> settledGoals = [];
+
+  /// When set, [settleGoalOffer] throws it.
+  Error? settleError;
+
+  @override
+  Future<void> settleGoalOffer(DateTime day, String goalId) async {
+    if (settleError case final error?) throw error;
+    settledGoals.add(goalId);
+  }
+
   @override
   Future<DraftPlan> renameBlock({
     required DraftPlan plan,

@@ -23,14 +23,17 @@ import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
     show dayPlannerChatServiceProvider;
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/logic/day_goal_offer.dart';
 import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_goal_offer_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_briefing.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_opener.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/state/task_preview_provider.dart';
@@ -109,6 +112,7 @@ void main() {
     ResolvedAgentSetup? plannerSetup,
     DraftPlan? plan,
     List<DayMissedTask> missed = const [],
+    DayGoalOffer? offer,
   }) {
     final prompts = MockEveningPlanPrompts();
     when(() => prompts.onDayPlanned(any())).thenAnswer((_) async {});
@@ -120,6 +124,7 @@ void main() {
       if (plan != null)
         currentDraftPlanProvider.overrideWith((ref, date) async => plan),
       dayMissedWorkProvider.overrideWith((ref, date) => missed),
+      dayGoalOfferProvider.overrideWith((ref, date) => offer),
       agentChatProjectionProvider(
         perDayAgentIdForDate(_day),
       ).overrideWith((ref) async => thread?.call() ?? chat),
@@ -166,14 +171,15 @@ void main() {
     DateTime at, {
     List<String> made = const [],
     List<String> options = const [],
+    String text = 'Filed it. Morning or afternoon?',
   }) => AgentChatMessage(
     id: id,
     role: AgentChatRole.agent,
-    text: 'Filed it. Morning or afternoon?',
+    text: text,
     createdAt: at,
     surface: AgentReplySurface.compose(
       surfaceId: id,
-      text: 'Filed it. Morning or afternoon?',
+      text: text,
       madeTaskIds: made,
       quickReplies: options,
     ),
@@ -879,6 +885,7 @@ void main() {
       WidgetTester tester, {
       List<AgentChatMessage> chat = const [],
       List<DayMissedTask> missed = const [],
+      DayGoalOffer? offer,
       DateTime? now,
       Size size = const Size(480, 900),
     }) => withClock(Clock.fixed(now ?? DateTime(2026, 6, 8, 12)), () async {
@@ -886,7 +893,12 @@ void main() {
         wrapDayPage(
           Material(child: DayPlannerChatPane(day: _day)),
           size: size,
-          overrides: overrides(chat: chat, plan: plan, missed: missed),
+          overrides: overrides(
+            chat: chat,
+            plan: plan,
+            missed: missed,
+            offer: offer,
+          ),
         ),
       );
       await tester.pump();
@@ -938,6 +950,82 @@ void main() {
     ) async {
       await pump(tester, chat: reply, missed: [missed(6, 7)]);
       expect(find.byKey(const Key('day_planner_replan')), findsNothing);
+    });
+
+    group('a goal that is behind', () {
+      final DayGoalOffer offer = (
+        goal: (
+          goalId: 'goal-fit',
+          title: 'Fit for the ice',
+          count: null,
+          item: 'Stretch',
+          task: null,
+        ),
+        spot: (start: DateTime(2026, 6, 8, 18), after: block('Walk', 17, 18)),
+      );
+
+      testWidgets('is offered under the thread; yes is kept for the day and '
+          "sent as the user's turn", (tester) async {
+        await pump(tester, chat: reply, offer: offer);
+        await tester.ensureVisible(
+          find.byKey(const Key('day_planner_goal_yes')),
+        );
+        await tester.tap(find.byKey(const Key('day_planner_goal_yes')));
+        await tester.pump();
+
+        expect(agent.settledGoals, ['goal-fit']);
+        verify(
+          () => service.send(day: _day, text: 'Add Stretch after Walk'),
+        ).called(1);
+      });
+
+      testWidgets('is offered once: by the opener while nothing was said', (
+        tester,
+      ) async {
+        await pump(tester, offer: offer);
+        expect(find.byType(DayPlannerGoalOffer), findsOneWidget);
+      });
+
+      testWidgets('is offered after a reply that ends in "Anything else?"', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          chat: [
+            reply.first,
+            carded('m2', DateTime(2026, 6, 8, 8, 1), text: 'Anything else?'),
+          ],
+          offer: offer,
+        );
+        expect(find.byType(DayPlannerGoalOffer), findsOneWidget);
+      });
+
+      testWidgets('waits while a reply has replies to tap, or an answer is '
+          'on its way', (tester) async {
+        final at = DateTime(2026, 6, 8, 8, 1);
+        for (final chat in [
+          [
+            reply.first,
+            carded('m2', at, text: 'Pick a time.', options: ['Morning']),
+          ],
+          [reply.first],
+        ]) {
+          await pump(tester, chat: chat, offer: offer);
+          expect(find.byType(DayPlannerGoalOffer), findsNothing);
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
+      });
+
+      testWidgets('waits for missed work to be dealt with', (tester) async {
+        await pump(
+          tester,
+          chat: reply,
+          offer: offer,
+          missed: [missed(9, 10)],
+        );
+        expect(find.byType(DayPlannerMissedWork), findsOneWidget);
+        expect(find.byType(DayPlannerGoalOffer), findsNothing);
+      });
     });
 
     testWidgets('"I have to leave at…" waits in the composer for the time', (

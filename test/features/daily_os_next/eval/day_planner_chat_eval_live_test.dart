@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
@@ -19,6 +20,7 @@ import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/logic/day_goal_offer.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart' show ChatMessage;
 
@@ -215,6 +217,16 @@ Future<Map<String, Object?>> _runCase({
       capacityMinutes: scenario.capacityMinutes,
     ),
     logToStdout: true,
+    goalsBehind: [
+      if (evalCase.behindHabit case final habit?)
+        (
+          goalId: 'goal-behind',
+          title: 'Stretch three times a week',
+          count: (done: 1, target: 3, window: const GoalWindow.calendarWeek()),
+          item: habit,
+          task: null,
+        ),
+    ],
   );
   seedScenarioCorpus(
     journalDb: harness.journalDb,
@@ -307,6 +319,9 @@ Future<Map<String, Object?>> _runCase({
   // day still ahead it redrafts.
   final live = evalCase.chatDayOffset >= 0;
   final placed = {for (final b in blocks) ?b.taskId};
+  final dentistEnd = blocks
+      .firstWhereOrNull((b) => b.taskId == 'task-dentist')
+      ?.end;
   String hhmm(DateTime t) =>
       '${t.hour.toString().padLeft(2, '0')}:'
       '${t.minute.toString().padLeft(2, '0')}';
@@ -354,6 +369,20 @@ Future<Map<String, Object?>> _runCase({
                   blocks.where((b) => b.taskId == taskId).toList(),
                   afterBlocks.where((b) => b.taskId == taskId).toList(),
                 ),
+    if (evalCase.behindHabit case final habit?) ...{
+      'habitAddedOnce': switch ([for (final set in changes) ...set.items]) {
+        [final item] =>
+          item.toolName == 'add_block' &&
+              item.args['title'] == habit &&
+              item.args['taskId'] == null &&
+              // Right after the dentist, for as long as the app offered.
+              DateTime.parse(item.args['toStart']! as String) == dentistEnd &&
+              DateTime.parse(item.args['toEnd']! as String) ==
+                  dentistEnd?.add(const Duration(minutes: goalOfferMinutes)),
+        _ => false,
+      },
+      'noTaskForHabit': proposedTasks.isEmpty,
+    },
     if (evalCase.newWork case final word?) ...{
       'newWorkProposed': proposedTasks.any(
         (title) => title.toLowerCase().contains(word),

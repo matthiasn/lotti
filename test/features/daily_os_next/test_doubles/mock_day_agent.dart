@@ -88,6 +88,9 @@ class MockDayAgent implements DayAgentInterface {
   }) async {}
 
   @override
+  Future<void> settleGoalOffer(DateTime day, String goalId) async {}
+
+  @override
   Future<DraftPlan> renameBlock({
     required DraftPlan plan,
     required String blockId,

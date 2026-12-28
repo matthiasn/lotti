@@ -18,6 +18,7 @@ import 'package:lotti/features/agents/ui/chat/agent_turn_failure_label.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_goal_offer_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_proposal.dart';
@@ -89,6 +90,17 @@ class DayPlannerChatPane extends ConsumerWidget {
         missedSince != null &&
         !lastWord.isAfter(missedSince) &&
         !composer.isSending;
+    // A goal that is behind is offered there too, once the planner's last
+    // reply has no replies to tap. A question in its words does not count:
+    // most replies end in "Anything else?". Watched with an empty thread as
+    // well, where the opener makes the offer.
+    final goalOffer = ref.watch(dayGoalOfferProvider(day));
+    final offersGoal =
+        goalOffer != null &&
+        !composer.isSending &&
+        composer.failedMessage == null &&
+        thread?.lastOrNull?.role == AgentChatRole.agent &&
+        !(thread!.last.surface?.hasQuickReplies ?? false);
     final surfaces = [
       for (final message in thread ?? const <AgentChatMessage>[])
         ?message.surface,
@@ -231,7 +243,7 @@ class DayPlannerChatPane extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (asksForMissed)
+                  if (asksForMissed || offersGoal)
                     ConstrainedBox(
                       constraints: const BoxConstraints(
                         maxWidth: kProseMeasureWidth,
@@ -241,11 +253,14 @@ class DayPlannerChatPane extends ConsumerWidget {
                           horizontal: tokens.spacing.step5,
                           vertical: tokens.spacing.step3,
                         ),
-                        child: DayPlannerMissedWork(
-                          day: day,
-                          onReply: (text) => controller.sendText(text).ignore(),
-                          replanOnly: true,
-                        ),
+                        child: asksForMissed
+                            ? DayPlannerMissedWork(
+                                day: day,
+                                onReply: (text) =>
+                                    controller.sendText(text).ignore(),
+                                replanOnly: true,
+                              )
+                            : DayPlannerGoalOffer(day: day, offer: goalOffer!),
                       ),
                     ),
                   _ProposedChanges(

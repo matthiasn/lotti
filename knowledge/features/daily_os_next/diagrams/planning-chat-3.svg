@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" role="img" aria-labelledby="planning-chat-3-title planning-chat-3-desc" data-source-hash="8c9f7e01af417185">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 580" width="840" height="580" role="img" aria-labelledby="planning-chat-3-title planning-chat-3-desc" data-source-hash="e06d43382156d9b3">
 <title id="planning-chat-3-title">The pane</title>
-<desc id="planning-chat-3-desc">State machine covering Asks about fixed appointments, Asks where missed work should go, Asks about leaving, or what to change, Conversation.</desc>
+<desc id="planning-chat-3-desc">State machine covering Asks about fixed appointments, Asks where missed work should go, Offers a place for a goal that is behind, Asks about leaving, or what to change, Conversation.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,22 +83,29 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="680" height="380" rx="10"/>
-<path class="edge" d="M328,40 L328,52 Q328,60 320,60 L130,60 Q122,60 122,68 L122,148" marker-end="url(#ah)"/>
-<path class="edge" d="M332,40 L332,148" marker-end="url(#ah)"/>
-<path class="edge" d="M336,40 L336,52 Q336,60 344,60 L552,60 Q560,60 560,68 L560,148" marker-end="url(#ah)"/>
-<path class="edge" d="M122,208 L122,284 Q122,292 130,292 L292,292 Q300,292 300,300 L300,316" marker-end="url(#ah)"/>
-<path class="edge" d="M332,208 L332,316" marker-end="url(#ah)"/>
-<path class="edge" d="M560,208 L560,284 Q560,292 552,292 L372,292 Q364,292 364,300 L364,316" marker-end="url(#ah)"/>
-<rect class="mask" x="64" y="84" width="52" height="20" rx="3"/><text class="label" x="90" y="97.2" text-anchor="middle">no plan</text>
-<rect class="mask" x="170" y="84" width="156" height="20" rx="3"/><text class="label" x="248" y="97.2" text-anchor="middle">a plan with missed work</text>
-<rect class="mask" x="458" y="84" width="96" height="20" rx="3"/><text class="label" x="506" y="97.2" text-anchor="middle">any other plan</text>
-<rect class="mask" x="24" y="252" width="92" height="20" rx="3"/><text class="label" x="70" y="265.2" text-anchor="middle">first message</text>
-<rect class="mask" x="234" y="252" width="92" height="20" rx="3"/><text class="label" x="280" y="265.2" text-anchor="middle">first message</text>
-<rect class="mask" x="462" y="252" width="92" height="20" rx="3"/><text class="label" x="508" y="265.2" text-anchor="middle">first message</text>
-<rect class="node" x="44" y="148" width="156" height="60" rx="6"/><text class="name" x="122" y="172.3" text-anchor="middle">Asks about fixed</text><text class="name" x="122" y="191.3" text-anchor="middle">appointments</text>
-<rect class="node" x="224" y="148" width="216" height="60" rx="6"/><text class="name" x="332" y="172.3" text-anchor="middle">Asks where missed work</text><text class="name" x="332" y="191.3" text-anchor="middle">should go</text>
-<rect class="node" x="464" y="148" width="192" height="60" rx="6"/><text class="name" x="560" y="172.3" text-anchor="middle">Asks about leaving, or</text><text class="name" x="560" y="191.3" text-anchor="middle">what to change</text>
-<rect class="node" x="268" y="316" width="128" height="40" rx="6"/><text class="name" x="332" y="339.8" text-anchor="middle">Conversation</text>
-<circle class="dot" cx="332" cy="32" r="7"/>
+<rect class="bg" x="0" y="0" width="840" height="580" rx="10"/>
+<path class="edge" d="M309,40 L309,52 Q309,60 301,60 L143,60 Q135,60 135,68 L135,126 Q135,134 127,134 L110,134 Q102,134 102,142 L102,158" marker-end="url(#ah)"/>
+<path class="edge" d="M312,40 L312,158" marker-end="url(#ah)"/>
+<path class="edge" d="M316,40 L316,66 Q316,74 324,74 L540,74 Q548,74 548,82 L548,158" marker-end="url(#ah)"/>
+<path class="edge" d="M319,40 L319,52 Q319,60 327,60 L668,60 Q676,60 676,68 L676,294 Q676,302 668,302 L571,302 Q563,302 563,310 L563,336" marker-end="url(#ah)"/>
+<path class="edge" d="M513,218 L513,231 Q513,238 506,238 L506,238 Q499,238 499,245 L499,336" marker-end="url(#ah)"/>
+<path class="edge" d="M583,218 L583,308 Q583,316 591,316 L643,316 Q651,316 651,324 L651,486 Q651,494 643,494 L381,494 Q373,494 373,502 L373,514" marker-end="url(#ah)"/>
+<path class="edge" d="M102,218 L102,230 Q102,238 110,238 L289,238 Q297,238 297,246 L297,514" marker-end="url(#ah)"/>
+<path class="edge" d="M312,218 L312,475 Q312,480 317,480 L317,480 Q322,480 322,485 L322,514" marker-end="url(#ah)"/>
+<path class="edge" d="M531,396 L531,472 Q531,480 523,480 L356,480 Q348,480 348,488 L348,514" marker-end="url(#ah)"/>
+<rect class="mask" x="77" y="94" width="52" height="20" rx="3"/><text class="label" x="103" y="107.2" text-anchor="middle">no plan</text>
+<rect class="mask" x="150" y="94" width="156" height="20" rx="3"/><text class="label" x="228" y="107.2" text-anchor="middle">a plan with missed work</text>
+<rect class="mask" x="386" y="94" width="156" height="20" rx="3"/><text class="label" x="464" y="107.2" text-anchor="middle">a plan with a goal behind</text>
+<rect class="mask" x="683" y="178" width="96" height="20" rx="3"/><text class="label" x="731" y="191.2" text-anchor="middle">any other plan</text>
+<rect class="mask" x="409" y="262" width="84" height="20" rx="3"/><text class="label" x="451" y="275.2" text-anchor="middle">&quot;Not today&quot;</text>
+<rect class="mask" x="658" y="356" width="156" height="20" rx="3"/><text class="label" x="736" y="369.2" text-anchor="middle">yes, or another message</text>
+<rect class="mask" x="199" y="356" width="92" height="20" rx="3"/><text class="label" x="245" y="369.2" text-anchor="middle">first message</text>
+<rect class="mask" x="319" y="356" width="92" height="20" rx="3"/><text class="label" x="365" y="369.2" text-anchor="middle">first message</text>
+<rect class="mask" x="433" y="440" width="92" height="20" rx="3"/><text class="label" x="479" y="453.2" text-anchor="middle">first message</text>
+<rect class="node" x="24" y="158" width="156" height="60" rx="6"/><text class="name" x="102" y="182.3" text-anchor="middle">Asks about fixed</text><text class="name" x="102" y="201.3" text-anchor="middle">appointments</text>
+<rect class="node" x="204" y="158" width="216" height="60" rx="6"/><text class="name" x="312" y="182.3" text-anchor="middle">Asks where missed work</text><text class="name" x="312" y="201.3" text-anchor="middle">should go</text>
+<rect class="node" x="444" y="158" width="208" height="60" rx="6"/><text class="name" x="548" y="182.3" text-anchor="middle">Offers a place for a goal</text><text class="name" x="548" y="201.3" text-anchor="middle">that is behind</text>
+<rect class="node" x="435" y="336" width="192" height="60" rx="6"/><text class="name" x="531" y="360.3" text-anchor="middle">Asks about leaving, or</text><text class="name" x="531" y="379.3" text-anchor="middle">what to change</text>
+<rect class="node" x="271" y="514" width="128" height="40" rx="6"/><text class="name" x="335" y="537.8" text-anchor="middle">Conversation</text>
+<circle class="dot" cx="314" cy="32" r="7"/>
 </svg>

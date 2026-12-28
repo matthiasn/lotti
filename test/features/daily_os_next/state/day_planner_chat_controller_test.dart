@@ -8,11 +8,13 @@ import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_ser
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
     show dayPlannerChatServiceProvider;
 import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
+import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mocks.dart';
+import '../test_utils.dart';
 
 void main() {
   final day = DateTime(2026, 6, 8);
@@ -26,16 +28,20 @@ void main() {
       container.read(dayPlannerChatControllerProvider(day));
 
   late MockDayRecapKeeper recaps;
+  late RecordingDayAgent agent;
+  List<String>? settledWhenSent;
 
   setUp(() {
     service = MockDayPlannerChatService();
     prompts = MockEveningPlanPrompts();
     recaps = MockDayRecapKeeper();
+    agent = RecordingDayAgent();
     when(() => prompts.onDayPlanned(any())).thenAnswer((_) async {});
     container =
         ProviderContainer(
             overrides: [
               dayPlannerChatServiceProvider.overrideWithValue(service),
+              dayAgentProvider.overrideWithValue(agent),
               dayRecapKeeperProvider.overrideWithValue(recaps),
               eveningPlanPromptsProvider.overrideWithValue(prompts),
             ],
@@ -45,6 +51,74 @@ void main() {
   });
 
   tearDown(() => container.dispose());
+
+  group("an answer to the planner's offer of a goal", () {
+    test('is kept for the day before the words are sent; "not today" sends '
+        'nothing', () async {
+      when(
+        () => service.send(
+          day: day,
+          text: any(named: 'text'),
+        ),
+      ).thenAnswer((_) async => settledWhenSent = [...agent.settledGoals]);
+      controller().updateDraft('Half a thought');
+
+      await controller().answerGoalOffer('goal-1');
+      expect(agent.settledGoals, ['goal-1']);
+      verifyNever(
+        () => service.send(
+          day: day,
+          text: any(named: 'text'),
+        ),
+      );
+
+      await controller().answerGoalOffer('goal-2', words: 'Add the stretch');
+      verify(() => service.send(day: day, text: 'Add the stretch')).called(1);
+      expect(settledWhenSent, ['goal-1', 'goal-2']);
+      expect(state().draft, 'Half a thought');
+    });
+
+    test('is sent even when it could not be kept', () async {
+      agent.settleError = StateError('no plan');
+      when(
+        () => service.send(
+          day: day,
+          text: any(named: 'text'),
+        ),
+      ).thenAnswer((_) async {});
+      await controller().answerGoalOffer('goal-1', words: 'Add the stretch');
+      verify(() => service.send(day: day, text: 'Add the stretch')).called(1);
+      expect(state().failedMessage, isNull);
+
+      await expectLater(
+        controller().answerGoalOffer('goal-1'),
+        throwsStateError,
+      );
+    });
+
+    test('holds the composer from the tap on, so no other turn takes its '
+        'place', () async {
+      when(
+        () => service.send(
+          day: day,
+          text: any(named: 'text'),
+        ),
+      ).thenAnswer((_) async {});
+      controller().updateDraft('Half a thought');
+
+      final answered = controller().answerGoalOffer(
+        'goal-1',
+        words: 'Add the stretch',
+      );
+      expect(state().isSending, isTrue);
+      await controller().send();
+      await answered;
+
+      verify(() => service.send(day: day, text: 'Add the stretch')).called(1);
+      verifyNever(() => service.send(day: day, text: 'Half a thought'));
+      expect(state().draft, 'Half a thought');
+    });
+  });
 
   group('what was dictated into the box', () {
     final agentId = perDayAgentIdForDate(day);

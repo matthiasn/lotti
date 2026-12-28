@@ -524,6 +524,49 @@ void main() {
     });
   });
 
+  group('RealDayAgent.settleGoalOffer', () {
+    late _TestBench bench;
+
+    setUp(() => bench = _TestBench.create());
+
+    test("keeps the answer on the plan of the day's agent", () async {
+      when(() => bench.dayAgentService.getDayAgentForDate(any())).thenAnswer(
+        (_) async => makeTestIdentity(
+          id: 'day-agent-001',
+          agentId: 'day-agent-001',
+          kind: AgentKinds.dayAgent,
+        ),
+      );
+      when(
+        () => bench.planService.settleGoalOffer(
+          agentId: any(named: 'agentId'),
+          dayId: any(named: 'dayId'),
+          goalId: any(named: 'goalId'),
+        ),
+      ).thenAnswer((_) async {});
+
+      await bench.adapter.settleGoalOffer(_asOf, 'goal-fit');
+
+      verify(
+        () => bench.planService.settleGoalOffer(
+          agentId: 'day-agent-001',
+          dayId: dayAgentIdForDate(_asOf),
+          goalId: 'goal-fit',
+        ),
+      ).called(1);
+    });
+
+    test('fails when the day has no agent', () async {
+      when(
+        () => bench.dayAgentService.getDayAgentForDate(any()),
+      ).thenAnswer((_) async => null);
+      await expectLater(
+        bench.adapter.settleGoalOffer(_asOf, 'goal-fit'),
+        throwsA(isA<DayAgentInteractionException>()),
+      );
+    });
+  });
+
   group('RealDayAgent.renameBlock', () {
     late _TestBench bench;
 
@@ -1028,6 +1071,7 @@ void main() {
             data: DayPlanData(
               planDate: dayDate,
               status: const DayPlanStatus.draft(),
+              askedGoalId: 'goal-fit',
             ),
             createdAt: _asOf,
             updatedAt: _asOf,
@@ -1038,6 +1082,8 @@ void main() {
         final plan = await bench.adapter.currentPlanForDate(_asOf);
         expect(plan, isNotNull);
         expect(plan!.dayDate, _asOf);
+        expect(plan.askedGoalId, 'goal-fit');
+        expect(plan.copyWith().askedGoalId, 'goal-fit');
       },
     );
 

@@ -254,6 +254,10 @@ abstract class DayPlanData with _$DayPlanData {
     /// they saved the plan. The planner reads it as their decision: such a
     /// task is not asked about, or planned in, again.
     @Default([]) List<String> leftOpenTaskIds,
+
+    /// The goal the planner chat offered a place on this day, once the user
+    /// answered, whichever way: no goal is offered again that day.
+    String? askedGoalId,
   }) = _DayPlanData;
 
   factory fromJson(Map<String, dynamic> json) => _$DayPlanDataFromJson(json);

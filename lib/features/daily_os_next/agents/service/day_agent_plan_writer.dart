@@ -529,6 +529,8 @@ class DayAgentPlanWriter {
           dayLabel: blankToNull(dayLabel),
           plannedBlocks: blocks,
           pinnedTasks: pinnedTasks,
+          // Answered for the day, whatever becomes of its plan.
+          askedGoalId: existing?.data.askedGoalId,
         ),
         energyBands: bands,
         capacityMinutes: capacityMinutes,

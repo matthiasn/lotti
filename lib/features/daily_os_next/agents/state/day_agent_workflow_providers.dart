@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/features/agents/service/agent_log_llm_summarizer.dart';
@@ -10,7 +11,9 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_conte
 import 'package:lotti/features/daily_os_next/agents/service/day_audio_entry_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow.dart';
+import 'package:lotti/features/daily_os_next/logic/day_goal_offer.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
+import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
@@ -47,6 +50,12 @@ DayAgentWorkflow dayAgentWorkflow(Ref ref) {
       agentRepository: ref.watch(agentRepositoryProvider),
       journalDb: ref.watch(journalDbProvider),
       settingsDb: settingsDb,
+      // shortcut: only an open chat keeps the goals read (dayGoalOfferProvider),
+      // await the reading here once a turn can be answered without one.
+      goalsBehind: () => goalsBehind(
+        ref.read(goalHomeSettledEntriesProvider).entries,
+        clock.now(),
+      ),
     ),
     dependencyResolver: ref.watch(taskDependencyResolverProvider),
     soulDocumentService: ref.watch(soulDocumentServiceProvider),

@@ -1,12 +1,17 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/logic/day_goal_offer.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_goal_offer_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_opener.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
+import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,9 +53,26 @@ DraftPlan _plan(List<TimeBlock> blocks) => DraftPlan(
 DayMissedTask _missed(String title, int start) =>
     (taskId: title, title: title, block: _block(title, start, start + 1));
 
+/// Keeps the answers to a goal's offer.
+class _RecordingChat extends DayPlannerChatController {
+  new() : super(_day);
+
+  final List<(String, String?)> answers = [];
+
+  /// Thrown instead of keeping an answer.
+  Error? error;
+
+  @override
+  Future<void> answerGoalOffer(String goalId, {String? words}) async {
+    if (error case final error?) throw error;
+    answers.add((goalId, words));
+  }
+}
+
 void main() {
   late List<String> replies;
   late List<String> drafts;
+  late _RecordingChat chat;
 
   Future<void> pump(
     WidgetTester tester,
@@ -59,13 +81,15 @@ void main() {
     DraftPlan? plan,
     List<DayMissedTask> missed = const [],
     DateTime? now,
+    DayGoalOffer? offer,
   }) => withClock(Clock.fixed(now ?? _day), () async {
     replies = [];
     drafts = [];
+    chat = _RecordingChat();
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
-        Material(
-          child: DayPlannerOpener(
+        Scaffold(
+          body: DayPlannerOpener(
             day: _day,
             onReply: replies.add,
             onDraft: drafts.add,
@@ -74,12 +98,16 @@ void main() {
         overrides: [
           currentDraftPlanProvider.overrideWith((ref, date) async => plan),
           dayMissedWorkProvider.overrideWith((ref, date) => missed),
+          dayGoalOfferProvider.overrideWith((ref, date) => offer),
+          dayPlannerChatControllerProvider(_day).overrideWith(() => chat),
           dayOpenDueTasksProvider.overrideWith(
             (ref, date) async =>
                 fails ? throw StateError('no tasks today') : due,
           ),
           liveTaskMetadataProvider.overrideWith(
-            (ref, id) async => const LiveTaskMetadata(),
+            (ref, id) async => LiveTaskMetadata(
+              title: id == 'live' ? 'Feed the emperors' : null,
+            ),
           ),
         ],
         mediaQueryData: const MediaQueryData(size: Size(480, 900)),
@@ -230,6 +258,124 @@ void main() {
     expect(find.textContaining('Colony'), findsNWidgets(5));
     expect(find.text('10:00 AM'), findsOneWidget);
     expect(find.text(messages.dailyOsPlannerOpenerMore(1)), findsOneWidget);
+  });
+
+  group('a goal that is behind', () {
+    DayGoalOffer offer({
+      GoalHomeCount? count = const (
+        done: 1,
+        target: 3,
+        window: GoalWindow.calendarWeek(),
+      ),
+      ({DateTime start, TimeBlock? after})? spot,
+    }) => (
+      goal: (
+        goalId: 'goal-fit',
+        title: 'Fit for the ice',
+        count: count,
+        item: 'Stretch',
+        task: null,
+      ),
+      spot: spot,
+    );
+    final four = _day.add(const Duration(hours: 16));
+    final plan = _plan([_block('Feed', 9, 15)]);
+
+    testWidgets('is offered with its count after a block, in place of the '
+        'other questions, and yes says so in words that stand alone', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const [],
+        plan: plan,
+        offer: offer(spot: (start: four, after: _block('Feed', 9, 15))),
+      );
+      expect(find.text('6h is planned and 2h is free.'), findsOneWidget);
+      expect(
+        find.text(
+          'Fit for the ice is behind, 1 of 3 this week. '
+          'Shall I add Stretch after Feed?',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('day_planner_opener_leave')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('day_planner_goal_yes')));
+      expect(chat.answers, [('goal-fit', 'Add Stretch after Feed')]);
+      expect(replies, isEmpty);
+    });
+
+    testWidgets("names the block by its task's title of now", (tester) async {
+      await setUpTestGetIt();
+      addTearDown(tearDownTestGetIt);
+      await pump(
+        tester,
+        const [],
+        plan: plan,
+        offer: offer(
+          spot: (
+            start: four,
+            after: _block('Old name', 9, 15).copyWith(taskId: 'live'),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('day_planner_goal_yes')));
+      expect(chat.answers.single.$2, 'Add Stretch after Feed the emperors');
+    });
+
+    testWidgets('names the hour with no block to follow, and "not today" '
+        'sends nothing', (tester) async {
+      await pump(
+        tester,
+        const [],
+        plan: plan,
+        offer: offer(count: null, spot: (start: four, after: null)),
+      );
+      final text = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((text) => text.data)
+          .firstWhere((text) => text?.startsWith('Fit') ?? false);
+      expect(
+        text,
+        matches(
+          r'^Fit for the ice is behind\. Shall I add Stretch at 4:00.PM\?$',
+        ),
+      );
+      await tester.tap(find.byKey(const Key('day_planner_goal_yes')));
+      await tester.tap(find.byKey(const Key('day_planner_goal_not_today')));
+      expect(chat.answers.first.$2, matches(r'^Add Stretch at 4:00.PM$'));
+      expect(chat.answers.last, ('goal-fit', null));
+    });
+
+    testWidgets('an answer that could not be kept says so and stays to be '
+        'tapped again', (tester) async {
+      await pump(tester, const [], plan: plan, offer: offer());
+      chat.error = StateError('no plan');
+      final notToday = find.byKey(const Key('day_planner_goal_not_today'));
+      await tester.tap(notToday);
+      await tester.pump();
+
+      expect(
+        find.text(tester.element(notToday).messages.dailyOsNextGenericError),
+        findsOneWidget,
+      );
+      expect(notToday, findsOneWidget);
+    });
+
+    testWidgets('on a full day it says so and adds nothing', (tester) async {
+      await pump(tester, const [], plan: plan, offer: offer());
+      expect(
+        find.text(
+          'Fit for the ice is behind, 1 of 3 this week. '
+          "There's no room left for it today.",
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('day_planner_goal_yes')), findsNothing);
+      await tester.tap(find.byKey(const Key('day_planner_goal_not_today')));
+      expect(chat.answers, [('goal-fit', null)]);
+    });
   });
 
   testWidgets('a failed read still asks, without the list', (tester) async {
