@@ -3928,7 +3928,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get checklistAddItem => 'Neues Element hinzufügen';
+  String get checklistAddAnother => 'Weitere Checkliste hinzufügen';
+
+  @override
+  String get checklistAddItem => 'Element hinzufügen';
 
   @override
   String checklistAiConfidenceLabel(String level) {
@@ -3946,7 +3949,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get checklistAiSuggestionTitle => 'KI-Vorschlag';
 
   @override
-  String get checklistAllDone => 'Alle Punkte erledigt!';
+  String checklistAllDoneCount(int count) {
+    return 'Alle $count erledigt';
+  }
+
+  @override
+  String checklistArchivedCount(int count) {
+    return '$count archiviert';
+  }
 
   @override
   String get checklistCollapseTooltip => 'Einklappen';
@@ -3957,13 +3967,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get checklistCopied => 'Checkliste kopiert';
+
+  @override
+  String get checklistCopyAsText => 'Als Text kopieren';
+
+  @override
   String get checklistDelete => 'Checkliste löschen?';
 
   @override
-  String get checklistExpandTooltip => 'Ausklappen';
+  String get checklistDeleteAction => 'Checkliste löschen';
 
   @override
-  String get checklistExportAsMarkdown => 'Checkliste als Markdown exportieren';
+  String checklistDoneCount(int count) {
+    return '$count erledigt';
+  }
+
+  @override
+  String get checklistExpandTooltip => 'Ausklappen';
 
   @override
   String get checklistExportFailed => 'Export fehlgeschlagen';
@@ -3993,6 +4014,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Aktion kann nicht rückgängig gemacht werden.';
 
   @override
+  String get checklistItemHint => 'Was ist zu tun?';
+
+  @override
+  String get checklistItemsReorder => 'Elemente sortieren';
+
+  @override
   String get checklistItemSwipeArchive => 'Archivieren';
 
   @override
@@ -4002,28 +4029,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get checklistItemSwipeRestore => 'Wiederherstellen';
 
   @override
-  String get checklistMarkdownCopied => 'Checkliste als Markdown kopiert';
-
-  @override
-  String get checklistMoreTooltip => 'Mehr';
-
-  @override
-  String get checklistNoneDone => 'Noch keine erledigten Punkte.';
-
-  @override
   String get checklistNothingToExport => 'Keine Einträge zum Exportieren';
 
   @override
-  String get checklistProgressSemantics => 'Checklisten-Fortschritt';
+  String get checklistRename => 'Umbenennen';
+
+  @override
+  String get checklistRenameTitle => 'Wie heißt sie?';
 
   @override
   String get checklistShare => 'Teilen';
 
   @override
-  String get checklistShareHint => 'Lange drücken zum Teilen';
+  String checklistShowAllOpen(int count) {
+    return 'Alle $count offenen Elemente anzeigen';
+  }
 
   @override
-  String get checklistsReorder => 'Neu anordnen';
+  String get checklistsReorder => 'Checklisten sortieren';
 
   @override
   String citationSource(String number) {

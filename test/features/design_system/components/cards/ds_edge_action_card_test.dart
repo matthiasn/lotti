@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/cards/ds_edge_action_card.dart';
@@ -72,5 +73,40 @@ void main() {
 
     final card = tester.getRect(find.byType(DesignSystemSectionCard));
     expect(tester.getRect(find.byKey(pill)).top, greaterThan(card.top));
+  });
+
+  testWidgets('a card with a name ends a long one before its detail', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      WidgetTestBench(
+        child: Center(
+          child: SizedBox(
+            width: 300,
+            child: DsEdgeActionCard(
+              actionKey: pill,
+              label: 'Pebbles of every beach we ever walked together',
+              detail: '2/4',
+              semanticsLabel: 'Pebbles, 2 of 4',
+              leading: const Text('o'),
+              onTap: () {},
+              child: const Text('Row'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final name = tester.renderObject<RenderParagraph>(
+      find.textContaining('Pebbles of'),
+    );
+    expect(name.didExceedMaxLines, isTrue);
+    expect(tester.getSize(find.text('2/4')).height, name.size.height);
+    expect(
+      tester.getRect(find.byKey(pill)).right,
+      lessThan(tester.getRect(find.byType(DesignSystemSectionCard)).right),
+    );
+    expect(find.byIcon(LottiIcons.add), findsNothing);
+    expect(find.bySemanticsLabel('Pebbles, 2 of 4'), findsOneWidget);
   });
 }

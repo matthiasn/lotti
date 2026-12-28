@@ -4,8 +4,9 @@ import 'package:material_ui/material_ui.dart';
 /// rather than hard-swapping the line on — the small reward beat for the most
 /// repeated micro-interaction (checking a list item off).
 ///
-/// It renders the unstruck text as the base and reveals a struck copy over it
-/// through an expanding clip, so multi-line text strikes cleanly and the two
+/// It renders the unstruck text and reveals a struck copy in its place through
+/// an expanding clip — never one over the other, or a muted, see-through
+/// [struckStyle] would show the full-strength text beneath it — so multi-line text strikes cleanly and the two
 /// layers stay glyph-aligned (same string, style metrics, and wrapping). Under
 /// reduced motion the struck state applies instantly with no wipe. A row that
 /// is already done on first build shows the struck text immediately (the wipe
@@ -101,14 +102,21 @@ class _StrikethroughWipeState extends State<StrikethroughWipe>
     );
     return Stack(
       children: [
-        base,
+        AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) => ClipRect(
+            clipper: _RevealClipper(_controller.value, struck: false),
+            child: child,
+          ),
+          child: base,
+        ),
         Positioned.fill(
           child: AnimatedBuilder(
             animation: _controller,
             builder: (context, _) {
               if (_controller.value <= 0) return const SizedBox.shrink();
               return ClipRect(
-                clipper: _RevealClipper(_controller.value),
+                clipper: _RevealClipper(_controller.value, struck: true),
                 child: struck,
               );
             },
@@ -119,16 +127,21 @@ class _StrikethroughWipeState extends State<StrikethroughWipe>
   }
 }
 
-/// Clips to the left [progress] fraction of the available width, revealing the
-/// struck text from the start of the line outward.
+/// Clips the [struck] text to the left [progress] fraction of the available
+/// width, and the other text to what is left of it.
 class _RevealClipper extends CustomClipper<Rect> {
-  new(this.progress);
+  new(this.progress, {required this.struck});
 
   final double progress;
+  final bool struck;
 
   @override
-  Rect getClip(Size size) =>
-      Rect.fromLTWH(0, 0, size.width * progress, size.height);
+  Rect getClip(Size size) {
+    final edge = size.width * progress;
+    return struck
+        ? Rect.fromLTRB(0, 0, edge, size.height)
+        : Rect.fromLTRB(edge, 0, size.width, size.height);
+  }
 
   @override
   bool shouldReclip(_RevealClipper oldClipper) =>

@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/repository/app_clipboard_service.dart';
 import 'package:lotti/features/tasks/services/checklist_markdown_exporter.dart';
 import 'package:lotti/features/tasks/state/checklist_completion_controller.dart';
@@ -13,28 +12,21 @@ import 'package:lotti/features/tasks/ui/checklists/checklist_card.dart';
 import 'package:lotti/features/tasks/ui/checklists/drag_utils.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
-import 'package:lotti/services/app_prefs_service.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/share_service.dart';
-import 'package:lotti/themes/theme.dart';
-import 'package:lotti/utils/platform.dart';
-import 'package:lotti/widgets/cards/task_detail_section_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Wires a checklist entity to its [ChecklistCard] and handles all
-/// side-effects: provider subscriptions, export/share, and the drop-zone for
-/// cross-checklist item moves.
-///
-/// Replaces the old `ChecklistWrapper`.
+/// side-effects: provider subscriptions, copy/share, and the drop-zone for
+/// moving items in from another checklist.
 class ChecklistCardWrapper extends ConsumerWidget {
   const new({
     required this.entryId,
     required this.taskId,
     this.categoryId,
-    this.isSortingMode = false,
-    this.onExpansionChanged,
-    this.initiallyExpanded,
-    this.reorderIndex,
+    this.onAddChecklist,
+    this.onReorderChecklists,
+    this.startAdding = false,
     super.key,
   });
 
@@ -42,13 +34,10 @@ class ChecklistCardWrapper extends ConsumerWidget {
   final String taskId;
   final String? categoryId;
 
-  final bool isSortingMode;
-
-  final void Function(String checklistId, bool isExpanded)? onExpansionChanged;
-  final bool? initiallyExpanded;
-  final int? reorderIndex;
-
-  static const _shareHintSeenKey = 'seen_checklist_share_hint';
+  /// See [ChecklistCard]; null where the checklist stands alone.
+  final VoidCallback? onAddChecklist;
+  final VoidCallback? onReorderChecklists;
+  final bool startAdding;
 
   Future<List<ChecklistItem?>> _resolveItems(
     WidgetRef ref,
@@ -82,15 +71,6 @@ class ChecklistCardWrapper extends ConsumerWidget {
     final logger = ref.watch(domainLoggerProvider);
     final checklist = ref.watch(provider).value;
 
-    final completionRate = ref
-        .watch(
-          checklistCompletionRateControllerProvider((
-            id: entryId,
-            taskId: taskId,
-          )),
-        )
-        .value;
-
     final completionCounts = ref
         .watch(
           checklistCompletionControllerProvider((
@@ -100,41 +80,38 @@ class ChecklistCardWrapper extends ConsumerWidget {
         )
         .value;
 
-    if (checklist == null || completionRate == null) {
+    if (checklist == null || completionCounts == null) {
       return const SizedBox.shrink();
     }
 
     return DragTarget<ChecklistItemDragData>(
       onAcceptWithDetails: (details) async =>
           notifier.dropChecklistItem(details.data, categoryId: categoryId),
-      builder: (context, candidates, rejected) => TaskDetailSectionCard(
-        margin: const EdgeInsets.only(bottom: AppTheme.cardSpacing),
-        padding: EdgeInsets.zero,
+      builder: (context, candidates, rejected) => Padding(
+        padding: EdgeInsets.symmetric(
+          vertical: context.designTokens.spacing.step3,
+        ),
         child: ChecklistCard(
           id: checklist.id,
           taskId: taskId,
           title: checklist.data.title,
           itemIds: checklist.data.linkedChecklistItems,
-          completionRate: completionRate,
-          completedCount: completionCounts?.completedCount,
-          totalCount: completionCounts?.totalCount,
-          isSortingMode: isSortingMode,
-          initiallyExpanded: initiallyExpanded,
-          reorderIndex: reorderIndex,
-          onExpansionChanged: onExpansionChanged != null
-              ? (isExpanded) => onExpansionChanged!(entryId, isExpanded)
-              : null,
+          completedCount: completionCounts.completedCount,
+          totalCount: completionCounts.totalCount,
+          onAddChecklist: onAddChecklist,
+          onReorderChecklists: onReorderChecklists,
+          startAdding: startAdding,
           onTitleSave: notifier.updateTitle,
+          onReorderItems: notifier.updateItemOrder,
           onCreateItem: (title) => notifier.createChecklistItem(
             title,
             isChecked: false,
             categoryId: checklist.meta.categoryId,
           ),
           onDelete: notifier.delete,
-          onExportMarkdown: () async {
+          onCopy: () async {
             final nothingMsg = context.messages.checklistNothingToExport;
-            final copiedMsg = context.messages.checklistMarkdownCopied;
-            final shareHintMsg = context.messages.checklistShareHint;
+            final copiedMsg = context.messages.checklistCopied;
             final failedMsg = context.messages.checklistExportFailed;
 
             try {
@@ -151,36 +128,11 @@ class ChecklistCardWrapper extends ConsumerWidget {
               }
 
               await ref.read(appClipboardProvider).writePlainText(markdown);
-
-              // Clipboard write succeeded — from here on, any failure in
-              // best-effort share-hint bookkeeping must NOT flip the
-              // success toast into an error toast.
-              final prefs = makeSharedPrefsService();
-              final seen =
-                  await prefs.getBool(_shareHintSeenKey).catchError((_) {
-                    return false;
-                  }) ??
-                  false;
-              final shouldShowShareHint = !isTestEnv && !seen;
-
               if (!context.mounted) return;
-              final msg = shouldShowShareHint
-                  ? '$copiedMsg — $shareHintMsg'
-                  : copiedMsg;
               context.showToast(
                 tone: DesignSystemToastTone.success,
-                title: msg,
+                title: copiedMsg,
               );
-
-              if (shouldShowShareHint) {
-                // Fire-and-forget: never let a prefs failure surface as an
-                // export error after the clipboard already succeeded.
-                unawaited(
-                  prefs
-                      .setBool(key: _shareHintSeenKey, value: true)
-                      .catchError((_) => false),
-                );
-              }
             } catch (_) {
               if (!context.mounted) return;
               context.showToast(
@@ -189,7 +141,7 @@ class ChecklistCardWrapper extends ConsumerWidget {
               );
             }
           },
-          onShareMarkdown: () async {
+          onShare: () async {
             try {
               final resolved = await _resolveItems(ref, checklist);
               final shareText = checklistItemsToEmojiList(resolved);
@@ -203,7 +155,7 @@ class ChecklistCardWrapper extends ConsumerWidget {
                 LogDomain.tasks,
                 'Failed to share checklist: $error',
                 stackTrace: stackTrace,
-                subDomain: 'onShareMarkdown',
+                subDomain: 'onShare',
               );
             }
           },

@@ -3914,7 +3914,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get checklistAddItem => 'Een nieuw item toevoegen';
+  String get checklistAddAnother => 'Nog een checklist toevoegen';
+
+  @override
+  String get checklistAddItem => 'Item toevoegen';
 
   @override
   String checklistAiConfidenceLabel(String level) {
@@ -3931,24 +3934,42 @@ class AppLocalizationsNl extends AppLocalizations {
   String get checklistAiSuggestionTitle => 'AI Suggestie';
 
   @override
-  String get checklistAllDone => 'Alle items klaar!';
+  String checklistAllDoneCount(int count) {
+    return 'Alle $count klaar';
+  }
+
+  @override
+  String checklistArchivedCount(int count) {
+    return '$count gearchiveerd';
+  }
 
   @override
   String get checklistCollapseTooltip => 'Inklappen';
 
   @override
   String checklistCompletedShort(int completed, int total) {
-    return '$completed\'$total klaar';
+    return '$completed/$total klaar';
   }
+
+  @override
+  String get checklistCopied => 'Checklist gekopieerd';
+
+  @override
+  String get checklistCopyAsText => 'Kopiëren als tekst';
 
   @override
   String get checklistDelete => 'Checklist verwijderen?';
 
   @override
-  String get checklistExpandTooltip => 'Uitvouwen';
+  String get checklistDeleteAction => 'Checklist verwijderen';
 
   @override
-  String get checklistExportAsMarkdown => 'Checklist exporteren als markdown';
+  String checklistDoneCount(int count) {
+    return '$count klaar';
+  }
+
+  @override
+  String get checklistExpandTooltip => 'Uitvouwen';
 
   @override
   String get checklistExportFailed => 'Exporteren mislukt';
@@ -3978,6 +3999,12 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze actie kan niet ongedaan worden gemaakt.';
 
   @override
+  String get checklistItemHint => 'Wat moet er gebeuren?';
+
+  @override
+  String get checklistItemsReorder => 'Volgorde van items wijzigen';
+
+  @override
   String get checklistItemSwipeArchive => 'Archiveren';
 
   @override
@@ -3987,28 +4014,24 @@ class AppLocalizationsNl extends AppLocalizations {
   String get checklistItemSwipeRestore => 'Herstellen';
 
   @override
-  String get checklistMarkdownCopied => 'Checklist gekopieerd als Markdown';
-
-  @override
-  String get checklistMoreTooltip => 'Meer';
-
-  @override
-  String get checklistNoneDone => 'Nog geen voltooide items.';
-
-  @override
   String get checklistNothingToExport => 'Geen items om uit te voeren';
 
   @override
-  String get checklistProgressSemantics => 'Voortgang van de controlelijst';
+  String get checklistRename => 'Hernoemen';
+
+  @override
+  String get checklistRenameTitle => 'Hoe heet deze?';
 
   @override
   String get checklistShare => 'Delen';
 
   @override
-  String get checklistShareHint => 'Lange pers om te delen';
+  String checklistShowAllOpen(int count) {
+    return 'Alle $count open items tonen';
+  }
 
   @override
-  String get checklistsReorder => 'Herschikken';
+  String get checklistsReorder => 'Volgorde van checklists wijzigen';
 
   @override
   String citationSource(String number) {

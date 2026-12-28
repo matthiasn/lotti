@@ -231,7 +231,12 @@ class TaskForm extends ConsumerWidget {
         ViewportStableSizeReporter(
           key: ValueKey('checklist-size-reporter-$taskId'),
           offscreenOnly: true,
-          child: ChecklistsWidget(entryId: taskId, task: task),
+          child: ChecklistsWidget(
+            entryId: taskId,
+            task: task,
+            // The first-run block below offers the first one.
+            offerFirst: !isFirstRun,
+          ),
         ),
         ViewportStableSizeReporter(
           key: ValueKey('linked-tasks-size-reporter-$taskId'),

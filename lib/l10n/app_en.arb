@@ -2693,7 +2693,8 @@
       }
     }
   },
-  "checklistAddItem": "Add a new item",
+  "checklistAddAnother": "Add another checklist",
+  "checklistAddItem": "Add an item",
   "checklistAiConfidenceLabel": "Confidence: {level}",
   "@checklistAiConfidenceLabel": {
     "description": "Confidence level label in the AI suggestion dialog",
@@ -2707,7 +2708,22 @@
   "checklistAiMarkComplete": "Mark Complete",
   "checklistAiSuggestionBody": "This item appears to be completed:",
   "checklistAiSuggestionTitle": "AI Suggestion",
-  "checklistAllDone": "All items completed!",
+  "checklistAllDoneCount": "All {count} done",
+  "@checklistAllDoneCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checklistArchivedCount": "{count} archived",
+  "@checklistArchivedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "checklistCollapseTooltip": "Collapse",
   "checklistCompletedShort": "{completed}/{total} done",
   "@checklistCompletedShort": {
@@ -2720,9 +2736,19 @@
       }
     }
   },
+  "checklistCopied": "Checklist copied",
+  "checklistCopyAsText": "Copy as text",
   "checklistDelete": "Delete checklist?",
+  "checklistDeleteAction": "Delete checklist",
+  "checklistDoneCount": "{count} done",
+  "@checklistDoneCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "checklistExpandTooltip": "Expand",
-  "checklistExportAsMarkdown": "Export checklist as Markdown",
   "checklistExportFailed": "Export failed",
   "checklistItemApprovedInChat": "Approved by you in chat · {date}",
   "@checklistItemApprovedInChat": {
@@ -2739,6 +2765,8 @@
   "checklistItemDeleteConfirm": "Confirm",
   "checklistItemDeleted": "Item deleted",
   "checklistItemDeleteWarning": "This action cannot be undone.",
+  "checklistItemHint": "What needs to be done?",
+  "checklistItemsReorder": "Reorder items",
   "checklistItemSwipeArchive": "Archive",
   "@checklistItemSwipeArchive": {
     "description": "Label on the band revealed by swiping a checklist item."
@@ -2751,14 +2779,19 @@
   "@checklistItemSwipeRestore": {
     "description": "Label on the band revealed by swiping a checklist item."
   },
-  "checklistMarkdownCopied": "Checklist copied as Markdown",
-  "checklistMoreTooltip": "More",
-  "checklistNoneDone": "No completed items yet.",
   "checklistNothingToExport": "No items to export",
-  "checklistProgressSemantics": "Checklist progress",
+  "checklistRename": "Rename",
+  "checklistRenameTitle": "What is it called?",
   "checklistShare": "Share",
-  "checklistShareHint": "Long press to share",
-  "checklistsReorder": "Reorder",
+  "checklistShowAllOpen": "Show all {count} open items",
+  "@checklistShowAllOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checklistsReorder": "Reorder checklists",
   "citationSource": "Source {number}",
   "@citationSource": {
     "description": "Screen-reader name of the numbered badge an answer shows for a source it cites, e.g. [1].",

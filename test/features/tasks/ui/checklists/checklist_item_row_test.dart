@@ -16,14 +16,16 @@ import 'package:lotti/features/design_system/components/celebration/completion_b
 import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_swipe_actions.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_collapse.dart';
+import 'package:lotti/features/design_system/components/motion/strikethrough_wipe.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/keyboard/ui/app_command_host.dart';
 import 'package:lotti/features/tasks/state/checklist_controller.dart';
 import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_chat_approval_caption.dart';
+import 'package:lotti/features/tasks/ui/checklists/checklist_inline_field.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_item_row.dart';
 import 'package:lotti/features/tasks/ui/checklists/consts.dart';
 import 'package:lotti/features/tasks/ui/checklists/drag_utils.dart';
-import 'package:lotti/features/tasks/ui/title_text_field.dart';
 import 'package:lotti/widgets/celebration/celebration_preferences_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -208,9 +210,7 @@ class _ErrorChecklistItemController extends ChecklistItemController {
 Future<void> _pump(
   WidgetTester tester, {
   ChecklistItem? item,
-  bool hideIfChecked = false,
-  bool hideIfUnchecked = false,
-  bool showDivider = false,
+  ChecklistSection? section,
   List<ChecklistCompletionSuggestion> suggestions = const [],
 }) async {
   final testItem = item ?? _makeItem();
@@ -236,9 +236,7 @@ Future<void> _pump(
           checklistId: 'checklist-1',
           taskId: 'task-1',
           index: 0,
-          hideIfChecked: hideIfChecked,
-          hideIfUnchecked: hideIfUnchecked,
-          showDivider: showDivider,
+          section: section,
         ),
       ),
     ),
@@ -257,8 +255,7 @@ Future<
 _pumpWithControllers(
   WidgetTester tester, {
   ChecklistItem? item,
-  bool hideIfChecked = false,
-  bool hideIfUnchecked = false,
+  ChecklistSection? section,
   List<ChecklistCompletionSuggestion> suggestions = const [],
   List<Override> extraOverrides = const [],
 }) async {
@@ -283,13 +280,16 @@ _pumpWithControllers(
         ...extraOverrides,
       ]),
       child: makeTestableWidgetWithScaffold(
-        ChecklistItemRow(
-          itemId: 'item-1',
-          checklistId: 'checklist-1',
-          taskId: 'task-1',
-          index: 0,
-          hideIfChecked: hideIfChecked,
-          hideIfUnchecked: hideIfUnchecked,
+        AppCommandHost(
+          handlers: const {},
+          platform: TargetPlatform.linux,
+          child: ChecklistItemRow(
+            itemId: 'item-1',
+            checklistId: 'checklist-1',
+            taskId: 'task-1',
+            index: 0,
+            section: section,
+          ),
         ),
       ),
     ),
@@ -362,7 +362,7 @@ void main() {
         // The strike-through draws the title twice; either copy opens it.
         await tester.tap(find.text('Do the thing').first);
         await tester.pump();
-        expect(find.byType(TitleTextField), findsOneWidget);
+        expect(find.byType(ChecklistInlineField), findsOneWidget);
         expect(find.byType(ChecklistChatApprovalCaption), findsNothing);
       });
     });
@@ -437,11 +437,6 @@ void main() {
       expect(textWidget.style?.decoration, isNot(TextDecoration.lineThrough));
     });
 
-    testWidgets('drag handle icon is present', (tester) async {
-      await _pump(tester);
-      expect(find.byIcon(LottiIcons.drag), findsOneWidget);
-    });
-
     testWidgets(
       'row expands beyond minimum height for multi-line text',
       (tester) async {
@@ -464,7 +459,7 @@ void main() {
         await _pump(tester, item: _makeItem(title: longTitle));
 
         // Enter edit mode.
-        await tester.tap(find.byIcon(LottiIcons.edit));
+        await tester.tap(find.byType(StrikethroughWipe));
         await tester.pump();
 
         final rowBox = tester.renderObject<RenderBox>(
@@ -474,34 +469,15 @@ void main() {
       },
     );
 
-    testWidgets('edit icon is present', (tester) async {
-      await _pump(tester);
-      expect(find.byIcon(LottiIcons.edit), findsOneWidget);
-    });
-
     // ── Edit mode ──────────────────────────────────────────────────────────
 
-    testWidgets('tapping edit icon switches to edit mode', (tester) async {
-      await _pump(tester, item: _makeItem(title: 'Edit me'));
-
-      await tester.tap(find.byIcon(LottiIcons.edit));
-      await tester.pump();
-
-      expect(find.byType(TitleTextField), findsOneWidget);
-      // Pencil icon hidden while editing.
-      expect(find.byIcon(LottiIcons.edit), findsNothing);
-    });
-
     testWidgets('tapping the title text enters edit mode', (tester) async {
-      // The title used to be dead space: check-off belongs to the checkbox's
-      // own 44x44 well, so a tap on the words did nothing at all and the only
-      // way into the editor was a 16pt pencil at the far end of the row.
       await _pump(tester, item: _makeItem(title: 'Just text'));
 
       await tester.tap(find.text('Just text'));
       await tester.pump();
 
-      expect(find.byType(TitleTextField), findsOneWidget);
+      expect(find.byType(ChecklistInlineField), findsOneWidget);
     });
 
     testWidgets('tapping the title does not toggle the item', (tester) async {
@@ -524,38 +500,49 @@ void main() {
         item: _makeItem(title: 'Old title'),
       );
 
-      await tester.tap(find.byIcon(LottiIcons.edit));
+      await tester.tap(find.byType(StrikethroughWipe));
       await tester.pump();
 
-      await tester.enterText(find.byType(TitleTextField), 'New title');
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.enterText(find.byType(TextField), 'New title');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
 
       expect(ctrls.itemController.updatedTitle, 'New title');
+      expect(find.byType(ChecklistInlineField), findsNothing);
+      expect(find.text('New title'), findsOneWidget);
     });
 
-    // ── Divider ────────────────────────────────────────────────────────────
+    testWidgets('Escape leaves the words as they were', (tester) async {
+      final ctrls = await _pumpWithControllers(
+        tester,
+        item: _makeItem(title: 'Old title'),
+      );
+      await tester.tap(find.text('Old title'));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'Changed');
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
 
-    testWidgets('shows divider when showDivider is true', (tester) async {
-      await _pump(tester, showDivider: true);
-      expect(find.byType(Divider), findsOneWidget);
+      expect(ctrls.itemController.updatedTitle, isNull);
+      expect(find.byType(ChecklistInlineField), findsNothing);
+      expect(find.text('Old title'), findsOneWidget);
     });
 
-    testWidgets('no divider when showDivider is false', (tester) async {
-      await _pump(tester);
-      expect(find.byType(Divider), findsNothing);
-    });
+    testWidgets('a row being typed in neither swipes nor drags', (
+      tester,
+    ) async {
+      await _pump(tester, item: _makeItem(title: 'Old title'));
+      final draggable = find.byWidgetPredicate(
+        (widget) => widget is Draggable<ChecklistItemDragData>,
+      );
+      expect(find.byType(Dismissible), findsOneWidget);
+      expect(draggable, findsWidgets);
 
-    testWidgets('divider sits above the row content (leading)', (tester) async {
-      // The separator is a leading child of the row, not a trailing one, so it
-      // is bound to the same widget as the item below it — an appended row and
-      // the line above it always mount together.
-      await _pump(tester, showDivider: true);
-      final dividerTop = tester.getTopLeft(find.byType(Divider)).dy;
-      final checkboxTop = tester
-          .getTopLeft(find.byType(DesignSystemCheckbox))
-          .dy;
-      expect(dividerTop, lessThan(checkboxTop));
+      await tester.tap(find.text('Old title'));
+      await tester.pump();
+
+      expect(find.byType(Dismissible), findsNothing);
+      expect(draggable, findsNothing);
     });
 
     // ── Null item ──────────────────────────────────────────────────────────
@@ -1131,15 +1118,15 @@ void main() {
       },
     );
 
-    // ── Hide-state machine ──────────────────────────────────────────────
+    // ── Moving between sections ──────────────────────────────────────────────
 
-    group('hide-state machine', () {
+    group('moving between sections', () {
       testWidgets(
-        'item checked while hideIfChecked=true triggers fade-out',
+        'an open item leaves shortly after it is checked',
         (tester) async {
           final _ = await _pumpWithControllers(
             tester,
-            hideIfChecked: true,
+            section: ChecklistSection.open,
           );
           await tester.pump();
 
@@ -1164,10 +1151,9 @@ void main() {
       );
 
       testWidgets(
-        'filter toggled to show-all reveals hidden items',
+        'a row that changes section shows what belongs there',
         (tester) async {
-          // Start with a checked item and hideIfChecked=true.
-          var hideIfChecked = true;
+          ChecklistSection? section = ChecklistSection.open;
           late StateSetter outerSetState;
 
           final itemCtrl = FakeChecklistItemController(
@@ -1199,7 +1185,7 @@ void main() {
                       checklistId: 'checklist-1',
                       taskId: 'task-1',
                       index: 0,
-                      hideIfChecked: hideIfChecked,
+                      section: section,
                     );
                   },
                 ),
@@ -1208,7 +1194,7 @@ void main() {
           );
           await tester.pump();
 
-          // The checked item with hideIfChecked starts hidden immediately
+          // The checked item starts hidden immediately
           // because the ref.listen fires on first data load.
           // Pump to let the timer-based or immediate hide take effect.
           await tester.pump(const Duration(milliseconds: 1100));
@@ -1218,17 +1204,16 @@ void main() {
           );
           expect(crossFadeHidden.collapsed, isTrue);
 
-          // Toggle filter to show all.
-          outerSetState(() => hideIfChecked = false);
+          // The same row, now among the done items.
+          outerSetState(() => section = ChecklistSection.done);
           await tester.pump();
 
-          // hideIfChecked is now false, so no SizeFadeCollapse should be
-          // present (the widget only wraps in SizeFadeCollapse when
-          // hideIfChecked is true).
-          expect(find.byType(SizeFadeCollapse), findsNothing);
-
-          // The row content should be visible.
-          expect(find.byType(DesignSystemCheckbox), findsOneWidget);
+          expect(
+            tester
+                .widget<SizeFadeCollapse>(find.byType(SizeFadeCollapse))
+                .collapsed,
+            isFalse,
+          );
         },
       );
 
@@ -1238,7 +1223,7 @@ void main() {
           final ctrls = await _pumpWithControllers(
             tester,
             item: _makeItem(isChecked: true),
-            hideIfChecked: true,
+            section: ChecklistSection.open,
           );
           await tester.pump();
 
@@ -1307,7 +1292,7 @@ void main() {
                   checklistId: 'checklist-1',
                   taskId: 'task-1',
                   index: 0,
-                  hideIfChecked: true,
+                  section: ChecklistSection.open,
                 ),
               ),
             ),
@@ -1327,14 +1312,14 @@ void main() {
       );
     });
 
-    // ── Done-only filter (hideIfUnchecked) ──────────────────────────────
+    // ── Done section ──────────────────────────────
 
-    group('done-only filter (hideIfUnchecked)', () {
+    group('done section', () {
       testWidgets(
-        'unchecked item is hidden immediately when hideIfUnchecked=true',
+        'unchecked item is hidden immediately among the done items',
         (tester) async {
-          // Unchecked item with done-only filter → should be hidden.
-          await _pump(tester, hideIfUnchecked: true);
+          // Unchecked item with done section → should be hidden.
+          await _pump(tester, section: ChecklistSection.done);
           await tester.pump();
 
           final crossFade = tester.widget<SizeFadeCollapse>(
@@ -1345,12 +1330,12 @@ void main() {
       );
 
       testWidgets(
-        'checked item remains visible when hideIfUnchecked=true',
+        'checked item remains visible among the done items',
         (tester) async {
           await _pump(
             tester,
             item: _makeItem(isChecked: true),
-            hideIfUnchecked: true,
+            section: ChecklistSection.done,
           );
           await tester.pump();
 
@@ -1362,12 +1347,12 @@ void main() {
       );
 
       testWidgets(
-        'archived item remains visible when hideIfUnchecked=true',
+        'archived item remains visible among the done items',
         (tester) async {
           await _pump(
             tester,
             item: _makeItem(isArchived: true),
-            hideIfUnchecked: true,
+            section: ChecklistSection.done,
           );
           await tester.pump();
 
@@ -1379,32 +1364,56 @@ void main() {
       );
     });
 
-    // ── SizeFadeCollapse wrapping ──────────────────────────────────────
-
-    group('SizeFadeCollapse wrapping', () {
-      testWidgets(
-        'hideIfChecked=true wraps in SizeFadeCollapse',
-        (tester) async {
-          await _pump(tester, hideIfChecked: true);
-          expect(find.byType(SizeFadeCollapse), findsOneWidget);
-        },
+    testWidgets('an item on its own always shows', (tester) async {
+      await _pump(tester, item: _makeItem(isChecked: true));
+      await tester.pump(const Duration(milliseconds: 1250));
+      expect(
+        tester
+            .widget<SizeFadeCollapse>(find.byType(SizeFadeCollapse))
+            .collapsed,
+        isFalse,
       );
+    });
 
-      testWidgets(
-        'hideIfUnchecked=true wraps in SizeFadeCollapse',
-        (tester) async {
-          await _pump(tester, hideIfUnchecked: true);
-          expect(find.byType(SizeFadeCollapse), findsOneWidget);
-        },
+    testWidgets('a done item appears below only once its open row leaves, '
+        'and only the open row celebrates', (tester) async {
+      final ctrls = await _pumpWithControllers(
+        tester,
+        section: ChecklistSection.done,
       );
+      await tester.pump();
+      SizeFadeCollapse collapse() =>
+          tester.widget<SizeFadeCollapse>(find.byType(SizeFadeCollapse));
+      expect(collapse().collapsed, isTrue);
 
-      testWidgets(
-        'hideIfChecked=false does not use SizeFadeCollapse',
-        (tester) async {
-          await _pump(tester);
-          expect(find.byType(SizeFadeCollapse), findsNothing);
-        },
+      ctrls.itemController.updateChecked(checked: true);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(collapse().collapsed, isTrue);
+      expect(find.byType(CompletionBurst), findsNothing);
+
+      await tester.pump(checklistCompletionAnimationDuration);
+      expect(collapse().collapsed, isFalse);
+    });
+
+    testWidgets('a title corrected during the hold does not cut it short', (
+      tester,
+    ) async {
+      final ctrls = await _pumpWithControllers(
+        tester,
+        section: ChecklistSection.open,
       );
+      await tester.pump();
+      ctrls.itemController.updateChecked(checked: true);
+      await tester.pump();
+      ctrls.itemController.updateTitle('Do the right thing');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      SizeFadeCollapse collapse() =>
+          tester.widget<SizeFadeCollapse>(find.byType(SizeFadeCollapse));
+      expect(collapse().collapsed, isFalse);
+      await tester.pump(checklistCompletionAnimationDuration);
+      expect(collapse().collapsed, isTrue);
     });
 
     // ── Suggestion animation ────────────────────────────────────────────
@@ -1579,66 +1588,6 @@ void main() {
       );
     });
 
-    // ── Edit mode cancel ────────────────────────────────────────────────────
-
-    testWidgets('cancel icon in edit mode exits editing without saving', (
-      tester,
-    ) async {
-      final ctrls = await _pumpWithControllers(
-        tester,
-        item: _makeItem(title: 'Original title'),
-      );
-      final controller = ctrls.itemController;
-
-      // Enter edit mode.
-      await tester.tap(find.byIcon(LottiIcons.edit));
-      await tester.pump();
-      expect(find.byType(TitleTextField), findsOneWidget);
-
-      // Type some text so the field is dirty and the cancel button is visible.
-      await tester.enterText(find.byType(TitleTextField), 'Changed text');
-      await tester.pump();
-
-      // Tap the cancel icon (cancel_outlined) to discard changes.
-      final cancelIcon = find.byIcon(LottiIcons.closeCircled);
-      await tester.ensureVisible(cancelIcon);
-      await tester.tap(cancelIcon);
-      await tester.pump();
-
-      // Edit mode should be exited and no title update should have been called.
-      expect(find.byType(TitleTextField), findsNothing);
-      expect(find.byIcon(LottiIcons.edit), findsOneWidget);
-      expect(controller.updatedTitle, isNull);
-    });
-
-    // ── Oncancel via TitleTextField resetToInitialValue ──────────────────────
-
-    testWidgets('edit mode cancel with pristine field exits editing', (
-      tester,
-    ) async {
-      final ctrls = await _pumpWithControllers(
-        tester,
-        item: _makeItem(title: 'Pristine title'),
-      );
-      final controller = ctrls.itemController;
-
-      // Enter edit mode.
-      await tester.tap(find.byIcon(LottiIcons.edit));
-      await tester.pump();
-      expect(find.byType(TitleTextField), findsOneWidget);
-
-      // The cancel icon is present since initialValue is non-null and
-      // resetToInitialValue=true → _showClearButton starts true.
-      final cancelIcon = find.byIcon(LottiIcons.closeCircled);
-      await tester.ensureVisible(cancelIcon);
-      await tester.tap(cancelIcon);
-      await tester.pump();
-
-      // Edit mode should be exited.
-      expect(find.byType(TitleTextField), findsNothing);
-      expect(controller.updatedTitle, isNull);
-    });
-
     // ── Archive undo action ─────────────────────────────────────────────────
 
     testWidgets(
@@ -1754,13 +1703,11 @@ void main() {
       },
     );
 
-    // ── Sync first-frame hide for hideIfUnchecked ───────────────────────────
+    // ── First frame of an open item among the done ones ───────────────────────────
 
     testWidgets(
-      'synchronous first-frame hides unchecked item when hideIfUnchecked=true',
+      'synchronous first-frame hides unchecked item among the done items',
       (tester) async {
-        // Exercises line 225: _showRow = false when hideIfUnchecked && !isCompleted
-        // on the synchronous first-frame path in build().
         final itemCtrl = FakeChecklistItemController(_makeItem());
 
         // Pre-resolve the provider so the synchronous build() path is taken.
@@ -1794,7 +1741,7 @@ void main() {
                 checklistId: 'checklist-1',
                 taskId: 'task-1',
                 index: 0,
-                hideIfUnchecked: true,
+                section: ChecklistSection.done,
               ),
             ),
           ),
@@ -1914,7 +1861,7 @@ void main() {
       testWidgets(
         'checkbox shrinks in step with the row instead of staying full size',
         (tester) async {
-          await _pumpWithControllers(tester, hideIfChecked: true);
+          await _pumpWithControllers(tester, section: ChecklistSection.open);
           await tester.pump();
 
           final restRow = tester.getRect(find.byType(ChecklistItemRow));
@@ -1941,7 +1888,7 @@ void main() {
       testWidgets(
         'checkbox is never cropped by the collapsing row bounds',
         (tester) async {
-          await _pumpWithControllers(tester, hideIfChecked: true);
+          await _pumpWithControllers(tester, section: ChecklistSection.open);
           await tester.pump();
           await collapseTo(tester, 0);
 
@@ -1978,7 +1925,7 @@ void main() {
         'the row scales as one piece — its box never narrows and the checkbox '
         'keeps its relative place inside it',
         (tester) async {
-          await _pumpWithControllers(tester, hideIfChecked: true);
+          await _pumpWithControllers(tester, section: ChecklistSection.open);
           await tester.pump();
 
           final restRow = tester.getRect(find.byType(ChecklistItemRow));
@@ -2007,10 +1954,10 @@ void main() {
       );
 
       testWidgets(
-        'the whole row fades out as one — checkbox, title and edit affordance '
+        'the whole row fades out as one — checkbox, title '
         'share a single opacity',
         (tester) async {
-          await _pumpWithControllers(tester, hideIfChecked: true);
+          await _pumpWithControllers(tester, section: ChecklistSection.open);
           await tester.pump();
           await collapseTo(tester, 0.5);
 

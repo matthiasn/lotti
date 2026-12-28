@@ -3892,7 +3892,10 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get checklistAddItem => 'Tilføj en ny genstand';
+  String get checklistAddAnother => 'Tilføj endnu en tjekliste';
+
+  @override
+  String get checklistAddItem => 'Tilføj punkt';
 
   @override
   String checklistAiConfidenceLabel(String level) {
@@ -3910,7 +3913,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get checklistAiSuggestionTitle => 'AI-forslag';
 
   @override
-  String get checklistAllDone => 'Alle ting er fuldført!';
+  String checklistAllDoneCount(int count) {
+    return 'Alle $count færdige';
+  }
+
+  @override
+  String checklistArchivedCount(int count) {
+    return '$count arkiveret';
+  }
 
   @override
   String get checklistCollapseTooltip => 'Sammenbrud';
@@ -3921,13 +3931,24 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get checklistCopied => 'Tjekliste kopieret';
+
+  @override
+  String get checklistCopyAsText => 'Kopiér som tekst';
+
+  @override
   String get checklistDelete => 'Slette tjekliste?';
 
   @override
-  String get checklistExpandTooltip => 'Udvid';
+  String get checklistDeleteAction => 'Slet tjekliste';
 
   @override
-  String get checklistExportAsMarkdown => 'Eksporttjekliste som Markdown';
+  String checklistDoneCount(int count) {
+    return '$count færdige';
+  }
+
+  @override
+  String get checklistExpandTooltip => 'Udvid';
 
   @override
   String get checklistExportFailed => 'Eksporten mislykkedes';
@@ -3956,6 +3977,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get checklistItemDeleteWarning => 'Denne handling kan ikke gøres om.';
 
   @override
+  String get checklistItemHint => 'Hvad skal gøres?';
+
+  @override
+  String get checklistItemsReorder => 'Skift rækkefølge på punkter';
+
+  @override
   String get checklistItemSwipeArchive => 'Arkivér';
 
   @override
@@ -3965,28 +3992,24 @@ class AppLocalizationsDa extends AppLocalizations {
   String get checklistItemSwipeRestore => 'Gendan';
 
   @override
-  String get checklistMarkdownCopied => 'Tjekliste kopieret som Markdown';
-
-  @override
-  String get checklistMoreTooltip => 'Mere';
-
-  @override
-  String get checklistNoneDone => 'Ingen færdige opgaver endnu.';
-
-  @override
   String get checklistNothingToExport => 'Ingen varer at eksportere';
 
   @override
-  String get checklistProgressSemantics => 'Tjekliste fremskridt';
+  String get checklistRename => 'Omdøb';
+
+  @override
+  String get checklistRenameTitle => 'Hvad hedder den?';
 
   @override
   String get checklistShare => 'Del';
 
   @override
-  String get checklistShareHint => 'Længe presse på at dele';
+  String checklistShowAllOpen(int count) {
+    return 'Vis alle $count åbne punkter';
+  }
 
   @override
-  String get checklistsReorder => 'Omorganisering';
+  String get checklistsReorder => 'Skift rækkefølge på tjeklister';
 
   @override
   String citationSource(String number) {

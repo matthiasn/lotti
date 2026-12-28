@@ -3898,7 +3898,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get checklistAddItem => 'Lägg till ett nytt föremål';
+  String get checklistAddAnother => 'Lägg till ytterligare en checklista';
+
+  @override
+  String get checklistAddItem => 'Lägg till punkt';
 
   @override
   String checklistAiConfidenceLabel(String level) {
@@ -3915,7 +3918,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get checklistAiSuggestionTitle => 'AI-förslag';
 
   @override
-  String get checklistAllDone => 'Alla saker slutförda!';
+  String checklistAllDoneCount(int count) {
+    return 'Alla $count klara';
+  }
+
+  @override
+  String checklistArchivedCount(int count) {
+    return '$count arkiverade';
+  }
 
   @override
   String get checklistCollapseTooltip => 'Kollaps';
@@ -3926,13 +3936,24 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get checklistCopied => 'Checklista kopierad';
+
+  @override
+  String get checklistCopyAsText => 'Kopiera som text';
+
+  @override
   String get checklistDelete => 'Radera checklista?';
 
   @override
-  String get checklistExpandTooltip => 'Utöka';
+  String get checklistDeleteAction => 'Ta bort checklista';
 
   @override
-  String get checklistExportAsMarkdown => 'Exportchecklista som Markdown';
+  String checklistDoneCount(int count) {
+    return '$count klara';
+  }
+
+  @override
+  String get checklistExpandTooltip => 'Utöka';
 
   @override
   String get checklistExportFailed => 'Exporten misslyckades';
@@ -3962,6 +3983,12 @@ class AppLocalizationsSv extends AppLocalizations {
       'Denna åtgärd kan inte göras ogjort.';
 
   @override
+  String get checklistItemHint => 'Vad behöver göras?';
+
+  @override
+  String get checklistItemsReorder => 'Ändra ordning på punkter';
+
+  @override
   String get checklistItemSwipeArchive => 'Arkivera';
 
   @override
@@ -3971,28 +3998,24 @@ class AppLocalizationsSv extends AppLocalizations {
   String get checklistItemSwipeRestore => 'Återställ';
 
   @override
-  String get checklistMarkdownCopied => 'Checklista kopierad som Markdown';
-
-  @override
-  String get checklistMoreTooltip => 'Mer';
-
-  @override
-  String get checklistNoneDone => 'Inga färdiga föremål än.';
-
-  @override
   String get checklistNothingToExport => 'Inga varor att exportera';
 
   @override
-  String get checklistProgressSemantics => 'Checklistans framsteg';
+  String get checklistRename => 'Byt namn';
+
+  @override
+  String get checklistRenameTitle => 'Vad heter den?';
 
   @override
   String get checklistShare => 'Dela';
 
   @override
-  String get checklistShareHint => 'Lång press för att dela';
+  String checklistShowAllOpen(int count) {
+    return 'Visa alla $count öppna punkter';
+  }
 
   @override
-  String get checklistsReorder => 'Omordning';
+  String get checklistsReorder => 'Ändra ordning på checklistor';
 
   @override
   String citationSource(String number) {

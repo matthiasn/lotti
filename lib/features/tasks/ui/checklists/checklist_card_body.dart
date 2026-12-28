@@ -1,310 +1,284 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_entrance.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
+import 'package:lotti/features/tasks/ui/checklists/checklist_inline_field.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_item_row.dart';
-import 'package:lotti/features/tasks/ui/checklists/consts.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Expanded checklist card content: the filtered item rows followed by the
-/// add-item input. Renders an "all done" / "none done" empty-state message
-/// instead of the list when the active filter leaves nothing to show, and
-/// hands off all drag/drop to each row's `DragTarget` + `Draggable`.
-class Body extends StatelessWidget {
+/// Keys the tests find the card's lines by.
+abstract final class ChecklistCardKeys {
+  static const name = Key('checklist-name');
+  static const add = Key('checklist-add-item');
+  static const addField = Key('checklist-add-field');
+  static const showAll = Key('checklist-show-all');
+  static const done = Key('checklist-done');
+}
+
+/// A list with more open items than [_longList] starts with [_collapsedRows].
+const _longList = 7;
+const _collapsedRows = 5;
+
+/// What is inside a checklist card: the open items, a line to add one, and the
+/// done items behind a line that says how many there are.
+class Body extends ConsumerStatefulWidget {
   const new({
     required this.itemIds,
     required this.checklistId,
     required this.taskId,
-    required this.filter,
-    required this.completionRate,
-    required this.activeTotalCount,
-    required this.focusNode,
     required this.onCreateItem,
+    this.startAdding = false,
     super.key,
   });
 
   final List<String> itemIds;
   final String checklistId;
   final String taskId;
-  final ChecklistFilter filter;
-  final double completionRate;
+  final ValueChanged<String> onCreateItem;
 
-  /// Number of active (non-archived) items. Used to avoid showing the "none
-  /// done" empty state when all items are archived — archived items count as
-  /// done at the row level.
-  final int activeTotalCount;
-  final FocusNode focusNode;
-  final Future<void> Function(String?) onCreateItem;
+  /// Opens the field for a new item, for a checklist just added.
+  final bool startAdding;
+
+  @override
+  ConsumerState<Body> createState() => _BodyState();
+}
+
+class _BodyState extends ConsumerState<Body> {
+  late bool _adding = widget.startAdding;
+  bool _showAll = false;
+  bool _showDone = false;
+
+  @override
+  void didUpdateWidget(Body oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.checklistId != widget.checklistId) {
+      _adding = widget.startAdding;
+      _showAll = false;
+      _showDone = false;
+    } else if (widget.startAdding && !oldWidget.startAdding) {
+      _adding = true;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final messages = context.messages;
     final tokens = context.designTokens;
-    final hideChecked = filter == ChecklistFilter.openOnly;
-    final hideUnchecked = filter == ChecklistFilter.doneOnly;
-    final allDone = hideChecked && completionRate == 1.0 && itemIds.isNotEmpty;
-    // Only show "none done" when there are active (non-archived) items that
-    // are all unchecked. When activeTotalCount is 0 all items are archived,
-    // and archived items are shown as "done" by the row filter.
-    final noneDone =
-        hideUnchecked &&
-        activeTotalCount > 0 &&
-        completionRate == 0 &&
-        itemIds.isNotEmpty;
+
+    final open = <String>[];
+    var done = 0;
+    var archived = 0;
+    for (final id in widget.itemIds) {
+      final state = ref.watch(
+        checklistItemControllerProvider((id: id, taskId: widget.taskId)).select(
+          (item) => switch (item.value) {
+            null => null,
+            final item when item.isDeleted => null,
+            final item => (
+              isChecked: item.data.isChecked,
+              isArchived: item.data.isArchived,
+            ),
+          },
+        ),
+      );
+      if (state == null) continue;
+      if (state.isArchived) {
+        archived++;
+      } else if (state.isChecked) {
+        done++;
+      } else {
+        open.add(id);
+      }
+    }
+
+    final isLong = open.length > _longList;
+    // The field stands under the last open item, so all of them show.
+    final waiting = isLong && !_showAll && !_adding
+        ? open.skip(_collapsedRows).toSet()
+        : const <String>{};
+    final behindTheLine = [
+      if (done > 0)
+        if (open.isEmpty && archived == 0)
+          messages.checklistAllDoneCount(done)
+        else
+          messages.checklistDoneCount(done),
+      if (archived > 0) messages.checklistArchivedCount(archived),
+    ];
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (allDone || noneDone)
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: tokens.spacing.step4,
-              vertical: tokens.spacing.step3,
+        _Items(
+          key: const ValueKey('open'),
+          itemIds: widget.itemIds,
+          waiting: waiting,
+          checklistId: widget.checklistId,
+          taskId: widget.taskId,
+          section: ChecklistSection.open,
+        ),
+        if (isLong && !_adding)
+          _Line(
+            key: ChecklistCardKeys.showAll,
+            icon: LottiIcons.expand,
+            isOpen: _showAll,
+            label: _showAll
+                ? messages.taskLabelsShowFewer
+                : messages.checklistShowAllOpen(open.length),
+            onTap: () => setState(() => _showAll = !_showAll),
+          ),
+        if (_adding)
+          ChecklistRowFrame(
+            isEditing: true,
+            leading: Icon(
+              LottiIcons.checkboxUnchecked,
+              size: ControlSizes.checkbox,
+              color: tokens.colors.text.lowEmphasis,
             ),
-            child: Center(
-              child: Text(
-                allDone
-                    ? context.messages.checklistAllDone
-                    : context.messages.checklistNoneDone,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: tokens.typography.styles.body.bodySmall.copyWith(
-                  color: tokens.colors.text.lowEmphasis,
-                ),
-              ),
+            child: ChecklistInlineField(
+              key: ChecklistCardKeys.addField,
+              staysOpen: true,
+              onSubmit: widget.onCreateItem,
+              onClose: () => setState(() => _adding = false),
             ),
           )
         else
-          // Plain ListView — all drag/drop is handled on each row
-          // (DragTarget + Draggable, see drag_utils.dart),
-          // routed through the controller's dropChecklistItem which dispatches
-          // to _reorderItem (same list) or moveToChecklist (cross list).
-          // ReorderableListView would re-animate the list on every data
-          // mutation, fighting the drag feedback and feeling wobbly.
-          _AnimatedChecklistItems(
-            itemIds: itemIds,
-            checklistId: checklistId,
-            taskId: taskId,
-            hideChecked: hideChecked,
-            hideUnchecked: hideUnchecked,
+          _Line(
+            key: ChecklistCardKeys.add,
+            icon: LottiIcons.add,
+            label: messages.checklistAddItem,
+            onTap: () => setState(() => _adding = true),
           ),
-
-        Divider(
-          height: 1,
-          thickness: 1,
-          color: tokens.colors.decorative.level01,
-        ),
-        SizedBox(height: tokens.spacing.step3),
-
-        // Add item field — clean pill input matching the Widgetbook design.
-        _AddItemField(
-          key: ValueKey('add-input-$checklistId'),
-          focusNode: focusNode,
-          onSubmitted: onCreateItem,
-        ),
+        if (behindTheLine.isNotEmpty)
+          _Line(
+            key: ChecklistCardKeys.done,
+            icon: LottiIcons.expand,
+            isOpen: _showDone,
+            label: behindTheLine.join(' · '),
+            onTap: () => setState(() => _showDone = !_showDone),
+          ),
+        if (_showDone)
+          _Items(
+            key: const ValueKey('done'),
+            itemIds: widget.itemIds,
+            checklistId: widget.checklistId,
+            taskId: widget.taskId,
+            section: ChecklistSection.done,
+          ),
       ],
     );
   }
 }
 
-class _AnimatedChecklistItems extends StatefulWidget {
+/// The rows of one section, less the ones [waiting] behind "Show all".
+class _Items extends StatefulWidget {
   const new({
     required this.itemIds,
     required this.checklistId,
     required this.taskId,
-    required this.hideChecked,
-    required this.hideUnchecked,
+    required this.section,
+    this.waiting = const {},
+    super.key,
   });
 
   final List<String> itemIds;
+  final Set<String> waiting;
   final String checklistId;
   final String taskId;
-  final bool hideChecked;
-  final bool hideUnchecked;
+  final ChecklistSection section;
 
   @override
-  State<_AnimatedChecklistItems> createState() =>
-      _AnimatedChecklistItemsState();
+  State<_Items> createState() => _ItemsState();
 }
 
-class _AnimatedChecklistItemsState extends State<_AnimatedChecklistItems> {
-  final Set<String> _knownItemIds = {};
-  final Set<String> _newlyInsertedItemIds = {};
+class _ItemsState extends State<_Items> {
+  late Set<String> _known = _shown;
+  Set<String> _arrived = const {};
+
+  Set<String> get _shown => widget.itemIds.toSet().difference(widget.waiting);
 
   @override
-  void initState() {
-    super.initState();
-    _knownItemIds.addAll(widget.itemIds);
-  }
-
-  @override
-  void didUpdateWidget(covariant _AnimatedChecklistItems oldWidget) {
+  void didUpdateWidget(covariant _Items oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final currentIds = widget.itemIds.toSet();
-    if (oldWidget.checklistId != widget.checklistId ||
-        oldWidget.taskId != widget.taskId) {
-      _newlyInsertedItemIds.clear();
-    } else {
-      _newlyInsertedItemIds
-        ..clear()
-        ..addAll(currentIds.difference(_knownItemIds));
-    }
-    _knownItemIds
-      ..clear()
-      ..addAll(currentIds);
+    final sameList =
+        oldWidget.checklistId == widget.checklistId &&
+        oldWidget.taskId == widget.taskId;
+    _arrived = sameList ? _shown.difference(_known) : const {};
+    _known = _shown;
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      // EdgeInsets.zero — without this BoxScrollView absorbs the ambient
-      // MediaQuery.padding (e.g. iPhone notch) as its top padding.
-      padding: EdgeInsets.zero,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      children: List.generate(widget.itemIds.length, (index) {
-        final itemId = widget.itemIds[index];
-        return SizeFadeEntrance(
-          key: ValueKey('row-${widget.checklistId}-$itemId'),
-          animate: _newlyInsertedItemIds.contains(itemId),
-          child: ChecklistItemRow(
-            itemId: itemId,
-            checklistId: widget.checklistId,
-            taskId: widget.taskId,
-            index: index,
-            hideIfChecked: widget.hideChecked,
-            hideIfUnchecked: widget.hideUnchecked,
-            // The leading divider belongs to the entering row, so the line and
-            // content reveal on the same animation frame.
-            showDivider: index > 0,
-          ),
-        );
-      }),
+    // All drag and drop is handled on each row (see drag_utils.dart): a
+    // ReorderableListView would re-animate the list on every data change.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (index, itemId) in widget.itemIds.indexed)
+          if (!widget.waiting.contains(itemId))
+            SizeFadeEntrance(
+              key: ValueKey('row-${widget.checklistId}-$itemId'),
+              animate: _arrived.contains(itemId),
+              child: ChecklistItemRow(
+                itemId: itemId,
+                checklistId: widget.checklistId,
+                taskId: widget.taskId,
+                index: index,
+                section: widget.section,
+              ),
+            ),
+      ],
     );
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Add item field — minimal pill-shaped TextField matching the Widgetbook design.
-// Manages its own controller; clears on submit and fires the callback.
-// ─────────────────────────────────────────────────────────────────────────────
-
-/// Duration of the border-colour cross-fade between the inactive and
-/// focused pill states. Fast enough to feel responsive on tap, slow
-/// enough that the transition reads as an intentional state change.
-const _kAddItemFieldFocusAnimationDuration = Duration(milliseconds: 200);
-
-class _AddItemField extends StatefulWidget {
+/// A line of the card that does one thing, set on the items' own columns.
+class _Line extends StatelessWidget {
   const new({
-    required this.focusNode,
-    required this.onSubmitted,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.isOpen,
     super.key,
   });
 
-  final FocusNode focusNode;
-  final Future<void> Function(String?) onSubmitted;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
 
-  @override
-  State<_AddItemField> createState() => _AddItemFieldState();
-}
-
-class _AddItemFieldState extends State<_AddItemField> {
-  final _controller = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    widget.focusNode.addListener(_handleFocusChange);
-  }
-
-  @override
-  void didUpdateWidget(covariant _AddItemField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.focusNode != widget.focusNode) {
-      oldWidget.focusNode.removeListener(_handleFocusChange);
-      widget.focusNode.addListener(_handleFocusChange);
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.focusNode.removeListener(_handleFocusChange);
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _handleFocusChange() {
-    if (!mounted) return;
-    setState(() {});
-  }
-
-  void _submit(String value) {
-    final trimmed = value.trim();
-    if (trimmed.isEmpty) return;
-    _controller.clear();
-    widget.onSubmitted(trimmed);
-  }
+  /// Whether what the line folds away is showing; null when it folds nothing.
+  final bool? isOpen;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final isFocused = widget.focusNode.hasFocus;
-    // `DsColorsInteractive` exposes only `enabled` / `hover` / `pressed`
-    // — there is no dedicated focus token, so we reuse `enabled` as the
-    // active-affordance colour for the focused pill.
-    final borderColor = isFocused
-        ? tokens.colors.interactive.enabled
-        : tokens.colors.decorative.level01;
-    return Padding(
-      padding: EdgeInsets.only(
-        left: tokens.spacing.step3,
-        right: tokens.spacing.step3,
-        bottom: tokens.spacing.step4,
-      ),
-      child: AnimatedContainer(
-        duration: _kAddItemFieldFocusAnimationDuration,
-        curve: Curves.easeInOut,
-        constraints: const BoxConstraints(minHeight: 36),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          // Border width stays constant at 1 px so the pill never
-          // breathes across the focus toggle — only the colour cross-
-          // fades from the decorative hairline into the interactive
-          // accent when the user taps into the field.
-          border: Border.all(color: borderColor),
-        ),
-        padding: EdgeInsets.symmetric(
-          horizontal: tokens.spacing.step4,
-          vertical: tokens.spacing.step3,
-        ),
-        child: TextField(
-          controller: _controller,
-          focusNode: widget.focusNode,
-          style: tokens.typography.styles.body.bodySmall.copyWith(
-            color: tokens.colors.text.highEmphasis,
+    final ink = tokens.colors.text.lowEmphasis;
+    return Semantics(
+      button: true,
+      expanded: isOpen,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: tokens.colors.surface.hover,
+        child: ChecklistRowFrame(
+          leading: AnimatedRotation(
+            turns: isOpen ?? false ? 0.5 : 0,
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : MotionDurations.short4,
+            child: Icon(icon, size: IconSizes.m, color: ink),
           ),
-          decoration: InputDecoration(
-            hintText: context.messages.checklistAddItem,
-            hintStyle: tokens.typography.styles.body.bodySmall.copyWith(
-              color: tokens.colors.text.lowEmphasis,
+          child: Padding(
+            padding: ChecklistRowFrame.textPadding(tokens),
+            child: Text(
+              label,
+              style: tokens.typography.styles.body.bodySmall.copyWith(
+                color: ink,
+              ),
             ),
-            // The outer `AnimatedContainer` already draws the pill border.
-            // Silence every state-specific border the app's
-            // `InputDecorationTheme` would otherwise overlay — in
-            // particular `focusedBorder`, a 2.5 px primary-coloured
-            // outline that appeared inside the pill on tap — along with
-            // the themed `fillColor` tint (suppressed via `filled: false`).
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            disabledBorder: InputBorder.none,
-            errorBorder: InputBorder.none,
-            focusedErrorBorder: InputBorder.none,
-            filled: false,
-            isDense: true,
-            contentPadding: EdgeInsets.zero,
           ),
-          onSubmitted: _submit,
-          textInputAction: TextInputAction.done,
         ),
       ),
     );

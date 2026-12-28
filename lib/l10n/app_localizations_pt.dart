@@ -3936,7 +3936,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get checklistAddItem => 'Adicionar um novo item';
+  String get checklistAddAnother => 'Adicionar outra lista de verificação';
+
+  @override
+  String get checklistAddItem => 'Adicionar item';
 
   @override
   String checklistAiConfidenceLabel(String level) {
@@ -3953,7 +3956,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get checklistAiSuggestionTitle => 'Sugestão de IA';
 
   @override
-  String get checklistAllDone => 'Todos os itens concluídos!';
+  String checklistAllDoneCount(int count) {
+    return 'Tudo concluído ($count)';
+  }
+
+  @override
+  String checklistArchivedCount(int count) {
+    return 'Arquivados: $count';
+  }
 
   @override
   String get checklistCollapseTooltip => 'Recolher';
@@ -3964,14 +3974,24 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get checklistCopied => 'Lista copiada';
+
+  @override
+  String get checklistCopyAsText => 'Copiar como texto';
+
+  @override
   String get checklistDelete => 'Excluir lista de verificação?';
 
   @override
-  String get checklistExpandTooltip => 'Expandir';
+  String get checklistDeleteAction => 'Excluir lista de verificação';
 
   @override
-  String get checklistExportAsMarkdown =>
-      'Exportar lista de verificação como Markdown';
+  String checklistDoneCount(int count) {
+    return 'Concluídos: $count';
+  }
+
+  @override
+  String get checklistExpandTooltip => 'Expandir';
 
   @override
   String get checklistExportFailed => 'Falha na exportação';
@@ -4000,6 +4020,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get checklistItemDeleteWarning => 'Esta ação não pode ser desfeita.';
 
   @override
+  String get checklistItemHint => 'O que precisa ser feito?';
+
+  @override
+  String get checklistItemsReorder => 'Reordenar itens';
+
+  @override
   String get checklistItemSwipeArchive => 'Arquivar';
 
   @override
@@ -4009,29 +4035,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get checklistItemSwipeRestore => 'Restaurar';
 
   @override
-  String get checklistMarkdownCopied =>
-      'Lista de verificação copiada como Markdown';
-
-  @override
-  String get checklistMoreTooltip => 'Mais';
-
-  @override
-  String get checklistNoneDone => 'Nenhum item concluído ainda.';
-
-  @override
   String get checklistNothingToExport => 'Nenhum item para exportar';
 
   @override
-  String get checklistProgressSemantics => 'Progresso da lista de verificação';
+  String get checklistRename => 'Renomear';
+
+  @override
+  String get checklistRenameTitle => 'Como se chama?';
 
   @override
   String get checklistShare => 'Compartilhar';
 
   @override
-  String get checklistShareHint => 'Pressione e segure para compartilhar';
+  String checklistShowAllOpen(int count) {
+    return 'Mostrar todos os $count itens abertos';
+  }
 
   @override
-  String get checklistsReorder => 'Reordenar';
+  String get checklistsReorder => 'Reordenar listas';
 
   @override
   String citationSource(String number) {

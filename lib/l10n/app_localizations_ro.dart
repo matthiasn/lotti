@@ -3958,7 +3958,10 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get checklistAddItem => 'Adăugați un element nou';
+  String get checklistAddAnother => 'Adăugați încă o listă de verificare';
+
+  @override
+  String get checklistAddItem => 'Adăugați un element';
 
   @override
   String checklistAiConfidenceLabel(String level) {
@@ -3976,7 +3979,14 @@ class AppLocalizationsRo extends AppLocalizations {
   String get checklistAiSuggestionTitle => 'Sugestie AI';
 
   @override
-  String get checklistAllDone => 'Toate elementele sunt finalizate!';
+  String checklistAllDoneCount(int count) {
+    return 'Toate finalizate ($count)';
+  }
+
+  @override
+  String checklistArchivedCount(int count) {
+    return 'Arhivate: $count';
+  }
 
   @override
   String get checklistCollapseTooltip => 'Restrângeți';
@@ -3987,14 +3997,24 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get checklistCopied => 'Lista a fost copiată';
+
+  @override
+  String get checklistCopyAsText => 'Copiați ca text';
+
+  @override
   String get checklistDelete => 'Ștergeți lista de verificare?';
 
   @override
-  String get checklistExpandTooltip => 'Extindeți';
+  String get checklistDeleteAction => 'Ștergeți lista de verificare';
 
   @override
-  String get checklistExportAsMarkdown =>
-      'Exportă lista de verificare ca Markdown';
+  String checklistDoneCount(int count) {
+    return 'Finalizate: $count';
+  }
+
+  @override
+  String get checklistExpandTooltip => 'Extindeți';
 
   @override
   String get checklistExportFailed => 'Exportul a eșuat';
@@ -4024,6 +4044,12 @@ class AppLocalizationsRo extends AppLocalizations {
       'Această acțiune nu poate fi anulată.';
 
   @override
+  String get checklistItemHint => 'Ce este de făcut?';
+
+  @override
+  String get checklistItemsReorder => 'Reordonați elementele';
+
+  @override
   String get checklistItemSwipeArchive => 'Arhivați';
 
   @override
@@ -4033,29 +4059,24 @@ class AppLocalizationsRo extends AppLocalizations {
   String get checklistItemSwipeRestore => 'Restaurați';
 
   @override
-  String get checklistMarkdownCopied =>
-      'Lista de verificare copiată ca Markdown';
-
-  @override
-  String get checklistMoreTooltip => 'Mai mult';
-
-  @override
-  String get checklistNoneDone => 'Niciun element finalizat încă.';
-
-  @override
   String get checklistNothingToExport => 'Nu există elemente de exportat';
 
   @override
-  String get checklistProgressSemantics => 'Progresul listei de verificare';
+  String get checklistRename => 'Redenumiți';
+
+  @override
+  String get checklistRenameTitle => 'Cum se numește?';
 
   @override
   String get checklistShare => 'Partajează';
 
   @override
-  String get checklistShareHint => 'Apăsare lungă pentru partajare';
+  String checklistShowAllOpen(int count) {
+    return 'Afișați toate elementele deschise ($count)';
+  }
 
   @override
-  String get checklistsReorder => 'Reordonează';
+  String get checklistsReorder => 'Reordonați listele';
 
   @override
   String citationSource(String number) {

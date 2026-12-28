@@ -1,171 +1,268 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/checklist_item_data.dart';
+import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_entrance.dart';
-import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_card_body.dart';
 import 'package:lotti/features/tasks/ui/checklists/consts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../helpers/service_overrides.dart';
 import '../../../../widget_test_utils.dart';
 
+class _Item extends ChecklistItemController {
+  new(this._item) : super(const (id: 'fake', taskId: null));
+
+  ChecklistItem? _item;
+
+  @override
+  Future<ChecklistItem?> build() async => _item;
+
+  @override
+  void updateChecked({required bool checked}) {
+    _item = _item!.copyWith(data: _item!.data.copyWith(isChecked: checked));
+    state = AsyncData(_item);
+  }
+}
+
+ChecklistItem _item(
+  String id, {
+  bool isChecked = false,
+  bool isArchived = false,
+}) => ChecklistItem(
+  meta: Metadata(
+    id: id,
+    createdAt: DateTime(2025),
+    updatedAt: DateTime(2025),
+    dateFrom: DateTime(2025),
+    dateTo: DateTime(2025),
+  ),
+  data: ChecklistItemData(
+    title: 'Item $id',
+    isChecked: isChecked,
+    isArchived: isArchived,
+    linkedChecklists: const ['cl-1'],
+  ),
+);
+
 void main() {
-  testWidgets('a newly inserted item is wired to the size entrance', (
-    tester,
-  ) async {
-    var itemIds = <String>[];
-    late StateSetter outerSetState;
-    final focusNode = FocusNode();
-    addTearDown(focusNode.dispose);
+  setUpAll(setUpTestGetIt);
+  tearDownAll(tearDownTestGetIt);
+
+  late List<String> created;
+  setUp(() => created = []);
+
+  Future<void> pump(
+    WidgetTester tester,
+    List<ChecklistItem> items, {
+    List<Override> overrides = const [],
+  }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
-        StatefulBuilder(
-          builder: (context, setState) {
-            outerSetState = setState;
-            return Body(
-              itemIds: itemIds,
-              checklistId: 'cl-1',
+        overrides: withServiceOverrides([
+          for (final item in items)
+            checklistItemControllerProvider((
+              id: item.id,
               taskId: 'task-1',
-              filter: ChecklistFilter.all,
-              completionRate: 0,
-              activeTotalCount: itemIds.length,
-              focusNode: focusNode,
-              onCreateItem: (_) async {},
-            );
-          },
+            )).overrideWith(() => _Item(item)),
+          ...overrides,
+        ]),
+        SingleChildScrollView(
+          child: Body(
+            itemIds: [for (final item in items) item.id],
+            checklistId: 'cl-1',
+            taskId: 'task-1',
+            onCreateItem: created.add,
+          ),
         ),
       ),
     );
     await tester.pump();
-
-    outerSetState(() => itemIds = ['new-item']);
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  Future<void> tap(WidgetTester tester, Key key) async {
+    await tester.ensureVisible(find.byKey(key));
+    await tester.tap(find.byKey(key));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
 
-    final entranceWidget = tester.widget<SizeFadeEntrance>(
-      find.byType(SizeFadeEntrance, skipOffstage: false),
-    );
-    expect(entranceWidget.animate, isTrue);
-    final entrance = tester.widget<SizeTransition>(
-      find.descendant(
-        of: find.byType(SizeFadeEntrance, skipOffstage: false),
-        matching: find.byType(SizeTransition, skipOffstage: false),
-        skipOffstage: false,
-      ),
-    );
-    expect(entrance.sizeFactor.value, 0);
+  group('done items', () {
+    testWidgets('fold behind a line that opens and closes', (tester) async {
+      await pump(tester, [
+        _item('a', isChecked: true),
+        _item('b'),
+        _item('c', isChecked: true),
+        _item('d', isArchived: true),
+      ]);
+      expect(find.text('Item b').hitTestable(), findsOneWidget);
+      expect(find.text('Item a').hitTestable(), findsNothing);
+      expect(find.text('2 done · 1 archived'), findsOneWidget);
 
-    // The shared SizeFadeEntrance suite owns the tween geometry. Tear this
-    // provider-heavy row down before unrelated async dependencies resolve.
-    await tester.pumpWidget(const SizedBox.shrink());
+      await tap(tester, ChecklistCardKeys.done);
+      for (final id in ['a', 'c', 'd']) {
+        expect(find.text('Item $id').hitTestable(), findsWidgets);
+      }
+      expect(find.text('Item b').hitTestable(), findsOneWidget);
+
+      await tap(tester, ChecklistCardKeys.done);
+      expect(find.text('Item a').hitTestable(), findsNothing);
+    });
+
+    testWidgets('are all of them when nothing is open', (tester) async {
+      await pump(tester, [
+        _item('a', isChecked: true),
+        _item('b', isChecked: true),
+      ]);
+      expect(find.text('All 2 done'), findsOneWidget);
+    });
+
+    testWidgets('have no line when there are none', (tester) async {
+      await pump(tester, [_item('a')]);
+      expect(find.byKey(ChecklistCardKeys.done), findsNothing);
+    });
+
+    testWidgets('a checked item stays a moment, then is under the line', (
+      tester,
+    ) async {
+      await pump(tester, [_item('a'), _item('b')]);
+      await tester.tap(find.bySemanticsLabel('Item a').first);
+      ProviderScope.containerOf(tester.element(find.byType(Body)))
+          .read(
+            checklistItemControllerProvider(const (
+              id: 'a',
+              taskId: 'task-1',
+            )).notifier,
+          )
+          .updateChecked(checked: true);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Item a').hitTestable(), findsWidgets);
+      expect(find.text('1 done'), findsOneWidget);
+
+      await tester.pump(checklistCompletionAnimationDuration);
+      await tester.pump(checklistCompletionFadeDuration * 2);
+      expect(find.text('Item a').hitTestable(), findsNothing);
+      expect(find.text('Item b').hitTestable(), findsOneWidget);
+    });
   });
 
-  testWidgets('switching checklists resets tracking for later insertions', (
-    tester,
-  ) async {
-    var checklistId = 'cl-1';
-    var itemIds = <String>[];
-    late StateSetter outerSetState;
-    final focusNode = FocusNode();
-    addTearDown(focusNode.dispose);
+  group('a long list', () {
+    List<ChecklistItem> open(int count) => [
+      for (var i = 1; i <= count; i++) _item('$i'),
+    ];
 
+    testWidgets('starts with five items and shows the rest on request', (
+      tester,
+    ) async {
+      await pump(tester, open(8));
+      expect(find.text('Item 5'), findsOneWidget);
+      expect(find.text('Item 6'), findsNothing);
+
+      await tap(tester, ChecklistCardKeys.showAll);
+      expect(find.text('Item 8'), findsOneWidget);
+      expect(find.text('Show all 8 open items'), findsNothing);
+
+      await tap(tester, ChecklistCardKeys.showAll);
+      expect(find.text('Item 6'), findsNothing);
+      expect(find.text('Show all 8 open items'), findsOneWidget);
+    });
+
+    testWidgets('shows whole while an item is added to its end', (
+      tester,
+    ) async {
+      await pump(tester, open(8));
+      await tap(tester, ChecklistCardKeys.add);
+      expect(find.text('Item 8'), findsOneWidget);
+      expect(find.byKey(ChecklistCardKeys.showAll), findsNothing);
+    });
+
+    testWidgets('of seven is not folded', (tester) async {
+      await pump(tester, open(7));
+      expect(find.text('Item 7'), findsOneWidget);
+      expect(find.byKey(ChecklistCardKeys.showAll), findsNothing);
+    });
+  });
+
+  group('adding', () {
+    testWidgets('the line becomes a field that takes one item after another', (
+      tester,
+    ) async {
+      await pump(tester, []);
+      await tap(tester, ChecklistCardKeys.add);
+      expect(find.byKey(ChecklistCardKeys.add), findsNothing);
+
+      for (final words in ['  Count pebbles ', 'Feed the chicks']) {
+        await tester.enterText(find.byType(TextField), words);
+        await tester.testTextInput.receiveAction(TextInputAction.next);
+        await tester.pump();
+      }
+      expect(created, ['Count pebbles', 'Feed the chicks']);
+      final field = tester.widget<EditableText>(find.byType(EditableText));
+      expect(field.controller.text, isEmpty);
+      expect(field.focusNode.hasFocus, isTrue);
+
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pump();
+      expect(created, hasLength(2));
+      expect(find.byKey(ChecklistCardKeys.add), findsOneWidget);
+    });
+  });
+
+  testWidgets('an item that arrives later grows in, one that was there does '
+      'not, and another checklist starts afresh', (tester) async {
+    var itemIds = ['a'];
+    var checklistId = 'cl-1';
+    late StateSetter rebuild;
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
+        overrides: withServiceOverrides([
+          for (final id in ['a', 'b', 'c'])
+            checklistItemControllerProvider((
+              id: id,
+              taskId: 'task-1',
+            )).overrideWith(() => _Item(_item(id))),
+        ]),
         StatefulBuilder(
           builder: (context, setState) {
-            outerSetState = setState;
+            rebuild = setState;
             return Body(
               itemIds: itemIds,
               checklistId: checklistId,
               taskId: 'task-1',
-              filter: ChecklistFilter.all,
-              completionRate: 0,
-              activeTotalCount: itemIds.length,
-              focusNode: focusNode,
-              onCreateItem: (_) async {},
+              onCreateItem: created.add,
             );
           },
         ),
       ),
     );
     await tester.pump();
+    await tap(tester, ChecklistCardKeys.add);
 
-    expect(find.byType(SizeFadeEntrance), findsNothing);
+    bool grows(String checklist, String id) => tester
+        .widget<SizeFadeEntrance>(
+          find.byKey(ValueKey('row-$checklist-$id'), skipOffstage: false),
+        )
+        .animate;
+    expect(grows('cl-1', 'a'), isFalse);
 
-    outerSetState(() {
+    rebuild(() => itemIds = ['a', 'b']);
+    await tester.pump();
+    expect(grows('cl-1', 'a'), isFalse);
+    expect(grows('cl-1', 'b'), isTrue);
+
+    rebuild(() {
       checklistId = 'cl-2';
+      itemIds = ['c'];
     });
     await tester.pump();
-    expect(find.byType(SizeFadeEntrance), findsNothing);
-
-    outerSetState(() => itemIds = ['item-2']);
-    await tester.pump();
-    await tester.pump();
-
-    final replacementEntrance = tester.widget<SizeFadeEntrance>(
-      find.byKey(const ValueKey('row-cl-2-item-2'), skipOffstage: false),
-    );
-    expect(replacementEntrance.animate, isTrue);
-
-    await tester.pumpWidget(const SizedBox.shrink());
+    expect(grows('cl-2', 'c'), isFalse);
+    expect(find.byKey(ChecklistCardKeys.addField), findsNothing);
+    await tester.pump(const Duration(milliseconds: 400));
   });
-
-  testWidgets(
-    'a replaced focus node still drives the add-item pill border',
-    (tester) async {
-      final firstNode = FocusNode();
-      final secondNode = FocusNode();
-      addTearDown(firstNode.dispose);
-      addTearDown(secondNode.dispose);
-      var focusNode = firstNode;
-      late StateSetter outerSetState;
-
-      await tester.pumpWidget(
-        makeTestableWidgetWithScaffold(
-          StatefulBuilder(
-            builder: (context, setState) {
-              outerSetState = setState;
-              return Body(
-                itemIds: const [],
-                checklistId: 'cl-1',
-                taskId: 'task-1',
-                filter: ChecklistFilter.all,
-                completionRate: 0,
-                activeTotalCount: 0,
-                focusNode: focusNode,
-                onCreateItem: (_) async {},
-              );
-            },
-          ),
-        ),
-      );
-      await tester.pump();
-
-      Color borderColor() {
-        final pill = tester.widget<AnimatedContainer>(
-          find.ancestor(
-            of: find.byType(TextField),
-            matching: find.byType(AnimatedContainer),
-          ),
-        );
-        final border = (pill.decoration! as BoxDecoration).border! as Border;
-        return border.top.color;
-      }
-
-      final tokens = tester.element(find.byType(Body)).designTokens;
-      expect(borderColor(), tokens.colors.decorative.level01);
-
-      outerSetState(() => focusNode = secondNode);
-      await tester.pump();
-
-      // Focus arrives through the new node only; the pill must still light up.
-      secondNode.requestFocus();
-      await tester.pump();
-      await tester.pump();
-      expect(borderColor(), tokens.colors.interactive.enabled);
-
-      secondNode.unfocus();
-      await tester.pump();
-      await tester.pump();
-      expect(borderColor(), tokens.colors.decorative.level01);
-    },
-  );
 }
