@@ -361,8 +361,9 @@ appointments are the other answer. A past day keeps the plain empty line.
 `settingsDefaultDictationTargetProvider`, the Settings default profile's
 transcription slot, never a discovered on-device engine), headed by the title, an internals button
 (`AgentInternalsPanel` for the day's agent, `perDayAgentIdForDate`) and, when
-it can close itself, a close button. Each planner reply carries a read-aloud
-button (`SummaryReadAloudButton` through the view's `attachmentBuilder`)
+it can close itself, a close button. Each planner reply has a read-aloud
+button (`SummaryReadAloudButton`) beside its words, put there by
+`_SpokenReply` around the `prose` of the view's `replyBodyBuilder`,
 while read-aloud is switched on and a voice can speak: the planner profile's
 read-aloud model, as the day briefing uses, else the on-device voice.
 
@@ -378,7 +379,9 @@ task's `LinkedTaskRow`, which opens it; the row reads the task live and reads
 it again after a move; the pane keeps every made task's preview watched while
 it is open, so a row scrolled back draws at once instead of collapsing while it
 reloads. A tapped quick reply is sent as the user's next turn in
-its own words, only under the latest reply and not while a turn is in flight.
+its own words, not while a turn is in flight. The replies are drawn only while
+theirs is the thread's last message (`AgentReplyScope.showQuickReplies`): once
+the user has answered, the history keeps the words alone.
 `Proposals` lists what the turn proposed (the strategy reads each
 `changeSetId` from the output of `draft_day_plan` and `propose_plan_diff` and each `proposalId` from
 `propose_task`'s): each is a `DayChatProposal`. An id with the `day_task:`
