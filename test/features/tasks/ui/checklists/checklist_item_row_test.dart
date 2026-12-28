@@ -1375,8 +1375,9 @@ void main() {
       );
     });
 
-    testWidgets('a done item appears below only once its open row leaves, '
-        'and only the open row celebrates', (tester) async {
+    testWidgets('a done item appears below only once its open row leaves', (
+      tester,
+    ) async {
       final ctrls = await _pumpWithControllers(
         tester,
         section: ChecklistSection.done,
@@ -1390,13 +1391,12 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(collapse().collapsed, isTrue);
-      expect(find.byType(CompletionBurst), findsNothing);
 
       await tester.pump(checklistCompletionAnimationDuration);
       expect(collapse().collapsed, isFalse);
     });
 
-    testWidgets('a title corrected during the hold does not cut it short', (
+    testWidgets('a title corrected during the hold changes nothing about it', (
       tester,
     ) async {
       final ctrls = await _pumpWithControllers(
@@ -1406,13 +1406,14 @@ void main() {
       await tester.pump();
       ctrls.itemController.updateChecked(checked: true);
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
       ctrls.itemController.updateTitle('Do the right thing');
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 300));
       SizeFadeCollapse collapse() =>
           tester.widget<SizeFadeCollapse>(find.byType(SizeFadeCollapse));
       expect(collapse().collapsed, isFalse);
-      await tester.pump(checklistCompletionAnimationDuration);
+      await tester.pump(const Duration(milliseconds: 200));
       expect(collapse().collapsed, isTrue);
     });
 

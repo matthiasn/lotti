@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/design_system/components/celebration/completion_burst.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_entrance.dart';
 import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_card_body.dart';
@@ -126,11 +127,16 @@ void main() {
       expect(find.byKey(ChecklistCardKeys.done), findsNothing);
     });
 
-    testWidgets('a checked item stays a moment, then is under the line', (
-      tester,
-    ) async {
-      await pump(tester, [_item('a'), _item('b')]);
-      await tester.tap(find.bySemanticsLabel('Item a').first);
+    testWidgets('a checked item celebrates once, stays a moment, then is among '
+        'them', (tester) async {
+      await pump(tester, [_item('a'), _item('b'), _item('c', isChecked: true)]);
+      await tap(tester, ChecklistCardKeys.done);
+      Finder among(String section, String id) => find.descendant(
+        of: find.byKey(ValueKey(section)),
+        matching: find.text('Item $id'),
+      );
+      expect(among('done', 'c').hitTestable(), findsWidgets);
+
       ProviderScope.containerOf(tester.element(find.byType(Body)))
           .read(
             checklistItemControllerProvider(const (
@@ -140,14 +146,20 @@ void main() {
           )
           .updateChecked(checked: true);
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Item a').hitTestable(), findsWidgets);
-      expect(find.text('1 done'), findsOneWidget);
+      // Its collapsed row among the done items stays quiet.
+      expect(find.byType(CompletionBurst), findsOneWidget);
+      expect(among('open', 'a').hitTestable(), findsWidgets);
+      expect(among('done', 'a').hitTestable(), findsNothing);
+      expect(find.text('2 done'), findsOneWidget);
 
       await tester.pump(checklistCompletionAnimationDuration);
       await tester.pump(checklistCompletionFadeDuration * 2);
-      expect(find.text('Item a').hitTestable(), findsNothing);
-      expect(find.text('Item b').hitTestable(), findsOneWidget);
+      expect(among('open', 'a').hitTestable(), findsNothing);
+      expect(among('done', 'a').hitTestable(), findsWidgets);
+      expect(among('open', 'b').hitTestable(), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
     });
   });
 
