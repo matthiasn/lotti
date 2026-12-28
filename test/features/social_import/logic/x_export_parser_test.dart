@@ -95,6 +95,24 @@ void main() {
     expect(post.media.map((it) => it.at).toSet(), {post.at});
   });
 
+  test('a photo the archive lacks is named all the same, a video is not', () {
+    final post = parse(xExport(photos: null)).posts[2];
+
+    expect(post.media.map((it) => (it.key, it.path, it.isVideo)), [
+      ('1002-fjord', 'data/tweets_media/1002-fjord.jpg', false),
+    ]);
+
+    // Beside a file that is there, in the folder that one is in.
+    final half = parse({
+      ...xExport(root: 'twitter-2024/', photos: null),
+      'twitter-2024/data/tweets_media/1002-seal.mp4': [1],
+    }).posts[2];
+    expect(half.media.map((it) => it.path), [
+      'twitter-2024/data/tweets_media/1002-seal.mp4',
+      'twitter-2024/data/tweets_media/1002-fjord.jpg',
+    ]);
+  });
+
   test('a reply is a post of its own', () {
     final post = parse(xExport()).posts[3];
 
@@ -204,18 +222,51 @@ void main() {
       ]),
     }).posts;
 
-    expect(posts.single.key, '1394877600');
+    expect(posts.single.key, 'at:1394877600');
     expect(posts.single.text, 'Twice');
   });
 
-  test('a data file that is plain JSON is read too', () {
+  test('a data file that is plain JSON is read too, "=" and all', () {
     final posts = parse({
       'data/tweet.js':
-          '[{"tweet": {"id_str": "5", '
+          '[{"tweet": {"id_str": "5", "text": "1 + 1 = 2", '
           '"created_at": "Sat Mar 15 10:00:00 +0000 2014"}}]',
     }).posts;
 
     expect(posts.single.key, '5');
+    expect(posts.single.text, '1 + 1 = 2');
+  });
+
+  test('a repost is told by its older field of words too', () {
+    final content = parseTweets([
+      {
+        'id_str': '1',
+        'created_at': 'Sat Mar 15 10:00:00 +0000 2014',
+        'text': 'RT @olive: Not mine',
+      },
+    ]);
+
+    expect(content.posts, isEmpty);
+  });
+
+  test('an address is put in as it is, after the words are unescaped', () {
+    final post = parseTweets([
+      {
+        'id_str': '1',
+        'created_at': 'Sat Mar 15 10:00:00 +0000 2014',
+        'full_text': 'a &lt; b https://t.co/x',
+        'entities': {
+          'urls': [
+            {
+              'url': 'https://t.co/x',
+              'expanded_url': 'https://example.org/?q=&amp;lt;',
+            },
+          ],
+        },
+      },
+    ]).posts.single;
+
+    expect(post.text, 'a < b https://example.org/?q=&amp;lt;');
   });
 
   test('a data file that is cut off is a format error', () {

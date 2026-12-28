@@ -150,6 +150,11 @@ chosen together are both read. It runs in an isolate, so it can hold no services
 | `tweets_media/<post id>-<name>` | The photos and videos of that post |
 | `account.js` | The day the user joined |
 
+
+A photo the post names and no ZIP holds counts as missing, as a large archive comes in
+several. A video is named in no way that says its file, so only one that is there is known.
+A post without an id is keyed `at:` with its second.
+
 - **The data files are JavaScript**, a JSON list assigned to a variable:
   `window.YTD.tweets.part0 = […]`. `SocialArchive.readText` reads them, and the parser
   drops what stands before the `=`.

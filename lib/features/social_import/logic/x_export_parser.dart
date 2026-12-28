@@ -24,6 +24,7 @@ class XExportParser implements SocialExportParser {
   static final _date = RegExp(
     r'^\w{3} (\w{3}) (\d{1,2}) (\d{2}):(\d{2}):(\d{2}) ([+-]\d{4}) (\d{4})$',
   );
+  static const _folder = 'data/tweets_media';
   static const _months = [
     'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
     'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
@@ -60,7 +61,7 @@ class XExportParser implements SocialExportParser {
 
     final joined = read(_account)
         .map((it) => metaMap(metaMap(it)['account'])['createdAt'])
-        .map((it) => it is String ? DateTime.tryParse(it) : null)
+        .map((it) => it is String ? DateTime.tryParse(it)?.toLocal() : null)
         .nonNulls
         .firstOrNull;
     return (
@@ -91,7 +92,8 @@ class XExportParser implements SocialExportParser {
         for (final it in metaList(from['media']).map(metaMap))
           ?_string(it['url']),
     };
-    var text = _string(tweet['full_text']) ?? _string(tweet['text']) ?? '';
+    // Unescaped first, so that an address is put in as it is.
+    var text = _unescaped(_words(tweet));
     for (final link in links) {
       if (link.short case final short?) {
         text = text.replaceAll(short, link.url);
@@ -100,16 +102,16 @@ class XExportParser implements SocialExportParser {
     for (final picture in pictures) {
       text = text.replaceAll(picture, '');
     }
-    text = _unescaped(text).trim();
+    text = text.trim();
     final likes = int.tryParse(_string(tweet['favorite_count']) ?? '');
     return SocialExportPost(
-      // Without an id it is told by its second, as on the other platforms.
-      key: id ?? '${at.millisecondsSinceEpoch ~/ 1000}',
+      // Without an id it is told by its second, which no id can be taken for.
+      key: id ?? 'at:${at.millisecondsSinceEpoch ~/ 1000}',
       at: at,
       text: text.isEmpty ? null : text,
       place: _place(tweet, at),
       media: [
-        for (final path in media[id] ?? const <String>[])
+        for (final path in _files(tweet, id, media[id] ?? const []))
           SocialExportMedia(
             key: p.url.basenameWithoutExtension(path),
             path: path,
@@ -128,15 +130,46 @@ class XExportParser implements SocialExportParser {
     );
   }
 
+  /// The files of the post [id]: those the archive [holds], and each photo the
+  /// post names that it lacks, as a ZIP of a large archive was left out. The
+  /// reader counts those as missing. A video is named in no way that says its
+  /// file, so only one that is there is known.
+  static List<String> _files(
+    Map<String, Object?> tweet,
+    String? id,
+    List<String> holds,
+  ) {
+    if (id == null) return holds;
+    final folder = holds.isEmpty ? _folder : p.url.dirname(holds.first);
+    final there = {for (final path in holds) p.url.basename(path)};
+    return [
+      ...holds,
+      for (final it in metaList(
+        metaMap(tweet['extended_entities'])['media'],
+      ).map(metaMap))
+        if (it['type'] == 'photo')
+          if (_string(it['media_url_https']) ?? _string(it['media_url'])
+              case final url?)
+            if (!there.contains('$id-${p.url.basename(url)}'))
+              '$folder/$id-${p.url.basename(url)}',
+    ];
+  }
+
+  static String _words(Map<String, Object?> tweet) =>
+      _string(tweet['full_text']) ?? _string(tweet['text']) ?? '';
+
   /// A repost says so, or begins with "RT @" in archives that do not.
   static bool _isRepost(Map<String, Object?> tweet) =>
-      tweet['retweeted_status'] != null ||
-      (_string(tweet['full_text']) ?? '').startsWith('RT @');
+      tweet['retweeted_status'] != null || _words(tweet).startsWith('RT @');
 
-  /// The list a data file assigns: `window.YTD.tweets.part0 = [ … ]`.
+  /// The list a data file assigns: `window.YTD.tweets.part0 = [ … ]`. What
+  /// stands before the list is dropped, and nothing of a file that is the list
+  /// alone.
   static Object? _json(String script) {
-    final start = script.indexOf('=');
-    return jsonDecode(start < 0 ? script : script.substring(start + 1));
+    final start = script.indexOf(RegExp(r'[=\[{]'));
+    return jsonDecode(
+      start >= 0 && script[start] == '=' ? script.substring(start + 1) : script,
+    );
   }
 
   /// "Wed Oct 10 20:19:24 +0000 2018".

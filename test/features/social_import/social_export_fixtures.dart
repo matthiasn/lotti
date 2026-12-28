@@ -306,7 +306,13 @@ Map<String, Object> xExport({
             'media': [
               {
                 'url': 'https://t.co/pic',
+                'type': 'photo',
                 'media_url': 'http://pbs.twimg.com/media/fjord.jpg',
+              },
+              {
+                'url': 'https://t.co/pic',
+                'type': 'video',
+                'media_url': 'http://pbs.twimg.com/thumb/seal_thumb.jpg',
               },
             ],
           },
