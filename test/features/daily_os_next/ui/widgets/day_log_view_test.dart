@@ -880,6 +880,35 @@ void main() {
       expect(onMap(tester), ['gate']);
     });
 
+    testWidgets('says why and can be removed where no map is left', (
+      tester,
+    ) async {
+      final mixed = [
+        DayLogEntry(
+          logTime(
+            'walk',
+            logAt(8),
+            minutes: 30,
+            place: brandenburgGate,
+            accuracy: 8,
+          ),
+        ),
+        day[1],
+      ];
+      await pump(tester, () => mixed, size: const Size(390, 1600));
+      await tester.tap(find.textContaining('Recordings'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DayMap), findsNothing);
+      expect(find.text(rough), findsOneWidget);
+      expect(
+        find.descendant(
+          of: rowOf('town'),
+          matching: find.byType(DayLogPlaceMenu),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('is on the map of a day that has nothing better', (
       tester,
     ) async {

@@ -88,6 +88,7 @@ JournalEntry logTime(
   DateTime at, {
   required int minutes,
   (num, num)? place,
+  double? accuracy,
   String? category,
   bool deleted = false,
 }) => JournalEntry(
@@ -98,7 +99,7 @@ JournalEntry logTime(
     category: category,
     deleted: deleted,
   ),
-  geolocation: _place(place),
+  geolocation: _place(place, accuracy),
 );
 
 JournalEntry logNote(String id, DateTime at, String words) => JournalEntry(
