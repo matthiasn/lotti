@@ -62,6 +62,7 @@ void main() {
     List<ChecklistItem> items, {
     List<Override> overrides = const [],
     bool startAdding = false,
+    List<String>? listed,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -75,7 +76,7 @@ void main() {
         ]),
         SingleChildScrollView(
           child: Body(
-            itemIds: [for (final item in items) item.id],
+            itemIds: listed ?? [for (final item in items) item.id],
             checklistId: 'cl-1',
             taskId: 'task-1',
             onCreateItem: created.add,
@@ -309,6 +310,42 @@ void main() {
     expect(a('open'), findsNothing);
     expect(a('done'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('an item that leaves while being typed in can come back', (
+    tester,
+  ) async {
+    final items = [_item('a'), _item('b', isChecked: true)];
+    await pump(tester, items);
+    await tester.tap(find.text('Item a'));
+    await tester.pump();
+    expect(find.byType(TextField), findsOneWidget);
+
+    await pump(tester, items, listed: ['b']);
+    expect(find.byType(TextField), findsNothing);
+
+    await pump(tester, items);
+    ProviderScope.containerOf(tester.element(find.byType(Body)))
+        .read(
+          checklistItemControllerProvider(const (
+            id: 'a',
+            taskId: 'task-1',
+          )).notifier,
+        )
+        .updateChecked(checked: true);
+    await tester.pump();
+    await tap(tester, ChecklistCardKeys.done);
+    await tester.pump(checklistCompletionAnimationDuration);
+    await tester.pump(checklistCompletionFadeDuration * 2);
+    expect(
+      find
+          .descendant(
+            of: find.byKey(const ValueKey('done')),
+            matching: find.byKey(const ValueKey('row-cl-1-a')),
+          )
+          .hitTestable(),
+      findsOneWidget,
+    );
   });
 
   group('adding', () {

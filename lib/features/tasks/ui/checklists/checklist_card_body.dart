@@ -57,6 +57,8 @@ class _BodyState extends ConsumerState<Body> {
   @override
   void didUpdateWidget(Body oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // An item that left took its field with it.
+    _editing.removeWhere((id, _) => !widget.itemIds.contains(id));
     if (oldWidget.checklistId != widget.checklistId) {
       _adding = widget.startAdding;
       _showAll = false;
