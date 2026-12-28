@@ -91,16 +91,16 @@ class DayPlannerChatPane extends ConsumerWidget {
         !lastWord.isAfter(missedSince) &&
         !composer.isSending;
     // A goal that is behind is offered there too, once the planner's last
-    // reply leaves nothing to answer. Watched with an empty thread as well,
-    // where the opener makes the offer.
+    // reply has no replies to tap. A question in its words does not count:
+    // most replies end in "Anything else?". Watched with an empty thread as
+    // well, where the opener makes the offer.
     final goalOffer = ref.watch(dayGoalOfferProvider(day));
     final offersGoal =
         goalOffer != null &&
         !composer.isSending &&
         composer.failedMessage == null &&
         thread?.lastOrNull?.role == AgentChatRole.agent &&
-        !(thread!.last.surface?.hasQuickReplies ?? false) &&
-        !_endsInQuestion(thread.last.text);
+        !(thread!.last.surface?.hasQuickReplies ?? false);
     final surfaces = [
       for (final message in thread ?? const <AgentChatMessage>[])
         ?message.surface,
@@ -329,10 +329,6 @@ class DayPlannerChatPage extends StatelessWidget {
     ),
   );
 }
-
-/// Whether a reply's last words ask something.
-bool _endsInQuestion(String text) =>
-    RegExp(r'[?][\s\p{P}]*$', unicode: true).hasMatch(text);
 
 /// A planner reply's words with the control that reads them aloud beside
 /// them, and a toast when the voice fails for that reply.

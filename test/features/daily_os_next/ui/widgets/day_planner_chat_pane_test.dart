@@ -986,7 +986,21 @@ void main() {
         expect(find.byType(DayPlannerGoalOffer), findsOneWidget);
       });
 
-      testWidgets('waits while a reply still asks something, or an answer is '
+      testWidgets('is offered after a reply that ends in "Anything else?"', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          chat: [
+            reply.first,
+            carded('m2', DateTime(2026, 6, 8, 8, 1), text: 'Anything else?'),
+          ],
+          offer: offer,
+        );
+        expect(find.byType(DayPlannerGoalOffer), findsOneWidget);
+      });
+
+      testWidgets('waits while a reply has replies to tap, or an answer is '
           'on its way', (tester) async {
         final at = DateTime(2026, 6, 8, 8, 1);
         for (final chat in [
@@ -994,7 +1008,6 @@ void main() {
             reply.first,
             carded('m2', at, text: 'Pick a time.', options: ['Morning']),
           ],
-          [reply.first, carded('m2', at, text: 'When do you *leave?*')],
           [reply.first],
         ]) {
           await pump(tester, chat: chat, offer: offer);

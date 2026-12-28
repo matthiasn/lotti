@@ -447,9 +447,11 @@ Without room, the offer says so.
 
 `DayPlannerGoalOffer` draws it, in the opener or under the thread. It waits
 while work was missed, a draft or change is to be saved, a turn is on its way
-or failed, or the last reply offers replies of its own. Either answer is stored
-first (`DayPlanData.askedGoalId`, through `settleGoalOffer`): no goal is offered
-again that day, on any device. "Yes, add it" then sends "Add … after …" as the
+or failed, or the last reply has replies to tap. A question in its words alone
+does not hold it back: most replies end in "Anything else?". Either answer is
+stored first (`DayPlanData.askedGoalId`, through `settleGoalOffer`): no goal is
+offered again that day, on any device. A "Not today" that cannot be stored says
+so and stays; an accepted offer is sent either way. "Yes, add it" then sends "Add … after …" as the
 user's own turn, and the planner's change waits on its card; "Not today" sends
 nothing. Saving the block records nothing on the goal.
 
