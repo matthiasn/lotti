@@ -487,7 +487,8 @@ as blocks with `TimeBlock.unsaved`: a dashed outline with no fill or stripe that
 cannot be edited, renamed or moved. They are in no total, no agenda and no
 briefing. A moved or dropped block stays as saved, because two of it on one lane
 could not be read. While the chat is closed, a pinned row above the tabs says
-"Draft not saved", with *Review* opening the chat.
+"Draft not saved", with *Review* opening the chat. The head of the chat says the
+same while the day has no saved plan.
 
 # A proposed task
 

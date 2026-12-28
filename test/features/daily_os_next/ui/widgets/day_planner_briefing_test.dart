@@ -64,6 +64,7 @@ void main() {
     Size size = const Size(400, 800),
     DayTally? tally,
     List<TimeBlock> recorded = const [],
+    List<PlanDiff> waiting = const [],
   }) => withClock(Clock(() => now), () async {
     await tester.pumpWidget(
       wrapDayPage(
@@ -85,6 +86,7 @@ void main() {
             (ref, name) =>
                 Stream.value(name == enableCompanionFlag && companion),
           ),
+          pendingPlanDiffsProvider.overrideWith((ref, date) => waiting),
           if (tally != null)
             dayTallyProvider.overrideWith((ref, date) => tally),
         ],
@@ -140,6 +142,31 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await pump(tester, Completer<DraftPlan?>().future);
     expect(find.byKey(const Key('day_planner_briefing')), findsNothing);
+  });
+
+  testWidgets('a draft waiting to be saved is not called no plan, until every '
+      'row is taken off', (tester) async {
+    PlanDiff draft({required bool removed}) => PlanDiff(
+      id: 'plan_draft:1',
+      isDraft: true,
+      currentPlan: DraftPlan.emptyForDay(_day),
+      changes: [
+        PlanDiffChange(
+          id: 'c1',
+          kind: PlanDiffChangeKind.added,
+          title: 'Feed',
+          category: _category,
+          reason: '',
+          removed: removed,
+        ),
+      ],
+    );
+    await pump(tester, null, waiting: [draft(removed: false)]);
+    expect(headline(tester), 'Draft not saved');
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pump(tester, null, waiting: [draft(removed: true)]);
+    expect(headline(tester), startsWith("There's no plan"));
   });
 
   testWidgets('a plan with nothing on it says so', (tester) async {

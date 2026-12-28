@@ -180,7 +180,15 @@ class _DayPlannerBriefingState extends ConsumerState<DayPlannerBriefing> {
     required DateTime now,
   }) {
     final messages = context.messages;
-    if (!hasPlan) return messages.dailyOsNextBriefingNoPlan;
+    if (!hasPlan) {
+      final drafted = ref
+          .watch(pendingPlanDiffsProvider(widget.day))
+          .value
+          ?.any((diff) => diff.isDraft && diff.changes.any((c) => c.kept));
+      return drafted ?? false
+          ? messages.dailyOsPlanCardWaiting
+          : messages.dailyOsNextBriefingNoPlan;
+    }
     final briefing = DayBriefing.of(draft: draft, hasPlan: true, now: now);
     if (briefing.blockCount == 0) {
       return messages.dailyOsNextBriefingBlockCount(0);
