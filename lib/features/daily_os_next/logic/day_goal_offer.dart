@@ -112,7 +112,7 @@ bool _isPlanned(DayGoalBehind goal, List<TimeBlock> blocks) {
 }
 
 /// The first free stretch long enough for [goal] right after a block that
-/// ends from [from] on, or else at [from] itself.
+/// ends from [from] on, or else the next free start.
 ({DateTime start, TimeBlock? after})? _spotFor(
   DayGoalBehind goal,
   DraftPlan plan,
@@ -138,15 +138,14 @@ bool _isPlanned(DayGoalBehind goal, List<TimeBlock> blocks) {
         );
   }
 
-  final before = blocks
-      .where(
-        (block) =>
-            block.type != TimeBlockType.buffer &&
-            !block.end.isBefore(from) &&
-            isFree(block.end),
-      )
-      .sortedBy((block) => block.end)
-      .firstOrNull;
-  if (before != null) return (start: before.end, after: before);
-  return isFree(from) ? (start: from, after: null) : null;
+  final followed = blocks
+      .where((block) => !block.end.isBefore(from) && isFree(block.end))
+      .sortedBy((block) => block.end);
+  final work = followed.firstWhereOrNull(
+    (block) => block.type != TimeBlockType.buffer,
+  );
+  if (work != null) return (start: work.end, after: work);
+  // A break is no landmark: the time after it is named instead.
+  final start = isFree(from) ? from : followed.firstOrNull?.end;
+  return start == null ? null : (start: start, after: null);
 }

@@ -225,6 +225,20 @@ void main() {
       ));
     });
 
+    test('goes behind a break without naming it', () {
+      expect(
+        _place(
+          offer(
+            _plan([
+              _block('Roll call', 9, 10),
+              _block('Pause', 15, 15.25, type: TimeBlockType.buffer),
+            ]),
+          ),
+        ),
+        (start: at(15, 15), after: null),
+      );
+    });
+
     test('says there is no room on a day whose capacity is spent, or that is '
         'over', () {
       final plan = [_block('Feeder', 9, 16)];
