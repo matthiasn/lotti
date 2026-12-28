@@ -69,11 +69,6 @@ class _Start extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final messages = context.messages;
-    final steps = [
-      (messages.socialImportStep1Title, messages.socialImportStep1Body),
-      (messages.socialImportStep2Title, messages.socialImportStep2Body),
-      (messages.socialImportStep3Title, messages.socialImportStep3Body),
-    ];
     final problem = switch (state.problem) {
       null => null,
       SocialExportProblem.html => (
@@ -94,23 +89,22 @@ class _Start extends ConsumerWidget {
         _Problem(title: title, text: text),
         if (state.files.isNotEmpty) _Files(state.files),
       ],
-      _Section(
+      // Meta's two share one way to their export. X has its own.
+      _Steps(
         title: messages.socialImportStepsTitle,
-        child: DesignSystemGroupedList(
-          padding: EdgeInsets.zero,
-          children: [
-            for (final (index, (title, text)) in steps.indexed)
-              DesignSystemListItem(
-                title: title,
-                titleMaxLines: 3,
-                subtitle: text,
-                subtitleMaxLines: 5,
-                // Nothing to tap, which is not the same as switched off.
-                forcedState: DesignSystemListItemVisualState.idle,
-                showDivider: index < steps.length - 1,
-              ),
-          ],
-        ),
+        steps: [
+          (messages.socialImportStep1Title, messages.socialImportStep1Body),
+          (messages.socialImportStep2Title, messages.socialImportStep2Body),
+          (messages.socialImportStep3Title, messages.socialImportStep3Body),
+        ],
+      ),
+      _Steps(
+        title: messages.socialImportXStepsTitle,
+        steps: [
+          (messages.socialImportXStep1Title, messages.socialImportXStep1Body),
+          (messages.socialImportXStep2Title, messages.socialImportXStep2Body),
+          (messages.socialImportXStep3Title, messages.socialImportXStep3Body),
+        ],
       ),
       _Section(
         title: messages.socialImportFilesTitle,
@@ -127,6 +121,34 @@ class _Start extends ConsumerWidget {
       ),
     ]);
   }
+}
+
+/// How to get the export of a platform, a step with what it means per row.
+class _Steps extends StatelessWidget {
+  const new({required this.title, required this.steps});
+
+  final String title;
+  final List<(String, String)> steps;
+
+  @override
+  Widget build(BuildContext context) => _Section(
+    title: title,
+    child: DesignSystemGroupedList(
+      padding: EdgeInsets.zero,
+      children: [
+        for (final (index, (step, text)) in steps.indexed)
+          DesignSystemListItem(
+            title: step,
+            titleMaxLines: 3,
+            subtitle: text,
+            subtitleMaxLines: 5,
+            // Nothing to tap, which is not the same as switched off.
+            forcedState: DesignSystemListItemVisualState.idle,
+            showDivider: index < steps.length - 1,
+          ),
+      ],
+    ),
+  );
 }
 
 class _Reading extends StatelessWidget {

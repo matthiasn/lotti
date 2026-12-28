@@ -78,6 +78,22 @@ void main() {
       await show(tester);
 
       expect(find.text('Choose posts, and JSON as the format'), findsOneWidget);
+      // X has a way of its own, below Meta's and above the files.
+      final headings = [
+        '1. Get your export from Facebook or Instagram',
+        'Open Accounts Center',
+        'Or get your archive from X',
+        'Open Settings and privacy',
+        'Your account, then Download an archive of your data.',
+        'Confirm it’s you and request the archive',
+        'Wait for the notice',
+        '2. Add the files here',
+      ];
+      final tops = [
+        for (final it in headings) tester.getTopLeft(find.text(it)).dy,
+      ];
+      expect(tops, [...tops]..sort());
+      expect(tops.toSet(), hasLength(headings.length));
       expect(find.textContaining('read on this device'), findsOneWidget);
       expect(find.textContaining('GeoNames, CC BY 4.0'), findsOneWidget);
     });

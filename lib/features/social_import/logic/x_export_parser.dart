@@ -6,6 +6,7 @@ import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/features/social_import/logic/meta_export.dart';
 import 'package:lotti/features/social_import/model/social_export.dart';
 import 'package:lotti/features/social_import/service/social_archive.dart';
+import 'package:lotti/logic/video_import.dart';
 import 'package:path/path.dart' as p;
 
 /// Reads the archive of an X (Twitter) account: the user's own posts and
@@ -53,7 +54,9 @@ class XExportParser implements SocialExportParser {
     final found = <SocialExportPost>[];
     var undated = 0;
     for (final item in read(_posts)) {
-      final tweet = metaMap(metaMap(item)['tweet']);
+      // Wrapped in `tweet`, or the post itself in some archives.
+      final wrapped = metaMap(metaMap(item)['tweet']);
+      final tweet = wrapped.isEmpty ? metaMap(item) : wrapped;
       if (tweet.isEmpty || _isRepost(tweet)) continue;
       final post = _post(tweet, media);
       post == null ? undated++ : found.add(post);
@@ -103,7 +106,7 @@ class XExportParser implements SocialExportParser {
       text = text.replaceAll(picture, '');
     }
     text = text.trim();
-    final likes = int.tryParse(_string(tweet['favorite_count']) ?? '');
+    final likes = _number(tweet['favorite_count']);
     return SocialExportPost(
       // Without an id it is told by its second, which no id can be taken for.
       key: id ?? 'at:${at.millisecondsSinceEpoch ~/ 1000}',
@@ -120,7 +123,7 @@ class XExportParser implements SocialExportParser {
       ],
       data: SocialPostData(
         platform: platform,
-        likes: likes != null && likes >= 0 ? likes : null,
+        likes: likes is int && likes >= 0 ? likes : null,
         links: {for (final link in links) link.url}.toList(),
         people: {
           for (final it in metaList(entities['user_mentions']).map(metaMap))
@@ -130,10 +133,12 @@ class XExportParser implements SocialExportParser {
     );
   }
 
-  /// The files of the post [id]: those the archive [holds], and each photo the
-  /// post names that it lacks, as a ZIP of a large archive was left out. The
-  /// reader counts those as missing. A video is named in no way that says its
-  /// file, so only one that is there is known.
+  /// The files of the post [id]: those the archive [holds], and what the post
+  /// names that it lacks, as when a ZIP was not among those chosen. The reader
+  /// counts those as missing.
+  ///
+  /// A photo's file is named after its address. A video's is named after the
+  /// largest of its versions, so one is asked for only where no video is held.
   static List<String> _files(
     Map<String, Object?> tweet,
     String? id,
@@ -142,18 +147,47 @@ class XExportParser implements SocialExportParser {
     if (id == null) return holds;
     final folder = holds.isEmpty ? _folder : p.url.dirname(holds.first);
     final there = {for (final path in holds) p.url.basename(path)};
+    final hasVideo = holds.any(
+      (path) => videoExtensions.contains(
+        p.url.extension(path).replaceFirst('.', '').toLowerCase(),
+      ),
+    );
+    String? named(Map<String, Object?> media) {
+      final url = switch (media['type']) {
+        'photo' =>
+          _string(media['media_url_https']) ?? _string(media['media_url']),
+        'video' || 'animated_gif' when !hasVideo => _largest(media),
+        _ => null,
+      };
+      // A video's address ends in "?tag=…".
+      final name = url == null
+          ? null
+          : Uri.tryParse(url)?.pathSegments.lastOrNull;
+      return name == null || name.isEmpty ? null : '$id-$name';
+    }
+
     return [
       ...holds,
-      for (final it in metaList(
-        metaMap(tweet['extended_entities'])['media'],
-      ).map(metaMap))
-        if (it['type'] == 'photo')
-          if (_string(it['media_url_https']) ?? _string(it['media_url'])
-              case final url?)
-            if (!there.contains('$id-${p.url.basename(url)}'))
-              '$folder/$id-${p.url.basename(url)}',
+      for (final name in {
+        for (final it in metaList(
+          metaMap(tweet['extended_entities'])['media'],
+        ).map(metaMap))
+          ?named(it),
+      })
+        if (!there.contains(name)) '$folder/$name',
     ];
   }
+
+  /// The address of the version of a video with the most bits per second.
+  static String? _largest(Map<String, Object?> media) =>
+      metaList(
+            metaMap(media['video_info'])['variants'],
+          )
+          .map(metaMap)
+          .where((it) => _string(it['url']) != null)
+          .sortedBy<num>((it) => _number(it['bitrate']) ?? -1)
+          .map((it) => _string(it['url']))
+          .lastOrNull;
 
   static String _words(Map<String, Object?> tweet) =>
       _string(tweet['full_text']) ?? _string(tweet['text']) ?? '';
@@ -187,7 +221,8 @@ class XExportParser implements SocialExportParser {
   }
 
   /// Longitude before latitude in `coordinates`, the other way round in `geo`,
-  /// and both as text or as numbers.
+  /// and both as text or as numbers. A latitude past the poles is a longitude
+  /// that stands in the wrong place.
   static Geolocation? _place(Map<String, Object?> tweet, DateTime at) {
     final point = metaList(metaMap(tweet['coordinates'])['coordinates']);
     final geo = metaList(metaMap(tweet['geo'])['coordinates']);
@@ -197,7 +232,11 @@ class XExportParser implements SocialExportParser {
         ? (_number(geo[0]), _number(geo[1]))
         : (null, null);
     if (latitude == null || longitude == null) return null;
-    return metaLocation({'latitude': latitude, 'longitude': longitude}, at);
+    final swapped = latitude.abs() > 90 && longitude.abs() <= 90;
+    return metaLocation({
+      'latitude': swapped ? longitude : latitude,
+      'longitude': swapped ? latitude : longitude,
+    }, at);
   }
 
   static num? _number(Object? value) =>

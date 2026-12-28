@@ -18526,7 +18526,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get socialImportStep2Body =>
-      'Kies bij Instagram ook je verhalen. De HTML-indeling kan niet worden gelezen. Vraag bij X onder Je account een archief van je gegevens aan.';
+      'Kies bij Instagram ook je verhalen. De HTML-indeling kan niet worden gelezen.';
 
   @override
   String get socialImportStep2Title => 'Kies berichten, en JSON als indeling';
@@ -18540,7 +18540,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get socialImportStepsTitle =>
-      '1. Haal je export op bij Facebook, Instagram of X';
+      '1. Haal je export op bij Facebook of Instagram';
 
   @override
   String get socialImportStop => 'Importeren stoppen';
@@ -18629,6 +18629,31 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialImportXStep1Body =>
+      'Je account, en daarna Een archief van je gegevens downloaden.';
+
+  @override
+  String get socialImportXStep1Title => 'Open Instellingen en privacy';
+
+  @override
+  String get socialImportXStep2Body =>
+      'X vraagt om je wachtwoord en stuurt je misschien een code.';
+
+  @override
+  String get socialImportXStep2Title =>
+      'Bevestig dat jij het bent en vraag het archief aan';
+
+  @override
+  String get socialImportXStep3Body =>
+      'X stuurt een e-mail en een melding als het archief klaar is. Dat kan een dag of langer duren. Download daarna het ZIP-bestand.';
+
+  @override
+  String get socialImportXStep3Title => 'Wacht op het bericht';
+
+  @override
+  String get socialImportXStepsTitle => 'Of haal je archief op bij X';
 
   @override
   String get socialImportYourFiles => 'Je bestanden';

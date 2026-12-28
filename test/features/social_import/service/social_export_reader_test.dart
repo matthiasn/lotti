@@ -62,9 +62,8 @@ void main() {
     );
     expect((export.missingPhotos, export.missingVideos), (0, 0));
 
-    // A photo is named by its post, a video only by its file.
     final without = await read(xExport(photos: null));
-    expect((without.missingPhotos, without.missingVideos), (1, 0));
+    expect((without.missingPhotos, without.missingVideos), (1, 1));
   });
 
   test('reads exports of two platforms chosen together, by time', () async {

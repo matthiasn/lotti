@@ -13199,11 +13199,11 @@
   },
   "socialImportStep1Body": "Your information and permissions, then export your information.",
   "socialImportStep1Title": "Open Accounts Center",
-  "socialImportStep2Body": "For Instagram, choose your stories too. The HTML format can’t be read. On X, ask for an archive of your data under Your account.",
+  "socialImportStep2Body": "For Instagram, choose your stories too. The HTML format can’t be read.",
   "socialImportStep2Title": "Choose posts, and JSON as the format",
   "socialImportStep3Body": "It can take hours or days. Then download the ZIP files.",
   "socialImportStep3Title": "Wait for the email",
-  "socialImportStepsTitle": "1. Get your export from Facebook, Instagram or X",
+  "socialImportStepsTitle": "1. Get your export from Facebook or Instagram",
   "socialImportStop": "Stop the import",
   "socialImportStoppedBody": "{count} still to come. Nothing is imported twice, so you can go on any time.",
   "@socialImportStoppedBody": {
@@ -13255,6 +13255,13 @@
       }
     }
   },
+  "socialImportXStep1Body": "Your account, then Download an archive of your data.",
+  "socialImportXStep1Title": "Open Settings and privacy",
+  "socialImportXStep2Body": "X asks for your password and may send you a code.",
+  "socialImportXStep2Title": "Confirm it’s you and request the archive",
+  "socialImportXStep3Body": "X sends an email and a notification when the archive is ready. That can take a day or longer. Then download the ZIP file.",
+  "socialImportXStep3Title": "Wait for the notice",
+  "socialImportXStepsTitle": "Or get your archive from X",
   "socialImportYourFiles": "Your files",
   "socialPostAddLikes": "Add likes",
   "socialPostJoined": "You joined {platform}",

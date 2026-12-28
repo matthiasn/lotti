@@ -18750,7 +18750,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get socialImportStep2Body =>
-      'U Instagramu vyber i své příběhy. Formát HTML nelze přečíst. Na X si v části Tvůj účet vyžádej archiv svých dat.';
+      'U Instagramu vyber i své příběhy. Formát HTML nelze přečíst.';
 
   @override
   String get socialImportStep2Title => 'Vyber příspěvky a formát JSON';
@@ -18764,7 +18764,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get socialImportStepsTitle =>
-      '1. Získej svůj export z Facebooku, Instagramu nebo X';
+      '1. Získej svůj export z Facebooku nebo Instagramu';
 
   @override
   String get socialImportStop => 'Zastavit import';
@@ -18858,6 +18858,31 @@ class AppLocalizationsCs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialImportXStep1Body =>
+      'Tvůj účet, pak Stáhnout archiv tvých dat.';
+
+  @override
+  String get socialImportXStep1Title => 'Otevři Nastavení a soukromí';
+
+  @override
+  String get socialImportXStep2Body =>
+      'X se zeptá na tvé heslo a může ti poslat kód.';
+
+  @override
+  String get socialImportXStep2Title =>
+      'Potvrď, že jsi to ty, a vyžádej si archiv';
+
+  @override
+  String get socialImportXStep3Body =>
+      'X pošle e-mail a oznámení, až bude archiv připravený. Může to trvat den i déle. Pak si stáhni soubor ZIP.';
+
+  @override
+  String get socialImportXStep3Title => 'Počkej na oznámení';
+
+  @override
+  String get socialImportXStepsTitle => 'Nebo získej svůj archiv z X';
 
   @override
   String get socialImportYourFiles => 'Tvoje soubory';

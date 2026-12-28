@@ -146,28 +146,35 @@ chosen together are both read. It runs in an isolate, so it can hold no services
 
 | File under `data/` | Becomes |
 |---|---|
-| `tweets.js`, `tweets-partN.js`, `tweet.js` in old archives | Posts and replies, keyed by their id |
-| `tweets_media/<post id>-<name>` | The photos and videos of that post |
-| `account.js` | The day the user joined |
-
-
-A photo the post names and no ZIP holds counts as missing, as a large archive comes in
-several. A video is named in no way that says its file, so only one that is there is known.
-A post without an id is keyed `at:` with its second.
+| `tweets.js`, `tweets-partN.js`, `tweet.js` in archives up to about 2022 | Posts and replies, keyed by their id |
+| `tweets_media/<post id>-<name>`, `tweet_media/` in older ones | The photos and videos of that post |
+| `account.js` | The day the user joined, where `createdAt` reads as a date |
 
 - **The data files are JavaScript**, a JSON list assigned to a variable:
   `window.YTD.tweets.part0 = […]`. `SocialArchive.readText` reads them, and the parser
-  drops what stands before the `=`.
+  drops what stands before the `=`. A post is wrapped in `tweet`, or stands there itself.
+- **Every value is text**, numbers too: `favorite_count` is `"12"`. Both are read.
 - **Reposts are left out.** They are somebody else's words, cut off. One is told by
-  `retweeted_status`, or by a text that begins with `RT @`.
+  `retweeted_status`, or by a text that begins with `RT @`: the `retweeted` flag is false
+  on them, too.
 - The text has short `t.co` links. A link gets its real address back, and the one that
   stands for the post's own pictures is removed. `&amp;`, `&lt;` and `&gt;` are unescaped.
-- Likes are `favorite_count`, the people are those the post mentions, and the place is
-  `coordinates` (longitude first) or `geo` (latitude first), as numbers or as text.
-- **A long post is cut off at 280 characters.** Its whole text is in `note-tweet.js`,
-  which is not read.
+- Likes are `favorite_count`, and the people are those the post mentions.
+- The place is `coordinates`, longitude first as in GeoJSON, or `geo`, latitude first. A
+  latitude past 90 is a longitude in the wrong place, and the two are swapped.
+- **A file is its post's by the id its name begins with.** A photo is named after its
+  address, a video after the largest of its versions. What a post names and no chosen ZIP
+  holds counts as missing; a video only where the post has none at all, as its name is
+  less sure.
+- A post without an id is keyed `at:` with its second, which no id can be taken for.
+- **A post longer than 280 characters is cut off** in `tweets.js`. Whatever else of the
+  archive holds its whole text is not read.
 - The archive holds a web page (`Your archive.html`) beside the data. It is read all the
   same: only an export no parser matches is refused as HTML.
+
+The page says how to ask for the archive apart from Meta's export, as the two have
+nothing in common: *Settings and privacy → Your account → Download an archive of your
+data*, the password, and a wait for X's email.
 
 # What a post shows
 

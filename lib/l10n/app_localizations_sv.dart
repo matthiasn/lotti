@@ -18499,7 +18499,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get socialImportStep2Body =>
-      'Välj även dina händelser för Instagram. HTML-formatet kan inte läsas. På X begär du ett arkiv med dina data under Ditt konto.';
+      'Välj även dina händelser för Instagram. HTML-formatet kan inte läsas.';
 
   @override
   String get socialImportStep2Title => 'Välj inlägg, och JSON som format';
@@ -18513,7 +18513,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get socialImportStepsTitle =>
-      '1. Hämta din export från Facebook, Instagram eller X';
+      '1. Hämta din export från Facebook eller Instagram';
 
   @override
   String get socialImportStop => 'Stoppa importen';
@@ -18602,6 +18602,31 @@ class AppLocalizationsSv extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialImportXStep1Body =>
+      'Ditt konto, och sedan Ladda ned ett arkiv med dina data.';
+
+  @override
+  String get socialImportXStep1Title => 'Öppna Inställningar och integritet';
+
+  @override
+  String get socialImportXStep2Body =>
+      'X ber om ditt lösenord och kan skicka en kod till dig.';
+
+  @override
+  String get socialImportXStep2Title =>
+      'Bekräfta att det är du och begär arkivet';
+
+  @override
+  String get socialImportXStep3Body =>
+      'X skickar ett mejl och en avisering när arkivet är klart. Det kan ta ett dygn eller längre. Ladda sedan ner ZIP-filen.';
+
+  @override
+  String get socialImportXStep3Title => 'Vänta på beskedet';
+
+  @override
+  String get socialImportXStepsTitle => 'Eller hämta ditt arkiv från X';
 
   @override
   String get socialImportYourFiles => 'Dina filer';

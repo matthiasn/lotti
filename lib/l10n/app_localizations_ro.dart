@@ -18848,7 +18848,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get socialImportStep2Body =>
-      'Pentru Instagram, alegeți și poveștile dvs. Formatul HTML nu poate fi citit. Pe X, solicitați o arhivă a datelor dvs. din Contul dvs.';
+      'Pentru Instagram, alegeți și poveștile dvs. Formatul HTML nu poate fi citit.';
 
   @override
   String get socialImportStep2Title => 'Alegeți postările și formatul JSON';
@@ -18862,7 +18862,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get socialImportStepsTitle =>
-      '1. Obțineți exportul de la Facebook, Instagram sau X';
+      '1. Obțineți exportul de la Facebook sau Instagram';
 
   @override
   String get socialImportStop => 'Opriți importul';
@@ -18956,6 +18956,32 @@ class AppLocalizationsRo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialImportXStep1Body =>
+      'Contul dvs., apoi Descărcați o arhivă a datelor dvs.';
+
+  @override
+  String get socialImportXStep1Title =>
+      'Deschideți Setări și confidențialitate';
+
+  @override
+  String get socialImportXStep2Body =>
+      'X vă cere parola și vă poate trimite un cod.';
+
+  @override
+  String get socialImportXStep2Title =>
+      'Confirmați că sunteți dvs. și solicitați arhiva';
+
+  @override
+  String get socialImportXStep3Body =>
+      'X trimite un e-mail și o notificare când arhiva este gata. Poate dura o zi sau mai mult. Apoi descărcați fișierul ZIP.';
+
+  @override
+  String get socialImportXStep3Title => 'Așteptați înștiințarea';
+
+  @override
+  String get socialImportXStepsTitle => 'Sau obțineți arhiva de la X';
 
   @override
   String get socialImportYourFiles => 'Fișierele dumneavoastră';

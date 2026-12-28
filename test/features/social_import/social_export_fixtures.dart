@@ -313,6 +313,22 @@ Map<String, Object> xExport({
                 'url': 'https://t.co/pic',
                 'type': 'video',
                 'media_url': 'http://pbs.twimg.com/thumb/seal_thumb.jpg',
+                'video_info': {
+                  'variants': [
+                    {
+                      'content_type': 'application/x-mpegURL',
+                      'url': 'https://video.twimg.com/pl/seal.m3u8',
+                    },
+                    {
+                      'bitrate': '832000',
+                      'url': 'https://video.twimg.com/vid/small.mp4',
+                    },
+                    {
+                      'bitrate': '2176000',
+                      'url': 'https://video.twimg.com/vid/seal.mp4?tag=12',
+                    },
+                  ],
+                },
               },
             ],
           },

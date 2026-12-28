@@ -29937,7 +29937,7 @@ abstract class AppLocalizations {
   /// No description provided for @socialImportStep2Body.
   ///
   /// In en, this message translates to:
-  /// **'For Instagram, choose your stories too. The HTML format can’t be read. On X, ask for an archive of your data under Your account.'**
+  /// **'For Instagram, choose your stories too. The HTML format can’t be read.'**
   String get socialImportStep2Body;
 
   /// No description provided for @socialImportStep2Title.
@@ -29961,7 +29961,7 @@ abstract class AppLocalizations {
   /// No description provided for @socialImportStepsTitle.
   ///
   /// In en, this message translates to:
-  /// **'1. Get your export from Facebook, Instagram or X'**
+  /// **'1. Get your export from Facebook or Instagram'**
   String get socialImportStepsTitle;
 
   /// No description provided for @socialImportStop.
@@ -30029,6 +30029,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 video} other{{count} videos}}'**
   String socialImportVideoCount(int count);
+
+  /// No description provided for @socialImportXStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account, then Download an archive of your data.'**
+  String get socialImportXStep1Body;
+
+  /// No description provided for @socialImportXStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings and privacy'**
+  String get socialImportXStep1Title;
+
+  /// No description provided for @socialImportXStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'X asks for your password and may send you a code.'**
+  String get socialImportXStep2Body;
+
+  /// No description provided for @socialImportXStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it’s you and request the archive'**
+  String get socialImportXStep2Title;
+
+  /// No description provided for @socialImportXStep3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'X sends an email and a notification when the archive is ready. That can take a day or longer. Then download the ZIP file.'**
+  String get socialImportXStep3Body;
+
+  /// No description provided for @socialImportXStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the notice'**
+  String get socialImportXStep3Title;
+
+  /// No description provided for @socialImportXStepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Or get your archive from X'**
+  String get socialImportXStepsTitle;
 
   /// No description provided for @socialImportYourFiles.
   ///

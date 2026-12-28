@@ -95,22 +95,57 @@ void main() {
     expect(post.media.map((it) => it.at).toSet(), {post.at});
   });
 
-  test('a photo the archive lacks is named all the same, a video is not', () {
+  test('what the archive lacks of a post is named all the same', () {
     final post = parse(xExport(photos: null)).posts[2];
 
+    // The video by the largest of its versions, without what follows "?".
     expect(post.media.map((it) => (it.key, it.path, it.isVideo)), [
       ('1002-fjord', 'data/tweets_media/1002-fjord.jpg', false),
+      ('1002-seal', 'data/tweets_media/1002-seal.mp4', true),
     ]);
+  });
 
-    // Beside a file that is there, in the folder that one is in.
-    final half = parse({
+  test('a video that is held is the video, whatever its name', () {
+    final post = parse({
       ...xExport(root: 'twitter-2024/', photos: null),
-      'twitter-2024/data/tweets_media/1002-seal.mp4': [1],
+      'twitter-2024/data/tweets_media/1002-other.mp4': [1],
     }).posts[2];
-    expect(half.media.map((it) => it.path), [
-      'twitter-2024/data/tweets_media/1002-seal.mp4',
+
+    // The photo is asked for beside it, in the folder the video is in.
+    expect(post.media.map((it) => it.path), [
+      'twitter-2024/data/tweets_media/1002-other.mp4',
       'twitter-2024/data/tweets_media/1002-fjord.jpg',
     ]);
+  });
+
+  test('a post that is not wrapped is read too, with likes as a number', () {
+    final post = parse({
+      'data/tweets.js': xData('tweets', [
+        {
+          'id_str': '9',
+          'created_at': 'Sat Mar 15 10:00:00 +0000 2014',
+          'full_text': 'Bare',
+          'favorite_count': 3,
+        },
+      ]),
+    }).posts.single;
+
+    expect((post.key, post.text, post.data.likes), ('9', 'Bare', 3));
+  });
+
+  test('coordinates the wrong way round are put right', () {
+    final post = parseTweets([
+      {
+        'id_str': '1',
+        'created_at': 'Sat Mar 15 10:00:00 +0000 2014',
+        'coordinates': {
+          // Latitude first, though the longitude should be: 151 is no latitude.
+          'coordinates': ['-33.86', '151.21'],
+        },
+      },
+    ]).posts.single;
+
+    expect((post.place?.latitude, post.place?.longitude), (-33.86, 151.21));
   });
 
   test('a reply is a post of its own', () {
