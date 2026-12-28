@@ -6,7 +6,7 @@ resource: ../../../lib/features/tasks/ui/checklists
 tags: [tasks, checklists, motion, accessibility, tla]
 status: stable
 generated: { by: claude-code/opus-5.6, at: 2026-12-28T12:00:00Z }
-stale_after: 2027-03-28
+stale_after: 2027-03-02
 sources:
   - id: ui
     resource: ../../../lib/features/tasks/ui/checklists
@@ -486,9 +486,9 @@ A row belongs to a `ChecklistSection` and shows only while its item does; with
 the done items open, each item has a row in both sections and one of them is
 collapsed. An open row whose item is checked or archived holds its completed state for 1150 ms —
 long enough to read the checkmark and strike-through — then collapses over 300 ms
-through `SizeFadeCollapse`. The row among the done items waits the same time, so
-the item is never in both places, and the collapsed one of the two never
-celebrates.
+through `SizeFadeCollapse`. The row among the done items waits the same time, also
+when they are opened during it, so one grows as the other shrinks. The collapsed
+one of the two never celebrates.
 
 **The wipe replaces the title rather than covering it.** The struck copy is
 see-through (low emphasis), so `StrikethroughWipe` clips the plain copy away as

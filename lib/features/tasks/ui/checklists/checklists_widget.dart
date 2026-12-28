@@ -85,20 +85,24 @@ class _ChecklistsWidgetState extends ConsumerState<ChecklistsWidget> {
     final task = ref.watch(provider).value?.entry;
     if (task is! Task) return const SizedBox.shrink();
 
-    // A checklist that is deleted, or not loaded yet, has no title.
-    final checklists = <ReorderEntry>[
-      for (final id in task.data.checklistIds ?? const <String>[])
-        if (ref.watch(
-              checklistControllerProvider((
-                id: id,
-                taskId: widget.task.id,
-              )).select((checklist) => checklist.value?.data.title),
-            )
-            case final title?)
-          (id: id, label: title),
-    ];
+    final checklists = <ReorderEntry>[];
+    var isLoading = false;
+    for (final id in task.data.checklistIds ?? const <String>[]) {
+      final (:title, :isPending) = ref.watch(
+        checklistControllerProvider((id: id, taskId: widget.task.id)).select(
+          (checklist) => (
+            title: checklist.value?.data.title,
+            isPending: !checklist.hasValue,
+          ),
+        ),
+      );
+      // The task may still list a checklist that is gone.
+      if (title != null) checklists.add((id: id, label: title));
+      isLoading = isLoading || isPending;
+    }
 
-    if (task.data.checklistIds?.isEmpty ?? true) {
+    if (checklists.isEmpty) {
+      if (isLoading) return const SizedBox.shrink();
       if (!widget.offerFirst) return const SizedBox.shrink();
       return Padding(
         padding: EdgeInsets.symmetric(

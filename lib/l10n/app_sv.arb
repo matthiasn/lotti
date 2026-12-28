@@ -1856,7 +1856,7 @@
   "checklistAiSuggestionBody": "Detta verk verkar vara slutfört:",
   "checklistAiSuggestionTitle": "AI-förslag",
   "checklistAllDoneCount": "Alla {count} klara",
-  "checklistArchivedCount": "{count} arkiverade",
+  "checklistArchivedCount": "{count, plural, one{1 arkiverad} other{{count} arkiverade}}",
   "checklistCollapseTooltip": "Kollaps",
   "checklistCompletedShort": "{completed}/{total} färdigt",
   "@checklistCompletedShort": {
@@ -1873,7 +1873,7 @@
   "checklistCopyAsText": "Kopiera som text",
   "checklistDelete": "Radera checklista?",
   "checklistDeleteAction": "Ta bort checklista",
-  "checklistDoneCount": "{count} klara",
+  "checklistDoneCount": "{count, plural, one{1 klar} other{{count} klara}}",
   "checklistExpandTooltip": "Utöka",
   "checklistExportFailed": "Exporten misslyckades",
   "checklistItemApprovedInChat": "Godkänt av dig i chatten · {date}",

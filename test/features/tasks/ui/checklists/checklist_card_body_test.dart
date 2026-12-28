@@ -32,6 +32,7 @@ ChecklistItem _item(
   String id, {
   bool isChecked = false,
   bool isArchived = false,
+  DateTime? checkedAt,
 }) => ChecklistItem(
   meta: Metadata(
     id: id,
@@ -43,6 +44,7 @@ ChecklistItem _item(
   data: ChecklistItemData(
     title: 'Item $id',
     isChecked: isChecked,
+    checkedAt: checkedAt,
     isArchived: isArchived,
     linkedChecklists: const ['cl-1'],
   ),
@@ -120,6 +122,45 @@ void main() {
         _item('b', isChecked: true),
       ]);
       expect(find.text('All 2 done'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pump(tester, [_item('a', isChecked: true)]);
+      expect(find.text('1 done'), findsOneWidget);
+    });
+
+    testWidgets('opened right after a check wait for the open row to leave', (
+      tester,
+    ) async {
+      final now = DateTime(2025, 1, 1, 12);
+      await pump(
+        tester,
+        [
+          _item(
+            'a',
+            isChecked: true,
+            checkedAt: now.subtract(const Duration(milliseconds: 150)),
+          ),
+          _item(
+            'b',
+            isChecked: true,
+            checkedAt: now.subtract(checklistCompletionAnimationDuration),
+          ),
+        ],
+        overrides: [clockProvider.overrideWithValue(() => now)],
+      );
+      await tap(tester, ChecklistCardKeys.done);
+      Finder done(String id) => find
+          .descendant(
+            of: find.byKey(const ValueKey('done')),
+            matching: find.text('Item $id'),
+          )
+          .hitTestable();
+      expect(done('b'), findsWidgets);
+      expect(done('a'), findsNothing);
+
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump(checklistCompletionFadeDuration * 2);
+      expect(done('a'), findsWidgets);
     });
 
     testWidgets('have no line when there are none', (tester) async {

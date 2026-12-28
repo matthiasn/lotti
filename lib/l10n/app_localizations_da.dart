@@ -3944,7 +3944,13 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String checklistDoneCount(int count) {
-    return '$count færdige';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count færdige',
+      one: '1 færdig',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -124,10 +124,8 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
   /// rebuild) so it runs while the row is still mounted and the checkbox rect
   /// is still readable.
   ///
-  /// This must NOT wait for a widget rebuild: completing the *last* open item
-  /// brings the checklist to 100%, and the card swaps the row list for an "all
-  /// done" line on the next build — unmounting this row before any
-  /// lifecycle-driven celebration could fire. [spawnCompletionBurst] captures
+  /// This must NOT wait for a widget rebuild, which may already be taking the
+  /// row away. [spawnCompletionBurst] captures
   /// the geometry here and renders in the overlay, so the sparks survive the
   /// row collapsing away. Burst + pop are suppressed under reduced motion.
   ///
@@ -203,6 +201,31 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
     widget.onEditingChanged?.call(isEditing);
   }
 
+  /// Decides where the item stands when the row first sees it. The done items
+  /// may be opened while one that was just checked is still among the open
+  /// ones; its row here waits for that one to leave.
+  void _placeRow(ChecklistItem item) {
+    _receivedInitialData = true;
+    _lastIsChecked = item.data.isChecked;
+    _lastIsArchived = item.data.isArchived;
+    _showRow = _belongsHere;
+
+    final checkedAt = item.data.checkedAt;
+    if (widget.section != ChecklistSection.done ||
+        !item.data.isChecked ||
+        checkedAt == null) {
+      return;
+    }
+    final elapsed = ref.read(clockProvider)().difference(checkedAt);
+    if (elapsed.isNegative || elapsed >= checklistCompletionAnimationDuration) {
+      return;
+    }
+    _showRow = false;
+    _holdTimer = Timer(checklistCompletionAnimationDuration - elapsed, () {
+      if (mounted) setState(() => _showRow = _belongsHere);
+    });
+  }
+
   void _onItemChanged({
     required bool isChecked,
     required bool isArchived,
@@ -240,10 +263,7 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
 
       // The first load only decides where the item stands.
       if (!_receivedInitialData) {
-        _receivedInitialData = true;
-        _lastIsChecked = item.data.isChecked;
-        _lastIsArchived = item.data.isArchived;
-        if (_showRow != _belongsHere) setState(() => _showRow = _belongsHere);
+        setState(() => _placeRow(item));
         return;
       }
 
@@ -290,10 +310,7 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
       // Set _showRow immediately so the row never shows for a frame in the
       // section it does not belong to.
       if (!_receivedInitialData) {
-        _receivedInitialData = true;
-        _lastIsChecked = item.data.isChecked;
-        _lastIsArchived = item.data.isArchived;
-        _showRow = _belongsHere;
+        _placeRow(item);
       }
 
       final itemNotifier = ref.read(provider.notifier);

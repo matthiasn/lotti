@@ -108,7 +108,7 @@ class _BodyState extends ConsumerState<Body> {
         : const <String>{};
     final behindTheLine = [
       if (done > 0)
-        if (open.isEmpty && archived == 0)
+        if (open.isEmpty && archived == 0 && done > 1)
           messages.checklistAllDoneCount(done)
         else
           messages.checklistDoneCount(done),

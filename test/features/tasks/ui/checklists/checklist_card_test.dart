@@ -55,6 +55,7 @@ void main() {
     int completedCount = 0,
     int? totalCount,
     bool onTaskPage = false,
+    ValueNotifier<bool>? isShown,
     List<Override> overrides = const [],
   }) async {
     await tester.pumpWidget(
@@ -69,23 +70,30 @@ void main() {
         ]),
         child: WidgetTestBench(
           child: SingleChildScrollView(
-            child: ChecklistCard(
-              id: 'cl-1',
-              taskId: 'task-1',
-              title: title,
-              itemIds: [...items.keys],
-              completedCount: completedCount,
-              totalCount: totalCount ?? items.length,
-              onTitleSave: (title) => calls.add('rename $title'),
-              onCreateItem: (title) => calls.add('create $title'),
-              onReorderItems: (ids) => calls.add('order ${ids.join()}'),
-              onCopy: () => calls.add('copy'),
-              onShare: () => calls.add('share'),
-              onDelete: () => calls.add('delete'),
-              onAddChecklist: onTaskPage ? () => calls.add('add') : null,
-              onReorderChecklists: onTaskPage
-                  ? () => calls.add('reorder checklists')
-                  : null,
+            child: ValueListenableBuilder(
+              valueListenable: isShown ?? ValueNotifier(true),
+              builder: (_, isShown, _) => !isShown
+                  ? const SizedBox.shrink()
+                  : ChecklistCard(
+                      id: 'cl-1',
+                      taskId: 'task-1',
+                      title: title,
+                      itemIds: [...items.keys],
+                      completedCount: completedCount,
+                      totalCount: totalCount ?? items.length,
+                      onTitleSave: (title) => calls.add('rename $title'),
+                      onCreateItem: (title) => calls.add('create $title'),
+                      onReorderItems: (ids) => calls.add('order ${ids.join()}'),
+                      onCopy: () => calls.add('copy'),
+                      onShare: () => calls.add('share'),
+                      onDelete: () => calls.add('delete'),
+                      onAddChecklist: onTaskPage
+                          ? () => calls.add('add')
+                          : null,
+                      onReorderChecklists: onTaskPage
+                          ? () => calls.add('reorder checklists')
+                          : null,
+                    ),
             ),
           ),
         ),
@@ -200,6 +208,36 @@ void main() {
       await tester.tap(find.text('Save'));
       await settle(tester);
       expect(calls, ['rename Launch day']);
+    });
+
+    testWidgets('a sheet outliving its checklist saves nothing', (
+      tester,
+    ) async {
+      for (final choice in [
+        ChecklistOption.rename,
+        ChecklistOption.reorderItems,
+      ]) {
+        final isShown = ValueNotifier(true);
+        addTearDown(isShown.dispose);
+        await pump(tester, items: {'a': false, 'b': false}, isShown: isShown);
+        await choose(tester, choice);
+        isShown.value = false;
+        await tester.pump();
+        expect(find.byType(ChecklistCard, skipOffstage: false), findsNothing);
+
+        if (choice == ChecklistOption.rename) {
+          await tester.enterText(find.byType(TextField), 'Launch day');
+          await tester.pump();
+          await tester.tap(find.text('Save'));
+        } else {
+          tester
+              .widget<ReorderableListView>(find.byType(ReorderableListView))
+              .onReorderItem!(0, 1);
+        }
+        await settle(tester);
+        expect(calls, isEmpty);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
     });
 
     testWidgets('delete asks first', (tester) async {

@@ -602,6 +602,42 @@ void main() {
       },
     );
 
+    testWidgets('a task whose checklists are all gone offers a first one, but '
+        'not while one is loading', (tester) async {
+      final loading = Completer<Checklist?>();
+      const gone = (id: 'checklist1', taskId: 'task1');
+      const late = (id: 'checklist2', taskId: 'task1');
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: withServiceOverrides([
+            entryControllerProvider('task1').overrideWith(
+              () => MockEntryController(mockEntry: mockTask),
+            ),
+            checklistRepositoryProvider.overrideWithValue(
+              mockChecklistRepository,
+            ),
+            checklistControllerProvider(gone).overrideWith(
+              () => _StubChecklistController(null, gone),
+            ),
+            checklistControllerProvider(late).overrideWith(
+              () => _DelayedChecklistController(loading.future, late),
+            ),
+          ]),
+          child: WidgetTestBench(
+            child: ChecklistsWidget(entryId: 'task1', task: mockTask),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(ChecklistsWidget.addFirstKey), findsNothing);
+
+      loading.complete(null);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(ChecklistsWidget.addFirstKey), findsOneWidget);
+    });
+
     testWidgets('a task without a checklist offers the first one, once per '
         'tap', (tester) async {
       final service = MockEntryCreationService();

@@ -3924,7 +3924,13 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String checklistArchivedCount(int count) {
-    return '$count arkiverade';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arkiverade',
+      one: '1 arkiverad',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3949,7 +3955,13 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String checklistDoneCount(int count) {
-    return '$count klara';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count klara',
+      one: '1 klar',
+    );
+    return '$_temp0';
   }
 
   @override

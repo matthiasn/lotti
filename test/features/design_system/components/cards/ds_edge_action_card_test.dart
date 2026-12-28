@@ -6,9 +6,12 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../test_helper.dart';
+import '../../../../test_utils/screenshot_harness.dart';
 
 void main() {
   const pill = Key('pill');
+
+  setUpAll(loadAppFonts);
 
   Future<List<String>> pump(
     WidgetTester tester, {

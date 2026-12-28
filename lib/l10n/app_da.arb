@@ -1873,7 +1873,7 @@
   "checklistCopyAsText": "Kopiér som tekst",
   "checklistDelete": "Slette tjekliste?",
   "checklistDeleteAction": "Slet tjekliste",
-  "checklistDoneCount": "{count} færdige",
+  "checklistDoneCount": "{count, plural, one{1 færdig} other{{count} færdige}}",
   "checklistExpandTooltip": "Udvid",
   "checklistExportFailed": "Eksporten mislykkedes",
   "checklistItemApprovedInChat": "Godkendt af dig i chatten · {date}",

@@ -109,13 +109,18 @@ class ChecklistCard extends ConsumerWidget {
           context: context,
           title: title,
         );
-        if (renamed != null && renamed != title) onTitleSave(renamed);
+        // Sync may have taken the checklist away behind the sheet.
+        if (renamed != null && renamed != title && context.mounted) {
+          onTitleSave(renamed);
+        }
       case ChecklistOption.reorderItems:
         await showReorderSheet(
           context: context,
           title: name,
           entries: openItems,
-          onReorder: onReorderItems,
+          onReorder: (order) {
+            if (context.mounted) onReorderItems(order);
+          },
         );
       case ChecklistOption.copy:
         onCopy();
