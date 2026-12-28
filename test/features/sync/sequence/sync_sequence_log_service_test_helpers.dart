@@ -916,6 +916,9 @@ void restoreSyncSequenceLogDefaults(MockSyncDatabase mockDb) {
     () => mockDb.getCountersForHostInRange(any(), any(), any()),
   ).thenAnswer((_) async => <int>{});
   when(
+    () => mockDb.getSequenceStatusesInRange(any(), any(), any()),
+  ).thenAnswer((_) async => <int, int>{});
+  when(
     () => mockDb.batchInsertSequenceEntries(any()),
   ).thenAnswer((_) async {});
   when(

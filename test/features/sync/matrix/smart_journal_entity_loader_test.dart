@@ -2,6 +2,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -512,6 +513,74 @@ void main() {
         [1, 2, 3],
       );
     });
+
+    test(
+      'entries prepared side by side fetch their media one at a time, so only '
+      'one is held in memory, and a failed one does not hold up the rest',
+      () async {
+        final stack = RecordedAttachmentStack();
+        final images = [
+          for (var i = 0; i < 3; i++)
+            JournalImage(
+              meta: Metadata(
+                id: 'img-$i',
+                createdAt: DateTime(2024, 3, 15),
+                updatedAt: DateTime(2024, 3, 15),
+                dateFrom: DateTime(2024, 3, 15),
+                dateTo: DateTime(2024, 3, 15),
+              ),
+              data: ImageData(
+                imageId: 'img-$i',
+                imageDirectory: '/images/2024-01-01/',
+                imageFile: '$i.jpg',
+                capturedAt: DateTime(2024, 3, 15),
+              ),
+            ),
+        ];
+        var inFlight = 0;
+        var peak = 0;
+        for (final (i, image) in images.indexed) {
+          final ev = MockEvent();
+          when(() => ev.eventId).thenReturn(EventId('evt-img-$i'));
+          when(() => ev.attachmentMimetype).thenReturn('image/jpeg');
+          when(
+            () => ev.content,
+          ).thenReturn({'relativePath': getRelativeImagePath(image)});
+          when(ev.downloadAndDecryptAttachment).thenAnswer((_) async {
+            peak = max(peak, ++inFlight);
+            await pumpEventQueue(times: 3);
+            inFlight--;
+            if (i == 0) throw const SocketException('offline');
+            return MatrixFile(
+              bytes: Uint8List.fromList([1, 2, 3]),
+              name: '$i.jpg',
+            );
+          });
+          stack.record(ev);
+        }
+        final loader = SmartJournalEntityLoader(
+          attachmentIndex: stack.index,
+          attachmentFetcher: stack.fetcher,
+          loggingService: loggingService,
+        );
+
+        await Future.wait(images.map(loader.ensureMedia));
+
+        expect(peak, 1);
+        expect(
+          [
+            for (final image in images)
+              File(
+                path.join(
+                  tempDir.path,
+                  stripLeadingSlashes(getRelativeImagePath(image)),
+                ),
+              ).existsSync(),
+          ],
+          [false, true, true],
+        );
+      },
+    );
 
     test('ensures missing image media via AttachmentIndex', () async {
       final image = JournalImage(

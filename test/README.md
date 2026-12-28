@@ -173,6 +173,28 @@ The authoritative metric contract, thresholds, corpus design, and diagnostic
 interpretation are documented in
 [Daily OS evaluation](../knowledge/features/daily_os_next/evaluation.md).
 
+## Sync backlog benchmark
+
+`test/features/sync/benchmark/` times the receive path on a generated backlog:
+
+```sh
+fvm flutter test --dart-define=LOTTI_BENCHMARK=1 test/features/sync/benchmark/
+```
+
+`BACKLOG_COUNT`, `BACKLOG_RUNS`, `BACKLOG_SHAPE` (`singles` or `bundles`),
+`BACKLOG_LATENCY_MS` (what each attachment download waits) and `BACKLOG_PROFILE=1`
+(every SQL statement, counted and timed) are environment variables. The clock
+starts with the queue full and stops when the last row is settled: Matrix sync,
+decryption and the user-activity gate are outside it. Runs print a digest of the
+final state, so two versions of the code can be compared for the same result as
+well as for speed. The time is mostly fsyncs, so alternate old and new code on the
+same machine rather than comparing with a number from another day.
+
+It waits in real time on purpose, against the usual rule for tests (a download's latency, a ticker that finds stalls): it measures the wall clock, so
+fake time would measure nothing. It is skipped without the define, and nothing in
+CI depends on it. What must not regress is asserted by count instead, in
+`sync_sequence_receiver_test.dart`.
+
 ## An animation ends strictly *after* its duration
 
 `AnimationController` reports `completed` only once the elapsed time is

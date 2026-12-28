@@ -3,9 +3,10 @@ part of 'sync_event_processor.dart';
 /// Resolves [SyncOutboxBundle] manifest payloads into the per-child
 /// envelopes consumed by the prepare-phase dispatcher.
 extension _OutboxBundleHandler on SyncEventProcessor {
-  /// Resolves a [SyncOutboxBundle]'s manifest payload, materializes each
-  /// child's `JournalEntity` JSON to the cache on disk, and returns the
-  /// reconstructed bundle for the unpacker to walk through prepareChild.
+  /// Resolves a [SyncOutboxBundle]'s manifest payload, decodes each child's
+  /// `JournalEntity`, and returns the reconstructed bundle for the unpacker
+  /// to walk through prepareChild. Entities stay in memory, like those of an
+  /// individually sent message: a file per child cost an fsync each.
   ///
   /// The manifest is the single artifact on the wire: it carries every
   /// child's envelope plus, for `SyncJournalEntity`, the full entity body
@@ -18,9 +19,8 @@ extension _OutboxBundleHandler on SyncEventProcessor {
   /// (`SyncAgentEntity`, `SyncAgentLink`) likewise carry their data inline.
   ///
   /// Vector-clock dominance is checked against the database in **one** bulk
-  /// query (no N+1) before any disk write: when the local copy already
-  /// covers the incoming envelope's clock, the on-disk JSON cache is left
-  /// untouched so the apply pipeline reads the canonical local entity
+  /// query (no N+1): when the local copy already covers the incoming
+  /// envelope's clock, the apply pipeline gets the canonical local entity
   /// instead of an older bundled payload. The envelope is still surfaced to
   /// the unpacker so duplicate detection and sequence-log accounting run as
   /// they do for individually-delivered entities.
@@ -39,10 +39,8 @@ extension _OutboxBundleHandler on SyncEventProcessor {
     var diskFallbackMs = 0;
     var decodeMs = 0;
     var dbLookupMs = 0;
-    var writeMs = 0;
     var manifestBytes = 0;
     var entryCount = 0;
-    var writeCount = 0;
     var fromDescriptor = false;
 
     final jp = jsonPath;
@@ -77,6 +75,8 @@ extension _OutboxBundleHandler on SyncEventProcessor {
       targetFile: targetFile,
       typeName: 'outboxBundle',
       attachmentEventId: attachmentEventId,
+      // Only a legacy envelope can fall back to the file.
+      writeToDisk: attachmentEventId == null,
     );
     fetchMs = fetchSw.elapsedMilliseconds;
     fromDescriptor = manifestJson != null;
@@ -190,8 +190,8 @@ extension _OutboxBundleHandler on SyncEventProcessor {
 
     // VC-dominance check uses the database as system of record. If no
     // JournalDb was injected (legacy test harness), the dominance check is
-    // skipped and the incoming JSON is always written — safe but loses the
-    // "don't clobber a fresher local cache" optimization.
+    // skipped and the incoming payload is always used; apply compares the
+    // clocks again.
     final db = _journalDb;
     final dbSw = Stopwatch()..start();
     final localEntities = journalEntityIds.isEmpty || db == null
@@ -199,18 +199,11 @@ extension _OutboxBundleHandler on SyncEventProcessor {
         : await db.journalEntityMapForIds(journalEntityIds);
     dbLookupMs = dbSw.elapsedMilliseconds;
 
-    // Plan every disk write before issuing any of them so we can fail the
-    // whole bundle on a malformed manifest (e.g. a SyncJournalEntity with
-    // no `payload`) without leaving half the entries on disk. Per-write
-    // FileSystemExceptions are surfaced via the rethrow below so the
-    // unpacker's IOException-rethrow path triggers a whole-bundle retry —
-    // already-applied writes stay (idempotent under VC dominance on the
-    // next pass).
-    final writePlans = <_OutboxBundleWritePlan>[];
     final children = <OutboxBundleChildEnvelope>[];
     for (final parsed in parsedEntries) {
       final envelope = parsed.envelope;
       final payload = parsed.payload;
+      JournalEntity? journalEntity;
 
       if (envelope is SyncJournalEntity) {
         final local = localEntities[envelope.id];
@@ -223,15 +216,19 @@ extension _OutboxBundleHandler on SyncEventProcessor {
               cmp == VclockStatus.a_gt_b || cmp == VclockStatus.equal;
         }
 
-        final Map<String, dynamic> payloadToWrite;
+        try {
+          _resolveJsonCandidateFile(envelope.jsonPath);
+        } on FileSystemException catch (e, st) {
+          _loggingService.error(
+            LogDomain.sync,
+            e,
+            stackTrace: st,
+            subDomain: 'processor.resolve.outboxBundle.invalidEntryPath',
+          );
+          return null;
+        }
         if (localDominates) {
-          // Refresh the on-disk cache from the canonical DB version. The
-          // cache file may be stale or missing — writing the dominant
-          // local entity back guarantees the apply pipeline's
-          // SmartJournalEntityLoader reads the right data instead of
-          // serving a stale fixture or hitting a descriptor miss.
-          // `local` is non-null here because `localDominates` requires it.
-          payloadToWrite = local!.toJson();
+          journalEntity = local;
           _trace(
             'outboxBundle.entry.localDominates id=${envelope.id} '
             'jsonPath=${envelope.jsonPath}',
@@ -254,61 +251,29 @@ extension _OutboxBundleHandler on SyncEventProcessor {
             );
             return null;
           }
-          payloadToWrite = payload;
+          try {
+            journalEntity = JournalEntity.fromJson(payload);
+          } catch (e, st) {
+            incomplete = true;
+            _loggingService.error(
+              LogDomain.sync,
+              e,
+              stackTrace: st,
+              subDomain: 'processor.resolve.outboxBundle.payloadParse',
+            );
+            continue;
+          }
         }
-
-        final File entityFile;
-        try {
-          entityFile = _resolveJsonCandidateFile(envelope.jsonPath);
-        } on FileSystemException catch (e, st) {
-          _loggingService.error(
-            LogDomain.sync,
-            e,
-            stackTrace: st,
-            subDomain: 'processor.resolve.outboxBundle.invalidEntryPath',
-          );
-          return null;
-        }
-
-        writePlans.add(
-          _OutboxBundleWritePlan(
-            envelopeId: envelope.id,
-            jsonPath: envelope.jsonPath,
-            filePath: entityFile.path,
-            payload: payloadToWrite,
-          ),
-        );
       }
 
       children.add(
         OutboxBundleChildEnvelope(
           syncMessage: envelope,
           rawJson: parsed.envelopeJson,
+          journalEntity: journalEntity,
         ),
       );
     }
-
-    // Issue per-child writes serially. The earlier parallel `Future.wait`
-    // multiplied the prepare phase's per-batch fan-out by up to
-    // [outboxBundleMaxSize], which on phone filesystems made the inbound
-    // worker stall under heavy backfill — too many concurrent atomic
-    // writes (each one is parent-create + temp + rename) ran into FD caps
-    // and journal backpressure, and the resulting FileSystemException
-    // pushed the bundle straight back into a tight retry loop with no
-    // forward progress. Sequential writes within a bundle keep the worst-
-    // case write fan-out bounded by the queue's batch concurrency
-    // (`SyncTuning.queueBatchSize`) rather than batch × per-bundle.
-    final writeSw = Stopwatch()..start();
-    for (final plan in writePlans) {
-      await saveJson(plan.filePath, json.encode(plan.payload));
-      _trace(
-        'outboxBundle.entry.materialized id=${plan.envelopeId} '
-        'jsonPath=${plan.jsonPath}',
-        subDomain: 'processor.resolve.outboxBundle',
-      );
-    }
-    writeMs = writeSw.elapsedMilliseconds;
-    writeCount = writePlans.length;
 
     _trace(
       'totalMs=${totalSw.elapsedMilliseconds} '
@@ -319,9 +284,7 @@ extension _OutboxBundleHandler on SyncEventProcessor {
       'decodeMs=$decodeMs '
       'entries=$entryCount '
       'dbLookupMs=$dbLookupMs '
-      'dbHits=${localEntities.length}/${journalEntityIds.length} '
-      'writeMs=$writeMs '
-      'writes=$writeCount',
+      'dbHits=${localEntities.length}/${journalEntityIds.length}',
       subDomain: 'processor.resolve.outboxBundle.timing',
     );
 
@@ -347,22 +310,4 @@ class _OutboxBundleManifestEntry {
   final SyncMessage envelope;
   final Map<String, dynamic> envelopeJson;
   final Object? payload;
-}
-
-/// One pending on-disk JSON cache write planned by the outbox bundle
-/// resolver. The resolver builds a list of plans up-front (rejecting the
-/// whole bundle on malformed entries) and dispatches them serially to keep
-/// filesystem pressure bounded.
-class _OutboxBundleWritePlan {
-  new({
-    required this.envelopeId,
-    required this.jsonPath,
-    required this.filePath,
-    required this.payload,
-  });
-
-  final String envelopeId;
-  final String jsonPath;
-  final String filePath;
-  final Map<String, dynamic> payload;
 }

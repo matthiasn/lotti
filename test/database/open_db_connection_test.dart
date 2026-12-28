@@ -90,7 +90,7 @@ void main() {
     final checkpointResult = await db
         .customSelect('PRAGMA wal_autocheckpoint')
         .getSingle();
-    expect(checkpointResult.read<int>('wal_autocheckpoint'), 200);
+    expect(checkpointResult.read<int>('wal_autocheckpoint'), 1000);
 
     await db.close();
   });

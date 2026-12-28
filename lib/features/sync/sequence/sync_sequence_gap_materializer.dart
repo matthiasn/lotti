@@ -176,7 +176,7 @@ class SyncSequenceGapMaterializer {
         // - If exists with received/backfilled: skip (don't downgrade)
         if (existing == null) {
           // Counter doesn't exist - insert as received to pre-empt gap detection
-          await _syncDatabase.recordSequenceEntry(
+          await _syncDatabase.recordSequenceEntryInTransaction(
             SyncSequenceLogCompanion(
               hostId: Value(hostId),
               counter: Value(counter),
@@ -192,7 +192,7 @@ class SyncSequenceGapMaterializer {
         } else if (existing.status == SyncSequenceStatus.missing.index ||
             existing.status == SyncSequenceStatus.requested.index) {
           // Existing record with missing/requested - update to received
-          await _syncDatabase.recordSequenceEntry(
+          await _syncDatabase.recordSequenceEntryInTransaction(
             SyncSequenceLogCompanion(
               hostId: Value(hostId),
               counter: Value(counter),

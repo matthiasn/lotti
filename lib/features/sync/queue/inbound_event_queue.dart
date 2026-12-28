@@ -340,6 +340,9 @@ class InboundQueue {
   /// are eligible — `applied` and `abandoned` rows stay put as the
   /// ledger history and the resurrection target, respectively.
   ///
+  /// An entry that [InboundQueueEntry.leasesAlone] is a batch of its own, so
+  /// the batch ends before it, or holds nothing else.
+  ///
   /// The default is [SyncTuning.peekBatchReadyDefault] (a generic upper
   /// bound for ad-hoc peek calls and tests). The InboundWorker passes
   /// its own `SyncTuning.inboundWorkerBatchSize` explicitly so the
@@ -390,9 +393,14 @@ class InboundQueue {
           (t) => OrderingTerm.asc(t.queueId),
         ])
         ..limit(maxBatch);
-      final rows = await query.get();
-      if (rows.isEmpty) return const <InboundQueueEntry>[];
-      final ids = rows.map((r) => r.queueId).toList();
+      final ready = [
+        for (final row in await query.get()) InboundQueueEntry.fromRow(row),
+      ];
+      if (ready.isEmpty) return const <InboundQueueEntry>[];
+      final leased = ready.first.leasesAlone
+          ? [ready.first]
+          : ready.takeWhile((entry) => !entry.leasesAlone).toList();
+      final ids = leased.map((entry) => entry.queueId).toList();
       // Flip status to `leased` in the same transaction so a
       // concurrent peeker (should one exist) cannot double-claim the
       // rows; the lease timestamp is the crash-recovery fence.
@@ -404,9 +412,7 @@ class InboundQueue {
           status: const Value(InboundQueueStatuses.leased),
         ),
       );
-      return [
-        for (final r in rows) InboundQueueEntry.fromRow(r),
-      ];
+      return leased;
     });
   }
 
