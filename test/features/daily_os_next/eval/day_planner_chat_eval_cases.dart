@@ -179,17 +179,25 @@ final dayPlannerChatEvalCases = <DayPlannerChatEvalCase>[
     unrelatedTaskIds: {'task-invoice', ..._denseUnrelated},
     capacityBound: true,
   ),
-  const DayPlannerChatEvalCase(
+  DayPlannerChatEvalCase(
     id: 'chat-goal-behind',
     intent:
         'The app offered a habit of a goal that is behind and the user took '
         'it: the change adds that one block after the named one, proposes no '
         'task for it, and the reply neither judges nor counts it as done.',
-    scenario: denseRestOfDayScenario,
-    firstTurn: 'Plan today: finish the migration and send the invoice.',
-    followUp: 'Add Stretch on the mat after Send the overdue client invoice',
+    // The same work on a day with room: the app offers nothing on a full one.
+    scenario: EvalScenario(
+      id: denseRestOfDayScenario.id,
+      intent: denseRestOfDayScenario.intent,
+      tasks: denseRestOfDayScenario.tasks,
+    ),
+    firstTurn:
+        'Plan today: finish the migration and send the invoice. The dentist '
+        'is at 16:30.',
+    followUp: 'Add Stretch on the mat after Dentist appointment',
     chatHour: 8,
-    mustPlace: {'task-migration', 'task-invoice', ..._denseDue},
+    mustPlace: const {'task-migration', 'task-invoice', ..._denseDue},
+    fixedStarts: const {'task-dentist': '16:30'},
     unrelatedTaskIds: _denseUnrelated,
     behindHabit: 'Stretch on the mat',
   ),

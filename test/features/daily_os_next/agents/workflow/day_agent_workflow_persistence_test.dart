@@ -127,6 +127,8 @@ void main() {
         expect(systemPrompt, contains('`missedTasks` are the open tasks'));
         expect(systemPrompt, contains('never bring a goal up unless they do'));
         expect(systemPrompt, contains('Without an estimate it\n    lasts 30'));
+        expect(systemPrompt, contains('No other block moves or shrinks'));
+        expect(systemPrompt, contains('do not mention the goal'));
         expect(systemPrompt, contains('`id` of one of `categories`'));
         expect(
           systemPrompt,

@@ -1071,6 +1071,7 @@ void main() {
             data: DayPlanData(
               planDate: dayDate,
               status: const DayPlanStatus.draft(),
+              askedGoalId: 'goal-fit',
             ),
             createdAt: _asOf,
             updatedAt: _asOf,
@@ -1081,6 +1082,8 @@ void main() {
         final plan = await bench.adapter.currentPlanForDate(_asOf);
         expect(plan, isNotNull);
         expect(plan!.dayDate, _asOf);
+        expect(plan.askedGoalId, 'goal-fit');
+        expect(plan.copyWith().askedGoalId, 'goal-fit');
       },
     );
 
