@@ -302,8 +302,72 @@ void main() {
       ]),
     }).posts;
 
-    expect(posts.single.key, 'at:1394877600');
+    expect(posts.single.key, 'at:1394877600:ccfdecde5bbe');
     expect(posts.single.text, 'Twice');
+  });
+
+  test('two posts of one second without an id stay two', () {
+    const second = 'Sat Mar 15 10:00:00 +0000 2014';
+    final posts = parseTweets([
+      {'created_at': second, 'full_text': 'One'},
+      {'created_at': second, 'full_text': 'Two'},
+      {'created_at': second},
+    ]).posts;
+
+    expect(posts.map((it) => it.text), ['One', 'Two', null]);
+    expect({for (final it in posts) it.key}, hasLength(3));
+  });
+
+  test('each video a post names and lacks is asked for', () {
+    Map<String, Object?> video(String name) => {
+      'type': 'video',
+      'video_info': {
+        'variants': [
+          {'bitrate': '1', 'url': 'https://video.twimg.com/vid/$name.mp4'},
+        ],
+      },
+    };
+    List<String> paths(Map<String, Object> held) => [
+      for (final it in parse({
+        'data/tweets.js': xData('tweets', [
+          {
+            'tweet': {
+              'id_str': '5',
+              'created_at': 'Sat Mar 15 10:00:00 +0000 2014',
+              'extended_entities': {
+                'media': [video('ice'), video('seal')],
+              },
+            },
+          },
+        ]),
+        ...held,
+      }).posts.single.media)
+        it.path,
+    ];
+
+    const folder = 'data/tweets_media';
+    expect(paths({}), ['$folder/5-ice.mp4', '$folder/5-seal.mp4']);
+    // The one that is held by its name leaves the other to ask for.
+    expect(
+      paths({
+        '$folder/5-ice.mp4': [1],
+      }),
+      ['$folder/5-ice.mp4', '$folder/5-seal.mp4'],
+    );
+    // One held under another name stands for one of the two.
+    expect(
+      paths({
+        '$folder/5-other.mp4': [1],
+      }),
+      ['$folder/5-other.mp4', '$folder/5-ice.mp4'],
+    );
+    expect(
+      paths({
+        '$folder/5-ice.mp4': [1],
+        '$folder/5-seal.mp4': [1],
+      }),
+      ['$folder/5-ice.mp4', '$folder/5-seal.mp4'],
+    );
   });
 
   test('a data file that is plain JSON is read too, "=" and all', () {

@@ -166,10 +166,11 @@ chosen together are both read. It runs in an isolate, so it can hold no services
   latitude past 90 is a longitude in the wrong place, and the two are swapped.
 - **A file is its post's by the id its name begins with.** A photo is named after its
   address, a video after the largest of its versions. What a post names and no chosen ZIP
-  holds counts as missing; a video only where the post has none at all, as its name is
-  less sure.
+  holds counts as missing. Of videos, as many as the post names more than are held: a
+  video held under another name stands for one of them, as a video's name is less sure.
 - An id is text in the archive, and a number is read as the same id. A post without one
-  is keyed `at:` with its second, which no id can be taken for.
+  is keyed `at:` with its second and a hash of its words, which no id can be taken for,
+  so that two posts of one second stay two.
 - **A post longer than 280 characters is cut off** in `tweets.js`. Whatever else of the
   archive holds its whole text is not read.
 - The archive holds a web page (`Your archive.html`) beside the data. It is read all the

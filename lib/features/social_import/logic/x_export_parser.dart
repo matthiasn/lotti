@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:collection/collection.dart';
+import 'package:crypto/crypto.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/features/social_import/logic/meta_export.dart';
@@ -108,8 +110,12 @@ class XExportParser implements SocialExportParser {
     text = text.trim();
     final likes = _number(tweet['favorite_count']);
     return SocialExportPost(
-      // Without an id it is told by its second, which no id can be taken for.
-      key: id ?? 'at:${at.millisecondsSinceEpoch ~/ 1000}',
+      // Without an id it is told by its second and its words, which no id can
+      // be taken for: two posts of one second stay two.
+      key:
+          id ??
+          'at:${at.millisecondsSinceEpoch ~/ 1000}'
+              ':${sha1.convert(utf8.encode(text)).toString().substring(0, 12)}',
       at: at,
       text: text.isEmpty ? null : text,
       place: _place(tweet, at),
@@ -147,18 +153,14 @@ class XExportParser implements SocialExportParser {
     if (id == null) return holds;
     final folder = holds.isEmpty ? _folder : p.url.dirname(holds.first);
     final there = {for (final path in holds) p.url.basename(path)};
-    final hasVideo = holds.any(
-      (path) => videoExtensions.contains(
-        p.url.extension(path).replaceFirst('.', '').toLowerCase(),
-      ),
-    );
+    bool isVideo(Map<String, Object?> media) =>
+        media['type'] == 'video' || media['type'] == 'animated_gif';
     String? named(Map<String, Object?> media) {
-      final url = switch (media['type']) {
-        'photo' =>
-          _string(media['media_url_https']) ?? _string(media['media_url']),
-        'video' || 'animated_gif' when !hasVideo => _largest(media),
-        _ => null,
-      };
+      final url = isVideo(media)
+          ? _largest(media)
+          : media['type'] == 'photo'
+          ? _string(media['media_url_https']) ?? _string(media['media_url'])
+          : null;
       // A video's address ends in "?tag=…".
       final name = url == null
           ? null
@@ -166,12 +168,29 @@ class XExportParser implements SocialExportParser {
       return name == null || name.isEmpty ? null : '$id-$name';
     }
 
+    final attached = _attached(tweet).toList();
+    Set<String> lacking({required bool videos}) => {
+      for (final it in attached)
+        if (isVideo(it) == videos) ?named(it),
+    }.difference(there);
+
+    // As many videos as the post names more than are held: one that is held
+    // under another name stands for one of them.
+    final heldVideos = holds
+        .where(
+          (path) => videoExtensions.contains(
+            p.url.extension(path).replaceFirst('.', '').toLowerCase(),
+          ),
+        )
+        .length;
+    final namedVideos = attached.where(isVideo).length;
     return [
       ...holds,
-      for (final name in {
-        for (final it in _attached(tweet)) ?named(it),
-      })
-        if (!there.contains(name)) '$folder/$name',
+      for (final name in [
+        ...lacking(videos: false),
+        ...lacking(videos: true).take(max(0, namedVideos - heldVideos)),
+      ])
+        '$folder/$name',
     ];
   }
 
