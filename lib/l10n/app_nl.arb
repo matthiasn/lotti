@@ -2607,6 +2607,7 @@
     }
   },
   "dailyOsNextMapRemovePlaceTitle": "Deze locatie verwijderen?",
+  "dailyOsNextMapRoughPosition": "Alleen een globale locatie opgeslagen",
   "dailyOsNextMapTwoFingers": "Beweeg de kaart met twee vingers",
   "dailyOsNextMapWholeDay": "Hele dag",
   "dailyOsNextPlanViewActivity": "Activiteit",
@@ -2751,6 +2752,8 @@
   "dailyOsSettingsInstanceOverrideDescription": "Gebruik het standaardprofiel van Daily OS, kies een ander profiel of vervang alleen het denkmodel van deze planner.",
   "dailyOsSettingsInstanceOverrideTitle": "Dagelijkse OS-inferentie",
   "dailyOsSettingsLocalDisclosure": "Het geselecteerde eindpunt is op dit apparaat.",
+  "dailyOsSettingsMapPrecise": "Onnauwkeurige locaties verbergen",
+  "dailyOsSettingsMapPreciseDescription": "Op dagen met nauwkeurige locaties laat het tabblad Kaart locaties weg die er meer dan 100 m naast kunnen zitten. Dagen zonder nauwkeurige locaties houden ze allemaal.",
   "dailyOsSettingsModelChanged": "Daily OS gebruikt nu {model}",
   "@dailyOsSettingsModelChanged": {
     "placeholders": {

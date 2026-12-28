@@ -2608,6 +2608,7 @@
     }
   },
   "dailyOsNextMapRemovePlaceTitle": "Vil du fjerne denne position?",
+  "dailyOsNextMapRoughPosition": "Kun en omtrentlig position gemt",
   "dailyOsNextMapTwoFingers": "Flyt kortet med to fingre",
   "dailyOsNextMapWholeDay": "Hele dagen",
   "dailyOsNextPlanViewActivity": "Aktivitet",
@@ -2752,6 +2753,8 @@
   "dailyOsSettingsInstanceOverrideDescription": "Brug Daily OS' standardprofil, vælg en profiloverstyring, eller overstyr kun denne planlæggers tankemodel.",
   "dailyOsSettingsInstanceOverrideTitle": "Daily OS-inferens",
   "dailyOsSettingsLocalDisclosure": "Det valgte endepunkt er på denne enhed.",
+  "dailyOsSettingsMapPrecise": "Skjul upræcise positioner",
+  "dailyOsSettingsMapPreciseDescription": "På dage med præcise positioner udelader fanen Kort dem, der kan være mere end 100 m forkerte. Dage uden præcise positioner beholder dem alle.",
   "dailyOsSettingsModelChanged": "Daily OS bruger nu {model}",
   "@dailyOsSettingsModelChanged": {
     "placeholders": {

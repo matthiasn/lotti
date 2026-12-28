@@ -9,6 +9,7 @@ import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/daily_os_next/logic/day_log.dart';
 import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_map_precise_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_map_shown_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_flight.dart';
@@ -796,6 +797,96 @@ void main() {
     await pump(tester, () => [busy[2]]);
     expect(find.byType(DayMap), findsNothing);
     expect(find.byType(DayHourStrip), findsOneWidget);
+  });
+
+  group('a rough place on a day with a precise one', () {
+    final day = [
+      DayLogEntry(
+        logAudio('gate', logAt(9), place: brandenburgGate, accuracy: 8),
+      ),
+      // The town, looked up from the IP address.
+      DayLogEntry(
+        logAudio('town', logAt(10), place: timesSquare, accuracy: 50000),
+      ),
+      DayLogEntry(
+        logPhoto('photo', logAt(11), place: alexanderplatz),
+      ),
+    ];
+    List<String> onMap(WidgetTester tester) => [
+      for (final entry in tester.widget<DayMap>(find.byType(DayMap)).entries)
+        if (entry.place != null) entry.id,
+    ];
+    const rough = 'Only a rough location saved';
+
+    testWidgets('is off the map, and the entry stays and says why', (
+      tester,
+    ) async {
+      await pump(tester, () => day, size: const Size(390, 1600));
+      expect(onMap(tester), ['gate', 'photo']);
+      expect(rowOf('town'), findsOneWidget);
+      expect(find.text(rough), findsOneWidget);
+      expect(find.text('No location saved'), findsNothing);
+    });
+
+    testWidgets('has its card at the foot, and can still be removed', (
+      tester,
+    ) async {
+      await pump(tester, () => day, size: const Size(900, 600));
+      await tester.tap(rowOf('town'));
+      await tester.pumpAndSettle();
+      final card = find.byType(DayFlightEntry);
+      expect(tester.widget<DayFlightEntry>(card).entry.id, 'town');
+      expect(
+        find.descendant(of: card, matching: find.text(rough)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.byType(DayLogPlaceMenu)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('is on the map again once the setting is off', (tester) async {
+      when(
+        () => mocks.settingsDb.itemByKey(dayMapPreciseSettingsKey),
+      ).thenAnswer((_) async => 'false');
+      await pump(tester, () => day, size: const Size(390, 1600));
+      expect(onMap(tester), ['gate', 'town', 'photo']);
+      expect(find.text(rough), findsNothing);
+
+      // It is on while the app runs.
+      await ProviderScope.containerOf(
+        tester.element(find.byType(DayLogView)),
+      ).read(dayMapPreciseProvider.notifier).toggle();
+      await tester.pumpAndSettle();
+      expect(onMap(tester), ['gate', 'photo']);
+    });
+
+    testWidgets('stays off the map when only its kind is shown', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        () => [
+          DayLogEntry(
+            logTime('walk', logAt(8), minutes: 30, place: alexanderplatz),
+          ),
+          ...day,
+        ],
+        size: const Size(390, 1600),
+      );
+      await tester.tap(find.textContaining('Recordings'));
+      await tester.pumpAndSettle();
+      expect(onMap(tester), ['gate']);
+    });
+
+    testWidgets('is on the map of a day that has nothing better', (
+      tester,
+    ) async {
+      await pump(tester, () => [day[1]], size: const Size(390, 1600));
+      expect(onMap(tester), ['town']);
+      expect(find.text(rough), findsNothing);
+    });
   });
 
   testWidgets('a day without a place offers no map', (tester) async {

@@ -197,7 +197,10 @@ class _DayHourStripState extends State<DayHourStrip> {
     String say(DayLogEntry it) => [
       '${formatClock(context, it.at)}, ${dayLogGist(context, it)}',
       // Why its dot is hollow.
-      if (it.place == null) context.messages.dailyOsNextMapNoPosition,
+      if (it.isTooRough)
+        context.messages.dailyOsNextMapRoughPosition
+      else if (it.place == null)
+        context.messages.dailyOsNextMapNoPosition,
     ].join(' · ');
     final at = entries.indexWhere((it) => it.id == (current ?? widget.last));
     final before = at < 1 ? null : entries[at - 1];
@@ -703,7 +706,7 @@ class DayFlightEntry extends StatelessWidget {
                   ],
                 ),
               ),
-              if (entry.place != null) DayLogPlaceMenu(entry: entry),
+              if (entry.savedPlace != null) DayLogPlaceMenu(entry: entry),
               DesignSystemIconAction(
                 // No chevron, which is the next entry here.
                 icon: LottiIcons.openPage,
@@ -748,6 +751,8 @@ class DayFlightEntry extends StatelessWidget {
                     if (entry.place == null)
                       Text(
                         switch (between) {
+                          _ when entry.isTooRough =>
+                            messages.dailyOsNextMapRoughPosition,
                           (:final before, :final after) =>
                             messages.dailyOsNextMapNoPositionBetween(
                               formatClock(context, before.at),
@@ -801,10 +806,11 @@ Future<void> removeDayLogPlace(BuildContext context, DayLogEntry entry) async {
   final messages = context.messages;
   final container = ProviderScope.containerOf(context, listen: false);
   final repository = container.read(journalRepositoryProvider);
-  // Their dot stays where it is.
+  // Their dot stays where it is. Also of a place that is off the map.
+  final saved = DayLogEntry(entry.entity);
   final others =
       (container.read(dayLogProvider(entry.at.dayAtMidnight)).value ?? const [])
-          .where((it) => it.id != entry.id && isSameDayMapPlace(it, entry))
+          .where((it) => it.id != entry.id && isSameDayMapPlace(it, saved))
           .length;
   final isSure = await showConfirmationModal(
     context: context,

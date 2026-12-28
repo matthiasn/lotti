@@ -4246,6 +4246,7 @@
     }
   },
   "dailyOsNextMapRemovePlaceTitle": "Remove this location?",
+  "dailyOsNextMapRoughPosition": "Only a rough location saved",
   "dailyOsNextMapTwoFingers": "Move the map with two fingers",
   "dailyOsNextMapWholeDay": "Whole day",
   "dailyOsNextPlanViewActivity": "Activity",
@@ -4644,6 +4645,8 @@
   "dailyOsSettingsInstanceOverrideDescription": "Use the Daily OS default profile, choose a profile override, or override only this planner's thinking model.",
   "dailyOsSettingsInstanceOverrideTitle": "Daily OS inference",
   "dailyOsSettingsLocalDisclosure": "The selected endpoint is on this device.",
+  "dailyOsSettingsMapPrecise": "Hide imprecise locations",
+  "dailyOsSettingsMapPreciseDescription": "On days with precise locations, the Map tab leaves out those that can be more than 100 m off. Days without any keep them all.",
   "dailyOsSettingsModelChanged": "Daily OS now uses {model}",
   "@dailyOsSettingsModelChanged": {
     "placeholders": {

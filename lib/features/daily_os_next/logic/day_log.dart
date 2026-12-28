@@ -10,10 +10,13 @@ enum DayPart { morning, afternoon, evening }
 
 /// Something recorded on a day, and the task it is on, if any.
 class DayLogEntry {
-  const new(this.entity, {this.task});
+  const new(this.entity, {this.task, this.isTooRough = false});
 
   final JournalEntity entity;
   final Task? task;
+
+  /// Whether its saved place is kept off the map; see [withoutRoughPlaces].
+  final bool isTooRough;
 
   String get id => entity.meta.id;
   DateTime get at => entity.meta.dateFrom;
@@ -33,8 +36,11 @@ class DayLogEntry {
 
   String get words => entity.entryText?.plainText.trim() ?? '';
 
-  /// Null when none was saved with it. It is never guessed from the others.
-  Geolocation? get place => switch (entity.geolocation) {
+  /// Where it is on the map. Null when no place was saved with it, or one that
+  /// [isTooRough]. It is never guessed from the others.
+  Geolocation? get place => isTooRough ? null : savedPlace;
+
+  Geolocation? get savedPlace => switch (entity.geolocation) {
     final place? when place.isPlottable => place,
     _ => null,
   };
@@ -85,6 +91,30 @@ Future<List<DayLogEntry>> loadDayLog(
     final byKind = (a.kind == .time ? 0 : 1) - (b.kind == .time ? 0 : 1);
     return byKind != 0 ? byKind : a.id.compareTo(b.id);
   });
+}
+
+/// How far off a precise place can be, in metres.
+const double _preciseWithin = 100;
+
+/// Null where it is not known: photos and videos carry a place without its accuracy, and
+/// zero or less is how a platform says that it has none.
+bool? _isPrecise(DayLogEntry entry) => switch (entry.savedPlace?.accuracy) {
+  final accuracy? when accuracy > 0 => accuracy <= _preciseWithin,
+  _ => null,
+};
+
+/// The [entries] of a day with those places off the map that are known to be rough, as one
+/// looked up from the IP address is, if any other is known to be precise. Without one the
+/// rough ones are all there is, and stay.
+List<DayLogEntry> withoutRoughPlaces(List<DayLogEntry> entries) {
+  if (!entries.any((it) => _isPrecise(it) ?? false)) return entries;
+  return [
+    for (final entry in entries)
+      if (_isPrecise(entry) ?? true)
+        entry
+      else
+        DayLogEntry(entry.entity, task: entry.task, isTooRough: true),
+  ];
 }
 
 /// The tracked time that ran as each of the [entries] was made, itself for a time

@@ -2378,6 +2378,7 @@
     }
   },
   "dailyOsNextMapRemovePlaceTitle": "Supprimer ce lieu ?",
+  "dailyOsNextMapRoughPosition": "Seul un lieu approximatif est enregistré",
   "dailyOsNextMapTwoFingers": "Déplace la carte avec deux doigts",
   "dailyOsNextMapWholeDay": "Toute la journée",
   "dailyOsNextPlanViewActivity": "Activité",
@@ -2494,6 +2495,8 @@
   "dailyOsSettingsInstanceOverrideDescription": "Utilise le profil Daily OS par défaut, choisis un remplacement de profil ou remplace uniquement le modèle de réflexion de ce planificateur.",
   "dailyOsSettingsInstanceOverrideTitle": "Inférence Daily OS",
   "dailyOsSettingsLocalDisclosure": "Le point de terminaison sélectionné se trouve sur cet appareil.",
+  "dailyOsSettingsMapPrecise": "Masquer les lieux imprécis",
+  "dailyOsSettingsMapPreciseDescription": "Les jours avec des lieux précis, l’onglet Carte écarte ceux qui peuvent être faux de plus de 100 m. Les jours sans lieu précis les gardent tous.",
   "dailyOsSettingsModelChanged": "Daily OS utilise maintenant {model}",
   "@dailyOsSettingsModelChanged": {
     "placeholders": {

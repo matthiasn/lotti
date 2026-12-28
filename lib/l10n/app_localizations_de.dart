@@ -5794,6 +5794,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dailyOsNextMapRemovePlaceTitle => 'Diesen Standort entfernen?';
 
   @override
+  String get dailyOsNextMapRoughPosition =>
+      'Nur ein ungefährer Standort gespeichert';
+
+  @override
   String get dailyOsNextMapTwoFingers => 'Karte mit zwei Fingern bewegen';
 
   @override
@@ -6237,6 +6241,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get dailyOsSettingsLocalDisclosure =>
       'Der ausgewählte Endpunkt befindet sich auf diesem Gerät.';
+
+  @override
+  String get dailyOsSettingsMapPrecise => 'Ungenaue Standorte ausblenden';
+
+  @override
+  String get dailyOsSettingsMapPreciseDescription =>
+      'An Tagen mit genauen Standorten lässt der Tab „Karte“ solche weg, die mehr als 100 m danebenliegen können. Tage ohne genaue behalten alle.';
 
   @override
   String dailyOsSettingsModelChanged(String model) {

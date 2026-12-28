@@ -2378,6 +2378,7 @@
     }
   },
   "dailyOsNextMapRemovePlaceTitle": "Eliminați această locație?",
+  "dailyOsNextMapRoughPosition": "Este salvată doar o locație aproximativă",
   "dailyOsNextMapTwoFingers": "Deplasați harta cu două degete",
   "dailyOsNextMapWholeDay": "Toată ziua",
   "dailyOsNextPlanViewActivity": "Activitate",
@@ -2494,6 +2495,8 @@
   "dailyOsSettingsInstanceOverrideDescription": "Folosiți profilul Daily OS implicit, alegeți o suprascriere de profil sau suprascrieți doar modelul de raționament al acestui planificator.",
   "dailyOsSettingsInstanceOverrideTitle": "Inferență Daily OS",
   "dailyOsSettingsLocalDisclosure": "Punctul final selectat se află pe acest dispozitiv.",
+  "dailyOsSettingsMapPrecise": "Ascundeți locațiile imprecise",
+  "dailyOsSettingsMapPreciseDescription": "În zilele cu locații precise, fila Hartă le omite pe cele care pot avea o abatere de peste 100 m. Zilele fără locații precise le păstrează pe toate.",
   "dailyOsSettingsModelChanged": "Daily OS folosește acum {model}",
   "@dailyOsSettingsModelChanged": {
     "placeholders": {

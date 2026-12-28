@@ -5863,6 +5863,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextMapRemovePlaceTitle => 'Eliminați această locație?';
 
   @override
+  String get dailyOsNextMapRoughPosition =>
+      'Este salvată doar o locație aproximativă';
+
+  @override
   String get dailyOsNextMapTwoFingers => 'Deplasați harta cu două degete';
 
   @override
@@ -6318,6 +6322,13 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get dailyOsSettingsLocalDisclosure =>
       'Punctul final selectat se află pe acest dispozitiv.';
+
+  @override
+  String get dailyOsSettingsMapPrecise => 'Ascundeți locațiile imprecise';
+
+  @override
+  String get dailyOsSettingsMapPreciseDescription =>
+      'În zilele cu locații precise, fila Hartă le omite pe cele care pot avea o abatere de peste 100 m. Zilele fără locații precise le păstrează pe toate.';
 
   @override
   String dailyOsSettingsModelChanged(String model) {

@@ -5866,6 +5866,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dailyOsNextMapRemovePlaceTitle => 'Supprimer ce lieu ?';
 
   @override
+  String get dailyOsNextMapRoughPosition =>
+      'Seul un lieu approximatif est enregistré';
+
+  @override
   String get dailyOsNextMapTwoFingers => 'Déplace la carte avec deux doigts';
 
   @override
@@ -6309,6 +6313,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get dailyOsSettingsLocalDisclosure =>
       'Le point de terminaison sélectionné se trouve sur cet appareil.';
+
+  @override
+  String get dailyOsSettingsMapPrecise => 'Masquer les lieux imprécis';
+
+  @override
+  String get dailyOsSettingsMapPreciseDescription =>
+      'Les jours avec des lieux précis, l’onglet Carte écarte ceux qui peuvent être faux de plus de 100 m. Les jours sans lieu précis les gardent tous.';
 
   @override
   String dailyOsSettingsModelChanged(String model) {

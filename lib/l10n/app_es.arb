@@ -2378,6 +2378,7 @@
     }
   },
   "dailyOsNextMapRemovePlaceTitle": "¿Quitar esta ubicación?",
+  "dailyOsNextMapRoughPosition": "Solo hay una ubicación aproximada guardada",
   "dailyOsNextMapTwoFingers": "Mueve el mapa con dos dedos",
   "dailyOsNextMapWholeDay": "Todo el día",
   "dailyOsNextPlanViewActivity": "Actividad",
@@ -2494,6 +2495,8 @@
   "dailyOsSettingsInstanceOverrideDescription": "Usa el perfil predeterminado de Daily OS, elige una anulación de perfil o anula solo el modelo de razonamiento de este planificador.",
   "dailyOsSettingsInstanceOverrideTitle": "Inferencia de Daily OS",
   "dailyOsSettingsLocalDisclosure": "El punto de conexión seleccionado está en este dispositivo.",
+  "dailyOsSettingsMapPrecise": "Ocultar ubicaciones imprecisas",
+  "dailyOsSettingsMapPreciseDescription": "En los días con ubicaciones precisas, la pestaña Mapa omite las que pueden desviarse más de 100 m. Los días sin ninguna precisa las conservan todas.",
   "dailyOsSettingsModelChanged": "Daily OS ahora usa {model}",
   "@dailyOsSettingsModelChanged": {
     "placeholders": {

@@ -1,5 +1,9 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-28
+* **Update**: [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — the Map tab
+  leaves rough places out on a day that has precise ones, with a switch in the settings.
+
 ## 2026-12-27
 * **Update**: [Typed relationships](features/tasks/relationships.md) — one sheet creates
   or finds a linked task, a link is changed or removed in the same list of relations, and

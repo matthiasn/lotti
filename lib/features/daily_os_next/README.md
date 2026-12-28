@@ -89,7 +89,9 @@ via the rail's calendar button and resized by its edge; both survive restarts.
 - **Goes through the day on a map.** The Map tab lists the recordings, tracked time,
   photos and notes of the day in order. One map has the photos, the stays and the work at
   their places and flies from entry to entry; on a wide window it shows each one there with
-  its photo or player and its words. An entry without a saved position says so. The map can be hidden, moved
+  its photo or player and its words. An entry without a saved position says so.
+  On a day with precise positions those off by more than 100 m stay off the map, unless that is
+  turned off in the settings. The map can be hidden, moved
   and zoomed. A click on a dot, the hours of the day and the steps between entries lead to
   an entry in the list, which opens in the logbook. A wrong location can be removed.
 - **Reads the day out.** The sentence over every tab, and the briefing the
