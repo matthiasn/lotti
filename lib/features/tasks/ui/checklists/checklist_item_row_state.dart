@@ -198,6 +198,11 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
       (_lastIsChecked || _lastIsArchived) ==
           (widget.section == ChecklistSection.done);
 
+  void _setEditing(bool isEditing) {
+    setState(() => _isEditing = isEditing);
+    widget.onEditingChanged?.call(isEditing);
+  }
+
   void _onItemChanged({
     required bool isChecked,
     required bool isArchived,
@@ -382,7 +387,7 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
             ? ChecklistInlineField(
                 initialValue: item.data.title,
                 onSubmit: itemNotifier.updateTitle,
-                onClose: () => setState(() => _isEditing = false),
+                onClose: () => _setEditing(false),
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -394,7 +399,7 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
                       // Opaque so the whole column responds, including the
                       // gaps between wrapped lines.
                       behavior: HitTestBehavior.opaque,
-                      onTap: () => setState(() => _isEditing = true),
+                      onTap: () => _setEditing(true),
                       child: Padding(
                         padding: ChecklistRowFrame.textPadding(tokens),
                         child: StrikethroughWipe(

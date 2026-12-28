@@ -32,6 +32,7 @@ class ChecklistItemRow extends ConsumerStatefulWidget {
     required this.taskId,
     required this.index,
     this.section,
+    this.onEditingChanged,
     super.key,
   });
 
@@ -44,6 +45,10 @@ class ChecklistItemRow extends ConsumerStatefulWidget {
 
   /// Null for an item shown on its own, which always shows.
   final ChecklistSection? section;
+
+  /// Tells when typing in the row starts and ends, so that whoever shows it
+  /// does not take it away with unsaved words in it.
+  final ValueChanged<bool>? onEditingChanged;
 
   @override
   ConsumerState<ChecklistItemRow> createState() => ChecklistItemRowState();

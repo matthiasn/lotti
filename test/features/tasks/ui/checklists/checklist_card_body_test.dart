@@ -200,6 +200,34 @@ void main() {
     });
   });
 
+  testWidgets('folding a list keeps the item being typed in', (tester) async {
+    await pump(tester, [
+      for (var i = 1; i <= 8; i++) _item('$i'),
+      _item('d', isChecked: true),
+    ]);
+
+    for (final (fold, id) in [
+      (ChecklistCardKeys.showAll, '7'),
+      (ChecklistCardKeys.done, 'd'),
+    ]) {
+      await tap(tester, fold);
+      await tester.ensureVisible(find.text('Item $id').last);
+      await tester.tap(find.text('Item $id').last);
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'Half a thought');
+      await tap(tester, fold);
+
+      expect(find.text('Half a thought').hitTestable(), findsOneWidget);
+      expect(find.text('Item 8'), findsNothing);
+
+      // Once it is closed, the item folds away with the rest.
+      await tester.enterText(find.byType(TextField), '');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(find.text('Item $id').hitTestable(), findsNothing);
+    }
+  });
+
   group('adding', () {
     testWidgets('the line becomes a field that takes one item after another', (
       tester,

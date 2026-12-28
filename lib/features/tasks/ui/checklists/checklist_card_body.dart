@@ -50,6 +50,9 @@ class _BodyState extends ConsumerState<Body> {
   bool _showAll = false;
   bool _showDone = false;
 
+  /// Items being typed in, which no fold takes away: the words would be lost.
+  final Set<String> _editing = {};
+
   @override
   void didUpdateWidget(Body oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -57,10 +60,15 @@ class _BodyState extends ConsumerState<Body> {
       _adding = widget.startAdding;
       _showAll = false;
       _showDone = false;
+      _editing.clear();
     } else if (widget.startAdding && !oldWidget.startAdding) {
       _adding = true;
     }
   }
+
+  void _onEditingChanged(String itemId, {required bool isEditing}) => setState(
+    () => isEditing ? _editing.add(itemId) : _editing.remove(itemId),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +104,7 @@ class _BodyState extends ConsumerState<Body> {
     final isLong = open.length > _longList;
     // The field stands under the last open item, so all of them show.
     final waiting = isLong && !_showAll && !_adding
-        ? open.skip(_collapsedRows).toSet()
+        ? open.skip(_collapsedRows).toSet().difference(_editing)
         : const <String>{};
     final behindTheLine = [
       if (done > 0)
@@ -118,6 +126,7 @@ class _BodyState extends ConsumerState<Body> {
           checklistId: widget.checklistId,
           taskId: widget.taskId,
           section: ChecklistSection.open,
+          onEditingChanged: _onEditingChanged,
         ),
         if (isLong && !_adding)
           _Line(
@@ -159,13 +168,17 @@ class _BodyState extends ConsumerState<Body> {
             label: behindTheLine.join(' · '),
             onTap: () => setState(() => _showDone = !_showDone),
           ),
-        if (_showDone)
+        if (_showDone || widget.itemIds.any(_editing.contains))
           _Items(
             key: const ValueKey('done'),
             itemIds: widget.itemIds,
+            waiting: _showDone
+                ? const {}
+                : widget.itemIds.toSet().difference(_editing),
             checklistId: widget.checklistId,
             taskId: widget.taskId,
             section: ChecklistSection.done,
+            onEditingChanged: _onEditingChanged,
           ),
       ],
     );
@@ -179,6 +192,7 @@ class _Items extends StatefulWidget {
     required this.checklistId,
     required this.taskId,
     required this.section,
+    required this.onEditingChanged,
     this.waiting = const {},
     super.key,
   });
@@ -188,6 +202,8 @@ class _Items extends StatefulWidget {
   final String checklistId;
   final String taskId;
   final ChecklistSection section;
+  final void Function(String itemId, {required bool isEditing})
+  onEditingChanged;
 
   @override
   State<_Items> createState() => _ItemsState();
@@ -228,6 +244,8 @@ class _ItemsState extends State<_Items> {
                 taskId: widget.taskId,
                 index: index,
                 section: widget.section,
+                onEditingChanged: (isEditing) =>
+                    widget.onEditingChanged(itemId, isEditing: isEditing),
               ),
             ),
       ],

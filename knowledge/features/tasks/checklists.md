@@ -355,6 +355,10 @@ same `ChecklistInlineField`, holding the row (a mouse drags at once) moves it
 within the list or to another checklist, and swiping archives or deletes. While
 its words are being typed a row neither swipes nor drags.
 
+**Folding never takes a row being typed in.** The row tells `Body` when editing
+starts and ends, and `Body` leaves it standing until then, so unsaved words are
+not lost.
+
 **A row keeps its index in the full item list**, not its place on screen, because
 a drop inserts by that index.
 
