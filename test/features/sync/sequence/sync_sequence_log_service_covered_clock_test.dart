@@ -596,18 +596,15 @@ void main() {
           return null;
         });
         when(
-          () => mockDb.getCountersForHostInRange(aliceHostId, any(), any()),
+          () => mockDb.getSequenceStatusesInRange(aliceHostId, any(), any()),
         ).thenAnswer((invocation) async {
           final start = invocation.positionalArguments[1] as int;
           final end = invocation.positionalArguments[2] as int;
-          return insertedRecords
-              .where(
-                (record) =>
-                    record.counter.value >= start &&
-                    record.counter.value <= end,
-              )
-              .map((record) => record.counter.value)
-              .toSet();
+          return {
+            for (final record in insertedRecords)
+              if (record.counter.value >= start && record.counter.value <= end)
+                record.counter.value: record.status.value,
+          };
         });
 
         // When recordSequenceEntry is called, track the record

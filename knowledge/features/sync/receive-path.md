@@ -5,7 +5,7 @@ description: The Drift-backed inbound queue, the anchored catch-up bridge, per-r
 resource: ../../../lib/features/sync/queue
 tags: [sync, inbound-queue, catch-up, matrix]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T20:59:31Z }
+generated: { by: claude-code/opus-5-6, at: 2026-12-28T00:06:41Z }
 stale_after: 2027-03-13
 sources:
   - id: descriptor-recovery
@@ -125,7 +125,7 @@ All under `lib/features/sync/queue/`:
 | Component | Role |
 |-----------|------|
 | `InboundQueue` | Drift-backed queue in `sync_db` — `inbound_event_queue` plus a per-room `queue_markers` table |
-| `InboundWorker` | Per-room drain loop. Waits for `UserActivityGate` idle time before each entry; an entry it has started — up to a 50-child bundle, inline descriptor downloads included — runs to completion. Runs on the UI isolate (`IsolateApplyLoop`) and leases and acknowledges through an `InboundQueueGateway` whose owner is the sync isolate ([the sync isolate](isolate.md#how-the-hand-off-works)). Live admission, bridge walks and the `fromSync` notification fan-out are not gated (see [the sync isolate](isolate.md#what-runs-regardless-of-activity)) |
+| `InboundWorker` | Per-room drain loop. Waits for `UserActivityGate` idle time before each batch; a batch it has started — up to ten single messages or one 50-child bundle, inline descriptor downloads included — runs to completion. Runs on the UI isolate (`IsolateApplyLoop`) and leases and acknowledges through an `InboundQueueGateway` whose owner is the sync isolate ([the sync isolate](isolate.md#how-the-hand-off-works)). Live admission, bridge walks and the `fromSync` notification fan-out are not gated (see [the sync isolate](isolate.md#what-runs-regardless-of-activity)) |
 | `InboundQueueSettlement` | The rule book an acknowledgement is recorded by — commit, the per-reason backoff ladders, the attempt and wall-clock budgets — applied by the sync isolate, the queue's owner |
 | `BridgeCoordinator` | Subscribes to `Client.onSync`; runs anchored catch-up walks and retries durable ciphertext floors after to-device traffic. Single-flight |
 | `QueueApplyAdapter` | Bridges the worker to `SyncEventProcessor.prepare` / `apply`. Rebuilds a Room-free `SyncEnvelope` from the row's stored JSON; neither it nor the worker touches an SDK `Room` ([the sync isolate](isolate.md#applying-without-a-room)) |
@@ -188,8 +188,9 @@ an offline day alone drops it. Those retries are counted in the row's own
 generic and barrier retries; a row that retried for a day is not dropped on its
 first descriptor miss. Resurrection resets both counters, and
 abandoned rows stay resurrectable. Local cache writes preserve their original filesystem error and
-use bounded generic retries; a parent bundle descriptor does not turn a child
-cache-write failure into unlimited attachment recovery.
+use bounded generic retries. Only an envelope without an `attachmentEventId`
+writes one: the payload of an exact descriptor, and every entity inside a
+bundle's manifest, is applied from memory.
 An envelope already older than ten minutes at restart therefore stays active
 until exact-ID discovery succeeds or the backstop above gives up; it does not depend on another timeline event
 or a manual retry. This requires the referenced event to remain retrievable and
@@ -540,11 +541,24 @@ pagination, so it cannot act on the stale pre-wait anchor snapshot.
 
 # Draining
 
-`InboundWorker` drains each room **one entry per batch**
-(`SyncTuning.inboundWorkerBatchSize = 1`). It was deliberately dropped from 20
-to 1 in PR #3038, because dequeue-time outbox bundling already packs up to
-`outboxBundleMaxSize` children into a single queue entry — batching queue
-entries on top of that just delayed the first commit.
+`InboundWorker` leases, prepares and settles up to
+`SyncTuning.inboundWorkerBatchSize` = 10 entries together, in queue order. A
+backlog of single messages would otherwise pay a network round trip and two
+queue commits for each. Two kinds of entry are always a batch of their own
+(`InboundQueueEntry.leasesAlone`, applied by `peekBatchReady`), and the batch
+before them ends there:
+
+- **an outbox bundle**, which already packs up to `outboxBundleMaxSize`
+  children into one entry. Twenty of them at once held up to 1000 decoded
+  entities in memory and stalled phones (PR #3038).
+- **an onboarding snapshot's end**, which applies only once no older entry is
+  active. Entries of its own batch would still be leased, so it would wait for
+  itself.
+
+Settling a batch is one transaction that commits its entries in queue order,
+so to the marker, and to `specs/tla/InboundQueue.tla`, it is a run of
+single-entry commits. A crash before it leaves every entry of the batch leased
+and replays them.
 
 ![Draining](diagrams/receive-path-5.svg)
 
@@ -555,7 +569,7 @@ entries on top of that just delayed the first commit.
 flowchart TD
   %% draw: {"focal":["Apply"],"dir":"TB"}
     Tick["Worker tick"] --> Gate["activityGate.waitUntilIdle"]
-    Gate --> Peek["queue.peekBatchReady(maxBatch = 1)"]
+    Gate --> Peek["queue.peekBatchReady(maxBatch = 10)"]
     Peek --> Empty{"batch empty?"}
     Empty -->|yes| Wait["wait for depthChanges or 5s tick"]
     Wait --> Tick
@@ -623,8 +637,15 @@ the writer lock for the length of a network round trip.
 
 `bindPrepareBatch()` exposes a parallel prepare hook the worker invokes with a
 whole batch before the apply loop, collapsing the critical path to the slowest
-entry rather than the sum. With `inboundWorkerBatchSize = 1` there is nothing to
-parallelise at runtime; the hook remains for batch sizes above 1.
+entry rather than the sum. Missing media is the exception: a photo or a video is
+held in memory whole while it downloads, so `SmartJournalEntityLoader` fetches
+media one at a time across the batch.
+
+A bundle's journal entities are decoded from the manifest and handed to apply as
+they are, with no file in between; one JSON file per child used to cost an fsync
+each. A stored version that covers the child's clock takes its place. A payload
+older than its envelope claims is not applied: prepare looks for the version the
+envelope names, and the bundle is retried until there is one.
 
 Prepared payloads are cached by `eventId` and consumed one at a time by apply.
 An event that does not decode as a sync message this build knows maps to `undecodable`, skipped under that reason; the queue resurrects those rows each time it starts, so an updated build applies them. So does any other failure inside prepare that is not an `IOException` — a payload field a newer build added, a logic error — rather than a `permanentSkip`: the resurrection cap (50) bounds one that never applies. A `MatrixException` there (a rate limit, a server error on the download) is `retriable`. An outbox bundle with an undecodable part — a manifest this build cannot read, or a child that failed to decode or prepare — applies the children that did decode and is then skipped as `undecodable` (`PreparedSyncEvent.hasUndecodableParts`), so the next start applies it whole again; every child tolerates the replay. Outcomes caught at prepare time (`permanentSkip`, `undecodable`, `pendingAttachment`,
@@ -641,6 +662,10 @@ own database. Config flags also own their commit so cache publication cannot
 precede an outer rollback; the adapter retains the outer journal transaction
 only for backfill requests and responses.
 
+One receipt is one `sync_db` transaction, whatever the number of hosts and
+covered counters in the clock. If it fails, nothing of it is stored and
+`SyncSequenceCache` forgets every host, since it was updated along the way.
+
 Receipt write errors propagate to the queue's retriable outcome for journal
 entities, entry links, agents, notifications and consumption events. Replay
 retries receipt even when the domain row is already present. Bundle application
@@ -653,6 +678,17 @@ The adapter conformance tests use the real processor, JournalDb and SyncDatabase
 with both individual and bundled links. SQLite fault injection covers a refused
 receipt insert and a deferred constraint that fails the payload commit, then
 verifies retry restores the payload and its receipt without a false acknowledgement.
+
+## Measuring a backlog
+
+`test/features/sync/benchmark/` drains a synthetic backlog, as single messages
+or as bundles, through the real isolate, queue, worker, processor and file-backed
+databases, and prints where the time went ([how to run it](../../../test/README.md#sync-backlog-benchmark)).
+What it showed in December 2026 is that commits decide the cost, not lookups:
+under `synchronous = NORMAL` it is the checkpoint that fsyncs
+([pragmas](../../architecture/persistence.md)). The always-on gate counts instead of
+timing: `sync_sequence_receiver_test.dart` holds a receipt to one commit, and to a
+constant number of statements while a counter stays missing.
 
 # Marker advancement is monotonic
 

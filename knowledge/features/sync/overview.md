@@ -5,7 +5,7 @@ description: Single-user multi-device replication over end-to-end encrypted Matr
 resource: ../../../lib/features/sync
 tags: [sync, matrix, replication, outbox, queue]
 status: stable
-generated: { by: claude-code/sonnet-5.6, at: 2026-12-25T13:48:57Z }
+generated: { by: claude-code/opus-5-6, at: 2026-12-28T00:06:41Z }
 stale_after: 2027-03-13
 sources:
   - id: sync-src
@@ -96,7 +96,7 @@ flowchart LR
   QueueCoord --> Bridge
   QueueCoord --> Queue["InboundQueue (Drift-backed)"]
   Bridge --> Queue
-  Queue --> Worker["InboundWorker (per-room drain, one entry per batch)"]
+  Queue --> Worker["InboundWorker (per-room drain, in small batches)"]
   Worker --> Apply["QueueApplyAdapter → SyncEventProcessor"]
   Apply --> Stores["JournalDb / AgentRepository / SettingsDb"]
   Apply --> Sequence["SyncSequenceLogService"]

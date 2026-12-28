@@ -333,4 +333,19 @@ void main() {
       tags: 'glados',
     );
   });
+
+  test('clearHostCaches makes the next read ask the database', () async {
+    final db = MockSyncDatabase();
+    when(() => db.getHostLastSeen('h')).thenAnswer((_) async => null);
+    when(() => db.getLastCounterForHost('h')).thenAnswer((_) async => 3);
+    final cache = SyncSequenceCache(db)
+      ..setHostActivity('h', DateTime(2024))
+      ..setLastCounter('h', 9)
+      ..setMaterializedUpperBound('h', 8)
+      ..clearHostCaches();
+
+    expect(await cache.getCachedHostLastSeen('h'), isNull);
+    expect(await cache.getCachedLastCounterForHost('h'), 3);
+    expect(cache.getMaterializedUpperBound('h'), isNull);
+  });
 }

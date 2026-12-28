@@ -108,7 +108,7 @@ class SmartJournalEntityLoader implements SyncJournalEntityLoader {
           final status = VectorClock.compare(localVc, incomingVectorClock);
           if (status == VclockStatus.a_gt_b || status == VclockStatus.equal) {
             // Repair any missing media even when JSON is current.
-            await _ensureMediaOnMissing(local);
+            await ensureMedia(local);
             return local; // local is current or newer; no fetch
           }
         }
@@ -231,7 +231,7 @@ class SmartJournalEntityLoader implements SyncJournalEntityLoader {
     // Missing media must not block entity application. The JSON payload is the
     // authoritative state; referenced audio/image files can arrive later via
     // the attachment pipeline or descriptor catch-up.
-    await _ensureMediaOnMissing(entity);
+    await ensureMedia(entity);
     return entity;
   }
 
@@ -300,34 +300,35 @@ class SmartJournalEntityLoader implements SyncJournalEntityLoader {
       'bytes=$bytesLength',
       subDomain: 'SmartLoader.fetch',
     );
-    await _ensureMediaOnMissing(entity);
+    await ensureMedia(entity);
     return entity;
   }
 
   String _buildIndexKey(String rawPath) => normalizeAttachmentIndexKey(rawPath);
 
-  Future<void> _ensureMediaOnMissing(JournalEntity e) async {
+  @override
+  Future<void> ensureMedia(JournalEntity entity) async {
     // A deleted entry makes no claim on its file: a purge's tombstone keeps
     // the path of a file it deleted on purpose (ADR 0131), and asking peers
     // for it would bring the file back.
-    if (e.meta.deletedAt != null) return;
-    switch (e) {
+    if (entity.meta.deletedAt != null) return;
+    switch (entity) {
       case JournalImage():
         await _ensureMediaFile(
-          getRelativeImagePath(e),
-          entryId: e.meta.id,
+          getRelativeImagePath(entity),
+          entryId: entity.meta.id,
           mediaType: 'image',
         );
       case JournalAudio():
         await _ensureMediaFile(
-          AudioUtils.getRelativeAudioPath(e),
-          entryId: e.meta.id,
+          AudioUtils.getRelativeAudioPath(entity),
+          entryId: entity.meta.id,
           mediaType: 'audio',
         );
       case JournalVideo():
         await _ensureMediaFile(
-          getRelativeVideoPath(e),
-          entryId: e.meta.id,
+          getRelativeVideoPath(entity),
+          entryId: entity.meta.id,
           mediaType: 'video',
         );
       default:
@@ -335,7 +336,28 @@ class SmartJournalEntityLoader implements SyncJournalEntityLoader {
     }
   }
 
+  /// The tail of the media checks, so each starts after the last.
+  Future<void> _mediaTail = Future<void>.value();
+
+  /// One at a time: entries are prepared in parallel, and a photo or a video
+  /// is held in memory whole while it downloads.
   Future<void> _ensureMediaFile(
+    String relativePath, {
+    required String entryId,
+    String? mediaType,
+  }) {
+    final turn = _mediaTail.then(
+      (_) => _ensureMediaFileNow(
+        relativePath,
+        entryId: entryId,
+        mediaType: mediaType,
+      ),
+    );
+    _mediaTail = turn.then((_) {}, onError: (_) {});
+    return turn;
+  }
+
+  Future<void> _ensureMediaFileNow(
     String relativePath, {
     required String entryId,
     String? mediaType,

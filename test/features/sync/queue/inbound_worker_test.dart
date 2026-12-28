@@ -10,6 +10,7 @@ import 'package:lotti/features/sync/instrumentation/sync_cost_meter.dart';
 import 'package:lotti/features/sync/queue/inbound_event_queue.dart';
 import 'package:lotti/features/sync/queue/inbound_worker.dart';
 import 'package:lotti/features/sync/sequence/sync_sequence_log_service.dart';
+import 'package:lotti/features/sync/tuning.dart';
 import 'package:lotti/features/user_activity/state/user_activity_gate.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:matrix/matrix.dart';
@@ -220,12 +221,8 @@ void main() {
   });
 
   test(
-    'drainToCompletion applies every queue entry exactly once. With the '
-    'one-entry-per-batch policy adopted alongside dequeue-time outbox '
-    'bundling, each entry is its own batch (a single bundle already '
-    'amortises ~50 entities into one wrapper window, so the F1 '
-    'pre-bundle invariant of one wrapper per drain slice no longer '
-    'applies — see SyncTuning.inboundWorkerBatchSize).',
+    'drainToCompletion applies every queue entry exactly once, in order, and '
+    'opens one missing-entries window per batch of single messages.',
     () async {
       final events = [
         _buildSyncEvent(eventId: r'$a', roomId: roomId, originTsMs: 100),
@@ -247,10 +244,7 @@ void main() {
       expect(appliedCount, events.length);
       expect(applied, [r'$a', r'$b', r'$c', r'$d']);
 
-      // One wrapper invocation per row drained — the worker is now
-      // pinned to batch size 1 so each entry runs prepare → apply →
-      // commit in its own missing-entries window.
-      expect(sequenceLog.deferredWrapperCalls, events.length);
+      expect(sequenceLog.deferredWrapperCalls, 1);
     },
   );
 
@@ -1031,17 +1025,18 @@ void main() {
 
   group('prepareBatch hook', () {
     test(
-      'prepareBatch fires once per drained row before that row applies '
-      '— proves the prepareBatch wiring still runs end to end under the '
-      'batch-size-1 worker policy (one row per batch means one '
-      'invocation per row).',
+      'prepareBatch gets a whole batch before any of it applies, and a '
+      'backlog longer than one batch is split at the batch size.',
       () async {
-        final events = [
-          _buildSyncEvent(eventId: r'$p1', roomId: roomId, originTsMs: 10),
-          _buildSyncEvent(eventId: r'$p2', roomId: roomId, originTsMs: 20),
-          _buildSyncEvent(eventId: r'$p3', roomId: roomId, originTsMs: 30),
-        ];
-        await queue.enqueueBatch(events, producer: InboundEventProducer.live);
+        const batchSize = SyncTuning.inboundWorkerBatchSize;
+        final ids = [for (var i = 0; i < batchSize + 2; i++) '\$p$i'];
+        await queue.enqueueBatch(
+          [
+            for (final (i, id) in ids.indexed)
+              _buildSyncEvent(eventId: id, roomId: roomId, originTsMs: i),
+          ],
+          producer: InboundEventProducer.live,
+        );
 
         final prepareInvocations = <List<String>>[];
         final applyInvocations = <String>[];
@@ -1055,10 +1050,7 @@ void main() {
           sequenceLogService: sequenceLog,
           apply: (entry) async {
             applyInvocations.add(entry.eventId);
-            // Each apply observes a prepareBatch call that ran ahead
-            // of it for the same single-row batch.
-            expect(prepareInvocations, hasLength(applyInvocations.length));
-            expect(prepareInvocations.last, [entry.eventId]);
+            expect(prepareInvocations.last, contains(entry.eventId));
             return ApplyOutcome.applied;
           },
           prepareBatch: (entries) async {
@@ -1068,14 +1060,12 @@ void main() {
         );
 
         final appliedCount = await worker.drainToCompletion();
-        expect(appliedCount, 3);
-        expect(prepareInvocations, hasLength(3));
+        expect(appliedCount, ids.length);
         expect(prepareInvocations, [
-          [r'$p1'],
-          [r'$p2'],
-          [r'$p3'],
+          ids.sublist(0, batchSize),
+          ids.sublist(batchSize),
         ]);
-        expect(applyInvocations, [r'$p1', r'$p2', r'$p3']);
+        expect(applyInvocations, ids);
       },
     );
 

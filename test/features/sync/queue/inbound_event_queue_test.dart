@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
@@ -1026,6 +1027,63 @@ void main() {
   });
 
   group('peekBatchReady', () {
+    test(
+      'a bundle or a snapshot end is a batch of its own, and the batch before '
+      'it ends there, so nothing overtakes and one bundle is in memory',
+      () async {
+        Future<void> enqueue(String id, int ts, [String? runtimeType]) {
+          final event = _buildSyncEvent(
+            eventId: id,
+            roomId: roomA,
+            originTsMs: ts,
+            content: {
+              'msgtype': syncMessageType,
+              'body': base64.encode(
+                utf8.encode(jsonEncode({'runtimeType': ?runtimeType})),
+              ),
+            },
+          );
+          final json = {...event.toJson(), 'sender': '@sender:example.org'};
+          when(event.toJson).thenReturn(json);
+          return queue.enqueueLive(event);
+        }
+
+        await enqueue(r'$1', 1, 'entryLink');
+        await enqueue(r'$2', 2, 'journalEntity');
+        await enqueue(r'$bundle1', 3, 'outboxBundle');
+        await enqueue(r'$bundle2', 4, 'outboxBundle');
+        await enqueue(r'$3', 5);
+        await enqueue(r'$end', 6, 'onboardingSnapshotEnd');
+        await enqueue(r'$4', 7, 'entryLink');
+
+        final batches = <List<String>>[];
+        while (true) {
+          final batch = await queue.peekBatchReady(maxBatch: 10);
+          if (batch.isEmpty) break;
+          batches.add([for (final entry in batch) entry.eventId]);
+          // Only what was handed out is leased.
+          expect(
+            (await db.select(db.inboundEventQueue).get()).where(
+              (row) => row.status == 'leased',
+            ),
+            hasLength(batch.length),
+          );
+          for (final entry in batch) {
+            await queue.commitApplied(entry);
+          }
+        }
+
+        expect(batches, [
+          [r'$1', r'$2'],
+          [r'$bundle1'],
+          [r'$bundle2'],
+          [r'$3'],
+          [r'$end'],
+          [r'$4'],
+        ]);
+      },
+    );
+
     test('returns entries in origin_ts ascending order', () async {
       await queue.enqueueBatch(
         [
