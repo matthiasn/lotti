@@ -138,7 +138,7 @@ class ChecklistCard extends ConsumerWidget {
           cancelLabel: context.messages.checklistItemDeleteCancel,
           confirmLabel: context.messages.checklistItemDeleteConfirm,
         );
-        if (confirmed) onDelete();
+        if (confirmed && context.mounted) onDelete();
     }
   }
 

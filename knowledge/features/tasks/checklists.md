@@ -360,6 +360,10 @@ and ends. Until then it stays in its section, whether the list is folded or the
 item checked, and its row in the other section waits, so unsaved words are not
 lost.
 
+**Items are added one after another.** `ChecklistController.createChecklistItem`
+starts each only when the one before is stored, so items typed quickly keep their
+order, also when the page closes meanwhile.
+
 **A row keeps its index in the full item list**, not its place on screen, because
 a drop inserts by that index.
 

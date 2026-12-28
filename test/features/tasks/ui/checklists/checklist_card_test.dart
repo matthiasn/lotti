@@ -210,6 +210,13 @@ void main() {
       await tester.tap(find.text('Save'));
       await settle(tester);
       expect(calls, ['rename Launch day']);
+
+      // Enter saves as well.
+      await choose(tester, ChecklistOption.rename);
+      await tester.enterText(find.byType(TextField), 'Landing day');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await settle(tester);
+      expect(calls.last, 'rename Landing day');
     });
 
     testWidgets('a sheet outliving its checklist saves nothing', (
@@ -218,6 +225,7 @@ void main() {
       for (final choice in [
         ChecklistOption.rename,
         ChecklistOption.reorderItems,
+        ChecklistOption.delete,
       ]) {
         final isShown = ValueNotifier(true);
         addTearDown(isShown.dispose);
@@ -231,6 +239,8 @@ void main() {
           await tester.enterText(find.byType(TextField), 'Launch day');
           await tester.pump();
           await tester.tap(find.text('Save'));
+        } else if (choice == ChecklistOption.delete) {
+          await tester.tap(find.text('Confirm'));
         } else {
           tester
               .widget<ReorderableListView>(find.byType(ReorderableListView))

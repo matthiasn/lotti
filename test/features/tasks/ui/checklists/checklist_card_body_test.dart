@@ -61,6 +61,7 @@ void main() {
     WidgetTester tester,
     List<ChecklistItem> items, {
     List<Override> overrides = const [],
+    bool startAdding = false,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -78,6 +79,7 @@ void main() {
             checklistId: 'cl-1',
             taskId: 'task-1',
             onCreateItem: created.add,
+            startAdding: startAdding,
           ),
         ),
       ),
@@ -128,7 +130,7 @@ void main() {
       expect(find.text('1 done'), findsOneWidget);
     });
 
-    testWidgets('opened right after a check wait for the open row to leave', (
+    testWidgets('opened right after a check wait out the rest of its hold', (
       tester,
     ) async {
       final now = DateTime(2025, 1, 1, 12);
@@ -310,6 +312,17 @@ void main() {
   });
 
   group('adding', () {
+    testWidgets('opens by itself once the checklist proves to be new', (
+      tester,
+    ) async {
+      await pump(tester, []);
+      expect(find.byKey(ChecklistCardKeys.addField), findsNothing);
+      await pump(tester, [], startAdding: true);
+      await tester.enterText(find.byType(TextField), 'First');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      expect(created, ['First']);
+    });
+
     testWidgets('the line becomes a field that takes one item after another', (
       tester,
     ) async {

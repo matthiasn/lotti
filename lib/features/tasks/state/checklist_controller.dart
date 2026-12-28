@@ -379,6 +379,11 @@ class ChecklistController extends AsyncNotifier<Checklist?> {
     if (written != null) await _publish(written);
   }
 
+  /// The latest item being added. The next one waits for it, so items typed
+  /// quickly keep their order; adding reports a failure as `null` and never
+  /// throws.
+  Future<ChecklistItem?>? _adding;
+
   /// Creates a new item under this checklist and lists it
   /// ([ChecklistRepository.addItemToChecklist], which records the operation
   /// so an item created just before the app died is listed at the next
@@ -391,16 +396,22 @@ class ChecklistController extends AsyncNotifier<Checklist?> {
   }) async {
     final current = state.value;
     if (current == null || title == null) return null;
-    final created = await ref
-        .read(checklistRepositoryProvider)
-        .addItemToChecklist(
-          title: title,
-          isChecked: isChecked,
-          checklistId: current.id,
-          categoryId: categoryId,
-        );
+    // Read now: the page may be gone by the time it is this item's turn.
+    final repository = ref.read(checklistRepositoryProvider);
+    final previous = _adding;
+    Future<ChecklistItem?> add() async {
+      await previous;
+      return repository.addItemToChecklist(
+        title: title,
+        isChecked: isChecked,
+        checklistId: current.id,
+        categoryId: categoryId,
+      );
+    }
+
+    final created = await (_adding = add());
     if (created == null) return null;
-    await _refresh();
+    if (ref.mounted) await _refresh();
     return created.id;
   }
 }
