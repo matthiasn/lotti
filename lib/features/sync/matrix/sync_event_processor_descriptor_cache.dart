@@ -53,8 +53,8 @@ extension _DescriptorCache on SyncEventProcessor {
     if (id == null || index == null || recovery == null || error.path != path) {
       return false;
     }
-    // Do not promote disk failures into an unlimited descriptor retry merely
-    // because the message has an ID.
+    // Do not promote disk failures (including a bundled child's cache write)
+    // into an unlimited descriptor retry merely because its parent has an ID.
     if (error is! _SyncDescriptorFetchException &&
         !error.message.startsWith('attachment descriptor not yet available')) {
       return false;

@@ -1669,19 +1669,7 @@ class MockRelationshipChatService extends Mock
 class MockRelationshipReminderService extends Mock
     implements RelationshipReminderService;
 
-class MockSyncDatabase extends Mock implements SyncDatabase {
-  @override
-  Future<T> transaction<T>(
-    Future<T> Function() action, {
-    bool requireNew = false,
-  }) => action();
-
-  /// The same write as [recordSequenceEntry], so one stub covers both.
-  @override
-  Future<int> recordSequenceEntryInTransaction(
-    SyncSequenceLogCompanion entry,
-  ) => recordSequenceEntry(entry);
-}
+class MockSyncDatabase extends Mock implements SyncDatabase;
 
 class MockAgentDatabase extends Mock implements AgentDatabase;
 

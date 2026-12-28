@@ -20,6 +20,7 @@ Future<void> pumpAgentReplies(
   Map<String, AgentReplySurface> surfaces, {
   List<String>? quickReplies,
   bool canReply = true,
+  bool showQuickReplies = true,
   bool drawsTasks = true,
 }) async {
   await tester.pumpWidget(
@@ -41,6 +42,7 @@ Future<void> pumpAgentReplies(
                       surface: surface,
                       prose: (markdown) => Text('words: $markdown'),
                       canReply: canReply,
+                      showQuickReplies: showQuickReplies,
                       madeTask: drawsTasks ? (id) => Text('task: $id') : null,
                       proposal: drawsTasks
                           ? (id) => Text('proposal: $id')

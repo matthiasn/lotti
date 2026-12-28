@@ -11,17 +11,12 @@ mixin _SyncDbSequenceLog on _$SyncDatabase, _SyncDbSequenceWatermarks {
 
   /// Record or update a sequence log entry.
   /// Uses insertOnConflictUpdate to handle upserts.
-  Future<int> recordSequenceEntry(SyncSequenceLogCompanion entry) =>
-      transaction(() => recordSequenceEntryInTransaction(entry));
-
-  /// [recordSequenceEntry] for a caller that already holds a transaction,
-  /// without a savepoint of its own.
-  Future<int> recordSequenceEntryInTransaction(
-    SyncSequenceLogCompanion entry,
-  ) async {
-    final result = await into(syncSequenceLog).insertOnConflictUpdate(entry);
-    await _refreshSequenceWatermarkAfterMutation(entry);
-    return result;
+  Future<int> recordSequenceEntry(SyncSequenceLogCompanion entry) async {
+    return transaction(() async {
+      final result = await into(syncSequenceLog).insertOnConflictUpdate(entry);
+      await _refreshSequenceWatermarkAfterMutation(entry);
+      return result;
+    });
   }
 
   /// Record that this host authoritatively burnt one of its own counters.
@@ -630,24 +625,6 @@ mixin _SyncDbSequenceLog on _$SyncDatabase, _SyncDbSequenceWatermarks {
             .map((row) => row.counter)
             .get();
     return entries.toSet();
-  }
-
-  /// The status of every recorded counter of [hostId] in the inclusive range.
-  Future<Map<int, int>> getSequenceStatusesInRange(
-    String hostId,
-    int startCounter,
-    int endCounter,
-  ) async {
-    final query = selectOnly(syncSequenceLog)
-      ..addColumns([syncSequenceLog.counter, syncSequenceLog.status])
-      ..where(
-        syncSequenceLog.hostId.equals(hostId) &
-            syncSequenceLog.counter.isBetweenValues(startCounter, endCounter),
-      );
-    return {
-      for (final row in await query.get())
-        row.read(syncSequenceLog.counter)!: row.read(syncSequenceLog.status)!,
-    };
   }
 
   /// Batch insert multiple sequence log entries.

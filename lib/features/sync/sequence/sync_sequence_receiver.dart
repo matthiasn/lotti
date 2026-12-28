@@ -58,9 +58,6 @@ class SyncSequenceReceiver {
   /// superseded outbox entries and the current vector clock. The current vector
   /// clock is ignored when pre-marking covered counters to avoid suppressing
   /// genuine gap detection for the payload itself.
-  ///
-  /// The whole receipt is one transaction: one commit per message instead of
-  /// one per counter, and a failed receipt leaves nothing behind.
   Future<List<({String hostId, int counter})>> recordReceivedEntry({
     required String entryId,
     required VectorClock vectorClock,
@@ -71,56 +68,13 @@ class SyncSequenceReceiver {
     VectorClock? payloadVectorClock,
     VectorClock? canonicalPayloadVectorClock,
   }) async {
-    final myHost = await _vectorClockService.getHost();
-    final ({GapAccumulator gaps, bool newMissingDetected}) receipt;
-    try {
-      receipt = await _syncDatabase.transaction(
-        () => _recordReceipt(
-          myHost: myHost,
-          entryId: entryId,
-          vectorClock: vectorClock,
-          originatingHostId: originatingHostId,
-          coveredVectorClocks: coveredVectorClocks,
-          payloadType: payloadType,
-          jsonPath: jsonPath,
-          payloadVectorClock: payloadVectorClock,
-          canonicalPayloadVectorClock: canonicalPayloadVectorClock,
-        ),
-      );
-    } catch (_) {
-      // The cache was updated along the way and now runs ahead of the rows
-      // that were rolled back.
-      _cache.clearHostCaches();
-      rethrow;
-    }
-    if (receipt.newMissingDetected) {
-      // Preserve gaps immediately, but defer the automatic backfill nudge
-      // until the surrounding ordered replay batch settles. This prevents
-      // transient in-burst holes from triggering redundant repair chatter.
-      _missingNotifier.flagMissingEntriesDetected();
-    }
-    return receipt.gaps.toGapList();
-  }
-
-  Future<({GapAccumulator gaps, bool newMissingDetected})> _recordReceipt({
-    required String? myHost,
-    required String entryId,
-    required VectorClock vectorClock,
-    required String originatingHostId,
-    required List<VectorClock>? coveredVectorClocks,
-    required SyncSequencePayloadType payloadType,
-    required String? jsonPath,
-    required VectorClock? payloadVectorClock,
-    required VectorClock? canonicalPayloadVectorClock,
-  }) async {
     final gaps = GapAccumulator();
     var newMissingDetected = false;
+    final myHost = await _vectorClockService.getHost();
     final now = DateTime.now();
     final provingVectorClock = payloadVectorClock ?? vectorClock;
 
     // Update host activity for the originating host - they're online!
-    // First, because a transaction that reads before it writes fails at once
-    // when the sync isolate commits in between, instead of waiting its turn.
     await _syncDatabase.updateHostActivity(originatingHostId, now);
     // Update cache so subsequent checks in this batch see the new activity
     _cache.setHostActivity(originatingHostId, now);
@@ -290,8 +244,8 @@ class SyncSequenceReceiver {
           // conservative lower bound, so it can lag behind already-resolved
           // out-of-order counters. Only return counters that are absent or
           // still unresolved; otherwise callers log stale false gaps.
-          final existingStatuses = await _syncDatabase
-              .getSequenceStatusesInRange(
+          final existingCounters = await _syncDatabase
+              .getCountersForHostInRange(
                 hostId,
                 startCounter,
                 counter - 1,
@@ -301,8 +255,7 @@ class SyncSequenceReceiver {
           for (var i = startCounter; i < counter; i++) {
             // Keep the small-gap path explicit because the per-counter logging
             // is still useful when debugging ordinary out-of-order delivery.
-            final existingStatus = existingStatuses[i];
-            if (existingStatus == null) {
+            if (!existingCounters.contains(i)) {
               unresolvedGapDetected = true;
               gaps.addRange(hostId: hostId, startCounter: i, endCounter: i);
               missingEntries.add(
@@ -321,9 +274,16 @@ class SyncSequenceReceiver {
                 'gapDetected hostId=$hostId counter=$i (last seen: $gapBaseline, observed: $counter) from=$originatingHostId',
                 subDomain: 'sequence.gapDetected',
               );
-            } else if (!isResolvedSequenceStatusIndex(existingStatus)) {
-              unresolvedGapDetected = true;
-              gaps.addRange(hostId: hostId, startCounter: i, endCounter: i);
+            } else {
+              final existing = await _syncDatabase.getEntryByHostAndCounter(
+                hostId,
+                i,
+              );
+              if (existing == null ||
+                  !isResolvedSequenceStatusIndex(existing.status)) {
+                unresolvedGapDetected = true;
+                gaps.addRange(hostId: hostId, startCounter: i, endCounter: i);
+              }
             }
           }
           smallGapRangeResolvedBeforeObserved = !unresolvedGapDetected;
@@ -377,7 +337,7 @@ class SyncSequenceReceiver {
           status = SyncSequenceStatus.received;
         }
 
-        await _syncDatabase.recordSequenceEntryInTransaction(
+        await _syncDatabase.recordSequenceEntry(
           SyncSequenceLogCompanion(
             hostId: Value(hostId),
             counter: Value(counter),
@@ -447,7 +407,7 @@ class SyncSequenceReceiver {
         }
 
         // Always upsert (insert or update) with entryId
-        await _syncDatabase.recordSequenceEntryInTransaction(
+        await _syncDatabase.recordSequenceEntry(
           SyncSequenceLogCompanion(
             hostId: Value(hostId),
             counter: Value(counter),
@@ -537,7 +497,14 @@ class SyncSequenceReceiver {
     // Note: Covered vector clocks are processed at the START of this method,
     // BEFORE gap detection, to prevent false positives.
 
-    return (gaps: gaps, newMissingDetected: newMissingDetected);
+    if (newMissingDetected) {
+      // Preserve gaps immediately, but defer the automatic backfill nudge
+      // until the surrounding ordered replay batch settles. This prevents
+      // transient in-burst holes from triggering redundant repair chatter.
+      _missingNotifier.flagMissingEntriesDetected();
+    }
+
+    return gaps.toGapList();
   }
 
   static bool _coversClock(VectorClock candidate, VectorClock required) {

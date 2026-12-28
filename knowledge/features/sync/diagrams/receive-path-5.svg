@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1036 716" width="1036" height="716" role="img" aria-labelledby="receive-path-5-title receive-path-5-desc" data-source-hash="abec521ae64e34d8">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1036 716" width="1036" height="716" role="img" aria-labelledby="receive-path-5-title receive-path-5-desc" data-source-hash="5c6e1cdcdc332c05">
 <title id="receive-path-5-title">Draining</title>
-<desc id="receive-path-5-desc">Flowchart covering Worker tick, activityGate.waitUntilIdle, queue.peekBatchReady(maxBatch = 10), batch empty?, wait for depthChanges or 5s tick, runWithDeferredMissingEntries → and more.</desc>
+<desc id="receive-path-5-desc">Flowchart covering Worker tick, activityGate.waitUntilIdle, queue.peekBatchReady(maxBatch = 1), batch empty?, wait for depthChanges or 5s tick, runWithDeferredMissingEntries → and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -104,7 +104,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <rect class="mask" x="448" y="122" width="32" height="20" rx="3"/><text class="label" x="464" y="135.2" text-anchor="middle">yes</text>
 <rect class="node" x="207" y="328.7" width="116" height="40" rx="6"/><text class="name" x="265" y="352.5" text-anchor="middle">Worker tick</text>
 <rect class="node" x="139" y="434" width="144" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="211" y="458.3" text-anchor="middle">activityGate.</text><text class="name mono" style="font-size:13px" x="211" y="477.3" text-anchor="middle">waitUntilIdle</text>
-<rect class="node" x="24" y="546" width="280" height="60" rx="6"/><text class="name" x="164" y="570.3" text-anchor="middle">queue.peekBatchReady(maxBatch</text><text class="name" x="164" y="589.3" text-anchor="middle">= 10)</text>
+<rect class="node" x="24" y="546" width="280" height="60" rx="6"/><text class="name" x="164" y="570.3" text-anchor="middle">queue.peekBatchReady(maxBatch</text><text class="name" x="164" y="589.3" text-anchor="middle">= 1)</text>
 <path class="node" d="M188,24 L304,24 L324,46 L304,68 L188,68 L168,46 z"/><text class="name" x="246" y="49.8" text-anchor="middle">batch empty?</text>
 <rect class="node" x="138" y="202" width="216" height="60" rx="6"/><text class="name" x="246" y="226.3" text-anchor="middle">wait for depthChanges or</text><text class="name" x="246" y="245.3" text-anchor="middle">5s tick</text>
 <rect class="node" x="618" y="202" width="260" height="60" rx="6"/><text class="name" x="748" y="226.3" text-anchor="middle">runWithDeferredMissingEntries</text><text class="name" x="748" y="245.3" text-anchor="middle">→</text>

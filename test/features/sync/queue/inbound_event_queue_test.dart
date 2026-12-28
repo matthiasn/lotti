@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
@@ -1027,84 +1026,6 @@ void main() {
   });
 
   group('peekBatchReady', () {
-    test(
-      'a bundle, a snapshot end or a message that names only a path is a '
-      'batch of its own, and the batch before it ends there, so nothing '
-      'overtakes, one bundle is in memory and no two share a file',
-      () async {
-        Future<void> enqueue(
-          String id,
-          int ts, [
-          String? runtimeType,
-          Map<String, dynamic> fields = const {},
-        ]) {
-          final event = _buildSyncEvent(
-            eventId: id,
-            roomId: roomA,
-            originTsMs: ts,
-            content: {
-              'msgtype': syncMessageType,
-              'body': base64.encode(
-                utf8.encode(
-                  jsonEncode({'runtimeType': ?runtimeType, ...fields}),
-                ),
-              ),
-            },
-          );
-          final json = {...event.toJson(), 'sender': '@sender:example.org'};
-          when(event.toJson).thenReturn(json);
-          return queue.enqueueLive(event);
-        }
-
-        await enqueue(r'$1', 1, 'entryLink');
-        await enqueue(r'$2', 2, 'journalEntity');
-        await enqueue(r'$bundle1', 3, 'outboxBundle');
-        await enqueue(r'$bundle2', 4, 'outboxBundle');
-        await enqueue(r'$3', 5);
-        await enqueue(r'$end', 6, 'onboardingSnapshotEnd');
-        await enqueue(r'$4', 7, 'entryLink');
-        const path = {'jsonPath': '/journal/one.json'};
-        await enqueue(r'$exact1', 8, 'journalEntity', {
-          ...path,
-          'attachmentEventId': r'$file1',
-        });
-        await enqueue(r'$exact2', 9, 'journalEntity', {
-          ...path,
-          'attachmentEventId': r'$file2',
-        });
-        await enqueue(r'$pathOnly1', 10, 'journalEntity', path);
-        await enqueue(r'$pathOnly2', 11, 'journalEntity', path);
-
-        final batches = <List<String>>[];
-        while (true) {
-          final batch = await queue.peekBatchReady(maxBatch: 10);
-          if (batch.isEmpty) break;
-          batches.add([for (final entry in batch) entry.eventId]);
-          // Only what was handed out is leased.
-          expect(
-            (await db.select(db.inboundEventQueue).get()).where(
-              (row) => row.status == 'leased',
-            ),
-            hasLength(batch.length),
-          );
-          for (final entry in batch) {
-            await queue.commitApplied(entry);
-          }
-        }
-
-        expect(batches, [
-          [r'$1', r'$2'],
-          [r'$bundle1'],
-          [r'$bundle2'],
-          [r'$3'],
-          [r'$end'],
-          [r'$4', r'$exact1', r'$exact2'],
-          [r'$pathOnly1'],
-          [r'$pathOnly2'],
-        ]);
-      },
-    );
-
     test('returns entries in origin_ts ascending order', () async {
       await queue.enqueueBatch(
         [

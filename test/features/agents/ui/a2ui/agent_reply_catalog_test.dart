@@ -115,6 +115,21 @@ void main() {
     expect(sent, isEmpty);
   });
 
+  testWidgets('a reply whose quick replies are left out is as short as one '
+      'that offered none', (tester) async {
+    Future<double> bottomOf(List<String> options) async {
+      await pumpAgentReplies(tester, {
+        'r1': reply(made: ['t-1'], options: options),
+      }, showQuickReplies: false);
+      expect(find.byType(AgentQuickReplyButton), findsNothing);
+      return tester.getBottomLeft(find.byType(AgentReplyScope)).dy;
+    }
+
+    final bare = await bottomOf(const []);
+    await tester.pumpWidget(const SizedBox());
+    expect(await bottomOf(['Keep it', 'Move it to Work']), bare);
+  });
+
   test('the scope tells its dependents only when what it does changes', () {
     final processor = MessageProcessor<ComponentImplementation>(
       catalogs: [agentReplyCatalog],
@@ -135,11 +150,13 @@ void main() {
       SurfaceModel<ComponentImplementation>? on,
       Widget Function(String)? words,
       bool canReply = true,
+      bool showQuickReplies = true,
       Widget Function(String)? madeTask,
     }) => AgentReplyScope(
       surface: on ?? surfaceA,
       prose: words ?? prose,
       canReply: canReply,
+      showQuickReplies: showQuickReplies,
       madeTask: madeTask ?? card,
       child: const SizedBox.shrink(),
     );
@@ -161,6 +178,7 @@ void main() {
     expect(base.updateShouldNotify(scope(on: surfaceB)), isTrue);
     expect(base.updateShouldNotify(scope(words: Text.new)), isTrue);
     expect(base.updateShouldNotify(scope(canReply: false)), isTrue);
+    expect(base.updateShouldNotify(scope(showQuickReplies: false)), isTrue);
     expect(base.updateShouldNotify(scope(madeTask: Text.new)), isTrue);
   });
 }

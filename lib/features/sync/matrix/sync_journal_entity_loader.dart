@@ -15,11 +15,6 @@ abstract class SyncJournalEntityLoader {
     VectorClock? incomingVectorClock,
     String? attachmentEventId,
   });
-
-  /// Fetches the media [entity] refers to when it is missing here, as [load]
-  /// does, for an entity that arrived inside its message. Never throws for a
-  /// failed download: the entry applies without its media.
-  Future<void> ensureMedia(JournalEntity entity);
 }
 
 /// Loads journal entities from the documents directory on disk.
@@ -46,7 +41,4 @@ class FileSyncJournalEntityLoader implements SyncJournalEntityLoader {
       jsonDecode(jsonString) as Map<String, dynamic>,
     );
   }
-
-  @override
-  Future<void> ensureMedia(JournalEntity entity) async {}
 }

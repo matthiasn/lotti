@@ -15,7 +15,6 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mocks.dart';
-import 'sync_sequence_log_service_test_helpers.dart';
 
 void main() {
   setUpAll(() {
@@ -107,8 +106,8 @@ void main() {
       ).thenAnswer((_) async => DateTime(2024));
       when(() => db.getLastCounterForHost(alice)).thenAnswer((_) async => 1);
       when(
-        () => db.getSequenceStatusesInRange(alice, 2, 3),
-      ).thenAnswer((_) async => <int, int>{});
+        () => db.getCountersForHostInRange(alice, 2, 3),
+      ).thenAnswer((_) async => <int>{});
       when(
         () => db.getEntryByHostAndCounter(alice, 4),
       ).thenAnswer((_) async => null);
@@ -142,8 +141,8 @@ void main() {
         ).thenAnswer((_) async => DateTime(2024));
         when(() => db.getLastCounterForHost(alice)).thenAnswer((_) async => 1);
         when(
-          () => db.getSequenceStatusesInRange(alice, 2, 3),
-        ).thenAnswer((_) async => <int, int>{});
+          () => db.getCountersForHostInRange(alice, 2, 3),
+        ).thenAnswer((_) async => <int>{});
         when(
           () => db.getEntryByHostAndCounter(alice, 4),
         ).thenAnswer((_) async => null);
@@ -166,8 +165,8 @@ void main() {
       ).thenAnswer((_) async => DateTime(2024));
       when(() => db.getLastCounterForHost(alice)).thenAnswer((_) async => 1);
       when(
-        () => db.getSequenceStatusesInRange(alice, 2, 3),
-      ).thenAnswer((_) async => <int, int>{});
+        () => db.getCountersForHostInRange(alice, 2, 3),
+      ).thenAnswer((_) async => <int>{});
       when(
         () => db.getEntryByHostAndCounter(alice, 4),
       ).thenAnswer((_) async => null);
@@ -234,149 +233,4 @@ void main() {
       },
     );
   });
-
-  group('one receipt is one transaction', () {
-    const vectorClock = VectorClock({alice: 4, 'bob': 1});
-
-    test(
-      'a failure halfway leaves no row, no nudge and no cached watermark, so '
-      'the retry records the same receipt and gap',
-      () async {
-        final bench = RealSequenceLogTestBench.create(myHostId: myHost);
-        final database = bench.database;
-        await seedResolvedPrefix(
-          database: database,
-          hostId: alice,
-          resolvedPrefix: 1,
-        );
-        Future<List<({String hostId, int counter})>> receive() =>
-            bench.service.recordReceivedEntry(
-              entryId: 'e4',
-              vectorClock: vectorClock,
-              originatingHostId: alice,
-            );
-        // Bob's counter is written last, after Alice's gap and her own row.
-        await database.customStatement('''
-          CREATE TRIGGER fail_bob BEFORE INSERT ON sync_sequence_log
-          WHEN NEW.host_id = 'bob' BEGIN SELECT RAISE(ABORT, 'disk full'); END
-        ''');
-
-        await expectLater(receive(), throwsA(anything));
-        expect(await database.getSequenceStatusesInRange(alice, 1, 9), {
-          1: SyncSequenceStatus.received.index,
-        });
-        expect(await database.getHostLastSeen(alice), isNull);
-        expect(bench.missingCallbackCount, 0);
-
-        await database.customStatement('DROP TRIGGER fail_bob');
-        expect(await receive(), [
-          (hostId: alice, counter: 2),
-          (hostId: alice, counter: 3),
-        ]);
-        await expectObservedCounter(
-          database: database,
-          hostId: alice,
-          counter: 4,
-          entryId: 'e4',
-        );
-        await expectObservedCounter(
-          database: database,
-          hostId: 'bob',
-          counter: 1,
-          entryId: 'e4',
-        );
-        expect(bench.missingCallbackCount, 1);
-      },
-    );
-
-    test(
-      'a rolled back counter is a gap to the next receipt, which must not '
-      'trust a watermark cached on the way to the failure',
-      () async {
-        final bench = RealSequenceLogTestBench.create(myHostId: myHost);
-        final database = bench.database;
-        await seedResolvedPrefix(
-          database: database,
-          hostId: alice,
-          resolvedPrefix: 1,
-        );
-        await database.customStatement('''
-          CREATE TRIGGER fail_bob BEFORE INSERT ON sync_sequence_log
-          WHEN NEW.host_id = 'bob' BEGIN SELECT RAISE(ABORT, 'disk full'); END
-        ''');
-
-        await expectLater(
-          bench.service.recordReceivedEntry(
-            entryId: 'e2',
-            vectorClock: const VectorClock({alice: 2, 'bob': 1}),
-            originatingHostId: alice,
-          ),
-          throwsA(anything),
-        );
-
-        expect(
-          await bench.service.recordReceivedEntry(
-            entryId: 'e3',
-            vectorClock: const VectorClock({alice: 3}),
-            originatingHostId: alice,
-          ),
-          [(hostId: alice, counter: 2)],
-        );
-      },
-    );
-
-    // Counts, not milliseconds: this is what keeps a backlog fast.
-    test(
-      'commits once, and a counter that stays missing does not make later '
-      'receipts cost more',
-      () async {
-        final bench = RealSequenceLogTestBench.create(myHostId: myHost);
-        await seedResolvedPrefix(
-          database: bench.database,
-          hostId: alice,
-          resolvedPrefix: 1,
-        );
-        final costs = <({int commits, int statements})>[];
-        // Counter 2 never arrives.
-        for (var counter = 3; counter <= 60; counter++) {
-          final cost = _CostInterceptor();
-          await bench.database.runWithInterceptor(
-            () => bench.service.recordReceivedEntry(
-              entryId: 'e$counter',
-              vectorClock: VectorClock({alice: counter}),
-              originatingHostId: alice,
-            ),
-            interceptor: cost,
-          );
-          costs.add((commits: cost.commits, statements: cost.statements));
-        }
-
-        // The first receipt also fills the cold watermark.
-        final warm = costs.skip(1).toList();
-        expect(warm.map((cost) => cost.commits), everyElement(1));
-        expect(warm.last.statements, warm.first.statements);
-      },
-    );
-  });
-}
-
-class _CostInterceptor extends QueryInterceptor {
-  int commits = 0;
-  int statements = 0;
-
-  @override
-  Future<void> commitTransaction(TransactionExecutor inner) {
-    commits++;
-    return super.commitTransaction(inner);
-  }
-
-  @override
-  Future<List<Map<String, Object?>>> runSelect(
-    QueryExecutor executor,
-    String statement,
-    List<Object?> args,
-  ) {
-    statements++;
-    return super.runSelect(executor, statement, args);
-  }
 }

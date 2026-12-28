@@ -5,7 +5,7 @@ description: The eleven Drift/SQLite databases, attachment storage, how connecti
 resource: ../../lib/database
 tags: [architecture, persistence, drift, sqlite, migrations]
 status: stable
-generated: { by: claude-code/opus-5-6, at: 2026-12-28T00:06:41Z }
+generated: { by: claude-code/opus-5-6, at: 2026-12-26T12:21:34Z }
 stale_after: 2027-04-03
 sources:
   - id: local-preferences
@@ -352,7 +352,7 @@ flowchart TD
   | `journal_mode` | `WAL` | Concurrent readers during writes |
   | `busy_timeout` | `5000` | Wait rather than fail on contention |
   | `synchronous` | `NORMAL` | WAL-appropriate durability/speed trade |
-  | `wal_autocheckpoint` | `1000` pages | SQLite's default, set explicitly. The checkpoint is what fsyncs under `synchronous = NORMAL`. At 200 pages, the value until December 2026, a sync backlog took up to twice as long to apply, and its longest single commit was no shorter. |
+  | `wal_autocheckpoint` | `200` pages | Lowered from SQLite's 1000, targeting smaller, more frequent checkpoints. Executor timing alone does not establish that checkpoints caused historical stalls. |
 
 - **`PRAGMA foreign_keys = ON` is connection-local**, so `JournalDb` re-applies
   it in `beforeOpen` on every connection, not once at migration time.

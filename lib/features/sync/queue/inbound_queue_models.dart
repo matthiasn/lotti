@@ -111,30 +111,6 @@ class InboundQueueEntry {
   /// all-reason counter.
   final int descriptorAttempts;
 
-  /// Whether this entry must be the only one in its batch: a bundle, which
-  /// already holds up to `SyncTuning.outboxBundleMaxSize` messages in memory;
-  /// a snapshot's end, which may apply only once every older entry has been
-  /// settled; or a message from an older peer that names a path but no
-  /// attachment, because two of them prepared side by side would download into
-  /// one file and could read back each other's version. An entry that does not
-  /// decode is none of these.
-  bool get leasesAlone {
-    try {
-      final message = jsonDecode(
-        utf8.decode(base64.decode(toEnvelope().text)),
-      );
-      return message is Map &&
-          (const {
-                'outboxBundle',
-                'onboardingSnapshotEnd',
-              }.contains(message['runtimeType']) ||
-              (message['jsonPath'] != null &&
-                  message['attachmentEventId'] == null));
-    } catch (_) {
-      return false;
-    }
-  }
-
   /// Rebuilds the envelope the apply path reads from the stored JSON, for
   /// the room the row was enqueued from. Throws on JSON that is not an
   /// event's: the row is unrecoverable then, since it was written from a

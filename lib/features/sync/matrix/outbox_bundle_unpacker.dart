@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/features/sync/matrix/sync_envelope.dart';
 import 'package:lotti/features/sync/matrix/sync_event_processor.dart';
@@ -30,13 +29,9 @@ class OutboxBundleChildEnvelope {
   new({
     required this.syncMessage,
     required this.rawJson,
-    this.journalEntity,
   });
 
   final SyncMessage syncMessage;
-
-  /// The entity a [SyncJournalEntity] child carries inside the manifest.
-  final JournalEntity? journalEntity;
 
   /// Raw wire envelope for [syncMessage]. Null only when the defensive
   /// fallback fired — the source carried no usable JSON for this child.
@@ -72,9 +67,9 @@ class ResolvedOutboxSyncBundle {
 /// raw JSON.
 ///
 /// The resolver is responsible for any side effects required so the per-
-/// child prepare path can run unchanged — most importantly, decoding the
-/// entity each `SyncJournalEntity` child carries. The unpacker itself is
-/// filesystem-agnostic.
+/// child prepare path can run unchanged — most importantly, materializing
+/// each `SyncJournalEntity` child's JSON to its on-disk cache before
+/// dispatch. The unpacker itself is filesystem-agnostic.
 typedef OutboxBundleSidecarResolver =
     Future<ResolvedOutboxSyncBundle?> Function({
       required String? jsonPath,
@@ -85,7 +80,8 @@ typedef OutboxBundleSidecarResolver =
 /// outbox bundle. Returns the resolved [PreparedSyncEvent] for that child.
 typedef OutboxBundleChildPreparer = Future<PreparedSyncEvent> Function(
   SyncEnvelope envelope,
-  OutboxBundleChildEnvelope child,
+  SyncMessage syncMessage,
+  Map<String, dynamic>? rawMessageJson,
 );
 
 /// Runs the parent processor's per-type apply on a single child.
@@ -172,7 +168,12 @@ class OutboxBundleUnpacker {
         continue;
       }
       try {
-        prepared.add(await prepareChild(envelope, child));
+        final childPrepared = await prepareChild(
+          envelope,
+          syncMessage,
+          child.rawJson,
+        );
+        prepared.add(childPrepared);
       } on IOException {
         // Catches FileSystemException, SocketException, HttpException,
         // TlsException, WebSocketException — every retriable I/O surface

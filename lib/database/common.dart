@@ -268,10 +268,11 @@ Future<void> backupBeforeMigration(
 /// Applied via the `setup` callback so that every connection (including
 /// read-pool isolates) inherits these settings.
 ///
-/// `wal_autocheckpoint` is SQLite's default, named so nobody lowers it
-/// unmeasured: under `synchronous = NORMAL` the checkpoint is what fsyncs,
-/// and at 200 pages those fsyncs were up to half the time a sync backlog
-/// took to drain (`test/features/sync/benchmark/`).
+/// `wal_autocheckpoint` is lowered from SQLite's default of 1000 pages to
+/// 200 pages (~800 KB at the default 4 KB page size), targeting smaller,
+/// more frequent checkpoints. Slow-query executor timings do not isolate
+/// checkpoint work from queueing, transport, or application suspension;
+/// they cannot establish the cause of historical multi-minute stalls.
 ///
 /// `busy_timeout` comes first: switching to WAL needs a lock, and a second
 /// connection opening the file at the same moment — the sync isolate's and
@@ -283,7 +284,7 @@ void setupDatabase(Database database) {
     ..execute('PRAGMA busy_timeout = 5000;')
     ..execute('PRAGMA journal_mode = WAL;')
     ..execute('PRAGMA synchronous = NORMAL;')
-    ..execute('PRAGMA wal_autocheckpoint = 1000;');
+    ..execute('PRAGMA wal_autocheckpoint = 200;');
 }
 
 /// Resolves the directory database files live in when no explicit

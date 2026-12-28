@@ -140,8 +140,9 @@ pieces in `lib/features/agents/ui/a2ui`: one `AgentReplySurfaces` — a
 message processor of the host's catalogs for the whole thread, updating a
 changed reply in place and deleting one that left — and, per reply, an
 `A2uiSurface` in an `AgentReplyScope` that gives the components the view's
-`prose`, whether a quick reply can be tapped and how the host draws a task
-the turn made. `agentReplyComponents` are what every chat draws: `Reply`,
+`prose`, whether a quick reply can be tapped, whether quick replies are drawn
+at all (the day's planning chat leaves them out once answered) and how the host
+draws a task the turn made. `agentReplyComponents` are what every chat draws: `Reply`,
 `Text`, `QuickReplies` (a tap comes back through `onQuickReply` as the
 user's words) and `MadeTasks` (one card of the host's rows). The day's
 planning chat draws `agentReplyCatalog` alone; the front agent's catalog adds

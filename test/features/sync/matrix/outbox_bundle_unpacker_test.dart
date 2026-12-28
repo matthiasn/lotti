@@ -186,9 +186,9 @@ void main() {
           resolveSidecar: ({required jsonPath, attachmentEventId}) async {
             fail('sidecar resolution must not run when children are inline');
           },
-          prepareChild: (e, child) async {
-            preparedRawChildren.add(child.rawJson);
-            return _preparedFor(e, child.syncMessage);
+          prepareChild: (e, m, raw) async {
+            preparedRawChildren.add(raw);
+            return _preparedFor(e, m);
           },
         );
 
@@ -231,9 +231,9 @@ void main() {
             expect(attachmentEventId, 'bundle-file-event');
             return _resolved(fullBundle, rawChildren: [rawChild]);
           },
-          prepareChild: (e, child) async {
-            preparedRawChild = child.rawJson;
-            return _preparedFor(e, child.syncMessage);
+          prepareChild: (e, m, raw) async {
+            preparedRawChild = raw;
+            return _preparedFor(e, m);
           },
         );
 
@@ -262,7 +262,7 @@ void main() {
           msg: stripped,
           resolveSidecar: ({required jsonPath, attachmentEventId}) async =>
               null,
-          prepareChild: (e, child) async {
+          prepareChild: (e, m, _) async {
             fail('prepareChild must not run when sidecar resolution fails');
           },
         );
@@ -288,7 +288,7 @@ void main() {
             msg: bundle,
             resolveSidecar: ({required jsonPath, attachmentEventId}) async =>
                 _resolved(bundle),
-            prepareChild: (_, _) async =>
+            prepareChild: (_, _, _) async =>
                 throw const FileSystemException('descriptor not yet available'),
           ),
           throwsA(isA<FileSystemException>()),
@@ -322,10 +322,10 @@ void main() {
           msg: bundle,
           resolveSidecar: ({required jsonPath, attachmentEventId}) async =>
               _resolved(bundle),
-          prepareChild: (e, child) async {
-            final id = (child.syncMessage as SyncAiConfigDelete).id;
+          prepareChild: (e, m, _) async {
+            final id = (m as SyncAiConfigDelete).id;
             if (id == 'boom') throw StateError('child blew up');
-            return _preparedFor(e, child.syncMessage);
+            return _preparedFor(e, m);
           },
         );
 
@@ -370,7 +370,7 @@ void main() {
                 jsonPath: jsonPath,
                 incomplete: incomplete,
               ),
-          prepareChild: (e, child) async => _preparedFor(e, child.syncMessage),
+          prepareChild: (e, m, _) async => _preparedFor(e, m),
         );
 
         final partial = await prepareWith(incomplete: true);
@@ -398,7 +398,7 @@ void main() {
           msg: bundle,
           resolveSidecar: ({required jsonPath, attachmentEventId}) async =>
               _resolved(bundle),
-          prepareChild: (e, child) async => _preparedFor(e, child.syncMessage),
+          prepareChild: (e, m, _) async => _preparedFor(e, m),
         );
 
         expect(result, isNotNull);
@@ -431,15 +431,15 @@ void main() {
           msg: bundle,
           resolveSidecar: ({required jsonPath, attachmentEventId}) async =>
               _resolved(bundle),
-          prepareChild: (e, child) async {
-            final id = (child.syncMessage as SyncAiConfigDelete).id;
+          prepareChild: (e, m, _) async {
+            final id = (m as SyncAiConfigDelete).id;
             final generated = scenario.children.singleWhere(
               (child) => child.id == id,
             );
             switch (generated.outcome) {
               case _GeneratedBundleChildOutcome.ok:
                 preparedIds.add(id);
-                return _preparedFor(e, child.syncMessage);
+                return _preparedFor(e, m);
               case _GeneratedBundleChildOutcome.nonIoThrow:
                 throw StateError('generated child failure');
               case _GeneratedBundleChildOutcome.ioThrow:

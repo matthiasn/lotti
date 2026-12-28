@@ -85,7 +85,7 @@ void main() {
           'PRAGMA busy_timeout = 5000;',
           'PRAGMA journal_mode = WAL;',
           'PRAGMA synchronous = NORMAL;',
-          'PRAGMA wal_autocheckpoint = 1000;',
+          'PRAGMA wal_autocheckpoint = 200;',
         ]);
       },
     );

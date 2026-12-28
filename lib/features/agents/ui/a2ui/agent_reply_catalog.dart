@@ -21,6 +21,7 @@ class AgentReplyScope extends InheritedWidget {
     required this.prose,
     required super.child,
     this.canReply = true,
+    this.showQuickReplies = true,
     this.madeTask,
     this.proposal,
     super.key,
@@ -34,6 +35,10 @@ class AgentReplyScope extends InheritedWidget {
   /// Whether a quick reply can be tapped: not while a turn is in flight, and
   /// only under the agent's latest reply.
   final bool canReply;
+
+  /// Whether the quick replies are drawn at all. A host leaves them out of a
+  /// reply the user has answered, so the history holds only what was said.
+  final bool showQuickReplies;
 
   /// Draws a task the turn made, by id, as one row of their card; null
   /// draws none.
@@ -54,6 +59,7 @@ class AgentReplyScope extends InheritedWidget {
       !identical(surface, oldWidget.surface) ||
       prose != oldWidget.prose ||
       canReply != oldWidget.canReply ||
+      showQuickReplies != oldWidget.showQuickReplies ||
       madeTask != oldWidget.madeTask ||
       proposal != oldWidget.proposal;
 }
@@ -82,7 +88,12 @@ final _reply = ComponentImplementation(
     spacing: context.designTokens.spacing.step4,
     children: [
       for (final child in props.children('children'))
-        KeyedSubtree(key: NodeKey(child.instanceId), child: buildChild(child)),
+        if (child.type != AgentReplyComponents.quickReplies ||
+            AgentReplyScope.of(context).showQuickReplies)
+          KeyedSubtree(
+            key: NodeKey(child.instanceId),
+            child: buildChild(child),
+          ),
     ],
   ),
 );

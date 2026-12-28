@@ -208,14 +208,6 @@ class SyncSequenceCache {
     _lastCounterCache.clear();
   }
 
-  /// Drop everything cached per host, so the next read asks the database.
-  void clearHostCaches() {
-    _hostActivityCache.clear();
-    _lastCounterCache.clear();
-    _materializedUpperBound.clear();
-    _hostCacheExpiry.clear();
-  }
-
   // ── Materialized upper bound ──────────────────────────────────────────────
 
   /// Highest already-materialized gap upper bound for [hostId], or `null`.
