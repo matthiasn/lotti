@@ -1459,6 +1459,9 @@ void main() {
       /// With [relinkedAs] the first link write fails, and the task is found
       /// again under that title, as it is stored by then.
       ///
+      /// [createdMeanwhile] is a second task made before that, whose link
+      /// fails as well.
+      ///
       /// The store asks the deletion's condition as it writes, so
       /// [deletedTasks] holds only what a user would see gone.
       Future<void> createThenUndo(
@@ -1466,6 +1469,7 @@ void main() {
         required Task Function(Task created) stored,
         List<JournalEntity> linked = const [],
         String? relinkedAs,
+        String? createdMeanwhile,
       }) async {
         deletedTasks.clear();
         stubTasks([]);
@@ -1502,7 +1506,7 @@ void main() {
           deletedTasks.add(invocation.positionalArguments.single as String);
           return true;
         });
-        var isFirstWrite = true;
+        var failuresLeft = [?relinkedAs, ?createdMeanwhile].length;
         when(
           () => mockPersistenceLogic.createLink(
             fromId: any(named: 'fromId'),
@@ -1511,9 +1515,7 @@ void main() {
             linkType: EntryLinkType.basic,
           ),
         ).thenAnswer((_) async {
-          final isLinked = relinkedAs == null || !isFirstWrite;
-          isFirstWrite = false;
-          return isLinked;
+          return failuresLeft-- <= 0;
         });
 
         await openWithCategory(tester, journalRepo: repo);
@@ -1521,6 +1523,23 @@ void main() {
         await tester.tap(createRow());
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
+        if (createdMeanwhile != null) {
+          when(
+            () => mockPersistenceLogic.createTaskEntry(
+              data: any(named: 'data'),
+              entryText: any(named: 'entryText'),
+              linkedId: any(named: 'linkedId'),
+              categoryId: any(named: 'categoryId'),
+              labelIds: any(named: 'labelIds'),
+            ),
+          ).thenAnswer(
+            (_) async => buildTask(id: 'second-task', title: createdMeanwhile),
+          );
+          await search(tester, createdMeanwhile);
+          await tester.tap(createRow());
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+        }
         if (relinkedAs != null) {
           when(
             () => anyMatchIds(mockFts5Db),
@@ -1560,6 +1579,18 @@ void main() {
           stored: (task) => task.copyWith(
             meta: task.meta.copyWith(updatedAt: DateTime(2026)),
           ),
+        );
+
+        expect(deletedTasks, ['new-task']);
+      });
+
+      testWidgets('Undo takes a created task back although another was created '
+          'before it could be linked', (tester) async {
+        await createThenUndo(
+          tester,
+          stored: (task) => task,
+          createdMeanwhile: 'Order pebbles',
+          relinkedAs: 'Write the guide',
         );
 
         expect(deletedTasks, ['new-task']);

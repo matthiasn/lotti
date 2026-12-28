@@ -84,14 +84,15 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
   /// backstop that keeps the invariant true regardless.
   bool _linkCommitted = false;
 
-  /// The task this sheet created, while its link is still to be written.
-  Task? _createdTask;
+  /// The tasks this sheet created, as they were created, by id. More than one
+  /// only when the link of an earlier one could not be written.
+  final _createdTasks = <String, Task>{};
 
   Future<void> _selectTask(Task task) => _commitLink(
     task,
     _captureCommitDeps(),
     // Not [task], which a search may have read again since.
-    createdTask: task.id == _createdTask?.id ? _createdTask : null,
+    createdTask: _createdTasks[task.id],
   );
 
   Future<void> _pickRelation() async {
@@ -218,7 +219,7 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
     );
 
     if (mounted) {
-      _createdTask = created;
+      _createdTasks[created.id] = created;
       return created;
     }
 
