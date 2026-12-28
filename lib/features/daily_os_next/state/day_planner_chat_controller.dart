@@ -80,7 +80,10 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
   Future<void> send() => sendText(state.draft);
 
   /// Sends [text] — the draft, or words spoken or tapped.
-  Future<void> sendText(String text) async {
+  Future<void> sendText(String text) => _send(text);
+
+  /// Sends [text] once [first] is through, or has failed.
+  Future<void> _send(String text, {Future<void> Function()? first}) async {
     final message = text.trim();
     if (state.isSending || message.isEmpty) return;
     final recaps = ref.read(dayRecapKeeperProvider);
@@ -96,21 +99,29 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
     await _run(
       message,
       null,
-      () => ref
-          .read(dayPlannerChatServiceProvider)
-          .send(day: _day, text: message),
+      () async {
+        if (first != null) {
+          try {
+            await first();
+          } on Object {
+            // The words matter more than what goes before them.
+          }
+        }
+        await ref
+            .read(dayPlannerChatServiceProvider)
+            .send(day: _day, text: message);
+      },
     );
   }
 
   /// Answers the planner's offer for the goal [goalId], once for the day:
   /// [words] go to the planner as the user's own when they took it, and
-  /// nothing is sent when they did not.
-  Future<void> answerGoalOffer(String goalId, {String? words}) async {
-    try {
-      await ref.read(dayAgentProvider).settleGoalOffer(_day, goalId);
-    } finally {
-      if (words != null) await sendText(words);
-    }
+  /// nothing is sent when they did not. Throws when a "not today" could not
+  /// be kept; words that were taken go out either way.
+  Future<void> answerGoalOffer(String goalId, {String? words}) {
+    Future<void> settle() =>
+        ref.read(dayAgentProvider).settleGoalOffer(_day, goalId);
+    return words == null ? settle() : _send(words, first: settle);
   }
 
   /// Answers the turn that failed again, or sends its words once more when

@@ -3212,6 +3212,25 @@ void main() {
         expect(notifications, containsAll([_agentId, _dayId, plan.id]));
       });
 
+      test('keeps an edit that arrives by sync just before it', () async {
+        final plan = seedPlanEntity();
+        syncService.transactionDelegate = <T>(action) {
+          agentEntities[plan.id] = plan.copyWith(
+            data: plan.data.copyWith(plannedBlocks: const []),
+          );
+          return action();
+        };
+        await createService().settleGoalOffer(
+          agentId: _agentId,
+          dayId: _dayId,
+          goalId: 'goal-fit',
+        );
+
+        final kept = upsertedEntities.single as DayPlanEntity;
+        expect(kept.data.plannedBlocks, isEmpty);
+        expect(kept.data.askedGoalId, 'goal-fit');
+      });
+
       test('needs a plan to be kept on', () async {
         await expectLater(
           createService().settleGoalOffer(

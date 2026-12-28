@@ -171,14 +171,15 @@ void main() {
     DateTime at, {
     List<String> made = const [],
     List<String> options = const [],
+    String text = 'Filed it. Morning or afternoon?',
   }) => AgentChatMessage(
     id: id,
     role: AgentChatRole.agent,
-    text: 'Filed it. Morning or afternoon?',
+    text: text,
     createdAt: at,
     surface: AgentReplySurface.compose(
       surfaceId: id,
-      text: 'Filed it. Morning or afternoon?',
+      text: text,
       madeTaskIds: made,
       quickReplies: options,
     ),
@@ -987,19 +988,19 @@ void main() {
 
       testWidgets('waits while a reply still asks something, or an answer is '
           'on its way', (tester) async {
-        await pump(
-          tester,
-          chat: [
+        final at = DateTime(2026, 6, 8, 8, 1);
+        for (final chat in [
+          [
             reply.first,
-            carded('m2', DateTime(2026, 6, 8, 8, 1), options: ['Morning']),
+            carded('m2', at, text: 'Pick a time.', options: ['Morning']),
           ],
-          offer: offer,
-        );
-        expect(find.byType(DayPlannerGoalOffer), findsNothing);
-
-        await tester.pumpWidget(const SizedBox.shrink());
-        await pump(tester, chat: [reply.first], offer: offer);
-        expect(find.byType(DayPlannerGoalOffer), findsNothing);
+          [reply.first, carded('m2', at, text: 'When do you *leave?*')],
+          [reply.first],
+        ]) {
+          await pump(tester, chat: chat, offer: offer);
+          expect(find.byType(DayPlannerGoalOffer), findsNothing);
+          await tester.pumpWidget(const SizedBox.shrink());
+        }
       });
 
       testWidgets('waits for missed work to be dealt with', (tester) async {

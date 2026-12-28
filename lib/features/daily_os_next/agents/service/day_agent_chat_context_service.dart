@@ -478,7 +478,9 @@ class DayChatContext {
               'nextStep': {
                 'taskId': task.meta.id,
                 'title': goal.item,
-                'estimateMinutes': ?task.data.estimate?.inMinutes,
+                if (task.data.estimate case final estimate?
+                    when estimate > Duration.zero)
+                  'estimateMinutes': estimate.inMinutes,
               }
             else
               'habit': goal.item,

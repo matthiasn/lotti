@@ -406,20 +406,24 @@ class DayAgentPlanEditor {
     required String goalId,
   }) async {
     await reads.requireIdentity(agentId);
-    final plan = await reads.draftPlanForDay(agentId: agentId, dayId: dayId);
-    if (plan == null) {
-      throw DayAgentCaptureException('no plan for $dayId');
-    }
-    await syncService.upsertEntity(
-      plan.copyWith(
-        data: plan.data.copyWith(askedGoalId: goalId),
-        updatedAt: clock.now(),
-      ),
-    );
+    // Read and written as one, so an edit that arrives by sync is not lost.
+    final planId = await syncService.runInTransaction(() async {
+      final plan = await reads.draftPlanForDay(agentId: agentId, dayId: dayId);
+      if (plan == null) {
+        throw DayAgentCaptureException('no plan for $dayId');
+      }
+      await syncService.upsertEntity(
+        plan.copyWith(
+          data: plan.data.copyWith(askedGoalId: goalId),
+          updatedAt: clock.now(),
+        ),
+      );
+      return plan.id;
+    });
     onPersistedStateChanged
       ?..call(agentId)
       ..call(dayId)
-      ..call(plan.id);
+      ..call(planId);
   }
 
   /// Applies one atomic manual edit to a planned block.

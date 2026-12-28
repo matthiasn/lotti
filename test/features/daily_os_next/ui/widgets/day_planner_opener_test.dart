@@ -59,9 +59,14 @@ class _RecordingChat extends DayPlannerChatController {
 
   final List<(String, String?)> answers = [];
 
+  /// Thrown instead of keeping an answer.
+  Error? error;
+
   @override
-  Future<void> answerGoalOffer(String goalId, {String? words}) async =>
-      answers.add((goalId, words));
+  Future<void> answerGoalOffer(String goalId, {String? words}) async {
+    if (error case final error?) throw error;
+    answers.add((goalId, words));
+  }
 }
 
 void main() {
@@ -83,8 +88,8 @@ void main() {
     chat = _RecordingChat();
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
-        Material(
-          child: DayPlannerOpener(
+        Scaffold(
+          body: DayPlannerOpener(
             day: _day,
             onReply: replies.add,
             onDraft: drafts.add,
@@ -341,6 +346,21 @@ void main() {
       await tester.tap(find.byKey(const Key('day_planner_goal_not_today')));
       expect(chat.answers.first.$2, matches(r'^Add Stretch at 4:00.PM$'));
       expect(chat.answers.last, ('goal-fit', null));
+    });
+
+    testWidgets('an answer that could not be kept says so and stays to be '
+        'tapped again', (tester) async {
+      await pump(tester, const [], plan: plan, offer: offer());
+      chat.error = StateError('no plan');
+      final notToday = find.byKey(const Key('day_planner_goal_not_today'));
+      await tester.tap(notToday);
+      await tester.pump();
+
+      expect(
+        find.text(tester.element(notToday).messages.dailyOsNextGenericError),
+        findsOneWidget,
+      );
+      expect(notToday, findsOneWidget);
     });
 
     testWidgets('on a full day it says so and adds nothing', (tester) async {

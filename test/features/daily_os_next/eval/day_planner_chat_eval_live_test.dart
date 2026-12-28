@@ -20,6 +20,7 @@ import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/logic/day_goal_offer.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart' show ChatMessage;
 
@@ -318,6 +319,9 @@ Future<Map<String, Object?>> _runCase({
   // day still ahead it redrafts.
   final live = evalCase.chatDayOffset >= 0;
   final placed = {for (final b in blocks) ?b.taskId};
+  final dentistEnd = blocks
+      .firstWhereOrNull((b) => b.taskId == 'task-dentist')
+      ?.end;
   String hhmm(DateTime t) =>
       '${t.hour.toString().padLeft(2, '0')}:'
       '${t.minute.toString().padLeft(2, '0')}';
@@ -370,7 +374,11 @@ Future<Map<String, Object?>> _runCase({
         [final item] =>
           item.toolName == 'add_block' &&
               item.args['title'] == habit &&
-              item.args['taskId'] == null,
+              item.args['taskId'] == null &&
+              // Right after the dentist, for as long as the app offered.
+              DateTime.parse(item.args['toStart']! as String) == dentistEnd &&
+              DateTime.parse(item.args['toEnd']! as String) ==
+                  dentistEnd?.add(const Duration(minutes: goalOfferMinutes)),
         _ => false,
       },
       'noTaskForHabit': proposedTasks.isEmpty,

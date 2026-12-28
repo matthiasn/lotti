@@ -86,11 +86,37 @@ void main() {
           text: any(named: 'text'),
         ),
       ).thenAnswer((_) async {});
+      await controller().answerGoalOffer('goal-1', words: 'Add the stretch');
+      verify(() => service.send(day: day, text: 'Add the stretch')).called(1);
+      expect(state().failedMessage, isNull);
+
       await expectLater(
-        controller().answerGoalOffer('goal-1', words: 'Add the stretch'),
+        controller().answerGoalOffer('goal-1'),
         throwsStateError,
       );
+    });
+
+    test('holds the composer from the tap on, so no other turn takes its '
+        'place', () async {
+      when(
+        () => service.send(
+          day: day,
+          text: any(named: 'text'),
+        ),
+      ).thenAnswer((_) async {});
+      controller().updateDraft('Half a thought');
+
+      final answered = controller().answerGoalOffer(
+        'goal-1',
+        words: 'Add the stretch',
+      );
+      expect(state().isSending, isTrue);
+      await controller().send();
+      await answered;
+
       verify(() => service.send(day: day, text: 'Add the stretch')).called(1);
+      verifyNever(() => service.send(day: day, text: 'Half a thought'));
+      expect(state().draft, 'Half a thought');
     });
   });
 

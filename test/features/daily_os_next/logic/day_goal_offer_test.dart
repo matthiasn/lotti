@@ -300,6 +300,16 @@ void main() {
       expect(offered('Profit review'), 'Fit');
       expect(offered('Stretching the budget'), 'Fit');
       expect(offered('Coffee, then: stretch!'), isNull);
+
+      // Vowel signs are part of a word.
+      final yoga = goalOfferFor(
+        [
+          (goalId: 'yoga', title: 'योग', count: null, item: 'योग', task: null),
+        ],
+        _plan([_block('युग', 9, 10)]),
+        from: DateTime(2026, 6, 8, 11),
+      );
+      expect(yoga?.goal.goalId, 'yoga');
     });
 
     test('is made once a day, and only on a day that is planned', () {

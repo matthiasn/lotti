@@ -1130,6 +1130,33 @@ void main() {
       'habit': 'Stretch',
     };
 
+    test('leave out an estimate of zero, which the offer does not go by', () {
+      final (:goalId, :title, :count, :item, :task) = goals.last;
+      final context = DayChatContext(
+        pendingMessages: const [],
+        dialogue: const [],
+        appointments: const [],
+        leftovers: const [],
+        goalsBehind: [
+          (
+            goalId: goalId,
+            title: title,
+            count: count,
+            item: item,
+            task: task!.copyWith(
+              data: task.data.copyWith(estimate: Duration.zero),
+            ),
+          ),
+        ],
+      );
+      expect(context.toJson()['goalsBehind'], [
+        {
+          'goal': 'Move the colony',
+          'nextStep': {'taskId': 'step', 'title': 'Order the ice'},
+        },
+      ]);
+    });
+
     test(
       'are told by title, count and what to do next, nothing more',
       () async {

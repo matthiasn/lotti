@@ -99,7 +99,8 @@ class DayPlannerChatPane extends ConsumerWidget {
         !composer.isSending &&
         composer.failedMessage == null &&
         thread?.lastOrNull?.role == AgentChatRole.agent &&
-        !(thread!.last.surface?.hasQuickReplies ?? false);
+        !(thread!.last.surface?.hasQuickReplies ?? false) &&
+        !_endsInQuestion(thread.last.text);
     final surfaces = [
       for (final message in thread ?? const <AgentChatMessage>[])
         ?message.surface,
@@ -328,6 +329,10 @@ class DayPlannerChatPage extends StatelessWidget {
     ),
   );
 }
+
+/// Whether a reply's last words ask something.
+bool _endsInQuestion(String text) =>
+    RegExp(r'[?][\s\p{P}]*$', unicode: true).hasMatch(text);
 
 /// A planner reply's words with the control that reads them aloud beside
 /// them, and a toast when the voice fails for that reply.

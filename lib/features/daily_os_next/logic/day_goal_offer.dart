@@ -114,7 +114,7 @@ bool _isPlanned(DayGoalBehind goal, List<TimeBlock> blocks) {
 /// [text] as lowercase words with a space around each, so that a name is
 /// found as whole words only: "Fit" is not in "Profit review".
 String _words(String text) =>
-    ' ${text.toLowerCase().split(RegExp(r'[^\p{L}\p{N}]+', unicode: true)).where((word) => word.isNotEmpty).join(' ')} ';
+    ' ${text.toLowerCase().split(RegExp(r'[^\p{L}\p{M}\p{N}]+', unicode: true)).where((word) => word.isNotEmpty).join(' ')} ';
 
 /// The first free stretch long enough for [goal] right after a block that
 /// ends from [from] on, or else the next free start.

@@ -15,6 +15,8 @@ import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.d
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
+import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
+import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -311,10 +313,21 @@ class DayPlannerGoalOffer extends ConsumerWidget {
         messages.dailyOsPlannerSayAddAfter(goal.item, after),
       ),
     };
-    void answer([String? words]) => ref
-        .read(dayPlannerChatControllerProvider(day).notifier)
-        .answerGoalOffer(goal.goalId, words: words)
-        .ignore();
+    Future<void> answer([String? words]) async {
+      try {
+        await ref
+            .read(dayPlannerChatControllerProvider(day).notifier)
+            .answerGoalOffer(goal.goalId, words: words);
+      } on Object {
+        if (!context.mounted) return;
+        context.showToast(
+          tone: DesignSystemToastTone.error,
+          title: context.messages.dailyOsNextGenericError,
+          replaceCurrent: true,
+        );
+      }
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: context.designTokens.spacing.step3,
