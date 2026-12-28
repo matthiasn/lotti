@@ -28,6 +28,7 @@ import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/beamer/journal_detail_slots_wiring.dart';
 import 'package:lotti/features/agents/model/agent_report_provenance.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
@@ -57,6 +58,7 @@ import 'package:lotti/features/github/state/github_providers.dart';
 import 'package:lotti/features/github/ui/pull_request_row.dart';
 import 'package:lotti/features/github/ui/task_pull_requests_section.dart';
 import 'package:lotti/features/journal/repository/clipboard_images.dart';
+import 'package:lotti/features/journal/state/journal_detail_slots.dart';
 import 'package:lotti/features/journal/state/journal_page_controller.dart';
 import 'package:lotti/features/journal/state/journal_page_scope.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
@@ -1284,7 +1286,7 @@ void main() {
         // No Timer row on a task host: the bar's Track time pill is that
         // same action under its own name.
         expect(find.text(messages.addActionAddTimer), findsNothing);
-        expect(find.text(messages.addActionCreateLinkedTask), findsOneWidget);
+        expect(find.text(messages.linkedTasksAdd), findsWidgets);
         await captureScreenshot(
           tester,
           'create_entry_task_${viewport}_$theme',
@@ -2031,6 +2033,7 @@ Future<void> _pumpTaskSurface(
             entitiesCacheServiceProvider.overrideWithValue(
               getIt<EntitiesCacheService>(),
             ),
+            journalDetailSlotsProvider.overrideWithValue(appJournalDetailSlots),
             ...extraOverrides,
           ]),
           child: MaterialApp(
