@@ -94,10 +94,8 @@ void main() {
 
       test(
         'falls back to a disk read when no descriptor is registered, '
-        'parses the v1 manifest, materializes each SyncJournalEntity '
-        "child's payload to its declared jsonPath, and returns a "
-        'reconstructed bundle whose children round-trip through '
-        'SyncMessage.fromJson',
+        'parses the v1 manifest, and returns a reconstructed bundle whose '
+        'children round-trip through SyncMessage.fromJson',
         () async {
           final entity = JournalEntry(
             meta: Metadata(
@@ -155,21 +153,12 @@ void main() {
           expect(resolved.children.first, isA<SyncJournalEntity>());
           expect(resolved.children.last, isA<SyncAiConfigDelete>());
 
-          // The journal entity payload was materialized to its declared
-          // jsonPath under the documents directory, so the apply pipeline's
-          // SmartJournalEntityLoader reads it locally as a cache hit.
-          final materialized = File(
-            path.join(tempDir.path, stripLeadingSlashes(entityRelativePath)),
-          );
-          expect(materialized.existsSync(), isTrue);
-          final roundTripped = JournalEntity.fromJson(
-            json.decode(materialized.readAsStringSync())
-                as Map<String, dynamic>,
-          );
-          expect(roundTripped.meta.id, 'bundle-entry-1');
+          // The payload stays in memory: nothing but the manifest is on disk.
           expect(
-            roundTripped.meta.vectorClock,
-            const VectorClock({'host-A': 3}),
+            File(
+              path.join(tempDir.path, stripLeadingSlashes(entityRelativePath)),
+            ).existsSync(),
+            isFalse,
           );
         },
       );
@@ -673,17 +662,6 @@ void main() {
               .resolveOutboxBundleManifestForTesting(bundleRelativePath);
 
           expect(resolved?.children, hasLength(1));
-          final explicitPayload = File(
-            path.join(
-              explicitDirectory.path,
-              stripLeadingSlashes(entityRelativePath),
-            ),
-          );
-          final globalPayload = File(
-            path.join(tempDir.path, stripLeadingSlashes(entityRelativePath)),
-          );
-          expect(explicitPayload.existsSync(), isTrue);
-          expect(globalPayload.existsSync(), isFalse);
         },
       );
 
@@ -868,30 +846,55 @@ void main() {
         },
       );
 
-      test(
-        'when local DB version dominates the incoming envelope, refreshes '
-        'the on-disk cache from local.toJson() rather than overwriting it '
-        'with a staler bundled payload — guarantees SmartJournalEntityLoader '
-        'never serves a stale fixture even when the cache file was missing '
-        'or out-of-date',
-        () async {
-          final localEntity = JournalEntry(
-            meta: Metadata(
-              id: 'dominant-id',
-              createdAt: DateTime.utc(2026, 4, 25),
-              updatedAt: DateTime.utc(2026, 4, 25),
-              dateFrom: DateTime.utc(2026, 4, 25),
-              dateTo: DateTime.utc(2026, 4, 25),
-              vectorClock: const VectorClock({'host-A': 9}),
+      group('a journal entity inside the manifest', () {
+        const entityPath = '/journal/2026-04-25/bundled.entry.json';
+
+        JournalEntity entity(
+          int counter,
+          String text, {
+          String id = 'bundled',
+        }) => JournalEntry(
+          meta: Metadata(
+            id: id,
+            createdAt: DateTime.utc(2026, 4, 25),
+            updatedAt: DateTime.utc(2026, 4, 25),
+            dateFrom: DateTime.utc(2026, 4, 25),
+            dateTo: DateTime.utc(2026, 4, 25),
+            vectorClock: VectorClock({'host-A': counter}),
+          ),
+          entryText: EntryText(plainText: text),
+        );
+
+        Map<String, dynamic> entry(
+          int counter,
+          Object? payload, {
+          String id = 'bundled',
+        }) => {
+          'envelope': SyncMessage.journalEntity(
+            id: id,
+            jsonPath: entityPath,
+            vectorClock: VectorClock({'host-A': counter}),
+            status: SyncEntryStatus.update,
+          ).toJson(),
+          'payload': payload,
+        };
+
+        Future<PreparedSyncEvent?> prepare(List<Map<String, dynamic>> entries) {
+          const bundlePath = '/outbox_bundles/entities.json';
+          File(path.join(tempDir.path, stripLeadingSlashes(bundlePath)))
+            ..parent.createSync(recursive: true)
+            ..writeAsStringSync(
+              json.encode({'version': 1, 'entries': entries}),
+            );
+          when(() => event.text).thenReturn(
+            encodeMessage(
+              const SyncMessage.outboxBundle(
+                children: [],
+                jsonPath: bundlePath,
+              ),
             ),
-            entryText: const EntryText(plainText: 'canonical local'),
           );
-
-          when(
-            () => journalDb.journalEntityMapForIds(any<Iterable<String>>()),
-          ).thenAnswer((_) async => {'dominant-id': localEntity});
-
-          final processorWithDb = SyncEventProcessor(
+          return SyncEventProcessor(
             loggingService: loggingService,
             updateNotifications: updateNotifications,
             aiConfigRepository: aiConfigRepository,
@@ -899,65 +902,100 @@ void main() {
             settingsDb: settingsDb,
             journalEntityLoader: journalEntityLoader,
             journalDb: journalDb,
-          );
+          ).prepare(envelope: event);
+        }
 
-          const entityRelativePath =
-              '/journal/2026-04-25/dominant-id.entry.json';
-          const bundleRelativePath = '/outbox_bundles/dominates.json';
+        List<JournalEntity?> entities(PreparedSyncEvent? prepared) => [
+          for (final child in prepared!.resolvedOutboxBundle!.children)
+            child.journalEntity,
+        ];
 
-          // Pre-populate the cache file with an OLDER version to make the
-          // refresh observable: if the resolver did the right thing, the
-          // post-resolve disk content equals localEntity.toJson(); if it
-          // did the wrong thing, it stays as the older fixture.
-          final cacheFile = File(
-            path.join(tempDir.path, stripLeadingSlashes(entityRelativePath)),
-          )..parent.createSync(recursive: true);
-          cacheFile.writeAsStringSync(
-            json.encode(<String, dynamic>{'stale': true}),
-          );
+        setUp(() {
+          when(
+            () => journalDb.journalEntityMapForIds(any<Iterable<String>>()),
+          ).thenAnswer((_) async => {});
+          when(
+            () => journalEntityLoader.ensureMedia(any()),
+          ).thenAnswer((_) async {});
+        });
 
-          final manifestFile = File(
-            path.join(
-              tempDir.path,
-              stripLeadingSlashes(bundleRelativePath),
-            ),
-          )..parent.createSync(recursive: true);
-          manifestFile.writeAsStringSync(
-            json.encode(<String, dynamic>{
-              'version': 1,
-              'entries': [
-                <String, dynamic>{
-                  'envelope': const SyncMessage.journalEntity(
-                    id: 'dominant-id',
-                    jsonPath: entityRelativePath,
-                    // Older than localEntity's VC -> local dominates.
-                    vectorClock: VectorClock({'host-A': 1}),
-                    status: SyncEntryStatus.update,
-                  ).toJson(),
-                  'payload': <String, dynamic>{'should': 'not-be-written'},
-                },
-              ],
-            }),
-          );
+        test(
+          'is prepared from memory, media included, without a file',
+          () async {
+            final incoming = entity(3, 'inside');
 
-          final resolved = await processorWithDb
-              .resolveOutboxBundleManifestForTesting(bundleRelativePath);
+            final prepared = await prepare([entry(3, incoming.toJson())]);
 
-          expect(resolved, isNotNull);
-          expect(resolved!.children.single, isA<SyncJournalEntity>());
+            expect(entities(prepared), [incoming]);
+            expect(prepared!.hasUndecodableParts, isFalse);
+            verify(() => journalEntityLoader.ensureMedia(incoming)).called(1);
+            expect(
+              File(
+                path.join(tempDir.path, stripLeadingSlashes(entityPath)),
+              ).existsSync(),
+              isFalse,
+            );
+          },
+        );
 
-          final refreshed = JournalEntity.fromJson(
-            json.decode(cacheFile.readAsStringSync()) as Map<String, dynamic>,
-          );
-          // Cache now reflects the canonical DB version, not the bundled
-          // one and not the stale pre-test fixture.
-          expect(refreshed.meta.id, 'dominant-id');
-          expect(
-            refreshed.meta.vectorClock,
-            const VectorClock({'host-A': 9}),
-          );
-        },
-      );
+        test('gives way to a stored version that covers it', () async {
+          final stored = entity(9, 'canonical local');
+          when(
+            () => journalDb.journalEntityMapForIds(any<Iterable<String>>()),
+          ).thenAnswer((_) async => {'bundled': stored});
+
+          final prepared = await prepare([
+            entry(1, <String, dynamic>{'should': 'not be read'}),
+          ]);
+
+          expect(entities(prepared), [stored]);
+        });
+
+        test(
+          'older than its envelope is not applied: the bundle waits for the '
+          'version the envelope names',
+          () async {
+            const missing = FileSystemException(
+              'attachment descriptor not yet available',
+            );
+            when(
+              () => journalEntityLoader.load(
+                jsonPath: entityPath,
+                incomingVectorClock: const VectorClock({'host-A': 5}),
+              ),
+            ).thenThrow(missing);
+
+            await expectLater(
+              prepare([entry(5, entity(4, 'stale').toJson())]),
+              throwsA(same(missing)),
+            );
+          },
+        );
+
+        test(
+          'that this build cannot read is left out for the next start, and '
+          'the other children still apply',
+          () async {
+            final readable = entity(4, 'readable', id: 'other');
+
+            final prepared = await prepare([
+              entry(3, <String, dynamic>{'runtimeType': 'fromTheFuture'}),
+              entry(4, readable.toJson(), id: 'other'),
+            ]);
+
+            expect(entities(prepared), [readable]);
+            expect(prepared!.hasUndecodableParts, isTrue);
+            verify(
+              () => loggingService.error(
+                LogDomain.sync,
+                any<Object>(),
+                stackTrace: any<StackTrace?>(named: 'stackTrace'),
+                subDomain: 'processor.resolve.outboxBundle.payloadParse',
+              ),
+            ).called(1);
+          },
+        );
+      });
 
       test(
         'aborts the whole bundle when an envelope.jsonPath escapes the '

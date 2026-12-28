@@ -281,15 +281,8 @@ void main() {
         //    resolves). Had the skip-ahead advanced the cache to 4, the
         //    scan would start at 5 and report nothing.
         when(
-          () => mockDb.getCountersForHostInRange(aliceHostId, 2, 4),
-        ).thenAnswer((_) async => {4});
-        when(() => mockDb.getEntryByHostAndCounter(aliceHostId, 4)).thenAnswer(
-          (_) async => createLogItem(
-            aliceHostId,
-            4,
-            status: SyncSequenceStatus.received,
-          ),
-        );
+          () => mockDb.getSequenceStatusesInRange(aliceHostId, 2, 4),
+        ).thenAnswer((_) async => {4: SyncSequenceStatus.received.index});
         final gapsAt5 = await service.recordReceivedEntry(
           entryId: 'e5',
           vectorClock: const VectorClock({aliceHostId: 5}),
@@ -463,12 +456,8 @@ void main() {
         () => mockDb.getLastCounterForHost(aliceHostId),
       ).thenAnswer((_) async => 2);
       when(
-        () => mockDb.getCountersForHostInRange(aliceHostId, 3, 4),
-      ).thenAnswer((_) async => {3});
-      when(() => mockDb.getEntryByHostAndCounter(aliceHostId, 3)).thenAnswer(
-        (_) async =>
-            createLogItem(aliceHostId, 3, status: SyncSequenceStatus.missing),
-      );
+        () => mockDb.getSequenceStatusesInRange(aliceHostId, 3, 4),
+      ).thenAnswer((_) async => {3: SyncSequenceStatus.missing.index});
       // Counter 5 doesn't exist
       when(
         () => mockDb.getEntryByHostAndCounter(aliceHostId, 5),

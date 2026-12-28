@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 716 1112" width="716" height="1112" role="img" aria-labelledby="overview-1-title overview-1-desc" data-source-hash="42ef0bb5056adeda">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 716 1112" width="716" height="1112" role="img" aria-labelledby="overview-1-title overview-1-desc" data-source-hash="16514da1ccf0a214">
 <title id="overview-1-title">Runtime shape</title>
 <desc id="overview-1-desc">Flowchart covering MatrixService.sendMatrixMsg(), QueuePipelineCoordinator, BridgeCoordinator (anchored catch-up via /context + /messages), Local repositories and services, OutboxService, IsolateSyncService (UI isolate) and more.</desc>
 <defs><style>
@@ -109,7 +109,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <rect class="node" x="24" y="1026" width="212" height="60" rx="6"/><text class="name" x="130" y="1050.3" text-anchor="middle">IsolateSyncService (UI</text><text class="name" x="130" y="1069.3" text-anchor="middle">isolate)</text>
 <rect class="node" x="463" y="24" width="200" height="40" rx="6"/><text class="name" x="563" y="47.8" text-anchor="middle">Encrypted Matrix room</text>
 <rect class="node" x="233" y="402" width="140" height="60" rx="6"/><text class="name" x="303" y="426.3" text-anchor="middle">InboundQueue</text><text class="name" x="303" y="445.3" text-anchor="middle">(Drift-backed)</text>
-<rect class="node focal" x="191" y="506" width="224" height="60" rx="6"/><text class="name" x="303" y="530.3" text-anchor="middle">InboundWorker (per-room</text><text class="name" x="303" y="549.3" text-anchor="middle">drain, one entry per batch)</text>
+<rect class="node focal" x="193" y="506" width="220" height="60" rx="6"/><text class="name" x="303" y="530.3" text-anchor="middle">InboundWorker (per-room</text><text class="name" x="303" y="549.3" text-anchor="middle">drain, in small batches)</text>
 <rect class="node" x="321" y="610" width="188" height="60" rx="6"/><text class="name" x="415" y="634.3" text-anchor="middle">QueueApplyAdapter →</text><text class="name" x="415" y="653.3" text-anchor="middle">SyncEventProcessor</text>
 <rect class="node" x="148" y="714" width="164" height="80" rx="6"/><text class="name" x="230" y="738.8" text-anchor="middle">JournalDb /</text><text class="name" x="230" y="757.8" text-anchor="middle">AgentRepository /</text><text class="name" x="230" y="776.8" text-anchor="middle">SettingsDb</text>
 <rect class="node" x="336" y="734" width="220" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="446" y="757.8" text-anchor="middle">SyncSequenceLogService</text>

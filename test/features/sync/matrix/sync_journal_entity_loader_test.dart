@@ -96,5 +96,13 @@ void main() {
 
       externalDir.deleteSync(recursive: true);
     });
+
+    test('ensureMedia leaves the documents directory alone', () async {
+      await const FileSyncJournalEntityLoader().ensureMedia(
+        fallbackJournalEntity,
+      );
+
+      expect(tempDir.listSync(), isEmpty);
+    });
   });
 }

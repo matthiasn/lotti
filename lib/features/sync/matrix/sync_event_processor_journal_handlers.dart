@@ -163,15 +163,30 @@ extension _JournalHandlers on SyncEventProcessor {
   /// Stale-descriptor [FileSystemException]s are caught and carried into the
   /// apply phase: the supersession check needs the writer transaction, so
   /// apply decides whether to skip the event or rethrow for retry.
+  ///
+  /// [bundledEntity] came inside an outbox bundle's manifest. One older than
+  /// its envelope claims is not trusted: the loader looks for the version
+  /// named, and the bundle is retried when there is none.
   Future<PreparedSyncEvent> _prepareJournalEntity({
     required SyncEnvelope envelope,
     required SyncJournalEntity syncMessage,
+    JournalEntity? bundledEntity,
   }) async {
     if (_dedupCache.isDuplicate(syncMessage.id, syncMessage.vectorClock)) {
       return PreparedSyncEvent._(
         envelope: envelope,
         syncMessage: syncMessage,
         isDuplicateJournalEntity: true,
+      );
+    }
+
+    if (bundledEntity != null &&
+        _coversEnvelope(bundledEntity, syncMessage.vectorClock)) {
+      await _journalEntityLoader.ensureMedia(bundledEntity);
+      return PreparedSyncEvent._(
+        envelope: envelope,
+        syncMessage: syncMessage,
+        journalEntity: bundledEntity,
       );
     }
 
@@ -211,6 +226,14 @@ extension _JournalHandlers on SyncEventProcessor {
       );
       rethrow;
     }
+  }
+
+  static bool _coversEnvelope(JournalEntity entity, VectorClock? incoming) {
+    if (incoming == null) return true;
+    final clock = entity.meta.vectorClock;
+    if (clock == null) return false;
+    final status = VectorClock.compare(clock, incoming);
+    return status == VclockStatus.a_gt_b || status == VclockStatus.equal;
   }
 
   // ---------------------------------------------------------------------------

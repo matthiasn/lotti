@@ -609,12 +609,14 @@ class SyncEventProcessor {
     required SyncEnvelope envelope,
     required SyncMessage syncMessage,
     Map<String, dynamic>? rawMessageJson,
+    JournalEntity? bundledEntity,
   }) async {
     try {
       return await _prepareMessageOnce(
         envelope: envelope,
         syncMessage: syncMessage,
         rawMessageJson: rawMessageJson,
+        bundledEntity: bundledEntity,
       );
     } on FileSystemException catch (error) {
       // The volatile descriptor index may have been lost after the cursor
@@ -628,6 +630,7 @@ class SyncEventProcessor {
           envelope: envelope,
           syncMessage: syncMessage,
           rawMessageJson: rawMessageJson,
+          bundledEntity: bundledEntity,
         );
       } on _SyncDescriptorFetchException {
         throw const PendingSyncDescriptorException();
@@ -639,6 +642,7 @@ class SyncEventProcessor {
     required SyncEnvelope envelope,
     required SyncMessage syncMessage,
     Map<String, dynamic>? rawMessageJson,
+    JournalEntity? bundledEntity,
   }) async {
     // Self-echo short-circuit: every Matrix event the local host sends
     // loops back through `/sync` (and again on catch-up after a
@@ -650,7 +654,7 @@ class SyncEventProcessor {
     // against the local host id and skip the heavy prepare work for
     // anything we sent. The apply phase is idempotent under VC dedup
     // anyway; this just stops us from burning CPU on a manifest decode,
-    // descriptor download, or per-child saveJson for our own data.
+    // descriptor download, or per-child decode for our own data.
     if (await _isLocalSelfEcho(syncMessage)) {
       _trace(
         'selfEcho.skip type=${syncMessage.runtimeType}',
@@ -664,7 +668,11 @@ class SyncEventProcessor {
     }
     switch (syncMessage) {
       case final SyncJournalEntity msg:
-        return _prepareJournalEntity(envelope: envelope, syncMessage: msg);
+        return _prepareJournalEntity(
+          envelope: envelope,
+          syncMessage: msg,
+          bundledEntity: bundledEntity,
+        );
       case final SyncAgentEntity msg:
         final resolved = await _resolveAgentEntity(
           msg,
@@ -739,12 +747,12 @@ class SyncEventProcessor {
                 jsonPath,
                 attachmentEventId: attachmentEventId,
               ),
-          prepareChild: (childEnvelope, childMsg, childJson) =>
-              _prepareForMessage(
-                envelope: childEnvelope,
-                syncMessage: childMsg,
-                rawMessageJson: childJson,
-              ),
+          prepareChild: (childEnvelope, child) => _prepareForMessage(
+            envelope: childEnvelope,
+            syncMessage: child.syncMessage,
+            rawMessageJson: child.rawJson,
+            bundledEntity: child.journalEntity,
+          ),
         );
         return PreparedSyncEvent._(
           envelope: envelope,

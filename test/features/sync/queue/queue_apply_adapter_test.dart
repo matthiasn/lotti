@@ -71,7 +71,7 @@ void main() {
 
     for (final failure in ['lookup', 'download', 'decrypt', 'localWrite']) {
       test(
-        'aged exact bundle handles $failure failures through the real queue',
+        'aged bundle handles $failure failures through the real queue',
         () async {
           final syncDb = SyncDatabase(
             inMemoryDatabase: true,
@@ -93,7 +93,10 @@ void main() {
             'aged-bundle-',
           );
           addTearDown(() => directory.delete(recursive: true));
-          if (failure == 'localWrite') {
+          final pathOnly = failure == 'localWrite';
+          if (pathOnly) {
+            // Only an envelope from before attachment ids keeps its manifest
+            // on disk.
             await File('${directory.path}/outbox_bundles').writeAsString(
               'Block the manifest cache directory.',
             );
@@ -213,10 +216,10 @@ void main() {
               content: {
                 'msgtype': syncMessageType,
                 'body': processor_harness.encodeMessage(
-                  const SyncMessage.outboxBundle(
-                    children: [],
+                  SyncMessage.outboxBundle(
+                    children: const [],
                     jsonPath: path,
-                    attachmentEventId: r'$aged-file',
+                    attachmentEventId: pathOnly ? null : r'$aged-file',
                   ),
                 ),
               },
@@ -227,7 +230,8 @@ void main() {
             ).thenReturn({...raw, 'sender': '@sender:example.org'});
             await queue.enqueueLive(envelope);
             now = now.add(const Duration(days: 1));
-            if (failure == 'localWrite') {
+            if (pathOnly) {
+              index.record(descriptor);
               for (var i = 0; i < 4; i++) {
                 expect(await worker.drainToCompletion(), 0);
                 expect(await journalDb.entryLinkById(link.id), isNull);

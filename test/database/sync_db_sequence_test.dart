@@ -626,6 +626,37 @@ void main() {
       },
     );
 
+    test(
+      'getSequenceStatusesInRange returns the status of each recorded counter '
+      'of that host, bounds included',
+      () async {
+        final database = db!;
+        Future<void> record(
+          String hostId,
+          int counter,
+          SyncSequenceStatus status,
+        ) => database.recordSequenceEntry(
+          SyncSequenceLogCompanion(
+            hostId: Value(hostId),
+            counter: Value(counter),
+            status: Value(status.index),
+            createdAt: Value(DateTime(2024)),
+            updatedAt: Value(DateTime(2024)),
+          ),
+        );
+        await record('host-1', 1, SyncSequenceStatus.received);
+        await record('host-1', 2, SyncSequenceStatus.missing);
+        await record('host-2', 3, SyncSequenceStatus.received);
+        await record('host-1', 4, SyncSequenceStatus.burned);
+        await record('host-1', 5, SyncSequenceStatus.received);
+
+        expect(await database.getSequenceStatusesInRange('host-1', 2, 4), {
+          2: SyncSequenceStatus.missing.index,
+          4: SyncSequenceStatus.burned.index,
+        });
+      },
+    );
+
     test('getMissingEntries returns only missing/requested entries', () async {
       final database = db!;
       const hostId = 'host-1';
