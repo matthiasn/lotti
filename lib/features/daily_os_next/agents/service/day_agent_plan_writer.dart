@@ -15,6 +15,9 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_se
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_diff.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_reads.dart';
+import 'package:uuid/uuid.dart';
+
+const _uuid = Uuid();
 
 /// Persistence-side day-plan operations: drafting plans, resolving plan
 /// diffs, and summarizing recent drafting patterns.
@@ -44,11 +47,18 @@ class DayAgentPlanWriter {
   final void Function(String id)? onPersistedStateChanged;
 
   /// Apply or reject some/all changes of [changeSetId] against the live plan.
+  ///
+  /// A change the user took off its card is rejected even when the rest is
+  /// applied. A drafted day needs no plan to apply to: saving it makes one.
+  /// [leaveOpenTaskIds] are the due tasks the user leaves without a slot by
+  /// saving, recorded on the plan. What each applied change replaced is kept
+  /// on its item, for Undo.
   Future<ChangeSetEntity> resolvePlanDiff({
     required String agentId,
     required String changeSetId,
     required List<int>? itemIndices,
     required bool apply,
+    List<String> leaveOpenTaskIds = const [],
   }) async {
     final identity = await reads.requireIdentity(agentId);
     final loaded = await agentRepository.getEntity(changeSetId);
@@ -58,10 +68,14 @@ class DayAgentPlanWriter {
       throw DayAgentCaptureException('change set $changeSetId not found');
     }
     final changeSet = loaded;
-    final plan = await reads.draftPlanForDay(
+    final stored = await reads.draftPlanForDay(
       agentId: agentId,
       dayId: dayIdFromPlanEntityId(changeSet.taskId),
     );
+    final draft = isPlanDraftId(changeSet.id)
+        ? _DraftFields.of(changeSet)
+        : null;
+    final plan = stored ?? draft?.emptyPlan(changeSet, clock.now());
     if (plan == null) {
       throw DayAgentCaptureException(
         'plan ${changeSet.taskId} no longer exists',
@@ -78,6 +92,10 @@ class DayAgentPlanWriter {
         pendingByIndex[index] = item;
       }
     }
+    final applied = {
+      for (final entry in pendingByIndex.entries)
+        if (apply && !isRemovedPlanItem(entry.value)) entry.key: entry.value,
+    };
 
     // Task id -> its category, resolved inside the apply branch below and read
     // again when the changes are applied, so a block always lands in the
@@ -107,7 +125,7 @@ class DayAgentPlanWriter {
         for (final block in plan.data.plannedBlocks) block.id: block,
       };
       final referencedTaskIds = <String>{
-        for (final entry in pendingByIndex.entries) ...{
+        for (final entry in applied.entries) ...{
           if (entry.value.args['taskId'] case final String taskId) taskId,
           if (entry.value.args['blockId'] case final String blockId)
             if (blocksById[blockId]?.taskId case final String onBlock) onBlock,
@@ -119,7 +137,7 @@ class DayAgentPlanWriter {
         allowedCategoryIds: identity.allowedCategoryIds,
       );
       validateApplicablePlanDiffBatch(
-        pendingByIndex.entries,
+        applied.entries,
         plan,
         identity.allowedCategoryIds,
         allowedTaskIds: taskCategoryIds.keys.toSet(),
@@ -130,47 +148,86 @@ class DayAgentPlanWriter {
     final updatedItems = List<ChangeItem>.of(changeSet.items);
     final decisions = <ChangeDecisionEntity>[];
     var mutatedBlocks = List<PlannedBlock>.of(plan.data.plannedBlocks);
-    final newVerdict = apply
-        ? ChangeDecisionVerdict.confirmed
-        : ChangeDecisionVerdict.rejected;
-    final newItemStatus = apply
-        ? ChangeItemStatus.confirmed
-        : ChangeItemStatus.rejected;
     final addedBlockState = stateForAcceptedAddedBlock(plan.data.status);
 
     for (final entry in pendingByIndex.entries) {
       final index = entry.key;
       final item = entry.value;
-      updatedItems[index] = item.withStatus(newItemStatus);
-      if (apply) {
-        final before = mutatedBlocks;
+      final applies = applied.containsKey(index);
+      var decided = item;
+      if (applies) {
+        decided = _withUndo(item, mutatedBlocks);
         mutatedBlocks = applyPlanDiffItem(
-          item,
-          before,
+          decided,
+          mutatedBlocks,
           addedBlockState: addedBlockState,
           taskCategoryIds: taskCategoryIds,
         );
-        updatedItems[index] = withAppliedBlock(
-          updatedItems[index],
-          before,
-          mutatedBlocks,
-        );
       }
+      updatedItems[index] = decided.withStatus(
+        applies ? ChangeItemStatus.confirmed : ChangeItemStatus.rejected,
+      );
+      final decisionId = '${changeSet.id}:decision:$index';
       decisions.add(
         AgentDomainEntity.changeDecision(
-          id: '${changeSet.id}:decision:$index',
+          id: decisionId,
           agentId: agentId,
           changeSetId: changeSet.id,
           itemIndex: index,
           toolName: item.toolName,
-          verdict: newVerdict,
+          verdict: applies
+              ? ChangeDecisionVerdict.confirmed
+              : ChangeDecisionVerdict.rejected,
           createdAt: now,
-          vectorClock: null,
+          // Decided again after an Undo: the row succeeds the earlier one.
+          vectorClock: (await agentRepository.getEntity(decisionId))
+              ?.vectorClock,
           taskId: plan.id,
           humanSummary: item.humanSummary,
           args: item.args,
         ) as ChangeDecisionEntity,
       );
+    }
+
+    // Taken once all are applied, so two changes to one block agree on it.
+    final blocksAfter = {for (final block in mutatedBlocks) block.id: block};
+    for (final index in applied.keys) {
+      final args = updatedItems[index].args;
+      final after = blocksAfter[changedBlockId(updatedItems[index])];
+      updatedItems[index] = updatedItems[index].copyWith(
+        args: {
+          for (final MapEntry(:key, :value) in args.entries)
+            if (key != PlanItemArgs.after) key: value,
+          PlanItemArgs.after: ?after?.toJson(),
+        },
+      );
+    }
+
+    final planned = {for (final block in mutatedBlocks) ?block.taskId};
+    final leftOpen = [
+      if (applied.isNotEmpty)
+        for (final id in leaveOpenTaskIds)
+          if (!planned.contains(id) && !plan.data.leftOpenTaskIds.contains(id))
+            id,
+    ];
+    final scheduledLeftOpen = [
+      if (applied.isNotEmpty)
+        for (final id in plan.data.leftOpenTaskIds)
+          if (planned.contains(id)) id,
+    ];
+    if (leftOpen.isNotEmpty ||
+        scheduledLeftOpen.isNotEmpty ||
+        (stored == null && applied.isNotEmpty)) {
+      final args = {
+        ...updatedItems.first.args,
+        if (leftOpen.isNotEmpty) PlanItemArgs.leftOpen: leftOpen,
+        if (scheduledLeftOpen.isNotEmpty)
+          PlanItemArgs.scheduledLeftOpen: scheduledLeftOpen,
+        if (stored == null) PlanItemArgs.createdPlan: true,
+      };
+      updatedItems[0] = pendingByIndex.containsKey(0)
+          ? updatedItems.first.copyWith(args: args)
+          : updatedItems.first.withArgs(args);
     }
 
     final newSetStatus = ChangeItem.deriveSetStatus(updatedItems);
@@ -185,144 +242,63 @@ class DayAgentPlanWriter {
       ),
     );
 
-    final updatedPlan = apply && pendingByIndex.isNotEmpty
-        ? _withBlocks(plan, mutatedBlocks, now)
-        : null;
-    await _writeVerdict(updatedChangeSet, decisions, updatedPlan);
-    _announceVerdict(
-      agentId: agentId,
-      changeSet: updatedChangeSet,
-      plan: updatedPlan,
-    );
-    return updatedChangeSet;
-  }
-
-  /// Takes back accepted changes of [changeSetId]: each block goes back to
-  /// what it was and its change waits for a verdict again. All or none of
-  /// [itemIndices]; throws [DayAgentCaptureException] when one is not an
-  /// accepted change or its block has changed since.
-  Future<ChangeSetEntity> undoPlanDiff({
-    required String agentId,
-    required String changeSetId,
-    required List<int> itemIndices,
-  }) async {
-    await reads.requireIdentity(agentId);
-    // Read and written as one, so no other write lands in between and the
-    // plan, the change and its decision always agree.
-    final (:changeSet, :plan) = await syncService.runInTransaction(
-      () => _undo(agentId, changeSetId, itemIndices),
-    );
-    _announceVerdict(agentId: agentId, changeSet: changeSet, plan: plan);
-    return changeSet;
-  }
-
-  Future<({ChangeSetEntity changeSet, DayPlanEntity plan})> _undo(
-    String agentId,
-    String changeSetId,
-    List<int> itemIndices,
-  ) async {
-    final changeSet = await agentRepository.getEntity(changeSetId);
-    if (changeSet is! ChangeSetEntity ||
-        changeSet.deletedAt != null ||
-        changeSet.agentId != agentId) {
-      throw DayAgentCaptureException('change set $changeSetId not found');
-    }
-    final plan = await reads.draftPlanForDay(
-      agentId: agentId,
-      dayId: dayIdFromPlanEntityId(changeSet.taskId),
-    );
-    if (plan == null) {
-      throw DayAgentCaptureException(
-        'plan ${changeSet.taskId} no longer exists',
-      );
-    }
-    final now = clock.now();
-    final items = List<ChangeItem>.of(changeSet.items);
-    final decisions = <ChangeDecisionEntity>[];
-    var blocks = plan.data.plannedBlocks;
-    // Last applied, first undone: two changes may touch one block.
-    final selected = selectIndices(
-      itemIndices: itemIndices,
-      itemCount: items.length,
-    ).toList()..sort((a, b) => b.compareTo(a));
-    for (final index in selected) {
-      blocks = undoPlanDiffItem(items[index], blocks);
-      items[index] = reopenedItem(items[index]);
-      // It is no decision any more, so the planner must not learn from it.
-      final decision = await agentRepository.getEntity(
-        '$changeSetId:decision:$index',
-      );
-      if (decision is ChangeDecisionEntity && decision.deletedAt == null) {
-        decisions.add(decision.copyWith(deletedAt: now));
-      }
-    }
-    final status = ChangeItem.deriveSetStatus(items);
-    final reopened = changeSet.copyWith(
-      items: items,
-      status: status,
-      resolvedAt: ChangeItem.deriveResolvedAt(
-        newStatus: status,
-        existingStatus: changeSet.status,
-        existingResolvedAt: changeSet.resolvedAt,
+    DayPlanEntity? updatedPlan;
+    if (applied.isNotEmpty) {
+      updatedPlan = planWithBlocks(
+        draft == null ? plan : draft.appliedTo(plan, changeSet.runKey),
+        mutatedBlocks,
         now: now,
-      ),
-    );
-    final restored = _withBlocks(plan, blocks, now);
-    await _writeVerdict(reopened, decisions, restored);
-    return (changeSet: reopened, plan: restored);
-  }
-
-  /// [plan] holding [blocks], in the order of the day.
-  DayPlanEntity _withBlocks(
-    DayPlanEntity plan,
-    List<PlannedBlock> blocks,
-    DateTime now,
-  ) {
-    final sorted = List<PlannedBlock>.of(blocks)
-      ..sort((a, b) {
-        final byStart = a.startTime.compareTo(b.startTime);
-        if (byStart != 0) return byStart;
-        return a.id.compareTo(b.id);
-      });
-    return plan.copyWith(
-      data: plan.data.copyWith(
-        plannedBlocks: sorted,
-        pinnedTasks: pinnedTasksFor(sorted),
-      ),
-      scheduledMinutes: scheduledMinutesFor(sorted),
-      updatedAt: now,
-    );
-  }
-
-  /// Writes a verdict's rows as one.
-  Future<void> _writeVerdict(
-    ChangeSetEntity changeSet,
-    List<ChangeDecisionEntity> decisions,
-    DayPlanEntity? plan,
-  ) => syncService.runInTransaction(() async {
-    await syncService.upsertEntity(changeSet);
-    for (final decision in decisions) {
-      await syncService.upsertEntity(decision);
+        leftOpenTaskIds: [
+          for (final id in [...plan.data.leftOpenTaskIds, ...leftOpen])
+            if (!planned.contains(id)) id,
+        ],
+      );
     }
-    if (plan != null) await syncService.upsertEntity(plan);
-  });
 
-  void _announceVerdict({
-    required String agentId,
-    required ChangeSetEntity changeSet,
-    required DayPlanEntity? plan,
-  }) {
+    await syncService.runInTransaction(() async {
+      await syncService.upsertEntity(updatedChangeSet);
+      for (final decision in decisions) {
+        await syncService.upsertEntity(decision);
+      }
+      if (updatedPlan != null) {
+        await syncService.upsertEntity(updatedPlan);
+      }
+    });
+
     onPersistedStateChanged
       ?..call(agentId)
       ..call(changeSet.id);
-    if (plan != null) {
+    if (updatedPlan != null) {
       onPersistedStateChanged
-        ?..call(plan.dayId)
-        ..call(plan.id);
+        ?..call(updatedPlan.dayId)
+        ..call(updatedPlan.id);
     }
+    return updatedChangeSet;
   }
 
-  /// Persist a model-emitted draft plan.
+  /// [item] with what undoing it needs: the id its added block takes, or the
+  /// block among [blocks] it moves or drops, as it is now.
+  static ChangeItem _withUndo(ChangeItem item, List<PlannedBlock> blocks) {
+    if (item.toolName == 'add_block') {
+      return item.args[PlanItemArgs.newBlockId] is String
+          ? item
+          : item.copyWith(
+              args: {
+                ...item.args,
+                PlanItemArgs.newBlockId: 'block_${_uuid.v4()}',
+              },
+            );
+    }
+    final before = blocks.firstWhere(
+      (block) => block.id == item.args['blockId'],
+    );
+    return item.copyWith(
+      args: {...item.args, PlanItemArgs.before: before.toJson()},
+    );
+  }
+
+  /// Persist a model-emitted draft plan, or with [persist] false only check
+  /// it and return the plan it would write.
   ///
   /// Open-window drafts must contain at least one valid block. Once the
   /// planning window advertised to the model is closed, a fresh draft must be
@@ -342,6 +318,7 @@ class DayAgentPlanWriter {
     String? runKey,
     DateTime? planningSnapshotAt,
     DayPlanEntity? planningBaselinePlan,
+    bool persist = true,
   }) async {
     final identity = await reads.requireIdentity(agentId);
     if (identity.allowedCategoryIds.isNotEmpty) {
@@ -521,11 +498,7 @@ class DayAgentPlanWriter {
     }
     DayPlanEntity? preparedPlan;
     if (!windowClosed || existing == null) {
-      blocks.sort((a, b) {
-        final byStart = a.startTime.compareTo(b.startTime);
-        if (byStart != 0) return byStart;
-        return a.id.compareTo(b.id);
-      });
+      blocks.sort(comparePlannedBlocks);
       // Energy bands are optional colour on the plan, and a model that gets
       // one wrong — an omitted `level`, a band outside the day — should not
       // cost the schedule itself. The bands it did get right are kept.
@@ -570,6 +543,8 @@ class DayAgentPlanWriter {
         vectorClock: existing?.vectorClock,
       ) as DayPlanEntity;
     }
+
+    if (!persist) return preparedPlan ?? existing!;
 
     final plan = await syncService.runInTransaction(() async {
       late final DayPlanEntity planToWrite;
@@ -717,5 +692,79 @@ class DayAgentPlanWriter {
     taskId: block.taskId == null ? null : neutralizePromptTags(block.taskId!),
     title: block.title == null ? null : neutralizePromptTags(block.title!),
     reason: block.reason == null ? null : neutralizePromptTags(block.reason!),
+  );
+}
+
+/// [plan] holding [blocks], sorted, with everything derived from them.
+DayPlanEntity planWithBlocks(
+  DayPlanEntity plan,
+  List<PlannedBlock> blocks, {
+  required DateTime now,
+  required List<String> leftOpenTaskIds,
+}) {
+  final sorted = List.of(blocks)..sort(comparePlannedBlocks);
+  return plan.copyWith(
+    data: plan.data.copyWith(
+      plannedBlocks: sorted,
+      pinnedTasks: pinnedTasksFor(sorted),
+      leftOpenTaskIds: leftOpenTaskIds,
+    ),
+    scheduledMinutes: scheduledMinutesFor(sorted),
+    updatedAt: now,
+  );
+}
+
+/// The plan-level fields a drafted day keeps on its first item until it is
+/// saved ([PlanItemArgs.draft]).
+class _DraftFields {
+  const new({
+    required this.capacityMinutes,
+    required this.energyBands,
+    this.dayLabel,
+  });
+
+  factory of(ChangeSetEntity draft) {
+    final json = switch (draft.items.first.args[PlanItemArgs.draft]) {
+      final Map<dynamic, dynamic> json => json.cast<String, dynamic>(),
+      _ => const <String, dynamic>{},
+    };
+    return _DraftFields(
+      capacityMinutes: json['capacityMinutes'] as int? ?? 480,
+      energyBands: [
+        for (final band in json['energyBands'] as List? ?? const [])
+          DayAgentEnergyBand.fromJson((band as Map).cast<String, dynamic>()),
+      ],
+      dayLabel: json['dayLabel'] as String?,
+    );
+  }
+
+  final int capacityMinutes;
+  final List<DayAgentEnergyBand> energyBands;
+  final String? dayLabel;
+
+  DayPlanEntity? emptyPlan(ChangeSetEntity draft, DateTime now) {
+    final dayId = dayIdFromPlanEntityId(draft.taskId);
+    final date = dateFromDayId(dayId);
+    if (date == null) return null;
+    return AgentDomainEntity.dayPlan(
+      id: draft.taskId,
+      agentId: draft.agentId,
+      dayId: dayId,
+      planDate: localDay(date),
+      data: DayPlanData(
+        planDate: localDay(date),
+        status: const DayPlanStatus.draft(),
+      ),
+      createdAt: now,
+      updatedAt: now,
+      vectorClock: null,
+    ) as DayPlanEntity;
+  }
+
+  DayPlanEntity appliedTo(DayPlanEntity plan, String runKey) => plan.copyWith(
+    data: plan.data.copyWith(dayLabel: dayLabel ?? plan.data.dayLabel),
+    energyBands: energyBands.isEmpty ? plan.energyBands : energyBands,
+    capacityMinutes: capacityMinutes,
+    runKey: runKey,
   );
 }

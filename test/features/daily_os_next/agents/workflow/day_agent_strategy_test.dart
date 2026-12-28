@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -549,6 +550,79 @@ void main() {
       expect(handled, [DayAgentToolNames.proposePlanDiff]);
     });
 
+    test('a draft that forgets the leaving time and the due work hears of '
+        'each once', () async {
+      final day = DateTime(2026, 6, 8);
+      final handled = <String>[];
+      final sut = strategy(
+        chat: DayChatContext(
+          pendingMessages: const ['Plan my day'],
+          dialogue: const [],
+          appointments: const [],
+          leftovers: const [],
+          availableMinutes: 300,
+          planDate: day,
+          openTasks: [
+            {'taskId': 'due', 'title': 'Fish', 'due': '2026-06-08'},
+          ],
+          plan: makeTestDayPlan(
+            dayId: 'dayplan-2026-06-08',
+            planDate: day,
+            data: DayPlanData(
+              planDate: day,
+              status: const DayPlanStatus.draft(),
+              plannedBlocks: [
+                PlannedBlock(
+                  id: 'leaving',
+                  categoryId: 'c',
+                  startTime: DateTime(2026, 6, 8, 18),
+                  endTime: DateTime(2026, 6, 9),
+                  type: PlannedBlockType.buffer,
+                ),
+              ],
+            ),
+          ),
+        ),
+        handler: (name, _, _) async {
+          handled.add(name);
+          return const DayAgentToolResult(success: true, output: 'ok');
+        },
+      );
+      Future<void> draft(String id) => sut.processToolCalls(
+        toolCalls: [
+          _toolCall(
+            name: DayAgentToolNames.draftDayPlan,
+            args: const {
+              'askedFor': 'dayPlanned',
+              'blocks': <Object?>[],
+            },
+            id: id,
+          ),
+        ],
+        manager: manager,
+      );
+
+      // The evening before, while the day can still be redrafted.
+      await withClock(Clock.fixed(DateTime(2026, 6, 7, 20)), () async {
+        await draft('d1');
+        await draft('d2');
+      });
+      expect(handled, isEmpty);
+      for (final (id, words) in [('d1', '18:00'), ('d2', 'Fish')]) {
+        verify(
+          () => manager.addToolResponse(
+            toolCallId: id,
+            response: any(named: 'response', that: contains(words)),
+          ),
+        ).called(1);
+      }
+      await withClock(
+        Clock.fixed(DateTime(2026, 6, 7, 20)),
+        () => draft('d3'),
+      );
+      expect(handled, [DayAgentToolNames.draftDayPlan]);
+    });
+
     test('a chat reply after a plan change is delivered at once', () async {
       final sut = strategy(chat: chat);
       await sut.processToolCalls(
@@ -572,6 +646,61 @@ void main() {
           response: 'Reply delivered.',
         ),
       ).called(1);
+    });
+
+    test('due work a draft lacks is asked for once, then the draft goes '
+        'through; the reply shows the last draft only', () async {
+      var drafts = 0;
+      final sut = strategy(
+        chat: DayChatContext(
+          pendingMessages: const ['Leave the rest open.'],
+          dialogue: const [],
+          appointments: const [],
+          leftovers: const [],
+          openTasks: const [
+            {
+              'taskId': 'taxes',
+              'title': 'File the tax return',
+              'due': '2026-06-08T00:00:00.000',
+            },
+          ],
+          availableMinutes: 60,
+          planDate: DateTime(2026, 6, 8),
+        ),
+        handler: (_, _, _) async => DayAgentToolResult(
+          success: true,
+          output: jsonEncode({'changeSetId': 'plan_draft:${++drafts}'}),
+        ),
+      );
+      ToolCall draft(String id) => _toolCall(
+        name: DayAgentToolNames.draftDayPlan,
+        args: const {'askedFor': 'dayPlanned', 'blocks': <Object?>[]},
+        id: id,
+      );
+      await sut.processToolCalls(
+        toolCalls: [
+          draft('d1'),
+          draft('d2'),
+          draft('d3'),
+          _toolCall(
+            name: DayAgentToolNames.replyToUser,
+            args: const {'message': 'Drafted.'},
+            id: 'r1',
+          ),
+        ],
+        manager: manager,
+      );
+      verify(
+        () => manager.addToolResponse(
+          toolCallId: 'd1',
+          response: any(
+            named: 'response',
+            that: contains('"File the tax return"'),
+          ),
+        ),
+      ).called(1);
+      expect(drafts, 2);
+      expect(sut.chatReply!.proposalIds, ['plan_draft:2']);
     });
 
     test('unknown tools receive an error response', () async {

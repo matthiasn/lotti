@@ -1,7 +1,7 @@
 ---
 type: Feature Module
 title: Daily OS Planning Chat
-description: Each day's plan as one persisted conversation with that day's planner agent — the turn, the wake that answers it, the pane beside the day, the proposals a committed day waits on, and the evening banner and planning goal around it.
+description: Each day's plan as one persisted conversation with that day's planner agent — the turn, the wake that answers it, the pane beside the day, the card a draft or a change waits on until it is saved, and the evening banner and planning goal around it.
 resource: ../../../lib/features/daily_os_next/agents/service/day_planner_chat_service.dart
 tags: [daily-os, planning-chat, day-agent, evening-plan, banner, goal-follow]
 status: draft
@@ -36,18 +36,26 @@ sources:
     resource: ../../../lib/features/daily_os_next/state/day_missed_work_provider.dart
     title: dayMissedWorkProvider — work whose time went by unrecorded
     last_modified: 2026-12-27
-  - id: adr-0231
-    resource: ../../../docs/adr/0231-the-planner-chat-knows-the-day.md
-    title: ADR 0231 — The planner chat knows the day
+  - id: adr-0232
+    resource: ../../../docs/adr/0232-the-planner-chat-knows-the-day.md
+    title: ADR 0232 — The planner chat knows the day
     last_modified: 2026-12-27
   - id: task-row
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_chat_task_row.dart
     title: DayChatTaskRow — a task the planner made, with its category selector
     last_modified: 2026-12-07
-  - id: plan-changes
-    resource: ../../../lib/features/daily_os_next/ui/widgets/day_plan_changes.dart
-    title: DayPlanChanges and DayChatProposal — proposed changes as cards
-    last_modified: 2026-12-07
+  - id: plan-card
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_plan_card.dart
+    title: DayPlanCard — a draft or changes, saved as one
+    last_modified: 2026-12-27
+  - id: plan-drafts
+    resource: ../../../lib/features/daily_os_next/agents/service/day_agent_plan_drafts.dart
+    title: DayAgentPlanDrafts — a drafted day stored until it is saved
+    last_modified: 2026-12-27
+  - id: adr-0231
+    resource: ../../../docs/adr/0231-a-drafted-day-waits-for-save.md
+    title: ADR 0231 — A day drafted in the chat waits until the user saves it
+    last_modified: 2026-12-27
   - id: reply-catalog
     resource: ../../../lib/features/agents/ui/a2ui/agent_reply_catalog.dart
     title: The shared agent reply catalog the chat draws its replies from
@@ -55,7 +63,7 @@ sources:
   - id: strategy
     resource: ../../../lib/features/daily_os_next/agents/workflow/day_agent_strategy.dart
     title: reply_to_user in the day agent's strategy
-    last_modified: 2026-12-07
+    last_modified: 2026-12-27
   - id: persistence
     resource: ../../../lib/features/daily_os_next/agents/workflow/day_agent_persistence.dart
     title: The reply row a chat wake writes
@@ -92,11 +100,11 @@ sources:
 
 A day's plan is a conversation with that day's agent
 (`day_agent:dayplan-YYYY-MM-DD`, see [agent identities](agent-identities.md)).
-The user says what the day needs; the planner answers in the chat and writes
-the plan with its own tools, and the plan shows on the Day page beside the
-conversation. Evening planning is tomorrow's chat; a check-in during the day
+The user says what the day needs; the planner answers in the chat with a draft
+or with changes, and [a card](#the-plan-card) holds them until the user saves. Evening planning is tomorrow's chat; a check-in during the day
 is one more message in today's. ADR 0181 records the decision; ADR 0182
-has a new task proposed for the user to create rather than made.
+has a new task proposed for the user to create rather than made; ADR 0231 has a
+drafted day wait for Save.
 
 # A turn
 
@@ -158,17 +166,21 @@ as the `<day_chat>` prompt section:
 | `appointments` | the day's events still on, by start |
 | `leftovers` | the previous day's carry-over, once that day has begun |
 | `openTasks` | the user's open work as the capture wake's corpus has it — due on the plan day first, so the limit cannot drop it, then overdue, then in progress — with estimates and blockers (`buildTaskCorpusSnapshot`, `readOpenTaskCorpus`) |
-| `dueTasks` | the ids of the `openTasks` due on the plan day's local date (`planDate`): the day's non-negotiables. A task that fell due earlier is overdue, not due ([ADR 0198](../../../docs/adr/0198-overdue-work-is-not-due-today.md)) |
+| `dueTasks` | the ids of the `openTasks` due on the plan day's local date (`planDate`), without those the user left out (`leftOut`): the day's non-negotiables. A task that fell due earlier is overdue, not due ([ADR 0198](../../../docs/adr/0198-overdue-work-is-not-due-today.md)) |
 | `fitsAvailable` | every unblocked task of `dueTasks`, whether the day has room or not, and nothing else: overdue, undated and in-progress work goes in only when the user names it; empty when the day has no time left |
 | `categories` | the live, active categories the agent may touch (`allowedCategoryIds`; all when empty), `{id, name}` by name; private ones follow the device's privacy toggle (`getAllCategories`) |
 | `missedTasks` | the open tasks of today's plan whose every block has ended with no time recorded on them that day (`missedTaskIds`), `{taskId, title}` in plan order; empty for any other day |
-| `leaveAt` | when the user leaves, read from the plan ([below](#when-the-user-leaves)); absent when it does not say |
-| `planLive`, `plan` | the day plan as it stands; live once its day has begun, or when a legacy plan was committed |
+| `leaveAt` | when the user leaves, read from the plan and the unsaved draft ([below](#when-the-user-leaves)); absent when it does not say |
+| `leftOut` | the tasks the user decided to leave out: left open at a save (`leftOpenTaskIds`), or taken off a waiting draft's card |
+| `planLive`, `plan` | the day plan as saved; live once its day has begun, or when a legacy plan was committed |
+| `unsavedDraft` | the draft waiting on its card, as saving it would leave the day (`blocks`), and what the user took off (`userTookOff`) |
 
 The prompt's day-chat rules tell the planner to act before it answers:
 `draft_day_plan` with the complete block list while `planLive` is false,
 `propose_plan_diff` once it is true — `draft_day_plan` on a live plan is refused
-and says so — then `reply_to_user` exactly once. When the user says how the day went, the planner keeps it with
+and says so — then `reply_to_user` exactly once. Neither changes the plan: both
+return a `changeSetId`, and a change asked of an unsaved draft is a new draft
+that replaces it. When the user says how the day went, the planner keeps it with
 `write_day_summary` — for today or yesterday only, by the wall clock, so an
 older day's chat cannot rewrite its note; there is no sign-off and
 no Shutdown ([ADR 0184](../../../docs/adr/0184-a-day-plan-needs-no-sign-off.md)).
@@ -188,10 +200,11 @@ Where they disagree with the general planning guidance, the chat rules win:
   proposed in a category nobody sees. No day-agent tool creates a task.
 - **Due work comes first, unasked.** Every task of `dueTasks` goes in every
   plan the chat drafts, named or not, at its estimate or 30 minutes. It is
-  left out only when the user set it aside in the chat, or when it is
-  blocked (the reply says by what); a day that cannot hold it keeps the due
-  work and says what does not fit. On a live plan, a due task the plan
-  lacks is added in the planner's proposed change.
+  left out only when the user said to, in whatever words, when the day cannot
+  hold it, or when it is blocked (the reply says by what). The planner then
+  sets `dueLeftOpen` on the draft, and the card shows what has no slot. On a
+  live plan, a due task the plan lacks is added in the planner's proposed
+  change.
 - **Otherwise, what the user names is the plan.** Other open work goes in
   the reply's one question rather than in the plan. When they name nothing,
   the planner plans exactly `fitsAvailable`, which is the due work alone. A
@@ -219,11 +232,6 @@ draft is checked before it is written (`DayChatContext.checkDraft`, called by
 `DayAgentStrategy`, which refuses the call with the reason):
 
 - `askedFor` says which request the draft answers: `named` or `dayPlanned`.
-- Every unblocked task of `dueTasks` has a block, unless a turn of the user's
-  names it (shares a word with its title, as below — "not the permit
-  today"); otherwise the draft is refused and told to place it. Nothing is
-  asked of a day with no time left to plan: `availableMinutes` null, or 0
-  once its planning window has closed, when its plan must stay empty.
 - For `named`, every task block but a due one quotes in `userWords` the
   user's words that asked for it. The quote must occur in one of their chat turns and share a
   word (by its first four letters) with the task's own title, so "let's plan
@@ -242,6 +250,13 @@ draft that forgets that time, is refused once per wake with the reason
 have asked for just that. Late work a proposed change does not touch is left
 alone, unless the change is what sets the leaving time.
 
+Due work is asked for apart from these rules (`missingDueWork`), **once per
+wake and never insisted on**: a draft that lacks an unblocked task of `dueTasks`
+goes back a single time, unless it says `dueLeftOpen` or the day has no time
+left to plan (`availableMinutes` null, or 0 once its planning window has
+closed). No check can tell that "leave the rest open" covers a task, so the
+card shows what has no slot and the user decides.
+
 `blocks` is read as the writer reads it (`objectListArg`, so a JSON-encoded
 string counts); what it cannot read is left for the writer to refuse.
 
@@ -254,7 +269,8 @@ forced last request cannot end the wake with no answer.
 The strategy keeps one reply (a held one may be replaced once) as its
 `chatReply`: the words, the up to three `quick_replies` the model offered for a
 question with a few likely answers (`dayChatQuickReplies`: trimmed, each once),
-and the ids of the change sets and task proposals it proposed this wake.
+and the ids of the change sets and task proposals it proposed this wake, of
+which one at most is a draft: the last.
 The workflow writes it as an
 `action` row with `toolName: reply_to_user`, the wake's run key and
 `operationId` set to the first answered turn, under ids derived from the run
@@ -364,24 +380,18 @@ it is open, so a row scrolled back draws at once instead of collapsing while it
 reloads. A tapped quick reply is sent as the user's next turn in
 its own words, only under the latest reply and not while a turn is in flight.
 `Proposals` lists what the turn proposed (the strategy reads each
-`changeSetId` from `propose_plan_diff`'s output and each `proposalId` from
+`changeSetId` from the output of `draft_day_plan` and `propose_plan_diff` and each `proposalId` from
 `propose_task`'s): each is a `DayChatProposal`. An id with the `day_task:`
 prefix is a task proposal and draws as a `DayChatTaskProposal` (below); any
-other is a plan change, read live from `pendingPlanDiffsProvider(day)`, so every
-change shows under the reply that proposed it as a `DiffRow` — Accept and
-Reject while it waits, how it was decided after, with **Undo** on an accepted
-one ([below](#taking-a-change-back)). Under the thread,
-`_ProposedChanges` lists only the pending changes no reply carries (proposed
-outside the chat). Both go through `DayPlanChanges`, where Accept and Reject
-resolve that one change (`acceptDiff` / `revertDiff` with
-`PlanDiffChange.itemIndex`, its index among the stored change set's items) and
-reload the diffs and the plan. Two or more waiting changes also get one
-**Accept all**. `propose_plan_diff` drops a move that leaves its
-block as it is, so no card asks about nothing, and refuses a proposal made
-only of such moves. `pendingPlanDiffsForDay` keeps a set's decided
-items in place for that reason: renumbering after a decision would resolve the
-wrong change. The list is capped at a third of the
-screen so the thread keeps the pane.
+other is a draft or a plan change, read by id through `planDiffProvider`,
+decided or not, and drawn as a [`DayPlanCard`](#the-plan-card) under the reply
+that made it. Under the thread, `_ProposedChanges` shows the card of each
+pending set no reply carries (proposed outside the chat), capped at a third of
+the screen so the thread keeps the pane. `propose_plan_diff` drops a move that
+leaves its block as it is, so no card asks about nothing, and refuses a proposal
+made only of such moves. `PlanDiffChange.itemIndex` is the change's index among
+the stored set's items, and `pendingPlanDiffsForDay` keeps decided items in
+place for that reason: renumbering would change the wrong one.
 
 `dayPlannerChatOpenProvider` holds whether the user opened or closed the
 chat — in memory, and across days, so stepping to tomorrow keeps it. Until
@@ -404,42 +414,80 @@ Ways in:
 
 The plan remembers it as an ordinary block: a `buffer` from that time until the
 day ends (`PlannedBlockX.isLeaving`, `leaveTimeOf`). So it syncs, shows on the
-timeline, and is proposed, accepted and undone like any change. It is no work:
+timeline, and is drafted, taken off, saved and undone like any block. In a draft
+that still waits it counts already (`planBlocksAfter`), until its row is taken
+off. It is no work:
 it takes no capacity in the day's totals or `scheduledMinutes`, the time left
 to plan ends at it, and only its first hour stays open on the timeline.
-[ADR 0231](../../../docs/adr/0231-the-planner-chat-knows-the-day.md) says why
+[ADR 0232](../../../docs/adr/0232-the-planner-chat-knows-the-day.md) says why
 it is not a field of its own.
 
-# Taking a change back
+# The plan card
 
-![Taking a change back](diagrams/planning-chat-4.svg)
+![The plan card](diagrams/planning-chat-4.svg)
 
 <details>
 <summary>Mermaid source</summary>
 
 ```mermaid
 stateDiagram-v2
-  %% draw: {"focal":["Accepted"]}
-    [*] --> Pending: propose_plan_diff
-    Pending --> Accepted: Accept
-    Pending --> Rejected: Reject
-    Accepted --> Pending: Undo, while the block is as accepted
-    Rejected --> [*]
+  %% draw: {"focal":["Saved"]}
+    [*] --> Waiting: draft_day_plan or propose_plan_diff
+    Waiting --> Waiting: row taken off, put back, or slot filled
+    Waiting --> Saved: Save
+    Waiting --> Discarded: Discard, every row off
+    Waiting --> Replaced: a newer draft
+    Saved --> Waiting: Undo
+    Discarded --> Waiting: Undo
+    Replaced --> [*]
 ```
 
 </details>
 
-Accepting keeps the block as it was and as it became in the item's args
-(`applied`), in the accepting write. `undoPlanDiff` puts it back and sets the
-item to pending, one revision later, so a merge on another device keeps the
-undo. The decision row is soft-deleted, so the planner does not learn from a
-verdict that was taken back. Only the fields
-the change set go back: a rename or a type changed since stays, and a task
-linked since keeps its name and category. All of it is read and written in one
-transaction.
-Once the
-block was moved, dropped or completed again — or for a change accepted before
-this was kept — there is no Undo, and the writer refuses one.
+`DayAgentPlanDrafts.propose` stores a chat's draft as a change set with the id
+prefix `plan_draft:`, on the plan's id. Its items are the `add_block`,
+`move_block` and `drop_block` changes from the saved plan (nothing, on an
+unplanned day) to the drafted one, so a draft and `propose_plan_diff` share
+their storage, their merge between devices and the card. The first item also
+carries the drafted day's capacity, label and energy bands
+(`PlanItemArgs.draft`), and what the user had taken off the draft it replaces.
+There is one waiting draft per day; the older ones' items are retracted.
+
+- **A row** is one change by the clock: its time, with the old one struck above
+  a move, and its title. On a draft, a time the user did not give reads "Time
+  suggested" (`PlanItemArgs.userTimed`, from the block's `userTime`). × sets
+  `PlanItemArgs.removed` on the stored item, so another device sees it too; the
+  row stays, struck, with *Put back*.
+- **Due work without a slot** (drafts only) is counted from
+  `dayOpenDueTasksProvider` minus the tasks of `PlanDiff.resultingBlocks` and
+  the plan's `leftOpenTaskIds`. The strip names two of them. *Fill* offers the
+  first free stretch of 15 minutes or more between two blocks, from now on, that
+  one of them fits, and lists those that do; a pick adds an item
+  (`fillSlot`).
+- **Save** (`acceptPlanDiff`) applies every row still on the card in one
+  transaction, rejects the others, creates the plan when the day has none, and
+  writes the counted tasks to `DayPlanData.leftOpenTaskIds`. It then calls
+  `EveningPlanPrompts.onDayPlanned`.
+- **Undo** puts back the plan and the items. Saving records on each item the
+  block as it was (`before`) and as it left it (`after`). On the first it
+  records the ids it left open, those left open earlier that it gave a slot, and
+  whether it created the plan, so undoing the save of a first draft removes the
+  plan. `canUndo` is false for sets without that record, while a newer draft
+  waits, and once a block it changed is no longer as `after` says: Undo never
+  overwrites a later save or edit.
+- **A device on an older build** decides the rows one by one, which leaves the
+  set `partiallyResolved`. A draft in that state still waits:
+  `pendingPlanDiffsForDay` returns it, its open rows can be edited, and a newer
+  draft retires them.
+- **Keep as draft** folds the card (`keptPlanCardsProvider`, in memory). It
+  writes nothing.
+
+The Day page draws the kept `added` rows of every waiting set on its timeline
+as blocks with `TimeBlock.unsaved`: a dashed outline with no fill or stripe that
+cannot be edited, renamed or moved. They are in no total, no agenda and no
+briefing. A moved or dropped block stays as saved, because two of it on one lane
+could not be read. While the chat is closed, a pinned row above the tabs says
+"Draft not saved", with *Review* opening the chat.
 
 # A proposed task
 
@@ -468,8 +516,8 @@ category id and, when given, estimate, due date and reason as its args.
 Plan-diff reads filter on the plan's id, so they never see it.
 
 `DayChatTaskProposal` reads it through `taskProposalProvider` and draws it as
-a `DiffRow` of kind `newTask` — "New task", the title, the category and why —
-with Create task and Skip. While it waits, its category is a chip that opens
+a `TaskProposalCard` — "New task", the title, the category and why — with
+Create task and Skip. While it waits, its category is a chip that opens
 the category picker, without its Clear row; the pick rewrites the item's
 `categoryId` (`recategorize`, refused for a category the day agent may not
 use, once decided, or once a failed Create already made the task). While a
@@ -489,12 +537,13 @@ it (`assignCategoryDefaultTaskAgent`, not awaited for content). Create then ties
 every block of the plan with no task whose title matches the proposal's
 (trimmed, case ignored) to the new task — never one the user linked meanwhile
 — and writes the task id into each pending `add_block` of that title, so
-Accept after Create links it, records the task id in the item's
+a save after Create links it, records the task id in the item's
 `createdTaskId`, and the card becomes that task's `DayChatTaskRow`. Skip
 creates nothing. Either verdict sets the item confirmed or rejected and
 writes a `changeDecision` in the same transaction; a decided proposal is
 refused a second verdict.
 
+# The evening banner
 
 The "Plan tomorrow" banner is a `goalNudge` row owned by the planner agent,
 id `evening_plan_nudge:<dayId>:start` — one per plan day, the same on every
@@ -502,7 +551,7 @@ device. It is not the planning goal's banner: that goal's own sweep would
 retire it the moment its day is done, and a goal banner opens the goal rather
 than the chat.
 
-![A proposed task](diagrams/planning-chat-6.svg)
+![The evening banner](diagrams/planning-chat-6.svg)
 
 <details>
 <summary>Mermaid source</summary>

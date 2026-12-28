@@ -55,6 +55,7 @@ extension RealDayAgentProjection on RealDayAgent {
       capacityMinutes: entity.capacityMinutes,
       scheduledMinutes: scheduledMinutes,
       agendaItems: _agendaFor(blocks),
+      leftOpenTaskIds: entity.data.leftOpenTaskIds,
     );
   }
 
@@ -179,14 +180,12 @@ extension RealDayAgentProjection on RealDayAgent {
     }
   }
 
-  /// Projects a refine ChangeSetEntity onto the UI's PlanDiff. The
-  /// `updatedPlan` slot is set to [currentPlan] for now — accepting
-  /// the diff triggers a real plan refetch in [acceptDiff], so the
-  /// Refine screen renders the diff list against today's baseline and
-  /// the new timeline appears only after the user confirms.
+  /// Projects a stored change set onto the card the user decides on, against
+  /// [currentPlan], the plan as saved.
   Future<PlanDiff> _projectPlanDiff({
     required ChangeSetEntity changeSet,
     required DraftPlan currentPlan,
+    bool canUndo = false,
   }) async {
     final blocksById = {for (final b in currentPlan.blocks) b.id: b};
     final changes = <PlanDiffChange>[];
@@ -203,7 +202,17 @@ extension RealDayAgentProjection on RealDayAgent {
     return PlanDiff(
       id: changeSet.id,
       changes: changes,
-      updatedPlan: currentPlan,
+      currentPlan: currentPlan,
+      isDraft: isPlanDraftId(changeSet.id),
+      replaced: changeSet.items.every(
+        (item) => item.status == ChangeItemStatus.retracted,
+      ),
+      canUndo: canUndo,
+      leftOpenCount:
+          switch (changeSet.items.firstOrNull?.args[PlanItemArgs.leftOpen]) {
+            final List<dynamic> ids => ids.length,
+            _ => 0,
+          },
     );
   }
 
@@ -223,30 +232,20 @@ extension RealDayAgentProjection on RealDayAgent {
     final args = item.args;
     final blockId = args['blockId'] as String?;
     final existing = blockId != null ? blocksById[blockId] : null;
-    // What an accepted change did: the live block already stands where the
-    // change put it, so the card must read where it came from here.
-    final applied = appliedBlockOf(item);
-    final before = applied?.before;
-    final live = blocksById[applied?.after?.id ?? before?.id];
     DateTime? parseDate(Object? raw) {
       if (raw is! String) return null;
       return DateTime.tryParse(raw);
     }
 
     final categoryId =
-        (args['categoryId'] as String?) ??
-        existing?.category.id ??
-        before?.categoryId ??
-        '';
+        (args['categoryId'] as String?) ?? existing?.category.id ?? '';
     final category = categoryId.isEmpty
         ? RealDayAgent._fallbackCategory
         : await _resolveCategory(categoryId);
     final title =
-        (args['title'] as String?) ??
-        existing?.title ??
-        before?.title ??
-        item.humanSummary;
+        (args['title'] as String?) ?? existing?.title ?? item.humanSummary;
     final reason = (args['reason'] as String?) ?? item.humanSummary;
+    final isDraft = isPlanDraftId(changeId);
     final toStart = parseDate(args['toStart']);
     final toEnd = parseDate(args['toEnd']);
 
@@ -255,9 +254,18 @@ extension RealDayAgentProjection on RealDayAgent {
       kind: kind,
       title: title,
       category: category,
-      reason: reason,
-      fromStart: before?.startTime ?? existing?.start,
-      fromEnd: before?.endTime ?? existing?.end,
+      // A drafted day says why in the planner's words, not row by row.
+      reason: isDraft ? '' : reason,
+      blockId: blockId,
+      taskId: (args['taskId'] as String?) ?? existing?.taskId,
+      buffer: switch (args['type']) {
+        final String type => type == PlannedBlockType.buffer.name,
+        _ => existing?.type == TimeBlockType.buffer,
+      },
+      removed: isRemovedPlanItem(item),
+      timeSuggested: isDraft && args[PlanItemArgs.userTimed] != true,
+      fromStart: existing?.start,
+      fromEnd: existing?.end,
       toStart: toStart,
       toEnd: toEnd,
       decision: switch (item.status) {
@@ -268,14 +276,6 @@ extension RealDayAgentProjection on RealDayAgent {
         ChangeItemStatus.deferred => PlanDiffChangeDecision.pending,
       },
       itemIndex: itemIndex,
-      canUndo:
-          applied != null &&
-          canUndoAppliedBlock(
-            applied,
-            live == null
-                ? null
-                : (start: live.start, end: live.end, state: live.state.name),
-          ),
     );
   }
 }

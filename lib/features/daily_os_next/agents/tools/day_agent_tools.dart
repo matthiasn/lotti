@@ -139,8 +139,9 @@ final dayAgentTools = <AgentToolDefinition>[
   const AgentToolDefinition(
     name: DayAgentToolNames.draftDayPlan,
     description:
-        'Persist a drafted day plan. The model supplies blocks and optional '
-        'energy bands. Every ai block must include a non-empty reason.',
+        'Draft a day plan. The model supplies blocks and optional energy '
+        'bands. Every ai block must include a non-empty reason. In a day '
+        'chat the draft waits on a card until the user saves it.',
     parameters: {
       'type': 'object',
       'properties': {
@@ -168,6 +169,12 @@ final dayAgentTools = <AgentToolDefinition>[
               'In a day chat, required: "named" when the user named the work '
               'to plan, "dayPlanned" when they asked you to plan the day '
               'without naming it. Leave it out elsewhere.',
+        },
+        'dueLeftOpen': {
+          'type': 'boolean',
+          'description':
+              'In a day chat: true when the draft leaves out work due on the '
+              'day on purpose — the user said to, or the day cannot hold it.',
         },
         'blocks': {
           'type': 'array',

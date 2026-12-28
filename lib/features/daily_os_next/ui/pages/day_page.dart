@@ -323,6 +323,18 @@ class _DayPageState extends ConsumerState<DayPage> {
     final actualBlocks = ref
         .watch(dailyOsActualTimeBlocksProvider(widget.draft.dayDate))
         .value;
+    // Kept while the pending changes reload, so the outlines do not blink.
+    // Only new blocks: a saved one stays where it is until its move is saved,
+    // and two of it on one lane could not be read.
+    final waiting =
+        ref.watch(pendingPlanDiffsProvider(widget.draft.dayDate)).value ??
+        const <PlanDiff>[];
+    final proposed = [
+      for (final diff in waiting)
+        for (final change in diff.changes)
+          if (change.kept && change.kind == PlanDiffChangeKind.added)
+            ?change.proposedBlock,
+    ];
     final prefs = ref.watch(dailyOsPreferencesControllerProvider);
     final setupStatus = ref.watch(dailyOsSetupStatusProvider).value;
     final chatChoice = ref.watch(dayPlannerChatOpenProvider);
@@ -441,6 +453,22 @@ class _DayPageState extends ConsumerState<DayPage> {
                             child: SingleChildScrollView(child: summary),
                           ),
                         ),
+                      // A drafted day waits in the chat; beside the day it
+                      // is in view already. Never scrolled away: a phone's
+                      // timeline opens at the hour, past its header.
+                      if (!chatOpen &&
+                          waiting.any(
+                            (d) => d.isDraft && d.changes.any((c) => c.kept),
+                          ))
+                        _OnPageColumn(
+                          child: _NudgeRow(
+                            key: const Key('daily_os_draft_waiting'),
+                            icon: LottiIcons.edit,
+                            title: context.messages.dailyOsPlanCardWaiting,
+                            action: context.messages.dailyOsPlanCardReview,
+                            onAction: _openChat,
+                          ),
+                        ),
                       Expanded(
                         // Rows meeting the fold dissolve instead of resting
                         // razor-cut against the footer's glass edge.
@@ -473,7 +501,14 @@ class _DayPageState extends ConsumerState<DayPage> {
                                 ),
                                 comparisonBreakpoint:
                                     kDayViewSidePanelComparisonBreakpoint,
-                                draft: widget.draft,
+                                draft: proposed.isEmpty
+                                    ? widget.draft
+                                    : widget.draft.copyWith(
+                                        blocks: [
+                                          ...widget.draft.blocks,
+                                          ...proposed,
+                                        ],
+                                      ),
                                 actualBlocks: actualBlocks,
                                 onRenameBlock: onRenameBlock,
                                 onEditBlock: onEditBlock,

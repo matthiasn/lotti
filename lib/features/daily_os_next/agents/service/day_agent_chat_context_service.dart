@@ -8,6 +8,8 @@ import 'package:lotti/database/database.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_diff.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_drafts.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_leftovers.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
@@ -51,23 +53,40 @@ class DayChatContext {
     this.planLive = false,
     this.planDate,
     this.missedTasks = const [],
+    this.draft,
   });
+
+  /// The day drafted in this chat that the user has not saved yet.
+  final ChangeSetEntity? draft;
+
+  /// The tasks the user decided to leave out of the day: left open when they
+  /// saved the plan, or taken off a draft's card.
+  Set<String> get _leftOut => {
+    ...?plan?.data.leftOpenTaskIds,
+    if (draft case final draft?)
+      for (final gone in DayAgentPlanDrafts.setAsideIn(draft)) ?gone.taskId,
+  };
 
   /// The day this chat plans; with none, nothing counts as due.
   final DateTime? planDate;
 
   /// The open tasks of [openTasks] due on [planDate]'s local day, in that
   /// order: the day's non-negotiables, which go in every plan the chat
-  /// drafts without being asked for, unless the user set one aside. Work
-  /// that fell due before it is overdue, not due today: it goes in only when
-  /// the user names it.
+  /// drafts without being asked for. One the user left out of the day is not
+  /// among them ([_leftOut]): that is decided, and asked for again only by
+  /// them. Work that fell due before the day is overdue, not due today: it
+  /// goes in only when the user names it.
   List<Map<String, Object?>> get dueTasks {
     final day = planDate;
     if (day == null) return const [];
     final planDay = localDay(day);
+    final leftOut = _leftOut;
     return [
       for (final task in openTasks)
-        if (task['due'] case final String due)
+        if (task['due'] case final String due
+            when !leftOut.contains(
+              task['taskId'],
+            ))
           if (DateTime.tryParse(due) case final parsed?
               when localDay(parsed.toLocal()) == planDay)
             task,
@@ -79,7 +98,12 @@ class DayChatContext {
   final List<({String taskId, String title})> missedTasks;
 
   /// When the user leaves, as the plan says it.
-  DateTime? get leaveAt => leaveTimeOf(plan?.data.plannedBlocks ?? const []);
+  DateTime? get leaveAt => leaveTimeOf(
+    planBlocksAfter(
+      plan?.data.plannedBlocks ?? const [],
+      draft?.items ?? const [],
+    ),
+  );
 
   /// The user's words this wake answers, oldest first.
   final List<String> pendingMessages;
@@ -199,26 +223,7 @@ class DayChatContext {
       for (final message in dialogue)
         if (message.role == AgentChatRole.user) _words(message.text),
     ];
-    // Due work needs no asking: it goes in unless the user set it aside —
-    // named it in the chat ("not the tax return today") — or it is blocked.
     final due = {for (final task in dueTasks) task['taskId']};
-    final planned = {for (final block in blocks) block['taskId']};
-    final missing = [
-      if ((availableMinutes ?? 0) > 0)
-        for (final task in dueTasks)
-          if (task['blockedBy'] == null &&
-              !planned.contains(task['taskId']) &&
-              !said.any((words) => _names(words, _words(task['title']))))
-            '"${task['title']}"',
-    ];
-    if (missing.isNotEmpty) {
-      return 'Error: ${missing.join(', ')} is due on this day and missing '
-          'from the draft. Due work goes in every plan unless the user set '
-          'it aside in this chat: place it — at its estimate, or '
-          '$dueTaskDefaultMinutes minutes when it has none — and call '
-          'draft_day_plan again. When the day cannot hold everything, keep '
-          'the due work and say in your reply what does not fit.';
-    }
     final fits = fitsAvailable.toSet();
     final unasked = [
       for (final block in blocks)
@@ -333,6 +338,41 @@ class DayChatContext {
   static String _hm(DateTime time) =>
       '${'${time.hour}'.padLeft(2, '0')}:${'${time.minute}'.padLeft(2, '0')}';
 
+  /// Why a draft should be tried once more: it lacks work due on the day, and
+  /// does not say with `dueLeftOpen` that this is meant. Null when nothing is
+  /// missing.
+  ///
+  /// Asked once per wake and never insisted on. The planner may be right —
+  /// the user said to leave it, in words no check can recognize — and the
+  /// draft's card shows what has no slot and lets the user decide.
+  String? missingDueWork(Map<String, dynamic> args) {
+    if (args['dueLeftOpen'] == true || (availableMinutes ?? 0) <= 0) {
+      return null;
+    }
+    final List<Object?> raw;
+    try {
+      raw = objectListArg(args['blocks'], 'blocks');
+    } on DayAgentCaptureException {
+      return null;
+    }
+    final planned = {
+      for (final block in raw)
+        if (block is Map) block['taskId'],
+    };
+    final missing = [
+      for (final task in dueTasks)
+        if (task['blockedBy'] == null && !planned.contains(task['taskId']))
+          '"${task['title']}"',
+    ];
+    if (missing.isEmpty) return null;
+    return 'Error: ${missing.join(', ')} is due on this day and missing from '
+        'the draft. Place it — at its estimate, or $dueTaskDefaultMinutes '
+        'minutes when it has none — and call draft_day_plan again. When the '
+        'user said to leave due work out, or the day cannot hold it, send '
+        'the draft again with `dueLeftOpen`: true; its card shows them what '
+        'has no slot.';
+  }
+
   /// "HH:mm" from an ISO-8601 time or an "H:mm" clock reading, or null.
   static String? _clock(Object? text) {
     if (text is! String) return null;
@@ -418,6 +458,8 @@ class DayChatContext {
         for (final task in missedTasks)
           {'taskId': task.taskId, 'title': task.title},
       ],
+      if (_leftOut.isNotEmpty) 'leftOut': [..._leftOut],
+      if (draft case final draft?) 'unsavedDraft': _draftJson(draft),
       'planLive': planLive,
       'leaveAt': ?leaveAt?.toIso8601String(),
       'plan': plan == null
@@ -441,6 +483,27 @@ class DayChatContext {
             },
     };
   }
+
+  /// The day as the waiting draft's card would save it, and what the user
+  /// took off it.
+  Map<String, Object?> _draftJson(ChangeSetEntity draft) => {
+    'blocks': [
+      for (final block in planBlocksAfter(
+        plan?.data.plannedBlocks ?? const [],
+        draft.items,
+      ))
+        {
+          'title': block.title,
+          'taskId': block.taskId,
+          'start': block.startTime.toIso8601String(),
+          'end': block.endTime.toIso8601String(),
+          'type': block.type.name,
+        },
+    ],
+    'userTookOff': [
+      for (final gone in DayAgentPlanDrafts.setAsideIn(draft)) gone.title,
+    ],
+  };
 }
 
 /// Reads a [DayChatContext] for one planner wake.
@@ -464,6 +527,7 @@ class DayAgentChatContextService {
     required DateTime now,
     required List<String> pendingMessageIds,
     required DayPlanEntity? plan,
+    ChangeSetEntity? draft,
     List<Map<String, Object?>> openTasks = const [],
     Set<String>? allowedCategoryIds,
     int? availableMinutes,
@@ -496,6 +560,7 @@ class DayAgentChatContextService {
       availableMinutes: availableMinutes,
       preferredName: await _preferredName(),
       plan: plan,
+      draft: draft,
       planDate: planDate,
       // Once its day has begun a plan is the one being lived, so the chat
       // proposes changes to it rather than redrafting it.

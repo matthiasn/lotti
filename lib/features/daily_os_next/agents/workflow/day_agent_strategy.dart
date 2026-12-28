@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/agents/model/observation_record.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
@@ -107,7 +108,8 @@ class DayAgentStrategy extends ConversationStrategy {
   final DomainLogger domainLogger;
 
   /// The day chat this wake answers, or null when it answers none. A chat
-  /// wake refuses a draft its [DayChatContext.checkDraft] refuses, and holds
+  /// wake refuses a draft its [DayChatContext.checkDraft] refuses, asks once
+  /// for due work a draft lacks, and holds
   /// a reply that follows no plan change once, so a reply cannot announce a
   /// proposal the wake never made.
   final DayChatContext? chat;
@@ -116,6 +118,7 @@ class DayAgentStrategy extends ConversationStrategy {
   var _didChangePlan = false;
   var _replyHeld = false;
   var _leavingRaised = false;
+  var _askedForDueWork = false;
   String? _finalResponse;
 
   static const _uuid = Uuid();
@@ -132,8 +135,9 @@ class DayAgentStrategy extends ConversationStrategy {
   }
 
   /// Why the chat refuses a plan call, or null: a draft that breaks its rules
-  /// ([DayChatContext.checkDraft]), or — once per wake — a call that plans
-  /// past the time the user leaves ([DayChatContext.checkLeaving]).
+  /// ([DayChatContext.checkDraft]), or — each once per wake — a call that
+  /// plans past the time the user leaves ([DayChatContext.checkLeaving]) and a
+  /// draft without the due work ([DayChatContext.missingDueWork]).
   String? _refusal(String toolName, Map<String, dynamic> args) {
     final chat = this.chat;
     if (chat == null) return null;
@@ -142,10 +146,13 @@ class DayAgentStrategy extends ConversationStrategy {
     if (isDraft) {
       if (chat.checkDraft(args) case final refusal?) return refusal;
     }
-    if (_leavingRaised) return null;
-    final refusal = chat.checkLeaving(toolName, args);
-    _leavingRaised = refusal != null;
-    return refusal;
+    if (!_leavingRaised) {
+      if (chat.checkLeaving(toolName, args) case final refusal?) {
+        _leavingRaised = true;
+        return refusal;
+      }
+    }
+    return isDraft ? _askForDueWork(args) : null;
   }
 
   /// Final assistant text response captured for private thought persistence.
@@ -245,8 +252,11 @@ class DayAgentStrategy extends ConversationStrategy {
             _proposalIds.add(id);
           }
         }
-        if (toolName == DayAgentToolNames.proposePlanDiff) {
+        if (toolName == DayAgentToolNames.proposePlanDiff ||
+            toolName == DayAgentToolNames.draftDayPlan) {
           if (_outputId(result, 'changeSetId') case final id?) {
+            // A second draft replaced the first: the reply shows one.
+            if (isPlanDraftId(id)) _proposalIds.removeWhere(isPlanDraftId);
             _proposalIds.add(id);
           }
         }
@@ -274,8 +284,16 @@ class DayAgentStrategy extends ConversationStrategy {
     return ConversationAction.continueConversation;
   }
 
+  String? _askForDueWork(Map<String, dynamic> args) {
+    if (_askedForDueWork) return null;
+    final missing = chat?.missingDueWork(args);
+    _askedForDueWork = missing != null;
+    return missing;
+  }
+
   /// The id under [key] in a successful tool's JSON output: the task
-  /// `propose_task` proposed, the change set `propose_plan_diff` made.
+  /// `propose_task` proposed, the change set `propose_plan_diff` or a chat's
+  /// `draft_day_plan` made.
   String? _outputId(DayAgentToolResult result, String key) {
     if (!result.success) return null;
     try {

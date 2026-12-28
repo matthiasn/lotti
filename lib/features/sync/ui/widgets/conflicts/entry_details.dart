@@ -148,6 +148,7 @@ const _details = <String, Map<EntryField, _Detail>>{
       'data.completedAt',
       'data.plannedBlocks',
       'data.pinnedTasks',
+      'data.leftOpenTaskIds',
       'data.dayLabel',
     ]),
   },

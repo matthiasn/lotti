@@ -115,55 +115,74 @@ class _DailyOsSetupNudge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.designTokens;
     final messages = context.messages;
-    final ink = tokens.colors.alert.warning.ink;
     final inferenceMissing = !status.hasInferenceRoute;
-    return Padding(
+    return _NudgeRow(
       key: const Key('daily_os_setup_nudge'),
+      icon: inferenceMissing ? LottiIcons.warning : LottiIcons.personAdd,
+      title: inferenceMissing
+          ? messages.dailyOsSettingsSetupRequiredTitle
+          : messages.dailyOsSettingsNameNudgeTitle,
+      body: inferenceMissing
+          ? [
+              messages.dailyOsSettingsSetupRequiredBody,
+              if (!status.hasPreferredName)
+                messages.dailyOsSettingsNameNudgeBody,
+            ].join(' ')
+          : messages.dailyOsSettingsNameNudgeBody,
+      action: inferenceMissing
+          ? messages.dailyOsSettingsSetupAction
+          : messages.dailyOsSettingsNameNudgeAction,
+      onAction: onOpenSettings,
+    );
+  }
+}
+
+/// One plain row in the nudge slot: a glyph and its words in
+/// `alert.warning` ink, and the action that settles it.
+class _NudgeRow extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.title,
+    required this.action,
+    required this.onAction,
+    this.body,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? body;
+  final String action;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final ink = tokens.colors.alert.warning.ink;
+    return Padding(
       padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step5),
       child: Row(
         children: [
-          Icon(
-            inferenceMissing ? LottiIcons.warning : LottiIcons.personAdd,
-            size: tokens.typography.size.subtitle2,
-            color: ink,
-          ),
+          Icon(icon, size: tokens.typography.size.subtitle2, color: ink),
           SizedBox(width: tokens.spacing.step3),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  inferenceMissing
-                      ? messages.dailyOsSettingsSetupRequiredTitle
-                      : messages.dailyOsSettingsNameNudgeTitle,
-                  style: captionLabelStyle(tokens, color: ink),
-                ),
-                Text(
-                  inferenceMissing
-                      ? [
-                          messages.dailyOsSettingsSetupRequiredBody,
-                          if (!status.hasPreferredName)
-                            messages.dailyOsSettingsNameNudgeBody,
-                        ].join(' ')
-                      : messages.dailyOsSettingsNameNudgeBody,
-                  style: tokens.typography.styles.others.caption.copyWith(
-                    color: tokens.colors.text.mediumEmphasis,
+                Text(title, style: captionLabelStyle(tokens, color: ink)),
+                if (body case final body?)
+                  Text(
+                    body,
+                    style: tokens.typography.styles.others.caption.copyWith(
+                      color: tokens.colors.text.mediumEmphasis,
+                    ),
                   ),
-                ),
               ],
             ),
           ),
           SizedBox(width: tokens.spacing.step3),
-          TextButton(
-            onPressed: onOpenSettings,
-            child: Text(
-              inferenceMissing
-                  ? messages.dailyOsSettingsSetupAction
-                  : messages.dailyOsSettingsNameNudgeAction,
-            ),
-          ),
+          TextButton(onPressed: onAction, child: Text(action)),
         ],
       ),
     );

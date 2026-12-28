@@ -20,8 +20,9 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_proposal.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_row.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_plan_changes.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_plan_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_briefing.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_opener.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
@@ -37,9 +38,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// One day's plan as a conversation with that day's planner: the front
 /// chat's own [AgentChatView] over the day agent's turns. The planner
-/// drafts the day, or proposes changes to a committed one, with its own
-/// tools; a proposal waits under the thread for Accept or Reject, and
-/// whatever lands shows in the agenda beside the chat.
+/// drafts the day, or proposes changes to a live plan, with its own tools;
+/// what it wants to do waits on a card in its reply until the user saves it
+/// ([DayPlanCard]), drawn as an outline on the day beside the chat.
 class DayPlannerChatPane extends ConsumerWidget {
   const new({required this.day, this.onClose, super.key});
 
@@ -332,8 +333,8 @@ class _ReadAloudReply extends ConsumerWidget {
   }
 }
 
-/// The planner's proposals that wait for a verdict and no reply carries —
-/// made outside the chat — one card per change. Nothing when there are none.
+/// The planner's proposals that wait for the user and no reply carries —
+/// made outside the chat — one card each. Nothing when there are none.
 class _ProposedChanges extends StatelessWidget {
   const new({required this.day, required this.diffs});
 
@@ -342,12 +343,7 @@ class _ProposedChanges extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pending = diffs.any(
-      (diff) => diff.changes.any(
-        (change) => change.decision == PlanDiffChangeDecision.pending,
-      ),
-    );
-    if (!pending) return const SizedBox.shrink();
+    if (diffs.isEmpty) return const SizedBox.shrink();
     final tokens = context.designTokens;
     return ConstrainedBox(
       // The thread keeps most of the pane however much is proposed.
@@ -373,8 +369,10 @@ class _ProposedChanges extends StatelessWidget {
                   color: tokens.colors.text.mediumEmphasis,
                 ),
               ),
-              SizedBox(height: tokens.spacing.step3),
-              DayPlanChanges(day: day, diffs: diffs, pendingOnly: true),
+              for (final diff in diffs) ...[
+                SizedBox(height: tokens.spacing.step3),
+                DayPlanCard(key: ValueKey(diff.id), day: day, diff: diff),
+              ],
             ],
           ),
         ),

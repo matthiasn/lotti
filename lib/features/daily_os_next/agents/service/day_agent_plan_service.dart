@@ -10,6 +10,7 @@ import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_block_actions.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_drafts.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_editor.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_reads.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_tool_dispatcher.dart';
@@ -23,10 +24,11 @@ const _taskTitleSyncPlanLimit = 120;
 
 /// Backend implementation for Daily OS day-plan drafting tools.
 ///
-/// A thin facade over four collaborators that own the actual work:
+/// A thin facade over the collaborators that own the actual work:
 ///   * [DayAgentPlanReads] — shared soft-delete-aware plan/identity reads.
 ///   * [DayAgentPlanWriter] — persisting drafts, resolving diffs, summaries.
 ///   * [DayAgentPlanEditor] — in-place edits (propose/accept/commit/rename).
+///   * [DayAgentPlanDrafts] — a drafted day until the user saves it.
 ///   * [DayAgentPlanToolDispatcher] — the foundation tool-call switch.
 ///
 /// The facade keeps every public method as a one-line delegator so the
@@ -56,6 +58,14 @@ class DayAgentPlanService {
       writer: _writer,
       onPersistedStateChanged: onPersistedStateChanged,
     );
+    _drafts = DayAgentPlanDrafts(
+      agentRepository: agentRepository,
+      syncService: syncService,
+      journalDb: journalDb,
+      reads: _reads,
+      pendingPlanDiffs: _editor.pendingPlanDiffsForDay,
+      onPersistedStateChanged: onPersistedStateChanged,
+    );
     _blockActions = DayAgentBlockActions(
       syncService: syncService,
       journalDb: journalDb,
@@ -77,6 +87,7 @@ class DayAgentPlanService {
     _dispatcher = DayAgentPlanToolDispatcher(
       writer: _writer,
       editor: _editor,
+      drafts: _drafts,
       taskProposals: _taskProposals,
       domainLogger: domainLogger,
     );
@@ -103,6 +114,7 @@ class DayAgentPlanService {
   final DayAgentPlanReads _reads;
   late final DayAgentPlanWriter _writer;
   late final DayAgentPlanEditor _editor;
+  late final DayAgentPlanDrafts _drafts;
   late final DayAgentBlockActions _blockActions;
   late final DayAgentTaskProposals _taskProposals;
   late final DayAgentPlanToolDispatcher _dispatcher;
@@ -117,6 +129,7 @@ class DayAgentPlanService {
     DayAgentConfig planningConfig = const DayAgentConfig(),
     DateTime? planningSnapshotAt,
     DayPlanEntity? planningBaselinePlan,
+    bool draftWaits = false,
   }) => _dispatcher.executeTool(
     agentId: agentId,
     threadId: threadId,
@@ -126,6 +139,7 @@ class DayAgentPlanService {
     planningConfig: planningConfig,
     planningSnapshotAt: planningSnapshotAt,
     planningBaselinePlan: planningBaselinePlan,
+    draftWaits: draftWaits,
   );
 
   /// Fetch the persisted draft plan for one day.
@@ -170,10 +184,12 @@ class DayAgentPlanService {
     required String agentId,
     required String changeSetId,
     List<int>? itemIndices,
+    List<String> leaveOpenTaskIds = const [],
   }) => _editor.acceptPlanDiff(
     agentId: agentId,
     changeSetId: changeSetId,
     itemIndices: itemIndices,
+    leaveOpenTaskIds: leaveOpenTaskIds,
   );
 
   /// Retract some or all changes of [changeSetId] without mutating the plan.
@@ -182,17 +198,6 @@ class DayAgentPlanService {
     required String changeSetId,
     List<int>? itemIndices,
   }) => _editor.revertPlanDiff(
-    agentId: agentId,
-    changeSetId: changeSetId,
-    itemIndices: itemIndices,
-  );
-
-  /// Takes back accepted changes of [changeSetId], putting their blocks back.
-  Future<ChangeSetEntity> undoPlanDiff({
-    required String agentId,
-    required String changeSetId,
-    required List<int> itemIndices,
-  }) => _editor.undoPlanDiff(
     agentId: agentId,
     changeSetId: changeSetId,
     itemIndices: itemIndices,
@@ -286,6 +291,10 @@ class DayAgentPlanService {
     dayId: dayId,
     blockId: blockId,
   );
+
+  /// The day drafted in the chat, and what the user does to it on its card
+  /// ([DayAgentPlanDrafts]).
+  DayAgentPlanDrafts get drafts => _drafts;
 
   /// The tasks the planner proposed in the day chat, which wait for the
   /// user's Create or Skip ([DayAgentTaskProposals]).

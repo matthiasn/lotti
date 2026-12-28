@@ -17,18 +17,21 @@ via the rail's calendar button and resized by its edge; both survive restarts.
 - **Plans a day in a chat with its planner.** The day's conversation is open
   beside the Day page on a wide window; on a phone "Plan" sits on the bottom row beside the menu and opens it over the whole
   screen, navigation included. Until Daily OS has a model to plan with, that
-  place offers "Set up Daily OS" instead, the way into its settings. Its mic transcribes through the Settings default profile. Say what you want to get done; the planner finds the tasks you mean, creates
-  the ones that do not exist yet, and drafts a timed plan that shows next to
-  the chat. A task it creates shows under its reply with its category, to
-  change right there; a question with a few likely answers offers them to
+  place offers "Set up Daily OS" instead, the way into its settings. Its mic transcribes through the Settings default profile. Say what you want to get done; the planner finds the tasks you mean, proposes
+  the ones that do not exist yet, and drafts a timed plan. The draft waits on
+  one card and as outlines on the day: take a block off, put it back, save the
+  rest at once, undo it after
+  ([ADR 0231](../../../docs/adr/0231-a-drafted-day-waits-for-save.md)). A
+  question with a few likely answers offers them to
   tap. Each day keeps its own conversation; a check-in later in the day is
   one more message in it.
 - **Plans what is due without being asked.** An empty chat for today or a
   day ahead opens with the planner speaking: the tasks due on that day, and
   one question, any fixed appointments? "No fixed appointments, plan my day"
-  is one tap. Every plan it drafts carries the due work unless you set a
-  task aside in the chat
+  is one tap. A plan it drafts carries the due work unless you say to leave it
   ([ADR 0192](../../../docs/adr/0192-due-work-goes-in-the-day-plan-unasked.md)).
+  The card counts what has no slot; saving leaves that open, and it is not
+  brought up again.
   Overdue and undated work goes in only when you name it, so a long backlog
   never fills the day
   ([ADR 0198](../../../docs/adr/0198-overdue-work-is-not-due-today.md)).
@@ -36,7 +39,7 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   what is done, head the chat. On a day with a plan the planner asks where work
   you did not get to should go, or whether you have to leave at a set time. It
   remembers that time as a block of the plan and plans before it
-  ([ADR 0231](../../../docs/adr/0231-the-planner-chat-knows-the-day.md)).
+  ([ADR 0232](../../../docs/adr/0232-the-planner-chat-knows-the-day.md)).
 - **Starts today with your coach.** Today's Agenda opens with the coach's
   card: one line on the goals that need you and the tasks that wait, *Play
   aloud*, and *Go through today*, the page's one filled button. Under it,
@@ -57,8 +60,7 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   ([Task lines of a day](../../../knowledge/features/daily_os_next/task-lines.md)).
 - **Changes a day under way only with your say.** A day still ahead is
   redrafted as you talk; once it has begun, what you ask for comes back as
-  proposed changes under the chat, each with Accept and Reject. An accepted
-  one can be undone until its block changes again. A plan
+  changes on a card like the draft's. A plan
   committed before the sign-off step was removed counts as begun too. There is
   no sign-off step.
 - **Respects what's real.** The plan knows about tasks already tracked today, due

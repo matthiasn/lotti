@@ -13,6 +13,80 @@ const _uuid = Uuid();
 // Plan-diff machinery: change parsing, validation, application, and the
 // snapshot/change model types.
 
+/// What the app keeps in a plan change's `ChangeItem.args` beside the change
+/// itself: the user's choices on its card, and what Undo needs. Never written
+/// by the model.
+abstract final class PlanItemArgs {
+  /// The user took this change off the card; saving rejects it.
+  static const removed = 'removed';
+
+  /// The user gave the block's start time, so the planner did not suggest it.
+  static const userTimed = 'userTimed';
+
+  /// The id an added block takes, so Undo can find it.
+  static const newBlockId = 'newBlockId';
+
+  /// The block as it was before a move or a drop was applied, as JSON.
+  static const before = 'before';
+
+  /// The block as saving left it, as JSON; absent for a dropped one. Undo is
+  /// offered only while the plan still holds it like this.
+  static const after = 'after';
+
+  /// On a set's first item: the plan-level fields of a drafted day.
+  static const draft = 'draft';
+
+  /// On a set's first item: the due tasks saving it left open.
+  static const leftOpen = 'leftOpen';
+
+  /// On a set's first item: the tasks left open earlier that saving it gave a
+  /// slot.
+  static const scheduledLeftOpen = 'scheduledLeftOpen';
+
+  /// On a set's first item: saving it created the day's plan.
+  static const createdPlan = 'createdPlan';
+}
+
+/// The id of the block [item] adds, moves or drops.
+Object? changedBlockId(ChangeItem item) => item.toolName == 'add_block'
+    ? item.args[PlanItemArgs.newBlockId]
+    : item.args['blockId'];
+
+/// Whether the user took [item] off its card.
+bool isRemovedPlanItem(ChangeItem item) =>
+    item.args[PlanItemArgs.removed] == true;
+
+/// [base] with every waiting change of [items] applied that the user has not
+/// taken off: the plan as saving the card would leave it. A change whose block
+/// is gone is left out; saving refuses it.
+List<PlannedBlock> planBlocksAfter(
+  List<PlannedBlock> base,
+  Iterable<ChangeItem> items,
+) {
+  var blocks = base;
+  for (final item in items) {
+    if (item.status != ChangeItemStatus.pending || isRemovedPlanItem(item)) {
+      continue;
+    }
+    try {
+      blocks = applyPlanDiffItem(
+        item,
+        blocks,
+        addedBlockState: PlannedBlockState.drafted,
+      );
+    } on DayAgentCaptureException {
+      continue;
+    }
+  }
+  return List.of(blocks)..sort(comparePlannedBlocks);
+}
+
+/// A plan's block order: by start, then by id.
+int comparePlannedBlocks(PlannedBlock a, PlannedBlock b) {
+  final byStart = a.startTime.compareTo(b.startTime);
+  return byStart != 0 ? byStart : a.id.compareTo(b.id);
+}
+
 /// Validates and parses one model-emitted plan-diff change into a
 /// [PlanDiffChange], enforcing the per-action contract: `moved` needs an
 /// existing `blockId` plus `from` and `to`; `added` needs a fully specified
@@ -458,7 +532,7 @@ List<PlannedBlock> applyPlanDiffItem(
     case 'add_block':
       out.add(
         PlannedBlock(
-          id: 'block_${_uuid.v4()}',
+          id: args[PlanItemArgs.newBlockId] as String? ?? 'block_${_uuid.v4()}',
           categoryId: categoryForPlannedBlock(
             taskId: args['taskId'] as String?,
             fallback: args['categoryId'] as String,
@@ -471,6 +545,7 @@ List<PlannedBlock> applyPlanDiffItem(
           type: _argType(args) ?? PlannedBlockType.ai,
           state: addedBlockState,
           reason: args['blockReason'] as String?,
+          note: args['note'] as String?,
           remainingMinutes: args['remainingMinutes'] as int?,
         ),
       );
@@ -486,133 +561,6 @@ List<PlannedBlock> applyPlanDiffItem(
   }
   return out;
 }
-
-/// Where an accepted [ChangeItem] keeps the block it changed, so the change
-/// can be undone: `before` and `after`, each the block's JSON or absent.
-const _appliedArg = 'applied';
-
-/// [item], just accepted, remembering what applying it did: the one block that
-/// differs between [before] and [after]. Part of the accepting write, so it
-/// adds no revision of its own.
-ChangeItem withAppliedBlock(
-  ChangeItem item,
-  List<PlannedBlock> before,
-  List<PlannedBlock> after,
-) {
-  final target = item.args['blockId'];
-  final knownIds = {for (final block in before) block.id};
-  final was = before.where((block) => block.id == target).firstOrNull;
-  final now = after
-      .where(
-        (block) => item.toolName == 'add_block'
-            ? !knownIds.contains(block.id)
-            : block.id == target,
-      )
-      .firstOrNull;
-  return item.copyWith(
-    args: {
-      ...item.args,
-      _appliedArg: {
-        'before': ?was?.toJson(),
-        'after': ?now?.toJson(),
-      },
-    },
-  );
-}
-
-/// The block an accepted [item] changed, as it was and as it became; null
-/// when the item was accepted before this was kept.
-({PlannedBlock? before, PlannedBlock? after})? appliedBlockOf(
-  ChangeItem item,
-) {
-  final applied = item.args[_appliedArg];
-  if (item.status != ChangeItemStatus.confirmed || applied is! Map) {
-    return null;
-  }
-  PlannedBlock? read(String key) => switch (applied[key]) {
-    final Map<dynamic, dynamic> json => PlannedBlock.fromJson(
-      json.cast<String, dynamic>(),
-    ),
-    _ => null,
-  };
-  return (before: read('before'), after: read('after'));
-}
-
-/// Whether an accepted change can still be taken back, given the times and
-/// the name of the state its block has now ([live], null when the plan no
-/// longer holds it): only while the block is as the change left it.
-bool canUndoAppliedBlock(
-  ({PlannedBlock? before, PlannedBlock? after}) applied,
-  ({DateTime start, DateTime end, String state})? live,
-) {
-  final after = applied.after;
-  if (after == null) return live == null && applied.before != null;
-  return live != null &&
-      live.start == after.startTime &&
-      live.end == after.endTime &&
-      live.state == after.state.name;
-}
-
-/// [blocks] with the accepted [item] taken back: a moved block where it was,
-/// an added one gone, a dropped one there again. Throws
-/// [DayAgentCaptureException] when the block has changed since.
-List<PlannedBlock> undoPlanDiffItem(
-  ChangeItem item,
-  List<PlannedBlock> blocks,
-) {
-  final applied = appliedBlockOf(item);
-  final id = applied?.after?.id ?? applied?.before?.id;
-  final live = blocks.where((block) => block.id == id).firstOrNull;
-  if (applied == null ||
-      !canUndoAppliedBlock(
-        applied,
-        live == null
-            ? null
-            : (
-                start: live.startTime,
-                end: live.endTime,
-                state: live.state.name,
-              ),
-      )) {
-    throw const DayAgentCaptureException(
-      'cannot undo the change: its block has changed since',
-    );
-  }
-  final (:before, :after) = applied;
-  return [
-    for (final block in blocks)
-      if (block.id != id)
-        block
-      else if (before != null)
-        _takenBack(block, before: before, after: after),
-    if (live == null) ?before,
-  ];
-}
-
-/// [live] with only what turned [before] into [after] taken back, field by
-/// field: whatever was changed since — a new name, a linked task, another type
-/// — stays. A block tied to another task since keeps that task's name and
-/// category with it.
-PlannedBlock _takenBack(
-  PlannedBlock live, {
-  required PlannedBlock before,
-  required PlannedBlock? after,
-}) {
-  final was = before.toJson();
-  final became = after?.toJson() ?? const <String, dynamic>{};
-  final kept = live.taskId == after?.taskId
-      ? const <String>{}
-      : const {'taskId', 'title', 'categoryId'};
-  return PlannedBlock.fromJson({
-    for (final MapEntry(:key, :value) in live.toJson().entries)
-      key: value == became[key] && !kept.contains(key) ? was[key] : value,
-  });
-}
-
-/// [item] waiting for a verdict again, without what applying it had kept.
-ChangeItem reopenedItem(ChangeItem item) => item
-    .withStatus(ChangeItemStatus.pending)
-    .copyWith(args: {...item.args}..remove(_appliedArg));
 
 /// The state a newly added block takes when its diff is accepted: `committed`
 /// if the plan is already agreed/committed, otherwise `drafted` — so an

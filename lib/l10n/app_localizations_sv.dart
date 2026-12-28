@@ -5797,16 +5797,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextPlanViewMap => 'Karta';
 
   @override
-  String get dailyOsNextRefineAccept => 'Acceptera';
-
-  @override
-  String get dailyOsNextRefineDiffAdded => 'Tillagd';
-
-  @override
   String get dailyOsNextRefineDiffDropped => 'Borttagen';
-
-  @override
-  String get dailyOsNextRefineDiffMoved => 'Flyttad';
 
   @override
   String get dailyOsNextRefineDiffNewTask => 'Ny uppgift';
@@ -5881,18 +5872,152 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String dailyOsPlanChangeAcceptAll(int count) {
-    return 'Godkänn alla ($count)';
+  String dailyOsPlanCardChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ändringar i planen',
+      one: '1 ändring i planen',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String dailyOsPlanCardDay(String day) {
+    return 'Plan för $day';
+  }
+
+  @override
+  String get dailyOsPlanCardDiscard => 'Släng';
+
+  @override
+  String dailyOsPlanCardDiscardChange(String title) {
+    return 'Släng ändringen av $title';
+  }
+
+  @override
+  String get dailyOsPlanCardDiscarded => 'Slängd';
+
+  @override
+  String dailyOsPlanCardFill(String range) {
+    return 'Fyll $range';
+  }
+
+  @override
+  String get dailyOsPlanCardKeep => 'Behåll som utkast';
+
+  @override
+  String get dailyOsPlanCardKept => 'Utkast behållet';
+
+  @override
+  String dailyOsPlanCardLeftOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uppgifter lämnade öppna',
+      one: '1 uppgift lämnad öppen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsPlanCardNothing => 'Inget att spara';
+
+  @override
+  String get dailyOsPlanCardNotSaved => 'Inte sparad';
+
+  @override
+  String dailyOsPlanCardOpenDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uppgifter som ska vara klara har ingen plats',
+      one: '1 uppgift som ska vara klar har ingen plats',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsPlanCardPutBack => 'Lägg tillbaka';
+
+  @override
+  String dailyOsPlanCardPutBackNamed(String title) {
+    return 'Lägg tillbaka $title';
+  }
+
+  @override
+  String dailyOsPlanCardRemove(String title) {
+    return 'Ta bort $title';
+  }
+
+  @override
+  String get dailyOsPlanCardReplaced => 'Ersatt av ett nyare utkast';
+
+  @override
+  String get dailyOsPlanCardReview => 'Granska';
+
+  @override
+  String dailyOsPlanCardSaveBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Spara $count block',
+      one: 'Spara 1 block',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSaveChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Spara $count ändringar',
+      one: 'Spara 1 ändring',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSavedBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count block sparade',
+      one: '1 block sparat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSavedChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ändringar sparade',
+      one: '1 ändring sparad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSaveLeaveOpen(int count, int open) {
+    return 'Spara $count, lämna $open öppna';
+  }
+
+  @override
+  String get dailyOsPlanCardTimeSuggested => 'Föreslagen tid';
+
+  @override
+  String get dailyOsPlanCardToday => 'Dagens plan';
+
+  @override
+  String get dailyOsPlanCardWaiting => 'Utkastet är inte sparat';
 
   @override
   String dailyOsPlanChangeFrom(String time) {
     return 'Från kl. $time';
   }
-
-  @override
-  String get dailyOsPlanChangeUndoError =>
-      'Planen har ändrats sedan dess, så det går inte att ångra.';
 
   @override
   String dailyOsPlannerBriefingDue(int done, int total) {

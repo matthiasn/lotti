@@ -21,8 +21,8 @@ abstract class DayAgentInterface {
   /// no plan existed or the agent did not exist for this date.
   Future<bool> deletePlanForDate(DateTime date);
 
-  /// The changes the planner proposed to [date]'s committed plan that still
-  /// wait for the user's verdict, oldest first.
+  /// The day the planner drafted for [date], and the changes it proposed to
+  /// a live plan, that still wait for the user, newest first.
   Future<List<PlanDiff>> pendingDiffsForDate(DateTime date);
 
   /// The change set [changeSetId] the planner proposed to [date]'s plan,
@@ -52,28 +52,34 @@ abstract class DayAgentInterface {
     String categoryId,
   );
 
-  /// User verdict (UI-only, not an agent tool): apply the proposed
-  /// [PlanDiff] — the
-  /// returned plan becomes the user's current draft. When [itemIndices]
-  /// is supplied, only those zero-based change rows are accepted.
-  Future<DraftPlan> acceptDiff(
+  /// The user saves [diff]: every change they kept lands in the plan at
+  /// once, and the due tasks [leaveOpenTaskIds] are recorded as left open.
+  Future<void> saveDiff(
     PlanDiff diff, {
-    List<int>? itemIndices,
+    List<String> leaveOpenTaskIds = const [],
   });
 
-  /// User verdict (UI-only, not an agent tool): discard the proposed
-  /// [PlanDiff] — the
-  /// caller-provided plan is the one to keep.
-  Future<DraftPlan> revertDiff({
-    required PlanDiff diff,
-    required DraftPlan originalPlan,
-    List<int>? itemIndices,
+  /// The user wants nothing of [diff]; the plan stays as it is.
+  Future<void> discardDiff(PlanDiff diff);
+
+  /// Takes back a [saveDiff] or a [discardDiff]: the plan is what it was and
+  /// the card waits again.
+  Future<void> undoDiff(PlanDiff diff);
+
+  /// Takes [change] off the card of [diff], or puts it back.
+  Future<void> setChangeRemoved(
+    PlanDiff diff,
+    PlanDiffChange change, {
+    required bool removed,
   });
 
-  /// Takes back accepted changes of [diff]: their blocks go back to where
-  /// they were and the changes wait for a verdict again. Throws when a block
-  /// has changed since ([PlanDiffChange.canUndo] says so beforehand).
-  Future<void> undoDiff(PlanDiff diff, {required List<int> itemIndices});
+  /// Puts the due task [taskId] on the card of [diff], from [start] to [end].
+  Future<void> addTaskToDiff(
+    PlanDiff diff, {
+    required String taskId,
+    required DateTime start,
+    required DateTime end,
+  });
 
   /// Renames a **standalone** block (no backing task) in place —
   /// the inline title-edit affordance on Agenda cards and Day blocks.

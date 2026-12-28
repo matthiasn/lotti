@@ -15,6 +15,7 @@ class DraftPlan {
     required this.scheduledMinutes,
     this.actualBlocks = const [],
     this.agendaItems = const [],
+    this.leftOpenTaskIds = const [],
   });
 
   /// Empty aggregate for a day with no drafted plan — lets the Day
@@ -49,6 +50,9 @@ class DraftPlan {
   /// [AgendaItem.linkedBlockIds].
   final List<AgendaItem> agendaItems;
 
+  /// The tasks due on the day the user left without a slot when they saved.
+  final List<String> leftOpenTaskIds;
+
   DraftPlan copyWith({
     DateTime? dayDate,
     List<TimeBlock>? blocks,
@@ -66,6 +70,7 @@ class DraftPlan {
       scheduledMinutes: scheduledMinutes ?? this.scheduledMinutes,
       actualBlocks: actualBlocks ?? this.actualBlocks,
       agendaItems: agendaItems ?? this.agendaItems,
+      leftOpenTaskIds: leftOpenTaskIds,
     );
   }
 }

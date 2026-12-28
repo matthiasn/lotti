@@ -46,6 +46,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_se
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_directive_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_knowledge_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_diff.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart'
     show
         advertisedPlanningStart,
@@ -614,6 +615,7 @@ class DayAgentWorkflow with AgentErrorLogging {
             dayId: resolvedDayId,
             planningSnapshotAt: planningSnapshotAt,
             planningBaselinePlan: chatContext?.plan,
+            draftWaits: chatContext != null,
             toolName: toolName,
             args: args,
           ),

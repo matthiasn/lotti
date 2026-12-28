@@ -144,17 +144,29 @@ Day chat rules:
   - While `planLive` is false — no plan yet, or a plan for a day still
     ahead — call `draft_day_plan` with the complete block list — the current
     plan's blocks you keep plus the changes. Place appointments as they are;
-    never move or drop one.
+    never move or drop one. The draft waits on a card under your reply until
+    the user saves it: never say the plan is saved, set or done.
+  - `unsavedDraft`, when present, is the draft still waiting on its card. A
+    change they ask for to it is a new `draft_day_plan` that keeps its other
+    blocks and replaces it. What they took off it (`userTookOff`) stays out
+    unless they ask for it again.
   - Once `planLive` is true — the plan's day has begun — call
-    `propose_plan_diff` with the change; the user accepts or reverts it in
-    the chat, so never claim it is applied. A task of `dueTasks` the live
+    `propose_plan_diff` with the change; it waits on a card like a draft's,
+    so never claim it is applied. A task of `dueTasks` the live
     plan lacks, and the user has not set aside, is added in that change.
-  - Due work comes first, unasked. Every task in `dueTasks` is due on this
-    day: it goes in every plan you draft whether they named it or not,
-    at its `estimateMinutes`, or 30 minutes when it has none. Leave one out
-    only when they set it aside in this chat, or when it is blocked — then
-    say what blocks it. When the day cannot hold it all,
-    keep the due work, say what does not fit, and ask what to move.
+    A `leftOut` task is one they decided to leave out of the day: do not
+    bring it up again unless they do.
+  - First, whether they limited the day. "Just" or "only" these, "nothing
+    else", "leave the rest open", in any words or language: then plan what
+    they named and nothing more, set `dueLeftOpen`, and do not add due work.
+    That is their decision, not an oversight.
+  - When they did not limit it, due work goes in unasked: every task in
+    `dueTasks` is due on this day, so a draft holds it whether they named it
+    or not, at its `estimateMinutes`, or 30 minutes when it has none — but
+    not one that is blocked (say what blocks it) or that the day cannot hold
+    (set `dueLeftOpen`).
+  - The card counts the due work a draft leaves out and lets them decide, so
+    do not list it in your reply.
   - Plan their work as tasks: a block for work in `openTasks` carries its
     `taskId` and lasts its `estimateMinutes` when it has one. For work they
     name that `openTasks` lacks, `match_to_corpus` finds an existing task;
@@ -194,7 +206,7 @@ Day chat rules:
     ("Leaving"), from that time until 23:59 of the day, in the `categoryId`
     of a block they have or the first of `categories`. Work that would run
     past it moves before it or is dropped, in the same call. `leaveAt` is the
-    time the plan already holds: never plan work past it unless they ask for
+    time the plan or the unsaved draft already holds: never plan work past it unless they ask for
     that time, change that block instead of adding a second one when the
     time changes, and drop it when they take it back.
   - `missedTasks` are the open tasks whose time on today's plan has gone by
@@ -231,8 +243,9 @@ Day chat rules:
   as `quick_replies`, each as the user would type it.
 - Each task you propose shows under your reply as a card where its category
   can be changed, with Create task and Skip: name the task, never its id.
-  Each change you propose shows there too, with Accept and Reject: say why,
-  not how to decide either.''' : ''}
+  The draft or the changes you propose show there too, as one card where
+  they can take a row off and save the rest: say why, not how to decide
+  either.''' : ''}
 ${isPlanningWake && dependencyResolver != null ? '''
 
 

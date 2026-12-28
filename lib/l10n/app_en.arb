@@ -4257,10 +4257,7 @@
   "dailyOsNextPlanViewAgenda": "Agenda",
   "dailyOsNextPlanViewDay": "Day",
   "dailyOsNextPlanViewMap": "Map",
-  "dailyOsNextRefineAccept": "Accept",
-  "dailyOsNextRefineDiffAdded": "Added",
   "dailyOsNextRefineDiffDropped": "Dropped",
-  "dailyOsNextRefineDiffMoved": "Moved",
   "dailyOsNextRefineDiffNewTask": "New task",
   "dailyOsNextRenameFailed": "Couldn't rename — try again.",
   "dailyOsNextTimelineActual": "Actual",
@@ -4326,15 +4323,125 @@
       }
     }
   },
-  "dailyOsPlanChangeAcceptAll": "Accept all ({count})",
-  "@dailyOsPlanChangeAcceptAll": {
-    "description": "Button under several proposed changes: accepts every one still waiting.",
+  "dailyOsPlanCardChanges": "{count, plural, one{1 change to the plan} other{{count} changes to the plan}}",
+  "@dailyOsPlanCardChanges": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
+  "dailyOsPlanCardDay": "Plan for {day}",
+  "@dailyOsPlanCardDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsPlanCardDiscard": "Discard",
+  "dailyOsPlanCardDiscardChange": "Discard the change to {title}",
+  "@dailyOsPlanCardDiscardChange": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsPlanCardDiscarded": "Discarded",
+  "dailyOsPlanCardFill": "Fill {range}",
+  "@dailyOsPlanCardFill": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsPlanCardKeep": "Keep as draft",
+  "dailyOsPlanCardKept": "Draft kept",
+  "dailyOsPlanCardLeftOpen": "{count, plural, one{1 due task left open} other{{count} due tasks left open}}",
+  "@dailyOsPlanCardLeftOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsPlanCardNothing": "Nothing to save",
+  "dailyOsPlanCardNotSaved": "Not saved",
+  "dailyOsPlanCardOpenDue": "{count, plural, one{1 due task has no slot} other{{count} due tasks have no slot}}",
+  "@dailyOsPlanCardOpenDue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsPlanCardPutBack": "Put back",
+  "dailyOsPlanCardPutBackNamed": "Put back {title}",
+  "@dailyOsPlanCardPutBackNamed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsPlanCardRemove": "Remove {title}",
+  "@dailyOsPlanCardRemove": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsPlanCardReplaced": "Replaced by a newer draft",
+  "dailyOsPlanCardReview": "Review",
+  "dailyOsPlanCardSaveBlocks": "{count, plural, one{Save 1 block} other{Save {count} blocks}}",
+  "@dailyOsPlanCardSaveBlocks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsPlanCardSaveChanges": "{count, plural, one{Save 1 change} other{Save {count} changes}}",
+  "@dailyOsPlanCardSaveChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsPlanCardSavedBlocks": "{count, plural, one{Saved 1 block} other{Saved {count} blocks}}",
+  "@dailyOsPlanCardSavedBlocks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsPlanCardSavedChanges": "{count, plural, one{Saved 1 change} other{Saved {count} changes}}",
+  "@dailyOsPlanCardSavedChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsPlanCardSaveLeaveOpen": "Save {count}, leave {open} open",
+  "@dailyOsPlanCardSaveLeaveOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "open": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyOsPlanCardTimeSuggested": "Time suggested",
+  "dailyOsPlanCardToday": "Today's plan",
+  "dailyOsPlanCardWaiting": "Draft not saved",
   "dailyOsPlanChangeFrom": "From {time}",
   "@dailyOsPlanChangeFrom": {
     "description": "Time on a proposed change that lasts until the day ends, such as leaving.",
@@ -4343,10 +4450,6 @@
         "type": "String"
       }
     }
-  },
-  "dailyOsPlanChangeUndoError": "The plan has changed since, so this can't be undone.",
-  "@dailyOsPlanChangeUndoError": {
-    "description": "Toast when an accepted plan change cannot be taken back."
   },
   "dailyOsPlannerBriefingDue": "{done} of {total} due done",
   "@dailyOsPlannerBriefingDue": {

@@ -1,7 +1,9 @@
 import 'package:clock/clock.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_drafts.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_editor.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_writer.dart';
@@ -16,6 +18,7 @@ class DayAgentPlanToolDispatcher {
   new({
     required this.writer,
     required this.editor,
+    required this.drafts,
     required this.taskProposals,
     required this.domainLogger,
   });
@@ -26,13 +29,18 @@ class DayAgentPlanToolDispatcher {
   /// In-place editing collaborator for plan diffs.
   final DayAgentPlanEditor editor;
 
+  /// The day drafted in the chat, waiting for the user to save it.
+  final DayAgentPlanDrafts drafts;
+
   /// The tasks the planner proposes for the user's Create or Skip.
   final DayAgentTaskProposals taskProposals;
 
   /// Structured logger.
   final DomainLogger domainLogger;
 
-  /// Executes a foundation day-plan tool.
+  /// Executes a foundation day-plan tool. With [draftWaits] — in the day
+  /// chat — a drafted day waits for the user to save it instead of becoming
+  /// the plan.
   Future<DayAgentDirectToolResult> executeTool({
     required String agentId,
     required String threadId,
@@ -42,16 +50,19 @@ class DayAgentPlanToolDispatcher {
     DayAgentConfig planningConfig = const DayAgentConfig(),
     DateTime? planningSnapshotAt,
     DayPlanEntity? planningBaselinePlan,
+    bool draftWaits = false,
   }) async {
     try {
       final data = switch (toolName) {
         DayAgentToolNames.draftDayPlan => await _draftDayPlanTool(
-          agentId,
-          runKey,
-          args,
-          planningConfig,
-          planningSnapshotAt,
-          planningBaselinePlan,
+          agentId: agentId,
+          threadId: threadId,
+          runKey: runKey,
+          args: args,
+          planningConfig: planningConfig,
+          planningSnapshotAt: planningSnapshotAt,
+          planningBaselinePlan: planningBaselinePlan,
+          draftWaits: draftWaits,
         ),
         DayAgentToolNames.proposePlanDiff => await _proposePlanDiffTool(
           agentId: agentId,
@@ -81,14 +92,16 @@ class DayAgentPlanToolDispatcher {
     }
   }
 
-  Future<Map<String, Object?>> _draftDayPlanTool(
-    String agentId,
-    String runKey,
-    Map<String, dynamic> args,
-    DayAgentConfig planningConfig,
-    DateTime? planningSnapshotAt,
-    DayPlanEntity? planningBaselinePlan,
-  ) async {
+  Future<Map<String, Object?>> _draftDayPlanTool({
+    required String agentId,
+    required String threadId,
+    required String runKey,
+    required Map<String, dynamic> args,
+    required DayAgentConfig planningConfig,
+    required DateTime? planningSnapshotAt,
+    required DayPlanEntity? planningBaselinePlan,
+    required bool draftWaits,
+  }) async {
     final dayId = requiredStringArg(args, 'dayId');
     final planDate =
         optionalDateTimeArg(args['dayDate']) ?? dateFromDayId(dayId);
@@ -97,13 +110,15 @@ class DayAgentPlanToolDispatcher {
         'dayDate must be a valid ISO-8601 date-time',
       );
     }
+    final rawBlocks = objectListArg(args['blocks'], 'blocks');
     final plan = await writer.persistDraftPlan(
+      persist: !draftWaits,
       agentId: agentId,
       dayId: dayId,
       planDate: planDate,
       captureId: optionalStringArg(args['captureId']),
       decidedTaskIds: stringListArg(args['decidedTaskIds']),
-      rawBlocks: objectListArg(args['blocks'], 'blocks'),
+      rawBlocks: rawBlocks,
       rawEnergyBands: objectListArg(args['energyBands'], 'energyBands'),
       // Capacity is planner configuration, not model authority. The tool may
       // echo capacityMinutes, but it cannot enlarge the budget it was given.
@@ -113,8 +128,32 @@ class DayAgentPlanToolDispatcher {
       planningSnapshotAt: planningSnapshotAt,
       planningBaselinePlan: planningBaselinePlan,
     );
-    return planJson(plan);
+    if (!draftWaits) return planJson(plan);
+    final draft = await drafts.propose(
+      agentId: agentId,
+      threadId: threadId,
+      runKey: runKey,
+      drafted: plan,
+      userTimedBlockIds: _userTimed(rawBlocks, plan.data.plannedBlocks),
+    );
+    return {
+      'changeSetId': draft.id,
+      'status': 'notSaved',
+      'blocks': planJson(plan)['blocks'],
+    };
   }
+
+  /// The blocks whose start the user gave. The writer names a block the model
+  /// gave no id, so one is found again by its start and title.
+  static Set<String> _userTimed(List<Object?> raw, List<PlannedBlock> blocks) =>
+      {
+        for (final entry in raw)
+          if (entry is Map && optionalStringArg(entry['userTime']) != null)
+            for (final block in blocks)
+              if (block.startTime == optionalDateTimeArg(entry['start']) &&
+                  block.title == optionalStringArg(entry['title']))
+                block.id,
+      };
 
   Future<Map<String, Object?>> _proposePlanDiffTool({
     required String agentId,

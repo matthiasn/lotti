@@ -371,12 +371,18 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
       agentId: agentIdentity.agentId,
       dayId: wakeContext.dayId,
     );
+    final waiting = await planService?.pendingPlanDiffsForDay(
+      agentId: agentIdentity.agentId,
+      dayId: wakeContext.dayId,
+    );
+    final draft = waiting?.where((set) => isPlanDraftId(set.id)).firstOrNull;
     return service.load(
       agentId: agentIdentity.agentId,
       planDate: planDate,
       now: now,
       pendingMessageIds: wakeContext.chatMessageIds,
       plan: plan,
+      draft: draft,
       openTasks:
           await captureService?.buildTaskCorpusSnapshot(
             allowedCategoryIds: agentIdentity.allowedCategoryIds,
@@ -389,7 +395,12 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
         planDate: planDate,
         now: now,
         capacityMinutes: config.capacityMinutes,
-        leaveAt: leaveTimeOf(plan?.data.plannedBlocks ?? const []),
+        leaveAt: leaveTimeOf(
+          planBlocksAfter(
+            plan?.data.plannedBlocks ?? const [],
+            draft?.items ?? const [],
+          ),
+        ),
       ),
     );
   }

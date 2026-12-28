@@ -8,5 +8,3 @@
 - **The planner remembers when you have to leave.** Tell it once: the time
   shows on your day, takes nothing from your planned hours, and work is
   planned before it.
-- **Undo a change to your plan.** A change you accepted in the planner chat can
-  be taken back, and several can be accepted at once.

@@ -56,6 +56,7 @@ import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controll
 import 'package:lotti/features/daily_os_next/state/day_activity_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
+import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
@@ -69,6 +70,7 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_coach_section.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_plan_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_briefing.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_opener.dart';
@@ -711,24 +713,76 @@ class _ScreenshotPreferencesController extends DailyOsPreferencesController {
 /// deterministic so every capture tells the same connected Project Waddle
 /// story.
 class _ManualDailyOsAgent extends MockDayAgent {
-  new({this.live = false, this.accepted = false})
-    : super(
-        pendingLatency: Duration.zero,
-        triageLatency: Duration.zero,
-        draftLatency: Duration.zero,
-        summarizeLatency: Duration.zero,
-      );
+  new({
+    this.live = false,
+    this.drafting = false,
+    this.leaving = false,
+  }) : super(
+         pendingLatency: Duration.zero,
+         triageLatency: Duration.zero,
+         draftLatency: Duration.zero,
+         summarizeLatency: Duration.zero,
+       );
 
   /// Only a live plan (its day begun) has proposals; one still ahead is
   /// redrafted instead.
   final bool live;
 
-  /// Whether the user has accepted the changes it proposed.
-  final bool accepted;
+  /// The morning, with the day the planner drafted waiting to be saved.
+  final bool drafting;
 
-  PlanDiffChangeDecision get _decision => accepted
-      ? PlanDiffChangeDecision.accepted
-      : PlanDiffChangeDecision.pending;
+  /// Whether that day holds the time the user leaves.
+  final bool leaving;
+
+  /// The day the planner drafted in the chat: waiting in the morning, a
+  /// receipt with Undo once the day runs on it.
+  PlanDiff _draft() {
+    final drafted = [
+      for (final block in _plan().blocks)
+        if (const {
+          'blk-deep',
+          'blk-followup',
+          'blk-slides',
+          'blk-run',
+        }.contains(block.id))
+          block,
+      if (leaving) _leaving(),
+    ];
+    return PlanDiff(
+      id: _planDraftId,
+      isDraft: true,
+      canUndo: !drafting,
+      leftOpenCount: drafting ? 0 : 2,
+      currentPlan: DraftPlan.emptyForDay(_day),
+      changes: [
+        for (final (index, block) in drafted.indexed)
+          PlanDiffChange(
+            id: 'draft-${block.id}',
+            itemIndex: index,
+            kind: PlanDiffChangeKind.added,
+            title: block.title,
+            taskId: block.taskId,
+            category: block.category,
+            reason: '',
+            toStart: block.start,
+            toEnd: block.end,
+            // The user named the hour of the sardine negotiation.
+            timeSuggested:
+                block.id != 'blk-followup' && block.id != 'blk-leaving',
+            buffer: block.type == TimeBlockType.buffer,
+            decision: drafting
+                ? PlanDiffChangeDecision.pending
+                : PlanDiffChangeDecision.accepted,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<PlanDiff?> diffForId(DateTime date, String changeSetId) async =>
+      changeSetId == _planDraftId
+      ? _draft()
+      : super.diffForId(date, changeSetId);
 
   /// The task the planner proposed in the chat, waiting for Create or Skip.
   @override
@@ -752,7 +806,9 @@ class _ManualDailyOsAgent extends MockDayAgent {
   /// The change the planner proposed in the chat, waiting for a verdict.
   @override
   Future<List<PlanDiff>> pendingDiffsForDate(DateTime date) async {
+    if (drafting) return [_draft()];
     if (!live) return const [];
+    final currentPlan = _plan();
     return [
       PlanDiff(
         id: 'diff-project-waddle-launch-buffer',
@@ -760,9 +816,10 @@ class _ManualDailyOsAgent extends MockDayAgent {
           PlanDiffChange(
             id: 'change-protect-launch-review',
             kind: PlanDiffChangeKind.moved,
+            blockId: 'blk-followup',
             title: _t(
-              'Move sardine negotiations 30 minutes later',
-              'Sardinenverhandlung um 30 Minuten verschieben',
+              'Negotiate sardine futures',
+              'Sardinen-Futures verhandeln',
             ),
             category: _client,
             reason: _t(
@@ -774,16 +831,12 @@ class _ManualDailyOsAgent extends MockDayAgent {
             fromEnd: _at(14, 30),
             toStart: _at(13, 30),
             toEnd: _at(15),
-            decision: _decision,
-            canUndo: accepted,
           ),
           PlanDiffChange(
             id: 'change-protect-feeder-demo',
             kind: PlanDiffChangeKind.moved,
-            title: _t(
-              'Start the fish-feeder demo after the new buffer',
-              'Futterautomaten-Demo nach dem neuen Puffer starten',
-            ),
+            blockId: 'blk-slides',
+            title: _t('Zero-gravity fish feeder', 'Schwerelos-Futterautomat'),
             category: _deepWork,
             reason: _t(
               'Keep the zero-gravity demo clear of the sardine negotiation.',
@@ -793,31 +846,24 @@ class _ManualDailyOsAgent extends MockDayAgent {
             fromEnd: _at(16),
             toStart: _at(15),
             toEnd: _at(16, 30),
-            decision: _decision,
-            canUndo: accepted,
           ),
         ],
-        updatedPlan: _acceptedPlan(),
+        currentPlan: currentPlan,
       ),
     ];
   }
 }
 
-/// The plan once both proposed changes are accepted.
-DraftPlan _acceptedPlan() {
-  final plan = _plan();
-  return plan.copyWith(
-    blocks: [
-      for (final block in plan.blocks)
-        if (block.id == 'blk-followup')
-          block.copyWith(start: _at(13, 30), end: _at(15))
-        else if (block.id == 'blk-slides')
-          block.copyWith(start: _at(15), end: _at(16, 30))
-        else
-          block,
-    ],
-  );
-}
+/// When the user leaves at six: a buffer until the day ends.
+TimeBlock _leaving() => TimeBlock(
+  id: 'blk-leaving',
+  title: _t('Leaving', 'Feierabend'),
+  start: _at(18),
+  end: DateTime(_day.year, _day.month, _day.day + 1),
+  type: TimeBlockType.buffer,
+  state: TimeBlockState.drafted,
+  category: _admin,
+);
 
 /// The day after the Legal question's time went by without it, and with a
 /// set time to leave: a buffer until the day ends.
@@ -830,29 +876,24 @@ DraftPlan _missedPlan() {
           block.copyWith(start: _at(15), end: _at(15, 45))
         else
           block,
-      TimeBlock(
-        id: 'blk-leaving',
-        title: _t('Leaving', 'Feierabend'),
-        start: _at(18),
-        end: DateTime(_day.year, _day.month, _day.day + 1),
-        type: TimeBlockType.buffer,
-        state: TimeBlockState.drafted,
-        category: _admin,
-      ),
+      _leaving(),
     ],
   );
 }
 
 /// The planner's answer once it drafted the day.
 String get _draftReply => _t(
-  'Drafted your day: the fish feeder from 14:30, after the sardine '
-      'negotiation, and the walk at 17:30, before six. Confirm it if it '
-      'fits, or tell me what should move.',
-  'Dein Tag steht im Entwurf: der Futterautomat ab 14:30 Uhr nach der '
+  'Here is your day: the fish feeder from 14:30, after the sardine '
+      'negotiation, and the walk at 17:30, before six. Save it if it fits, '
+      'or tell me what should move.',
+  'So könnte dein Tag aussehen: der Futterautomat ab 14:30 Uhr nach der '
       'Sardinenverhandlung, der Spaziergang um 17:30 Uhr vor sechs. '
-      'Bestätige ihn, wenn er passt, oder sag mir, was sich verschieben '
+      'Speichere ihn, wenn er passt, oder sag mir, was sich verschieben '
       'soll.',
 );
+
+/// The day the planner drafted in the chat.
+const _planDraftId = 'plan_draft:project-waddle';
 
 /// The task the planner proposed for the Legal question, waiting for Create.
 const _legalProposalId = 'day_task:penguin-passenger';
@@ -865,12 +906,13 @@ List<AgentChatMessage> get _draftChat => [
     id: 'chat-plan-request',
     role: AgentChatRole.user,
     text: _t(
-      'Plan today: finish the zero-gravity fish feeder, ask Legal whether a '
-          'penguin is a passenger, and keep thirty minutes for a walk without '
-          'a headset before six.',
-      'Plane heute: den Schwerelos-Futterautomaten fertig bauen, die '
-          'Rechtsabteilung fragen, ob ein Pinguin ein Passagier ist, und vor '
-          'sechs dreißig Minuten für einen Spaziergang ohne Headset freihalten.',
+      'Plan today: sardine futures at one, finish the zero-gravity fish '
+          'feeder, ask Legal whether a penguin is a passenger, and keep '
+          'thirty minutes for a walk without a headset before six.',
+      'Plane heute: Sardinen-Futures um eins, den Schwerelos-Futterautomaten '
+          'fertig bauen, die Rechtsabteilung fragen, ob ein Pinguin ein '
+          'Passagier ist, und vor sechs dreißig Minuten für einen Spaziergang '
+          'ohne Headset freihalten.',
     ),
     createdAt: _at(8, 5),
   ),
@@ -883,10 +925,10 @@ List<AgentChatMessage> get _draftChat => [
     surface: AgentReplySurface.compose(
       surfaceId: 'chat-plan-reply',
       text: _draftReply,
-      proposalIds: const [_legalProposalId],
+      proposalIds: const [_planDraftId, _legalProposalId],
       quickReplies: [
-        _t('Looks good', 'Passt so'),
         _t('Move the walk', 'Verschieb den Spaziergang'),
+        _t('Start later', 'Später anfangen'),
       ],
     ),
   ),
@@ -917,11 +959,10 @@ List<AgentChatMessage> get _changeChat => [
 
 String get _changeReply => _t(
   'Two moves: the sardine negotiation 30 minutes later, and the fish-feeder '
-      'demo after the new buffer. Accept what you want; the rest stays as it '
-      'is.',
+      'demo after the new buffer. Take off what you want to leave as it is.',
   'Zwei Änderungen: die Sardinenverhandlung 30 Minuten später und die '
-      'Futterautomaten-Demo nach dem neuen Puffer. Übernimm, was du willst; '
-      'der Rest bleibt, wie er ist.',
+      'Futterautomaten-Demo nach dem neuen Puffer. Nimm raus, was so bleiben '
+      'soll, wie es ist.',
 );
 
 /// The day's planning chat, open from the first frame.
@@ -1164,11 +1205,16 @@ Future<void> _pumpDayPage(
   bool hasPlan = true,
   List<AgentChatMessage>? chat,
   DraftPlan? plan,
-  bool changesAccepted = false,
   bool proposesChanges = true,
+
+  /// The morning before the day had a plan: the planner's draft waits.
+  bool drafting = false,
+
+  /// Whether that draft holds the time the user leaves.
+  bool leaving = false,
 }) async {
   applyScreenshotDevice(tester, device);
-  final actuals = actualBlocks ?? _actuals();
+  final actuals = actualBlocks ?? (drafting ? const <TimeBlock>[] : _actuals());
   final documentsDirectory = _manualDocumentsDirectory;
   if (documentsDirectory == null) {
     throw StateError('Manual screenshot documents directory is unavailable.');
@@ -1177,7 +1223,7 @@ Future<void> _pumpDayPage(
   // entities cache holds it.
   final categories = _categoryCache();
   if (chat != null) getIt.registerSingleton<EntitiesCacheService>(categories);
-  await withClock(Clock.fixed(_now), () async {
+  await withClock(Clock.fixed(drafting ? _at(8, 10) : _now), () async {
     final draft = !hasPlan ? DraftPlan.emptyForDay(_day) : plan ?? _plan();
     await primeManualDemoCoverArt(
       tester,
@@ -1207,13 +1253,25 @@ Future<void> _pumpDayPage(
           dayAgentProvider.overrideWithValue(
             _ManualDailyOsAgent(
               live: hasPlan && !showPlannerReview && proposesChanges,
-              accepted: changesAccepted,
+              drafting: drafting,
+              leaving: leaving,
             ),
           ),
           agentIsRunningProvider.overrideWith(
             (ref, agentId) => Stream.value(false),
           ),
           capturesForDateProvider.overrideWith((ref, date) async => const []),
+          // Two due tasks the draft found no slot for.
+          if (drafting)
+            dayOpenDueTasksProvider.overrideWith(
+              (ref, date) async => [
+                for (final id in [
+                  manualRollCallTaskId,
+                  manualLaunchReviewTaskId,
+                ])
+                  if (_manualWorld.entityById(id) case final Task task) task,
+              ],
+            ),
           // The day's focus: the penguin passenger task.
           dayFocusProvider.overrideWith(
             (ref, date) async => switch (_manualWorld.entityById(
@@ -1992,7 +2050,8 @@ void main() {
       final theme = brightness.name;
 
       // The day's planning chat, answered: the planner drafted the day
-      // from the words, and the plan stands beside it.
+      // from the words, and the draft waits on its card to be saved,
+      // outlined on the day beside it.
       testWidgets(
         'manual daily OS planner chat ${deviceCase.viewport} — $theme',
         (tester) async {
@@ -2000,9 +2059,12 @@ void main() {
             tester,
             device: deviceCase.device,
             brightness: brightness,
+            hasPlan: false,
+            drafting: true,
             chat: _draftChat,
           );
-          expect(find.textContaining('14:30'), findsWidgets);
+          expect(find.byType(DayPlanCard), findsOneWidget);
+          await tester.pump(const Duration(seconds: 3));
           await captureScreenshot(
             tester,
             'daily_os_planner_chat_${deviceCase.viewport}_$theme',
@@ -2050,38 +2112,37 @@ void main() {
         );
       }
 
-      // The same changes once accepted.
+      // A draft that knows when the user leaves: a row like any other, which
+      // does not stretch the day's timeline to midnight.
       testWidgets(
-        'daily OS plan change accepted ${deviceCase.viewport} — $theme',
+        'daily OS planner leaving ${deviceCase.viewport} — $theme',
         (tester) async {
           await _pumpDayPage(
             tester,
             device: deviceCase.device,
             brightness: brightness,
-            showPlannerReview: false,
-            chat: _changeChat,
-            plan: _acceptedPlan(),
-            changesAccepted: true,
+            hasPlan: false,
+            drafting: true,
+            leaving: true,
+            chat: _draftChat,
           );
           await tester.pump(const Duration(seconds: 3));
           expect(
-            find.text(
-              tester
-                  .element(find.byType(DayPlannerBriefing))
-                  .messages
-                  .designSystemUndoLabel,
+            find.descendant(
+              of: find.byType(DayPlanCard),
+              matching: find.text(_t('Leaving', 'Feierabend')),
             ),
-            findsNWidgets(2),
+            findsOneWidget,
           );
           await captureScreenshot(
             tester,
-            'daily_os_plan_change_accepted_${deviceCase.viewport}_$theme',
+            'daily_os_planner_leaving_${deviceCase.viewport}_$theme',
           );
         },
       );
 
       // A change asked of the live day: the planner's proposal waits
-      // in its reply, one card per move, for Accept or Reject.
+      // in its reply, one card with a row per move.
       testWidgets(
         'manual daily OS plan change ${deviceCase.viewport} — $theme',
         (tester) async {
@@ -2093,13 +2154,8 @@ void main() {
             chat: _changeChat,
           );
           expect(
-            find.text(
-              _t(
-                'Move sardine negotiations 30 minutes later',
-                'Sardinenverhandlung um 30 Minuten verschieben',
-              ),
-            ),
-            findsOneWidget,
+            find.byType(DayPlanCard),
+            findsNWidgets(2),
           );
           // The reply's proposal cards land a frame after the thread; the
           // chat glides down to them at reading pace — let it arrive.

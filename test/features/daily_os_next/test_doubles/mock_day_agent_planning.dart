@@ -1,7 +1,7 @@
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/utils/date_utils_extension.dart';
 
-/// Scripted planning/refine/shutdown half of `MockDayAgent`.
+/// Scripted planning half of `MockDayAgent`.
 ///
 /// Owns the plan-diff sequence counter and the pure corpus-filter
 /// predicate so the facade can stay a thin delegator.
@@ -17,7 +17,7 @@ class MockDayAgentPlanning {
   /// Latency applied to plan-drafting/refine calls.
   final Duration draftLatency;
 
-  /// Latency applied to triage-shaped (accept/revert/commit/rename) calls.
+  /// Latency applied to triage-shaped (rename and edit) calls.
   final Duration triageLatency;
 
   /// Latency applied to summarize/shutdown calls.
@@ -25,32 +25,6 @@ class MockDayAgentPlanning {
 
   /// Latency applied to corpus-browse calls.
   final Duration pendingLatency;
-
-  // [itemIndices] is intentionally ignored here. The scripted mock has no
-  // "diff baseline" to splice individual changes against (the real
-  // adapter rebuilds plans from the persisted change set), so it returns
-  // the post-accept plan in full regardless of selection. Tests that
-  // need to assert partial-accept semantics override these methods on a
-  // local subclass (see `_RecordingRefineAgent` in
-  // refine_controller_test.dart).
-  /// User verdict: apply the proposed [diff].
-  Future<DraftPlan> acceptDiff(
-    PlanDiff diff, {
-    List<int>? itemIndices,
-  }) async {
-    await Future<void>.delayed(triageLatency);
-    return diff.updatedPlan;
-  }
-
-  /// User verdict: discard the proposed [diff].
-  Future<DraftPlan> revertDiff({
-    required PlanDiff diff,
-    required DraftPlan originalPlan,
-    List<int>? itemIndices,
-  }) async {
-    await Future<void>.delayed(triageLatency);
-    return originalPlan;
-  }
 
   /// Renames a standalone block in place.
   Future<DraftPlan> renameBlock({

@@ -522,6 +522,101 @@ void main() {
       );
     });
 
+    testWidgets('a draft waiting in the chat is outlined on the day and '
+        'announced above it until its chat is open', (tester) async {
+      _setSurface(tester);
+      final day = DateTime(2026, 5, 26);
+      PlanDiffChange add(String title, int hour, {bool removed = false}) =>
+          PlanDiffChange(
+            id: title,
+            itemIndex: hour,
+            kind: PlanDiffChangeKind.added,
+            title: title,
+            category: const DayAgentCategory(
+              id: 'c',
+              name: 'Work',
+              colorHex: '3366CC',
+            ),
+            reason: '',
+            toStart: day.copyWith(hour: hour),
+            toEnd: day.copyWith(hour: hour + 1),
+            removed: removed,
+          );
+      final draft = PlanDiff(
+        id: 'plan_draft:1',
+        isDraft: true,
+        currentPlan: DraftPlan.emptyForDay(day),
+        changes: [
+          add('Count penguins', 14),
+          add('Polish the igloo', 16, removed: true),
+          PlanDiffChange(
+            id: 'move',
+            itemIndex: 2,
+            kind: PlanDiffChangeKind.moved,
+            title: 'Moved already on the day',
+            category: const DayAgentCategory(
+              id: 'c',
+              name: 'Work',
+              colorHex: '3366CC',
+            ),
+            reason: '',
+            toStart: day.copyWith(hour: 18),
+            toEnd: day.copyWith(hour: 19),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        _wrap(
+          DayPage(draft: _drafted()),
+          overrides: [
+            ..._chatWorld(day).overrides,
+            pendingPlanDiffsProvider(day).overrideWith((ref) async => [draft]),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      TimeBlock? shown(String title) => tester
+          .widget<DayTimeline>(find.byType(DayTimeline))
+          .draft
+          .blocks
+          .where((block) => block.title == title)
+          .firstOrNull;
+      expect(shown('Count penguins')?.unsaved, isTrue);
+      // Taken off its card, it is no longer proposed.
+      expect(shown('Polish the igloo'), isNull);
+      // A move is on the card alone: its saved block still stands.
+      expect(shown('Moved already on the day'), isNull);
+
+      // The chat beside a wide day shows the draft itself.
+      final row = find.byKey(const Key('daily_os_draft_waiting'));
+      expect(find.byType(DayPlannerChatPane), findsOneWidget);
+      expect(row, findsNothing);
+
+      await tester.tap(find.byKey(const Key('day_planner_chat_close')));
+      await tester.pump();
+      expect(row, findsOneWidget);
+      // Above what scrolls, so a phone's timeline cannot open past it.
+      expect(
+        find.descendant(of: find.byType(DayTimeline), matching: row),
+        findsNothing,
+      );
+      final messages = tester.element(find.byType(DayPage)).messages;
+      await tester.tap(
+        find.descendant(
+          of: row,
+          matching: find.text(messages.dailyOsPlanCardReview),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byType(DayPlannerChatPane), findsOneWidget);
+      expect(row, findsNothing);
+    });
+
     testWidgets('on a phone the chat opens as its own page over the day and '
         'the navigation, past the tab navigator', (tester) async {
       setTestSurfaceSize(tester, phoneMediaQueryData.size);

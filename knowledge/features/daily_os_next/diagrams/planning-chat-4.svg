@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 464" width="448" height="464" role="img" aria-labelledby="planning-chat-4-title planning-chat-4-desc" data-source-hash="b7b5c9effda0873a">
-<title id="planning-chat-4-title">Taking a change back</title>
-<desc id="planning-chat-4-desc">State machine covering Pending, Accepted, Rejected.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 544 452" width="544" height="452" role="img" aria-labelledby="planning-chat-4-title planning-chat-4-desc" data-source-hash="8d4787ee6d7152a6">
+<title id="planning-chat-4-title">The plan card</title>
+<desc id="planning-chat-4-desc">State machine covering Waiting, Saved, Discarded, Replaced.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,19 +83,26 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="448" height="464" rx="10"/>
-<path class="edge" d="M166,64 L166,156 Q166,164 174,164 L208,164 Q216,164 216,172 L216,188" marker-end="url(#ah)"/>
-<path class="edge" d="M239,188 L239,88 Q239,84 235,84 L235,84 Q231,84 231,80 L231,64" marker-end="url(#ah)"/>
-<path class="edge" d="M239,228 L239,336" marker-end="url(#ah)"/>
-<path class="edge" d="M265,64 L265,82.5 Q265,84 263.5,84 L263.5,84 Q262,84 262,85.5 L262,188" marker-end="url(#ah)"/>
-<path class="edge" d="M239,376 L239,420" marker-end="url(#ah)"/>
-<rect class="mask" x="24" y="116" width="136" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="92" y="129.2" text-anchor="middle">propose_plan_diff</text>
-<rect class="mask" x="181" y="116" width="52" height="20" rx="3"/><text class="label" x="207" y="129.2" text-anchor="middle">Accept</text>
-<rect class="mask" x="181" y="272" width="52" height="20" rx="3"/><text class="label" x="207" y="285.2" text-anchor="middle">Reject</text>
-<rect class="mask" x="269" y="108" width="152" height="36" rx="3"/><text class="label" x="345" y="121.2" text-anchor="middle">Undo, while the block is</text><text class="label" x="345" y="137.2" text-anchor="middle">as accepted</text>
-<circle class="dot" cx="166" cy="56" r="7"/>
-<rect class="node" x="193" y="188" width="92" height="40" rx="6"/><text class="name" x="239" y="211.8" text-anchor="middle">Pending</text>
-<rect class="node focal" x="198" y="24" width="100" height="40" rx="6"/><text class="name" x="248" y="47.8" text-anchor="middle">Accepted</text>
-<rect class="node" x="189" y="336" width="100" height="40" rx="6"/><text class="name" x="239" y="359.8" text-anchor="middle">Rejected</text>
-<circle class="ring" cx="239" cy="430" r="9"/><circle class="dot" cx="239" cy="430" r="5"/>
+<rect class="bg" x="0" y="0" width="544" height="452" rx="10"/>
+<path class="edge" d="M296,40 L296,164" marker-end="url(#ah)"/>
+<path class="edge" d="M252,177.3 L240.7,177.3 Q234,177.3 234,184 L234,184 Q234,190.7 240.7,190.7 L252,190.7" marker-end="url(#ah)"/>
+<path class="edge" d="M267,204 L267,216 Q267,224 259,224 L78,224 Q70,224 70,232 L70,322" marker-end="url(#ah)"/>
+<path class="edge" d="M296,204 L296,290 Q296,298 288,298 L285,298 Q277,298 277,306 L277,322" marker-end="url(#ah)"/>
+<path class="edge" d="M325,204 L325,216 Q325,224 333,224 L462,224 Q470,224 470,232 L470,322" marker-end="url(#ah)"/>
+<path class="edge" d="M96,322 L96,303.5 Q96,298 90.5,298 L90.5,298 Q85,298 85,292.5 L85,246 Q85,238 93,238 L273,238 Q281,238 281,230 L281,204" marker-end="url(#ah)"/>
+<path class="edge" d="M311,322 L311,204" marker-end="url(#ah)"/>
+<path class="edge" d="M470,362 L470,406" marker-end="url(#ah)"/>
+<rect class="mask" x="170" y="84" width="120" height="36" rx="3"/><text class="label" x="230" y="97.2" text-anchor="middle">draft_day_plan or</text><text class="label" x="230" y="113.2" text-anchor="middle">propose_plan_diff</text>
+<rect class="mask" x="76" y="166" width="152" height="36" rx="3"/><text class="label" x="152" y="179.2" text-anchor="middle">row taken off, put back,</text><text class="label" x="152" y="195.2" text-anchor="middle">or slot filled</text>
+<rect class="mask" x="24" y="258" width="40" height="20" rx="3"/><text class="label" x="44" y="271.2" text-anchor="middle">Save</text>
+<rect class="mask" x="146" y="258" width="144" height="20" rx="3"/><text class="label" x="218" y="271.2" text-anchor="middle">Discard, every row off</text>
+<rect class="mask" x="372" y="258" width="92" height="20" rx="3"/><text class="label" x="418" y="271.2" text-anchor="middle">a newer draft</text>
+<rect class="mask" x="92" y="258" width="40" height="20" rx="3"/><text class="label" x="112" y="271.2" text-anchor="middle">Undo</text>
+<rect class="mask" x="318" y="258" width="40" height="20" rx="3"/><text class="label" x="338" y="271.2" text-anchor="middle">Undo</text>
+<circle class="dot" cx="296" cy="32" r="7"/>
+<rect class="node" x="252" y="164" width="88" height="40" rx="6"/><text class="name" x="296" y="187.8" text-anchor="middle">Waiting</text>
+<rect class="node focal" x="43" y="322" width="80" height="40" rx="6"/><text class="name" x="83" y="345.8" text-anchor="middle">Saved</text>
+<rect class="node" x="242" y="322" width="104" height="40" rx="6"/><text class="name" x="294" y="345.8" text-anchor="middle">Discarded</text>
+<rect class="node" x="420" y="322" width="100" height="40" rx="6"/><text class="name" x="470" y="345.8" text-anchor="middle">Replaced</text>
+<circle class="ring" cx="470" cy="416" r="9"/><circle class="dot" cx="470" cy="416" r="5"/>
 </svg>

@@ -3,7 +3,7 @@ import 'package:lotti/features/categories/ui/widgets/category_picker_sheet.dart'
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_row.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/diff_row.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/task_proposal_card.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -89,21 +89,11 @@ class _DayChatTaskProposalState extends ConsumerState<DayChatTaskProposal> {
     if (proposal.createdTaskId case final taskId?) {
       return DayChatTaskRow(taskId: taskId);
     }
-    final messages = context.messages;
-    return DiffRow(
-      change: PlanDiffChange(
-        id: proposal.id,
-        kind: PlanDiffChangeKind.newTask,
-        title: proposal.title,
-        category: proposal.category,
-        reason: proposal.reason ?? '',
-      ),
-      decision: proposal.decision,
+    return TaskProposalCard(
+      proposal: proposal,
       resolving: _resolving,
-      acceptLabel: messages.dailyOsPlannerTaskProposalCreate,
-      rejectLabel: messages.dailyOsPlannerTaskProposalSkip,
-      onAccept: () => _resolve(create: true).ignore(),
-      onReject: () => _resolve(create: false).ignore(),
+      onCreate: () => _resolve(create: true).ignore(),
+      onSkip: () => _resolve(create: false).ignore(),
       onCategoryTap: () => _pickCategory(proposal).ignore(),
     );
   }

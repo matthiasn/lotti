@@ -57,6 +57,7 @@ class TimeBlock {
     this.sessionIndex,
     this.sessionTotal,
     this.location,
+    this.unsaved = false,
   });
 
   final String id;
@@ -83,6 +84,10 @@ class TimeBlock {
   final int? sessionIndex;
   final int? sessionTotal;
   final String? location;
+
+  /// Whether this is a block the planner proposed that the user has not
+  /// saved: drawn where it would go, but not part of the plan.
+  final bool unsaved;
 
   Duration get duration => end.difference(start);
 
@@ -130,6 +135,7 @@ class TimeBlock {
       sessionIndex: sessionIndex ?? this.sessionIndex,
       sessionTotal: sessionTotal ?? this.sessionTotal,
       location: location ?? this.location,
+      unsaved: unsaved,
     );
   }
 }

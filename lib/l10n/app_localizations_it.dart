@@ -5865,16 +5865,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dailyOsNextPlanViewMap => 'Mappa';
 
   @override
-  String get dailyOsNextRefineAccept => 'Accettare';
-
-  @override
-  String get dailyOsNextRefineDiffAdded => 'Aggiunto';
-
-  @override
   String get dailyOsNextRefineDiffDropped => 'Rimosso';
-
-  @override
-  String get dailyOsNextRefineDiffMoved => 'Spostato';
 
   @override
   String get dailyOsNextRefineDiffNewTask => 'Nuova attività';
@@ -5948,18 +5939,152 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String dailyOsPlanChangeAcceptAll(int count) {
-    return 'Accetta tutto ($count)';
+  String dailyOsPlanCardChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifiche al piano',
+      one: '1 modifica al piano',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String dailyOsPlanCardDay(String day) {
+    return 'Piano per $day';
+  }
+
+  @override
+  String get dailyOsPlanCardDiscard => 'Scarta';
+
+  @override
+  String dailyOsPlanCardDiscardChange(String title) {
+    return 'Annulla la modifica a $title';
+  }
+
+  @override
+  String get dailyOsPlanCardDiscarded => 'Scartato';
+
+  @override
+  String dailyOsPlanCardFill(String range) {
+    return 'Riempi $range';
+  }
+
+  @override
+  String get dailyOsPlanCardKeep => 'Tieni come bozza';
+
+  @override
+  String get dailyOsPlanCardKept => 'Bozza tenuta';
+
+  @override
+  String dailyOsPlanCardLeftOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attività in scadenza lasciate in sospeso',
+      one: '1 attività in scadenza lasciata in sospeso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsPlanCardNothing => 'Niente da salvare';
+
+  @override
+  String get dailyOsPlanCardNotSaved => 'Non salvato';
+
+  @override
+  String dailyOsPlanCardOpenDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attività in scadenza non hanno spazio',
+      one: '1 attività in scadenza non ha spazio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsPlanCardPutBack => 'Rimetti';
+
+  @override
+  String dailyOsPlanCardPutBackNamed(String title) {
+    return 'Rimetti $title';
+  }
+
+  @override
+  String dailyOsPlanCardRemove(String title) {
+    return 'Rimuovi $title';
+  }
+
+  @override
+  String get dailyOsPlanCardReplaced => 'Sostituito da una bozza più recente';
+
+  @override
+  String get dailyOsPlanCardReview => 'Rivedi';
+
+  @override
+  String dailyOsPlanCardSaveBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Salva $count blocchi',
+      one: 'Salva 1 blocco',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSaveChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Salva $count modifiche',
+      one: 'Salva 1 modifica',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSavedBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count blocchi salvati',
+      one: '1 blocco salvato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSavedChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifiche salvate',
+      one: '1 modifica salvata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSaveLeaveOpen(int count, int open) {
+    return 'Salva $count, lascia $open in sospeso';
+  }
+
+  @override
+  String get dailyOsPlanCardTimeSuggested => 'Orario suggerito';
+
+  @override
+  String get dailyOsPlanCardToday => 'Piano di oggi';
+
+  @override
+  String get dailyOsPlanCardWaiting => 'Bozza non salvata';
 
   @override
   String dailyOsPlanChangeFrom(String time) {
     return 'Dalle $time';
   }
-
-  @override
-  String get dailyOsPlanChangeUndoError =>
-      'Il piano è cambiato nel frattempo, non si può annullare.';
 
   @override
   String dailyOsPlannerBriefingDue(int done, int total) {
