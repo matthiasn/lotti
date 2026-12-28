@@ -112,19 +112,24 @@ class InboundQueueEntry {
   final int descriptorAttempts;
 
   /// Whether this entry must be the only one in its batch: a bundle, which
-  /// already holds up to `SyncTuning.outboxBundleMaxSize` messages in memory,
-  /// or a snapshot's end, which may apply only once every older entry has
-  /// been settled. An entry that does not decode is neither.
+  /// already holds up to `SyncTuning.outboxBundleMaxSize` messages in memory;
+  /// a snapshot's end, which may apply only once every older entry has been
+  /// settled; or a message from an older peer that names a path but no
+  /// attachment, because two of them prepared side by side would download into
+  /// one file and could read back each other's version. An entry that does not
+  /// decode is none of these.
   bool get leasesAlone {
     try {
       final message = jsonDecode(
         utf8.decode(base64.decode(toEnvelope().text)),
       );
       return message is Map &&
-          const {
-            'outboxBundle',
-            'onboardingSnapshotEnd',
-          }.contains(message['runtimeType']);
+          (const {
+                'outboxBundle',
+                'onboardingSnapshotEnd',
+              }.contains(message['runtimeType']) ||
+              (message['jsonPath'] != null &&
+                  message['attachmentEventId'] == null));
     } catch (_) {
       return false;
     }

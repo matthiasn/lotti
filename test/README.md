@@ -190,6 +190,11 @@ final state, so two versions of the code can be compared for the same result as
 well as for speed. The time is mostly fsyncs, so alternate old and new code on the
 same machine rather than comparing with a number from another day.
 
+It waits in real time on purpose, against the usual rule for tests (a download's latency, a ticker that finds stalls): it measures the wall clock, so
+fake time would measure nothing. It is skipped without the define, and nothing in
+CI depends on it. What must not regress is asserted by count instead, in
+`sync_sequence_receiver_test.dart`.
+
 ## An animation ends strictly *after* its duration
 
 `AnimationController` reports `completed` only once the elapsed time is

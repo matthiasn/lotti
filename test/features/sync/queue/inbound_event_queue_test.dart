@@ -1028,10 +1028,16 @@ void main() {
 
   group('peekBatchReady', () {
     test(
-      'a bundle or a snapshot end is a batch of its own, and the batch before '
-      'it ends there, so nothing overtakes and one bundle is in memory',
+      'a bundle, a snapshot end or a message that names only a path is a '
+      'batch of its own, and the batch before it ends there, so nothing '
+      'overtakes, one bundle is in memory and no two share a file',
       () async {
-        Future<void> enqueue(String id, int ts, [String? runtimeType]) {
+        Future<void> enqueue(
+          String id,
+          int ts, [
+          String? runtimeType,
+          Map<String, dynamic> fields = const {},
+        ]) {
           final event = _buildSyncEvent(
             eventId: id,
             roomId: roomA,
@@ -1039,7 +1045,9 @@ void main() {
             content: {
               'msgtype': syncMessageType,
               'body': base64.encode(
-                utf8.encode(jsonEncode({'runtimeType': ?runtimeType})),
+                utf8.encode(
+                  jsonEncode({'runtimeType': ?runtimeType, ...fields}),
+                ),
               ),
             },
           );
@@ -1055,6 +1063,17 @@ void main() {
         await enqueue(r'$3', 5);
         await enqueue(r'$end', 6, 'onboardingSnapshotEnd');
         await enqueue(r'$4', 7, 'entryLink');
+        const path = {'jsonPath': '/journal/one.json'};
+        await enqueue(r'$exact1', 8, 'journalEntity', {
+          ...path,
+          'attachmentEventId': r'$file1',
+        });
+        await enqueue(r'$exact2', 9, 'journalEntity', {
+          ...path,
+          'attachmentEventId': r'$file2',
+        });
+        await enqueue(r'$pathOnly1', 10, 'journalEntity', path);
+        await enqueue(r'$pathOnly2', 11, 'journalEntity', path);
 
         final batches = <List<String>>[];
         while (true) {
@@ -1079,7 +1098,9 @@ void main() {
           [r'$bundle2'],
           [r'$3'],
           [r'$end'],
-          [r'$4'],
+          [r'$4', r'$exact1', r'$exact2'],
+          [r'$pathOnly1'],
+          [r'$pathOnly2'],
         ]);
       },
     );

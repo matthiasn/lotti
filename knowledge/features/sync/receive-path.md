@@ -544,7 +544,7 @@ pagination, so it cannot act on the stale pre-wait anchor snapshot.
 `InboundWorker` leases, prepares and settles up to
 `SyncTuning.inboundWorkerBatchSize` = 10 entries together, in queue order. A
 backlog of single messages would otherwise pay a network round trip and two
-queue commits for each. Two kinds of entry are always a batch of their own
+queue commits for each. Three kinds of entry are always a batch of their own
 (`InboundQueueEntry.leasesAlone`, applied by `peekBatchReady`), and the batch
 before them ends there:
 
@@ -554,6 +554,10 @@ before them ends there:
 - **an onboarding snapshot's end**, which applies only once no older entry is
   active. Entries of its own batch would still be leased, so it would wait for
   itself.
+- **a message that names a `jsonPath` but no `attachmentEventId`**, from an older
+  peer. Its payload goes through the file at that path, so two versions prepared
+  side by side could read back each other's and record a receipt for a version
+  that never applied.
 
 Settling a batch is one transaction that commits its entries in queue order,
 so to the marker, and to `specs/tla/InboundQueue.tla`, it is a run of
