@@ -18526,7 +18526,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get socialImportStep2Body =>
-      'Kies bij Instagram ook je verhalen. De HTML-indeling kan niet worden gelezen.';
+      'Kies bij Instagram ook je verhalen. De HTML-indeling kan niet worden gelezen. Vraag bij X onder Je account een archief van je gegevens aan.';
 
   @override
   String get socialImportStep2Title => 'Kies berichten, en JSON als indeling';
@@ -18540,7 +18540,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get socialImportStepsTitle =>
-      '1. Haal je export op bij Facebook of Instagram';
+      '1. Haal je export op bij Facebook, Instagram of X';
 
   @override
   String get socialImportStop => 'Importeren stoppen';
@@ -18595,7 +18595,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Dit lijkt geen export van Facebook of Instagram. Controleer of je het juiste bestand hebt gekozen.';
+      'Dit lijkt geen export van Facebook, Instagram of X. Controleer of je het juiste bestand hebt gekozen.';
 
   @override
   String get socialImportUnknownTitle => 'Geen berichten gevonden';

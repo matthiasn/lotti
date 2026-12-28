@@ -1,0 +1,227 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/social_post_data.dart';
+import 'package:lotti/features/social_import/logic/x_export_parser.dart';
+import 'package:lotti/features/social_import/model/social_export.dart';
+import 'package:lotti/features/social_import/service/social_archive.dart';
+
+import '../social_export_fixtures.dart';
+
+void main() {
+  const parser = XExportParser();
+  late Directory folder;
+
+  setUp(() => folder = Directory.systemTemp.createTempSync('x_export'));
+  tearDown(() => folder.deleteSync(recursive: true));
+
+  T read<T>(Map<String, Object> files, T Function(SocialArchive) use) {
+    final archive = SocialArchive.open([writeZip(folder, 'a.zip', files)]);
+    try {
+      return use(archive);
+    } finally {
+      archive.close();
+    }
+  }
+
+  SocialExportContent parse(Map<String, Object> files) =>
+      read(files, parser.parse);
+
+  SocialExportContent parseTweets(List<Map<String, Object?>> tweets) => parse({
+    'data/tweets.js': xData('tweets', [
+      for (final tweet in tweets) {'tweet': tweet},
+    ]),
+  });
+
+  test('knows its own archive, in a folder too, and no other', () {
+    expect(read(xExport(), parser.matches), isTrue);
+    expect(read(xExport(root: 'twitter-2024/'), parser.matches), isTrue);
+    expect(read({'data/tweet.js': '[]'}, parser.matches), isTrue);
+    expect(read({'data/tweets-part1.js': '[]'}, parser.matches), isTrue);
+    expect(read(facebookExport(), parser.matches), isFalse);
+    expect(read(instagramExport(), parser.matches), isFalse);
+    expect(read({'data/tweets_media/1-a.jpg': '[]'}, parser.matches), isFalse);
+  });
+
+  test('the day the user joined comes first, and reposts are left out', () {
+    final content = parse(xExport());
+
+    expect(content.posts.map((post) => post.at.toUtc()), [
+      DateTime.utc(2010, 2, 3, 4, 5, 6),
+      DateTime.utc(2014, 3, 15, 10),
+      // Its own time zone, two hours ahead.
+      DateTime.utc(2014, 6, 1, 10, 30),
+      DateTime.utc(2014, 6, 2, 8),
+    ]);
+    expect(content.posts.first.data.kind, SocialPostKind.joined);
+    expect(content.posts.map((post) => post.key), [
+      'joined',
+      '1001',
+      '1002',
+      '1003',
+    ]);
+    expect(
+      {for (final post in content.posts) post.data.platform},
+      {SocialPlatform.x},
+    );
+    expect(content.undated, 0);
+  });
+
+  test('a post has its words, its link, who it names, likes and place', () {
+    final post = parse(xExport()).posts[1];
+
+    // The short link gives way to the real one, and "&amp;" to "&".
+    expect(
+      post.text,
+      'Fish & chips with @olive https://example.org/fish Grüße 🐧',
+    );
+    expect(post.data.links, ['https://example.org/fish']);
+    expect(post.data.people, ['Olive Owl']);
+    expect(post.data.likes, 12);
+    expect((post.place?.latitude, post.place?.longitude), (64.18, -51.72));
+    expect(post.place?.geohashString, isNotEmpty);
+    expect(post.media, isEmpty);
+  });
+
+  test('a post has the files that begin with its id, without their link', () {
+    final post = parse(xExport(root: 'twitter-2024/')).posts[2];
+
+    expect(post.text, 'Früh am Fjord');
+    expect(post.data.likes, 0);
+    expect(post.media.map((it) => (it.key, it.path, it.isVideo)), [
+      ('1002-fjord', 'twitter-2024/data/tweets_media/1002-fjord.jpg', false),
+      ('1002-seal', 'twitter-2024/data/tweets_media/1002-seal.mp4', true),
+    ]);
+    expect(post.media.map((it) => it.at).toSet(), {post.at});
+  });
+
+  test('a reply is a post of its own', () {
+    final post = parse(xExport()).posts[3];
+
+    expect(post.text, '@olive See you on the ice');
+    expect(post.data.people, ['Olive Owl']);
+    expect(post.data.likes, isNull);
+    expect(post.place, isNull);
+  });
+
+  test('a repost that says so is left out, whatever its words', () {
+    final content = parseTweets([
+      {
+        'id_str': '1',
+        'created_at': 'Sat Mar 15 10:00:00 +0000 2014',
+        'full_text': 'Not mine',
+        'retweeted_status': {'id_str': '0'},
+      },
+    ]);
+
+    expect(content.posts, isEmpty);
+    expect(content.undated, 0);
+  });
+
+  test('a post without a date is counted, not imported', () {
+    final content = parseTweets([
+      {'id_str': '1', 'full_text': 'No date'},
+      {'id_str': '2', 'created_at': 'yesterday', 'full_text': 'Odd date'},
+      {
+        'id_str': '3',
+        'created_at': 'Sat Foo 15 10:00:00 +0000 2014',
+        'full_text': 'Odd month',
+      },
+    ]);
+
+    expect(content.posts, isEmpty);
+    expect(content.undated, 3);
+  });
+
+  test('odd fields count as missing', () {
+    final post = parseTweets([
+      {
+        'id': '7',
+        'created_at': 'Sat Mar 15 10:00:00 +0000 2014',
+        'text': '  ',
+        'favorite_count': 'many',
+        'entities': {
+          'urls': [
+            {'url': 'https://t.co/a'},
+            'odd',
+          ],
+          'user_mentions': [
+            {'screen_name': 'olive'},
+            <String, Object?>{},
+          ],
+        },
+        'geo': {
+          'coordinates': [64.18, -51.72],
+        },
+      },
+    ]).posts.single;
+
+    expect(post.key, '7');
+    expect(post.text, isNull);
+    expect(post.data.likes, isNull);
+    expect(post.data.links, isEmpty);
+    // Without a name, the handle.
+    expect(post.data.people, ['olive']);
+    // `geo` has the latitude first.
+    expect((post.place?.latitude, post.place?.longitude), (64.18, -51.72));
+  });
+
+  test('a place that is none, and negative likes, count as missing', () {
+    final posts = parseTweets([
+      {
+        'id_str': '1',
+        'created_at': 'Sat Mar 15 10:00:00 +0000 2014',
+        'favorite_count': '-1',
+        'coordinates': {
+          'coordinates': ['east', 'north'],
+        },
+      },
+      {
+        'id_str': '2',
+        'created_at': 'Sat Mar 15 11:00:00 +0000 2014',
+        'coordinates': {
+          'coordinates': [0, 0, 0],
+        },
+      },
+    ]).posts;
+
+    expect(posts.map((it) => it.place), [null, null]);
+    expect(posts.first.data.likes, isNull);
+  });
+
+  test('a post without an id is told by its second, and listed once', () {
+    final tweet = {
+      'created_at': 'Sat Mar 15 10:00:00 +0000 2014',
+      'full_text': 'Twice',
+    };
+    final posts = parse({
+      'data/tweets.js': xData('tweets', [
+        {'tweet': tweet},
+        'odd',
+      ]),
+      'data/tweets-part1.js': xData('tweets', [
+        {'tweet': tweet},
+      ]),
+    }).posts;
+
+    expect(posts.single.key, '1394877600');
+    expect(posts.single.text, 'Twice');
+  });
+
+  test('a data file that is plain JSON is read too', () {
+    final posts = parse({
+      'data/tweet.js':
+          '[{"tweet": {"id_str": "5", '
+          '"created_at": "Sat Mar 15 10:00:00 +0000 2014"}}]',
+    }).posts;
+
+    expect(posts.single.key, '5');
+  });
+
+  test('a data file that is cut off is a format error', () {
+    expect(
+      () => parse({'data/tweets.js': 'window.YTD.tweets.part0 = [{"twe'}),
+      throwsFormatException,
+    );
+  });
+}

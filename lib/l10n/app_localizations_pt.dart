@@ -18665,7 +18665,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get socialImportStep2Body =>
-      'No Instagram, escolhe também as tuas histórias. O formato HTML não pode ser lido.';
+      'No Instagram, escolhe também as tuas histórias. O formato HTML não pode ser lido. No X, pede um arquivo dos teus dados em A tua conta.';
 
   @override
   String get socialImportStep2Title =>
@@ -18680,7 +18680,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get socialImportStepsTitle =>
-      '1. Obtém a tua exportação do Facebook ou do Instagram';
+      '1. Obtém a tua exportação do Facebook, do Instagram ou do X';
 
   @override
   String get socialImportStop => 'Parar a importação';
@@ -18736,7 +18736,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Isto não parece uma exportação do Facebook ou do Instagram. Verifica se escolheste o ficheiro certo.';
+      'Isto não parece uma exportação do Facebook, do Instagram ou do X. Verifica se escolheste o ficheiro certo.';
 
   @override
   String get socialImportUnknownTitle => 'Nenhuma publicação encontrada';

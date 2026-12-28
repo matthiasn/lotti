@@ -243,3 +243,100 @@ Map<String, Object> instagramExport({List<int>? photos = const [1, 2, 3]}) {
         'media/posts/$path': photos,
   };
 }
+
+/// A data file of an X archive: a JSON list assigned to a variable.
+String xData(String name, Object? json) =>
+    'window.YTD.$name.part0 = ${jsonEncode(json)}';
+
+/// An X archive of the same penguin: a post with a link, a mention and a
+/// place, one with a photo and a video, a reply and a repost. [photos] are as
+/// in [facebookExport].
+Map<String, Object> xExport({
+  String root = '',
+  List<int>? photos = const [1, 2, 3],
+}) {
+  final files = <String, Object>{
+    'Your archive.html': '<html></html>',
+    'data/account.js': xData('account', [
+      {
+        'account': {
+          'username': 'pip_penguin',
+          'createdAt': '2010-02-03T04:05:06.000Z',
+        },
+      },
+    ]),
+    'data/tweets.js': xData('tweets', [
+      {
+        'tweet': {
+          'id_str': '1001',
+          'created_at': 'Sat Mar 15 10:00:00 +0000 2014',
+          'full_text':
+              'Fish &amp; chips with @olive https://t.co/short Grüße 🐧',
+          'favorite_count': '12',
+          'retweet_count': '1',
+          'entities': {
+            'urls': [
+              {
+                'url': 'https://t.co/short',
+                'expanded_url': 'https://example.org/fish',
+              },
+            ],
+            'user_mentions': [
+              {'name': 'Olive Owl', 'screen_name': 'olive'},
+            ],
+          },
+          'coordinates': {
+            'type': 'Point',
+            'coordinates': ['-51.72', '64.18'],
+          },
+        },
+      },
+      {
+        'tweet': {
+          'id_str': '1002',
+          'created_at': 'Sun Jun 01 12:30:00 +0200 2014',
+          'full_text': 'Früh am Fjord https://t.co/pic',
+          'favorite_count': '0',
+          'entities': {
+            'media': [
+              {'url': 'https://t.co/pic'},
+            ],
+          },
+          'extended_entities': {
+            'media': [
+              {
+                'url': 'https://t.co/pic',
+                'media_url': 'http://pbs.twimg.com/media/fjord.jpg',
+              },
+            ],
+          },
+        },
+      },
+      {
+        'tweet': {
+          'id_str': '1003',
+          'created_at': 'Mon Jun 02 08:00:00 +0000 2014',
+          'full_text': '@olive See you on the ice',
+          'in_reply_to_status_id_str': '900',
+          'entities': {
+            'user_mentions': [
+              {'name': 'Olive Owl', 'screen_name': 'olive'},
+            ],
+          },
+        },
+      },
+      {
+        'tweet': {
+          'id_str': '1004',
+          'created_at': 'Tue Jun 03 08:00:00 +0000 2014',
+          'full_text': 'RT @olive: Somebody else’s words, cut o…',
+        },
+      },
+    ]),
+    'data/tweets_media/1002-fjord.jpg': ?photos,
+    'data/tweets_media/1002-seal.mp4': ?photos,
+  };
+  return {
+    for (final MapEntry(:key, :value) in files.entries) '$root$key': value,
+  };
+}

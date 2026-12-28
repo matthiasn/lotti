@@ -29937,7 +29937,7 @@ abstract class AppLocalizations {
   /// No description provided for @socialImportStep2Body.
   ///
   /// In en, this message translates to:
-  /// **'For Instagram, choose your stories too. The HTML format can’t be read.'**
+  /// **'For Instagram, choose your stories too. The HTML format can’t be read. On X, ask for an archive of your data under Your account.'**
   String get socialImportStep2Body;
 
   /// No description provided for @socialImportStep2Title.
@@ -29961,7 +29961,7 @@ abstract class AppLocalizations {
   /// No description provided for @socialImportStepsTitle.
   ///
   /// In en, this message translates to:
-  /// **'1. Get your export from Facebook or Instagram'**
+  /// **'1. Get your export from Facebook, Instagram or X'**
   String get socialImportStepsTitle;
 
   /// No description provided for @socialImportStop.
@@ -30009,7 +30009,7 @@ abstract class AppLocalizations {
   /// No description provided for @socialImportUnknownBody.
   ///
   /// In en, this message translates to:
-  /// **'This doesn’t look like an export from Facebook or Instagram. Check that you picked the right file.'**
+  /// **'This doesn’t look like an export from Facebook, Instagram or X. Check that you picked the right file.'**
   String get socialImportUnknownBody;
 
   /// No description provided for @socialImportUnknownTitle.

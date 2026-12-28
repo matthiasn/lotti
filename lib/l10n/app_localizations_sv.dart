@@ -18499,7 +18499,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get socialImportStep2Body =>
-      'Välj även dina händelser för Instagram. HTML-formatet kan inte läsas.';
+      'Välj även dina händelser för Instagram. HTML-formatet kan inte läsas. På X begär du ett arkiv med dina data under Ditt konto.';
 
   @override
   String get socialImportStep2Title => 'Välj inlägg, och JSON som format';
@@ -18513,7 +18513,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get socialImportStepsTitle =>
-      '1. Hämta din export från Facebook eller Instagram';
+      '1. Hämta din export från Facebook, Instagram eller X';
 
   @override
   String get socialImportStop => 'Stoppa importen';
@@ -18568,7 +18568,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Det här ser inte ut som en export från Facebook eller Instagram. Kontrollera att du valde rätt fil.';
+      'Det här ser inte ut som en export från Facebook, Instagram eller X. Kontrollera att du valde rätt fil.';
 
   @override
   String get socialImportUnknownTitle => 'Inga inlägg hittades';

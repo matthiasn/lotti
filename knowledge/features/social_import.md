@@ -24,12 +24,16 @@ sources:
     resource: ../../lib/features/social_import/logic/instagram_export_parser.dart
     title: Instagram's export
     last_modified: 2026-12-27
+  - id: x
+    resource: ../../lib/features/social_import/logic/x_export_parser.dart
+    title: X's archive
+    last_modified: 2026-12-28
 ---
 
 *Settings → Import social media* turns the export of a network into
 `SocialPostEntry` entries, with their photos and videos linked from them
 ([ADR 0230](../../docs/adr/0230-imported-social-posts-are-entries.md)). It reads
-Facebook and Instagram, also both in one go.
+Facebook, Instagram and X (Twitter), also several in one go.
 
 # The way of an import
 
@@ -137,6 +141,28 @@ chosen together are both read. It runs in an isolate, so it can hold no services
 - Places are the photos' coordinates, never names.
 - Texts are encoded like Facebook's. What both share is in
   [`meta_export.dart`](../../lib/features/social_import/logic/meta_export.dart).
+
+## What X's holds
+
+| File under `data/` | Becomes |
+|---|---|
+| `tweets.js`, `tweets-partN.js`, `tweet.js` in old archives | Posts and replies, keyed by their id |
+| `tweets_media/<post id>-<name>` | The photos and videos of that post |
+| `account.js` | The day the user joined |
+
+- **The data files are JavaScript**, a JSON list assigned to a variable:
+  `window.YTD.tweets.part0 = […]`. `SocialArchive.readText` reads them, and the parser
+  drops what stands before the `=`.
+- **Reposts are left out.** They are somebody else's words, cut off. One is told by
+  `retweeted_status`, or by a text that begins with `RT @`.
+- The text has short `t.co` links. A link gets its real address back, and the one that
+  stands for the post's own pictures is removed. `&amp;`, `&lt;` and `&gt;` are unescaped.
+- Likes are `favorite_count`, the people are those the post mentions, and the place is
+  `coordinates` (longitude first) or `geo` (latitude first), as numbers or as text.
+- **A long post is cut off at 280 characters.** Its whole text is in `note-tweet.js`,
+  which is not read.
+- The archive holds a web page (`Your archive.html`) beside the data. It is read all the
+  same: only an export no parser matches is refused as HTML.
 
 # What a post shows
 

@@ -13199,11 +13199,11 @@
   },
   "socialImportStep1Body": "Your information and permissions, then export your information.",
   "socialImportStep1Title": "Open Accounts Center",
-  "socialImportStep2Body": "For Instagram, choose your stories too. The HTML format can’t be read.",
+  "socialImportStep2Body": "For Instagram, choose your stories too. The HTML format can’t be read. On X, ask for an archive of your data under Your account.",
   "socialImportStep2Title": "Choose posts, and JSON as the format",
   "socialImportStep3Body": "It can take hours or days. Then download the ZIP files.",
   "socialImportStep3Title": "Wait for the email",
-  "socialImportStepsTitle": "1. Get your export from Facebook or Instagram",
+  "socialImportStepsTitle": "1. Get your export from Facebook, Instagram or X",
   "socialImportStop": "Stop the import",
   "socialImportStoppedBody": "{count} still to come. Nothing is imported twice, so you can go on any time.",
   "@socialImportStoppedBody": {
@@ -13235,7 +13235,7 @@
       }
     }
   },
-  "socialImportUnknownBody": "This doesn’t look like an export from Facebook or Instagram. Check that you picked the right file.",
+  "socialImportUnknownBody": "This doesn’t look like an export from Facebook, Instagram or X. Check that you picked the right file.",
   "socialImportUnknownTitle": "No posts found",
   "socialImportUnreadable": "{count, plural, =1{1 photo or video can’t be read} other{{count} photos or videos can’t be read}}",
   "@socialImportUnreadable": {

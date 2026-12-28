@@ -18378,7 +18378,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get socialImportStep2Body =>
-      'For Instagram, choose your stories too. The HTML format can’t be read.';
+      'For Instagram, choose your stories too. The HTML format can’t be read. On X, ask for an archive of your data under Your account.';
 
   @override
   String get socialImportStep2Title => 'Choose posts, and JSON as the format';
@@ -18392,7 +18392,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get socialImportStepsTitle =>
-      '1. Get your export from Facebook or Instagram';
+      '1. Get your export from Facebook, Instagram or X';
 
   @override
   String get socialImportStop => 'Stop the import';
@@ -18447,7 +18447,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'This doesn’t look like an export from Facebook or Instagram. Check that you picked the right file.';
+      'This doesn’t look like an export from Facebook, Instagram or X. Check that you picked the right file.';
 
   @override
   String get socialImportUnknownTitle => 'No posts found';

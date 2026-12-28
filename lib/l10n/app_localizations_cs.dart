@@ -18750,7 +18750,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get socialImportStep2Body =>
-      'U Instagramu vyber i své příběhy. Formát HTML nelze přečíst.';
+      'U Instagramu vyber i své příběhy. Formát HTML nelze přečíst. Na X si v části Tvůj účet vyžádej archiv svých dat.';
 
   @override
   String get socialImportStep2Title => 'Vyber příspěvky a formát JSON';
@@ -18764,7 +18764,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get socialImportStepsTitle =>
-      '1. Získej svůj export z Facebooku nebo Instagramu';
+      '1. Získej svůj export z Facebooku, Instagramu nebo X';
 
   @override
   String get socialImportStop => 'Zastavit import';
@@ -18822,7 +18822,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Tohle nevypadá jako export z Facebooku nebo Instagramu. Zkontroluj, že máš vybraný správný soubor.';
+      'Tohle nevypadá jako export z Facebooku, Instagramu nebo X. Zkontroluj, že máš vybraný správný soubor.';
 
   @override
   String get socialImportUnknownTitle => 'Nenalezeny žádné příspěvky';

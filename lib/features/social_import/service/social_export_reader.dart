@@ -4,6 +4,7 @@ import 'package:archive/archive.dart';
 import 'package:collection/collection.dart';
 import 'package:lotti/features/social_import/logic/facebook_export_parser.dart';
 import 'package:lotti/features/social_import/logic/instagram_export_parser.dart';
+import 'package:lotti/features/social_import/logic/x_export_parser.dart';
 import 'package:lotti/features/social_import/model/social_export.dart';
 import 'package:lotti/features/social_import/service/social_archive.dart';
 import 'package:lotti/map/cities.dart';
@@ -11,6 +12,7 @@ import 'package:lotti/map/cities.dart';
 const List<SocialExportParser> _parsers = [
   FacebookExportParser(),
   InstagramExportParser(),
+  XExportParser(),
 ];
 
 /// Why the chosen files cannot be imported.

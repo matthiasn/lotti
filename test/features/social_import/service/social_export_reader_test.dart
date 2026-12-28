@@ -47,6 +47,25 @@ void main() {
     expect((export.missingPhotos, export.missingVideos), (0, 0));
   });
 
+  test('reads an X archive, though it holds a web page too', () async {
+    final export = await read(xExport());
+
+    expect(
+      {for (final post in export.posts) post.data.platform},
+      {SocialPlatform.x},
+    );
+    expect(export.posts.first.data.kind, SocialPostKind.joined);
+    // Coordinates without a name are no more than their town.
+    expect(
+      export.posts.map((it) => it.place).nonNulls.single.accuracy,
+      isNotNull,
+    );
+    expect((export.missingPhotos, export.missingVideos), (0, 0));
+
+    final without = await read(xExport(photos: null));
+    expect((without.missingPhotos, without.missingVideos), (0, 0));
+  });
+
   test('reads exports of two platforms chosen together, by time', () async {
     final export = await readSocialExport([
       writeZip(folder, 'facebook.zip', facebookExport()),

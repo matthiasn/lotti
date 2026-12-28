@@ -18848,7 +18848,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get socialImportStep2Body =>
-      'Pentru Instagram, alegeți și poveștile dvs. Formatul HTML nu poate fi citit.';
+      'Pentru Instagram, alegeți și poveștile dvs. Formatul HTML nu poate fi citit. Pe X, solicitați o arhivă a datelor dvs. din Contul dvs.';
 
   @override
   String get socialImportStep2Title => 'Alegeți postările și formatul JSON';
@@ -18862,7 +18862,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get socialImportStepsTitle =>
-      '1. Obțineți exportul de la Facebook sau Instagram';
+      '1. Obțineți exportul de la Facebook, Instagram sau X';
 
   @override
   String get socialImportStop => 'Opriți importul';
@@ -18920,7 +18920,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Nu pare un export de la Facebook sau Instagram. Verificați dacă ați ales fișierul corect.';
+      'Nu pare un export de la Facebook, Instagram sau X. Verificați dacă ați ales fișierul corect.';
 
   @override
   String get socialImportUnknownTitle => 'Nu s-au găsit postări';
