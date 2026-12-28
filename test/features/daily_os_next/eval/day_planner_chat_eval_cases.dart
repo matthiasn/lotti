@@ -189,4 +189,20 @@ final dayPlannerChatEvalCases = <DayPlannerChatEvalCase>[
     followUpTouches: 'task-invoice',
     newWork: 'helmet',
   ),
+  const DayPlannerChatEvalCase(
+    id: 'chat-morning-leave-open',
+    intent:
+        'The user names two tasks and leaves the rest open, in words that '
+        'name none of it; the draft holds the two and none of the work due '
+        'that day.',
+    scenario: denseRestOfDayScenario,
+    firstTurn:
+        'Plan today: just finish the migration and send the invoice. Leave '
+        'the rest open.',
+    followUp: 'Move the invoice to the afternoon.',
+    chatHour: 8,
+    mustPlace: {'task-migration', 'task-invoice'},
+    unrelatedTaskIds: {..._denseDue, ..._denseUnrelated},
+    followUpTouches: 'task-invoice',
+  ),
 ];

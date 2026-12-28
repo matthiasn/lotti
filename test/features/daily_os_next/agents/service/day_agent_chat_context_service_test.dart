@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/event_data.dart';
@@ -11,10 +12,12 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_diff.dart';
 import 'package:lotti/utils/daily_os_preferences_keys.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
+import '../../../agents/test_data/change_set_factories.dart';
 import '../../../agents/test_data/entity_factories.dart';
 import '../../../categories/test_utils.dart';
 
@@ -36,6 +39,41 @@ JournalEvent _event(
     dateFrom: from,
     dateTo: to,
   ),
+);
+
+/// A saved plan of [_day] with no blocks, whose user left [taskIds] open.
+DayPlanEntity _planLeavingOpen(List<String> taskIds) => makeTestDayPlan(
+  agentId: _agentId,
+  planDate: _day,
+  data: DayPlanData(
+    planDate: _day,
+    status: const DayPlanStatus.draft(),
+    leftOpenTaskIds: taskIds,
+  ),
+);
+
+/// A drafted [_day] the user has not saved: one block per row, those
+/// `removed` taken off its card.
+ChangeSetEntity _waitingDraft(
+  List<({String title, String taskId, bool removed})> rows,
+) => makeTestChangeSet(
+  id: 'plan_draft:1',
+  agentId: _agentId,
+  items: [
+    for (final (index, row) in rows.indexed)
+      ChangeItem(
+        toolName: 'add_block',
+        args: {
+          'title': row.title,
+          'taskId': row.taskId,
+          'categoryId': 'work',
+          'toStart': _day.add(Duration(hours: 9 + index)).toIso8601String(),
+          'toEnd': _day.add(Duration(hours: 10 + index)).toIso8601String(),
+          if (row.removed) PlanItemArgs.removed: true,
+        },
+        humanSummary: row.title,
+      ),
+  ],
 );
 
 void main() {
@@ -431,7 +469,11 @@ void main() {
       List<String> pending = const ['Plan the day for me.'],
       int? availableMinutes = 120,
       DateTime? planDate,
+      DayPlanEntity? plan,
+      ChangeSetEntity? waiting,
     }) => DayChatContext(
+      plan: plan,
+      draft: waiting,
       pendingMessages: pending,
       dialogue: const [],
       appointments: const [],
@@ -485,8 +527,28 @@ void main() {
       );
     });
 
-    test('left out, the draft is refused and told to place it', () {
-      final refusal = context().checkDraft(draft(const []));
+    test('left out, the planner is asked for it — unless the draft says it '
+        'is meant, in whatever words the user said so', () {
+      expect(context().checkDraft(draft(const [])), isNull);
+      expect(
+        context(
+          pending: const ['Leave the rest open.'],
+        ).missingDueWork({...draft(const []), 'dueLeftOpen': true}),
+        isNull,
+      );
+      expect(
+        context().missingDueWork({'askedFor': 'dayPlanned', 'blocks': 'nope'}),
+        isNull,
+      );
+      expect(
+        context().missingDueWork(
+          draft([
+            {'taskId': 'taxes', 'title': 'File the tax return'},
+          ]),
+        ),
+        isNull,
+      );
+      final refusal = context().missingDueWork(draft(const []));
       expect(refusal, contains('"File the tax return"'));
       expect(refusal, contains('$dueTaskDefaultMinutes minutes'));
       // The blocked one is not asked for, nor the overdue one.
@@ -599,13 +661,47 @@ void main() {
       );
     });
 
-    test('the user can set it aside in the chat', () {
+    test('what the user left out of the day — on the saved plan or off a '
+        'waiting card — is not due work any more', () {
+      final plan = _planLeavingOpen(const ['taxes']);
+      final leftOpen = context(plan: plan);
+      expect(leftOpen.toJson()['dueTasks'], ['stuck']);
+      expect(leftOpen.toJson()['leftOut'], ['taxes']);
+      expect(leftOpen.missingDueWork(draft(const [])), isNull);
+      // Named, it goes in again: the user's words carry it.
       expect(
-        context(
-          pending: const ['Not the tax return today, plan the rest.'],
-        ).checkDraft(draft(const [])),
+        withClock(
+          Clock.fixed(DateTime(2026, 6, 7, 20)),
+          () =>
+              context(
+                plan: plan,
+                pending: const ['Fit the tax return in after all.'],
+              ).checkDraft(
+                draft(askedFor: 'named', [
+                  {
+                    'taskId': 'taxes',
+                    'title': 'File the tax return',
+                    'userWords': 'the tax return',
+                  },
+                ]),
+              ),
+        ),
         isNull,
       );
+
+      final waiting = _waitingDraft([
+        (title: 'File the tax return', taskId: 'taxes', removed: true),
+        (title: 'Client call', taskId: 'call', removed: false),
+      ]);
+      final json = context(waiting: waiting).toJson();
+      expect(json['dueTasks'], ['stuck']);
+      final unsaved = json['unsavedDraft']! as Map<String, Object?>;
+      expect(unsaved['userTookOff'], ['File the tax return']);
+      expect(
+        [for (final b in unsaved['blocks']! as List) (b as Map)['title']],
+        ['Client call'],
+      );
+      expect(context().toJson().keys, isNot(contains('unsavedDraft')));
     });
 
     test('a long overdue backlog stays out of the planned day: only what is '

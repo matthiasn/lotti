@@ -37,7 +37,8 @@ sources:
 # The tool surface
 
 A day is planned in its [planning chat](planning-chat.md): a chat wake calls
-`draft_day_plan` or `propose_plan_diff` directly, then `reply_to_user`. The
+`draft_day_plan` or `propose_plan_diff` directly, then `reply_to_user`; what
+either made waits on [a card](planning-chat.md#the-plan-card) for Save. The
 older capture → parse → draft → refine wakes, their outbox jobs and their
 tools are gone (ADR 0181); rows of those jobs left on a device are deleted at
 start ([processing outbox](processing-outbox.md#rows-of-retired-kinds)).

@@ -366,6 +366,10 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
   }) async {
     final service = chatContextService;
     if (service == null || !wakeContext.isChatWake) return null;
+    final waiting = await planService?.pendingPlanDiffsForDay(
+      agentId: agentIdentity.agentId,
+      dayId: wakeContext.dayId,
+    );
     return service.load(
       agentId: agentIdentity.agentId,
       planDate: planDate,
@@ -375,6 +379,7 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
         agentId: agentIdentity.agentId,
         dayId: wakeContext.dayId,
       ),
+      draft: waiting?.where((set) => isPlanDraftId(set.id)).firstOrNull,
       openTasks:
           await captureService?.buildTaskCorpusSnapshot(
             allowedCategoryIds: agentIdentity.allowedCategoryIds,

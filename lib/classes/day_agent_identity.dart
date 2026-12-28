@@ -87,3 +87,10 @@ const dayTaskProposalToolName = 'create_task';
 
 /// Whether [id] names a task the planner proposed rather than a plan change.
 bool isDayTaskProposalId(String id) => id.startsWith(dayTaskProposalIdPrefix);
+
+/// The id prefix of a day the planner drafted in the day chat, stored as
+/// changes to the saved plan until the user saves it.
+const planDraftIdPrefix = 'plan_draft:';
+
+/// Whether [id] names a drafted day rather than changes to a live plan.
+bool isPlanDraftId(String id) => id.startsWith(planDraftIdPrefix);

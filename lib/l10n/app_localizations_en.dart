@@ -5756,16 +5756,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextPlanViewMap => 'Map';
 
   @override
-  String get dailyOsNextRefineAccept => 'Accept';
-
-  @override
-  String get dailyOsNextRefineDiffAdded => 'Added';
-
-  @override
   String get dailyOsNextRefineDiffDropped => 'Dropped';
-
-  @override
-  String get dailyOsNextRefineDiffMoved => 'Moved';
 
   @override
   String get dailyOsNextRefineDiffNewTask => 'New task';
@@ -5837,6 +5828,149 @@ class AppLocalizationsEn extends AppLocalizations {
   String dailyOsNextWeekStripSelectDay(String date) {
     return 'Select $date';
   }
+
+  @override
+  String dailyOsPlanCardChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes to the plan',
+      one: '1 change to the plan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardDay(String day) {
+    return 'Plan for $day';
+  }
+
+  @override
+  String get dailyOsPlanCardDiscard => 'Discard';
+
+  @override
+  String dailyOsPlanCardDiscardChange(String title) {
+    return 'Discard the change to $title';
+  }
+
+  @override
+  String get dailyOsPlanCardDiscarded => 'Discarded';
+
+  @override
+  String dailyOsPlanCardFill(String range) {
+    return 'Fill $range';
+  }
+
+  @override
+  String get dailyOsPlanCardKeep => 'Keep as draft';
+
+  @override
+  String get dailyOsPlanCardKept => 'Draft kept';
+
+  @override
+  String dailyOsPlanCardLeftOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count due tasks left open',
+      one: '1 due task left open',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsPlanCardNothing => 'Nothing to save';
+
+  @override
+  String get dailyOsPlanCardNotSaved => 'Not saved';
+
+  @override
+  String dailyOsPlanCardOpenDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count due tasks have no slot',
+      one: '1 due task has no slot',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsPlanCardPutBack => 'Put back';
+
+  @override
+  String dailyOsPlanCardPutBackNamed(String title) {
+    return 'Put back $title';
+  }
+
+  @override
+  String dailyOsPlanCardRemove(String title) {
+    return 'Remove $title';
+  }
+
+  @override
+  String get dailyOsPlanCardReplaced => 'Replaced by a newer draft';
+
+  @override
+  String get dailyOsPlanCardReview => 'Review';
+
+  @override
+  String dailyOsPlanCardSaveBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Save $count blocks',
+      one: 'Save 1 block',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSaveChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Save $count changes',
+      one: 'Save 1 change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSavedBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved $count blocks',
+      one: 'Saved 1 block',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSavedChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved $count changes',
+      one: 'Saved 1 change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSaveLeaveOpen(int count, int open) {
+    return 'Save $count, leave $open open';
+  }
+
+  @override
+  String get dailyOsPlanCardTimeSuggested => 'Time suggested';
+
+  @override
+  String get dailyOsPlanCardToday => 'Today\'s plan';
+
+  @override
+  String get dailyOsPlanCardWaiting => 'Draft not saved';
 
   @override
   String get dailyOsPlannerChatClose => 'Close the chat';

@@ -5875,16 +5875,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextPlanViewMap => 'Mapa';
 
   @override
-  String get dailyOsNextRefineAccept => 'Přijmout';
-
-  @override
-  String get dailyOsNextRefineDiffAdded => 'Přidáno';
-
-  @override
   String get dailyOsNextRefineDiffDropped => 'Odstraněno';
-
-  @override
-  String get dailyOsNextRefineDiffMoved => 'Přesunuto';
 
   @override
   String get dailyOsNextRefineDiffNewTask => 'Nový úkol';
@@ -5960,6 +5951,156 @@ class AppLocalizationsCs extends AppLocalizations {
   String dailyOsNextWeekStripSelectDay(String date) {
     return 'Vybrat $date';
   }
+
+  @override
+  String dailyOsPlanCardChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count změn plánu',
+      few: '$count změny plánu',
+      one: '1 změna plánu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardDay(String day) {
+    return 'Plán na $day';
+  }
+
+  @override
+  String get dailyOsPlanCardDiscard => 'Zahodit';
+
+  @override
+  String dailyOsPlanCardDiscardChange(String title) {
+    return 'Zahodit změnu: $title';
+  }
+
+  @override
+  String get dailyOsPlanCardDiscarded => 'Zahozeno';
+
+  @override
+  String dailyOsPlanCardFill(String range) {
+    return 'Vyplnit $range';
+  }
+
+  @override
+  String get dailyOsPlanCardKeep => 'Nechat jako koncept';
+
+  @override
+  String get dailyOsPlanCardKept => 'Koncept ponechán';
+
+  @override
+  String dailyOsPlanCardLeftOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count úkolů s termínem zůstalo otevřených',
+      few: '$count úkoly s termínem zůstaly otevřené',
+      one: '1 úkol s termínem zůstal otevřený',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsPlanCardNothing => 'Není co uložit';
+
+  @override
+  String get dailyOsPlanCardNotSaved => 'Neuloženo';
+
+  @override
+  String dailyOsPlanCardOpenDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count úkolů s termínem nemá místo',
+      few: '$count úkoly s termínem nemají místo',
+      one: '1 úkol s termínem nemá místo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsPlanCardPutBack => 'Vrátit';
+
+  @override
+  String dailyOsPlanCardPutBackNamed(String title) {
+    return 'Vrátit $title';
+  }
+
+  @override
+  String dailyOsPlanCardRemove(String title) {
+    return 'Odebrat $title';
+  }
+
+  @override
+  String get dailyOsPlanCardReplaced => 'Nahrazeno novějším konceptem';
+
+  @override
+  String get dailyOsPlanCardReview => 'Zobrazit';
+
+  @override
+  String dailyOsPlanCardSaveBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uložit $count bloků',
+      few: 'Uložit $count bloky',
+      one: 'Uložit 1 blok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSaveChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uložit $count změn',
+      few: 'Uložit $count změny',
+      one: 'Uložit 1 změnu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSavedBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uloženo $count bloků',
+      few: 'Uloženy $count bloky',
+      one: 'Uložen 1 blok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSavedChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uloženo $count změn',
+      few: 'Uloženy $count změny',
+      one: 'Uložena 1 změna',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSaveLeaveOpen(int count, int open) {
+    return 'Uložit $count, nechat $open otevřených';
+  }
+
+  @override
+  String get dailyOsPlanCardTimeSuggested => 'Navržený čas';
+
+  @override
+  String get dailyOsPlanCardToday => 'Dnešní plán';
+
+  @override
+  String get dailyOsPlanCardWaiting => 'Koncept není uložený';
 
   @override
   String get dailyOsPlannerChatClose => 'Zavřít chat';

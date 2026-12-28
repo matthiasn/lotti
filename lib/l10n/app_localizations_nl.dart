@@ -5799,16 +5799,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dailyOsNextPlanViewMap => 'Kaart';
 
   @override
-  String get dailyOsNextRefineAccept => 'Accepteren';
-
-  @override
-  String get dailyOsNextRefineDiffAdded => 'Toegevoegd';
-
-  @override
   String get dailyOsNextRefineDiffDropped => 'Geschrapt';
-
-  @override
-  String get dailyOsNextRefineDiffMoved => 'Verplaatst';
 
   @override
   String get dailyOsNextRefineDiffNewTask => 'Nieuwe taak';
@@ -5881,6 +5872,149 @@ class AppLocalizationsNl extends AppLocalizations {
   String dailyOsNextWeekStripSelectDay(String date) {
     return '$date selecteren';
   }
+
+  @override
+  String dailyOsPlanCardChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wijzigingen in het plan',
+      one: '1 wijziging in het plan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardDay(String day) {
+    return 'Plan voor $day';
+  }
+
+  @override
+  String get dailyOsPlanCardDiscard => 'Weggooien';
+
+  @override
+  String dailyOsPlanCardDiscardChange(String title) {
+    return 'Wijziging van $title weggooien';
+  }
+
+  @override
+  String get dailyOsPlanCardDiscarded => 'Weggegooid';
+
+  @override
+  String dailyOsPlanCardFill(String range) {
+    return '$range vullen';
+  }
+
+  @override
+  String get dailyOsPlanCardKeep => 'Als concept bewaren';
+
+  @override
+  String get dailyOsPlanCardKept => 'Concept bewaard';
+
+  @override
+  String dailyOsPlanCardLeftOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count taken voor deze dag open gelaten',
+      one: '1 taak voor deze dag open gelaten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsPlanCardNothing => 'Niets om op te slaan';
+
+  @override
+  String get dailyOsPlanCardNotSaved => 'Niet opgeslagen';
+
+  @override
+  String dailyOsPlanCardOpenDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count taken voor deze dag hebben geen plek',
+      one: '1 taak voor deze dag heeft geen plek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsPlanCardPutBack => 'Terugzetten';
+
+  @override
+  String dailyOsPlanCardPutBackNamed(String title) {
+    return '$title terugzetten';
+  }
+
+  @override
+  String dailyOsPlanCardRemove(String title) {
+    return '$title weghalen';
+  }
+
+  @override
+  String get dailyOsPlanCardReplaced => 'Vervangen door een nieuwer concept';
+
+  @override
+  String get dailyOsPlanCardReview => 'Bekijken';
+
+  @override
+  String dailyOsPlanCardSaveBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count blokken opslaan',
+      one: '1 blok opslaan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSaveChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wijzigingen opslaan',
+      one: '1 wijziging opslaan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSavedBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count blokken opgeslagen',
+      one: '1 blok opgeslagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSavedChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wijzigingen opgeslagen',
+      one: '1 wijziging opgeslagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSaveLeaveOpen(int count, int open) {
+    return '$count opslaan, $open open laten';
+  }
+
+  @override
+  String get dailyOsPlanCardTimeSuggested => 'Tijd voorgesteld';
+
+  @override
+  String get dailyOsPlanCardToday => 'Plan voor vandaag';
+
+  @override
+  String get dailyOsPlanCardWaiting => 'Concept niet opgeslagen';
 
   @override
   String get dailyOsPlannerChatClose => 'Chat sluiten';

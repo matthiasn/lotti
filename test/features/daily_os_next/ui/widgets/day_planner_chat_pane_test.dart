@@ -70,7 +70,7 @@ PlanDiff _diff() {
       change('ch-1', 'Move sardines later'),
       change('ch-2', 'Feeder after the buffer'),
     ],
-    updatedPlan: plan,
+    currentPlan: plan,
   );
 }
 
@@ -629,14 +629,13 @@ void main() {
     );
   });
 
-  testWidgets('each pending change waits under the chat; Accept and Reject '
-      'resolve that change alone', (tester) async {
-    final diff = _diff();
+  testWidgets('what no reply carries waits under the chat as a card, saved '
+      'as one', (tester) async {
     await tester.pumpWidget(
       wrapDayPage(
         Material(child: DayPlannerChatPane(day: _day)),
         size: const Size(480, 900),
-        overrides: overrides(diffs: [diff]),
+        overrides: overrides(diffs: [_diff()]),
       ),
     );
     await tester.pump();
@@ -647,19 +646,13 @@ void main() {
     expect(find.text('Move sardines later'), findsOneWidget);
     expect(find.text('Feeder after the buffer'), findsOneWidget);
 
-    await tester.tap(find.text(messages.dailyOsNextRefineAccept).first);
+    final save = find.text(messages.dailyOsPlanCardSaveChanges(2));
+    await tester.ensureVisible(save);
     await tester.pump();
-    expect(agent.capturedDiff, diff);
-    expect(agent.acceptIndices, [0]);
-
-    // The second change sits below the fold of the capped proposals list.
-    final reject = find.text(messages.changeSetSwipeReject).last;
-    await tester.ensureVisible(reject);
+    await tester.tap(save);
     await tester.pump();
-    await tester.tap(reject);
-    await tester.pump();
-    expect(agent.revertIndices, [1]);
-    expect(agent.revertOriginalPlan, diff.updatedPlan);
+    expect(agent.diffWrites.single.action, 'save');
+    expect(agent.diffWrites.single.diffId, 'diff-1');
   });
 
   testWidgets('a change a reply proposed is decided in that reply, not '
@@ -700,17 +693,15 @@ void main() {
     );
     expect(inReply, findsOneWidget);
 
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byType(A2uiSurface),
-            matching: find.text(messages.dailyOsNextRefineAccept),
-          )
-          .first,
+    final save = find.descendant(
+      of: find.byType(A2uiSurface),
+      matching: find.text(messages.dailyOsPlanCardSaveChanges(2)),
     );
+    await tester.ensureVisible(save);
     await tester.pump();
-    expect(agent.capturedDiff, diff);
-    expect(agent.acceptIndices, [0]);
+    await tester.tap(save);
+    await tester.pump();
+    expect(agent.diffWrites.single.diffId, diff.id);
   });
 
   testWidgets('a task a reply proposed waits in that reply for Create task, '
@@ -762,33 +753,6 @@ void main() {
     );
   });
 
-  testWidgets('an Accept that fails says so and keeps the change offered', (
-    tester,
-  ) async {
-    final gate = Completer<void>();
-    agent = RecordingDayAgent(acceptGate: gate.future);
-    await tester.pumpWidget(
-      wrapDayPage(
-        Scaffold(body: DayPlannerChatPane(day: _day)),
-        size: const Size(480, 900),
-        overrides: overrides(diffs: [_diff()]),
-      ),
-    );
-    await tester.pump();
-    await tester.pump();
-
-    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
-    await tester.tap(find.text(messages.dailyOsNextRefineAccept).first);
-    await tester.pump();
-    gate.completeError(StateError('not saved'));
-    await tester.pump();
-    await tester.pump();
-
-    expect(agent.acceptIndices, [0]);
-    expect(find.text(messages.changeSetConfirmError), findsOneWidget);
-    expect(find.text('Move sardines later'), findsOneWidget);
-  });
-
   testWidgets('a turn that failed before it was stored is sent again on '
       'Retry', (tester) async {
     var calls = 0;
@@ -825,79 +789,6 @@ void main() {
 
     expect(calls, 2);
     expect(find.text(messages.aiInferenceErrorRetryButton), findsNothing);
-  });
-
-  testWidgets('a change is resolved by its stored index, not its place in '
-      'the list, once an earlier one was decided', (tester) async {
-    final plan = DraftPlan.emptyForDay(_day);
-    final diff = PlanDiff(
-      id: 'diff-1',
-      changes: const [
-        PlanDiffChange(
-          id: 'ch-0',
-          kind: PlanDiffChangeKind.dropped,
-          title: 'Already accepted',
-          category: _category,
-          reason: 'Done.',
-          decision: PlanDiffChangeDecision.accepted,
-          itemIndex: 0,
-        ),
-        PlanDiffChange(
-          id: 'ch-1',
-          kind: PlanDiffChangeKind.dropped,
-          title: 'Drop the standup',
-          category: _category,
-          reason: 'Cancelled.',
-          itemIndex: 1,
-        ),
-      ],
-      updatedPlan: plan,
-    );
-    await tester.pumpWidget(
-      wrapDayPage(
-        Material(child: DayPlannerChatPane(day: _day)),
-        size: const Size(480, 900),
-        overrides: overrides(diffs: [diff]),
-      ),
-    );
-    await tester.pump();
-    await tester.pump();
-
-    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
-    expect(find.text('Already accepted'), findsNothing);
-    await tester.tap(find.text(messages.dailyOsNextRefineAccept));
-    await tester.pump();
-
-    expect(agent.acceptIndices, [1]);
-  });
-
-  testWidgets('a change already decided is not offered again', (tester) async {
-    final plan = DraftPlan.emptyForDay(_day);
-    final decided = PlanDiff(
-      id: 'diff-1',
-      changes: const [
-        PlanDiffChange(
-          id: 'ch-1',
-          kind: PlanDiffChangeKind.dropped,
-          title: 'Already accepted',
-          category: _category,
-          reason: 'Done.',
-          decision: PlanDiffChangeDecision.accepted,
-        ),
-      ],
-      updatedPlan: plan,
-    );
-    await tester.pumpWidget(
-      wrapDayPage(
-        Material(child: DayPlannerChatPane(day: _day)),
-        size: const Size(480, 900),
-        overrides: overrides(diffs: [decided]),
-      ),
-    );
-    await tester.pump();
-    await tester.pump();
-
-    expect(find.byKey(const Key('day_planner_chat_proposals')), findsNothing);
   });
 
   testWidgets('the full-screen page closes by going back', (tester) async {

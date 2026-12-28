@@ -35,8 +35,10 @@ import 'framework/eval_test_setup.dart';
 
 /// Talks to the day planner the way the planning chat does: a first turn that
 /// should draft the day, then a change request — a proposal when the plan's
-/// day has begun (its plan is live), a redraft while the day is still ahead. Every turn goes through
-/// [DayPlannerChatService] into a real chat wake against a live model.
+/// day has begun (its plan is live), a redraft while the day is still ahead.
+/// Each draft is saved from its card before the next turn, as the user would.
+/// Every turn goes through [DayPlannerChatService] into a real chat wake
+/// against a live model.
 ///
 /// Objective checks decide `passed`; the replies, blocks and proposals are
 /// written out whole for a judge to read.
@@ -236,33 +238,45 @@ Future<Map<String, Object?>> _runCase({
   var changes = const <ChangeSetEntity>[];
   var messages = const <AgentChatMessage>[];
   String? agentId;
+  Future<List<ChangeSetEntity>> waiting(String agentId) =>
+      harness.planService.pendingPlanDiffsForDay(
+        agentId: agentId,
+        dayId: dayAgentIdForDate(planDay),
+      );
+  // A draft lands when the user saves its card; what a turn proposed to a live
+  // plan stays pending, for the checks below.
+  Future<void> saveDraft(String agentId) async {
+    for (final set in await waiting(agentId)) {
+      if (!isPlanDraftId(set.id)) continue;
+      await harness.planService.acceptPlanDiff(
+        agentId: agentId,
+        changeSetId: set.id,
+      );
+    }
+  }
+
   try {
     agentId = await chat.chatAgentIdFor(planDay);
     firstTurn.start();
     await chat.send(day: planDay, text: evalCase.firstTurn);
     firstTurn.stop();
+    await saveDraft(agentId);
     drafted = await harness.realDayAgent.currentPlanForDate(planDay);
     if (drafted == null || drafted.blocks.isEmpty) {
       throw StateError('The first turn drafted no plan.');
     }
     final before = {
-      for (final set in await harness.planService.pendingPlanDiffsForDay(
-        agentId: agentId,
-        dayId: dayAgentIdForDate(planDay),
-      ))
-        set.id,
+      for (final set in await waiting(agentId)) set.id,
     };
     followUp.start();
     await chat.send(day: planDay, text: evalCase.followUp);
     followUp.stop();
+    await saveDraft(agentId);
     afterFollowUp = await harness.realDayAgent.currentPlanForDate(planDay);
     // Only what the follow-up proposed: an earlier pending proposal is not
     // its answer.
     changes = [
-      for (final set in await harness.planService.pendingPlanDiffsForDay(
-        agentId: agentId,
-        dayId: dayAgentIdForDate(planDay),
-      ))
+      for (final set in await waiting(agentId))
         if (!before.contains(set.id)) set,
     ];
   } catch (caught) {

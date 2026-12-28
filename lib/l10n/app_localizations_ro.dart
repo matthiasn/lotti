@@ -5884,16 +5884,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextPlanViewMap => 'Hartă';
 
   @override
-  String get dailyOsNextRefineAccept => 'Acceptă';
-
-  @override
-  String get dailyOsNextRefineDiffAdded => 'Adăugat';
-
-  @override
   String get dailyOsNextRefineDiffDropped => 'Eliminat';
-
-  @override
-  String get dailyOsNextRefineDiffMoved => 'Mutat';
 
   @override
   String get dailyOsNextRefineDiffNewTask => 'Sarcină nouă';
@@ -5975,6 +5966,156 @@ class AppLocalizationsRo extends AppLocalizations {
   String dailyOsNextWeekStripSelectDay(String date) {
     return 'Selectați $date';
   }
+
+  @override
+  String dailyOsPlanCardChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de modificări ale planului',
+      few: '$count modificări ale planului',
+      one: '1 modificare a planului',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardDay(String day) {
+    return 'Plan pentru $day';
+  }
+
+  @override
+  String get dailyOsPlanCardDiscard => 'Renunțați';
+
+  @override
+  String dailyOsPlanCardDiscardChange(String title) {
+    return 'Renunțați la modificarea pentru $title';
+  }
+
+  @override
+  String get dailyOsPlanCardDiscarded => 'Abandonat';
+
+  @override
+  String dailyOsPlanCardFill(String range) {
+    return 'Completați $range';
+  }
+
+  @override
+  String get dailyOsPlanCardKeep => 'Păstrați ca ciornă';
+
+  @override
+  String get dailyOsPlanCardKept => 'Ciornă păstrată';
+
+  @override
+  String dailyOsPlanCardLeftOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de sarcini scadente lăsate deschise',
+      few: '$count sarcini scadente lăsate deschise',
+      one: '1 sarcină scadentă lăsată deschisă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsPlanCardNothing => 'Nimic de salvat';
+
+  @override
+  String get dailyOsPlanCardNotSaved => 'Nesalvat';
+
+  @override
+  String dailyOsPlanCardOpenDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de sarcini scadente nu au loc',
+      few: '$count sarcini scadente nu au loc',
+      one: '1 sarcină scadentă nu are loc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsPlanCardPutBack => 'Puneți la loc';
+
+  @override
+  String dailyOsPlanCardPutBackNamed(String title) {
+    return 'Puneți la loc $title';
+  }
+
+  @override
+  String dailyOsPlanCardRemove(String title) {
+    return 'Eliminați $title';
+  }
+
+  @override
+  String get dailyOsPlanCardReplaced => 'Înlocuit de o ciornă mai nouă';
+
+  @override
+  String get dailyOsPlanCardReview => 'Revedeți';
+
+  @override
+  String dailyOsPlanCardSaveBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Salvați $count de blocuri',
+      few: 'Salvați $count blocuri',
+      one: 'Salvați 1 bloc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSaveChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Salvați $count de modificări',
+      few: 'Salvați $count modificări',
+      one: 'Salvați 1 modificare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSavedBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de blocuri salvate',
+      few: '$count blocuri salvate',
+      one: '1 bloc salvat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSavedChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de modificări salvate',
+      few: '$count modificări salvate',
+      one: '1 modificare salvată',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSaveLeaveOpen(int count, int open) {
+    return 'Salvați $count, lăsați $open deschise';
+  }
+
+  @override
+  String get dailyOsPlanCardTimeSuggested => 'Oră sugerată';
+
+  @override
+  String get dailyOsPlanCardToday => 'Planul de azi';
+
+  @override
+  String get dailyOsPlanCardWaiting => 'Ciornă nesalvată';
 
   @override
   String get dailyOsPlannerChatClose => 'Închideți chatul';

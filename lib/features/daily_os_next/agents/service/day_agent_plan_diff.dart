@@ -13,6 +13,80 @@ const _uuid = Uuid();
 // Plan-diff machinery: change parsing, validation, application, and the
 // snapshot/change model types.
 
+/// What the app keeps in a plan change's `ChangeItem.args` beside the change
+/// itself: the user's choices on its card, and what Undo needs. Never written
+/// by the model.
+abstract final class PlanItemArgs {
+  /// The user took this change off the card; saving rejects it.
+  static const removed = 'removed';
+
+  /// The user gave the block's start time, so the planner did not suggest it.
+  static const userTimed = 'userTimed';
+
+  /// The id an added block takes, so Undo can find it.
+  static const newBlockId = 'newBlockId';
+
+  /// The block as it was before a move or a drop was applied, as JSON.
+  static const before = 'before';
+
+  /// The block as saving left it, as JSON; absent for a dropped one. Undo is
+  /// offered only while the plan still holds it like this.
+  static const after = 'after';
+
+  /// On a set's first item: the plan-level fields of a drafted day.
+  static const draft = 'draft';
+
+  /// On a set's first item: the due tasks saving it left open.
+  static const leftOpen = 'leftOpen';
+
+  /// On a set's first item: the tasks left open earlier that saving it gave a
+  /// slot.
+  static const scheduledLeftOpen = 'scheduledLeftOpen';
+
+  /// On a set's first item: saving it created the day's plan.
+  static const createdPlan = 'createdPlan';
+}
+
+/// The id of the block [item] adds, moves or drops.
+Object? changedBlockId(ChangeItem item) => item.toolName == 'add_block'
+    ? item.args[PlanItemArgs.newBlockId]
+    : item.args['blockId'];
+
+/// Whether the user took [item] off its card.
+bool isRemovedPlanItem(ChangeItem item) =>
+    item.args[PlanItemArgs.removed] == true;
+
+/// [base] with every waiting change of [items] applied that the user has not
+/// taken off: the plan as saving the card would leave it. A change whose block
+/// is gone is left out; saving refuses it.
+List<PlannedBlock> planBlocksAfter(
+  List<PlannedBlock> base,
+  Iterable<ChangeItem> items,
+) {
+  var blocks = base;
+  for (final item in items) {
+    if (item.status != ChangeItemStatus.pending || isRemovedPlanItem(item)) {
+      continue;
+    }
+    try {
+      blocks = applyPlanDiffItem(
+        item,
+        blocks,
+        addedBlockState: PlannedBlockState.drafted,
+      );
+    } on DayAgentCaptureException {
+      continue;
+    }
+  }
+  return List.of(blocks)..sort(comparePlannedBlocks);
+}
+
+/// A plan's block order: by start, then by id.
+int comparePlannedBlocks(PlannedBlock a, PlannedBlock b) {
+  final byStart = a.startTime.compareTo(b.startTime);
+  return byStart != 0 ? byStart : a.id.compareTo(b.id);
+}
+
 /// Validates and parses one model-emitted plan-diff change into a
 /// [PlanDiffChange], enforcing the per-action contract: `moved` needs an
 /// existing `blockId` plus `from` and `to`; `added` needs a fully specified
@@ -458,7 +532,7 @@ List<PlannedBlock> applyPlanDiffItem(
     case 'add_block':
       out.add(
         PlannedBlock(
-          id: 'block_${_uuid.v4()}',
+          id: args[PlanItemArgs.newBlockId] as String? ?? 'block_${_uuid.v4()}',
           categoryId: categoryForPlannedBlock(
             taskId: args['taskId'] as String?,
             fallback: args['categoryId'] as String,
@@ -471,6 +545,7 @@ List<PlannedBlock> applyPlanDiffItem(
           type: _argType(args) ?? PlannedBlockType.ai,
           state: addedBlockState,
           reason: args['blockReason'] as String?,
+          note: args['note'] as String?,
           remainingMinutes: args['remainingMinutes'] as int?,
         ),
       );

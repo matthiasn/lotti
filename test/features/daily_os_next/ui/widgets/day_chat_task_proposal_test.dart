@@ -7,7 +7,7 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_proposal.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_row.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/diff_row.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/task_proposal_card.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/state/task_preview_provider.dart';
 import 'package:lotti/get_it.dart';
@@ -90,8 +90,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  DiffRow row(WidgetTester tester) =>
-      tester.widget<DiffRow>(find.byType(DiffRow));
+  TaskProposalCard row(WidgetTester tester) =>
+      tester.widget<TaskProposalCard>(find.byType(TaskProposalCard));
 
   testWidgets('a pending proposal shows the task, its category and why, and '
       'waits for Create task or Skip — nothing is made yet', (tester) async {
@@ -106,7 +106,6 @@ void main() {
     expect(find.text('Legal answers before the launch.'), findsOneWidget);
     expect(find.text('Create task'), findsOneWidget);
     expect(find.text('Skip'), findsOneWidget);
-    expect(row(tester).change.kind, PlanDiffChangeKind.newTask);
     expect(agent.taskProposalVerdicts, isEmpty);
   });
 
@@ -119,7 +118,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(agent.taskProposalVerdicts, [(id: _id, create: true)]);
-    expect(find.byType(DiffRow), findsNothing);
+    expect(find.byType(TaskProposalCard), findsNothing);
     expect(
       tester.widget<DayChatTaskRow>(find.byType(DayChatTaskRow)).taskId,
       'created-$_id',
@@ -136,7 +135,7 @@ void main() {
 
     expect(agent.taskProposalVerdicts, [(id: _id, create: false)]);
     expect(find.byType(DayChatTaskRow), findsNothing);
-    expect(row(tester).decision, PlanDiffChangeDecision.rejected);
+    expect(row(tester).proposal.decision, PlanDiffChangeDecision.rejected);
     expect(find.text('Create task'), findsNothing);
   });
 
@@ -156,7 +155,7 @@ void main() {
     ]);
     expect(agent.taskProposalVerdicts, isEmpty);
     // The card reads the proposal again, under its new category.
-    expect(row(tester).change.category.id, 'cat-habitat');
+    expect(row(tester).proposal.category.id, 'cat-habitat');
   });
 
   testWidgets('the picker offers no Clear: a task needs a category', (
@@ -223,6 +222,6 @@ void main() {
 
     await pump(tester);
     expect(find.byType(DayChatTaskRow), findsNothing);
-    expect(find.byType(DiffRow), findsNothing);
+    expect(find.byType(TaskProposalCard), findsNothing);
   });
 }

@@ -9510,29 +9510,11 @@ abstract class AppLocalizations {
   /// **'Map'**
   String get dailyOsNextPlanViewMap;
 
-  /// No description provided for @dailyOsNextRefineAccept.
-  ///
-  /// In en, this message translates to:
-  /// **'Accept'**
-  String get dailyOsNextRefineAccept;
-
-  /// No description provided for @dailyOsNextRefineDiffAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'Added'**
-  String get dailyOsNextRefineDiffAdded;
-
   /// No description provided for @dailyOsNextRefineDiffDropped.
   ///
   /// In en, this message translates to:
   /// **'Dropped'**
   String get dailyOsNextRefineDiffDropped;
-
-  /// No description provided for @dailyOsNextRefineDiffMoved.
-  ///
-  /// In en, this message translates to:
-  /// **'Moved'**
-  String get dailyOsNextRefineDiffMoved;
 
   /// No description provided for @dailyOsNextRefineDiffNewTask.
   ///
@@ -9647,6 +9629,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select {date}'**
   String dailyOsNextWeekStripSelectDay(String date);
+
+  /// No description provided for @dailyOsPlanCardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 change to the plan} other{{count} changes to the plan}}'**
+  String dailyOsPlanCardChanges(int count);
+
+  /// No description provided for @dailyOsPlanCardDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan for {day}'**
+  String dailyOsPlanCardDay(String day);
+
+  /// No description provided for @dailyOsPlanCardDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get dailyOsPlanCardDiscard;
+
+  /// No description provided for @dailyOsPlanCardDiscardChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard the change to {title}'**
+  String dailyOsPlanCardDiscardChange(String title);
+
+  /// No description provided for @dailyOsPlanCardDiscarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Discarded'**
+  String get dailyOsPlanCardDiscarded;
+
+  /// No description provided for @dailyOsPlanCardFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill {range}'**
+  String dailyOsPlanCardFill(String range);
+
+  /// No description provided for @dailyOsPlanCardKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as draft'**
+  String get dailyOsPlanCardKeep;
+
+  /// No description provided for @dailyOsPlanCardKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft kept'**
+  String get dailyOsPlanCardKept;
+
+  /// No description provided for @dailyOsPlanCardLeftOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 due task left open} other{{count} due tasks left open}}'**
+  String dailyOsPlanCardLeftOpen(int count);
+
+  /// No description provided for @dailyOsPlanCardNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to save'**
+  String get dailyOsPlanCardNothing;
+
+  /// No description provided for @dailyOsPlanCardNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved'**
+  String get dailyOsPlanCardNotSaved;
+
+  /// No description provided for @dailyOsPlanCardOpenDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 due task has no slot} other{{count} due tasks have no slot}}'**
+  String dailyOsPlanCardOpenDue(int count);
+
+  /// No description provided for @dailyOsPlanCardPutBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back'**
+  String get dailyOsPlanCardPutBack;
+
+  /// No description provided for @dailyOsPlanCardPutBackNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back {title}'**
+  String dailyOsPlanCardPutBackNamed(String title);
+
+  /// No description provided for @dailyOsPlanCardRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {title}'**
+  String dailyOsPlanCardRemove(String title);
+
+  /// No description provided for @dailyOsPlanCardReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced by a newer draft'**
+  String get dailyOsPlanCardReplaced;
+
+  /// No description provided for @dailyOsPlanCardReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get dailyOsPlanCardReview;
+
+  /// No description provided for @dailyOsPlanCardSaveBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Save 1 block} other{Save {count} blocks}}'**
+  String dailyOsPlanCardSaveBlocks(int count);
+
+  /// No description provided for @dailyOsPlanCardSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Save 1 change} other{Save {count} changes}}'**
+  String dailyOsPlanCardSaveChanges(int count);
+
+  /// No description provided for @dailyOsPlanCardSavedBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Saved 1 block} other{Saved {count} blocks}}'**
+  String dailyOsPlanCardSavedBlocks(int count);
+
+  /// No description provided for @dailyOsPlanCardSavedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Saved 1 change} other{Saved {count} changes}}'**
+  String dailyOsPlanCardSavedChanges(int count);
+
+  /// No description provided for @dailyOsPlanCardSaveLeaveOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {count}, leave {open} open'**
+  String dailyOsPlanCardSaveLeaveOpen(int count, int open);
+
+  /// No description provided for @dailyOsPlanCardTimeSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Time suggested'**
+  String get dailyOsPlanCardTimeSuggested;
+
+  /// No description provided for @dailyOsPlanCardToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s plan'**
+  String get dailyOsPlanCardToday;
+
+  /// No description provided for @dailyOsPlanCardWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft not saved'**
+  String get dailyOsPlanCardWaiting;
 
   /// No description provided for @dailyOsPlannerChatClose.
   ///

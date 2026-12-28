@@ -1122,7 +1122,10 @@ mixin _$DayPlanData {
  DateTime? get agreedAt;/// When the day was marked complete
  DateTime? get completedAt;/// Planned time blocks on the timeline
  List<PlannedBlock> get plannedBlocks;/// References to tasks pinned to categories
- List<PinnedTaskRef> get pinnedTasks;
+ List<PinnedTaskRef> get pinnedTasks;/// The tasks due on this day the user chose to leave without a slot when
+/// they saved the plan. The planner reads it as their decision: such a
+/// task is not asked about, or planned in, again.
+ List<String> get leftOpenTaskIds;
 /// Create a copy of DayPlanData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1136,20 +1139,20 @@ $DayPlanDataCopyWith<DayPlanData> get copyWith => _$DayPlanDataCopyWithImpl<DayP
 @override
 bool operator ==(Object other) {
   final _this = this as DayPlanData;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanData&&(identical(other.planDate, _this.planDate) || other.planDate == _this.planDate)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.dayLabel, _this.dayLabel) || other.dayLabel == _this.dayLabel)&&(identical(other.agreedAt, _this.agreedAt) || other.agreedAt == _this.agreedAt)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&const DeepCollectionEquality().equals(other.plannedBlocks, _this.plannedBlocks)&&const DeepCollectionEquality().equals(other.pinnedTasks, _this.pinnedTasks));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayPlanData&&(identical(other.planDate, _this.planDate) || other.planDate == _this.planDate)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.dayLabel, _this.dayLabel) || other.dayLabel == _this.dayLabel)&&(identical(other.agreedAt, _this.agreedAt) || other.agreedAt == _this.agreedAt)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&const DeepCollectionEquality().equals(other.plannedBlocks, _this.plannedBlocks)&&const DeepCollectionEquality().equals(other.pinnedTasks, _this.pinnedTasks)&&const DeepCollectionEquality().equals(other.leftOpenTaskIds, _this.leftOpenTaskIds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as DayPlanData;
-  return Object.hash(runtimeType,_this.planDate,_this.status,_this.dayLabel,_this.agreedAt,_this.completedAt,const DeepCollectionEquality().hash(_this.plannedBlocks),const DeepCollectionEquality().hash(_this.pinnedTasks));
+  return Object.hash(runtimeType,_this.planDate,_this.status,_this.dayLabel,_this.agreedAt,_this.completedAt,const DeepCollectionEquality().hash(_this.plannedBlocks),const DeepCollectionEquality().hash(_this.pinnedTasks),const DeepCollectionEquality().hash(_this.leftOpenTaskIds));
 }
 
 @override
 String toString() {
   final _this = this as DayPlanData;
-  return 'DayPlanData(planDate: ${_this.planDate}, status: ${_this.status}, dayLabel: ${_this.dayLabel}, agreedAt: ${_this.agreedAt}, completedAt: ${_this.completedAt}, plannedBlocks: ${_this.plannedBlocks}, pinnedTasks: ${_this.pinnedTasks})';
+  return 'DayPlanData(planDate: ${_this.planDate}, status: ${_this.status}, dayLabel: ${_this.dayLabel}, agreedAt: ${_this.agreedAt}, completedAt: ${_this.completedAt}, plannedBlocks: ${_this.plannedBlocks}, pinnedTasks: ${_this.pinnedTasks}, leftOpenTaskIds: ${_this.leftOpenTaskIds})';
 }
 
 
@@ -1160,7 +1163,7 @@ abstract mixin class $DayPlanDataCopyWith<$Res>  {
   factory $DayPlanDataCopyWith(DayPlanData value, $Res Function(DayPlanData) _then) = _$DayPlanDataCopyWithImpl;
 @useResult
 $Res call({
- DateTime planDate, DayPlanStatus status, String? dayLabel, DateTime? agreedAt, DateTime? completedAt, List<PlannedBlock> plannedBlocks, List<PinnedTaskRef> pinnedTasks
+ DateTime planDate, DayPlanStatus status, String? dayLabel, DateTime? agreedAt, DateTime? completedAt, List<PlannedBlock> plannedBlocks, List<PinnedTaskRef> pinnedTasks, List<String> leftOpenTaskIds
 });
 
 
@@ -1177,7 +1180,7 @@ class _$DayPlanDataCopyWithImpl<$Res>
 
 /// Create a copy of DayPlanData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? planDate = null,Object? status = null,Object? dayLabel = freezed,Object? agreedAt = freezed,Object? completedAt = freezed,Object? plannedBlocks = null,Object? pinnedTasks = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? planDate = null,Object? status = null,Object? dayLabel = freezed,Object? agreedAt = freezed,Object? completedAt = freezed,Object? plannedBlocks = null,Object? pinnedTasks = null,Object? leftOpenTaskIds = null,}) {
   return _then(DayPlanData(
 planDate: null == planDate ? _self.planDate : planDate // ignore: cast_nullable_to_non_nullable
 as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -1186,7 +1189,8 @@ as String?,agreedAt: freezed == agreedAt ? _self.agreedAt : agreedAt // ignore: 
 as DateTime?,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,plannedBlocks: null == plannedBlocks ? _self.plannedBlocks : plannedBlocks // ignore: cast_nullable_to_non_nullable
 as List<PlannedBlock>,pinnedTasks: null == pinnedTasks ? _self.pinnedTasks : pinnedTasks // ignore: cast_nullable_to_non_nullable
-as List<PinnedTaskRef>,
+as List<PinnedTaskRef>,leftOpenTaskIds: null == leftOpenTaskIds ? _self.leftOpenTaskIds : leftOpenTaskIds // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 /// Create a copy of DayPlanData
@@ -1280,10 +1284,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime planDate,  DayPlanStatus status,  String? dayLabel,  DateTime? agreedAt,  DateTime? completedAt,  List<PlannedBlock> plannedBlocks,  List<PinnedTaskRef> pinnedTasks)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime planDate,  DayPlanStatus status,  String? dayLabel,  DateTime? agreedAt,  DateTime? completedAt,  List<PlannedBlock> plannedBlocks,  List<PinnedTaskRef> pinnedTasks,  List<String> leftOpenTaskIds)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DayPlanData() when $default != null:
-return $default(_that.planDate,_that.status,_that.dayLabel,_that.agreedAt,_that.completedAt,_that.plannedBlocks,_that.pinnedTasks);case _:
+return $default(_that.planDate,_that.status,_that.dayLabel,_that.agreedAt,_that.completedAt,_that.plannedBlocks,_that.pinnedTasks,_that.leftOpenTaskIds);case _:
   return orElse();
 
 }
@@ -1301,10 +1305,10 @@ return $default(_that.planDate,_that.status,_that.dayLabel,_that.agreedAt,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime planDate,  DayPlanStatus status,  String? dayLabel,  DateTime? agreedAt,  DateTime? completedAt,  List<PlannedBlock> plannedBlocks,  List<PinnedTaskRef> pinnedTasks)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime planDate,  DayPlanStatus status,  String? dayLabel,  DateTime? agreedAt,  DateTime? completedAt,  List<PlannedBlock> plannedBlocks,  List<PinnedTaskRef> pinnedTasks,  List<String> leftOpenTaskIds)  $default,) {final _that = this;
 switch (_that) {
 case _DayPlanData():
-return $default(_that.planDate,_that.status,_that.dayLabel,_that.agreedAt,_that.completedAt,_that.plannedBlocks,_that.pinnedTasks);case _:
+return $default(_that.planDate,_that.status,_that.dayLabel,_that.agreedAt,_that.completedAt,_that.plannedBlocks,_that.pinnedTasks,_that.leftOpenTaskIds);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1321,10 +1325,10 @@ return $default(_that.planDate,_that.status,_that.dayLabel,_that.agreedAt,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime planDate,  DayPlanStatus status,  String? dayLabel,  DateTime? agreedAt,  DateTime? completedAt,  List<PlannedBlock> plannedBlocks,  List<PinnedTaskRef> pinnedTasks)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime planDate,  DayPlanStatus status,  String? dayLabel,  DateTime? agreedAt,  DateTime? completedAt,  List<PlannedBlock> plannedBlocks,  List<PinnedTaskRef> pinnedTasks,  List<String> leftOpenTaskIds)?  $default,) {final _that = this;
 switch (_that) {
 case _DayPlanData() when $default != null:
-return $default(_that.planDate,_that.status,_that.dayLabel,_that.agreedAt,_that.completedAt,_that.plannedBlocks,_that.pinnedTasks);case _:
+return $default(_that.planDate,_that.status,_that.dayLabel,_that.agreedAt,_that.completedAt,_that.plannedBlocks,_that.pinnedTasks,_that.leftOpenTaskIds);case _:
   return null;
 
 }
@@ -1336,7 +1340,7 @@ return $default(_that.planDate,_that.status,_that.dayLabel,_that.agreedAt,_that.
 @JsonSerializable()
 
 class _DayPlanData implements DayPlanData {
-  const _DayPlanData({required this.planDate, required this.status, this.dayLabel, this.agreedAt, this.completedAt,  List<PlannedBlock> plannedBlocks = const [],  List<PinnedTaskRef> pinnedTasks = const []}): _plannedBlocks = plannedBlocks,_pinnedTasks = pinnedTasks;
+  const _DayPlanData({required this.planDate, required this.status, this.dayLabel, this.agreedAt, this.completedAt,  List<PlannedBlock> plannedBlocks = const [],  List<PinnedTaskRef> pinnedTasks = const [],  List<String> leftOpenTaskIds = const []}): _plannedBlocks = plannedBlocks,_pinnedTasks = pinnedTasks,_leftOpenTaskIds = leftOpenTaskIds;
   factory _DayPlanData.fromJson(Map<String, dynamic> json) => _$DayPlanDataFromJson(json);
 
 /// The day this plan is for (at midnight local time)
@@ -1367,6 +1371,19 @@ class _DayPlanData implements DayPlanData {
   return EqualUnmodifiableListView(_pinnedTasks);
 }
 
+/// The tasks due on this day the user chose to leave without a slot when
+/// they saved the plan. The planner reads it as their decision: such a
+/// task is not asked about, or planned in, again.
+ final  List<String> _leftOpenTaskIds;
+/// The tasks due on this day the user chose to leave without a slot when
+/// they saved the plan. The planner reads it as their decision: such a
+/// task is not asked about, or planned in, again.
+@override@JsonKey() List<String> get leftOpenTaskIds {
+  if (_leftOpenTaskIds is EqualUnmodifiableListView) return _leftOpenTaskIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_leftOpenTaskIds);
+}
+
 
 /// Create a copy of DayPlanData
 /// with the given fields replaced by the non-null parameter values.
@@ -1381,18 +1398,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DayPlanData&&(identical(other.planDate, planDate) || other.planDate == planDate)&&(identical(other.status, status) || other.status == status)&&(identical(other.dayLabel, dayLabel) || other.dayLabel == dayLabel)&&(identical(other.agreedAt, agreedAt) || other.agreedAt == agreedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&const DeepCollectionEquality().equals(other.plannedBlocks, _plannedBlocks)&&const DeepCollectionEquality().equals(other.pinnedTasks, _pinnedTasks));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DayPlanData&&(identical(other.planDate, planDate) || other.planDate == planDate)&&(identical(other.status, status) || other.status == status)&&(identical(other.dayLabel, dayLabel) || other.dayLabel == dayLabel)&&(identical(other.agreedAt, agreedAt) || other.agreedAt == agreedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&const DeepCollectionEquality().equals(other.plannedBlocks, _plannedBlocks)&&const DeepCollectionEquality().equals(other.pinnedTasks, _pinnedTasks)&&const DeepCollectionEquality().equals(other.leftOpenTaskIds, _leftOpenTaskIds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,planDate,status,dayLabel,agreedAt,completedAt,const DeepCollectionEquality().hash(_plannedBlocks),const DeepCollectionEquality().hash(_pinnedTasks));
+    return Object.hash(runtimeType,planDate,status,dayLabel,agreedAt,completedAt,const DeepCollectionEquality().hash(_plannedBlocks),const DeepCollectionEquality().hash(_pinnedTasks),const DeepCollectionEquality().hash(_leftOpenTaskIds));
 }
 
 @override
 String toString() {
-    return 'DayPlanData(planDate: $planDate, status: $status, dayLabel: $dayLabel, agreedAt: $agreedAt, completedAt: $completedAt, plannedBlocks: $plannedBlocks, pinnedTasks: $pinnedTasks)';
+    return 'DayPlanData(planDate: $planDate, status: $status, dayLabel: $dayLabel, agreedAt: $agreedAt, completedAt: $completedAt, plannedBlocks: $plannedBlocks, pinnedTasks: $pinnedTasks, leftOpenTaskIds: $leftOpenTaskIds)';
 }
 
 
@@ -1403,7 +1420,7 @@ abstract mixin class _$DayPlanDataCopyWith<$Res> implements $DayPlanDataCopyWith
   factory _$DayPlanDataCopyWith(_DayPlanData value, $Res Function(_DayPlanData) _then) = __$DayPlanDataCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime planDate, DayPlanStatus status, String? dayLabel, DateTime? agreedAt, DateTime? completedAt, List<PlannedBlock> plannedBlocks, List<PinnedTaskRef> pinnedTasks
+ DateTime planDate, DayPlanStatus status, String? dayLabel, DateTime? agreedAt, DateTime? completedAt, List<PlannedBlock> plannedBlocks, List<PinnedTaskRef> pinnedTasks, List<String> leftOpenTaskIds
 });
 
 
@@ -1420,7 +1437,7 @@ class __$DayPlanDataCopyWithImpl<$Res>
 
 /// Create a copy of DayPlanData
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? planDate = null,Object? status = null,Object? dayLabel = freezed,Object? agreedAt = freezed,Object? completedAt = freezed,Object? plannedBlocks = null,Object? pinnedTasks = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? planDate = null,Object? status = null,Object? dayLabel = freezed,Object? agreedAt = freezed,Object? completedAt = freezed,Object? plannedBlocks = null,Object? pinnedTasks = null,Object? leftOpenTaskIds = null,}) {
   return _then(_DayPlanData(
 planDate: null == planDate ? _self.planDate : planDate // ignore: cast_nullable_to_non_nullable
 as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -1429,7 +1446,8 @@ as String?,agreedAt: freezed == agreedAt ? _self.agreedAt : agreedAt // ignore: 
 as DateTime?,completedAt: freezed == completedAt ? _self.completedAt : completedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,plannedBlocks: null == plannedBlocks ? _self._plannedBlocks : plannedBlocks // ignore: cast_nullable_to_non_nullable
 as List<PlannedBlock>,pinnedTasks: null == pinnedTasks ? _self._pinnedTasks : pinnedTasks // ignore: cast_nullable_to_non_nullable
-as List<PinnedTaskRef>,
+as List<PinnedTaskRef>,leftOpenTaskIds: null == leftOpenTaskIds ? _self._leftOpenTaskIds : leftOpenTaskIds // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 

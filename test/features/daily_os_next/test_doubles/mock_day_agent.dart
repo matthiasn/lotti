@@ -59,22 +59,33 @@ class MockDayAgent implements DayAgentInterface {
   @override
   Future<bool> deletePlanForDate(DateTime date) async => true;
 
+  // The scripted plans do not change: a demo card is looked at, not decided.
   @override
-  Future<DraftPlan> acceptDiff(
+  Future<void> saveDiff(
     PlanDiff diff, {
-    List<int>? itemIndices,
-  }) => _planning.acceptDiff(diff, itemIndices: itemIndices);
+    List<String> leaveOpenTaskIds = const [],
+  }) async {}
 
   @override
-  Future<DraftPlan> revertDiff({
-    required PlanDiff diff,
-    required DraftPlan originalPlan,
-    List<int>? itemIndices,
-  }) => _planning.revertDiff(
-    diff: diff,
-    originalPlan: originalPlan,
-    itemIndices: itemIndices,
-  );
+  Future<void> discardDiff(PlanDiff diff) async {}
+
+  @override
+  Future<void> undoDiff(PlanDiff diff) async {}
+
+  @override
+  Future<void> setChangeRemoved(
+    PlanDiff diff,
+    PlanDiffChange change, {
+    required bool removed,
+  }) async {}
+
+  @override
+  Future<void> addTaskToDiff(
+    PlanDiff diff, {
+    required String taskId,
+    required DateTime start,
+    required DateTime end,
+  }) async {}
 
   @override
   Future<DraftPlan> renameBlock({

@@ -151,6 +151,7 @@ class _BlockPositionState extends State<BlockPosition> {
         !_rescheduleInFlight &&
         !widget.redacted &&
         !widget.tracked &&
+        !block.unsaved &&
         block.type != TimeBlockType.cal &&
         widget.onReschedule != null;
     final dayBlock = DayBlock(
@@ -395,7 +396,9 @@ class _ResizeHandle extends StatelessWidget {
 /// outline while drafted) — and [tracked] blocks (recorded sessions) are
 /// the filled-in paint: full-strength category stripe, an 18% category
 /// fill, a green check when done, and a mono time range. Doing is what
-/// makes a block alive, so the recorded lane carries the color.
+/// makes a block alive, so the recorded lane carries the color. A block the
+/// planner proposed that nobody saved ([TimeBlock.unsaved]) is the outline
+/// alone, and can only be changed on its card in the chat.
 class DayBlock extends ConsumerWidget {
   const new({
     required this.block,
@@ -454,7 +457,10 @@ class DayBlock extends ConsumerWidget {
     final category = _categoryColor(effectiveBlock);
     final isBuffer = effectiveBlock.type == TimeBlockType.buffer;
     final canEdit =
-        !tracked && effectiveBlock.type != TimeBlockType.cal && onEdit != null;
+        !tracked &&
+        !block.unsaved &&
+        effectiveBlock.type != TimeBlockType.cal &&
+        onEdit != null;
     final openEditor = canEdit ? () => onEdit!(effectiveBlock) : null;
     // Planned work still ahead of the user, drafted or added through an
     // accepted change alike: nobody signs a plan off, so the two look one.
@@ -502,7 +508,7 @@ class DayBlock extends ConsumerWidget {
 
     final isLight = Theme.of(context).brightness == Brightness.light;
     final canvas = tokens.colors.background.level01;
-    final fill = isBuffer
+    final fill = isBuffer || block.unsaved
         ? Colors.transparent
         : Color.alphaBlend(
             category.withValues(
@@ -539,7 +545,8 @@ class DayBlock extends ConsumerWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _CategoryStripe(blockId: block.id, color: leftStripeColor),
+            if (!block.unsaved)
+              _CategoryStripe(blockId: block.id, color: leftStripeColor),
             Expanded(
               child: Padding(
                 padding: EdgeInsets.symmetric(
@@ -550,7 +557,7 @@ class DayBlock extends ConsumerWidget {
                   block: effectiveBlock,
                   tracked: tracked,
                   past: past,
-                  onRename: onRename,
+                  onRename: block.unsaved ? null : onRename,
                   showsEdit: openEditor != null,
                 ),
               ),
@@ -583,6 +590,8 @@ class DayBlock extends ConsumerWidget {
         _reasonFor(effectiveBlock)!,
       if (tracked)
         context.messages.dailyOsNextTimelineTracked
+      else if (block.unsaved)
+        context.messages.dailyOsPlanCardNotSaved
       else
         context.messages.dailyOsNextTimelinePlanned,
     ].join(', ');

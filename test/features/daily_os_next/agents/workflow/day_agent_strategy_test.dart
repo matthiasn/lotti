@@ -509,6 +509,61 @@ void main() {
       ).called(1);
     });
 
+    test('due work a draft lacks is asked for once, then the draft goes '
+        'through; the reply shows the last draft only', () async {
+      var drafts = 0;
+      final sut = strategy(
+        chat: DayChatContext(
+          pendingMessages: const ['Leave the rest open.'],
+          dialogue: const [],
+          appointments: const [],
+          leftovers: const [],
+          openTasks: const [
+            {
+              'taskId': 'taxes',
+              'title': 'File the tax return',
+              'due': '2026-06-08T00:00:00.000',
+            },
+          ],
+          availableMinutes: 60,
+          planDate: DateTime(2026, 6, 8),
+        ),
+        handler: (_, _, _) async => DayAgentToolResult(
+          success: true,
+          output: jsonEncode({'changeSetId': 'plan_draft:${++drafts}'}),
+        ),
+      );
+      ToolCall draft(String id) => _toolCall(
+        name: DayAgentToolNames.draftDayPlan,
+        args: const {'askedFor': 'dayPlanned', 'blocks': <Object?>[]},
+        id: id,
+      );
+      await sut.processToolCalls(
+        toolCalls: [
+          draft('d1'),
+          draft('d2'),
+          draft('d3'),
+          _toolCall(
+            name: DayAgentToolNames.replyToUser,
+            args: const {'message': 'Drafted.'},
+            id: 'r1',
+          ),
+        ],
+        manager: manager,
+      );
+      verify(
+        () => manager.addToolResponse(
+          toolCallId: 'd1',
+          response: any(
+            named: 'response',
+            that: contains('"File the tax return"'),
+          ),
+        ),
+      ).called(1);
+      expect(drafts, 2);
+      expect(sut.chatReply!.proposalIds, ['plan_draft:2']);
+    });
+
     test('unknown tools receive an error response', () async {
       final sut = strategy();
 

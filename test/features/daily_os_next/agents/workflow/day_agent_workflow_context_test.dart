@@ -1,5 +1,17 @@
 import 'day_agent_workflow_test_harness.dart';
 
+/// A plan service whose day has no draft or change waiting for the user.
+MockDayAgentPlanService planServiceNothingWaiting() {
+  final service = MockDayAgentPlanService();
+  when(
+    () => service.pendingPlanDiffsForDay(
+      agentId: any(named: 'agentId'),
+      dayId: any(named: 'dayId'),
+    ),
+  ).thenAnswer((_) async => const []);
+  return service;
+}
+
 void main() {
   configureDayAgentWorkflowTestSuite();
 
@@ -276,7 +288,7 @@ void main() {
     });
 
     test('states a planning floor the model can build on for today', () async {
-      final planService = MockDayAgentPlanService();
+      final planService = planServiceNothingWaiting();
       stubPlanReads(planService);
       stubSuccessfulDraftToolCall(planService);
 
@@ -303,7 +315,7 @@ void main() {
     test(
       'captures the planning snapshot after pre-prompt context awaits',
       () async {
-        final planService = MockDayAgentPlanService();
+        final planService = planServiceNothingWaiting();
         final knowledgeService = MockDayAgentKnowledgeService();
         final weekContextService = MockDayAgentWeekContextService();
         var currentTime = DateTime(2026, 5, 25, 23, 50);
@@ -389,7 +401,7 @@ void main() {
 
     test('rebuilds time-sensitive context when its own await crosses the '
         'planning boundary', () async {
-      final planService = MockDayAgentPlanService();
+      final planService = planServiceNothingWaiting();
       final weekContextService = MockDayAgentWeekContextService();
       var currentTime = DateTime(2026, 5, 25, 23, 50);
       var weekContextCalls = 0;
@@ -455,7 +467,7 @@ void main() {
 
     test('rebuilds and replaces the durable prompt when a pre-inference await '
         'crosses the planning boundary', () async {
-      final planService = MockDayAgentPlanService();
+      final planService = planServiceNothingWaiting();
       final weekContextService = MockDayAgentWeekContextService();
       var currentTime = DateTime(2026, 5, 25, 23, 50);
       stubPlanReads(planService);
@@ -600,7 +612,7 @@ void main() {
       // budget is what that plan has left. Advertising a fresh day here told
       // the model another 300 minutes would fit into a 360-minute plan that
       // already held 300.
-      final planService = MockDayAgentPlanService();
+      final planService = planServiceNothingWaiting();
       when(
         () => planService.draftPlanForDay(agentId: agentId, dayId: dayId),
       ).thenAnswer(
@@ -667,7 +679,7 @@ void main() {
         // proposePlanDiff enforces the same past-start guard as drafting, so
         // dropping the temporal fields let a 480-minute baseline advertise room
         // for a 240-minute addition at 15:00 with 115 working minutes left.
-        final planService = MockDayAgentPlanService();
+        final planService = planServiceNothingWaiting();
         when(
           () => planService.draftPlanForDay(agentId: agentId, dayId: dayId),
         ).thenAnswer(
@@ -731,7 +743,7 @@ void main() {
         // The denormalized `scheduledMinutes` can drift; the projection and the
         // agenda view both recompute for that reason. A stale zero would expose
         // the full capacity and let a diff double-book the day.
-        final planService = MockDayAgentPlanService();
+        final planService = planServiceNothingWaiting();
         when(
           () => planService.draftPlanForDay(agentId: agentId, dayId: dayId),
         ).thenAnswer(
@@ -870,7 +882,7 @@ void main() {
     test(
       'a general wake neither loads nor shows the plan',
       () async {
-        final planService = MockDayAgentPlanService();
+        final planService = planServiceNothingWaiting();
 
         final result = await execute(
           workflow(planService: planService),

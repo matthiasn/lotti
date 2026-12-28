@@ -3,9 +3,12 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
+import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_agent_plan_models.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_block_actions.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_diff.dart'
+    show PlanItemArgs;
 import 'package:lotti/features/daily_os_next/logic/day_agent_interface.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/real_day_agent.dart';
@@ -67,7 +70,7 @@ ChangeSetEntity buildChangeSet({
 PlanDiff buildDiff({String id = 'diff-001'}) => PlanDiff(
   id: id,
   changes: const <PlanDiffChange>[],
-  updatedPlan: DraftPlan(
+  currentPlan: DraftPlan(
     dayDate: _asOf,
     blocks: const <TimeBlock>[],
     bands: const <EnergyBand>[],
@@ -99,10 +102,21 @@ class _TestBench {
 void main() {
   setUpAll(registerAllFallbackValues);
 
-  group('RealDayAgent.resolveDiffItems', () {
+  group('RealDayAgent plan cards', () {
     late _TestBench bench;
+    late MockDayAgentPlanDrafts drafts;
 
-    setUp(() => bench = _TestBench.create());
+    setUp(() {
+      bench = _TestBench.create();
+      drafts = MockDayAgentPlanDrafts();
+      when(() => bench.planService.drafts).thenReturn(drafts);
+      when(
+        () => drafts.canUndo(
+          agentId: any(named: 'agentId'),
+          set: any(named: 'set'),
+        ),
+      ).thenAnswer((_) async => false);
+    });
 
     test('pending changes carry their stored item index, past decided and '
         'unprojectable items', () async {
@@ -319,53 +333,13 @@ void main() {
       },
     );
 
-    test('acceptDiff forwards selected item indices', () async {
-      const agentId = 'day-agent-001';
-      final dayId = dayAgentIdForDate(_asOf);
-      when(() => bench.dayAgentService.getDayAgentForDate(any())).thenAnswer(
-        (_) async => makeTestIdentity(
-          id: agentId,
-          agentId: agentId,
-          kind: AgentKinds.dayAgent,
-        ),
-      );
-      when(
-        () => bench.planService.acceptPlanDiff(
-          agentId: any(named: 'agentId'),
-          changeSetId: any(named: 'changeSetId'),
-          itemIndices: any(named: 'itemIndices'),
-        ),
-      ).thenAnswer((_) async => buildChangeSet(agentId: agentId));
-      when(
-        () => bench.planService.draftPlanForDay(
-          agentId: agentId,
-          dayId: dayId,
-        ),
-      ).thenAnswer((_) async => buildDayPlan(agentId: agentId, dayId: dayId));
-
-      final result = await bench.adapter.acceptDiff(
-        buildDiff(),
-        itemIndices: [1],
-      );
-
-      final captured =
-          verify(
-                () => bench.planService.acceptPlanDiff(
-                  agentId: agentId,
-                  changeSetId: 'diff-001',
-                  itemIndices: captureAny(named: 'itemIndices'),
-                ),
-              ).captured.single
-              as List<int>;
-      expect(captured, [1]);
-      expect(result.dayDate, _asOf);
-    });
-
     test(
-      'revertDiff forwards selected item indices and refetches the plan',
+      'a drafted day is read before the day has a plan, with who chose '
+      'each time and what was taken off; changes to a plan need one',
       () async {
         const agentId = 'day-agent-001';
         final dayId = dayAgentIdForDate(_asOf);
+        const draftId = '${planDraftIdPrefix}1';
         when(() => bench.dayAgentService.getDayAgentForDate(any())).thenAnswer(
           (_) async => makeTestIdentity(
             id: agentId,
@@ -374,42 +348,177 @@ void main() {
           ),
         );
         when(
-          () => bench.planService.revertPlanDiff(
-            agentId: any(named: 'agentId'),
-            changeSetId: any(named: 'changeSetId'),
-            itemIndices: any(named: 'itemIndices'),
-          ),
-        ).thenAnswer((_) async => buildChangeSet(agentId: agentId));
+          () =>
+              bench.planService.draftPlanForDay(agentId: agentId, dayId: dayId),
+        ).thenAnswer((_) async => null);
+        ChangeItem add(String title, Map<String, dynamic> extra) => ChangeItem(
+          toolName: 'add_block',
+          humanSummary: title,
+          args: <String, dynamic>{
+            'title': title,
+            'taskId': 'task-$title',
+            'toStart': _asOf.copyWith(hour: 9).toIso8601String(),
+            'toEnd': _asOf.copyWith(hour: 10).toIso8601String(),
+            'reason': 'r',
+            ...extra,
+          },
+        );
+        final draft = buildChangeSet(
+          agentId: agentId,
+          id: draftId,
+          items: [
+            add('suggested', {
+              PlanItemArgs.leftOpen: ['due-1', 'due-2'],
+            }),
+            add('asked', {PlanItemArgs.userTimed: true}),
+            add('off', {PlanItemArgs.removed: true}),
+          ],
+        );
         when(
-          () => bench.planService.draftPlanForDay(
+          () => bench.planService.pendingPlanDiffsForDay(
             agentId: agentId,
             dayId: dayId,
           ),
-        ).thenAnswer((_) async => buildDayPlan(agentId: agentId, dayId: dayId));
+        ).thenAnswer((_) async => [draft, buildChangeSet(agentId: agentId)]);
+        final repository = MockAgentRepository();
+        when(() => bench.planService.agentRepository).thenReturn(repository);
+        when(
+          () => repository.getEntity(any()),
+        ).thenAnswer((_) async => draft);
+        final drafts = MockDayAgentPlanDrafts();
+        when(() => bench.planService.drafts).thenReturn(drafts);
+        when(
+          () => drafts.canUndo(agentId: agentId, set: draft),
+        ).thenAnswer((_) async => true);
 
-        final result = await bench.adapter.revertDiff(
-          diff: buildDiff(),
-          originalPlan: buildDiff().updatedPlan,
-          itemIndices: [0],
+        final diffs = await bench.adapter.pendingDiffsForDate(_asOf);
+        final diff = diffs.single;
+        expect(diff.id, draftId);
+        expect(diff.isDraft, isTrue);
+        expect(diff.currentPlan.blocks, isEmpty);
+        expect(diff.leftOpenCount, 2);
+        expect(
+          diff.changes.map(
+            (c) => (c.title, c.taskId, c.timeSuggested, c.removed, c.reason),
+          ),
+          [
+            ('suggested', 'task-suggested', true, false, ''),
+            ('asked', 'task-asked', false, false, ''),
+            ('off', 'task-off', true, true, ''),
+          ],
         );
 
-        final captured =
-            verify(
-                  () => bench.planService.revertPlanDiff(
-                    agentId: agentId,
-                    changeSetId: 'diff-001',
-                    itemIndices: captureAny(named: 'itemIndices'),
-                  ),
-                ).captured.single
-                as List<int>;
-        expect(captured, [0]);
-        expect(result.dayDate, _asOf);
-        verify(
-          () =>
-              bench.planService.draftPlanForDay(agentId: agentId, dayId: dayId),
-        ).called(1);
+        final byId = await bench.adapter.diffForId(_asOf, draftId);
+        expect(byId?.canUndo, isTrue);
+        expect(byId?.replaced, isFalse);
+        expect(await bench.adapter.diffForId(_asOf, 'diff-001'), isNull);
       },
     );
+
+    test('what the card does goes to the plan service', () async {
+      const agentId = 'day-agent-001';
+      when(() => bench.dayAgentService.getDayAgentForDate(any())).thenAnswer(
+        (_) async => makeTestIdentity(
+          id: agentId,
+          agentId: agentId,
+          kind: AgentKinds.dayAgent,
+        ),
+      );
+      final set = buildChangeSet(agentId: agentId);
+      when(
+        () => bench.planService.acceptPlanDiff(
+          agentId: agentId,
+          changeSetId: 'diff-001',
+          leaveOpenTaskIds: ['due-1'],
+        ),
+      ).thenAnswer((_) async => set);
+      when(
+        () => bench.planService.revertPlanDiff(
+          agentId: agentId,
+          changeSetId: 'diff-001',
+        ),
+      ).thenAnswer((_) async => set);
+      when(
+        () => drafts.undo(agentId: agentId, changeSetId: 'diff-001'),
+      ).thenAnswer((_) async => set);
+      when(
+        () => drafts.setRemoved(
+          changeSetId: 'diff-001',
+          index: 3,
+          removed: true,
+        ),
+      ).thenAnswer((_) async => set);
+      final start = _asOf.copyWith(hour: 18);
+      final end = _asOf.copyWith(hour: 19);
+      when(
+        () => drafts.fillSlot(
+          changeSetId: 'diff-001',
+          taskId: 'due-2',
+          start: start,
+          end: end,
+        ),
+      ).thenAnswer((_) async => set);
+      const change = PlanDiffChange(
+        id: 'c',
+        kind: PlanDiffChangeKind.dropped,
+        title: 't',
+        category: DayAgentCategory(id: 'c', name: 'c', colorHex: '3366CC'),
+        reason: '',
+        itemIndex: 3,
+      );
+      final diff = buildDiff();
+
+      await bench.adapter.saveDiff(diff, leaveOpenTaskIds: ['due-1']);
+      await bench.adapter.discardDiff(diff);
+      await bench.adapter.undoDiff(diff);
+      await bench.adapter.setChangeRemoved(diff, change, removed: true);
+      await bench.adapter.addTaskToDiff(
+        diff,
+        taskId: 'due-2',
+        start: start,
+        end: end,
+      );
+
+      verifyInOrder([
+        () => bench.planService.acceptPlanDiff(
+          agentId: agentId,
+          changeSetId: 'diff-001',
+          leaveOpenTaskIds: ['due-1'],
+        ),
+        () => bench.planService.revertPlanDiff(
+          agentId: agentId,
+          changeSetId: 'diff-001',
+        ),
+        () => drafts.undo(agentId: agentId, changeSetId: 'diff-001'),
+        () => drafts.setRemoved(
+          changeSetId: 'diff-001',
+          index: 3,
+          removed: true,
+        ),
+        () => drafts.fillSlot(
+          changeSetId: 'diff-001',
+          taskId: 'due-2',
+          start: start,
+          end: end,
+        ),
+      ]);
+    });
+
+    test('a decision needs a day agent', () async {
+      when(
+        () => bench.dayAgentService.getDayAgentForDate(any()),
+      ).thenAnswer((_) async => null);
+      for (final decide in [
+        bench.adapter.saveDiff,
+        bench.adapter.discardDiff,
+        bench.adapter.undoDiff,
+      ]) {
+        await expectLater(
+          decide(buildDiff()),
+          throwsA(isA<DayAgentInteractionException>()),
+        );
+      }
+    });
   });
 
   group('RealDayAgent.renameBlock', () {
@@ -969,126 +1078,6 @@ void main() {
         ),
       ).called(1);
     });
-  });
-
-  group('RealDayAgent.acceptDiff / revertDiff error branches', () {
-    late _TestBench bench;
-
-    setUp(() => bench = _TestBench.create());
-
-    test('acceptDiff throws when no day-agent exists', () async {
-      when(
-        () => bench.dayAgentService.getDayAgentForDate(any()),
-      ).thenAnswer((_) async => null);
-      await expectLater(
-        bench.adapter.acceptDiff(buildDiff()),
-        throwsA(isA<DayAgentInteractionException>()),
-      );
-    });
-
-    test(
-      'acceptDiff throws when the plan disappears after the accept',
-      () async {
-        const agentId = 'agent-accept';
-        when(() => bench.dayAgentService.getDayAgentForDate(any())).thenAnswer(
-          (_) async => makeTestIdentity(
-            id: agentId,
-            agentId: agentId,
-            kind: AgentKinds.dayAgent,
-          ),
-        );
-        when(
-          () => bench.planService.acceptPlanDiff(
-            agentId: any(named: 'agentId'),
-            changeSetId: any(named: 'changeSetId'),
-            itemIndices: any(named: 'itemIndices'),
-          ),
-        ).thenAnswer(
-          (_) async => AgentDomainEntity.changeSet(
-            id: 'diff',
-            agentId: agentId,
-            taskId: 'day_agent_plan:${dayAgentIdForDate(_asOf)}',
-            threadId: 'th',
-            runKey: 'rk',
-            status: ChangeSetStatus.resolved,
-            items: const [],
-            createdAt: _asOf,
-            vectorClock: null,
-          ) as ChangeSetEntity,
-        );
-        when(
-          () => bench.planService.draftPlanForDay(
-            agentId: any(named: 'agentId'),
-            dayId: any(named: 'dayId'),
-          ),
-        ).thenAnswer((_) async => null);
-
-        await expectLater(
-          bench.adapter.acceptDiff(buildDiff()),
-          throwsA(isA<DayAgentInteractionException>()),
-        );
-      },
-    );
-
-    test('revertDiff throws when no day-agent exists', () async {
-      when(
-        () => bench.dayAgentService.getDayAgentForDate(any()),
-      ).thenAnswer((_) async => null);
-      await expectLater(
-        bench.adapter.revertDiff(
-          diff: buildDiff(),
-          originalPlan: buildDiff().updatedPlan,
-        ),
-        throwsA(isA<DayAgentInteractionException>()),
-      );
-    });
-
-    test(
-      'revertDiff throws when the plan disappears after the revert',
-      () async {
-        const agentId = 'agent-revert';
-        when(() => bench.dayAgentService.getDayAgentForDate(any())).thenAnswer(
-          (_) async => makeTestIdentity(
-            id: agentId,
-            agentId: agentId,
-            kind: AgentKinds.dayAgent,
-          ),
-        );
-        when(
-          () => bench.planService.revertPlanDiff(
-            agentId: any(named: 'agentId'),
-            changeSetId: any(named: 'changeSetId'),
-            itemIndices: any(named: 'itemIndices'),
-          ),
-        ).thenAnswer(
-          (_) async => AgentDomainEntity.changeSet(
-            id: 'diff',
-            agentId: agentId,
-            taskId: 'day_agent_plan:${dayAgentIdForDate(_asOf)}',
-            threadId: 'th',
-            runKey: 'rk',
-            status: ChangeSetStatus.resolved,
-            items: const [],
-            createdAt: _asOf,
-            vectorClock: null,
-          ) as ChangeSetEntity,
-        );
-        when(
-          () => bench.planService.draftPlanForDay(
-            agentId: any(named: 'agentId'),
-            dayId: any(named: 'dayId'),
-          ),
-        ).thenAnswer((_) async => null);
-
-        await expectLater(
-          bench.adapter.revertDiff(
-            diff: buildDiff(),
-            originalPlan: buildDiff().updatedPlan,
-          ),
-          throwsA(isA<DayAgentInteractionException>()),
-        );
-      },
-    );
   });
 
   group('RealDayAgent projection / agenda / state mapping', () {

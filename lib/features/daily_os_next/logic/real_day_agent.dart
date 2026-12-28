@@ -3,12 +3,16 @@ import 'dart:async';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
+import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_agent_plan_models.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_block_actions.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_diff.dart'
+    show PlanItemArgs, isRemovedPlanItem;
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_service.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_interface.dart';
@@ -69,19 +73,19 @@ class RealDayAgent implements DayAgentInterface {
     final identity = await dayAgentService.getDayAgentForDate(date);
     if (identity is! AgentIdentityEntity) return const [];
     final dayId = dayAgentIdForDate(date);
-    final plan = await planService.draftPlanForDay(
-      agentId: identity.agentId,
-      dayId: dayId,
-    );
-    if (plan == null) return const [];
-    final current = await _projectDayPlan(plan, date);
     final changeSets = await planService.pendingPlanDiffsForDay(
       agentId: identity.agentId,
       dayId: dayId,
     );
+    if (changeSets.isEmpty) return const [];
+    final current = await currentPlanForDate(date);
     return [
       for (final changeSet in changeSets)
-        await _projectPlanDiff(changeSet: changeSet, currentPlan: current),
+        if (current != null || isPlanDraftId(changeSet.id))
+          await _projectPlanDiff(
+            changeSet: changeSet,
+            currentPlan: current ?? DraftPlan.emptyForDay(date),
+          ),
     ];
   }
 
@@ -89,20 +93,21 @@ class RealDayAgent implements DayAgentInterface {
   Future<PlanDiff?> diffForId(DateTime date, String changeSetId) async {
     final identity = await dayAgentService.getDayAgentForDate(date);
     if (identity is! AgentIdentityEntity) return null;
-    final plan = await planService.draftPlanForDay(
-      agentId: identity.agentId,
-      dayId: dayAgentIdForDate(date),
-    );
-    if (plan == null) return null;
+    final current = await currentPlanForDate(date);
+    if (current == null && !isPlanDraftId(changeSetId)) return null;
     final changeSet = await planService.agentRepository.getEntity(changeSetId);
     if (changeSet is! ChangeSetEntity ||
         changeSet.deletedAt != null ||
-        changeSet.taskId != plan.id) {
+        changeSet.taskId != dayAgentPlanEntityId(dayAgentIdForDate(date))) {
       return null;
     }
     return _projectPlanDiff(
       changeSet: changeSet,
-      currentPlan: await _projectDayPlan(plan, date),
+      currentPlan: current ?? DraftPlan.emptyForDay(date),
+      canUndo: await planService.drafts.canUndo(
+        agentId: identity.agentId,
+        set: changeSet,
+      ),
     );
   }
 
@@ -168,71 +173,50 @@ class RealDayAgent implements DayAgentInterface {
   }
 
   @override
-  Future<DraftPlan> acceptDiff(
+  Future<void> saveDiff(
     PlanDiff diff, {
-    List<int>? itemIndices,
-  }) async {
-    final identity = await dayAgentService.getDayAgentForDate(
-      diff.updatedPlan.dayDate,
-    );
-    if (identity is! AgentIdentityEntity) {
-      throw DayAgentInteractionException(
-        'No day agent exists for '
-        '${dayAgentIdForDate(diff.updatedPlan.dayDate)}.',
-      );
-    }
-    await planService.acceptPlanDiff(
-      agentId: identity.agentId,
-      changeSetId: diff.id,
-      itemIndices: itemIndices,
-    );
-    final dayId = dayAgentIdForDate(diff.updatedPlan.dayDate);
-    final plan = await planService.draftPlanForDay(
-      agentId: identity.agentId,
-      dayId: dayId,
-    );
-    if (plan == null) {
-      throw DayAgentInteractionException(
-        'Plan disappeared after accepting the diff — '
-        '${dayAgentIdForDate(diff.updatedPlan.dayDate)} no longer has a '
-        'drafted plan.',
-      );
-    }
-    return _projectDayPlan(plan, diff.updatedPlan.dayDate);
-  }
+    List<String> leaveOpenTaskIds = const [],
+  }) async => planService.acceptPlanDiff(
+    agentId: await _agentIdFor(diff.currentPlan.dayDate),
+    changeSetId: diff.id,
+    leaveOpenTaskIds: leaveOpenTaskIds,
+  );
 
   @override
-  Future<DraftPlan> revertDiff({
-    required PlanDiff diff,
-    required DraftPlan originalPlan,
-    List<int>? itemIndices,
-  }) async {
-    final identity = await dayAgentService.getDayAgentForDate(
-      originalPlan.dayDate,
-    );
-    if (identity is! AgentIdentityEntity) {
-      throw DayAgentInteractionException(
-        'No day agent exists for ${dayAgentIdForDate(originalPlan.dayDate)}.',
-      );
-    }
-    await planService.revertPlanDiff(
-      agentId: identity.agentId,
-      changeSetId: diff.id,
-      itemIndices: itemIndices,
-    );
-    final dayId = dayAgentIdForDate(originalPlan.dayDate);
-    final plan = await planService.draftPlanForDay(
-      agentId: identity.agentId,
-      dayId: dayId,
-    );
-    if (plan == null) {
-      throw DayAgentInteractionException(
-        'Plan disappeared after rejecting the diff — '
-        '$dayId no longer has a drafted plan.',
-      );
-    }
-    return _projectDayPlan(plan, originalPlan.dayDate);
-  }
+  Future<void> discardDiff(PlanDiff diff) async => planService.revertPlanDiff(
+    agentId: await _agentIdFor(diff.currentPlan.dayDate),
+    changeSetId: diff.id,
+  );
+
+  @override
+  Future<void> undoDiff(PlanDiff diff) async => planService.drafts.undo(
+    agentId: await _agentIdFor(diff.currentPlan.dayDate),
+    changeSetId: diff.id,
+  );
+
+  @override
+  Future<void> setChangeRemoved(
+    PlanDiff diff,
+    PlanDiffChange change, {
+    required bool removed,
+  }) => planService.drafts.setRemoved(
+    changeSetId: diff.id,
+    index: change.itemIndex!,
+    removed: removed,
+  );
+
+  @override
+  Future<void> addTaskToDiff(
+    PlanDiff diff, {
+    required String taskId,
+    required DateTime start,
+    required DateTime end,
+  }) => planService.drafts.fillSlot(
+    changeSetId: diff.id,
+    taskId: taskId,
+    start: start,
+    end: end,
+  );
 
   @override
   Future<DraftPlan> renameBlock({

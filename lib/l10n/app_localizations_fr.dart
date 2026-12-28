@@ -5887,16 +5887,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dailyOsNextPlanViewMap => 'Carte';
 
   @override
-  String get dailyOsNextRefineAccept => 'Accepter';
-
-  @override
-  String get dailyOsNextRefineDiffAdded => 'Ajouté';
-
-  @override
   String get dailyOsNextRefineDiffDropped => 'Retiré';
-
-  @override
-  String get dailyOsNextRefineDiffMoved => 'Déplacé';
 
   @override
   String get dailyOsNextRefineDiffNewTask => 'Nouvelle tâche';
@@ -5975,6 +5966,149 @@ class AppLocalizationsFr extends AppLocalizations {
   String dailyOsNextWeekStripSelectDay(String date) {
     return 'Sélectionner $date';
   }
+
+  @override
+  String dailyOsPlanCardChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changements au plan',
+      one: '1 changement au plan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardDay(String day) {
+    return 'Plan pour $day';
+  }
+
+  @override
+  String get dailyOsPlanCardDiscard => 'Abandonner';
+
+  @override
+  String dailyOsPlanCardDiscardChange(String title) {
+    return 'Abandonner le changement de $title';
+  }
+
+  @override
+  String get dailyOsPlanCardDiscarded => 'Abandonné';
+
+  @override
+  String dailyOsPlanCardFill(String range) {
+    return 'Remplir $range';
+  }
+
+  @override
+  String get dailyOsPlanCardKeep => 'Garder en brouillon';
+
+  @override
+  String get dailyOsPlanCardKept => 'Brouillon gardé';
+
+  @override
+  String dailyOsPlanCardLeftOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tâches à échéance laissées en attente',
+      one: '1 tâche à échéance laissée en attente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsPlanCardNothing => 'Rien à enregistrer';
+
+  @override
+  String get dailyOsPlanCardNotSaved => 'Non enregistré';
+
+  @override
+  String dailyOsPlanCardOpenDue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tâches à échéance n\'ont pas de créneau',
+      one: '1 tâche à échéance n\'a pas de créneau',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyOsPlanCardPutBack => 'Remettre';
+
+  @override
+  String dailyOsPlanCardPutBackNamed(String title) {
+    return 'Remettre $title';
+  }
+
+  @override
+  String dailyOsPlanCardRemove(String title) {
+    return 'Retirer $title';
+  }
+
+  @override
+  String get dailyOsPlanCardReplaced => 'Remplacé par un brouillon plus récent';
+
+  @override
+  String get dailyOsPlanCardReview => 'Revoir';
+
+  @override
+  String dailyOsPlanCardSaveBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enregistrer $count blocs',
+      one: 'Enregistrer 1 bloc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSaveChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enregistrer $count changements',
+      one: 'Enregistrer 1 changement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSavedBlocks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count blocs enregistrés',
+      one: '1 bloc enregistré',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSavedChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changements enregistrés',
+      one: '1 changement enregistré',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlanCardSaveLeaveOpen(int count, int open) {
+    return 'Enregistrer $count, laisser $open en attente';
+  }
+
+  @override
+  String get dailyOsPlanCardTimeSuggested => 'Heure suggérée';
+
+  @override
+  String get dailyOsPlanCardToday => 'Plan du jour';
+
+  @override
+  String get dailyOsPlanCardWaiting => 'Brouillon non enregistré';
 
   @override
   String get dailyOsPlannerChatClose => 'Fermer le chat';

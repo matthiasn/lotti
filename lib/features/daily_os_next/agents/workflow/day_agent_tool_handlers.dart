@@ -11,6 +11,7 @@ extension DayAgentToolHandlers on DayAgentWorkflow {
     required String dayId,
     required DateTime planningSnapshotAt,
     required DayPlanEntity? planningBaselinePlan,
+    required bool draftWaits,
     required String toolName,
     required Map<String, dynamic> args,
   }) async {
@@ -129,6 +130,7 @@ extension DayAgentToolHandlers on DayAgentWorkflow {
         planningConfig: config,
         planningSnapshotAt: planningSnapshotAt,
         planningBaselinePlan: planningBaselinePlan,
+        draftWaits: draftWaits,
       );
       return DayAgentToolResult(
         success: result.success,
