@@ -71,7 +71,9 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.d
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_coach_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_plan_card.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_briefing.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_opener.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_timeline.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_week_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/sidebar_calendar.dart';
@@ -711,13 +713,16 @@ class _ScreenshotPreferencesController extends DailyOsPreferencesController {
 /// deterministic so every capture tells the same connected Project Waddle
 /// story.
 class _ManualDailyOsAgent extends MockDayAgent {
-  new({this.live = false, this.drafting = false})
-    : super(
-        pendingLatency: Duration.zero,
-        triageLatency: Duration.zero,
-        draftLatency: Duration.zero,
-        summarizeLatency: Duration.zero,
-      );
+  new({
+    this.live = false,
+    this.drafting = false,
+    this.leaving = false,
+  }) : super(
+         pendingLatency: Duration.zero,
+         triageLatency: Duration.zero,
+         draftLatency: Duration.zero,
+         summarizeLatency: Duration.zero,
+       );
 
   /// Only a live plan (its day begun) has proposals; one still ahead is
   /// redrafted instead.
@@ -725,6 +730,9 @@ class _ManualDailyOsAgent extends MockDayAgent {
 
   /// The morning, with the day the planner drafted waiting to be saved.
   final bool drafting;
+
+  /// Whether that day holds the time the user leaves.
+  final bool leaving;
 
   /// The day the planner drafted in the chat: waiting in the morning, a
   /// receipt with Undo once the day runs on it.
@@ -738,6 +746,7 @@ class _ManualDailyOsAgent extends MockDayAgent {
           'blk-run',
         }.contains(block.id))
           block,
+      if (leaving) _leaving(),
     ];
     return PlanDiff(
       id: _planDraftId,
@@ -758,7 +767,9 @@ class _ManualDailyOsAgent extends MockDayAgent {
             toStart: block.start,
             toEnd: block.end,
             // The user named the hour of the sardine negotiation.
-            timeSuggested: block.id != 'blk-followup',
+            timeSuggested:
+                block.id != 'blk-followup' && block.id != 'blk-leaving',
+            buffer: block.type == TimeBlockType.buffer,
             decision: drafting
                 ? PlanDiffChangeDecision.pending
                 : PlanDiffChangeDecision.accepted,
@@ -841,6 +852,33 @@ class _ManualDailyOsAgent extends MockDayAgent {
       ),
     ];
   }
+}
+
+/// When the user leaves at six: a buffer until the day ends.
+TimeBlock _leaving() => TimeBlock(
+  id: 'blk-leaving',
+  title: _t('Leaving', 'Feierabend'),
+  start: _at(18),
+  end: DateTime(_day.year, _day.month, _day.day + 1),
+  type: TimeBlockType.buffer,
+  state: TimeBlockState.drafted,
+  category: _admin,
+);
+
+/// The day after the Legal question's time went by without it, and with a
+/// set time to leave: a buffer until the day ends.
+DraftPlan _missedPlan() {
+  final plan = _plan();
+  return plan.copyWith(
+    blocks: [
+      for (final block in plan.blocks)
+        if (block.id == 'blk-email')
+          block.copyWith(start: _at(15), end: _at(15, 45))
+        else
+          block,
+      _leaving(),
+    ],
+  );
 }
 
 /// The planner's answer once it drafted the day.
@@ -1166,9 +1204,14 @@ Future<void> _pumpDayPage(
   bool briefing = false,
   bool hasPlan = true,
   List<AgentChatMessage>? chat,
+  DraftPlan? plan,
+  bool proposesChanges = true,
 
   /// The morning before the day had a plan: the planner's draft waits.
   bool drafting = false,
+
+  /// Whether that draft holds the time the user leaves.
+  bool leaving = false,
 }) async {
   applyScreenshotDevice(tester, device);
   final actuals = actualBlocks ?? (drafting ? const <TimeBlock>[] : _actuals());
@@ -1181,7 +1224,7 @@ Future<void> _pumpDayPage(
   final categories = _categoryCache();
   if (chat != null) getIt.registerSingleton<EntitiesCacheService>(categories);
   await withClock(Clock.fixed(drafting ? _at(8, 10) : _now), () async {
-    final draft = !hasPlan ? DraftPlan.emptyForDay(_day) : _plan();
+    final draft = !hasPlan ? DraftPlan.emptyForDay(_day) : plan ?? _plan();
     await primeManualDemoCoverArt(
       tester,
       documentsDirectory: documentsDirectory,
@@ -1209,8 +1252,9 @@ Future<void> _pumpDayPage(
           // manual's Project Waddle story.
           dayAgentProvider.overrideWithValue(
             _ManualDailyOsAgent(
-              live: hasPlan && !showPlannerReview,
+              live: hasPlan && !showPlannerReview && proposesChanges,
               drafting: drafting,
+              leaving: leaving,
             ),
           ),
           agentIsRunningProvider.overrideWith(
@@ -2028,6 +2072,75 @@ void main() {
         },
       );
 
+      // The chat as it opens: on a planned day nothing was said about yet,
+      // and on one whose morning was talked through but went another way.
+      for (final (name, chat, missed) in [
+        ('opening', const <AgentChatMessage>[], false),
+        ('missed', _draftChat, true),
+      ]) {
+        testWidgets(
+          'daily OS planner $name ${deviceCase.viewport} — $theme',
+          (tester) async {
+            await _pumpDayPage(
+              tester,
+              device: deviceCase.device,
+              brightness: brightness,
+              companion: true,
+              showPlannerReview: false,
+              chat: chat,
+              plan: missed ? _missedPlan() : null,
+              proposesChanges: false,
+            );
+            if (deviceCase.viewport == 'desktop' && missed) {
+              await _switchToAgendaView(tester);
+              await tester.ensureVisible(
+                find.byKey(const ValueKey('ag-email')),
+              );
+              await settleFrames(tester);
+            }
+            await tester.pump(const Duration(seconds: 3));
+            expect(find.byType(DayPlannerBriefing), findsOneWidget);
+            expect(
+              find.byType(DayPlannerMissedWork),
+              missed ? findsOneWidget : findsNothing,
+            );
+            await captureScreenshot(
+              tester,
+              'daily_os_planner_${name}_${deviceCase.viewport}_$theme',
+            );
+          },
+        );
+      }
+
+      // A draft that knows when the user leaves: a row like any other, which
+      // does not stretch the day's timeline to midnight.
+      testWidgets(
+        'daily OS planner leaving ${deviceCase.viewport} — $theme',
+        (tester) async {
+          await _pumpDayPage(
+            tester,
+            device: deviceCase.device,
+            brightness: brightness,
+            hasPlan: false,
+            drafting: true,
+            leaving: true,
+            chat: _draftChat,
+          );
+          await tester.pump(const Duration(seconds: 3));
+          expect(
+            find.descendant(
+              of: find.byType(DayPlanCard),
+              matching: find.text(_t('Leaving', 'Feierabend')),
+            ),
+            findsOneWidget,
+          );
+          await captureScreenshot(
+            tester,
+            'daily_os_planner_leaving_${deviceCase.viewport}_$theme',
+          );
+        },
+      );
+
       // A change asked of the live day: the planner's proposal waits
       // in its reply, one card with a row per move.
       testWidgets(
@@ -2171,6 +2284,21 @@ void main() {
     await _switchToAgendaView(tester);
     expect(find.byType(AgendaView), findsOneWidget);
     await captureScreenshot(tester, 'day_mini_07_agenda_dark_ts20');
+  });
+
+  testWidgets('mini planner chat opening — dark, 2.0x text', (tester) async {
+    await _pumpDayPage(
+      tester,
+      device: miniDevice,
+      textScale: 2,
+      companion: true,
+      showPlannerReview: false,
+      proposesChanges: false,
+      chat: const [],
+    );
+    expect(find.byType(DayPlannerBriefing), findsOneWidget);
+    expect(find.byKey(const Key('day_planner_opener_leave')), findsOneWidget);
+    await captureScreenshot(tester, 'daily_os_planner_opening_mini_ts20');
   });
 
   testWidgets('mini timeline — dark, 2.0x text', (tester) async {

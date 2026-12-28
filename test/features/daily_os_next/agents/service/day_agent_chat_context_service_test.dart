@@ -6,6 +6,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -13,9 +14,11 @@ import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_diff.dart';
+import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
 import 'package:lotti/utils/daily_os_preferences_keys.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/entity_factories.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../agents/test_data/change_set_factories.dart';
 import '../../../agents/test_data/entity_factories.dart';
@@ -127,6 +130,9 @@ void main() {
         rangeStart: any(named: 'rangeStart'),
         rangeEnd: any(named: 'rangeEnd'),
       ),
+    ).thenAnswer((_) async => const []);
+    when(
+      () => journalDb.basicLinksForEntryIds(any()),
     ).thenAnswer((_) async => const []);
     when(() => journalDb.getTasksDueOn(any())).thenAnswer((_) async => []);
     when(
@@ -954,6 +960,348 @@ void main() {
           'state': PlannedBlockState.drafted.name,
         },
       ],
+    });
+  });
+
+  group('work whose time went by', () {
+    PlannedBlock block(String taskId, int start, int end) => PlannedBlock(
+      id: 'b-$taskId-$start',
+      categoryId: 'c',
+      title: 'Planned $taskId',
+      taskId: taskId,
+      startTime: DateTime(2026, 6, 8, start),
+      endTime: DateTime(2026, 6, 8, end),
+    );
+    Task task(String id, {bool done = false}) => TestTaskFactory.create(
+      id: id,
+      categoryId: 'work',
+      title: 'Task $id',
+      status: done
+          ? TaskStatus.done(id: 's', createdAt: _day, utcOffset: 0)
+          : TaskStatus.open(id: 's', createdAt: _day, utcOffset: 0),
+    );
+
+    Future<DayChatContext> load({DateTime? now, Set<String>? allowed}) {
+      stubMessages(const []);
+      final entry = JournalEntity.journalEntry(
+        meta: Metadata(
+          id: 'recorded',
+          createdAt: _day,
+          updatedAt: _day,
+          dateFrom: DateTime(2026, 6, 8, 9),
+          dateTo: DateTime(2026, 6, 8, 10),
+        ),
+      );
+      when(
+        () => journalDb.sortedCalendarEntries(
+          rangeStart: any(named: 'rangeStart'),
+          rangeEnd: any(named: 'rangeEnd'),
+        ),
+      ).thenAnswer((_) async => [entry]);
+      when(() => journalDb.basicLinksForEntryIds(any())).thenAnswer(
+        (_) async => [
+          EntryLink.basic(
+            id: 'l',
+            fromId: 'worked',
+            toId: 'recorded',
+            createdAt: _day,
+            updatedAt: _day,
+            vectorClock: null,
+          ),
+        ],
+      );
+      final tasks = {
+        'worked': task('worked'),
+        'open': task('open'),
+        'done': task('done', done: true),
+        'later': task('later'),
+      };
+      when(
+        () => journalDb.getJournalEntitiesForIdsUnordered(any()),
+      ).thenAnswer(
+        (invocation) async => [
+          for (final id in invocation.positionalArguments.single as Set<String>)
+            ?tasks[id],
+        ],
+      );
+      return service.load(
+        agentId: _agentId,
+        planDate: _day,
+        now: now ?? DateTime(2026, 6, 8, 15),
+        pendingMessageIds: const [],
+        allowedCategoryIds: allowed,
+        plan: makeTestDayPlan(
+          dayId: 'dayplan-2026-06-08',
+          planDate: _day,
+          data: DayPlanData(
+            planDate: _day,
+            status: const DayPlanStatus.draft(),
+            plannedBlocks: [
+              block('worked', 9, 10),
+              block('open', 10, 11),
+              block('done', 11, 12),
+              block('gone', 12, 13),
+              block('later', 16, 17),
+            ],
+          ),
+        ),
+      );
+    }
+
+    test(
+      'names the open tasks nothing was recorded on, by live title',
+      () async {
+        expect((await load()).toJson()['missedTasks'], [
+          {'taskId': 'open', 'title': 'Task open'},
+        ]);
+      },
+    );
+
+    test('keeps back a task that moved out of the categories the planner may '
+        'see', () async {
+      expect(
+        (await load(allowed: {'work'})).toJson()['missedTasks'],
+        [
+          {'taskId': 'open', 'title': 'Task open'},
+        ],
+      );
+      expect(
+        (await load(allowed: {'elsewhere'})).toJson()['missedTasks'],
+        isEmpty,
+      );
+    });
+
+    test('is asked of today only', () async {
+      for (final now in [DateTime(2026, 6, 7, 21), DateTime(2026, 6, 9, 9)]) {
+        expect((await load(now: now)).toJson()['missedTasks'], isEmpty);
+      }
+    });
+  });
+
+  group('checkLeaving', () {
+    PlannedBlock block(
+      String id,
+      int start,
+      int end, {
+      PlannedBlockType type = PlannedBlockType.ai,
+      PlannedBlockState state = PlannedBlockState.drafted,
+    }) => PlannedBlock(
+      id: id,
+      categoryId: 'c',
+      title: id,
+      startTime: DateTime(2026, 6, 8, start),
+      endTime: DateTime(2026, 6, 8, end),
+      type: type,
+      state: state,
+    );
+    final leaving = block('leaving', 18, 24, type: PlannedBlockType.buffer);
+    DayChatContext context(List<PlannedBlock> blocks) => DayChatContext(
+      pendingMessages: const ['Move it'],
+      dialogue: const [],
+      appointments: const [],
+      leftovers: const [],
+      plan: makeTestDayPlan(
+        dayId: 'dayplan-2026-06-08',
+        planDate: _day,
+        data: DayPlanData(
+          planDate: _day,
+          status: const DayPlanStatus.draft(),
+          plannedBlocks: blocks,
+        ),
+      ),
+    );
+    String at(int hour) => DateTime(2026, 6, 8, hour).toIso8601String();
+    String? diff(List<PlannedBlock> plan, List<Map<String, Object?>> changes) =>
+        context(plan).checkLeaving(DayAgentToolNames.proposePlanDiff, {
+          'changes': changes,
+        });
+    Map<String, Object?> move(String id, int start, int end) => {
+      'action': 'moved',
+      'blockId': id,
+      'to': {'start': at(start), 'end': at(end)},
+    };
+    Map<String, Object?> leave(int hour) => {
+      'action': 'added',
+      'to': {
+        'title': 'Leaving',
+        'start': at(hour),
+        'end': DateTime(2026, 6, 8, 23, 59).toIso8601String(),
+        'type': 'buffer',
+      },
+    };
+
+    test('refuses work moved past the time the plan holds, and lets work '
+        'before it pass', () {
+      final plan = [block('walk', 9, 10), leaving];
+      expect(
+        diff(plan, [move('walk', 19, 20)]),
+        allOf(contains('18:00'), contains('"walk"')),
+      );
+      expect(diff(plan, [move('walk', 16, 17)]), isNull);
+    });
+
+    test('a new leaving time asks about the work already past it', () {
+      final plan = [block('early', 9, 10), block('late', 19, 20)];
+      final refusal = diff(plan, [leave(18)]);
+      expect(refusal, contains('"late"'));
+      expect(refusal, isNot(contains('"early"')));
+      // Moved or dropped in the same call, nothing is left to ask.
+      expect(diff(plan, [leave(18), move('late', 11, 12)]), isNull);
+      expect(
+        diff(plan, [
+          leave(18),
+          {'action': 'dropped', 'blockId': 'late'},
+        ]),
+        isNull,
+      );
+    });
+
+    test('of two leaving times the earlier one counts', () {
+      expect(
+        diff(
+          [
+            block('late', 21, 24, type: PlannedBlockType.buffer),
+            leaving,
+          ],
+          [
+            {
+              'action': 'added',
+              'to': {'title': 'Walk', 'start': at(19), 'end': at(20)},
+            },
+          ],
+        ),
+        allOf(contains('18:00'), contains('"Walk"')),
+      );
+    });
+
+    test('does not blame a call for late work it leaves alone', () {
+      expect(
+        diff(
+          [block('walk', 9, 10), block('late', 19, 20), leaving],
+          [move('walk', 11, 12)],
+        ),
+        isNull,
+      );
+    });
+
+    test('a draft may not forget the leaving time', () {
+      String? draft(List<Map<String, Object?>> blocks) =>
+          context([leaving]).checkLeaving(DayAgentToolNames.draftDayPlan, {
+            'blocks': blocks,
+          });
+      final work = {'title': 'Feed', 'start': at(9), 'end': at(10)};
+      expect(draft([work]), allOf(contains('18:00'), contains('forgets')));
+      expect(draft([work, leave(18)['to']! as Map<String, Object?>]), isNull);
+      expect(
+        context(const []).checkLeaving(DayAgentToolNames.draftDayPlan, {
+          'blocks': [work],
+        }),
+        isNull,
+      );
+    });
+
+    test('an addition is a new block even under the id of the leaving one', () {
+      expect(
+        diff(
+          [leaving],
+          [
+            {
+              'action': 'added',
+              'blockId': 'leaving',
+              'to': {
+                'title': 'Walk',
+                'start': at(19),
+                'end': at(20),
+                'type': 'ai',
+              },
+            },
+          ],
+        ),
+        contains('"Walk"'),
+      );
+    });
+
+    test('work a draft keeps as dropped does not run late', () {
+      expect(
+        context([leaving]).checkLeaving(DayAgentToolNames.draftDayPlan, {
+          'blocks': [
+            leave(18)['to'],
+            {
+              'title': 'Walk',
+              'start': at(19),
+              'end': at(20),
+              'state': 'dropped',
+            },
+          ],
+        }),
+        isNull,
+      );
+    });
+
+    test('a leaving time in the unsaved draft counts until its row is taken '
+        'off', () {
+      DayChatContext waiting({bool removed = false}) => DayChatContext(
+        pendingMessages: const ['And lunch'],
+        dialogue: const [],
+        appointments: const [],
+        leftovers: const [],
+        draft: makeTestChangeSet(
+          id: 'plan_draft:1',
+          items: [
+            ChangeItem(
+              toolName: 'add_block',
+              humanSummary: 'Leaving',
+              args: {
+                'title': 'Leaving',
+                'categoryId': 'c',
+                'toStart': at(18),
+                'toEnd': at(24),
+                'type': 'buffer',
+                if (removed) PlanItemArgs.removed: true,
+              },
+            ),
+          ],
+        ),
+      );
+      const forgets = {'blocks': <Object?>[]};
+      expect(waiting().toJson()['leaveAt'], at(18));
+      expect(
+        waiting().checkLeaving(DayAgentToolNames.draftDayPlan, forgets),
+        contains('leaves at 18:00'),
+      );
+      expect(waiting(removed: true).leaveAt, isNull);
+      expect(
+        waiting(
+          removed: true,
+        ).checkLeaving(DayAgentToolNames.draftDayPlan, forgets),
+        isNull,
+      );
+    });
+
+    test('leaves a call it cannot read to the writer', () {
+      expect(
+        context([leaving]).checkLeaving(DayAgentToolNames.proposePlanDiff, {
+          'changes': 'nope',
+        }),
+        isNull,
+      );
+      expect(
+        diff(
+          [leaving],
+          [
+            {'action': 'moved', 'to': 'soon'},
+          ],
+        ),
+        isNull,
+      );
+    });
+
+    test('the prompt reads the leaving time from the plan', () {
+      expect(context([leaving]).toJson()['leaveAt'], at(18));
+      expect(
+        context([block('walk', 9, 10)]).toJson().containsKey('leaveAt'),
+        isFalse,
+      );
     });
   });
 

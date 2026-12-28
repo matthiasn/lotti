@@ -5485,6 +5485,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextAgendaStateOverdue => 'Întârziat';
 
   @override
+  String get dailyOsNextAgendaStateUntouched => 'Niciun timp înregistrat';
+
+  @override
   String get dailyOsNextAgendaTaskTotals => 'Timp pe sarcină';
 
   @override
@@ -6112,6 +6115,43 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsPlanCardWaiting => 'Ciornă nesalvată';
 
   @override
+  String dailyOsPlanChangeFrom(String time) {
+    return 'De la $time';
+  }
+
+  @override
+  String dailyOsPlannerBriefingDue(int done, int total) {
+    return '$done din $total scadente finalizate';
+  }
+
+  @override
+  String dailyOsPlannerBriefingFirst(String time, String title) {
+    return 'Mai întâi la $time: $title.';
+  }
+
+  @override
+  String dailyOsPlannerBriefingGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de obiective atinse',
+      few: '$count obiective atinse',
+      one: '1 obiectiv atins',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlannerBriefingLeaving(String time) {
+    return 'Plecare la $time';
+  }
+
+  @override
+  String dailyOsPlannerBriefingNow(String title, String time) {
+    return 'Acum: $title, până la $time.';
+  }
+
+  @override
   String get dailyOsPlannerChatClose => 'Închideți chatul';
 
   @override
@@ -6137,8 +6177,32 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsPlannerChatTitle => 'Planificator';
 
   @override
+  String dailyOsPlannerMissedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count de sarcini planificate nu au timp înregistrat. Unde le punem?',
+      few: '$count sarcini planificate nu au timp înregistrat. Unde le punem?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlannerMissedOne(String title, String time) {
+    return 'Sarcina „$title” era planificată pentru $time și nu are timp înregistrat. Unde o punem?';
+  }
+
+  @override
   String get dailyOsPlannerOpenerAsk =>
       'Aveți întâlniri fixe înainte să planific ziua?';
+
+  @override
+  String get dailyOsPlannerOpenerAskChange => 'Ce ar trebui schimbat?';
+
+  @override
+  String get dailyOsPlannerOpenerAskLeaving =>
+      'Trebuie să plecați la o oră fixă?';
 
   @override
   String get dailyOsPlannerOpenerAskWithDue =>
@@ -6157,13 +6221,45 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String dailyOsPlannerOpenerFull(String planned) {
+    return 'Timp planificat: $planned. Ziua este plină.';
+  }
+
+  @override
+  String dailyOsPlannerOpenerLeaving(String planned, String time) {
+    return 'Timp planificat: $planned. Plecați la $time.';
+  }
+
+  @override
   String dailyOsPlannerOpenerMore(int count) {
     return 'și încă $count';
   }
 
   @override
+  String dailyOsPlannerOpenerOver(String planned, String over) {
+    return 'Timp planificat: $planned, cu $over mai mult decât încape în zi.';
+  }
+
+  @override
   String get dailyOsPlannerOpenerPlanIt =>
       'Fără întâlniri fixe, planificați-mi ziua';
+
+  @override
+  String dailyOsPlannerOpenerPlanned(String planned, String free) {
+    return 'Timp planificat: $planned. Timp liber: $free.';
+  }
+
+  @override
+  String get dailyOsPlannerReplyDone => 'Ce am făcut astăzi?';
+
+  @override
+  String get dailyOsPlannerReplyLeave => 'Trebuie să plec la…';
+
+  @override
+  String get dailyOsPlannerReplyReplan => 'Replanificați restul zilei';
+
+  @override
+  String get dailyOsPlannerReplyTooMuch => 'Este prea mult pentru o singură zi';
 
   @override
   String get dailyOsPlannerTaskProposalCreate => 'Creați sarcina';

@@ -25,6 +25,7 @@ class PlanDiffChange {
     this.itemIndex,
     this.blockId,
     this.taskId,
+    this.buffer = false,
     this.removed = false,
     this.timeSuggested = false,
   });
@@ -55,6 +56,10 @@ class PlanDiffChange {
   /// The task the block does, when it does one.
   final String? taskId;
 
+  /// Whether the block is a buffer; one until the day ends is when the user
+  /// leaves.
+  final bool buffer;
+
   /// Whether the user took this change off its card. It can be put back
   /// until the rest is saved, which leaves it out.
   final bool removed;
@@ -77,7 +82,7 @@ class PlanDiffChange {
       title: title,
       start: start,
       end: end,
-      type: TimeBlockType.manual,
+      type: buffer ? TimeBlockType.buffer : TimeBlockType.manual,
       state: TimeBlockState.drafted,
       category: category,
       taskId: taskId,

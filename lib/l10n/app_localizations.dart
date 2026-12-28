@@ -8940,6 +8940,12 @@ abstract class AppLocalizations {
   /// **'Overdue'**
   String get dailyOsNextAgendaStateOverdue;
 
+  /// Agenda row: the planned time of an open task went by and no time was recorded on it that day.
+  ///
+  /// In en, this message translates to:
+  /// **'No time recorded'**
+  String get dailyOsNextAgendaStateUntouched;
+
   /// Daily OS agenda: heading over the day's recorded time summed per task.
   ///
   /// In en, this message translates to:
@@ -9768,6 +9774,42 @@ abstract class AppLocalizations {
   /// **'Draft not saved'**
   String get dailyOsPlanCardWaiting;
 
+  /// Time on a proposed change that lasts until the day ends, such as leaving.
+  ///
+  /// In en, this message translates to:
+  /// **'From {time}'**
+  String dailyOsPlanChangeFrom(String time);
+
+  /// Day planner chat counts line: how many of the tasks due on the day are done.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} due done'**
+  String dailyOsPlannerBriefingDue(int done, int total);
+
+  /// Day planner chat headline before the day's first block.
+  ///
+  /// In en, this message translates to:
+  /// **'First at {time}: {title}.'**
+  String dailyOsPlannerBriefingFirst(String time, String title);
+
+  /// Day planner chat counts line: goals met on the day.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 goal met} other{{count} goals met}}'**
+  String dailyOsPlannerBriefingGoals(int count);
+
+  /// Day planner chat counts line: when the user leaves for the day.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving at {time}'**
+  String dailyOsPlannerBriefingLeaving(String time);
+
+  /// Day planner chat headline: the block planned for this moment.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {title}, until {time}.'**
+  String dailyOsPlannerBriefingNow(String title, String time);
+
   /// No description provided for @dailyOsPlannerChatClose.
   ///
   /// In en, this message translates to:
@@ -9816,11 +9858,35 @@ abstract class AppLocalizations {
   /// **'Planner'**
   String get dailyOsPlannerChatTitle;
 
+  /// Day planner chat, over a list of open tasks whose planned time went by without recorded time.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} planned tasks have no time recorded. Where should they go?}}'**
+  String dailyOsPlannerMissedMany(int count);
+
+  /// Day planner chat: one open task whose planned time went by without recorded time.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} was planned for {time}, and no time is recorded on it. Where should it go?'**
+  String dailyOsPlannerMissedOne(String title, String time);
+
   /// Day planner chat opener question when nothing is due: asks for fixed appointments before planning.
   ///
   /// In en, this message translates to:
   /// **'Any fixed appointments before I plan the day?'**
   String get dailyOsPlannerOpenerAsk;
+
+  /// Day planner chat opener question on a day that has a plan.
+  ///
+  /// In en, this message translates to:
+  /// **'What should change?'**
+  String get dailyOsPlannerOpenerAskChange;
+
+  /// Day planner chat opener question.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you have to leave at a set time?'**
+  String get dailyOsPlannerOpenerAskLeaving;
 
   /// Day planner chat opener question when tasks are due: the planner puts them in first and asks for fixed appointments.
   ///
@@ -9834,17 +9900,65 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{One task is due on this day:} other{{count} tasks are due on this day:}}'**
   String dailyOsPlannerOpenerDue(int count);
 
+  /// Day planner chat opener on a day whose plan leaves no time free.
+  ///
+  /// In en, this message translates to:
+  /// **'{planned} is planned, and the day is full.'**
+  String dailyOsPlannerOpenerFull(String planned);
+
+  /// Day planner chat opener on a day the user leaves at a known time.
+  ///
+  /// In en, this message translates to:
+  /// **'{planned} is planned, and you leave at {time}.'**
+  String dailyOsPlannerOpenerLeaving(String planned, String time);
+
   /// Day planner chat opener, after the shown due tasks: how many more are due.
   ///
   /// In en, this message translates to:
   /// **'and {count} more'**
   String dailyOsPlannerOpenerMore(int count);
 
+  /// Day planner chat opener on an overfull day.
+  ///
+  /// In en, this message translates to:
+  /// **'{planned} is planned, {over} more than the day holds.'**
+  String dailyOsPlannerOpenerOver(String planned, String over);
+
   /// Tappable reply in the day planner chat opener: the user has no fixed appointments and asks the planner to plan the day. Sent as the user's own message.
   ///
   /// In en, this message translates to:
   /// **'No fixed appointments, plan my day'**
   String get dailyOsPlannerOpenerPlanIt;
+
+  /// Day planner chat opener on a planned day: planned and free time.
+  ///
+  /// In en, this message translates to:
+  /// **'{planned} is planned and {free} is free.'**
+  String dailyOsPlannerOpenerPlanned(String planned, String free);
+
+  /// Suggested message to the day planner.
+  ///
+  /// In en, this message translates to:
+  /// **'What did I get done today?'**
+  String get dailyOsPlannerReplyDone;
+
+  /// Suggested start of a message to the day planner; the user adds the time where the ellipsis at the end is, so it must stay last.
+  ///
+  /// In en, this message translates to:
+  /// **'I have to leave at…'**
+  String get dailyOsPlannerReplyLeave;
+
+  /// Suggested message to the day planner.
+  ///
+  /// In en, this message translates to:
+  /// **'Replan the rest of today'**
+  String get dailyOsPlannerReplyReplan;
+
+  /// Suggested message to the day planner: the plan holds too much.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s too much for one day'**
+  String get dailyOsPlannerReplyTooMuch;
 
   /// No description provided for @dailyOsPlannerTaskProposalCreate.
   ///

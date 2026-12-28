@@ -123,6 +123,8 @@ void main() {
         // request that works against the day is made, then pushed back on.
         final systemPrompt = conversationRepository.lastSystemMessage!;
         expect(systemPrompt, contains('Day chat rules:'));
+        expect(systemPrompt, contains('one `buffer` block titled for it'));
+        expect(systemPrompt, contains('`missedTasks` are the open tasks'));
         expect(systemPrompt, contains('`id` of one of `categories`'));
         expect(
           systemPrompt,

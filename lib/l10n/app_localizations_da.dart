@@ -5390,6 +5390,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsNextAgendaStateOverdue => 'Forsinket';
 
   @override
+  String get dailyOsNextAgendaStateUntouched => 'Ingen tid registreret';
+
+  @override
   String get dailyOsNextAgendaTaskTotals => 'Tid pr. opgave';
 
   @override
@@ -5992,6 +5995,42 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsPlanCardWaiting => 'Udkastet er ikke gemt';
 
   @override
+  String dailyOsPlanChangeFrom(String time) {
+    return 'Fra kl. $time';
+  }
+
+  @override
+  String dailyOsPlannerBriefingDue(int done, int total) {
+    return '$done af $total med frist færdige';
+  }
+
+  @override
+  String dailyOsPlannerBriefingFirst(String time, String title) {
+    return 'Først kl. $time: $title.';
+  }
+
+  @override
+  String dailyOsPlannerBriefingGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mål nået',
+      one: '1 mål nået',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlannerBriefingLeaving(String time) {
+    return 'Går kl. $time';
+  }
+
+  @override
+  String dailyOsPlannerBriefingNow(String title, String time) {
+    return 'Nu: $title, til $time.';
+  }
+
+  @override
   String get dailyOsPlannerChatClose => 'Luk chatten';
 
   @override
@@ -6017,8 +6056,31 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsPlannerChatTitle => 'Planlægger';
 
   @override
+  String dailyOsPlannerMissedMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count planlagte opgaver har ingen registreret tid. Hvor skal de hen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsPlannerMissedOne(String title, String time) {
+    return '$title var planlagt til kl. $time, og der er ikke registreret tid på det. Hvor skal det hen?';
+  }
+
+  @override
   String get dailyOsPlannerOpenerAsk =>
       'Har du nogen faste aftaler, før jeg planlægger dagen?';
+
+  @override
+  String get dailyOsPlannerOpenerAskChange => 'Hvad skal ændres?';
+
+  @override
+  String get dailyOsPlannerOpenerAskLeaving =>
+      'Skal du gå på et bestemt tidspunkt?';
 
   @override
   String get dailyOsPlannerOpenerAskWithDue =>
@@ -6036,13 +6098,45 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String dailyOsPlannerOpenerFull(String planned) {
+    return '$planned er planlagt, og dagen er fuld.';
+  }
+
+  @override
+  String dailyOsPlannerOpenerLeaving(String planned, String time) {
+    return '$planned er planlagt, og du går kl. $time.';
+  }
+
+  @override
   String dailyOsPlannerOpenerMore(int count) {
     return 'og $count mere';
   }
 
   @override
+  String dailyOsPlannerOpenerOver(String planned, String over) {
+    return '$planned er planlagt, $over mere end der er plads til i dagen.';
+  }
+
+  @override
   String get dailyOsPlannerOpenerPlanIt =>
       'Ingen faste aftaler, planlæg min dag';
+
+  @override
+  String dailyOsPlannerOpenerPlanned(String planned, String free) {
+    return '$planned er planlagt, og $free er fri.';
+  }
+
+  @override
+  String get dailyOsPlannerReplyDone => 'Hvad fik jeg lavet i dag?';
+
+  @override
+  String get dailyOsPlannerReplyLeave => 'Jeg skal gå kl.…';
+
+  @override
+  String get dailyOsPlannerReplyReplan => 'Planlæg resten af dagen om';
+
+  @override
+  String get dailyOsPlannerReplyTooMuch => 'Det er for meget til én dag';
 
   @override
   String get dailyOsPlannerTaskProposalCreate => 'Opret opgave';

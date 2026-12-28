@@ -13,6 +13,7 @@ import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_events_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
@@ -133,6 +134,46 @@ void main() {
           tester.getBottomLeft(find.text('Complete client animation')).dy,
         ),
       );
+    });
+
+    testWidgets('marks a task whose time went by with nothing recorded', (
+      tester,
+    ) async {
+      final day = DateTime(2026, 5, 26);
+      Future<void> pump(List<DayMissedTask> missed) => tester.pumpWidget(
+        _wrap(
+          AgendaView(draft: _draft(taskId: 't1')),
+          overrides: [
+            dayMissedWorkProvider.overrideWith((ref, date) => missed),
+          ],
+        ),
+      );
+      await pump([
+        (
+          taskId: 't1',
+          title: 'Feed',
+          block: TimeBlock(
+            id: 'b1',
+            title: 'Feed',
+            start: day,
+            end: day,
+            type: TimeBlockType.ai,
+            state: TimeBlockState.drafted,
+            category: _category,
+          ),
+        ),
+      ]);
+      await tester.pump();
+      final label = tester
+          .element(find.byType(AgendaView))
+          .messages
+          .dailyOsNextAgendaStateUntouched;
+      expect(find.textContaining(label), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pump(const []);
+      await tester.pump();
+      expect(find.textContaining(label), findsNothing);
     });
 
     testWidgets('leaves standalone agenda items inert', (tester) async {

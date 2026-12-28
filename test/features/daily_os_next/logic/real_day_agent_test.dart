@@ -372,6 +372,7 @@ void main() {
             }),
             add('asked', {PlanItemArgs.userTimed: true}),
             add('off', {PlanItemArgs.removed: true}),
+            add('leaving', {'type': 'buffer'}),
           ],
         );
         when(
@@ -405,8 +406,10 @@ void main() {
             ('suggested', 'task-suggested', true, false, ''),
             ('asked', 'task-asked', false, false, ''),
             ('off', 'task-off', true, true, ''),
+            ('leaving', 'task-leaving', true, false, ''),
           ],
         );
+        expect(diff.changes.map((c) => c.buffer), [false, false, false, true]);
 
         final byId = await bench.adapter.diffForId(_asOf, draftId);
         expect(byId?.canUndo, isTrue);

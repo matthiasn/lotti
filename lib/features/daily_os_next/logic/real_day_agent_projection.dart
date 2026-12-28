@@ -41,9 +41,12 @@ extension RealDayAgentProjection on RealDayAgent {
       for (final band in entity.energyBands) _projectEnergyBand(band),
     ];
     // Dropped blocks should not contribute to the capacity meter, but buffers
-    // still reserve real minutes in the user's day.
+    // still reserve real minutes in the user's day — but not the one that
+    // says when they leave.
     final scheduledMinutes = blocks
-        .where((block) => block.state != TimeBlockState.dropped)
+        .where(
+          (block) => block.state != TimeBlockState.dropped && !block.isLeaving,
+        )
         .fold<int>(0, (sum, block) => sum + block.duration.inMinutes);
     return DraftPlan(
       dayDate: dayDate,
@@ -255,6 +258,10 @@ extension RealDayAgentProjection on RealDayAgent {
       reason: isDraft ? '' : reason,
       blockId: blockId,
       taskId: (args['taskId'] as String?) ?? existing?.taskId,
+      buffer: switch (args['type']) {
+        final String type => type == PlannedBlockType.buffer.name,
+        _ => existing?.type == TimeBlockType.buffer,
+      },
       removed: isRemovedPlanItem(item),
       timeSuggested: isDraft && args[PlanItemArgs.userTimed] != true,
       fromStart: existing?.start,

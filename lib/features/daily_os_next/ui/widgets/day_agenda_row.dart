@@ -33,6 +33,7 @@ class DayAgendaRow extends StatelessWidget {
     this.onTap,
     this.onRename,
     this.focus = false,
+    this.untouched = false,
     super.key,
   });
 
@@ -41,6 +42,10 @@ class DayAgendaRow extends StatelessWidget {
   /// Whether the item's task is the day's focus: "Focus" leads its meta
   /// line, the one place the agenda says so.
   final bool focus;
+
+  /// Whether the item's time went by with no time recorded on its task
+  /// (`dayMissedWorkProvider`): the meta line says so, and only that.
+  final bool untouched;
 
   /// When the item's first block starts; null when it has no block.
   final DateTime? start;
@@ -116,7 +121,19 @@ class DayAgendaRow extends StatelessWidget {
 
     // Under the name, full width beneath the figure too: one meta line,
     // then the agent's reason.
-    final hasMeta = focus || meta.isNotEmpty || overdue;
+    final flags = [
+      if (untouched)
+        (
+          messages.dailyOsNextAgendaStateUntouched,
+          tokens.colors.alert.warning.ink,
+        ),
+      if (overdue)
+        (
+          messages.dailyOsNextAgendaStateOverdue,
+          tokens.colors.alert.error.ink,
+        ),
+    ];
+    final hasMeta = focus || meta.isNotEmpty || flags.isNotEmpty;
     final below = !hasMeta && reason == null
         ? null
         : Column(
@@ -130,17 +147,16 @@ class DayAgendaRow extends StatelessWidget {
                     children: [
                       if (focus) ...[
                         dayFocusLabel(context),
-                        if (meta.isNotEmpty || overdue)
+                        if (meta.isNotEmpty || flags.isNotEmpty)
                           const TextSpan(text: ' · '),
                       ],
                       TextSpan(text: meta.join(' · ')),
-                      if (overdue) ...[
-                        if (meta.isNotEmpty) const TextSpan(text: ' · '),
+                      for (final (index, (label, ink)) in flags.indexed) ...[
+                        if (meta.isNotEmpty || index > 0)
+                          const TextSpan(text: ' · '),
                         TextSpan(
-                          text: messages.dailyOsNextAgendaStateOverdue,
-                          style: caption.copyWith(
-                            color: tokens.colors.alert.error.ink,
-                          ),
+                          text: label,
+                          style: caption.copyWith(color: ink),
                         ),
                       ],
                     ],

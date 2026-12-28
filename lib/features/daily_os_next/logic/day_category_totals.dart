@@ -5,7 +5,8 @@ typedef DayCategoryTotal = ({DayAgentCategory category, int minutes});
 
 /// Per-category planned minutes for [draft], largest first.
 ///
-/// Dropped blocks are left out — they no longer claim any of the day. Totals
+/// Dropped blocks are left out — they no longer claim any of the day — and so
+/// is the time after the user leaves ([TimeBlock.isLeaving]). Totals
 /// are keyed by category id, so two blocks of the same category add up even
 /// when their category objects differ in name or colour; the last block's
 /// category is the one reported.
@@ -16,7 +17,7 @@ typedef DayCategoryTotal = ({DayAgentCategory category, int minutes});
 List<DayCategoryTotal> categoryTotalsFor(DraftPlan draft) {
   final totals = <String, DayCategoryTotal>{};
   for (final block in draft.blocks) {
-    if (block.state == TimeBlockState.dropped) continue;
+    if (block.state == TimeBlockState.dropped || block.isLeaving) continue;
     final key = block.category.id;
     final existing = totals[key];
     totals[key] = (

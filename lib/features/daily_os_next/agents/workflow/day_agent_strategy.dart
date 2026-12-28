@@ -117,6 +117,7 @@ class DayAgentStrategy extends ConversationStrategy {
   final _observations = <ObservationRecord>[];
   var _didChangePlan = false;
   var _replyHeld = false;
+  var _leavingRaised = false;
   var _askedForDueWork = false;
   String? _finalResponse;
 
@@ -131,6 +132,27 @@ class DayAgentStrategy extends ConversationStrategy {
     if (content != null && content.isNotEmpty) {
       _finalResponse = content;
     }
+  }
+
+  /// Why the chat refuses a plan call, or null: a draft that breaks its rules
+  /// ([DayChatContext.checkDraft]), or — each once per wake — a call that
+  /// plans past the time the user leaves ([DayChatContext.checkLeaving]) and a
+  /// draft without the due work ([DayChatContext.missingDueWork]).
+  String? _refusal(String toolName, Map<String, dynamic> args) {
+    final chat = this.chat;
+    if (chat == null) return null;
+    final isDraft = toolName == DayAgentToolNames.draftDayPlan;
+    if (!isDraft && toolName != DayAgentToolNames.proposePlanDiff) return null;
+    if (isDraft) {
+      if (chat.checkDraft(args) case final refusal?) return refusal;
+    }
+    if (!_leavingRaised) {
+      if (chat.checkLeaving(toolName, args) case final refusal?) {
+        _leavingRaised = true;
+        return refusal;
+      }
+    }
+    return isDraft ? _askForDueWork(args) : null;
   }
 
   /// Final assistant text response captured for private thought persistence.
@@ -220,10 +242,7 @@ class DayAgentStrategy extends ConversationStrategy {
 
       if (DayAgentToolNames.isWorkflowHandlerTool(toolName)) {
         late final DayAgentToolResult result;
-        if (toolName == DayAgentToolNames.draftDayPlan
-                ? chat?.checkDraft(args) ?? _askForDueWork(args)
-                : null
-            case final refusal?) {
+        if (_refusal(toolName, args) case final refusal?) {
           result = DayAgentToolResult(success: false, output: refusal);
         } else {
           result = await executeToolHandler(toolName, args, manager);

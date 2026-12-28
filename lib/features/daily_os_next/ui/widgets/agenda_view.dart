@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agenda_order.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
@@ -275,6 +276,11 @@ class _LiveAgendaRow extends ConsumerWidget {
       focus:
           item.taskId != null &&
           watchDayFocusTaskId(ref.watch, date) == item.taskId,
+      untouched: ref.watch(
+        dayMissedWorkProvider(
+          date,
+        ).select((missed) => missed.any((m) => m.taskId == item.taskId)),
+      ),
     );
   }
 }

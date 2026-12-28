@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 376 404" width="376" height="404" role="img" aria-labelledby="planning-chat-5-title planning-chat-5-desc" data-source-hash="f378d6a91428bf3e">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 296 424" width="296" height="424" role="img" aria-labelledby="planning-chat-5-title planning-chat-5-desc" data-source-hash="ac432d00d6cdb167">
 <title id="planning-chat-5-title">A proposed task</title>
-<desc id="planning-chat-5-desc">State machine covering Raised.</desc>
+<desc id="planning-chat-5-desc">State machine covering Pending, Created, Skipped.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,14 +83,20 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="376" height="404" rx="10"/>
-<path class="edge" d="M188,40 L188,180" marker-end="url(#ah)"/>
-<path class="edge" d="M174,220 L174,360" marker-end="url(#ah)"/>
-<path class="edge" d="M202,220 L202,328 Q202,336 194,336 L188,336 Q180,336 180,344 L180,360" marker-end="url(#ah)"/>
-<rect class="mask" x="30" y="84" width="152" height="52" rx="3"/><text class="label" x="106" y="97.2" text-anchor="middle">raiseStart — reminder</text><text class="label" x="106" y="113.2" text-anchor="middle">time, or a followed goal</text><text class="label" x="106" y="129.2" text-anchor="middle">done</text>
-<rect class="mask" x="24" y="272" width="144" height="36" rx="3"/><text class="label" x="96" y="285.2" text-anchor="middle">the plan day has a day</text><text class="label" x="96" y="301.2" text-anchor="middle">plan (onDayPlanned)</text>
-<rect class="mask" x="209" y="264" width="140" height="52" rx="3"/><text class="label" x="279" y="277.2" text-anchor="middle">stale at plan-day</text><text class="label" x="279" y="293.2" text-anchor="middle">midnight (04:00 when</text><text class="label" x="279" y="309.2" text-anchor="middle">raised after midnight)</text>
-<circle class="dot" cx="188" cy="32" r="7"/>
-<rect class="node" x="146" y="180" width="84" height="40" rx="6"/><text class="name" x="188" y="203.8" text-anchor="middle">Raised</text>
-<circle class="ring" cx="177" cy="370" r="9"/><circle class="dot" cx="177" cy="370" r="5"/>
+<rect class="bg" x="0" y="0" width="296" height="424" rx="10"/>
+<path class="edge" d="M211,40 L211,148" marker-end="url(#ah)"/>
+<path class="edge" d="M165,161.3 L153.7,161.3 Q147,161.3 147,168 L147,168 Q147,174.7 153.7,174.7 L165,174.7" marker-end="url(#ah)"/>
+<path class="edge" d="M196,188 L196,200 Q196,208 188,208 L118,208 Q110,208 110,216 L110,296" marker-end="url(#ah)"/>
+<path class="edge" d="M226,188 L226,296" marker-end="url(#ah)"/>
+<path class="edge" d="M110,336 L110,380" marker-end="url(#ah)"/>
+<path class="edge" d="M226,336 L226,348 Q226,356 218,356 L124,356 Q116,356 116,364 L116,380" marker-end="url(#ah)"/>
+<rect class="mask" x="105" y="84" width="100" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="155" y="97.2" text-anchor="middle">propose_task</text>
+<rect class="mask" x="25" y="158" width="116" height="20" rx="3"/><text class="label" x="83" y="171.2" text-anchor="middle">category changed</text>
+<rect class="mask" x="24" y="232" width="80" height="20" rx="3"/><text class="label" x="64" y="245.2" text-anchor="middle">Create task</text>
+<rect class="mask" x="233" y="232" width="36" height="20" rx="3"/><text class="label" x="251" y="245.2" text-anchor="middle">Skip</text>
+<circle class="dot" cx="211" cy="32" r="7"/>
+<rect class="node" x="165" y="148" width="92" height="40" rx="6"/><text class="name" x="211" y="171.8" text-anchor="middle">Pending</text>
+<rect class="node focal" x="64" y="296" width="92" height="40" rx="6"/><text class="name" x="110" y="319.8" text-anchor="middle">Created</text>
+<rect class="node" x="180" y="296" width="92" height="40" rx="6"/><text class="name" x="226" y="319.8" text-anchor="middle">Skipped</text>
+<circle class="ring" cx="113" cy="390" r="9"/><circle class="dot" cx="113" cy="390" r="5"/>
 </svg>

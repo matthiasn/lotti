@@ -692,15 +692,53 @@ void main() {
     });
   });
 
+  test('scheduledMinutesFor leaves out dropped work and the time the user '
+      'leaves', () {
+    PlannedBlock block(
+      String id,
+      int start,
+      int end, {
+      PlannedBlockType type = PlannedBlockType.ai,
+      PlannedBlockState state = PlannedBlockState.drafted,
+    }) => PlannedBlock(
+      id: id,
+      categoryId: 'c',
+      startTime: DateTime(2026, 7, 26, start),
+      endTime: DateTime(2026, 7, 26, end),
+      type: type,
+      state: state,
+    );
+    expect(
+      scheduledMinutesFor([
+        block('work', 9, 10),
+        block('gone', 10, 11, state: PlannedBlockState.dropped),
+        block('leaving', 18, 24, type: PlannedBlockType.buffer),
+      ]),
+      60,
+    );
+  });
+
   group('remainingPlanningMinutes', () {
     final planDate = DateTime(2026, 7, 26);
 
-    int minutes({required DateTime now, int capacityMinutes = 480}) =>
-        remainingPlanningMinutes(
-          planDate: planDate,
-          now: now,
-          capacityMinutes: capacityMinutes,
-        );
+    int minutes({
+      required DateTime now,
+      int capacityMinutes = 480,
+      DateTime? leaveAt,
+    }) => remainingPlanningMinutes(
+      planDate: planDate,
+      now: now,
+      capacityMinutes: capacityMinutes,
+      leaveAt: leaveAt,
+    );
+
+    test('a day the user leaves early ends then', () {
+      final leaveAt = DateTime(2026, 7, 26, 18);
+      // 16:00 advertises 16:05.
+      expect(minutes(now: DateTime(2026, 7, 26, 16), leaveAt: leaveAt), 115);
+      expect(minutes(now: DateTime(2026, 7, 26, 19), leaveAt: leaveAt), 0);
+      expect(minutes(now: DateTime(2026, 7, 25, 20), leaveAt: leaveAt), 480);
+    });
 
     test('an untouched future day is bounded by capacity', () {
       expect(minutes(now: DateTime(2026, 7, 25, 20)), 480);

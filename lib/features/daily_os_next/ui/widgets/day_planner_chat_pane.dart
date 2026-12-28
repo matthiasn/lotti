@@ -18,10 +18,12 @@ import 'package:lotti/features/agents/ui/chat/agent_turn_failure_label.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_proposal.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_plan_card.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_briefing.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_opener.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
@@ -74,6 +76,19 @@ class DayPlannerChatPane extends ConsumerWidget {
     final latestReplyId = thread
         ?.lastWhereOrNull((message) => message.role == AgentChatRole.agent)
         ?.id;
+    final pastDay = localDay(day).isBefore(localDay(clock.now()));
+    // Work whose time went by since the last word is asked about under the
+    // thread; what was said after it has dealt with it.
+    final lastWord = thread?.lastOrNull?.createdAt;
+    final missedSince = ref
+        .watch(dayMissedWorkProvider(day))
+        .map((task) => task.block.end)
+        .maxOrNull;
+    final asksForMissed =
+        lastWord != null &&
+        missedSince != null &&
+        !lastWord.isAfter(missedSince) &&
+        !composer.isSending;
     final surfaces = [
       for (final message in thread ?? const <AgentChatMessage>[])
         ?message.surface,
@@ -143,6 +158,24 @@ class DayPlannerChatPane extends ConsumerWidget {
             ],
           ),
         ),
+        // Large while the planner speaks first; the words alone, small, once
+        // the conversation has the room. It scrolls within its
+        // part of a short screen.
+        if (!pastDay && thread != null)
+          Flexible(
+            flex: 0,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 2 / 5,
+              ),
+              child: SingleChildScrollView(
+                child: DayPlannerBriefing(
+                  day: day,
+                  compact: thread.isNotEmpty || composer.isSending,
+                ),
+              ),
+            ),
+          ),
         Expanded(
           child: AgentReplySurfaces(
             catalogs: [agentReplyCatalog],
@@ -184,20 +217,44 @@ class DayPlannerChatPane extends ConsumerWidget {
               onRetry: () => controller.retry().ignore(),
               emptyMessage: messages.dailyOsPlannerChatEmpty,
               // Today and the days ahead open with the planner speaking
-              // first: what is due, and whether anything is fixed.
-              emptyState: localDay(day).isBefore(localDay(clock.now()))
+              // first, from what the day holds.
+              emptyState: pastDay
                   ? null
                   : DayPlannerOpener(
                       day: day,
                       onReply: (text) => controller.sendText(text).ignore(),
+                      onDraft: controller.updateDraft,
                     ),
               composerHint: messages.dailyOsPlannerChatHint,
               sendingLabel: messages.dailyOsPlannerChatSending,
-              footer: _ProposedChanges(
-                day: day,
-                diffs: [
-                  for (final diff in diffs)
-                    if (!carried.contains(diff.id)) diff,
+              footer: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (asksForMissed)
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: kProseMeasureWidth,
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: tokens.spacing.step5,
+                          vertical: tokens.spacing.step3,
+                        ),
+                        child: DayPlannerMissedWork(
+                          day: day,
+                          onReply: (text) => controller.sendText(text).ignore(),
+                          replanOnly: true,
+                        ),
+                      ),
+                    ),
+                  _ProposedChanges(
+                    day: day,
+                    diffs: [
+                      for (final diff in diffs)
+                        if (!carried.contains(diff.id)) diff,
+                    ],
+                  ),
                 ],
               ),
               attachmentBuilder: canSpeak
@@ -261,7 +318,7 @@ class _ReadAloudReply extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sourceId = 'day-planner-reply:${message.id}';
+    final sourceId = dayPlannerReplySourceId(message.id);
     listenForPlaybackFailure(ref, context, sourceId);
     return Align(
       alignment: AlignmentDirectional.centerStart,

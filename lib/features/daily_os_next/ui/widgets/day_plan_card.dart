@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart'
     show dueTaskDefaultMinutes;
@@ -488,7 +489,11 @@ class _ChangeTimes extends StatelessWidget {
       children: [
         if (moved)
           Text(
-            formatClockRange(context, from, fromEnd),
+            runsToDayEnd(from, fromEnd)
+                ? context.messages.dailyOsPlanChangeFrom(
+                    formatClock(context, from),
+                  )
+                : formatClockRange(context, from, fromEnd),
             style: tokens.typography.styles.others.caption.copyWith(
               color: tokens.colors.text.lowEmphasis,
               decoration: TextDecoration.lineThrough,
@@ -497,7 +502,12 @@ class _ChangeTimes extends StatelessWidget {
           ),
         if (to != null && toEnd != null)
           Text(
-            formatClockRange(context, to, toEnd),
+            // Until the day ends, as leaving is: only its start says anything.
+            runsToDayEnd(to, toEnd)
+                ? context.messages.dailyOsPlanChangeFrom(
+                    formatClock(context, to),
+                  )
+                : formatClockRange(context, to, toEnd),
             style: gone
                 ? style.copyWith(decoration: TextDecoration.lineThrough)
                 : style,

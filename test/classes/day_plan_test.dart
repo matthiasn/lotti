@@ -6,6 +6,54 @@ import 'package:lotti/classes/day_plan.dart';
 
 void main() {
   group('Day plan tests', () {
+    group('leaving time', () {
+      PlannedBlock block(
+        int start,
+        DateTime end, {
+        PlannedBlockType type = PlannedBlockType.buffer,
+        PlannedBlockState state = PlannedBlockState.drafted,
+      }) => PlannedBlock(
+        id: 'b$start',
+        categoryId: 'c',
+        startTime: DateTime(2026, 6, 8, start),
+        endTime: end,
+        type: type,
+        state: state,
+      );
+      final midnight = DateTime(2026, 6, 9);
+
+      test('is the start of a buffer that lasts until the day ends', () {
+        expect(leaveTimeOf([block(18, midnight)]), DateTime(2026, 6, 8, 18));
+        expect(
+          leaveTimeOf([block(18, DateTime(2026, 6, 8, 23, 59))]),
+          DateTime(2026, 6, 8, 18),
+        );
+        expect(
+          leaveTimeOf([block(20, midnight), block(18, midnight)]),
+          DateTime(2026, 6, 8, 18),
+        );
+      });
+
+      test('reads the day in local time, however the times were stored', () {
+        final stored = block(18, midnight).copyWith(
+          startTime: DateTime(2026, 6, 8, 18).toUtc(),
+          endTime: midnight.toUtc(),
+        );
+        expect(leaveTimeOf([stored]), DateTime(2026, 6, 8, 18));
+      });
+
+      test('is no evening work, no short buffer and no dropped block', () {
+        expect(
+          leaveTimeOf([
+            block(18, midnight, type: PlannedBlockType.ai),
+            block(17, DateTime(2026, 6, 8, 18)),
+            block(16, midnight, state: PlannedBlockState.dropped),
+          ]),
+          isNull,
+        );
+      });
+    });
+
     group('dayPlanId', () {
       test('generates correct ID format', () {
         final date = DateTime(2026, 1, 14);

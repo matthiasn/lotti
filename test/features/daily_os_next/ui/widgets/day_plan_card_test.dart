@@ -183,6 +183,32 @@ void main() {
     });
   });
 
+  testWidgets('leaving reads as its start alone, on the card and as a buffer '
+      'on the day', (tester) async {
+    final leaving = PlanDiffChange(
+      id: 'leaving',
+      itemIndex: 0,
+      kind: PlanDiffChangeKind.added,
+      title: 'Leaving',
+      category: _category,
+      reason: '',
+      buffer: true,
+      toStart: _at(18),
+      toEnd: _at(24),
+    );
+    await pump(
+      tester,
+      PlanDiff(
+        id: 'plan_draft:1',
+        isDraft: true,
+        currentPlan: DraftPlan.emptyForDay(_day),
+        changes: [leaving],
+      ),
+    );
+    expect(find.text('From 18:00'), findsOneWidget);
+    expect(leaving.proposedBlock!.isLeaving, isTrue);
+  });
+
   testWidgets('a day still ahead is named in the title', (tester) async {
     await withClock(Clock.fixed(DateTime(2026, 6, 7, 20)), () async {
       await pump(tester, _draft());

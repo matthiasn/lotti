@@ -77,6 +77,31 @@ extension _AnyFolding on glados.Any {
 }
 
 void main() {
+  test('the hour the user leaves in stays open; the evening after it '
+      'folds', () {
+    final leaving = TimeBlock(
+      id: 'leaving',
+      title: 'Leaving',
+      start: _dayDate.add(const Duration(hours: 18)),
+      end: _dayDate.add(const Duration(hours: 24)),
+      type: TimeBlockType.buffer,
+      state: TimeBlockState.drafted,
+      category: _category,
+    );
+    final evening = _block(18, 24);
+
+    bool folded(TimeBlock block) =>
+        _stateFor([
+          _block(9, 18),
+          block,
+        ]).compressedRegions.any(
+          (region) => region.startHour == 19 && region.endHour == 24,
+        );
+
+    expect(folded(leaving), isTrue);
+    expect(folded(evening), isFalse);
+  });
+
   group('TimelineFoldingState.fromBlocks — properties', () {
     glados.Glados<_GeneratedDaySchedule>(
       glados.any.daySchedule,

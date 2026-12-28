@@ -9,6 +9,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
+import 'package:lotti/utils/day_agent_capture_helpers.dart';
 
 /// Live task fields needed by Daily OS plan surfaces.
 class LiveTaskMetadata {
@@ -21,6 +22,7 @@ class LiveTaskMetadata {
     this.categoryName,
     this.categoryColorHex,
     this.missing = false,
+    this.closed = false,
   });
 
   /// Live task title, if resolved and non-blank.
@@ -43,6 +45,9 @@ class LiveTaskMetadata {
 
   /// True once the linked task provider resolved and found no task.
   final bool missing;
+
+  /// Whether the task is done or rejected.
+  final bool closed;
 
   /// Applies the live category fields over a persisted Daily OS snapshot.
   ///
@@ -110,6 +115,7 @@ final FutureProviderFamily<LiveTaskMetadata, String> liveTaskMetadataProvider =
         categoryId: categoryId,
         categoryName: category?.name,
         categoryColorHex: category?.color,
+        closed: isClosedTask(entity),
       );
     });
 
