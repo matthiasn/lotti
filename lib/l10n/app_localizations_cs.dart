@@ -5854,6 +5854,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextMapRemovePlaceTitle => 'Odebrat tuto polohu?';
 
   @override
+  String get dailyOsNextMapRoughPosition => 'Uložena jen přibližná poloha';
+
+  @override
   String get dailyOsNextMapTwoFingers => 'Mapu posuneš dvěma prsty';
 
   @override
@@ -6300,6 +6303,13 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get dailyOsSettingsLocalDisclosure =>
       'Vybraný koncový bod je na tomto zařízení.';
+
+  @override
+  String get dailyOsSettingsMapPrecise => 'Skrýt nepřesné polohy';
+
+  @override
+  String get dailyOsSettingsMapPreciseDescription =>
+      'Ve dnech s přesnými polohami karta Mapa vynechá ty, které se mohou lišit o více než 100 m. Dny bez přesných poloh si ponechají všechny.';
 
   @override
   String dailyOsSettingsModelChanged(String model) {

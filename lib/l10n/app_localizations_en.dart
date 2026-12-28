@@ -5735,6 +5735,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextMapRemovePlaceTitle => 'Remove this location?';
 
   @override
+  String get dailyOsNextMapRoughPosition => 'Only a rough location saved';
+
+  @override
   String get dailyOsNextMapTwoFingers => 'Move the map with two fingers';
 
   @override
@@ -6166,6 +6169,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dailyOsSettingsLocalDisclosure =>
       'The selected endpoint is on this device.';
+
+  @override
+  String get dailyOsSettingsMapPrecise => 'Hide imprecise locations';
+
+  @override
+  String get dailyOsSettingsMapPreciseDescription =>
+      'On days with precise locations, the Map tab leaves out those that can be more than 100 m off. Days without any keep them all.';
 
   @override
   String dailyOsSettingsModelChanged(String model) {

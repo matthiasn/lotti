@@ -11,6 +11,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/daily_os_next/logic/day_log.dart';
 import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_map_precise_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_map_shown_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/category_color.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
@@ -93,11 +94,12 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
     super.dispose();
   }
 
-  /// Those that are not filtered out.
+  /// Those not filtered out. All of the day decides which places are too rough.
   List<DayLogEntry> _shownOf(List<DayLogEntry> all) {
     final chosen = _kinds.intersection({for (final entry in all) entry.kind});
     return [
-      for (final entry in all)
+      for (final entry
+          in ref.read(dayMapPreciseProvider) ? withoutRoughPlaces(all) : all)
         if (chosen.isEmpty || chosen.contains(entry.kind)) entry,
     ];
   }
@@ -316,10 +318,12 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
     final tokens = context.designTokens;
     final kinds = {for (final entry in all) entry.kind};
     final chosen = _kinds.intersection(kinds);
+    ref.watch(dayMapPreciseProvider); // Read in [_shownOf].
     final entries = _shownOf(all);
     final isShown = ref.watch(dayMapShownProvider).value;
     final hasPlaces = entries.any((it) => it.place != null);
     final hasMap = hasPlaces && (isShown ?? false);
+    final hasSaved = entries.any((it) => it.savedPlace != null);
     final isHidden = hasPlaces && !(isShown ?? true);
     _lookSoon();
     return LayoutBuilder(
@@ -440,7 +444,8 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
                 ),
               ..._parts(
                 entries,
-                hasMap: hasMap,
+                // Also where all that is shown is too rough for a map.
+                tellsPlaces: hasSaved && (isShown ?? false) && !hasCard,
                 hasCard: hasCard,
               ),
               SliverPadding(
@@ -602,7 +607,7 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
 
   List<Widget> _parts(
     List<DayLogEntry> entries, {
-    required bool hasMap,
+    required bool tellsPlaces,
     required bool hasCard,
   }) {
     final tokens = context.designTokens;
@@ -653,11 +658,11 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
                   return _DayLogRow(
                     key: ValueKey(entry.id),
                     entry: entry,
-                    canRemovePlace: hasMap && !hasCard && entry.place != null,
+                    canRemovePlace: tellsPlaces && entry.savedPlace != null,
                     during: during[entry.id],
                     isFirst: index == 0,
                     isLast: index == ofPart.length - 1,
-                    saysNoPlace: hasMap && !hasCard && entry.place == null,
+                    saysNoPlace: tellsPlaces && entry.place == null,
                     focus: _focus,
                     onShow: hasCard ? () => _pick(entry, isInList: true) : null,
                     rows: _rows,
@@ -797,7 +802,9 @@ class _DayLogRowState extends State<_DayLogRow> {
               FoldedWords(id: entry.id, words: entry.words),
             if (widget.saysNoPlace)
               Text(
-                messages.dailyOsNextMapNoPosition,
+                entry.isTooRough
+                    ? messages.dailyOsNextMapRoughPosition
+                    : messages.dailyOsNextMapNoPosition,
                 style: small,
               ),
           ];

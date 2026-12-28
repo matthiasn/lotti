@@ -5778,6 +5778,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dailyOsNextMapRemovePlaceTitle => 'Deze locatie verwijderen?';
 
   @override
+  String get dailyOsNextMapRoughPosition =>
+      'Alleen een globale locatie opgeslagen';
+
+  @override
   String get dailyOsNextMapTwoFingers => 'Beweeg de kaart met twee vingers';
 
   @override
@@ -6211,6 +6215,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get dailyOsSettingsLocalDisclosure =>
       'Het geselecteerde eindpunt is op dit apparaat.';
+
+  @override
+  String get dailyOsSettingsMapPrecise => 'Onnauwkeurige locaties verbergen';
+
+  @override
+  String get dailyOsSettingsMapPreciseDescription =>
+      'Op dagen met nauwkeurige locaties laat het tabblad Kaart locaties weg die er meer dan 100 m naast kunnen zitten. Dagen zonder nauwkeurige locaties houden ze allemaal.';
 
   @override
   String dailyOsSettingsModelChanged(String model) {

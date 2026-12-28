@@ -5773,6 +5773,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextMapRemovePlaceTitle => 'Ta bort den här platsen?';
 
   @override
+  String get dailyOsNextMapRoughPosition => 'Endast en ungefärlig plats sparad';
+
+  @override
   String get dailyOsNextMapTwoFingers => 'Flytta kartan med två fingrar';
 
   @override
@@ -6204,6 +6207,13 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get dailyOsSettingsLocalDisclosure =>
       'Den valda ändpunkten finns på denna enhet.';
+
+  @override
+  String get dailyOsSettingsMapPrecise => 'Dölj oprecisa platser';
+
+  @override
+  String get dailyOsSettingsMapPreciseDescription =>
+      'På dagar med exakta platser utelämnar fliken Karta dem som kan vara mer än 100 m fel. Dagar utan exakta platser behåller alla.';
 
   @override
   String dailyOsSettingsModelChanged(String model) {

@@ -2378,6 +2378,7 @@
     }
   },
   "dailyOsNextMapRemovePlaceTitle": "Diesen Standort entfernen?",
+  "dailyOsNextMapRoughPosition": "Nur ein ungefährer Standort gespeichert",
   "dailyOsNextMapTwoFingers": "Karte mit zwei Fingern bewegen",
   "dailyOsNextMapWholeDay": "Ganzer Tag",
   "dailyOsNextPlanViewActivity": "Aktivität",
@@ -2494,6 +2495,8 @@
   "dailyOsSettingsInstanceOverrideDescription": "Verwende das Daily-OS-Standardprofil, wähle eine Profilüberschreibung oder überschreibe nur das Denkmodell dieses Planers.",
   "dailyOsSettingsInstanceOverrideTitle": "Daily-OS-Inferenz",
   "dailyOsSettingsLocalDisclosure": "Der ausgewählte Endpunkt befindet sich auf diesem Gerät.",
+  "dailyOsSettingsMapPrecise": "Ungenaue Standorte ausblenden",
+  "dailyOsSettingsMapPreciseDescription": "An Tagen mit genauen Standorten lässt der Tab „Karte“ solche weg, die mehr als 100 m danebenliegen können. Tage ohne genaue behalten alle.",
   "dailyOsSettingsModelChanged": "Daily OS verwendet jetzt {model}",
   "@dailyOsSettingsModelChanged": {
     "placeholders": {

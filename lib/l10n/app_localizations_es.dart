@@ -5834,6 +5834,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsNextMapRemovePlaceTitle => '¿Quitar esta ubicación?';
 
   @override
+  String get dailyOsNextMapRoughPosition =>
+      'Solo hay una ubicación aproximada guardada';
+
+  @override
   String get dailyOsNextMapTwoFingers => 'Mueve el mapa con dos dedos';
 
   @override
@@ -6276,6 +6280,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get dailyOsSettingsLocalDisclosure =>
       'El punto de conexión seleccionado está en este dispositivo.';
+
+  @override
+  String get dailyOsSettingsMapPrecise => 'Ocultar ubicaciones imprecisas';
+
+  @override
+  String get dailyOsSettingsMapPreciseDescription =>
+      'En los días con ubicaciones precisas, la pestaña Mapa omite las que pueden desviarse más de 100 m. Los días sin ninguna precisa las conservan todas.';
 
   @override
   String dailyOsSettingsModelChanged(String model) {

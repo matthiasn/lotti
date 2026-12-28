@@ -30,19 +30,21 @@ Metadata logMeta(
   deletedAt: deleted ? from : null,
 );
 
-Geolocation? _place((num, num)? at) => at == null
+Geolocation? _place((num, num)? at, [double? accuracy]) => at == null
     ? null
     : Geolocation(
         createdAt: logDay,
         latitude: at.$1.toDouble(),
         longitude: at.$2.toDouble(),
         geohashString: '',
+        accuracy: accuracy,
       );
 
 JournalAudio logAudio(
   String id,
   DateTime at, {
   (num, num)? place,
+  double? accuracy,
   String? words,
   String? category,
   bool isPrivate = false,
@@ -56,7 +58,7 @@ JournalAudio logAudio(
     duration: const Duration(seconds: 42),
   ),
   entryText: words == null ? null : EntryText(plainText: words),
-  geolocation: _place(place),
+  geolocation: _place(place, accuracy),
 );
 
 JournalImage logPhoto(String id, DateTime at, {(num, num)? place}) =>
@@ -86,6 +88,7 @@ JournalEntry logTime(
   DateTime at, {
   required int minutes,
   (num, num)? place,
+  double? accuracy,
   String? category,
   bool deleted = false,
 }) => JournalEntry(
@@ -96,7 +99,7 @@ JournalEntry logTime(
     category: category,
     deleted: deleted,
   ),
-  geolocation: _place(place),
+  geolocation: _place(place, accuracy),
 );
 
 JournalEntry logNote(String id, DateTime at, String words) => JournalEntry(

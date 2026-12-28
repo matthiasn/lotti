@@ -5760,6 +5760,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsNextMapRemovePlaceTitle => 'Vil du fjerne denne position?';
 
   @override
+  String get dailyOsNextMapRoughPosition => 'Kun en omtrentlig position gemt';
+
+  @override
   String get dailyOsNextMapTwoFingers => 'Flyt kortet med to fingre';
 
   @override
@@ -6193,6 +6196,13 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get dailyOsSettingsLocalDisclosure =>
       'Det valgte endepunkt er på denne enhed.';
+
+  @override
+  String get dailyOsSettingsMapPrecise => 'Skjul upræcise positioner';
+
+  @override
+  String get dailyOsSettingsMapPreciseDescription =>
+      'På dage med præcise positioner udelader fanen Kort dem, der kan være mere end 100 m forkerte. Dage uden præcise positioner beholder dem alle.';
 
   @override
   String dailyOsSettingsModelChanged(String model) {

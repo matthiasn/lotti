@@ -11,12 +11,14 @@ import 'package:lotti/features/ai/ui/widgets/inference_profile_picker_modal.dart
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controller.dart';
+import 'package:lotti/features/daily_os_next/state/day_map_precise_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/evening_plan_settings_section.dart';
 import 'package:lotti/features/design_system/components/inputs/design_system_text_input.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_grouped_list.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
+import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -128,6 +130,9 @@ class _DailyOsSettingsBodyState extends ConsumerState<DailyOsSettingsBody> {
       agentTemplate: (value) => value,
     );
     final selectedProfileId = template?.profileId;
+    final isMapPrecise = ref.watch(dayMapPreciseProvider);
+    void toggleMapPrecise() =>
+        ref.read(dayMapPreciseProvider.notifier).toggle();
     final selectedProfile = options?.profiles.firstWhereOrNull(
       (value) => value.id == selectedProfileId,
     );
@@ -190,6 +195,29 @@ class _DailyOsSettingsBodyState extends ConsumerState<DailyOsSettingsBody> {
           ),
           SizedBox(height: tokens.spacing.step3),
           const EveningPlanSettingsSection(),
+          SizedBox(height: tokens.spacing.sectionGap),
+          _SectionTitle(
+            icon: LottiIcons.map,
+            title: context.messages.dailyOsNextPlanViewMap,
+          ),
+          SizedBox(height: tokens.spacing.step3),
+          DesignSystemGroupedList(
+            padding: EdgeInsets.zero,
+            children: [
+              DesignSystemListItem(
+                key: const Key('daily_os_map_precise'),
+                title: context.messages.dailyOsSettingsMapPrecise,
+                subtitle: context.messages.dailyOsSettingsMapPreciseDescription,
+                subtitleMaxLines: null,
+                onTap: toggleMapPrecise,
+                trailing: DesignSystemToggle(
+                  value: isMapPrecise,
+                  semanticsLabel: context.messages.dailyOsSettingsMapPrecise,
+                  onChanged: (_) => toggleMapPrecise(),
+                ),
+              ),
+            ],
+          ),
           SizedBox(height: tokens.spacing.sectionGap),
           _SectionTitle(
             icon: LottiIcons.person,

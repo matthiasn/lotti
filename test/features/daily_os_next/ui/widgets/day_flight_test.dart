@@ -591,6 +591,30 @@ void main() {
       expect(find.textContaining('could not be removed'), findsNothing);
     });
 
+    testWidgets('tells the same of a place that is too rough for the map', (
+      tester,
+    ) async {
+      final rough = DayLogEntry(day.last.entity, isTooRough: true);
+      await pump(
+        tester,
+        Consumer(
+          builder: (context, ref, child) {
+            ref.watch(dayLogProvider(logDay));
+            return child!;
+          },
+          child: DayFlightEntry(entry: rough),
+        ),
+        repository: repository,
+        log: [
+          ...day,
+          DayLogEntry(logAudio('b', logAt(17), place: alexanderplatz)),
+        ],
+      );
+      expect(find.text('Only a rough location saved'), findsOneWidget);
+      await removePlace(tester);
+      expect(find.textContaining('1 more entry of this day'), findsOneWidget);
+    });
+
     testWidgets('tells how many others of its place keep theirs', (
       tester,
     ) async {

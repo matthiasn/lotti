@@ -2608,6 +2608,7 @@
     }
   },
   "dailyOsNextMapRemovePlaceTitle": "Ta bort den här platsen?",
+  "dailyOsNextMapRoughPosition": "Endast en ungefärlig plats sparad",
   "dailyOsNextMapTwoFingers": "Flytta kartan med två fingrar",
   "dailyOsNextMapWholeDay": "Hela dagen",
   "dailyOsNextPlanViewActivity": "Aktivitet",
@@ -2752,6 +2753,8 @@
   "dailyOsSettingsInstanceOverrideDescription": "Använd Daily OS standardprofil, välj en profilöverskrivning eller åsidosätt endast denna planerares tänkandemodell.",
   "dailyOsSettingsInstanceOverrideTitle": "Daily OS-inferens",
   "dailyOsSettingsLocalDisclosure": "Den valda ändpunkten finns på denna enhet.",
+  "dailyOsSettingsMapPrecise": "Dölj oprecisa platser",
+  "dailyOsSettingsMapPreciseDescription": "På dagar med exakta platser utelämnar fliken Karta dem som kan vara mer än 100 m fel. Dagar utan exakta platser behåller alla.",
   "dailyOsSettingsModelChanged": "Daily OS använder nu {model}",
   "@dailyOsSettingsModelChanged": {
     "placeholders": {

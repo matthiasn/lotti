@@ -130,4 +130,76 @@ void main() {
       },
     );
   });
+
+  group('withoutRoughPlaces', () {
+    /// Whether each of a day with these accuracies is still on the map.
+    List<bool> placed(List<double?> accuracies) => [
+      for (final it in withoutRoughPlaces([
+        for (final (i, accuracy) in accuracies.indexed)
+          DayLogEntry(
+            logAudio(
+              '$i',
+              logAt(8 + i),
+              place: brandenburgGate,
+              accuracy: accuracy,
+            ),
+          ),
+      ]))
+        it.place != null,
+    ];
+
+    test('leaves rough places out where there is a precise one', () {
+      expect(placed([12, 50000, 300, 40]), [true, false, false, true]);
+    });
+
+    test('a hundred metres is still precise', () {
+      expect(placed([100, 100.1]), [true, false]);
+      expect(placed([100.1, 50000]), [true, true]);
+    });
+
+    test('keeps the rough ones of a day that has no others', () {
+      expect(placed([50000, 300]), [true, true]);
+    });
+
+    test('keeps a place of unknown accuracy, which is no precise one', () {
+      for (final unknown in [null, 0.0, -1.0, double.nan]) {
+        expect(
+          placed([12, unknown, 50000]),
+          [true, true, false],
+          reason: '$unknown',
+        );
+        expect(placed([unknown, 50000]), [true, true], reason: '$unknown');
+      }
+    });
+
+    test('a precise fix that cannot be on a map does not count', () {
+      final day = [
+        DayLogEntry(
+          logAudio('zero', logAt(8), place: (0, 0), accuracy: 5),
+        ),
+        DayLogEntry(
+          logAudio('rough', logAt(9), place: timesSquare, accuracy: 50000),
+        ),
+      ];
+      expect(withoutRoughPlaces(day).last.place, isNotNull);
+    });
+
+    test('keeps the entry, its task and what was saved with it', () {
+      final task = TestTaskFactory.create(id: 'menu', title: 'Plan the menu');
+      final rough = DayLogEntry(
+        logAudio('rough', logAt(9), place: timesSquare, accuracy: 50000),
+        task: task,
+      );
+      final it = withoutRoughPlaces([
+        DayLogEntry(
+          logAudio('near', logAt(8), place: brandenburgGate, accuracy: 5),
+        ),
+        rough,
+      ]).last;
+      expect(it.isTooRough, isTrue);
+      expect(it.entity, same(rough.entity));
+      expect(it.task, same(task));
+      expect(it.savedPlace, rough.entity.geolocation);
+    });
+  });
 }

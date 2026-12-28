@@ -9468,6 +9468,12 @@ abstract class AppLocalizations {
   /// **'Remove this location?'**
   String get dailyOsNextMapRemovePlaceTitle;
 
+  /// No description provided for @dailyOsNextMapRoughPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a rough location saved'**
+  String get dailyOsNextMapRoughPosition;
+
   /// No description provided for @dailyOsNextMapTwoFingers.
   ///
   /// In en, this message translates to:
@@ -10055,6 +10061,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The selected endpoint is on this device.'**
   String get dailyOsSettingsLocalDisclosure;
+
+  /// No description provided for @dailyOsSettingsMapPrecise.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide imprecise locations'**
+  String get dailyOsSettingsMapPrecise;
+
+  /// No description provided for @dailyOsSettingsMapPreciseDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'On days with precise locations, the Map tab leaves out those that can be more than 100 m off. Days without any keep them all.'**
+  String get dailyOsSettingsMapPreciseDescription;
 
   /// No description provided for @dailyOsSettingsModelChanged.
   ///

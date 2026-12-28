@@ -2608,6 +2608,7 @@
     }
   },
   "dailyOsNextMapRemovePlaceTitle": "Rimuovere questa posizione?",
+  "dailyOsNextMapRoughPosition": "Salvata solo una posizione approssimativa",
   "dailyOsNextMapTwoFingers": "Sposta la mappa con due dita",
   "dailyOsNextMapWholeDay": "Tutto il giorno",
   "dailyOsNextPlanViewActivity": "Attività",
@@ -2752,6 +2753,8 @@
   "dailyOsSettingsInstanceOverrideDescription": "Utilizzare il profilo predefinito Daily OS, scegliere un override del profilo, o ignorare solo il modello di pensiero di questo pianificatore.",
   "dailyOsSettingsInstanceOverrideTitle": "Inferenza giornaliera del sistema operativo",
   "dailyOsSettingsLocalDisclosure": "Il punto finale selezionato è su questo dispositivo.",
+  "dailyOsSettingsMapPrecise": "Nascondi le posizioni imprecise",
+  "dailyOsSettingsMapPreciseDescription": "Nei giorni con posizioni precise, la scheda Mappa esclude quelle che possono essere sbagliate di oltre 100 m. I giorni senza posizioni precise le mantengono tutte.",
   "dailyOsSettingsModelChanged": "Daily OS ora utilizza {model}",
   "@dailyOsSettingsModelChanged": {
     "placeholders": {

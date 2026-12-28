@@ -11,6 +11,7 @@ import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controll
 import 'package:lotti/features/daily_os_next/ui/pages/daily_os_settings_page.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/evening_plan_settings_section.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
+import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -160,6 +161,27 @@ void main() {
       findsOneWidget,
     );
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('turns leaving rough places off the map off and on', (
+    tester,
+  ) async {
+    await pumpSettings(tester);
+    final row = find.byKey(const Key('daily_os_map_precise'));
+    final toggle = find.descendant(
+      of: row,
+      matching: find.byType(DesignSystemToggle),
+    );
+    bool isOn() => tester.widget<DesignSystemToggle>(toggle).value;
+    expect(isOn(), isTrue);
+    await tester.tap(
+      find.descendant(of: row, matching: find.text('Hide imprecise locations')),
+    );
+    await tester.pumpAndSettle();
+    expect(isOn(), isFalse);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(isOn(), isTrue);
   });
 
   testWidgets('shows the chosen route and definitive remote disclosure', (

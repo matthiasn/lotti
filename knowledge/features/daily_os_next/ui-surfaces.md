@@ -79,11 +79,11 @@ sources:
   - id: day-log
     resource: ../../../lib/features/daily_os_next/logic/day_log.dart
     title: What was recorded on a day, in order, for the Map tab
-    last_modified: 2026-12-26
+    last_modified: 2026-12-28
   - id: day-log-view
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_log_view.dart
     title: The Map tab's list, and what of it is in view
-    last_modified: 2026-12-26
+    last_modified: 2026-12-28
   - id: day-map
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_map.dart
     title: The day's map, its camera and its markers
@@ -91,11 +91,15 @@ sources:
   - id: day-flight
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_flight.dart
     title: The hours of the day, the steps between entries, and what can be done with one
-    last_modified: 2026-12-26
+    last_modified: 2026-12-28
   - id: day-map-shown
     resource: ../../../lib/features/daily_os_next/state/day_map_shown_provider.dart
     title: Whether the map of a day is shown on this device
     last_modified: 2026-12-26
+  - id: day-map-precise
+    resource: ../../../lib/features/daily_os_next/state/day_map_precise_provider.dart
+    title: Whether the Map tab leaves rough places out on this device
+    last_modified: 2026-12-28
   - id: overlap-layout
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_timeline_overlap.dart
     title: How blocks that share a stretch of the day divide the lane
@@ -840,6 +844,14 @@ told; this is about what the day was.
 - **A place is never guessed.** It is the position saved with the entry itself. One without
   keeps its row, which says so, and is not on the map. A day or a filter without any
   position has no map.
+- **A rough place is off the map on a day that has a precise one** (`withoutRoughPlaces`), or
+  the map would fly to a town that was only looked up from the IP address. `accuracy` is a
+  radius in metres: up to 100 is precise, more is rough. All of the day decides, whatever
+  kinds are chosen. Without a precise place the rough ones stay. Null, zero or less is
+  unknown, as of every imported photo: such a place stays too, but does not make others go.
+  The entry keeps its row, its hour and what was saved with it (`DayLogEntry.savedPlace`), and
+  says that its location is rough. `dayMapPreciseProvider` is the switch in the Daily OS
+  settings, on unless turned off, kept on the device.
 - **In view is half in view** (`_look`): at least half of the row, or half of the screen
   for a taller one, and on a phone not what is under the pinned map. It is measured from
   where the rows are after each frame that scrolled, inside the scroll view, whose end
@@ -903,7 +915,8 @@ told; this is about what the day was.
   The chosen tab is kept while the app runs, so with Map chosen every day that is opened
   asks for its own.
 
-The [time tunnel](../time_tunnel.md) shows the same map in the sheet of a day.
+The [time tunnel](../time_tunnel.md) shows the same map in the sheet of a day, where it flies
+nowhere and has the rough places too.
 
 ## Task-linked versus standalone
 

@@ -2385,6 +2385,7 @@
     }
   },
   "dailyOsNextMapRemovePlaceTitle": "Odebrat tuto polohu?",
+  "dailyOsNextMapRoughPosition": "Uložena jen přibližná poloha",
   "dailyOsNextMapTwoFingers": "Mapu posuneš dvěma prsty",
   "dailyOsNextMapWholeDay": "Celý den",
   "dailyOsNextPlanViewActivity": "Aktivita",
@@ -2501,6 +2502,8 @@
   "dailyOsSettingsInstanceOverrideDescription": "Použij výchozí profil Daily OS, vyber přepsání profilu nebo přepiš jen model uvažování tohoto plánovače.",
   "dailyOsSettingsInstanceOverrideTitle": "Inference pro Daily OS",
   "dailyOsSettingsLocalDisclosure": "Vybraný koncový bod je na tomto zařízení.",
+  "dailyOsSettingsMapPrecise": "Skrýt nepřesné polohy",
+  "dailyOsSettingsMapPreciseDescription": "Ve dnech s přesnými polohami karta Mapa vynechá ty, které se mohou lišit o více než 100 m. Dny bez přesných poloh si ponechají všechny.",
   "dailyOsSettingsModelChanged": "Daily OS nyní používá {model}",
   "@dailyOsSettingsModelChanged": {
     "placeholders": {

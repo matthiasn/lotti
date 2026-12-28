@@ -377,6 +377,24 @@ void main() {
       });
     }
 
+    testWidgets('has rough places on its map too, which flies nowhere', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        log: [
+          DayLogEntry(
+            logAudio('near', logAt(9), place: brandenburgGate, accuracy: 8),
+          ),
+          DayLogEntry(
+            logAudio('town', logAt(10), place: timesSquare, accuracy: 50000),
+          ),
+        ],
+      );
+      final map = tester.widget<DayMap>(find.byType(DayMap));
+      expect(dayMapStops(map.entries).map((it) => it.id), ['near', 'town']);
+    });
+
     testWidgets('closes before it leads anywhere', (tester) async {
       await pump(tester, entries: entries);
       expect(find.text('December 21, 2026'), findsOneWidget);
