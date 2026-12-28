@@ -294,6 +294,14 @@ void main() {
       );
     });
 
+    test('finds a goal in a block by whole words only', () {
+      String? offered(String title) =>
+          offer(_plan([_block(title, 9, 10)]))?.goal.title;
+      expect(offered('Profit review'), 'Fit');
+      expect(offered('Stretching the budget'), 'Fit');
+      expect(offered('Coffee, then: stretch!'), isNull);
+    });
+
     test('is made once a day, and only on a day that is planned', () {
       final blocks = [_block('Roll call', 9, 10)];
       expect(offer(_plan(blocks, asked: 'another goal')), isNull);

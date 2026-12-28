@@ -103,13 +103,18 @@ DayGoalOffer? goalOfferFor(
 }
 
 bool _isPlanned(DayGoalBehind goal, List<TimeBlock> blocks) {
-  final names = {goal.item.toLowerCase(), goal.title.toLowerCase()};
+  final names = {_words(goal.item), _words(goal.title)};
   return blocks.any(
     (block) =>
         (goal.task != null && block.taskId == goal.task!.meta.id) ||
-        names.any(block.title.toLowerCase().contains),
+        names.any(_words(block.title).contains),
   );
 }
+
+/// [text] as lowercase words with a space around each, so that a name is
+/// found as whole words only: "Fit" is not in "Profit review".
+String _words(String text) =>
+    ' ${text.toLowerCase().split(RegExp(r'[^\p{L}\p{N}]+', unicode: true)).where((word) => word.isNotEmpty).join(' ')} ';
 
 /// The first free stretch long enough for [goal] right after a block that
 /// ends from [from] on, or else the next free start.
