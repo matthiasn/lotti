@@ -1,11 +1,18 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/supported_language.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
+import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
+import 'package:lotti/features/design_system/components/layout/detail_content_width.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
+import 'package:lotti/features/design_system/theme/photo_chrome_tokens.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_image.dart';
 import 'package:lotti/features/events/ui/widgets/event_novelty_question.dart';
@@ -168,15 +175,13 @@ class EventDetailView extends StatelessWidget {
   /// the bottom edge bare, for read-only renders.
   final Widget? bottomBar;
 
-  /// Content cap so the body doesn't sprawl on very wide screens.
-  static const double _contentMaxWidth = 1080;
-
   /// At/above this body width the layout splits into two columns.
   static const double _twoColumnBreakpoint = 900;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
+    final styles = tokens.typography.styles;
 
     return Scaffold(
       backgroundColor: dsPageSurface(context),
@@ -187,17 +192,32 @@ class EventDetailView extends StatelessWidget {
       extendBody: true,
       bottomNavigationBar: bottomBar,
       // Builder so MediaQuery.paddingOf reads the Scaffold-modified value.
-      body: Builder(
-        builder: (context) => CustomScrollView(
-          slivers: [
-            _HeroSliver(
+      body: _HeroLayout(
+        builder: (context, layout) => LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final framed = width >= kEventsWideMinWidth;
+            final insets = detailContentInsets(
+              context,
+              availableWidth: width,
+              maxWidth: kEventsContentMaxWidth,
+            );
+            // Less than half the window, so the summary starts above the fold.
+            final coverHeight = (MediaQuery.sizeOf(context).height * 0.46)
+                .clamp(
+                  280.0,
+                  framed ? 400.0 : 420.0,
+                );
+            final heroContent = _HeroContent(
+              key: layout.contentKey,
               card: data.card,
+              onBelowTitleHeight: layout.onBelowTitleHeight,
+              // display2 is too large for a phone and truncates long titles.
+              titleStyle: width < 600
+                  ? styles.heading.heading1
+                  : styles.display.display2,
               whenLabel: data.whenLabel,
               recapOneLiner: recapOneLiner,
-              onBack: onBack,
-              onDelete: onDelete,
-              onChangeCover: onChangeCover,
-              onShowInTunnel: onShowInTunnel,
               onRenameTitle: onRenameTitle,
               onTapCategory: onTapCategory,
               onTapStatus: onTapStatus,
@@ -206,25 +226,52 @@ class EventDetailView extends StatelessWidget {
               onSetRating: onSetRating,
               onSetNovelty: onSetNovelty,
               onAddCover: onAddCover,
-            ),
-            SliverToBoxAdapter(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: _contentMaxWidth,
+            );
+            return CustomScrollView(
+              slivers: [
+                _HeroBar(
+                  title: data.card.title,
+                  framed: framed,
+                  gutter: insets.left,
+                  coverHeight: coverHeight,
+                  layout: layout,
+                  cover: _HeroCover(
+                    card: data.card,
+                    onContentHeight: layout.onContentHeight,
+                    child: heroContent,
                   ),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      tokens.spacing.step4,
-                      tokens.spacing.step4,
-                      tokens.spacing.step4,
-                      tokens.spacing.step10,
-                    ),
+                  onBack: onBack,
+                  onDelete: onDelete,
+                  onChangeCover: onChangeCover,
+                  onShowInTunnel: onShowInTunnel,
+                ),
+                SliverPadding(
+                  padding: insets,
+                  sliver: SliverToBoxAdapter(
+                    child: framed
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(tokens.radii.l),
+                            child: _HeroCover(
+                              card: data.card,
+                              minHeight: coverHeight,
+                              onContentHeight: layout.onContentHeight,
+                              child: heroContent,
+                            ),
+                          )
+                        : null,
+                  ),
+                ),
+                SliverPadding(
+                  padding: insets.copyWith(
+                    top: tokens.spacing.step4,
+                    bottom: tokens.spacing.step10,
+                  ),
+                  sliver: SliverToBoxAdapter(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        // The tasks rail exists only once there are tasks;
-                        // an event without any reads as one column at every
-                        // width instead of a column beside an empty rail.
+                        // The tasks rail exists only once there are tasks; an
+                        // event without any reads as one column at every width
+                        // instead of a column beside an empty rail.
                         final twoColumn =
                             data.tasks.isNotEmpty &&
                             constraints.maxWidth >= _twoColumnBreakpoint;
@@ -233,17 +280,17 @@ class EventDetailView extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-            ),
-            // The docked bar's height — or, with none, the home-indicator
-            // inset — so the last section can scroll fully clear of the
-            // bottom edge instead of ending behind it.
-            SliverPadding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.paddingOf(context).bottom,
-              ),
-            ),
-          ],
+                // The docked bar's height — or, with none, the home-indicator
+                // inset — so the last section can scroll fully clear of the
+                // bottom edge instead of ending behind it.
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.paddingOf(context).bottom,
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -276,7 +323,7 @@ class EventDetailView extends StatelessWidget {
             width: 320,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: _tasksBlock(context),
+              children: _tasksBlock(context, leadsColumn: true),
             ),
           ),
         ],
@@ -371,11 +418,12 @@ class EventDetailView extends StatelessWidget {
 
   /// The Tasks section. Only ever built with at least one task: the bar adds
   /// the first one, so an empty section would only repeat what the bar says.
-  List<Widget> _tasksBlock(BuildContext context) {
+  List<Widget> _tasksBlock(BuildContext context, {bool leadsColumn = false}) {
     return [
       EventSectionHeader(
         title: context.messages.eventsTasksSection,
         count: data.tasks.length,
+        leadsColumn: leadsColumn,
       ),
       // The task page's own linked-tasks rows, in its card, so a task looks
       // the same wherever it is linked from.

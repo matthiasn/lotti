@@ -14,6 +14,7 @@ class DetailContentWidth extends StatelessWidget {
   const new({
     required this.child,
     this.endBleed = 0,
+    this.maxWidth = kDetailContentMaxWidth,
     super.key,
   });
 
@@ -25,12 +26,13 @@ class DetailContentWidth extends StatelessWidget {
   /// the gutter the content below ends on.
   final double endBleed;
 
+  /// The cap on wide screens; a page with a measure of its own passes it.
+  final double maxWidth;
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final maxWidth = screenWidth >= kDesktopBreakpoint
-        ? kDetailContentMaxWidth
-        : double.infinity;
+    final cap = screenWidth >= kDesktopBreakpoint ? maxWidth : double.infinity;
     // Center + ConstrainedBox, not a LayoutBuilder: a `SliverFillRemaining`
     // asks its child for an intrinsic height, which a LayoutBuilder cannot
     // answer — and loose constraints let a shrink-wrapping child sit
@@ -38,7 +40,7 @@ class DetailContentWidth extends StatelessWidget {
     final gutter = context.designTokens.spacing.step5;
     return Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
+        constraints: BoxConstraints(maxWidth: cap),
         child: Padding(
           padding: EdgeInsetsDirectional.only(
             start: gutter,
@@ -53,7 +55,7 @@ class DetailContentWidth extends StatelessWidget {
 
 /// The same geometry as [DetailContentWidth], as insets: the standard
 /// content gutter plus, on a desktop-breakpoint screen, the centring that
-/// caps the content at [kDetailContentMaxWidth] within [availableWidth] —
+/// caps the content at [maxWidth] within [availableWidth] —
 /// the width the caller actually has, which inside a list/detail split is
 /// the detail pane and not the window. For slivers and bars that have to
 /// share the column but cannot be children of that widget; they measure
@@ -61,10 +63,11 @@ class DetailContentWidth extends StatelessWidget {
 EdgeInsets detailContentInsets(
   BuildContext context, {
   required double availableWidth,
+  double maxWidth = kDetailContentMaxWidth,
 }) {
   final tokens = context.designTokens;
   final desktop = MediaQuery.sizeOf(context).width >= kDesktopBreakpoint;
-  final overflow = availableWidth - kDetailContentMaxWidth;
+  final overflow = availableWidth - maxWidth;
   final centring = desktop && overflow.isFinite && overflow > 0
       ? overflow / 2
       : 0.0;

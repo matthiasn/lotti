@@ -5,7 +5,7 @@ description: A personal CRM carried by two journal variants — why check-ins ar
 resource: ../../lib/features/relationships
 tags: [relationships, check-ins, journal-entity, privacy]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T22:39:31Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T17:04:11Z }
 stale_after: 2027-03-01
 sources:
   - id: tla-lifecycle

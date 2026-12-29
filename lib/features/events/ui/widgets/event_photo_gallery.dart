@@ -71,6 +71,7 @@ class EventPhotoGrid extends StatelessWidget {
                   photo: photos[i],
                   radius: tokens.radii.s,
                   index: i,
+                  count: photos.length,
                   // The last visible tile carries the "+N" badge for the rest.
                   overflow: capped && i == tileCount - 1
                       ? photos.length - tileCount + 1
@@ -98,6 +99,7 @@ class _PhotoTile extends StatelessWidget {
     required this.photo,
     required this.radius,
     required this.index,
+    required this.count,
     required this.overflow,
     required this.showCoverBadge,
     required this.onTap,
@@ -106,6 +108,9 @@ class _PhotoTile extends StatelessWidget {
   final EventPhoto photo;
   final double radius;
   final int index;
+
+  /// How many photos the event has, for the tile's spoken label.
+  final int count;
   final int overflow;
 
   /// Whether this tile wears the "Cover" badge: its own photo is the chosen
@@ -158,7 +163,11 @@ class _PhotoTile extends StatelessWidget {
             ),
           Material(
             color: Colors.transparent,
-            child: InkWell(onTap: onTap),
+            child: Semantics(
+              button: true,
+              label: context.messages.eventsPhotoPosition(index + 1, count),
+              child: InkWell(onTap: onTap),
+            ),
           ),
         ],
       ),

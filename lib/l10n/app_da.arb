@@ -3369,6 +3369,9 @@
       }
     }
   },
+  "eventsEditTitleLabel": "Rediger begivenhedens titel",
+  "eventsEmptyTitle": "Ingen begivenheder endnu",
+  "eventsPhotoPosition": "Foto {index} af {count}",
   "eventsNewEvent": "Ny begivenhed",
   "eventsNoResults": "Ingen matchende begivenheder",
   "eventsNoveltyDifferent": "Lidt anderledes",

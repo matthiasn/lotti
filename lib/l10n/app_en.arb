@@ -5888,6 +5888,14 @@
   },
   "eventsChangeCover": "Change cover",
   "eventsDeleteEvent": "Delete event",
+  "eventsEditTitleLabel": "Edit event title",
+  "@eventsEditTitleLabel": {
+    "description": "Screen-reader label of the event's title, which turns into a text field when tapped."
+  },
+  "eventsEmptyTitle": "No events yet",
+  "@eventsEmptyTitle": {
+    "description": "The Events list before the first event exists."
+  },
   "eventsFilterToComplete": "Still to complete",
   "@eventsFilterToComplete": {
     "description": "A choice in the status filter of the events list, and its chip: every event that is not completed and was not cancelled, missed or postponed."
@@ -5971,6 +5979,18 @@
   "eventsPhotoAnalysisTitle": "What the photo shows",
   "@eventsPhotoAnalysisTitle": {
     "description": "Title of the sheet showing a photo's full AI analysis, opened from an event's timeline."
+  },
+  "eventsPhotoPosition": "Photo {index} of {count}",
+  "@eventsPhotoPosition": {
+    "description": "Screen-reader label of a photo in an event's photo grid.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "eventsPhotosSection": "Photos",
   "eventsPlacesNoneDuringEvent": "No place was recorded between the event's start and end.",

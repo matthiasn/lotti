@@ -166,6 +166,12 @@ Future<void> pumpEventComponent(
   double width = 360,
   double? height,
 }) async {
+  // Wide enough for any [width] asked for, whatever ran before.
+  tester.view
+    ..physicalSize = const Size(2400, 1800)
+    ..devicePixelRatio = 3;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
     makeTestableWidget2(
       Scaffold(

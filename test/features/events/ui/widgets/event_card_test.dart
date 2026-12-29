@@ -86,11 +86,23 @@ void main() {
             photoCount: 0,
             coverImage: testImage(),
           ),
+          upcoming: true,
         ),
       );
 
       expect(find.byType(StarRating), findsNothing);
       expect(find.text('Planned'), findsNothing);
+    });
+
+    testWidgets('a past event still planned says so', (tester) async {
+      await pumpEventComponent(
+        tester,
+        EventCard(
+          data: buildEventCardData(status: EventStatus.planned, stars: 0),
+        ),
+      );
+
+      expect(find.text('Planned'), findsOneWidget);
     });
 
     testWidgets('a card without a cover is its content block alone', (

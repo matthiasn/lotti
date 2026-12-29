@@ -8063,6 +8063,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventsDeleteEvent => 'Eliminar evento';
 
   @override
+  String get eventsEditTitleLabel => 'Editar el título del evento';
+
+  @override
+  String get eventsEmptyTitle => 'Todavía no hay eventos';
+
+  @override
   String get eventsFilterToComplete => 'Por completar';
 
   @override
@@ -8152,6 +8158,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get eventsPhotoAnalysisTitle => 'Lo que muestra la foto';
+
+  @override
+  String eventsPhotoPosition(int index, int count) {
+    return 'Foto $index de $count';
+  }
 
   @override
   String get eventsPhotosSection => 'Fotos';
