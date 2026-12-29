@@ -1141,9 +1141,19 @@ void main() {
       );
     }
 
+    /// Whether the Events tab can take the user to an event's page.
+    Override eventsReachable({required bool reachable}) {
+      final nav = MockNavService();
+      when(() => nav.canBeamTo('/events/meeting-1')).thenReturn(reachable);
+      return navServiceProvider.overrideWithValue(nav);
+    }
+
     testWidgets('Before you talk leads with the next meeting, which opens '
-        'the meeting', (tester) async {
-      await pumpTimeline(tester);
+        "the event's own page", (tester) async {
+      await pumpTimeline(
+        tester,
+        overrides: [eventsReachable(reachable: true)],
+      );
 
       final meeting = find.byKey(const ValueKey('person-next-meeting'));
       final title = find.descendant(
@@ -1180,6 +1190,42 @@ void main() {
 
       await tester.tap(meeting);
       await tester.pump();
+      expect(beamed, ['/events/meeting-1']);
+    });
+
+    testWidgets("an event's row on the timeline opens the event's own page", (
+      tester,
+    ) async {
+      await pumpTimeline(
+        tester,
+        overrides: [eventsReachable(reachable: true)],
+      );
+
+      final row = find.descendant(
+        of: find.byType(DesignSystemTimelineRow),
+        matching: find.text('Coffee at the ice garden'),
+      );
+      await tester.scrollUntilVisible(
+        row,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(row);
+      await tester.pump();
+
+      expect(beamed, ['/events/meeting-1']);
+    });
+
+    testWidgets('with no Events tab to open it in, a meeting keeps its entry '
+        'page', (tester) async {
+      await pumpTimeline(
+        tester,
+        overrides: [eventsReachable(reachable: false)],
+      );
+
+      await tester.tap(find.byKey(const ValueKey('person-next-meeting')));
+      await tester.pump();
+
       expect(beamed, ['/journal/meeting-1']);
     });
 

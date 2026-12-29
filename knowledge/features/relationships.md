@@ -925,7 +925,9 @@ date, a closed one at when it was closed, a meeting at its start. Meetings
 always show on a person, whatever the Events flag says — and on the Daily OS
 Day view too: `loadRecordedTimeInputs` reads the `RelationshipLink`s pointing
 at a day's events, and `resolveTimeEntries` keeps an event linked from a live
-person with the flag off.
+person with the flag off. Tapping one opens the event's own page,
+`/events/<id>`; with the Events tab off that page cannot be reached
+(`NavService.canBeamTo`), and the meeting opens as its journal entry.
 
 Every create writes the entry first, in the person's category and privacy,
 then links it. **Changing the person's category moves everything they hold**:

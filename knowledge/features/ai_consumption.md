@@ -56,6 +56,8 @@ known.** On an entry, `AiAttributionSummary` (with `asCaption`) and
 text — no pill, no icon — under every attributed output: a Whisper transcript
 or a local model that bills nothing did the work all the same, and the caption
 is how a reader finds out who, without it competing with the output itself.
+A folded photo is the exception: its row is the thumbnail and one line, and the
+caption is on the card it opens to.
 The line leads with the model (or, for a group, the kind of work) and appends
 cost and impact only when the provider reported them, so an unbilled output
 does not carry "Cost unknown"; the full attribution row and the details sheet
