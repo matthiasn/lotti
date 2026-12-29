@@ -306,8 +306,8 @@ EventDetailData eventDetailDataFromEntities({
 /// and last day instead ([eventDaysLabel]).
 String eventWhenLabel(
   DateTime start, {
-  DateTime? end,
   required String Function(DateTime time) formatTime,
+  DateTime? end,
   String? locale,
 }) {
   // One local instant for both halves. `dateFrom` round-trips through
