@@ -4,7 +4,6 @@ import 'package:cross_file/cross_file.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/intl.dart';
 import 'package:lotti/beamer/journal_detail_slots_wiring.dart';
 import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/classes/checklist_data.dart';
@@ -40,6 +39,7 @@ import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/link_service.dart';
 import 'package:lotti/services/time_service.dart';
+import 'package:lotti/utils/device_datetime.dart';
 import 'package:lotti/widgets/media/media_drop_target.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -59,15 +59,12 @@ import '../../../../widget_test_utils.dart';
 /// The humanized detail-header timestamp as EntryDatetimeWidget renders it
 /// (en_US under the test harness).
 ///
-/// The time half goes through the same platform-aware [TimeOfDay] formatting
-/// the widget uses, so it follows the device clock; which clock it picks for a
-/// given locale is asserted in entry_datetime_widget_test.dart.
-String entryDetailDateLabel(WidgetTester tester, DateTime date) {
-  final local = date.toLocal();
-  final context = tester.element(find.byType(EntryDatetimeWidget));
-  return '${DateFormat.yMd().format(local)} '
-      '${TimeOfDay.fromDateTime(local).format(context)}';
-}
+/// Which format that is gets asserted in device_datetime_test.dart.
+String entryDetailDateLabel(WidgetTester tester, DateTime date) =>
+    deviceTimestampLabel(
+      tester.element(find.byType(EntryDatetimeWidget)),
+      date,
+    );
 
 void main() {
   // setUpTestGetIt pre-registers core services (JournalDb,

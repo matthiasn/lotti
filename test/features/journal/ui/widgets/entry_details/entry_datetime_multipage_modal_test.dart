@@ -16,6 +16,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/editor_state_service.dart';
+import 'package:lotti/utils/device_datetime.dart' show gmtOffsetLabel;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -575,7 +576,36 @@ void main() {
         isFalse,
       );
       expect(find.text('End date'), findsNothing);
-      expect(find.textContaining('Friday, June 14, 2024'), findsOneWidget);
+      expect(find.text('Friday, June 14, 2024'), findsOneWidget);
+    });
+
+    testWidgets('the long start keeps its seconds until the start is changed', (
+      tester,
+    ) async {
+      final from = DateTime(2024, 6, 15, 14, 30, 53);
+      await openModal(
+        tester,
+        _entry(id: 'e-seconds', from: from, to: DateTime(2024, 6, 15, 15, 15)),
+        mediaQueryData: const MediaQueryData(
+          size: Size(800, 900),
+          alwaysUse24HourFormat: true,
+        ),
+      );
+      final zone = gmtOffsetLabel(from.timeZoneOffset);
+      expect(
+        find.text('Saturday, June 15, 2024, 14:30:53 $zone'),
+        findsOneWidget,
+      );
+
+      await withClock(Clock.fixed(DateTime(2024, 6, 15, 9, 5, 20)), () async {
+        await tester.tap(quickAction('Set start date and time to now'));
+        await tester.pump();
+      });
+
+      expect(
+        find.text('Saturday, June 15, 2024, 09:05:00 $zone'),
+        findsOneWidget,
+      );
     });
   });
 }

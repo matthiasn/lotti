@@ -151,7 +151,7 @@ String _titleCaseTokens(String raw) {
 }
 
 /// A full, locale-aware timestamp for list cards, in the **device's** own
-/// conventions — `20.9.2026 19:08` on a German phone, whatever language the
+/// conventions — `20.9.2026, 19:08` on a German phone, whatever language the
 /// app is running in. See `device_datetime.dart` for why that is not the
 /// app's locale.
 String entryDateLabel(BuildContext context, DateTime date) =>

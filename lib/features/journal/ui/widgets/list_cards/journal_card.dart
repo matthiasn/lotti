@@ -30,6 +30,7 @@ import 'package:lotti/themes/event_status_colors.dart';
 import 'package:lotti/themes/task_colors.dart';
 import 'package:lotti/themes/theme.dart';
 import 'package:lotti/utils/color.dart';
+import 'package:lotti/utils/device_datetime.dart';
 import 'package:lotti/utils/entry_tools.dart';
 import 'package:lotti/widgets/cards/index.dart';
 import 'package:lotti/widgets/misc/check_in_interaction_icon.dart';
@@ -367,8 +368,8 @@ class _EntryCardContent extends StatelessWidget {
         final remainder = _contentRemainder(context, e.entryText);
         final timeSpan = isTimeRecording
             ? TimeSpanBar(
-                startLabel: hhMmFormat.format(e.meta.dateFrom.toLocal()),
-                endLabel: hhMmFormat.format(e.meta.dateTo.toLocal()),
+                startLabel: deviceClockLabel(context, e.meta.dateFrom),
+                endLabel: deviceClockLabel(context, e.meta.dateTo),
                 durationLabel: formatRangeDuration(span),
               )
             : null;

@@ -26,6 +26,44 @@ void main() {
 
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
+  group('DeviceRegion.dateFormats', () {
+    const native = {
+      'locale': 'en_DE',
+      'date': 'dd.MM.y',
+      'time': 'HH:mm',
+      'dateTime': 'dd.MM.y, HH:mm',
+      'longDateTime': "EEEE, d. MMMM y 'at' HH:mm:ss z",
+    };
+
+    test('reads the patterns of the host', () async {
+      stubChannel((call) {
+        expect(call.method, 'getDateFormats');
+        return native;
+      });
+
+      expect(await const DeviceRegion().dateFormats(), (
+        locale: 'en_DE',
+        date: 'dd.MM.y',
+        time: 'HH:mm',
+        dateTime: 'dd.MM.y, HH:mm',
+        longDateTime: "EEEE, d. MMMM y 'at' HH:mm:ss z",
+      ));
+    });
+
+    test(
+      'is null without a native side, on failure, or when incomplete',
+      () async {
+        expect(await const DeviceRegion().dateFormats(), isNull);
+
+        stubChannel((call) => throw PlatformException(code: 'failed'));
+        expect(await const DeviceRegion().dateFormats(), isNull);
+
+        stubChannel((call) => {...native}..remove('longDateTime'));
+        expect(await const DeviceRegion().dateFormats(), isNull);
+      },
+    );
+  });
+
   group('DeviceRegion.regionCode', () {
     test('macOS: the native region wins over the UI-language locale', () async {
       stubChannel((call) {

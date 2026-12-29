@@ -67,7 +67,7 @@ void main() {
 
   /// When the fixtures were written, on this machine's clock.
   final writtenAt = DateFormat(
-    'M/d/yyyy h:mm a',
+    'M/d/yyyy, h:mm\u202fa',
   ).format(taskDocFixtureEpoch.toLocal());
 
   /// A widget test two hours after the fixtures were written, for as long

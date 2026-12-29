@@ -14,7 +14,9 @@ import 'package:lotti/features/journal/ui/widgets/entry_details/entry_datetime_s
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:lotti/themes/theme.dart' show numericBadgeFontFeatures;
 import 'package:lotti/utils/date_utils_extension.dart';
+import 'package:lotti/utils/device_datetime.dart';
 import 'package:lotti/widgets/modal/full_height_wolt_dialog_type.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,16 +54,23 @@ class EntryDateTimeMultiPageModal {
               entry: entry,
               stateNotifier: stateNotifier,
             ),
-            child: EntryDateTimeEditor(
-              stateNotifier,
-              onPickStartDate: () {
-                activeDateEndpoint.value = _DateEndpoint.start;
-                pageIndexNotifier.value = 1;
-              },
-              onPickEndDate: () {
-                activeDateEndpoint.value = _DateEndpoint.end;
-                pageIndexNotifier.value = 1;
-              },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _LongStartLabel(entry: entry, stateNotifier: stateNotifier),
+                SizedBox(height: tokens.spacing.step5),
+                EntryDateTimeEditor(
+                  stateNotifier,
+                  onPickStartDate: () {
+                    activeDateEndpoint.value = _DateEndpoint.start;
+                    pageIndexNotifier.value = 1;
+                  },
+                  onPickEndDate: () {
+                    activeDateEndpoint.value = _DateEndpoint.end;
+                    pageIndexNotifier.value = 1;
+                  },
+                ),
+              ],
             ),
           ),
           ModalUtils.modalSheetPage(
@@ -124,6 +133,40 @@ class EntryDateTimeMultiPageModal {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The entry's start in the device's long format, seconds and timezone
+/// included — what tapping the short timestamp reveals.
+class _LongStartLabel extends StatelessWidget {
+  const new({required this.entry, required this.stateNotifier});
+
+  final JournalEntity entry;
+  final ValueNotifier<EntryDateTimeRange> stateNotifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final saved = entry.meta.dateFrom;
+    final savedToTheMinute = EntryDateTimeRange.fromBounds(
+      saved,
+      entry.meta.dateTo,
+    ).dateFrom;
+    return ValueListenableBuilder<EntryDateTimeRange>(
+      valueListenable: stateNotifier,
+      builder: (context, range, _) => Text(
+        // The draft has no seconds, so an untouched start is read from the
+        // entry itself.
+        deviceLongTimestampLabel(
+          context,
+          range.dateFrom == savedToTheMinute ? saved : range.dateFrom,
+        ),
+        style: tokens.typography.styles.body.bodySmall.copyWith(
+          color: tokens.colors.text.mediumEmphasis,
+          fontFeatures: numericBadgeFontFeatures,
+        ),
+      ),
     );
   }
 }

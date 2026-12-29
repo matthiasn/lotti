@@ -10,6 +10,16 @@ const deviceRegionChannelName = 'com.matthiasn.lotti/device_region';
 
 const _deviceRegionChannel = MethodChannel(deviceRegionChannelName);
 
+/// The patterns the host writes dates and times with, in ICU notation, and
+/// the locale whose words fill them.
+typedef DeviceDateFormats = ({
+  String locale,
+  String date,
+  String time,
+  String dateTime,
+  String longDateTime,
+});
+
 /// Resolves the device's ISO-3166 region (e.g. `DE`, `US`).
 ///
 /// macOS hides the System-Settings *Region* from Flutter's locale APIs —
@@ -37,6 +47,34 @@ class DeviceRegion {
       }
     }
     return regionFromLocaleName(localeName ?? Platform.localeName);
+  }
+
+  /// The host's own date and time patterns, its Region and 12/24-hour setting
+  /// applied, or null where there is no native side to ask (Linux, Windows).
+  Future<DeviceDateFormats?> dateFormats() async {
+    try {
+      final formats = await methodChannel.invokeMapMethod<String, String>(
+        'getDateFormats',
+      );
+      if (formats case {
+        'locale': final locale,
+        'date': final date,
+        'time': final time,
+        'dateTime': final dateTime,
+        'longDateTime': final longDateTime,
+      }) {
+        return (
+          locale: locale,
+          date: date,
+          time: time,
+          dateTime: dateTime,
+          longDateTime: longDateTime,
+        );
+      }
+    } on Object {
+      // Channel missing or failed: the caller formats by locale instead.
+    }
+    return null;
   }
 }
 

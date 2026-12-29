@@ -366,6 +366,12 @@ stateDiagram-v2
 
 </details>
 
+Tapping an entry's timestamp opens it. The sheet leads with the start in the
+**host's long format**, seconds and timezone included
+(`deviceLongTimestampLabel`, see [localization](../../conventions/localization.md)).
+The draft holds no seconds, so an untouched start is read from the entry and
+only a changed one from the draft.
+
 1. The **overview** shows a full-weekday date control, an optional separate end
    date, paired Start/End time wheels, endpoint-specific **Now** actions, and the
    live range status.
