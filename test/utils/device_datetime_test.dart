@@ -195,7 +195,11 @@ void main() {
       bool use24Hour = false,
     }) async {
       // What Flutter reports on a Mac in English, whatever the Region.
-      onDevice(tester, const Locale('en', 'US'));
+      // Only when it differs: setting it again tells the scope that the locale
+      // changed, which would hide whether anything else makes it reload.
+      if (tester.platformDispatcher.locale != const Locale('en', 'US')) {
+        onDevice(tester, const Locale('en', 'US'));
+      }
       await tester.pumpWidget(
         makeTestableWidget(
           Builder(

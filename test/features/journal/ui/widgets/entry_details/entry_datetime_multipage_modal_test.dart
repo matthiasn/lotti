@@ -607,5 +607,52 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('changing one endpoint saves the other with its seconds', (
+      tester,
+    ) async {
+      final from = DateTime(2024, 6, 15, 14, 30, 53, 120, 7);
+      final to = DateTime(2024, 6, 15, 15, 15, 42);
+      final tracker = await openModal(
+        tester,
+        _entry(id: 'e-keep', from: from, to: to),
+      );
+      // Nothing is changed yet, so there is nothing to save.
+      expect(saveButton(tester).onPressed, isNull);
+
+      await withClock(Clock.fixed(DateTime(2024, 6, 15, 16, 5, 20)), () async {
+        await tester.tap(quickAction('Set end date and time to now'));
+        await tester.pump();
+      });
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(tracker.updateFromToCalls.single, {
+        'dateFrom': from,
+        'dateTo': DateTime(2024, 6, 15, 16, 5),
+      });
+    });
+
+    testWidgets('an end moved into the start minute never precedes the start', (
+      tester,
+    ) async {
+      final from = DateTime(2024, 6, 15, 14, 30, 53);
+      final tracker = await openModal(
+        tester,
+        _entry(id: 'e-minute', from: from, to: DateTime(2024, 6, 15, 15, 15)),
+      );
+
+      await withClock(Clock.fixed(DateTime(2024, 6, 15, 14, 30)), () async {
+        await tester.tap(quickAction('Set end date and time to now'));
+        await tester.pump();
+      });
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(tracker.updateFromToCalls.single, {
+        'dateFrom': DateTime(2024, 6, 15, 14, 30),
+        'dateTo': DateTime(2024, 6, 15, 14, 30),
+      });
+    });
   });
 }

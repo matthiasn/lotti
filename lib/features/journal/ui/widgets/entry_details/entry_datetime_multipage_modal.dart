@@ -137,6 +137,33 @@ class EntryDateTimeMultiPageModal {
   }
 }
 
+/// The bounds Save writes for [draft].
+///
+/// The draft holds no seconds, so an endpoint still on its saved minute is the
+/// saved instant itself. Two endpoints moved into one minute are taken from
+/// the draft, or the kept seconds could put the start after the end.
+({DateTime from, DateTime to}) _boundsToSave(
+  EntryDateTimeRange draft,
+  JournalEntity entry,
+) {
+  DateTime keepSeconds(DateTime edited, DateTime saved) {
+    final savedMinute = saved.subtract(
+      Duration(
+        seconds: saved.second,
+        milliseconds: saved.millisecond,
+        microseconds: saved.microsecond,
+      ),
+    );
+    return edited.isAtSameMomentAs(savedMinute) ? saved : edited;
+  }
+
+  final from = keepSeconds(draft.dateFrom, entry.meta.dateFrom);
+  final to = keepSeconds(draft.dateTo, entry.meta.dateTo);
+  return to.isBefore(from)
+      ? (from: draft.dateFrom, to: draft.dateTo)
+      : (from: from, to: to);
+}
+
 /// The entry's start in the device's long format, seconds and timezone
 /// included — what tapping the short timestamp reveals.
 class _LongStartLabel extends StatelessWidget {
@@ -148,20 +175,10 @@ class _LongStartLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final saved = entry.meta.dateFrom;
-    final savedToTheMinute = EntryDateTimeRange.fromBounds(
-      saved,
-      entry.meta.dateTo,
-    ).dateFrom;
     return ValueListenableBuilder<EntryDateTimeRange>(
       valueListenable: stateNotifier,
       builder: (context, range, _) => Text(
-        // The draft has no seconds, so an untouched start is read from the
-        // entry itself.
-        deviceLongTimestampLabel(
-          context,
-          range.dateFrom == savedToTheMinute ? saved : range.dateFrom,
-        ),
+        deviceLongTimestampLabel(context, _boundsToSave(range, entry).from),
         style: tokens.typography.styles.body.bodySmall.copyWith(
           color: tokens.colors.text.mediumEmphasis,
           fontFeatures: numericBadgeFontFeatures,
@@ -585,9 +602,10 @@ class _SaveActionBar extends ConsumerWidget {
     return ValueListenableBuilder<EntryDateTimeRange>(
       valueListenable: stateNotifier,
       builder: (context, state, _) {
+        final bounds = _boundsToSave(state, entry);
         final changed =
-            state.dateFrom != entry.meta.dateFrom ||
-            state.dateTo != entry.meta.dateTo;
+            bounds.from != entry.meta.dateFrom ||
+            bounds.to != entry.meta.dateTo;
         final canSave = state.valid && changed;
 
         return DesignSystemGlassActionFooter(
@@ -603,8 +621,8 @@ class _SaveActionBar extends ConsumerWidget {
                       await ref
                           .read(provider.notifier)
                           .updateFromTo(
-                            dateFrom: state.dateFrom,
-                            dateTo: state.dateTo,
+                            dateFrom: bounds.from,
+                            dateTo: bounds.to,
                           );
                       if (context.mounted) {
                         Navigator.of(context).pop();

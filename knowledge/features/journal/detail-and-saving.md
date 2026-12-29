@@ -5,7 +5,7 @@ description: The two-state detail machine, Markdown-aware rich-text paste, the s
 resource: ../../../lib/features/journal/state/entry_controller.dart
 tags: [journal, entry-controller, editor, drafts, datetime]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-21T18:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-29T20:48:00Z }
 stale_after: 2027-02-01
 sources:
   - id: controller
@@ -369,8 +369,9 @@ stateDiagram-v2
 Tapping an entry's timestamp opens it. The sheet leads with the start in the
 **host's long format**, seconds and timezone included
 (`deviceLongTimestampLabel`, see [localization](../../conventions/localization.md)).
-The draft holds no seconds, so an untouched start is read from the entry and
-only a changed one from the draft.
+The draft holds no seconds, so an endpoint still on its saved minute is the saved
+instant, in that line and in what **Save** writes: changing only the end keeps
+the start's seconds.
 
 1. The **overview** shows a full-weekday date control, an optional separate end
    date, paired Start/End time wheels, endpoint-specific **Now** actions, and the

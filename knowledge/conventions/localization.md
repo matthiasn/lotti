@@ -5,7 +5,7 @@ description: "Every user-visible string comes from an ARB catalog, in an informa
 resource: ../../lib/l10n
 tags: [convention, l10n, arb, translation]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-07-26T10:00:00Z }
+generated: { by: claude-code/opus-5, at: 2026-12-29T20:48:00Z }
 stale_after: 2027-01-18
 sources:
   - id: l10n
