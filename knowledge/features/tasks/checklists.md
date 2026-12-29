@@ -5,13 +5,13 @@ description: The checklist subsystem, how its membership lists are written and r
 resource: ../../../lib/features/tasks/ui/checklists
 tags: [tasks, checklists, motion, accessibility, tla]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-28T12:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T12:00:00Z }
 stale_after: 2027-03-02
 sources:
   - id: ui
     resource: ../../../lib/features/tasks/ui/checklists
     title: Checklist widgets
-    last_modified: 2026-12-28
+    last_modified: 2026-12-29
   - id: task-details
     resource: ../../../lib/features/tasks/ui/pages/task_details_page.dart
     title: Task details toast scope
@@ -343,8 +343,11 @@ stateDiagram-v2
   line; while an item is being added they all show, because the field stands at
   their end.
 - **Add an item** is a quiet line that becomes `ChecklistInlineField` in place.
+  Under a pointer its words and icon take the interactive colour, with no shade
+  behind them; the lines that fold are shaded like an item.
   Enter stores the item and empties the field for the next; an empty Enter,
-  *Done* or Escape closes it.
+  *Done* or Escape closes it. The box beside it has the size and place of an
+  item's checkbox, but is dashed and inert: there is no item to check yet.
 - **Done items** wait behind one line that counts them (*2 done · 1 archived*,
   *All 4 done*). The pill's count leaves archived items out, so they are counted
   apart here.
@@ -354,6 +357,12 @@ words, with no grip, pencil or divider: tapping the words turns them into the
 same `ChecklistInlineField`, holding the row (a mouse drags at once) moves it
 within the list or to another checklist, and swiping archives or deletes. While
 its words are being typed a row neither swipes nor drags.
+
+The field has no outline: the row's tint says where one is typing. The row's
+padding is the field's own (`contentPadding`), so it is a full tap target tall.
+Two theme defaults would squeeze it and are switched off there: the focused
+outline, which `InputDecoration.collapsed` leaves in, and desktop's compact
+density.
 
 **Nothing takes a row being typed in.** The row tells `Body` when editing starts
 and ends. Until then it stays in its section, whether the list is folded or the

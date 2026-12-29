@@ -1,16 +1,21 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/celebration/completion_burst.dart';
+import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
+import 'package:lotti/features/design_system/components/ds_dashed_border.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_entrance.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_card_body.dart';
 import 'package:lotti/features/tasks/ui/checklists/consts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/service_overrides.dart';
+import '../../../../test_utils/screenshot_harness.dart';
 import '../../../../widget_test_utils.dart';
 
 class _Item extends ChecklistItemController {
@@ -52,6 +57,7 @@ ChecklistItem _item(
 
 void main() {
   setUpAll(setUpTestGetIt);
+  setUpAll(loadAppFonts);
   tearDownAll(tearDownTestGetIt);
 
   late List<String> created;
@@ -63,9 +69,13 @@ void main() {
     List<Override> overrides = const [],
     bool startAdding = false,
     List<String>? listed,
+    ThemeData? theme,
+    MediaQueryData? mediaQueryData,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
+        theme: theme,
+        mediaQueryData: mediaQueryData,
         overrides: withServiceOverrides([
           for (final item in items)
             checklistItemControllerProvider((
@@ -380,6 +390,123 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.next);
       await tester.pump();
       expect(created, hasLength(2));
+      expect(find.byKey(ChecklistCardKeys.add), findsOneWidget);
+    });
+
+    testWidgets('under a pointer its line takes the interactive colour and no '
+        'shade, while a line that folds is shaded', (tester) async {
+      await pump(tester, [_item('a'), _item('b', isChecked: true)]);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      final colors = tester.element(find.byType(Body)).designTokens.colors;
+
+      Future<(Color?, Color?, Color?)> hover(Key key, String label) async {
+        final line = find.byKey(key);
+        await mouse.moveTo(tester.getCenter(line));
+        await tester.pump();
+        T inLine<T extends Widget>() => tester.widget<T>(
+          find.descendant(of: line, matching: find.byType(T)),
+        );
+        return (
+          inLine<Icon>().color,
+          tester.widget<Text>(find.text(label)).style?.color,
+          inLine<InkWell>().hoverColor,
+        );
+      }
+
+      final teal = colors.interactive.enabled;
+      final quiet = colors.text.lowEmphasis;
+      expect(await hover(ChecklistCardKeys.add, 'Add an item'), (
+        teal,
+        teal,
+        Colors.transparent,
+      ));
+      expect(await hover(ChecklistCardKeys.done, '1 done'), (
+        quiet,
+        quiet,
+        colors.surface.hover,
+      ));
+      // The pointer has left the first line.
+      expect(
+        tester.widget<Text>(find.text('Add an item')).style?.color,
+        quiet,
+      );
+    });
+
+    // The app's own theme: it has a focused outline, and on desktop a compact
+    // density, that would both squeeze the field.
+    testWidgets(
+      'the field keeps to the columns and the height of an item',
+      (tester) async {
+        await pump(tester, [_item('a')], theme: screenshotTheme());
+        final itemBox = tester.getRect(find.byType(DesignSystemCheckbox));
+        final itemWords = tester.getRect(find.text('Item a'));
+        await tap(tester, ChecklistCardKeys.add);
+
+        final box = tester.getRect(find.byType(DsDashedBorder));
+        expect(box.size, itemBox.size);
+        expect(box.left, itemBox.left);
+
+        final field = tester.getRect(find.byType(TextField));
+        final hint = tester.getRect(find.text('What needs to be done?'));
+        expect(field.height, TapTargets.compact);
+        expect(hint.left, itemWords.left);
+        expect(field.intersect(hint), hint);
+        expect(
+          tester
+              .widget<InputDecorator>(find.byType(InputDecorator))
+              .decoration
+              .focusedBorder,
+          InputBorder.none,
+        );
+
+        final done = tester.getRect(find.text('Done'));
+        expect(field.right, lessThanOrEqualTo(done.left));
+        expect(box.center.dy, field.center.dy);
+        expect(done.center.dy, field.center.dy);
+        expect(hint.center.dy, field.center.dy);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.linux,
+      }),
+    );
+
+    testWidgets('long words at twice the text size wrap beside Done, which '
+        'saves them', (tester) async {
+      const words = 'Ask the harbour crew whether the big ice floe still holds';
+      await pump(
+        tester,
+        [],
+        theme: screenshotTheme(),
+        mediaQueryData: phoneMediaQueryData.copyWith(
+          textScaler: const TextScaler.linear(2),
+        ),
+      );
+      await tap(tester, ChecklistCardKeys.add);
+      final oneLine = tester.getSize(find.byType(EditableText)).height;
+      await tester.enterText(find.byType(TextField), words);
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      final typed = tester.getRect(find.byType(EditableText));
+      final field = tester.getRect(find.byType(TextField));
+      final done = tester.getRect(find.text('Done'));
+      expect(typed.height, greaterThan(oneLine));
+      expect(typed.top, greaterThan(field.top));
+      expect(typed.bottom, lessThan(field.bottom));
+      expect(field.right, lessThanOrEqualTo(done.left));
+      expect(done.right, lessThanOrEqualTo(phoneMediaQueryData.size.width));
+
+      // The box beside the words is no control: there is no item to check.
+      await tester.tapAt(tester.getCenter(find.byType(DsDashedBorder)));
+      await tester.pump();
+      expect(created, isEmpty);
+
+      await tester.tap(find.text('Done'));
+      await tester.pump();
+      expect(created, [words]);
       expect(find.byKey(ChecklistCardKeys.add), findsOneWidget);
     });
   });

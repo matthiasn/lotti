@@ -82,35 +82,41 @@ class _ChecklistInlineFieldState extends State<ChecklistInlineField> {
       child: Row(
         children: [
           Expanded(
-            child: Padding(
-              padding: ChecklistRowFrame.textPadding(tokens),
-              child: TextField(
-                controller: _controller,
-                autofocus: true,
-                minLines: 1,
-                maxLines: 4,
-                // Enter submits, also where the field wraps.
-                keyboardType: TextInputType.text,
-                textInputAction: widget.staysOpen
-                    ? TextInputAction.next
-                    : TextInputAction.done,
-                textCapitalization: TextCapitalization.sentences,
-                onSubmitted: (_) => _onEnter(),
-                // Keeps focus and keyboard: the default gives them up.
-                onEditingComplete: () {},
-                onTapOutside: (_) {
-                  if (_controller.text.trim() == widget.initialValue) {
-                    widget.onClose();
-                  }
-                },
-                style: style.copyWith(color: tokens.colors.text.highEmphasis),
-                decoration: InputDecoration.collapsed(
-                  hintText: context.messages.checklistItemHint,
-                  hintStyle: style.copyWith(
-                    color: tokens.colors.text.lowEmphasis,
+            child: TextField(
+              controller: _controller,
+              autofocus: true,
+              minLines: 1,
+              maxLines: 4,
+              // Enter submits, also where the field wraps.
+              keyboardType: TextInputType.text,
+              textInputAction: widget.staysOpen
+                  ? TextInputAction.next
+                  : TextInputAction.done,
+              textCapitalization: TextCapitalization.sentences,
+              onSubmitted: (_) => _onEnter(),
+              // Keeps focus and keyboard: the default gives them up.
+              onEditingComplete: () {},
+              onTapOutside: (_) {
+                if (_controller.text.trim() == widget.initialValue) {
+                  widget.onClose();
+                }
+              },
+              style: style.copyWith(color: tokens.colors.text.highEmphasis),
+              // `collapsed` only clears `border`: the app theme would still
+              // draw its focused outline, tight around the words. The row's
+              // padding is the field's own, so all of the row takes a tap.
+              decoration:
+                  InputDecoration.collapsed(
+                    hintText: context.messages.checklistItemHint,
+                    hintStyle: style.copyWith(
+                      color: tokens.colors.text.lowEmphasis,
+                    ),
+                  ).copyWith(
+                    focusedBorder: InputBorder.none,
+                    contentPadding: ChecklistRowFrame.textPadding(tokens),
+                    // Desktop's compact density would cut the padding short.
+                    visualDensity: VisualDensity.standard,
                   ),
-                ),
-              ),
             ),
           ),
           DesignSystemButton(
