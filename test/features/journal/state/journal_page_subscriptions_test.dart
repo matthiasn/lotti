@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/features/journal/state/journal_page_subscriptions.dart';
 import 'package:lotti/features/journal/utils/entry_type_gating.dart';
+import 'package:lotti/features/journal/utils/entry_types.dart';
 
 /// Convenience: build a [JournalConfigFlags] record.
 JournalConfigFlags _flags({
@@ -104,9 +105,47 @@ void main() {
           selectedEntryTypes: const <String>{},
         );
 
-        expect(result.selectedEntryTypes, equals(expected));
+        expect(
+          result.selectedEntryTypes,
+          equals(expected.difference(quietEntryTypes)),
+          reason: 'but for what only its choice shows',
+        );
       },
     );
+
+    test('everything but the quiet types counts as everything', () {
+      final result = _apply(
+        flags: _flags(events: true),
+        enableEvents: false,
+        selectedEntryTypes: computeAllowedEntryTypes(
+          events: false,
+          habits: true,
+          dashboards: true,
+          relationships: true,
+        ).toSet().difference(quietEntryTypes),
+      );
+
+      expect(result.selectedEntryTypes, contains('JournalEvent'));
+      expect(result.selectedEntryTypes, isNot(contains('Listen')));
+    });
+
+    test('a quiet type that was chosen stays', () {
+      final result = _apply(
+        flags: _flags(events: true),
+        enableEvents: false,
+        selectedEntryTypes: computeAllowedEntryTypes(
+          events: false,
+          habits: true,
+          dashboards: true,
+          relationships: true,
+        ).toSet(),
+      );
+
+      expect(
+        result.selectedEntryTypes,
+        containsAll(['JournalEvent', 'Listen']),
+      );
+    });
 
     test('when all previously-allowed types were selected, switches to new '
         'allowed set (reset-on-change behavior)', () {
@@ -297,12 +336,19 @@ void main() {
         );
 
         // Empty or fully-selected previous selection snaps to the new
-        // allowed set (no partial carry-over).
+        // allowed set (no partial carry-over), without the quiet types that
+        // were not chosen.
         if (selectedEntryTypes.isEmpty ||
             (oldAllowed.isNotEmpty &&
                 selectedEntryTypes.containsAll(oldAllowed) &&
                 oldAllowed.containsAll(selectedEntryTypes))) {
-          expect(result.selectedEntryTypes, newAllowed, reason: reason);
+          expect(
+            result.selectedEntryTypes,
+            newAllowed.difference(
+              quietEntryTypes.difference(selectedEntryTypes),
+            ),
+            reason: reason,
+          );
         }
 
         // Project selection never survives a disabled projects flag.

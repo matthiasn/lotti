@@ -4,6 +4,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/listen_data.dart';
 import 'package:lotti/classes/pull_request_data.dart';
 import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/classes/task.dart';
@@ -293,6 +294,14 @@ class _EntryCardContent extends StatelessWidget {
         title: _titleText(context, _firstLine(version.data.markdown)),
       ),
       final SocialPostEntry post => _socialPostCard(context, post),
+      final ListenEntry listen => _scaffold(
+        context,
+        icon: LottiIcons.music,
+        iconColor: _categoryColor(context, item),
+        title: _titleText(context, listen.data.title),
+        source: listen.data.byline,
+        secondary: _notePreview(context, listen.entryText),
+      ),
     };
   }
 

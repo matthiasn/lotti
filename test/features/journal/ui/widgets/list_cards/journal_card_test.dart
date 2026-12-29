@@ -52,6 +52,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 import 'package:research_package/model.dart';
 
+import '../../../../../classes/listen_fixtures.dart';
 import '../../../../../classes/social_post_fixtures.dart';
 import '../../../../../classes/task_document_fixtures.dart';
 import '../../../../../helpers/fake_entry_controller.dart';
@@ -293,6 +294,23 @@ void main() {
         expect(find.text('Social media post'), findsNothing);
       },
     );
+
+    testWidgets('a listen is titled with its song and says who it is by', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        makeTestableWidget(
+          ModernJournalCard(item: listenEntry(text: 'On the ferry')),
+        ),
+      );
+      expect(find.text('Thin Ice'), findsOneWidget);
+      expect(
+        find.textContaining(' · The Emperors · Shelf Life'),
+        findsOneWidget,
+      );
+      expect(find.text('On the ferry'), findsOneWidget);
+      expect(find.byIcon(LottiIcons.music), findsOneWidget);
+    });
 
     testWidgets('an imported post shows its place, likes and first photo', (
       tester,

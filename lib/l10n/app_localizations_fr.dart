@@ -7888,6 +7888,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get entryTypeLabelJournalVideo => 'Vidéo';
 
   @override
+  String get entryTypeLabelListen => 'Musique';
+
+  @override
   String get entryTypeLabelMeasurementEntry => 'Mesure';
 
   @override
@@ -12961,6 +12964,46 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String linkSummarySupersedesPrimary(Object target) {
     return 'Cette tâche remplace $target';
+  }
+
+  @override
+  String listenEpisodeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString épisodes',
+      one: '1 épisode',
+      zero: '0 épisodes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listenOpenInSpotify => 'Ouvrir dans Spotify';
+
+  @override
+  String listenPlayedFor(String duration) {
+    return 'Écouté pendant $duration';
+  }
+
+  @override
+  String listenSongCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString titres',
+      one: '1 titre',
+      zero: '0 titres',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -19102,6 +19145,168 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get speechVoicePreviewTooltip => 'Écouter la voix';
+
+  @override
+  String get spotifyImportAccountDataBody =>
+      'Les données du compte (Account data) ne couvrent que la dernière année. Demande à Spotify l’historique de streaming étendu (Extended streaming history).';
+
+  @override
+  String get spotifyImportAccountDataTitle => 'C’est l’autre fichier';
+
+  @override
+  String spotifyImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Écoutes par an, de $from à $to. Maximum en $year : $countString.';
+  }
+
+  @override
+  String spotifyImportCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString écoutes',
+      one: '1 écoute',
+      zero: '0 écoutes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportDeleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString écoutes que tu as supprimées restent supprimées.',
+      one: '1 écoute que tu as supprimée reste supprimée.',
+      zero: '0 écoutes que tu as supprimées restent supprimées.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportDone =>
+      'Tu les trouves sur la page du jour. Le Journal les montre quand tu choisis Musique dans son filtre.';
+
+  @override
+  String get spotifyImportFrom => 'Commencer par';
+
+  @override
+  String spotifyImportKnown(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString écoutes sont déjà ici.',
+      one: '1 écoute est déjà ici.',
+      zero: '0 écoutes sont déjà ici.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportPrivacy =>
+      'Les fichiers sont lus sur cet appareil. Ils contiennent aussi des adresses IP, des appareils et des pays, qui ne vont pas dans tes entrées. Les titres se synchronisent ensuite avec tes propres appareils, comme toutes tes entrées. Ils ne sont envoyés à aucune IA.';
+
+  @override
+  String spotifyImportShort(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString écoutes de moins de 30 secondes sont laissées de côté.',
+      one: '1 écoute de moins de 30 secondes est laissée de côté.',
+      zero: '0 écoutes de moins de 30 secondes sont laissées de côté.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importer $countString écoutes',
+      one: 'Importer 1 écoute',
+      zero: 'Importer 0 écoutes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportStep1Body =>
+      'Connecte-toi, puis descends jusqu’au téléchargement de tes données.';
+
+  @override
+  String get spotifyImportStep1Title => 'Ouvre spotify.com/account/privacy';
+
+  @override
+  String get spotifyImportStep2Body =>
+      'Il couvre toutes tes années sur Spotify. Les données du compte (Account data) ne couvrent que la dernière.';
+
+  @override
+  String get spotifyImportStep2Title =>
+      'Choisis l’historique de streaming étendu (Extended streaming history)';
+
+  @override
+  String get spotifyImportStepsTitle =>
+      '1. Récupère ton historique chez Spotify';
+
+  @override
+  String get spotifyImportSubtitle => 'Garde les titres que tu as écoutés';
+
+  @override
+  String get spotifyImportTitle => 'Importer l’historique Spotify';
+
+  @override
+  String get spotifyImportUnknownBody =>
+      'Choisis le fichier ZIP que Spotify a créé pour ton historique de streaming étendu (Extended streaming history).';
+
+  @override
+  String get spotifyImportUnknownTitle => 'Ce n’est pas un historique Spotify';
+
+  @override
+  String spotifyImportUnnamed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString écoutes aux informations incomplètes sont laissées de côté.',
+      one: '1 écoute aux informations incomplètes est laissée de côté.',
+      zero: '0 écoutes aux informations incomplètes sont laissées de côté.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get surveyBackButton => 'Retour';

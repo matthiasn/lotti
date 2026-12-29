@@ -422,4 +422,5 @@ String entityTypeName(JournalEntity entity) => entity.map(
   taskDocument: (_) => 'TaskDocument',
   taskDocumentVersion: (_) => 'TaskDocumentVersion',
   socialPost: (_) => 'SocialPost',
+  listen: (_) => 'Listen',
 );

@@ -17,13 +17,14 @@ import 'package:lotti/features/daily_os_next/ui/category_color.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_flight.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_listens.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_log_filters.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_log_labels.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_map.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_map_camera.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_section_header.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/edge_fade.dart';
-import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -377,7 +378,13 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
           ),
         );
         final filters = kinds.length > 1
-            ? _filters(all, chosen, isBeside: isBeside)
+            ? DayLogFilters(
+                entries: all,
+                chosen: chosen,
+                isBeside: isBeside,
+                onToggle: (kind) =>
+                    setState(() => _kinds.remove(kind) || _kinds.add(kind)),
+              )
             : null;
         // Beside the map they stay over the list.
         final isOver = isBeside && map != null;
@@ -548,63 +555,6 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
     );
   }
 
-  Widget _filters(
-    List<DayLogEntry> all,
-    Set<DayLogKind> chosen, {
-    required bool isBeside,
-  }) {
-    final tokens = context.designTokens;
-    final messages = context.messages;
-    final chips = [
-      for (final kind in DayLogKind.values)
-        if (all.where((it) => it.kind == kind) case final ofKind
-            when ofKind.isNotEmpty)
-          if (switch (kind) {
-                .recording => (messages.queryRecordings, null),
-                .time => (
-                  messages.dailyOsBriefingTimeLabel,
-                  formatMinutesCompact(
-                    ofKind
-                        .fold(Duration.zero, (sum, it) => sum + it.tracked)
-                        .inMinutes,
-                  ),
-                ),
-                .photo => (messages.eventsPhotosSection, null),
-                .video => (
-                  messages.journalLinkedEntriesActivityFilterVideos,
-                  null,
-                ),
-                .note => (messages.queryNotes, null),
-              }
-              case (final name, final length))
-            Tooltip(
-              message: isBeside ? name : '',
-              child: DesignSystemChip(
-                label: [
-                  // Its icon says so where there is less room.
-                  if (!isBeside) name,
-                  length ?? '${ofKind.length}',
-                ].join(' '),
-                leadingIcon: dayLogIcon(kind),
-                selected: chosen.contains(kind),
-                onPressed: () => setState(
-                  () => _kinds.remove(kind) || _kinds.add(kind),
-                ),
-              ),
-            ),
-    ];
-    return Padding(
-      // Beside the map level with it.
-      padding: EdgeInsets.only(top: isBeside ? 0 : tokens.spacing.sectionGap),
-      // In one line, for what is below it to begin on the first screen.
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step5),
-        child: Row(spacing: tokens.spacing.step3, children: chips),
-      ),
-    );
-  }
-
   List<Widget> _parts(
     List<DayLogEntry> entries, {
     required bool tellsPlaces,
@@ -662,7 +612,10 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
                     during: during[entry.id],
                     isFirst: index == 0,
                     isLast: index == ofPart.length - 1,
-                    saysNoPlace: tellsPlaces && entry.place == null,
+                    saysNoPlace:
+                        tellsPlaces &&
+                        entry.place == null &&
+                        entry.kind != .listening,
                     focus: _focus,
                     onShow: hasCard ? () => _pick(entry, isInList: true) : null,
                     rows: _rows,
@@ -754,6 +707,8 @@ class _DayLogRowState extends State<_DayLogRow> {
     final kind = dayLogKind(context, entry.kind);
     void open() => beamToNamed('/journal/${entry.id}');
     final isIndex = onShow != null;
+    // Many songs have no page of their own, each has.
+    final isMany = entry.listens.length > 1;
     final words = FoldedWords.wordsStyle(context);
     // In an index the words say more than what kind of entry it is, as its icon does.
     // Nor does it say again what task it was during.
@@ -762,7 +717,10 @@ class _DayLogRowState extends State<_DayLogRow> {
         task != null &&
         widget.during?.task?.meta.id == task.meta.id;
     final isNamedByWords =
-        isIndex && (task == null || isSameTask) && entry.words.isNotEmpty;
+        isIndex &&
+        (task == null || isSameTask) &&
+        entry.words.isNotEmpty &&
+        entry.kind != .listening;
     final small = tokens.typography.styles.others.caption.copyWith(
       color: tokens.colors.text.mediumEmphasis,
     );
@@ -798,7 +756,9 @@ class _DayLogRowState extends State<_DayLogRow> {
             if (length != null) Text(length, style: small),
             if (entry.entity case final JournalAudio audio)
               AudioPlayerWidget(audio),
-            if (entry.words.isNotEmpty)
+            if (entry.kind == .listening)
+              DayListens(entry)
+            else if (entry.words.isNotEmpty)
               FoldedWords(id: entry.id, words: entry.words),
             if (widget.saysNoPlace)
               Text(
@@ -830,7 +790,7 @@ class _DayLogRowState extends State<_DayLogRow> {
               child: Stack(
                 children: [
                   InkWell(
-                    onTap: onShow ?? open,
+                    onTap: onShow ?? (isMany ? null : open),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -846,7 +806,7 @@ class _DayLogRowState extends State<_DayLogRow> {
                             color: time,
                           ),
                           timeColor: time,
-                          trailing: isIndex
+                          trailing: isIndex || isMany
                               ? null
                               : Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -935,7 +895,7 @@ class _DayLogRowState extends State<_DayLogRow> {
                       ],
                     ),
                   ),
-                  if (onShow != null)
+                  if (onShow != null && !isMany)
                     PositionedDirectional(
                       top: 0,
                       bottom: 0,

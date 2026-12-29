@@ -123,6 +123,7 @@ void main() {
       'daily-os',
       'sync',
       'social-import',
+      'spotify-import',
       'definitions',
       'preferences',
       'advanced',

@@ -72,7 +72,9 @@ class JournalPageController extends Notifier<JournalPageState>
   bool _needsRefreshOnVisible = false;
   Set<String> _lastIds = {};
   @override
-  Set<String> _selectedEntryTypes = entryTypes.toSet();
+  Set<String> _selectedEntryTypes = entryTypes.toSet().difference(
+    quietEntryTypes,
+  );
   @override
   Set<DisplayFilter> _filters = {};
   bool _enableEvents = false;

@@ -128,7 +128,7 @@ void _registerFlagsAndAgentQueries(JournalControllerTestSetup setup) {
             habits: false,
             dashboards: false,
             relationships: false,
-          ).toSet();
+          ).toSet().difference(quietEntryTypes);
 
           expect(
             controller.state.selectedEntryTypes.toSet(),

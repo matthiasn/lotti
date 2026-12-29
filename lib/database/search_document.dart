@@ -106,6 +106,11 @@ SearchDocument searchDocumentFor(
         ],
       ]),
     ),
+    listen: (listen) => SearchDocument(
+      title: listen.data.title,
+      body: text,
+      extra: _joined([listen.data.artist, listen.data.album]),
+    ),
     pullRequest: (pr) => SearchDocument(
       title: pr.data.snapshot?.title ?? '',
       body: _joined([pr.data.snapshot?.body, text]),

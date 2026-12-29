@@ -7900,6 +7900,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get entryTypeLabelJournalVideo => 'Videoclip';
 
   @override
+  String get entryTypeLabelListen => 'Muzică';
+
+  @override
   String get entryTypeLabelMeasurementEntry => 'Măsurătoare';
 
   @override
@@ -13021,6 +13024,46 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String linkSummarySupersedesPrimary(Object target) {
     return 'Această sarcină înlocuiește $target';
+  }
+
+  @override
+  String listenEpisodeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de episoade',
+      few: '$countString episoade',
+      one: '1 episod',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listenOpenInSpotify => 'Deschideți în Spotify';
+
+  @override
+  String listenPlayedFor(String duration) {
+    return 'Ascultat timp de $duration';
+  }
+
+  @override
+  String listenSongCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de piese',
+      few: '$countString piese',
+      one: '1 piesă',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -19183,6 +19226,167 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get speechVoicePreviewTooltip => 'Ascultați vocea';
+
+  @override
+  String get spotifyImportAccountDataBody =>
+      'Datele contului (Account data) acoperă doar ultimul an. Cereți de la Spotify istoricul de streaming extins (Extended streaming history).';
+
+  @override
+  String get spotifyImportAccountDataTitle => 'Acesta este celălalt pachet';
+
+  @override
+  String spotifyImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Redări pe an, din $from până în $to. Cele mai multe în $year: $countString.';
+  }
+
+  @override
+  String spotifyImportCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de redări',
+      few: '$countString redări',
+      one: '1 redare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportDeleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de redări șterse rămân șterse.',
+      few: '$countString redări șterse rămân șterse.',
+      one: '1 redare ștearsă rămâne ștearsă.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportDone =>
+      'Le găsiți pe pagina zilei. Jurnalul le arată când alegeți Muzică în filtrul său.';
+
+  @override
+  String get spotifyImportFrom => 'Începeți cu';
+
+  @override
+  String spotifyImportKnown(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de redări sunt deja aici.',
+      few: '$countString redări sunt deja aici.',
+      one: '1 redare este deja aici.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportPrivacy =>
+      'Fișierele sunt citite pe acest dispozitiv. Ele conțin și adrese IP, dispozitive și țări, care nu ajung în intrările dumneavoastră. Piesele se sincronizează apoi cu propriile dispozitive, ca toate intrările dumneavoastră. Nu sunt trimise niciunei IA.';
+
+  @override
+  String spotifyImportShort(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de redări sub 30 de secunde sunt omise.',
+      few: '$countString redări sub 30 de secunde sunt omise.',
+      one: '1 redare sub 30 de secunde este omisă.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importați $countString de redări',
+      few: 'Importați $countString redări',
+      one: 'Importați 1 redare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportStep1Body =>
+      'Conectați-vă, apoi derulați până la descărcarea datelor.';
+
+  @override
+  String get spotifyImportStep1Title =>
+      'Deschideți spotify.com/account/privacy';
+
+  @override
+  String get spotifyImportStep2Body =>
+      'Acoperă toți anii dumneavoastră pe Spotify. Datele contului (Account data) îl acoperă doar pe ultimul.';
+
+  @override
+  String get spotifyImportStep2Title =>
+      'Alegeți istoricul de streaming extins (Extended streaming history)';
+
+  @override
+  String get spotifyImportStepsTitle => '1. Obțineți istoricul de la Spotify';
+
+  @override
+  String get spotifyImportSubtitle =>
+      'Păstrați piesele pe care le-ați ascultat';
+
+  @override
+  String get spotifyImportTitle => 'Importați istoricul Spotify';
+
+  @override
+  String get spotifyImportUnknownBody =>
+      'Alegeți fișierul ZIP creat de Spotify cu istoricul de streaming extins (Extended streaming history).';
+
+  @override
+  String get spotifyImportUnknownTitle => 'Acesta nu este un istoric Spotify';
+
+  @override
+  String spotifyImportUnnamed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de redări cu date incomplete sunt omise.',
+      few: '$countString redări cu date incomplete sunt omise.',
+      one: '1 redare cu date incomplete este omisă.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get surveyBackButton => 'Înapoi';

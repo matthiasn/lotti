@@ -5,7 +5,7 @@ description: One page controller shared by two tabs, one search that lists the w
 resource: ../../../lib/features/journal/state/journal_page_controller.dart
 tags: [journal, search, pagination, linked-entries, focus]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-30T21:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T17:04:11Z }
 stale_after: 2027-02-01
 sources:
   - id: page-controller
@@ -72,6 +72,12 @@ on load, or when a flag turns it on (`_adoptPendingEntryTypes`) — and the save
 that follows records it, so a later deselection sticks. A type behind a flag
 that is off stays pending instead of being added, stripped by the flag gating
 and consumed unseen. An unchanged launch writes nothing.
+
+**`quietEntryTypes` never join by themselves.** `Listen` is one: a day can hold fifty
+songs, which would bury everything else. They are in the filter, left out of the default,
+and only the user's choice, *All* included, brings them in. So "everything is selected"
+means everything but these, both where a flag turns a type on (`applyJournalConfigFlags`)
+and where the page asks whether the user narrowed the list.
 
 # One search: the words, then the meaning
 

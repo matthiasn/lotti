@@ -661,6 +661,34 @@ void main() {
       },
     );
 
+    testWidgets('a type that is off until chosen does not narrow the feed', (
+      tester,
+    ) async {
+      final pagingController =
+          PagingController<int, JournalEntity>(
+              getNextPageKey: (_) => null,
+              fetchPage: (_) async => const <JournalEntity>[],
+            )
+            ..value = PagingState(
+              pages: const [<JournalEntity>[]],
+              keys: const [0],
+              hasNextPage: false,
+            );
+      addTearDown(pagingController.dispose);
+
+      await pumpPage(
+        tester,
+        state: JournalPageState(
+          showTasks: false,
+          allowedEntryTypes: const ['JournalEntry', 'Listen'],
+          selectedEntryTypes: const ['JournalEntry'],
+          pagingController: pagingController,
+        ),
+      );
+
+      expect(find.text('Your logbook is empty'), findsOneWidget);
+    });
+
     testWidgets('adds 104px bottom spacer sliver', (tester) async {
       const state = JournalPageState(
         match: '',

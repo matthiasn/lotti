@@ -2,9 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:lotti/features/daily_os_next/logic/day_log.dart';
 import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_map_shown_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_listens.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_log_labels.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_map.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/insights/ui/widgets/insights_format.dart';
@@ -61,6 +64,16 @@ Future<void> showTunnelDay(
         _DayTotal(seconds: times.fold(0, (sum, it) => sum + it.seconds)),
         if (times.isNotEmpty) TunnelTimeBar(times: times),
         _DayPlaces(day: day),
+        _DayMusic(
+          day: day,
+          onOpen: (path) => switch (goTo(path)) {
+            null => null,
+            final go => () {
+              close();
+              go();
+            }(),
+          },
+        ),
         _DayRows(
           day: day,
           times: times,
@@ -104,6 +117,44 @@ class _DayPlaces extends ConsumerWidget {
     return SizedBox(
       height: 1.5 * context.designTokens.spacing.step13,
       child: DayMap(entries: entries),
+    );
+  }
+}
+
+/// What the user listened to that day, all of it in one.
+class _DayMusic extends ConsumerWidget {
+  const new({required this.day, required this.onOpen});
+
+  final DateTime day;
+  final ValueChanged<String> onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.designTokens;
+    final listens = [
+      for (final it
+          in ref.watch(dayLogProvider(day)).value ?? const <DayLogEntry>[])
+        ...it.listens,
+    ];
+    if (listens.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _DayRow(
+          icon: LottiIcons.music,
+          title: listenCounts(context.messages, listens),
+          onTap: null,
+        ),
+        Padding(
+          padding: EdgeInsets.only(
+            left: tokens.spacing.step5 + tokens.spacing.step3,
+          ),
+          child: DayListens(
+            DayLogEntry.listening(listens),
+            onOpen: (listen) => onOpen('/journal/${listen.meta.id}'),
+          ),
+        ),
+      ],
     );
   }
 }
