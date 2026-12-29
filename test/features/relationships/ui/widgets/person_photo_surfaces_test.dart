@@ -15,6 +15,8 @@ import 'package:lotti/features/relationships/ui/widgets/person_photo_surfaces.da
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
+import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/utils/platform.dart' as platform;
@@ -335,6 +337,31 @@ void main() {
         expect(categoryOnMetadata, 'cat-1');
       },
     );
+
+    testWidgets('a clipboard that cannot be read pastes nothing and is '
+        'logged', (tester) async {
+      final logger = MockDomainLogger();
+      final refused = StateError('denied');
+      final actions = await build(
+        tester,
+        overrides: [
+          clipboardImageReaderProvider.overrideWithValue(
+            () async => throw refused,
+          ),
+          domainLoggerProvider.overrideWithValue(logger),
+        ],
+      );
+
+      expect(await tester.runAsync(actions.pasteImage), isNull);
+      verify(
+        () => logger.error(
+          LogDomain.persistence,
+          refused,
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
+          subDomain: 'personPhotoPaste',
+        ),
+      ).called(1);
+    });
 
     testWidgets('a clipboard without a picture imports nothing', (
       tester,

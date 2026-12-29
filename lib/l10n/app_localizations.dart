@@ -219,6 +219,12 @@ abstract class AppLocalizations {
   /// **'Import a video'**
   String get addActionImportVideo;
 
+  /// No description provided for @addActionPasteImageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t paste an image from the clipboard'**
+  String get addActionPasteImageFailed;
+
   /// No description provided for @addActionStartTimer.
   ///
   /// In en, this message translates to:

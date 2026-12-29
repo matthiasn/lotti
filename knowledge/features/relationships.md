@@ -99,7 +99,7 @@ sources:
   - id: avatar-actions
     resource: ../../lib/features/relationships/ui/widgets/person_photo_actions.dart
     title: PersonPhotoActions — choose, paste, re-crop, remove, with the surfaces injected
-    last_modified: 2026-09-09
+    last_modified: 2026-12-29
   - id: crop-geometry
     resource: ../../lib/features/relationships/ui/shared/cover_crop_geometry.dart
     title: CoverCropGeometry — the renderer's model, for the surface that edits it
@@ -107,7 +107,7 @@ sources:
   - id: photo-card
     resource: ../../lib/features/relationships/ui/widgets/person_photo_card.dart
     title: PersonPhotoCard — face and banner in the person form
-    last_modified: 2026-09-09
+    last_modified: 2026-12-29
   - id: list-model
     resource: ../../lib/features/relationships/ui/model/people_list_model.dart
     title: The People list's bands, pills and summary — pure logic
@@ -526,7 +526,7 @@ since the page of a sync conflict draws it too.
 
 **Choosing the avatar.** Tapping the hero avatar (only while the band is
 open — a folded hero's faded avatar takes no taps) opens the avatar sheet:
-the privacy line, *Choose from library*, and once there is a photo *Adjust
+the privacy line, *Choose from library*, *Paste an image*, and once there is a photo *Adjust
 crop* and *Remove photo*. A row pops the sheet with the flow it stands for
 and `showPersonAvatarSheet` runs that flow over the page once the sheet is
 gone, so the picker and the crop surface never stack on the sheet and it
@@ -589,10 +589,11 @@ fixed on purpose:
 with Change · Adjust crop · Remove. Banner: a strip the hero's own height,
 dragged left or right by `CoverCropGeometry` over the strip's viewport — the
 arithmetic the hero renders with — with the write made once, when the finger
-lifts. While the clipboard holds an image the banner row also offers *Paste*
-(`PersonPhotoActions.pasteBanner`): the same write as choosing one, with the
-clipboard's picture imported in place of the picker's, and the same discard
-when the write is refused. Its actions are the same `PersonPhotoActions` the sheet uses, built by
+lifts. Face and banner also offer *Paste*
+(`PersonPhotoActions.pasteAvatar` / `pasteBanner`): the same flow as choosing
+one, with the clipboard's picture imported in place of the picker's, and the same
+discard when the write is refused. The clipboard is read on the tap; without an
+image on it the outcome is `notPasted`, which says so in a toast. Its actions are the same `PersonPhotoActions` the sheet uses, built by
 `productionPersonPhotoActions` for both, and they write **immediately**, not on
 Save: a picture exists the moment the picker returns, so commit-on-Save would
 mean tracking orphans to delete on Cancel, and every profile editor treats a

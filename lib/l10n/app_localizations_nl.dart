@@ -64,6 +64,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get addActionImportVideo => 'Video importeren';
 
   @override
+  String get addActionPasteImageFailed =>
+      'Kon geen afbeelding van het klembord plakken';
+
+  @override
   String get addActionStartTimer => 'Timer starten';
 
   @override

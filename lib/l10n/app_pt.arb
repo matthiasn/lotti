@@ -16,6 +16,7 @@
   "addActionImportImage": "Importar uma imagem",
   "addActionImportImageHint": "Abre sua galeria ou o seletor de arquivos.",
   "addActionImportVideo": "Importar um vídeo",
+  "addActionPasteImageFailed": "Não foi possível colar uma imagem da área de transferência",
   "addActionStartTimer": "Iniciar um temporizador",
   "addActionStartTimerHint": "Começa a registrar o tempo imediatamente.",
   "addHabitCommentLabel": "Comentário",

@@ -65,6 +65,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get addActionImportVideo => 'Importați un videoclip';
 
   @override
+  String get addActionPasteImageFailed =>
+      'Nu s-a putut lipi o imagine din clipboard';
+
+  @override
   String get addActionStartTimer => 'Porniți un cronometru';
 
   @override

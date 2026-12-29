@@ -17,6 +17,7 @@
   "addActionImportImage": "Importar una imagen",
   "addActionImportImageHint": "Abre tu galería o el selector de archivos.",
   "addActionImportVideo": "Importar un vídeo",
+  "addActionPasteImageFailed": "No se pudo pegar una imagen del portapapeles",
   "addActionStartTimer": "Iniciar un temporizador",
   "addActionStartTimerHint": "Empieza a registrar el tiempo de inmediato.",
   "addHabitCommentLabel": "Comentario",

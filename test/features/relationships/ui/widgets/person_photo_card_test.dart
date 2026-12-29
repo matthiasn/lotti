@@ -65,25 +65,27 @@ void main() {
   /// end to end and the card's own behaviour — which flow, and what it does
   /// afterwards — is what gets asserted. [pickImage] replaces the picker
   /// that "returns" a fresh id, for the one test whose picker fails.
-  PersonPhotoActions actions({Future<ImportedImage?> Function()? pickImage}) =>
-      PersonPhotoActions(
-        relationships: relationships,
-        journal: journal,
-        pickImage:
-            pickImage ??
-            () async {
-              log.add('pick');
-              return (id: 'image-new', created: true);
-            },
-        pasteImage: () async {
-          log.add('paste');
-          return (id: 'image-pasted', created: true);
+  PersonPhotoActions actions({
+    Future<ImportedImage?> Function()? pickImage,
+    bool clipboardEmpty = false,
+  }) => PersonPhotoActions(
+    relationships: relationships,
+    journal: journal,
+    pickImage:
+        pickImage ??
+        () async {
+          log.add('pick');
+          return (id: 'image-new', created: true);
         },
-        chooseCrop: (imageId, initial) async {
-          log.add('crop $imageId');
-          return const AvatarCrop(x: 0.2, y: 0.3, scale: 2);
-        },
-      );
+    pasteImage: () async {
+      log.add('paste');
+      return clipboardEmpty ? null : (id: 'image-pasted', created: true);
+    },
+    chooseCrop: (imageId, initial) async {
+      log.add('crop $imageId');
+      return const AvatarCrop(x: 0.2, y: 0.3, scale: 2);
+    },
+  );
 
   setUp(() async {
     documents = Directory.systemTemp.createTempSync('person_photo_card_');
@@ -126,7 +128,7 @@ void main() {
     Future<ImportedImage?> Function()? pickImage,
     ImageFileSizeReader readImageSize = readImageFileSize,
     Future<void> Function()? onChanged,
-    bool canPasteBanner = false,
+    bool clipboardEmpty = false,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -135,10 +137,12 @@ void main() {
             width: width,
             child: PersonPhotoCard(
               person: entry,
-              actions: actions(pickImage: pickImage),
+              actions: actions(
+                pickImage: pickImage,
+                clipboardEmpty: clipboardEmpty,
+              ),
               onChanged: onChanged ?? () async => changes++,
               readImageSize: readImageSize,
-              canPasteBanner: canPasteBanner,
             ),
           ),
         ),
@@ -271,24 +275,46 @@ void main() {
     expect(changes, 1);
   });
 
-  testWidgets('Paste is offered beside the banner only while the clipboard '
-      'holds an image', (tester) async {
+  testWidgets('pasting a face imports the clipboard image, crops and writes '
+      'it', (tester) async {
     await pumpCard(tester, person());
-    expect(
-      find.byKey(const ValueKey('person-form-banner-paste')),
-      findsNothing,
-    );
 
-    await pumpCard(tester, person(), canPasteBanner: true);
-    expect(buttonLabel(tester, 'person-form-banner-paste'), 'Paste');
+    expect(buttonLabel(tester, 'person-form-face-paste'), 'Paste');
+    await tester.tap(find.byKey(const ValueKey('person-form-face-paste')));
+    await tester.pumpAndSettle();
+
+    expect(log, ['paste', 'crop image-pasted']);
+    expect(changes, 1);
+    final written =
+        verify(
+              () => relationships.updateRelationship(captureAny()),
+            ).captured.single
+            as RelationshipEntry;
+    expect(written.data.avatarImageId, 'image-pasted');
   });
+
+  for (final slot in ['face', 'banner']) {
+    testWidgets('pasting a $slot with no image on the clipboard says so and '
+        'writes nothing', (tester) async {
+      await pumpCard(tester, person(), clipboardEmpty: true);
+
+      await tester.tap(find.byKey(ValueKey('person-form-$slot-paste')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text("Couldn't paste an image from the clipboard"),
+        findsOneWidget,
+      );
+      expect(changes, 0);
+      verifyNever(() => relationships.updateRelationship(any()));
+    });
+  }
 
   testWidgets('pasting a banner imports the clipboard image alone and writes '
       'it centred', (tester) async {
     await pumpCard(
       tester,
       person(bannerImageId: 'banner-1', bannerCropX: 0.2),
-      canPasteBanner: true,
     );
 
     await tester.tap(find.byKey(const ValueKey('person-form-banner-paste')));

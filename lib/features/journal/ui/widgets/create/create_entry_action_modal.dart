@@ -3,7 +3,6 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/design_system/components/action_modal/ds_action_modal.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
-import 'package:lotti/features/journal/state/image_paste_controller.dart';
 import 'package:lotti/features/journal/state/journal_detail_slots.dart';
 import 'package:lotti/features/journal/ui/widgets/create/create_entry_items.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -24,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 /// `imageAnalysisTrigger`, when given, replaces the automatic image analysis
 /// in the image rows. Visibility is
 /// resolved *before* the list is assembled — platform gating, config flags,
-/// clipboard state, task-host checks all happen in [_CreateEntryMenuList] —
+/// task-host checks all happen in [_CreateEntryMenuList] —
 /// so the sheet's rhythm can never be spent on a row that declined to render.
 ///
 /// On a task host the order mirrors the first-run card's writing-first
@@ -95,16 +94,6 @@ class _CreateEntryMenuList extends ConsumerWidget {
             .unwrapPrevious()
             .value ??
         false;
-    final canPasteImage =
-        ref
-            .watch(
-              imagePasteControllerProvider((
-                linkedFromId: linkedFromId,
-                categoryId: categoryId,
-              )),
-            )
-            .value ??
-        false;
     // Rows the features above the journal offer on a task — a linked task, a
     // document, and pull request tracking while the task has no section for it
     // yet. Each builder decides whether its row shows.
@@ -145,12 +134,11 @@ class _CreateEntryMenuList extends ConsumerWidget {
             categoryId: categoryId,
             analysisTrigger: imageAnalysisTrigger,
           ),
-        if (canPasteImage)
-          PasteImageItem(
-            linkedFromId,
-            categoryId: categoryId,
-            analysisTrigger: imageAnalysisTrigger,
-          ),
+        PasteImageItem(
+          linkedFromId,
+          categoryId: categoryId,
+          analysisTrigger: imageAnalysisTrigger,
+        ),
         ...taskActions,
       ],
     );

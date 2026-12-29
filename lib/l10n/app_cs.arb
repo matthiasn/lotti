@@ -17,6 +17,7 @@
   "addActionImportImage": "Importovat obrázek",
   "addActionImportImageHint": "Otevře galerii nebo výběr souborů.",
   "addActionImportVideo": "Importovat video",
+  "addActionPasteImageFailed": "Obrázek ze schránky se nepodařilo vložit",
   "addActionStartTimer": "Spustit časovač",
   "addActionStartTimerHint": "Okamžitě začne měřit čas.",
   "addHabitCommentLabel": "Komentář",

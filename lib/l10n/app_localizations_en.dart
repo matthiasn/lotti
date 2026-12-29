@@ -64,6 +64,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addActionImportVideo => 'Import a video';
 
   @override
+  String get addActionPasteImageFailed =>
+      'Couldn\'t paste an image from the clipboard';
+
+  @override
   String get addActionStartTimer => 'Start a timer';
 
   @override

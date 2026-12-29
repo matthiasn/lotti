@@ -17,6 +17,7 @@
   "addActionImportImage": "Importați o imagine",
   "addActionImportImageHint": "Deschide galeria sau selectorul de fișiere.",
   "addActionImportVideo": "Importați un videoclip",
+  "addActionPasteImageFailed": "Nu s-a putut lipi o imagine din clipboard",
   "addActionStartTimer": "Porniți un cronometru",
   "addActionStartTimerHint": "Începe imediat urmărirea timpului.",
   "addHabitCommentLabel": "Comentariu",

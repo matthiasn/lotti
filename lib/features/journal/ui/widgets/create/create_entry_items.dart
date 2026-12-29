@@ -8,7 +8,6 @@ import 'package:lotti/features/design_system/components/action_modal/ds_action_r
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/create/create_entry.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
-import 'package:lotti/features/journal/state/image_paste_controller.dart';
 import 'package:lotti/features/journal/state/journal_focus_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
@@ -443,10 +442,9 @@ class CreateScreenshotItem extends ConsumerWidget {
   }
 }
 
-/// Create-menu item that pastes image(s) from the clipboard as entries linked
-/// to `linkedFromId`. The clipboard-has-an-image gate lives in the menu list
-/// ([ImagePasteController]), which resolves all visibility before assembling
-/// rows — this widget only renders when a paste is actually possible.
+/// Create-menu item that pastes the clipboard's image as an entry linked to
+/// `linkedFromId`. Always listed: the clipboard is read when the row is
+/// tapped, never to decide whether to show it.
 class PasteImageItem extends ConsumerWidget {
   const new(
     this.linkedFromId, {
@@ -463,11 +461,6 @@ class PasteImageItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = imagePasteControllerProvider((
-      linkedFromId: linkedFromId,
-      categoryId: categoryId,
-    ));
-
     return DsActionRow(
       tone: DsActionRowTone.accent,
       icon: LottiIcons.copy,
@@ -475,10 +468,19 @@ class PasteImageItem extends ConsumerWidget {
       subtitle: context.messages.addActionAddImageFromClipboardHint,
       trailing: DsActionRowTrailing.add,
       onTap: () async {
-        // Read before the pop disposes this ref.
-        final notifier = ref.read(provider.notifier);
+        // Started before the pop, which disposes this ref and context.
+        final pasting = ref
+            .read(entryCreationServiceProvider)
+            .pasteImage(
+              context,
+              linkedId: linkedFromId,
+              categoryId: categoryId,
+              analysisTrigger:
+                  analysisTrigger ??
+                  ref.read(automaticImageAnalysisTriggerProvider),
+            );
         Navigator.of(context).pop();
-        await notifier.paste(analysisTrigger: analysisTrigger);
+        await pasting;
       },
     );
   }

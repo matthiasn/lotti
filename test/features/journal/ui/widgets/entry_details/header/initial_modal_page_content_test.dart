@@ -5,7 +5,7 @@ import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/journal/repository/clipboard_images.dart';
+import 'package:lotti/features/journal/repository/clipboard_repository.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/journal_detail_slots.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/initial_modal_page_content.dart';
@@ -66,16 +66,12 @@ void main() {
 
   ProviderScope buildWrapper(
     JournalEntity? entry, {
-    bool clipboardHasImage = false,
     List<TaskActionBuilder> taskMenuActions = const [],
   }) {
     return ProviderScope(
       overrides: withServiceOverrides([
         journalDetailSlotsProvider.overrideWithValue(
           JournalDetailSlots(taskMenuActions: taskMenuActions),
-        ),
-        clipboardHasImageProvider.overrideWith(
-          (ref) async => clipboardHasImage,
         ),
         entryControllerProvider(entry?.id ?? 'entry-123').overrideWith(
           () => TestEntryController(entry),
@@ -130,38 +126,28 @@ void main() {
   });
 
   group('InitialModalPageContent paste as cover', () {
-    testWidgets('offers Paste as cover on a task while the clipboard holds an '
-        'image', (tester) async {
+    testWidgets('offers Paste as cover on a task, without reading the '
+        'clipboard', (tester) async {
       await tester.pumpWidget(
-        buildWrapper(taskEntry(), clipboardHasImage: true),
+        ProviderScope(
+          overrides: [
+            clipboardImageReaderProvider.overrideWithValue(
+              () => fail('opening the menu is not a paste'),
+            ),
+          ],
+          child: buildWrapper(taskEntry()),
+        ),
       );
-      // The entry and the clipboard read resolve on separate frames.
-      await tester.pump();
       await tester.pump();
 
       expect(find.byType(ModernPasteCoverArtItem), findsOneWidget);
       expect(find.text('Paste as cover'), findsOneWidget);
     });
 
-    testWidgets('offers nothing to paste on a task with an empty clipboard', (
-      tester,
-    ) async {
-      await tester.pumpWidget(buildWrapper(taskEntry()));
-      // The entry and the clipboard read resolve on separate frames.
-      await tester.pump();
-      await tester.pump();
-
-      expect(find.byType(ModernPasteCoverArtItem), findsNothing);
-    });
-
     testWidgets('never offers a cover paste on an entry that is not a task', (
       tester,
     ) async {
-      await tester.pumpWidget(
-        buildWrapper(textEntry(), clipboardHasImage: true),
-      );
-      // The entry and the clipboard read resolve on separate frames.
-      await tester.pump();
+      await tester.pumpWidget(buildWrapper(textEntry()));
       await tester.pump();
 
       expect(find.byType(ModernPasteCoverArtItem), findsNothing);
