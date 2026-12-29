@@ -1178,7 +1178,7 @@ void main() {
           findsOneWidget,
         );
         final galleryImages = find.descendant(
-          of: find.byType(EventPhotoGrid),
+          of: find.byType(EventPhotoStrip),
           matching: find.byType(RawImage),
         );
         expect(galleryImages, findsNWidgets(3));
@@ -1208,32 +1208,18 @@ void main() {
           of: detail,
           matching: find.byType(Scrollable),
         );
-        // On a phone the linked tasks follow the timeline, so scrolling to a
-        // task title lands on the timeline rows. On desktop the tasks sit in
-        // the right rail and are already on screen; scroll the main column to
-        // the last timeline row's caption instead so the rows are in view.
+        // The last timeline row's caption, so the rows are in view.
         await tester.scrollUntilVisible(
-          device.isPhone
-              ? find.text(
-                  _t(
-                    'Recalibrate the zero-gravity fish feeder',
-                    'Schwerelosen Fischfütterer neu kalibrieren',
-                  ),
-                )
-              : find.text(
-                  _t(
-                    'Frosted cargo pods stacked in the docking bay.',
-                    'Bereifte Frachtkapseln, gestapelt in der Andockbucht.',
-                  ),
-                ),
+          find.text(
+            _t(
+              'Frosted cargo pods stacked in the docking bay.',
+              'Bereifte Frachtkapseln, gestapelt in der Andockbucht.',
+            ),
+          ),
           360,
           scrollable: scrollable.first,
         );
         await settleFrames(tester, 4);
-        expect(
-          find.text(_messages(tester).eventsPhotosSection),
-          findsOneWidget,
-        );
         expect(
           find.text(_messages(tester).eventsTimelineSection),
           findsOneWidget,
@@ -1457,9 +1443,9 @@ void main() {
             home: EventDetailPage(eventId: _detailEventId),
             overrides: detailOverrides(),
           );
-          final grid = find.byType(EventPhotoGrid);
+          final strip = find.byType(EventPhotoStrip);
           await tester.scrollUntilVisible(
-            grid,
+            strip,
             320,
             scrollable: find
                 .descendant(
@@ -1468,11 +1454,11 @@ void main() {
                 )
                 .first,
           );
-          // The grid's first tile, scrolled clear of the docked action bar
+          // The strip's first tile, scrolled clear of the docked action bar
           // the taller recap card (two proposals) would otherwise leave it
           // under.
           final tile = find
-              .descendant(of: grid, matching: find.byType(InkWell))
+              .descendant(of: strip, matching: find.byType(InkWell))
               .first;
           await tester.ensureVisible(tile);
           await settleFrames(tester, 4);

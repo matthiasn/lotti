@@ -11,8 +11,11 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   a title, when it happened, its status and its rating: stars for how much you
   liked it, and one word for how new it was.
 - **Collects everything about it.** Photos, notes and voice memos added to the
-  event link straight back to it and appear on its timeline. Photos open in a
-  swipeable full-screen gallery that follows phone rotation on iOS and Android.
+  event link straight back to it and appear on its timeline. The photos lead the
+  page as one row under the cover and open in a swipeable full-screen gallery
+  that follows phone rotation on iOS and Android.
+- **Goes back to where you came from.** An event opened from a person, the Day
+  page or a task returns there, not to the list of events.
 - **Grows from one bar.** An event's page ends in the same bar an entry's page
   has: **Add a task** creates a preparation or follow-up task linked to the
   event and opens it, the record button captures a voice memo for it, and the
