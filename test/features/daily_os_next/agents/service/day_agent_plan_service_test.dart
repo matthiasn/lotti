@@ -4942,6 +4942,36 @@ void main() {
         },
       );
 
+      test('a plan and a link synced in as the delete begins are deleted as '
+          'they are, not overwritten or missed', () async {
+        final plan = seedPlan();
+        var links = const <AgentLink>[];
+        when(
+          () => agentRepository.getLinksTo(any(), type: any(named: 'type')),
+        ).thenAnswer((_) async => links);
+        syncService.transactionDelegate = <T>(action) {
+          agentEntities[plan.id] = plan.copyWith(
+            data: plan.data.copyWith(dayLabel: 'Synced in'),
+          );
+          links = [captureLink()];
+          return action();
+        };
+
+        final removed = await withClock(
+          Clock.fixed(_now),
+          () => createService().deletePlanForDay(
+            agentId: _agentId,
+            dayId: _dayId,
+          ),
+        );
+
+        expect(removed, isTrue);
+        final deleted = upsertedEntities.single as DayPlanEntity;
+        expect(deleted.deletedAt, _now);
+        expect(deleted.data.dayLabel, 'Synced in');
+        expect(upsertedLinks.single.deletedAt, _now);
+      });
+
       test('is idempotent when called on an already-deleted plan', () async {
         seedPlan(deletedAt: _now);
         when(
