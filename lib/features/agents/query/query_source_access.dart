@@ -2,6 +2,7 @@ import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/agents/query/query_answer_builder.dart';
 import 'package:lotti/features/agents/query/query_chat_projection.dart';
 import 'package:lotti/features/lockdown/domain/lockdown_state.dart';
 
@@ -79,10 +80,9 @@ class QueryAccessSnapshot {
       :final private,
       :final dependencies,
       :final summaryBased,
-      :final proposedActions,
     ) =>
       allowsContent(dependencies, private: private) &&
-          ((!summaryBased && proposedActions.isEmpty) ||
+          (!summaryBased ||
               dependencies.every((source) {
                 final owner = entries[source.id];
                 return owner != null &&
@@ -114,6 +114,21 @@ class QuerySourceAccess {
 
   final JournalDb journal;
   final LockdownState Function() readLockdown;
+
+  /// The [chats] that may be read now.
+  Future<List<QueryChatHistory>> readable(
+    Iterable<QueryChatHistory> chats,
+  ) async {
+    if (chats.isEmpty) return const [];
+    final current = await load({
+      for (final chat in chats) ...[
+        chat.scope.id,
+        for (final event in chat.events)
+          for (final source in queryEventDependencies(event.data)) source.id,
+      ],
+    });
+    return chats.where(current.allowsChat).toList();
+  }
 
   /// Refresh immediately before each model call and before publishing a reply.
   /// No prompt, source text or user content is written to diagnostic logs.

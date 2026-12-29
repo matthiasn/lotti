@@ -45,17 +45,9 @@ class TaskChatLog {
           (chat) =>
               chat.scope.kind == QueryScopeKind.task && chat.scope.id == taskId,
         );
-    if (chats.isEmpty) return const [];
-    final current = await access.load({
-      taskId,
-      for (final chat in chats)
-        for (final event in chat.events)
-          for (final source in queryEventDependencies(event.data)) source.id,
-    });
     return [
-      for (final chat in chats)
-        if (current.allowsChat(chat))
-          for (final event in chat.events) ?_line(event),
+      for (final chat in await access.readable(chats))
+        for (final event in chat.events) ?_line(event),
     ]..sort((a, b) {
       final time = a.at.compareTo(b.at);
       return time != 0 ? time : a.id.compareTo(b.id);
@@ -69,6 +61,7 @@ class TaskChatLog {
           at: event.createdAt,
           text: text,
           byUser: true,
+          sourceIds: _sourceIds(event),
         ),
         // The changes are named with the reply: without them a request made
         // in the chat reads as one nobody has taken up.
@@ -80,7 +73,12 @@ class TaskChatLog {
               : '$text\nProposed in the chat, where the user decides: '
                     '${proposedActions.map((i) => i.humanSummary).join('; ')}',
           byUser: false,
+          sourceIds: _sourceIds(event),
         ),
         _ => null,
       };
+
+  static Set<String> _sourceIds(AgentQueryChatEventEntity event) => {
+    for (final source in queryEventDependencies(event.data)) source.id,
+  };
 }

@@ -66,6 +66,7 @@ void main() {
         yield* enabled.stream;
       }),
       domainLoggerProvider.overrideWithValue(logger),
+      querySourceAccessProvider.overrideWithValue(bench.crawler.access),
       updateNotificationsProvider.overrideWithValue(notifications),
       queryChatStoreProvider.overrideWithValue(bench.store),
       if (actions case final service?)
@@ -235,6 +236,41 @@ void main() {
         isA<AgentQueryChatEventEntity>(),
       ]);
       expect(container.read(provider).selectedId, chat.id);
+    });
+
+    test('one that drew on an entry now hidden is not gone back to', () async {
+      plannedActions = const [];
+      await discuss();
+      final hidden = container.read(provider).selectedId!;
+      bench.add('note');
+      final question = await bench.store.ask('agent', hidden, 'And the note?');
+      final access = await bench.crawler.access.load(['note']);
+      await bench.store.publish(
+        'agent',
+        hidden,
+        QueryBuiltAnswer(
+          answer: QueryChatAnswer(
+            questionId: question.id,
+            text: 'Friday.',
+            coverage: const QueryCoverage(),
+            dependencies: [
+              ...(question.data as QueryChatQuestion).dependencies,
+              access.reference(bench.entries['note']!),
+            ],
+          ),
+        ),
+      );
+      await discuss();
+      expect(container.read(provider).selectedId, hidden);
+      final note = bench.entries['note']!;
+      bench.entries['note'] = note.copyWith(
+        meta: note.meta.copyWith(private: true),
+      );
+
+      await discuss();
+
+      expect(container.read(provider).selectedId, isNot(hidden));
+      expect((await bench.store.load('agent')).chats, hasLength(2));
     });
 
     test('an archived chat about it is not reopened', () async {

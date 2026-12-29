@@ -148,6 +148,10 @@ Proposed in the chat, where the user decides: Write document "Letter"''',
       sources: ['note'],
     );
     expect(await read(), hasLength(2));
+    expect((await log.read('task')).map((line) => line.sourceIds), [
+      {'task'},
+      {'task', 'note'},
+    ]);
 
     final note = bench.entries['note']!;
     bench.entries['note'] = note.copyWith(

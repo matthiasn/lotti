@@ -455,6 +455,36 @@ void main() {
     ]);
   });
 
+  test('a change that rests on an entry deleted since is refused', () async {
+    bench.add('note');
+    final asked = await bench.store.ask('agent', chat, 'Add it too.');
+    question = asked.id;
+    final access = await bench.store.access.load(['note']);
+    await bench.store.publish(
+      'agent',
+      chat,
+      QueryBuiltAnswer(
+        answer: QueryChatAnswer(
+          questionId: question,
+          text: 'Review it.',
+          coverage: const QueryCoverage(),
+          proposedActions: items,
+          dependencies: [
+            ...(asked.data as QueryChatQuestion).dependencies,
+            access.reference(bench.entries['note']!),
+          ],
+        ),
+      ),
+    );
+    final note = bench.entries['note']!;
+    bench.entries['note'] = note.copyWith(
+      meta: note.meta.copyWith(deletedAt: DateTime(2026, 9, 13)),
+    );
+
+    await expectLater(resolve(), throwsA(isA<QueryScopeUnavailable>()));
+    expect(calls, isEmpty);
+  });
+
   for (final invalidation in ['deleted', 'private', 'disabled', 'archived']) {
     test('refuses approval after $invalidation', () async {
       if (invalidation == 'deleted') {

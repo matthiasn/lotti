@@ -43,6 +43,7 @@ import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../ai/test_utils.dart';
 import '../../fake_task_document_source.dart';
+import '../../query/query_test_utils.dart';
 import '../../test_data/change_set_factories.dart';
 
 void main() {
@@ -206,6 +207,9 @@ void main() {
         domainLoggerProvider.overrideWithValue(MockDomainLogger()),
         queryChatEnabledProvider.overrideWithValue(chat),
         if (chats != null) queryChatStoreProvider.overrideWithValue(chats),
+        querySourceAccessProvider.overrideWithValue(
+          QueryTestBench().crawler.access,
+        ),
         queryChatDataProvider.overrideWith((ref, _) => const Stream.empty()),
         queryBuilderFactoryProvider.overrideWithValue(
           (_, _, _) async => throw const QueryInferenceUnavailable(),

@@ -292,6 +292,15 @@ void main() {
       meta: meta('typed', 8),
       entryText: const EntryText(plainText: ' Sponsors: two. '),
     );
+    // Drawn on by the other chat, not linked here.
+    bench
+      ..add('elsewhere')
+      ..add('unread')
+      ..add('gone');
+    final gone = bench.entries['gone']!;
+    bench.entries['gone'] = gone.copyWith(
+      meta: gone.meta.copyWith(deletedAt: DateTime(2026, 12, 29)),
+    );
     bench.entries['empty'] = JournalEntry(
       meta: meta('empty', 11),
       entryText: const EntryText(plainText: ' '),
@@ -323,12 +332,14 @@ void main() {
           at: DateTime(2026, 12, 29, 9, 30),
           text: 'Mention the $taskId.',
           byUser: true,
+          sourceIds: const {'elsewhere', 'gone'},
         ),
         TaskChatLine(
           id: 'reply',
           at: DateTime(2026, 12, 29, 9, 31),
           text: 'Noted.',
           byUser: false,
+          sourceIds: const {'unread'},
         ),
       ],
     ).load('task');
@@ -344,5 +355,10 @@ void main() {
       ],
     );
     expect(context.notes.first['at'], '2026-12-29T10:00:00.000');
+    // An answer made from another chat's words rests on what those rest on.
+    final ids = context.dependencies.map((source) => source.id);
+    expect(ids, contains('elsewhere'));
+    expect(ids, isNot(contains('unread')));
+    expect(ids, isNot(contains('gone')));
   });
 }

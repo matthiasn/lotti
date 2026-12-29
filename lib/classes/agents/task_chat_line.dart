@@ -10,6 +10,7 @@ class TaskChatLine {
     required this.at,
     required this.text,
     required this.byUser,
+    this.sourceIds = const {},
   });
 
   /// The chat event it came from.
@@ -17,6 +18,9 @@ class TaskChatLine {
   final DateTime at;
   final String text;
   final bool byUser;
+
+  /// The entries its chat drew on up to here: hiding one hides the line.
+  final Set<String> sourceIds;
 
   /// How the line is typed in a task's log.
   String get entryType => byUser ? 'chat_user' : 'chat_agent';

@@ -277,18 +277,19 @@ class QueryChatController extends Notifier<QueryChatSession> {
     required String title,
     required String message,
   }) async {
-    final showPrivate = ref.read(configFlagProvider('private')).value ?? false;
-    final open = (await ref.read(queryChatStoreProvider).load(key.agentId))
+    final about = (await ref.read(queryChatStoreProvider).load(key.agentId))
         .chats
         .where(
           (chat) =>
               !chat.archived &&
-              (!chat.private || showPrivate) &&
               chat.scope == key.scope &&
               chat.discusses != null &&
               ChangeItem.fingerprint(chat.discusses!) ==
                   ChangeItem.fingerprint(item),
-        )
+        );
+    if (!ref.mounted) return;
+    // One the pane would hide cannot be gone back to.
+    final open = (await ref.read(querySourceAccessProvider).readable(about))
         .firstOrNull;
     if (!ref.mounted) return;
     if (open != null) return select(open.id);

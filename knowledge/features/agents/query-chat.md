@@ -633,7 +633,8 @@ offered. A message that turns out to be about something else comes back as
 **Discuss opens a chat about one proposal.** The task card's
 `DocumentProposalCard` offers it while the chat is on and no draft is saved.
 `QueryChatController.discuss` opens the chat whose `created` event names that
-proposal (`QueryChatCreated.discusses`, matched by fingerprint), or creates it
+proposal (`QueryChatCreated.discusses`, matched by fingerprint) if it can still
+be read, or creates it
 and sends the first message. The planner receives the proposal as
 `discussedDocument` until the chat has a `propose_document` of its own. When
 that one is written, `QueryChatActionService` retracts the card's original
@@ -675,7 +676,9 @@ The repair carries content-free corrective guidance, not provider error text
 or partially built proposals, and remains within the input budget. A second
 failure uses normal question recovery. Transport errors and cancellation are
 not retried. Only the final valid attempt can become a proposal.
-Proposal owners must remain live, visible and in their saved categories.
+Proposal owners must remain visible for the answer to be shown, and live and in
+their saved categories for a change to be applied (`QueryChatActionService`).
+Deleting a note therefore leaves the conversation readable.
 
 ![Validating a proposal](diagrams/query-chat-4.svg)
 
@@ -802,7 +805,8 @@ What is said in a task's chats is context of the task (ADR 0237).
 `TaskChatLine`s: the user's messages and the agent's replies, a reply with
 proposals naming them. It reads nothing while the chat is switched off. A
 deleted chat is gone, an archived one stays, and one the pane would hide
-(`QueryAccessSnapshot.allowsChat`) is left out whole. Two places read it:
+(`QuerySourceAccess.readable`) is left out whole. A line names the entries its
+chat drew on, so an answer another chat makes from it rests on them too. Two places read it:
 
 - the task agent's log: `TaskAgentWorkflow` captures each line as a source, with
   the entry types `chat_user` and `chat_agent`

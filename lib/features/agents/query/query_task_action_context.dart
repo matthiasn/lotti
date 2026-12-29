@@ -179,10 +179,20 @@ class QueryTaskActionContextLoader {
         )
         .take(80)
         .toList();
+    final chats = await readChats?.call(taskId) ?? const <TaskChatLine>[];
+    // What another chat drew on, so that hiding it hides this answer too.
+    final chatSources = await access.load({
+      for (final line in chats)
+        if (line.byUser) ...line.sourceIds,
+    });
     final timer = times.where((t) => t.meta.id == runningTimerId).firstOrNull;
     return QueryTaskActionContext(
       taskId: taskId,
-      dependencies: visible.map(current.reference).toList(),
+      dependencies: [
+        for (final entry in chatSources.entries.values)
+          if (entry.meta.deletedAt == null) chatSources.reference(entry),
+        ...visible.map(current.reference),
+      ],
       checklistIds: checklists.map((e) => e.meta.id).toSet(),
       // Wider than what the model is shown: a timer that has not saved an end
       // yet — running on another device, or stopped before it did — is still
@@ -201,7 +211,7 @@ class QueryTaskActionContextLoader {
       notes: _notesOf(
         home,
         visible.where((entry) => linkedIds.contains(entry.meta.id)),
-        await readChats?.call(taskId) ?? const [],
+        chats,
       ),
       input: {
         'task': {

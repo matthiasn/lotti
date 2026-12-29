@@ -1989,6 +1989,12 @@ void main() {
           targetId: 'task-1',
         ),
       ).thenAnswer((_) async => []);
+      when(
+        () => mockRepo.getEntitiesByAgentId(
+          kTestAgentId,
+          type: AgentEntityTypes.queryChatEvent,
+        ),
+      ).thenAnswer((_) async => []);
 
       final decision = await evaluate(kTestAgentId);
 
