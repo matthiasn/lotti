@@ -19,9 +19,9 @@ class _Groups extends TaskLinkGroupsController {
 void main() {
   const taskId = 'anchor';
 
-  TaskLinkGroups links(int count) => TaskLinkGroups(
+  TaskLinkGroups links(int count, {int from = 0}) => TaskLinkGroups(
     flat: [
-      for (var i = 0; i < count; i++)
+      for (var i = from; i < from + count; i++)
         TaskLinkEntry(
           linkId: 'link-$i',
           task: TestTaskFactory.create(id: 'task-$i', title: 'Task $i'),
@@ -89,6 +89,21 @@ void main() {
     await container.pump();
     expect(container.read(linkedTaskDraftProvider(taskId)), isFalse);
   });
+
+  test(
+    'a new link takes its place too when another one leaves with it',
+    () async {
+      final container = await open(linked: 1);
+      await container.read(taskLinkGroupsControllerProvider(taskId).future);
+      await container.pump();
+      container.read(linkedTaskDraftProvider(taskId).notifier).add();
+
+      groups.push(links(1, from: 1));
+      await container.pump();
+
+      expect(container.read(linkedTaskDraftProvider(taskId)), isFalse);
+    },
+  );
 
   test('a closed page forgets its draft', () async {
     final container = ProviderContainer(

@@ -470,6 +470,41 @@ void main() {
     );
 
     test(
+      'createChecklist returns the checklist when the profile went away '
+      'during the write',
+      () async {
+        final mockChecklistRepository = MockChecklistRepository();
+        final written = Completer<JournalEntity?>();
+        when(
+          () => mockChecklistRepository.createChecklist(
+            taskId: any(named: 'taskId'),
+          ),
+        ).thenAnswer(
+          (_) async => (
+            checklist: await written.future,
+            createdItems: const <({String id, String title, bool isChecked})>[],
+          ),
+        );
+        final container = ProviderContainer(
+          overrides: withServiceOverrides([
+            checklistRepositoryProvider.overrideWithValue(
+              mockChecklistRepository,
+            ),
+          ]),
+        );
+        final checklist = await service.createTextEntry();
+
+        final result = container
+            .read(entryCreationServiceProvider)
+            .createChecklist(task: testTask);
+        container.dispose();
+        written.complete(checklist);
+
+        expect(await result, checklist);
+      },
+    );
+
+    test(
       'createChecklist returns null when the repo returns a null checklist',
       () async {
         final mockChecklistRepository = MockChecklistRepository();

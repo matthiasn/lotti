@@ -142,7 +142,9 @@ class EntryCreationService {
         .read(checklistRepositoryProvider)
         .createChecklist(taskId: task.id);
     final checklist = result.checklist;
-    if (checklist != null) {
+    // The write stands when the profile went away meanwhile; no page is left
+    // to scroll.
+    if (checklist != null && ref.mounted) {
       ref
           .read(taskFocusControllerProvider(task.id).notifier)
           .publishNewChecklistFocus(checklist.id);

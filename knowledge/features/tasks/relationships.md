@@ -103,9 +103,9 @@ stateDiagram-v2
 
 </details>
 
-It goes when the number of links grows, not when the sheet reports success, so a
-link that arrives another way, such as an approved agent proposal, takes its
-place too.
+It goes when a task is linked that was not before, not when the sheet reports
+success, so a link that arrives another way, such as an approved agent proposal,
+takes its place too. Removing a link or changing its relation leaves it.
 
 ## One sheet to create or find
 

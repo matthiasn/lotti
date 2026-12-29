@@ -619,7 +619,8 @@ latest at the top (`distinctPullRequests`). One whose opening is not known
 yet — never refreshed, or stored before the field — comes after them,
 highest number first.
 
-With nothing linked there is no card, only the button. It opens the link modal: a field for a pasted URL or
+With nothing linked there is no section, and the Add sheet's row opens the link
+modal. The card's button opens the same one: a field for a pasted URL or
 `owner/repo#123`, and below it — framed as the field is, on the sheet's own
 surface — the open pull requests of the task's repository that no task holds, newest
 first — GitHub is asked for them by creation, and the list is sorted again

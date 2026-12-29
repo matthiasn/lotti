@@ -20,15 +20,21 @@ class LinkedTaskDraftController extends Notifier<bool> {
 
   @override
   bool build() {
-    // A new link takes the draft's place in the same frame it shows in, also
-    // when the sheet was closed before the link was written.
+    // A newly linked task takes the draft's place in the same frame it shows
+    // in, also when the sheet was closed before the link was written. By task,
+    // not by count: one sync can bring a link and take another away.
     ref.listen(taskLinkGroupsControllerProvider(taskId), (previous, next) {
-      final before = previous?.value?.totalCount;
-      final after = next.value?.totalCount;
-      if (before != null && after != null && after > before) remove();
+      final before = previous?.value;
+      final after = next.value;
+      if (before == null || after == null) return;
+      if (_taskIds(after).difference(_taskIds(before)).isNotEmpty) remove();
     });
     return false;
   }
+
+  static Set<String> _taskIds(TaskLinkGroups groups) => {
+    for (final entry in [...groups.flat, ...groups.typed]) entry.task.meta.id,
+  };
 
   /// Shows the draft; one that is there already stays the only one.
   void add() => state = true;
