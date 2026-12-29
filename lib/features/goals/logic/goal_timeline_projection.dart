@@ -23,8 +23,9 @@ import 'package:lotti/features/goals/state/goal_assessment_state.dart';
 /// and withholds reflections entirely — reflections rendered before the
 /// health resolves would keep standing on a health error.
 ///
-/// Entries that are not check-in kinds are dropped rather than rendered as
-/// something they are not — AI responses and tasks are surfaced elsewhere.
+/// Photos stand on the rail too, a day's as one [GoalPhotosItem]. Entries of
+/// any other kind are dropped rather than rendered as something they are not
+/// — AI responses and tasks are surfaced elsewhere.
 List<GoalTimelineItem> goalTimelineItems({
   required List<JournalEntity> entries,
   required List<GoalAssessmentRecord> assessments,
@@ -32,6 +33,7 @@ List<GoalTimelineItem> goalTimelineItems({
 }) {
   final items = <GoalTimelineItem>[
     for (final entity in entries) ?goalCheckInFrom(entity),
+    ..._photosByDay(entries),
     if (specVersionId != null)
       for (final record in latestAssessmentsByDay(assessments).values)
         GoalReflectionItem(record),
@@ -47,6 +49,23 @@ List<GoalTimelineItem> goalTimelineItems({
     // the rail reshuffles itself between rebuilds.
     return byTime != 0 ? byTime : b.id.compareTo(a.id);
   });
+}
+
+Iterable<GoalPhotosItem> _photosByDay(List<JournalEntity> entries) {
+  final photos =
+      entries
+          .whereType<JournalImage>()
+          .where((photo) => !photo.isDeleted)
+          .toList()
+        ..sort((a, b) {
+          final byTime = b.meta.dateFrom.compareTo(a.meta.dateFrom);
+          return byTime != 0 ? byTime : b.meta.id.compareTo(a.meta.id);
+        });
+  final byDay = <DateTime, List<JournalImage>>{};
+  for (final photo in photos) {
+    byDay.putIfAbsent(GoalPhotosItem([photo]).day, () => []).add(photo);
+  }
+  return byDay.values.map(GoalPhotosItem.new);
 }
 
 /// One labelled run of items per day they are filed under

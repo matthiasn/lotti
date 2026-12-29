@@ -47,6 +47,7 @@ import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
+import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/evaluation/goal_reading_verdict.dart';
@@ -5975,7 +5976,13 @@ void main() {
       Navigator.of(tester.element(find.byType(GoalEarlierDaysSheet))).pop();
       await tester.pumpAndSettle();
 
-      // Without a journal the step cannot be made, and the tap says so.
+      // Without a journal there is no goal row to add to, and each says so.
+      for (final photos in ['photos', 'pastePhoto']) {
+        await choose(photos);
+        expect(find.byType(DesignSystemToast), findsOneWidget);
+        await tester.pumpAndSettle(const Duration(seconds: 10));
+        expect(find.byType(DesignSystemToast), findsNothing);
+      }
       await choose('nextStep');
       expect(find.text('Could not add the next step.'), findsOneWidget);
     });

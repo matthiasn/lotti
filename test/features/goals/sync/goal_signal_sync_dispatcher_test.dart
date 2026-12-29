@@ -14,6 +14,7 @@ import 'package:lotti/features/goals/evaluation/goal_signal_reader.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_window.dart';
 import 'package:lotti/features/goals/runtime/goal_agent_phase_a.dart';
 import 'package:lotti/features/goals/sync/goal_signal_sync_dispatcher.dart';
+import 'package:lotti/services/db_notification.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -280,6 +281,18 @@ void main() {
       stubSpec('goal-a');
 
       await withGoalRows().dispatchBatch(syncedLink);
+
+      expect(phaseA.calls, isEmpty);
+    });
+
+    test('leaves the goal alone when what arrived is a photo', () async {
+      stubSpec('goal-a', goalCriteria: checkIns);
+
+      await withGoalRows().dispatchBatch({
+        'goal-row-a',
+        'photo-id',
+        imageNotification,
+      });
 
       expect(phaseA.calls, isEmpty);
     });

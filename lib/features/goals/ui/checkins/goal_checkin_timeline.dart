@@ -23,6 +23,7 @@ import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_day.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_duration.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
+import 'package:lotti/features/journal/ui/widgets/photo_strip.dart';
 import 'package:lotti/features/journal/ui/widgets/recording_corrections.dart';
 import 'package:lotti/features/speech/ui/widgets/recording_playback.dart';
 import 'package:lotti/features/tasks/state/task_due_day_provider.dart';
@@ -37,7 +38,7 @@ import 'package:lotti/widgets/transcript/recording_transcript.dart';
 import 'package:lotti/widgets/transcript/transcript_status.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The goal's rail of check-ins and reflections.
+/// The goal's rail of check-ins, reflections and photos.
 ///
 /// Presentation only: the merge and the day grouping are pure functions
 /// (`goalTimelineItems`, `groupGoalItemsByDay`), and this draws their output
@@ -165,9 +166,7 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
               children: [
                 DesignSystemTimelineCardHeader(
                   title: group.label,
-                  subtitle: context.messages.goalDayCheckInCount(
-                    group.items.length,
-                  ),
+                  subtitle: _daySubtitle(context, group.items),
                 ),
                 for (final (index, item) in group.items.indexed)
                   _row(
@@ -226,6 +225,20 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
     ).format(day);
   }
 
+  /// How many check-ins and photos a day holds, naming only what it has.
+  String _daySubtitle(BuildContext context, List<GoalTimelineItem> items) {
+    final messages = context.messages;
+    final photos = items.whereType<GoalPhotosItem>().fold(
+      0,
+      (count, item) => count + item.photos.length,
+    );
+    final checkIns = items.where((item) => item is! GoalPhotosItem).length;
+    return [
+      if (checkIns > 0) messages.goalDayCheckInCount(checkIns),
+      if (photos > 0) messages.relationshipCheckInPhotoCount(photos),
+    ].join(' · ');
+  }
+
   /// The meta line every row leads with — the time, then the kind — in the
   /// person timeline's caption grammar.
   Widget _meta(BuildContext context, String time, String kind) {
@@ -238,7 +251,7 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
     return DsTieredText(tiers: ['$time · $kind'], style: style);
   }
 
-  /// Opens a check-in's own entry, where its words can be read whole,
+  /// Opens a check-in's or photo's own entry, where it can be read whole,
   /// edited or deleted — inside the Goals tab, over this page, so back comes
   /// here rather than to the Logbook.
   void _open(String entryId) => beamToNamed(
@@ -371,6 +384,23 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
           trailing: GoalCheckInTimeChip(checkIn: checkIn),
           body: FoldedWords(id: checkIn.id, words: checkIn.text.trim()),
           onTap: () => _open(checkIn.id),
+          last: last,
+        );
+
+      case final GoalPhotosItem row:
+        final kind = messages.relationshipCheckInPhotoCount(row.photos.length);
+        return DesignSystemTimelineRow(
+          key: ValueKey('goal-checkin-row-${row.id}'),
+          leading: const DesignSystemTimelineTile(icon: LottiIcons.image),
+          meta: _meta(context, time, kind),
+          semanticsLabel: messages.goalTimelineRowLabel(kind, time, ''),
+          footer: PhotoStrip(
+            photos: row.photos,
+            // The phone's preview stays short; the full history shows all.
+            limit: widget.maxBeats == null ? null : 4,
+            onOpen: (photo) => _open(photo.meta.id),
+          ),
+          onTap: () => _open(row.photos.first.meta.id),
           last: last,
         );
 

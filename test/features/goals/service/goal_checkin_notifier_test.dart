@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/goals/service/goal_checkin_notifier.dart';
+import 'package:lotti/services/db_notification.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mocks.dart';
@@ -50,6 +51,17 @@ void main() {
     // three inference runs.
     verify(() => agents.markReportStale('agent-1')).called(1);
     verifyNever(() => agents.markReportStale('agent-2'));
+  });
+
+  test('a photo leaves the report as it is, a check-in beside it does '
+      'not', () async {
+    notifier.start(['agent-1']);
+
+    await emit({'goal-1', 'photo-1', imageNotification});
+    verifyNever(() => agents.markReportStale(any()));
+
+    await emit({'goal-1', 'photo-1', imageNotification, audioNotification});
+    verify(() => agents.markReportStale('agent-1')).called(1);
   });
 
   test('an unrelated journal write wakes nothing', () async {

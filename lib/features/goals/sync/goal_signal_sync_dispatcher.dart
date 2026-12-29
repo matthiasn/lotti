@@ -145,7 +145,8 @@ class GoalSignalSyncDispatcher {
       // much as a local one: today's part can be done only by the two
       // devices' recordings together, and the device that receives the
       // second must judge it — or its banner stands until tomorrow.
-      if (goalCriteriaMeasureCheckInTime(version.criteria))
+      if (goalCriteriaMeasureCheckInTime(version.criteria) &&
+          !goalRowWrittenByPhoto(tokens))
         if (_goalEntryIdFor?.call(agentId) case final goalEntryId?
             when tokens.contains(goalEntryId))
           goalEntryId,

@@ -1708,4 +1708,20 @@ void main() {
       isFalse,
     );
   });
+
+  test(
+    'a batch with a photo and no check-in is a photo written to the goal',
+    () {
+      const link = {'goal-row', 'entry', linkNotification};
+
+      expect(goalRowWrittenByPhoto({...link, imageNotification}), isTrue);
+      expect(goalRowWrittenByPhoto(link), isFalse);
+      for (final checkIn in [audioNotification, textEntryNotification]) {
+        expect(
+          goalRowWrittenByPhoto({...link, imageNotification, checkIn}),
+          isFalse,
+        );
+      }
+    },
+  );
 }

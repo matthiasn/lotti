@@ -11,6 +11,7 @@ import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkins_section.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 
 void main() {
@@ -70,6 +71,27 @@ void main() {
     );
 
     expect(find.text('Check-ins · 2'), findsOneWidget);
+  });
+
+  testWidgets('photos are rows of the preview but no check-ins', (
+    tester,
+  ) async {
+    final photos = GoalPhotosItem([
+      testImageEntry.copyWith(
+        meta: testImageEntry.meta.copyWith(id: 'p1', dateFrom: today),
+      ),
+    ]);
+
+    await pump(
+      tester,
+      items: [checkIn('a'), photos],
+      onSeeAll: () {},
+      maxBeats: 1,
+    );
+
+    expect(find.text('Check-ins · 1'), findsOneWidget);
+    // The photos did not fit the preview, so there is more to see.
+    expect(find.byKey(const ValueKey('goal-checkin-see-all')), findsOneWidget);
   });
 
   testWidgets('an empty goal shows the title alone and the invitation — and '

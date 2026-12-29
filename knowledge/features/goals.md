@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:24:15Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
@@ -2174,10 +2174,28 @@ or quoted, and is counted apart in `userVoice.history` as
 block's interpretation policy tells the agent it was made and cannot be read
 yet — not that it is empty, and not that the user did not check in.
 
+**A photo is evidence for the user, not a check-in.** The bar's **+** adds
+photos from the picker or the clipboard (`addGoalPhotos`), linked to the goal
+row like a check-in, and a day's photos stand on the timeline as one
+`GoalPhotosItem` under the day they were taken. The coach never gets them:
+
+- The import is given no image-analysis trigger, so nothing about them goes
+  to a model.
+- `goalCheckInFrom` answers null for a photo, so it reaches neither the
+  coach's FACTS nor check-in minutes nor the time tunnel, and it does not
+  answer the coach's open question.
+- Linking one notifies the goal's row as a check-in does.
+  `goalRowWrittenByPhoto` tells the two apart by the `IMAGE` token in the same
+  batch, so a photo neither marks the report out of date
+  (`GoalCheckInNotifier`) nor wakes Phase A (the goal subscription's
+  `predicate`, and `GoalSignalSyncDispatcher` for a synced one). Should the
+  link and the photo arrive in separate batches, the goal is refreshed once
+  for nothing.
+
 Key pieces:
 
 - `lib/features/goals/logic/goal_timeline_projection.dart` — pure merge of
-  linked journal entries and standing reflections, newest first. Reflection
+  linked journal entries, standing reflections and photos, newest first. Reflection
   history deliberately survives spec revisions: the rail is the goal's only
   reflection surface, so records judged under superseded criteria stay
   readable there (only the day strip's colouring stays spec-scoped).

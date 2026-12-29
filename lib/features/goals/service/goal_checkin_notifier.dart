@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:lotti/features/agents/service/agent_service.dart';
+import 'package:lotti/features/goals/evaluation/goal_signal_reader.dart';
 import 'package:lotti/features/goals/repository/goal_repository.dart';
 import 'package:lotti/services/db_notification.dart';
 
@@ -117,7 +118,7 @@ class GoalCheckInNotifier {
         // A link to or from the goal may be what was written.
         ..forEach(_readTasks);
       final stale = {
-        ...written,
+        if (!goalRowWrittenByPhoto(affectedIds)) ...written,
         for (final MapEntry(key: goalId, value: taskIds)
             in _taskIdsByGoalId.entries)
           if (taskIds.any(affectedIds.contains)) goalId,

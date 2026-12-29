@@ -16,6 +16,9 @@
 /// ```
 library;
 
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +41,7 @@ import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_part.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
+import 'package:lotti/features/demo/media/demo_media_asset.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/logic/goal_habit_matching.dart';
@@ -50,12 +54,14 @@ import 'package:lotti/features/goals/state/goal_habit_proposal_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/features/goals/state/goal_task_providers.dart';
+import 'package:lotti/features/goals/ui/goal_action_bar.dart';
 import 'package:lotti/features/goals/ui/goal_earlier_days_sheet.dart';
 import 'package:lotti/features/goals/ui/pages/goal_agent_detail_page.dart';
 import 'package:lotti/features/goals/ui/pages/goal_timeline_page.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/habits/state/habits_state.dart';
+import 'package:lotti/features/journal/ui/widgets/journal_image_resolver.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/get_it.dart';
@@ -66,6 +72,8 @@ import 'package:lotti/widgets/day_indicators/day_mark.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/journal_image_fixtures.dart';
+import '../../../../helpers/manual_demo_world.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
@@ -269,6 +277,67 @@ final _journalCheckIns = <GoalTimelineItem>[
   ),
 ];
 
+/// What the north ridge looked like on Thursday, and the shelf on Wednesday:
+/// the demo world's own pictures, as the user would add them.
+final _goalPhotos = <GoalTimelineItem>[
+  GoalPhotosItem([
+    for (final (index, file) in _photoFiles.take(3).indexed)
+      _photo('ridge-$index', file, DateTime(2026, 8, 13, 17, 40 - index)),
+  ]),
+  GoalPhotosItem([_photo('shelf', _photoFiles.last, DateTime(2026, 8, 12, 9))]),
+];
+
+const _photoFiles = [
+  'manual_task_cover_headset_walk.webp',
+  'ice_pad_weather.webp',
+  'water_recycler.webp',
+  'manual_task_cover_habitat.webp',
+];
+
+JournalImage _photo(String id, String file, DateTime at) {
+  final image = buildJournalImage(id: id, imageFile: file);
+  return image.copyWith(
+    meta: image.meta.copyWith(dateFrom: at, dateTo: at),
+  );
+}
+
+/// The pictures of [_goalPhotos], decodable, by file. Fetched once per
+/// process on the real event loop, as the people captures fetch theirs.
+final _photoBytes = <String, Uint8List>{};
+
+Future<void> _fetchPhotos() async {
+  for (final file in _photoFiles) {
+    final asset = demoMediaAssets.firstWhere((a) => a.fileName == file);
+    _photoBytes[file] = await downloadManualDemoMedia(asset.uri);
+  }
+}
+
+/// Writes the photos to disk and decodes each at the strip's size before the
+/// page mounts: a file decode begun under the fake clock never completes.
+Future<void> _warmPhotos(WidgetTester tester) async {
+  await tester.pumpWidget(
+    const MaterialApp(home: SizedBox(key: ValueKey('precache-host'))),
+  );
+  final context = tester.element(find.byKey(const ValueKey('precache-host')));
+  final photos = _goalPhotos.cast<GoalPhotosItem>().expand((row) => row.photos);
+  await tester.runAsync(() async {
+    for (final photo in photos) {
+      final path = createImageFile(
+        photo,
+        bytes: _photoBytes[photo.data.imageFile],
+      );
+      await precacheImage(
+        cappedFileImage(
+          path,
+          size: ControlSizes.mediaThumbnail,
+          devicePixelRatio: 1,
+        ),
+        context,
+      );
+    }
+  });
+}
+
 /// Saturday's recording about Friday: filed under the day it is about, so
 /// it sits under Friday and says when it was recorded (ADR 0201).
 final GoalTimelineItem _filedCheckIn = GoalAudioCheckIn(
@@ -446,6 +515,7 @@ Future<void> _capture(
   required bool companion,
   bool journal = false,
   bool menuOpen = false,
+  bool addMenu = false,
   bool loadFailed = false,
   bool history = false,
   bool takeRunning = false,
@@ -525,10 +595,17 @@ Future<void> _capture(
   final cache = MockEntitiesCacheService();
   when(() => cache.getCategoryById(any())).thenReturn(null);
   when(() => cache.getCategoryById(wellbeing.id)).thenReturn(wellbeing);
+  final documents = Directory.systemTemp.createTempSync('goal_page_');
   await setUpTestGetIt(
-    additionalSetup: () => getIt.registerSingleton<EntitiesCacheService>(cache),
+    additionalSetup: () => getIt
+      ..registerSingleton<EntitiesCacheService>(cache)
+      ..registerSingleton<Directory>(documents),
   );
-  addTearDown(tearDownTestGetIt);
+  addTearDown(() async {
+    await tearDownTestGetIt();
+    documents.deleteSync(recursive: true);
+  });
+  if (journal && !filedDay) await _warmPhotos(tester);
 
   await withClock(Clock.fixed(_now), () async {
     await tester.pumpWidget(
@@ -652,7 +729,12 @@ Future<void> _capture(
               _agentId,
             ).overrideWith(
               (ref) => journal
-                  ? [if (filedDay) _filedCheckIn, ..._journalCheckIns]
+                  ? [
+                      if (filedDay) _filedCheckIn,
+                      _journalCheckIns.first,
+                      if (!filedDay) ..._goalPhotos,
+                      ..._journalCheckIns.skip(1),
+                    ]
                   : const [],
             ),
             goalCheckInsLoadProvider(
@@ -833,11 +915,17 @@ Future<void> _capture(
     await tester.tap(find.byKey(const ValueKey('goal-menu-trigger')));
     await settleFrames(tester, 20);
   }
+  if (addMenu) {
+    await tester.tap(find.byKey(GoalActionBar.addKey));
+    await settleFrames(tester, 20);
+  }
 
   final theme = brightness == Brightness.dark ? 'dark' : 'light';
   await captureScreenshot(
     tester,
-    habitIdea
+    addMenu
+        ? 'add_menu_${device.name}_$theme'
+        : habitIdea
         ? 'habit_idea_${device.name}_$theme'
         : fresh
         ? 'new_goal_${device.name}_$theme'
@@ -878,7 +966,10 @@ void main() {
     return;
   }
 
-  setUpAll(loadScreenshotFonts);
+  setUpAll(() async {
+    await loadScreenshotFonts();
+    await _fetchPhotos();
+  });
 
   for (final device in [desktopDevice, proDevice]) {
     for (final brightness in [Brightness.dark, Brightness.light]) {
@@ -902,6 +993,15 @@ void main() {
           brightness: brightness,
           companion: false,
           menuOpen: true,
+        );
+      });
+      testWidgets('${device.name} add menu $theme', (tester) async {
+        await _capture(
+          tester,
+          device: device,
+          brightness: brightness,
+          companion: false,
+          addMenu: true,
         );
       });
       testWidgets('${device.name} new goal $theme', (tester) async {
