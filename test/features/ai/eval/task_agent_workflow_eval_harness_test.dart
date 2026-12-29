@@ -10,7 +10,6 @@ import 'package:lotti/features/agents/workflow/task_agent_prompt_builder.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
 
 import '../../../helpers/fallbacks.dart';
-import '../../../helpers/service_overrides.dart';
 import 'support/penguin_wake_scenarios.dart';
 import 'support/penguin_wake_world_seed.dart';
 import 'support/task_agent_workflow_eval_harness.dart';
@@ -30,7 +29,7 @@ void main() {
   late TaskAgentWorkflowEvalHarness harness;
 
   setUp(() async {
-    container = ProviderContainer(overrides: getItServiceOverrides());
+    container = TaskAgentWorkflowEvalHarness.newContainer();
     harness = await TaskAgentWorkflowEvalHarness.start(container: container);
   });
 
@@ -134,9 +133,7 @@ void main() {
     test('the no-op scenario seeds a wake with nothing to do', () async {
       // Built separately: the default harness in setUp is the unblocking
       // scenario, and the no-op world has to be the state before it.
-      final noOpContainer = ProviderContainer(
-        overrides: getItServiceOverrides(),
-      );
+      final noOpContainer = TaskAgentWorkflowEvalHarness.newContainer();
       addTearDown(noOpContainer.dispose);
       await harness.dispose();
       final noOp = await TaskAgentWorkflowEvalHarness.start(
@@ -182,9 +179,7 @@ void main() {
     });
 
     test('the pending-proposal scenario queues a real change set', () async {
-      final pendingContainer = ProviderContainer(
-        overrides: getItServiceOverrides(),
-      );
+      final pendingContainer = TaskAgentWorkflowEvalHarness.newContainer();
       addTearDown(pendingContainer.dispose);
       await harness.dispose();
       final pending = await TaskAgentWorkflowEvalHarness.start(
@@ -241,9 +236,7 @@ void main() {
     ]) {
       test('the ${scenarioId.name} scenario seeds an unassigned task beside '
           'its projects, read through the real repository', () async {
-        final projectContainer = ProviderContainer(
-          overrides: getItServiceOverrides(),
-        );
+        final projectContainer = TaskAgentWorkflowEvalHarness.newContainer();
         addTearDown(projectContainer.dispose);
         await harness.dispose();
         final run = await TaskAgentWorkflowEvalHarness.start(
