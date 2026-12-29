@@ -26,6 +26,7 @@ class DsEdgeActionCard extends StatelessWidget {
     this.leading,
     this.detail,
     this.semanticsLabel,
+    this.childClearsPill = false,
     this.child,
     super.key,
   });
@@ -47,15 +48,24 @@ class DsEdgeActionCard extends StatelessWidget {
   /// Key of the pill.
   final Key? actionKey;
 
+  /// Whether [child] keeps its own words clear of the pill's lower half, so
+  /// that it can start at the card's top edge: a first row whose hover fill is
+  /// then flush with the border. Otherwise a strip above [child] keeps it clear.
+  final bool childClearsPill;
+
   /// The card's content, edge to edge.
   final Widget? child;
+
+  /// Whether the pill stands inside the card, above the child, rather than on
+  /// the card's border.
+  static bool isPillInside(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(1) > TextScales.large;
 
   @override
   Widget build(BuildContext context) {
     final spacing = context.designTokens.spacing;
     final child = this.child;
-    final largeText =
-        MediaQuery.textScalerOf(context).scale(1) > TextScales.large;
+    final largeText = isPillInside(context);
     final pill = _ActionPill(
       key: actionKey,
       label: label,
@@ -92,7 +102,7 @@ class DsEdgeActionCard extends StatelessWidget {
                 child: pill,
               ),
             )
-          else
+          else if (!childClearsPill)
             // Clear of the pill's lower half, so a long title never runs
             // under it.
             SizedBox(height: spacing.step3),

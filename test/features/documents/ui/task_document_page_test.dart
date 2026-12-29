@@ -13,6 +13,7 @@ import 'package:lotti/features/agents/ui/query/query_ask_button.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
@@ -26,6 +27,7 @@ import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/documents/ui/widgets/document_review_view.dart';
 import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
+import 'package:lotti/features/journal/ui/widgets/editor/editor_styles.dart';
 import 'package:lotti/widgets/app_bar/title_app_bar.dart' show BackWidget;
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:material_ui/material_ui.dart';
@@ -442,6 +444,69 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  group("the text is set as a text entry in the task's timeline", () {
+    final described = version.copyWith(
+      data: version.data.copyWith(
+        markdown:
+            '# Roll-call\n\nAll 37 penguins present.\n\n'
+            '## Next steps\n\n### Heaters\n\n- Check the ice floe',
+      ),
+    );
+
+    /// The style [words] are painted in, whichever span of a text holds them.
+    TextStyle styleOf(WidgetTester tester, String words) {
+      TextStyle? found;
+      for (final text in tester.widgetList<RichText>(find.byType(RichText))) {
+        void visit(InlineSpan span, TextStyle inherited) {
+          if (span is! TextSpan) return;
+          final style = inherited.merge(span.style);
+          if (span.text?.contains(words) ?? false) found ??= style;
+          for (final child in span.children ?? const <InlineSpan>[]) {
+            visit(child, style);
+          }
+        }
+
+        visit(text.text, const TextStyle());
+      }
+      return found!;
+    }
+
+    testWidgets('its body in the timeline style, its headings a step above it, '
+        "on a task's card", (tester) async {
+      await pump(tester, current: described);
+      await tester.pump();
+
+      final context = tester.element(find.byType(TaskDocumentPage));
+      final timeline = customEditorStyles(
+        themeData: Theme.of(context),
+        tokens: context.designTokens,
+      );
+      final entry = timeline.paragraph!.style;
+      for (final words in ['All 37 penguins present.', 'Check the ice floe']) {
+        final style = styleOf(tester, words);
+        expect(style.fontSize, entry.fontSize, reason: words);
+        expect(style.height, entry.height, reason: words);
+        expect(style.color, entry.color, reason: words);
+      }
+
+      final h1 = styleOf(tester, 'Roll-call').fontSize!;
+      final h2 = styleOf(tester, 'Next steps').fontSize!;
+      final h3 = styleOf(tester, 'Heaters');
+      expect(h1, greaterThan(h2));
+      expect(h2, greaterThan(entry.fontSize!));
+      expect(h3.fontSize, entry.fontSize);
+      expect(h3.fontWeight!.value, greaterThan(entry.fontWeight!.value));
+
+      expect(
+        find.descendant(
+          of: find.byType(DesignSystemSectionCard),
+          matching: find.text('All 37 penguins present.', findRichText: true),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 
   group('the bar', () {
@@ -923,8 +988,8 @@ void main() {
       expect(find.byKey(TaskDocumentPageKeys.review), findsOneWidget);
     });
 
-    testWidgets("the version's one-liner says what the document is, under "
-        "its line and in the agent's violet", (tester) async {
+    testWidgets("the version's one-liner says what the document is, between "
+        "its title and its version, in the agent's violet", (tester) async {
       await pump(
         tester,
         current: version.copyWith(
@@ -946,6 +1011,10 @@ void main() {
             .aiCard
             .accent,
       );
+      double top(Finder finder) => tester.getTopLeft(finder).dy;
+      final line = top(find.byKey(TaskDocumentPageKeys.oneLiner));
+      expect(line, greaterThan(top(find.text(document.data.title))));
+      expect(line, lessThan(top(find.byType(TaskDocumentVersionLine))));
     });
 
     testWidgets('a one-liner that only repeats the title shows none', (
@@ -997,7 +1066,7 @@ void main() {
       final tokens = tester.element(find.byType(TaskDocumentPage)).designTokens;
       expect(
         summary(tester).style?.fontSize,
-        tokens.typography.styles.body.bodyMedium.fontSize,
+        tokens.typography.styles.body.bodySmall.fontSize,
       );
     });
 

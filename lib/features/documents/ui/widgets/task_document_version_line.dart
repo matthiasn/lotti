@@ -60,7 +60,7 @@ class TaskDocumentVersionLine extends StatelessWidget {
                 ? taskDocumentAuthorAndTime(context, version)
                 : taskDocumentAuthorLine(messages, version, now: clock.now()),
             key: TaskDocumentVersionLineKeys.author,
-            style: tokens.typography.styles.body.bodySmall.copyWith(
+            style: tokens.typography.styles.others.caption.copyWith(
               color: ink,
             ),
           ),

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
@@ -12,7 +14,6 @@ import 'package:lotti/features/design_system/components/cards/design_system_sect
 import 'package:lotti/features/design_system/components/chips/ds_edge_pill.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
-import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/new_document_sheet.dart';
@@ -110,14 +111,14 @@ void main() {
   }
 
   testWidgets(
-    'rows run edge to edge and square, the hairline flush between them, and '
-    'the title stands clear of the pill on the border',
+    'rows run edge to edge, the hairline flush between them, and the title '
+    'stands clear of the pill on the border',
     (tester) async {
       await withClock(Clock.fixed(taskDocFixtureEpoch), () => pump(tester));
 
       final card = tester.getRect(find.byType(DesignSystemSectionCard));
       final title = tester.getRect(find.text('Launch brief'));
-      expect(title.top - card.top, greaterThan(DsPill.height / 2));
+      expect(title.top - card.top, greaterThanOrEqualTo(DsPill.height / 2));
 
       final first = tester.getRect(
         find.byKey(TaskDocumentsSectionKeys.row(withVersion.id)),
@@ -132,13 +133,101 @@ void main() {
       }
       expect(divider.top, first.bottom);
       expect(second.top, divider.bottom);
-
-      final rows = tester.widgetList<DesignSystemListItem>(
-        find.byType(DesignSystemListItem),
-      );
-      expect(rows.map((row) => row.borderRadius), everyElement(isNull));
+      expect(first.top, card.top);
+      expect(second.bottom, card.bottom);
     },
   );
+
+  group('a pointed-at or focused row', () {
+    BoxDecoration decorationOf(WidgetTester tester, String documentId) =>
+        tester
+                .widget<Ink>(
+                  find.descendant(
+                    of: find.byKey(TaskDocumentsSectionKeys.row(documentId)),
+                    matching: find.byType(Ink),
+                  ),
+                )
+                .decoration!
+            as BoxDecoration;
+
+    DsTokens tokensOf(WidgetTester tester) =>
+        tester.element(find.byType(TaskDocumentsSection)).designTokens;
+
+    testWidgets(
+      'fills the card of a single document up to its top border, and nothing '
+      'moves however often the pointer comes and goes',
+      (tester) async {
+        await pump(tester, documents: [withVersion]);
+        final row = find.byKey(TaskDocumentsSectionKeys.row(withVersion.id));
+        List<Rect> rects() => [
+          tester.getRect(find.byType(DesignSystemSectionCard)),
+          tester.getRect(row),
+          tester.getRect(find.text('Launch brief')),
+          tester.getRect(find.byKey(TaskDocumentsSectionKeys.add)),
+        ];
+        final atRest = rects();
+        expect(atRest[1], atRest[0], reason: 'the row is the whole card');
+
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: Offset.zero);
+        addTearDown(mouse.removePointer);
+        for (var i = 0; i < 3; i++) {
+          await mouse.moveTo(tester.getCenter(row));
+          await tester.pump();
+          expect(
+            decorationOf(tester, withVersion.id).color,
+            tokensOf(tester).colors.surface.hover,
+          );
+          expect(rects(), atRest);
+
+          await mouse.moveTo(Offset.zero);
+          await tester.pump();
+          expect(
+            decorationOf(tester, withVersion.id).color,
+            Colors.transparent,
+          );
+          expect(rects(), atRest);
+        }
+      },
+    );
+
+    testWidgets("rounds its focus border to the card's corners it reaches", (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+
+      final corner = Radius.circular(tokensOf(tester).radii.l);
+      final first = decorationOf(tester, withVersion.id);
+      expect(
+        first.border!.top.color,
+        tokensOf(tester).colors.interactive.enabled,
+      );
+      expect(first.borderRadius, BorderRadius.vertical(top: corner));
+      expect(
+        decorationOf(tester, empty.id).borderRadius,
+        BorderRadius.vertical(bottom: corner),
+      );
+    });
+
+    testWidgets('keeps square top corners under a pill inside the card', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        documents: [withVersion],
+        mediaQueryData: const MediaQueryData(textScaler: TextScaler.linear(2)),
+      );
+
+      expect(
+        decorationOf(tester, withVersion.id).borderRadius,
+        BorderRadius.vertical(
+          bottom: Radius.circular(tokensOf(tester).radii.l),
+        ),
+      );
+    });
+  });
 
   IconData? iconOf(WidgetTester tester, String documentId) => tester
       .widget<Icon>(find.byKey(TaskDocumentsSectionKeys.icon(documentId)))

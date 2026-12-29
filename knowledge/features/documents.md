@@ -75,15 +75,15 @@ sources:
   - id: page
     resource: ../../lib/features/documents/ui/task_document_page.dart
     title: TaskDocumentPage
-    last_modified: 2026-11-30
+    last_modified: 2026-12-29
   - id: review-view
     resource: ../../lib/features/documents/ui/widgets/document_review_view.dart
     title: DocumentReviewView — the side-by-side review and its gate
-    last_modified: 2026-11-30
+    last_modified: 2026-12-29
   - id: history
     resource: ../../lib/features/documents/ui/task_document_history.dart
     title: TaskDocumentHistory and TaskDocumentVersionActions
-    last_modified: 2026-11-30
+    last_modified: 2026-12-29
   - id: navigation
     resource: ../../lib/features/documents/ui/task_document_navigation.dart
     title: openTaskDocument
@@ -95,7 +95,7 @@ sources:
   - id: section
     resource: ../../lib/features/documents/ui/task_documents_section.dart
     title: TaskDocumentsSection and TaskDocumentRow
-    last_modified: 2026-12-26
+    last_modified: 2026-12-29
   - id: editor
     resource: ../../lib/features/documents/ui/task_document_editor.dart
     title: TaskDocumentEditor, which edits an existing document
@@ -692,6 +692,10 @@ A device on an older build skips both variants as undeserializable.
   [agent card](agents/ui-surfaces.md#the-shared-card), in the section card's
   own colours. The room its upper half needs belongs to the section, or taps
   there would be lost. Above `TextScales.large` it moves inside the card.
+  The first row starts at the card's top edge (`childClearsPill`): its own
+  padding is as tall as the pill's lower half, so its hover fill meets the
+  border and its title still clears the pill. The first and last row round
+  their focus border to the card's corners (`DesignSystemGroupedListCorners`).
 - **Add sheet.** `NewDocumentItem`, wired into
   `JournalDetailSlots.taskCreateActions` ahead of pull request tracking, is
   offered on every task while task documents are switched on; it closes the
@@ -748,16 +752,20 @@ A device on an older build skips both variants as undeserializable.
   past the pane's edge. A first load and a deleted document
   keep the way back alone; a review has its one labelled way out there
   instead ("Close review", on the trailing edge of the review's wider
-  column). Under the bar: the title, the version on show
+  column). Under the bar, the header is set as a task's is: the title
+  (`detailPageTitleStyle`), the version's one-liner where a skill left one, in
+  full, `bodySmall` in `aiCard.accent`, then the version on show
   ([`TaskDocumentVersionLine`](../../lib/features/documents/ui/widgets/task_document_version_line.dart):
   an outlined tag, "v2", then who wrote it and when, "Written by the agent
   · 2 h ago", or "Meeting summary by the agent" for the agent's version a
   default writing skill wrote (a skill of the user's own reads as the agent's)
   — the one way a version is named on the page, in History and
-  in the review), the version's one-liner where a skill left one, in full,
-  `aiCard.accent`, then the text rendered by `AgentMarkdownView`, with no
-  rule between the header and it.
-  Header and text share `kProseMeasureWidth`. A leading `# heading` that only
+  in the review), in `caption`. The text stands under it on a
+  `DesignSystemSectionCard`, as an entry in the task's timeline does, rendered
+  by `AgentMarkdownView` in that view's default style: the timeline's own
+  `bodySmall` with its headings above it. An opened version in History is set
+  the same, and the review's blocks at the same size.
+  Header and card share `kProseMeasureWidth`. A leading `# heading` that only
   repeats the title is not shown a second time (`withoutRepeatedTitle` in
   [`markdown_title.dart`](../../lib/widgets/markdown/markdown_title.dart));
   the page and the version view both do this, and Copy
@@ -765,8 +773,9 @@ A device on an older build skips both variants as undeserializable.
   `taskDocumentCurrentVersionProvider`, which re-reads only when the
   document moves to another version (a rename reads nothing) and keeps the
   version on show while the next loads, so the text is replaced in place.
-  While the version on show is the agent's, one card on the agent's
-  surface between the version line and the text says what the version did:
+  While the version on show is the agent's, one card in the agent cards' fill
+  (`dsCardSurface`) and a violet outline, between the version line and the
+  text, says what the version did:
   the agent's own change summary where it left one, else a writing skill's
   summary of the whole text, "The agent wrote this version" where there is
   neither, and under it how much changed as a sentence
@@ -979,7 +988,7 @@ reading body for the review while it names a version of its document
 the page's "Review changes" (the version on show, when the agent wrote it),
 by "Review changes" on a version in the history, and by the review route.
 
-- **Header.** The title at `heading2` (the page's own) and the version
+- **Header.** The title in the page's own style and the version
   line (`TaskDocumentVersionLine`, closing with a "Current" tag while the
   document still shows the reviewed version — nothing here is a decision,
   and the tag says the version is already live), then the version's
