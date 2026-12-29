@@ -1,8 +1,8 @@
 part of 'event_detail_view.dart';
 
 /// Holds the page's scroll controller, knows how tall the words over the cover
-/// were laid out, for the bar above them, and carries a key for them, which moves the words between the cover's
-/// two forms with a title half typed.
+/// were laid out, for the bar above them, and carries a key for them, which
+/// moves the words between the cover's two forms with a title half typed.
 class _HeroLayout extends StatefulWidget {
   const new({required this.builder});
 
