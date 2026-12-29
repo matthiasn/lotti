@@ -20535,6 +20535,9 @@ class AppLocalizationsCs extends AppLocalizations {
       'Přidá dokument v Markdownu, který můžeš upravit a zkopírovat.';
 
   @override
+  String get taskDocumentsClose => 'Zavřít dokument';
+
+  @override
   String get taskDocumentsCopied => 'Markdown zkopírován';
 
   @override

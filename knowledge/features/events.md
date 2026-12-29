@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:30:00Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -288,6 +288,17 @@ stateDiagram-v2
 
 An event of several days shows its first and last day in the header and no time.
 
+# Back returns to where the event was opened
+
+An event opened from another tab — a person, the Day page, a task — goes back to that
+tab, as it was left. `NavService.beamToNamed` notes the tab it came from, and
+`returnFromEvent` brings it back. The event page's `onPopPage` in `EventsLocation` calls
+it, so the arrow, the system's back button and the edge swipe agree; deleting the event
+goes through `beamBack` to the same place. The Events tab is left at its list.
+
+Looking at one of the event's entries keeps the way back. Opening another event from
+within Events, or choosing any other tab, ends it, and Back then uncovers the list.
+
 # The hero is the interaction surface
 
 **The cover stands in the page's own column.** What decides is the pane the page is
@@ -437,7 +448,7 @@ set it, all through `EntryController.updateEventCover`: the overflow menu's
 picker (`showEventCoverPicker`) — the only cover control on the hero once any
 cover stands, chosen or default — and the full-screen viewer's
 "Set cover" pill for the photo in view (`EventPhotoGalleryViewer.onSetCover`,
-forwarded through `EventPhotoGrid`). The viewer sits on the root navigator
+forwarded through `EventPhotoStrip`). The viewer sits on the root navigator
 with a snapshot of the photos, so it advances its own cover id optimistically
 to flip the pill to "Cover" at once and awaits the write. The controller's
 event edits (`_updateEventData`) return the persistence layer's verdict and
@@ -448,14 +459,16 @@ does — and shows the shared save-failed line. One gap is deliberate and lives
 below this feature: `updateEvent` logs a storage exception and, by its
 documented contract (pinned in `persistence_logic_test`), reports `true`, so
 such a failure is invisible to every event edit on the page, not only to the
-cover; the grid's "Cover"
-badge follows on the page's next resolve. When the grid is capped, the "+N"
-tile wears the badge whenever the chosen cover is among the photos it stands
-for. The viewer chips — counter, date, badge, labelled action — all sit on one
+cover; the strip's "Cover"
+badge follows on the page's next resolve. The viewer chips — counter, date, badge, labelled action — all sit on one
 `ImageViewerPill` shell in the journal's image-viewer widgets.
 
-Linked photos render as a compact grid and open into a swipeable, zoomable
-full-screen gallery. The gallery contains each image without changing its aspect
+**The photos come first**, right under the cover: `EventPhotoStrip`, one row pulled
+sideways by finger or mouse, before any question, the recap or the people. It is as wide
+as the cover, so on a phone the photos pass through the page's gutters. It has no heading.
+Without a tasks rail the tasks stand above the timeline, which can be long.
+
+A tap opens a swipeable, zoomable full-screen gallery. The gallery contains each image without changing its aspect
 ratio, downloads the currently visible file, shows its capture/file date, hides
 all chrome on a single tap, and keeps pinch zoom/pan while rotation is disabled.
 It participates in the shared mobile image-viewer orientation lifecycle described
@@ -521,9 +534,9 @@ Only the full-screen viewer decodes a photo whole, one page at a time.
 The page opens in one step, and nothing written again above the reader moves
 what they read ([stay while reload](../conventions/stay-while-reload.md#moving-what-is-being-read)):
 `FirstLoadHold` waits for `eventPageReadyProvider` — before, the page offered
-to add a cover, people and a project the event already had. The hero is a
-`ViewportStableSliver`, and the recap, the report, the photos and the timeline
-are keyed children of one `ViewportStableColumn`. The words a recap would
+to add a cover, people and a project the event already had. The hero and the
+photo strip under it are each a `ViewportStableSliver`, and the recap, the
+report and the timeline are keyed children of one `ViewportStableColumn`. The words a recap would
 replace (`fallbackSummary`) show only once the event is known to have no agent.
 
 # Where it was

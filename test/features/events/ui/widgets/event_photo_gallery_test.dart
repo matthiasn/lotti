@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -38,38 +39,100 @@ Future<void> _showPage(WidgetTester tester, int index) async {
 }
 
 void main() {
-  group('EventPhotoGrid', () {
-    testWidgets('renders one tile per photo when within the preview', (
+  group('EventPhotoStrip', () {
+    testWidgets('renders one tile per photo', (
       tester,
     ) async {
       await pumpEventComponent(
         tester,
-        EventPhotoGrid(photos: _photos(4)),
+        EventPhotoStrip(tileSize: 80, photos: _photos(4)),
       );
       expect(find.byType(Image), findsNWidgets(4));
-      expect(find.textContaining('+'), findsNothing);
       // Each says which photo it is, so a screen reader can tell them apart.
       expect(find.bySemanticsLabel('Photo 1 of 4'), findsOneWidget);
       expect(find.bySemanticsLabel('Photo 4 of 4'), findsOneWidget);
     });
 
-    testWidgets('caps the grid and badges the last tile with +N overflow', (
+    testWidgets('shows every photo of a long row, pulled in by a mouse', (
       tester,
     ) async {
-      // 360px → 3 columns → a 3×3 preview (9 tiles); 14 photos overflow by 6.
       await pumpEventComponent(
         tester,
-        EventPhotoGrid(photos: _photos(14)),
+        EventPhotoStrip(tileSize: 96, photos: _photos(14)),
       );
-      expect(find.byType(Image), findsNWidgets(9));
-      expect(find.text('+6'), findsOneWidget);
+      // One row of whole squares; the far end is not built yet.
+      expect(
+        tester.getSize(find.byType(EventPhotoStrip)),
+        const Size(360, 96),
+      );
+      expect(
+        tester.getSize(find.bySemanticsLabel('Photo 1 of 14')),
+        const Size.square(96),
+      );
+      expect(find.bySemanticsLabel('Photo 14 of 14'), findsNothing);
+
+      await tester.drag(
+        find.byType(EventPhotoStrip),
+        const Offset(-2000, 0),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pump();
+      expect(find.bySemanticsLabel('Photo 14 of 14'), findsOneWidget);
+    });
+
+    testWidgets(
+      'a photo keeps its tile when an earlier one arrives or leaves',
+      (
+        tester,
+      ) async {
+        final photos = _photos(4);
+        Future<void> show(List<EventPhoto> photos) => pumpEventComponent(
+          tester,
+          width: 700,
+          EventPhotoStrip(tileSize: 96, photos: photos),
+        );
+        State imageOf(int position) =>
+            tester.stateList(find.byType(Image)).elementAt(position);
+
+        await show(photos.sublist(1));
+        final second = imageOf(0);
+        final last = imageOf(2);
+
+        await show(photos);
+        expect(imageOf(1), same(second));
+        expect(imageOf(3), same(last));
+
+        await show(photos.sublist(1));
+        expect(imageOf(0), same(second));
+        expect(imageOf(2), same(last));
+      },
+    );
+
+    testWidgets('the padding is blank before the first photo, and the row '
+        'passes through it', (tester) async {
+      await pumpEventComponent(
+        tester,
+        EventPhotoStrip(
+          tileSize: 96,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          photos: _photos(14),
+        ),
+      );
+      final strip = tester.getRect(find.byType(EventPhotoStrip));
+      final first = find.bySemanticsLabel('Photo 1 of 14');
+      expect(tester.getRect(first).left, strip.left + 16);
+
+      await tester.drag(find.byType(EventPhotoStrip), const Offset(-60, 0));
+      await tester.pump();
+      expect(tester.getRect(first).left, lessThan(strip.left));
     });
 
     testWidgets('a photo that fails to load keeps its tile as a neutral '
         'placeholder', (tester) async {
       await pumpEventComponent(
         tester,
-        const EventPhotoGrid(
+        const EventPhotoStrip(
+          tileSize: 80,
           photos: [EventPhoto(BrokenImageProvider(), id: 'missing-photo')],
         ),
       );
@@ -88,7 +151,7 @@ void main() {
     ) async {
       await pumpEventComponent(
         tester,
-        EventPhotoGrid(photos: _photos(4, coverIndex: 2)),
+        EventPhotoStrip(tileSize: 80, photos: _photos(4, coverIndex: 2)),
       );
 
       final badge = find.text('Cover');
@@ -103,53 +166,13 @@ void main() {
       expect(hero.tag, 'event_photo_2');
     });
 
-    // 360px → 3 columns → a 3×3 preview; the last visible tile stands for
-    // its own photo and everything past the cap.
-    testWidgets('a chosen cover past the preview cap badges the +N tile', (
+    testWidgets('a strip without a chosen cover badges nothing', (
       tester,
     ) async {
       await pumpEventComponent(
         tester,
-        EventPhotoGrid(photos: _photos(14, coverIndex: 12)),
+        EventPhotoStrip(tileSize: 80, photos: _photos(4)),
       );
-
-      final badge = find.text('Cover');
-      expect(badge, findsOneWidget);
-      final tile = find.ancestor(of: badge, matching: find.byType(ClipRRect));
-      expect(
-        find.descendant(of: tile.first, matching: find.text('+6')),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('the +N tile itself being the cover also badges it, and a '
-        'cover inside the preview badges its own tile only', (tester) async {
-      // Index 8 is the +N tile's own photo.
-      await pumpEventComponent(
-        tester,
-        EventPhotoGrid(photos: _photos(14, coverIndex: 8)),
-      );
-      expect(find.text('Cover'), findsOneWidget);
-
-      await pumpEventComponent(
-        tester,
-        EventPhotoGrid(photos: _photos(14, coverIndex: 1)),
-      );
-      final badge = find.text('Cover');
-      expect(badge, findsOneWidget);
-      final hero = tester.widget<Hero>(
-        find.descendant(
-          of: find.ancestor(of: badge, matching: find.byType(ClipRRect)).first,
-          matching: find.byType(Hero),
-        ),
-      );
-      expect(hero.tag, 'event_photo_1');
-    });
-
-    testWidgets('a grid without a chosen cover badges nothing', (
-      tester,
-    ) async {
-      await pumpEventComponent(tester, EventPhotoGrid(photos: _photos(4)));
       expect(find.text('Cover'), findsNothing);
     });
 
@@ -159,7 +182,8 @@ void main() {
       final chosen = <String>[];
       await pumpEventComponent(
         tester,
-        EventPhotoGrid(
+        EventPhotoStrip(
+          tileSize: 80,
           photos: _photos(3),
           onSetCover: (id) async {
             chosen.add(id);
@@ -184,7 +208,7 @@ void main() {
     ) async {
       await pumpEventComponent(
         tester,
-        EventPhotoGrid(photos: _photos(4)),
+        EventPhotoStrip(tileSize: 80, photos: _photos(4)),
       );
 
       // The viewer's PhotoView keeps a loading spinner for the undecodable

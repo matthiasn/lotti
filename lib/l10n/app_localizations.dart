@@ -32549,6 +32549,12 @@ abstract class AppLocalizations {
   /// **'Adds a markdown document you can revise and copy out.'**
   String get taskDocumentsAddActionHint;
 
+  /// Tooltip of the × on a document that is open beside its task on desktop. Closes the document, not the task.
+  ///
+  /// In en, this message translates to:
+  /// **'Close document'**
+  String get taskDocumentsClose;
+
   /// Toast after a document's markdown was copied.
   ///
   /// In en, this message translates to:

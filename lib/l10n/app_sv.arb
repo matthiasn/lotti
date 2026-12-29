@@ -7773,6 +7773,7 @@
   "taskDetailRetry": "Försök igen",
   "taskDocumentsAddAction": "Skriv ett dokument",
   "taskDocumentsAddActionHint": "Lägger till ett Markdown-dokument som du kan bearbeta och kopiera ut.",
+  "taskDocumentsClose": "Stäng dokument",
   "taskDocumentsCopied": "Markdown kopierad",
   "taskDocumentsCopy": "Kopiera Markdown",
   "taskDocumentsCopyAction": "Kopiera",

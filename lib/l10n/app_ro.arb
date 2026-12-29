@@ -7162,6 +7162,7 @@
   "taskDetailRetry": "Încercați din nou",
   "taskDocumentsAddAction": "Scrieți un document",
   "taskDocumentsAddActionHint": "Adaugă un document Markdown pe care îl puteți revizui și copia.",
+  "taskDocumentsClose": "Închideți documentul",
   "taskDocumentsCopied": "Markdown copiat",
   "taskDocumentsCopy": "Copiați Markdown",
   "taskDocumentsCopyAction": "Copiați",

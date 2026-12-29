@@ -206,26 +206,42 @@ extension _AppScreenLayout on _AppScreenState {
             ),
           ),
           if (showDayViewColumn)
-            ValueListenableBuilder<List<String>>(
-              valueListenable: navService.desktopTaskDetailStack,
-              builder: (context, stack, child) => Consumer(
+            ListenableBuilder(
+              listenable: Listenable.merge([
+                navService.desktopTaskDetailStack,
+                navService.desktopTaskDocument,
+              ]),
+              builder: (context, child) => Consumer(
                 builder: (context, ref, _) {
-                  // Chat, or a document's side-by-side review, temporarily
-                  // owns the companion space. Keep the day view mounted and
-                  // its persisted visibility untouched.
-                  final stepAside =
+                  final stack = navService.desktopTaskDetailStack.value;
+                  // Chat, a document's side-by-side review, or a document
+                  // beside its task temporarily owns the companion space.
+                  // Keep the day view mounted and its persisted visibility
+                  // untouched. Where task and document would not fit even
+                  // then, the column gains them nothing and stays.
+                  final contentWidth =
+                      windowWidth -
+                      (isCollapsed ? kCollapsedSidebarWidth : sidebarWidth) -
+                      ResizableDivider.layoutWidth;
+                  final documentBeside =
                       stack.isNotEmpty &&
-                      (ref.watch(
-                            queryPaneOpenProvider(
-                              QueryScope(
-                                kind: QueryScopeKind.task,
-                                id: stack.last,
-                              ),
-                            ),
-                          ) ||
-                          ref.watch(
-                            documentReviewShowingProvider(stack.last),
-                          ));
+                      navService.desktopTaskDocument.value?.taskId ==
+                          stack.last &&
+                      contentWidth >= documentBesideTaskMinWidth(context);
+                  final stepAside =
+                      documentBeside ||
+                      stack.isNotEmpty &&
+                          (ref.watch(
+                                queryPaneOpenProvider(
+                                  QueryScope(
+                                    kind: QueryScopeKind.task,
+                                    id: stack.last,
+                                  ),
+                                ),
+                              ) ||
+                              ref.watch(
+                                documentReviewShowingProvider(stack.last),
+                              ));
                   return Offstage(
                     offstage: stepAside,
                     child: TickerMode(

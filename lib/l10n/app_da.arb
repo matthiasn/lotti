@@ -7773,6 +7773,7 @@
   "taskDetailRetry": "Prøv igen",
   "taskDocumentsAddAction": "Skriv et dokument",
   "taskDocumentsAddActionHint": "Tilføjer et Markdown-dokument, som du kan redigere og kopiere ud.",
+  "taskDocumentsClose": "Luk dokument",
   "taskDocumentsCopied": "Markdown kopieret",
   "taskDocumentsCopy": "Kopiér Markdown",
   "taskDocumentsCopyAction": "Kopiér",

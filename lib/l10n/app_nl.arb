@@ -7772,6 +7772,7 @@
   "taskDetailRetry": "Opnieuw proberen",
   "taskDocumentsAddAction": "Een document schrijven",
   "taskDocumentsAddActionHint": "Voegt een Markdown-document toe dat je kunt herzien en kopiëren.",
+  "taskDocumentsClose": "Document sluiten",
   "taskDocumentsCopied": "Markdown gekopieerd",
   "taskDocumentsCopy": "Markdown kopiëren",
   "taskDocumentsCopyAction": "Kopiëren",

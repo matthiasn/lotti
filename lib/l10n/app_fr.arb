@@ -7162,6 +7162,7 @@
   "taskDetailRetry": "Réessayer",
   "taskDocumentsAddAction": "Rédiger un document",
   "taskDocumentsAddActionHint": "Ajoute un document Markdown que tu peux réviser et copier.",
+  "taskDocumentsClose": "Fermer le document",
   "taskDocumentsCopied": "Markdown copié",
   "taskDocumentsCopy": "Copier le Markdown",
   "taskDocumentsCopyAction": "Copier",

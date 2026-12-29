@@ -1344,7 +1344,7 @@ void main() {
 
       await tester.tap(
         find.descendant(
-          of: find.byType(EventPhotoGrid),
+          of: find.byType(EventPhotoStrip),
           matching: find.byType(InkWell),
         ),
       );

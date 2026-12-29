@@ -20133,6 +20133,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adds a markdown document you can revise and copy out.';
 
   @override
+  String get taskDocumentsClose => 'Close document';
+
+  @override
   String get taskDocumentsCopied => 'Markdown copied';
 
   @override

@@ -274,6 +274,32 @@ class EventDetailView extends StatelessWidget {
                     ),
                   ),
                 ),
+                // Right under the cover, before anything is asked or told.
+                ViewportStableSliver(
+                  controller: layout.scrollController,
+                  child: SliverPadding(
+                    padding: framed ? insets : EdgeInsets.zero,
+                    sliver: SliverToBoxAdapter(
+                      child: data.photos.isNotEmpty
+                          ? Padding(
+                              padding: EdgeInsets.only(
+                                top: tokens.spacing.step3,
+                              ),
+                              child: EventPhotoStrip(
+                                // Another event starts at its first photo.
+                                key: ValueKey('event-photos-${data.card.id}'),
+                                photos: data.photos,
+                                tileSize: framed
+                                    ? tokens.spacing.step13
+                                    : tokens.spacing.step12,
+                                padding: framed ? EdgeInsets.zero : insets,
+                                onSetCover: onSetCover,
+                              ),
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
                 SliverPadding(
                   padding: insets.copyWith(
                     top: tokens.spacing.step4,
@@ -313,7 +339,7 @@ class EventDetailView extends StatelessWidget {
     );
   }
 
-  /// The main column, with the tasks below it or in a rail beside it.
+  /// The main column, with the tasks above its timeline or in a rail beside it.
   ///
   /// Both keep the main column at the same place in the tree, so a first task
   /// or a resized window does not reset what its sections hold.
@@ -334,11 +360,8 @@ class EventDetailView extends StatelessWidget {
             controller: scrollController,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ..._mainColumn(context),
-              if (!twoColumn) ...[
-                if (data.tasks.isNotEmpty) ..._tasksBlock(context),
-                SizedBox(height: tokens.spacing.step2),
-              ],
+              ..._mainColumn(context, twoColumn: twoColumn),
+              if (!twoColumn) SizedBox(height: tokens.spacing.step2),
             ],
           ),
         ),
@@ -356,7 +379,7 @@ class EventDetailView extends StatelessWidget {
     );
   }
 
-  List<Widget> _mainColumn(BuildContext context) {
+  List<Widget> _mainColumn(BuildContext context, {required bool twoColumn}) {
     final spacing = context.designTokens.spacing;
     final invites = [
       if (people.isEmpty && onEditPeople != null)
@@ -383,6 +406,7 @@ class EventDetailView extends StatelessWidget {
       // adds it.
       if (people.isNotEmpty) ...[
         EventSectionHeader(
+          key: const ValueKey('event-people-heading'),
           title: context.messages.eventsPeopleSection,
           count: people.length,
         ),
@@ -394,7 +418,10 @@ class EventDetailView extends StatelessWidget {
         ),
       ],
       if (project != null) ...[
-        EventSectionHeader(title: context.messages.projectPickerLabel),
+        EventSectionHeader(
+          key: const ValueKey('event-project-heading'),
+          title: context.messages.projectPickerLabel,
+        ),
         EventProjectRow(
           key: const ValueKey('event-project'),
           project: project,
@@ -405,6 +432,7 @@ class EventDetailView extends StatelessWidget {
       if (invites.isNotEmpty) ...[
         SizedBox(height: spacing.step4),
         Wrap(
+          key: const ValueKey('event-invites'),
           spacing: spacing.step2,
           runSpacing: spacing.step2,
           children: invites,
@@ -419,19 +447,9 @@ class EventDetailView extends StatelessWidget {
           duringEvent: data.placesDuringEvent,
           all: data.places,
         ),
-      // A flat, scannable photo wall (distinct from the narrative timeline).
-      if (data.photos.isNotEmpty) ...[
-        EventSectionHeader(
-          title: context.messages.eventsPhotosSection,
-          count: data.photos.length,
-        ),
-        EventPhotoGrid(
-          key: const ValueKey('event-photos'),
-          photos: data.photos,
-          onSetCover: onSetCover,
-        ),
-      ],
+      if (!twoColumn && data.tasks.isNotEmpty) ..._tasksBlock(context),
       EventSectionHeader(
+        key: const ValueKey('event-timeline-heading'),
         title: context.messages.eventsTimelineSection,
         count: data.timeline.length,
       ),
@@ -453,6 +471,7 @@ class EventDetailView extends StatelessWidget {
   List<Widget> _tasksBlock(BuildContext context, {bool leadsColumn = false}) {
     return [
       EventSectionHeader(
+        key: const ValueKey('event-tasks-heading'),
         title: context.messages.eventsTasksSection,
         count: data.tasks.length,
         leadsColumn: leadsColumn,
@@ -460,6 +479,7 @@ class EventDetailView extends StatelessWidget {
       // The task page's own linked-tasks rows, in its card, so a task looks
       // the same wherever it is linked from.
       DesignSystemSectionCard(
+        key: const ValueKey('event-tasks'),
         padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

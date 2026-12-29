@@ -20666,6 +20666,9 @@ class AppLocalizationsRo extends AppLocalizations {
       'Adaugă un document Markdown pe care îl puteți revizui și copia.';
 
   @override
+  String get taskDocumentsClose => 'Închideți documentul';
+
+  @override
   String get taskDocumentsCopied => 'Markdown copiat';
 
   @override

@@ -20456,6 +20456,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Adiciona um documento Markdown que podes rever e copiar.';
 
   @override
+  String get taskDocumentsClose => 'Fechar documento';
+
+  @override
   String get taskDocumentsCopied => 'Markdown copiado';
 
   @override

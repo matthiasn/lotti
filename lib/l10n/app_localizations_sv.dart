@@ -20284,6 +20284,9 @@ class AppLocalizationsSv extends AppLocalizations {
       'Lägger till ett Markdown-dokument som du kan bearbeta och kopiera ut.';
 
   @override
+  String get taskDocumentsClose => 'Stäng dokument';
+
+  @override
   String get taskDocumentsCopied => 'Markdown kopierad';
 
   @override
