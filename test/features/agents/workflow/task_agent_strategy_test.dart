@@ -20,6 +20,7 @@ import 'package:lotti/features/agents/workflow/related_task_lookup.dart';
 import 'package:lotti/features/agents/workflow/task_agent_strategy.dart';
 import 'package:lotti/features/agents/workflow/task_project_options.dart';
 import 'package:lotti/features/agents/workflow/task_pull_request_candidates.dart';
+import 'package:lotti/features/agents/workflow/task_words.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
@@ -193,6 +194,7 @@ ToolCall _toolCall({
   DomainLogger? domainLogger,
   ResolveCategoryId? resolveCategoryId,
   List<String> priorObservationTexts = const [],
+  Future<TaskWords> Function()? resolveTaskWords,
 }) {
   const agentId = 'agent-001';
   const taskId = 'task-001';
@@ -229,6 +231,7 @@ ToolCall _toolCall({
     changeSetBuilder: withChangeSetBuilder ? csBuilder : null,
     retractionService: retractionService,
     resolveTaskMetadata: resolveTaskMetadata,
+    resolveTaskWords: resolveTaskWords,
     relatedTasks: relatedTasks,
     memoryRecall: memoryRecall,
     resolveEditableTimeEntryIds: resolveEditableTimeEntryIds,
@@ -6449,6 +6452,100 @@ void main() {
           ).called(1);
         },
       );
+
+      group("a first language against the user's words", () {
+        const english =
+            'I have to plan the launch of our app and then write to the team.';
+        late List<String> applied;
+        late List<String> answers;
+
+        Future<void> choose(
+          List<String> codes, {
+          Future<TaskWords> Function()? words,
+        }) async {
+          final (:strategy, builder: _) = _createStrategy(
+            executor: mockExecutor,
+            syncService: mockSyncService,
+            resolveTaskMetadata: () async => (
+              title: 'Launch',
+              status: 'OPEN',
+              priority: 'P1',
+              estimateMinutes: null,
+              dueDate: null,
+              languageCode: null,
+            ),
+            resolveTaskWords: words,
+          );
+          for (final code in codes) {
+            await strategy.processToolCalls(
+              toolCalls: [
+                ToolCall(
+                  id: 'call-$code',
+                  type: 'function',
+                  function: FunctionCall(
+                    name: TaskAgentToolNames.setTaskLanguage,
+                    arguments: jsonEncode({'languageCode': code}),
+                  ),
+                ),
+              ],
+              manager: mockManager,
+            );
+          }
+        }
+
+        setUp(() {
+          applied = [];
+          answers = [];
+          when(
+            () => mockExecutor.execute(
+              toolName: any(named: 'toolName'),
+              args: any(named: 'args'),
+              targetEntityId: any(named: 'targetEntityId'),
+              resolveCategoryId: any(named: 'resolveCategoryId'),
+              executeHandler: any(named: 'executeHandler'),
+              readVectorClock: any(named: 'readVectorClock'),
+            ),
+          ).thenAnswer((call) async {
+            final args = call.namedArguments[#args] as Map<String, dynamic>;
+            applied.add(args['languageCode'] as String);
+            return const ToolExecutionResult(success: true, output: 'applied');
+          });
+          when(
+            () => mockManager.addToolResponse(
+              toolCallId: any(named: 'toolCallId'),
+              response: any(named: 'response'),
+            ),
+          ).thenAnswer(
+            (call) => answers.add(call.namedArguments[#response] as String),
+          );
+        });
+
+        Future<TaskWords> said(String title) async =>
+            TaskWords(title: title, linkedEntries: const []);
+
+        test('is sent back, and the right one is then applied', () async {
+          await choose(['de', 'en'], words: () => said(english));
+          expect(applied, ['en']);
+          expect(answers.first, contains('are in English (`en`), not German'));
+          expect(answers.last, 'applied');
+        });
+
+        test('stands when repeated: the user may have asked for it', () async {
+          await choose(['de', 'de'], words: () => said(english));
+          expect(applied, ['de']);
+        });
+
+        test('is refused every time while nothing was said', () async {
+          await choose(['de', 'de'], words: () => said(''));
+          expect(applied, isEmpty);
+          expect(answers, everyElement(contains('has not said or written')));
+        });
+
+        test('stands when the words cannot be read', () async {
+          await choose(['de'], words: () async => throw StateError('db'));
+          expect(applied, ['de']);
+        });
+      });
 
       test(
         'set_task_language stays deferred when a language is already present',

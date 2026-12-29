@@ -31,6 +31,7 @@ import 'package:lotti/features/agents/workflow/task_document_context.dart';
 import 'package:lotti/features/agents/workflow/task_observation_contract.dart';
 import 'package:lotti/features/agents/workflow/task_project_options.dart';
 import 'package:lotti/features/agents/workflow/task_pull_request_candidates.dart';
+import 'package:lotti/features/agents/workflow/task_words.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
@@ -101,6 +102,7 @@ class TaskAgentStrategy extends ConversationStrategy {
     this.changeSetBuilder,
     this.retractionService,
     this.resolveTaskMetadata,
+    this.resolveTaskWords,
     this.relatedTasks,
     this.memoryRecall,
     this.resolveEditableTimeEntryIds,
@@ -185,6 +187,11 @@ class TaskAgentStrategy extends ConversationStrategy {
   /// the value it already has), and to record the value a field proposal
   /// was made against (`ChangeItem.base`).
   final ResolveTaskMetadata? resolveTaskMetadata;
+
+  /// Optional resolver for what the user said and wrote for this task. When
+  /// provided, a first `set_task_language` that contradicts it is sent back
+  /// once ([TaskWords.objectionTo]).
+  final Future<TaskWords> Function()? resolveTaskWords;
 
   /// What `find_related_tasks`, `get_task_tldr` and `get_task_report` read,
   /// for this wake: the linked tasks the wake shows, and the search where it
@@ -275,6 +282,9 @@ class TaskAgentStrategy extends ConversationStrategy {
   String? _unmetRequestReason;
   final _successfulMutations = <TaskAgentMutationRecord>[];
   TaskMetadataSnapshot? _cachedTaskMetadata;
+
+  /// The language last sent back for contradicting the user's words.
+  String? _questionedLanguage;
   bool _taskMetadataResolved = false;
 
   /// Tracks deferred tool names that have already been successfully queued
@@ -512,6 +522,17 @@ class TaskAgentStrategy extends ConversationStrategy {
                   await _shouldAutoApplyInitialField((s) => s.languageCode)));
       if (autoApplyInitial) {
         await _recordActionMessage(toolName: toolName, args: args);
+        final objection = toolName == TaskAgentToolNames.setTaskLanguage
+            ? await _languageObjection(args)
+            : null;
+        if (objection != null) {
+          manager.addToolResponse(toolCallId: call.id, response: objection);
+          await _recordToolResultMessage(
+            toolName: toolName,
+            errorMessage: objection,
+          );
+          continue;
+        }
         final result = await executor.execute(
           toolName: toolName,
           args: args,

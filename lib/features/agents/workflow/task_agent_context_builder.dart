@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:clock/clock.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
@@ -25,6 +26,7 @@ import 'package:lotti/features/agents/workflow/linked_task_directory.dart';
 import 'package:lotti/features/agents/workflow/task_agent_evidence_synthesis.dart';
 import 'package:lotti/features/agents/workflow/task_agent_report_policy.dart';
 import 'package:lotti/features/agents/workflow/task_project_options.dart';
+import 'package:lotti/features/agents/workflow/task_words.dart';
 import 'package:lotti/features/ai/repository/ai_input_repository.dart';
 import 'package:lotti/logic/repositories/task_progress_repository.dart';
 import 'package:lotti/services/time_service.dart';
@@ -778,6 +780,20 @@ class TaskAgentContextBuilder {
     }
 
     buffer.write(labelAndCorrectionContext);
+
+    // Unknown entries say nothing about what the user said, so no claim then.
+    if (resolvedTask
+        case Task(
+          data: TaskData(:final title, languageCode: null),
+        )
+        when linkedEntries != null) {
+      buffer.write(
+        TaskWords(
+          title: title,
+          linkedEntries: linkedEntries,
+        ).languageSection(appLocale: PlatformDispatcher.instance.locale),
+      );
+    }
 
     final activeTimerSection = await _buildActiveTimerSection(
       timeService,

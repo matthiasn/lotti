@@ -295,6 +295,13 @@ extension _TaskAgentExecuteSetup on TaskAgentWorkflow {
       retractionService: retractionService,
       resolveTaskMetadata: () =>
           ChangeProposalFilter.resolveTaskMetadata(journalDb, taskId),
+      resolveTaskWords: () async {
+        final task = await journalDb.journalEntityById(taskId);
+        return TaskWords(
+          title: task is Task ? task.data.title : null,
+          linkedEntries: await journalDb.getLinkedEntities(taskId),
+        );
+      },
       resolveCategoryId: (entityId) async {
         final entity = await journalDb.journalEntityById(entityId);
         return entity?.categoryId;

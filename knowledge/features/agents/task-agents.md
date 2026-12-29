@@ -1790,6 +1790,25 @@ If `AgentToolExecutor` rejects the autonomous write with a category-policy
 denial, the strategy converts the same call back into a normal change-set
 proposal instead of returning the denial to the model.
 
+The first language is checked against what the user said. Left to detect it, a
+model now and then answers in another language: DeepSeek V4.1 Flash gave 2 of 9
+English notes a German title. So while `languageCode` is null,
+[`TaskWords`](../../../lib/features/agents/workflow/task_words.dart) reads the
+linked entries, or the title where they have no words, and
+[`languageOfWords`](../../../lib/features/agents/util/language_of_words.dart)
+counts the small words of 14 languages in them, answering null when no language
+clearly leads.
+
+- **Before the wake**, a `## Task Language` section in the volatile tail names
+  that language, or the app's while nothing was said. When the words leave it
+  open, it says only where to take the language from. It is left out when the
+  entries could not be read.
+- **On `set_task_language`**, a choice the words contradict is sent back once
+  with the right one. Repeated, it stands, since the user may have asked for that
+  language. While nothing was said, every choice is refused.
+
+The title has no such check: the section is what keeps it in the right language.
+
 After a successful auto-apply or policy fallback, the strategy marks the tool
 name in `_usedDeferredTools`, so a repeat call in the same wake cannot re-apply
 on the pre-write snapshot. The dispatcher itself stays simple: it is the single

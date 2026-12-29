@@ -818,6 +818,25 @@ extension TaskAgentChangeHandlers on TaskAgentStrategy {
     return current == null || current.isEmpty;
   }
 
+  /// Why the first language in [args] is not set, or null when it may be.
+  ///
+  /// A choice against the user's words is sent back once: repeated, it stands,
+  /// since the user may have asked for that language.
+  Future<String?> _languageObjection(Map<String, dynamic> args) async {
+    final code = args['languageCode'];
+    if (code is! String || code == _questionedLanguage) return null;
+    final TaskWords? words;
+    try {
+      words = await resolveTaskWords?.call();
+    } catch (_) {
+      // Unread words prove nothing against the choice.
+      return null;
+    }
+    final objection = words?.objectionTo(code);
+    if (objection != null && !words!.isEmpty) _questionedLanguage = code;
+    return objection;
+  }
+
   /// Builds a hint string listing remaining non-batch deferred tools that
   /// haven't been used yet, guiding the model to call different tools.
   String _remainingDeferredToolHint(String justUsed) {

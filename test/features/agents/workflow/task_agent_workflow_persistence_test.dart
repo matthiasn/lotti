@@ -10,6 +10,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/model/agent_report_provenance.dart';
@@ -1731,6 +1732,87 @@ not describe task configuration or tool activity as progress.
           },
         );
       }
+
+      // Regression: an English voice note got a German title and report.
+      test("sends back a first language the user's words contradict", () async {
+        when(() => mockJournalDb.journalEntityById(taskId)).thenAnswer(
+          (_) async => makeWorkflowTestTask(taskId),
+        );
+        when(() => mockJournalDb.getLinkedEntities(taskId)).thenAnswer(
+          (_) async => [
+            JournalEntry(
+              meta: Metadata(
+                id: 'note',
+                createdAt: testDate,
+                updatedAt: testDate,
+                dateFrom: testDate,
+                dateTo: testDate,
+              ),
+              entryText: const EntryText(
+                plainText: 'I have to plan the launch and write to the team.',
+              ),
+            ),
+          ],
+        );
+        String? asked;
+        mockConversationRepository
+          ..maxDelegateCalls = 1
+          ..sendMessageDelegate =
+              ({
+                required conversationId,
+                required message,
+                required model,
+                required provider,
+                required inferenceRepo,
+                tools,
+                toolChoice,
+                temperature = 0.7,
+                strategy,
+              }) async {
+                asked = message;
+                await (strategy! as TaskAgentStrategy).processToolCalls(
+                  toolCalls: const [
+                    ToolCall(
+                      id: 'wrong-language',
+                      type: 'function',
+                      function: FunctionCall(
+                        name: TaskAgentToolNames.setTaskLanguage,
+                        arguments: '{"languageCode":"de"}',
+                      ),
+                    ),
+                  ],
+                  manager: mockConversationManager,
+                );
+                return null;
+              };
+
+        await createTestWorkflow(
+          agentRepository: mockAgentRepository,
+          conversationRepository: mockConversationRepository,
+          aiInputRepository: mockAiInputRepository,
+          aiConfigRepository: mockAiConfigRepository,
+          journalDb: mockJournalDb,
+          cloudInferenceRepository: mockCloudInferenceRepository,
+          journalRepository: mockJournalRepository,
+          checklistRepository: mockChecklistRepository,
+          labelsRepository: mockLabelsRepository,
+          syncService: mockSyncService,
+          templateService: mockTemplateService,
+        ).execute(
+          agentIdentity: testAgentIdentity,
+          runKey: runKey,
+          triggerTokens: {'entity-a'},
+          threadId: threadId,
+        );
+
+        expect(asked, contains('are in English (`en`)'));
+        verify(
+          () => mockConversationManager.addToolResponse(
+            toolCallId: 'wrong-language',
+            response: any(named: 'response', that: contains('not German')),
+          ),
+        ).called(1);
+      });
 
       group('facts the prior report states that are no longer true', () {
         final inProgress = TaskStatus.inProgress(
