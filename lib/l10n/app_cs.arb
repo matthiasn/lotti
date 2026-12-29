@@ -6696,7 +6696,7 @@
   "spotifyImportDone": "Najdeš je na stránce dne. Zápisník je zobrazí, když ve filtru vybereš Hudba.",
   "spotifyImportFrom": "Začít od",
   "spotifyImportKnown": "{count, plural, =1{1 přehrání už tu je.} few{{count} přehrání už tu jsou.} other{{count} přehrání už tu je.}}",
-  "spotifyImportPrivacy": "Soubory se čtou v tomto zařízení. Obsahují i IP adresy, zařízení a země, které si Lotti neukládá. Skladby se pak synchronizují do tvých vlastních zařízení jako všechny tvé záznamy. Neposílají se žádné AI.",
+  "spotifyImportPrivacy": "Soubory se čtou v tomto zařízení. Obsahují i IP adresy, zařízení a země, které se do tvých záznamů nedostanou. Skladby se pak synchronizují do tvých vlastních zařízení jako všechny tvé záznamy. Neposílají se žádné AI.",
   "spotifyImportShort": "{count, plural, =1{1 přehrání kratší než 30 sekund se vynechá.} few{{count} přehrání kratší než 30 sekund se vynechají.} other{{count} přehrání kratších než 30 sekund se vynechá.}}",
   "spotifyImportStart": "{count, plural, =1{Importovat 1 přehrání} other{Importovat {count} přehrání}}",
   "spotifyImportStep1Body": "Přihlas se a sjeď dolů ke stažení svých dat.",

@@ -13547,7 +13547,7 @@
       }
     }
   },
-  "spotifyImportPrivacy": "The files are read on this device. They also hold IP addresses, devices and countries, which Lotti does not keep. The songs then sync to your own devices, like all your entries. They are not sent to any AI.",
+  "spotifyImportPrivacy": "The files are read on this device. They also hold IP addresses, devices and countries, which do not go into your entries. The songs then sync to your own devices, like all your entries. They are not sent to any AI.",
   "spotifyImportShort": "{count, plural, =1{1 play under 30 seconds is left out.} other{{count} plays under 30 seconds are left out.}}",
   "@spotifyImportShort": {
     "placeholders": {

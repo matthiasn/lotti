@@ -7287,7 +7287,7 @@
   "spotifyImportDone": "Du finder dem på dagssiden. Logbogen viser dem, når du vælger Musik i filteret.",
   "spotifyImportFrom": "Begynd med",
   "spotifyImportKnown": "{count, plural, =1{1 afspilning er her allerede.} other{{count} afspilninger er her allerede.}}",
-  "spotifyImportPrivacy": "Filerne læses på denne enhed. De indeholder også IP-adresser, enheder og lande, som Lotti ikke gemmer. Sangene synkroniseres derefter til dine egne enheder, som alle dine poster. De sendes ikke til nogen AI.",
+  "spotifyImportPrivacy": "Filerne læses på denne enhed. De indeholder også IP-adresser, enheder og lande, som ikke kommer med i dine poster. Sangene synkroniseres derefter til dine egne enheder, som alle dine poster. De sendes ikke til nogen AI.",
   "spotifyImportShort": "{count, plural, =1{1 afspilning under 30 sekunder udelades.} other{{count} afspilninger under 30 sekunder udelades.}}",
   "spotifyImportStart": "{count, plural, =1{Importér 1 afspilning} other{Importér {count} afspilninger}}",
   "spotifyImportStep1Body": "Log ind, og rul ned til download af dine data.",

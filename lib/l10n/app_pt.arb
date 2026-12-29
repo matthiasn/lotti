@@ -7286,7 +7286,7 @@
   "spotifyImportDone": "Encontra-las na página do dia. O Diário de bordo mostra-as quando escolhes Música no filtro.",
   "spotifyImportFrom": "Começar por",
   "spotifyImportKnown": "{count, plural, =0{0 reproduções já estão aqui.} =1{1 reprodução já está aqui.} other{{count} reproduções já estão aqui.}}",
-  "spotifyImportPrivacy": "Os ficheiros são lidos neste dispositivo. Também contêm endereços IP, dispositivos e países, que o Lotti não guarda. As músicas são depois sincronizadas com os teus próprios dispositivos, como todas as tuas entradas. Não são enviadas a nenhuma IA.",
+  "spotifyImportPrivacy": "Os ficheiros são lidos neste dispositivo. Também contêm endereços IP, dispositivos e países, que não passam para as tuas entradas. As músicas são depois sincronizadas com os teus próprios dispositivos, como todas as tuas entradas. Não são enviadas a nenhuma IA.",
   "spotifyImportShort": "{count, plural, =0{0 reproduções com menos de 30 segundos ficam de fora.} =1{1 reprodução com menos de 30 segundos fica de fora.} other{{count} reproduções com menos de 30 segundos ficam de fora.}}",
   "spotifyImportStart": "{count, plural, =0{Importar 0 reproduções} =1{Importar 1 reprodução} other{Importar {count} reproduções}}",
   "spotifyImportStep1Body": "Inicia sessão e desce até à transferência dos teus dados.",

@@ -19203,7 +19203,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get spotifyImportPrivacy =>
-      'Soubory se čtou v tomto zařízení. Obsahují i IP adresy, zařízení a země, které si Lotti neukládá. Skladby se pak synchronizují do tvých vlastních zařízení jako všechny tvé záznamy. Neposílají se žádné AI.';
+      'Soubory se čtou v tomto zařízení. Obsahují i IP adresy, zařízení a země, které se do tvých záznamů nedostanou. Skladby se pak synchronizují do tvých vlastních zařízení jako všechny tvé záznamy. Neposílají se žádné AI.';
 
   @override
   String spotifyImportShort(int count) {

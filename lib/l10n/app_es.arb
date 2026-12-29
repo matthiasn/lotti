@@ -6689,7 +6689,7 @@
   "spotifyImportDone": "Las encuentras en la página del día. El Diario las muestra cuando eliges Música en su filtro.",
   "spotifyImportFrom": "Empezar por",
   "spotifyImportKnown": "{count, plural, =1{1 reproducción ya está aquí.} other{{count} reproducciones ya están aquí.}}",
-  "spotifyImportPrivacy": "Los archivos se leen en este dispositivo. También contienen direcciones IP, dispositivos y países, que Lotti no guarda. Las canciones se sincronizan después con tus propios dispositivos, como todas tus entradas. No se envían a ninguna IA.",
+  "spotifyImportPrivacy": "Los archivos se leen en este dispositivo. También contienen direcciones IP, dispositivos y países, que no pasan a tus entradas. Las canciones se sincronizan después con tus propios dispositivos, como todas tus entradas. No se envían a ninguna IA.",
   "spotifyImportShort": "{count, plural, =1{Se omite 1 reproducción de menos de 30 segundos.} other{Se omiten {count} reproducciones de menos de 30 segundos.}}",
   "spotifyImportStart": "{count, plural, =1{Importar 1 reproducción} other{Importar {count} reproducciones}}",
   "spotifyImportStep1Body": "Inicia sesión y baja hasta la descarga de tus datos.",

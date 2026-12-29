@@ -7287,7 +7287,7 @@
   "spotifyImportDone": "Li trovi nella pagina del giorno. Il Diario li mostra quando scegli Musica nel suo filtro.",
   "spotifyImportFrom": "Inizia da",
   "spotifyImportKnown": "{count, plural, =1{1 ascolto è già qui.} other{{count} ascolti sono già qui.}}",
-  "spotifyImportPrivacy": "I file vengono letti su questo dispositivo. Contengono anche indirizzi IP, dispositivi e paesi, che Lotti non conserva. I brani si sincronizzano poi con i tuoi dispositivi, come tutte le tue voci. Non vengono inviati a nessuna IA.",
+  "spotifyImportPrivacy": "I file vengono letti su questo dispositivo. Contengono anche indirizzi IP, dispositivi e paesi, che non finiscono nelle tue voci. I brani si sincronizzano poi con i tuoi dispositivi, come tutte le tue voci. Non vengono inviati a nessuna IA.",
   "spotifyImportShort": "{count, plural, =1{1 ascolto sotto i 30 secondi viene tralasciato.} other{{count} ascolti sotto i 30 secondi vengono tralasciati.}}",
   "spotifyImportStart": "{count, plural, =1{Importa 1 ascolto} other{Importa {count} ascolti}}",
   "spotifyImportStep1Body": "Accedi, poi scorri fino al download dei tuoi dati.",

@@ -9,4 +9,5 @@
   your notes and a link to Spotify. The Logbook shows them when you choose Music
   in its filter.
 - **It stays yours.** The file is read on your device. The IP addresses, devices
-  and countries in it are not kept, and no AI reads your listening history.
+  and countries in it do not go into your entries, and no AI reads your listening
+  history.

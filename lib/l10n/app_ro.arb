@@ -6689,7 +6689,7 @@
   "spotifyImportDone": "Le găsiți pe pagina zilei. Jurnalul le arată când alegeți Muzică în filtrul său.",
   "spotifyImportFrom": "Începeți cu",
   "spotifyImportKnown": "{count, plural, =1{1 redare este deja aici.} few{{count} redări sunt deja aici.} other{{count} de redări sunt deja aici.}}",
-  "spotifyImportPrivacy": "Fișierele sunt citite pe acest dispozitiv. Ele conțin și adrese IP, dispozitive și țări, pe care Lotti nu le păstrează. Piesele se sincronizează apoi cu propriile dispozitive, ca toate intrările dumneavoastră. Nu sunt trimise niciunei IA.",
+  "spotifyImportPrivacy": "Fișierele sunt citite pe acest dispozitiv. Ele conțin și adrese IP, dispozitive și țări, care nu ajung în intrările dumneavoastră. Piesele se sincronizează apoi cu propriile dispozitive, ca toate intrările dumneavoastră. Nu sunt trimise niciunei IA.",
   "spotifyImportShort": "{count, plural, =1{1 redare sub 30 de secunde este omisă.} few{{count} redări sub 30 de secunde sunt omise.} other{{count} de redări sub 30 de secunde sunt omise.}}",
   "spotifyImportStart": "{count, plural, =1{Importați 1 redare} few{Importați {count} redări} other{Importați {count} de redări}}",
   "spotifyImportStep1Body": "Conectați-vă, apoi derulați până la descărcarea datelor.",

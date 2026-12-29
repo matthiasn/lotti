@@ -6689,7 +6689,7 @@
   "spotifyImportDone": "Du findest sie auf der Tagesseite. Das Logbuch zeigt sie, wenn du in seinem Filter Musik wählst.",
   "spotifyImportFrom": "Beginnen mit",
   "spotifyImportKnown": "{count, plural, =1{1 Wiedergabe ist schon hier.} other{{count} Wiedergaben sind schon hier.}}",
-  "spotifyImportPrivacy": "Die Dateien werden auf diesem Gerät gelesen. Sie enthalten auch IP-Adressen, Geräte und Länder, die Lotti nicht speichert. Die Songs werden dann wie alle deine Einträge mit deinen eigenen Geräten synchronisiert. Sie gehen an keine KI.",
+  "spotifyImportPrivacy": "Die Dateien werden auf diesem Gerät gelesen. Sie enthalten auch IP-Adressen, Geräte und Länder, die nicht in deine Einträge kommen. Die Songs werden dann wie alle deine Einträge mit deinen eigenen Geräten synchronisiert. Sie gehen an keine KI.",
   "spotifyImportShort": "{count, plural, =1{1 Wiedergabe unter 30 Sekunden wird ausgelassen.} other{{count} Wiedergaben unter 30 Sekunden werden ausgelassen.}}",
   "spotifyImportStart": "{count, plural, =1{1 Wiedergabe importieren} other{{count} Wiedergaben importieren}}",
   "spotifyImportStep1Body": "Melde dich an und scrolle zum Herunterladen deiner Daten.",

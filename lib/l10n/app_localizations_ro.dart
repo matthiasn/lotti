@@ -19305,7 +19305,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get spotifyImportPrivacy =>
-      'Fișierele sunt citite pe acest dispozitiv. Ele conțin și adrese IP, dispozitive și țări, pe care Lotti nu le păstrează. Piesele se sincronizează apoi cu propriile dispozitive, ca toate intrările dumneavoastră. Nu sunt trimise niciunei IA.';
+      'Fișierele sunt citite pe acest dispozitiv. Ele conțin și adrese IP, dispozitive și țări, care nu ajung în intrările dumneavoastră. Piesele se sincronizează apoi cu propriile dispozitive, ca toate intrările dumneavoastră. Nu sunt trimise niciunei IA.';
 
   @override
   String spotifyImportShort(int count) {

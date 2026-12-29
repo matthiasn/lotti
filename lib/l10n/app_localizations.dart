@@ -30434,7 +30434,7 @@ abstract class AppLocalizations {
   /// No description provided for @spotifyImportPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'The files are read on this device. They also hold IP addresses, devices and countries, which Lotti does not keep. The songs then sync to your own devices, like all your entries. They are not sent to any AI.'**
+  /// **'The files are read on this device. They also hold IP addresses, devices and countries, which do not go into your entries. The songs then sync to your own devices, like all your entries. They are not sent to any AI.'**
   String get spotifyImportPrivacy;
 
   /// No description provided for @spotifyImportShort.

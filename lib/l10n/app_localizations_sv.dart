@@ -18954,7 +18954,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get spotifyImportPrivacy =>
-      'Filerna läses på den här enheten. De innehåller också IP-adresser, enheter och länder, som Lotti inte sparar. Låtarna synkas sedan till dina egna enheter, som alla dina poster. De skickas inte till någon AI.';
+      'Filerna läses på den här enheten. De innehåller också IP-adresser, enheter och länder, som inte kommer med i dina poster. Låtarna synkas sedan till dina egna enheter, som alla dina poster. De skickas inte till någon AI.';
 
   @override
   String spotifyImportShort(int count) {

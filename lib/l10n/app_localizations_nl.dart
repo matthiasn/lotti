@@ -18973,7 +18973,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get spotifyImportPrivacy =>
-      'De bestanden worden op dit apparaat gelezen. Ze bevatten ook IP-adressen, apparaten en landen, die Lotti niet bewaart. De nummers worden daarna met je eigen apparaten gesynchroniseerd, net als al je items. Ze gaan naar geen enkele AI.';
+      'De bestanden worden op dit apparaat gelezen. Ze bevatten ook IP-adressen, apparaten en landen, die niet in je items komen. De nummers worden daarna met je eigen apparaten gesynchroniseerd, net als al je items. Ze gaan naar geen enkele AI.';
 
   @override
   String spotifyImportShort(int count) {

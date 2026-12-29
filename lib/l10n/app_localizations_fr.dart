@@ -19224,7 +19224,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get spotifyImportPrivacy =>
-      'Les fichiers sont lus sur cet appareil. Ils contiennent aussi des adresses IP, des appareils et des pays, que Lotti ne garde pas. Les titres se synchronisent ensuite avec tes propres appareils, comme toutes tes entrées. Ils ne sont envoyés à aucune IA.';
+      'Les fichiers sont lus sur cet appareil. Ils contiennent aussi des adresses IP, des appareils et des pays, qui ne vont pas dans tes entrées. Les titres se synchronisent ensuite avec tes propres appareils, comme toutes tes entrées. Ils ne sont envoyés à aucune IA.';
 
   @override
   String spotifyImportShort(int count) {

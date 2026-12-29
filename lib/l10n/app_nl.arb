@@ -7286,7 +7286,7 @@
   "spotifyImportDone": "Je vindt ze op de dagpagina. Het logboek toont ze als je Muziek kiest in het filter.",
   "spotifyImportFrom": "Beginnen met",
   "spotifyImportKnown": "{count, plural, =1{1 weergave is hier al.} other{{count} weergaven zijn hier al.}}",
-  "spotifyImportPrivacy": "De bestanden worden op dit apparaat gelezen. Ze bevatten ook IP-adressen, apparaten en landen, die Lotti niet bewaart. De nummers worden daarna met je eigen apparaten gesynchroniseerd, net als al je items. Ze gaan naar geen enkele AI.",
+  "spotifyImportPrivacy": "De bestanden worden op dit apparaat gelezen. Ze bevatten ook IP-adressen, apparaten en landen, die niet in je items komen. De nummers worden daarna met je eigen apparaten gesynchroniseerd, net als al je items. Ze gaan naar geen enkele AI.",
   "spotifyImportShort": "{count, plural, =1{1 weergave korter dan 30 seconden wordt weggelaten.} other{{count} weergaven korter dan 30 seconden worden weggelaten.}}",
   "spotifyImportStart": "{count, plural, =1{1 weergave importeren} other{{count} weergaven importeren}}",
   "spotifyImportStep1Body": "Log in en scrol naar het downloaden van je gegevens.",
