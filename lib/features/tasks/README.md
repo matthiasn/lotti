@@ -18,6 +18,10 @@ project, and relationships to other tasks.
   needs next — write a note, add a checklist, record a voice note, assign an
   agent — as worded rows rather than unlabelled glyphs. That block retires the
   moment the task has any content.
+- **Adds everything from one place.** The Add sheet of the task's action bar
+  holds every way to add to it. A section without anything in it takes no
+  room, and what is added there shows at once: a checklist opens with its first
+  item ready to type, a linked task as an empty row waiting for its name.
 - **Breaks work into checklists.** Multiple checklists per task, with items that
   can be reordered, dragged between checklists, and checked off — with a small
   celebration when a list or a task is finished.

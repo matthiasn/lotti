@@ -5,7 +5,7 @@ description: Five typed link semantics stored as one row each, presented as one 
 resource: ../../../lib/features/tasks/repository/task_dependency_resolver.dart
 tags: [tasks, links, dependencies, adr-0042, adr-0106]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-27T12:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T23:00:00Z }
 stale_after: 2027-02-01
 sources:
   - id: entry-link
@@ -16,6 +16,10 @@ sources:
     resource: ../../../lib/features/tasks/repository/task_dependency_resolver.dart
     title: TaskDependencyResolver
     last_modified: 2026-09-27
+  - id: draft
+    resource: ../../../lib/features/tasks/state/linked_task_draft_controller.dart
+    title: LinkedTaskDraftController — the empty linked task on a task's page
+    last_modified: 2026-12-29
   - id: adr-0042
     resource: ../../../docs/adr/0042-typed-task-relationship-links.md
     title: ADR 0042 — Typed task relationship links
@@ -76,10 +80,37 @@ canonical stored direction is always the one the table lists — a `blocks` link
 `PersistenceLogic.createLink` guards `EntryLinkType.blocks` against cycles,
 surfaced as a toast on rejection; see [cycles](#cycles-guarded-on-one-device-reported-across-devices).
 
+## The empty linked task
+
+"Add linked task" in the Add sheet (`addLinkedTaskAction`) puts an empty linked
+task on the page and opens the sheet that fills it. The empty one is
+`linkedTaskDraftProvider`: one flag per task, held in memory while its page is
+open. It is **never stored or synced**, because a link needs both of its tasks.
+`LinkedTasksWidget` draws it as the card's last row; a tap opens the sheet again.
+
+![The empty linked task](diagrams/relationships-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+    [*] --> none
+    none --> shown: Add linked task
+    shown --> shown: sheet closed, or added again
+    shown --> none: a link is added, × or page closed
+```
+
+</details>
+
+It goes when the number of links grows, not when the sheet reports success, so a
+link that arrives another way, such as an approved agent proposal, takes its
+place too.
+
 ## One sheet to create or find
 
-"Add linked task", on the card and in a task's Add sheet (`addLinkedTaskAction`),
-opens `LinkTaskModal`. It asks *What is the task?*, and its one field both names
+"Add linked task", on the card and in a task's Add sheet, opens
+`LinkTaskModal`. It asks *What is the task?*, and its one field both names
 a new task and finds one there is. With a name typed, *Create
 “…”* is the first row and the matching tasks follow under a heading. Enter takes
 the first row, and does nothing while the field is empty. No create row is
@@ -118,7 +149,7 @@ blocker is neither tombstoned nor closed (`DONE`/`REJECTED`).
 Closing or deleting a blocker therefore **releases every dependent implicitly, on
 every device, with no unlock write and no sync race.**
 
-![Blockedness is derived, not stored](diagrams/relationships-1.svg)
+![Blockedness is derived, not stored](diagrams/relationships-2.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -161,7 +192,7 @@ that still block (open, or not synced yet), and marks each blocker the task
 reaches back. It reads only the stored links and statuses, so every device
 holding the same rows reports the same cycles.
 
-![Cycles: guarded on one device, reported across devices](diagrams/relationships-2.svg)
+![Cycles: guarded on one device, reported across devices](diagrams/relationships-3.svg)
 
 <details>
 <summary>Mermaid source</summary>

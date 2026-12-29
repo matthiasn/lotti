@@ -38,6 +38,10 @@ void main() {
     draft: draft,
   );
 
+  /// What the last sheet opened answered once it closed.
+  bool? answer;
+  setUp(() => answer = null);
+
   Future<void> open(
     WidgetTester tester, {
     GitHubRepository? repo,
@@ -50,7 +54,10 @@ void main() {
       makeTestableWidgetWithScaffold(
         Builder(
           builder: (context) => TextButton(
-            onPressed: () => showLinkPullRequestModal(context, taskId: taskId),
+            onPressed: () async => answer = await showLinkPullRequestModal(
+              context,
+              taskId: taskId,
+            ),
             child: const Text('open'),
           ),
         ),
@@ -147,7 +154,9 @@ void main() {
     expect(find.byKey(LinkPullRequestKeys.urlField), findsNothing);
   });
 
-  testWidgets('a linked pull request closes the modal', (tester) async {
+  testWidgets('a linked pull request closes the modal, which says so', (
+    tester,
+  ) async {
     answers(PullRequestLinked(prEntry(clock: {'a': 1})));
     await open(tester);
 
@@ -155,6 +164,20 @@ void main() {
 
     verify(() => service.linkPasted(taskId: taskId, input: url)).called(1);
     expect(find.byKey(LinkPullRequestKeys.urlField), findsNothing);
+    expect(answer, isTrue);
+  });
+
+  testWidgets('a modal closed without linking says nothing', (tester) async {
+    await open(tester);
+
+    Navigator.of(
+      tester.element(find.byKey(LinkPullRequestKeys.urlField)),
+    ).pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byKey(LinkPullRequestKeys.urlField), findsNothing);
+    expect(answer, isNull);
   });
 
   for (final (result, message) in [

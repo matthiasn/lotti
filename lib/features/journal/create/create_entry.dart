@@ -20,7 +20,6 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/image_analysis_trigger.dart';
 import 'package:lotti/logic/image_import.dart';
 import 'package:lotti/logic/persistence_logic.dart';
-import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -44,19 +43,6 @@ Future<JournalEntity?> createTextEntry({
     beamToNamed('/journal/${entry?.meta.id}');
   }
   return entry;
-}
-
-Future<JournalEntity?> createChecklist({
-  required Task task,
-  required WidgetRef ref,
-}) async {
-  final result = await ref
-      .read(checklistRepositoryProvider)
-      .createChecklist(
-        taskId: task.id,
-      );
-
-  return result.checklist;
 }
 
 /// Captures one profile's collaborators before the first task write. An

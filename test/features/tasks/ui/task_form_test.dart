@@ -9,12 +9,14 @@ import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/assign_agent_cta_part.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_documents_section.dart';
 import 'package:lotti/features/github/ui/task_pull_requests_section.dart';
 import 'package:lotti/features/journal/model/entry_state.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
+import 'package:lotti/features/tasks/state/linked_task_draft_controller.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklists_widget.dart';
 import 'package:lotti/features/tasks/ui/header/desktop_task_header_connector.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/linked_tasks_widget.dart';
@@ -39,6 +41,7 @@ import '../../../test_data/test_data.dart';
 import '../../../test_helper.dart';
 import '../../../widget_test_utils.dart';
 import '../../agents/test_utils.dart';
+import '../../github/linked_pull_request_overrides.dart';
 
 class _TestEntryController extends EntryController {
   new(this._entry);
@@ -108,6 +111,7 @@ void main() {
     List<EntryLink>? linkedEntries,
     List<JournalEntity> linkedTargets = const [],
     GlobalKey? pullRequestsFocusKey,
+    bool hasPullRequest = false,
     List<TaskDocumentEntry> documents = const [],
     GlobalKey? documentsFocusKey,
     bool documentsEnabled = true,
@@ -115,6 +119,7 @@ void main() {
     return RiverpodWidgetTestBench(
       overrides: [
         taskDocumentsEnabledProvider.overrideWithValue(documentsEnabled),
+        if (hasPullRequest) ...linkedPullRequestOverrides(task.meta.id),
         taskDocumentsProvider(task.meta.id).overrideWith((ref) => documents),
         entryControllerProvider(task.meta.id).overrideWith(
           () => _TestEntryController(task),
@@ -523,16 +528,27 @@ void main() {
 
     testWidgets(
       'adds the pull requests band, after linked tasks, with its own key and '
-      'marked by pullRequestsFocusKey, once the task tracks pull requests',
+      'marked by pullRequestsFocusKey, while one is linked: tracking them '
+      'alone adds none',
       (tester) async {
-        // The band's absence on a task that does not is the four-band test
-        // above: the token alone never adds it.
         final tracking = testTask.copyWith(
           data: testTask.data.copyWith(tracksPullRequests: true),
         );
         final focusKey = GlobalKey(debugLabel: 'pull-requests');
         await tester.pumpWidget(
           buildSubject(task: tracking, pullRequestsFocusKey: focusKey),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(TaskPullRequestsSection), findsNothing);
+
+        // A fresh scope: overrides are read once, when a scope mounts.
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpWidget(
+          buildSubject(
+            task: tracking,
+            hasPullRequest: true,
+            pullRequestsFocusKey: focusKey,
+          ),
         );
         await tester.pumpAndSettle();
 
@@ -554,7 +570,7 @@ void main() {
           ).offscreenOnly,
           isTrue,
         );
-        // The page scrolls to this key when tracking is turned on.
+        // The page scrolls to this key once the first one is linked.
         expect(
           find.descendant(
             of: find.byKey(focusKey),
@@ -570,13 +586,11 @@ void main() {
       'requests, reported off-screen and marked for the focus scroll; a task '
       'without one gets no band',
       (tester) async {
-        final tracking = testTask.copyWith(
-          data: testTask.data.copyWith(tracksPullRequests: true),
-        );
         final focusKey = GlobalKey(debugLabel: 'documents');
         await tester.pumpWidget(
           buildSubject(
-            task: tracking,
+            task: testTask,
+            hasPullRequest: true,
             documents: [
               taskDocumentEntry(clock: {'a': 1}),
             ],
@@ -610,9 +624,44 @@ void main() {
 
         // A fresh scope: overrides are read once, when a scope mounts.
         await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpWidget(buildSubject(task: tracking));
+        await tester.pumpWidget(buildSubject(task: testTask));
         await tester.pumpAndSettle();
         expect(find.byType(TaskDocumentsSection), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'the cards below the AI card stand the same distance apart, an empty '
+      'linked task among them',
+      (tester) async {
+        await tester.pumpWidget(
+          buildSubject(
+            task: testTask,
+            hasPullRequest: true,
+            documents: [
+              taskDocumentEntry(clock: {'a': 1}),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        ProviderScope.containerOf(tester.element(find.byType(TaskForm)))
+            .read(linkedTaskDraftProvider(testTask.meta.id).notifier)
+            .add();
+        await tester.pumpAndSettle();
+
+        Rect card(Type section) => tester.getRect(
+          find.descendant(
+            of: find.byType(section),
+            matching: find.byType(DesignSystemSectionCard),
+          ),
+        );
+        final linked = card(LinkedTasksWidget);
+        final pullRequests = card(TaskPullRequestsSection);
+        final documents = card(TaskDocumentsSection);
+        expect(
+          documents.top - pullRequests.bottom,
+          pullRequests.top - linked.bottom,
+        );
       },
     );
 

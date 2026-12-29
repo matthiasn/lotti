@@ -87,6 +87,10 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage>
     debugLabel: 'task_pull_requests',
   );
   final GlobalKey _documentsKey = GlobalKey(debugLabel: 'task_documents');
+  final GlobalKey _newChecklistKey = GlobalKey(debugLabel: 'new_checklist');
+  final GlobalKey _linkedTaskDraftKey = GlobalKey(
+    debugLabel: 'linked_task_draft',
+  );
 
   /// Anchors the seam just below the AI card (the linked-entries sliver). When
   /// the card grows while scrolled fully above the viewport, pinning this seam
@@ -484,6 +488,12 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage>
 
     void handleFocus(TaskFocusIntent? intent, {bool isInitialLoad = false}) {
       if (intent == null) return;
+      void scrollTo(GlobalKey section) => _scrollToSection(
+        section,
+        intent.alignment,
+        onScrolled: () => ref.read(focusProvider.notifier).clearIntent(),
+        isInitialLoad: isInitialLoad,
+      );
       switch (intent.target) {
         case TaskFocusTarget.entry:
           // The entry-target constructor requires an id; only the
@@ -501,32 +511,18 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage>
             onScrolled: () => ref.read(focusProvider.notifier).clearIntent(),
             isInitialLoad: isInitialLoad,
           );
+        // A section may mount only a frame or two after it is asked for, once
+        // what it shows is read back; the retry waits for it.
         case TaskFocusTarget.suggestions:
-          _scrollToSection(
-            _suggestionsKey,
-            intent.alignment,
-            onScrolled: () => ref.read(focusProvider.notifier).clearIntent(),
-            isInitialLoad: isInitialLoad,
-          );
+          scrollTo(_suggestionsKey);
         case TaskFocusTarget.pullRequests:
-          // Published as the section is turned on: it mounts a frame or two
-          // later, once the task's new version is read back, and the retry
-          // waits for it.
-          _scrollToSection(
-            _pullRequestsKey,
-            intent.alignment,
-            onScrolled: () => ref.read(focusProvider.notifier).clearIntent(),
-            isInitialLoad: isInitialLoad,
-          );
+          scrollTo(_pullRequestsKey);
         case TaskFocusTarget.documents:
-          // Published as the first document is created: the band mounts once
-          // the new link is read back, and the retry waits for it.
-          _scrollToSection(
-            _documentsKey,
-            intent.alignment,
-            onScrolled: () => ref.read(focusProvider.notifier).clearIntent(),
-            isInitialLoad: isInitialLoad,
-          );
+          scrollTo(_documentsKey);
+        case TaskFocusTarget.newChecklist:
+          scrollTo(_newChecklistKey);
+        case TaskFocusTarget.linkedTaskDraft:
+          scrollTo(_linkedTaskDraftKey);
       }
     }
 
@@ -705,6 +701,8 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage>
                           suggestionsFocusKey: _suggestionsKey,
                           pullRequestsFocusKey: _pullRequestsKey,
                           documentsFocusKey: _documentsKey,
+                          newChecklistFocusKey: _newChecklistKey,
+                          linkedTaskDraftFocusKey: _linkedTaskDraftKey,
                           cardRegionKey: _cardRegionKey,
                           linkedTasksRegionKey: _linkedTasksRegionKey,
                           onSuggestionResolveStart: _holdSuggestionsStable,

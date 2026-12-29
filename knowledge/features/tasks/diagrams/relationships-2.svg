@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 684 484" width="684" height="484" role="img" aria-labelledby="relationships-2-title relationships-2-desc" data-source-hash="b2053cb9bdcbb9da">
-<title id="relationships-2-title">Cycles: guarded on one device, reported across devices</title>
-<desc id="relationships-2-desc">Flowchart covering device A: t1 blocks t2, sync, device B: t2 blocks t1, both links live everywhere, findBlockersInCycle marks each as the other's cycle blocker, chip: Blocked in a cycle and more.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 588 280" width="588" height="280" role="img" aria-labelledby="relationships-2-title relationships-2-desc" data-source-hash="4a1c32ae7a9dad13">
+<title id="relationships-2-title">Blockedness is derived, not stored</title>
+<desc id="relationships-2-desc">State machine covering Ready, Blocked.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,22 +83,16 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="684" height="484" rx="10"/>
-<path class="edge" d="M329,64 L329,108" marker-end="url(#ah)"/>
-<path class="edge" d="M541,64 L541,76 Q541,84 533,84 L359,84 Q351,84 351,92 L351,108" marker-end="url(#ah)"/>
-<path class="edge" d="M340,148 L340,192" marker-end="url(#ah)"/>
-<path class="edge" d="M303,232 L303,276" marker-end="url(#ah)"/>
-<path class="edge" d="M266,356 L266,368 Q266,376 258,376 L134,376 Q126,376 126,384 L126,400" marker-end="url(#ah)"/>
-<path class="edge" d="M340,356 L340,400" marker-end="url(#ah)"/>
-<path class="edge" d="M377,232 L377,244 Q377,252 385,252 L548,252 Q556,252 556,260 L556,296" marker-end="url(#ah)"/>
-<path class="edge" d="M556,336 L556,400" marker-end="url(#ah)"/>
-<rect class="node" x="235" y="24" width="188" height="40" rx="6"/><text class="name" x="329" y="47.8" text-anchor="middle">device A: t1 blocks t2</text>
-<rect class="node" x="306" y="108" width="68" height="40" rx="6"/><text class="name" x="340" y="131.8" text-anchor="middle">sync</text>
-<rect class="node" x="447" y="24" width="188" height="40" rx="6"/><text class="name" x="541" y="47.8" text-anchor="middle">device B: t2 blocks t1</text>
-<rect class="node" x="228" y="192" width="224" height="40" rx="6"/><text class="name" x="340" y="215.8" text-anchor="middle">both links live everywhere</text>
-<rect class="node focal" x="193" y="276" width="220" height="80" rx="6"/><text class="name" x="303" y="300.8" text-anchor="middle">findBlockersInCycle</text><text class="name" x="303" y="319.8" text-anchor="middle">marks each as the other's</text><text class="name" x="303" y="338.8" text-anchor="middle">cycle blocker</text>
-<rect class="node" x="24" y="400" width="204" height="40" rx="6"/><text class="name" x="126" y="423.8" text-anchor="middle">chip: Blocked in a cycle</text>
-<rect class="node" x="252" y="400" width="176" height="40" rx="6"/><text class="name" x="340" y="423.8" text-anchor="middle">resolver: cycle: true</text>
-<rect class="node" x="478" y="296" width="156" height="40" rx="6"/><text class="name" x="556" y="319.8" text-anchor="middle">close either task</text>
-<rect class="node" x="452" y="400" width="208" height="60" rx="6"/><text class="name" x="556" y="424.3" text-anchor="middle">the other is released, on</text><text class="name" x="556" y="443.3" text-anchor="middle">every device</text>
+<rect class="bg" x="0" y="0" width="588" height="280" rx="10"/>
+<path class="edge" d="M150,70 L150,184 Q150,192 158,192 L365,192 Q373,192 373,200 L373,216" marker-end="url(#ah)"/>
+<path class="edge" d="M393,216 L393,70" marker-end="url(#ah)"/>
+<path class="edge" d="M423,70 L423,91 Q423,96 418,96 L418,96 Q413,96 413,101 L413,216" marker-end="url(#ah)"/>
+<path class="edge focal" d="M362,43.3 L350.7,43.3 Q344,43.3 344,50 L344,50 Q344,56.7 350.7,56.7 L362,56.7" marker-end="url(#ahf)"/>
+<rect class="mask" x="24" y="136" width="120" height="20" rx="3"/><text class="label" x="84" y="149.2" text-anchor="middle">no live blocks-link</text>
+<rect class="mask" x="243" y="128" width="144" height="36" rx="3"/><text class="label" x="315" y="141.2" text-anchor="middle">blocks edge created to</text><text class="label" x="315" y="157.2" text-anchor="middle">an open blocker</text>
+<rect class="mask" x="420" y="120" width="144" height="52" rx="3"/><text class="label" x="492" y="133.2" text-anchor="middle">blocker closes</text><text class="label" x="492" y="149.2" text-anchor="middle">(DONE/REJECTED) or</text><text class="label" x="492" y="165.2" text-anchor="middle">link tombstoned</text>
+<rect class="mask" x="182" y="24" width="156" height="52" rx="3"/><text class="label" x="260" y="37.2" text-anchor="middle">blocker link unresolved</text><text class="label" x="260" y="53.2" text-anchor="middle">(conservative, ADR 0042</text><text class="label" x="260" y="69.2" text-anchor="middle">§4)</text>
+<circle class="dot" cx="150" cy="62" r="7"/>
+<rect class="node" x="353" y="216" width="80" height="40" rx="6"/><text class="name" x="393" y="239.8" text-anchor="middle">Ready</text>
+<rect class="node focal" x="362" y="30" width="92" height="40" rx="6"/><text class="name" x="408" y="53.8" text-anchor="middle">Blocked</text>
 </svg>

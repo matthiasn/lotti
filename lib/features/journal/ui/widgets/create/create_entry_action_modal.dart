@@ -16,8 +16,9 @@ import 'package:material_ui/material_ui.dart';
 /// [DsActionModal] shell.
 ///
 /// A menu of "create entry" actions (text, checklist, audio, task, event,
-/// timer, image import/screenshot/paste), and on a task, pull request
-/// tracking.
+/// timer, image import/screenshot/paste), and on a task, documents and pull
+/// requests. On a task page it is the one way to the first checklist, linked
+/// task, pull request or document.
 ///
 /// `linkedFromId`/`categoryId` are threaded into each action so created
 /// entities are linked to and categorized like the host; an
@@ -105,9 +106,8 @@ class _CreateEntryMenuList extends ConsumerWidget {
             )
             .value ??
         false;
-    // Rows the features above the journal offer on a task — a linked task, a
-    // document, and pull request tracking while the task has no section for it
-    // yet. Each builder decides whether its row shows.
+    // Rows the features above the journal offer on a task: a document and a
+    // pull request. Each builder decides whether its row shows.
     final slots = ref.watch(journalDetailSlotsProvider);
     final taskActions = [
       if (id != null && hostIsTask)

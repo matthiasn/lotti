@@ -24,6 +24,7 @@ import 'package:lotti/features/tasks/ui/checklists/checklists_widget.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
+import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/logging_service.dart';
@@ -322,8 +323,6 @@ void main() {
     Widget createTestWidget({
       List<String>? checklistIds,
       Task? task,
-      bool offerFirst = true,
-      EntryCreationService? creationService,
     }) {
       final testTask = task ?? mockTask;
       final taskWithIds = testTask.copyWith(
@@ -340,14 +339,11 @@ void main() {
           checklistRepositoryProvider.overrideWithValue(
             mockChecklistRepository,
           ),
-          if (creationService != null)
-            entryCreationServiceProvider.overrideWithValue(creationService),
         ]),
         child: WidgetTestBench(
           child: ChecklistsWidget(
             entryId: testTask.id,
             task: testTask,
-            offerFirst: offerFirst,
           ),
         ),
       );
@@ -362,7 +358,6 @@ void main() {
       expect(find.byType(ChecklistCardWrapper), findsNWidgets(2));
       expect(find.text('Checklist 1'), findsOneWidget);
       expect(find.text('Checklist 2'), findsOneWidget);
-      expect(find.byKey(ChecklistsWidget.addFirstKey), findsNothing);
       final entrances = tester
           .widgetList<SizeFadeEntrance>(find.byType(SizeFadeEntrance))
           .toList();
@@ -602,11 +597,52 @@ void main() {
       },
     );
 
-    testWidgets('a task whose checklists are all gone offers a first one, but '
-        'not while one is loading', (tester) async {
-      final loading = Completer<Checklist?>();
-      const gone = (id: 'checklist1', taskId: 'task1');
-      const late = (id: 'checklist2', taskId: 'task1');
+    testWidgets('without a checklist nothing takes up room, also when the '
+        'task still lists one that is gone', (tester) async {
+      for (final ids in [
+        const <String>[],
+        const ['checklist1'],
+      ]) {
+        const gone = (id: 'checklist1', taskId: 'task1');
+        await tester.pumpWidget(
+          ProviderScope(
+            key: ValueKey(ids),
+            overrides: withServiceOverrides([
+              entryControllerProvider('task1').overrideWith(
+                () => MockEntryController(
+                  mockEntry: mockTask.copyWith(
+                    data: mockTask.data.copyWith(checklistIds: ids),
+                  ),
+                ),
+              ),
+              checklistRepositoryProvider.overrideWithValue(
+                mockChecklistRepository,
+              ),
+              checklistControllerProvider(gone).overrideWith(
+                () => _StubChecklistController(null, gone),
+              ),
+            ]),
+            child: WidgetTestBench(
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: ChecklistsWidget(entryId: 'task1', task: mockTask),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.text('Add a checklist'), findsNothing);
+        expect(tester.getSize(find.byType(ChecklistsWidget)).height, 0);
+      }
+    });
+
+    testWidgets('a checklist just added on this device opens ready to type in, '
+        'marked for the page to scroll to, and shows what is typed', (
+      tester,
+    ) async {
+      final focusKey = GlobalKey();
       await tester.pumpWidget(
         ProviderScope(
           overrides: withServiceOverrides([
@@ -616,65 +652,55 @@ void main() {
             checklistRepositoryProvider.overrideWithValue(
               mockChecklistRepository,
             ),
-            checklistControllerProvider(gone).overrideWith(
-              () => _StubChecklistController(null, gone),
-            ),
-            checklistControllerProvider(late).overrideWith(
-              () => _DelayedChecklistController(loading.future, late),
-            ),
           ]),
           child: WidgetTestBench(
-            child: ChecklistsWidget(entryId: 'task1', task: mockTask),
+            child: SingleChildScrollView(
+              child: ChecklistsWidget(
+                entryId: 'task1',
+                task: mockTask,
+                newChecklistFocusKey: focusKey,
+              ),
+            ),
           ),
         ),
       );
-      await tester.pump();
-      await tester.pump();
-      expect(find.byKey(ChecklistsWidget.addFirstKey), findsNothing);
+      await _settle(tester);
+      expect(find.byKey(ChecklistCardKeys.addField), findsNothing);
+      expect(focusKey.currentContext, isNull);
 
-      loading.complete(null);
+      ProviderScope.containerOf(tester.element(find.byType(ChecklistsWidget)))
+          .read(taskFocusControllerProvider('task1').notifier)
+          .publishNewChecklistFocus('checklist2');
+      await _settle(tester);
+
+      final added = find.byKey(const ValueKey('checklist-checklist2-task1'));
+      final field = find.descendant(
+        of: added,
+        matching: find.byKey(ChecklistCardKeys.addField),
+      );
+      expect(field, findsOneWidget);
+      expect(find.byKey(ChecklistCardKeys.addField), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(focusKey)).dy,
+        tester.getTopLeft(added).dy,
+      );
+
+      await tester.enterText(field, 'Count the eggs');
       await tester.pump();
-      await tester.pump();
-      expect(find.byKey(ChecklistsWidget.addFirstKey), findsOneWidget);
+      expect(find.text('Count the eggs'), findsOneWidget);
     });
 
-    testWidgets('a task without a checklist offers the first one, once per '
-        'tap', (tester) async {
-      final service = MockEntryCreationService();
-      final pending = Completer<JournalEntity?>();
-      when(
-        () => service.createChecklist(task: any(named: 'task')),
-      ).thenAnswer((_) => pending.future);
-      await tester.pumpWidget(
-        createTestWidget(checklistIds: [], creationService: service),
-      );
-      await tester.pump();
-      expect(find.byType(ChecklistCardWrapper), findsNothing);
+    testWidgets('two checklists still empty are as tall as each other, one '
+        'right under the other', (tester) async {
+      await tester.pumpWidget(createTestWidget());
+      await _settle(tester);
 
-      await tester.tap(find.byKey(ChecklistsWidget.addFirstKey));
-      await tester.pump();
-      await tester.tap(find.byKey(ChecklistsWidget.addFirstKey));
-      await tester.pump();
-
-      final task =
-          verify(
-                () => service.createChecklist(task: captureAny(named: 'task')),
-              ).captured.single
-              as Task;
-      expect(task.id, mockTask.id);
-      pending.complete(null);
-      await tester.pump();
-    });
-
-    testWidgets('shows nothing where the page offers the first one elsewhere', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        createTestWidget(checklistIds: [], offerFirst: false),
-      );
-      await tester.pump();
-      expect(find.byKey(ChecklistsWidget.addFirstKey), findsNothing);
-      expect(find.text('Add a checklist'), findsNothing);
+      Rect card(String id) =>
+          tester.getRect(find.byKey(ValueKey('checklist-$id-task1')));
+      expect(card('checklist1').height, card('checklist2').height);
+      expect(card('checklist2').top, card('checklist1').bottom);
+      // An empty one holds its add row and the room around its name, no gap.
+      expect(card('checklist1').height, lessThan(3 * TapTargets.compact));
     });
 
     testWidgets('a checklist added from another one opens ready to type in', (
@@ -689,6 +715,9 @@ void main() {
       when(
         () => service.createChecklist(task: any(named: 'task')),
       ).thenAnswer((_) async {
+        ProviderScope.containerOf(tester.element(find.byType(ChecklistsWidget)))
+            .read(taskFocusControllerProvider('task1').notifier)
+            .publishNewChecklistFocus('checklist2');
         controller.emit(mockTask);
         return second;
       });
@@ -826,8 +855,6 @@ void main() {
 
       // With empty checklists, no ChecklistCardWrapper widgets are rendered
       expect(find.byType(ChecklistCardWrapper), findsNothing);
-      await tester.pump();
-      expect(find.byKey(ChecklistsWidget.addFirstKey), findsOneWidget);
     });
 
     testWidgets(

@@ -59,6 +59,8 @@ class _HostEntryController extends EntryController {
   }
 }
 
+enum _PullRequestRow { none, track, link }
+
 void main() {
   group('CreateEntryModal', () {
     late MockNavService mockNavService;
@@ -405,7 +407,7 @@ void main() {
       },
     );
 
-    group('pull request tracking row', () {
+    group('pull request row', () {
       final now = DateTime(2026, 8, 4);
       Task hostTask({bool tracks = false}) => Task(
         meta: Metadata(
@@ -436,7 +438,8 @@ void main() {
         getIt.registerSingleton<UpdateNotifications>(updates);
       });
 
-      Future<bool> offered(
+      /// Which way in to pull requests the sheet offers, if any.
+      Future<_PullRequestRow> offered(
         WidgetTester tester, {
         required GitHubTokenStatus token,
         Task? host,
@@ -459,16 +462,21 @@ void main() {
         final messages = AppLocalizations.of(
           tester.element(find.byType(DsActionRow).first),
         )!;
-        return find
-            .text(messages.githubTrackPullRequests)
-            .evaluate()
-            .isNotEmpty;
+        final track = find.text(messages.githubTrackPullRequests).evaluate();
+        final link = find.text(messages.githubLinkPullRequestTitle).evaluate();
+        expect(track.length + link.length, lessThanOrEqualTo(1));
+        if (track.isNotEmpty) return _PullRequestRow.track;
+        return link.isNotEmpty ? _PullRequestRow.link : _PullRequestRow.none;
       }
 
       testWidgets(
-        'is offered on a task without the section while the token is valid',
+        'offers to track pull requests on a task that does not yet, while the '
+        'token is valid',
         (tester) async {
-          expect(await offered(tester, token: GitHubTokenStatus.valid), isTrue);
+          expect(
+            await offered(tester, token: GitHubTokenStatus.valid),
+            _PullRequestRow.track,
+          );
           expect(find.byIcon(LottiIcons.merge), findsOneWidget);
           // The slot rows keep the order they are wired in: a document,
           // then pull request tracking.
@@ -485,7 +493,10 @@ void main() {
       );
 
       testWidgets('is not offered without a token', (tester) async {
-        expect(await offered(tester, token: GitHubTokenStatus.none), isFalse);
+        expect(
+          await offered(tester, token: GitHubTokenStatus.none),
+          _PullRequestRow.none,
+        );
       });
 
       testWidgets('is not offered while GitHub rejects the token', (
@@ -493,28 +504,28 @@ void main() {
       ) async {
         expect(
           await offered(tester, token: GitHubTokenStatus.rejected),
-          isFalse,
+          _PullRequestRow.none,
         );
       });
 
       testWidgets(
-        'stands down once the task tracks pull requests — the section is '
-        'the way in',
+        'links a pull request on a task that tracks them, also while the token '
+        'is not valid',
         (tester) async {
           expect(
             await offered(
               tester,
-              token: GitHubTokenStatus.valid,
+              token: GitHubTokenStatus.rejected,
               host: hostTask(tracks: true),
             ),
-            isFalse,
+            _PullRequestRow.link,
           );
         },
       );
 
       testWidgets(
-        'stands down on a task that shows the section for a pull request '
-        'linked before tracking was a choice',
+        'links another on a task with a pull request linked before tracking was '
+        'a choice',
         (tester) async {
           expect(
             await offered(
@@ -524,7 +535,7 @@ void main() {
                 prEntry(clock: {'a': 1}),
               ],
             ),
-            isFalse,
+            _PullRequestRow.link,
           );
         },
       );

@@ -16,6 +16,7 @@ import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/logic/repositories/entry_category_move.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/services/time_service.dart';
@@ -130,6 +131,8 @@ class EntryCreationService {
   /// can stub the service without needing a `WidgetRef` fallback
   /// (`WidgetRef` is sealed in Riverpod 3 and can't be mocked).
   ///
+  /// Asks the task's page to show the new checklist, ready to type in.
+  ///
   /// Requires the service to have been constructed with a [Ref] — i.e.
   /// obtained via [entryCreationServiceProvider]. Returns null if not.
   Future<JournalEntity?> createChecklist({required Task task}) async {
@@ -138,7 +141,13 @@ class EntryCreationService {
     final result = await ref
         .read(checklistRepositoryProvider)
         .createChecklist(taskId: task.id);
-    return result.checklist;
+    final checklist = result.checklist;
+    if (checklist != null) {
+      ref
+          .read(taskFocusControllerProvider(task.id).notifier)
+          .publishNewChecklistFocus(checklist.id);
+    }
+    return checklist;
   }
 
   /// Opens the platform image picker and imports the selected images. A

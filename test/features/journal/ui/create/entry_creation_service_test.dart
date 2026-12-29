@@ -29,6 +29,7 @@ import 'package:lotti/logic/repositories/entry_category_move.dart';
 import 'package:lotti/logic/services/geolocation_service.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -451,10 +452,17 @@ void main() {
         );
         addTearDown(container.dispose);
 
+        // The task's page keeps the intent alive.
+        final focus = taskFocusControllerProvider(fakeTaskId);
+        container.listen(focus, (_, _) {});
+
         final scopedService = container.read(entryCreationServiceProvider);
         final result = await scopedService.createChecklist(task: taskEntity);
 
         expect(result, equals(fakeReturnedChecklist));
+        // The page opens the new checklist ready to type in.
+        expect(container.read(focus)?.target, TaskFocusTarget.newChecklist);
+        expect(container.read(focus)?.entryId, fakeReturnedChecklist!.meta.id);
         verify(
           () => mockChecklistRepository.createChecklist(taskId: fakeTaskId),
         ).called(1);
@@ -509,10 +517,14 @@ void main() {
         );
         addTearDown(container.dispose);
 
+        final focus = taskFocusControllerProvider(taskEntity.id);
+        container.listen(focus, (_, _) {});
+
         final scopedService = container.read(entryCreationServiceProvider);
         final result = await scopedService.createChecklist(task: taskEntity);
 
         expect(result, isNull);
+        expect(container.read(focus), isNull);
       },
     );
   });

@@ -28,10 +28,14 @@ import 'package:material_ui/material_ui.dart';
 /// contain rich text, the
 /// [AiSummaryCard] (whose proposals can be scrolled into view via
 /// [suggestionsFocusKey]), the [ChecklistsWidget], the [LinkedTasksWidget],
-/// the [TaskPullRequestsSection] once the task tracks pull requests (scrolled
-/// into view via [pullRequestsFocusKey]), the [TaskDocumentsSection] while the
-/// task holds a document (scrolled into view via [documentsFocusKey]), and —
-/// on a task with no content at all — [TaskFirstRunActions].
+/// the [TaskPullRequestsSection] (scrolled into view via
+/// [pullRequestsFocusKey]), the [TaskDocumentsSection] (scrolled into view via
+/// [documentsFocusKey]), and — on a task with no content at all —
+/// [TaskFirstRunActions].
+///
+/// Checklists, linked tasks, pull requests and documents show only while there
+/// is one: the "Add" sheet is the way to the first of each, so no section
+/// stands empty.
 ///
 /// Every band a confirmed agent proposal can resize reports its geometry to
 /// the task page's pre-paint scroll stabilizer, because an unreported change
@@ -55,10 +59,8 @@ import 'package:material_ui/material_ui.dart';
 ///   growth is the visible reflow under the proposals — new content appears
 ///   and only what is beneath it moves; only the below-card hold absorbs it.
 /// * **linked tasks**, off-screen only — `create_follow_up_task` links a new
-///   task here, and the first link is a large step: two tall empty-state
-///   actions plus a divider give way to one compact row while the card header
-///   gains a chevron, count badge and Link button. Same below-the-card rule
-///   as the checklist band.
+///   task here, and the first link brings in the whole card. Same
+///   below-the-card rule as the checklist band.
 ///
 /// The legacy body band is deliberately not reported: no agent tool writes the
 /// task's own `entryText`, and [EditorWidget] changes height on focus and while
@@ -77,6 +79,8 @@ class TaskForm extends ConsumerWidget {
     this.suggestionsFocusKey,
     this.pullRequestsFocusKey,
     this.documentsFocusKey,
+    this.newChecklistFocusKey,
+    this.linkedTaskDraftFocusKey,
     this.cardRegionKey,
     this.linkedTasksRegionKey,
     this.onSuggestionResolveStart,
@@ -86,13 +90,19 @@ class TaskForm extends ConsumerWidget {
   final String taskId;
   final GlobalKey? suggestionsFocusKey;
 
-  /// Marks the Pull requests band, so turning tracking on can scroll it into
+  /// Marks the Pull requests band, so linking the first one can scroll it into
   /// view.
   final GlobalKey? pullRequestsFocusKey;
 
   /// Marks the Documents band, so creating the first document can scroll it
   /// into view.
   final GlobalKey? documentsFocusKey;
+
+  /// Marks the checklist just added, so adding one can scroll it into view.
+  final GlobalKey? newChecklistFocusKey;
+
+  /// Marks the empty linked task, so adding one can scroll it into view.
+  final GlobalKey? linkedTaskDraftFocusKey;
 
   /// Marks the AI card band so the page can measure where it sits relative to
   /// the viewport. Deliberately the reporter's own child, so the page's
@@ -120,14 +130,15 @@ class TaskForm extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    // A band, not an empty child, only once the task tracks pull requests:
-    // the entrance staggers by position, so a band that renders nothing
-    // still delays it.
-    final showPullRequests = ref.watch(taskShowsPullRequestsProvider(taskId));
+    // A band, not an empty child, only while a pull request is linked: the
+    // entrance staggers by position, so a band that renders nothing still
+    // delays it.
+    final showPullRequests = ref
+        .watch(taskPullRequestsProvider(taskId))
+        .isNotEmpty;
 
-    // The same rule for documents: a band only while the task holds one. The
-    // Add sheet is the way to the first. Nothing while task documents are
-    // switched off.
+    // The same rule for documents. Nothing while task documents are switched
+    // off.
     final showDocuments =
         ref.watch(taskDocumentsEnabledProvider) &&
         ref.watch(taskDocumentsProvider(taskId)).isNotEmpty;
@@ -234,8 +245,7 @@ class TaskForm extends ConsumerWidget {
           child: ChecklistsWidget(
             entryId: taskId,
             task: task,
-            // The first-run block below offers the first one.
-            offerFirst: !isFirstRun,
+            newChecklistFocusKey: newChecklistFocusKey,
           ),
         ),
         ViewportStableSizeReporter(
@@ -243,7 +253,10 @@ class TaskForm extends ConsumerWidget {
           offscreenOnly: true,
           child: KeyedSubtree(
             key: linkedTasksRegionKey,
-            child: LinkedTasksWidget(taskId: taskId),
+            child: LinkedTasksWidget(
+              taskId: taskId,
+              draftFocusKey: linkedTaskDraftFocusKey,
+            ),
           ),
         ),
         if (showPullRequests)
