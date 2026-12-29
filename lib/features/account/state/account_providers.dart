@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/account/api/account_api.dart';
 import 'package:lotti/features/account/state/account_store.dart';
@@ -10,10 +11,15 @@ const String _apiUrl = String.fromEnvironment('LOTTI_ACCOUNT_API_URL');
 
 /// The service base URL for [raw], or null when the build names none. Only
 /// an `https://` URL counts, so a typo in a build define cannot send a
-/// sign-in in clear.
-Uri? accountServiceBaseUrl(String raw) {
+/// sign-in in clear. With [allowLocal], as in debug builds, `http://` counts
+/// too for a service on this machine, where nothing leaves it.
+Uri? accountServiceBaseUrl(String raw, {bool allowLocal = kDebugMode}) {
   final uri = Uri.tryParse(raw);
-  if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return null;
+  if (uri == null || uri.host.isEmpty) return null;
+  final isLocal =
+      uri.scheme == 'http' &&
+      (uri.host == 'localhost' || uri.host == '127.0.0.1');
+  if (uri.scheme != 'https' && !(allowLocal && isLocal)) return null;
   // A trailing slash makes `resolve` append rather than replace the path.
   return uri.path.endsWith('/') ? uri : uri.replace(path: '${uri.path}/');
 }

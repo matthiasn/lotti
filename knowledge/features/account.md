@@ -24,7 +24,8 @@ yet, and never any content or encryption key.
 # Whether it exists
 
 `accountBaseUrlProvider` reads `--dart-define=LOTTI_ACCOUNT_API_URL=…`. Only an
-`https://` address counts. Without one, `accountAvailableProvider` is false and
+`https://` address counts, or in a debug build `http://` to `localhost` or
+`127.0.0.1`, for a service on the same machine. Without one, `accountAvailableProvider` is false and
 nothing of the feature shows: no button on the welcome, no row in Settings, and
 no request is ever made.
 

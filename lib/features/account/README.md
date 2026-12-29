@@ -17,7 +17,8 @@ The optional Lotti account: an email address, and a code instead of a password.
   write. It includes no AI and no sync yet, and the screens say so.
 
 It shows only in builds made with
-`--dart-define=LOTTI_ACCOUNT_API_URL=https://…`, and never in a demo world.
+`--dart-define=LOTTI_ACCOUNT_API_URL=https://…`, and never in a demo world. A
+debug build also takes `http://localhost:<port>`, for a service on this machine.
 
 ## What it owns
 

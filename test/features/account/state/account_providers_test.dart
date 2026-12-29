@@ -78,5 +78,22 @@ void main() {
         expect(accountServiceBaseUrl(raw)?.toString(), expected);
       });
     }
+
+    for (final raw in ['http://localhost:18080/', 'http://127.0.0.1:18080/']) {
+      test('"$raw" counts in a debug build only', () {
+        expect(accountServiceBaseUrl(raw), Uri.parse(raw));
+        expect(accountServiceBaseUrl(raw, allowLocal: false), isNull);
+      });
+    }
+
+    for (final raw in [
+      'http://localhost.example.com/',
+      'http://192.168.1.20/',
+      'ftp://localhost/',
+    ]) {
+      test('"$raw" is not this machine over http, so never counts', () {
+        expect(accountServiceBaseUrl(raw), isNull);
+      });
+    }
   });
 }
