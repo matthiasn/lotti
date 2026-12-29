@@ -366,12 +366,11 @@ stateDiagram-v2
 
 </details>
 
-Tapping an entry's timestamp opens it. The sheet leads with the start in the
-**host's long format**, seconds and timezone included
-(`deviceLongTimestampLabel`, see [localization](../../conventions/localization.md)).
-The draft holds no seconds, so an endpoint still on its saved minute is the saved
-instant, in that line and in what **Save** writes: changing only the end keeps
-the start's seconds.
+Tapping an entry's timestamp opens it. The draft holds no seconds, so an endpoint
+still on its saved minute is saved as the instant it was: changing only the end
+keeps the start's seconds, and the duration shown is the one saved. Only when
+that would put the start after the end (both in one minute) are both taken from
+the draft.
 
 1. The **overview** shows a full-weekday date control, an optional separate end
    date, paired Start/End time wheels, endpoint-specific **Now** actions, and the

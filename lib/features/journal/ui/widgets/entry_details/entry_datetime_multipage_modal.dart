@@ -14,9 +14,8 @@ import 'package:lotti/features/journal/ui/widgets/entry_details/entry_datetime_s
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
-import 'package:lotti/themes/theme.dart' show numericBadgeFontFeatures;
+import 'package:lotti/themes/theme.dart';
 import 'package:lotti/utils/date_utils_extension.dart';
-import 'package:lotti/utils/device_datetime.dart';
 import 'package:lotti/widgets/modal/full_height_wolt_dialog_type.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,23 +53,20 @@ class EntryDateTimeMultiPageModal {
               entry: entry,
               stateNotifier: stateNotifier,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _LongStartLabel(entry: entry, stateNotifier: stateNotifier),
-                SizedBox(height: tokens.spacing.step5),
-                EntryDateTimeEditor(
-                  stateNotifier,
-                  onPickStartDate: () {
-                    activeDateEndpoint.value = _DateEndpoint.start;
-                    pageIndexNotifier.value = 1;
-                  },
-                  onPickEndDate: () {
-                    activeDateEndpoint.value = _DateEndpoint.end;
-                    pageIndexNotifier.value = 1;
-                  },
-                ),
-              ],
+            child: EntryDateTimeEditor(
+              stateNotifier,
+              durationOf: (draft) {
+                final bounds = _boundsToSave(draft, entry);
+                return bounds.to.difference(bounds.from);
+              },
+              onPickStartDate: () {
+                activeDateEndpoint.value = _DateEndpoint.start;
+                pageIndexNotifier.value = 1;
+              },
+              onPickEndDate: () {
+                activeDateEndpoint.value = _DateEndpoint.end;
+                pageIndexNotifier.value = 1;
+              },
             ),
           ),
           ModalUtils.modalSheetPage(
@@ -164,30 +160,6 @@ class EntryDateTimeMultiPageModal {
       : (from: from, to: to);
 }
 
-/// The entry's start in the device's long format, seconds and timezone
-/// included — what tapping the short timestamp reveals.
-class _LongStartLabel extends StatelessWidget {
-  const new({required this.entry, required this.stateNotifier});
-
-  final JournalEntity entry;
-  final ValueNotifier<EntryDateTimeRange> stateNotifier;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    return ValueListenableBuilder<EntryDateTimeRange>(
-      valueListenable: stateNotifier,
-      builder: (context, range, _) => Text(
-        deviceLongTimestampLabel(context, _boundsToSave(range, entry).from),
-        style: tokens.typography.styles.body.bodySmall.copyWith(
-          color: tokens.colors.text.mediumEmphasis,
-          fontFeatures: numericBadgeFontFeatures,
-        ),
-      ),
-    );
-  }
-}
-
 enum _DateEndpoint { start, end }
 
 /// Responsive modal type shared by dense date/time editors.
@@ -214,6 +186,7 @@ class EntryDateTimeEditor extends StatefulWidget {
     this.onPickStartDate,
     this.onPickEndDate,
     this.showDateControls = true,
+    this.durationOf,
     super.key,
   }) : assert(
          !showDateControls ||
@@ -227,6 +200,10 @@ class EntryDateTimeEditor extends StatefulWidget {
 
   /// Whether to show date selection and the separate-end-date toggle.
   final bool showDateControls;
+
+  /// The duration the caller records for a draft, where that is not the
+  /// draft's own to the minute.
+  final Duration Function(EntryDateTimeRange draft)? durationOf;
 
   @override
   State<EntryDateTimeEditor> createState() => _EntryDateTimeEditorState();
@@ -408,7 +385,10 @@ class _EntryDateTimeEditorState extends State<EntryDateTimeEditor> {
         SizedBox(height: tokens.spacing.step6),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: tokens.spacing.cardPadding),
-          child: EntryDateTimeStatusBar(range: state),
+          child: EntryDateTimeStatusBar(
+            range: state,
+            duration: widget.durationOf?.call(state),
+          ),
         ),
       ],
     );
@@ -589,55 +569,82 @@ DateTime _nowInZoneOf(DateTime reference) {
 
 bool _isToday(DateTime date) => date.isSameCalendarDay(_nowInZoneOf(date));
 
-class _SaveActionBar extends ConsumerWidget {
+class _SaveActionBar extends ConsumerStatefulWidget {
   const new({required this.entry, required this.stateNotifier});
 
   final JournalEntity entry;
   final ValueNotifier<EntryDateTimeRange> stateNotifier;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final provider = entryControllerProvider(entry.meta.id);
+  ConsumerState<_SaveActionBar> createState() => _SaveActionBarState();
+}
+
+class _SaveActionBarState extends ConsumerState<_SaveActionBar> {
+  bool _failed = false;
+
+  Future<void> _save(({DateTime from, DateTime to}) bounds) async {
+    final logger = ref.read(domainLoggerProvider);
+    setState(() => _failed = false);
+    var saved = false;
+    try {
+      saved = await ref
+          .read(entryControllerProvider(widget.entry.meta.id).notifier)
+          .updateFromTo(dateFrom: bounds.from, dateTo: bounds.to);
+    } catch (e, stackTrace) {
+      logger.error(
+        LogDomain.persistence,
+        e,
+        stackTrace: stackTrace,
+        subDomain: 'EntryDateTimeMultiPageModal',
+        message: 'Error updating date range',
+      );
+    }
+    if (!mounted) return;
+    if (saved) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => _failed = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final meta = widget.entry.meta;
 
     return ValueListenableBuilder<EntryDateTimeRange>(
-      valueListenable: stateNotifier,
+      valueListenable: widget.stateNotifier,
       builder: (context, state, _) {
-        final bounds = _boundsToSave(state, entry);
+        final bounds = _boundsToSave(state, widget.entry);
         final changed =
-            bounds.from != entry.meta.dateFrom ||
-            bounds.to != entry.meta.dateTo;
+            bounds.from != meta.dateFrom || bounds.to != meta.dateTo;
         final canSave = state.valid && changed;
 
         return DesignSystemGlassActionFooter(
-          child: DesignSystemButton(
-            label: context.messages.journalDateSaveButton,
-            leadingIcon: LottiIcons.confirm,
-            size: DesignSystemButtonSize.large,
-            fullWidth: true,
-            onPressed: canSave
-                ? () async {
-                    final logger = ref.read(domainLoggerProvider);
-                    try {
-                      await ref
-                          .read(provider.notifier)
-                          .updateFromTo(
-                            dateFrom: bounds.from,
-                            dateTo: bounds.to,
-                          );
-                      if (context.mounted) {
-                        Navigator.of(context).pop();
-                      }
-                    } catch (e, stackTrace) {
-                      logger.error(
-                        LogDomain.persistence,
-                        e,
-                        stackTrace: stackTrace,
-                        subDomain: 'EntryDateTimeMultiPageModal',
-                        message: 'Error updating date range',
-                      );
-                    }
-                  }
-                : null,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_failed) ...[
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    context.messages.saveFailedRetry,
+                    style: tokens.typography.styles.body.bodySmall.copyWith(
+                      color: context.colorScheme.error,
+                    ),
+                  ),
+                ),
+                SizedBox(height: tokens.spacing.step3),
+              ],
+              DesignSystemButton(
+                label: context.messages.journalDateSaveButton,
+                leadingIcon: LottiIcons.confirm,
+                size: DesignSystemButtonSize.large,
+                fullWidth: true,
+                onPressed: canSave ? () => _save(bounds) : null,
+              ),
+            ],
           ),
         );
       },

@@ -38,7 +38,6 @@ void main() {
         'date',
         'time',
         'dateTime',
-        'longDateTime',
       ]) {
         expect(code, contains('"$key"'));
       }

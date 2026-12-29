@@ -24,7 +24,6 @@ const DeviceDateFormats _germanRegion = (
   date: 'dd.MM.y',
   time: 'HH:mm',
   dateTime: 'dd.MM.y, HH:mm',
-  longDateTime: "EEEE, d. MMMM y 'at' HH:mm:ss z",
 );
 
 const DeviceDateFormats _americanRegion = (
@@ -32,7 +31,6 @@ const DeviceDateFormats _americanRegion = (
   date: 'M/d/yy',
   time: 'h:mm\u202Fa',
   dateTime: 'M/d/yy, h:mm\u202Fa',
-  longDateTime: "EEEE, MMMM d, y 'at' h:mm:ss\u202Fa z",
 );
 
 void main() {
@@ -160,18 +158,6 @@ void main() {
     );
   });
 
-  group('gmtOffsetLabel', () {
-    test('drops empty minutes and keeps the sign', () {
-      expect(gmtOffsetLabel(Duration.zero), 'GMT');
-      expect(gmtOffsetLabel(const Duration(hours: 1)), 'GMT+1');
-      expect(gmtOffsetLabel(const Duration(hours: 5, minutes: 30)), 'GMT+5:30');
-      expect(
-        gmtOffsetLabel(-const Duration(hours: 3, minutes: 30)),
-        'GMT-3:30',
-      );
-    });
-  });
-
   group('English outside the United States', () {
     testWidgets('is written day first', (tester) async {
       onDevice(tester, const Locale('en', 'DE'));
@@ -186,7 +172,6 @@ void main() {
 
   group('DeviceFormatsScope', () {
     final evening = DateTime(2026, 12, 29, 20, 51, 53);
-    final zone = gmtOffsetLabel(evening.timeZoneOffset);
 
     Future<void> pumpLabels(
       WidgetTester tester,
@@ -217,7 +202,6 @@ void main() {
                         deviceDateLabel,
                         deviceClockLabel,
                         deviceTimestampLabel,
-                        deviceLongTimestampLabel,
                       ])
                         Text(label(inner, evening)),
                     ],
@@ -244,7 +228,6 @@ void main() {
         '29.12.2026',
         '20:51',
         '29.12.2026, 20:51',
-        'Tuesday, 29. December 2026 at 20:51:53 $zone',
       ]);
     });
 
@@ -256,7 +239,6 @@ void main() {
         '12/29/2026',
         '8:51\u202FPM',
         '12/29/2026, 8:51\u202FPM',
-        'Tuesday, December 29, 2026 at 8:51:53\u202FPM $zone',
       ]);
     });
 
@@ -269,11 +251,10 @@ void main() {
           date: "d MMM 'yy zb'",
           time: 'h:mm B',
           dateTime: 'd/M/yyyy',
-          longDateTime: 'zzzz',
         )),
       );
 
-      expect(labels(tester), ['29 Dec yy zb', '8:51 pm', '29/12/2026', zone]);
+      expect(labels(tester), ['29 Dec yy zb', '8:51 pm', '29/12/2026']);
     });
 
     testWidgets('returning from System Settings picks up the new format', (
@@ -329,7 +310,6 @@ void main() {
           '29.12.2026',
           '20:51',
           '29.12.2026, 20:51',
-          'Dienstag, 29. Dezember 2026, 20:51:53 $zone',
         ]);
       });
 

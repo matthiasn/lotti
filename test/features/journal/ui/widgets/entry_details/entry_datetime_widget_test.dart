@@ -12,7 +12,6 @@ import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/themes/theme.dart' show numericBadgeFontFeatures;
-import 'package:lotti/utils/device_datetime.dart' show gmtOffsetLabel;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -390,20 +389,6 @@ void main() {
     });
 
     group('interaction', () {
-      testWidgets('tapping the time reveals the long format, seconds and '
-          'timezone included', (tester) async {
-        await pump(tester, width: 800, use24Hour: true);
-        final long =
-            'Monday, July 13, 2026, 21:54:00 '
-            '${gmtOffsetLabel(_dateFrom.timeZoneOffset)}';
-        expect(find.text(long), findsNothing);
-
-        await tester.tap(find.byType(EntryDatetimeWidget));
-        await tester.pumpAndSettle();
-
-        expect(find.text(long), findsOneWidget);
-      });
-
       testWidgets('tapping the one-line timestamp opens the editor', (
         tester,
       ) async {

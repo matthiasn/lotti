@@ -43,7 +43,6 @@ class DeviceRegionPlugin : FlutterPlugin, MethodCallHandler {
             "date" to pattern("yMd"),
             "time" to pattern("${hour}m"),
             "dateTime" to pattern("yMd${hour}m"),
-            "longDateTime" to pattern("yMMMMEEEEd${hour}msz"),
         )
     }
 }

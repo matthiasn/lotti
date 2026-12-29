@@ -17,7 +17,6 @@ typedef DeviceDateFormats = ({
   String date,
   String time,
   String dateTime,
-  String longDateTime,
 });
 
 /// Resolves the device's ISO-3166 region (e.g. `DE`, `US`).
@@ -61,14 +60,12 @@ class DeviceRegion {
         'date': final date,
         'time': final time,
         'dateTime': final dateTime,
-        'longDateTime': final longDateTime,
       }) {
         return (
           locale: locale,
           date: date,
           time: time,
           dateTime: dateTime,
-          longDateTime: longDateTime,
         );
       }
     } on Object {

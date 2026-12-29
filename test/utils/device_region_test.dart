@@ -32,7 +32,6 @@ void main() {
       'date': 'dd.MM.y',
       'time': 'HH:mm',
       'dateTime': 'dd.MM.y, HH:mm',
-      'longDateTime': "EEEE, d. MMMM y 'at' HH:mm:ss z",
     };
 
     test('reads the patterns of the host', () async {
@@ -46,7 +45,6 @@ void main() {
         date: 'dd.MM.y',
         time: 'HH:mm',
         dateTime: 'dd.MM.y, HH:mm',
-        longDateTime: "EEEE, d. MMMM y 'at' HH:mm:ss z",
       ));
     });
 
@@ -58,7 +56,7 @@ void main() {
         stubChannel((call) => throw PlatformException(code: 'failed'));
         expect(await const DeviceRegion().dateFormats(), isNull);
 
-        stubChannel((call) => {...native}..remove('longDateTime'));
+        stubChannel((call) => {...native}..remove('dateTime'));
         expect(await const DeviceRegion().dateFormats(), isNull);
       },
     );

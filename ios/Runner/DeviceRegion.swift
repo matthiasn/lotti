@@ -33,7 +33,6 @@ enum DeviceRegion {
             "date": pattern(.short, .none),
             "time": pattern(.none, .short),
             "dateTime": pattern(.short, .short),
-            "longDateTime": pattern(.full, .long),
         ]
     }
 }

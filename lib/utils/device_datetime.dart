@@ -178,19 +178,15 @@ DeviceDateFormats _formatsOf(String locale, {required bool use24Hour}) {
   final date = DateFormat.yMd(locale).pattern!;
   final time =
       (use24Hour ? DateFormat.Hm(locale) : DateFormat.jm(locale)).pattern!;
-  final longDate = DateFormat.yMMMMEEEEd(locale).pattern!;
-  final longTime =
-      (use24Hour ? DateFormat.Hms(locale) : DateFormat.jms(locale)).pattern!;
   return (
     locale: locale,
     date: date,
     time: time,
     dateTime: '$date, $time',
-    longDateTime: '$longDate, $longTime z',
   );
 }
 
-final _patternPart = RegExp("'(?:[^']|'')*'|y+|[bB]+|[zOvV]+");
+final _patternPart = RegExp("'(?:[^']|'')*'|y+|[bB]+");
 
 String _label(
   BuildContext context,
@@ -203,17 +199,14 @@ String _label(
         deviceFormatLocale(context),
         use24Hour: MediaQuery.alwaysUse24HourFormatOf(context),
       );
-  final local = date.toLocal();
-  // What intl cannot write itself: it knows no timezone names and no day
-  // periods beyond AM and PM. The year is always whole, because a journal
-  // spans decades and `12/11/10` could be any of three dates.
+  // intl knows no day periods beyond AM and PM. The year is always whole,
+  // because a journal spans decades and `12/11/10` could be any of three dates.
   final intlPattern = pattern(formats).replaceAllMapped(
     _patternPart,
     (part) => switch (part[0]![0]) {
       "'" => part[0]!,
       'y' => 'y',
-      'b' || 'B' => 'a',
-      _ => "'${gmtOffsetLabel(local.timeZoneOffset)}'",
+      _ => 'a',
     },
   );
   return DateFormat(
@@ -222,17 +215,7 @@ String _label(
       formats.locale,
       fallback: Localizations.localeOf(context).toString(),
     ),
-  ).format(local);
-}
-
-/// `GMT+1`, `GMT-3:30`, `GMT`.
-@visibleForTesting
-String gmtOffsetLabel(Duration offset) {
-  final minutes = offset.inMinutes.abs();
-  if (minutes == 0) return 'GMT';
-  final rest = minutes % 60;
-  return 'GMT${offset.isNegative ? '-' : '+'}${minutes ~/ 60}'
-      '${rest == 0 ? '' : ':${rest.toString().padLeft(2, '0')}'}';
+  ).format(date.toLocal());
 }
 
 /// A wall-clock reading on the device's own clock: `19:08` where it is set to
@@ -253,11 +236,6 @@ String deviceDateLabel(BuildContext context, DateTime date) =>
 /// `29.12.2026, 20:51`.
 String deviceTimestampLabel(BuildContext context, DateTime date) =>
     _label(context, date, (formats) => formats.dateTime);
-
-/// Everything the device's long format says, down to the second and the
-/// timezone: `Tuesday, 29. December 2026 at 20:51:53 GMT+1`.
-String deviceLongTimestampLabel(BuildContext context, DateTime date) =>
-    _label(context, date, (formats) => formats.longDateTime);
 
 final _isoDayOrLinkTarget = RegExp(
   // A URL is kept whole — a date in it is the URL's: a markdown link's
