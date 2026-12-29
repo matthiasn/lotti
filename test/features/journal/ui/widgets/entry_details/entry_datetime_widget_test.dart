@@ -207,8 +207,10 @@ void main() {
       );
 
       testWidgets(
-        'a locale that is 24-hour by default ignores a 12-hour device flag',
+        'a device locale that is 24-hour by default ignores a 12-hour flag',
         (tester) async {
+          tester.platformDispatcher.localeTestValue = const Locale('de', 'DE');
+          addTearDown(tester.platformDispatcher.clearLocaleTestValue);
           await pumpWithLocale(tester, const Locale('de'), use24Hour: false);
 
           // German has no AM/PM form to fall back to, so the locale wins.

@@ -252,7 +252,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Launch brief'), findsOneWidget);
-      expect(find.text('Created 3/12/2026 9:05 AM'), findsOneWidget);
+      expect(find.text('Created 3/12/2026, 9:05\u202fAM'), findsOneWidget);
       // Its own first heading only repeats the title.
       expect(summaryOf(tester, 'doc-brief'), 'All 37 penguins present.');
       expect(find.textContaining('Edited'), findsNothing);
@@ -287,11 +287,11 @@ void main() {
         ),
       );
 
-      expect(find.text('Created 3/12/2026 9:05 AM'), findsOneWidget);
+      expect(find.text('Created 3/12/2026, 9:05\u202fAM'), findsOneWidget);
       expect(find.text('v3 · Edited 12 min ago'), findsOneWidget);
 
       expect(summaryOf(tester, 'doc-empty'), 'No text yet');
-      expect(find.text('Created 3/13/2026 9:05 AM'), findsOneWidget);
+      expect(find.text('Created 3/13/2026, 9:05\u202fAM'), findsOneWidget);
     },
   );
 
@@ -304,7 +304,7 @@ void main() {
       final newer = createdAt(empty, DateTime(2026, 3, 12, 9, 5, 30));
       await pump(tester, documents: [older, newer]);
 
-      expect(find.text('Created 3/12/2026 9:05 AM'), findsNWidgets(2));
+      expect(find.text('Created 3/12/2026, 9:05\u202fAM'), findsNWidgets(2));
       expect(
         tester
             .getTopLeft(find.byKey(TaskDocumentsSectionKeys.row(older.id)))
