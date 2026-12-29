@@ -529,6 +529,16 @@ The grid tile and `EventCoverImage` bound theirs the same way. Handing
 opening the event on a phone; bounded, the same forty take about 20 MB.
 Only the full-screen viewer decodes a photo whole, one page at a time.
 
+# A page that stays put
+
+The page opens in one step, and nothing written again above the reader moves
+what they read ([stay while reload](../conventions/stay-while-reload.md#moving-what-is-being-read)):
+`FirstLoadHold` waits for `eventPageReadyProvider` — before, the page offered
+to add a cover, people and a project the event already had. The hero and the
+photo strip under it are each a `ViewportStableSliver`, and the recap, the
+report and the timeline are keyed children of one `ViewportStableColumn`. The words a recap would
+replace (`fallbackSummary`) show only once the event is known to have no agent.
+
 # Where it was
 
 Once a linked entry has a usable location (`Geolocation.isPlottable`), a

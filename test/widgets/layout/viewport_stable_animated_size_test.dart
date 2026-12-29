@@ -1114,6 +1114,286 @@ void main() {
       expect(state.controller.offset, closeTo(500, 0.1));
     });
   });
+
+  group('a region out of sight, while the page is moving', () {
+    testWidgets('a drag moves the content by the finger and nothing else', (
+      tester,
+    ) async {
+      final key = GlobalKey<_ReportedSizeHarnessState>();
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(_ReportedSizeHarness(key: key)),
+      );
+      final state = key.currentState!..controller.jumpTo(500);
+      await tester.pump();
+
+      final gesture = await tester.startGesture(const Offset(200, 300));
+      await gesture.moveBy(const Offset(0, -30));
+      await tester.pump();
+      final markerTop = tester.getTopLeft(find.byKey(_reportedMarkerKey)).dy;
+      expect(state.controller.position.isScrollingNotifier.value, isTrue);
+
+      // The card grows in the frame of the next finger move, and the one
+      // after finds the drag undisturbed.
+      state.resize(250);
+      await gesture.moveBy(const Offset(0, -20));
+      await tester.pump();
+      expect(
+        tester.getTopLeft(find.byKey(_reportedMarkerKey)).dy,
+        closeTo(markerTop - 20, 0.1),
+      );
+      await gesture.moveBy(const Offset(0, -20));
+      await tester.pump();
+      expect(
+        tester.getTopLeft(find.byKey(_reportedMarkerKey)).dy,
+        closeTo(markerTop - 40, 0.1),
+      );
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a fling carries on over a change of height', (tester) async {
+      final key = GlobalKey<_StableColumnHarnessState>();
+      List<(String, double)> blocks(double height) => [
+        ('a', height),
+        ('reading', 1000),
+      ];
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          _StableColumnHarness(key: key, initialBlocks: blocks(100)),
+        ),
+      );
+      final state = key.currentState!..controller.jumpTo(400);
+      await tester.pump();
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, -60),
+        800,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+
+      final reading = find.byKey(const ValueKey('reading'));
+      var top = tester.getTopLeft(reading).dy;
+      for (final height in [200.0, 300.0, 200.0, 100.0, 100.0]) {
+        state.show(blocks(height));
+        await tester.pump(const Duration(milliseconds: 16));
+        final moved = tester.getTopLeft(reading).dy - top;
+        // At this speed a fling covers less than 20 px a frame.
+        expect(moved, inExclusiveRange(-20, 0));
+        top += moved;
+      }
+      await tester.pumpAndSettle();
+    });
+  });
+
+  testWidgets('a height easing by less than a pixel a frame does not creep', (
+    tester,
+  ) async {
+    final key = GlobalKey<_ReportedSizeHarnessState>();
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(_ReportedSizeHarness(key: key)),
+    );
+    final state = key.currentState!..controller.jumpTo(500);
+    await tester.pump();
+    final markerTop = tester.getTopLeft(find.byKey(_reportedMarkerKey)).dy;
+
+    for (var frame = 1; frame <= 40; frame++) {
+      state.resize(50 + frame * 0.5);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(state.controller.offset, closeTo(520, 0.1));
+    expect(
+      tester.getTopLeft(find.byKey(_reportedMarkerKey)).dy,
+      closeTo(markerTop, 0.1),
+    );
+  });
+
+  group('ViewportStableColumn', () {
+    // 56 px of pinned bar, then blocks a, b (100 px each) and the reader's
+    // content, then the sliver after the column.
+    Future<_StableColumnHarnessState> pumpAt(
+      WidgetTester tester,
+      double offset, {
+      List<(String, double)> blocks = const [
+        ('a', 100),
+        ('b', 100),
+        ('reading', 300),
+      ],
+    }) async {
+      final key = GlobalKey<_StableColumnHarnessState>();
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          _StableColumnHarness(key: key, initialBlocks: blocks),
+        ),
+      );
+      final state = key.currentState!..controller.jumpTo(offset);
+      await tester.pump();
+      return state;
+    }
+
+    double topOf(WidgetTester tester, String id) =>
+        tester.getTopLeft(find.byKey(ValueKey(id))).dy;
+
+    for (final (name, blocks) in [
+      ('grows', [('a', 180.0), ('b', 100.0), ('reading', 300.0)]),
+      ('shrinks', [('a', 20.0), ('b', 100.0), ('reading', 300.0)]),
+      (
+        'appears',
+        [('new', 80.0), ('a', 100.0), ('b', 100.0), ('reading', 300.0)],
+      ),
+      ('leaves', [('b', 100.0), ('reading', 300.0)]),
+    ]) {
+      testWidgets('a block out of sight that $name moves nothing on screen', (
+        tester,
+      ) async {
+        final state = await pumpAt(tester, 250);
+        final reading = topOf(tester, 'reading');
+        final after = topOf(tester, 'after');
+
+        state.show(blocks);
+        await tester.pump();
+
+        expect(topOf(tester, 'reading'), closeTo(reading, 0.1));
+        expect(topOf(tester, 'after'), closeTo(after, 0.1));
+      });
+    }
+
+    testWidgets('the whole column out of sight holds what follows it', (
+      tester,
+    ) async {
+      final state = await pumpAt(tester, 700);
+      final after = topOf(tester, 'after');
+
+      state.show([('a', 100), ('b', 260), ('reading', 300), ('new', 40)]);
+      await tester.pump();
+
+      expect(topOf(tester, 'after'), closeTo(after, 0.1));
+      expect(state.controller.offset, closeTo(900, 0.1));
+    });
+
+    testWidgets('a block behind the pinned bar counts as out of sight', (
+      tester,
+    ) async {
+      // 'a' ends 30 px below the viewport's top edge, under the 56 px bar.
+      final state = await pumpAt(tester, 126);
+      final reading = topOf(tester, 'reading');
+
+      state.show([('a', 180), ('b', 100), ('reading', 300)]);
+      await tester.pump();
+
+      expect(topOf(tester, 'reading'), closeTo(reading, 0.1));
+    });
+
+    testWidgets('a block in view reflows what is under it', (tester) async {
+      final state = await pumpAt(tester, 0);
+      final a = topOf(tester, 'a');
+      final reading = topOf(tester, 'reading');
+
+      state.show([('a', 180), ('b', 100), ('reading', 300)]);
+      await tester.pump();
+
+      expect(state.controller.offset, 0);
+      expect(topOf(tester, 'a'), a);
+      expect(topOf(tester, 'reading'), closeTo(reading + 80, 0.1));
+    });
+  });
+
+  group('ViewportStableSliver', () {
+    for (final (name, offset, moved) in [
+      ('folded, a new extent moves nothing', 300.0, 0.0),
+      ('open, it reflows what is under it', 20.0, 90.0),
+    ]) {
+      testWidgets(name, (tester) async {
+        final key = GlobalKey<_StableColumnHarnessState>();
+        await tester.pumpWidget(
+          makeTestableWidgetNoScroll(
+            _StableColumnHarness(
+              key: key,
+              initialBlocks: const [('a', 100), ('reading', 300)],
+              barExtent: 200,
+            ),
+          ),
+        );
+        final state = key.currentState!..controller.jumpTo(offset);
+        await tester.pump();
+        final reading = tester
+            .getTopLeft(find.byKey(const ValueKey('reading')))
+            .dy;
+
+        state.resizeBar(290);
+        await tester.pump();
+
+        expect(
+          tester.getTopLeft(find.byKey(const ValueKey('reading'))).dy,
+          closeTo(reading + moved, 0.1),
+        );
+      });
+    }
+  });
+}
+
+/// A pinned bar in a [ViewportStableSliver] over a [ViewportStableColumn] of
+/// keyed blocks, and one more sliver after them.
+class _StableColumnHarness extends StatefulWidget {
+  const new({
+    required this.initialBlocks,
+    this.barExtent = kToolbarHeight,
+    super.key,
+  });
+
+  final List<(String, double)> initialBlocks;
+  final double barExtent;
+
+  @override
+  State<_StableColumnHarness> createState() => _StableColumnHarnessState();
+}
+
+class _StableColumnHarnessState extends State<_StableColumnHarness> {
+  final controller = ViewportStableScrollController();
+  late List<(String, double)> _blocks = widget.initialBlocks;
+  late double _barExtent = widget.barExtent;
+
+  void show(List<(String, double)> blocks) => setState(() => _blocks = blocks);
+
+  void resizeBar(double extent) => setState(() => _barExtent = extent);
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SizedBox(
+      height: 600,
+      child: CustomScrollView(
+        controller: controller,
+        slivers: [
+          ViewportStableSliver(
+            controller: controller,
+            child: SliverAppBar(
+              pinned: true,
+              primary: false,
+              expandedHeight: _barExtent,
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: ViewportStableColumn(
+              controller: controller,
+              children: [
+                for (final (id, height) in _blocks)
+                  SizedBox(key: ValueKey(id), height: height),
+              ],
+            ),
+          ),
+          const SliverToBoxAdapter(
+            child: SizedBox(key: ValueKey('after'), height: 2000),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 const _animatedSizeKey = Key('stable-animated-size');
@@ -1295,7 +1575,7 @@ class _ReportedSizeHarnessState extends State<_ReportedSizeHarness> {
             controller: controller,
             child: Column(
               children: [
-                const SizedBox(height: 300),
+                const SizedBox(height: 300, width: double.infinity),
                 ViewportStableAnimatedSize(
                   child: ValueListenableBuilder<double>(
                     valueListenable: animatedRegionHeight,

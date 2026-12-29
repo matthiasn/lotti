@@ -24,6 +24,7 @@ import 'package:lotti/features/relationships/model/relationship_meetings.dart';
 import 'package:lotti/features/relationships/repository/relationship_repository.dart';
 import 'package:lotti/features/relationships/service/check_in_transcription_service.dart';
 import 'package:lotti/features/relationships/service/person_photo_timeline_trigger.dart';
+import 'package:lotti/features/relationships/state/person_page_ready_provider.dart';
 import 'package:lotti/features/relationships/state/relationship_agent_providers.dart';
 import 'package:lotti/features/relationships/state/relationships_providers.dart';
 import 'package:lotti/features/relationships/ui/model/people_list_model.dart';
@@ -50,6 +51,8 @@ import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/widgets/layout/first_load_hold.dart';
+import 'package:lotti/widgets/layout/viewport_stable_animated_size.dart';
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -83,6 +86,13 @@ class RelationshipDetailsPage extends ConsumerStatefulWidget {
 class _RelationshipDetailsPageState
     extends ConsumerState<RelationshipDetailsPage> {
   PersonTimelineFilter _filter = PersonTimelineFilter.all;
+  final _scrollController = ViewportStableScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   String get relationshipId => widget.relationshipId;
 
@@ -204,8 +214,41 @@ class _RelationshipDetailsPageState
     Navigator.of(context).maybePop();
   }
 
+  /// What stands in for the page while there is no person to show: back, and
+  /// [body] in the middle.
+  Widget _stateShell(BuildContext context, Widget body) => Scaffold(
+    body: SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.all(context.designTokens.spacing.step3),
+            // The chevron the person hero and a check-in lead back with.
+            child: DesignSystemIconAction(
+              key: const ValueKey('person-page-state-back'),
+              icon: LottiIcons.chevronLeft,
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => _back(context),
+            ),
+          ),
+          Expanded(child: Center(child: body)),
+        ],
+      ),
+    ),
+  );
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FirstLoadHold(
+    subject: relationshipId,
+    ready: personPageReadyProvider(relationshipId),
+    loading: _stateShell(
+      context,
+      DesignSystemSpinner(semanticsLabel: context.messages.commonLoading),
+    ),
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final tokens = context.designTokens;
     final detailAsync = ref.watch(
       relationshipDetailControllerProvider(relationshipId),
@@ -244,26 +287,7 @@ class _RelationshipDetailsPageState
           title: messages.relationshipNotFound,
         );
       }
-      return Scaffold(
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: EdgeInsets.all(tokens.spacing.step3),
-                // The chevron the person hero and a check-in lead back with.
-                child: DesignSystemIconAction(
-                  key: const ValueKey('person-page-state-back'),
-                  icon: LottiIcons.chevronLeft,
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  onPressed: () => _back(context),
-                ),
-              ),
-              Expanded(child: Center(child: body)),
-            ],
-          ),
-        ),
-      );
+      return _stateShell(context, body);
     }
 
     final relationship = detail.relationship;
@@ -583,6 +607,9 @@ class _RelationshipDetailsPageState
               availableWidth: constraints.maxWidth,
             );
             return CustomScrollView(
+              // The controller of [page], so a tap on the status bar finds
+              // it too.
+              primary: true,
               // A couple of screens either way, as the chat keeps: at the
               // default 250 a row was dropped as soon as it left the screen
               // and built again on the way back up — its photos resolved
@@ -621,7 +648,12 @@ class _RelationshipDetailsPageState
                   // long as the reader kept scrolling up slowly: the history
                   // snapped back to one place, and only a fling got past it.
                   sliver: SliverToBoxAdapter(
-                    child: Column(
+                    // The briefing is rewritten, asks something or fails
+                    // while the reader is down in the history: none of it
+                    // may move what they read.
+                    child: ViewportStableColumn(
+                      key: ValueKey('person-blocks-$relationshipId'),
+                      controller: _scrollController,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         ...whoBlock,
@@ -647,15 +679,18 @@ class _RelationshipDetailsPageState
           // extendBody so the glass strip's BackdropFilter has content
           // underneath to blur; the Scaffold reserves the bar's height as the
           // body's bottom inset, which the trailing spacer consumes.
-          Widget page(BoxConstraints constraints) => Scaffold(
-            backgroundColor: tokens.colors.background.level01,
-            extendBody: true,
-            bottomNavigationBar: bar,
-            // A LayoutBuilder for two reasons: MediaQuery.paddingOf below it
-            // reads this Scaffold's value, and the column is centred within
-            // the width the page actually has.
-            body: LayoutBuilder(
-              builder: pageBody,
+          Widget page(BoxConstraints constraints) => PrimaryScrollController(
+            controller: _scrollController,
+            child: Scaffold(
+              backgroundColor: tokens.colors.background.level01,
+              extendBody: true,
+              bottomNavigationBar: bar,
+              // A LayoutBuilder for two reasons: MediaQuery.paddingOf below
+              // it reads this Scaffold's value, and the column is centred
+              // within the width the page actually has.
+              body: LayoutBuilder(
+                builder: pageBody,
+              ),
             ),
           );
 

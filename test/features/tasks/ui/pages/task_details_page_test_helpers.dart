@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -292,7 +294,7 @@ List<ChangeItem> hSingleSuggestion(String toolName) => [
 /// land a rewritten summary.
 List<Override> hControllableSuggestionOverrides({
   List<ChangeItem>? items,
-  AgentReportEntity? Function()? report,
+  FutureOr<AgentReportEntity?> Function()? report,
 }) {
   final identity = makeTestIdentity();
   final changeSet = makeTestChangeSet(

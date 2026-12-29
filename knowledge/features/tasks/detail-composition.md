@@ -5,7 +5,7 @@ description: The band order on the detail page, the header's two lanes and edit 
 resource: ../../../lib/features/tasks/ui/header
 tags: [tasks, detail, header, scroll-stability, design-tokens]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T21:57:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:00:00Z }
 stale_after: 2027-03-02
 sources:
   - id: header
@@ -51,7 +51,7 @@ sources:
   - id: scroll-stability
     resource: ../../../lib/widgets/layout/viewport_stable_animated_size.dart
     title: TaskScrollStabilityScope and ViewportStableScrollController
-    last_modified: 2026-09-08
+    last_modified: 2026-12-29
   - id: estimate-quick-pick
     resource: ../../../lib/features/tasks/ui/header/estimate_quick_pick_chips.dart
     title: Estimate quick-pick chips
@@ -704,6 +704,11 @@ call-site tuning.
 
 # Scroll stability
 
+The page opens in one step: `FirstLoadHold` keeps its loading shell up until
+`taskPageReadyProvider` has every read that decides a band's height
+([the rule](../../conventions/stay-while-reload.md#reading-not-read-yet-as-none)).
+What follows is about changes after that.
+
 `TaskDetailsPage` wraps its scroll view in `TaskScrollStabilityScope`, which has
 three region-adapter modes over one `ViewportStableScrollController`:
 
@@ -781,6 +786,13 @@ The two anchors are never armed together: they sit either side of the work
 bands, so the correction that holds one moves the other by exactly those bands'
 height change, which the other then reads as drift and undoes on the next
 post-frame.
+
+The guide, pull-request and documents bands come and go, and their reporters
+do not: a reporter that is not mounted cannot report its band's arrival. So
+each stays, empty, inside the entrance of a band that is always there — the
+guide's with the header, the other two with the linked tasks — because an
+entrance of its own would delay the ones after it. The app bar, which grows
+when a cover arrives, sits in a `ViewportStableSliver`.
 
 Each band carries a distinct, task-scoped `ValueKey`. `StaggeredEntrance` wraps
 each child in a `flutter_animate` entrance and **keys that wrapper by the child's

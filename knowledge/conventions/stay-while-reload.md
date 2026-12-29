@@ -5,7 +5,7 @@ description: "A surface that has shown its content never trades it for a loading
 resource: ../../lib/features/relationships/ui/pages/relationship_details_page.dart
 tags: [convention, ui, riverpod, async, loading, flicker]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-10-20T12:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:00:00Z }
 stale_after: 2027-04-20
 sources:
   - id: agents-md
@@ -24,6 +24,14 @@ sources:
     resource: ../../lib/features/relationships/ui/widgets/person_contact_row.dart
     title: The contact row, which compares a reload's copy of the person by value
     last_modified: 2026-10-24
+  - id: first-load-hold
+    resource: ../../lib/widgets/layout/first_load_hold.dart
+    title: FirstLoadHold — one loading shell until a page can be laid out once
+    last_modified: 2026-12-29
+  - id: viewport-stable
+    resource: ../../lib/widgets/layout/viewport_stable_animated_size.dart
+    title: The scroll controller, column and sliver that hold the reader's place
+    last_modified: 2026-12-29
   - id: riverpod-async-value
     resource: https://pub.dev/documentation/riverpod/3.4.3/riverpod/AsyncValue-class.html
     title: Riverpod 3.4.3 AsyncValue — when, value, whenData, unwrapPrevious
@@ -62,7 +70,7 @@ that blanks, folds or re-decodes on each of those does not read as "updating";
 it reads as broken. The person page did exactly that after every check-in
 (2026-10-20), and "felt completely broken" is the report it earned.
 
-# Four ways to break it
+# Six ways to break it
 
 ## Swapping content for a loading state
 
@@ -241,7 +249,57 @@ twice from equal, non-identical data and assert the element and its state
 survive. A `const` fixture is canonicalised and identical, so it cannot catch
 this.
 
+## Reading "not read yet" as "none"
+
+The first load breaks it too. `.value` is null both when a thing does not
+exist and when nobody has read it yet, so a section that draws nothing, an
+*Add* button or an empty hint for null draws that first, and then the real
+content over it. A page of ten such sections arrives in ten steps, and each
+one pushes the rest down: the goal page, the event page and the task page all
+opened like that (2026-12-29).
+
+- **A page waits once, for everything that decides its layout.**
+  [`FirstLoadHold`](../../lib/widgets/layout/first_load_hold.dart) shows the
+  page's loading shell until a `…PageReady` provider says each of those reads
+  has settled, in a value or an error. It opens once per subject, so a reload
+  never brings the shell back, and after 600 ms it opens anyway: a slow or
+  hanging read can delay a page, never keep it. The four are
+  [`taskPageReadyProvider`](../../lib/features/tasks/state/task_page_ready_provider.dart),
+  [`goalPageReadyProvider`](../../lib/features/goals/state/goal_page_ready_provider.dart),
+  [`eventPageReadyProvider`](../../lib/features/events/state/event_page_ready_provider.dart)
+  and
+  [`personPageReadyProvider`](../../lib/features/relationships/state/person_page_ready_provider.dart).
+  A new section that reads its own data adds that read to its page's provider.
+- **A widget shown elsewhere too asks `isSettled`** (`hasValue || hasError`,
+  [`async_value_settled.dart`](../../lib/utils/async_value_settled.dart))
+  before it draws its "none" state.
+
+## Moving what is being read
+
+A section that is written again while the reader is further down — an agent's
+card above all — is a reload nobody sees, except that everything under it
+moves by the difference. Task, goal, person and event pages scroll with a
+`ViewportStableScrollController`, which takes such a change out of the scroll
+offset in the same layout pass, before anything is painted:
+
+| Wrap | Where |
+|------|-------|
+| `ViewportStableColumn` | A page's sections in one column: the first one in sight stays put when any above it grows, shrinks, appears or leaves. Key the children that come and go |
+| `ViewportStableSliver` | A sliver above them whose height changes: a cover that arrives, a header that grows |
+| `ViewportStableSizeReporter`, `ViewportStableAnimatedSize` | The task page's bands, which also hold a place while proposals are answered ([task detail](../features/tasks/detail-composition.md#scroll-stability)) |
+
+Never put a reporter inside a `ViewportStableColumn`: both would take the same
+change out. Give the controller to a `CustomScrollView`; a
+`SingleChildScrollView` does not restart a fling from the corrected offset, so
+the content jumps under one. A change **in sight** still moves what is below
+it. That is the reader watching new content arrive, not a jump.
+
 # Testing it
+
+- For the last break, scroll the changing section out of sight, change it, and
+  assert that a widget in sight has the same `getTopLeft` while the scroll
+  offset moved by the difference. Asserting only the offset passes on a page
+  that jumps.
 
 A test of this rule must observe the reload **while it is in flight** and must
 be able to fail:

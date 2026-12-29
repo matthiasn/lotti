@@ -66,6 +66,7 @@ import 'package:lotti/features/goals/state/goal_task_providers.dart';
 import 'package:lotti/features/goals/ui/charter/goal_charter_card.dart';
 import 'package:lotti/features/goals/ui/charter/goal_charter_sheet.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
+import 'package:lotti/features/goals/ui/checkins/goal_checkin_timeline.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkins_section.dart';
 import 'package:lotti/features/goals/ui/goal_action_bar.dart';
 import 'package:lotti/features/goals/ui/goal_agent_chat_pane.dart';
@@ -309,7 +310,7 @@ void main() {
     final scrollable = tester.state<ScrollableState>(
       find
           .descendant(
-            of: find.byType(SingleChildScrollView).first,
+            of: find.byType(CustomScrollView).first,
             matching: find.byType(Scrollable),
           )
           .first,
@@ -322,10 +323,8 @@ void main() {
         .spacing
         .step5;
     final pagePadding = tester
-        .widget<SingleChildScrollView>(
-          find.byType(SingleChildScrollView).first,
-        )
-        .padding!
+        .widget<SliverPadding>(find.byType(SliverPadding).first)
+        .padding
         .resolve(TextDirection.ltr);
     expect((pagePadding.left, pagePadding.right), (gutter, gutter));
 
@@ -339,7 +338,7 @@ void main() {
           .getRect(
             find
                 .descendant(
-                  of: find.byType(SingleChildScrollView).first,
+                  of: find.byType(CustomScrollView).first,
                   matching: find.byType(Column),
                 )
                 .first,
@@ -2681,7 +2680,7 @@ void main() {
 
     // Scrolled away from the header, the app bar reveals the name.
     await tester.drag(
-      find.byType(SingleChildScrollView).first,
+      find.byType(CustomScrollView).first,
       const Offset(0, -400),
     );
     await tester.pumpAndSettle();
@@ -2851,11 +2850,12 @@ void main() {
       200,
       scrollable: find
           .descendant(
-            of: find.byType(SingleChildScrollView).first,
+            of: find.byType(CustomScrollView).first,
             matching: find.byType(Scrollable),
           )
           .first,
     );
+    await tester.pump();
     await tester.tap(find.text('Reflect on today'));
     await tester.pumpAndSettle();
     expect(find.byType(GoalDayAssessmentSheet), findsOneWidget);
@@ -5158,7 +5158,7 @@ void main() {
 
     final scrollable = find
         .descendant(
-          of: find.byType(SingleChildScrollView).first,
+          of: find.byType(CustomScrollView).first,
           matching: find.byType(Scrollable),
         )
         .first;
@@ -5445,6 +5445,7 @@ void main() {
       bool readAloud = true,
       GoalTrackStatus trackStatus = GoalTrackStatus.atRisk,
       Map<String, Object?>? sections,
+      FutureOr<String> Function()? words,
     }) async {
       tester.view
         ..physicalSize = size
@@ -5517,7 +5518,7 @@ void main() {
                 createdAt: DateTime(2026, 8, 11),
                 vectorClock: null,
                 content: '$tldr\n\nMore detail.',
-                tldr: tldr,
+                tldr: await words?.call() ?? tldr,
                 provenance: {
                   GoalReportProvenanceKeys.sections: ?sections,
                 },
@@ -5531,6 +5532,70 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50));
       }
     }
+
+    testWidgets('the page opens in one step once the read is in, and a read '
+        'written again out of sight leaves the page where it is', (
+      tester,
+    ) async {
+      final first = Completer<String>();
+      FutureOr<String> words = first.future;
+      await pump(
+        tester,
+        size: const Size(390, 420),
+        companion: false,
+        readAloud: false,
+        words: () => words,
+      );
+      // 500 ms in, still short of the limit.
+      final read = find.byKey(
+        const ValueKey('goal-agent-read-card'),
+        skipOffstage: false,
+      );
+      expect(find.byType(DesignSystemSpinner), findsOneWidget);
+      expect(read, findsNothing);
+
+      first.complete('Short.');
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(DesignSystemSpinner), findsNothing);
+      expect(read, findsOneWidget);
+
+      final position = tester
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byType(CustomScrollView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pump();
+      expect(tester.getRect(read).bottom, lessThan(0));
+      final checkIns = find.byType(GoalCheckInTimeline);
+      final before = (
+        checkIns: tester.getRect(checkIns).bottom,
+        offset: position.pixels,
+        read: tester.getSize(read).height,
+      );
+
+      words = List.filled(20, 'The coach has much more to say.').join(' ');
+      ProviderScope.containerOf(
+        tester.element(find.byType(GoalAgentDetailPage)),
+      ).invalidate(agentReportProvider('goal-1'));
+      for (var frame = 0; frame < 6; frame++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(
+          tester.getRect(checkIns).bottom,
+          closeTo(before.checkIns, .1),
+          reason: 'frame $frame',
+        );
+      }
+      final growth = tester.getSize(read).height - before.read;
+      expect(growth, greaterThan(20));
+      expect(position.pixels, closeTo(before.offset + growth, .1));
+    });
 
     CompanionSpeaker speaker(WidgetTester tester) =>
         tester.widget<CompanionSpeaker>(find.byType(CompanionSpeaker));

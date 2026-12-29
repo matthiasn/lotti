@@ -204,62 +204,47 @@ class EntryDetailsWidget extends ConsumerWidget {
       child: body,
     );
 
-    // Timer highlight takes precedence (persistent, border-centric glow)
+    final Widget? border;
     if (isActiveTimer) {
-      final color = context.colorScheme.error;
-      return Stack(
-        children: [
-          card,
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Padding(
-                padding: cardMargin,
-                child: TimerBorder(
-                  color: color,
-                  radius: AppTheme.cardBorderRadius,
-                  strokeWidth: 1,
-                ),
-              ),
-            ),
-          ),
-        ],
+      // Timer highlight takes precedence (persistent, border-centric glow)
+      border = TimerBorder(
+        color: context.colorScheme.error,
+        radius: AppTheme.cardBorderRadius,
+        strokeWidth: 1,
       );
-    }
-
-    // Scroll highlight (temporary, border-centric; color differs from timer)
-    if (isHighlighted) {
-      // Use the category color for the entry to match calendar tint
-      final categoryId = item.meta.categoryId;
+    } else if (isHighlighted) {
+      // Scroll highlight (temporary, border-centric; color differs from
+      // timer). Use the category color for the entry to match calendar tint
       final category = getIt<EntitiesCacheService>().getCategoryById(
-        categoryId,
+        item.meta.categoryId,
       );
-      final fallback = context.designTokens.colors.interactive.enabled;
-      final categoryColor = category != null
-          ? colorFromCssHex(category.color)
-          : fallback;
-      return Stack(
-        children: [
-          card,
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Padding(
-                padding: cardMargin,
-                child: PulsingBorder(
-                  color: categoryColor,
-                  radius: AppTheme.cardBorderRadius,
-                  strokeWidth: 1,
-                  duration: const Duration(milliseconds: 4800),
-                  startDelay: const Duration(milliseconds: 1000),
-                  loopCount: 4,
-                ),
-              ),
-            ),
-          ),
-        ],
+      border = PulsingBorder(
+        color: category != null
+            ? colorFromCssHex(category.color)
+            : context.designTokens.colors.interactive.enabled,
+        radius: AppTheme.cardBorderRadius,
+        strokeWidth: 1,
+        duration: const Duration(milliseconds: 4800),
+        startDelay: const Duration(milliseconds: 1000),
+        loopCount: 4,
       );
+    } else {
+      border = null;
     }
 
-    return card;
+    // Always the same tree around the card: a border that comes or goes must
+    // not build the card anew and fold what the reader opened in it.
+    return Stack(
+      children: [
+        card,
+        if (border != null)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Padding(padding: cardMargin, child: border),
+            ),
+          ),
+      ],
+    );
   }
 }
 

@@ -178,11 +178,9 @@ void main() {
       );
     });
 
-    testWidgets('no offer while the agent lookup is still loading', (
-      tester,
-    ) async {
+    testWidgets('nothing while the agent lookup is still loading: an event '
+        'with an agent would swap it for the recap', (tester) async {
       final pending = Completer<AgentDomainEntity?>();
-      addTearDown(() => pending.complete(null));
 
       await pumpCard(
         tester,
@@ -190,8 +188,12 @@ void main() {
         fallbackSummary: 'A passive summary from a linked note.',
       );
 
-      expect(find.byType(EventPassiveSummaryCard), findsOneWidget);
+      expect(find.byType(EventPassiveSummaryCard), findsNothing);
       expect(find.byType(AssignAgentCta), findsNothing);
+
+      pending.complete(null);
+      await tester.pumpAndSettle();
+      expect(find.byType(EventPassiveSummaryCard), findsOneWidget);
     });
 
     testWidgets('no offer when the agent lookup failed', (tester) async {

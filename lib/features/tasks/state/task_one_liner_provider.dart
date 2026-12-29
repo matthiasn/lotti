@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/services/db_notification.dart';
+import 'package:lotti/utils/cache_extension.dart';
 
 /// Stable, de-duplicated task IDs for one batched one-liner lookup.
 @immutable
@@ -34,14 +35,17 @@ class TaskOneLinerRequest {
 ///
 /// Watches [agentUpdateStreamProvider] so the value refreshes automatically
 /// when the agent report changes (e.g. after an agent run completes).
-/// Auto-disposes when the list item scrolls off-screen.
+/// Kept for a minute after the list item scrolls off-screen.
 final FutureProviderFamily<String?, String> taskOneLinerProvider =
     FutureProvider.autoDispose.family<String?, String>(
       taskOneLiner,
       name: 'taskOneLinerProvider',
     );
 Future<String?> taskOneLiner(Ref ref, String taskId) async {
-  ref.watch(agentUpdateStreamProvider(taskId));
+  ref
+    // A row scrolled back into view has its height at once.
+    ..cacheFor(entryCacheDuration)
+    ..watch(agentUpdateStreamProvider(taskId));
   final repository = ref.watch(agentRepositoryProvider);
   // Coalesced in the repository: every visible row asks in the same turn, and
   // they share one batched read instead of two queries each.

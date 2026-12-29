@@ -44,6 +44,7 @@ import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_assessment_state.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
+import 'package:lotti/features/goals/state/goal_page_ready_provider.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/state/goal_promise_providers.dart';
 import 'package:lotti/features/goals/ui/a2ui/goal_block_catalog.dart';
@@ -87,6 +88,8 @@ import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/goal_routes.dart';
 import 'package:lotti/widgets/day_indicators/day_mark.dart';
 import 'package:lotti/widgets/day_indicators/day_track.dart';
+import 'package:lotti/widgets/layout/first_load_hold.dart';
+import 'package:lotti/widgets/layout/viewport_stable_animated_size.dart';
 import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:lotti/widgets/misc/linked_scroll_group.dart';
 import 'package:lotti/widgets/misc/timespan_segmented_control.dart';
@@ -121,7 +124,7 @@ class GoalAgentDetailPage extends ConsumerStatefulWidget {
 
 class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     with GoalHealthRefreshOnEntry {
-  final ScrollController _scrollController = ScrollController();
+  final _scrollController = ViewportStableScrollController();
   final ValueNotifier<bool> _appBarTitleVisible = ValueNotifier<bool>(false);
   final GlobalKey _progressSectionKey = GlobalKey();
   final GlobalKey _headerKey = GlobalKey();
@@ -351,7 +354,37 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
   /// screen. An existing draft is never clobbered — the prefill only fills
   /// an empty composer.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FirstLoadHold(
+    subject: agentId,
+    ready: goalPageReadyProvider(agentId),
+    loading: _popSafe(
+      GoalPageState(
+        kind: GoalPageStateKind.loading,
+        onBack: () => beamToNamed(goalsRootPath),
+      ),
+    ),
+    child: _page(context),
+  );
+
+  // EVERY pop — AppBar button, Android system back, iOS gesture — routes
+  // through NavService so currentPath and the persisted route return to the
+  // Goals root instead of pinning this child.
+  Widget _popSafe(Widget child) => PopScope(
+    // canPop stays TRUE: false would disable the iOS swipe-back
+    // gesture entirely. The route pops normally; the completed pop
+    // then persists the surface root through NavService.
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) return;
+      // Post-frame: the pop is mid-router-update — persisting the root
+      // synchronously would re-enter the delegate while it notifies.
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => beamToNamed(goalsRootPath),
+      );
+    },
+    child: child,
+  );
+
+  Widget _page(BuildContext context) {
     final tokens = context.designTokens;
     // The page's this-week card, day strips and Today / Yesterday turn over
     // at midnight with no write to say so: rebuild when the day turns.
@@ -362,32 +395,15 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     // Stale-while-revalidate: `.value` keeps the last render across
     // background reloads; only a load that has never produced data gets
     // the spinner. An errored load must not claim "no report yet".
-    // EVERY pop — AppBar button, Android system back, iOS gesture —
-    // routes through NavService so currentPath and the persisted route
-    // return to the Goals root instead of pinning this child.
     final backToList = BackButton(
       onPressed: () => beamToNamed(goalsRootPath),
-    );
-    Widget popSafe(Widget child) => PopScope(
-      // canPop stays TRUE: false would disable the iOS swipe-back
-      // gesture entirely. The route pops normally; the completed pop
-      // then persists the surface root through NavService.
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) return;
-        // Post-frame: the pop is mid-router-update — persisting the root
-        // synchronously would re-enter the delegate while it notifies.
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => beamToNamed(goalsRootPath),
-        );
-      },
-      child: child,
     );
     // The error is read before the loading flag throughout: while Riverpod
     // retries a failed read the state is loading AND errored, and the
     // retry's backoff must not read as a load still on its way.
     if ((!healthAsync.hasValue && !healthAsync.hasError) ||
         (!identityAsync.hasValue && !identityAsync.hasError)) {
-      return popSafe(
+      return _popSafe(
         GoalPageState(
           kind: GoalPageStateKind.loading,
           onBack: () => beamToNamed(goalsRootPath),
@@ -400,7 +416,7 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     // identity keeps the established page (the no-flash rule).
     final identity = identityAsync.value;
     if (identityAsync.hasError && !identityAsync.hasValue) {
-      return popSafe(
+      return _popSafe(
         GoalPageState(
           kind: GoalPageStateKind.failed,
           onBack: () => beamToNamed(goalsRootPath),
@@ -412,7 +428,7 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     }
     if (identity is! AgentIdentityEntity ||
         identity.kind != AgentKinds.goalAgent) {
-      return popSafe(
+      return _popSafe(
         GoalPageState(
           kind: GoalPageStateKind.notFound,
           onBack: () => beamToNamed(goalsRootPath),
@@ -755,7 +771,7 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
             contentMaxWidth: desktop ? kUnifiedGoalsContentMaxWidth : null,
           );
 
-    return popSafe(
+    return _popSafe(
       Scaffold(
         body: SafeArea(
           // The column's own app bar clears the status bar, and the bar's

@@ -25,6 +25,7 @@ import 'package:lotti/features/journal/ui/widgets/entry_detail_linked_from.dart'
 import 'package:lotti/features/journal/ui/widgets/linked_entries_with_timer.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/recording_origin_scroll_anchor.dart';
 import 'package:lotti/features/tasks/state/task_link_groups_controller.dart';
+import 'package:lotti/features/tasks/state/task_page_ready_provider.dart';
 import 'package:lotti/features/tasks/ui/checklists/consts.dart';
 import 'package:lotti/features/tasks/ui/task_app_bar.dart';
 import 'package:lotti/features/tasks/ui/task_form.dart';
@@ -42,6 +43,7 @@ import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/scroll_anchor.dart';
 import 'package:lotti/widgets/layout/empty_scaffold.dart';
+import 'package:lotti/widgets/layout/first_load_hold.dart';
 import 'package:lotti/widgets/layout/viewport_stable_animated_size.dart';
 import 'package:lotti/widgets/media/media_drop_target.dart';
 import 'package:material_ui/material_ui.dart';
@@ -474,7 +476,12 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage>
     entryViewBuilder: (entryId) =>
         EntryDetailsPage(itemId: entryId, showBackButton: false),
     scope: QueryScope(kind: QueryScopeKind.task, id: widget.taskId),
-    child: _buildDetail(context),
+    child: FirstLoadHold(
+      subject: widget.taskId,
+      ready: taskPageReadyProvider(widget.taskId),
+      loading: const EmptyScaffoldWithTitle(''),
+      child: _buildDetail(context),
+    ),
   );
 
   /// Data-dependent content stays inside the companion so a missing task
@@ -660,7 +667,11 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage>
             child: CustomScrollView(
               controller: _scrollController,
               slivers: [
-                TaskSliverAppBar(taskId: widget.taskId),
+                // A cover that arrives makes the bar taller.
+                ViewportStableSliver(
+                  controller: _scrollController,
+                  child: TaskSliverAppBar(taskId: widget.taskId),
+                ),
                 // On a first-run task the page has one short card and nothing
                 // else, so the remainder is composed rather than left over:
                 // `SliverFillRemaining` claims the rest of the viewport and the

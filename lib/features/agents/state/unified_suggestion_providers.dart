@@ -135,10 +135,10 @@ Future<UnifiedSuggestionList> unifiedSuggestionList(
   Ref ref,
   String taskId,
 ) async {
-  final agent = ref
-      .watch(taskAgentProvider(taskId))
-      .value
-      ?.mapOrNull(agent: (a) => a);
+  // Awaited: a list made while the agent is still being read is empty, and
+  // everything after it would animate in as newly arrived.
+  final entity = await ref.watch(taskAgentProvider(taskId).future);
+  final agent = entity?.mapOrNull(agent: (a) => a);
   if (agent == null) return const UnifiedSuggestionList.empty();
 
   ref.watch(agentUpdateStreamProvider(agent.agentId));

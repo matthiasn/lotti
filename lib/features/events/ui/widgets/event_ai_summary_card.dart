@@ -20,6 +20,7 @@ import 'package:lotti/features/events/ui/widgets/event_passive_summary_card.dart
 import 'package:lotti/features/events/ui/widgets/event_suggestions_band.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/utils/async_value_settled.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The event agent's living recap, on the page in the card the task,
@@ -83,8 +84,14 @@ class EventAiSummaryCard extends ConsumerWidget {
       );
     }
 
+    // While the lookup runs, the event may well have an agent, whose recap
+    // would replace what is shown here a frame later.
+    if (!agentAsync.isSettled && callout == null) {
+      return const SizedBox.shrink();
+    }
     final fallback = fallbackSummary?.trim();
-    final passive = fallback == null || fallback.isEmpty
+    final passive =
+        !agentAsync.isSettled || fallback == null || fallback.isEmpty
         ? null
         : EventPassiveSummaryCard(summary: fallback);
     // Only a lookup that settled on "no agent" offers one: while it loads or

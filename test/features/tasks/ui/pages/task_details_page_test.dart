@@ -41,6 +41,7 @@ import 'package:lotti/features/tasks/state/task_link_groups_controller.dart';
 import 'package:lotti/features/tasks/ui/header/desktop_task_header_connector.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/linked_tasks_widget.dart';
 import 'package:lotti/features/tasks/ui/pages/task_details_page.dart';
+import 'package:lotti/features/tasks/ui/task_form.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_action_bar.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_first_run_actions.dart';
 import 'package:lotti/features/user_activity/state/user_activity_service.dart';
@@ -1805,6 +1806,34 @@ void main() {
       },
     );
 
+    testWidgets('opens in one step: the bands wait for the AI card', (
+      tester,
+    ) async {
+      final report = Completer<AgentReportEntity?>();
+      await tester.pumpWidget(
+        makeTestableWidget2(
+          TaskDetailsPage(taskId: testTask.id),
+          overrides: withServiceOverrides([
+            ...hTaskDetailsPageOverrides(),
+            ...hLinkedEntriesOverrides(),
+            ...hControllableSuggestionOverrides(report: () => report.future),
+          ]),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(EmptyScaffoldWithTitle), findsOneWidget);
+      expect(find.byType(TaskForm), findsNothing);
+
+      report.complete(makeTestReport());
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(EmptyScaffoldWithTitle), findsNothing);
+      expect(find.byType(TaskForm), findsOneWidget);
+      expect(find.byType(AiSummaryCard), findsOneWidget);
+      // The bands' entrance runs out.
+      await tester.pump(const Duration(seconds: 1));
+    });
+
     testWidgets('a user scroll during the resolve window releases the hold', (
       tester,
     ) async {
@@ -2123,6 +2152,8 @@ void main() {
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 300));
+        // The bands have risen into place.
         await tester.pump(const Duration(milliseconds: 300));
 
         // Stay at the top, where the header is what the user is reading and
