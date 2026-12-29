@@ -26,11 +26,19 @@ debug build also takes `http://localhost:<port>`, for a service on this machine.
 
 ## Trying it on your own machine
 
-No Mistral key and no mail account are needed. Start the service from a checkout
-of `matthiasn/lotti-marketing`:
+The AI needs a Mistral key, which goes to the service and never into the app. In
+a checkout of `matthiasn/lotti-marketing`, put it into a new file
+`account-service/.env.local`, which git ignores:
+
+```
+LOCAL_MISTRAL_KEY=your-key
+LOCAL_MISTRAL_URL=https://api.mistral.ai/v1/
+```
+
+Start the service there:
 
 ```bash
-docker compose -f account-service/compose.local.yml up --build
+docker compose -f account-service/compose.local.yml --env-file account-service/.env.local up --build
 ```
 
 Then start the app from this repository, and read the sign-in codes at
@@ -40,10 +48,9 @@ Then start the app from this repository, and read the sign-in codes at
 fvm flutter run -d <device> --dart-define=LOTTI_ACCOUNT_API_URL=http://localhost:18080
 ```
 
-Without a key the AI is a stand-in: voice notes always become the same sentence,
-tasks get no title or summary, and reading aloud is silent.
-`account-service/README.md` in that repository has every step, including Android
-and the real Mistral.
+Without the key only signing up can be tried: every voice note becomes the same
+sentence, and tasks get no title or summary. `account-service/README.md` in that
+repository has every step, including Android.
 
 ## What it owns
 
