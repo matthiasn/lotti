@@ -80,6 +80,34 @@ void main() {
       expect(find.bySemanticsLabel('Photo 14 of 14'), findsOneWidget);
     });
 
+    testWidgets(
+      'a photo keeps its tile when an earlier one arrives or leaves',
+      (
+        tester,
+      ) async {
+        final photos = _photos(4);
+        Future<void> show(List<EventPhoto> photos) => pumpEventComponent(
+          tester,
+          width: 700,
+          EventPhotoStrip(tileSize: 96, photos: photos),
+        );
+        State imageOf(int position) =>
+            tester.stateList(find.byType(Image)).elementAt(position);
+
+        await show(photos.sublist(1));
+        final second = imageOf(0);
+        final last = imageOf(2);
+
+        await show(photos);
+        expect(imageOf(1), same(second));
+        expect(imageOf(3), same(last));
+
+        await show(photos.sublist(1));
+        expect(imageOf(0), same(second));
+        expect(imageOf(2), same(last));
+      },
+    );
+
     testWidgets('the padding is blank before the first photo, and the row '
         'passes through it', (tester) async {
       await pumpEventComponent(

@@ -56,8 +56,16 @@ class EventPhotoStrip extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           padding: padding,
           itemCount: photos.length,
+          // A photo that arrives or leaves does not make the others load anew.
+          findItemIndexCallback: (key) {
+            final index = photos.indexWhere(
+              (photo) => ValueKey(photo.id) == key,
+            );
+            return index < 0 ? null : index;
+          },
           separatorBuilder: (_, _) => SizedBox(width: tokens.spacing.step2),
           itemBuilder: (context, index) => SizedBox.square(
+            key: ValueKey(photos[index].id),
             dimension: tileSize,
             child: _PhotoTile(
               photo: photos[index],
