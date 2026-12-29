@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/demo/state/demo_mode_gateway.dart';
 import 'package:lotti/features/demo/ui/demo_entry_launcher.dart';
+import 'package:lotti/features/design_system/components/spinners/lotti_loader.dart';
+import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/profiles/state/profile_providers.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
@@ -77,7 +80,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.byType(DemoEnteringProgressPage), findsOneWidget);
-      expect(find.text('Demo-Welt wird eingerichtet…'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Demo-Welt wird eingerichtet…'),
+        findsOneWidget,
+      );
       verify(
         () => gateway.enterDemo(
           locale: const Locale('de'),
@@ -444,5 +450,33 @@ void main() {
         ),
       ).called(1);
     });
+  });
+
+  testWidgets('progress page keeps the whole caption on a short screen with '
+      'large text, and the loader centred above it', (tester) async {
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        const DemoEnteringProgressPage(),
+        theme: DesignSystemTheme.dark(),
+        mediaQueryData: const MediaQueryData(
+          size: Size(568, 320),
+          textScaler: TextScaler.linear(2),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    // The last one is the visible caption; the first only balances it.
+    final caption = find.text('Setting up the demo world…').last;
+    final paragraph = tester.renderObject<RenderParagraph>(caption);
+    expect(
+      paragraph.size.height,
+      paragraph.getMaxIntrinsicHeight(paragraph.size.width),
+    );
+    final text = tester.getRect(caption);
+    final loader = tester.getRect(find.byType(LottiLoader));
+    expect(text.bottom, lessThanOrEqualTo(320));
+    expect(loader.bottom, lessThanOrEqualTo(text.top));
+    expect(loader.center, const Offset(284, 160));
   });
 }

@@ -287,7 +287,11 @@ void main() {
           ),
         );
         final before = tester.getCenter(find.byType(LottiLoader));
-        expect(find.text('Setting up the demo world…'), findsOneWidget);
+        // Announced once: the copy that balances the layout is silent.
+        expect(
+          find.bySemanticsLabel('Setting up the demo world…'),
+          findsOneWidget,
+        );
 
         await tester.pumpWidget(const ProfileSwitchSplash());
 

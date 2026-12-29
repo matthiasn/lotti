@@ -174,28 +174,32 @@ class DemoEnteringProgressPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
+    final caption = Padding(
+      padding: EdgeInsets.all(tokens.spacing.step5),
+      child: Text(
+        context.messages.demoEnteringProgress,
+        textAlign: TextAlign.center,
+        style: tokens.typography.styles.body.bodyMedium.copyWith(
+          color: tokens.colors.text.mediumEmphasis,
+        ),
+      ),
+    );
     return PopScope(
       canPop: false,
       child: Scaffold(
-        // Equal space above and below keeps the loader exactly where the
-        // profile switch's splash, which has no caption, draws it next.
         body: Center(
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              const Spacer(),
-              const LottiLoader(),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.all(tokens.spacing.step5),
-                  child: Text(
-                    context.messages.demoEnteringProgress,
-                    textAlign: TextAlign.center,
-                    style: tokens.typography.styles.body.bodyMedium.copyWith(
-                      color: tokens.colors.text.mediumEmphasis,
-                    ),
-                  ),
-                ),
+              // Balances the caption, so the loader sits exactly where the
+              // profile switch's splash, which has no caption, draws it next.
+              ExcludeSemantics(
+                child: Visibility.maintain(visible: false, child: caption),
               ),
+              const Flexible(
+                child: FittedBox(fit: BoxFit.scaleDown, child: LottiLoader()),
+              ),
+              caption,
             ],
           ),
         ),
