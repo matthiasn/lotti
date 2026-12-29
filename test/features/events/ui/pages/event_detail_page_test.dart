@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:clock/clock.dart';
@@ -349,6 +350,8 @@ void main() {
         ),
       );
       await tester.pump();
+      // The page opens once its reads are in; its own widgets read after that.
+      await tester.pump(const Duration(milliseconds: 10));
       await tester.pump(const Duration(milliseconds: 10));
     }
 
@@ -486,6 +489,92 @@ void main() {
       await tester.pump();
 
       expect(rec.novelties, [EventNovelty.firstTime]);
+    });
+
+    testWidgets('opens in one step: it does not offer to add people while '
+        'they are still being read', (tester) async {
+      final people = Completer<List<RelationshipEntry>>();
+      await pumpResolved(
+        tester,
+        linked: const [],
+        extraOverrides: [
+          peopleOnEntryProvider(
+            _eventId,
+          ).overrideWith((ref) => people.future),
+        ],
+      );
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(EventDetailView), findsNothing);
+
+      people.complete(const []);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(EventDetailView), findsOneWidget);
+    });
+
+    testWidgets('a recap written again out of sight leaves the timeline where '
+        'it is', (tester) async {
+      const agentId = 'event-agent-1';
+      var tldr = 'Short.';
+      await pumpResolved(
+        tester,
+        size: const Size(500, 700),
+        linked: [
+          for (var i = 0; i < 20; i++)
+            JournalEntity.journalEntry(
+              meta: _event().meta.copyWith(id: 'note-$i'),
+              entryText: EntryText(plainText: 'Note $i'),
+            ),
+        ],
+        extraOverrides: [
+          eventAgentProvider(_eventId).overrideWith(
+            (ref) => makeTestIdentity(
+              id: agentId,
+              agentId: agentId,
+              kind: 'event_agent',
+            ),
+          ),
+          agentReportProvider(agentId).overrideWith(
+            (ref) => makeTestReport(agentId: agentId, tldr: tldr),
+          ),
+        ],
+      );
+      final position = tester
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byType(CustomScrollView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pump();
+      final card = find.byType(AgentCardShell, skipOffstage: false);
+      expect(tester.getRect(card).bottom, lessThan(0));
+      final before = (
+        note: tester.getTopLeft(find.text('Note 19')).dy,
+        offset: position.pixels,
+        card: tester.getSize(card).height,
+      );
+
+      tldr = List.filled(30, 'The recap now says much more.').join(' ');
+      ProviderScope.containerOf(
+        tester.element(find.byType(EventDetailPage)),
+      ).invalidate(agentReportProvider(agentId));
+      for (var frame = 0; frame < 6; frame++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(
+          tester.getTopLeft(find.text('Note 19')).dy,
+          closeTo(before.note, .1),
+          reason: 'frame $frame',
+        );
+      }
+      final growth = tester.getSize(card).height - before.card;
+      expect(growth, greaterThan(20));
+      expect(position.pixels, closeTo(before.offset + growth, .1));
     });
 
     group('event agent recap', () {

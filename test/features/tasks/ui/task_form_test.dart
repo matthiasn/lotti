@@ -197,9 +197,14 @@ void main() {
       await tester.pumpWidget(buildSubject(task: testTask));
       await tester.pumpAndSettle();
 
+      // The band stays to report the next guide, and takes no room.
       expect(
-        find.byKey(ValueKey('guide-size-reporter-${testTask.meta.id}')),
-        findsNothing,
+        tester
+            .getSize(
+              find.byKey(ValueKey('guide-size-reporter-${testTask.meta.id}')),
+            )
+            .height,
+        0,
       );
       expect(find.byKey(guideKey), findsNothing);
     });
@@ -258,9 +263,14 @@ void main() {
       await settleBand(tester);
 
       expect(find.byKey(guideKey), findsNothing);
+      // The band stays to report the next guide, and takes no room.
       expect(
-        find.byKey(ValueKey('guide-size-reporter-${testTask.meta.id}')),
-        findsNothing,
+        tester
+            .getSize(
+              find.byKey(ValueKey('guide-size-reporter-${testTask.meta.id}')),
+            )
+            .height,
+        0,
       );
       // The content moves up into the room the guide leaves.
       expect(
@@ -508,20 +518,34 @@ void main() {
               .map((reporter) => reporter.key)
               .toList();
 
-          // Header, AI card, checklist, linked tasks — the AI card leads the
-          // page right below the identity header so a reader lands on "what
-          // is this task about" before the work sections.
-          expect(keys, hasLength(4));
+          // The AI card leads the page right below the identity header so a
+          // reader lands on "what is this task about" before the work
+          // sections. The guide, pull-request and documents bands are there
+          // on a task that has none, so that they can report their arrival.
           expect(keys.toSet(), hasLength(keys.length));
           expect(
             keys.map((key) => (key! as ValueKey<String>).value).toList(),
             [
               'header-size-reporter-${task.meta.id}',
+              'guide-size-reporter-${task.meta.id}',
               'ai-card-size-reporter-${task.meta.id}',
               'checklist-size-reporter-${task.meta.id}',
               'linked-tasks-size-reporter-${task.meta.id}',
+              'pull-requests-size-reporter-${task.meta.id}',
+              'documents-size-reporter-${task.meta.id}',
             ],
           );
+          for (final band in ['guide', 'pull-requests', 'documents']) {
+            expect(
+              tester
+                  .getSize(
+                    find.byKey(ValueKey('$band-size-reporter-${task.meta.id}')),
+                  )
+                  .height,
+              0,
+              reason: '$band takes no room on a task without one',
+            );
+          }
         }
       },
     );
@@ -558,11 +582,11 @@ void main() {
             )
             .map((reporter) => (reporter.key! as ValueKey<String>).value)
             .toList();
-        expect(keys.last, 'pull-requests-size-reporter-${testTask.meta.id}');
-        expect(
-          keys[keys.length - 2],
+        expect(keys.skip(keys.length - 3), [
           'linked-tasks-size-reporter-${testTask.meta.id}',
-        );
+          'pull-requests-size-reporter-${testTask.meta.id}',
+          'documents-size-reporter-${testTask.meta.id}',
+        ]);
         expect(
           reporterFor(
             tester,

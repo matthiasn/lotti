@@ -352,6 +352,62 @@ void main() {
       });
     });
 
+    testWidgets('photos and a first task arriving out of sight leave the '
+        'timeline where it is', (tester) async {
+      Future<void> pump({
+        List<EventPhoto> photos = const [],
+        List<Task> tasks = const [],
+      }) => pumpEventScreen(
+        tester,
+        EventDetailView(
+          data: buildEventDetailData(
+            photos: photos,
+            tasks: tasks,
+            timeline: [
+              for (var i = 0; i < 20; i++)
+                EventTimelineEntry(
+                  timeLabel: '20:15',
+                  kind: EventTimelineKind.note,
+                  entryId: 'note-$i',
+                  text: 'Note $i',
+                ),
+            ],
+          ),
+        ),
+        size: const Size(390, 700),
+      );
+      double read() => tester.getTopLeft(find.text('Note 19')).dy;
+
+      await pump();
+      final position = tester
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byType(CustomScrollView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pump();
+      final top = read();
+      final offset = position.pixels;
+
+      final photos = [EventPhoto(testImage(), id: 'p1')];
+      await pump(photos: photos);
+      expect(read(), closeTo(top, .1));
+      expect(position.pixels, greaterThan(offset + 20));
+      final withPhotos = position.pixels;
+
+      await pump(
+        photos: photos,
+        tasks: [eventTestTask(id: 'task-1', title: 'Book it')],
+      );
+      expect(read(), closeTo(top, .1));
+      expect(position.pixels, greaterThan(withPhotos + 20));
+    });
+
     testWidgets('hides the rating on a fresh, not-yet-happened event', (
       tester,
     ) async {

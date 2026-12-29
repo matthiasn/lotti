@@ -16,6 +16,7 @@ import 'package:lotti/features/design_system/components/toasts/toast_messenger.d
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
+import 'package:lotti/features/events/state/event_page_ready_provider.dart';
 import 'package:lotti/features/events/state/event_project_providers.dart';
 import 'package:lotti/features/events/state/event_report.dart';
 import 'package:lotti/features/events/state/event_view_mapping.dart';
@@ -50,6 +51,7 @@ import 'package:lotti/services/tunnel_way_in.dart';
 import 'package:lotti/themes/theme.dart';
 import 'package:lotti/utils/color.dart';
 import 'package:lotti/utils/image_utils.dart';
+import 'package:lotti/widgets/layout/first_load_hold.dart';
 import 'package:lotti/widgets/modal/language_selection_modal_content.dart';
 import 'package:lotti/widgets/modal/modal_action_sheet.dart';
 import 'package:lotti/widgets/modal/modal_sheet_action.dart';
@@ -77,13 +79,25 @@ class EventDetailPage extends ConsumerWidget {
   final String eventId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => FirstLoadHold(
+    subject: eventId,
+    ready: eventPageReadyProvider(eventId),
+    loading: _loadingShell(context),
+    child: _page(context, ref),
+  );
+
+  Widget _loadingShell(BuildContext context) => Scaffold(
+    backgroundColor: dsPageSurface(context),
+    body: const Center(child: CircularProgressIndicator()),
+  );
+
+  Widget _page(BuildContext context, WidgetRef ref) {
     final asyncEntry = ref.watch(entryControllerProvider(eventId));
 
     // A terminal load error shows an error glyph rather than an indefinite
     // spinner; a still-resolving (or genuinely non-event) entry stays on the
     // loading shell.
-    if (asyncEntry.hasError) {
+    if (asyncEntry.hasError && !asyncEntry.hasValue) {
       return Scaffold(
         backgroundColor: dsPageSurface(context),
         body: Center(
@@ -97,10 +111,7 @@ class EventDetailPage extends ConsumerWidget {
 
     final entry = asyncEntry.value?.entry;
     if (entry is! JournalEvent) {
-      return Scaffold(
-        backgroundColor: dsPageSurface(context),
-        body: const Center(child: CircularProgressIndicator()),
-      );
+      return _loadingShell(context);
     }
 
     final linked = ref.watch(resolvedOutgoingLinkedEntriesProvider(eventId));
@@ -493,6 +504,7 @@ class EventDetailPage extends ConsumerWidget {
       // The agent's recap on the summary card tasks, projects and goals
       // share, with its proposals below.
       aiSummaryCard: EventAiSummaryCard(
+        key: const ValueKey('event-ai-summary'),
         eventId: eventId,
         categoryId: entry.meta.categoryId,
         fallbackSummary: data.summary,
@@ -502,7 +514,10 @@ class EventDetailPage extends ConsumerWidget {
           report != null ||
               entry.data.status == EventStatus.completed ||
               (entry.data.status.tookPlace && hasStarted)
-          ? EventReportSection(event: entry)
+          ? EventReportSection(
+              key: const ValueKey('event-report'),
+              event: entry,
+            )
           : null,
       onBack: () => Navigator.of(context).maybePop(),
       onRenameTitle: controller.updateEventTitle,

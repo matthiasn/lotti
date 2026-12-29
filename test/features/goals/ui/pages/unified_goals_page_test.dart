@@ -44,6 +44,7 @@ import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/device_region.dart';
 import 'package:lotti/utils/goal_routes.dart';
+import 'package:lotti/widgets/layout/first_load_hold.dart';
 import 'package:lotti/widgets/nav_bar/design_system_bottom_navigation_bar.dart';
 import 'package:lotti/widgets/nav_bar/mobile_navigation_launcher.dart';
 import 'package:material_ui/material_ui.dart';
@@ -1327,7 +1328,12 @@ void main() {
         ],
       );
 
-      // The goal that has resolved is listed; her count is not guessed.
+      // No row stands in a group it may not belong to.
+      expect(find.byType(UnifiedGoalRow), findsNothing);
+
+      // A goal that takes long does not keep the others: they are listed, and
+      // her count is not guessed.
+      await tester.pump(FirstLoadHold.limit);
       expect(find.byType(UnifiedGoalRow), findsNWidgets(2));
       expect(find.byType(GoalCoachCard), findsNothing);
 
