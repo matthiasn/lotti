@@ -4435,11 +4435,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'Vis projektstyringsfunktioner til at organisere opgaver i projekter.';
 
   @override
-  String get configFlagEnableQueryChat => 'Eksperimentel opgavechat';
+  String get configFlagEnableQueryChat => 'Opgavechat';
 
   @override
   String get configFlagEnableQueryChatDescription =>
-      'Viser chats for opgaver, projekter og kategorier. Slået fra som standard.';
+      'Viser chats for opgaver, projekter og kategorier.';
 
   @override
   String get configFlagEnableRelationships => 'Aktivér Personer-siden';
@@ -7395,6 +7395,14 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String documentProposalDefaultValue(String value) {
     return '$value · standard';
+  }
+
+  @override
+  String get documentProposalDiscuss => 'Drøft';
+
+  @override
+  String documentProposalDiscussMessage(String title) {
+    return 'Lad os gennemgå “$title”, før du skriver det.';
   }
 
   @override
@@ -15227,6 +15235,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Spørg om beslutninger og tidligere arbejde. Svar skelner mellem opsummeringer og ordrette passager.';
 
   @override
+  String get queryEmptyBodyTask =>
+      'Spørg om denne opgave, eller få noget ændret eller skrevet. Det, du siger her, hører til opgaven ligesom en note.';
+
+  @override
   String get queryExactStoredText => 'Præcis gemt tekst';
 
   @override
@@ -15450,6 +15462,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String queryWelcomeTask(String agentName) {
     return 'Spørg $agentName om denne opgave';
   }
+
+  @override
+  String get queryWriteItNow => 'Skriv det nu';
 
   @override
   String get queueCatchUpNowButton => 'Indhent nu';

@@ -4484,11 +4484,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Mostra le caratteristiche di gestione del progetto per l\'organizzazione dei compiti in progetti.';
 
   @override
-  String get configFlagEnableQueryChat => 'Chat attività sperimentale';
+  String get configFlagEnableQueryChat => 'Chat attività';
 
   @override
   String get configFlagEnableQueryChatDescription =>
-      'Mostra le chat per attività, progetti e categorie. Disattivata per impostazione predefinita.';
+      'Mostra le chat per attività, progetti e categorie.';
 
   @override
   String get configFlagEnableRelationships => 'Attiva la pagina Persone';
@@ -7485,6 +7485,14 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String documentProposalDefaultValue(String value) {
     return '$value · predefinito';
+  }
+
+  @override
+  String get documentProposalDiscuss => 'Parliamone';
+
+  @override
+  String documentProposalDiscussMessage(String title) {
+    return 'Rivediamo “$title” prima che tu lo scriva.';
   }
 
   @override
@@ -15411,6 +15419,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Chiedi informazioni sulle decisioni e sul lavoro passato. Le risposte distinguono i riepiloghi dai passaggi esatti.';
 
   @override
+  String get queryEmptyBodyTask =>
+      'Chiedi di questa attività, oppure fai cambiare o scrivere qualcosa. Quello che dici qui fa parte dell’attività, come una nota.';
+
+  @override
   String get queryExactStoredText => 'Testo esatto salvato';
 
   @override
@@ -15636,6 +15648,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String queryWelcomeTask(String agentName) {
     return 'Chiedi a $agentName di questa attività';
   }
+
+  @override
+  String get queryWriteItNow => 'Scrivilo ora';
 
   @override
   String get queueCatchUpNowButton => 'Recupera ora';

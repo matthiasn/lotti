@@ -4497,11 +4497,11 @@ class AppLocalizationsRo extends AppLocalizations {
       'Afișează funcțiile de gestionare a proiectelor pentru organizarea sarcinilor în proiecte.';
 
   @override
-  String get configFlagEnableQueryChat => 'Chat experimental pentru sarcini';
+  String get configFlagEnableQueryChat => 'Chat pentru sarcini';
 
   @override
   String get configFlagEnableQueryChatDescription =>
-      'Afișează chaturi pentru sarcini, proiecte și categorii. Dezactivat implicit.';
+      'Afișează chaturi pentru sarcini, proiecte și categorii.';
 
   @override
   String get configFlagEnableRelationships => 'Activați pagina Persoane';
@@ -7533,6 +7533,14 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String documentProposalDefaultValue(String value) {
     return '$value · implicit';
+  }
+
+  @override
+  String get documentProposalDiscuss => 'Discutați';
+
+  @override
+  String documentProposalDiscussMessage(String title) {
+    return 'Să parcurgem „$title” înainte de a-l scrie.';
   }
 
   @override
@@ -15526,6 +15534,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Întrebați despre decizii și activități anterioare. Răspunsurile disting rezumatele de pasajele exacte.';
 
   @override
+  String get queryEmptyBodyTask =>
+      'Întrebați despre această sarcină sau cereți să fie modificat ori scris ceva. Ce spuneți aici face parte din sarcină, ca o notiță.';
+
+  @override
   String get queryExactStoredText => 'Textul exact salvat';
 
   @override
@@ -15752,6 +15764,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String queryWelcomeTask(String agentName) {
     return 'Întrebați agentul $agentName despre această sarcină';
   }
+
+  @override
+  String get queryWriteItNow => 'Scrieți-l acum';
 
   @override
   String get queueCatchUpNowButton => 'Recuperați acum';

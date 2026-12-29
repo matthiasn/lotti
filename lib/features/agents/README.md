@@ -63,7 +63,10 @@ applied until the user confirms it.
   evidence and privacy contract.
 - **Prepares task changes in chat.** Ask for checklist items, time recordings,
   or other supported task changes, then accept or dismiss the proposed changes
-  directly inside the conversation. Nothing is applied before acceptance.
+  directly inside the conversation. Nothing is applied before acceptance. The
+  agent asks what is unclear about a document before it proposes one, and
+  *Discuss* on a proposed document opens the chat about it. What is said in a
+  task's chat counts as part of the task, like a note.
 - **Shows its work.** An internals panel exposes the agent's reports,
   conversations, observations, token usage and activity, so its behaviour is
   inspectable rather than opaque. While the agent runs, the panel, its page

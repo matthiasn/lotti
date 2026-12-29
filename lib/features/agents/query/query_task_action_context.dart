@@ -1,3 +1,4 @@
+import 'package:lotti/classes/agents/task_chat_line.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/shown_checklist_items.dart';
@@ -8,19 +9,22 @@ import 'package:lotti/features/agents/query/query_task_action_planner.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/workflow/change_proposal_filter.dart';
 
-/// Loads bounded, live task metadata for explicit user-requested changes.
-/// No report, transcript, neighbour body or historical instruction is
-/// included. The task's own documents are, text and all: revising one is a
-/// change the user can ask for, and the planner decides how much of their
-/// text fits (ADR 0167).
+/// Loads bounded, live task state for explicit user-requested changes. No
+/// report, neighbour body or historical instruction is included. The task's
+/// own documents are (ADR 0167), and so are its own notes and the words of
+/// its recordings, so the agent asks only what they do not say (ADR 0237):
+/// text and all, and the planner decides how much of it fits.
 class QueryTaskActionContextLoader {
-  const new({required this.access, this.documents});
+  const new({required this.access, this.documents, this.readChats});
 
   final QuerySourceAccess access;
 
   /// Where the task's documents are read; null leaves them out of the
   /// context, and the planner then offers no document proposal.
   final TaskDocumentSource? documents;
+
+  /// Reads what was said in the task's chats; null leaves it out.
+  final TaskChatReader? readChats;
 
   /// The live documents of [taskId] by id, oldest first, each with its
   /// current text; null without a [documents] source.
@@ -33,6 +37,48 @@ class QueryTaskActionContextLoader {
       if (text != null) texts[summary.id] = text;
     }
     return texts;
+  }
+
+  /// What the user wrote or said on the task itself, newest first: its own
+  /// text, its linked notes, each recording's words — as edited, else as
+  /// transcribed last — and their side of its chats.
+  static List<Map<String, Object?>> _notesOf(
+    Task home,
+    Iterable<JournalEntity> linked,
+    List<TaskChatLine> chats,
+  ) {
+    final notes = [
+      for (final entry in [home, ...linked.where((e) => e is! Task)])
+        if (switch (entry) {
+              Task() => ('task description', entry.entryText?.plainText),
+              JournalEntry() => ('note', entry.entryText?.plainText),
+              JournalAudio() => (
+                'recording',
+                entry.entryText?.plainText ??
+                    entry.newestTranscript?.transcript,
+              ),
+              _ => null,
+            }
+            case (final type, final text?) when text.trim().isNotEmpty)
+          (
+            id: entry.meta.id,
+            at: entry.meta.dateFrom,
+            type: type,
+            text: text.trim(),
+          ),
+      for (final line in chats)
+        if (line.byUser)
+          (id: line.id, at: line.at, type: 'chat', text: line.text),
+    ]..sort((a, b) => b.at.compareTo(a.at));
+    return [
+      for (final note in notes)
+        {
+          'id': note.id,
+          'at': note.at.toIso8601String(),
+          'type': note.type,
+          'text': note.text,
+        },
+    ];
   }
 
   static String _preview(String text) =>
@@ -49,8 +95,10 @@ class QueryTaskActionContextLoader {
       throw const QueryScopeUnavailable();
     }
     final links = await access.journal.linksForEntryIdsBidirectional({taskId});
+    // Newest first, so the bound below drops the oldest.
     final linkedIds = <String>{
-      for (final link in links)
+      for (final link
+          in links..sort((a, b) => b.createdAt.compareTo(a.createdAt)))
         if (link.hidden != true && link.deletedAt == null) ...[
           link.fromId,
           link.toId,
@@ -150,6 +198,11 @@ class QueryTaskActionContextLoader {
           entry.meta.id: timeEntryFields(entry),
       },
       documents: await _documentsOf(taskId),
+      notes: _notesOf(
+        home,
+        visible.where((entry) => linkedIds.contains(entry.meta.id)),
+        await readChats?.call(taskId) ?? const [],
+      ),
       input: {
         'task': {
           'id': taskId,

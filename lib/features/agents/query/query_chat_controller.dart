@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
@@ -12,6 +13,7 @@ import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/ai/repository/inference_http_exception.dart';
 import 'package:lotti/features/lockdown/state/lockdown_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 
 enum QueryTurnStatus { idle, running, failed, unavailable, hidden, cancelled }
@@ -106,6 +108,11 @@ class QueryChatController extends Notifier<QueryChatSession> {
   final _observed = <String>{};
   ProviderSubscription<AsyncValue<QueryChatData>>? _runningHistory;
 
+  /// How long a task's chats must be quiet before its agent is told to read
+  /// them: once for an exchange, not after every message.
+  static const quietPeriod = Duration(minutes: 1);
+  Timer? _quiet;
+
   @override
   QueryChatSession build() {
     ref
@@ -122,6 +129,7 @@ class QueryChatController extends Notifier<QueryChatSession> {
         }
         _runs.clear();
         _runningHistory?.close();
+        _quiet?.cancel();
       });
     return const QueryChatSession();
   }
@@ -228,6 +236,18 @@ class QueryChatController extends Notifier<QueryChatSession> {
     }
   }
 
+  /// What is said here is part of the task (ADR 0237). Told as a change to
+  /// it, so the agent's own rhythm and its switches decide when it reads; an
+  /// app closed meanwhile only leaves it to the agent's next run.
+  void _tellAgentWhenQuiet() {
+    _quiet?.cancel();
+    if (!ref.mounted || key.scope.kind != QueryScopeKind.task) return;
+    final notifications = ref.read(updateNotificationsProvider);
+    _quiet = Timer(quietPeriod, () {
+      if (_runs.isEmpty) notifications.notify({key.scope.id});
+    });
+  }
+
   void _set(String id, QueryChatLocal local) {
     if (!ref.mounted) return;
     state = QueryChatSession(
@@ -251,12 +271,47 @@ class QueryChatController extends Notifier<QueryChatSession> {
   void select(String? id) =>
       state = QueryChatSession(selectedId: id, chats: state.chats);
 
-  Future<String> create(String title, {bool private = false}) async {
+  /// Opens the chat about the proposal [item], or starts it with [message].
+  Future<void> discuss(
+    ChangeItem item, {
+    required String title,
+    required String message,
+  }) async {
+    final showPrivate = ref.read(configFlagProvider('private')).value ?? false;
+    final open = (await ref.read(queryChatStoreProvider).load(key.agentId))
+        .chats
+        .where(
+          (chat) =>
+              !chat.archived &&
+              (!chat.private || showPrivate) &&
+              chat.scope == key.scope &&
+              chat.discusses != null &&
+              ChangeItem.fingerprint(chat.discusses!) ==
+                  ChangeItem.fingerprint(item),
+        )
+        .firstOrNull;
+    if (!ref.mounted) return;
+    if (open != null) return select(open.id);
+    final id = await create(title, discusses: item);
+    if (ref.mounted) await send(id, text: message);
+  }
+
+  Future<String> create(
+    String title, {
+    bool private = false,
+    ChangeItem? discusses,
+  }) async {
     final authoredPrivate =
         private || ref.read(configFlagProvider('private')).value == true;
     final id = await ref
         .read(queryChatStoreProvider)
-        .create(key.agentId, key.scope, title, private: authoredPrivate);
+        .create(
+          key.agentId,
+          key.scope,
+          title,
+          private: authoredPrivate,
+          discusses: discusses,
+        );
     if (ref.mounted) select(id);
     return id;
   }
@@ -316,6 +371,7 @@ class QueryChatController extends Notifier<QueryChatSession> {
     await ref
         .read(queryChatStoreProvider)
         .delete(key.agentId, id, forget: forget);
+    _tellAgentWhenQuiet();
     if (!ref.mounted) return;
     final remaining = {...state.chats}..remove(id);
     state = QueryChatSession(
@@ -336,14 +392,18 @@ class QueryChatController extends Notifier<QueryChatSession> {
     );
   }
 
-  Future<void> send(String id, {String? retryQuestionId}) async {
+  /// Sends the draft, or retries [retryQuestionId], or says [text] — a reply
+  /// the user tapped — leaving the draft they may be writing as it is.
+  Future<void> send(String id, {String? retryQuestionId, String? text}) async {
     if (_runs.containsKey(id)) return;
     final local = state.local(id);
-    if (retryQuestionId == null && local.draft.trim().isEmpty) return;
-    if (local.draftPrivate &&
-        ref.read(configFlagProvider('private')).value != true) {
-      return;
-    }
+    final message = text ?? local.draft;
+    final showPrivate = ref.read(configFlagProvider('private')).value ?? false;
+    final private = text == null ? local.draftPrivate : showPrivate;
+    if (retryQuestionId == null && message.trim().isEmpty) return;
+    if (private && !showPrivate) return;
+    final untold = _quiet?.isActive ?? false;
+    _quiet?.cancel();
     final cancellation = QueryCancellation();
     _runs[id] = cancellation;
     _set(
@@ -380,10 +440,10 @@ class QueryChatController extends Notifier<QueryChatSession> {
         question = await store.ask(
           key.agentId,
           id,
-          local.draft,
-          private: local.draftPrivate,
+          message,
+          private: private,
         );
-        if (state.local(id).draft == local.draft) {
+        if (text == null && state.local(id).draft == local.draft) {
           _set(id, state.local(id).copyWith(draft: ''));
         }
       } else {
@@ -553,6 +613,7 @@ class QueryChatController extends Notifier<QueryChatSession> {
     } finally {
       if (identical(_runs[id], cancellation)) _runs.remove(id);
       _releaseIdleHistory();
+      if (question != null || untold) _tellAgentWhenQuiet();
     }
   }
 }

@@ -279,7 +279,10 @@ Contents:
   skill, model and sources are locked to what it was written with, a line
   says Generate stores it with no new call, and
   Generate confirms without choices. Everything the card uses after the
-  call is read before it, so leaving the task mid-call is safe. There is no swipe. The
+  call is read before it, so leaving the task mid-call is safe. There is no swipe.
+  While the task chat is on and no draft is saved, *Discuss* opens it
+  about this document
+  ([Talking a document through](query-chat.md#talking-a-document-through)). The
   written document appears in the task's Documents card.
 
   The skill, model and source fields are

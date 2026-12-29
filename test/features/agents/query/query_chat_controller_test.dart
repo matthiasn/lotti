@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:clock/clock.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -18,6 +19,7 @@ import 'package:lotti/features/agents/query/query_text_inference.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/ai/repository/inference_http_exception.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -43,6 +45,7 @@ void main() {
   late Future<void> Function(String chatId) inspect;
   late Future<void> Function(String chatId) compose;
   late MockDomainLogger logger;
+  late MockUpdateNotifications notifications;
   Exception? setupError;
   Stream<String>? synthesis;
   QuerySummaryReader? summaryReader;
@@ -63,6 +66,7 @@ void main() {
         yield* enabled.stream;
       }),
       domainLoggerProvider.overrideWithValue(logger),
+      updateNotificationsProvider.overrideWithValue(notifications),
       queryChatStoreProvider.overrideWithValue(bench.store),
       if (actions case final service?)
         queryChatActionServiceProvider.overrideWithValue(service),
@@ -157,6 +161,7 @@ void main() {
 
   setUp(() {
     logger = MockDomainLogger();
+    notifications = MockUpdateNotifications();
     setupError = null;
     bench = QueryPersistenceBench()..add('task');
     inspect = (_) async {};
@@ -180,6 +185,159 @@ void main() {
     await privacy.close();
     await enabled.close();
     await bench.close();
+  });
+
+  test('a tapped reply is said as it is, and leaves the draft alone', () async {
+    plannedActions = const [];
+    final id = await controller.create('Letter');
+    controller.updateDraft(id, 'Half a thought');
+
+    await controller.send(id, text: 'Yes, briefly');
+
+    final chat = (await bench.store.load('agent')).chats.single;
+    expect(
+      (chat.questions.single.data as QueryChatQuestion).text,
+      'Yes, briefly',
+    );
+    expect(container.read(provider).local(id).draft, 'Half a thought');
+  });
+
+  group('discussing a proposed document', () {
+    const proposed = ChangeItem(
+      toolName: 'propose_document',
+      args: {'newTitle': 'Letter', 'request': 'Tell the sponsors.'},
+      humanSummary: 'Write document "Letter"',
+    );
+
+    Future<void> discuss() => controller.discuss(
+      proposed,
+      title: 'Letter',
+      message: 'Let’s go through “Letter”.',
+    );
+
+    test('starts one chat about it with the first words, and opens that chat '
+        'again', () async {
+      plannedActions = const [];
+      await discuss();
+
+      final chat = (await bench.store.load('agent')).chats.single;
+      expect(chat.title, 'Letter');
+      expect(chat.discusses, proposed);
+      expect(
+        (chat.questions.single.data as QueryChatQuestion).text,
+        'Let’s go through “Letter”.',
+      );
+      expect(container.read(provider).selectedId, chat.id);
+
+      controller.select(null);
+      await discuss();
+      expect((await bench.store.load('agent')).chats.single.questions, [
+        isA<AgentQueryChatEventEntity>(),
+      ]);
+      expect(container.read(provider).selectedId, chat.id);
+    });
+
+    test('an archived chat about it is not reopened', () async {
+      plannedActions = const [];
+      await discuss();
+      await controller.archive(
+        container.read(provider).selectedId!,
+        archived: true,
+      );
+
+      await discuss();
+
+      expect((await bench.store.load('agent')).chats, hasLength(2));
+    });
+  });
+
+  group('telling the agent', () {
+    /// Runs [body] with timers under control and real database work done.
+    void timed(void Function(FakeAsync async, String chat) body) =>
+        fakeAsync((async) {
+          plannedActions = const [];
+          late String chat;
+          unawaited(controller.create('Letter').then((id) => chat = id));
+          async.flushMicrotasks();
+          body(async, chat);
+        });
+    void say(FakeAsync async, String chat, String text) {
+      unawaited(controller.send(chat, text: text));
+      async.flushMicrotasks();
+    }
+
+    test('happens once, a minute after the last exchange', () {
+      timed((async, chat) {
+        say(async, chat, 'Mention the delay.');
+        async.elapse(const Duration(seconds: 59));
+        say(async, chat, 'And the ice.');
+        async.elapse(const Duration(seconds: 59));
+        verifyNever(() => notifications.notify(any()));
+
+        async.elapse(const Duration(seconds: 1));
+        verify(() => notifications.notify({'task'})).called(1);
+        async.elapse(const Duration(hours: 1));
+        verifyNever(() => notifications.notify(any()));
+      });
+    });
+
+    test('still happens when the next message never got as far as being '
+        'saved', () {
+      timed((async, chat) {
+        say(async, chat, 'Mention the delay.');
+        unavailable = true;
+        say(async, chat, 'And the ice.');
+
+        async.elapse(QueryChatController.quietPeriod);
+        verify(() => notifications.notify({'task'})).called(1);
+      });
+    });
+
+    test('follows a deletion, and never a message that was not saved', () {
+      timed((async, chat) {
+        unavailable = true;
+        say(async, chat, 'Mention the delay.');
+        async.elapse(const Duration(hours: 1));
+        verifyNever(() => notifications.notify(any()));
+
+        unawaited(controller.delete(chat, forget: false));
+        async
+          ..flushMicrotasks()
+          ..elapse(QueryChatController.quietPeriod);
+        verify(() => notifications.notify({'task'})).called(1);
+      });
+    });
+
+    test('is dropped with the controller', () {
+      timed((async, chat) {
+        say(async, chat, 'Mention the delay.');
+        container.dispose();
+        async.elapse(const Duration(hours: 1));
+        verifyNever(() => notifications.notify(any()));
+      });
+    });
+
+    test('is for tasks only', () {
+      const category = QueryScope(
+        kind: QueryScopeKind.category,
+        id: 'category',
+      );
+      const categoryKey = (agentId: 'agent', scope: category);
+      fakeAsync((async) {
+        final other = buildContainer(categoryKey);
+        addTearDown(other.dispose);
+        unawaited(
+          other
+              .read(queryChatControllerProvider(categoryKey).notifier)
+              .delete('gone', forget: false)
+              .catchError((Object _) {}),
+        );
+        async
+          ..flushMicrotasks()
+          ..elapse(const Duration(hours: 1));
+        verifyNever(() => notifications.notify(any()));
+      });
+    });
   });
 
   group('an answer holding document versions', () {

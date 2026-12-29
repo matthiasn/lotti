@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/task_chat_line.dart';
 import 'package:lotti/classes/ai_input.dart';
 import 'package:lotti/classes/checklist_data.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
@@ -1026,6 +1027,38 @@ void main() {
         // Verify the audio entry
         expect(result.logEntries[2].text, 'Audio Transcription');
         expect(result.logEntries[2].loggedDuration, '00:45');
+
+        // What was said in the task's chats follows, each line by whom.
+        final withChat = await AiInputRepository(
+          containerBuilder.getRef(container),
+          taskSummaryResolver: TaskSummaryResolver(
+            null,
+            domainLogger: MockDomainLogger(),
+          ),
+          projectRepository: mockProjectRepository,
+          agentRepository: mockAgentRepository,
+          readTaskChat: (id) async => [
+            TaskChatLine(
+              id: 'said',
+              at: creationDate,
+              text: 'About $id.',
+              byUser: true,
+            ),
+            TaskChatLine(
+              id: 'answered',
+              at: creationDate,
+              text: 'Noted.',
+              byUser: false,
+            ),
+          ],
+        ).generate(taskId);
+        expect(withChat!.logEntries.take(3), result.logEntries);
+        expect(
+          [
+            for (final e in withChat.logEntries.skip(3)) (e.entryType, e.text),
+          ],
+          [('chat_user', 'About $taskId.'), ('chat_agent', 'Noted.')],
+        );
       },
     );
 

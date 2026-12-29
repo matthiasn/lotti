@@ -407,8 +407,11 @@ flowchart TD
 - **The agent writes only when asked.** A voice note, text entry or chat
   message has to ask for a document or name one. In chat, the router's
   `actionRequest` counts writing or revising a task document as a change
-  request, and the planner works from the documents' text, not the task's
-  transcripts ([Scoped query conversations](agents/query-chat.md#task-actions-and-inline-approval)). New material on the task
+  request, and the planner works from the documents' text and the task's own
+  notes and recordings. It may ask what is open before it proposes one, and
+  **Discuss** on a proposal's card opens the chat about it
+  ([Talking a document through](agents/query-chat.md#talking-a-document-through)).
+  What is said in the chat is in the log a document is written from. New material on the task
   does not revise documents by itself. The system prompt's `## Documents`
   rules and the tool description carry this; nothing in code can tell a
   request from other text, and no confirmation stands behind it any more

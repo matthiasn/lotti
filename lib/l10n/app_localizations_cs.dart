@@ -4486,11 +4486,11 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zobrazit funkce správy projektů pro organizaci úkolů do projektů.';
 
   @override
-  String get configFlagEnableQueryChat => 'Experimentální chat k úkolům';
+  String get configFlagEnableQueryChat => 'Chat k úkolům';
 
   @override
   String get configFlagEnableQueryChatDescription =>
-      'Zobrazí chaty pro úkoly, projekty a kategorie. Ve výchozím stavu je vypnutý.';
+      'Zobrazí chaty pro úkoly, projekty a kategorie.';
 
   @override
   String get configFlagEnableRelationships => 'Zapnout stránku Lidé';
@@ -7508,6 +7508,14 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String documentProposalDefaultValue(String value) {
     return '$value · výchozí';
+  }
+
+  @override
+  String get documentProposalDiscuss => 'Probrat';
+
+  @override
+  String documentProposalDiscussMessage(String title) {
+    return 'Než „$title“ napíšeš, pojďme to projít.';
   }
 
   @override
@@ -15452,6 +15460,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Ptej se na rozhodnutí a dřívější práci. Odpovědi rozlišují souhrny od přesných pasáží.';
 
   @override
+  String get queryEmptyBodyTask =>
+      'Zeptej se na tento úkol nebo si nech něco změnit či napsat. Co tu řekneš, patří k úkolu stejně jako poznámka.';
+
+  @override
   String get queryExactStoredText => 'Přesný uložený text';
 
   @override
@@ -15678,6 +15690,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String queryWelcomeTask(String agentName) {
     return 'Zeptej se agenta $agentName na tento úkol';
   }
+
+  @override
+  String get queryWriteItNow => 'Napiš to hned';
 
   @override
   String get queueCatchUpNowButton => 'Dohnat nyní';

@@ -20,6 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
@@ -150,6 +151,7 @@ List<Override> _overrides() => [
   aiConfigRepositoryProvider.overrideWithValue(_repository()),
   subjectProfileIdProvider.overrideWith((ref, id) async => 'profile-1'),
   taskDocumentSourceProvider.overrideWithValue(null),
+  queryChatEnabledProvider.overrideWithValue(true),
   proposedDocumentOutcomeUnknownProvider.overrideWith(
     (ref, key) => Future.syncValue(false),
   ),

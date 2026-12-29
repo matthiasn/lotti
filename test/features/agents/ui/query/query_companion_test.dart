@@ -11,6 +11,7 @@ import 'package:lotti/features/agents/query/query_transcription_provider.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/agents/ui/query/query_chat_pane.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
+import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
 import 'package:lotti/features/design_system/components/navigation/resizable_divider.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
@@ -113,8 +114,13 @@ void main() {
           queryChatDataProvider(
             chatKey,
           ).overrideWith((ref) => Stream.value(snapshot)),
-          queryTranscriptionTargetResolverProvider(scope).overrideWithValue(
-            () async => throw StateError('No recording submitted'),
+          queryDictationProvider(scope).overrideWithValue(
+            SubjectDictation(
+              resolveTarget: () async =>
+                  throw StateError('No recording submitted'),
+              proposeCorrections: (_, _) async => const [],
+              dictionaryCategory: () async => null,
+            ),
           ),
           configFlagProvider(
             'private',

@@ -3165,8 +3165,8 @@
   "configFlagEnableNotificationsDescription": "Receive notifications for reminders, updates, and important events.",
   "configFlagEnableProjects": "Enable Projects",
   "configFlagEnableProjectsDescription": "Show project management features for organizing tasks into projects.",
-  "configFlagEnableQueryChat": "Experimental task chat",
-  "configFlagEnableQueryChatDescription": "Show chat for tasks, projects and categories. Disabled by default.",
+  "configFlagEnableQueryChat": "Task chat",
+  "configFlagEnableQueryChatDescription": "Show chats for tasks, projects and categories.",
   "configFlagEnableRelationships": "Enable People page",
   "configFlagEnableRelationshipsDescription": "Show the People tab for nurturing your personal relationships.",
   "configFlagEnableSessionRatings": "Enable Session Ratings",
@@ -5294,6 +5294,19 @@
     "description": "A value a proposed document starts with when the user picks none, such as its thinking level; {value} is the value",
     "placeholders": {
       "value": {
+        "type": "String"
+      }
+    }
+  },
+  "documentProposalDiscuss": "Discuss",
+  "@documentProposalDiscuss": {
+    "description": "Button on a proposed document's card that opens the task chat about it"
+  },
+  "documentProposalDiscussMessage": "Let’s go through “{title}” before you write it.",
+  "@documentProposalDiscussMessage": {
+    "description": "First message of the chat a proposed document is talked through in, from the user to the agent",
+    "placeholders": {
+      "title": {
         "type": "String"
       }
     }
@@ -11180,6 +11193,10 @@
   "queryDraftRetracted": "The draft answer could not be verified. Try again.",
   "queryEarlierTextOmitted": "[Earlier text not shown]",
   "queryEmptyBody": "Ask about decisions and earlier work. Answers distinguish summaries from exact passages.",
+  "queryEmptyBodyTask": "Ask about this task, or have something changed or written. What you say here counts as part of the task, like a note.",
+  "@queryEmptyBodyTask": {
+    "description": "What an empty chat about a task is for, and that its words belong to the task"
+  },
   "queryExactStoredText": "Exact stored text",
   "queryExactText": "Show exact text",
   "queryExampleDecision": "What did we agree on?",
@@ -11316,6 +11333,10 @@
         "type": "String"
       }
     }
+  },
+  "queryWriteItNow": "Write it now",
+  "@queryWriteItNow": {
+    "description": "Reply the user can tap instead of answering the agent's question about a document; also sent as their message"
   },
   "queueCatchUpNowButton": "Catch up now",
   "queueCatchUpNowDone": "Catch-up kicked — queue is draining.",

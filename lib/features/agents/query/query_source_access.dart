@@ -2,6 +2,7 @@ import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/agents/query/query_chat_projection.dart';
 import 'package:lotti/features/lockdown/domain/lockdown_state.dart';
 
 /// One current visibility view shared by retrieval, recall and presentation.
@@ -59,6 +60,13 @@ class QueryAccessSnapshot {
     Iterable<QuerySourceRef> dependencies, {
     required bool private,
   }) => (!private || showPrivate) && dependencies.every(allowsReference);
+
+  /// Whether a chat may be read at all: hiding any source it drew on hides
+  /// all of it. Its sources must be loaded.
+  bool allowsChat(QueryChatHistory chat) =>
+      (!chat.private || showPrivate) &&
+      allowsScope(chat.scope) &&
+      chat.events.every((event) => allowsEvent(event.data));
 
   bool allowsEvent(QueryChatEventData data) => switch (data) {
     QueryChatCreated(:final private) => !private || showPrivate,

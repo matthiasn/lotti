@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/change_set.dart';
+import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/agents/query/query_chat_controller.dart';
+import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
@@ -23,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 abstract final class DocumentProposalCardKeys {
   static const generate = Key('documentProposalGenerate');
   static const dismiss = Key('documentProposalDismiss');
+  static const discuss = Key('documentProposalDiscuss');
   static Key source(DocumentSource source) =>
       DocumentWritingControlsKeys.source(source);
 }
@@ -35,6 +39,9 @@ abstract final class DocumentProposalCardKeys {
 /// the device. Only **Generate** starts the writing call, which can cost
 /// money; there is no swipe, and Confirm all never reaches it. Once the
 /// document is written, its toast offers to copy it.
+///
+/// While the task chat is on, **Discuss** opens it about this document, so
+/// what is unclear is settled before anything is written (ADR 0237).
 ///
 /// The same card reviews a proposal in a task chat's answer
 /// ([DocumentProposalCard.decidedBy]), decided through the chat's own
@@ -74,6 +81,21 @@ class DocumentProposalCard extends ConsumerStatefulWidget {
         } finally {
           notifications.notify({suggestion.changeSet.agentId});
         }
+      }),
+      onDiscuss = ((ref, {required title, required message}) async {
+        final scope = QueryScope(
+          kind: QueryScopeKind.task,
+          id: suggestion.changeSet.taskId,
+        );
+        ref.read(queryPaneOpenProvider(scope).notifier).open = true;
+        await ref
+            .read(
+              queryChatControllerProvider((
+                agentId: suggestion.changeSet.agentId,
+                scope: scope,
+              )).notifier,
+            )
+            .discuss(suggestion.item, title: title, message: message);
       });
 
   /// A proposal decided by [onGenerate] and [onDismiss] — a chat answer's.
@@ -84,7 +106,7 @@ class DocumentProposalCard extends ConsumerStatefulWidget {
     required this.onGenerate,
     required this.onDismiss,
     super.key,
-  });
+  }) : onDiscuss = null;
 
   final ChangeItem item;
   final String taskId;
@@ -102,6 +124,15 @@ class DocumentProposalCard extends ConsumerStatefulWidget {
 
   /// Rejects the proposal; whether it was.
   final Future<bool> Function(WidgetRef ref) onDismiss;
+
+  /// Opens the task chat about the proposal, called `title` there, with
+  /// `message` as the user's first words; null in the chat itself.
+  final Future<void> Function(
+    WidgetRef ref, {
+    required String title,
+    required String message,
+  })?
+  onDiscuss;
 
   @override
   ConsumerState<DocumentProposalCard> createState() =>
@@ -274,6 +305,16 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
                 variant: DesignSystemButtonVariant.quiet,
                 onPressed: _busy ? null : _dismiss,
               ),
+              if (widget.onDiscuss != null &&
+                  !draftSaved &&
+                  ref.watch(queryChatEnabledProvider))
+                DesignSystemButton(
+                  key: DocumentProposalCardKeys.discuss,
+                  label: messages.documentProposalDiscuss,
+                  leadingIcon: LottiIcons.chat,
+                  variant: DesignSystemButtonVariant.quiet,
+                  onPressed: _busy ? null : _discuss,
+                ),
               if (readFailed && !reading)
                 DesignSystemButton(
                   label: messages.aiSummaryRetry,
@@ -366,6 +407,35 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
       );
     }
     if (mounted) setState(() => _busy = false);
+  }
+
+  /// The chat shows its own progress and failures; only one that could not
+  /// be opened is told here.
+  Future<void> _discuss() async {
+    final messages = context.messages;
+    final messenger = ScaffoldMessenger.of(context);
+    final logger = ref.read(domainLoggerProvider);
+    final title = _arg('newTitle') ?? '';
+    try {
+      await widget.onDiscuss!(
+        ref,
+        title: title.length > 80 ? title.substring(0, 80) : title,
+        message: messages.documentProposalDiscussMessage(title),
+      );
+    } catch (error, stackTrace) {
+      logger.error(
+        LogDomain.agentWorkflow,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'DocumentProposalCard',
+        message: 'Opening the chat about a proposed document failed',
+      );
+      messenger.showDesignSystemToast(
+        tone: DesignSystemToastTone.error,
+        title: messages.commonError,
+        clearQueue: true,
+      );
+    }
   }
 
   Future<void> _dismiss() async {

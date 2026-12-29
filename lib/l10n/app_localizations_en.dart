@@ -4413,11 +4413,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show project management features for organizing tasks into projects.';
 
   @override
-  String get configFlagEnableQueryChat => 'Experimental task chat';
+  String get configFlagEnableQueryChat => 'Task chat';
 
   @override
   String get configFlagEnableQueryChatDescription =>
-      'Show chat for tasks, projects and categories. Disabled by default.';
+      'Show chats for tasks, projects and categories.';
 
   @override
   String get configFlagEnableRelationships => 'Enable People page';
@@ -7361,6 +7361,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String documentProposalDefaultValue(String value) {
     return '$value · default';
+  }
+
+  @override
+  String get documentProposalDiscuss => 'Discuss';
+
+  @override
+  String documentProposalDiscussMessage(String title) {
+    return 'Let’s go through “$title” before you write it.';
   }
 
   @override
@@ -15155,6 +15163,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Ask about decisions and earlier work. Answers distinguish summaries from exact passages.';
 
   @override
+  String get queryEmptyBodyTask =>
+      'Ask about this task, or have something changed or written. What you say here counts as part of the task, like a note.';
+
+  @override
   String get queryExactStoredText => 'Exact stored text';
 
   @override
@@ -15377,6 +15389,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String queryWelcomeTask(String agentName) {
     return 'Ask $agentName about this task';
   }
+
+  @override
+  String get queryWriteItNow => 'Write it now';
 
   @override
   String get queueCatchUpNowButton => 'Catch up now';

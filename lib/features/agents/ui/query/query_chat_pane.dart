@@ -13,6 +13,7 @@ import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/query/query_source_access.dart';
 import 'package:lotti/features/agents/query/query_transcription_provider.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_quick_reply_button.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/agents/ui/query/query_action_review.dart';
@@ -187,15 +188,19 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
 
   Future<void> _send(
     QueryChatController controller,
-    QueryChatHistory? chat,
-    QueryChatLocal local,
+    String? chatId,
   ) async {
     if (_creating) return;
     setState(() => _dictatedChat = null);
-    var id = chat?.id;
+    var id = chatId;
     if (id == null) {
       setState(() => _creating = true);
       try {
+        // Read now: words sent as soon as they are heard have not been
+        // through a build yet.
+        final local = ref
+            .read(queryChatControllerProvider(controller.key))
+            .local('new');
         final text = local.draft.trim();
         if (text.isEmpty) return;
         id = await controller.create(
@@ -274,7 +279,7 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
           (c) =>
               c.scope == widget.scope &&
               (!c.private || showPrivate) &&
-              c.events.every((e) => access.allowsEvent(e.data)),
+              access.allowsChat(c),
         )
         .toList();
     final chat =
@@ -315,6 +320,7 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
         : local.homeOnly
         ? messages.queryReachHome
         : messages.queryReachCategory(categoryName);
+    final dictation = ref.watch(queryDictationProvider(widget.scope));
     final tokens = context.designTokens;
     final lastQuestion = chat?.questions.lastOrNull;
     final running = local.status == QueryTurnStatus.running;
@@ -475,7 +481,7 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
                       onDraftChanged: (text) =>
                           controller.updateDraft(id, text),
                       onSend: () =>
-                          _runAction(() => _send(controller, chat, local)),
+                          _runAction(() => _send(controller, chat?.id)),
                       onRetry: () {},
                       onLinkTap: (message, url, title) => _runAction(
                         () => _openCitation(message, url, title, chat),
@@ -484,9 +490,10 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
                       groupAttachmentsWithReply: true,
                       allowDraftWhileSending: true,
                       replyTextStyle: tokens.typography.styles.body.bodySmall,
-                      resolveTranscriptionTarget: ref.watch(
-                        queryTranscriptionTargetResolverProvider(widget.scope),
-                      ),
+                      resolveTranscriptionTarget: dictation.resolveTarget,
+                      proposeCorrections: dictation.proposeCorrections,
+                      resolveDictionaryCategory: dictation.dictionaryCategory,
+                      offersAutoSend: true,
                       composerEnabled: chat?.archived != true && !_creating,
                       emptyState: _empty(
                         context,
@@ -633,105 +640,27 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
                                         )
                                       : null,
                                 ),
+                              if (answer.clarification case final asked?
+                                  when chat != null &&
+                                      !chat.archived &&
+                                      !running &&
+                                      answer.questionId == lastQuestion?.id)
+                                _clarificationReplies(
+                                  context,
+                                  controller,
+                                  chat.id,
+                                  asked,
+                                ),
                               if (answer.summaryBased)
                                 _summaryBasis(context, answer, access)
-                              else
-                                ExpansionTile(
-                                  key: PageStorageKey('${message.id}:coverage'),
-                                  expandedCrossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  title: Text(
-                                    messages.queryCoverage,
-                                    style:
-                                        tokens.typography.styles.others.caption,
-                                  ),
-                                  childrenPadding: EdgeInsets.all(
-                                    tokens.spacing.step3,
-                                  ),
-                                  children: [
-                                    if (answer.coverage.incomplete)
-                                      Text(
-                                        messages.queryIncomplete,
-                                        style: tokens
-                                            .typography
-                                            .styles
-                                            .others
-                                            .caption,
-                                      ),
-                                    Text(
-                                      messages.queryChecked(
-                                        answer.coverage.checked,
-                                      ),
-                                      style: tokens
-                                          .typography
-                                          .styles
-                                          .body
-                                          .bodySmall,
-                                    ),
-                                    if (answer.coverage.homeChecked
-                                        case final count?)
-                                      Text(
-                                        '${widget.scope.kind == QueryScopeKind.category ? messages.queryCoverageCategory : messages.queryHomeScope} · ${messages.queryChecked(count)}',
-                                        style: tokens
-                                            .typography
-                                            .styles
-                                            .body
-                                            .bodySmall,
-                                      ),
-                                    if (widget.scope.kind !=
-                                            QueryScopeKind.category &&
-                                        answer.coverage.categoryChecked != null)
-                                      Text(
-                                        '${messages.queryCoverageWider} · ${messages.queryChecked(answer.coverage.categoryChecked!)}',
-                                        style: tokens
-                                            .typography
-                                            .styles
-                                            .body
-                                            .bodySmall,
-                                      ),
-                                    Text(
-                                      messages.queryCoverageExcluded,
-                                      style: tokens
-                                          .typography
-                                          .styles
-                                          .body
-                                          .bodySmall,
-                                    ),
-                                    for (final reference
-                                        in answer.coverage.unreadableSources)
-                                      if (access.entries[reference.id]
-                                          case final JournalAudio audio)
-                                        if (access.allowsEntry(audio))
-                                          DesignSystemListItem(
-                                            titleMaxLines: 2,
-                                            subtitleMaxLines: null,
-                                            title:
-                                                '${messages.queryRecordings} · ${deviceTimestampLabel(context, audio.meta.dateFrom)}',
-                                            subtitle:
-                                                audio.meta.categoryId ==
-                                                    reference.categoryId
-                                                ? messages
-                                                      .queryCoverageUnreadable
-                                                : '${messages.queryCoverageUnreadable}\n${messages.querySourceMoved}',
-                                            trailing: const Icon(
-                                              LottiIcons.openExternal,
-                                            ),
-                                            onTap: () => _runAction(
-                                              () => _openSource(reference.id),
-                                            ),
-                                          ),
-                                    if (answer.coverage.missingTranscripts > 0)
-                                      Text(
-                                        messages.queryMissingTranscripts(
-                                          answer.coverage.missingTranscripts,
-                                        ),
-                                        style: tokens
-                                            .typography
-                                            .styles
-                                            .body
-                                            .bodySmall,
-                                      ),
-                                  ],
+                              // A reply that searched nothing has no
+                              // coverage to report.
+                              else if (answer.coverage != const QueryCoverage())
+                                _coverage(
+                                  context,
+                                  answer,
+                                  access,
+                                  message.id,
                                 ),
                             ],
                           );

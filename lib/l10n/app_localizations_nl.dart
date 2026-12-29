@@ -4452,11 +4452,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Functies voor projectbeheer tonen voor het organiseren van taken in projecten.';
 
   @override
-  String get configFlagEnableQueryChat => 'Experimentele taakchat';
+  String get configFlagEnableQueryChat => 'Taakchat';
 
   @override
   String get configFlagEnableQueryChatDescription =>
-      'Toont chats voor taken, projecten en categorieën. Standaard uitgeschakeld.';
+      'Toont chats voor taken, projecten en categorieën.';
 
   @override
   String get configFlagEnableRelationships => 'Mensen-pagina inschakelen';
@@ -7415,6 +7415,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String documentProposalDefaultValue(String value) {
     return '$value · standaard';
+  }
+
+  @override
+  String get documentProposalDiscuss => 'Bespreken';
+
+  @override
+  String documentProposalDiscussMessage(String title) {
+    return 'Laten we ‘$title’ doornemen voordat je het schrijft.';
   }
 
   @override
@@ -15263,6 +15271,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Vraag naar beslissingen en eerder werk. Antwoorden maken onderscheid tussen samenvattingen en exacte passages.';
 
   @override
+  String get queryEmptyBodyTask =>
+      'Vraag iets over deze taak, of laat iets wijzigen of schrijven. Wat je hier zegt, hoort bij de taak, net als een notitie.';
+
+  @override
   String get queryExactStoredText => 'Exact opgeslagen tekst';
 
   @override
@@ -15488,6 +15500,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String queryWelcomeTask(String agentName) {
     return 'Vraag $agentName naar deze taak';
   }
+
+  @override
+  String get queryWriteItNow => 'Schrijf het nu';
 
   @override
   String get queueCatchUpNowButton => 'Nu inhalen';

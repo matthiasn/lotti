@@ -99,7 +99,9 @@ extension _QueryChatPaneSections on _QueryChatPaneState {
                       ),
                     SizedBox(height: tokens.spacing.step3),
                     Text(
-                      messages.queryEmptyBody,
+                      widget.scope.kind == QueryScopeKind.task
+                          ? messages.queryEmptyBodyTask
+                          : messages.queryEmptyBody,
                       textAlign: TextAlign.center,
                       style: tokens.typography.styles.body.bodySmall.copyWith(
                         color: tokens.colors.text.mediumEmphasis,
@@ -281,6 +283,116 @@ extension _QueryChatPaneSections on _QueryChatPaneState {
                 ],
               ),
             ),
+      ],
+    );
+  }
+
+  /// The replies the agent offers to its own question. Tapping one says it,
+  /// without touching what the user may be typing; anything else is written
+  /// or spoken as usual. A document can be had without answering.
+  Widget _clarificationReplies(
+    BuildContext context,
+    QueryChatController controller,
+    String chatId,
+    QueryClarification clarification,
+  ) {
+    final spacing = context.designTokens.spacing;
+    final writeNow = context.messages.queryWriteItNow;
+    void say(String text) =>
+        _runAction(() => controller.send(chatId, text: text));
+    return Padding(
+      padding: EdgeInsets.only(top: spacing.step3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: spacing.step2,
+        children: [
+          for (final option in clarification.options)
+            AgentQuickReplyButton(label: option, onPressed: () => say(option)),
+          if (clarification.forDocument)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: DesignSystemButton(
+                label: writeNow,
+                variant: DesignSystemButtonVariant.quiet,
+                onPressed: () => say(writeNow),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// What an answer looked at, folded until asked for.
+  Widget _coverage(
+    BuildContext context,
+    QueryChatAnswer answer,
+    QueryAccessSnapshot access,
+    String answerId,
+  ) {
+    final tokens = context.designTokens;
+    final messages = context.messages;
+    return ExpansionTile(
+      key: PageStorageKey('$answerId:coverage'),
+      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+      title: Text(
+        messages.queryCoverage,
+        style: tokens.typography.styles.others.caption,
+      ),
+      childrenPadding: EdgeInsets.all(
+        tokens.spacing.step3,
+      ),
+      children: [
+        if (answer.coverage.incomplete)
+          Text(
+            messages.queryIncomplete,
+            style: tokens.typography.styles.others.caption,
+          ),
+        Text(
+          messages.queryChecked(
+            answer.coverage.checked,
+          ),
+          style: tokens.typography.styles.body.bodySmall,
+        ),
+        if (answer.coverage.homeChecked case final count?)
+          Text(
+            '${widget.scope.kind == QueryScopeKind.category ? messages.queryCoverageCategory : messages.queryHomeScope} · ${messages.queryChecked(count)}',
+            style: tokens.typography.styles.body.bodySmall,
+          ),
+        if (widget.scope.kind != QueryScopeKind.category &&
+            answer.coverage.categoryChecked != null)
+          Text(
+            '${messages.queryCoverageWider} · ${messages.queryChecked(answer.coverage.categoryChecked!)}',
+            style: tokens.typography.styles.body.bodySmall,
+          ),
+        Text(
+          messages.queryCoverageExcluded,
+          style: tokens.typography.styles.body.bodySmall,
+        ),
+        for (final reference in answer.coverage.unreadableSources)
+          if (access.entries[reference.id] case final JournalAudio audio)
+            if (access.allowsEntry(audio))
+              DesignSystemListItem(
+                titleMaxLines: 2,
+                subtitleMaxLines: null,
+                title:
+                    '${messages.queryRecordings} · ${deviceTimestampLabel(context, audio.meta.dateFrom)}',
+                subtitle: audio.meta.categoryId == reference.categoryId
+                    ? messages.queryCoverageUnreadable
+                    : '${messages.queryCoverageUnreadable}\n${messages.querySourceMoved}',
+                trailing: const Icon(
+                  LottiIcons.openExternal,
+                ),
+                onTap: () => _runAction(
+                  () => _openSource(reference.id),
+                ),
+              ),
+        if (answer.coverage.missingTranscripts > 0)
+          Text(
+            messages.queryMissingTranscripts(
+              answer.coverage.missingTranscripts,
+            ),
+            style: tokens.typography.styles.body.bodySmall,
+          ),
       ],
     );
   }

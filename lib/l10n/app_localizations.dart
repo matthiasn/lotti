@@ -7467,13 +7467,13 @@ abstract class AppLocalizations {
   /// No description provided for @configFlagEnableQueryChat.
   ///
   /// In en, this message translates to:
-  /// **'Experimental task chat'**
+  /// **'Task chat'**
   String get configFlagEnableQueryChat;
 
   /// No description provided for @configFlagEnableQueryChatDescription.
   ///
   /// In en, this message translates to:
-  /// **'Show chat for tasks, projects and categories. Disabled by default.'**
+  /// **'Show chats for tasks, projects and categories.'**
   String get configFlagEnableQueryChatDescription;
 
   /// No description provided for @configFlagEnableRelationships.
@@ -12131,6 +12131,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{value} · default'**
   String documentProposalDefaultValue(String value);
+
+  /// Button on a proposed document's card that opens the task chat about it
+  ///
+  /// In en, this message translates to:
+  /// **'Discuss'**
+  String get documentProposalDiscuss;
+
+  /// First message of the chat a proposed document is talked through in, from the user to the agent
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s go through “{title}” before you write it.'**
+  String documentProposalDiscussMessage(String title);
 
   /// Button that rejects a proposed document
   ///
@@ -24920,6 +24932,12 @@ abstract class AppLocalizations {
   /// **'Ask about decisions and earlier work. Answers distinguish summaries from exact passages.'**
   String get queryEmptyBody;
 
+  /// What an empty chat about a task is for, and that its words belong to the task
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this task, or have something changed or written. What you say here counts as part of the task, like a note.'**
+  String get queryEmptyBodyTask;
+
   /// No description provided for @queryExactStoredText.
   ///
   /// In en, this message translates to:
@@ -25285,6 +25303,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask {agentName} about this task'**
   String queryWelcomeTask(String agentName);
+
+  /// Reply the user can tap instead of answering the agent's question about a document; also sent as their message
+  ///
+  /// In en, this message translates to:
+  /// **'Write it now'**
+  String get queryWriteItNow;
 
   /// No description provided for @queueCatchUpNowButton.
   ///

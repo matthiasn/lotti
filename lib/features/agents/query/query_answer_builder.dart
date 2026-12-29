@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:clock/clock.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
@@ -9,6 +7,7 @@ import 'package:lotti/features/agents/query/query_journal_crawler.dart';
 import 'package:lotti/features/agents/query/query_source_access.dart';
 import 'package:lotti/features/agents/query/query_summary_answer_builder.dart';
 import 'package:lotti/features/agents/query/query_summary_reader.dart';
+import 'package:lotti/features/agents/query/query_task_action_answer.dart';
 import 'package:lotti/features/agents/query/query_task_action_planner.dart';
 import 'package:lotti/features/agents/query/query_task_facts.dart';
 import 'package:lotti/features/agents/query/query_text_inference.dart';
@@ -63,8 +62,7 @@ class QueryAnswerBuilder {
   final QuerySourceAccess access;
   final QueryTextInference inference;
   final QuerySummaryReader? summaryReader;
-  final Future<QueryTaskActionContext> Function(String, Iterable<String>)?
-  readActionContext;
+  final QueryActionContextReader? readActionContext;
   final int maxSourceCalls;
 
   /// Encoded input budget for complete-source inspection. Larger inputs retain
@@ -134,94 +132,53 @@ class QueryAnswerBuilder {
         )
         .toList();
     // History holds only questions and answers (filtered above).
-    final context = [
-      for (final event in history.skip(
-        (history.length - 10).clamp(0, history.length),
-      ))
-        if (event.data case QueryChatQuestion(:final text))
-          {'role': 'user', 'text': text}
-        else if (event.data case QueryChatAnswer(
-          :final text,
-          :final proposedActions,
-        ))
-          {
-            'role': 'agent',
-            'text': proposedActions.isEmpty
-                ? text
-                : jsonEncode({
-                    'proposedActions': proposedActions
-                        .map(
-                          (item) => {
-                            'toolName': item.toolName,
-                            'args': QueryTaskActionPlanner.historyArgs(item),
-                          },
-                        )
-                        .toList(),
-                    'executionStatus': 'Not established by a proposal. Check current task state.',
-                  }),
-          },
-    ];
+    final context = queryConversation(recentQueryTurns(history));
+    // A task's chat depends on every note it was read with. One the user
+    // deletes later leaves the chat usable: what was said stays, the source
+    // is no longer read.
     final historyDependencies = <String, QuerySourceRef>{
       for (final event in history)
         for (final source in queryEventDependencies(event.data))
-          source.id: source,
+          if (summaryReader == null ||
+              initial.entries[source.id]?.meta.deletedAt == null)
+            source.id: source,
     };
     final summaries = summaryReader;
     if (summaries != null &&
         (kind == null ||
             readActionContext != null ||
             chat.scope.kind != QueryScopeKind.task)) {
+      final readContext = readActionContext;
+      final actions =
+          readContext == null || chat.scope.kind != QueryScopeKind.task
+          ? null
+          : QueryTaskActionAnswerBuilder(
+              inference: inference,
+              access: access,
+              readContext: readContext,
+            );
+      Future<QueryChatAnswer?> planAction(
+        Iterable<QuerySourceRef> dependencies,
+      ) => actions!.build(
+        chat: chat,
+        question: question,
+        history: history,
+        dependencies: dependencies,
+        private: initial.showPrivate,
+        cancellation: cancellation,
+      );
+      if (actions != null &&
+          QueryTaskActionAnswerBuilder.continuesRequest(chat, history)) {
+        final answer = await planAction(historyDependencies.values);
+        if (answer != null) return QueryBuiltAnswer(answer: answer);
+      }
       final summaryAnswer =
           await QuerySummaryAnswerBuilder(
             reader: summaries,
             access: access,
             inference: inference,
             maxInputBytes: maxBatchBytes,
-            onActionRequest: readActionContext == null
-                ? null
-                : (dependencies) async {
-                    final actionContext = await readActionContext!(
-                      chat.scope.id,
-                      dependencies.map((s) => s.id),
-                    );
-                    cancellation.check();
-                    final planned =
-                        await QueryTaskActionPlanner(inference: inference).plan(
-                          context: actionContext,
-                          question: asked.text,
-                          conversation: context,
-                          cancellation: cancellation,
-                        );
-                    final refs = <String, QuerySourceRef>{
-                      for (final source in [
-                        ...dependencies,
-                        ...actionContext.dependencies,
-                      ])
-                        source.id: source,
-                    };
-                    final live = await access.load(refs.keys);
-                    cancellation.check();
-                    if (!live.allowsContent(
-                          refs.values,
-                          private: initial.showPrivate,
-                        ) ||
-                        refs.values.any(
-                          (s) =>
-                              live.entries[s.id]?.meta.deletedAt != null ||
-                              live.entries[s.id]?.meta.categoryId !=
-                                  s.categoryId,
-                        )) {
-                      throw const QueryScopeUnavailable();
-                    }
-                    return QueryChatAnswer(
-                      questionId: question.id,
-                      text: planned.text,
-                      coverage: const QueryCoverage(),
-                      dependencies: refs.values.toList(),
-                      private: initial.showPrivate,
-                      proposedActions: planned.items,
-                    );
-                  },
+            onActionRequest: actions == null ? null : planAction,
           ).build(
             scope: chat.scope,
             questionId: question.id,

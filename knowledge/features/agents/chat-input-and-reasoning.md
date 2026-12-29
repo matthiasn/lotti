@@ -262,7 +262,7 @@ finishes.
 Hosts can pass a lazy `resolveTranscriptionTarget` callback into `start`. It is
 captured for that recording and awaited immediately before transcription;
 cancellation or disposal during resolution prevents submission. Scoped queries
-supply their [category-default policy](query-chat.md); goal and People chats,
+supply the same route behind their [visibility checks](query-chat.md); goal and People chats,
 and the goal charter sheet, supply their subject's
 [transcription profile](../ai/profile-resolution.md#the-transcription-profile)
 through `subjectDictationProvider`. Callers that omit the callback retain the

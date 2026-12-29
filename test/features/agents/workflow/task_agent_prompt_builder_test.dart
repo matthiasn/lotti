@@ -648,6 +648,18 @@ Use the task language and omit empty sections.
       );
     });
 
+    test("both scaffolds read the task's chat as the user's words, and leave "
+        'what it proposed to the chat (ADR 0237)', () {
+      const rule = TaskAgentPromptBuilder.taskChatRule;
+      expect(rule, contains('`chat_user` entries are the user speaking'));
+      expect(rule, contains('`chat_agent` entries are your replies'));
+      expect(rule, contains('never propose again a change'));
+      expect(rule, contains('nor call `flag_unmet_request`'));
+
+      expect(TaskAgentPromptBuilder.taskAgentCompactScaffold, contains(rule));
+      expect(TaskAgentPromptBuilder.taskAgentScaffoldTrailing, contains(rule));
+    });
+
     test('both scaffolds teach the typed-relationship tools', () {
       // The full scaffold: relation-aware Linked Tasks reading plus the
       // link_task / create_follow_up_task+relation guidance.

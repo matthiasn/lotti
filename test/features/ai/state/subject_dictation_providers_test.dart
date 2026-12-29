@@ -270,6 +270,18 @@ void main() {
     expect(await dictation().dictionaryCategory(), isNull);
   });
 
+  test('a whole category dictates through its own profile, and has no '
+      'subject to ask for', () async {
+    final ofCategory = container.read(categoryDictationProvider('habitats'));
+
+    expect((await ofCategory.resolveTarget()).provider, same(whisper));
+    expect(await ofCategory.dictionaryCategory(), 'habitats');
+    verify(
+      () => resolver.resolveTranscriptionProfile(categoryId: 'habitats'),
+    ).called(1);
+    verifyNever(() => resolver.categoryOfSubject(any()));
+  });
+
   test('the unavailable dictation refuses every take and proposes '
       'nothing', () async {
     final unavailable = SubjectDictation.unavailable();

@@ -153,7 +153,8 @@ sync refuses late writes about them (see
 ## Entities
 
 - `AgentQueryChatEventEntity` — [scoped chat history, saved evidence and query
-  memory](query-chat.md), projected separately from the automatic wake log.
+  memory](query-chat.md). What was said in a task's chats is captured into
+  the automatic wake log; evidence and conclusions are not.
 - `AgentIdentityEntity`, `AgentStateEntity`
 - `AgentMessageEntity`, `AgentMessagePayloadEntity`
 - `AgentReportEntity`, `AgentReportHeadEntity`

@@ -5,6 +5,9 @@
   becomes entries, one per play, with a page of its own (ADR 0234).
 * **Update**: [Browse and linking](features/journal/browse-and-linking.md) — quiet entry
   types stay out of the Logbook until they are chosen.
+* **Update**: [Scoped query conversations](features/agents/query-chat.md) — a task's
+  chat is part of the task: the agent's log and every document written read it. The chat
+  asks what is unclear with replies to tap, and is on by default (ADR 0237).
 
 ## 2026-12-28
 * **Update**: [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — the Map tab

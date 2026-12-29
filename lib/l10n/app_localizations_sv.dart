@@ -4447,11 +4447,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa projektledningsfunktioner för att organisera uppgifter i projekt.';
 
   @override
-  String get configFlagEnableQueryChat => 'Experimentell uppgiftschatt';
+  String get configFlagEnableQueryChat => 'Uppgiftschatt';
 
   @override
   String get configFlagEnableQueryChatDescription =>
-      'Visar chattar för uppgifter, projekt och kategorier. Avstängd som standard.';
+      'Visar chattar för uppgifter, projekt och kategorier.';
 
   @override
   String get configFlagEnableRelationships => 'Aktivera sidan Personer';
@@ -7412,6 +7412,14 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String documentProposalDefaultValue(String value) {
     return '$value · standard';
+  }
+
+  @override
+  String get documentProposalDiscuss => 'Diskutera';
+
+  @override
+  String documentProposalDiscussMessage(String title) {
+    return 'Låt oss gå igenom ”$title” innan du skriver det.';
   }
 
   @override
@@ -15267,6 +15275,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Fråga om beslut och tidigare arbete. Svaren skiljer sammanfattningar från exakta textavsnitt.';
 
   @override
+  String get queryEmptyBodyTask =>
+      'Fråga om den här uppgiften, eller få något ändrat eller skrivet. Det du säger här hör till uppgiften, som en anteckning.';
+
+  @override
   String get queryExactStoredText => 'Exakt sparad text';
 
   @override
@@ -15488,6 +15500,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String queryWelcomeTask(String agentName) {
     return 'Fråga $agentName om den här uppgiften';
   }
+
+  @override
+  String get queryWriteItNow => 'Skriv det nu';
 
   @override
   String get queueCatchUpNowButton => 'Ta igen nu';
