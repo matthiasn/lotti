@@ -3388,6 +3388,9 @@
       }
     }
   },
+  "eventsEditTitleLabel": "Modifica il titolo dell’evento",
+  "eventsEmptyTitle": "Ancora nessun evento",
+  "eventsPhotoPosition": "Foto {index} di {count}",
   "eventsNewEvent": "Nuovo evento",
   "eventsNoResults": "Nessun evento corrispondente",
   "eventsNoveltyDifferent": "Un po' diverso",

@@ -8089,6 +8089,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventsDeleteEvent => 'Smazat událost';
 
   @override
+  String get eventsEditTitleLabel => 'Upravit název události';
+
+  @override
+  String get eventsEmptyTitle => 'Zatím žádné události';
+
+  @override
   String get eventsFilterToComplete => 'Ještě k dokončení';
 
   @override
@@ -8264,6 +8270,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get eventsPhotoAnalysisTitle => 'Co fotka ukazuje';
+
+  @override
+  String eventsPhotoPosition(int index, int count) {
+    return 'Fotka $index z $count';
+  }
 
   @override
   String get eventsPhotosSection => 'Fotky';

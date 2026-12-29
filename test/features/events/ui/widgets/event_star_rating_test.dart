@@ -43,6 +43,37 @@ void main() {
       .evaluate()
       .length;
 
+  testWidgets('a star that can be set is a full-size target that says whether '
+      'it is lit', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpRating(tester, rating: 2, onRatingChanged: (_) {});
+
+    for (final (star, lit) in const [(2, true), (3, false)]) {
+      final node = tester.getSemantics(
+        find.bySemanticsLabel('Rate $star of 5 stars'),
+      );
+      expect(node.rect.height, TapTargets.minimum);
+      expect(node.flagsCollection.isSelected.toBoolOrNull(), lit);
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('a half star that can be set lies on its outline', (
+    tester,
+  ) async {
+    await pumpRating(tester, rating: 3.5, onRatingChanged: (_) {});
+
+    final filled = tester.getCenter(
+      find.descendant(
+        of: starClips,
+        matching: find.byIcon(LottiIconsFilled.star),
+      ),
+    );
+    for (final outline in find.byIcon(LottiIcons.star).evaluate()) {
+      expect(tester.getCenter(find.byWidget(outline.widget)).dy, filled.dy);
+    }
+  });
+
   group('fill', () {
     testWidgets('a whole rating fills that many stars and outlines the rest', (
       tester,

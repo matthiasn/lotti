@@ -26,6 +26,7 @@ class EventCard extends StatelessWidget {
     required this.data,
     this.onTap,
     this.coverAspect = 3 / 2,
+    this.upcoming = false,
     super.key,
   });
 
@@ -35,6 +36,10 @@ class EventCard extends StatelessWidget {
   /// Cover aspect ratio (width / height). The featured card uses a shorter
   /// (wider) ratio on phones so the hero doesn't crowd the grid below it.
   final double coverAspect;
+
+  /// Whether the card stands among the events still to come, where being
+  /// planned goes without saying.
+  final bool upcoming;
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +106,7 @@ class EventCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                  EventCardFooter(data: data),
+                  EventCardFooter(data: data, upcoming: upcoming),
                 ],
               ),
             ),
@@ -211,17 +216,20 @@ class EventCardMetaLine extends StatelessWidget {
   }
 }
 
-/// Footer row with photo/task counts and (for non-completed, non-upcoming
-/// events) a small status label.
+/// Footer row with photo/task counts and, unless the event is completed, a
+/// small status label. A planned or tentative event says so only once its day
+/// has passed: among the [upcoming] ones it goes without saying.
 class EventCardFooter extends StatelessWidget {
-  const new({required this.data, super.key});
+  const new({required this.data, this.upcoming = false, super.key});
 
   final EventCardData data;
+  final bool upcoming;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final showStatus = !data.isUpcoming && data.status != EventStatus.completed;
+    final showStatus =
+        data.status != EventStatus.completed && !(upcoming && data.isUpcoming);
     final showRating = !data.isUpcoming && data.stars > 0;
 
     final counts = <Widget>[

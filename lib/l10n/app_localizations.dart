@@ -13092,6 +13092,18 @@ abstract class AppLocalizations {
   /// **'Delete event'**
   String get eventsDeleteEvent;
 
+  /// Screen-reader label of the event's title, which turns into a text field when tapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit event title'**
+  String get eventsEditTitleLabel;
+
+  /// The Events list before the first event exists.
+  ///
+  /// In en, this message translates to:
+  /// **'No events yet'**
+  String get eventsEmptyTitle;
+
   /// A choice in the status filter of the events list, and its chip: every event that is not completed and was not cancelled, missed or postponed.
   ///
   /// In en, this message translates to:
@@ -13355,6 +13367,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What the photo shows'**
   String get eventsPhotoAnalysisTitle;
+
+  /// Screen-reader label of a photo in an event's photo grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {index} of {count}'**
+  String eventsPhotoPosition(int index, int count);
 
   /// No description provided for @eventsPhotosSection.
   ///

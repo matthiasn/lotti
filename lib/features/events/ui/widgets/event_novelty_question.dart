@@ -19,7 +19,9 @@ class EventNoveltyQuestion extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     return Wrap(
-      spacing: tokens.spacing.step3,
+      // Tight enough that the question and its three answers share a phone's
+      // one line.
+      spacing: tokens.spacing.step2,
       runSpacing: tokens.spacing.step3,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
@@ -31,7 +33,7 @@ class EventNoveltyQuestion extends StatelessWidget {
         ),
         // The answers stay together, on a line of their own if need be.
         Wrap(
-          spacing: tokens.spacing.step3,
+          spacing: tokens.spacing.step2,
           runSpacing: tokens.spacing.step3,
           children: [
             for (final novelty in EventNovelty.values)

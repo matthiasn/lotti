@@ -8121,6 +8121,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventsDeleteEvent => 'Ștergeți evenimentul';
 
   @override
+  String get eventsEditTitleLabel => 'Editați titlul evenimentului';
+
+  @override
+  String get eventsEmptyTitle => 'Încă niciun eveniment';
+
+  @override
   String get eventsFilterToComplete => 'Încă de finalizat';
 
   @override
@@ -8305,6 +8311,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get eventsPhotoAnalysisTitle => 'Ce arată fotografia';
+
+  @override
+  String eventsPhotoPosition(int index, int count) {
+    return 'Fotografia $index din $count';
+  }
 
   @override
   String get eventsPhotosSection => 'Fotografii';

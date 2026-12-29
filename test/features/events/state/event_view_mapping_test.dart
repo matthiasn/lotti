@@ -183,6 +183,29 @@ void main() {
     });
   });
 
+  group('eventWhenLabel', () {
+    test('names weekday, date, year and the clock the page formats', () {
+      expect(
+        eventWhenLabel(
+          DateTime(2026, 8, 3, 14),
+          formatTime: DateFormat('HH:mm').format,
+        ),
+        'Mon, 3 Aug 2026 · 14:00',
+      );
+    });
+
+    test('an instant stored in UTC reads in local time in both halves', () {
+      final start = DateTime(2026, 8, 3, 14);
+      expect(
+        eventWhenLabel(
+          start.toUtc(),
+          formatTime: DateFormat('HH:mm').format,
+        ),
+        'Mon, 3 Aug 2026 · 14:00',
+      );
+    });
+  });
+
   group('eventDateLabel', () {
     test('uses day + month within the current year', () {
       expect(

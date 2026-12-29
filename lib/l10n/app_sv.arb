@@ -3388,6 +3388,9 @@
       }
     }
   },
+  "eventsEditTitleLabel": "Redigera evenemangets titel",
+  "eventsEmptyTitle": "Inga evenemang än",
+  "eventsPhotoPosition": "Foto {index} av {count}",
   "eventsNewEvent": "Nytt evenemang",
   "eventsNoResults": "Inga matchande evenemang",
   "eventsNoveltyDifferent": "Lite annorlunda",
