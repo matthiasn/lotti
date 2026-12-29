@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:collection/collection.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
@@ -14,82 +15,73 @@ import 'package:material_ui/material_ui.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 
-/// A compact, scannable grid of an event's photos (uniform cover-cropped
-/// squares, like a photo library). Derives its column count from the available
-/// width and, when there are more photos than fit the preview, caps the grid
-/// and marks the last tile with a "+N" overflow badge. Tapping any tile opens
-/// the full-screen, swipeable [EventPhotoGalleryViewer] at that photo.
+/// An event's photos as one row of squares that is pulled sideways. Tapping any
+/// tile opens the full-screen, swipeable [EventPhotoGalleryViewer] at that
+/// photo.
 ///
 /// The chosen cover ([EventPhoto.isCover]) wears a "Cover" badge, and
 /// [onSetCover] — forwarded to the viewer — is how any other photo becomes it.
-class EventPhotoGrid extends StatelessWidget {
-  const new({required this.photos, this.onSetCover, super.key});
+class EventPhotoStrip extends StatelessWidget {
+  const new({
+    required this.photos,
+    required this.tileSize,
+    this.padding = EdgeInsets.zero,
+    this.onSetCover,
+    super.key,
+  });
 
   final List<EventPhoto> photos;
+  final double tileSize;
+
+  /// The blank before the first and after the last photo. The photos pass
+  /// through it, so the row may run to the window's edges.
+  final EdgeInsets padding;
 
   /// Makes the photo with this id the event's cover and reports whether the
   /// write was stored, so the viewer can undo its optimistic state when it
   /// was not. Null leaves the gallery read-only: no action in the viewer.
   final Future<bool> Function(String id)? onSetCover;
 
-  /// Target tile edge; the column count is derived from the available width.
-  static const double _targetTile = 116;
-
-  /// Rows shown inline before the grid caps with a "+N" overflow tile.
-  static const int _previewRows = 3;
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final gap = tokens.spacing.step1;
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = (constraints.maxWidth / _targetTile).floor().clamp(
-          3,
-          6,
-        );
-        final tile = (constraints.maxWidth - gap * (columns - 1)) / columns;
-        final previewCount = columns * _previewRows;
-        final capped = photos.length > previewCount;
-        final tileCount = capped ? previewCount : photos.length;
-        // The "+N" tile stands for its own photo and every hidden one; when
-        // the chosen cover is among those, the tile wears the badge so a
-        // photo-heavy event never reads as "nothing chosen".
-        final coverBehindOverflow =
-            capped && photos.skip(tileCount - 1).any((photo) => photo.isCover);
-
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: [
-            for (var i = 0; i < tileCount; i++)
-              SizedBox(
-                width: tile,
-                height: tile,
-                child: _PhotoTile(
-                  photo: photos[i],
-                  radius: tokens.radii.s,
-                  index: i,
-                  count: photos.length,
-                  // The last visible tile carries the "+N" badge for the rest.
-                  overflow: capped && i == tileCount - 1
-                      ? photos.length - tileCount + 1
-                      : 0,
-                  showCoverBadge:
-                      photos[i].isCover ||
-                      (coverBehindOverflow && i == tileCount - 1),
-                  onTap: () => openEventPhotoViewer(
-                    context,
-                    photos: photos,
-                    initialIndex: i,
-                    onSetCover: onSetCover,
-                  ),
-                ),
+    return SizedBox(
+      height: tileSize,
+      child: ScrollConfiguration(
+        // A mouse can pull it as a finger does.
+        behavior: ScrollConfiguration.of(context).copyWith(
+          dragDevices: PointerDeviceKind.values.toSet(),
+        ),
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: padding,
+          itemCount: photos.length,
+          // A photo that arrives or leaves does not make the others load anew.
+          findItemIndexCallback: (key) {
+            final index = photos.indexWhere(
+              (photo) => ValueKey(photo.id) == key,
+            );
+            return index < 0 ? null : index;
+          },
+          separatorBuilder: (_, _) => SizedBox(width: tokens.spacing.step2),
+          itemBuilder: (context, index) => SizedBox.square(
+            key: ValueKey(photos[index].id),
+            dimension: tileSize,
+            child: _PhotoTile(
+              photo: photos[index],
+              radius: tokens.radii.s,
+              index: index,
+              count: photos.length,
+              onTap: () => openEventPhotoViewer(
+                context,
+                photos: photos,
+                initialIndex: index,
+                onSetCover: onSetCover,
               ),
-          ],
-        );
-      },
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -100,8 +92,6 @@ class _PhotoTile extends StatelessWidget {
     required this.radius,
     required this.index,
     required this.count,
-    required this.overflow,
-    required this.showCoverBadge,
     required this.onTap,
   });
 
@@ -111,11 +101,6 @@ class _PhotoTile extends StatelessWidget {
 
   /// How many photos the event has, for the tile's spoken label.
   final int count;
-  final int overflow;
-
-  /// Whether this tile wears the "Cover" badge: its own photo is the chosen
-  /// cover, or it is the "+N" tile and the chosen cover is behind it.
-  final bool showCoverBadge;
   final VoidCallback onTap;
 
   @override
@@ -144,18 +129,7 @@ class _PhotoTile extends StatelessWidget {
                   ColoredBox(color: cs.surfaceContainerHighest),
             ),
           ),
-          if (overflow > 0)
-            ColoredBox(
-              color: Colors.black.withValues(alpha: 0.5),
-              child: Center(
-                child: Text(
-                  '+$overflow',
-                  style: context.designTokens.typography.styles.heading.heading3
-                      .copyWith(color: Colors.white),
-                ),
-              ),
-            ),
-          if (showCoverBadge)
+          if (photo.isCover)
             Positioned(
               top: context.designTokens.spacing.step1,
               left: context.designTokens.spacing.step1,

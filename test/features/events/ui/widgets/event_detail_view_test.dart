@@ -542,23 +542,55 @@ void main() {
       expect(find.text('Book the venue'), findsOneWidget);
     });
 
-    testWidgets('renders a Photos gallery section when photos are present', (
-      tester,
-    ) async {
+    for (final size in const [Size(402, 1640), Size(1440, 1480)]) {
+      testWidgets('at ${size.width.toInt()} the photos follow the cover, '
+          'before the question and the summary', (tester) async {
+        await pumpEventScreen(
+          tester,
+          EventDetailView(
+            data: buildEventDetailData(
+              photos: [
+                for (var i = 0; i < 20; i++) EventPhoto(testImage(), id: 'p$i'),
+              ],
+            ),
+            onSetNovelty: (_) {},
+          ),
+          size: size,
+        );
+        final strip = tester.getRect(find.byType(EventPhotoStrip));
+        final cover = tester.getRect(find.byType(EventCoverImage).first);
+        final question = tester.getRect(find.text('How new was it?'));
+        final gutter = tester
+            .element(find.byType(EventDetailView))
+            .designTokens
+            .spacing
+            .step5;
+
+        expect(strip.top, inInclusiveRange(cover.bottom, cover.bottom + 16));
+        expect(question.top, greaterThan(strip.bottom));
+        expect(
+          tester.getRect(find.byType(EventPassiveSummaryCard)).top,
+          greaterThan(strip.bottom),
+        );
+        // As wide as the cover, and the first photo on the page's edge.
+        expect((strip.left, strip.right), (cover.left, cover.right));
+        expect(
+          tester.getRect(find.bySemanticsLabel('Photo 1 of 20')).left,
+          size.width < kEventsWideMinWidth ? gutter : cover.left,
+        );
+      });
+    }
+
+    testWidgets('no strip when there are no photos', (tester) async {
       await pumpEventScreen(
         tester,
-        EventDetailView(
-          data: buildEventDetailData(
-            photos: [EventPhoto(testImage()), EventPhoto(testImage())],
-          ),
-        ),
+        EventDetailView(data: buildEventDetailData()),
         size: _tallMobile,
       );
-      expect(find.text('Photos'), findsOneWidget);
-      expect(find.byType(EventPhotoGrid), findsOneWidget);
+      expect(find.byType(EventPhotoStrip), findsNothing);
     });
 
-    testWidgets('omits the Photos section when there are no photos', (
+    testWidgets('on a phone the tasks stand above the timeline', (
       tester,
     ) async {
       await pumpEventScreen(
@@ -566,8 +598,10 @@ void main() {
         EventDetailView(data: buildEventDetailData()),
         size: _tallMobile,
       );
-      expect(find.text('Photos'), findsNothing);
-      expect(find.byType(EventPhotoGrid), findsNothing);
+      expect(
+        tester.getRect(find.text('Share the album')).bottom,
+        lessThan(tester.getRect(find.text('Timeline')).top),
+      );
     });
 
     testWidgets(
@@ -615,7 +649,7 @@ void main() {
       );
 
       // Photos, Timeline and Tasks all render — none with an "Add".
-      expect(find.text('Photos'), findsOneWidget);
+      expect(find.byType(EventPhotoStrip), findsOneWidget);
       expect(find.text('Timeline'), findsOneWidget);
       expect(find.text('Tasks'), findsOneWidget);
       expect(find.text('Add'), findsNothing);
@@ -982,7 +1016,7 @@ void main() {
       expect(find.text('Add cover photo'), findsNothing);
     });
 
-    testWidgets('the photo grid receives the set-cover handler', (
+    testWidgets('the photo strip receives the set-cover handler', (
       tester,
     ) async {
       Future<bool> setCover(String id) async => true;
@@ -997,8 +1031,10 @@ void main() {
         size: _tallMobile,
       );
 
-      final grid = tester.widget<EventPhotoGrid>(find.byType(EventPhotoGrid));
-      expect(grid.onSetCover, same(setCover));
+      final strip = tester.widget<EventPhotoStrip>(
+        find.byType(EventPhotoStrip),
+      );
+      expect(strip.onSetCover, same(setCover));
     });
 
     testWidgets('the overflow menu changes the cover', (tester) async {

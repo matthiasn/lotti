@@ -5,7 +5,7 @@ description: Eleven independent Beamer stacks behind one IndexedStack, how the a
 resource: ../../lib/beamer
 tags: [architecture, navigation, beamer, routing, app-shell]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:30:00Z }
 stale_after: 2027-04-03
 sources:
   - id: route-mirror
@@ -232,7 +232,9 @@ stateDiagram-v2
 
 </details>
 
-**Back continues to mean history.** A Projects detail embedded in the desktop
+**Back continues to mean history**, inside one tab. An event is the exception: it goes
+back to the tab it was opened from
+([where an event returns to](../features/events.md#back-returns-to-where-the-event-was-opened)). A Projects detail embedded in the desktop
 split never shows Back; its sibling list or Show list control owns lateral
 movement. A Tasks detail shows Back only when a linked task was pushed above the
 base task in `desktopTaskDetailStack`. Show list is a separate control and stays

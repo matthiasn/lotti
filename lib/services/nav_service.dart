@@ -576,6 +576,8 @@ class NavService with _DesktopTaskPane {
     bool syncPath = true,
   }) {
     if (!isTabAllowed(newIndex)) return;
+    // Another tab chosen by hand ends the visit: Back then means the list.
+    if (newIndex != index) _eventOrigin = null;
     index = newIndex;
     _activeIndex.value = newIndex;
     if (syncPath) {
@@ -777,8 +779,42 @@ class NavService with _DesktopTaskPane {
     if (!isTabAllowed(beamerDelegates.indexOf(owner.delegate))) {
       return;
     }
+    final from = delegateByIndex(index);
+    final origin = _eventOrigin;
     setPath(normalizedPath);
     delegateByIndex(index).beamToNamed(normalizedPath, data: data);
+
+    final eventId = _eventIdOf(normalizedPath);
+    if (eventId == null) {
+      _eventOrigin = null;
+    } else if (from != owner.delegate) {
+      _eventOrigin = (eventId: eventId, tab: from);
+    } else {
+      // Moving about inside the event keeps where it was opened from.
+      _eventOrigin = origin?.eventId == eventId ? origin : null;
+    }
+  }
+
+  /// The event last opened from another tab, and that tab.
+  ({String eventId, BeamerDelegate tab})? _eventOrigin;
+
+  static String? _eventIdOf(String path) {
+    final segments = Uri.parse(path).pathSegments;
+    return segments.length > 1 && segments.first == 'events'
+        ? segments[1]
+        : null;
+  }
+
+  /// Brings back the tab event [eventId] was opened from, as it was left — a
+  /// person, the Day page, a task. Does nothing for an event opened from the
+  /// Events list, which the page's own pop has uncovered.
+  void returnFromEvent(String eventId) {
+    final origin = _eventOrigin;
+    if (origin == null || origin.eventId != eventId) return;
+    _eventOrigin = null;
+    final tab = beamerDelegates.indexOf(origin.tab);
+    // Its feature may have been switched off meanwhile.
+    if (tab >= 0) setIndex(tab);
   }
 
   /// Beams to [path] as [beamToNamed] does, but not before the config-flag
@@ -888,7 +924,17 @@ class NavService with _DesktopTaskPane {
   /// When the tab has no beaming history to pop (a cold start restored
   /// straight onto a detail route), it falls back to that tab's root instead
   /// of doing nothing.
+  ///
+  /// Leaving an event this way, as deleting it does, also returns to where it
+  /// was opened from ([returnFromEvent]).
   void beamBack({Object? data}) {
+    final eventId = _eventOrigin?.eventId;
+    final leavesEvent = routeForTab(_activeRootPath) == '/events/$eventId';
+    _beamBackInTab(data: data);
+    if (eventId != null && leavesEvent) returnFromEvent(eventId);
+  }
+
+  void _beamBackInTab({Object? data}) {
     final delegate = delegateByIndex(index);
     if (delegate.beamBack(data: data)) return;
     // Nothing to go back to. That must never mean "stay here": a detail route
