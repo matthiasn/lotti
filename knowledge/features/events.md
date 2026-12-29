@@ -206,7 +206,8 @@ like Projects'. On phones the navigation launcher docks it instead
 # One way in
 
 There is **one** way to open an event: `/events/<id>`. Every entry point routes
-there — the overview, a logbook card tap, a freshly created event, a linked
+there — the overview, a logbook card tap, a person's timeline and their *Before
+you talk* card, a freshly created event, a linked
 event inside a task's timeline, and the event's block on the Daily OS Day
 timeline. A linked event renders as a compact summary card resolved the same
 way the detail page resolves its cover, **not** the generic entry editor.

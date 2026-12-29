@@ -340,8 +340,15 @@ class _RelationshipDetailsPageState
         person: relationship,
         note: note,
       ),
-      openEntry: (JournalEntity entry) =>
-          beamToNamed('/journal/${entry.meta.id}'),
+      openEntry: (JournalEntity entry) {
+        final eventRoute = '/events/${entry.meta.id}';
+        // A meeting shows here even with the Events tab off, and then its
+        // page cannot be reached.
+        final opensEvent =
+            entry is JournalEvent &&
+            ref.read(navServiceProvider).canBeamTo(eventRoute);
+        beamToNamed(opensEvent ? eventRoute : '/journal/${entry.meta.id}');
+      },
       openTask: (Task task) => beamToNamed('/tasks/${task.meta.id}'),
       unlinkTask: (Task task) => tasks.unlinkTask(context, ref, task),
       sortVoiceNote: (JournalAudio audio) => showPersonCaptureSheet(

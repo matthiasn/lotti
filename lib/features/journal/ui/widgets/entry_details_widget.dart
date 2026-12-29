@@ -837,7 +837,8 @@ class _CollapsedAudioOneLiner extends ConsumerWidget {
 /// The line prefers the newest analysis's one-liner, which is written to be
 /// exactly this label, and falls back to the image's own entry text — where
 /// the legacy analysis path appends, and where a user's own caption lives.
-/// With neither, the thumbnail stands alone.
+/// With neither, the thumbnail stands alone. Which model wrote it and what it
+/// cost is on the expanded card only.
 class _CollapsedImagePreview extends ConsumerWidget {
   const new({required this.image, this.onTap});
 
@@ -870,37 +871,13 @@ class _CollapsedImagePreview extends ConsumerWidget {
           Expanded(
             child: oneLiner == null
                 ? const SizedBox.shrink()
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        oneLiner,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: tokens.typography.styles.body.bodySmall.copyWith(
-                          color: tokens.colors.text.mediumEmphasis,
-                        ),
-                      ),
-                      // The same caption the expanded card carries, so a
-                      // collapsed photo says who wrote the line above it
-                      // rather than leaving a model's words in the ink of
-                      // the user's own caption. It hides itself when the
-                      // image carries no AI work at all.
-                      Padding(
-                        padding: EdgeInsets.only(top: tokens.spacing.step1),
-                        child: AiAttributionSummary(
-                          key: const ValueKey('image-analysis-attribution'),
-                          artifact: AiArtifactReference(
-                            type: AiArtifactType.journalImage,
-                            id: image.id,
-                          ),
-                          attribution: image.data.aiAttribution,
-                          asCaption: true,
-                          includeTopSpacing: false,
-                        ),
-                      ),
-                    ],
+                : Text(
+                    oneLiner,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: tokens.typography.styles.body.bodySmall.copyWith(
+                      color: tokens.colors.text.mediumEmphasis,
+                    ),
                   ),
           ),
         ],
