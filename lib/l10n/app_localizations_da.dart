@@ -18693,7 +18693,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Det ligner ikke en eksport fra Facebook eller Instagram. Tjek, at du har valgt den rigtige fil.';
+      'Det ligner ikke en eksport fra Facebook, Instagram eller X. Tjek, at du har valgt den rigtige fil.';
 
   @override
   String get socialImportUnknownTitle => 'Ingen opslag fundet';
@@ -18727,6 +18727,31 @@ class AppLocalizationsDa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialImportXStep1Body =>
+      'Din konto, og derefter Download et arkiv med dine data.';
+
+  @override
+  String get socialImportXStep1Title => 'Åbn Indstillinger og privatliv';
+
+  @override
+  String get socialImportXStep2Body =>
+      'X beder om din adgangskode og sender dig måske en kode.';
+
+  @override
+  String get socialImportXStep2Title =>
+      'Bekræft, at det er dig, og anmod om arkivet';
+
+  @override
+  String get socialImportXStep3Body =>
+      'X sender en mail og en notifikation, når arkivet er klar. Det kan tage et døgn eller længere. Download derefter ZIP-filen.';
+
+  @override
+  String get socialImportXStep3Title => 'Vent på beskeden';
+
+  @override
+  String get socialImportXStepsTitle => 'Eller hent dit arkiv fra X';
 
   @override
   String get socialImportYourFiles => 'Dine filer';

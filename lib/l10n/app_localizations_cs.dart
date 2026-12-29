@@ -18970,7 +18970,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Tohle nevypadá jako export z Facebooku nebo Instagramu. Zkontroluj, že máš vybraný správný soubor.';
+      'Tohle nevypadá jako export z Facebooku, Instagramu nebo X. Zkontroluj, že máš vybraný správný soubor.';
 
   @override
   String get socialImportUnknownTitle => 'Nenalezeny žádné příspěvky';
@@ -19006,6 +19006,31 @@ class AppLocalizationsCs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialImportXStep1Body =>
+      'Tvůj účet, pak Stáhnout archiv tvých dat.';
+
+  @override
+  String get socialImportXStep1Title => 'Otevři Nastavení a soukromí';
+
+  @override
+  String get socialImportXStep2Body =>
+      'X se zeptá na tvé heslo a může ti poslat kód.';
+
+  @override
+  String get socialImportXStep2Title =>
+      'Potvrď, že jsi to ty, a vyžádej si archiv';
+
+  @override
+  String get socialImportXStep3Body =>
+      'X pošle e-mail a oznámení, až bude archiv připravený. Může to trvat den i déle. Pak si stáhni soubor ZIP.';
+
+  @override
+  String get socialImportXStep3Title => 'Počkej na oznámení';
+
+  @override
+  String get socialImportXStepsTitle => 'Nebo získej svůj archiv z X';
 
   @override
   String get socialImportYourFiles => 'Tvoje soubory';

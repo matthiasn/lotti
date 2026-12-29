@@ -19076,7 +19076,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Nu pare un export de la Facebook sau Instagram. Verificați dacă ați ales fișierul corect.';
+      'Nu pare un export de la Facebook, Instagram sau X. Verificați dacă ați ales fișierul corect.';
 
   @override
   String get socialImportUnknownTitle => 'Nu s-au găsit postări';
@@ -19112,6 +19112,32 @@ class AppLocalizationsRo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialImportXStep1Body =>
+      'Contul dvs., apoi Descărcați o arhivă a datelor dvs.';
+
+  @override
+  String get socialImportXStep1Title =>
+      'Deschideți Setări și confidențialitate';
+
+  @override
+  String get socialImportXStep2Body =>
+      'X vă cere parola și vă poate trimite un cod.';
+
+  @override
+  String get socialImportXStep2Title =>
+      'Confirmați că sunteți dvs. și solicitați arhiva';
+
+  @override
+  String get socialImportXStep3Body =>
+      'X trimite un e-mail și o notificare când arhiva este gata. Poate dura o zi sau mai mult. Apoi descărcați fișierul ZIP.';
+
+  @override
+  String get socialImportXStep3Title => 'Așteptați înștiințarea';
+
+  @override
+  String get socialImportXStepsTitle => 'Sau obțineți arhiva de la X';
 
   @override
   String get socialImportYourFiles => 'Fișierele dumneavoastră';

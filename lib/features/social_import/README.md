@@ -1,7 +1,7 @@
 # Social import
 
 Brings the posts of a social network into the journal, from the export the
-network makes of an account. Facebook and Instagram today; TikTok and X are to
+network makes of an account. Facebook, Instagram and X today; TikTok is to
 follow. Also what the user listened to, from Spotify's export of it.
 
 ## What it does for the user

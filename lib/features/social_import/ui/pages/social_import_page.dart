@@ -62,11 +62,6 @@ class _Start extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final messages = context.messages;
-    final steps = [
-      (messages.socialImportStep1Title, messages.socialImportStep1Body),
-      (messages.socialImportStep2Title, messages.socialImportStep2Body),
-      (messages.socialImportStep3Title, messages.socialImportStep3Body),
-    ];
     final problem = switch (state.problem) {
       null => null,
       SocialExportProblem.html => (
@@ -87,7 +82,23 @@ class _Start extends ConsumerWidget {
         ImportProblem(title: title, text: text),
         if (state.files.isNotEmpty) ImportFiles(state.files),
       ],
-      ImportSteps(title: messages.socialImportStepsTitle, steps: steps),
+      // Meta's two share one way to their export. X has its own.
+      ImportSteps(
+        title: messages.socialImportStepsTitle,
+        steps: [
+          (messages.socialImportStep1Title, messages.socialImportStep1Body),
+          (messages.socialImportStep2Title, messages.socialImportStep2Body),
+          (messages.socialImportStep3Title, messages.socialImportStep3Body),
+        ],
+      ),
+      ImportSteps(
+        title: messages.socialImportXStepsTitle,
+        steps: [
+          (messages.socialImportXStep1Title, messages.socialImportXStep1Body),
+          (messages.socialImportXStep2Title, messages.socialImportXStep2Body),
+          (messages.socialImportXStep3Title, messages.socialImportXStep3Body),
+        ],
+      ),
       ImportSection(
         title: messages.socialImportFilesTitle,
         child: ImportButton(
