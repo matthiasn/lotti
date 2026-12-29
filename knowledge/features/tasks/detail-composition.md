@@ -5,7 +5,7 @@ description: The band order on the detail page, the header's two lanes and edit 
 resource: ../../../lib/features/tasks/ui/header
 tags: [tasks, detail, header, scroll-stability, design-tokens]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-28T18:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T21:57:00Z }
 stale_after: 2027-03-02
 sources:
   - id: header

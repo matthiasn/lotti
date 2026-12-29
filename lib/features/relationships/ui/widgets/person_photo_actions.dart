@@ -16,7 +16,7 @@ enum PersonPhotoOutcome {
   /// The write was refused.
   failed,
 
-  /// The clipboard held no image to paste; nothing was written.
+  /// No image could be pasted from the clipboard; nothing was written.
   notPasted;
 
   /// What the user is told, or null when the outcome speaks for itself.
@@ -55,7 +55,7 @@ class PersonPhotoActions {
   final Future<ImportedImage?> Function() pickImage;
 
   /// Imports the image on the clipboard as a `JournalImage` linked to the
-  /// person, like [pickImage] — or null when there is none to paste.
+  /// person, like [pickImage] — or null when none could be pasted.
   final Future<ImportedImage?> Function() pasteImage;
 
   /// Opens the crop surface over the image, starting from the given framing
@@ -91,7 +91,13 @@ class PersonPhotoActions {
     RelationshipEntry person,
     ImportedImage picked,
   ) async {
-    final crop = await chooseCrop(picked.id, null);
+    final AvatarCrop? crop;
+    try {
+      crop = await chooseCrop(picked.id, null);
+    } catch (_) {
+      await _discard(picked);
+      rethrow;
+    }
     if (crop == null) {
       await _discard(picked);
       return PersonPhotoOutcome.cancelled;

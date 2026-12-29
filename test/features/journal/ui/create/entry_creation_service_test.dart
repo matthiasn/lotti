@@ -903,7 +903,7 @@ void main() {
           () => logger.error(
             LogDomain.persistence,
             refused,
-            stackTrace: any(named: 'stackTrace'),
+            stackTrace: any(named: 'stackTrace', that: isNotNull),
             subDomain: 'pasteImage',
           ),
         ).called(1);

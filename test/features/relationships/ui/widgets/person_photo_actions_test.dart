@@ -46,7 +46,7 @@ void main() {
         ),
       );
 
-  PersonPhotoActions actions() => PersonPhotoActions(
+  PersonPhotoActions actions({Error? cropError}) => PersonPhotoActions(
     relationships: relationships,
     journal: journal,
     pickImage: () async {
@@ -61,6 +61,7 @@ void main() {
     },
     chooseCrop: (imageId, initial) async {
       log.add('crop $imageId from ${initial?.x}');
+      if (cropError != null) throw cropError;
       return cropResult;
     },
   );
@@ -139,6 +140,17 @@ void main() {
       );
 
       expect(log, ['paste']);
+      verifyNever(() => relationships.updateRelationship(any()));
+    });
+
+    test('a crop surface that fails takes the pasted picture back out and '
+        'still throws', () async {
+      await expectLater(
+        actions(cropError: StateError('no crop')).pasteAvatar(person()),
+        throwsStateError,
+      );
+
+      verify(() => journal.deleteJournalEntity('image-pasted')).called(1);
       verifyNever(() => relationships.updateRelationship(any()));
     });
 
