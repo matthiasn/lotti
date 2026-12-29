@@ -16,13 +16,22 @@ import 'package:material_ui/material_ui.dart';
 /// far corner. The actions keep to the lane beside the way back at every
 /// width and text size: they fold to icons where the bar is narrow, and are
 /// scaled to fit where even that is too wide.
+///
+/// Beside its task the document is a panel, not a page over another: there is
+/// nothing to go back to, so [onClose] puts a × on the panel's trailing edge
+/// in place of the way back.
 class DocumentToolbar extends StatelessWidget {
   const new({
     required this.onBack,
     required this.measure,
     required this.actions,
+    this.onClose,
     super.key,
   });
+
+  /// Closes a document that stands beside its task; null where it covers the
+  /// page it came from, and the bar has the way back instead.
+  final VoidCallback? onClose;
 
   /// Null leaves back to [BackWidget]'s own default.
   final VoidCallback? onBack;
@@ -41,6 +50,7 @@ class DocumentToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final actions = this.actions;
+    final onClose = this.onClose;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: tokens.spacing.step2),
       // Measured, never the window: on desktop the page is a pane beside
@@ -54,16 +64,23 @@ class DocumentToolbar extends StatelessWidget {
               kPageHeaderFoldWidth;
           // The trailing edge of the column under the bar, never closer to
           // the pane's edge than the page's own margin.
-          final trailing = math.max(
-            tokens.spacing.step5,
-            (width - measure) / 2,
-          );
+          final trailing = onClose == null
+              ? math.max(tokens.spacing.step5, (width - measure) / 2)
+              : math.max<double>(
+                  0,
+                  (width - measure) / 2 -
+                      TapTargets.minimum -
+                      tokens.spacing.step2,
+                );
           return Row(
             children: [
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step2),
-                child: BackWidget(onPressed: onBack),
-              ),
+              if (onClose == null)
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: tokens.spacing.step2,
+                  ),
+                  child: BackWidget(onPressed: onBack),
+                ),
               // What is left beside the way back is the actions' lane: they
               // never reach over it, and where even the compact row is too
               // wide for the lane — a long label at a large text size — it
@@ -80,6 +97,18 @@ class DocumentToolbar extends StatelessWidget {
                         child: actions(compact: compact),
                       ),
                     ),
+                  ),
+                )
+              else if (onClose != null)
+                const Spacer(),
+              if (onClose != null)
+                Padding(
+                  padding: EdgeInsets.only(right: tokens.spacing.step2),
+                  child: DesignSystemIconAction(
+                    key: TaskDocumentPageKeys.close,
+                    icon: LottiIcons.close,
+                    tooltip: context.messages.taskDocumentsClose,
+                    onPressed: onClose,
                   ),
                 ),
             ],

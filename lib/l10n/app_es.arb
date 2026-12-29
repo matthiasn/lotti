@@ -7162,6 +7162,7 @@
   "taskDetailRetry": "Reintentar",
   "taskDocumentsAddAction": "Escribir un documento",
   "taskDocumentsAddActionHint": "Añade un documento Markdown que puedes revisar y copiar.",
+  "taskDocumentsClose": "Cerrar documento",
   "taskDocumentsCopied": "Markdown copiado",
   "taskDocumentsCopy": "Copiar Markdown",
   "taskDocumentsCopyAction": "Copiar",

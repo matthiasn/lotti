@@ -29,6 +29,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Keys the tests find the page's controls by.
 abstract final class TaskDocumentPageKeys {
+  static const close = Key('task-document-page-close');
   static const edit = Key('task-document-page-edit');
   static const copy = Key('task-document-page-copy');
   static const history = Key('task-document-page-history');
@@ -63,12 +64,14 @@ abstract final class TaskDocumentPageKeys {
 ///
 /// [onClose] leaves the page: the desktop detail pane passes the action that
 /// returns it to the task. Without it, the back arrow pops the page or beams
-/// back, as for any page.
+/// back, as for any page. With [isBesideTask] the task is on screen next to it,
+/// and a × takes the back arrow's place ([DocumentToolbar.onClose]).
 class TaskDocumentPage extends ConsumerStatefulWidget {
   const new({
     required this.taskId,
     required this.documentId,
     this.onClose,
+    this.isBesideTask = false,
     this.initialReview,
     this.onInitialReviewOpened,
     super.key,
@@ -77,6 +80,9 @@ class TaskDocumentPage extends ConsumerStatefulWidget {
   final String taskId;
   final String documentId;
   final VoidCallback? onClose;
+
+  /// Whether the document stands beside its task rather than over it.
+  final bool isBesideTask;
 
   /// A version of this document to open for review as the page appears, or
   /// when a later link asks for it — the review route's. Ignored when it
@@ -198,6 +204,7 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
               children: [
                 DocumentToolbar(
                   onBack: showingReview ? review.close : onClose,
+                  onClose: widget.isBesideTask && !showingReview ? close : null,
                   // On the edge of what is under it: the review's wider
                   // column, or the reading measure.
                   measure: showingReview

@@ -14300,6 +14300,10 @@
   "@taskDocumentsAddActionHint": {
     "description": "Subtitle of the add-sheet row that creates a task document."
   },
+  "taskDocumentsClose": "Close document",
+  "@taskDocumentsClose": {
+    "description": "Tooltip of the × on a document that is open beside its task on desktop. Closes the document, not the task."
+  },
   "taskDocumentsCopied": "Markdown copied",
   "@taskDocumentsCopied": {
     "description": "Toast after a document's markdown was copied."

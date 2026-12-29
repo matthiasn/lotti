@@ -85,6 +85,12 @@ const kPageHeaderFoldWidth = 520.0;
 /// [kProseMeasureWidth] by design: a column is half a comparison, not a page.
 const kReviewColumnMinWidth = 440.0;
 
+/// The narrowest a task's document may be beside its task in the desktop
+/// detail pane. Below [kProseMeasureWidth] by design: at this width a line
+/// still holds about as many words as on a phone, and the task beside it
+/// keeps [kActionListContentMaxWidth].
+const kDocumentPaneMinWidth = 440.0;
+
 /// The width of an agent conversation: a goal's or a person's side sheet
 /// (design handover §4b: "~400px right overlay"), which slides in over the
 /// page, and the narrowest a task, project or category chat docks at as a

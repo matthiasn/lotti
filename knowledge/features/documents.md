@@ -87,7 +87,7 @@ sources:
   - id: navigation
     resource: ../../lib/features/documents/ui/task_document_navigation.dart
     title: openTaskDocument
-    last_modified: 2026-11-23
+    last_modified: 2026-12-29
   - id: tasks-location
     resource: ../../lib/beamer/locations/tasks_location.dart
     title: The document route and the review route
@@ -182,12 +182,12 @@ sources:
     last_modified: 2026-10-14
   - id: tasks-root
     resource: ../../lib/features/tasks/ui/pages/tasks_root_page.dart
-    title: Derived task-list suppression while chat or a review is open
-    last_modified: 2026-11-23
+    title: A document beside its task, and the list stepping aside for it, chat or a review
+    last_modified: 2026-12-29
   - id: shell-layout
     resource: ../../lib/beamer/beamer_app_layout_part.dart
-    title: Day column offstage while chat or a review is open
-    last_modified: 2026-11-23
+    title: Day column offstage for a document beside its task, chat or a review
+    last_modified: 2026-12-29
 ---
 
 # Task documents
@@ -750,7 +750,9 @@ A device on an older build skips both variants as undeserializable.
   is too wide for it — a long label at a large text size in a very narrow
   pane — it is scaled to fit rather than reaching over the back arrow or
   past the pane's edge. A first load and a deleted document
-  keep the way back alone; a review has its one labelled way out there
+  keep the way back alone. Beside its task the page is a panel with nothing
+  behind it, so the way back gives its place to a × after Edit, on the
+  pane's trailing edge. A review has its one labelled way out there
   instead ("Close review", on the trailing edge of the review's wider
   column). Under the bar, the header is set as a task's is: the title
   (`detailPageTitleStyle`), the version's one-liner where a skill left one, in
@@ -856,16 +858,15 @@ A device on an older build skips both variants as undeserializable.
 follows the rule `openLinkedTaskDetail` follows for a linked task:
 
 - **Desktop**, from the detail pane: `NavService.desktopTaskDocument` names
-  the document, and `TasksRootPage` shows it over its task. The task page
-  stays mounted beneath — offstage, tickers paused, focus excluded — so
-  closing returns to it with its scroll position. The task stack is not
-  touched: it still names the task, which the list highlight and the chat
-  scope read.
+  the document, and `TasksRootPage` shows it **beside its task** where the
+  pane holds both, else over it ([below](#beside-its-task-or-over-it)). The
+  task stack is not touched: it still names the task, which the list
+  highlight and the chat scope read.
 - **Phone**, or from a pushed page: the page is pushed; back pops it.
 - **Deep link** `/tasks/:taskId/documents/:documentId`
   ([`tasks_location.dart`](../../lib/beamer/locations/tasks_location.dart)):
   on a phone the document page is stacked over the task page; on desktop the
-  pane opens it over the task, and a URL naming only the task returns the
+  pane opens it with the task, and a URL naming only the task returns the
   pane to the task. History records it as a visit to the task. Closing or
   deleting the document goes through `NavService.closeDesktopTaskDocument`,
   which also takes a route still naming the document back to the task,
@@ -891,10 +892,68 @@ stateDiagram-v2
   %% draw: {"focal":["Document"]}
   [*] --> Task
   Task --> Document: openTaskDocument, or the document route
-  Document --> Task: back arrow (onClose)
+  Document --> Task: × or Escape beside the task, back arrow over it
   Document --> Task: the task route without a document
   Document --> OtherTask: another task selected, the document closes
   OtherTask --> Task: the task selected again
+```
+
+</details>
+
+#### Beside its task, or over it
+
+`documentBesideTaskMinWidth` in
+[`task_document_navigation.dart`](../../lib/features/documents/ui/task_document_navigation.dart)
+is the one answer to "do they fit": a task of `kActionListContentMaxWidth`
+(520), a document of `kDocumentPaneMinWidth` (440) and the divider, both
+widths times the text scale. `_TaskWithDocument` in
+[`tasks_root_page.dart`](../../lib/features/tasks/ui/pages/tasks_root_page.dart)
+lays the two out:
+
+- **Beside**, where the pane is that wide. The document starts at its
+  reading measure with its margins and the divider resizes it down to its
+  minimum and up to the task's; the width is kept for the session, not
+  stored. Its row in the task's documents card is marked, and another row
+  replaces the document in place. The metadata column gives way.
+- **The list makes room.** Where list, task and document do not all fit but
+  the last two would, the list steps aside. Its stored setting is not
+  written, so it is back when the document closes. Asking for the list
+  (Show list, the search shortcut) keeps the document open over the task,
+  next to the list, until it closes or another one opens.
+- **The day column makes room** too, rail included, where the window without
+  it holds the two; on a narrower window hiding it would gain nothing, and
+  it stays. See
+  [`beamer_app_layout_part.dart`](../../lib/beamer/beamer_app_layout_part.dart).
+- **Over the task**, elsewhere, and while chat or a review is open: those
+  need the pane whole. The task page stays mounted beneath — offstage,
+  tickers paused, focus excluded.
+
+The tree has one shape in all of these, so neither page loses its scroll
+position when the document moves between the two places. Escape, as the
+`cancel` command of a scope around the document, closes it only beside the
+task. That handler is *disabled* over the task rather than left out:
+`AppCommandScope` builds another tree without handlers, which would rebuild
+the page. Focus moves into the document as it opens and back to what had it
+as it closes, unless the reader has moved on to the task by then.
+
+![Beside its task, or over it](diagrams/documents-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  %% draw: {"focal":["Beside"]}
+  [*] --> Closed
+  Closed --> Beside: opened, both fit once the list steps aside
+  Closed --> Over: opened, too narrow for both
+  Beside --> Over: list asked for where it does not fit
+  Beside --> Over: chat or a review opens
+  Over --> Beside: chat or the review closes
+  Beside --> Over: window narrowed
+  Over --> Beside: window widened
+  Beside --> Closed: × or Escape
+  Over --> Closed: back arrow
 ```
 
 </details>
@@ -931,7 +990,7 @@ document. `documentReviewProvider` adds the one thing that can move around
 the rows, live: `isCurrent`, whether the document still shows the version
 under review.
 
-![Side-by-side review](diagrams/documents-5.svg)
+![Side-by-side review](diagrams/documents-6.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -1060,14 +1119,15 @@ by "Review changes" on a version in the history, and by the review route.
   [`beamer_app_layout_part.dart`](../../lib/beamer/beamer_app_layout_part.dart)
   puts the day column offstage — the same derived terms task chat uses. No
   stored pane setting is written, so a list the user had collapsed stays
-  collapsed and the layout returns exactly on close. Asking for the list
+  collapsed and the layout returns exactly on close — to the document
+  [beside its task](#beside-its-task-or-over-it) where both fit. Asking for the list
   while the review holds its width (Show list, the search shortcut) closes
   the review, as it closes chat.
 - **Chat takes the width back.** [`QueryCompanion`](../../lib/features/agents/ui/query/query_companion.dart)
   docks chat as a column, so opening chat from review usually drops it to
   one column.
 
-![Side-by-side review](diagrams/documents-6.svg)
+![Side-by-side review](diagrams/documents-7.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -1095,7 +1155,7 @@ a summary. A version written by hand had neither, so after an edit the row
 fell back to "v4 · 2 h ago" and the line that said what the document holds
 was gone. Now it is said for the user.
 
-![Describing a hand-written version](diagrams/documents-7.svg)
+![Describing a hand-written version](diagrams/documents-8.svg)
 
 <details>
 <summary>Mermaid source</summary>
