@@ -229,6 +229,35 @@ void main() {
     expect(shown(tester), hasLength(28));
   });
 
+  testWidgets('the photos of the town stay while they are read again', (
+    tester,
+  ) async {
+    library = FakePhotoLibrary(access: PhotoAccess.some);
+    final there = library!.photos[14];
+    library!.places[there.id] = (latitude: 64.18, longitude: -51.72);
+    await open(tester);
+    final only = find.text('Only Nuuk');
+    await tester.ensureVisible(only);
+    await tester.tap(only);
+    await tester.pumpAndSettle();
+    final strip = tester.state(find.byType(PostEventPhotoStrip));
+
+    final places = Completer<void>();
+    library!.placesWait = places.future;
+    final asked = library!.asked.length;
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump();
+    expect(library!.asked.length, greaterThan(asked));
+    expect(shown(tester), {there.id});
+
+    places.complete();
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byType(PostEventPhotoStrip)), same(strip));
+  });
+
   testWidgets('days without a photo say so', (tester) async {
     library = FakePhotoLibrary(photos: []);
     await open(tester);

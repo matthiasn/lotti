@@ -261,7 +261,7 @@ class _EventTimelineRow extends StatelessWidget {
       return null;
     }
     return TimeSpanBar(
-      startLabel: entry.timeLabel,
+      startLabel: entry.startTimeLabel ?? entry.timeLabel,
       endLabel: end,
       durationLabel: duration,
     );

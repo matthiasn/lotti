@@ -122,6 +122,7 @@ EventTimelineEntry _journalEntryBeat(
       timeLabel: timeLabel,
       kind: EventTimelineKind.timeRecording,
       entryId: entry.meta.id,
+      startTimeLabel: formatTime(entry.meta.dateFrom.toLocal()),
       endTimeLabel: formatTime(entry.meta.dateTo.toLocal()),
       durationLabel: formatRangeDuration(span),
       text: _trimmedNote(entry),

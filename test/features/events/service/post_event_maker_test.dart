@@ -253,6 +253,30 @@ void main() {
         isNull,
       );
     });
+
+    test('a post of which only a part could be added is taken out again, '
+        'and what was there before stays', () async {
+      final id = event.meta.id;
+      final post = nuukPost(mediaIds: ['own-1', 'own-2']);
+      await save(post);
+      await bench.persistenceLogic.createLink(fromId: id, toId: 'own-1');
+      when(
+        () => persistence.createLink(
+          fromId: any(named: 'fromId'),
+          toId: any(named: 'toId'),
+        ),
+      ).thenAnswer((it) async {
+        final toId = it.namedArguments[#toId] as String;
+        if (toId == 'own-2') throw StateError('locked');
+        return bench.persistenceLogic.createLink(fromId: id, toId: toId);
+      });
+
+      expect(await maker(persistence: persistence).add(post, id), isNull);
+      expect(await linkedFrom(id), ['own-1']);
+
+      // Asked again it is all there, and all of it can be undone.
+      expect(await maker().add(post, id), [post.meta.id, 'own-2']);
+    });
   });
 
   test('adding a post to an event can be undone, without what was there '

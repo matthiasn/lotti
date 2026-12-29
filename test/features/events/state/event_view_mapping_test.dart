@@ -604,6 +604,7 @@ void main() {
       expect(data.whenLabel, endsWith(' · <clock>'));
       // The note was written on another day.
       expect(data.timeline.single.timeLabel, '7 Jul 2022, <clock>');
+      expect(data.timeline.single.startTimeLabel, '<clock>');
       expect(data.timeline.single.endTimeLabel, '<clock>');
     });
 

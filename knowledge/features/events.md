@@ -269,8 +269,11 @@ stateDiagram-v2
 - **Android's own date filter asks when a file came to the device**, which after a change of phone is one day for
   all of them. `photosTakenBetween` asks when they were taken.
 - **A recording goes on the post**, as there is no event yet. One that still runs is saved first.
-- **Nothing is analysed by choosing photos.** That starts with the category of the event, as with any
-  photo in it.
+- **Saving analyses no photo.** The import gets no `analysisTrigger`. A photo without an analysis is
+  offered in the agent's card, and the [catch-up at the next start](ai/inference-backfill.md) takes it
+  along if the event has an agent and its category analyses photos on its own.
+- **A post is added to an event whole or not at all.** When one link fails, the ones made before it are
+  taken out again; what the event had already stays.
 
 An event of several days shows its first and last day in the header and no time.
 

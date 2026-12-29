@@ -146,7 +146,7 @@ class _PostEventPhotosState extends ConsumerState<PostEventPhotos> {
               ],
             ),
           ),
-          if (near != null && near.isLoading)
+          if (near != null && near.isLoading && !near.hasValue)
             const _StripRoom(child: DesignSystemSpinner())
           else if (shown.isEmpty)
             _StripRoom(

@@ -131,12 +131,26 @@ class PostEventMaker {
     }
   }
 
-  /// Links [post] and what came with it. What was linked before is not in the
-  /// answer.
-  Future<List<String>> _addPost(SocialPostEntry post, String eventId) async => [
-    for (final id in [post.meta.id, ...post.data.mediaIds])
-      if (await _persistence.createLink(fromId: eventId, toId: id)) id,
-  ];
+  /// Links [post] and what came with it: all of it, or nothing. What was linked
+  /// before is not in the answer, and stays.
+  Future<List<String>> _addPost(SocialPostEntry post, String eventId) async {
+    final linked = <String>[];
+    try {
+      for (final id in [post.meta.id, ...post.data.mediaIds]) {
+        if (await _persistence.createLink(fromId: eventId, toId: id)) {
+          linked.add(id);
+        }
+      }
+    } on Object {
+      try {
+        await takeBack(eventId, linked);
+      } on Object catch (error, stackTrace) {
+        _log('takeBack', error, stackTrace);
+      }
+      rethrow;
+    }
+    return linked;
+  }
 
   void _log(String what, Object error, StackTrace stackTrace) => _logger.error(
     LogDomain.persistence,

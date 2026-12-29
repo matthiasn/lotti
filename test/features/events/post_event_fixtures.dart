@@ -76,6 +76,9 @@ class FakePhotoLibrary implements PhotoLibrary {
   /// Where photos were taken, by id.
   final Map<String, ({double latitude, double longitude})> places;
 
+  /// Holds back every answer to where a photo was taken.
+  Future<void>? placesWait;
+
   /// The photos that cannot be read: null from the import for false, an error
   /// for true.
   final Map<String, bool> broken;
@@ -127,7 +130,10 @@ class FakePhotoLibrary implements PhotoLibrary {
   @override
   Future<({double latitude, double longitude})?> placeOf(
     LibraryPhoto photo,
-  ) async => places[photo.id];
+  ) async {
+    await placesWait;
+    return places[photo.id];
+  }
 
   @override
   Future<void> askForMore(PhotoAccess access) async => askedForMore.add(access);

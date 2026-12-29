@@ -160,6 +160,7 @@ class EventTimelineEntry {
     this.text,
     this.photos = const [],
     this.durationLabel,
+    this.startTimeLabel,
     this.endTimeLabel,
     this.summary,
     this.recording,
@@ -170,8 +171,9 @@ class EventTimelineEntry {
   final String timeLabel;
   final EventTimelineKind kind;
 
-  /// End of the span for a [EventTimelineKind.timeRecording] beat (the start is
-  /// [timeLabel]); null for point-in-time beats.
+  /// Start and end of the span for a [EventTimelineKind.timeRecording] beat,
+  /// without the day [timeLabel] can have; null for point-in-time beats.
+  final String? startTimeLabel;
   final String? endTimeLabel;
 
   /// Id of the linked journal entry this beat was built from, so the detail

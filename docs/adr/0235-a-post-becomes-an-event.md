@@ -40,7 +40,9 @@ photos, and nothing of them may leave it.
 
 - An event of more than a day counts as no recorded time. The planner would
   otherwise read a trip of five days as a hundred hours.
-- Filing the event in a category that analyses photos on its own does so with
-  these photos too, as with any other photo of an event.
+- Saving the event sends no photo to a model. If its category analyses photos on
+  its own and the event has an agent, the catch-up at the next start of the app
+  does so with these photos too, as with any photo of an event that has no
+  analysis yet.
 - Linux and Windows have no photo library. There the sheet has no photos until
   a folder can be read.
