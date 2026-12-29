@@ -13,11 +13,15 @@ class AppLocalizationsCs extends AppLocalizations {
   String get accountChangeEmailButton => 'Změnit e-mailovou adresu';
 
   @override
-  String get accountCodeLabel => 'Šestimístný kód';
+  String get accountCodeLabel => 'Osmimístný kód';
 
   @override
   String get accountCodeNote =>
       'Nic nepřišlo? Podívej se do spamu. Registrace je zatím jen na pozvánku, takže kód dostanou jen pozvané adresy.';
+
+  @override
+  String get accountCodeResent =>
+      'Pokud na tuto adresu kód poslat můžeme, nový je na cestě. Platí jen ten nejnovější.';
 
   @override
   String accountCodeSent(String email) {
@@ -45,7 +49,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get accountEmailText =>
-      'E-mailem ti přijde šestimístný kód. Heslo nepotřebuješ.';
+      'E-mailem ti přijde osmimístný kód. Heslo nepotřebuješ.';
 
   @override
   String get accountEmailTitle => 'Jaký máš e-mail?';
@@ -76,7 +80,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get accountErrorSignedOut =>
-      'Tvé přihlášení už neplatí. Pro pokračování se přihlas znovu.';
+      'Přihlášení skončilo. Tvůj účet už může být smazaný.';
 
   @override
   String get accountPrivacyNote =>

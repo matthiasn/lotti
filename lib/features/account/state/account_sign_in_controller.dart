@@ -21,7 +21,9 @@ class AccountSignInState {
   const new({
     this.stage = AccountSignInStage.email,
     this.email = '',
+    this.challenge = '',
     this.busy = false,
+    this.resent = false,
     this.failure,
   });
 
@@ -29,10 +31,31 @@ class AccountSignInState {
 
   /// The address the code went to; empty until one was asked for.
   final String email;
+
+  /// What the code last asked for answers.
+  final String challenge;
   final bool busy;
+
+  /// Whether the last thing done was asking for another code.
+  final bool resent;
 
   /// Why the last try failed; null once the user changes what they entered.
   final AccountFailure? failure;
+
+  /// The same place to sign in, with how the last try stands.
+  AccountSignInState _now({
+    String? email,
+    bool busy = false,
+    bool resent = false,
+    AccountFailure? failure,
+  }) => AccountSignInState(
+    stage: stage,
+    email: email ?? this.email,
+    challenge: challenge,
+    busy: busy,
+    resent: resent,
+    failure: failure,
+  );
 }
 
 final NotifierProvider<AccountSignInController, AccountSignInState>
@@ -48,7 +71,7 @@ class AccountSignInController extends Notifier<AccountSignInState> {
   static final _notADigit = RegExp(r'\D');
 
   /// How many digits a code has.
-  static const codeLength = 6;
+  static const codeLength = 8;
 
   /// The digits of [input]: a code is pasted with spaces as often as not.
   static String codeDigits(String input) => input.replaceAll(_notADigit, '');
@@ -57,22 +80,32 @@ class AccountSignInController extends Notifier<AccountSignInState> {
   AccountSignInState build() => const AccountSignInState();
 
   /// Sends a code to [email] and asks for it.
-  Future<void> sendCode(String email) => _run(
-    email: email.trim(),
-    next: AccountSignInStage.code,
-    action: (email) => ref.read(accountApiProvider).requestCode(email),
-  );
+  Future<void> sendCode(String email) {
+    final address = email.trim();
+    final again = state.stage == AccountSignInStage.code;
+    return _run(
+      address,
+      () async => AccountSignInState(
+        stage: AccountSignInStage.code,
+        email: address,
+        challenge: await ref.read(accountApiProvider).requestCode(address),
+        resent: again,
+      ),
+    );
+  }
 
   /// Sends another code to the same address.
   Future<void> resendCode() => sendCode(state.email);
 
-  Future<void> submitCode(String input) => _run(
-    email: state.email,
-    next: AccountSignInStage.done,
-    action: (email) => ref
-        .read(accountControllerProvider.notifier)
-        .signIn(email: email, code: codeDigits(input)),
-  );
+  Future<void> submitCode(String input) {
+    final AccountSignInState(:email, :challenge) = state;
+    return _run(email, () async {
+      await ref
+          .read(accountControllerProvider.notifier)
+          .signIn(email: email, challenge: challenge, code: codeDigits(input));
+      return AccountSignInState(stage: AccountSignInStage.done, email: email);
+    });
+  }
 
   /// Back to the address, to correct it.
   void changeEmail() => state = AccountSignInState(email: state.email);
@@ -80,28 +113,25 @@ class AccountSignInController extends Notifier<AccountSignInState> {
   /// The user is correcting what failed.
   void clearFailure() {
     if (state.failure == null) return;
-    state = AccountSignInState(stage: state.stage, email: state.email);
+    state = state._now();
   }
 
-  Future<void> _run({
-    required String email,
-    required AccountSignInStage next,
-    required Future<void> Function(String email) action,
-  }) async {
+  /// Runs [action] unless something is running, and goes where it leads; a
+  /// failure stays where it was.
+  Future<void> _run(
+    String email,
+    Future<AccountSignInState> Function() action,
+  ) async {
     if (state.busy) return;
-    final stage = state.stage;
-    state = AccountSignInState(stage: stage, email: email, busy: true);
-    AccountFailure? failure;
+    final before = state;
+    state = before._now(email: email, busy: true);
+    AccountSignInState next;
     try {
-      await action(email);
+      next = await action();
     } on AccountException catch (e) {
-      failure = e.failure;
+      next = before._now(email: email, failure: e.failure);
     }
     if (!ref.mounted) return;
-    state = AccountSignInState(
-      stage: failure == null ? next : stage,
-      email: email,
-      failure: failure,
-    );
+    state = next;
   }
 }

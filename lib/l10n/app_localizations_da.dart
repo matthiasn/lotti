@@ -13,11 +13,15 @@ class AppLocalizationsDa extends AppLocalizations {
   String get accountChangeEmailButton => 'Skift e-mailadresse';
 
   @override
-  String get accountCodeLabel => 'Sekscifret kode';
+  String get accountCodeLabel => 'Ottecifret kode';
 
   @override
   String get accountCodeNote =>
       'Er der ikke noget? Kig i din spammappe. Man kan indtil videre kun oprette sig med invitation, så kun inviterede adresser får en kode.';
+
+  @override
+  String get accountCodeResent =>
+      'Hvis denne adresse kan få en kode, er en ny på vej. Kun den nyeste virker.';
 
   @override
   String accountCodeSent(String email) {
@@ -45,7 +49,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get accountEmailText =>
-      'Du får en sekscifret kode på e-mail. Du behøver ingen adgangskode.';
+      'Du får en ottecifret kode på e-mail. Du behøver ingen adgangskode.';
 
   @override
   String get accountEmailTitle => 'Hvad er din e-mail?';
@@ -76,7 +80,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get accountErrorSignedOut =>
-      'Du er ikke længere logget ind. Log ind igen for at fortsætte.';
+      'Du er logget ud. Din konto er måske allerede slettet.';
 
   @override
   String get accountPrivacyNote =>

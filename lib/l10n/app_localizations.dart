@@ -126,7 +126,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountCodeLabel.
   ///
   /// In en, this message translates to:
-  /// **'Six-digit code'**
+  /// **'Eight-digit code'**
   String get accountCodeLabel;
 
   /// No description provided for @accountCodeNote.
@@ -134,6 +134,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing there? Look in your spam folder. Sign-up is by invitation for now, so only invited addresses get a code.'**
   String get accountCodeNote;
+
+  /// No description provided for @accountCodeResent.
+  ///
+  /// In en, this message translates to:
+  /// **'If this address can get a code, a new one is on its way. Only the newest code works.'**
+  String get accountCodeResent;
 
   /// No description provided for @accountCodeSent.
   ///
@@ -180,7 +186,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountEmailText.
   ///
   /// In en, this message translates to:
-  /// **'You\'ll get a six-digit code by email. No password needed.'**
+  /// **'You\'ll get an eight-digit code by email. No password needed.'**
   String get accountEmailText;
 
   /// No description provided for @accountEmailTitle.
@@ -228,7 +234,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountErrorSignedOut.
   ///
   /// In en, this message translates to:
-  /// **'You\'re no longer signed in. Sign in again to continue.'**
+  /// **'You\'re signed out. Your account may already be deleted.'**
   String get accountErrorSignedOut;
 
   /// No description provided for @accountPrivacyNote.

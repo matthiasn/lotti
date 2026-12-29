@@ -69,6 +69,21 @@ class OnboardingWelcomeModal {
   // Uninstantiable namespace — only the static [show] is ever used.
   new _(); // coverage:ignore-line
 
+  /// Waits until the keystore has said who is signed in, so someone who is
+  /// does not see the offer to sign in turn into another under their finger.
+  /// A keystore that fails or takes too long must not hold up the welcome.
+  static Future<void> _accountKnown(BuildContext context) async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    if (!container.read(accountAvailableProvider)) return;
+    try {
+      await container
+          .read(accountControllerProvider.future)
+          .timeout(const Duration(seconds: 2));
+    } on Object {
+      // The welcome then offers to sign in.
+    }
+  }
+
   static Future<void> show(
     BuildContext context, {
     required VoidCallback onDismiss,
@@ -77,6 +92,8 @@ class OnboardingWelcomeModal {
     OnboardingHeroStyle heroStyle = OnboardingHeroStyle.constellation,
     DemoModeGateway? demoGateway,
   }) async {
+    await _accountKnown(context);
+    if (!context.mounted) return;
     final repo =
         metrics ??
         (getIt.isRegistered<OnboardingMetricsRepository>()

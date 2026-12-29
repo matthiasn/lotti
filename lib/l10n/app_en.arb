@@ -1,7 +1,8 @@
 {
   "accountChangeEmailButton": "Change email address",
-  "accountCodeLabel": "Six-digit code",
+  "accountCodeLabel": "Eight-digit code",
   "accountCodeNote": "Nothing there? Look in your spam folder. Sign-up is by invitation for now, so only invited addresses get a code.",
+  "accountCodeResent": "If this address can get a code, a new one is on its way. Only the newest code works.",
   "accountCodeSent": "Enter the code sent to {email}. It works for 10 minutes.",
   "@accountCodeSent": {
     "placeholders": {
@@ -16,7 +17,7 @@
   "accountDeleteTitle": "Delete account",
   "accountDeleteWarning": "This deletes your Lotti account and signs you out on all your devices. What you wrote stays on your devices. You can't undo this.",
   "accountEmailLabel": "Email address",
-  "accountEmailText": "You'll get a six-digit code by email. No password needed.",
+  "accountEmailText": "You'll get an eight-digit code by email. No password needed.",
   "accountEmailTitle": "What's your email?",
   "accountErrorInvalidCode": "That code didn't work. Check it, or send a new one.",
   "accountErrorInvalidEmail": "That doesn't look like an email address. Check it and try again.",
@@ -24,7 +25,7 @@
   "accountErrorOffline": "Lotti's server can't be reached. Check your connection and try again.",
   "accountErrorRateLimited": "Too many tries. Wait a while, then try again.",
   "accountErrorService": "That didn't work on our side. Try again in a few minutes.",
-  "accountErrorSignedOut": "You're no longer signed in. Sign in again to continue.",
+  "accountErrorSignedOut": "You're signed out. Your account may already be deleted.",
   "accountPrivacyNote": "Your account holds only your email address. What you write in Lotti isn't part of it.",
   "accountResendButton": "Send a new code",
   "accountSendCodeButton": "Send code",

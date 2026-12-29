@@ -11,6 +11,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/onboarding_event.dart';
 import 'package:lotti/database/onboarding_metrics_db.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/account/state/account_store.dart';
 import 'package:lotti/features/agents/service/agent_template_service.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
@@ -1668,9 +1669,8 @@ void main() {
       await tester.enterText(find.byType(TextField), testAccount.email);
       await tester.pumpAndSettle();
       await tapVisible(tester, find.text('Send code'));
-      await tester.enterText(find.byType(TextField), '123456');
+      await tester.enterText(find.byType(TextField), '12345678');
       await tester.pumpAndSettle();
-      await tapVisible(tester, find.text('Sign in'));
       expect(find.text("You're signed in"), findsOneWidget);
     }
 
@@ -1738,6 +1738,76 @@ void main() {
 
       await tapVisible(tester, find.byIcon(LottiIcons.back));
       expect(find.text('Continue with email'), findsOneWidget);
+    });
+
+    testWidgets('on a phone a typed code signs in with the button under the '
+        'keyboard', (tester) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1
+        ..viewInsets = const FakeViewPadding(bottom: 336);
+      addTearDown(tester.view.reset);
+      await open(
+        tester,
+        mediaQuery: const MediaQueryData(
+          size: Size(390, 844),
+          viewInsets: EdgeInsets.only(bottom: 336),
+          disableAnimations: true,
+        ),
+      );
+      await tapVisible(tester, find.text('Continue with email'));
+      await tester.enterText(find.byType(TextField), testAccount.email);
+      await tester.pumpAndSettle();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '12345678');
+      await tester.pumpAndSettle();
+      expect(find.text("You're signed in"), findsOneWidget);
+    });
+
+    testWidgets('the welcome waits for the keystore, so the offer never '
+        'changes under a finger', (tester) async {
+      keystore = FakeAccountKeystore.signedIn();
+      final answer = Completer<String?>();
+      when(
+        () => keystore.storage.read(key: accountSessionKey),
+      ).thenAnswer((_) => answer.future);
+      await open(tester);
+      expect(find.byType(OnboardingCompanion), findsNothing);
+
+      answer.complete(keystore.value);
+      await tester.pumpAndSettle();
+      expect(find.text('Continue with email'), findsNothing);
+      expect(find.text('Get started with one key'), findsOneWidget);
+    });
+
+    testWidgets('a keystore that never answers does not hold it up for long', (
+      tester,
+    ) async {
+      when(
+        () => keystore.storage.read(key: accountSessionKey),
+      ).thenAnswer((_) => Completer<String?>().future);
+      await open(tester);
+      expect(find.byType(OnboardingCompanion), findsNothing);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('Continue with email'), findsOneWidget);
+    });
+
+    testWidgets('a screen that is gone by then gets no welcome', (
+      tester,
+    ) async {
+      final answer = Completer<String?>();
+      when(
+        () => keystore.storage.read(key: accountSessionKey),
+      ).thenAnswer((_) => answer.future);
+      await open(tester);
+      await tester.pumpWidget(const SizedBox.shrink());
+      answer.complete(null);
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.takeException(), isNull);
+      final state = await repo.funnelState();
+      expect(state.reached(OnboardingEventName.welcomeShown), isFalse);
     });
 
     testWidgets('someone signed in is welcomed with the key', (tester) async {

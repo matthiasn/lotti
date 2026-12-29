@@ -15,6 +15,10 @@ import '../../mocks/mocks.dart';
 final Uri testAccountBaseUrl = Uri.parse('https://api.example.com/');
 
 const testAccount = Account(id: 'acc-1', email: 'pip@example.com');
+
+/// What asking for a code is answered with.
+const testChallenge = 'challenge-1';
+
 const testSession = AccountSession(token: 'token-1', account: testAccount);
 
 http.Response accountJson(Object body, {int status = 200}) =>
@@ -35,7 +39,7 @@ class FakeAccountService {
   final requests = <http.Request>[];
 
   final Map<String, http.Response Function()> answers = {
-    codes: () => accountJson(<String, Object?>{}, status: 202),
+    codes: () => accountJson({'challenge': testChallenge}, status: 202),
     sessions: () => accountJson({
       'token': testSession.token,
       'created': true,

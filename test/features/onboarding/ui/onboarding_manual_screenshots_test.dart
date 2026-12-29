@@ -346,14 +346,16 @@ void main() {
   Future<void> driveToCode(WidgetTester tester) async {
     await driveToEmail(tester);
     await tapText(tester, _messages(tester).accountSendCodeButton);
-    await tester.enterText(find.byType(TextField), '482913');
+    await tester.enterText(find.byType(TextField), '4829137');
     await settleFrames(tester, 4);
     expect(find.text(_messages(tester).accountCodeTitle), findsOneWidget);
   }
 
   Future<void> driveToReady(WidgetTester tester) async {
     await driveToCode(tester);
-    await tapText(tester, _messages(tester).accountSignInButton);
+    // The last digit sends it.
+    await tester.enterText(find.byType(TextField), '48291375');
+    await settleFrames(tester, 4);
     expect(
       find.text(_messages(tester).onboardingAccountReadyTitle),
       findsOneWidget,

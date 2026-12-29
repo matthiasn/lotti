@@ -45,6 +45,7 @@ enum DesignSystemTextInputShape { rounded, pill }
 class DesignSystemTextInput extends StatefulWidget {
   const new({
     this.controller,
+    this.focusNode,
     this.size = DesignSystemTextInputSize.medium,
     this.shape = DesignSystemTextInputShape.rounded,
     this.label,
@@ -82,6 +83,10 @@ class DesignSystemTextInput extends StatefulWidget {
        );
 
   final TextEditingController? controller;
+
+  /// Lets the owner move the focus here; without one the field has its own.
+  /// Fixed for the field's life.
+  final FocusNode? focusNode;
   final DesignSystemTextInputSize size;
   final DesignSystemTextInputShape shape;
   final String? label;
@@ -164,7 +169,7 @@ class _DesignSystemTextInputState extends State<DesignSystemTextInput> {
   @override
   void initState() {
     super.initState();
-    _focusNode = FocusNode();
+    _focusNode = widget.focusNode ?? FocusNode();
     _focusNode.addListener(_onFocusChanged);
     _bindController();
   }
@@ -198,9 +203,8 @@ class _DesignSystemTextInputState extends State<DesignSystemTextInput> {
     if (_ownsController) {
       _controller.dispose();
     }
-    _focusNode
-      ..removeListener(_onFocusChanged)
-      ..dispose();
+    _focusNode.removeListener(_onFocusChanged);
+    if (widget.focusNode == null) _focusNode.dispose();
     super.dispose();
   }
 

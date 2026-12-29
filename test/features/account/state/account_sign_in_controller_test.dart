@@ -46,6 +46,7 @@ void main() {
       expect(state().stage, AccountSignInStage.code);
       expect(state().email, 'pip@example.com');
       expect(state().busy, isFalse);
+      expect(state().resent, isFalse);
     });
 
     test('is busy meanwhile, and a second press sends nothing', () async {
@@ -88,11 +89,12 @@ void main() {
     });
 
     test('the right code signs in', () async {
-      await controller().submitCode('123 456');
+      await controller().submitCode('1234 5678');
 
       expect(jsonDecode(service.requests.single.body), {
         'email': 'pip@example.com',
-        'code': '123456',
+        'challenge': testChallenge,
+        'code': '12345678',
       });
       expect(state().stage, AccountSignInStage.done);
       expect(
@@ -104,20 +106,30 @@ void main() {
     test('a wrong one asks again, saying so', () async {
       service.answers[FakeAccountService.sessions] = () =>
           accountError(401, 'invalid_code');
-      await controller().submitCode('000000');
+      await controller().submitCode('00000000');
 
       expect(state().stage, AccountSignInStage.code);
       expect(state().email, 'pip@example.com');
       expect(state().failure, AccountFailure.invalidCode);
     });
 
-    test('a new code goes to the same address', () async {
+    test('a new code goes to the same address, says so, and is the one that '
+        'then counts', () async {
+      service.answers[FakeAccountService.codes] = () =>
+          accountJson({'challenge': 'challenge-2'}, status: 202);
       await controller().resendCode();
+      expect(state().resent, isTrue);
       expect(service.calls, [FakeAccountService.codes]);
       expect(jsonDecode(service.requests.single.body), {
         'email': 'pip@example.com',
       });
       expect(state().stage, AccountSignInStage.code);
+
+      await controller().submitCode('12345678');
+      expect(
+        jsonDecode(service.requests.last.body),
+        containsPair('challenge', 'challenge-2'),
+      );
     });
 
     test('a new code that cannot be sent keeps the old one usable', () async {
@@ -126,6 +138,13 @@ void main() {
       await controller().resendCode();
       expect(state().stage, AccountSignInStage.code);
       expect(state().failure, AccountFailure.rateLimited);
+      expect(state().resent, isFalse);
+
+      await controller().submitCode('12345678');
+      expect(
+        jsonDecode(service.requests.last.body),
+        containsPair('challenge', testChallenge),
+      );
     });
 
     test('changing the address goes back to it', () {
@@ -137,10 +156,11 @@ void main() {
     test('correcting the code clears why it failed, and only that', () async {
       service.answers[FakeAccountService.sessions] = () =>
           accountError(401, 'invalid_code');
-      await controller().submitCode('000000');
+      await controller().submitCode('00000000');
       controller().clearFailure();
 
       expect(state().failure, isNull);
+      expect(state().challenge, testChallenge);
       expect(state().stage, AccountSignInStage.code);
       expect(state().email, 'pip@example.com');
     });
@@ -153,7 +173,7 @@ void main() {
   });
 
   test('codeDigits keeps the digits of a pasted code', () {
-    expect(AccountSignInController.codeDigits(' 123-456\n'), '123456');
+    expect(AccountSignInController.codeDigits(' 1234-5678\n'), '12345678');
     expect(AccountSignInController.codeDigits('abc'), isEmpty);
   });
 }

@@ -1076,6 +1076,26 @@ void main() {
     expect(email.autofillHints, [AutofillHints.email]);
   });
 
+  testWidgets('takes the focus from its owner, whose node outlives it', (
+    tester,
+  ) async {
+    final focusNode = FocusNode();
+    addTearDown(focusNode.dispose);
+    await _pumpInput(
+      tester,
+      DesignSystemTextInput(label: 'Code', focusNode: focusNode),
+    );
+    expect(_editable(tester).focusNode.hasFocus, isFalse);
+    focusNode.requestFocus();
+    await tester.pump();
+    expect(_editable(tester).focusNode, same(focusNode));
+    expect(focusNode.hasFocus, isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    // A disposed node would throw.
+    focusNode.addListener(() {});
+  });
+
   testWidgets('multiline lets a long entry wrap, the field growing from its '
       'usual height instead of hiding all but the end', (tester) async {
     final controller = TextEditingController(
@@ -1104,6 +1124,9 @@ void main() {
     expect(tester.getSize(find.byType(TextField)).height, greaterThan(single));
   });
 }
+
+EditableText _editable(WidgetTester tester) =>
+    tester.widget(find.byType(EditableText));
 
 Future<void> _pumpInput(
   WidgetTester tester,

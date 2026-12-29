@@ -13,11 +13,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get accountChangeEmailButton => 'Byt e-postadress';
 
   @override
-  String get accountCodeLabel => 'Sexsiffrig kod';
+  String get accountCodeLabel => 'Åttasiffrig kod';
 
   @override
   String get accountCodeNote =>
       'Har inget kommit? Titta i skräpposten. Än så länge krävs en inbjudan för att skaffa konto, så bara inbjudna adresser får en kod.';
+
+  @override
+  String get accountCodeResent =>
+      'Om den här adressen kan få en kod är en ny på väg. Bara den senaste fungerar.';
 
   @override
   String accountCodeSent(String email) {
@@ -45,7 +49,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get accountEmailText =>
-      'Du får en sexsiffrig kod via e-post. Du behöver inget lösenord.';
+      'Du får en åttasiffrig kod via e-post. Du behöver inget lösenord.';
 
   @override
   String get accountEmailTitle => 'Vad har du för e-postadress?';
@@ -76,7 +80,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get accountErrorSignedOut =>
-      'Du är inte längre inloggad. Logga in igen för att fortsätta.';
+      'Du är utloggad. Ditt konto kan redan vara raderat.';
 
   @override
   String get accountPrivacyNote =>

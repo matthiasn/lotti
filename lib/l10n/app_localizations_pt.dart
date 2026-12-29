@@ -13,11 +13,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get accountChangeEmailButton => 'Alterar o endereço de e-mail';
 
   @override
-  String get accountCodeLabel => 'Código de seis dígitos';
+  String get accountCodeLabel => 'Código de oito dígitos';
 
   @override
   String get accountCodeNote =>
       'Não chegou nada? Vê na pasta de spam. Por agora o registo é só por convite, por isso só os endereços convidados recebem um código.';
+
+  @override
+  String get accountCodeResent =>
+      'Se este endereço puder receber um código, vem um novo a caminho. Só o mais recente funciona.';
 
   @override
   String accountCodeSent(String email) {
@@ -45,7 +49,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get accountEmailText =>
-      'Vais receber um código de seis dígitos por e-mail. Não precisas de palavra-passe.';
+      'Vais receber um código de oito dígitos por e-mail. Não precisas de palavra-passe.';
 
   @override
   String get accountEmailTitle => 'Qual é o teu e-mail?';
@@ -76,7 +80,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get accountErrorSignedOut =>
-      'Já não tens sessão iniciada. Inicia sessão outra vez para continuar.';
+      'A tua sessão terminou. A tua conta pode já ter sido eliminada.';
 
   @override
   String get accountPrivacyNote =>

@@ -21,9 +21,17 @@ class AccountController extends AsyncNotifier<AccountSession?> {
   ///
   /// A session the keystore refuses would be gone on the next start, so it
   /// is ended again rather than half kept.
-  Future<void> signIn({required String email, required String code}) async {
+  Future<void> signIn({
+    required String email,
+    required String challenge,
+    required String code,
+  }) async {
     final api = _api;
-    final session = await api.signIn(email: email, code: code);
+    final session = await api.signIn(
+      email: email,
+      challenge: challenge,
+      code: code,
+    );
     try {
       await ref.read(accountStoreProvider).save(session);
     } on Object {
@@ -58,7 +66,9 @@ class AccountController extends AsyncNotifier<AccountSession?> {
 
   /// Deletes the account. Throws, and stays signed in, unless the service
   /// confirms it — except for a sign-in the service no longer knows, which
-  /// is dropped: the user has to sign in again before they can delete.
+  /// is dropped. That is also what a second try meets when the first one did
+  /// delete the account but its answer was lost, so nobody may be sent to
+  /// sign in again: that would make the account anew.
   Future<void> deleteAccount() async {
     final session = await future;
     if (session == null) return;

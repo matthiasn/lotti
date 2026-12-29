@@ -30,7 +30,9 @@ class AccountSignInField extends StatelessWidget {
     required this.enabled,
     required this.onChanged,
     required this.onSubmitted,
+    this.focusNode,
     this.failure,
+    this.resent = false,
     super.key,
   });
 
@@ -39,7 +41,12 @@ class AccountSignInField extends StatelessWidget {
   final bool enabled;
   final VoidCallback onChanged;
   final VoidCallback onSubmitted;
+  final FocusNode? focusNode;
   final AccountFailure? failure;
+
+  /// Says that another code was asked for. It cannot say that one is coming:
+  /// the service does not tell.
+  final bool resent;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +62,7 @@ class AccountSignInField extends StatelessWidget {
           // Its own field per stage, so each opens focused.
           key: ValueKey(stage),
           controller: controller,
+          focusNode: focusNode,
           label: asksForCode
               ? messages.accountCodeLabel
               : messages.accountEmailLabel,
@@ -70,6 +78,19 @@ class AccountSignInField extends StatelessWidget {
           onChanged: (_) => onChanged(),
           onSubmitted: (_) => onSubmitted(),
         ),
+        if (resent)
+          Padding(
+            padding: EdgeInsets.only(top: tokens.spacing.step3),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                messages.accountCodeResent,
+                style: tokens.typography.styles.body.bodySmall.copyWith(
+                  color: tokens.colors.text.highEmphasis,
+                ),
+              ),
+            ),
+          ),
         if (failure case final failure?)
           Padding(
             padding: EdgeInsets.only(top: tokens.spacing.step3),

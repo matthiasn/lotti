@@ -74,9 +74,8 @@ void main() {
 
   Future<void> toDone(WidgetTester tester) async {
     await toCode(tester);
-    await tester.enterText(find.byType(TextField), '123456');
+    await tester.enterText(find.byType(TextField), '12345678');
     await tester.pumpAndSettle();
-    await press(tester, button(messages.accountSignInButton));
     expect(find.text(messages.onboardingAccountReadyTitle), findsOneWidget);
   }
 
@@ -159,9 +158,8 @@ void main() {
       service.answers[FakeAccountService.sessions] = () =>
           accountError(401, 'invalid_code');
       await toCode(tester);
-      await tester.enterText(find.byType(TextField), '000000');
+      await tester.enterText(find.byType(TextField), '00000000');
       await tester.pumpAndSettle();
-      await press(tester, button(messages.accountSignInButton));
       expect(find.text(messages.accountErrorInvalidCode), findsOneWidget);
       expect(find.text(messages.accountCodeTitle), findsOneWidget);
     });

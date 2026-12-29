@@ -13,11 +13,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get accountChangeEmailButton => 'E-mailadres wijzigen';
 
   @override
-  String get accountCodeLabel => 'Code van zes cijfers';
+  String get accountCodeLabel => 'Code van acht cijfers';
 
   @override
   String get accountCodeNote =>
       'Niets te zien? Kijk in je spammap. Aanmelden kan voorlopig alleen op uitnodiging, dus alleen uitgenodigde adressen krijgen een code.';
+
+  @override
+  String get accountCodeResent =>
+      'Als dit adres een code kan krijgen, is er een nieuwe onderweg. Alleen de nieuwste werkt.';
 
   @override
   String accountCodeSent(String email) {
@@ -45,7 +49,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get accountEmailText =>
-      'Je krijgt een code van zes cijfers per e-mail. Je hebt geen wachtwoord nodig.';
+      'Je krijgt een code van acht cijfers per e-mail. Je hebt geen wachtwoord nodig.';
 
   @override
   String get accountEmailTitle => 'Wat is je e-mailadres?';
@@ -76,7 +80,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get accountErrorSignedOut =>
-      'Je bent niet meer ingelogd. Log opnieuw in om verder te gaan.';
+      'Je bent uitgelogd. Je account is misschien al verwijderd.';
 
   @override
   String get accountPrivacyNote =>

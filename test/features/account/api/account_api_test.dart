@@ -30,7 +30,10 @@ void main() {
 
   group('requests', () {
     test('asking for a code sends the address, and no sign-in', () async {
-      await service.api.requestCode('pip@example.com');
+      expect(
+        await service.api.requestCode('pip@example.com'),
+        testChallenge,
+      );
 
       final request = service.requests.single;
       expect(
@@ -45,14 +48,16 @@ void main() {
     test('signing in trades address and code for a session', () async {
       final session = await service.api.signIn(
         email: 'pip@example.com',
-        code: '123456',
+        challenge: testChallenge,
+        code: '12345678',
       );
 
       expect(session, testSession);
       expect(service.calls, [FakeAccountService.sessions]);
       expect(jsonDecode(service.requests.single.body), {
         'email': 'pip@example.com',
-        'code': '123456',
+        'challenge': testChallenge,
+        'code': '12345678',
       });
     });
 
@@ -126,7 +131,11 @@ void main() {
       service.answers[FakeAccountService.sessions] = () =>
           accountError(401, 'invalid_code');
       expect(
-        service.api.signIn(email: 'pip@example.com', code: '000000'),
+        service.api.signIn(
+          email: 'pip@example.com',
+          challenge: testChallenge,
+          code: '00000000',
+        ),
         _failsWith(AccountFailure.invalidCode),
       );
     });
@@ -176,7 +185,44 @@ void main() {
       test('$name signs nobody in', () {
         service.answers[FakeAccountService.sessions] = () => answer;
         expect(
-          service.api.signIn(email: 'pip@example.com', code: '123456'),
+          service.api.signIn(
+            email: 'pip@example.com',
+            challenge: testChallenge,
+            code: '12345678',
+          ),
+          _failsWith(AccountFailure.service),
+        );
+      });
+    }
+  });
+
+  test('a code asked for without a challenge is no answer', () {
+    service.answers[FakeAccountService.codes] = () =>
+        accountJson(<String, Object?>{}, status: 202);
+    expect(
+      service.api.requestCode('pip@example.com'),
+      _failsWith(AccountFailure.service),
+    );
+  });
+
+  group('a body that cannot be read', () {
+    final answers = <String, http.Response>{
+      'bytes outside its charset': http.Response.bytes(
+        [0xff, 0xfe],
+        502,
+        headers: {'content-type': 'text/html; charset=utf-8'},
+      ),
+      'a content type that is none': http.Response.bytes(
+        [0x7b, 0x7d],
+        200,
+        headers: {'content-type': 'nonsense'},
+      ),
+    };
+    for (final MapEntry(key: name, value: answer) in answers.entries) {
+      test('$name is a failure like any other', () {
+        service.answers[FakeAccountService.codes] = () => answer;
+        expect(
+          service.api.requestCode('pip@example.com'),
           _failsWith(AccountFailure.service),
         );
       });

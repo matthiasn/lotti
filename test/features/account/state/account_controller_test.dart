@@ -45,7 +45,11 @@ void main() {
 
       await controller(
         container,
-      ).signIn(email: 'pip@example.com', code: '123456');
+      ).signIn(
+        email: 'pip@example.com',
+        challenge: testChallenge,
+        code: '12345678',
+      );
 
       expect(await session(container), testSession);
       expect(keystore.value, contains(testSession.token));
@@ -58,7 +62,11 @@ void main() {
           accountError(401, 'invalid_code');
 
       await expectLater(
-        controller(container).signIn(email: 'pip@example.com', code: '000000'),
+        controller(container).signIn(
+          email: 'pip@example.com',
+          challenge: testChallenge,
+          code: '00000000',
+        ),
         _failsWith(AccountFailure.invalidCode),
       );
       expect(await session(container), isNull);
@@ -70,7 +78,11 @@ void main() {
       await session(container);
 
       await expectLater(
-        controller(container).signIn(email: 'pip@example.com', code: '123456'),
+        controller(container).signIn(
+          email: 'pip@example.com',
+          challenge: testChallenge,
+          code: '12345678',
+        ),
         _failsWith(AccountFailure.notStored),
       );
       expect(await session(container), isNull);
@@ -130,7 +142,11 @@ void main() {
         });
       await controller(
         container,
-      ).signIn(email: 'pip@example.com', code: '123456');
+      ).signIn(
+        email: 'pip@example.com',
+        challenge: testChallenge,
+        code: '12345678',
+      );
       hold.complete();
       await verifying;
 

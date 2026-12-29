@@ -17,7 +17,8 @@ enum AccountFailure {
   /// The code is wrong, spent or too old.
   invalidCode,
 
-  /// The stored sign-in is no longer accepted.
+  /// The stored sign-in is no longer accepted: it ran out, or the account is
+  /// gone — perhaps by a delete whose answer never arrived.
   signedOut,
 
   /// Too many tries from here or for this address.
@@ -89,19 +90,24 @@ class AccountApi {
 
   /// Has a code sent to [email]. The service answers the same whether or not
   /// the address may sign up, so success does not mean that mail is coming.
-  Future<void> requestCode(String email) =>
-      _send('POST', 'account/codes', body: {'email': email});
+  ///
+  /// Returns the challenge the code answers: it works with no other.
+  Future<String> requestCode(String email) async => _string(
+    await _send('POST', 'account/codes', body: {'email': email}),
+    'challenge',
+  );
 
-  /// Trades the code sent to [email] for a session, making the account if
+  /// Trades the code sent to [email] for [challenge] for a session, making the account if
   /// there is none yet.
   Future<AccountSession> signIn({
     required String email,
+    required String challenge,
     required String code,
   }) async {
     final json = await _send(
       'POST',
       'account/sessions',
-      body: {'email': email, 'code': code},
+      body: {'email': email, 'challenge': challenge, 'code': code},
       unauthorized: AccountFailure.invalidCode,
     );
     final account = json['account'];
@@ -158,7 +164,7 @@ class AccountApi {
       throw const AccountException(AccountFailure.offline);
     }
 
-    final json = _decode(response.body);
+    final json = _decode(response);
     final status = response.statusCode;
     if (status == 204) return const {};
     if (status >= 200 && status < 300 && json != null) return json;
@@ -173,9 +179,11 @@ class AccountApi {
     );
   }
 
-  static Map<String, dynamic>? _decode(String body) {
+  static Map<String, dynamic>? _decode(http.Response response) {
     try {
-      final decoded = jsonDecode(body);
+      // Reading the body can fail too: on bytes that are not in the charset
+      // it names, or a content type that is none.
+      final decoded = jsonDecode(response.body);
       return decoded is Map<String, dynamic> ? decoded : null;
     } on FormatException {
       return null;

@@ -110,9 +110,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(messages.accountCodeNote), findsOneWidget);
-      await tester.enterText(find.byType(TextField), '123456');
-      await tester.pump();
-      await tester.tap(button(messages.accountSignInButton));
+      await tester.enterText(find.byType(TextField), '12345678');
       await tester.pumpAndSettle();
 
       expect(find.byType(TextField), findsNothing);

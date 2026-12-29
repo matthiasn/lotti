@@ -13,11 +13,15 @@ class AppLocalizationsRo extends AppLocalizations {
   String get accountChangeEmailButton => 'Schimbați adresa de e-mail';
 
   @override
-  String get accountCodeLabel => 'Cod din șase cifre';
+  String get accountCodeLabel => 'Cod din opt cifre';
 
   @override
   String get accountCodeNote =>
       'Nu a sosit nimic? Verificați dosarul de spam. Deocamdată înregistrarea se face doar pe bază de invitație, așa că doar adresele invitate primesc un cod.';
+
+  @override
+  String get accountCodeResent =>
+      'Dacă această adresă poate primi un cod, unul nou este pe drum. Doar cel mai recent funcționează.';
 
   @override
   String accountCodeSent(String email) {
@@ -45,7 +49,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get accountEmailText =>
-      'Veți primi prin e-mail un cod din șase cifre. Nu aveți nevoie de parolă.';
+      'Veți primi prin e-mail un cod din opt cifre. Nu aveți nevoie de parolă.';
 
   @override
   String get accountEmailTitle => 'Care este adresa dumneavoastră de e-mail?';
@@ -76,7 +80,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get accountErrorSignedOut =>
-      'Conectarea nu mai este valabilă. Conectați-vă din nou pentru a continua.';
+      'Sesiunea s-a încheiat. Este posibil ca acest cont să fie deja șters.';
 
   @override
   String get accountPrivacyNote =>

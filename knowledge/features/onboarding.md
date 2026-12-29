@@ -194,6 +194,9 @@ it is none of the three things. Back from the code is the address; back from
 the address is the welcome; once signed in there is no way back, the code
 being spent.
 
+`show` first waits for the keystore to say who is signed in, two seconds at the
+most, so the offer never changes while someone is about to tap it.
+
 **The account brings no AI**, so the last face says that one key is still
 needed, and its main button goes on to the connect step. Leaving there keeps
 the account but connects nothing, so it counts as closing the welcome: it is

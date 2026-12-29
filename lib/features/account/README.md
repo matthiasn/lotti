@@ -5,7 +5,8 @@ The optional Lotti account: an email address, and a code instead of a password.
 ## What it does for the user
 
 - **Signs up and signs in the same way.** They enter their address, then the
-  six-digit code sent to it. There is no password to choose or forget.
+  eight-digit code sent to it; the last digit signs them in. There is no
+  password to choose or forget.
 - **Is offered, never required.** The welcome leads with it and has their own
   key and the sample data beside it. Without an account the app does all it did
   before.

@@ -59,10 +59,22 @@ Two places show it, the welcome ([onboarding](onboarding.md)) and Settings →
 Account. Both build on `AccountSignInBuilder`, which owns the typed text and
 what each button does, so they differ in layout only.
 
+**Each request for a code has its own challenge**, a random id the service
+answers with. A code works only with the challenge of its request, which ties it
+to this device and keeps a stranger's guesses away from it. The state keeps the
+newest one, so after asking again only the newest code works; a request that
+fails leaves the last one usable.
+
+**A whole code goes off by itself**, each only once. An iPhone's number pad has
+no return key and lies over the welcome's button. A refused code or address gets
+the cursor back; after any other failure the keyboard goes, so the button to try
+again is in reach.
+
 **A sent code is no promise of mail.** The service answers the same for an
 address that may not sign up, so nobody can find out who is invited. The code
 stage therefore says that sign-up is by invitation. That sentence
-(`accountCodeNote`) has to go when sign-up opens to everyone.
+(`accountCodeNote`) has to go when sign-up opens to everyone. Asking again is
+confirmed in the same careful words (`accountCodeResent`).
 
 **Closing the screen does not lose a sign-in on its way.** The session is
 stored by `AccountController`, which outlives the screen.
@@ -79,7 +91,7 @@ each device signs in for itself.
 | Sign in | Stored first, then shown. A keystore that refuses it ends the session again (`notStored`) |
 | Open Settings → Account | `verify()` asks whether it still stands. Only a 401 drops it; no answer changes nothing |
 | Sign out | Gone here at once, then the service is told. Works offline |
-| Delete account | Only once the service confirms. A 401 means the sign-in had ended: it is dropped, and the user is told to sign in again, because nothing was deleted |
+| Delete account | Only once the service confirms. A 401 drops the sign-in. It can mean that an earlier try did delete the account and only its answer was lost, so the user is told it may be gone, and never to sign in again: that would make it anew |
 
 A late answer never touches a newer sign-in: `_forget` drops a session only
 while it is still the current one.

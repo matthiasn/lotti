@@ -23,6 +23,7 @@ void main() {
     AccountSignInStage stage, {
     AccountFailure? failure,
     bool enabled = true,
+    bool resent = false,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -31,6 +32,7 @@ void main() {
           controller: controller,
           enabled: enabled,
           failure: failure,
+          resent: resent,
           onChanged: () => calls.add('changed'),
           onSubmitted: () => calls.add('submitted'),
         ),
@@ -89,6 +91,14 @@ void main() {
     expect(
       tester.getSemantics(reason),
       isSemantics(isLiveRegion: true, label: messages.accountErrorNotStored),
+    );
+  });
+
+  testWidgets('says aloud that another code was asked for', (tester) async {
+    await pump(tester, AccountSignInStage.code, resent: true);
+    expect(
+      tester.getSemantics(find.text(messages.accountCodeResent)),
+      isSemantics(isLiveRegion: true, label: messages.accountCodeResent),
     );
   });
 
