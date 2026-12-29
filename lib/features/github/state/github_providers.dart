@@ -321,17 +321,17 @@ final ProviderFamily<List<PullRequestEntry>, String> taskPullRequestsProvider =
       name: 'taskPullRequestsProvider',
     );
 
-/// Whether task `taskId` shows its Pull requests section: once the user
-/// turned pull request tracking on for it (`TaskData.tracksPullRequests`),
-/// or while it has a pull request linked — so a task linked to one before
-/// the opt-in existed shows it without a migration.
-final ProviderFamily<bool, String> taskShowsPullRequestsProvider = Provider
+/// Whether task `taskId` tracks pull requests: once the user turned that on
+/// for it (`TaskData.tracksPullRequests`), or while it has a pull request
+/// linked — so a task linked to one before the opt-in existed tracks them
+/// without a migration.
+final ProviderFamily<bool, String> taskTracksPullRequestsProvider = Provider
     .autoDispose
     .family<bool, String>((ref, taskId) {
       final entry = ref.watch(entryControllerProvider(taskId)).value?.entry;
       final optedIn = entry is Task && entry.data.tracksPullRequests;
       return optedIn || ref.watch(taskPullRequestsProvider(taskId)).isNotEmpty;
-    }, name: 'taskShowsPullRequestsProvider');
+    }, name: 'taskTracksPullRequestsProvider');
 
 /// The GitHub repository a task works in: its category's, or null.
 ///

@@ -10,6 +10,13 @@ enum TaskFocusTarget {
 
   /// The task's Documents section.
   documents,
+
+  /// The checklist just added, [TaskFocusIntent.entryId], which also opens
+  /// ready to type in.
+  newChecklist,
+
+  /// The empty linked task just added.
+  linkedTaskDraft,
 }
 
 /// Intent to focus a specific surface within a task.
@@ -38,13 +45,26 @@ class TaskFocusIntent {
   }) : target = TaskFocusTarget.documents,
        entryId = null;
 
+  new newChecklist({
+    required this.taskId,
+    required String checklistId,
+    this.alignment = 0.5,
+  }) : target = TaskFocusTarget.newChecklist,
+       entryId = checklistId;
+
+  new linkedTaskDraft({
+    required this.taskId,
+    this.alignment = 0.5,
+  }) : target = TaskFocusTarget.linkedTaskDraft,
+       entryId = null;
+
   /// The task ID containing the entry
   final String taskId;
 
   /// The task detail surface to focus.
   final TaskFocusTarget target;
 
-  /// The entry ID to scroll to
+  /// The entry or checklist to scroll to
   final String? entryId;
 
   /// The alignment of the target (0.0 = top, 0.5 = center, 1.0 = bottom)
@@ -61,6 +81,10 @@ class TaskFocusIntent {
         'TaskFocusIntent.pullRequests(taskId: $taskId, alignment: $alignment)',
       TaskFocusTarget.documents =>
         'TaskFocusIntent.documents(taskId: $taskId, alignment: $alignment)',
+      TaskFocusTarget.newChecklist =>
+        'TaskFocusIntent.newChecklist(taskId: $taskId, checklistId: $entryId, alignment: $alignment)',
+      TaskFocusTarget.linkedTaskDraft =>
+        'TaskFocusIntent.linkedTaskDraft(taskId: $taskId, alignment: $alignment)',
     };
   }
 }
@@ -117,6 +141,16 @@ class TaskFocusController extends Notifier<TaskFocusIntent?> {
       taskId: id,
       alignment: alignment,
     );
+  }
+
+  /// Publish a focus intent for a checklist just added to the task.
+  void publishNewChecklistFocus(String checklistId) {
+    state = TaskFocusIntent.newChecklist(taskId: id, checklistId: checklistId);
+  }
+
+  /// Publish a focus intent for the task's empty linked task.
+  void publishLinkedTaskDraftFocus() {
+    state = TaskFocusIntent.linkedTaskDraft(taskId: id);
   }
 
   /// Clear the current intent (called after consumption to enable re-triggering)

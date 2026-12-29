@@ -16,10 +16,9 @@ abstract final class TaskPullRequestsKeys {
 
 /// The task's pull requests, in their own card after its linked tasks.
 ///
-/// `TaskForm` includes it once the task tracks pull requests, or while one
-/// is linked (`taskShowsPullRequestsProvider`). "Link a pull request" on the
-/// card's top border names the card and is its one control
-/// ([DsEdgeActionCard]); with none linked, that button stands alone.
+/// `TaskForm` includes it only while one is linked: the first is linked from
+/// the "Add" sheet. "Link a pull request" on the card's top border names the
+/// card and is its one control ([DsEdgeActionCard]).
 class TaskPullRequestsSection extends ConsumerWidget {
   const new({required this.taskId, super.key});
 
@@ -38,23 +37,21 @@ class TaskPullRequestsSection extends ConsumerWidget {
         actionKey: TaskPullRequestsKeys.link,
         label: messages.githubLinkPullRequestTitle,
         onTap: () => showLinkPullRequestModal(context, taskId: taskId),
-        child: entries.isEmpty
-            ? null
-            : Semantics(
-                container: true,
-                explicitChildNodes: true,
-                label: '${messages.githubPullRequestsTitle}, ${entries.length}',
-                child: PullRequestRowList(
-                  rows: [
-                    for (final entry in entries)
-                      PullRequestRow(
-                        key: ValueKey(entry.id),
-                        taskId: taskId,
-                        entry: entry,
-                      ),
-                  ],
+        child: Semantics(
+          container: true,
+          explicitChildNodes: true,
+          label: '${messages.githubPullRequestsTitle}, ${entries.length}',
+          child: PullRequestRowList(
+            rows: [
+              for (final entry in entries)
+                PullRequestRow(
+                  key: ValueKey(entry.id),
+                  taskId: taskId,
+                  entry: entry,
                 ),
-              ),
+            ],
+          ),
+        ),
       ),
     );
   }

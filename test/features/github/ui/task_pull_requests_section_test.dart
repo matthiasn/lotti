@@ -34,7 +34,7 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester, {
-    List<PullRequestEntry> entries = const [],
+    required List<PullRequestEntry> entries,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -52,11 +52,17 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('with none linked, only the button stands there and opens the '
-      'link sheet', (tester) async {
-    await pump(tester);
+  testWidgets('the button on the card opens the link sheet', (tester) async {
+    await withClock(
+      Clock.fixed(prFixtureEpoch),
+      () => pump(
+        tester,
+        entries: [
+          prEntry(clock: {'a': 1}, snapshot: prSnapshot()),
+        ],
+      ),
+    );
 
-    expect(find.byType(DesignSystemSectionCard), findsNothing);
     await tester.tap(find.text('Link a pull request'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

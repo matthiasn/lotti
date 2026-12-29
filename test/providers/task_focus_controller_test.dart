@@ -84,6 +84,26 @@ void main() {
         'TaskFocusIntent.documents(taskId: test-task-id, alignment: 0.1)',
       );
     });
+
+    test('a new checklist intent carries the checklist', () {
+      final intent = TaskFocusIntent.newChecklist(
+        taskId: testTaskId,
+        checklistId: 'checklist-1',
+      );
+
+      expect(intent.target, TaskFocusTarget.newChecklist);
+      expect(intent.entryId, 'checklist-1');
+      expect(intent.toString(), contains('newChecklist'));
+      expect(intent.toString(), contains('checklist-1'));
+    });
+
+    test('a linked task draft intent carries no entry', () {
+      final intent = TaskFocusIntent.linkedTaskDraft(taskId: testTaskId);
+
+      expect(intent.target, TaskFocusTarget.linkedTaskDraft);
+      expect(intent.entryId, isNull);
+      expect(intent.toString(), contains('linkedTaskDraft'));
+    });
   });
 
   group('TaskFocusController', () {
@@ -143,6 +163,28 @@ void main() {
       final state = container.read(provider);
       expect(state?.taskId, testTaskId);
       expect(state?.target, TaskFocusTarget.documents);
+      expect(state?.entryId, isNull);
+    });
+
+    test('publishNewChecklistFocus names the checklist just added', () {
+      final provider = taskFocusControllerProvider(testTaskId);
+
+      container.read(provider.notifier).publishNewChecklistFocus('checklist-1');
+
+      final state = container.read(provider);
+      expect(state?.taskId, testTaskId);
+      expect(state?.target, TaskFocusTarget.newChecklist);
+      expect(state?.entryId, 'checklist-1');
+    });
+
+    test('publishLinkedTaskDraftFocus sets a linked task draft intent', () {
+      final provider = taskFocusControllerProvider(testTaskId);
+
+      container.read(provider.notifier).publishLinkedTaskDraftFocus();
+
+      final state = container.read(provider);
+      expect(state?.taskId, testTaskId);
+      expect(state?.target, TaskFocusTarget.linkedTaskDraft);
       expect(state?.entryId, isNull);
     });
 

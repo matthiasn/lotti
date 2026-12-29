@@ -8,7 +8,6 @@ import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/tasks/state/checklist_controller.dart';
 import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
-import 'package:lotti/features/tasks/state/linkable_tasks_controller.dart';
 import 'package:lotti/features/tasks/state/task_link_groups_controller.dart';
 import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
 import 'package:lotti/features/tasks/state/task_page_ready_provider.dart';
@@ -19,11 +18,6 @@ import '../../../helpers/fake_entry_controller.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../../../widget_test_utils.dart';
-
-class _Linkable extends LinkableTasksController {
-  @override
-  Future<bool> build() async => true;
-}
 
 class _LinkGroups extends TaskLinkGroupsController {
   @override
@@ -76,7 +70,6 @@ void main() {
         taskAgentProvider(id).overrideWith((ref) async => null),
         taskOneLinerProvider(id).overrideWith((ref) async => null),
         taskLinkGroupsControllerProvider(id).overrideWith(_LinkGroups.new),
-        linkableTasksExistProvider(id).overrideWith(_Linkable.new),
         linkedEntriesReadyProvider(id).overrideWithValue(true),
         checklistControllerProvider((
           id: 'cl-1',

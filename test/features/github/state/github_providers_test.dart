@@ -1048,7 +1048,7 @@ void main() {
     });
   });
 
-  group('taskShowsPullRequestsProvider', () {
+  group('taskTracksPullRequestsProvider', () {
     setUp(() async {
       // The task's entry controller needs its editor service.
       await setUpTestGetIt(
@@ -1059,7 +1059,7 @@ void main() {
     });
     tearDown(tearDownTestGetIt);
 
-    Future<bool> shows(
+    Future<bool> tracks(
       Task task, {
       List<JournalEntity> linked = const [],
     }) async {
@@ -1074,33 +1074,33 @@ void main() {
         ]),
       );
       addTearDown(c.dispose);
-      c.listen(taskShowsPullRequestsProvider(task.meta.id), (_, _) {});
+      c.listen(taskTracksPullRequestsProvider(task.meta.id), (_, _) {});
       await c.read(entryControllerProvider(task.meta.id).future);
-      return c.read(taskShowsPullRequestsProvider(task.meta.id));
+      return c.read(taskTracksPullRequestsProvider(task.meta.id));
     }
 
     test(
       'a task that never turned tracking on, with nothing linked, does not '
-      'show the section',
+      'track',
       () async {
-        expect(await shows(testTask), isFalse);
+        expect(await tracks(testTask), isFalse);
       },
     );
 
-    test('a task that turned tracking on shows it with none linked', () async {
+    test('a task that turned tracking on does with none linked', () async {
       final tracking = testTask.copyWith(
         data: testTask.data.copyWith(tracksPullRequests: true),
       );
-      expect(await shows(tracking), isTrue);
+      expect(await tracks(tracking), isTrue);
     });
 
     test(
-      'a task linked to a pull request before tracking was a choice shows '
-      'it without being migrated',
+      'a task linked to a pull request before tracking was a choice does '
+      'without being migrated',
       () async {
         expect(testTask.data.tracksPullRequests, isFalse);
         expect(
-          await shows(
+          await tracks(
             testTask,
             linked: [
               prEntry(clock: {'a': 1}),
