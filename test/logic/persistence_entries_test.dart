@@ -9,6 +9,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/entry_link_creation.dart';
 import 'package:lotti/logic/persistence_entries.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
+import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/notification_service.dart';
 import 'package:lotti/services/outbox_service.dart';
 import 'package:lotti/services/vector_clock_service.dart';
@@ -123,6 +124,35 @@ void main() {
       expect(saved, isNull);
     },
   );
+
+  test('a photo created on a parent says so in every batch that names the '
+      'parent', () async {
+    when(() => mocks.journalDb.journalEntityById('parent-id')).thenAnswer(
+      (_) async => testTextEntry.copyWith(
+        meta: testTextEntry.meta.copyWith(id: 'parent-id'),
+      ),
+    );
+    when(
+      () => vectorClockService.getNextVectorClock(
+        payload: any(named: 'payload'),
+      ),
+    ).thenAnswer((_) async => const VectorClock({'host': 1}));
+    when(
+      () => mocks.journalDb.upsertEntryLink(any()),
+    ).thenAnswer((_) async => 1);
+
+    await entries.createDbEntity(testImageEntry, linkedId: 'parent-id');
+
+    final batches = verify(
+      () => mocks.updateNotifications.notify(captureAny()),
+    ).captured.cast<Set<String>>().where((b) => b.contains('parent-id'));
+    // The link's own, and the entry's.
+    expect(batches, hasLength(2));
+    expect(
+      batches,
+      everyElement(contains(linkedPhotoNotification('parent-id'))),
+    );
+  });
 
   test(
     'createDbEntity keeps the applied verdict when a post-commit side '

@@ -1709,19 +1709,30 @@ void main() {
     );
   });
 
-  test(
-    'a batch with a photo and no check-in is a photo written to the goal',
-    () {
-      const link = {'goal-row', 'entry', linkNotification};
+  test('a goal is written by a photo only when the photo is its own and no '
+      'check-in came with it', () {
+    final photo = {
+      'goal-row',
+      'photo-1',
+      linkNotification,
+      imageNotification,
+      linkedPhotoNotification('goal-row'),
+    };
 
-      expect(goalRowWrittenByPhoto({...link, imageNotification}), isTrue);
-      expect(goalRowWrittenByPhoto(link), isFalse);
-      for (final checkIn in [audioNotification, textEntryNotification]) {
-        expect(
-          goalRowWrittenByPhoto({...link, imageNotification, checkIn}),
-          isFalse,
-        );
-      }
-    },
-  );
+    expect(goalRowWrittenByPhoto(photo, 'goal-row'), isTrue);
+    // A link to the goal changed while an unrelated photo was written.
+    expect(
+      goalRowWrittenByPhoto({
+        'goal-row',
+        'recording-1',
+        linkNotification,
+        imageNotification,
+        linkedPhotoNotification('some-task'),
+      }, 'goal-row'),
+      isFalse,
+    );
+    for (final checkIn in [audioNotification, textEntryNotification]) {
+      expect(goalRowWrittenByPhoto({...photo, checkIn}, 'goal-row'), isFalse);
+    }
+  });
 }

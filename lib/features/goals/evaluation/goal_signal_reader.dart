@@ -724,15 +724,15 @@ Set<String> goalImmediateSignalTriggerTokens(GoalCriterion criteria) {
 bool goalCriteriaMeasureCheckInTime(GoalCriterion criteria) =>
     (_SignalNeeds()..collect(criteria)).checkInTime;
 
-/// Whether [tokens] — one batch of update notifications — writes a goal's row
-/// only because a photo was linked to it.
+/// Whether [tokens] — one batch of local update notifications — writes the row
+/// of [goalEntryId] only because a photo linked to it was written.
 ///
-/// A photo is not a check-in, yet its link notifies the goal like one. The
-/// photo's own write names its kind in the same batch, so a batch with a
-/// photo and no check-in kind is a photo's. When the two arrive in separate
-/// batches this answers false, and the goal is looked at once for nothing.
-bool goalRowWrittenByPhoto(Set<String> tokens) =>
-    tokens.contains(imageNotification) &&
+/// A photo is not a check-in, yet it notifies the goal like one. A check-in
+/// made in the same moment names its kind, and then the batch is not the
+/// photo's alone. Where a read is possible, `GoalRepository.onlyPhotosWritten`
+/// answers this from the journal, synced writes included.
+bool goalRowWrittenByPhoto(Set<String> tokens, String goalEntryId) =>
+    tokens.contains(linkedPhotoNotification(goalEntryId)) &&
     !tokens.contains(audioNotification) &&
     !tokens.contains(textEntryNotification);
 

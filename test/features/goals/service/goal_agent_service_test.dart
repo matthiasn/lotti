@@ -963,7 +963,12 @@ void main() {
                 subscription.id == goalSignalSubscriptionId(agentId),
           )
           .predicate!;
-      const photo = {'goal-row-of-$agentId', 'photo-1', imageNotification};
+      final photo = {
+        'goal-row-of-$agentId',
+        'photo-1',
+        imageNotification,
+        linkedPhotoNotification('goal-row-of-$agentId'),
+      };
 
       expect(wakes(photo), isFalse);
       expect(wakes({...photo, audioNotification}), isTrue);

@@ -2185,12 +2185,14 @@ row like a check-in, and a day's photos stand on the timeline as one
   coach's FACTS nor check-in minutes nor the time tunnel, and it does not
   answer the coach's open question.
 - Linking one notifies the goal's row as a check-in does.
-  `goalRowWrittenByPhoto` tells the two apart by the `IMAGE` token in the same
-  batch, so a photo neither marks the report out of date
-  (`GoalCheckInNotifier`) nor wakes Phase A (the goal subscription's
-  `predicate`, and `GoalSignalSyncDispatcher` for a synced one). Should the
-  link and the photo arrive in separate batches, the goal is refreshed once
-  for nothing.
+  `GoalRepository.onlyPhotosWritten` tells the two apart by reading what the
+  batch names among the goal's links, so a photo neither marks the report out
+  of date (`GoalCheckInNotifier`) nor, once synced, runs Phase A
+  (`GoalSignalSyncDispatcher`). The local wake decides without a read, in the
+  goal subscription's `predicate`: a photo's write also announces
+  `linkedPhotoNotification(goalId)`, and `goalRowWrittenByPhoto` looks for
+  that. Whatever stays unclear counts as news. An unrelated photo in the same
+  batch never hides a check-in.
 
 Key pieces:
 

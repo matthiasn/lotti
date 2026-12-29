@@ -14,7 +14,6 @@ import 'package:lotti/features/goals/evaluation/goal_signal_reader.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_window.dart';
 import 'package:lotti/features/goals/runtime/goal_agent_phase_a.dart';
 import 'package:lotti/features/goals/sync/goal_signal_sync_dispatcher.dart';
-import 'package:lotti/services/db_notification.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -251,6 +250,9 @@ void main() {
     );
     // The synced link notifies both of its ends.
     const syncedLink = {'goal-row-a', 'recording-id'};
+    // The goals a batch wrote nothing but photos to.
+    var photosOnly = <String>{};
+    setUp(() => photosOnly = {});
 
     GoalSignalSyncDispatcher withGoalRows() => GoalSignalSyncDispatcher(
       agentService: agentService,
@@ -258,6 +260,7 @@ void main() {
       phaseA: phaseA,
       onAgentEvaluated: evaluated.add,
       goalEntryIdFor: (agentId) => 'goal-row-${agentId.split('-').last}',
+      onlyPhotosWritten: (goalId, _) async => photosOnly.contains(goalId),
     );
 
     setUp(() {
@@ -288,11 +291,8 @@ void main() {
     test('leaves the goal alone when what arrived is a photo', () async {
       stubSpec('goal-a', goalCriteria: checkIns);
 
-      await withGoalRows().dispatchBatch({
-        'goal-row-a',
-        'photo-id',
-        imageNotification,
-      });
+      photosOnly = {'goal-row-a'};
+      await withGoalRows().dispatchBatch({'goal-row-a', 'photo-id'});
 
       expect(phaseA.calls, isEmpty);
     });

@@ -397,7 +397,7 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
           footer: PhotoStrip(
             photos: row.photos,
             // The phone's preview stays short; the full history shows all.
-            limit: widget.maxBeats == null ? null : 4,
+            limit: widget.maxBeats == null ? null : PhotoStrip.previewLimit,
             onOpen: (photo) => _open(photo.meta.id),
           ),
           onTap: () => _open(row.photos.first.meta.id),

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/goals/service/goal_checkin_notifier.dart';
-import 'package:lotti/services/db_notification.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mocks.dart';
@@ -24,6 +23,9 @@ void main() {
     when(() => goals.goalIdForAgent('agent-1')).thenReturn('goal-1');
     when(() => goals.goalIdForAgent('agent-2')).thenReturn('goal-2');
     when(() => agents.markReportStale(any())).thenAnswer((_) async {});
+    when(
+      () => goals.onlyPhotosWritten(any(), any()),
+    ).thenAnswer((_) async => false);
 
     notifier = GoalCheckInNotifier(
       goalRepository: goals,
@@ -53,14 +55,22 @@ void main() {
     verifyNever(() => agents.markReportStale('agent-2'));
   });
 
-  test('a photo leaves the report as it is, a check-in beside it does '
-      'not', () async {
-    notifier.start(['agent-1']);
+  test('a photo leaves the report as it is; what cannot be read counts as '
+      'news', () async {
+    notifier.start(['agent-1', 'agent-2']);
+    const batch = {'goal-1', 'goal-2', 'photo-1', 'recording-2'};
+    when(
+      () => goals.onlyPhotosWritten('goal-1', batch),
+    ).thenAnswer((_) async => true);
 
-    await emit({'goal-1', 'photo-1', imageNotification});
-    verifyNever(() => agents.markReportStale(any()));
+    await emit(batch);
+    verifyNever(() => agents.markReportStale('agent-1'));
+    verify(() => agents.markReportStale('agent-2')).called(1);
 
-    await emit({'goal-1', 'photo-1', imageNotification, audioNotification});
+    when(
+      () => goals.onlyPhotosWritten('goal-1', any()),
+    ).thenThrow(StateError('journal closed'));
+    await emit({'goal-1', 'photo-1'});
     verify(() => agents.markReportStale('agent-1')).called(1);
   });
 

@@ -32,6 +32,7 @@ class GoalSignalSyncDispatcher {
     this._domainLogger,
     this._onAgentEvaluated,
     this._goalEntryIdFor,
+    this._onlyPhotosWritten,
   });
 
   final AgentService _agentService;
@@ -47,6 +48,11 @@ class GoalSignalSyncDispatcher {
   /// The journal row of a goal: a synced check-in notifies it through its
   /// link, like a local one does.
   final String Function(String agentId)? _goalEntryIdFor;
+
+  /// Whether a batch wrote only photos to a goal: they are no check-in, so
+  /// they evaluate nothing.
+  final Future<bool> Function(String goalId, Set<String> tokens)?
+  _onlyPhotosWritten;
 
   /// Per-agent single flight: a burst of synced batches must not stack
   /// concurrent evaluations of the same goal.
@@ -145,10 +151,10 @@ class GoalSignalSyncDispatcher {
       // much as a local one: today's part can be done only by the two
       // devices' recordings together, and the device that receives the
       // second must judge it — or its banner stands until tomorrow.
-      if (goalCriteriaMeasureCheckInTime(version.criteria) &&
-          !goalRowWrittenByPhoto(tokens))
+      if (goalCriteriaMeasureCheckInTime(version.criteria))
         if (_goalEntryIdFor?.call(agentId) case final goalEntryId?
-            when tokens.contains(goalEntryId))
+            when tokens.contains(goalEntryId) &&
+                !(await _onlyPhotosWritten?.call(goalEntryId, tokens) ?? false))
           goalEntryId,
     };
     final stale = goalStaleSignalTriggerTokens(

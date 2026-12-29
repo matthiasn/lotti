@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:lotti/features/agents/service/agent_service.dart';
-import 'package:lotti/features/goals/evaluation/goal_signal_reader.dart';
 import 'package:lotti/features/goals/repository/goal_repository.dart';
 import 'package:lotti/services/db_notification.dart';
 
@@ -108,6 +107,16 @@ class GoalCheckInNotifier {
     }
   }
 
+  /// A photo linked to the goal is no news to its coach. A failed read counts
+  /// as news.
+  Future<bool> _onlyPhotos(String goalId, Set<String> affectedIds) async {
+    try {
+      return await _goals.onlyPhotosWritten(goalId, affectedIds);
+    } on Object {
+      return false;
+    }
+  }
+
   void _listen() {
     if (_byGoalId.isEmpty || _subscription != null) return;
     final byGoalId = _byGoalId;
@@ -118,7 +127,8 @@ class GoalCheckInNotifier {
         // A link to or from the goal may be what was written.
         ..forEach(_readTasks);
       final stale = {
-        if (!goalRowWrittenByPhoto(affectedIds)) ...written,
+        for (final goalId in written)
+          if (!await _onlyPhotos(goalId, affectedIds)) goalId,
         for (final MapEntry(key: goalId, value: taskIds)
             in _taskIdsByGoalId.entries)
           if (taskIds.any(affectedIds.contains)) goalId,

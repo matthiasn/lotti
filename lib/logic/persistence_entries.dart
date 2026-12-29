@@ -175,6 +175,7 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
     bool hidden = false,
     EntryLinkType linkType = EntryLinkType.basic,
     Future<bool> Function()? precondition,
+    Set<String> alsoNotify = const {},
   }) async {
     // Creation-time cycle guard (ADR 0042 §5), checked here as a fast path
     // before a clock is reserved, and again inside the write's transaction
@@ -239,6 +240,7 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
           link.fromId,
           link.toId,
           linkNotification,
+          ...alsoNotify,
         });
 
         try {
@@ -354,6 +356,9 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
 
           if (linkedId != null) {
             affectedIds!.add(linkedId);
+            if (journalEntity is JournalImage) {
+              affectedIds!.add(linkedPhotoNotification(linkedId));
+            }
           }
 
           return saved;
@@ -384,6 +389,9 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
           fromId: fromId,
           toId: journalEntity.meta.id,
           collapsed: linkCollapsed,
+          alsoNotify: {
+            if (journalEntity is JournalImage) linkedPhotoNotification(fromId),
+          },
         );
       }
 

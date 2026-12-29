@@ -11,9 +11,12 @@ class PhotoStrip extends StatelessWidget {
   const new({
     required this.photos,
     required this.onOpen,
-    this.limit = 4,
+    this.limit = previewLimit,
     super.key,
   });
+
+  /// How many show where space is short.
+  static const previewLimit = 4;
 
   final List<JournalImage> photos;
   final void Function(JournalImage photo) onOpen;
