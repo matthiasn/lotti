@@ -19,10 +19,13 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_utils/screenshot_harness.dart';
 import '../../../widget_test_utils.dart';
 
 void main() {
   setUpAll(registerAllFallbackValues);
+  // The progress page's tests assert how its caption wraps.
+  setUpAll(loadAppFonts);
 
   late MockDemoModeGateway gateway;
 
