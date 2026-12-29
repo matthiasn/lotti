@@ -189,16 +189,14 @@ void main() {
 
     setUp(() async {
       persistence = MockPersistenceLogic();
-      event =
-          (await bench.persistenceLogic.createEventEntry(
-                data: const EventData(
-                  title: 'Nuuk',
-                  status: EventStatus.completed,
-                  stars: 0,
-                ),
-                entryText: const EntryText(plainText: ''),
-              ))!
-              as JournalEvent;
+      event = (await bench.persistenceLogic.createEventEntry(
+        data: const EventData(
+          title: 'Nuuk',
+          status: EventStatus.completed,
+          stars: 0,
+        ),
+        entryText: const EntryText(plainText: ''),
+      ))!;
     });
 
     void answers(JournalEvent? it) => when(

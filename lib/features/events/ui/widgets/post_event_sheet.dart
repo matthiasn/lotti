@@ -48,8 +48,7 @@ Future<String?> showPostEventSheet(
   final clearance = StickyActionBarClearance();
   await ModalUtils.showSinglePageModal<void>(
     context: context,
-    hasTopBarLayer: false,
-    padding: EdgeInsets.all(context.designTokens.spacing.step5),
+    title: context.messages.timeTunnelMakeEvent,
     stickyActionBar: clearance.bar(PostEventSaveBar(post: post)),
     builder: (_) => clearance.content(PostEventForm(post: post)),
   );
@@ -366,34 +365,28 @@ class _Source extends StatelessWidget {
             ),
           ),
         Expanded(
-          child: Semantics(
-            header: true,
-            namesRoute: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: tokens.spacing.step1,
-              children: [
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: tokens.spacing.step1,
+            children: [
+              Text(
+                line,
+                style: styles.others.caption.copyWith(
+                  color: tokens.colors.text.mediumEmphasis,
+                ),
+              ),
+              if (words.isNotEmpty)
                 Text(
-                  line,
-                  style: styles.others.caption.copyWith(
-                    color: tokens.colors.text.mediumEmphasis,
+                  words,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: styles.body.bodyMedium.copyWith(
+                    color: tokens.colors.text.highEmphasis,
                   ),
                 ),
-                if (words.isNotEmpty)
-                  Text(
-                    words,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: styles.body.bodyMedium.copyWith(
-                      color: tokens.colors.text.highEmphasis,
-                    ),
-                  ),
-              ],
-            ),
+            ],
           ),
         ),
-        // The sheet's close button is over this.
-        SizedBox(width: tokens.spacing.step8),
       ],
     );
   }

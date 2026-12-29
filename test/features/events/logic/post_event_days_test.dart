@@ -32,7 +32,7 @@ void main() {
   test('without a busy day within reach it is the day of the post', () {
     expect(busyDays(posted, taken({18: 3, 19: 1})), days(19, 19));
     expect(busyDays(posted, const []), days(19, 19));
-    expect(busyDays(DateTime(2019, 9, 1), taken({20: 9})), days(1, 1));
+    expect(busyDays(DateTime(2019, 9), taken({20: 9})), days(1, 1));
   });
 
   test('the trip comes first, and is no choice of its own on one day', () {

@@ -11,9 +11,9 @@ Geolocation _place(double latitude, double longitude) => Geolocation(
   geohashString: '',
 );
 
-final _nuuk = _place(64.18, -51.72);
-final _fjord = _place(64.35, -51.2);
-final _paris = _place(48.85, 2.35);
+final Geolocation _nuuk = _place(64.18, -51.72);
+final Geolocation _fjord = _place(64.35, -51.2);
+final Geolocation _paris = _place(48.85, 2.35);
 
 TunnelCheckInSource _post(
   DateTime at, {

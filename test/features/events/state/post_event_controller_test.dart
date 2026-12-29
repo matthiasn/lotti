@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/geolocation.dart';
-import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/events/service/post_event_maker.dart';
 import 'package:lotti/features/events/state/post_event_controller.dart';
@@ -34,7 +33,7 @@ void main() {
   });
 
   final post = nuukPost(categoryId: 'trips');
-  final PostEventMade made = (
+  final made = (
     event: testRehearsalEvent,
     missingPhotos: 0,
   );
