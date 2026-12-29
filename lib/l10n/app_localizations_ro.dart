@@ -8130,6 +8130,98 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventsFilterWithoutFinalReport => 'Fără raport definitiv';
 
   @override
+  String eventsFromPostAdded(String title) {
+    return 'Adăugat la $title';
+  }
+
+  @override
+  String get eventsFromPostAddFailed => 'Postarea nu a putut fi adăugată';
+
+  @override
+  String get eventsFromPostAllow => 'Permiteți accesul';
+
+  @override
+  String get eventsFromPostChooseMore => 'Alegeți mai multe';
+
+  @override
+  String eventsFromPostChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alese',
+      one: '1 aleasă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFromPostFailed => 'Evenimentul nu a putut fi salvat';
+
+  @override
+  String eventsFromPostMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de fotografii nu au putut fi adăugate',
+      few: '$count fotografii nu au putut fi adăugate',
+      one: '1 fotografie nu a putut fi adăugată',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFromPostNoAccess =>
+      'Lotti nu are permisiunea să vă vadă fotografiile.';
+
+  @override
+  String get eventsFromPostNoPhotos => 'Nicio fotografie din aceste zile.';
+
+  @override
+  String eventsFromPostOnly(String place) {
+    return 'Doar $place';
+  }
+
+  @override
+  String get eventsFromPostPhotos => 'Fotografii de atunci';
+
+  @override
+  String eventsFromPostSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Salvați evenimentul cu $count de fotografii',
+      few: 'Salvați evenimentul cu $count fotografii',
+      one: 'Salvați evenimentul cu 1 fotografie',
+      zero: 'Salvați evenimentul',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventsFromPostSaving(int number, int total) {
+    return 'Se adaugă fotografia $number din $total';
+  }
+
+  @override
+  String get eventsFromPostSayMore => 'Povestiți mai mult';
+
+  @override
+  String get eventsFromPostSomeAccess =>
+      'Lotti vede doar fotografiile permise de dumneavoastră.';
+
+  @override
+  String get eventsFromPostTell => 'Povestiți cum a fost';
+
+  @override
+  String get eventsFromPostThatDay => 'În ziua aceea';
+
+  @override
+  String get eventsFromPostThreeDays => '± 3 zile';
+
+  @override
+  String get eventsFromPostWeek => '± 1 săptămână';
+
+  @override
   String get eventsIntensityClear => 'Clar';
 
   @override
@@ -21473,6 +21565,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timelineTranscriptMissing => 'Netranscris';
 
   @override
+  String timeTunnelAddToEvent(String title) {
+    return 'Adăugați la $title';
+  }
+
+  @override
   String timeTunnelAfter(String memory) {
     return 'După: $memory';
   }
@@ -21654,6 +21751,9 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get timeTunnelLoadError =>
       'Anul nu a putut fi citit pe acest dispozitiv.';
+
+  @override
+  String get timeTunnelMakeEvent => 'Transformați în eveniment';
 
   @override
   String get timeTunnelMattered => 'Aceasta a contat';

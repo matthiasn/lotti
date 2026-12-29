@@ -16,6 +16,7 @@ import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_check_in_words.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_post_actions.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/platform.dart';
@@ -28,7 +29,7 @@ import 'package:material_ui/material_ui.dart';
 /// saved or taken back. [onGo] leaves for the original itself; without it
 /// there is nowhere to go. [onFilter] narrows the tunnel to one of [about],
 /// and [onPlan] plans the next time with the person the card is of. [onDay]
-/// shows all of its day. The week stretches behind the card.
+/// shows all of its day, and [postActions] are what a post can become. The week stretches behind the card.
 Future<void> showTunnelOpenedCard(
   BuildContext context, {
   required TunnelPlacedMoment placed,
@@ -42,6 +43,7 @@ Future<void> showTunnelOpenedCard(
   ValueChanged<TunnelFilter>? onFilter,
   VoidCallback? onPlan,
   VoidCallback? onDay,
+  List<TunnelPostAction> postActions = const [],
 }) {
   final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   return showGeneralDialog<void>(
@@ -67,6 +69,7 @@ Future<void> showTunnelOpenedCard(
         onFilter: onFilter,
         onPlan: onPlan,
         onDay: onDay,
+        postActions: postActions,
       ),
     ),
     transitionBuilder: (context, animation, _, child) {
@@ -102,6 +105,7 @@ class TunnelOpenedCard extends ConsumerStatefulWidget {
     this.onFilter,
     this.onPlan,
     this.onDay,
+    this.postActions = const [],
     super.key,
   });
 
@@ -132,6 +136,9 @@ class TunnelOpenedCard extends ConsumerStatefulWidget {
 
   /// Shows all of the day it is of.
   final VoidCallback? onDay;
+
+  /// What a post can become, the likeliest first.
+  final List<TunnelPostAction> postActions;
 
   @override
   ConsumerState<TunnelOpenedCard> createState() => _TunnelOpenedCardState();
@@ -333,12 +340,26 @@ class _TunnelOpenedCardState extends ConsumerState<TunnelOpenedCard> {
                                         .relationshipPlanMeeting(moment.title),
                                     onPressed: onPlan,
                                   ),
+                                for (final (index, (:label, :onTap))
+                                    in widget.postActions.indexed)
+                                  DesignSystemButton(
+                                    label: label,
+                                    leadingIcon: index == 0
+                                        ? LottiIcons.addEvent
+                                        : null,
+                                    variant: index == 0
+                                        ? DesignSystemButtonVariant.primary
+                                        : DesignSystemButtonVariant.outlined,
+                                    onPressed: onTap,
+                                  ),
                                 if (widget.onGo case final onGo?)
                                   DesignSystemButton(
                                     label: _goLabel(context, moment),
                                     // One step leads on; the page is the
                                     // quieter way.
-                                    variant: widget.onPlan == null
+                                    variant:
+                                        widget.onPlan == null &&
+                                            widget.postActions.isEmpty
                                         ? DesignSystemButtonVariant.primary
                                         : DesignSystemButtonVariant.outlined,
                                     onPressed: onGo,

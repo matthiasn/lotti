@@ -122,6 +122,81 @@ void main() {
     });
   });
 
+  group('reads the years around a day again', () {
+    TunnelSources without(String id) {
+      final it = penguinTunnelSources();
+      return TunnelSources(
+        now: it.now,
+        categories: it.categories,
+        projects: it.projects,
+        events: [
+          for (final event in it.events)
+            if (event.id != id) event,
+        ],
+        daySeconds: it.daySeconds,
+        marks: it.marks,
+      );
+    }
+
+    bool shows(String id) => container
+        .read(tunnelYearControllerProvider)
+        .value!
+        .moments
+        .any((it) => it.id == id);
+
+    Future<void> readAgain(DateTime at) =>
+        container.read(tunnelYearControllerProvider.notifier).readAgain(at);
+
+    test('and shows what changed there', () async {
+      await load();
+      expect(shows('feast'), isTrue);
+      when(
+        () => repository.load(any()),
+      ).thenAnswer((_) async => without('feast'));
+      await readAgain(DateTime(2026, 9, 19));
+      expect(shows('feast'), isFalse);
+      expect(shows('market'), isTrue);
+    });
+
+    test('but none that is not loaded', () async {
+      await load();
+      clearInteractions(repository);
+      await readAgain(DateTime(2019, 9, 19));
+      verifyNever(() => repository.load(any()));
+    });
+
+    test('and keeps what is there when that fails', () async {
+      await load();
+      when(() => repository.load(any())).thenThrow(StateError('locked'));
+      await readAgain(DateTime(2026, 9, 19));
+      expect(shows('feast'), isTrue);
+      verify(
+        () => logging.captureException(
+          any<Object>(),
+          domain: any(named: 'domain'),
+          subDomain: any(named: 'subDomain', that: contains('readAgain')),
+          stackTrace: any<StackTrace>(named: 'stackTrace'),
+        ),
+      ).called(1);
+    });
+
+    test('once more when a mark was made meanwhile', () async {
+      await load();
+      clearInteractions(repository);
+      final read = Completer<TunnelSources>();
+      when(() => repository.load(any())).thenAnswer((_) => read.future);
+      final again = readAgain(DateTime(2026, 9, 19));
+      await pumpEventQueue();
+      final marked = container
+          .read(tunnelYearControllerProvider.notifier)
+          .setMark('feast', TunnelMark.mattered);
+      read.complete(penguinTunnelSources());
+      await marked;
+      await again;
+      verify(() => repository.load(any())).called(2);
+    });
+  });
+
   test('loads the year that ends today', () async {
     final today = DateTime(2026, 12, 21, 15);
     final year = await withClock(Clock.fixed(today), load);

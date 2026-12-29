@@ -8098,6 +8098,90 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventsFilterWithoutFinalReport => 'Bez hotové zprávy';
 
   @override
+  String eventsFromPostAdded(String title) {
+    return 'Přidáno k: $title';
+  }
+
+  @override
+  String get eventsFromPostAddFailed => 'Příspěvek se nepodařilo přidat';
+
+  @override
+  String get eventsFromPostAllow => 'Povolit přístup';
+
+  @override
+  String get eventsFromPostChooseMore => 'Vybrat další';
+
+  @override
+  String eventsFromPostChosen(int count) {
+    return 'Vybráno: $count';
+  }
+
+  @override
+  String get eventsFromPostFailed => 'Událost se nepodařilo uložit';
+
+  @override
+  String eventsFromPostMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotek se nepodařilo přidat',
+      few: '$count fotky se nepodařilo přidat',
+      one: '1 fotku se nepodařilo přidat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFromPostNoAccess => 'Lotti nemá přístup ke tvým fotkám.';
+
+  @override
+  String get eventsFromPostNoPhotos => 'Z těchto dnů tu nejsou žádné fotky.';
+
+  @override
+  String eventsFromPostOnly(String place) {
+    return 'Jen $place';
+  }
+
+  @override
+  String get eventsFromPostPhotos => 'Fotky z té doby';
+
+  @override
+  String eventsFromPostSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uložit událost s $count fotkami',
+      one: 'Uložit událost s 1 fotkou',
+      zero: 'Uložit událost',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventsFromPostSaving(int number, int total) {
+    return 'Přidávání fotky $number z $total';
+  }
+
+  @override
+  String get eventsFromPostSayMore => 'Říct víc';
+
+  @override
+  String get eventsFromPostSomeAccess =>
+      'Lotti vidí jen fotky, které máš povolené.';
+
+  @override
+  String get eventsFromPostTell => 'Řekni, jaké to bylo';
+
+  @override
+  String get eventsFromPostThatDay => 'Ten den';
+
+  @override
+  String get eventsFromPostThreeDays => '± 3 dny';
+
+  @override
+  String get eventsFromPostWeek => '± 1 týden';
+
+  @override
   String get eventsIntensityClear => 'Zřetelně';
 
   @override
@@ -21346,6 +21430,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timelineTranscriptMissing => 'Nepřepsáno';
 
   @override
+  String timeTunnelAddToEvent(String title) {
+    return 'Přidat k: $title';
+  }
+
+  @override
   String timeTunnelAfter(String memory) {
     return 'Potom: $memory';
   }
@@ -21527,6 +21616,9 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get timeTunnelLoadError =>
       'Rok se na tomto zařízení nepodařilo načíst.';
+
+  @override
+  String get timeTunnelMakeEvent => 'Udělat z toho událost';
 
   @override
   String get timeTunnelMattered => 'Tohle bylo důležité';

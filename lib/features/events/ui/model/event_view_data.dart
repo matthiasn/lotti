@@ -4,6 +4,7 @@ import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/relationship_data.dart';
+import 'package:lotti/classes/social_post_data.dart';
 
 /// Presentation-only view models for the Events surfaces.
 ///
@@ -111,7 +112,7 @@ class EventsActiveFilter {
   final VoidCallback onRemove;
 }
 
-enum EventTimelineKind { photo, video, note, audio, timeRecording }
+enum EventTimelineKind { photo, video, note, audio, timeRecording, post }
 
 @immutable
 class EventPhoto {
@@ -163,6 +164,7 @@ class EventTimelineEntry {
     this.summary,
     this.recording,
     this.video,
+    this.post,
   });
 
   final String timeLabel;
@@ -191,6 +193,9 @@ class EventTimelineEntry {
 
   /// The video behind an [EventTimelineKind.video] beat.
   final JournalVideo? video;
+
+  /// The imported post behind an [EventTimelineKind.post] beat.
+  final SocialPostData? post;
 }
 
 /// The project the event belongs to.

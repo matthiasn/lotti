@@ -170,6 +170,10 @@ bool _isMeetingWithPerson({
 /// of the event's when, so the status is not second-guessed against it.
 bool eventTookPlace(JournalEvent event) => event.data.status.tookPlace;
 
+/// An event longer than this is a trip: it says when that was, not where the
+/// hours went.
+const _longestEvent = Duration(hours: 24);
+
 /// Resolves the entries that count as recorded time into
 /// entry/linked-from pairs.
 ///
@@ -181,7 +185,7 @@ bool eventTookPlace(JournalEvent event) => event.data.status.tookPlace;
 /// flag — with it off, events are hidden everywhere, this resolution
 /// included) or while it is a meeting with a person — linked from a live
 /// [RelationshipEntry], which shows whatever the flag says — and only while
-/// it [eventTookPlace]; it resolves with no linked-from entity, so its own
+/// it [eventTookPlace] and lasted a day at most; it resolves with no linked-from entity, so its own
 /// category and title are what the consumers see.
 ///
 /// The [links] are ordered by `(createdAt, fromId)` before the candidate
@@ -226,6 +230,7 @@ List<ResolvedTimeEntry> resolveTimeEntries({
     }
     final duration = entryDuration(entry);
     if (duration <= Duration.zero) continue;
+    if (isEvent && duration > _longestEvent) continue;
 
     out.add(
       ResolvedTimeEntry(

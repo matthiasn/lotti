@@ -124,6 +124,9 @@ abstract class PersistenceLogicContract {
     required EntryText entryText,
     String? linkedId,
     String? categoryId,
+    DateTime? dateFrom,
+    DateTime? dateTo,
+    bool? private,
   });
 
   Future<bool> updateJournalEntityTextImpl(

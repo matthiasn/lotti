@@ -11,11 +11,13 @@ import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_sources.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/repository/tunnel_around_reader.dart';
+import 'package:lotti/l10n/app_localizations_en.dart';
 
 import '../../../classes/task_document_fixtures.dart';
 import '../../../helpers/entity_factories.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/real_journal_persistence.dart';
+import '../../events/post_event_fixtures.dart';
 import '../test_utils.dart';
 
 const _event = 'launch';
@@ -107,6 +109,7 @@ void main() {
     reader = TunnelAroundReader(
       db: bench.journalDb,
       photoOnDevice: (image) => '/on/device/${image.data.imageFile}',
+      messages: AppLocalizationsEn.new,
     );
     await save(
       JournalEntity.event(
@@ -212,6 +215,20 @@ void main() {
       {for (final it in sources) it.id: it.place?.latitude},
       {'there': 20, 'report': null},
     );
+  });
+
+  test('an imported post is there with its words, one without any is '
+      'not', () async {
+    await save(nuukPost(at: _launched), under: _event);
+    await save(nuukPost(id: 'mute', text: null), under: _event);
+    final post = (await reader.read(_event))!.sources.single;
+    expect(post.id, 'nuuk-post');
+    expect(post.at, _launched);
+    expect(post.checkIn.kind, TunnelCheckInKind.post);
+    expect(post.checkIn.name, 'Instagram');
+    expect(post.checkIn.ownWords, 'The whole harbour came out to wave.');
+    expect(post.checkIn.path, '/events/$_event/entries/nuuk-post');
+    expect(post.checkIn.canMark, isFalse);
   });
 
   test('says nothing of what is private while that is hidden', () async {

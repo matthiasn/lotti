@@ -7983,6 +7983,89 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventsFilterWithoutFinalReport => 'Ingen færdig rapport';
 
   @override
+  String eventsFromPostAdded(String title) {
+    return 'Føjet til $title';
+  }
+
+  @override
+  String get eventsFromPostAddFailed => 'Opslaget kunne ikke tilføjes';
+
+  @override
+  String get eventsFromPostAllow => 'Giv adgang';
+
+  @override
+  String get eventsFromPostChooseMore => 'Vælg flere';
+
+  @override
+  String eventsFromPostChosen(int count) {
+    return '$count valgt';
+  }
+
+  @override
+  String get eventsFromPostFailed => 'Begivenheden kunne ikke gemmes';
+
+  @override
+  String eventsFromPostMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotos kunne ikke tilføjes',
+      one: '1 foto kunne ikke tilføjes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFromPostNoAccess => 'Lotti må ikke se dine fotos.';
+
+  @override
+  String get eventsFromPostNoPhotos => 'Ingen fotos fra de her dage.';
+
+  @override
+  String eventsFromPostOnly(String place) {
+    return 'Kun $place';
+  }
+
+  @override
+  String get eventsFromPostPhotos => 'Fotos fra dengang';
+
+  @override
+  String eventsFromPostSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gem begivenhed med $count fotos',
+      one: 'Gem begivenhed med 1 foto',
+      zero: 'Gem begivenhed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventsFromPostSaving(int number, int total) {
+    return 'Tilføjer foto $number af $total';
+  }
+
+  @override
+  String get eventsFromPostSayMore => 'Fortæl mere';
+
+  @override
+  String get eventsFromPostSomeAccess =>
+      'Lotti ser kun de fotos, du har givet adgang til.';
+
+  @override
+  String get eventsFromPostTell => 'Fortæl, hvordan det var';
+
+  @override
+  String get eventsFromPostThatDay => 'Den dag';
+
+  @override
+  String get eventsFromPostThreeDays => '± 3 dage';
+
+  @override
+  String get eventsFromPostWeek => '± 1 uge';
+
+  @override
   String get eventsIntensityClear => 'Tydeligt';
 
   @override
@@ -21048,6 +21131,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timelineTranscriptMissing => 'Ikke transskriberet';
 
   @override
+  String timeTunnelAddToEvent(String title) {
+    return 'Føj til $title';
+  }
+
+  @override
   String timeTunnelAfter(String memory) {
     return 'Efter: $memory';
   }
@@ -21226,6 +21314,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get timeTunnelLoadError => 'Året kunne ikke læses på denne enhed.';
+
+  @override
+  String get timeTunnelMakeEvent => 'Gør det til en begivenhed';
 
   @override
   String get timeTunnelMattered => 'Det her betød noget';

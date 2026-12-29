@@ -707,6 +707,9 @@ abstract final class LottiIcons {
   /// Everything in a set is done, not just one thing.
   static const IconData confirmAll = LucideIcons.checkCheck;
 
+  /// Something becomes an event.
+  static const IconData addEvent = LucideIcons.calendarPlus;
+
   /// A date that is settled.
   static const IconData eventConfirmed = LucideIcons.calendarCheck;
 

@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../helpers/fake_video.dart';
 import '../../../test_data/test_data.dart';
 import '../../relationships/helpers/test_people.dart';
+import '../post_event_fixtures.dart';
 import '../test_utils.dart';
 
 /// Stands in for the real `TimeOfDay.format(context)` the widgets inject.
@@ -601,7 +602,8 @@ void main() {
       );
 
       expect(data.whenLabel, endsWith(' · <clock>'));
-      expect(data.timeline.single.timeLabel, '<clock>');
+      // The note was written on another day.
+      expect(data.timeline.single.timeLabel, '7 Jul 2022, <clock>');
       expect(data.timeline.single.endTimeLabel, '<clock>');
     });
 
@@ -634,6 +636,77 @@ void main() {
       expect(
         data.whenLabel,
         startsWith(DateFormat('EEE, d MMM yyyy', 'en').format(local)),
+      );
+    });
+
+    group('of several days', () {
+      final first = DateTime(2019, 9, 17, 9, 5);
+      JournalEvent trip({DateTime? from, DateTime? to}) => _event().copyWith(
+        meta: _event().meta.copyWith(
+          dateFrom: from ?? first,
+          dateTo: to ?? DateTime(2019, 9, 21, 12),
+        ),
+      );
+
+      test('the when label has the first and the last day, and no time', () {
+        expect(
+          detail(trip(), const []).whenLabel,
+          'Tue, 17 Sep – Sat, 21 Sep 2019',
+        );
+        expect(
+          detail(
+            trip(
+              from: DateTime(2018, 12, 30),
+              to: DateTime(2019, 1, 2),
+            ),
+            const [],
+          ).whenLabel,
+          'Sun, 30 Dec 2018 – Wed, 2 Jan 2019',
+        );
+        // Later the same day is one day.
+        expect(
+          detail(trip(to: DateTime(2019, 9, 17, 23)), const []).whenLabel,
+          'Tue, 17 Sep 2019 · 09:05',
+        );
+      });
+
+      test('a row says its day where that is not the first', () {
+        JournalEntity at(String id, DateTime date) => testTextEntry.copyWith(
+          meta: testTextEntry.meta.copyWith(
+            id: id,
+            dateFrom: date,
+            dateTo: date,
+          ),
+        );
+        final rows = detail(trip(), [
+          at('first', DateTime(2019, 9, 17, 18)),
+          at('next', DateTime(2019, 9, 18, 10, 30)),
+          at('years on', DateTime(2026, 5, 2, 21)),
+        ]).timeline;
+        expect(rows.map((it) => it.timeLabel), [
+          '18:00',
+          '18 Sep, 10:30',
+          '2 May 2026, 21:00',
+        ]);
+      });
+    });
+
+    test('an imported post is a row with its words', () {
+      EventTimelineEntry row(SocialPostEntry post) =>
+          detail(_event(), [post]).timeline.single;
+      final post = nuukPost();
+      expect(row(post).kind, EventTimelineKind.post);
+      expect(row(post).entryId, post.meta.id);
+      expect(row(post).post, post.data);
+      expect(row(post).text, 'The whole harbour came out to wave.');
+      final mute = post.copyWith(
+        entryText: null,
+        data: post.data.copyWith(place: 'Nuuk harbour'),
+      );
+      expect(row(mute).text, 'Nuuk harbour');
+      expect(
+        row(mute.copyWith(data: mute.data.copyWith(title: 'Greenland'))).text,
+        'Greenland',
       );
     });
 

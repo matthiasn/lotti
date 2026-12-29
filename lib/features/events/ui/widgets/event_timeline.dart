@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/captions/ds_tiered_text.dart';
@@ -140,11 +141,17 @@ class _EventTimelineRow extends StatelessWidget {
         messages.eventsTimelineTimeRecording,
       ),
       EventTimelineKind.audio => (LottiIcons.mic, messages.eventsVoiceNote),
+      EventTimelineKind.post => (
+        LottiIcons.chat,
+        entry.post!.whereabouts(messages),
+      ),
     };
 
     final body = switch (entry.kind) {
       EventTimelineKind.photo => null,
-      EventTimelineKind.video || EventTimelineKind.note =>
+      EventTimelineKind.video ||
+      EventTimelineKind.note ||
+      EventTimelineKind.post =>
         words == null ? null : FoldedWords(id: id, words: words),
       EventTimelineKind.timeRecording => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

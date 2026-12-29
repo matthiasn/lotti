@@ -8111,6 +8111,97 @@ class AppLocalizationsFr extends AppLocalizations {
   String get eventsFilterWithoutFinalReport => 'Sans compte rendu définitif';
 
   @override
+  String eventsFromPostAdded(String title) {
+    return 'Ajouté à $title';
+  }
+
+  @override
+  String get eventsFromPostAddFailed =>
+      'La publication n’a pas pu être ajoutée';
+
+  @override
+  String get eventsFromPostAllow => 'Autoriser l’accès';
+
+  @override
+  String get eventsFromPostChooseMore => 'En choisir plus';
+
+  @override
+  String eventsFromPostChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count choisies',
+      one: '1 choisie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFromPostFailed => 'L’événement n’a pas pu être enregistré';
+
+  @override
+  String eventsFromPostMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos n’ont pas pu être ajoutées',
+      one: '1 photo n’a pas pu être ajoutée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFromPostNoAccess =>
+      'Lotti n’a pas le droit de voir tes photos.';
+
+  @override
+  String get eventsFromPostNoPhotos => 'Aucune photo de ces jours-là.';
+
+  @override
+  String eventsFromPostOnly(String place) {
+    return 'Seulement $place';
+  }
+
+  @override
+  String get eventsFromPostPhotos => 'Photos de ce moment-là';
+
+  @override
+  String eventsFromPostSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enregistrer l’événement avec $count photos',
+      one: 'Enregistrer l’événement avec 1 photo',
+      zero: 'Enregistrer l’événement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventsFromPostSaving(int number, int total) {
+    return 'Ajout de la photo $number sur $total';
+  }
+
+  @override
+  String get eventsFromPostSayMore => 'En dire plus';
+
+  @override
+  String get eventsFromPostSomeAccess =>
+      'Lotti ne voit que les photos que tu as autorisées.';
+
+  @override
+  String get eventsFromPostTell => 'Raconte comment c’était';
+
+  @override
+  String get eventsFromPostThatDay => 'Ce jour-là';
+
+  @override
+  String get eventsFromPostThreeDays => '± 3 jours';
+
+  @override
+  String get eventsFromPostWeek => '± 1 semaine';
+
+  @override
   String get eventsIntensityClear => 'Nettement';
 
   @override
@@ -21384,6 +21475,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get timelineTranscriptMissing => 'Non transcrit';
 
   @override
+  String timeTunnelAddToEvent(String title) {
+    return 'Ajouter à $title';
+  }
+
+  @override
   String timeTunnelAfter(String memory) {
     return 'Après : $memory';
   }
@@ -21566,6 +21662,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get timeTunnelLoadError =>
       'L’année n’a pas pu être lue sur cet appareil.';
+
+  @override
+  String get timeTunnelMakeEvent => 'En faire un événement';
 
   @override
   String get timeTunnelMattered => 'Celui-ci a compté';

@@ -21,6 +21,7 @@ import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/tunnel_view.dart';
+import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/design_system/theme/accent_hue_tokens.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_year_builder.dart';
@@ -40,6 +41,7 @@ import '../../../helpers/real_journal_persistence.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../../categories/test_utils.dart';
+import '../../events/post_event_fixtures.dart';
 import '../test_utils.dart';
 
 final _today = DateTime(2026, 12, 21, 15);
@@ -905,6 +907,80 @@ void main() {
       await repository.holdsMemories(DateTime(2026, 6), DateTime(2026, 7)),
       isFalse,
     );
+  });
+
+  group('a post in an event', () {
+    late Set<String> before;
+
+    Future<TunnelSources> load() => repository.load(_today);
+    Future<Set<String>> posts() async => {
+      for (final it in (await load()).checkIns) it.id,
+    };
+
+    setUp(() async {
+      final at = DateTime(2026, 6, 5, 18);
+      await save(nuukPost(at: at));
+      await save(nuukPost(id: 'other-post', at: at, hasPlace: false));
+      before = await posts();
+    });
+
+    test('is part of the event and not on its own', () async {
+      expect(before, {'nuuk-post', 'other-post'});
+      final until = DateTime(2026, 6, 8);
+      final trip = _event('trip', DateTime(2026, 6, 4)) as JournalEvent;
+      await save(trip.copyWith(meta: trip.meta.copyWith(dateTo: until)));
+      await link('trip', 'nuuk-post');
+      expect(await posts(), {'other-post'});
+      final event = (await load()).events.single;
+      expect(event.until, until);
+      expect(event.postPlaces!.single.latitude, 64.18);
+      // Its words are something to look at around the event.
+      expect(event.hasAround, isTrue);
+
+      // One that does not say where it is from is still a post.
+      await link('trip', 'other-post');
+      expect((await load()).events.single.postPlaces, hasLength(1));
+      expect(await posts(), isEmpty);
+    });
+
+    test('is on its own again once the event is gone', () async {
+      final trip = _event('trip', DateTime(2026, 6, 4));
+      await save(trip);
+      await link('trip', 'nuuk-post');
+      expect(await posts(), {'other-post'});
+      await save(
+        trip.copyWith(
+          meta: trip.meta.copyWith(
+            deletedAt: DateTime(2026, 6, 9),
+            updatedAt: DateTime(2026, 6, 9),
+            vectorClock: const VectorClock({'a': 1}),
+          ),
+        ),
+      );
+      expect(await posts(), before);
+    });
+
+    test('is on its own while its event is private and hidden, and next to '
+        'one that never took place', () async {
+      await save(_event('secret', DateTime(2026, 6, 4), private: true));
+      await save(
+        _event(
+          'cancelled',
+          DateTime(2026, 6, 4),
+          status: EventStatus.cancelled,
+        ),
+      );
+      await link('secret', 'nuuk-post');
+      await link('cancelled', 'other-post');
+      expect(await posts(), before);
+      showPrivate = true;
+      expect(await posts(), {'other-post'});
+    });
+
+    test('an event without one says so', () async {
+      await save(_event('feast', DateTime(2026, 6, 4)));
+      expect((await load()).events.single.postPlaces, isNull);
+    });
   });
 
   test('a month holds memories when something took place or was said in '

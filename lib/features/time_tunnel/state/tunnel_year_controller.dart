@@ -252,6 +252,41 @@ class TunnelYearController extends AsyncNotifier<TunnelYear> {
     }
   }
 
+  /// Reads the years around [at] again, as far as they have been read: a post
+  /// there became an event, or part of one. What is shown stays until then, and
+  /// for good where a year cannot be read.
+  Future<void> readAgain(DateTime at) async {
+    final today = _today;
+    for (var index = 0; index < _years.length; index++) {
+      final to = _years[index].now;
+      final from = to.subtract(const Duration(days: 7 * tunnelWeekCount));
+      // The photos that date an event are of the days around its post.
+      if (at.add(_postReach).isBefore(from) ||
+          at.subtract(_postReach).isAfter(to)) {
+        continue;
+      }
+      try {
+        final saves = ref.read(tunnelSavesProvider);
+        TunnelSources year;
+        Future<void> before;
+        do {
+          // A mark made meanwhile would be lost with the year it is on.
+          before = saves.last;
+          await before;
+          year = await _readYear(index);
+          if (!ref.mounted || today != _today) return;
+        } while (!identical(before, saves.last));
+        _stored = {..._stored, ...year.marks};
+        _show([..._years]..[index] = year);
+      } on Object catch (error, stackTrace) {
+        if (!ref.mounted) return;
+        _log('readAgain', error, stackTrace);
+      }
+    }
+  }
+
+  static const _postReach = Duration(days: 15);
+
   /// Narrows the tunnel to [filter], or widens it again without one. [alsoWeek]
   /// brings back all of that week.
   void narrow(TunnelFilter? filter, {int? alsoWeek}) {

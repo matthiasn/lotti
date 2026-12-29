@@ -10,6 +10,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_post_event_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/space/year_space_cards.dart';
 import 'package:lotti/features/time_tunnel/ui/space/year_space_view.dart';
@@ -71,6 +72,8 @@ class _YearInSpacePageState extends ConsumerState<YearInSpacePage>
         }
       }
     }, fireImmediately: true);
+    // Ready by the time a post is opened.
+    ref.listenManual(tunnelPostEventsProvider, (_, _) {});
   }
 
   @override
