@@ -2267,6 +2267,22 @@ void main() {
           accept(perDayAgentId('dayplan-2026-05-26')),
           throwsA(isA<DayAgentCaptureException>()),
         );
+        // Nor may another day's agent decide the coordinator's for this one.
+        final sibling = perDayAgentId('dayplan-2026-05-26');
+        agentEntities[sibling] = makeTestIdentity(
+          id: sibling,
+          agentId: sibling,
+          kind: AgentKinds.dayAgent,
+          allowedCategoryIds: {'work'},
+        );
+        agentEntities[set.id] = set.copyWith(agentId: dailyOsPlannerAgentId);
+        await expectLater(
+          createService().acceptPlanDiff(
+            agentId: sibling,
+            changeSetId: set.id,
+          ),
+          throwsA(isA<DayAgentCaptureException>()),
+        );
         expect(upsertedEntities, isEmpty);
 
         final decided = await accept(dailyOsPlannerAgentId);
@@ -4909,15 +4925,19 @@ void main() {
             () => agentRepository.getLinksTo(any(), type: any(named: 'type')),
           ).thenAnswer((_) async => const <AgentLink>[]);
 
-          final removed = await withClock(
+          Future<bool> deleteAs(String requester) => withClock(
             Clock.fixed(_now),
             () => createService().deletePlanForDay(
-              agentId: perDayAgentId(_dayId),
+              agentId: requester,
               dayId: _dayId,
             ),
           );
 
-          expect(removed, isTrue);
+          // Another day's agent does not.
+          expect(await deleteAs(perDayAgentId('dayplan-2026-05-26')), isFalse);
+          expect(upsertedEntities, isEmpty);
+
+          expect(await deleteAs(perDayAgentId(_dayId)), isTrue);
           expect((upsertedEntities.single as DayPlanEntity).deletedAt, _now);
         },
       );

@@ -898,7 +898,7 @@ void main() {
       ),
       (
         const WakeRefusedError(WakeDecisionCause.agentInactive),
-        messages.dailyOsPlannerChatFailedPaused,
+        messages.dailyOsPlannerChatFailedInactive,
       ),
       (
         const DayHasNoChatException(),

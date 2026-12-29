@@ -425,7 +425,7 @@ String? _failedTurnLabel(AppLocalizations messages, Object? cause) =>
         messages.dailyOsPlannerChatFailedNoAnswer,
       DayAgentNoModelException() => messages.dailyOsPlannerChatFailedNoModel,
       WakeRefusedError(cause: WakeDecisionCause.agentInactive) =>
-        messages.dailyOsPlannerChatFailedPaused,
+        messages.dailyOsPlannerChatFailedInactive,
       DayHasNoChatException() => messages.dailyOsPlannerChatFailedNoChat,
       _ => agentTurnFailureLabel(messages, cause),
     };

@@ -10,5 +10,5 @@
 - **The planner says why a message failed.** Instead of only "That didn't
   send", it tells you when your AI provider took too long or could not be
   reached, when the answer was not finished, when no model is set up and when
-  the day's planner is paused. The coach, person and month chats name a
+  the day's planner is not running. The coach, person and month chats name a
   timeout or a missing connection too.

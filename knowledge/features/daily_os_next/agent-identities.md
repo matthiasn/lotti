@@ -105,8 +105,8 @@ coordinator's would lock the day out of its own chat. The coordinator's own wake
 get no planning tools for the same reason
 ([ADR 0238](../../../docs/adr/0238-a-day-that-can-be-planned-has-its-own-agent.md)).
 What the coordinator did write for the day is the day agent's to read, change,
-save and delete (`canReadDailyOsDayArtifact`); a sibling day's agent has no part
-in it.
+save and delete (`canChangeDailyOsDayArtifact`); a sibling day's agent may read
+it, but not change it.
 
 `getDayAgentForDate(date)` is the read-only counterpart: per-day identity if one
 exists, else the coordinator, else `null`.

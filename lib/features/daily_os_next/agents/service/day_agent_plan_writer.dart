@@ -66,8 +66,8 @@ class DayAgentPlanWriter {
         loaded.deletedAt != null ||
         // The coordinator's changes are listed for the day's own agent, so
         // they can be decided there too.
-        !canReadDailyOsDayArtifact(
-          readerAgentId: agentId,
+        !canChangeDailyOsDayArtifact(
+          agentId: agentId,
           ownerAgentId: loaded.agentId,
           dayId: dayIdFromPlanEntityId(loaded.taskId),
         )) {

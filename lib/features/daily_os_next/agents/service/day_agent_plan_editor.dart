@@ -128,8 +128,8 @@ class DayAgentPlanEditor {
   }) async {
     final entity = await agentRepository.getEntity(dayAgentPlanEntityId(dayId));
     if (entity is! DayPlanEntity) return false;
-    if (!canReadDailyOsDayArtifact(
-      readerAgentId: agentId,
+    if (!canChangeDailyOsDayArtifact(
+      agentId: agentId,
       ownerAgentId: entity.agentId,
       dayId: dayId,
     )) {

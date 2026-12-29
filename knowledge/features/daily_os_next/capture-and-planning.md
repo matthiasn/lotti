@@ -5,7 +5,7 @@ description: The day agent's tool surface and wake modes, the draft and diff wri
 resource: ../../../lib/features/daily_os_next/agents/service
 tags: [daily-os, capture, planning, transcription, tools]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-18T23:30:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T23:58:00Z }
 stale_after: 2027-03-18
 sources:
   - id: services

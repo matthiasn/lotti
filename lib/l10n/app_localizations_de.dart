@@ -6111,20 +6111,20 @@ class AppLocalizationsDe extends AppLocalizations {
       'Sag mir, was dieser Tag enthalten soll. Ich entwerfe den Plan neben dir und passe ihn an, während wir reden.';
 
   @override
+  String get dailyOsPlannerChatFailedInactive =>
+      'Der Planer für diesen Tag läuft nicht. Öffne oben seine Details, um ihn fortzusetzen oder zu entfernen.';
+
+  @override
   String get dailyOsPlannerChatFailedNoAnswer =>
       'Der Planer hat keine Antwort fertiggebracht. Versuch es noch einmal oder bitte um weniger auf einmal.';
 
   @override
   String get dailyOsPlannerChatFailedNoChat =>
-      'Dieser Tag wurde geplant, bevor Tage einen eigenen Chat hatten. Er lässt sich hier nicht ändern.';
+      'Dieser vergangene Tag hat keinen eigenen Chat. Er lässt sich hier nicht ändern.';
 
   @override
   String get dailyOsPlannerChatFailedNoModel =>
       'Für den Planer ist kein KI-Modell eingerichtet. Wähl eines in den Einstellungen.';
-
-  @override
-  String get dailyOsPlannerChatFailedPaused =>
-      'Der Planer für diesen Tag ist pausiert. Öffne oben seine Details, um ihn fortzusetzen.';
 
   @override
   String get dailyOsPlannerChatHint => 'Was willst du schaffen?';

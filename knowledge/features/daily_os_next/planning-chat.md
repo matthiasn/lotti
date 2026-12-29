@@ -155,7 +155,7 @@ sequenceDiagram
   and Retry sends it again.
 - **A failed turn says why.** Beside Retry the pane names what the user can act
   on: no finished answer (`MissingChatReplyException`, or the output limit), no
-  model (`DayAgentNoModelException`), a paused planner (`WakeRefusedError`), no
+  model (`DayAgentNoModelException`), a planner that is paused or ended (`WakeRefusedError`), no
   chat for the day (`DayHasNoChatException`). Everything else goes through
   `agentTurnFailureLabel`, which every agent chat shares: the provider's own
   words, a timeout, no connection, or null for the generic line. The log gets the
@@ -578,7 +578,8 @@ Plan-diff reads filter on the plan's id, so they never see it.
 passes `dueDate` for another date the user named. Only a calendar date is
 accepted: in a chat on the 29th about the 31st, "today" can mean either, so the
 tool refuses it and the planner names the date. Work proposed while looking back
-on a day gets no due date, or it would be overdue from the start.
+on a day gets none by default, or it would be overdue from the start; a date the
+user named still counts.
 
 `DayChatTaskProposal` reads it through `taskProposalProvider` and draws it as
 a `TaskProposalCard` — "New task", the title, the category and why — with

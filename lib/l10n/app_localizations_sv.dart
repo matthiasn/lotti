@@ -6094,20 +6094,20 @@ class AppLocalizationsSv extends AppLocalizations {
       'Berätta vad den här dagen ska rymma. Jag gör planen bredvid dig och ändrar den medan vi pratar.';
 
   @override
+  String get dailyOsPlannerChatFailedInactive =>
+      'Planeraren för den här dagen är inte igång. Öppna dess detaljer högst upp för att fortsätta eller ta bort den.';
+
+  @override
   String get dailyOsPlannerChatFailedNoAnswer =>
       'Planeraren blev inte klar med svaret. Försök igen eller be om mindre på en gång.';
 
   @override
   String get dailyOsPlannerChatFailedNoChat =>
-      'Den här dagen planerades innan dagar hade en egen chatt, så den kan inte ändras här.';
+      'Den här tidigare dagen har ingen egen chatt, så den kan inte ändras här.';
 
   @override
   String get dailyOsPlannerChatFailedNoModel =>
       'Ingen AI-modell är inställd för planeraren. Välj en i Inställningar.';
-
-  @override
-  String get dailyOsPlannerChatFailedPaused =>
-      'Planeraren för den här dagen är pausad. Öppna dess detaljer högst upp för att fortsätta.';
 
   @override
   String get dailyOsPlannerChatHint => 'Vad vill du hinna med?';
