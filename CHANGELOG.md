@@ -4,6 +4,50 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.157]
+
+### Added
+
+- **Bring back the music of your past.** Settings → Import Spotify history
+  takes the ZIP file of your Extended streaming history, which you can ask
+  Spotify for, and adds every song and podcast episode you listened to since
+  you joined. You choose the year it starts with. Plays under 30 seconds are
+  left out, importing again adds only what is new, and what you delete stays
+  deleted.
+- **See what you were listening to on a day.** The Day page and the time
+  tunnel show the songs of a sitting in one row that unfolds. Each song has a
+  page for your notes and a link to Spotify. The Logbook shows them when you
+  choose Music in its filter.
+- **It stays yours.** The file is read on your device. The IP addresses,
+  devices and countries in it do not go into your entries, and no AI reads
+  your listening history.
+
+### Changed
+
+- **Checklists are as calm as the cards around them.** A checklist's name and
+  progress sit on the top edge of its card, and the card holds nothing but
+  its items: what is open, a line to add an item, and one line for what is
+  done. The filter tabs, the drag handles, the pencils and the menu are gone.
+  Tap an item's words to change them, hold it to move it, and tap the
+  checklist's name to rename, reorder, copy, share or delete it.
+- **Add another checklist from the one you are in.** It is in the sheet
+  behind the checklist's name, and a new checklist opens ready for its first
+  item. A task without a checklist now offers one right where it will appear.
+- **A long checklist starts short.** With more than seven open items it shows
+  the first five and a line for the rest.
+- **Waiting for the demo world is more fun to watch.** The plain spinner is
+  gone. Lotti now shows either its icon drawing itself or a clock that melts
+  and springs back, picked at random each time. You see it when you enter or
+  leave the demo world and when a backup is restored. With reduced motion
+  turned on, the picture stands still.
+
+### Fixed
+
+- **Moving a checklist down one place now moves it.** The drop was saved in
+  the old order, so nothing happened.
+- **Done items look done.** Their crossed-out text was drawn at full
+  strength; it is now muted.
+
 ## [1.1.156]
 
 ### Added
