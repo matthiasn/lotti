@@ -30,6 +30,7 @@ import 'package:lotti/features/tasks/ui/linked_tasks/linked_task_row.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/themes/event_status_colors.dart';
 import 'package:lotti/themes/theme.dart';
+import 'package:lotti/widgets/layout/viewport_stable_animated_size.dart';
 import 'package:material_ui/material_ui.dart';
 
 part 'event_detail_view_hero_content_part.dart';
@@ -183,17 +184,18 @@ class EventDetailView extends StatelessWidget {
     final tokens = context.designTokens;
     final styles = tokens.typography.styles;
 
-    return Scaffold(
-      backgroundColor: dsPageSurface(context),
-      // extendBody so the backdrop blur inside [bottomBar]'s glass strip has
-      // body content underneath to sample. The Scaffold then publishes the
-      // bar's height as the body's bottom inset, which the trailing sliver
-      // below consumes — no magic-number bottom padding.
-      extendBody: true,
-      bottomNavigationBar: bottomBar,
-      // Builder so MediaQuery.paddingOf reads the Scaffold-modified value.
-      body: _HeroLayout(
-        builder: (context, layout) => LayoutBuilder(
+    return _HeroLayout(
+      builder: (context, layout) => Scaffold(
+        backgroundColor: dsPageSurface(context),
+        // extendBody so the backdrop blur inside [bottomBar]'s glass strip has
+        // body content underneath to sample. The Scaffold then publishes the
+        // bar's height as the body's bottom inset, which the trailing sliver
+        // below consumes — no magic-number bottom padding.
+        extendBody: true,
+        bottomNavigationBar: bottomBar,
+        // MediaQuery.paddingOf below the LayoutBuilder reads the
+        // Scaffold-modified value.
+        body: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final framed = width >= kEventsWideMinWidth;
@@ -228,37 +230,48 @@ class EventDetailView extends StatelessWidget {
               onAddCover: onAddCover,
             );
             return CustomScrollView(
+              // The controller of [_HeroLayout], so a tap on the status bar
+              // finds it too.
+              primary: true,
               slivers: [
-                _HeroBar(
-                  title: data.card.title,
-                  framed: framed,
-                  gutter: insets.left,
-                  coverHeight: coverHeight,
-                  layout: layout,
-                  cover: _HeroCover(
-                    card: data.card,
-                    onContentHeight: layout.onContentHeight,
-                    child: heroContent,
+                ViewportStableSliver(
+                  controller: layout.scrollController,
+                  child: _HeroBar(
+                    title: data.card.title,
+                    framed: framed,
+                    gutter: insets.left,
+                    coverHeight: coverHeight,
+                    layout: layout,
+                    cover: _HeroCover(
+                      card: data.card,
+                      onContentHeight: layout.onContentHeight,
+                      child: heroContent,
+                    ),
+                    onBack: onBack,
+                    onDelete: onDelete,
+                    onChangeCover: onChangeCover,
+                    onShowInTunnel: onShowInTunnel,
                   ),
-                  onBack: onBack,
-                  onDelete: onDelete,
-                  onChangeCover: onChangeCover,
-                  onShowInTunnel: onShowInTunnel,
                 ),
-                SliverPadding(
-                  padding: insets,
-                  sliver: SliverToBoxAdapter(
-                    child: framed
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(tokens.radii.l),
-                            child: _HeroCover(
-                              card: data.card,
-                              minHeight: coverHeight,
-                              onContentHeight: layout.onContentHeight,
-                              child: heroContent,
-                            ),
-                          )
-                        : null,
+                ViewportStableSliver(
+                  controller: layout.scrollController,
+                  child: SliverPadding(
+                    padding: insets,
+                    sliver: SliverToBoxAdapter(
+                      child: framed
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                tokens.radii.l,
+                              ),
+                              child: _HeroCover(
+                                card: data.card,
+                                minHeight: coverHeight,
+                                onContentHeight: layout.onContentHeight,
+                                child: heroContent,
+                              ),
+                            )
+                          : null,
+                    ),
                   ),
                 ),
                 SliverPadding(
@@ -275,7 +288,11 @@ class EventDetailView extends StatelessWidget {
                         final twoColumn =
                             data.tasks.isNotEmpty &&
                             constraints.maxWidth >= _twoColumnBreakpoint;
-                        return _body(context, twoColumn: twoColumn);
+                        return _body(
+                          context,
+                          scrollController: layout.scrollController,
+                          twoColumn: twoColumn,
+                        );
                       },
                     ),
                   ),
@@ -300,13 +317,21 @@ class EventDetailView extends StatelessWidget {
   ///
   /// Both keep the main column at the same place in the tree, so a first task
   /// or a resized window does not reset what its sections hold.
-  Widget _body(BuildContext context, {required bool twoColumn}) {
+  Widget _body(
+    BuildContext context, {
+    required ViewportStableScrollController scrollController,
+    required bool twoColumn,
+  }) {
     final tokens = context.designTokens;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Column(
+          // The recap, the report and a photo's caption are written while the
+          // reader is further down: none of it may move what they read.
+          child: ViewportStableColumn(
+            key: ValueKey('event-body-${data.card.id}'),
+            controller: scrollController,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ..._mainColumn(context),
@@ -362,6 +387,7 @@ class EventDetailView extends StatelessWidget {
           count: people.length,
         ),
         EventPeopleRow(
+          key: const ValueKey('event-people'),
           people: people,
           onOpenPerson: onOpenPerson,
           onEditPeople: onEditPeople,
@@ -370,6 +396,7 @@ class EventDetailView extends StatelessWidget {
       if (project != null) ...[
         EventSectionHeader(title: context.messages.projectPickerLabel),
         EventProjectRow(
+          key: const ValueKey('event-project'),
           project: project,
           onOpen: onOpenProject,
           onEdit: onEditProject,
@@ -398,7 +425,11 @@ class EventDetailView extends StatelessWidget {
           title: context.messages.eventsPhotosSection,
           count: data.photos.length,
         ),
-        EventPhotoGrid(photos: data.photos, onSetCover: onSetCover),
+        EventPhotoGrid(
+          key: const ValueKey('event-photos'),
+          photos: data.photos,
+          onSetCover: onSetCover,
+        ),
       ],
       EventSectionHeader(
         title: context.messages.eventsTimelineSection,
@@ -408,6 +439,7 @@ class EventDetailView extends StatelessWidget {
         _EmptyTimelineHint(label: context.messages.eventsTimelineEmpty)
       else
         EventTimeline(
+          key: const ValueKey('event-timeline'),
           entries: data.timeline,
           onOpenEntry: onOpenTimelineEntry,
           onOpenPhoto: onOpenPhoto,

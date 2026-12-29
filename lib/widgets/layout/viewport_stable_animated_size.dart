@@ -1,13 +1,15 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/rendering.dart';
 import 'package:lotti/features/design_system/theme/motion_tokens.dart';
 import 'package:lotti/utils/scroll_anchor.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A task-details scroll controller that preserves visible content while an
-/// armed off-screen region changes the scrollable's extent.
+/// The scroll controller of a detail page (a task, goal, person or event). It
+/// preserves visible content while an armed off-screen region changes the
+/// scrollable's extent.
 ///
 /// The position consumes exact region deltas while applying new content
 /// dimensions, where the viewport can repeat layout with the corrected offset
@@ -15,6 +17,9 @@ import 'package:material_ui/material_ui.dart';
 /// enough to force a range clamp, the position temporarily retains that
 /// trailing extent until the user scrolls back inside the real range. This
 /// avoids both a one-frame displacement and a delayed jump when the hold ends.
+///
+/// Give it to a [CustomScrollView]. A [SingleChildScrollView] does not lay out
+/// again for a corrected offset, so a fling there snaps back to its old one.
 class ViewportStableScrollController extends ScrollController
     implements CooperativeScrollStabilizer {
   new({
@@ -157,17 +162,23 @@ class ViewportStableScrollController extends ScrollController
     });
   }
 
+  // No minimum on a delta: a height easing by less than a pixel a frame adds
+  // up to a visible creep.
   void _reportExtentDelta(double delta) {
-    if (!_isHolding || delta.abs() <= _tolerance) {
-      return;
-    }
+    if (!_isHolding || delta == 0) return;
     _queueExtentDelta(delta);
   }
 
   void _reportExplicitExtentDelta(double delta) {
-    if (!_isExplicitlyHolding || delta.abs() <= _tolerance) {
-      return;
-    }
+    if (!_isExplicitlyHolding || delta == 0) return;
+    _queueExtentDelta(delta);
+  }
+
+  /// Takes a height change nobody can see out of the offset, from inside the
+  /// layout pass that made it.
+  void _absorbUnseenExtentDelta(double delta) {
+    if (delta == 0) return;
+    _holdAnimatedSize(MotionDurations.short2);
     _queueExtentDelta(delta);
   }
 
@@ -297,14 +308,19 @@ class _ViewportStableScrollPosition extends ScrollPositionWithSingleContext {
     ScrollMetrics oldPosition,
     ScrollMetrics newPosition,
   ) {
-    if (isScrollingNotifier.value) {
+    // A drag moves by the finger's delta and a fling is restarted from the
+    // offset it finds after new dimensions, so both go on from a corrected
+    // one. Any other activity runs to a fixed offset and would undo it.
+    if (isScrollingNotifier.value &&
+        activity is! DragScrollActivity &&
+        activity is! BallisticScrollActivity) {
       controller._releaseAllHolds();
       return super.correctForNewDimensions(oldPosition, newPosition);
     }
 
     if (controller._isHolding) {
       final delta = controller._takePendingExtentDelta();
-      if (delta.abs() > ViewportStableScrollController._tolerance) {
+      if (delta.abs() > precisionErrorTolerance) {
         // Derive the correction from the last offset owned by the hold, not
         // [pixels]. When content below the reported region shrinks in the same
         // layout pass, Flutter may already have clamped [pixels] to the new max
@@ -315,8 +331,7 @@ class _ViewportStableScrollPosition extends ScrollPositionWithSingleContext {
           newPosition.minScrollExtent,
           newPosition.maxScrollExtent,
         );
-        if ((target - pixels).abs() >
-            ViewportStableScrollController._tolerance) {
+        if ((target - pixels).abs() > precisionErrorTolerance) {
           controller._expectedOffset = target;
           correctPixels(target);
           return false;
@@ -436,8 +451,9 @@ class _ViewportStableSizeReporterState
   }
 }
 
-/// The bottom edge of [renderObject] in its viewport's coordinates, so a value
-/// at or below zero means the region is fully above what the viewport shows.
+/// The bottom edge of [renderObject] relative to the first line its viewport
+/// shows, so a value at or below zero means the region is fully out of sight:
+/// above the viewport, or behind a bar pinned to its top.
 ///
 /// Measures only inside the viewport. During route reattachment, ancestors
 /// above it (notably Cupertino's FractionalTranslation) may not have a size
@@ -453,8 +469,29 @@ double? _bottomInViewport(RenderObject? renderObject) {
     return null;
   }
   return renderObject
-      .localToGlobal(Offset(0, renderObject.size.height), ancestor: viewport)
-      .dy;
+          .localToGlobal(
+            Offset(0, renderObject.size.height),
+            ancestor: viewport,
+          )
+          .dy -
+      _firstVisibleLine(renderObject, viewport);
+}
+
+/// How far down [viewport] the content [region] stands in is covered by bars
+/// pinned above it.
+double _firstVisibleLine(RenderObject region, RenderBox viewport) {
+  var ancestor = region.parent;
+  while (ancestor != null && ancestor != viewport) {
+    if (ancestor is RenderSliver) {
+      final top = MatrixUtils.transformPoint(
+        ancestor.getTransformTo(viewport),
+        Offset.zero,
+      ).dy;
+      return math.max(0, top + ancestor.constraints.overlap);
+    }
+    ancestor = ancestor.parent;
+  }
+  return 0;
 }
 
 /// Smoothly follows child height changes while keeping later visible content
@@ -610,5 +647,127 @@ class _RenderLayoutInvalidationReporter extends RenderProxyBox {
     _previousHeight = currentHeight;
     _hasLaidOut = true;
     if (previousHeight != null) onHeightDelta(currentHeight - previousHeight);
+  }
+}
+
+/// A [Column] of a scroll view that keeps what the reader sees in place while
+/// anything above it in the column grows, shrinks, appears or leaves.
+///
+/// Each layout holds the first child the viewport shows where it was. With
+/// every child out of sight above, it holds what follows the column. A child
+/// in view that changes height reflows what is under it, as in any column.
+///
+/// Children are followed by their render objects, so key the ones that come
+/// and go, and those after them. A child that sizes itself inside a
+/// [ViewportStableSizeReporter] would be counted twice.
+class ViewportStableColumn extends Column {
+  const new({
+    required this.controller,
+    super.crossAxisAlignment,
+    super.children,
+    super.key,
+  });
+
+  final ViewportStableScrollController controller;
+
+  @override
+  RenderFlex createRenderObject(BuildContext context) =>
+      _RenderViewportStableColumn(
+        controller: controller,
+        crossAxisAlignment: crossAxisAlignment,
+        textDirection: getEffectiveTextDirection(context),
+      );
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    covariant RenderFlex renderObject,
+  ) {
+    super.updateRenderObject(context, renderObject);
+    (renderObject as _RenderViewportStableColumn).controller = controller;
+  }
+}
+
+class _RenderViewportStableColumn extends RenderFlex {
+  new({
+    required this.controller,
+    required super.crossAxisAlignment,
+    required super.textDirection,
+  }) : super(direction: Axis.vertical);
+
+  ViewportStableScrollController controller;
+
+  /// Where the last layout put each child.
+  Map<RenderBox, ({double top, double bottom})> _laidOut = {};
+
+  @override
+  void performLayout() {
+    final before = _laidOut;
+    // Asked before this layout, of what is on screen now.
+    final bottom = _bottomInViewport(this);
+    final firstVisible = bottom == null ? null : size.height - bottom;
+    final heightBefore = hasSize ? size.height : 0.0;
+
+    super.performLayout();
+
+    double topOf(RenderBox child) =>
+        (child.parentData! as FlexParentData).offset.dy;
+    final children = getChildrenAsList();
+    _laidOut = {
+      for (final child in children)
+        child: (top: topOf(child), bottom: topOf(child) + child.size.height),
+    };
+    if (firstVisible == null) return;
+    if (heightBefore <= firstVisible) {
+      controller._absorbUnseenExtentDelta(size.height - heightBefore);
+      return;
+    }
+    for (final child in children) {
+      final was = before[child];
+      if (was == null || was.bottom <= firstVisible) continue;
+      controller._absorbUnseenExtentDelta(topOf(child) - was.top);
+      return;
+    }
+  }
+}
+
+/// Keeps what follows [child] in place when the sliver changes its extent
+/// while it is scrolled away, or folded to the bar it leaves pinned.
+class ViewportStableSliver extends SingleChildRenderObjectWidget {
+  const new({
+    required this.controller,
+    required Widget super.child,
+    super.key,
+  });
+
+  final ViewportStableScrollController controller;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderViewportStableSliver(controller);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    covariant RenderObject renderObject,
+  ) => (renderObject as _RenderViewportStableSliver).controller = controller;
+}
+
+class _RenderViewportStableSliver extends RenderProxySliver {
+  new(this.controller);
+
+  ViewportStableScrollController controller;
+
+  @override
+  void performLayout() {
+    final before = geometry;
+    super.performLayout();
+    final after = geometry;
+    if (before == null || after == null) return;
+    final folded = before.scrollExtent - before.maxScrollObstructionExtent;
+    if (constraints.scrollOffset < folded) return;
+    controller._absorbUnseenExtentDelta(
+      after.scrollExtent - before.scrollExtent,
+    );
   }
 }

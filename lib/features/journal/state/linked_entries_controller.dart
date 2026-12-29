@@ -6,10 +6,12 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
+import 'package:lotti/features/journal/state/linked_ai_responses_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_activity_filter.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
+import 'package:lotti/utils/async_value_settled.dart';
 import 'package:lotti/utils/cache_extension.dart';
 
 /// Loads and live-updates the outgoing [EntryLink]s from entry `id` (the links
@@ -334,6 +336,28 @@ List<JournalEntity> resolvedOutgoingLinkedEntries(
 
   return entities;
 }
+
+/// Whether the entries linked from entry `id` have each been read once, with
+/// the AI answers a recording or a photo is captioned by.
+/// [resolvedOutgoingLinkedEntriesProvider] leaves out what is still loading,
+/// so on its own its empty list may only be a list not read yet.
+final ProviderFamily<bool, String> linkedEntriesReadyProvider = Provider
+    .autoDispose
+    .family<bool, String>((ref, id) {
+      final links = ref.watch(linkedEntriesControllerProvider(id));
+      return [
+        links.isSettled,
+        for (final link in links.value ?? const <EntryLink>[])
+          ref.watch(entryControllerProvider(link.toId)).isSettled,
+        for (final entry in ref.watch(
+          resolvedOutgoingLinkedEntriesProvider(id),
+        ))
+          if (entry is JournalAudio || entry is JournalImage)
+            ref
+                .watch(linkedAiResponsesControllerProvider(entry.meta.id))
+                .isSettled,
+      ].every((isSettled) => isSettled);
+    }, name: 'linkedEntriesReadyProvider');
 
 /// Provider that checks whether the linked entries hold any entry the
 /// linked-entries list shows on a task: anything but a task or a pull

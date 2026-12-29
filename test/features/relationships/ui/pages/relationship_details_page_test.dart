@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
@@ -625,6 +626,94 @@ void main() {
     );
     await tester.pump();
     expect(find.textContaining('Thriving'), findsOneWidget);
+  });
+
+  testWidgets('opens in one step once the briefing is read, and a briefing '
+      'written again out of sight leaves the history where it is', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    final agentId = relationshipAgentIdFor('rel-1');
+    AgentReportEntity briefing(String words) => AgentDomainEntity.agentReport(
+      id: 'report-1',
+      agentId: agentId,
+      scope: AgentReportScopes.current,
+      createdAt: testDate,
+      vectorClock: null,
+      tldr: words,
+      content: words,
+    ) as AgentReportEntity;
+    when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
+      (_) async => relationship(important: true),
+    );
+    when(
+      () => mockRepository.getCheckInsForRelationship('rel-1'),
+    ).thenAnswer(
+      (_) async => [for (var i = 0; i < 30; i++) checkIn('check-in-$i')],
+    );
+    final first = Completer<AgentDomainEntity?>();
+    FutureOr<AgentDomainEntity?> report = first.future;
+
+    await withClock(Clock.fixed(now), () async {
+      await tester.pumpWidget(
+        buildPage(
+          overrides: withServiceOverrides([
+            agentReportProvider(agentId).overrideWith((ref) => report),
+            agentIdentityProvider(agentId).overrideWith((ref) async => null),
+          ]),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(DesignSystemSpinner), findsOneWidget);
+      expect(find.byType(CustomScrollView), findsNothing);
+      // Back works while it loads.
+      expect(
+        find.byKey(const ValueKey('person-page-state-back')),
+        findsOneWidget,
+      );
+
+      first.complete(briefing('Short.'));
+      await tester.pumpAndSettle();
+      final card = find.byType(RelationshipBriefingCard, skipOffstage: false);
+      expect(card, findsOneWidget);
+
+      final position = tester
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byType(CustomScrollView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position;
+      position.jumpTo(position.pixels + tester.getRect(card).bottom + 200);
+      await tester.pump();
+      const readKey = ValueKey('person-timeline-row-check-in-4');
+      final before = (
+        row: tester.getTopLeft(find.byKey(readKey)).dy,
+        offset: position.pixels,
+        card: tester.getSize(card).height,
+      );
+
+      report = briefing(List.filled(20, 'Much more to say.').join(' '));
+      ProviderScope.containerOf(
+        tester.element(find.byType(RelationshipDetailsPage)),
+      ).invalidate(agentReportProvider(agentId));
+      for (var frame = 0; frame < 6; frame++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(
+          tester.getTopLeft(find.byKey(readKey)).dy,
+          closeTo(before.row, .1),
+          reason: 'frame $frame',
+        );
+      }
+      final growth = tester.getSize(card).height - before.card;
+      expect(growth, greaterThan(20));
+      expect(position.pixels, closeTo(before.offset + growth, .1));
+    });
   });
 
   testWidgets('the Next time card appears only when the latest check-in '

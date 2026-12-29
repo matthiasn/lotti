@@ -1,7 +1,7 @@
 part of 'event_detail_view.dart';
 
-/// Knows how tall the words over the cover were laid out, for the bar above
-/// them, and carries a key for them, which moves the words between the cover's
+/// Holds the page's scroll controller, knows how tall the words over the cover
+/// were laid out, for the bar above them, and carries a key for them, which moves the words between the cover's
 /// two forms with a title half typed.
 class _HeroLayout extends StatefulWidget {
   const new({required this.builder});
@@ -14,6 +14,10 @@ class _HeroLayout extends StatefulWidget {
 
 class _HeroLayoutState extends State<_HeroLayout> {
   final GlobalKey contentKey = GlobalKey();
+
+  /// The page's own, which keeps the reader's place while the page changes
+  /// above it.
+  final scrollController = ViewportStableScrollController();
 
   /// Everything over the photo, its padding included.
   double contentHeight = 0;
@@ -30,7 +34,16 @@ class _HeroLayoutState extends State<_HeroLayout> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(context, this);
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PrimaryScrollController(
+    controller: scrollController,
+    child: widget.builder(context, this),
+  );
 }
 
 /// The page's pinned bar — back, the menu and, once the cover's title has

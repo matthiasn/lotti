@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T21:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:00:00Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -515,6 +515,16 @@ The grid tile and `EventCoverImage` bound theirs the same way. Handing
 4032 × 3024 — about 1.9 GB of decoded pixels — and the app was closed on
 opening the event on a phone; bounded, the same forty take about 20 MB.
 Only the full-screen viewer decodes a photo whole, one page at a time.
+
+# A page that stays put
+
+The page opens in one step, and nothing written again above the reader moves
+what they read ([stay while reload](../conventions/stay-while-reload.md#moving-what-is-being-read)):
+`FirstLoadHold` waits for `eventPageReadyProvider` — before, the page offered
+to add a cover, people and a project the event already had. The hero is a
+`ViewportStableSliver`, and the recap, the report, the photos and the timeline
+are keyed children of one `ViewportStableColumn`. The words a recap would
+replace (`fallbackSummary`) show only once the event is known to have no agent.
 
 # Where it was
 
