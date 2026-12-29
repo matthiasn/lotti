@@ -728,3 +728,24 @@ Map<String, dynamic> _$SocialPostEntryToJson(SocialPostEntry instance) =>
       'geolocation': instance.geolocation,
       'runtimeType': instance.$type,
     };
+
+ListenEntry _$ListenEntryFromJson(Map<String, dynamic> json) => ListenEntry(
+  meta: Metadata.fromJson(json['meta'] as Map<String, dynamic>),
+  data: ListenData.fromJson(json['data'] as Map<String, dynamic>),
+  entryText: json['entryText'] == null
+      ? null
+      : EntryText.fromJson(json['entryText'] as Map<String, dynamic>),
+  geolocation: json['geolocation'] == null
+      ? null
+      : Geolocation.fromJson(json['geolocation'] as Map<String, dynamic>),
+  $type: json['runtimeType'] as String?,
+);
+
+Map<String, dynamic> _$ListenEntryToJson(ListenEntry instance) =>
+    <String, dynamic>{
+      'meta': instance.meta,
+      'data': instance.data,
+      'entryText': instance.entryText,
+      'geolocation': instance.geolocation,
+      'runtimeType': instance.$type,
+    };

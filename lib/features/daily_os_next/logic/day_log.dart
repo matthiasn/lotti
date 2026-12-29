@@ -1,18 +1,32 @@
+import 'package:collection/collection.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/daily_os_next/logic/day_tracked_work.dart';
 import 'package:lotti/utils/entry_tools.dart';
 
-enum DayLogKind { recording, time, photo, video, note }
+enum DayLogKind { recording, time, photo, video, note, listening }
 
 enum DayPart { morning, afternoon, evening }
 
 /// Something recorded on a day, and the task it is on, if any.
 class DayLogEntry {
-  const new(this.entity, {this.task, this.isTooRough = false});
+  const new(
+    this.entity, {
+    this.task,
+    this.isTooRough = false,
+    this.listens = const [],
+  });
+
+  /// What was listened to in one go. [listens] are in the order they were
+  /// played, and at least one.
+  new listening(List<ListenEntry> listens)
+    : this(listens.first, listens: listens);
 
   final JournalEntity entity;
+
+  /// Of the kind [DayLogKind.listening]: all of it, [entity] the first.
+  final List<ListenEntry> listens;
   final Task? task;
 
   /// Whether its saved place is kept off the map; see [withoutRoughPlaces].
@@ -26,6 +40,7 @@ class DayLogEntry {
     JournalAudio() => .recording,
     JournalImage() => .photo,
     JournalVideo() => .video,
+    ListenEntry() => .listening,
     _ when isTimeRecordingSpan(entity.meta.dateTo.difference(at)) => .time,
     _ => .note,
   };
@@ -34,7 +49,12 @@ class DayLogEntry {
   Duration get tracked =>
       kind == .time ? entity.meta.dateTo.difference(at) : .zero;
 
-  String get words => entity.entryText?.plainText.trim() ?? '';
+  String get words => listens.isEmpty
+      ? entity.entryText?.plainText.trim() ?? ''
+      : [
+          for (final ListenEntry(:data) in listens)
+            [data.title, ?data.artist].join(' · '),
+        ].join('\n');
 
   /// Where it is on the map. Null when no place was saved with it, or one that
   /// [isTooRough]. It is never guessed from the others.
@@ -74,7 +94,13 @@ Future<List<DayLogEntry>> loadDayLog(
         showPrivate: showPrivate,
       ),
   ];
-  if (entities.isEmpty) return const [];
+  final listens = await db.getEntriesMadeBetween(
+    type: 'Listen',
+    from: from,
+    to: DateTime(day.year, day.month, day.day + 1),
+    showPrivate: showPrivate,
+  );
+  if (entities.isEmpty && listens.isEmpty) return const [];
   final tasks = await taskOfEach(db, {
     for (final entity in entities) entity.meta.id,
   });
@@ -84,6 +110,8 @@ Future<List<DayLogEntry>> loadDayLog(
           // A note that was opened and never written.
           when entry.kind != .note || entry.words.isNotEmpty)
         entry,
+    for (final sitting in sittingsOf(listens.whereType<ListenEntry>()))
+      DayLogEntry.listening(sitting),
   ]..sort((a, b) {
     final byTime = a.at.compareTo(b.at);
     if (byTime != 0) return byTime;
@@ -92,6 +120,21 @@ Future<List<DayLogEntry>> loadDayLog(
     return byKind != 0 ? byKind : a.id.compareTo(b.id);
   });
 }
+
+/// A silence longer than this ends a sitting.
+const _silence = Duration(minutes: 30);
+
+/// The [listens] in the order they were played, those with little silence between
+/// them together. Not across categories, as a lockdown hides by them.
+List<List<ListenEntry>> sittingsOf(Iterable<ListenEntry> listens) => [
+  ...listens
+      .sortedBy((it) => it.meta.dateFrom)
+      .splitBetween(
+        (a, b) =>
+            b.meta.dateFrom.difference(a.meta.dateTo) > _silence ||
+            a.meta.categoryId != b.meta.categoryId,
+      ),
+];
 
 /// How far off a precise place can be, in metres.
 const double _preciseWithin = 100;

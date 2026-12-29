@@ -5677,6 +5677,7 @@
   "entryTypeLabelJournalEvent": "Event",
   "entryTypeLabelJournalImage": "Photo",
   "entryTypeLabelJournalVideo": "Video",
+  "entryTypeLabelListen": "Music",
   "entryTypeLabelMeasurementEntry": "Measured",
   "entryTypeLabelPerson": "Person",
   "entryTypeLabelPullRequest": "Pull request",
@@ -9797,6 +9798,33 @@
       "target": {}
     }
   },
+  "listenEpisodeCount": "{count, plural, =1{1 episode} other{{count} episodes}}",
+  "@listenEpisodeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "listenOpenInSpotify": "Open in Spotify",
+  "listenPlayedFor": "Played for {duration}",
+  "@listenPlayedFor": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "listenSongCount": "{count, plural, =1{1 song} other{{count} songs}}",
+  "@listenSongCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "listPaneHideTooltip": "Hide list",
   "listPaneShowTooltip": "Show list",
   "lockdownMenuActiveHeader": "Locked down",
@@ -13470,6 +13498,92 @@
   "speechVoiceGenderFemale": "Female",
   "speechVoiceGenderMale": "Male",
   "speechVoicePreviewTooltip": "Preview voice",
+  "spotifyImportAccountDataBody": "Account data covers only the last year. Ask Spotify for Extended streaming history.",
+  "spotifyImportAccountDataTitle": "This is the other package",
+  "spotifyImportChartLabel": "Plays per year, {from} to {to}. Most in {year}: {count}.",
+  "@spotifyImportChartLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "spotifyImportCount": "{count, plural, =1{1 play} other{{count} plays}}",
+  "@spotifyImportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spotifyImportDeleted": "{count, plural, =1{1 play you deleted stays deleted.} other{{count} plays you deleted stay deleted.}}",
+  "@spotifyImportDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spotifyImportDone": "You find them on the Day page. The Logbook shows them when you choose Music in its filter.",
+  "spotifyImportFrom": "Start with",
+  "spotifyImportKnown": "{count, plural, =1{1 play is already here.} other{{count} plays are already here.}}",
+  "@spotifyImportKnown": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spotifyImportPrivacy": "The files are read on this device. They also hold IP addresses, devices and countries, which Lotti does not keep. The songs then sync to your own devices, like all your entries. They are not sent to any AI.",
+  "spotifyImportShort": "{count, plural, =1{1 play under 30 seconds is left out.} other{{count} plays under 30 seconds are left out.}}",
+  "@spotifyImportShort": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spotifyImportStart": "{count, plural, =1{Import 1 play} other{Import {count} plays}}",
+  "@spotifyImportStart": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spotifyImportStep1Body": "Sign in, then scroll to Download your data.",
+  "spotifyImportStep1Title": "Open spotify.com/account/privacy",
+  "spotifyImportStep2Body": "It covers all your years on Spotify. Account data covers only the last one.",
+  "spotifyImportStep2Title": "Choose Extended streaming history",
+  "spotifyImportStepsTitle": "1. Get your history from Spotify",
+  "spotifyImportSubtitle": "Keep the songs you listened to",
+  "spotifyImportTitle": "Import Spotify history",
+  "spotifyImportUnknownBody": "Choose the ZIP file that Spotify made of your Extended streaming history.",
+  "spotifyImportUnknownTitle": "This is not a Spotify history",
+  "spotifyImportUnnamed": "{count, plural, =1{1 play without a name is left out.} other{{count} plays without a name are left out.}}",
+  "@spotifyImportUnnamed": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "surveyBackButton": "Back",
   "surveyCancelConfirmation": "Cancel survey?",
   "surveyChooseOneOption": "Choose one option",

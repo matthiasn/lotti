@@ -46,6 +46,7 @@ import 'package:lotti/features/settings/ui/pages/flags_page.dart';
 import 'package:lotti/features/settings/ui/pages/health_import_page.dart';
 import 'package:lotti/features/settings/ui/pages/sections_page.dart';
 import 'package:lotti/features/social_import/ui/pages/social_import_page.dart';
+import 'package:lotti/features/social_import/ui/pages/spotify_import_page.dart';
 import 'package:lotti/features/speech_dictionary/ui/pages/speech_dictionary_details_page.dart';
 import 'package:lotti/features/speech_dictionary/ui/pages/speech_dictionary_list_page.dart';
 import 'package:lotti/features/sync/ui/backfill_settings_page.dart';
@@ -111,6 +112,12 @@ final SettingsRouteTable settingsRoutes = SettingsRouteTable(
       url: '/settings/social-import',
       page: (_, _) => const SocialImportPage(),
       panel: (_, _) => const SocialImportBody(),
+      scrollable: true,
+    ),
+    'spotify-import': SettingsRoute(
+      url: '/settings/spotify-import',
+      page: (_, _) => const SpotifyImportPage(),
+      panel: (_, _) => const SpotifyImportBody(),
       scrollable: true,
     ),
     'demo': SettingsRoute(

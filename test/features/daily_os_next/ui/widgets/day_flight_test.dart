@@ -19,6 +19,7 @@ import 'package:lotti/services/nav_service.dart' as nav_service;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../classes/listen_fixtures.dart';
 import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/journal_image_fixtures.dart';
 import '../../../../mocks/mocks.dart';
@@ -710,6 +711,42 @@ void main() {
       );
       await tester.pump();
       expect(tester.getTopLeft(text).dy, lessThan(before - 50));
+    });
+
+    testWidgets('has all songs of a sitting, each with its page', (
+      tester,
+    ) async {
+      final went = <String>[];
+      nav_service.beamToNamedOverride = went.add;
+      addTearDown(() => nav_service.beamToNamedOverride = null);
+      await pump(
+        tester,
+        DayFlightEntry(
+          entry: DayLogEntry.listening([
+            for (var i = 0; i < 4; i++)
+              listenEntry(
+                id: 'song-$i',
+                at: logAt(9, 4 * i),
+                data: iceSong.copyWith(title: 'Song $i'),
+              ),
+          ]),
+        ),
+      );
+      expect(find.text('4 songs'), findsOneWidget);
+      expect(find.text('No location saved'), findsNothing);
+      expect(find.byTooltip('Open entry'), findsNothing);
+      await tester.tap(find.text('Song 3'));
+      expect(went, ['/journal/song-3']);
+    });
+
+    testWidgets('opens a song on its own like any entry', (tester) async {
+      await pump(
+        tester,
+        DayFlightEntry(
+          entry: DayLogEntry.listening([listenEntry(at: logAt(9))]),
+        ),
+      );
+      expect(find.byTooltip('Open entry'), findsOneWidget);
     });
   });
 }

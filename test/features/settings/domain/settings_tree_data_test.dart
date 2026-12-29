@@ -194,6 +194,7 @@ void main() {
         'daily-os',
         'sync',
         'social-import',
+        'spotify-import',
         'definitions',
         'preferences',
         'advanced',
@@ -241,6 +242,7 @@ void main() {
         'daily-os',
         'sync',
         'social-import',
+        'spotify-import',
         'definitions',
         'preferences',
         'advanced',
@@ -702,6 +704,7 @@ void main() {
         // Sync branch is gated by enableMatrix — flag off drops the
         // entire Sync surface, matching the mobile root list.
         'social-import',
+        'spotify-import',
         'definitions',
         'preferences',
         'advanced',

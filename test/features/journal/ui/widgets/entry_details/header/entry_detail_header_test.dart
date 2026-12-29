@@ -36,6 +36,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../../../classes/listen_fixtures.dart';
 import '../../../../../../classes/social_post_fixtures.dart';
 import '../../../../../../helpers/fake_video.dart';
 import '../../../../../../helpers/fallbacks.dart';
@@ -258,6 +259,7 @@ void main() {
       final ofPost = await dateSizeOf(socialPostEntry());
 
       expect(ofPost, lessThan(ofNote!));
+      expect(await dateSizeOf(listenEntry()), ofPost);
       expect(
         ofPost,
         dsTokensLight.typography.styles.others.caption.fontSize,

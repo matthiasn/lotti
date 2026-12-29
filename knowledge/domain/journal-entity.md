@@ -18,7 +18,7 @@ sources:
     last_modified: 2026-07-22
 ---
 
-# One union, twenty-four variants
+# One union, twenty-five variants
 
 Every entry the user *records* is a `JournalEntity` — a Freezed union whose
 variants are:
@@ -27,14 +27,15 @@ variants are:
 `checklist`, `quantitative`, `measurement`, `aiResponse`, `workout`,
 `habitCompletion`, `survey`, `dayPlan`, `rating`, `project`, `relationship`,
 `checkIn`, `goal`, `pullRequest`, `taskDocument`, `taskDocumentVersion`,
-[`socialPost`](../features/social_import.md).
+[`socialPost`](../features/social_import.md),
+[`listen`](../features/social_import.md#what-was-listened-to).
 
 That breadth is why the [journal feature](../features/journal/) is the app's
 substrate rather than a note-taking screen: create, browse, search, link, focus
 and delete are implemented **once** over the union, and each variant contributes
 its own detail widget.
 
-![One union, twenty-four variants](diagrams/journal-entity-1.svg)
+![One union, twenty-five variants](diagrams/journal-entity-1.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -90,6 +91,7 @@ classDiagram
   JournalEntity <|-- TaskDocumentEntry
   JournalEntity <|-- TaskDocumentVersionEntry
   JournalEntity <|-- SocialPostEntry
+  JournalEntity <|-- ListenEntry
 
   Task o-- TaskData : payload
   JournalEvent o-- EventData : payload

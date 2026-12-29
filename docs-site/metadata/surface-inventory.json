@@ -795,6 +795,19 @@
       "status": "verified"
     },
     {
+      "id": "settings-spotify-import",
+      "title": "Import Spotify history",
+      "kind": "settings-page",
+      "source": "lib/features/settings/domain/settings_tree_data.dart",
+      "sourcePattern": "'spotify-import'",
+      "locator": "settings:spotify-import",
+      "routes": [
+        "/settings/spotify-import"
+      ],
+      "page": "sync-and-data/social-import",
+      "status": "planned"
+    },
+    {
       "id": "settings-definitions-hub",
       "title": "Definitions hub",
       "kind": "settings-page",

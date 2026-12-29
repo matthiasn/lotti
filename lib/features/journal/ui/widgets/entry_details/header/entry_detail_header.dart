@@ -139,15 +139,17 @@ class _EntryDetailHeaderState extends ConsumerState<EntryDetailHeader> {
               // A journal entry has no title; in the standalone detail header
               // the date is the page's identity, so it anchors the pane at
               // title tier. Inside a parent's linked-entries list the date
-              // stays quiet caption metadata. An imported post is itself what
+              // stays quiet caption metadata. An imported post or song is itself what
               // the page is about, so its date stays quiet too.
               prominent:
                   !widget.inLinkedEntries &&
-                  ref
-                          .watch(entryControllerProvider(widget.entryId))
-                          .value
-                          ?.entry
-                      is! SocialPostEntry,
+                  switch (ref
+                      .watch(entryControllerProvider(widget.entryId))
+                      .value
+                      ?.entry) {
+                    SocialPostEntry() || ListenEntry() => false,
+                    _ => true,
+                  },
             ),
           ),
         ),

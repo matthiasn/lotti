@@ -12,6 +12,7 @@ const List<String> entryTypes = [
   'JournalImage',
   'JournalVideo',
   'SocialPost',
+  'Listen',
   'CheckIn',
   'MeasurementEntry',
   'SurveyEntry',
@@ -22,3 +23,7 @@ const List<String> entryTypes = [
   'ChecklistItem',
   'AiResponse',
 ];
+
+/// Types the Logbook leaves out until they are chosen in its filter. Of songs a
+/// day can hold fifty, which would bury everything else.
+const Set<String> quietEntryTypes = {'Listen'};

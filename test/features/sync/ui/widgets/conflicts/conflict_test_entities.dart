@@ -17,6 +17,7 @@ import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/database.dart';
 import 'package:research_package/model.dart';
 
+import '../../../../../classes/listen_fixtures.dart';
 import '../../../../../classes/social_post_fixtures.dart';
 import '../../../../../classes/task_document_fixtures.dart';
 import '../../../../../test_data/test_data.dart';
@@ -163,6 +164,7 @@ final Map<String, (JournalEntity, String)> entriesOfEveryType = {
     '',
   ),
   'Social media post': (socialPostEntry(text: null), ''),
+  'Music': (listenEntry(), ''),
   'Audio': (testAudioEntry.copyWith(entryText: null), ''),
   'Task': (taskOf(title: 'Ship'), 'Ship'),
   'Event': (testRehearsalEvent, testRehearsalEvent.data.title),

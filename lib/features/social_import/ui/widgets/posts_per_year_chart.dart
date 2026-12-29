@@ -5,16 +5,20 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// How many posts each year holds, as a bar per year from the first to the
+/// How many posts or plays each year holds, as a bar per year from the first to the
 /// last. While an import runs, the years it has not come to are faint.
 class PostsPerYearChart extends StatelessWidget {
-  const new({required this.dates, this.done, super.key});
+  const new({required this.dates, this.done, this.label, super.key});
 
-  /// When each post was made, the oldest first.
+  /// When each was, the oldest first.
   final List<DateTime> dates;
 
   /// How many of them are imported; all when null.
   final int? done;
+
+  /// Says it in words: the most in a year, the first year, the last and the
+  /// fullest. Of posts when null.
+  final String Function(int count, String from, String to, String year)? label;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +72,7 @@ class PostsPerYearChart extends StatelessWidget {
     return Semantics(
       container: true,
       image: true,
-      label: context.messages.socialImportChartLabel(
+      label: (label ?? context.messages.socialImportChartLabel)(
         fullest.value,
         '$first',
         '$last',

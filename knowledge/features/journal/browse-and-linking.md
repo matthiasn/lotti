@@ -73,6 +73,12 @@ that follows records it, so a later deselection sticks. A type behind a flag
 that is off stays pending instead of being added, stripped by the flag gating
 and consumed unseen. An unchanged launch writes nothing.
 
+**`quietEntryTypes` never join by themselves.** `Listen` is one: a day can hold fifty
+songs, which would bury everything else. They are in the filter, left out of the default,
+and only the user's choice, *All* included, brings them in. So "everything is selected"
+means everything but these, both where a flag turns a type on (`applyJournalConfigFlags`)
+and where the page asks whether the user narrowed the list.
+
 # One search: the words, then the meaning
 
 There is **no search mode to pick** (ADR 0149). Every query runs the full-text

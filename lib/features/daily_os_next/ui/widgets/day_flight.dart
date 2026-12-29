@@ -8,6 +8,7 @@ import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.d
 import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/category_color.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_listens.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_log_labels.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_map_camera.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
@@ -707,12 +708,16 @@ class DayFlightEntry extends StatelessWidget {
                 ),
               ),
               if (entry.savedPlace != null) DayLogPlaceMenu(entry: entry),
-              DesignSystemIconAction(
-                // No chevron, which is the next entry here.
-                icon: LottiIcons.openPage,
-                tooltip: messages.dailyOsNextMapOpenEntry,
-                onPressed: open,
-              ),
+              // Of many songs each leads to its own page.
+              if (entry.listens.length > 1)
+                SizedBox(width: spacing.step4, height: TapTargets.minimum)
+              else
+                DesignSystemIconAction(
+                  // No chevron, which is the next entry here.
+                  icon: LottiIcons.openPage,
+                  tooltip: messages.dailyOsNextMapOpenEntry,
+                  onPressed: open,
+                ),
             ],
           ),
           // Under its dot it is held by the plate, not by the photo.
@@ -739,7 +744,10 @@ class DayFlightEntry extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: title,
                       ),
-                    if (entry.words.isNotEmpty)
+                    if (entry.kind == .listening) ...[
+                      Text(dayLogTitle(context, entry), style: caption),
+                      DayListens(entry, canFold: false),
+                    ] else if (entry.words.isNotEmpty)
                       Text(
                         entry.words,
                         maxLines: isPhoto ? 2 : null,
@@ -748,7 +756,7 @@ class DayFlightEntry extends StatelessWidget {
                           color: tokens.colors.text.highEmphasis,
                         ),
                       ),
-                    if (entry.place == null)
+                    if (entry.place == null && entry.kind != .listening)
                       Text(
                         switch (between) {
                           _ when entry.isTooRough =>

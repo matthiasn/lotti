@@ -78,7 +78,8 @@ The layer operates on `JournalEntity` **variants**, not one canonical entry type
 `JournalEntry`, `Task`, `JournalEvent`, `JournalAudio`, `JournalImage`,
 [`JournalVideo`](videos.md), `MeasurementEntry`, `SurveyEntry`, `WorkoutEntry`, `HabitCompletionEntry`,
 `Checklist`, `ChecklistItem`, `AiResponseEntry`, `RatingEntry`,
-[`SocialPostEntry`](../social_import.md), among others.
+[`SocialPostEntry`](../social_import.md),
+[`ListenEntry`](../social_import.md#what-was-listened-to), among others.
 
 **That breadth is why the feature is large.** It is not "the text note feature" —
 it is the shared create/edit/browse substrate for a whole family of entry types.

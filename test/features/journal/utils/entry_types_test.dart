@@ -16,6 +16,7 @@ void main() {
         'JournalImage',
         'JournalVideo',
         'SocialPost',
+        'Listen',
         'CheckIn',
         'MeasurementEntry',
         'SurveyEntry',

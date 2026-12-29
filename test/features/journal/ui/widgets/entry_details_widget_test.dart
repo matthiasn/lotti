@@ -39,6 +39,7 @@ import 'package:lotti/features/journal/ui/widgets/editor/editor_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/entry_datetime_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/habit_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/entry_detail_header.dart';
+import 'package:lotti/features/journal/ui/widgets/entry_details/listen_heading.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/measurement_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/social_post_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details_borders.dart';
@@ -72,6 +73,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../classes/listen_fixtures.dart';
 import '../../../../classes/social_post_fixtures.dart';
 import '../../../../classes/task_document_fixtures.dart';
 import '../../../../helpers/path_provider.dart';
@@ -847,7 +849,7 @@ void main() {
     });
     tearDown(getIt.reset);
 
-    Future<void> show(WidgetTester tester, SocialPostEntry post) async {
+    Future<void> show(WidgetTester tester, JournalEntity post) async {
       await tester.pumpWidget(
         makeTestableWidget(
           EntryDetailsWidget(
@@ -889,6 +891,15 @@ void main() {
       await show(tester, socialPostEntry());
 
       expect(find.text('Add likes'), findsOneWidget);
+    });
+
+    testWidgets('a listen has its song above a note to write', (tester) async {
+      await show(tester, listenEntry());
+
+      expect(
+        tester.getTopLeft(find.byType(ListenHeading)).dy,
+        lessThan(tester.getTopLeft(find.byType(EditorWidget)).dy),
+      );
     });
 
     testWidgets('the day the user joined has nothing to edit', (tester) async {

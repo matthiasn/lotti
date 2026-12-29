@@ -1,7 +1,7 @@
 ---
 type: Feature Module
 title: Social import
-description: How a social media export becomes journal entries - reading ZIPs from disk, one parser per platform, ids that make a second import harmless, and what a post shows.
+description: How a social media export or a Spotify history becomes journal entries - reading ZIPs from disk, one parser per platform, ids that make a second import harmless, and what they show.
 resource: ../../lib/features/social_import/
 tags: [social, import, media, privacy]
 status: stable
@@ -24,6 +24,14 @@ sources:
     resource: ../../lib/features/social_import/logic/instagram_export_parser.dart
     title: Instagram's export
     last_modified: 2026-12-27
+  - id: spotify
+    resource: ../../lib/features/social_import/logic/spotify_history_parser.dart
+    title: Spotify's listening history
+    last_modified: 2026-12-29
+  - id: spotify-service
+    resource: ../../lib/features/social_import/service/spotify_import_service.dart
+    title: Comparing and storing plays
+    last_modified: 2026-12-29
 ---
 
 *Settings → Import social media* turns the export of a network into
@@ -156,7 +164,39 @@ Posts show in the Logbook, where they have a type filter, in search, and in the
 [time tunnel](time_tunnel.md#imported-posts). Not on the Day page, where only their photos
 and videos do.
 
+# What was listened to
+
+*Settings → Import Spotify history* turns Spotify's "Extended streaming history" into one
+`ListenEntry` per play ([ADR 0234](../../docs/adr/0234-the-listening-history-is-imported.md)).
+It has its own page and state (`SpotifyImportController`, with the states of the diagram
+above), and shares the archive, the file picker and the parts of the page
+([`import_sections.dart`](../../lib/features/social_import/ui/widgets/import_sections.dart)).
+
+| In a row of `Streaming_History_*.json`, older `endsong_*.json` | Becomes |
+|---|---|
+| `ts` (UTC), when the play **ended** | `dateTo` |
+| `ts` less `ms_played` | `dateFrom` |
+| track, album artist, album, `spotify_track_uri` | `ListenData` |
+| `episode_name`, `episode_show_name`, `spotify_episode_uri` | `ListenData`, the show as its artist |
+| user name, IP address, device, country | not read |
+
+- **Left out and counted**: plays under 30 seconds (`shortestListen`), and rows that lack a
+  name, a date or an address, as those of videos and audiobooks do.
+- **The id is the address and the end of the play** (`SpotifyPlay.key`), so files that
+  overlap and later exports name a play once. What was deleted stays deleted. A play that is
+  here is never changed.
+- **The other package, "Account data", is refused** and named: it covers one year, without
+  albums or addresses.
+- **The user chooses the first year.** An entry costs about 1.3 KB in the database and is
+  its own message to the other devices, and a long history has tens of thousands.
+- There are no covers and no request to Spotify. *Open in Spotify* is a link.
+
+A listen has a note, like any entry. It is on the [Day
+page](daily_os_next/ui-surfaces.md#the-map-tab), on the tunnel's sheet of a day, in search,
+and in the Logbook once [its type is chosen](journal/browse-and-linking.md). It is no
+tracked time.
+
 # No AI
 
-No agent, chat or embedding reads a `socialPost`. **A caption goes into the post's text,
+No agent, chat or embedding reads a `socialPost` or a `listen`. **A caption goes into the post's text,
 never into its photo's `entryText`**: the companion's search reads the text of photos.

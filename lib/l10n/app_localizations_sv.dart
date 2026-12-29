@@ -7779,6 +7779,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get entryTypeLabelJournalVideo => 'Video';
 
   @override
+  String get entryTypeLabelListen => 'Musik';
+
+  @override
   String get entryTypeLabelMeasurementEntry => 'Uppmätt';
 
   @override
@@ -12806,6 +12809,44 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String linkSummarySupersedesPrimary(Object target) {
     return 'Denna uppgift ersätter $target';
+  }
+
+  @override
+  String listenEpisodeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString avsnitt',
+      one: '1 avsnitt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listenOpenInSpotify => 'Öppna i Spotify';
+
+  @override
+  String listenPlayedFor(String duration) {
+    return 'Spelades i $duration';
+  }
+
+  @override
+  String listenSongCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString låtar',
+      one: '1 låt',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -18837,6 +18878,159 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get speechVoicePreviewTooltip => 'Förhandsvisningsröst';
+
+  @override
+  String get spotifyImportAccountDataBody =>
+      'Kontodata (Account data) omfattar bara det senaste året. Be Spotify om utökad streaminghistorik (Extended streaming history).';
+
+  @override
+  String get spotifyImportAccountDataTitle => 'Det här är det andra paketet';
+
+  @override
+  String spotifyImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Uppspelningar per år, $from till $to. Flest $year: $countString.';
+  }
+
+  @override
+  String spotifyImportCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString uppspelningar',
+      one: '1 uppspelning',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportDeleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString uppspelningar som du har raderat förblir raderade.',
+      one: '1 uppspelning som du har raderat förblir raderad.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportDone =>
+      'Du hittar dem på dagsidan. Loggboken visar dem när du väljer Musik i filtret.';
+
+  @override
+  String get spotifyImportFrom => 'Börja med';
+
+  @override
+  String spotifyImportKnown(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString uppspelningar finns redan här.',
+      one: '1 uppspelning finns redan här.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportPrivacy =>
+      'Filerna läses på den här enheten. De innehåller också IP-adresser, enheter och länder, som Lotti inte sparar. Låtarna synkas sedan till dina egna enheter, som alla dina poster. De skickas inte till någon AI.';
+
+  @override
+  String spotifyImportShort(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString uppspelningar under 30 sekunder utelämnas.',
+      one: '1 uppspelning under 30 sekunder utelämnas.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importera $countString uppspelningar',
+      one: 'Importera 1 uppspelning',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportStep1Body =>
+      'Logga in och rulla ner till nedladdning av dina data.';
+
+  @override
+  String get spotifyImportStep1Title => 'Öppna spotify.com/account/privacy';
+
+  @override
+  String get spotifyImportStep2Body =>
+      'Den omfattar alla dina år på Spotify. Kontodata (Account data) omfattar bara det senaste.';
+
+  @override
+  String get spotifyImportStep2Title =>
+      'Välj utökad streaminghistorik (Extended streaming history)';
+
+  @override
+  String get spotifyImportStepsTitle => '1. Hämta din historik från Spotify';
+
+  @override
+  String get spotifyImportSubtitle => 'Behåll låtarna du har lyssnat på';
+
+  @override
+  String get spotifyImportTitle => 'Importera Spotify-historik';
+
+  @override
+  String get spotifyImportUnknownBody =>
+      'Välj ZIP-filen som Spotify har gjort av din utökade streaminghistorik (Extended streaming history).';
+
+  @override
+  String get spotifyImportUnknownTitle => 'Det här är ingen Spotify-historik';
+
+  @override
+  String spotifyImportUnnamed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString uppspelningar utan namn utelämnas.',
+      one: '1 uppspelning utan namn utelämnas.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get surveyBackButton => 'Tillbaka';
