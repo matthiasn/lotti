@@ -51,8 +51,9 @@ class PullRequestRepository {
   Future<Iterable<PullRequestEntry>> _linked(String taskId) async =>
       (await _db.getLinkedEntities(taskId)).whereType<PullRequestEntry>();
 
-  /// Turns pull request tracking on for task [taskId], which gives it its
-  /// Pull requests section (`TaskData.tracksPullRequests`). Set on the task
+  /// Turns pull request tracking on for task [taskId]
+  /// (`TaskData.tracksPullRequests`), so that every device offers to link one
+  /// to it, with a GitHub token or without. Set on the task
   /// as stored, so a field set meanwhile is kept, and not written at all
   /// when the task tracks pull requests already. Returns whether the task
   /// tracks them afterwards: false when it does not exist or the write

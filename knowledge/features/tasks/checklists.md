@@ -5,7 +5,7 @@ description: The checklist subsystem, how its membership lists are written and r
 resource: ../../../lib/features/tasks/ui/checklists
 tags: [tasks, checklists, motion, accessibility, tla]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T12:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T23:00:00Z }
 stale_after: 2027-03-02
 sources:
   - id: ui
@@ -312,11 +312,13 @@ that saves the whole order after each drop, through `updateItemOrder` and
 `updateChecklistOrder` — intents over what the sheet showed, so an id that
 arrived meanwhile keeps its place.
 
-A checklist can be added in three places: that sheet, the task's **Add** action,
-and, on a task without one, a lone *Add a checklist* pill where the first card's
-name will be. The page hides that pill (`offerFirst`) while its first-run block
-offers the same. A checklist added from `ChecklistsWidget` opens with its field
-for the first item ready.
+A checklist can be added from that sheet, the task's **Add** sheet, the wide
+action bar's checklist button and the first-run block. A task without one shows
+nothing in its place. All go through `EntryCreationService.createChecklist`,
+which stores the empty checklist and publishes `TaskFocusTarget.newChecklist`
+with its id. On that, `ChecklistsWidget` opens the new card with the field for
+its first item ready, and the page scrolls to it. A checklist that arrives by
+sync publishes nothing, so it neither opens a field nor moves the page.
 
 # Inside the card
 

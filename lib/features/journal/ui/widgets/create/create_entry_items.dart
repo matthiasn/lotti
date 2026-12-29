@@ -153,7 +153,9 @@ class CreateChecklistItem extends ConsumerWidget {
       subtitle: context.messages.taskFirstRunAddChecklistHint,
       trailing: DsActionRowTrailing.add,
       onTap: () async {
-        await createChecklist(task: entry, ref: ref);
+        await ref
+            .read(entryCreationServiceProvider)
+            .createChecklist(task: entry);
         if (!context.mounted) return;
         Navigator.of(context).pop();
       },

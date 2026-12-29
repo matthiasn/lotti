@@ -4,6 +4,131 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.158]
+
+### Added
+
+- **Bring your old posts from X (Twitter) into Lotti.** Ask X for an archive
+  of your data under *Settings and privacy → Your account*, then choose its
+  ZIP file under Settings → Import social media, which now says how. Each
+  post and reply becomes an entry at its own date, with its photos and
+  videos, its links, the people it mentions, its likes and its place where it
+  has one. Reposts are left out, as they are somebody else's words. As with
+  Facebook and Instagram, the file is read on your device, no AI sees the
+  posts, and importing the same archive again adds nothing twice.
+- **Paste a photo onto a person.** The **+** on a person's page now has
+  *Paste an image* beside *Add photos*, and the picture lands on their
+  timeline. You can paste their face photo too, from the photo sheet or the
+  person editor; until now only the banner could be pasted.
+- **An old post can become an event.** In the time tunnel, an imported post
+  now offers *Make it an event*. Lotti shows the photos on your phone or Mac
+  from those days, starting with the run of days you took many. Pick the ones
+  you want, say what it was like, and save. The post and its photos are part
+  of the event, and the post itself stays as you imported it. The next post
+  of the same trip can be added to that event with one tap. Everything
+  happens on your device. On Linux and Windows the photos are not there yet.
+- **An event shows its posts, and all of its days.** Imported posts are on
+  its timeline, an event of several days shows the first and the last one,
+  and entries from another day say which.
+
+### Changed
+
+- **Documents read like the rest of the task.** The text of a document was
+  larger than everything around it. It now has the size of the text in the
+  task's timeline and stands on a card as the entries there do, so headings
+  stand out again and more of a document fits on the screen. The title, the
+  one-line summary and the version under it are set as a task's header is,
+  and History and the review of changes follow.
+- **A document opens beside its task.** On a wide window you can now read a
+  document and work on the task next to it: check off items, record a note or
+  open another document. The task list makes room when it has to and returns
+  when you close the document with × or Escape. Drag the divider to give
+  either side more space. On narrower windows and on phones a document opens
+  as before.
+- **An event's photos come first.** They are a row right under the cover that
+  you pull sideways, instead of a grid far down the page. On a phone, the
+  event's tasks now stand above its timeline.
+- **The Events pages line up.** On a wide window an event's cover is now a
+  framed picture in the same column as everything under it, instead of a
+  strip across the whole window with the page centred below. The Events list
+  uses the same column, and *New event* moves from the window's corner to the
+  top.
+- **You always see which event you are in.** Once you scroll past the cover,
+  the bar at the top shows the event's name.
+- **Upcoming events show the weekday and the time**, and a past event that
+  was never completed shows its status on its card.
+- **One place to add things to a task.** *Add a checklist*, *Add linked task*
+  and *Link a pull request* no longer stand as buttons on a task that has
+  none of them. They are in the task's *Add* menu, with everything else you
+  can add.
+- **What you add shows at once.** A new checklist opens with its first item
+  ready to type. A new linked task appears as an empty row while you name it
+  or pick one, and stays there if you close the sheet, until you use it or
+  remove it. The page scrolls to it.
+- **Lotti reads the clipboard only when you choose to paste.** The *Add*
+  menu, a task's menu and the person editor used to look at the clipboard as
+  they opened, to decide whether to offer a paste. *Paste an image* is now
+  always there, and tells you when there is no image to paste.
+
+### Fixed
+
+- **The row for adding a checklist item is no longer cramped.** Its empty
+  checkbox was smaller than the ones above it, and a tight teal outline was
+  squeezed around the words. The checkbox is now as large as the others, and
+  dashed until there is an item to check. What you type stands where the
+  finished item will, in a field as tall as the row. Editing an existing item
+  loses the same tight outline. With a mouse, *Add an item* now turns teal
+  under the pointer instead of shading the whole row.
+- **A gap showed above the first document on a task.** Pointing at the first
+  or only document filled its row but left a strip free under the card's top
+  border. The row now fills the card up to the border, and the outline shown
+  with the keyboard follows the card's rounded corners.
+- **Back from an event returns to where you opened it**: the person, the Day
+  page or the task you came from. It used to end up in the Events list every
+  time.
+- **The controls over an event's cover are easier to use.** The category,
+  status, language, date, stars and title are full-size targets that work
+  with the keyboard and a screen reader, and they stay readable on a bright
+  photo. With larger text the cover grows instead of cutting its words off.
+- **The banner buttons in the person editor no longer run off a narrow
+  screen** at a large text size.
+- **An event on a person's page opens on the Events page.** Tapping it in
+  their timeline or under *Before you talk* used to open its Logbook entry,
+  without the photos, the report or the agent. It now opens the event itself,
+  with everything you can do there. With Events switched off, it still opens
+  as an entry.
+- **A folded photo no longer shows which AI model described it.** The model's
+  name, its usage and its cost took up a line under every folded photo. They
+  are on the opened photo, as before.
+- **A long trip is not counted as recorded time.** When planning a day, Lotti
+  took an event of several days for that many hours of work.
+- **Pages no longer jump while they load.** A task, a goal, a person or an
+  event opened in steps: a button or an empty hint showed for a moment, then
+  the real content took its place and pushed everything down. The page now
+  waits for a moment, at most 0.6 seconds, and then shows its sections
+  together. The Goals list does the same, so a goal no longer lands in one
+  group and moves to another.
+- **What you are reading stays where it is.** When the AI card or another
+  section further up was rewritten while you were reading below it, the page
+  moved under you. Now it stays put, also while you scroll. This works on
+  task, goal, person and event pages.
+- **Cards stopped flickering while the AI works.** The coach's card on a goal
+  no longer appears empty and disappears again, and a person's briefing no
+  longer asks you to choose a model you have already chosen.
+- **Dates and times follow your system's region, not its language.** A Mac or
+  iPhone set to English with the Region set to Germany showed `12/29/2026
+  20:51`. It now shows `29.12.2026, 20:51`, the way the rest of the system
+  writes it, and follows the 24-hour setting too. On Linux, `LC_ALL` decides,
+  then `LC_TIME`, then `LANG`; if that names no region (`C`, `POSIX`), your
+  language does. Time recordings in a linked timeline no longer always use a
+  24-hour clock.
+- **Changing only one end of an entry's time leaves the other alone.** Saving
+  a new end used to cut the seconds off the start, and the other way round.
+  Only a start and end in the same minute are still saved to the whole
+  minute.
+- **A new time that could not be saved stays open to try again.** The sheet
+  used to close as if it had worked.
+
 ## [1.1.157]
 
 ### Added

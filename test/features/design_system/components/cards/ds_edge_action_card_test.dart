@@ -15,7 +15,7 @@ void main() {
 
   Future<List<String>> pump(
     WidgetTester tester, {
-    Widget? child,
+    required Widget child,
     double textScale = 1,
     bool childClearsPill = false,
   }) async {
@@ -57,20 +57,6 @@ void main() {
     await tester.tapAt(button.topCenter + const Offset(0, 2));
     await tester.tapAt(button.bottomCenter - const Offset(0, 2));
     expect(taps, ['add', 'add']);
-  });
-
-  testWidgets('without content the pill stands alone, in the same place', (
-    tester,
-  ) async {
-    await pump(tester, child: const Text('Pebbles'));
-    final withCard = tester.getRect(find.byKey(pill));
-
-    final taps = await pump(tester);
-
-    expect(find.byType(DesignSystemSectionCard), findsNothing);
-    expect(tester.getRect(find.byKey(pill)), withCard);
-    await tester.tap(find.byKey(pill));
-    expect(taps, ['add']);
   });
 
   testWidgets('a child that keeps clear of the pill itself starts at the '

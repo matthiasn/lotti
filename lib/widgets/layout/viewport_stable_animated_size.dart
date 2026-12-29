@@ -458,6 +458,7 @@ class _ViewportStableSizeReporterState
 /// Measures only inside the viewport. During route reattachment, ancestors
 /// above it (notably Cupertino's FractionalTranslation) may not have a size
 /// yet, even though the retained region and viewport have both been laid out.
+/// The same goes for a sliver the region has just been moved into.
 double? _bottomInViewport(RenderObject? renderObject) {
   if (renderObject is! RenderBox ||
       !renderObject.attached ||
@@ -468,21 +469,24 @@ double? _bottomInViewport(RenderObject? renderObject) {
   if (viewport is! RenderBox || !viewport.attached || !viewport.hasSize) {
     return null;
   }
+  final firstVisibleLine = _firstVisibleLine(renderObject, viewport);
+  if (firstVisibleLine == null) return null;
   return renderObject
           .localToGlobal(
             Offset(0, renderObject.size.height),
             ancestor: viewport,
           )
           .dy -
-      _firstVisibleLine(renderObject, viewport);
+      firstVisibleLine;
 }
 
 /// How far down [viewport] the content [region] stands in is covered by bars
-/// pinned above it.
-double _firstVisibleLine(RenderObject region, RenderBox viewport) {
+/// pinned above it, or null while its sliver has not been laid out.
+double? _firstVisibleLine(RenderObject region, RenderBox viewport) {
   var ancestor = region.parent;
   while (ancestor != null && ancestor != viewport) {
     if (ancestor is RenderSliver) {
+      if (ancestor.geometry == null) return null;
       final top = MatrixUtils.transformPoint(
         ancestor.getTransformTo(viewport),
         Offset.zero,
