@@ -145,6 +145,16 @@ final Provider<GoalHomeEntries> goalHomeEntriesProvider =
       return (entries: entries, resolved: resolved);
     }, name: 'goalHomeEntriesProvider');
 
+/// Whether the Goals list can group its rows: every goal's place is known, or
+/// the goals could not be read, which the list says instead.
+final Provider<bool> goalsListReadyProvider = Provider.autoDispose<bool>(
+  (ref) => [
+    ref.watch(goalHomeEntriesProvider).resolved,
+    ref.watch(activeGoalAgentsProvider).hasError,
+  ].contains(true),
+  name: 'goalsListReadyProvider',
+);
+
 /// [goalHomeEntriesProvider] as last read whole, for a surface that shows
 /// the goals beside other content: while a goal is read again — a new one
 /// arrived, a sync landed — it keeps the last whole reading, so rows stay

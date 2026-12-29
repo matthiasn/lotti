@@ -247,6 +247,7 @@ class _AgentReadCard extends ConsumerStatefulWidget {
     required this.canRefresh,
     required this.healthAsync,
     required this.report,
+    super.key,
   });
 
   final String agentId;
@@ -415,7 +416,9 @@ class _AgentReadCardState extends ConsumerState<_AgentReadCard> {
             false);
     if (!hasReadContent &&
         !asks &&
-        !isRefreshing &&
+        // Only a run that writes a read: a chat turn or a tick would show a
+        // card with nothing in it and take it away again.
+        !reportRefreshInFlight &&
         updateFailure == null &&
         !widget.healthAsync.hasError) {
       return const SizedBox.shrink();

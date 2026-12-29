@@ -107,6 +107,7 @@ class AiSummaryCard extends ConsumerWidget {
     return taskAgentAsync.when(
       skipLoadingOnReload: true,
       skipLoadingOnRefresh: true,
+      skipError: true,
       loading: SizedBox.shrink,
       // A reload keeps the last card (skipLoadingOnReload); only a first load
       // that failed lands here, and it says so rather than vanishing.

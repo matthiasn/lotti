@@ -5,7 +5,7 @@ description: A personal CRM carried by two journal variants — why check-ins ar
 resource: ../../lib/features/relationships
 tags: [relationships, check-ins, journal-entity, privacy]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T17:04:11Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:00:00Z }
 stale_after: 2027-03-01
 sources:
   - id: tla-lifecycle
@@ -974,6 +974,11 @@ sequenceDiagram
 | Timeline | [`PersonTimelineSliver`](../../lib/features/relationships/ui/widgets/person_timeline_view.dart) | The heading, the filter pills once there is enough to filter (a filter that matches nothing says *Nothing under this filter yet.* with *Show all*, never a blank space), then a card per section — its heading on [`DesignSystemTimelineCardHeader`](../../lib/features/design_system/components/timeline/design_system_timeline_card.dart), the task page's section material drawn a slice per slot (`DesignSystemTimelineCardSlice`: the rounded top on the heading, the rounded bottom on the section's last row), because the lazy list builds one row at a time and no one widget can hold a section — and in it the section's rows on [`DesignSystemTimelineRow`](../../lib/features/design_system/components/timeline/design_system_timeline_row.dart): a tile on a continuous rail, the meta line (when · what · how long) shedding segments from the end on a narrow width, the words capped at the prose measure, and for a check-in a caption line of how it felt and its topics. A task row unlinks on a long press. Lazily built: the history grows without bound. |
 | Bar | [`RelationshipActionBar`](../../lib/features/relationships/ui/widgets/relationship_action_bar.dart) — the bar a task's, an event's, a project's and a goal's page dock | The round mic ([`GlassRecordButton`](../../lib/features/speech/ui/widgets/recording/glass_record_button.dart)) records about the person in place: the take starts through `RecordingSession.start` (linked to the person, in their category, `transcriptionHandledByCaller`), and while it runs the mic becomes the Stop of [`ActionBarRecording`](../../lib/features/speech/ui/widgets/recording/action_bar_recording.dart)'s row. When the take is saved — wherever it was stopped — *Speak about Pip* opens on it (`showPersonCaptureSheet(recordedAudioId:)`), see *Speak your mind*; a page left before then still puts it on the timeline, marks it for the sort and starts its words (`placePersonCapture`). Then **+**, whose [menu](../../lib/features/relationships/ui/widgets/person_create_menu.dart) offers a check-in, a meeting, a note, a task and photos, each naming the person. A meeting is planned in [its own sheet](../../lib/features/relationships/ui/widgets/person_meeting_sheet.dart): a title prefilled *Meet {name}*, then when and how long as the composer's own fact tags (`FactTag`) — tomorrow at the next full hour for an hour until changed — each opening its picker (`pickMeetingStart`, which looks ahead from today and moves a time already past to the next full hour, and the check-in duration picker). While the meeting is being written the sheet holds — Cancel off, and a `PopScope` the modal's close respects — so it never closes on a write that then lands anyway. |
 
+The page opens in one step, and nothing written again above the reader moves
+what they read ([stay while reload](../conventions/stay-while-reload.md#moving-what-is-being-read)):
+`FirstLoadHold` waits for `personPageReadyProvider`, and the header and *Before
+you talk* are one `ViewportStableColumn`.
+
 On a pane at least `kDesktopBreakpoint` wide the page splits half and half
 through
 [`DetailSplitView`](../../lib/features/design_system/components/layout/detail_split_view.dart),
@@ -1786,11 +1791,15 @@ somewhere it can be explained, not in a caption that expires on tap.
 | Current | report, not stale | TL;DR, with the band, its reason and the sources line behind *more* · no pill; the age heads the menu |
 | Out of date | `AgentStateEntity.isReportStale` | TL;DR · *Out of date · Update* |
 
+A current briefing that is written again keeps its band and sources line behind
+*more* while the run lasts, so an opened card does not fold under the reader.
+
 The status line above the prose appears only where the edge has no words for
 the state: watching, writing the first briefing, and failed. It sheds its date
 or time before it wraps, and is a live region on a failure. The other
 transitions are announced by the pill. *Update* is disabled while no model is
-set up.
+set up — a setup not read yet is not a missing one, so the card never asks for
+a model while it loads.
 
 Open task proposals follow the summary as a band, counted once, by the band
 itself (`2 pending`), and stay when a later wake fails. Logging a check-in and

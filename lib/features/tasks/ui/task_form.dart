@@ -120,14 +120,10 @@ class TaskForm extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    // A band, not an empty child, only once the task tracks pull requests:
-    // the entrance staggers by position, so a band that renders nothing
-    // still delays it.
     final showPullRequests = ref.watch(taskShowsPullRequestsProvider(taskId));
 
-    // The same rule for documents: a band only while the task holds one. The
-    // Add sheet is the way to the first. Nothing while task documents are
-    // switched off.
+    // Only while the task holds a document. The Add sheet is the way to the
+    // first. Nothing while task documents are switched off.
     final showDocuments =
         ref.watch(taskDocumentsEnabledProvider) &&
         ref.watch(taskDocumentsProvider(taskId)).isNotEmpty;
@@ -143,8 +139,6 @@ class TaskForm extends ConsumerWidget {
     // the AI card's standalone CTA stands down while it is showing.
     final isFirstRun = watchTaskIsFirstRun(ref, task);
 
-    // A band only while a guide stands on this task: the entrance staggers
-    // by position, so a band that renders nothing still delays it.
     final guide = watchTaskPageGuide(ref, taskId);
 
     // Reading zones top-to-bottom: identity (header), the legacy body, the
@@ -157,21 +151,28 @@ class TaskForm extends ConsumerWidget {
     // cascades evenly.
     return StaggeredEntrance(
       children: [
-        ViewportStableSizeReporter(
-          key: ValueKey('header-size-reporter-$taskId'),
-          child: DesktopTaskHeaderConnector(taskId: taskId),
-        ),
-        if (guide != null)
-          // Above the AI card like the header, so its changes are reported
-          // the same way: a line of the guide growing or the guide leaving
-          // while it is scrolled out of view must not move what is on screen.
-          ViewportStableSizeReporter(
-            key: ValueKey('guide-size-reporter-$taskId'),
-            child: Padding(
-              padding: EdgeInsets.only(top: tokens.spacing.step4),
-              child: Builder(builder: guide.builder),
+        // A band that comes and goes keeps its reporter, inside the entrance of
+        // the band above it: a reporter that is not there cannot report, and
+        // an empty entrance of its own would delay the ones after it.
+        Column(
+          key: ValueKey('header-bands-$taskId'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ViewportStableSizeReporter(
+              key: ValueKey('header-size-reporter-$taskId'),
+              child: DesktopTaskHeaderConnector(taskId: taskId),
             ),
-          ),
+            ViewportStableSizeReporter(
+              key: ValueKey('guide-size-reporter-$taskId'),
+              child: guide == null
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: EdgeInsets.only(top: tokens.spacing.step4),
+                      child: Builder(builder: guide.builder),
+                    ),
+            ),
+          ],
+        ),
         if (hasBody)
           Padding(
             padding: EdgeInsets.only(top: tokens.spacing.sectionGap),
@@ -238,32 +239,40 @@ class TaskForm extends ConsumerWidget {
             offerFirst: !isFirstRun,
           ),
         ),
-        ViewportStableSizeReporter(
-          key: ValueKey('linked-tasks-size-reporter-$taskId'),
-          offscreenOnly: true,
-          child: KeyedSubtree(
-            key: linkedTasksRegionKey,
-            child: LinkedTasksWidget(taskId: taskId),
-          ),
+        Column(
+          key: ValueKey('linked-bands-$taskId'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ViewportStableSizeReporter(
+              key: ValueKey('linked-tasks-size-reporter-$taskId'),
+              offscreenOnly: true,
+              child: KeyedSubtree(
+                key: linkedTasksRegionKey,
+                child: LinkedTasksWidget(taskId: taskId),
+              ),
+            ),
+            ViewportStableSizeReporter(
+              key: ValueKey('pull-requests-size-reporter-$taskId'),
+              offscreenOnly: true,
+              child: showPullRequests
+                  ? KeyedSubtree(
+                      key: pullRequestsFocusKey,
+                      child: TaskPullRequestsSection(taskId: taskId),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            ViewportStableSizeReporter(
+              key: ValueKey('documents-size-reporter-$taskId'),
+              offscreenOnly: true,
+              child: showDocuments
+                  ? KeyedSubtree(
+                      key: documentsFocusKey,
+                      child: TaskDocumentsSection(taskId: taskId),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
         ),
-        if (showPullRequests)
-          ViewportStableSizeReporter(
-            key: ValueKey('pull-requests-size-reporter-$taskId'),
-            offscreenOnly: true,
-            child: KeyedSubtree(
-              key: pullRequestsFocusKey,
-              child: TaskPullRequestsSection(taskId: taskId),
-            ),
-          ),
-        if (showDocuments)
-          ViewportStableSizeReporter(
-            key: ValueKey('documents-size-reporter-$taskId'),
-            offscreenOnly: true,
-            child: KeyedSubtree(
-              key: documentsFocusKey,
-              child: TaskDocumentsSection(taskId: taskId),
-            ),
-          ),
         if (isFirstRun)
           Padding(
             // A full sectionGap: the block is a different register from the

@@ -90,6 +90,7 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
           )
         : null;
     final agentRead = _AgentReadCard(
+      key: const ValueKey('goal-section-read'),
       agentId: agentId,
       identity: goalIdentity,
       agentState: agentState is AgentStateEntity ? agentState : null,
@@ -131,33 +132,43 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       // The hero stack: the agent's narrative above the deterministic
       // week — the two answers to "how is this going" — each at the
       // full content width, so the day strip and the read never trade
-      // legibility for a shared row. The stretching Column matters: on
-      // desktop every section sits under an Align whose loose constraints
-      // would otherwise let the cards shrink-wrap.
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The read LEADS: the agent's judgement is the page's answer to
-          // "how is this going", and the deterministic day strip is its
-          // first piece of evidence beneath.
-          // First what the goal asks for today, with the button that
-          // records it: the page's one thing to do before anything to read.
-          if (isActive) GoalTodayCard(agentId: agentId),
-          agentRead,
-          if (thisWeek != null) ...[
-            SizedBox(height: tokens.spacing.cardItemSpacing),
-            thisWeek,
-          ],
-        ],
-      ),
+      // legibility for a shared row. Sections of their own, so a read
+      // rewritten out of sight does not move the week under it.
+      //
+      // First what the goal asks for today, with the button that
+      // records it: the page's one thing to do before anything to read.
+      if (isActive)
+        GoalTodayCard(
+          key: const ValueKey('goal-section-today'),
+          agentId: agentId,
+        ),
+      // The read LEADS: the agent's judgement is the page's answer to
+      // "how is this going", and the deterministic day strip is its
+      // first piece of evidence beneath.
+      agentRead,
+      if (thisWeek != null) ...[
+        SizedBox(height: tokens.spacing.cardItemSpacing),
+        KeyedSubtree(
+          key: const ValueKey('goal-section-week'),
+          child: thisWeek,
+        ),
+      ],
       // What to do next, and the tasks behind it (ADR 0194) — right under
       // the read, since it is the one thing on the page to act on. Like the
       // charter card it carries its own leading gap and renders nothing
       // while it has nothing to show.
-      GoalNextStepCard(agentId: agentId, editable: isActive),
+      GoalNextStepCard(
+        key: const ValueKey('goal-section-next-step'),
+        agentId: agentId,
+        editable: isActive,
+      ),
       // What the user does when the goal gets hard (ADR 0195), under the
       // step it protects.
-      GoalPromiseCard(agentId: agentId, editable: isActive),
+      GoalPromiseCard(
+        key: const ValueKey('goal-section-promise'),
+        agentId: agentId,
+        editable: isActive,
+      ),
       // Every active banner remains reachable here, uncapped. The shell
       // rotates one slot; this goal-owned surface does not. Banners are an
       // interaction channel, not a replacement for the standing report.
@@ -262,6 +273,7 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
           !(isNew && progress.habits.single.successesInWindow == 0)) ...[
         SizedBox(height: tokens.spacing.cardItemSpacing),
         HabitsChartCard(
+          key: const ValueKey('goal-section-chart'),
           habitIds: {for (final habit in progress.habits) habit.habitId},
           title: context.messages.goalDetailCompletionRateTitle,
           // The page-level picker on the Habits heading governs the range.
@@ -270,10 +282,17 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       ],
       // What the goal is FOR, in the user's words (ADR 0140) — under what
       // it counts, which is what the page is opened for.
-      GoalCharterCard(agentId: agentId, editable: isActive),
+      GoalCharterCard(
+        key: const ValueKey('goal-section-charter'),
+        agentId: agentId,
+        editable: isActive,
+      ),
       // What the agent learned from the user (ADR 0057) — beside what the
       // user wrote the goal is for, and only once there is something.
-      GoalKnowledgeSection(agentId: agentId),
+      GoalKnowledgeSection(
+        key: const ValueKey('goal-section-knowledge'),
+        agentId: agentId,
+      ),
       // Daily reflections deliberately do NOT get a main-column card:
       // they live in the check-ins rail (the flyout on desktop, the
       // check-ins section on phones), where each one is a tight single row.
@@ -296,57 +315,66 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
     // lazily mounted ListView made scrolling janky — heavy cards laid out
     // mid-fling — while also letting scrolled-away sections unmount (which
     // could null out the ensureVisible anchor). A single Column builds the
-    // whole page once and scrolls smoothly.
-    return SingleChildScrollView(
+    // whole page once and scrolls smoothly, and holds the reader's place
+    // while a section above it is written.
+    return CustomScrollView(
       controller: _scrollController,
-      // The final content clears whatever sits over the page's foot: the
-      // docked bar (reserved by its Scaffold as the bottom inset), the
-      // device's own inset where there is no bar, and the shell's
-      // navigation where that is overlaid.
-      // The app's content gutter (`step5`, as a task's and a person's page)
-      // holds on small screens, with the centered cap binding on wide ones —
-      // the goals list and this page share both numbers with Habits.
-      padding: EdgeInsets.fromLTRB(
-        tokens.spacing.step5,
-        tokens.spacing.step5,
-        tokens.spacing.step5,
-        tokens.spacing.step5 +
-            MediaQuery.paddingOf(context).bottom +
-            DesignSystemBottomNavigationBar.occupiedHeight(context),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final section in sections)
-            if (contentMaxWidth == null)
-              section
-            else
-              // The reading measure belongs to the CONTENT, not the scroll
-              // view (constraining the scroll view parks the scrollbar at
-              // the measure's edge, floating mid-pane). CENTERED in the
-              // available width: left-aligned, a wide window carried a
-              // dead right half whenever the chat drawer was closed.
-              //
-              // Each section FILLS the measure: a loose one let a section
-              // narrower than it — the header, sized by its title — shrink
-              // and centre, so the title moved with its length instead of
-              // sharing the cards' left edge.
-              Align(
-                // Derived from the section's key, so a keyed section is still
-                // matched by identity once wrapped — a local key, since a
-                // section's own GlobalKey cannot sit on two widgets.
-                key: switch (section.key) {
-                  final key? => ValueKey(key),
-                  null => null,
-                },
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: contentMaxWidth),
-                  child: SizedBox(width: double.infinity, child: section),
-                ),
-              ),
-        ],
-      ),
+      slivers: [
+        SliverPadding(
+          // The final content clears whatever sits over the page's foot: the
+          // docked bar (reserved by its Scaffold as the bottom inset), the
+          // device's own inset where there is no bar, and the shell's
+          // navigation where that is overlaid.
+          // The app's content gutter (`step5`, as a task's and a person's page)
+          // holds on small screens, with the centered cap binding on wide ones —
+          // the goals list and this page share both numbers with Habits.
+          padding: EdgeInsets.fromLTRB(
+            tokens.spacing.step5,
+            tokens.spacing.step5,
+            tokens.spacing.step5,
+            tokens.spacing.step5 +
+                MediaQuery.paddingOf(context).bottom +
+                DesignSystemBottomNavigationBar.occupiedHeight(context),
+          ),
+          sliver: SliverToBoxAdapter(
+            child: ViewportStableColumn(
+              key: ValueKey('goal-sections-$agentId'),
+              controller: _scrollController,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final section in sections)
+                  if (contentMaxWidth == null)
+                    section
+                  else
+                    // The reading measure belongs to the CONTENT, not the scroll
+                    // view (constraining the scroll view parks the scrollbar at
+                    // the measure's edge, floating mid-pane). CENTERED in the
+                    // available width: left-aligned, a wide window carried a
+                    // dead right half whenever the chat drawer was closed.
+                    //
+                    // Each section FILLS the measure: a loose one let a section
+                    // narrower than it — the header, sized by its title — shrink
+                    // and centre, so the title moved with its length instead of
+                    // sharing the cards' left edge.
+                    Align(
+                      // Derived from the section's key, so a keyed section is still
+                      // matched by identity once wrapped — a local key, since a
+                      // section's own GlobalKey cannot sit on two widgets.
+                      key: switch (section.key) {
+                        final key? => ValueKey(key),
+                        null => null,
+                      },
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: contentMaxWidth),
+                        child: SizedBox(width: double.infinity, child: section),
+                      ),
+                    ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

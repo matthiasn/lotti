@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-28T12:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:00:00Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
@@ -2025,6 +2025,16 @@ handler would retract it; that wiring is a follow-up.
   is paused by the app shell's `TickerMode`, never unloaded. The
   phone-viewport tests in `unified_goals_page_test.dart` pin both: built at
   open, and nothing disposed or reloaded across a full scroll.
+
+### A page that stays put
+
+The page opens in one step, and nothing written again above the reader moves
+what they read ([stay while reload](../conventions/stay-while-reload.md#moving-what-is-being-read)):
+`FirstLoadHold` waits for `goalPageReadyProvider`, and every section is a keyed
+child of one `ViewportStableColumn`. The coach's card shows with nothing in it
+only while a run that writes a read is in flight, not on every wake. The Goals
+list holds its groups until every goal is read once (`goalsListReadyProvider`),
+because a goal's group is not known before.
 
 ### A new goal's page
 

@@ -10,6 +10,7 @@ import 'package:lotti/features/tasks/ui/linked_tasks/edit_link_type_modal.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/link_task_modal.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/task_relationship_sections.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/utils/async_value_settled.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Keys the tests find the section's controls by.
@@ -60,9 +61,11 @@ class _LinkedTasksWidgetState extends ConsumerState<LinkedTasksWidget> {
   Widget build(BuildContext context) {
     final taskId = widget.taskId;
     final messages = context.messages;
-    final groups =
-        ref.watch(taskLinkGroupsControllerProvider(taskId)).value ??
-        TaskLinkGroups.empty;
+    final groupsAsync = ref.watch(taskLinkGroupsControllerProvider(taskId));
+    // Links not read yet are not "no links": the bare button would turn into
+    // the card a moment later and push the page down.
+    if (!groupsAsync.isSettled) return const SizedBox.shrink();
+    final groups = groupsAsync.value ?? TaskLinkGroups.empty;
     final count = groups.totalCount;
     final linkedTaskIds = [
       ...groups.flat.map((entry) => entry.task.meta.id),
