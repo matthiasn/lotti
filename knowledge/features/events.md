@@ -12,6 +12,14 @@ sources:
     resource: ../../lib/features/events
     title: Events feature source
     last_modified: 2026-11-01
+  - id: from-a-post
+    resource: ../../lib/features/events/service/post_event_maker.dart
+    title: PostEventMaker — an event of an imported post, its photos and notes
+    last_modified: 2026-12-29
+  - id: photo-library
+    resource: ../../lib/logic/photo_library.dart
+    title: PhotoLibrary — the photos of the device, asked by date
+    last_modified: 2026-12-29
   - id: timeline
     resource: ../../lib/features/events/ui/widgets/event_timeline.dart
     title: EventTimeline — the event's rows on DesignSystemTimelineRow, its photo thumbnail and the unlink menu
@@ -225,7 +233,7 @@ way the detail page resolves its cover, **not** the generic entry editor.
 
 # On the day
 
-An event with a span is recorded time on the Daily OS Day timeline: it sits on
+An event with a span of up to a day is recorded time on the Daily OS Day timeline: it sits on
 the recorded lane at the start and end the date line gave it, titled and
 coloured as the event itself — never as a task it hangs off — and its block
 opens the event page. A cancelled, missed or postponed event stays off the
@@ -235,6 +243,50 @@ query, the flag gate and the status rule live with the lane, in
 
 The Agenda lists the events of the day with their status, and today also those of the
 two days before that took place and are not completed (`DayEventsSection`).
+
+# From a post
+
+A [post in the time tunnel](time_tunnel.md#imported-posts) can become an event
+([ADR 0235](../../docs/adr/0235-a-post-becomes-an-event.md)). `showPostEventSheet` is the
+one sheet for it: a name, the photos of the device from those days, and a voice note.
+
+![From a post](diagrams/events-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Draft: sheet opened
+  Draft --> Draft: name, days, photos, category, voice note
+  Draft --> [*]: closed, and kept until the app ends
+  Draft --> Saving: Save event
+  Saving --> Failed: no event, or its post could not be linked
+  Failed --> Saving: Save event
+  Saving --> [*]: event made, missing photos named
+```
+
+</details>
+
+- **The draft outlives the sheet** (`postEventControllerProvider`, one per post), so a sheet closed
+  by accident opens as it was. A second tap on *Save event* gets the event of the first.
+- **`PostEventMaker` links the post first**, then the photos and videos it came with, then imports the
+  chosen photos and links the voice notes. The photo linked first is the
+  cover until the user picks one, so the post brings it. An event whose post cannot be
+  linked is deleted again; a photo that cannot be read is counted and the rest go on.
+- **The photos are asked for by date** (`PhotoLibrary`, two weeks either side). `busyDays` finds the run of days
+  with at least four photos that is nearest to the post. *Only Nuuk* reads where each photo
+  was taken, eight at a time, as Android keeps that in the file.
+- **Android's own date filter asks when a file came to the device**, which after a change of phone is one day for
+  all of them. `photosTakenBetween` asks when they were taken.
+- **A recording goes on the post**, as there is no event yet. One that still runs is saved first.
+- **Saving analyses no photo.** The import gets no `analysisTrigger`. A photo without an analysis is
+  offered in the agent's card, and the [catch-up at the next start](ai/inference-backfill.md) takes it
+  along if the event has an agent and its category analyses photos on its own.
+- **A post is added to an event whole or not at all.** When one link fails, the ones made before it are
+  taken out again; what the event had already stays.
+
+An event of several days shows its first and last day in the header and no time.
 
 # The hero is the interaction surface
 
@@ -412,7 +464,7 @@ in [shared widgets](../architecture/shared-widgets.md).
 **The timeline is the goal and person timeline.** `EventTimeline` puts each
 linked entry on a `DesignSystemTimelineRow`, the row Goals and People hang on
 their rails: a neutral tile naming the kind (note, photo, voice note, time
-recording), a `time · kind` meta line (a voice memo adds its length), the
+recording, imported post), a `time · kind` meta line (a voice memo adds its length), the
 words as `FoldedWords`, a voice memo as what was said rather than a player —
 its `RecordingTranscript` led by the one-liner of its newest audio summary
 (`audioSummaryOneLiner`), the whole transcript a *Show more* away, or the
@@ -424,7 +476,8 @@ with an entry ends in a triple-dot menu (`AgentSurfaceMenuButton`) whose one
 row, *Unlink*, asks the entry page's confirmation and then removes only the
 link from the event (`LinkedEntriesController.removeLink`): the entry keeps
 its category, analyses and other links, and the link notification drops the
-row — for the wrong photo added. The rows sit in one
+row — for the wrong photo added. A row of
+another day than the first of the event says which (`18 Sep, 10:30`). The rows sit in one
 `DesignSystemSectionCard`, as a goal's day and a person's section hold theirs,
 so the timeline is the same card material as the rest of the page.
 
@@ -502,7 +555,7 @@ merge without a user-facing conflict. An event has one. The section
 (`EventReportSection`) shows above the agent's recap;
 `eventReportProvider` is the document.
 
-![The report](diagrams/events-3.svg)
+![The report](diagrams/events-4.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -592,7 +645,7 @@ publish tool and the tier rules are worded for an image
 what it shows, never a remark about relevance. The analysis then wakes the
 events that hold the photo, deliberately, as it wakes their tasks.
 
-![What a photo shows](diagrams/events-4.svg)
+![What a photo shows](diagrams/events-5.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -697,7 +750,7 @@ one fact. Once the event has begun and took place it is contact with each of
 them: their check-in cadence counts from it as from a check-in
 ([ADR 0200](../../docs/adr/0200-an-event-with-a-person-counts-as-contact.md)).
 
-![Who it was with](diagrams/events-5.svg)
+![Who it was with](diagrams/events-6.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -752,7 +805,7 @@ An event belongs to at most one project, and needs no task in between
 link is the `BasicLink` from the project to the event which the plus button on a
 project page writes, so an event created there belongs to the project already.
 
-![What it was part of](diagrams/events-6.svg)
+![What it was part of](diagrams/events-7.svg)
 
 <details>
 <summary>Mermaid source</summary>

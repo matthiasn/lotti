@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -148,6 +149,25 @@ void main() {
     durationLabel: '30m',
     text: 'Loading the cargo pods.',
   );
+
+  testWidgets('an imported post says where it is from, and what it '
+      'says', (tester) async {
+    await pumpTimeline(tester, [
+      const EventTimelineEntry(
+        timeLabel: '14:20',
+        kind: EventTimelineKind.post,
+        entryId: 'post-1',
+        text: 'The whole harbour came out to wave.',
+        post: SocialPostData(
+          platform: SocialPlatform.instagram,
+          title: "Pip wrote on Olive's timeline.",
+        ),
+      ),
+    ]);
+    expect(glyphOf(rows(tester).single), LottiIcons.chat);
+    expect(find.textContaining('→ Olive'), findsOneWidget);
+    expect(find.text('The whole harbour came out to wave.'), findsOneWidget);
+  });
 
   testWidgets('a video shows its preview and caption, and opens on a tap', (
     tester,

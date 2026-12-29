@@ -208,6 +208,9 @@ the town's size as its `accuracy`, estimated from how many people live there (`C
 so [maps draw a ring](../architecture/shared-widgets.md#the-trail) instead of claiming a spot. An
 import adds that to a post from before, too.
 
+A post can be made an [event](events.md#from-a-post), which it is then linked from. It stays as it was imported,
+and another import still finds it.
+
 Posts show in the Logbook, where they have a type filter, in search, and in the
 [time tunnel](time_tunnel.md#imported-posts). Not on the Day page, where only their photos
 and videos do.
@@ -247,4 +250,5 @@ tracked time.
 # No AI
 
 No agent, chat or embedding reads a `socialPost` or a `listen`. **A caption goes into the post's text,
-never into its photo's `entryText`**: the companion's search reads the text of photos.
+never into its photo's `entryText`**: the companion's search reads the text of photos. The photos
+of a post that became an event are photos of the event, and its agent may see them.

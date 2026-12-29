@@ -152,11 +152,17 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
     required EntryText entryText,
     String? linkedId,
     String? categoryId,
+    DateTime? dateFrom,
+    DateTime? dateTo,
+    bool? private,
   }) => logic.createEventEntryImpl(
     data: data,
     entryText: entryText,
     linkedId: linkedId,
     categoryId: categoryId,
+    dateFrom: dateFrom,
+    dateTo: dateTo,
+    private: private,
   );
 
   /// Links [fromId] to [toId]; false when nothing was written, as the link is

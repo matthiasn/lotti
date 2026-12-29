@@ -217,6 +217,9 @@ typedef TunnelReport = ({
   String text,
 });
 
+/// An event something can be added to.
+typedef TunnelHost = ({String id, String title});
+
 /// One thing worth remembering: an event, the summary of a finished project
 /// or trip, or something the owner said.
 @immutable
@@ -245,6 +248,7 @@ class TunnelMoment {
     this.showsQuiet = false,
     this.report,
     this.isBodyByAgent = false,
+    this.fitsInto,
   });
 
   final String id;
@@ -298,6 +302,9 @@ class TunnelMoment {
   /// What the owner said, when this is a check-in.
   final TunnelCheckIn? checkIn;
 
+  /// Posts only: the event it can be added to; see `tunnelEventForPost`.
+  final TunnelHost? fitsInto;
+
   /// Whether a check-in stays a point of light until it is tapped: its week
   /// already has two with words, or the talk was a hard one.
   final bool isLight;
@@ -310,6 +317,9 @@ class TunnelMoment {
   final List<TunnelAbout> about;
 
   bool get isPerson => summaryKind == TunnelCurrentKind.person;
+
+  /// Whether an event can be made of it: a post or a story that is in none yet.
+  bool get canBecomeEvent => checkIn?.kind == TunnelCheckInKind.post && canMark;
 
   /// Whether a mark can sit on it.
   bool get canMark => checkIn?.canMark ?? !isPerson;

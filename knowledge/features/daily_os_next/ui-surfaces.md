@@ -433,6 +433,8 @@ owns the rules once, for this lane *and* the planner's week-context lookback:
   a new one; every other status — tentative, planned, ongoing, completed,
   rescheduled — stands at its stored slot and is not second-guessed against
   the date;
+- and only when it lasted **a day at most**: a longer one is a trip, which says when
+  that was and not where the hours went;
 - an event resolves with **no linked-from entity**: its own title and category
   are the block's, never those of a task it was created under, and it carries
   no `taskId`.

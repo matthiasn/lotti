@@ -160,7 +160,7 @@ Future<void> importImageAssets(
   final assets = await _pickAssets(context, maxAssets: 50);
   if (assets == null) return;
   for (final asset in assets) {
-    final imported = await _importAsset(
+    final imported = await importGalleryAsset(
       asset,
       linkedId: linkedId,
       categoryId: categoryId,
@@ -206,11 +206,14 @@ Future<List<AssetEntity>?> _pickAssets(
 /// batch path needs the same conversion, EXIF and geolocation handling, so
 /// there is one implementation and the batch loop discards what it returns.
 ///
+/// Also what a photo chosen elsewhere than in the gallery picker comes in by
+/// (`PhotoLibrary`).
+///
 /// Excluded from coverage with the rest of the gallery path: an
 /// `AssetEntity`'s file and metadata come from the photo-manager plugin,
 /// which a test cannot stand in for.
 // coverage:ignore-start
-Future<ImportedImage?> _importAsset(
+Future<ImportedImage?> importGalleryAsset(
   AssetEntity asset, {
   String? linkedId,
   String? categoryId,
@@ -467,7 +470,7 @@ Future<ImportedImage?> pickSingleImageEntry(
   final asset = assets?.firstOrNull;
   if (asset == null) return null;
   try {
-    return await _importAsset(
+    return await importGalleryAsset(
       asset,
       linkedId: linkedId,
       categoryId: categoryId,

@@ -13122,6 +13122,120 @@ abstract class AppLocalizations {
   /// **'No final report'**
   String get eventsFilterWithoutFinalReport;
 
+  /// Confirmation after a post went into an event.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {title}'**
+  String eventsFromPostAdded(String title);
+
+  /// No description provided for @eventsFromPostAddFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The post could not be added'**
+  String get eventsFromPostAddFailed;
+
+  /// No description provided for @eventsFromPostAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access'**
+  String get eventsFromPostAllow;
+
+  /// No description provided for @eventsFromPostChooseMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose more'**
+  String get eventsFromPostChooseMore;
+
+  /// How many photos are chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} chosen'**
+  String eventsFromPostChosen(int count);
+
+  /// No description provided for @eventsFromPostFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The event could not be saved'**
+  String get eventsFromPostFailed;
+
+  /// Warning after an event was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo could not be added} other{{count} photos could not be added}}'**
+  String eventsFromPostMissing(int count);
+
+  /// Shown where the photos would be when the system denies access to them.
+  ///
+  /// In en, this message translates to:
+  /// **'Lotti may not see your photos.'**
+  String get eventsFromPostNoAccess;
+
+  /// No description provided for @eventsFromPostNoPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos from these days.'**
+  String get eventsFromPostNoPhotos;
+
+  /// Switch: only the photos taken in this town.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {place}'**
+  String eventsFromPostOnly(String place);
+
+  /// Heading of the photos taken around the date of a post.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos from then'**
+  String get eventsFromPostPhotos;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Save event} =1{Save event with 1 photo} other{Save event with {count} photos}}'**
+  String eventsFromPostSave(int count);
+
+  /// Progress while photos are copied into the event.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding photo {number} of {total}'**
+  String eventsFromPostSaving(int number, int total);
+
+  /// Button that records another voice note.
+  ///
+  /// In en, this message translates to:
+  /// **'Say more'**
+  String get eventsFromPostSayMore;
+
+  /// Shown when the user gave access to some photos only.
+  ///
+  /// In en, this message translates to:
+  /// **'Lotti sees only the photos you allowed.'**
+  String get eventsFromPostSomeAccess;
+
+  /// Button that records a voice note about an event of the past.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell what it was like'**
+  String get eventsFromPostTell;
+
+  /// Choice of days: the photos of the day of the post.
+  ///
+  /// In en, this message translates to:
+  /// **'That day'**
+  String get eventsFromPostThatDay;
+
+  /// Choice of days: three days before and after the post.
+  ///
+  /// In en, this message translates to:
+  /// **'± 3 days'**
+  String get eventsFromPostThreeDays;
+
+  /// Choice of days: a week before and after the post.
+  ///
+  /// In en, this message translates to:
+  /// **'± 1 week'**
+  String get eventsFromPostWeek;
+
   /// Answer to how strongly an event was felt: the middle one.
   ///
   /// In en, this message translates to:
@@ -34013,6 +34127,12 @@ abstract class AppLocalizations {
   /// **'Not transcribed'**
   String get timelineTranscriptMissing;
 
+  /// Action under an imported post from the same days as an event: puts the post into that event.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to {title}'**
+  String timeTunnelAddToEvent(String title);
+
   /// Read out for the card of a memory just after the one in focus.
   ///
   /// In en, this message translates to:
@@ -34288,6 +34408,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The year could not be read on this device.'**
   String get timeTunnelLoadError;
+
+  /// Quiet action under an imported social media post: turns it into an event.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it an event'**
+  String get timeTunnelMakeEvent;
 
   /// No description provided for @timeTunnelMattered.
   ///

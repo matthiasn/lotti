@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/tunnel_view.dart';
@@ -110,6 +111,8 @@ final List<TunnelEventSource> _older = [
 /// The tunnel page with the flight, over the real controller and three years of
 /// the penguins, of which the two older ones are read as the traveller comes
 /// near.
+ThemeData? flightTheme;
+
 class FlightBench {
   new({
     TunnelView view = tunnelWholeYear,
@@ -131,6 +134,7 @@ class FlightBench {
     DateTime? first,
     List<TunnelCheckInSource>? checkIns,
     TunnelSources Function()? lastYear,
+    List<Override> overrides = const [],
   }) : _view = ValueNotifier(view) {
     registerFallbackValue(DateTime(2026));
     registerFallbackValue(TunnelMark.none);
@@ -157,6 +161,8 @@ class FlightBench {
             novelty: event.novelty,
             intensity: event.intensity,
             color: event.color,
+            until: event.until,
+            postPlaces: event.postPlaces,
             photoPath: photoOf?.call(event.id) ?? event.photoPath,
             places:
                 placesOf?.call(event.id) ??
@@ -251,6 +257,7 @@ class FlightBench {
           return tiles;
         }),
         dayTaskNotesProvider.overrideWith((ref, day) => const {}),
+        ...overrides,
       ],
     );
   }
@@ -304,6 +311,7 @@ class FlightBench {
         ),
       ),
       locale: locale,
+      theme: flightTheme,
       mediaQueryData: MediaQueryData(
         size: size,
         padding: insets,

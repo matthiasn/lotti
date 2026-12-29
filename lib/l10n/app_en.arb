@@ -5905,6 +5905,100 @@
   "@eventsFilterWithoutFinalReport": {
     "description": "A switch in the filter of the events list, and its chip: only events whose report was not confirmed as final."
   },
+  "eventsFromPostAdded": "Added to {title}",
+  "@eventsFromPostAdded": {
+    "description": "Confirmation after a post went into an event.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "eventsFromPostAddFailed": "The post could not be added",
+  "eventsFromPostAllow": "Allow access",
+  "eventsFromPostChooseMore": "Choose more",
+  "eventsFromPostChosen": "{count} chosen",
+  "@eventsFromPostChosen": {
+    "description": "How many photos are chosen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventsFromPostFailed": "The event could not be saved",
+  "eventsFromPostMissing": "{count, plural, =1{1 photo could not be added} other{{count} photos could not be added}}",
+  "@eventsFromPostMissing": {
+    "description": "Warning after an event was saved.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventsFromPostNoAccess": "Lotti may not see your photos.",
+  "@eventsFromPostNoAccess": {
+    "description": "Shown where the photos would be when the system denies access to them."
+  },
+  "eventsFromPostNoPhotos": "No photos from these days.",
+  "eventsFromPostOnly": "Only {place}",
+  "@eventsFromPostOnly": {
+    "description": "Switch: only the photos taken in this town.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "eventsFromPostPhotos": "Photos from then",
+  "@eventsFromPostPhotos": {
+    "description": "Heading of the photos taken around the date of a post."
+  },
+  "eventsFromPostSave": "{count, plural, =0{Save event} =1{Save event with 1 photo} other{Save event with {count} photos}}",
+  "@eventsFromPostSave": {
+    "description": "Button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventsFromPostSaving": "Adding photo {number} of {total}",
+  "@eventsFromPostSaving": {
+    "description": "Progress while photos are copied into the event.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "eventsFromPostSayMore": "Say more",
+  "@eventsFromPostSayMore": {
+    "description": "Button that records another voice note."
+  },
+  "eventsFromPostSomeAccess": "Lotti sees only the photos you allowed.",
+  "@eventsFromPostSomeAccess": {
+    "description": "Shown when the user gave access to some photos only."
+  },
+  "eventsFromPostTell": "Tell what it was like",
+  "@eventsFromPostTell": {
+    "description": "Button that records a voice note about an event of the past."
+  },
+  "eventsFromPostThatDay": "That day",
+  "@eventsFromPostThatDay": {
+    "description": "Choice of days: the photos of the day of the post."
+  },
+  "eventsFromPostThreeDays": "± 3 days",
+  "@eventsFromPostThreeDays": {
+    "description": "Choice of days: three days before and after the post."
+  },
+  "eventsFromPostWeek": "± 1 week",
+  "@eventsFromPostWeek": {
+    "description": "Choice of days: a week before and after the post."
+  },
   "eventsIntensityClear": "Clearly",
   "@eventsIntensityClear": {
     "description": "Answer to how strongly an event was felt: the middle one."
@@ -14847,6 +14941,15 @@
   "@timelineTranscriptMissing": {
     "description": "Timeline label for a recording that was never picked up for transcription — no job ran and none failed"
   },
+  "timeTunnelAddToEvent": "Add to {title}",
+  "@timeTunnelAddToEvent": {
+    "description": "Action under an imported post from the same days as an event: puts the post into that event.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "timeTunnelAfter": "After: {memory}",
   "@timeTunnelAfter": {
     "description": "Read out for the card of a memory just after the one in focus.",
@@ -15094,6 +15197,10 @@
     "description": "Title of the sheet that picks the goal whose good weeks make the time tunnel brighter."
   },
   "timeTunnelLoadError": "The year could not be read on this device.",
+  "timeTunnelMakeEvent": "Make it an event",
+  "@timeTunnelMakeEvent": {
+    "description": "Quiet action under an imported social media post: turns it into an event."
+  },
   "timeTunnelMattered": "This one mattered",
   "timeTunnelMemories": "{count, plural, =1{One memory} other{{count} memories}}",
   "@timeTunnelMemories": {

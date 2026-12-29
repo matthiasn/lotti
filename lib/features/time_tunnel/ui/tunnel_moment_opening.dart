@@ -11,6 +11,7 @@ import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_opened_card.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_post_actions.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -106,7 +107,7 @@ typedef TunnelGoTo = VoidCallback? Function(String path);
 /// leads to the original; without one, over the whole window, it closes first.
 /// [onFilter] narrows the year to someone or something the memory is about,
 /// other than what it is narrowed to by [filter] already. [onDay] shows all of
-/// its day.
+/// its day. [onEvent] is told of the event a post became or went into.
 void openTunnelMoment(
   BuildContext context,
   WidgetRef ref,
@@ -116,6 +117,7 @@ void openTunnelMoment(
   TunnelFilter? filter,
   ValueChanged<TunnelFilter>? onFilter,
   VoidCallback? onDay,
+  ValueChanged<String>? onEvent,
 }) {
   final moment = placed.moment;
   final when = moment.isSummary
@@ -172,6 +174,21 @@ void openTunnelMoment(
             Navigator.of(context, rootNavigator: true).pop();
             planner(context, moment.id).ignore();
           },
+    postActions: [
+      for (final (:label, :onTap) in tunnelPostActions(
+        context,
+        ref,
+        moment,
+        onDone: onEvent,
+      ))
+        (
+          label: label,
+          onTap: () {
+            Navigator.of(context, rootNavigator: true).pop();
+            onTap();
+          },
+        ),
+    ],
     onGo: switch ((goTo ?? tunnelGoTo(context, ref))(path)) {
       null => null,
       final go => () {

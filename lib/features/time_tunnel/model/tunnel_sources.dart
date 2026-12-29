@@ -133,10 +133,19 @@ class TunnelEventSource {
     this.report,
     this.isSummaryByAgent = false,
     this.hasAround = false,
+    this.until,
+    this.postPlaces,
   });
 
   final String id;
   final DateTime at;
+
+  /// When it ended, where that is known.
+  final DateTime? until;
+
+  /// Where the imported posts in it were posted from, as far as they say. Null
+  /// when there are none in it.
+  final List<Geolocation>? postPlaces;
   final String title;
 
   /// The colour of the event's category, for when it hangs on no current.
@@ -167,8 +176,8 @@ class TunnelEventSource {
   /// Whether [summary] is the agent's and not the owner's own words.
   final bool isSummaryByAgent;
 
-  /// Whether there is anything around it to go to: a report, a recording, a note or
-  /// a photo.
+  /// Whether there is anything around it to go to: a report, a recording, a note, a
+  /// photo or a post.
   final bool hasAround;
 
   /// The event's cover photo on this device.
@@ -200,6 +209,8 @@ class TunnelEventSource {
     report: report,
     isSummaryByAgent: isSummaryByAgent,
     hasAround: hasAround,
+    until: until,
+    postPlaces: postPlaces,
   );
 }
 
