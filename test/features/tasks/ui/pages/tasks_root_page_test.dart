@@ -760,6 +760,18 @@ void main() {
       await tearDownTree(tester);
     });
 
+    testWidgets('that a link opened together with its task closes on Escape '
+        'at once', (tester) async {
+      await pumpSplit(tester, width: 1181);
+      expectBeside(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+
+      expect(desktopDocument.value, isNull);
+      await tearDownTree(tester);
+    });
+
     /// Focuses a control of the task, as the reader does who opens a row.
     Future<FocusNode> focusInTask(WidgetTester tester) async {
       final node =

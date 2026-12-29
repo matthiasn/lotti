@@ -482,6 +482,13 @@ class _TaskWithDocumentState extends ConsumerState<_TaskWithDocument> {
   FocusNode? _returnFocus;
 
   @override
+  void initState() {
+    super.initState();
+    // A link to the document mounts the task with it already open.
+    if (widget.document != null) _focusAfterFrame(_documentFocus);
+  }
+
+  @override
   void didUpdateWidget(_TaskWithDocument oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.document == oldWidget.document) return;
@@ -497,12 +504,15 @@ class _TaskWithDocumentState extends ConsumerState<_TaskWithDocument> {
       }
       target = _documentFocus;
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && target?.context != null && target!.canRequestFocus) {
-        target.requestFocus();
-      }
-    });
+    _focusAfterFrame(target);
   }
+
+  void _focusAfterFrame(FocusNode? target) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && target?.context != null && target!.canRequestFocus) {
+          target.requestFocus();
+        }
+      });
 
   @override
   void dispose() {
