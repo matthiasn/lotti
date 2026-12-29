@@ -1,17 +1,51 @@
 part of 'event_detail_view.dart';
 
+/// Knows how tall the words over the cover were laid out, for the bar above
+/// them, and carries a key for them, which moves the words between the cover's
+/// two forms with a title half typed.
+class _HeroLayout extends StatefulWidget {
+  const new({required this.builder});
+
+  final Widget Function(BuildContext context, _HeroLayoutState layout) builder;
+
+  @override
+  State<_HeroLayout> createState() => _HeroLayoutState();
+}
+
+class _HeroLayoutState extends State<_HeroLayout> {
+  final GlobalKey contentKey = GlobalKey();
+
+  /// Everything over the photo, its padding included.
+  double contentHeight = 0;
+
+  /// The part of it below the title.
+  double belowTitleHeight = 0;
+
+  void onContentHeight(double height) {
+    if (mounted) setState(() => contentHeight = height);
+  }
+
+  void onBelowTitleHeight(double height) {
+    if (mounted) setState(() => belowTitleHeight = height);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, this);
+}
+
 /// The page's pinned bar — back, the menu and, once the cover's title has
 /// scrolled away, the event's name.
 ///
 /// On a wide pane it is a plain bar over the content column, and the cover is
 /// a framed picture below it. On a narrow one it opens into the full-width
 /// cover itself, with its two buttons on the photo until the cover folds.
-class _HeroBar extends StatefulWidget {
+class _HeroBar extends StatelessWidget {
   const new({
     required this.title,
     required this.framed,
     required this.gutter,
     required this.coverHeight,
+    required this.layout,
     required this.cover,
     this.onBack,
     this.onDelete,
@@ -29,43 +63,32 @@ class _HeroBar extends StatefulWidget {
 
   /// The least height the cover takes.
   final double coverHeight;
+  final _HeroLayoutState layout;
 
-  /// Builds the cover this bar opens into. It reports how tall its words are,
-  /// so larger text makes the cover taller instead of being cut off.
-  final Widget Function(ValueChanged<double> onContentHeight) cover;
+  /// The cover this bar opens into, unless it is [framed].
+  final Widget cover;
   final VoidCallback? onBack;
   final VoidCallback? onDelete;
   final VoidCallback? onChangeCover;
   final VoidCallback? onShowInTunnel;
 
   @override
-  State<_HeroBar> createState() => _HeroBarState();
-}
-
-class _HeroBarState extends State<_HeroBar> {
-  double _contentHeight = 0;
-
-  @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final spacing = tokens.spacing;
-    final framed = widget.framed;
+    // Larger text makes the cover taller instead of being cut off.
     final openHeight = math.max(
-      widget.coverHeight,
-      _contentHeight + kToolbarHeight,
+      coverHeight,
+      layout.contentHeight + (framed ? 0 : kToolbarHeight),
     );
+    final titleGoneAt =
+        openHeight - (framed ? layout.belowTitleHeight : kToolbarHeight);
     // The button's glyph, not its wider target, stands on the column's edge.
-    final edge = framed ? widget.gutter - spacing.step4 : spacing.step2;
+    final edge = framed ? gutter - spacing.step4 : spacing.step2;
 
     return SliverLayoutBuilder(
       builder: (context, constraints) {
-        final titleGone =
-            constraints.scrollOffset >=
-            (framed
-                // The title stands about this far above the cover's lower
-                // edge, with the date and the recap under it.
-                ? widget.coverHeight - spacing.step12
-                : openHeight - kToolbarHeight);
+        final titleGone = constraints.scrollOffset >= titleGoneAt;
         final onPhoto = !framed && !titleGone;
         return SliverAppBar(
           pinned: true,
@@ -90,7 +113,7 @@ class _HeroBarState extends State<_HeroBar> {
                 icon: LottiIcons.back,
                 tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPhoto: onPhoto,
-                onPressed: widget.onBack,
+                onPressed: onBack,
               ),
             ),
           ),
@@ -104,7 +127,7 @@ class _HeroBarState extends State<_HeroBar> {
                 FadeTransition(opacity: animation, child: child),
             child: titleGone
                 ? Text(
-                    widget.title,
+                    title,
                     key: const ValueKey('event-bar-title'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -115,26 +138,18 @@ class _HeroBarState extends State<_HeroBar> {
                 : const SizedBox.shrink(),
           ),
           actions: [
-            if (widget.onDelete != null ||
-                widget.onChangeCover != null ||
-                widget.onShowInTunnel != null)
+            if (onDelete != null ||
+                onChangeCover != null ||
+                onShowInTunnel != null)
               _HeroMenuButton(
                 onPhoto: onPhoto,
-                onDelete: widget.onDelete,
-                onChangeCover: widget.onChangeCover,
-                onShowInTunnel: widget.onShowInTunnel,
+                onDelete: onDelete,
+                onChangeCover: onChangeCover,
+                onShowInTunnel: onShowInTunnel,
               ),
             SizedBox(width: edge),
           ],
-          flexibleSpace: framed
-              ? null
-              : FlexibleSpaceBar(
-                  background: widget.cover((height) {
-                    if (mounted && height != _contentHeight) {
-                      setState(() => _contentHeight = height);
-                    }
-                  }),
-                ),
+          flexibleSpace: framed ? null : FlexibleSpaceBar(background: cover),
         );
       },
     );
@@ -143,32 +158,36 @@ class _HeroBarState extends State<_HeroBar> {
 
 /// The event's cover photo with [child] over its lower edge.
 ///
-/// With [onContentHeight] null it is a box of its own, at least [minHeight]
-/// tall and taller where the words need it. Otherwise it fills the bar it
-/// stands in and reports how tall the words are.
+/// With [minHeight] it is a box of its own, at least that tall and taller where
+/// the words need it. Without, it fills the bar it stands in.
 class _HeroCover extends StatelessWidget {
   const new({
     required this.card,
+    required this.onContentHeight,
     required this.child,
-    this.minHeight = 0,
-    this.onContentHeight,
+    this.minHeight,
   });
 
   final EventCardData card;
+  final ValueChanged<double> onContentHeight;
   final Widget child;
-  final double minHeight;
-  final ValueChanged<double>? onContentHeight;
+  final double? minHeight;
 
   @override
   Widget build(BuildContext context) {
     final spacing = context.designTokens.spacing;
-    final report = onContentHeight;
-    final side = report == null ? spacing.step6 : spacing.step5;
-    final content = Padding(
-      // The date line under everything brings the rest of the bottom blank in
-      // its own target.
-      padding: EdgeInsets.fromLTRB(side, spacing.step3, side, spacing.step2),
-      child: child,
+    final minHeight = this.minHeight;
+    final side = minHeight == null ? spacing.step5 : spacing.step6;
+    final content = _ReportHeight(
+      onChanged: onContentHeight,
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: side,
+          right: side,
+          top: spacing.step3,
+        ),
+        child: child,
+      ),
     );
     return Stack(
       children: [
@@ -180,7 +199,7 @@ class _HeroCover extends StatelessWidget {
             scrim: EventCoverScrim.hero,
           ),
         ),
-        if (report == null)
+        if (minHeight != null)
           ConstrainedBox(
             constraints: BoxConstraints(minHeight: minHeight),
             child: Align(
@@ -194,7 +213,7 @@ class _HeroCover extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 0,
-            child: _ReportHeight(onChanged: report, child: content),
+            child: content,
           ),
       ],
     );
@@ -238,6 +257,7 @@ class _HeroContent extends StatelessWidget {
   const new({
     required this.card,
     required this.titleStyle,
+    required this.onBelowTitleHeight,
     this.whenLabel,
     this.recapOneLiner,
     this.onRenameTitle,
@@ -248,10 +268,12 @@ class _HeroContent extends StatelessWidget {
     this.onSetRating,
     this.onSetNovelty,
     this.onAddCover,
+    super.key,
   });
 
   final EventCardData card;
   final TextStyle titleStyle;
+  final ValueChanged<double> onBelowTitleHeight;
   final String? whenLabel;
 
   /// The event agent's one-line recap, shown under the title. Null (no
@@ -390,42 +412,60 @@ class _HeroContent extends StatelessWidget {
           style: titleStyle,
           onRename: onRenameTitle,
         ),
-        // What happened, in the event agent's words — the recap's one-liner,
-        // read before the when and the summary card below the hero.
-        if (recapOneLiner?.trim() case final oneLiner?
-            when oneLiner.isNotEmpty) ...[
-          SizedBox(height: tokens.spacing.step2),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: kProseMeasureWidth),
-            child: Text(
-              oneLiner,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: styles.body.bodyLarge.copyWith(color: fade),
-            ),
-          ),
-        ],
-        _HeroTarget(
-          onTap: onTapDateTime,
-          builder: (context, highlighted) => _HeroTextFrame(
-            visible: highlighted,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+        _ReportHeight(
+          onChanged: onBelowTitleHeight,
+          child: Padding(
+            // The date's own target brings the rest of the bottom blank in.
+            padding: EdgeInsets.only(bottom: tokens.spacing.step2),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(LottiIcons.calendar, size: IconSizes.s, color: fade),
-                SizedBox(width: tokens.spacing.step2),
-                Flexible(
-                  child: Text(
-                    dateText,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: styles.body.bodyMedium.copyWith(color: fade),
+                // What happened, in the event agent's words — the recap's one-liner,
+                // read before the when and the summary card below the hero.
+                if (recapOneLiner?.trim() case final oneLiner?
+                    when oneLiner.isNotEmpty) ...[
+                  SizedBox(height: tokens.spacing.step2),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: kProseMeasureWidth,
+                    ),
+                    child: Text(
+                      oneLiner,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: styles.body.bodyLarge.copyWith(color: fade),
+                    ),
+                  ),
+                ],
+                _HeroTarget(
+                  onTap: onTapDateTime,
+                  builder: (context, highlighted) => _HeroTextFrame(
+                    visible: highlighted,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          LottiIcons.calendar,
+                          size: IconSizes.s,
+                          color: fade,
+                        ),
+                        SizedBox(width: tokens.spacing.step2),
+                        Flexible(
+                          child: Text(
+                            dateText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: styles.body.bodyMedium.copyWith(color: fade),
+                          ),
+                        ),
+                        if (onTapDateTime != null) ...[
+                          SizedBox(width: tokens.spacing.step2),
+                          Icon(LottiIcons.edit, size: IconSizes.s, color: fade),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
-                if (onTapDateTime != null) ...[
-                  SizedBox(width: tokens.spacing.step2),
-                  Icon(LottiIcons.edit, size: IconSizes.s, color: fade),
-                ],
               ],
             ),
           ),
@@ -663,10 +703,8 @@ class _EditableTitleState extends State<_EditableTitle> {
     );
     if (widget.onRename == null) return title;
     return Semantics(
-      container: true,
-      button: true,
       hint: context.messages.eventsEditTitleLabel,
-      child: DsQuietInk(
+      child: _HeroTarget(
         onTap: _startEditing,
         builder: (context, highlighted) =>
             _HeroTextFrame(visible: highlighted, child: title),

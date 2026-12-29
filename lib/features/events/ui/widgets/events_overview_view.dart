@@ -86,19 +86,21 @@ class EventsOverviewView extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        // What the [SafeArea] below leaves, a phone's notch in landscape off.
+        final width =
+            constraints.maxWidth - MediaQuery.paddingOf(context).horizontal;
         final insets = detailContentInsets(
           context,
-          availableWidth: constraints.maxWidth,
+          availableWidth: width,
           maxWidth: kEventsContentMaxWidth,
         );
-        final contentWidth = constraints.maxWidth - insets.horizontal;
+        final contentWidth = width - insets.horizontal;
         final columns = (contentWidth / _targetCardWidth).floor().clamp(1, 4);
         // A floating button would stand at the window's corner, far from the
         // cards, so a wide pane has it beside the title.
         final floats =
             create != null && !mobileNavigationLauncherOwnsPageActions(context);
-        final createInHeader =
-            floats && constraints.maxWidth >= kEventsWideMinWidth;
+        final createInHeader = floats && width >= kEventsWideMinWidth;
         final showFab = floats && !createInHeader;
 
         return Scaffold(

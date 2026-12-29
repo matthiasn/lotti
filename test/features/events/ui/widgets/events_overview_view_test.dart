@@ -354,6 +354,32 @@ void main() {
       },
     );
 
+    testWidgets('a full row of cards stays clear of a notch at the side', (
+      tester,
+    ) async {
+      const size = Size(874, 1400);
+      const notch = EdgeInsets.symmetric(horizontal: 44);
+      await pumpEventScreen(
+        tester,
+        MediaQuery(
+          data: const MediaQueryData(size: size, padding: notch),
+          child: EventsOverviewView(sections: _sections()),
+        ),
+        size: size,
+      );
+
+      final gutter = tester
+          .element(find.byType(EventCard).first)
+          .designTokens
+          .spacing
+          .step5;
+      final first = tester.getRect(find.byType(EventCard).first);
+      final last = tester.getRect(find.byType(EventCard).last);
+      expect(first.left, notch.left + gutter);
+      expect(last.top, first.top);
+      expect(last.right, moreOrLessEquals(size.width - notch.right - gutter));
+    });
+
     testWidgets('renders section headers, featured banner and grid cards', (
       tester,
     ) async {

@@ -5,13 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../test_utils.dart';
 
-Finder _dot(Color color) => find.descendant(
+/// The pill's colour dot; any colour when [color] is null.
+Finder _dot([Color? color]) => find.descendant(
   of: find.byType(EventOverlayPill),
   matching: find.byWidgetPredicate((widget) {
     final decoration = widget is DecoratedBox ? widget.decoration : null;
     return decoration is BoxDecoration &&
         decoration.shape == BoxShape.circle &&
-        decoration.color == color;
+        (color == null || decoration.color == color);
   }),
 );
 
@@ -36,6 +37,7 @@ void main() {
       );
 
       expect(find.text('in 8 weeks'), findsOneWidget);
+      expect(_dot(), findsNothing);
       expect(
         find.descendant(
           of: find.byType(EventOverlayPill),
@@ -57,6 +59,9 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(tester.getSize(find.byType(EventOverlayPill)).width, 120);
       expect(find.byIcon(LottiIcons.add), findsOneWidget);
+      final label = tester.widget<Text>(find.textContaining('Penguin'));
+      expect(label.overflow, TextOverflow.ellipsis);
+      expect(label.maxLines, 1);
     });
   });
 }

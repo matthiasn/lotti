@@ -58,6 +58,22 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a half star that can be set lies on its outline', (
+    tester,
+  ) async {
+    await pumpRating(tester, rating: 3.5, onRatingChanged: (_) {});
+
+    final filled = tester.getCenter(
+      find.descendant(
+        of: starClips,
+        matching: find.byIcon(LottiIconsFilled.star),
+      ),
+    );
+    for (final outline in find.byIcon(LottiIcons.star).evaluate()) {
+      expect(tester.getCenter(find.byWidget(outline.widget)).dy, filled.dy);
+    }
+  });
+
   group('fill', () {
     testWidgets('a whole rating fills that many stars and outlines the rest', (
       tester,

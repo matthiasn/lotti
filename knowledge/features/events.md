@@ -209,9 +209,8 @@ is selected, and from two narrowings up — the query counts as one — a **Clea
 ends the session. *Clear* in the sheet takes back the switch too, as its toggle
 `narrows`.
 
-**New event** is the page's `DesignSystemFloatingActionButton`, a bare glyph
-like Projects'. On phones the navigation launcher docks it instead
-(`eventsTabDockAction`). The launcher itself leaves on an event's own page
+**New event**, where it floats, is a `DesignSystemFloatingActionButton`, a bare glyph
+like Projects'. The launcher's row takes it as `eventsTabDockAction`. The launcher itself leaves on an event's own page
 (`isEventDetailRoute`), which docks the entry action bar in its place — see
 [Adding to an event](#adding-to-an-event).
 
@@ -249,9 +248,10 @@ given, not the window (`LayoutBuilder` in `EventDetailView`):
   the page's gutter.
 
 `_HeroCover` draws both. Its words set the least height, so larger text makes the
-cover taller. In the narrow form they report their height to `_HeroBar`, because a
-`SliverAppBar` has to be told how far it opens. The bar shows the event's name once
-the cover's title has scrolled away.
+cover taller. `_HeroLayout` keeps what they measured for `_HeroBar`: a `SliverAppBar`
+has to be told how far it opens, and the bar shows the event's name only once the
+cover's title has scrolled away. Its key also moves the words between the two forms,
+so a title half typed outlives a resize.
 
 Every control over the photo is a `_HeroTarget`: a button of `TapTargets.minimum`
 height for touch, keyboard and screen reader, drawn as a smaller pill inside it. The

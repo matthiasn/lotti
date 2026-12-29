@@ -150,6 +150,8 @@ class _StarGlyph extends StatelessWidget {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               widthFactor: 0.5,
+              // As tall as its outline, also in a taller target.
+              heightFactor: 1,
               child: filled,
             ),
           ),

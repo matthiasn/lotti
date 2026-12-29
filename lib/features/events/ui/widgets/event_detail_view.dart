@@ -192,99 +192,106 @@ class EventDetailView extends StatelessWidget {
       extendBody: true,
       bottomNavigationBar: bottomBar,
       // Builder so MediaQuery.paddingOf reads the Scaffold-modified value.
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final framed = width >= kEventsWideMinWidth;
-          final insets = detailContentInsets(
-            context,
-            availableWidth: width,
-            maxWidth: kEventsContentMaxWidth,
-          );
-          // Less than half the window, so the summary starts above the fold.
-          final coverHeight = (MediaQuery.sizeOf(context).height * 0.46).clamp(
-            280.0,
-            framed ? 400.0 : 420.0,
-          );
-          final heroContent = _HeroContent(
-            card: data.card,
-            // display2 is too large for a phone and truncates long titles.
-            titleStyle: width < 600
-                ? styles.heading.heading1
-                : styles.display.display2,
-            whenLabel: data.whenLabel,
-            recapOneLiner: recapOneLiner,
-            onRenameTitle: onRenameTitle,
-            onTapCategory: onTapCategory,
-            onTapStatus: onTapStatus,
-            onTapLanguage: onTapLanguage,
-            onTapDateTime: onTapDateTime,
-            onSetRating: onSetRating,
-            onSetNovelty: onSetNovelty,
-            onAddCover: onAddCover,
-          );
-          return CustomScrollView(
-            slivers: [
-              _HeroBar(
-                title: data.card.title,
-                framed: framed,
-                gutter: insets.left,
-                coverHeight: coverHeight,
-                cover: (onContentHeight) => _HeroCover(
-                  card: data.card,
-                  onContentHeight: onContentHeight,
-                  child: heroContent,
+      body: _HeroLayout(
+        builder: (context, layout) => LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final framed = width >= kEventsWideMinWidth;
+            final insets = detailContentInsets(
+              context,
+              availableWidth: width,
+              maxWidth: kEventsContentMaxWidth,
+            );
+            // Less than half the window, so the summary starts above the fold.
+            final coverHeight = (MediaQuery.sizeOf(context).height * 0.46)
+                .clamp(
+                  280.0,
+                  framed ? 400.0 : 420.0,
+                );
+            final heroContent = _HeroContent(
+              key: layout.contentKey,
+              card: data.card,
+              onBelowTitleHeight: layout.onBelowTitleHeight,
+              // display2 is too large for a phone and truncates long titles.
+              titleStyle: width < 600
+                  ? styles.heading.heading1
+                  : styles.display.display2,
+              whenLabel: data.whenLabel,
+              recapOneLiner: recapOneLiner,
+              onRenameTitle: onRenameTitle,
+              onTapCategory: onTapCategory,
+              onTapStatus: onTapStatus,
+              onTapLanguage: onTapLanguage,
+              onTapDateTime: onTapDateTime,
+              onSetRating: onSetRating,
+              onSetNovelty: onSetNovelty,
+              onAddCover: onAddCover,
+            );
+            return CustomScrollView(
+              slivers: [
+                _HeroBar(
+                  title: data.card.title,
+                  framed: framed,
+                  gutter: insets.left,
+                  coverHeight: coverHeight,
+                  layout: layout,
+                  cover: _HeroCover(
+                    card: data.card,
+                    onContentHeight: layout.onContentHeight,
+                    child: heroContent,
+                  ),
+                  onBack: onBack,
+                  onDelete: onDelete,
+                  onChangeCover: onChangeCover,
+                  onShowInTunnel: onShowInTunnel,
                 ),
-                onBack: onBack,
-                onDelete: onDelete,
-                onChangeCover: onChangeCover,
-                onShowInTunnel: onShowInTunnel,
-              ),
-              SliverPadding(
-                padding: insets,
-                sliver: SliverToBoxAdapter(
-                  child: framed
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(tokens.radii.l),
-                          child: _HeroCover(
-                            card: data.card,
-                            minHeight: coverHeight,
-                            child: heroContent,
-                          ),
-                        )
-                      : null,
-                ),
-              ),
-              SliverPadding(
-                padding: insets.copyWith(
-                  top: tokens.spacing.step4,
-                  bottom: tokens.spacing.step10,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      // The tasks rail exists only once there are tasks; an
-                      // event without any reads as one column at every width
-                      // instead of a column beside an empty rail.
-                      final twoColumn =
-                          data.tasks.isNotEmpty &&
-                          constraints.maxWidth >= _twoColumnBreakpoint;
-                      return _body(context, twoColumn: twoColumn);
-                    },
+                SliverPadding(
+                  padding: insets,
+                  sliver: SliverToBoxAdapter(
+                    child: framed
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(tokens.radii.l),
+                            child: _HeroCover(
+                              card: data.card,
+                              minHeight: coverHeight,
+                              onContentHeight: layout.onContentHeight,
+                              child: heroContent,
+                            ),
+                          )
+                        : null,
                   ),
                 ),
-              ),
-              // The docked bar's height — or, with none, the home-indicator
-              // inset — so the last section can scroll fully clear of the
-              // bottom edge instead of ending behind it.
-              SliverPadding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.paddingOf(context).bottom,
+                SliverPadding(
+                  padding: insets.copyWith(
+                    top: tokens.spacing.step4,
+                    bottom: tokens.spacing.step10,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        // The tasks rail exists only once there are tasks; an
+                        // event without any reads as one column at every width
+                        // instead of a column beside an empty rail.
+                        final twoColumn =
+                            data.tasks.isNotEmpty &&
+                            constraints.maxWidth >= _twoColumnBreakpoint;
+                        return _body(context, twoColumn: twoColumn);
+                      },
+                    ),
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+                // The docked bar's height — or, with none, the home-indicator
+                // inset — so the last section can scroll fully clear of the
+                // bottom edge instead of ending behind it.
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.paddingOf(context).bottom,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

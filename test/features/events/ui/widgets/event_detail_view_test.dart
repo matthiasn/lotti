@@ -28,6 +28,7 @@ import 'package:lotti/features/tasks/ui/linked_tasks/linked_task_row.dart';
 import 'package:lotti/widgets/misc/map_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../test_utils/screenshot_harness.dart';
 import '../../test_utils.dart';
 
 const _tallMobile = Size(390, 1640);
@@ -48,6 +49,9 @@ EventDetailData _emptyData() => EventDetailData(
 );
 
 void main() {
+  // Where a title wraps decides how tall the cover is.
+  setUpAll(loadAppFonts);
+
   group('EventDetailView', () {
     testWidgets('renders hero identity: title, category, status, rating', (
       tester,
@@ -1214,6 +1218,109 @@ void main() {
         expect(barTitle, findsNothing);
       });
     }
+
+    for (final (name, recap, scale) in const [
+      ('with a recap', 'All were there.', 1.0),
+      ('without a recap', null, 1.0),
+      ('at text scale 2', 'All were there.', 2.0),
+    ]) {
+      testWidgets('$name the bar waits until the framed title is behind it', (
+        tester,
+      ) async {
+        const size = Size(1280, 700);
+        await pumpEventScreen(
+          tester,
+          MediaQuery(
+            data: MediaQueryData(
+              size: size,
+              textScaler: TextScaler.linear(scale),
+            ),
+            child: EventDetailView(
+              data: buildEventDetailData(
+                timeline: [
+                  for (var i = 0; i < 20; i++)
+                    EventTimelineEntry(
+                      timeLabel: '20:$i',
+                      kind: EventTimelineKind.note,
+                      entryId: 'note-$i',
+                      text: 'Speech $i',
+                    ),
+                ],
+              ),
+              recapOneLiner: recap,
+              onTapDateTime: () {},
+            ),
+          ),
+          size: size,
+        );
+        await tester.pump();
+        const title = "Anna's 30th Birthday";
+        final barTitle = find.byKey(const ValueKey('event-bar-title'));
+        final gone = tester.getRect(find.text(title)).bottom - kToolbarHeight;
+        final position = tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position;
+
+        void scrollTo(double offset) => position.jumpTo(offset);
+        scrollTo(gone - 2);
+        await tester.pump();
+        expect(barTitle, findsNothing);
+
+        scrollTo(gone + 2);
+        await tester.pump();
+        expect(barTitle, findsOneWidget);
+      });
+    }
+
+    testWidgets('a title half typed outlives the pane growing past the framed '
+        'width and back', (tester) async {
+      final renames = <String>[];
+      Future<void> show(Size size) => pumpEventScreen(
+        tester,
+        EventDetailView(
+          data: buildEventDetailData(),
+          onRenameTitle: renames.add,
+        ),
+        size: size,
+      );
+      await show(const Size(834, 1112));
+      await tester.tap(find.text("Anna's 30th Birthday"));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'Anna turns');
+
+      for (final size in const [Size(1280, 1112), Size(834, 1112)]) {
+        await show(size);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.widgetWithText(TextField, 'Anna turns'), findsOneWidget);
+      }
+      expect(renames, isEmpty);
+
+      await tester.enterText(find.byType(TextField), 'Anna turns 30');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      expect(renames, ['Anna turns 30']);
+    });
+
+    testWidgets('a title of one line is a full-height target too', (
+      tester,
+    ) async {
+      await pumpEventScreen(
+        tester,
+        EventDetailView(
+          data: buildEventDetailData(card: buildEventCardData(title: 'Gala')),
+          onRenameTitle: (_) {},
+        ),
+        size: _tallMobile,
+      );
+      final target = find.ancestor(
+        of: find.text('Gala'),
+        matching: find.byType(InkWell),
+      );
+      expect(
+        tester.getSize(target).height,
+        greaterThanOrEqualTo(TapTargets.minimum),
+      );
+    });
 
     testWidgets('wires the back callback', (tester) async {
       var back = false;
