@@ -535,7 +535,10 @@ entering (see
 `DemoModeScaffold` wraps the app shell in `beamer_app.dart` and mounts the
 persistent banner while a demo world is active — structural height (a
 Column, never an overlay), absorbing the top safe-area itself. Entry and
-reset push a blocking full-screen progress route; the generation switch
+reset push a blocking full-screen progress route. It and the switch's splash
+show the same
+[`LottiLoader`](design_system/component-contracts.md#the-full-screen-wait-lottiloader)
+in the same place, so the two waits look like one. The generation switch
 replaces the entire tree, which is also why no post-exit toast can report
 the copied-item count (the gateway returns it for logs and tests only).
 Copy-apply *failures* do surface, though: they happen after the switch, so

@@ -424,6 +424,25 @@ only sideways, with the visible word excluded from semantics so the action is
 announced once. Word it where the surface creates one specific kind of thing
 and the bare `+` would not say which — the tasks list is the adopter.
 
+## The full-screen wait: `LottiLoader`
+
+[`LottiLoader`](../../../lib/features/design_system/components/spinners/lotti_loader.dart)
+is for the rare wait that takes the whole screen: the demo world's progress
+page and the splash of a profile switch or a restore. Waits inside a surface
+keep `DesignSystemSpinner`. It shows the app icon drawing itself or a melting
+clock, picked at random per wait.
+
+- **One wait, one drawing.** A loader mounted within `LottiLoader.handover` of
+  another carries on with its drawing at the same moment. That state is static,
+  because a profile switch replaces the tree and resets getIt.
+- **Nothing to load.** Both are plain paths, without an asset or a fragment
+  program. The clock melts by moving the points of its lines before they are
+  drawn.
+- **It needs no theme.** The splash has none, so it passes the tokens that
+  `ProfileSwitchChrome` carried over.
+- **A stalled UI thread holds the drawing** for that moment instead of making
+  it jump: one frame never advances it by more than 50 ms.
+
 ## Beside the button tier: `DesignSystemIconAction`
 
 A glyph-only control for card headers and panel corners — the sync statistics
@@ -436,7 +455,7 @@ instead.
 `DesignSystemSkeleton` read `MediaQuery.disableAnimationsOf` in
 `didChangeDependencies` and stop their repeating controller under it, so
 every call site inherits the setting rather than each host remembering to
-guard its own `repeat()`.
+guard its own `repeat()`. `LottiLoader` does the same and holds a still frame.
 
 **Its busy state is the reason it is a component.** The spinner it swaps in is
 the same dimension as the glyph it replaces, so the control does not resize

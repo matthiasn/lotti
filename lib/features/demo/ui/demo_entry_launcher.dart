@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/demo/state/demo_mode_gateway.dart';
 import 'package:lotti/features/demo/ui/demo_media_download_prompt.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/spinners/lotti_loader.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -176,17 +177,23 @@ class DemoEnteringProgressPage extends StatelessWidget {
     return PopScope(
       canPop: false,
       child: Scaffold(
+        // Equal space above and below keeps the loader exactly where the
+        // profile switch's splash, which has no caption, draws it next.
         body: Center(
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             children: [
-              const CircularProgressIndicator(),
-              SizedBox(height: tokens.spacing.step5),
-              Text(
-                context.messages.demoEnteringProgress,
-                textAlign: TextAlign.center,
-                style: tokens.typography.styles.body.bodyMedium.copyWith(
-                  color: tokens.colors.text.mediumEmphasis,
+              const Spacer(),
+              const LottiLoader(),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.all(tokens.spacing.step5),
+                  child: Text(
+                    context.messages.demoEnteringProgress,
+                    textAlign: TextAlign.center,
+                    style: tokens.typography.styles.body.bodyMedium.copyWith(
+                      color: tokens.colors.text.mediumEmphasis,
+                    ),
+                  ),
                 ),
               ),
             ],

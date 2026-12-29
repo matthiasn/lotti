@@ -8,6 +8,8 @@ import 'package:lotti/database/maintenance.dart';
 import 'package:lotti/database/sync_db.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart'
     hide aiConfigRepositoryProvider;
+import 'package:lotti/features/demo/ui/demo_entry_launcher.dart';
+import 'package:lotti/features/design_system/components/spinners/lotti_loader.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/profiles/model/profile.dart';
@@ -24,6 +26,7 @@ import 'package:lotti/services/outbox_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'mocks/mocks.dart';
+import 'widget_test_utils.dart';
 
 void main() {
   group('LottiAppRoot', () {
@@ -258,7 +261,7 @@ void main() {
 
       await tester.pumpWidget(const ProfileSwitchSplash());
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(LottiLoader), findsOneWidget);
       // Deliberately provider- and localization-free: nothing from the old
       // generation may be needed to render it. And deliberately WITHOUT
       // MaterialApp/Scaffold — either would fall back to Flutter's default
@@ -270,6 +273,27 @@ void main() {
         DesignSystemTheme.dark().scaffoldBackgroundColor,
       );
     });
+
+    testWidgets(
+      'draws the loader exactly where the demo progress page had it',
+      (
+        tester,
+      ) async {
+        ProfileSwitchChrome.instance.capture(DesignSystemTheme.dark());
+        await tester.pumpWidget(
+          makeTestableWidgetNoScroll(
+            const DemoEnteringProgressPage(),
+            theme: DesignSystemTheme.dark(),
+          ),
+        );
+        final before = tester.getCenter(find.byType(LottiLoader));
+        expect(find.text('Setting up the demo world…'), findsOneWidget);
+
+        await tester.pumpWidget(const ProfileSwitchSplash());
+
+        expect(tester.getCenter(find.byType(LottiLoader)), before);
+      },
+    );
 
     testWidgets('follows a light host into the light background', (
       tester,
