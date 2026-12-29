@@ -30506,7 +30506,7 @@ abstract class AppLocalizations {
   /// No description provided for @spotifyImportUnnamed.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 play without a name is left out.} other{{count} plays without a name are left out.}}'**
+  /// **'{count, plural, =1{1 play with missing details is left out.} other{{count} plays with missing details are left out.}}'**
   String spotifyImportUnnamed(int count);
 
   /// No description provided for @surveyBackButton.

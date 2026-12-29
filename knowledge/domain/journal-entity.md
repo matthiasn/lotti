@@ -1,11 +1,11 @@
 ---
 type: Domain Model
 title: JournalEntity
-description: The twenty-four-variant union every recorded journal entry is, what sits outside it, and the shared Metadata envelope that carries identity, time, ownership and sync state.
+description: The twenty-five-variant union every recorded journal entry is, what sits outside it, and the shared Metadata envelope that carries identity, time, ownership and sync state.
 resource: ../../lib/classes/journal_entities.dart
 tags: [domain, journal-entity, metadata, freezed]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-27T17:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T17:04:11Z }
 stale_after: 2027-07-12
 sources:
   - id: entities
@@ -44,7 +44,7 @@ its own detail widget.
 classDiagram
   %% draw: {"focal":["JournalEntity"]}
   class JournalEntity {
-    <<Freezed union — 24 variants>>
+    <<Freezed union — 25 variants>>
     Metadata meta
   }
   class Metadata {

@@ -19300,9 +19300,10 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString écoutes sans nom sont laissées de côté.',
-      one: '1 écoute sans nom est laissée de côté.',
-      zero: '0 écoutes sans nom sont laissées de côté.',
+      other:
+          '$countString écoutes aux informations incomplètes sont laissées de côté.',
+      one: '1 écoute aux informations incomplètes est laissée de côté.',
+      zero: '0 écoutes aux informations incomplètes sont laissées de côté.',
     );
     return '$_temp0';
   }

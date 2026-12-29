@@ -13575,7 +13575,7 @@
   "spotifyImportTitle": "Import Spotify history",
   "spotifyImportUnknownBody": "Choose the ZIP file that Spotify made of your Extended streaming history.",
   "spotifyImportUnknownTitle": "This is not a Spotify history",
-  "spotifyImportUnnamed": "{count, plural, =1{1 play without a name is left out.} other{{count} plays without a name are left out.}}",
+  "spotifyImportUnnamed": "{count, plural, =1{1 play with missing details is left out.} other{{count} plays with missing details are left out.}}",
   "@spotifyImportUnnamed": {
     "placeholders": {
       "count": {

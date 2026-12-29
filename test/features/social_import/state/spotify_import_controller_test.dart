@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/social_import/logic/spotify_history_parser.dart';
 import 'package:lotti/features/social_import/service/spotify_import_service.dart';
 import 'package:lotti/features/social_import/service/zip_picker.dart';
 import 'package:lotti/features/social_import/state/social_import_controller.dart';
@@ -97,6 +98,36 @@ void main() {
     await running;
   });
 
+  test('a social media import leaves the files alone that are being '
+      'read', () async {
+    final reading = Completer<SpotifyHistory>();
+    final both = ProviderContainer(
+      overrides: [
+        ...socialImportOverrides(
+          picker: picker,
+          service: FakeSocialImportService(),
+        ),
+        spotifyImportServiceProvider.overrideWithValue(service),
+        spotifyHistoryReaderProvider.overrideWithValue((_) => reading.future),
+      ],
+    );
+    addTearDown(both.dispose);
+    final spotify = both
+        .read(spotifyImportControllerProvider.notifier)
+        .chooseFiles();
+    await pumpEventQueue();
+
+    final posts = both.read(socialImportControllerProvider.notifier);
+    picker.next = [zip('facebook-pip.zip')];
+    await posts.chooseFiles();
+    expect(picker.kept.last.single.name, 'my.zip');
+
+    reading.complete(spotifyHistory(plays));
+    await spotify;
+    await posts.chooseFiles();
+    expect(picker.kept.last, isEmpty, reason: 'read, so no longer needed');
+  });
+
   test('says what is wrong with the files', () async {
     fault = const SpotifyHistoryException(SpotifyHistoryProblem.accountData);
     await controller().chooseFiles();
@@ -125,14 +156,26 @@ void main() {
     expect((state() as SpotifyImportPreview).plays, plays);
   });
 
-  test('stores them all, then lets go of the copies of the files', () async {
+  test('lets go of the copies as soon as they are read', () async {
+    await controller().chooseFiles();
+    expect(picker.forgotten.single.name, 'my.zip');
+
+    fault = const SpotifyHistoryException(.unknown);
+    await controller().chooseFiles();
+    expect(
+      picker.forgotten,
+      hasLength(2),
+      reason: 'also of what is no history',
+    );
+  });
+
+  test('stores them all', () async {
     await controller().chooseFiles();
     await controller().run();
 
     final finished = state() as SpotifyImportFinished;
     expect((finished.added, finished.failed, finished.done), (3, 0, 3));
     expect(finished.end, SocialImportEnd.complete);
-    expect(picker.forgotten.single.name, 'my.zip');
 
     controller().startOver();
     expect(state(), isA<SpotifyImportStart>());
@@ -162,7 +205,6 @@ void main() {
     var finished = state() as SpotifyImportFinished;
     expect(finished.end, SocialImportEnd.stopped);
     expect((finished.added, finished.done), (1, 1));
-    expect(picker.forgotten, isEmpty);
 
     await controller().run();
     finished = state() as SpotifyImportFinished;

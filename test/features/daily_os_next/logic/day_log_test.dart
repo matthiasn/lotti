@@ -54,6 +54,30 @@ void main() {
       );
     });
 
+    test('a long episode under which songs ran is one sitting with them', () {
+      ListenEntry played(String id, DateTime at, int minutes) => listenEntry(
+        id: id,
+        at: at,
+        played: Duration(minutes: minutes),
+      );
+      final sittings = sittingsOf([
+        played('episode', logAt(9), 120),
+        played('song', logAt(9, 10), 3),
+        played('later', logAt(9, 50), 4),
+        played('after', logAt(11, 31), 4),
+      ]);
+      expect(
+        [
+          for (final sitting in sittings)
+            [for (final it in sitting) it.meta.id],
+        ],
+        [
+          ['episode', 'song', 'later'],
+          ['after'],
+        ],
+      );
+    });
+
     test('has what was listened to in one go in one, silence of more than '
         'half an hour between two', () async {
       ListenEntry song(String id, DateTime at) =>

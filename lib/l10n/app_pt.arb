@@ -7298,7 +7298,7 @@
   "spotifyImportTitle": "Importar histórico do Spotify",
   "spotifyImportUnknownBody": "Escolhe o ficheiro ZIP que o Spotify criou com o teu histórico de streaming alargado (Extended streaming history).",
   "spotifyImportUnknownTitle": "Isto não é um histórico do Spotify",
-  "spotifyImportUnnamed": "{count, plural, =0{0 reproduções sem nome ficam de fora.} =1{1 reprodução sem nome fica de fora.} other{{count} reproduções sem nome ficam de fora.}}",
+  "spotifyImportUnnamed": "{count, plural, =0{0 reproduções com dados incompletos ficam de fora.} =1{1 reprodução com dados incompletos fica de fora.} other{{count} reproduções com dados incompletos ficam de fora.}}",
   "surveyBackButton": "Voltar",
   "surveyCancelConfirmation": "Cancelar pesquisa?",
   "surveyChooseOneOption": "Escolha uma opção",

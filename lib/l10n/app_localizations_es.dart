@@ -19201,8 +19201,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Se omiten $countString reproducciones sin nombre.',
-      one: 'Se omite 1 reproducción sin nombre.',
+      other: 'Se omiten $countString reproducciones con datos incompletos.',
+      one: 'Se omite 1 reproducción con datos incompletos.',
     );
     return '$_temp0';
   }

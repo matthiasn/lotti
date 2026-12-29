@@ -19381,9 +19381,9 @@ class AppLocalizationsRo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString de redări fără nume sunt omise.',
-      few: '$countString redări fără nume sunt omise.',
-      one: '1 redare fără nume este omisă.',
+      other: '$countString de redări cu date incomplete sunt omise.',
+      few: '$countString redări cu date incomplete sunt omise.',
+      one: '1 redare cu date incomplete este omisă.',
     );
     return '$_temp0';
   }

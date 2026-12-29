@@ -19124,8 +19124,9 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString Wiedergaben ohne Namen werden ausgelassen.',
-      one: '1 Wiedergabe ohne Namen wird ausgelassen.',
+      other:
+          '$countString Wiedergaben mit fehlenden Angaben werden ausgelassen.',
+      one: '1 Wiedergabe mit fehlenden Angaben wird ausgelassen.',
     );
     return '$_temp0';
   }

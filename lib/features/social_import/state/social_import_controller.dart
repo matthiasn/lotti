@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/social_import/service/social_export_reader.dart';
 import 'package:lotti/features/social_import/service/social_import_service.dart';
 import 'package:lotti/features/social_import/service/zip_picker.dart';
+import 'package:lotti/features/social_import/state/spotify_import_controller.dart';
 import 'package:lotti/map/cities.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -131,7 +132,14 @@ class SocialImportController extends Notifier<SocialImportState> {
     state = const SocialImportReading();
     final List<PickedZip> picked;
     try {
-      picked = await ref.read(zipPickerProvider).pick(keeping: before);
+      picked = await ref
+          .read(zipPickerProvider)
+          .pick(
+            keeping: [
+              ...before,
+              ...ref.read(spotifyImportControllerProvider.notifier).filesInUse,
+            ],
+          );
     } on Object catch (exception, stackTrace) {
       _log(exception, stackTrace, 'pick');
       state = SocialImportStart(

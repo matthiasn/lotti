@@ -19026,8 +19026,9 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString uppspelningar utan namn utelämnas.',
-      one: '1 uppspelning utan namn utelämnas.',
+      other:
+          '$countString uppspelningar med ofullständiga uppgifter utelämnas.',
+      one: '1 uppspelning med ofullständiga uppgifter utelämnas.',
     );
     return '$_temp0';
   }

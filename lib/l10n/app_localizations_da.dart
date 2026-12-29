@@ -18991,8 +18991,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString afspilninger uden navn udelades.',
-      one: '1 afspilning uden navn udelades.',
+      other: '$countString afspilninger med manglende oplysninger udelades.',
+      one: '1 afspilning med manglende oplysninger udelades.',
     );
     return '$_temp0';
   }

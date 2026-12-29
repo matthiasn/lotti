@@ -5,7 +5,7 @@ description: The shared entry substrate — two controller centers, the split-pa
 resource: ../../../lib/features/journal
 tags: [journal, entries, routing, split-pane]
 status: stable
-generated: { by: claude-code/fable-5.1, at: 2026-10-05T12:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T17:04:11Z }
 stale_after: 2027-04-02
 sources:
   - id: src

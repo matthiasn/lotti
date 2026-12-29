@@ -7299,7 +7299,7 @@
   "spotifyImportTitle": "Importera Spotify-historik",
   "spotifyImportUnknownBody": "Välj ZIP-filen som Spotify har gjort av din utökade streaminghistorik (Extended streaming history).",
   "spotifyImportUnknownTitle": "Det här är ingen Spotify-historik",
-  "spotifyImportUnnamed": "{count, plural, =1{1 uppspelning utan namn utelämnas.} other{{count} uppspelningar utan namn utelämnas.}}",
+  "spotifyImportUnnamed": "{count, plural, =1{1 uppspelning med ofullständiga uppgifter utelämnas.} other{{count} uppspelningar med ofullständiga uppgifter utelämnas.}}",
   "surveyBackButton": "Tillbaka",
   "surveyCancelConfirmation": "Avbryta undersökningen?",
   "surveyChooseOneOption": "Välj ett alternativ",

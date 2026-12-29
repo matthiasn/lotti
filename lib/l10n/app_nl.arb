@@ -7298,7 +7298,7 @@
   "spotifyImportTitle": "Spotify-geschiedenis importeren",
   "spotifyImportUnknownBody": "Kies het ZIP-bestand dat Spotify van je uitgebreide streaminggeschiedenis (Extended streaming history) heeft gemaakt.",
   "spotifyImportUnknownTitle": "Dit is geen Spotify-geschiedenis",
-  "spotifyImportUnnamed": "{count, plural, =1{1 weergave zonder naam wordt weggelaten.} other{{count} weergaven zonder naam worden weggelaten.}}",
+  "spotifyImportUnnamed": "{count, plural, =1{1 weergave met ontbrekende gegevens wordt weggelaten.} other{{count} weergaven met ontbrekende gegevens worden weggelaten.}}",
   "surveyBackButton": "Terug",
   "surveyCancelConfirmation": "De enquête annuleren?",
   "surveyChooseOneOption": "Kies één optie",

@@ -102,6 +102,11 @@ final spotifyImportControllerProvider =
 
 class SpotifyImportController extends Notifier<SpotifyImportState> {
   bool _stop = false;
+  List<PickedZip> _files = const [];
+
+  /// The files being read. Another choice has to keep them, or Android deletes
+  /// its copies. After that the history is in memory.
+  List<PickedZip> get filesInUse => _files;
 
   @override
   SpotifyImportState build() => const SpotifyImportStart();
@@ -124,9 +129,17 @@ class SpotifyImportController extends Notifier<SpotifyImportState> {
         state = before;
         return;
       }
-      final history = await ref.read(spotifyHistoryReaderProvider)([
-        for (final file in files) file.path,
-      ]);
+      _files = files;
+      final SpotifyHistory history;
+      try {
+        history = await ref.read(spotifyHistoryReaderProvider)([
+          for (final file in files) file.path,
+        ]);
+      } finally {
+        // They hold IP addresses and more that is not to stay.
+        _files = const [];
+        await _forget(files);
+      }
       state = SpotifyImportPreview(
         files: files,
         history: history,
@@ -198,9 +211,11 @@ class SpotifyImportController extends Notifier<SpotifyImportState> {
       done: done,
       end: end,
     );
-    if (end != SocialImportEnd.complete) return;
+  }
+
+  Future<void> _forget(List<PickedZip> files) async {
     try {
-      await ref.read(zipPickerProvider).forget(preview.files);
+      await ref.read(zipPickerProvider).forget(files);
     } on Object catch (exception, stackTrace) {
       _log(exception, stackTrace, 'forget');
     }

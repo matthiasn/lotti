@@ -18892,8 +18892,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString plays without a name are left out.',
-      one: '1 play without a name is left out.',
+      other: '$countString plays with missing details are left out.',
+      one: '1 play with missing details is left out.',
     );
     return '$_temp0';
   }

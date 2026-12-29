@@ -19047,8 +19047,9 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString weergaven zonder naam worden weggelaten.',
-      one: '1 weergave zonder naam wordt weggelaten.',
+      other:
+          '$countString weergaven met ontbrekende gegevens worden weggelaten.',
+      one: '1 weergave met ontbrekende gegevens wordt weggelaten.',
     );
     return '$_temp0';
   }

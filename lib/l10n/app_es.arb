@@ -6701,7 +6701,7 @@
   "spotifyImportTitle": "Importar historial de Spotify",
   "spotifyImportUnknownBody": "Elige el archivo ZIP que Spotify creó con tu historial de streaming ampliado (Extended streaming history).",
   "spotifyImportUnknownTitle": "Esto no es un historial de Spotify",
-  "spotifyImportUnnamed": "{count, plural, =1{Se omite 1 reproducción sin nombre.} other{Se omiten {count} reproducciones sin nombre.}}",
+  "spotifyImportUnnamed": "{count, plural, =1{Se omite 1 reproducción con datos incompletos.} other{Se omiten {count} reproducciones con datos incompletos.}}",
   "surveyBackButton": "Atrás",
   "surveyCancelConfirmation": "¿Cancelar la encuesta?",
   "surveyChooseOneOption": "Elige una opción",

@@ -6708,7 +6708,7 @@
   "spotifyImportTitle": "Importovat historii Spotify",
   "spotifyImportUnknownBody": "Vyber soubor ZIP, který Spotify vytvořilo z tvé rozšířené historie streamování (Extended streaming history).",
   "spotifyImportUnknownTitle": "Tohle není historie Spotify",
-  "spotifyImportUnnamed": "{count, plural, =1{1 přehrání bez názvu se vynechá.} few{{count} přehrání bez názvu se vynechají.} other{{count} přehrání bez názvu se vynechá.}}",
+  "spotifyImportUnnamed": "{count, plural, =1{1 přehrání s chybějícími údaji se vynechá.} few{{count} přehrání s chybějícími údaji se vynechají.} other{{count} přehrání s chybějícími údaji se vynechá.}}",
   "surveyBackButton": "Zpět",
   "surveyCancelConfirmation": "Zrušit dotazník?",
   "surveyChooseOneOption": "Vyber jednu možnost",

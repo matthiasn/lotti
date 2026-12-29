@@ -1,6 +1,5 @@
 import 'dart:isolate';
 
-import 'package:archive/archive.dart';
 import 'package:collection/collection.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
@@ -33,27 +32,45 @@ Future<SpotifyHistory> readSpotifyHistory(List<String> paths) =>
     Isolate.run(() => _read(paths));
 
 SpotifyHistory _read(List<String> paths) {
-  final SocialArchive archive;
+  final plays = <String, SpotifyPlay>{};
+  var (short, unnamed) = (0, 0);
+  var (isHistory, isAccountData) = (false, false);
   try {
-    archive = SocialArchive.open(paths);
-  } on ArchiveException {
-    throw const SpotifyHistoryException(SpotifyHistoryProblem.damaged);
-  }
-  try {
-    if (spotifyHistoryFiles(archive).isEmpty) {
-      throw SpotifyHistoryException(
-        isSpotifyAccountData(archive)
-            ? SpotifyHistoryProblem.accountData
-            : SpotifyHistoryProblem.unknown,
-      );
+    // One by one: two exports give their files the same names.
+    for (final path in paths) {
+      final archive = SocialArchive.open([path]);
+      try {
+        if (spotifyHistoryFiles(archive).isEmpty) {
+          isAccountData |= isSpotifyAccountData(archive);
+          continue;
+        }
+        isHistory = true;
+        final part = parseSpotifyHistory(archive);
+        for (final play in part.plays) {
+          plays[play.key] = play;
+        }
+        short += part.short;
+        unnamed += part.unnamed;
+      } finally {
+        archive.close();
+      }
     }
-    return parseSpotifyHistory(archive);
   } on FormatException {
-    // One of the files is cut off.
+    // No ZIP, or one of the files is cut off.
     throw const SpotifyHistoryException(SpotifyHistoryProblem.damaged);
-  } finally {
-    archive.close();
   }
+  if (!isHistory) {
+    throw SpotifyHistoryException(
+      isAccountData
+          ? SpotifyHistoryProblem.accountData
+          : SpotifyHistoryProblem.unknown,
+    );
+  }
+  return (
+    plays: plays.values.toList()..sort((a, b) => a.from.compareTo(b.from)),
+    short: short,
+    unnamed: unnamed,
+  );
 }
 
 /// How a history compares with what is in the journal.
@@ -117,27 +134,28 @@ class SpotifyImportService {
         (added: added, failed: failed, cancelled: cancelled);
     // As often as it can be seen, not for each of a hundred thousand.
     for (final batch in plays.slices(200)) {
-      final stored = await _storedOf(batch);
-      for (final play in batch) {
-        if (isCancelled()) {
-          onProgress(done, result());
-          return result(cancelled: true);
-        }
-        final id = idOf(play);
-        if (!stored.containsKey(id)) {
-          switch (await _store(id, play)) {
-            case true:
-              added++;
-            // It came by sync since.
-            case false when !await _isUnknown(id):
-              break;
-            case _:
-              failed++;
+      try {
+        final stored = await _storedOf(batch);
+        for (final play in batch) {
+          if (isCancelled()) return result(cancelled: true);
+          final id = idOf(play);
+          if (!stored.containsKey(id)) {
+            switch (await _store(id, play)) {
+              case true:
+                added++;
+              // It came by sync since.
+              case false when !await _isUnknown(id):
+                break;
+              case _:
+                failed++;
+            }
           }
+          done++;
         }
-        done++;
+      } finally {
+        // Also when it is stopped or breaks off.
+        onProgress(done, result());
       }
-      onProgress(done, result());
     }
     return result();
   }

@@ -6701,7 +6701,7 @@
   "spotifyImportTitle": "Importați istoricul Spotify",
   "spotifyImportUnknownBody": "Alegeți fișierul ZIP creat de Spotify cu istoricul de streaming extins (Extended streaming history).",
   "spotifyImportUnknownTitle": "Acesta nu este un istoric Spotify",
-  "spotifyImportUnnamed": "{count, plural, =1{1 redare fără nume este omisă.} few{{count} redări fără nume sunt omise.} other{{count} de redări fără nume sunt omise.}}",
+  "spotifyImportUnnamed": "{count, plural, =1{1 redare cu date incomplete este omisă.} few{{count} redări cu date incomplete sunt omise.} other{{count} de redări cu date incomplete sunt omise.}}",
   "surveyBackButton": "Înapoi",
   "surveyCancelConfirmation": "Anulați chestionarul?",
   "surveyChooseOneOption": "Alegeți o opțiune",

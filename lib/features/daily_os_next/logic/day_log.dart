@@ -126,15 +126,24 @@ const _silence = Duration(minutes: 30);
 
 /// The [listens] in the order they were played, those with little silence between
 /// them together. Not across categories, as a lockdown hides by them.
-List<List<ListenEntry>> sittingsOf(Iterable<ListenEntry> listens) => [
-  ...listens
-      .sortedBy((it) => it.meta.dateFrom)
-      .splitBetween(
-        (a, b) =>
-            b.meta.dateFrom.difference(a.meta.dateTo) > _silence ||
-            a.meta.categoryId != b.meta.categoryId,
-      ),
-];
+List<List<ListenEntry>> sittingsOf(Iterable<ListenEntry> listens) {
+  final sittings = <List<ListenEntry>>[];
+  // Of the sitting, not of its last song: a long episode can outlast that.
+  var end = DateTime(0);
+  for (final listen in listens.sortedBy((it) => it.meta.dateFrom)) {
+    final Metadata(:dateFrom, :dateTo, :categoryId) = listen.meta;
+    if (sittings.lastOrNull case final sitting?
+        when sitting.last.meta.categoryId == categoryId &&
+            dateFrom.difference(end) <= _silence) {
+      sitting.add(listen);
+      if (dateTo.isAfter(end)) end = dateTo;
+    } else {
+      sittings.add([listen]);
+      end = dateTo;
+    }
+  }
+  return sittings;
+}
 
 /// How far off a precise place can be, in metres.
 const double _preciseWithin = 100;

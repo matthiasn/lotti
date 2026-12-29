@@ -19276,9 +19276,9 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString přehrání bez názvu se vynechá.',
-      few: '$countString přehrání bez názvu se vynechají.',
-      one: '1 přehrání bez názvu se vynechá.',
+      other: '$countString přehrání s chybějícími údaji se vynechá.',
+      few: '$countString přehrání s chybějícími údaji se vynechají.',
+      one: '1 přehrání s chybějícími údaji se vynechá.',
     );
     return '$_temp0';
   }

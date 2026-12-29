@@ -19213,8 +19213,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString ascolti senza nome vengono tralasciati.',
-      one: '1 ascolto senza nome viene tralasciato.',
+      other: '$countString ascolti con dati incompleti vengono tralasciati.',
+      one: '1 ascolto con dati incompleti viene tralasciato.',
     );
     return '$_temp0';
   }

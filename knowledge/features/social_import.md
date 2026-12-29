@@ -5,7 +5,7 @@ description: How a social media export or a Spotify history becomes journal entr
 resource: ../../lib/features/social_import/
 tags: [social, import, media, privacy]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-27T23:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T17:04:11Z }
 stale_after: 2027-06-27
 sources:
   - id: controller
@@ -75,10 +75,12 @@ as on a full disk; the last two can go on, and the counts add up over the runs.
   `.part` name and renamed when complete.
 - **Android has its own picker**, `ZipPickerPlugin.kt`. The `file_selector` plugin
   loads each chosen file whole. It copies the ZIPs into the cache, and
-  `ZipPicker.forget` deletes the copies after a complete import. A new choice deletes all
-  copies it does not keep, and both imports share the folder. So the Spotify import keeps
-  those of a social import (`filesInUse`), which reads photos from them while it runs. The
-  Spotify history is in memory once it is read.
+  `ZipPicker.forget` deletes the copies: those of a social import after it is complete,
+  those of a Spotify history as soon as it is read, as it is in memory from then on. A new
+  choice deletes all copies it does not keep, and both imports share the folder. So each
+  keeps the files the other still reads from (`filesInUse`).
+- **On iOS the system's picker makes a copy too**, in the app's temporary folder.
+  `forget` does not delete it; the system does in its own time.
 
 # Importing twice
 

@@ -119,7 +119,10 @@ void main() {
       find.text('12 plays under 30 seconds are left out.'),
       findsOneWidget,
     );
-    expect(find.text('1 play without a name is left out.'), findsOneWidget);
+    expect(
+      find.text('1 play with missing details is left out.'),
+      findsOneWidget,
+    );
     expect(find.text('1 play is already here.'), findsOneWidget);
     expect(find.text('1 play you deleted stays deleted.'), findsOneWidget);
     // One year leaves nothing to choose from.

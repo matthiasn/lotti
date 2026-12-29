@@ -7299,7 +7299,7 @@
   "spotifyImportTitle": "Importa cronologia Spotify",
   "spotifyImportUnknownBody": "Scegli il file ZIP che Spotify ha creato con la tua cronologia di streaming estesa (Extended streaming history).",
   "spotifyImportUnknownTitle": "Questa non è una cronologia di Spotify",
-  "spotifyImportUnnamed": "{count, plural, =1{1 ascolto senza nome viene tralasciato.} other{{count} ascolti senza nome vengono tralasciati.}}",
+  "spotifyImportUnnamed": "{count, plural, =1{1 ascolto con dati incompleti viene tralasciato.} other{{count} ascolti con dati incompleti vengono tralasciati.}}",
   "surveyBackButton": "Indietro",
   "surveyCancelConfirmation": "Annullare l'indagine?",
   "surveyChooseOneOption": "Scegli una opzione",

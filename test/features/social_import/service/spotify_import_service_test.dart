@@ -76,6 +76,39 @@ void main() {
       ]);
     });
 
+    test(
+      'an old and a new export name their files alike, and both count',
+      () async {
+        final history = await readSpotifyHistory([
+          writeZip(
+            folder,
+            'old.zip',
+            spotifyExport([
+              spotifyRow(ts: '2019-01-01T10:00:00Z', track: 'Both'),
+              spotifyRow(ts: '2018-01-01T10:00:00Z', track: 'Old'),
+              spotifyRow(played: 1000),
+            ]),
+          ),
+          writeZip(
+            folder,
+            'new.zip',
+            spotifyExport([
+              spotifyRow(ts: '2019-01-01T10:00:00Z', track: 'Both'),
+              spotifyRow(ts: '2020-01-01T10:00:00Z', track: 'New'),
+              spotifyRow(played: 1000),
+            ]),
+          ),
+          // Nothing of it is a history, which does not matter beside one.
+          writeZip(folder, 'other.zip', {'readme.txt': 'x'}),
+        ]);
+        expect(
+          history.plays.map((it) => it.data.title),
+          ['Old', 'Both', 'New'],
+        );
+        expect(history.short, 2);
+      },
+    );
+
     test('says what is wrong with a file', () async {
       expect(
         await problemOf({'MyData/StreamingHistory0.json': '[]'}),
@@ -196,6 +229,17 @@ void main() {
       expect(progress.last, 2);
 
       expect(await store(plays), (added: 1, failed: 0, cancelled: false));
+    });
+
+    test('says how far it got when the journal breaks', () async {
+      final progress = <int>[];
+      persistence.beforeWrite = (entry) async {
+        if (entry.meta.id == SpotifyImportService.idOf(plays[2])) {
+          throw StateError('disk full');
+        }
+      };
+      await expectLater(store(plays, progress: progress), throwsStateError);
+      expect(progress, [2]);
     });
 
     test('counts what the journal does not take', () async {
