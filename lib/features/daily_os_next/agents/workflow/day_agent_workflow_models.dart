@@ -452,6 +452,11 @@ class DayAgentTimeoutInferenceRepository
   );
 }
 
+/// No model is set up for the day's planner to think with.
+class DayAgentNoModelException implements Exception {
+  const new();
+}
+
 /// Raised when a day-agent tool call fails (bad arguments, unknown tool, or a
 /// failed side effect). Carries a human-readable [message] surfaced back to the
 /// model as the tool result so it can recover.

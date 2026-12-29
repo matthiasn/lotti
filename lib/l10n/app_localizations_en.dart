@@ -6043,6 +6043,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tell me what this day should hold. I\'ll draft the plan beside you and change it as we talk.';
 
   @override
+  String get dailyOsPlannerChatFailedNoAnswer =>
+      'The planner didn\'t finish an answer. Try again, or ask for less at once.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoChat =>
+      'This day was planned before days had a chat of their own, so it can\'t be changed here.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoModel =>
+      'No AI model is set up for the planner. Choose one in Settings.';
+
+  @override
+  String get dailyOsPlannerChatFailedPaused =>
+      'This day\'s planner is paused. Open its details at the top to resume it.';
+
+  @override
   String get dailyOsPlannerChatHint => 'What do you want to get done?';
 
   @override

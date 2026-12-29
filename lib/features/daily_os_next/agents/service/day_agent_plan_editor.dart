@@ -119,7 +119,8 @@ class DayAgentPlanEditor {
   /// and belong to the journal-side record of the day.
   ///
   /// Returns `true` when a plan was found and soft-deleted, `false`
-  /// otherwise (no plan, foreign owner, or already-deleted). Idempotent
+  /// otherwise (no plan, a foreign owner's, or already-deleted). A plan the
+  /// coordinator wrote is the day's own agent's to delete too. Idempotent
   /// so a double-fire from the UI is safe.
   Future<bool> deletePlanForDay({
     required String agentId,
@@ -127,7 +128,13 @@ class DayAgentPlanEditor {
   }) async {
     final entity = await agentRepository.getEntity(dayAgentPlanEntityId(dayId));
     if (entity is! DayPlanEntity) return false;
-    if (entity.agentId != agentId) return false;
+    if (!canReadDailyOsDayArtifact(
+      readerAgentId: agentId,
+      ownerAgentId: entity.agentId,
+      dayId: dayId,
+    )) {
+      return false;
+    }
     if (entity.deletedAt != null) return false;
 
     final now = clock.now();

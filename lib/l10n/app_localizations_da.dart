@@ -6074,6 +6074,22 @@ class AppLocalizationsDa extends AppLocalizations {
       'Fortæl mig, hvad denne dag skal rumme. Jeg laver planen ved siden af dig og ændrer den, mens vi taler.';
 
   @override
+  String get dailyOsPlannerChatFailedNoAnswer =>
+      'Planlæggeren fik ikke svaret færdigt. Prøv igen, eller bed om mindre ad gangen.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoChat =>
+      'Denne dag blev planlagt, før dage havde deres egen chat, så den kan ikke ændres her.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoModel =>
+      'Der er ingen AI-model sat op til planlæggeren. Vælg en i Indstillinger.';
+
+  @override
+  String get dailyOsPlannerChatFailedPaused =>
+      'Planlæggeren for denne dag er sat på pause. Åbn dens detaljer øverst for at genoptage den.';
+
+  @override
   String get dailyOsPlannerChatHint => 'Hvad vil du nå?';
 
   @override

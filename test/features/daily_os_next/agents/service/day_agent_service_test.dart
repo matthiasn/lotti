@@ -1445,7 +1445,51 @@ void main() {
       },
     );
 
-    test('returns the planner when it already owns the day plan', () async {
+    for (final (label, at) in [
+      ('today', DateTime(2026, 5, 25, 23, 59)),
+      ('a day ahead', DateTime(2026, 5, 24, 12)),
+    ]) {
+      test("$label gets its own agent although the planner wrote the day's "
+          'plan and has a capture on it', () async {
+        when(
+          () => agentService.getAgent(dailyOsPlannerAgentId),
+        ).thenAnswer((_) async => identity(id: dailyOsPlannerAgentId));
+        stubTemplateAndCreate(createdId: perDayId);
+        when(
+          () => repository.getEntity(dayAgentPlanEntityId(testDayId)),
+        ).thenAnswer(
+          (_) async => makeTestDayPlan(
+            agentId: dailyOsPlannerAgentId,
+            planDate: DateTime(2026, 5, 25),
+          ),
+        );
+        when(
+          () => repository.getEntitiesByAgentIdAndSubtype(
+            dailyOsPlannerAgentId,
+            type: AgentEntityTypes.capture,
+            subtype: testDayId,
+            limit: any(named: 'limit'),
+          ),
+        ).thenAnswer(
+          (_) async => [
+            makeTestCapture(
+              id: 'cap-1',
+              agentId: dailyOsPlannerAgentId,
+              dayId: testDayId,
+            ),
+          ],
+        );
+
+        final result = await withClock(
+          Clock.fixed(at),
+          () => service.getOrCreateDayAgentForDate(testDate),
+        );
+
+        expect(result.agentId, perDayId);
+      });
+    }
+
+    test('a day gone by stays with the planner that wrote its plan', () async {
       final planner = identity(id: dailyOsPlannerAgentId);
       when(
         () => agentService.getAgent(dailyOsPlannerAgentId),
@@ -1459,7 +1503,10 @@ void main() {
         ),
       );
 
-      final result = await service.getOrCreateDayAgentForDate(testDate);
+      final result = await withClock(
+        Clock.fixed(DateTime(2026, 5, 26, 0, 1)),
+        () => service.getOrCreateDayAgentForDate(testDate),
+      );
 
       expect(result, planner);
       verifyNever(
@@ -1473,43 +1520,49 @@ void main() {
       );
     });
 
-    test('returns the planner when it has a capture on the day', () async {
-      final planner = identity(id: dailyOsPlannerAgentId);
-      when(
-        () => agentService.getAgent(dailyOsPlannerAgentId),
-      ).thenAnswer((_) async => planner);
-      // The ownership probe is an indexed day-scoped read now: one capture
-      // row under the planner for this day is what makes it the owner.
-      when(
-        () => repository.getEntitiesByAgentIdAndSubtype(
-          dailyOsPlannerAgentId,
-          type: AgentEntityTypes.capture,
-          subtype: testDayId,
-          limit: any(named: 'limit'),
-        ),
-      ).thenAnswer(
-        (_) async => [
-          makeTestCapture(
-            id: 'cap-1',
-            agentId: dailyOsPlannerAgentId,
-            dayId: testDayId,
+    test(
+      'a day gone by stays with the planner that has a capture on it',
+      () async {
+        final planner = identity(id: dailyOsPlannerAgentId);
+        when(
+          () => agentService.getAgent(dailyOsPlannerAgentId),
+        ).thenAnswer((_) async => planner);
+        // The ownership probe is an indexed day-scoped read now: one capture
+        // row under the planner for this day is what makes it the owner.
+        when(
+          () => repository.getEntitiesByAgentIdAndSubtype(
+            dailyOsPlannerAgentId,
+            type: AgentEntityTypes.capture,
+            subtype: testDayId,
+            limit: any(named: 'limit'),
           ),
-        ],
-      );
+        ).thenAnswer(
+          (_) async => [
+            makeTestCapture(
+              id: 'cap-1',
+              agentId: dailyOsPlannerAgentId,
+              dayId: testDayId,
+            ),
+          ],
+        );
 
-      final result = await service.getOrCreateDayAgentForDate(testDate);
+        final result = await withClock(
+          Clock.fixed(DateTime(2026, 5, 26, 0, 1)),
+          () => service.getOrCreateDayAgentForDate(testDate),
+        );
 
-      expect(result, planner);
-      verifyNever(
-        () => agentService.createAgent(
-          agentId: any(named: 'agentId'),
-          kind: any(named: 'kind'),
-          displayName: any(named: 'displayName'),
-          config: any(named: 'config'),
-          allowedCategoryIds: any(named: 'allowedCategoryIds'),
-        ),
-      );
-    });
+        expect(result, planner);
+        verifyNever(
+          () => agentService.createAgent(
+            agentId: any(named: 'agentId'),
+            kind: any(named: 'kind'),
+            displayName: any(named: 'displayName'),
+            config: any(named: 'config'),
+            allowedCategoryIds: any(named: 'allowedCategoryIds'),
+          ),
+        );
+      },
+    );
 
     test(
       'a planner capture on a different day does not block creation',

@@ -810,7 +810,6 @@ void main() {
               'title': 'Ask Legal whether a penguin is a passenger',
               'category': 'work',
               'estimate': 30,
-              'dueAnchor': 'today',
             },
           );
         });
@@ -832,6 +831,67 @@ void main() {
         );
       },
     );
+
+    test('a task proposed while planning another day is due on that day, not '
+        'today', () async {
+      final dayAgentId = perDayAgentId(_dayId);
+      agentEntities[dayAgentId] = makeTestIdentity(
+        id: dayAgentId,
+        agentId: dayAgentId,
+        kind: AgentKinds.dayAgent,
+        allowedCategoryIds: {'work'},
+      );
+      when(() => journalDb.getCategoryById('work')).thenAnswer(
+        (_) async => CategoryTestUtils.createTestCategory(id: 'work'),
+      );
+      Future<DayAgentDirectToolResult> propose(DateTime now, String? due) =>
+          withClock(
+            Clock.fixed(now),
+            () => createService().executeTool(
+              agentId: dayAgentId,
+              threadId: _threadId,
+              runKey: _runKey,
+              toolName: DayAgentToolNames.proposeTask,
+              args: {
+                'dayId': _dayId,
+                'title': 'Polish the ice floe',
+                'category': 'work',
+                'dueDate': ?due,
+              },
+            ),
+          );
+      Object? lastDue() => upsertedEntities.last.mapOrNull(
+        changeSet: (set) => set.items.single.args['due'],
+      );
+
+      final twoDaysBefore = DateTime(2026, 5, 23, 22);
+      final planned = await propose(twoDaysBefore, null);
+      expect(planned.success, isTrue, reason: planned.output);
+      expect(
+        lastDue(),
+        DateTime(2026, 5, 25, 23, 59, 59, 999).toIso8601String(),
+      );
+      expect(planned.output, contains('2026-05-25T23:59'));
+
+      // Another date the user named wins.
+      await propose(twoDaysBefore, '2026-05-28');
+      expect(
+        lastDue(),
+        DateTime(2026, 5, 28, 23, 59, 59, 999).toIso8601String(),
+      );
+
+      // Which day a relative word means is not guessed: the planner is told
+      // to name the date.
+      final written = upsertedEntities.length;
+      final relative = await propose(twoDaysBefore, 'today');
+      expect(relative.success, isFalse);
+      expect(relative.output, contains('must be a date like'));
+      expect(upsertedEntities, hasLength(written));
+
+      // Looking back on a day, new work is not overdue from the start.
+      await propose(DateTime(2026, 5, 27, 9), null);
+      expect(lastDue(), isNull);
+    });
 
     test('executeTool surfaces unknown tool names as failures', () async {
       final result = await createService().executeTool(
@@ -2168,6 +2228,58 @@ void main() {
         expect(
           updatedPlan.data.plannedBlocks.first.startTime,
           DateTime(2026, 5, 25, 9),
+        );
+      });
+
+      test("the day's own agent decides changes the coordinator proposed; "
+          "a sibling day's are not found", () async {
+        final dayAgentId = perDayAgentId(_dayId);
+        agentEntities[dayAgentId] = makeTestIdentity(
+          id: dayAgentId,
+          agentId: dayAgentId,
+          kind: AgentKinds.dayAgent,
+          allowedCategoryIds: {'work'},
+        );
+        final plan = seedPlan([
+          PlannedBlock(
+            id: 'block-1',
+            categoryId: 'work',
+            startTime: DateTime(2026, 5, 25, 9),
+            endTime: DateTime(2026, 5, 25, 10),
+            title: 'Prep demo',
+            reason: 'Morning focus.',
+          ),
+        ]);
+        agentEntities[plan.id] = plan.copyWith(agentId: dailyOsPlannerAgentId);
+        final set = seedChangeSet(items: [moveBlockItem()]);
+        Future<ChangeSetEntity> accept(String owner) {
+          agentEntities[set.id] = set.copyWith(agentId: owner);
+          return withClock(
+            Clock.fixed(_now),
+            () => createService().acceptPlanDiff(
+              agentId: dayAgentId,
+              changeSetId: set.id,
+            ),
+          );
+        }
+
+        await expectLater(
+          accept(perDayAgentId('dayplan-2026-05-26')),
+          throwsA(isA<DayAgentCaptureException>()),
+        );
+        expect(upsertedEntities, isEmpty);
+
+        final decided = await accept(dailyOsPlannerAgentId);
+        expect(decided.status, ChangeSetStatus.resolved);
+        expect(
+          upsertedEntities
+              .whereType<DayPlanEntity>()
+              .single
+              .data
+              .plannedBlocks
+              .single
+              .startTime,
+          DateTime(2026, 5, 25, 11),
         );
       });
 
@@ -4783,6 +4895,30 @@ void main() {
           expect(upsertedLinks, hasLength(1));
           expect(upsertedLinks.single.deletedAt, _now);
           expect(notifications, containsAll([_agentId, _dayId, plan.id]));
+        },
+      );
+
+      test(
+        "the day's own agent deletes a plan the coordinator wrote",
+        () async {
+          final plan = seedPlan();
+          agentEntities[plan.id] = plan.copyWith(
+            agentId: dailyOsPlannerAgentId,
+          );
+          when(
+            () => agentRepository.getLinksTo(any(), type: any(named: 'type')),
+          ).thenAnswer((_) async => const <AgentLink>[]);
+
+          final removed = await withClock(
+            Clock.fixed(_now),
+            () => createService().deletePlanForDay(
+              agentId: perDayAgentId(_dayId),
+              dayId: _dayId,
+            ),
+          );
+
+          expect(removed, isTrue);
+          expect((upsertedEntities.single as DayPlanEntity).deletedAt, _now);
         },
       );
 

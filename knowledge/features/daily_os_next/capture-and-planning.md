@@ -58,10 +58,10 @@ through the workflow handler:
 | Chat | `reply_to_user` and `propose_task` (chat wakes only) |
 
 `DayAgentCaptureService` answers `match_to_corpus` and builds the task corpus.
-Chat proposals resolve `tomorrow` by calendar day and
-use the last millisecond before the next local date, even if a zone skips
-the final hour. ISO date fields must form a real date
-before applying any explicit offset.
+A proposed task's `dueDate` is due at the last millisecond before the next local
+date, even if a zone skips the final hour. Its ISO date fields must form a real
+date before applying any explicit offset, and "today" or "tomorrow" is refused
+([a proposed task](planning-chat.md#a-proposed-task)).
 
 `DayAgentPlanService` writes the drafted plan as a `DayPlanEntity` under
 `day_agent_plan:<dayId>`, plus `capture_to_plan` links, and persists
@@ -78,6 +78,7 @@ agent own cross-day policy.
 |---|---|
 | Planning chat | `draft_day_plan`, `propose_plan_diff`, `propose_task`, `write_day_summary`, `match_to_corpus`, `search_memory`, private observations, `propose_knowledge`, `raise_day_status`, and `reply_to_user`, which no other wake gets; see [planning chat](planning-chat.md) |
 | Coordinator digest | Durable knowledge/recall, summaries, directives, status, and optional pre-warm scheduling — never plan mutation |
+| Other coordinator wake | The matching, week, memory, directive and scheduling tools, but no planning ones: a plan it wrote would lock the day's own agent out ([identities](agent-identities.md#day-forward-cutover-no-migration)) |
 | Other day-agent wake | The planning tools without the chat ones, plus the configured week, memory and scheduling capabilities |
 
 The prompt is narrowed with the schema: the day chat rules reach only a chat

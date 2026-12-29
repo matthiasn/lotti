@@ -6172,6 +6172,22 @@ class AppLocalizationsCs extends AppLocalizations {
       'Řekni mi, co má tento den obsahovat. Navrhnu plán vedle tebe a budu ho měnit, jak spolu mluvíme.';
 
   @override
+  String get dailyOsPlannerChatFailedNoAnswer =>
+      'Plánovač nedokončil odpověď. Zkus to znovu, nebo chtěj méně najednou.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoChat =>
+      'Tento den byl naplánován dřív, než měly dny vlastní chat, takže ho tady nejde změnit.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoModel =>
+      'Pro plánovač není nastavený žádný model AI. Vyber nějaký v Nastavení.';
+
+  @override
+  String get dailyOsPlannerChatFailedPaused =>
+      'Plánovač tohoto dne je pozastavený. Otevři nahoře jeho podrobnosti a nech ho pokračovat.';
+
+  @override
   String get dailyOsPlannerChatHint => 'Co chceš stihnout?';
 
   @override

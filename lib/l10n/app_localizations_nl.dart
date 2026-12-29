@@ -6088,6 +6088,22 @@ class AppLocalizationsNl extends AppLocalizations {
       'Vertel me wat deze dag moet bevatten. Ik maak het plan naast je en pas het aan terwijl we praten.';
 
   @override
+  String get dailyOsPlannerChatFailedNoAnswer =>
+      'De planner heeft geen antwoord afgemaakt. Probeer het opnieuw of vraag minder tegelijk.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoChat =>
+      'Deze dag is gepland voordat dagen een eigen chat hadden, dus je kunt hem hier niet wijzigen.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoModel =>
+      'Er is geen AI-model ingesteld voor de planner. Kies er een in Instellingen.';
+
+  @override
+  String get dailyOsPlannerChatFailedPaused =>
+      'De planner van deze dag is gepauzeerd. Open bovenaan de details om hem te hervatten.';
+
+  @override
   String get dailyOsPlannerChatHint => 'Wat wil je gedaan krijgen?';
 
   @override

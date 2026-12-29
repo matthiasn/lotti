@@ -64,7 +64,13 @@ class DayAgentPlanWriter {
     final loaded = await agentRepository.getEntity(changeSetId);
     if (loaded is! ChangeSetEntity ||
         loaded.deletedAt != null ||
-        loaded.agentId != agentId) {
+        // The coordinator's changes are listed for the day's own agent, so
+        // they can be decided there too.
+        !canReadDailyOsDayArtifact(
+          readerAgentId: agentId,
+          ownerAgentId: loaded.agentId,
+          dayId: dayIdFromPlanEntityId(loaded.taskId),
+        )) {
       throw DayAgentCaptureException('change set $changeSetId not found');
     }
     final changeSet = loaded;

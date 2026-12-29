@@ -1,11 +1,11 @@
 ---
 type: Feature Module
 title: Day-agent identities
-description: One durable coordinator plus one agent per day, the day-forward cutover with no migration, and why workspaces are not identities.
+description: One durable coordinator plus one agent per day, who owns a day once it is over, and why workspaces are not identities.
 resource: ../../../lib/features/daily_os_next/agents
 tags: [daily-os, agents, identity, adr-0022, adr-0032]
 status: stable
-generated: { by: claude-code/fable-5.1, at: 2026-10-27T01:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T23:50:00Z }
 stale_after: 2027-02-01
 sources:
   - id: identity
@@ -15,7 +15,7 @@ sources:
   - id: agents
     resource: ../../../lib/features/daily_os_next/agents
     title: Day-agent services and workflow
-    last_modified: 2026-10-24
+    last_modified: 2026-12-29
   - id: adr-0022
     resource: ../../../docs/adr/0022-long-lived-daily-os-planner.md
     title: ADR 0022 — Long-lived Daily OS planner
@@ -24,6 +24,10 @@ sources:
     resource: ../../../docs/adr/0032-hierarchical-day-agent-coordination.md
     title: ADR 0032 — Hierarchical day-agent coordination
     last_modified: 2026-08-02
+  - id: adr-0238
+    resource: ../../../docs/adr/0238-a-day-that-can-be-planned-has-its-own-agent.md
+    title: ADR 0238 — A day that can still be planned has its own agent
+    last_modified: 2026-12-29
 ---
 
 # Two roles, one kind
@@ -87,13 +91,22 @@ row, and the `agentId` discriminator separates planner identity from plan.
 # Day-forward cutover, no migration
 
 `getOrCreateDayAgentForDate(date)` creates a `day_agent:<dayId>` identity
-**lazily on the first write for a day** — capture submit, draft or refine — but
-only when the coordinator does not already own that day.
+**lazily, on the day's first chat turn**. Today and every day ahead always get
+one. A day gone by gets one only when the coordinator does not own it.
 
 Ownership is a cheap probe: a non-deleted `day_agent_plan:<dayId>` written by the
-coordinator, or any coordinator capture whose `dayId` matches. **If either is
-true the coordinator keeps the day permanently** — there is no seeding or
-re-parenting of old data onto the new identity.
+coordinator, or any coordinator capture whose `dayId` matches. A **past** day for
+which either is true stays with the coordinator, and nothing old is seeded or
+re-parented onto a new identity.
+
+The probe must never decide about a day that can still be planned: the planning
+chat refuses a day that belongs to the coordinator, so one plan of the
+coordinator's would lock the day out of its own chat. The coordinator's own wakes
+get no planning tools for the same reason
+([ADR 0238](../../../docs/adr/0238-a-day-that-can-be-planned-has-its-own-agent.md)).
+What the coordinator did write for the day is the day agent's to read, change,
+save and delete (`canReadDailyOsDayArtifact`); a sibling day's agent has no part
+in it.
 
 `getDayAgentForDate(date)` is the read-only counterpart: per-day identity if one
 exists, else the coordinator, else `null`.

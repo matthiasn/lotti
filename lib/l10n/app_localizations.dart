@@ -9864,6 +9864,30 @@ abstract class AppLocalizations {
   /// **'Tell me what this day should hold. I\'ll draft the plan beside you and change it as we talk.'**
   String get dailyOsPlannerChatEmpty;
 
+  /// Day planner chat: why a turn did not go through, shown beside Try again.
+  ///
+  /// In en, this message translates to:
+  /// **'The planner didn\'t finish an answer. Try again, or ask for less at once.'**
+  String get dailyOsPlannerChatFailedNoAnswer;
+
+  /// Day planner chat: why a turn did not go through, shown beside Try again.
+  ///
+  /// In en, this message translates to:
+  /// **'This day was planned before days had a chat of their own, so it can\'t be changed here.'**
+  String get dailyOsPlannerChatFailedNoChat;
+
+  /// Day planner chat: why a turn did not go through, shown beside Try again.
+  ///
+  /// In en, this message translates to:
+  /// **'No AI model is set up for the planner. Choose one in Settings.'**
+  String get dailyOsPlannerChatFailedNoModel;
+
+  /// Day planner chat: why a turn did not go through, shown beside Try again.
+  ///
+  /// In en, this message translates to:
+  /// **'This day\'s planner is paused. Open its details at the top to resume it.'**
+  String get dailyOsPlannerChatFailedPaused;
+
   /// No description provided for @dailyOsPlannerChatHint.
   ///
   /// In en, this message translates to:
