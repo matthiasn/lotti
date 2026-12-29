@@ -216,6 +216,24 @@ void main() {
     expect(content.undated, 0);
   });
 
+  test('a repost field that holds no post does not make one a repost', () {
+    final posts = parseTweets([
+      for (final (index, odd) in <Object?>[
+        false,
+        '',
+        <String, Object?>{},
+      ].indexed)
+        {
+          'id_str': '$index',
+          'created_at': 'Sat Mar 15 10:0$index:00 +0000 2014',
+          'full_text': 'Mine',
+          'retweeted_status': odd,
+        },
+    ]).posts;
+
+    expect(posts.map((it) => it.key), ['0', '1', '2']);
+  });
+
   test('a post without a date is counted, not imported', () {
     final content = parseTweets([
       {'id_str': '1', 'full_text': 'No date'},
@@ -360,6 +378,15 @@ void main() {
         '$folder/5-other.mp4': [1],
       }),
       ['$folder/5-other.mp4', '$folder/5-ice.mp4'],
+    );
+    // The same video in two ZIPs is one, and the other is still asked for.
+    expect(
+      paths({
+        'a/$folder/5-ice.mp4': [1],
+        'b/$folder/5-ice.mp4': [1],
+      }),
+      // Listed once, as media of one key are.
+      ['b/$folder/5-ice.mp4', 'a/$folder/5-seal.mp4'],
     );
     expect(
       paths({

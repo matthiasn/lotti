@@ -176,10 +176,11 @@ class XExportParser implements SocialExportParser {
 
     // As many videos as the post names more than are held: one that is held
     // under another name stands for one of them.
-    final heldVideos = holds
+    // The same file in two ZIPs is one video.
+    final heldVideos = there
         .where(
-          (path) => videoExtensions.contains(
-            p.url.extension(path).replaceFirst('.', '').toLowerCase(),
+          (name) => videoExtensions.contains(
+            p.url.extension(name).replaceFirst('.', '').toLowerCase(),
           ),
         )
         .length;
@@ -216,9 +217,12 @@ class XExportParser implements SocialExportParser {
   static String _words(Map<String, Object?> tweet) =>
       _string(tweet['full_text']) ?? _string(tweet['text']) ?? '';
 
-  /// A repost says so, or begins with "RT @" in archives that do not.
+  /// A repost holds the post it repeats, or begins with "RT @": the archive
+  /// leaves the first out and says `retweeted: false` of every post, so the
+  /// words are what tells one. A `retweeted_status` that is no post is not one.
   static bool _isRepost(Map<String, Object?> tweet) =>
-      tweet['retweeted_status'] != null || _words(tweet).startsWith('RT @');
+      metaMap(tweet['retweeted_status']).isNotEmpty ||
+      _words(tweet).startsWith('RT @');
 
   /// The list a data file assigns: `window.YTD.tweets.part0 = [ … ]`. What
   /// stands before the list is dropped, and nothing of a file that is the list
