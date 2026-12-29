@@ -10,6 +10,25 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get accountAiNote =>
+      'Wenn du Lotti AI nutzt, geht das Nötige, etwa Texte, Fotos und Aufnahmen, über den Lotti-Server an Mistral. Der Lotti-Server behält davon nichts.';
+
+  @override
+  String accountAiResets(String date) {
+    return 'Beginnt am $date von vorn';
+  }
+
+  @override
+  String accountAiUsed(int percent) {
+    return '$percent % der KI für diesen Monat verbraucht';
+  }
+
+  @override
+  String accountAiUsedUp(String date) {
+    return 'Die KI für diesen Monat ist aufgebraucht. Am $date geht es wieder los. Bis dahin kannst du deinen eigenen Schlüssel nutzen.';
+  }
+
+  @override
   String get accountChangeEmailButton => 'E-Mail-Adresse ändern';
 
   @override
@@ -2673,6 +2692,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiProviderGenericOpenAiName => 'OpenAI-kompatibel';
 
   @override
+  String get aiProviderLottiName => 'Lotti AI';
+
+  @override
   String get aiProviderMeliousName => 'Melious.ai';
 
   @override
@@ -2708,6 +2730,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiProviderTaglineGemini => 'Multimodal · Audiotranskription';
+
+  @override
+  String get aiProviderTaglineLotti => 'In deinem Lotti-Konto enthalten';
 
   @override
   String get aiProviderTaglineMelious =>
@@ -13067,6 +13092,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loggingDomainWhatsNew => 'Neuigkeiten';
 
   @override
+  String get lottiAiLimitReached =>
+      'Die KI aus deinem Lotti-Konto ist für diesen Monat aufgebraucht. Unter Einstellungen → Konto steht, wann es wieder losgeht. Bis dahin kannst du deinen eigenen Schlüssel nutzen.';
+
+  @override
+  String get lottiAiSignedOut =>
+      'Du bist von deinem Lotti-Konto abgemeldet. Meld dich unter Einstellungen → Konto wieder an.';
+
+  @override
   String get maintenanceCheckIntegrity => 'Datenbank-Integrität prüfen';
 
   @override
@@ -13840,6 +13873,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nudgeBannerSnoozeTitle => 'Banner pausieren';
+
+  @override
+  String get onboardingAccountAiChecking => 'Einen Moment, ich prüfe deine KI.';
+
+  @override
+  String get onboardingAccountAiText =>
+      'Jetzt kann ich denken, zuhören und vorlesen. Du brauchst keinen Schlüssel.';
 
   @override
   String get onboardingAccountReadyDetail =>

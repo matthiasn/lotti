@@ -117,6 +117,30 @@ abstract class AppLocalizations {
     Locale('sv'),
   ];
 
+  /// No description provided for @accountAiNote.
+  ///
+  /// In en, this message translates to:
+  /// **'When you use Lotti AI, what it needs, such as text, photos and recordings, goes through Lotti\'s server to Mistral. Lotti\'s server doesn\'t keep it.'**
+  String get accountAiNote;
+
+  /// No description provided for @accountAiResets.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts again on {date}'**
+  String accountAiResets(String date);
+
+  /// No description provided for @accountAiUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of this month\'s AI used'**
+  String accountAiUsed(int percent);
+
+  /// No description provided for @accountAiUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s AI is used up. It starts again on {date}. Until then, you can use your own key.'**
+  String accountAiUsedUp(String date);
+
   /// No description provided for @accountChangeEmailButton.
   ///
   /// In en, this message translates to:
@@ -4422,6 +4446,12 @@ abstract class AppLocalizations {
   /// **'OpenAI Compatible'**
   String get aiProviderGenericOpenAiName;
 
+  /// No description provided for @aiProviderLottiName.
+  ///
+  /// In en, this message translates to:
+  /// **'Lotti AI'**
+  String get aiProviderLottiName;
+
   /// No description provided for @aiProviderMeliousName.
   ///
   /// In en, this message translates to:
@@ -4493,6 +4523,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Multimodal · audio transcription'**
   String get aiProviderTaglineGemini;
+
+  /// No description provided for @aiProviderTaglineLotti.
+  ///
+  /// In en, this message translates to:
+  /// **'Included with your Lotti account'**
+  String get aiProviderTaglineLotti;
 
   /// No description provided for @aiProviderTaglineMelious.
   ///
@@ -21355,6 +21391,18 @@ abstract class AppLocalizations {
   /// **'What\'s new'**
   String get loggingDomainWhatsNew;
 
+  /// No description provided for @lottiAiLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s AI from your Lotti account is used up. Settings → Account shows when it starts again. Until then, you can use your own key.'**
+  String get lottiAiLimitReached;
+
+  /// No description provided for @lottiAiSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed out of your Lotti account. Sign in again in Settings → Account.'**
+  String get lottiAiSignedOut;
+
   /// No description provided for @maintenanceCheckIntegrity.
   ///
   /// In en, this message translates to:
@@ -22579,6 +22627,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Snooze banner'**
   String get nudgeBannerSnoozeTitle;
+
+  /// No description provided for @onboardingAccountAiChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'One moment, I\'m checking your AI.'**
+  String get onboardingAccountAiChecking;
+
+  /// No description provided for @onboardingAccountAiText.
+  ///
+  /// In en, this message translates to:
+  /// **'Now I can think, listen and read aloud. You don\'t need a key.'**
+  String get onboardingAccountAiText;
 
   /// No description provided for @onboardingAccountReadyDetail.
   ///

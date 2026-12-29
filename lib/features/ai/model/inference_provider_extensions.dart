@@ -25,6 +25,8 @@ extension InferenceProviderTypeExtension on InferenceProviderType {
         return messages.aiProviderGeminiName;
       case InferenceProviderType.genericOpenAi:
         return messages.aiProviderGenericOpenAiName;
+      case InferenceProviderType.lotti:
+        return messages.aiProviderLottiName;
       case InferenceProviderType.melious:
         return messages.aiProviderMeliousName;
       case InferenceProviderType.mistral:
@@ -62,6 +64,8 @@ extension InferenceProviderTypeExtension on InferenceProviderType {
         return LottiIcons.volume;
       case InferenceProviderType.gemini:
         return LottiIcons.gem;
+      case InferenceProviderType.lotti:
+        return LottiIcons.aiSpark;
       case InferenceProviderType.melious:
         return LottiIcons.eco;
       case InferenceProviderType.mistral:

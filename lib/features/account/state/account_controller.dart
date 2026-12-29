@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/account/api/account_api.dart';
 import 'package:lotti/features/account/state/account_providers.dart';
+import 'package:lotti/features/ai/services/lotti_ai_connection.dart';
 
 final AsyncNotifierProvider<AccountController, AccountSession?>
 accountControllerProvider =
@@ -85,7 +86,13 @@ class AccountController extends AsyncNotifier<AccountSession?> {
   Future<void> _forget(AccountSession session) async {
     if (state.value != session) return;
     final store = ref.read(accountStoreProvider);
+    final ai = ref.read(lottiAiConnectionProvider);
     state = const AsyncData(null);
+    try {
+      await ai.disconnect();
+    } on Object {
+      // The token it holds is about to be worth nothing.
+    }
     try {
       await store.clear();
     } on Object {

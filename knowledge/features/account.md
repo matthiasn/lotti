@@ -18,8 +18,9 @@ sources:
 ---
 
 An account is an id and an email address. It is optional: everything the app
-does without one it goes on doing. It carries no sync, no AI and no payment
-yet, and never any content or encryption key.
+does without one it goes on doing. It can bring AI ([below](#the-ai-it-brings));
+it carries no sync and no payment yet, and never holds any content or
+encryption key.
 
 # Whether it exists
 
@@ -91,15 +92,62 @@ each device signs in for itself.
 |---|---|
 | Sign in | Stored first, then shown. A keystore that refuses it ends the session again (`notStored`) |
 | Open Settings → Account | `verify()` asks whether it still stands. Only a 401 drops it; no answer changes nothing |
-| Sign out | Gone here at once, then the service is told. Works offline |
+| Sign out | Gone here at once, and the AI's credential with it, then the service is told. Works offline |
 | Delete account | Only once the service confirms. A 401 drops the sign-in. It can mean that an earlier try did delete the account and only its answer was lost, so the user is told it may be gone, and never to sign in again: that would make it anew |
 
 A late answer never touches a newer sign-in: `_forget` drops a session only
 while it is still the current one.
 
+# The AI it brings
+
+A service may offer AI. `GET /api/v1/ai/usage` tells: a 404 means it has none,
+otherwise it answers how much of the month is used and when the next one
+starts. `AccountAiController` asks once someone is signed in, and sets the
+app's AI up to match before it has a value.
+
+![The AI it brings](diagrams/account-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  %% draw: {"focal":["on"]}
+    [*] --> off
+    off --> on: signed in · the service has AI
+    on --> on: opened again · usage read anew
+    on --> off: signed out · sign-in refused · account deleted
+    on --> off: the service has no AI any more
+```
+
+</details>
+
+- **On** is an ordinary provider of the type `InferenceProviderType.lotti`,
+  with its models and its profile (`LottiAiConnection`). It speaks Mistral's
+  API at `<service>/api/v1/ai`, so everything that works with a Mistral key
+  works with it ([provider routing](ai/provider-routing.md#the-lotti-account)).
+- **Off** takes the credential away and leaves the rows. They sync, and another
+  device may still be signed in. A provider without a credential is not usable,
+  and AI settings do not list it.
+- **The credential is the session token, and it never leaves the device.**
+  `withoutDeviceCredential` takes it off every message that carries the
+  provider, and `withKeptApiKey` ignores one that arrives.
+- **It becomes the default profile only when none is chosen.** An own key set up
+  before keeps doing what it does.
+- **No answer changes nothing**: offline, what was set up stays set up.
+
+The service gives each account a share per month. Settings → Account shows how
+much is used and when it starts again. A request past it is refused with
+`ai_limit_reached`, which reaches the user as a sentence of its own rather than
+as a provider's error (`LottiAiRefusal`).
+
+**The screens say where requests go**: through Lotti's server to Mistral
+(`accountAiNote`), both when the AI is offered and where its use is shown.
+
 # The service
 
-`AccountApi` calls five routes under `/api/v1/account`. It follows no
+`AccountApi` calls five routes under `/api/v1/account` and one under
+`/api/v1/ai`. It follows no
 redirects, so a code or token goes nowhere but the configured host. Every
 failure becomes an `AccountFailure`, and `accountFailureMessage` gives each its
 own words. The service is `account-service/` in `matthiasn/lotti-marketing`

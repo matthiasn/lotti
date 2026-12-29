@@ -48,6 +48,7 @@ flowchart TD
     W --> WL[welcome · the companion + her promise + CTA]
     WL -->|Continue with email · account on offer| AC[account · address, then code]
     AC -->|signed in · Use my own key| CN
+    AC -->|signed in · the account has AI| AR
     AC -->|close| SK
     WL -->|Get started with one key| CN[connect · the recommended card, chosen]
     CN -->|Other providers| CNO[the remaining provider cards]
@@ -195,11 +196,22 @@ the address is the welcome; once signed in there is no way back, the code
 being spent.
 
 `show` first waits for the keystore to say who is signed in, two seconds at the
-most, so the offer never changes while someone is about to tap it.
+most, so the offer never changes while someone is about to tap it. Only one
+welcome is ever open: the launch may ask for it just after the user opened it
+from Settings, and a second one would greet them again once they are done.
 
-**The account brings no AI**, so the last face says that one key is still
-needed, and its main button goes on to the connect step. Leaving there keeps
-the account but connects nothing, so it counts as closing the welcome: it is
+**The last face goes by the account's AI** (`accountAiControllerProvider`,
+[account](account.md#the-ai-it-brings)):
+
+| The service | What it says | Main button | Link |
+|---|---|---|---|
+| is being asked | one moment | busy | none |
+| has AI | she can think, listen and read aloud; where requests go | on to the areas | the own key |
+| has none | one key is still needed | the own key | look around |
+| did not answer | why | try again | the own key |
+
+Going on with the AI counts as connecting a provider, of the type `lotti`.
+Leaving instead keeps the account but counts as closing the welcome: it is
 recorded as `welcomeSkipped` and the welcome may show again, now with the key
 leading. She says nothing aloud on this step.
 

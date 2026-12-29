@@ -1,4 +1,29 @@
 {
+  "accountAiNote": "When you use Lotti AI, what it needs, such as text, photos and recordings, goes through Lotti's server to Mistral. Lotti's server doesn't keep it.",
+  "accountAiResets": "Starts again on {date}",
+  "@accountAiResets": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accountAiUsed": "{percent}% of this month's AI used",
+  "@accountAiUsed": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "accountAiUsedUp": "This month's AI is used up. It starts again on {date}. Until then, you can use your own key.",
+  "@accountAiUsedUp": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "accountChangeEmailButton": "Change email address",
   "accountCodeLabel": "Eight-digit code",
   "accountCodeNote": "Nothing there? Look in your spam folder. Sign-up is by invitation for now, so only invited addresses get a code.",
@@ -1963,6 +1988,7 @@
   "aiProviderElevenLabsName": "ElevenLabs",
   "aiProviderGeminiName": "Google Gemini",
   "aiProviderGenericOpenAiName": "OpenAI Compatible",
+  "aiProviderLottiName": "Lotti AI",
   "aiProviderMeliousName": "Melious.ai",
   "aiProviderMistralName": "Mistral",
   "aiProviderNebiusAiStudioName": "Nebius AI Studio",
@@ -1975,6 +2001,7 @@
   "aiProviderTaglineAnthropic": "Claude family · long context",
   "aiProviderTaglineElevenLabs": "Natural voices for reading aloud",
   "aiProviderTaglineGemini": "Multimodal · audio transcription",
+  "aiProviderTaglineLotti": "Included with your Lotti account",
   "aiProviderTaglineMelious": "EU-hosted · dynamic catalog · eco routing",
   "aiProviderTaglineOllama": "Runs locally · no cloud calls",
   "aiProviderTaglineOmlx": "Local MLX inference · OpenAI-compatible",
@@ -9883,6 +9910,8 @@
   "loggingDomainTasks": "Tasks & checklists",
   "loggingDomainTheming": "Theming",
   "loggingDomainWhatsNew": "What's new",
+  "lottiAiLimitReached": "This month's AI from your Lotti account is used up. Settings → Account shows when it starts again. Until then, you can use your own key.",
+  "lottiAiSignedOut": "You're signed out of your Lotti account. Sign in again in Settings → Account.",
   "maintenanceCheckIntegrity": "Check database integrity",
   "maintenanceCheckIntegrityDescription": "Verify that the database files are sound",
   "maintenanceCheckIntegrityFailed": "Problems found in: {databases}.",
@@ -10335,6 +10364,8 @@
   "nudgeBannerSnoozeSixHours": "6 hours",
   "nudgeBannerSnoozeThreeHours": "3 hours",
   "nudgeBannerSnoozeTitle": "Snooze banner",
+  "onboardingAccountAiChecking": "One moment, I'm checking your AI.",
+  "onboardingAccountAiText": "Now I can think, listen and read aloud. You don't need a key.",
   "onboardingAccountReadyDetail": "Your account doesn't include AI yet. Until it does, you connect a key from an AI service. You can also do that later in Settings.",
   "onboardingAccountReadyText": "Next I need one key, so I can think, listen and read aloud.",
   "onboardingAccountReadyTitle": "You're signed in",

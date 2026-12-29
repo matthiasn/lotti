@@ -145,15 +145,29 @@ enum _OnboardingCase {
   accountCode,
   accountReady,
   accountSignIn,
-  accountSettings;
+  accountSettings,
+  accountAiReady,
+  accountAiSettings,
+  accountAiUsedUp;
 
   /// Shown only by a build with an account service.
   bool get withAccount => index >= accountWelcome.index;
 
+  /// Of the month's AI, where the account has any; null where it has none.
+  int? get aiUsedPercent => switch (this) {
+    accountAiReady => 0,
+    accountAiSettings => 37,
+    accountAiUsedUp => 100,
+    _ => null,
+  };
+
   /// A page of Settings rather than a step of the welcome.
   String? get settingsPath => switch (this) {
     settings => '/settings/onboarding',
-    accountSignIn || accountSettings => '/settings/account',
+    accountSignIn ||
+    accountSettings ||
+    accountAiSettings ||
+    accountAiUsedUp => '/settings/account',
     _ => null,
   };
 }
@@ -171,6 +185,9 @@ extension on _OnboardingCase {
     _OnboardingCase.accountReady => 'account_ready',
     _OnboardingCase.accountSignIn => 'account_sign_in',
     _OnboardingCase.accountSettings => 'account_settings',
+    _OnboardingCase.accountAiReady => 'account_ai_ready',
+    _OnboardingCase.accountAiSettings => 'account_ai_settings',
+    _OnboardingCase.accountAiUsedUp => 'account_ai_used_up',
   };
 }
 
@@ -222,6 +239,7 @@ void main() {
       ..registerSingleton<UserActivityService>(UserActivityService());
 
     aiRepository = MockAiConfigRepository();
+    when(aiRepository.getDefaultProfileId).thenAnswer((_) async => 'chosen');
     when(() => aiRepository.saveConfig(any())).thenAnswer((_) async {});
     // Connecting revives the provider's bundled profile before FTUE seeding;
     // an unstubbed call would throw into _connect's catch and strand the
@@ -246,11 +264,24 @@ void main() {
     await tearDownTestGetIt();
   });
 
+  FakeAccountService serviceFor(_OnboardingCase scenario) {
+    final service = FakeAccountService();
+    if (scenario.aiUsedPercent case final used?) {
+      service.offerAi(usedPercent: used);
+    }
+    return service;
+  }
+
   List<Override> overrides(_OnboardingCase scenario) => withServiceOverrides([
     if (scenario.withAccount)
       ...accountOverrides(
-        service: FakeAccountService(),
-        keystore: scenario == _OnboardingCase.accountSettings
+        service: serviceFor(scenario),
+        keystore:
+            const {
+              _OnboardingCase.accountSettings,
+              _OnboardingCase.accountAiSettings,
+              _OnboardingCase.accountAiUsedUp,
+            }.contains(scenario)
             ? FakeAccountKeystore.signedIn()
             : FakeAccountKeystore(),
       ),
@@ -424,14 +455,16 @@ void main() {
           await driveToEmail(tester);
         case _OnboardingCase.accountCode:
           await driveToCode(tester);
-        case _OnboardingCase.accountReady:
+        case _OnboardingCase.accountReady || _OnboardingCase.accountAiReady:
           await driveToReady(tester);
         case _OnboardingCase.accountSignIn:
           expect(
             find.text(_messages(tester).accountSendCodeButton),
             findsOneWidget,
           );
-        case _OnboardingCase.accountSettings:
+        case _OnboardingCase.accountSettings ||
+            _OnboardingCase.accountAiSettings ||
+            _OnboardingCase.accountAiUsedUp:
           expect(find.text(testAccount.email), findsOneWidget);
       }
     },

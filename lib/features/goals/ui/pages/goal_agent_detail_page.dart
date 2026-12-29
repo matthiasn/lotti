@@ -24,6 +24,7 @@ import 'package:lotti/features/agents/wake/wake_orchestrator.dart'
 import 'package:lotti/features/agents/workflow/wake_result.dart'
     show wakeFailureCause;
 import 'package:lotti/features/ai/util/ai_error_utils.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal_message.dart';
 import 'package:lotti/features/categories/ui/widgets/category_crumb.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';

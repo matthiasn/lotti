@@ -4,6 +4,7 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/settings_db.dart';
+import 'package:lotti/features/ai/repository/ai_config_rules.dart';
 import 'package:lotti/features/ai/repository/ai_config_sync_ledger.dart';
 
 /// What this device holds for one AI configuration id, as a resend carries
@@ -31,7 +32,7 @@ class AiConfigResend {
     final config = this.config;
     if (config != null) {
       return SyncMessage.aiConfig(
-        aiConfig: config,
+        aiConfig: withoutDeviceCredential(config),
         status: SyncEntryStatus.update,
         versionStamp: stamp,
         vectorClock: vectorClock,

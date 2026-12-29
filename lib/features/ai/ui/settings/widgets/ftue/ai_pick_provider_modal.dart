@@ -146,7 +146,8 @@ class AiPickProviderModal extends StatefulWidget {
   /// curated [defaultTiles] (so power users see the same recommended
   /// surfacing) then appends the advanced types that the FTUE
   /// intentionally hides — alphabetical, no badges. Every
-  /// `InferenceProviderType` value is reachable here.
+  /// `InferenceProviderType` value is reachable here, except the Lotti
+  /// account's, which signing in adds.
   static const List<AiPickProviderTileSpec> allTypesTiles =
       <AiPickProviderTileSpec>[
         ...defaultTiles,

@@ -120,7 +120,8 @@ an Ed25519 attestation the app verifies against `kLottiSyncBundleTrust`. Both
 are described in the [sync overview](../features/sync/overview.md#paid-sync-web-checkout-and-signed-bundles).
 
 The account service is a separate contract with a base URL of its own: five
-routes under `/api/v1/account` that `lib/features/account/` calls, described in
+routes under `/api/v1/account` that `lib/features/account/` calls, and, where it
+offers AI, Mistral's API under `/api/v1/ai`, described in
 [Account](../features/account.md). It knows nothing of sync or payment.
 
 The AI proxy is not a dependency at all: the generic OpenAI-compatible

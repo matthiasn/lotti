@@ -6,6 +6,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
 import 'package:lotti/features/tts/cloud/cloud_tts_exception.dart';
 import 'package:lotti/features/tts/cloud/cloud_tts_http.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -340,6 +341,13 @@ void main() {
           'Nested',
         );
         expect(await apiErrorOf(jsonEncode('Just text')), 'Just text');
+      });
+
+      test("the account service's refusal", () async {
+        expect(
+          await apiErrorOf(jsonEncode({'error': 'ai_limit_reached'})),
+          LottiAiRefusal.limitReached.tag,
+        );
       });
 
       test("ElevenLabs' detail object", () async {

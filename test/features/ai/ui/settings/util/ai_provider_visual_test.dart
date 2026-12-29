@@ -253,6 +253,7 @@ void main() {
           InferenceProviderType.melious,
           InferenceProviderType.alibaba,
           InferenceProviderType.elevenLabs,
+          InferenceProviderType.lotti,
         };
         for (final type in InferenceProviderType.values) {
           final tagline = aiProviderTagline(type: type, messages: messages);

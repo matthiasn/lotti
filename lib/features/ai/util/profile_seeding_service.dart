@@ -46,6 +46,7 @@ class ProfileSeedingService {
     profileGeminiProId: InferenceProviderType.gemini,
     profileOpenAiId: InferenceProviderType.openAi,
     profileMistralEuId: InferenceProviderType.mistral,
+    profileLottiId: InferenceProviderType.lotti,
     profileMeliousId: InferenceProviderType.melious,
     profileMeliousFlashId: InferenceProviderType.melious,
     profileAlibabaId: InferenceProviderType.alibaba,
@@ -219,6 +220,11 @@ class ProfileSeedingService {
         if (provider.inferenceProviderType == InferenceProviderType.melious)
           provider.id,
     };
+    final lottiProviderIds = {
+      for (final provider in providers)
+        if (provider.inferenceProviderType == InferenceProviderType.lotti)
+          provider.id,
+    };
     final meliousModels = models
         .where(
           (model) => meliousProviderIds.contains(model.inferenceProviderId),
@@ -267,9 +273,17 @@ class ProfileSeedingService {
       upgraded = _withResolvedModelConfigIds(
         upgraded,
         models,
-        preferredProviderIds: upgraded.id == profileMeliousId
-            ? meliousProviderIds
-            : null,
+        preferredProviderIds: switch (upgraded.id) {
+          profileMeliousId => meliousProviderIds,
+          profileLottiId => lottiProviderIds,
+          // A bare Mistral model id must not move the user's own Mistral
+          // setup onto their account.
+          _ => {
+            for (final model in models)
+              if (!lottiProviderIds.contains(model.inferenceProviderId))
+                model.inferenceProviderId,
+          },
+        },
       );
 
       // NOTE: default skill assignments are deliberately NOT backfilled here.
@@ -386,6 +400,20 @@ class ProfileSeedingService {
     AiConfigInferenceProfile(
       id: profileMistralEuId,
       name: 'Mistral (EU)',
+      thinkingModelId: mistralDeepseekV41Flash1017ModelId,
+      thinkingHighEndModelId: mistralLarge4ModelId,
+      imageRecognitionModelId: mistralDeepseekV41Flash1017ModelId,
+      transcriptionModelId: mistralVoxtralMiniTranscribe3ModelId,
+      speechModelId: mistralVoxtralTtsModelId,
+      skillAssignments: _mistralSkillAssignments,
+      isDefault: true,
+      createdAt: DateTime(2026),
+    ),
+    // The AI that comes with a Lotti account: the Mistral line-up, through
+    // the account service.
+    AiConfigInferenceProfile(
+      id: profileLottiId,
+      name: 'Lotti AI',
       thinkingModelId: mistralDeepseekV41Flash1017ModelId,
       thinkingHighEndModelId: mistralLarge4ModelId,
       imageRecognitionModelId: mistralDeepseekV41Flash1017ModelId,

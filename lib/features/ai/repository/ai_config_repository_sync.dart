@@ -51,7 +51,7 @@ extension _AiConfigRepositorySync on AiConfigRepository {
       _sender.send(
         config.id,
         SyncMessage.aiConfig(
-          aiConfig: config,
+          aiConfig: withoutDeviceCredential(config),
           status: SyncEntryStatus.initial,
           versionStamp: stamp,
           vectorClock: clock,

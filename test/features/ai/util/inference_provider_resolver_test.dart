@@ -394,6 +394,39 @@ void main() {
     }, tags: 'glados');
   });
 
+  test("a bare Mistral id goes to the user's own Mistral, not the account's "
+      'AI, which serves the same model', () async {
+    stubModels([
+      for (final provider in ['account', 'own'])
+        testAiModel(
+          id: 'model-$provider',
+          inferenceProviderId: provider,
+          providerModelId: 'mistral-large-4-0',
+        ),
+    ]);
+    stubProvider(
+      'account',
+      testInferenceProvider(
+        id: 'account',
+        inferenceProviderType: InferenceProviderType.lotti,
+      ),
+    );
+    stubProvider(
+      'own',
+      testInferenceProvider(
+        id: 'own',
+        inferenceProviderType: InferenceProviderType.mistral,
+      ),
+    );
+
+    final provider = await resolveInferenceProvider(
+      modelId: 'mistral-large-4-0',
+      aiConfigRepository: mockAiConfig,
+    );
+
+    expect(provider?.id, 'own');
+  });
+
   group('resolveInferenceProviderForModelConfigId', () {
     test('resolves the model row and its usable provider', () async {
       final model = testAiModel(id: 'config-row-1');

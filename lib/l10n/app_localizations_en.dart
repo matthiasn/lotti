@@ -10,6 +10,25 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get accountAiNote =>
+      'When you use Lotti AI, what it needs, such as text, photos and recordings, goes through Lotti\'s server to Mistral. Lotti\'s server doesn\'t keep it.';
+
+  @override
+  String accountAiResets(String date) {
+    return 'Starts again on $date';
+  }
+
+  @override
+  String accountAiUsed(int percent) {
+    return '$percent% of this month\'s AI used';
+  }
+
+  @override
+  String accountAiUsedUp(String date) {
+    return 'This month\'s AI is used up. It starts again on $date. Until then, you can use your own key.';
+  }
+
+  @override
   String get accountChangeEmailButton => 'Change email address';
 
   @override
@@ -2640,6 +2659,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiProviderGenericOpenAiName => 'OpenAI Compatible';
 
   @override
+  String get aiProviderLottiName => 'Lotti AI';
+
+  @override
   String get aiProviderMeliousName => 'Melious.ai';
 
   @override
@@ -2675,6 +2697,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiProviderTaglineGemini => 'Multimodal · audio transcription';
+
+  @override
+  String get aiProviderTaglineLotti => 'Included with your Lotti account';
 
   @override
   String get aiProviderTaglineMelious =>
@@ -12929,6 +12954,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loggingDomainWhatsNew => 'What\'s new';
 
   @override
+  String get lottiAiLimitReached =>
+      'This month\'s AI from your Lotti account is used up. Settings → Account shows when it starts again. Until then, you can use your own key.';
+
+  @override
+  String get lottiAiSignedOut =>
+      'You\'re signed out of your Lotti account. Sign in again in Settings → Account.';
+
+  @override
   String get maintenanceCheckIntegrity => 'Check database integrity';
 
   @override
@@ -13686,6 +13719,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nudgeBannerSnoozeTitle => 'Snooze banner';
+
+  @override
+  String get onboardingAccountAiChecking =>
+      'One moment, I\'m checking your AI.';
+
+  @override
+  String get onboardingAccountAiText =>
+      'Now I can think, listen and read aloud. You don\'t need a key.';
 
   @override
   String get onboardingAccountReadyDetail =>

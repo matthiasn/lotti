@@ -59,12 +59,15 @@ class ContextBudget {
     required String model,
     int? completionLimit,
   }) {
-    if (provider.inferenceProviderType != InferenceProviderType.mistral) {
+    if (!provider.inferenceProviderType.speaksMistral) {
       return null;
     }
     final endpoint =
         ProviderConfig.defaultBaseUrls[InferenceProviderType.mistral];
-    if (provider.baseUrl != endpoint && provider.baseUrl != '$endpoint/') {
+    // A Lotti account's requests reach that same endpoint through the service.
+    if (provider.inferenceProviderType != InferenceProviderType.lotti &&
+        provider.baseUrl != endpoint &&
+        provider.baseUrl != '$endpoint/') {
       return null;
     }
     final window = switch (model) {

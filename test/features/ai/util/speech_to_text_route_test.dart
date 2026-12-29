@@ -17,6 +17,7 @@ void main() {
       (InferenceProviderType.voxtral, 'voxtral-mini'),
       (InferenceProviderType.openAi, 'gpt-4o-transcribe'),
       (InferenceProviderType.mistral, 'voxtral-mini-latest'),
+      (InferenceProviderType.lotti, 'voxtral-mini-transcribe-3-0'),
       (InferenceProviderType.melious, 'whisper-large-v3-turbo'),
       (InferenceProviderType.omlx, 'whisper-large-v3-turbo'),
     ]) {
@@ -30,6 +31,7 @@ void main() {
       (InferenceProviderType.openAi, 'gpt-4o-audio-preview'),
       // A chat-audio Voxtral goes to chat, though its name is a Voxtral's.
       (InferenceProviderType.mistral, 'voxtral-small-latest'),
+      (InferenceProviderType.lotti, 'mistral-large-4-0'),
       (InferenceProviderType.melious, 'voxtral-small-24b'),
       (InferenceProviderType.alibaba, 'qwen3-omni-flash'),
       (InferenceProviderType.openRouter, 'whisper-like-name'),

@@ -22,6 +22,8 @@ abstract final class ProviderConfig {
     InferenceProviderType.gemini:
         'https://generativelanguage.googleapis.com/v1beta/openai',
     InferenceProviderType.genericOpenAi: 'http://localhost:8002/v1',
+    // The account service of this build, which only the sign-in knows.
+    InferenceProviderType.lotti: '',
     InferenceProviderType.melious: 'https://api.melious.ai/v1',
     InferenceProviderType.mistral: 'https://api.mistral.ai/v1',
     InferenceProviderType.nebiusAiStudio: 'https://api.studio.nebius.com/v1',
@@ -43,6 +45,7 @@ abstract final class ProviderConfig {
     InferenceProviderType.elevenLabs: 'ElevenLabs',
     InferenceProviderType.gemini: 'Gemini',
     InferenceProviderType.genericOpenAi: 'AI Proxy (local)',
+    InferenceProviderType.lotti: 'Lotti AI',
     InferenceProviderType.melious: 'Melious.ai',
     InferenceProviderType.mistral: 'Mistral',
     InferenceProviderType.nebiusAiStudio: 'Nebius AI Studio',
@@ -117,6 +120,11 @@ abstract final class ProviderConfig {
   static bool runsOnThisDevice(AiConfigInferenceProvider provider) {
     if (provider.inferenceProviderType == InferenceProviderType.sherpa) {
       return true;
+    }
+    // A debug build may reach the account service on this machine, but the
+    // model behind it is Mistral's.
+    if (provider.inferenceProviderType == InferenceProviderType.lotti) {
+      return false;
     }
     final host = Uri.tryParse(provider.baseUrl.trim())?.host.toLowerCase();
     return host == 'localhost' ||

@@ -37,6 +37,7 @@ NodeCapability? nodeCapabilityFromProviderType(
     case InferenceProviderType.elevenLabs:
     case InferenceProviderType.gemini:
     case InferenceProviderType.genericOpenAi:
+    case InferenceProviderType.lotti:
     case InferenceProviderType.melious:
     case InferenceProviderType.mistral:
     case InferenceProviderType.nebiusAiStudio:

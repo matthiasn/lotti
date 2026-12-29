@@ -1435,6 +1435,72 @@ void main() {
 
     int ms(DateTime time) => time.millisecondsSinceEpoch;
 
+    group("the account's AI", () {
+      final account = AiConfig.inferenceProvider(
+        id: 'account',
+        baseUrl: 'https://account.example.com/api/v1/ai',
+        apiKey: 'token-a',
+        name: 'Lotti AI',
+        createdAt: fixedDate,
+        inferenceProviderType: InferenceProviderType.lotti,
+      ) as AiConfigInferenceProvider;
+
+      Future<String?> keyOn(AiConfigRepository device) async =>
+          (await device.getConfigById(
+            account.id,
+          ) as AiConfigInferenceProvider?)?.apiKey;
+
+      test("reaches the other device without this one's sign-in, and leaves "
+          'the sign-in there alone', () async {
+        final first = await at(t1, () => deviceA.saveConfig(account));
+        expect(jsonEncode(first.single.toJson()), isNot(contains('token-a')));
+
+        await deliver(deviceB, first);
+        expect(await keyOn(deviceB), isEmpty);
+        await deviceB.setDeviceApiKey(account.id, 'token-b');
+
+        await deliver(
+          deviceB,
+          await at(
+            t2,
+            () => deviceA.saveConfig(account.copyWith(name: 'Renamed')),
+          ),
+        );
+        expect(
+          await stored(deviceB, account.id),
+          account.copyWith(name: 'Renamed', apiKey: 'token-b'),
+        );
+        expect(await keyOn(deviceA), 'token-a');
+      });
+
+      test(
+        'a device credential is kept in the keystore and never sent',
+        () async {
+          await at(t1, () => deviceA.saveConfig(account));
+          final stamp = await dbs[0].versionStamp(account.id);
+
+          final sentAfter = await at(t2, () async {
+            await deviceA.setDeviceApiKey(account.id, 'token-c');
+            // The same again, and one for a provider that is not there.
+            await deviceA.setDeviceApiKey(account.id, 'token-c');
+            await deviceA.setDeviceApiKey('missing', 'token-c');
+          });
+
+          expect(sentAfter, isEmpty);
+          expect(await keyOn(deviceA), 'token-c');
+          expect(await dbs[0].versionStamp(account.id), stamp);
+          Future<AiConfigInferenceProvider?> reopened() async =>
+              await AiConfigRepository(dbs[0]).getConfigById(account.id)
+                  as AiConfigInferenceProvider?;
+          expect((await reopened())?.apiKey, 'token-c');
+
+          await deviceA.setDeviceApiKey(account.id, '');
+          expect(await keyOn(deviceA), isEmpty);
+          expect((await reopened())?.apiKey, isEmpty);
+        },
+      );
+    });
+
     final provider = AiConfig.inferenceProvider(
       id: 'provider',
       baseUrl: 'https://api.example.com',

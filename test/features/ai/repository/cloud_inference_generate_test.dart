@@ -486,45 +486,53 @@ void main() {
       );
     });
 
-    test('routes reasoning effort and thinking mode to the Mistral '
-        'repository', () async {
-      final fakeMistralRepo = _FakeMistralInferenceRepository();
-      addTearDown(fakeMistralRepo.close);
-      generate = CloudInferenceGenerate(
-        ollamaRepository: ollamaRepo,
-        geminiRepository: geminiRepo,
-        meliousRepository: meliousRepo,
-        mistralRepository: fakeMistralRepo,
-        mistralOcrRepository: mistralOcrRepo,
-        helpers: const CloudInferenceRequestHelpers(),
-        domainLogger: MockDomainLogger(),
-      );
+    for (final type in [
+      InferenceProviderType.mistral,
+      InferenceProviderType.lotti,
+    ]) {
+      test(
+        '${type.name}: routes reasoning effort and thinking mode to the Mistral '
+        'repository',
+        () async {
+          final fakeMistralRepo = _FakeMistralInferenceRepository();
+          addTearDown(fakeMistralRepo.close);
+          generate = CloudInferenceGenerate(
+            ollamaRepository: ollamaRepo,
+            geminiRepository: geminiRepo,
+            meliousRepository: meliousRepo,
+            mistralRepository: fakeMistralRepo,
+            mistralOcrRepository: mistralOcrRepo,
+            helpers: const CloudInferenceRequestHelpers(),
+            domainLogger: MockDomainLogger(),
+          );
 
-      final chunks = await generate
-          .generate(
-            prompt,
-            model: 'mistral-small-latest',
-            temperature: 0.2,
-            baseUrl: 'https://api.mistral.ai/v1',
-            apiKey: 'sk-mistral-test',
-            provider: providerOfType(InferenceProviderType.mistral),
-            reasoningEffort: ReasoningEffort.high,
-            geminiThinkingMode: GeminiThinkingMode.medium,
-          )
-          .toList();
+          final chunks = await generate
+              .generate(
+                prompt,
+                model: 'mistral-small-latest',
+                temperature: 0.2,
+                baseUrl: 'https://api.mistral.ai/v1',
+                apiKey: 'sk-mistral-test',
+                provider: providerOfType(type),
+                reasoningEffort: ReasoningEffort.high,
+                geminiThinkingMode: GeminiThinkingMode.medium,
+              )
+              .toList();
 
-      expect(chunks.single.choices?.single.delta.content, 'mistral text');
-      expect(fakeMistralRepo.textCalls, hasLength(1));
-      expect(fakeMistralRepo.textCalls.single.prompt, prompt);
-      expect(
-        fakeMistralRepo.textCalls.single.reasoningEffort,
-        ReasoningEffort.high,
+          expect(chunks.single.choices?.single.delta.content, 'mistral text');
+          expect(fakeMistralRepo.textCalls, hasLength(1));
+          expect(fakeMistralRepo.textCalls.single.prompt, prompt);
+          expect(
+            fakeMistralRepo.textCalls.single.reasoningEffort,
+            ReasoningEffort.high,
+          );
+          expect(
+            fakeMistralRepo.textCalls.single.thinkingMode,
+            GeminiThinkingMode.medium,
+          );
+        },
       );
-      expect(
-        fakeMistralRepo.textCalls.single.thinkingMode,
-        GeminiThinkingMode.medium,
-      );
-    });
+    }
   });
 
   group('generateWithImages', () {
@@ -794,58 +802,63 @@ void main() {
       },
     );
 
-    test(
-      'routes a non-OCR Mistral vision model to the Mistral repository, '
-      'never openai_dart, whose String cast rejects list-shaped content',
-      () async {
-        final fakeOcrRepo = _FakeMistralOcrRepository();
-        final fakeMistralRepo = _FakeMistralInferenceRepository();
-        generate = CloudInferenceGenerate(
-          ollamaRepository: ollamaRepo,
-          geminiRepository: geminiRepo,
-          meliousRepository: meliousRepo,
-          mistralRepository: fakeMistralRepo,
-          mistralOcrRepository: fakeOcrRepo,
-          helpers: const CloudInferenceRequestHelpers(),
-          domainLogger: MockDomainLogger(),
-        );
-        const tool = Tool(
-          type: 'function',
-          function: FunctionDefinition(name: 'publish_entry_summary'),
-        );
+    for (final type in [
+      InferenceProviderType.mistral,
+      InferenceProviderType.lotti,
+    ]) {
+      test(
+        '${type.name}: routes a non-OCR Mistral vision model to the Mistral repository, '
+        'never openai_dart, whose String cast rejects list-shaped content',
+        () async {
+          final fakeOcrRepo = _FakeMistralOcrRepository();
+          final fakeMistralRepo = _FakeMistralInferenceRepository();
+          generate = CloudInferenceGenerate(
+            ollamaRepository: ollamaRepo,
+            geminiRepository: geminiRepo,
+            meliousRepository: meliousRepo,
+            mistralRepository: fakeMistralRepo,
+            mistralOcrRepository: fakeOcrRepo,
+            helpers: const CloudInferenceRequestHelpers(),
+            domainLogger: MockDomainLogger(),
+          );
+          const tool = Tool(
+            type: 'function',
+            function: FunctionDefinition(name: 'publish_entry_summary'),
+          );
 
-        final chunks = await generate
-            .generateWithImages(
-              prompt,
-              baseUrl: 'https://api.mistral.ai/v1',
-              apiKey: apiKey,
-              model: 'mistral-large-4-0',
-              temperature: null,
-              images: const ['photo'],
-              provider: providerOfType(InferenceProviderType.mistral),
-              overrideClient: client,
-              systemMessage: 'You analyze images.',
-              tools: const [tool],
-              geminiThinkingMode: GeminiThinkingMode.high,
-            )
-            .toList();
+          final chunks = await generate
+              .generateWithImages(
+                prompt,
+                baseUrl: 'https://api.mistral.ai/v1',
+                apiKey: apiKey,
+                model: 'mistral-large-4-0',
+                temperature: null,
+                images: const ['photo'],
+                provider: providerOfType(type),
+                overrideClient: client,
+                systemMessage: 'You analyze images.',
+                tools: const [tool],
+                geminiThinkingMode: GeminiThinkingMode.high,
+              )
+              .toList();
 
-        expect(chunks.single.choices?.single.delta.content, 'mistral vision');
-        final call = fakeMistralRepo.imageCalls.single;
-        expect(call.prompt, prompt);
-        expect(call.images, const ['photo']);
-        expect(call.model, 'mistral-large-4-0');
-        expect(call.baseUrl, 'https://api.mistral.ai/v1');
-        expect(call.systemMessage, 'You analyze images.');
-        expect(call.tools, const [tool]);
-        expect(call.thinkingMode, GeminiThinkingMode.high);
-        expect(fakeOcrRepo.calls, isEmpty);
-        verifyNever(
-          () => client.chatCompletions.createStream(
-            any(),
-          ),
-        );
-      },
-    );
+          expect(chunks.single.choices?.single.delta.content, 'mistral vision');
+          final call = fakeMistralRepo.imageCalls.single;
+          expect(call.prompt, prompt);
+          expect(call.images, const ['photo']);
+          expect(call.model, 'mistral-large-4-0');
+          expect(call.baseUrl, 'https://api.mistral.ai/v1');
+          expect(call.systemMessage, 'You analyze images.');
+          expect(call.tools, const [tool]);
+          expect(call.thinkingMode, GeminiThinkingMode.high);
+          expect(fakeOcrRepo.calls, isEmpty);
+          verifyNever(
+            () => client.chatCompletions.createStream(
+              any(),
+            ),
+          );
+        },
+      );
+    }
   });
 }

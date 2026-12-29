@@ -42,6 +42,7 @@ import 'package:material_ui/material_ui.dart';
 String? onboardingSeededProfileId(InferenceProviderType type) => switch (type) {
   InferenceProviderType.melious => profileMeliousId,
   InferenceProviderType.gemini => profileGeminiFlashId,
+  InferenceProviderType.lotti => profileLottiId,
   InferenceProviderType.mistral => profileMistralEuId,
   InferenceProviderType.alibaba => profileAlibabaId,
   InferenceProviderType.openAi => profileOpenAiId,
@@ -54,8 +55,8 @@ String? onboardingSeededProfileId(InferenceProviderType type) => switch (type) {
 /// with (the recommended provider, the others behind a disclosure), the key
 /// itself (which creates the provider and runs the existing per-provider FTUE
 /// setup natively) and the areas it should work in. In a build with accounts
-/// the welcome also leads to signing in with an email address, which goes on
-/// to the key.
+/// the welcome also leads to signing in with an email address. With an account
+/// that has AI, that goes straight on to the areas; otherwise to the key.
 ///
 /// The first task is not a step of this route. The areas step makes a blank
 /// task in the first area chosen, the route closes, and the real task page
@@ -84,6 +85,12 @@ class OnboardingWelcomeModal {
     }
   }
 
+  /// The welcome on screen, or the last one that was.
+  static Route<void>? _route;
+
+  /// Opens the welcome, unless one is open already: the launch opens it by
+  /// itself, possibly just after the user did from Settings, and a second one
+  /// would wait under the first and greet them again once they are done.
   static Future<void> show(
     BuildContext context, {
     required VoidCallback onDismiss,
@@ -93,7 +100,7 @@ class OnboardingWelcomeModal {
     DemoModeGateway? demoGateway,
   }) async {
     await _accountKnown(context);
-    if (!context.mounted) return;
+    if (!context.mounted || (_route?.isActive ?? false)) return;
     final repo =
         metrics ??
         (getIt.isRegistered<OnboardingMetricsRepository>()
@@ -118,7 +125,7 @@ class OnboardingWelcomeModal {
     final rootNavigator = Navigator.of(context, rootNavigator: true);
 
     await rootNavigator.push(
-      PageRouteBuilder<void>(
+      _route = PageRouteBuilder<void>(
         // Transparent route + dim barrier: the app stays visible (dimmed)
         // behind the floating panel rather than being replaced by a solid
         // takeover. Tapping the dim barrier closes it, matching the app's
@@ -508,6 +515,11 @@ class _OnboardingFlowState extends ConsumerState<_OnboardingFlow> {
           onBack: () => setState(() => _go(_FlowStep.welcome)),
           onClose: widget.onSkip,
           onUseKey: _toConnect,
+          onUseAccount: () {
+            _type = InferenceProviderType.lotti;
+            widget.onConnected(_type);
+            setState(() => _go(_FlowStep.category));
+          },
         );
       case _FlowStep.connect:
         return OnboardingConnectPanel(

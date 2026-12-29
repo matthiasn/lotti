@@ -10,6 +10,25 @@ class AppLocalizationsSv extends AppLocalizations {
   AppLocalizationsSv([String locale = 'sv']) : super(locale);
 
   @override
+  String get accountAiNote =>
+      'När du använder Lotti AI går det som behövs, till exempel text, foton och inspelningar, via Lottis server till Mistral. Lottis server sparar det inte.';
+
+  @override
+  String accountAiResets(String date) {
+    return 'Börjar om den $date';
+  }
+
+  @override
+  String accountAiUsed(int percent) {
+    return '$percent % av månadens AI använd';
+  }
+
+  @override
+  String accountAiUsedUp(String date) {
+    return 'Månadens AI är slut. Den börjar om den $date. Tills dess kan du använda din egen nyckel.';
+  }
+
+  @override
   String get accountChangeEmailButton => 'Byt e-postadress';
 
   @override
@@ -2658,6 +2677,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get aiProviderGenericOpenAiName => 'OpenAI-kompatibel';
 
   @override
+  String get aiProviderLottiName => 'Lotti AI';
+
+  @override
   String get aiProviderMeliousName => 'Melious.ai';
 
   @override
@@ -2693,6 +2715,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get aiProviderTaglineGemini => 'Multimodal · Ljudtranskription';
+
+  @override
+  String get aiProviderTaglineLotti => 'Ingår i ditt Lotti-konto';
 
   @override
   String get aiProviderTaglineMelious =>
@@ -13018,6 +13043,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get loggingDomainWhatsNew => 'Vad är nytt';
 
   @override
+  String get lottiAiLimitReached =>
+      'Månadens AI från ditt Lotti-konto är slut. Under Inställningar → Konto ser du när den börjar om. Tills dess kan du använda din egen nyckel.';
+
+  @override
+  String get lottiAiSignedOut =>
+      'Du är utloggad från ditt Lotti-konto. Logga in igen under Inställningar → Konto.';
+
+  @override
   String get maintenanceCheckIntegrity => 'Kontrollera databasens integritet';
 
   @override
@@ -13778,6 +13811,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get nudgeBannerSnoozeTitle => 'Snooza banderollen';
+
+  @override
+  String get onboardingAccountAiChecking =>
+      'Ett ögonblick, jag kontrollerar din AI.';
+
+  @override
+  String get onboardingAccountAiText =>
+      'Nu kan jag tänka, lyssna och läsa högt. Du behöver ingen nyckel.';
 
   @override
   String get onboardingAccountReadyDetail =>

@@ -205,6 +205,19 @@ class AiConfigRepository {
     );
   }
 
+  /// Gives provider [id] the credential [apiKey] on this device only, or takes
+  /// it away with an empty one. No version is written and nothing is sent.
+  Future<void> setDeviceApiKey(String id, String apiKey) async {
+    final provider = await getConfigById(id);
+    if (provider is! AiConfigInferenceProvider || provider.apiKey == apiKey) {
+      return;
+    }
+    // Shown first: a keystore that refuses must not leave a credential in use
+    // that was just taken away.
+    _storeConfig(provider.copyWith(apiKey: apiKey));
+    await _db.writeApiKey(id, apiKey);
+  }
+
   /// Sends every owed write ([heldVersion]); at startup and by Send settings.
   Future<void> flushPending() => _sender.flush();
 

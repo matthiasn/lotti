@@ -97,6 +97,8 @@ Two cases drop it: the user removed the key on purpose (`apiKeyCleared`), or the
 revision moves the base URL or changes the provider kind. In the second case the key stays behind, so a peer cannot point a stored key at a host of its
 choosing, and the user enters it again. A base URL must be exactly `http` or
 `https` with a host and no embedded credentials (`isWellFormedInferenceBaseUrl`).
+The [Lotti account's](../account.md#the-ai-it-brings) credential is the one that
+never syncs: each device has a sign-in of its own.
 How config revisions converge is in
 [seeding and lifecycle](seeding-and-lifecycle.md#replication-across-devices).
 

@@ -10,6 +10,25 @@ class AppLocalizationsRo extends AppLocalizations {
   AppLocalizationsRo([String locale = 'ro']) : super(locale);
 
   @override
+  String get accountAiNote =>
+      'Când folosiți Lotti AI, datele necesare, precum text, fotografii și înregistrări, trec prin serverul Lotti către Mistral. Serverul Lotti nu le păstrează.';
+
+  @override
+  String accountAiResets(String date) {
+    return 'Reîncepe pe $date';
+  }
+
+  @override
+  String accountAiUsed(int percent) {
+    return '$percent% din AI pentru luna aceasta folosit';
+  }
+
+  @override
+  String accountAiUsedUp(String date) {
+    return 'AI pentru luna aceasta s-a epuizat. Reîncepe pe $date. Până atunci puteți folosi propria cheie.';
+  }
+
+  @override
   String get accountChangeEmailButton => 'Schimbați adresa de e-mail';
 
   @override
@@ -2687,6 +2706,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get aiProviderGenericOpenAiName => 'Compatibil OpenAI';
 
   @override
+  String get aiProviderLottiName => 'Lotti AI';
+
+  @override
   String get aiProviderMeliousName => 'Melious.ai';
 
   @override
@@ -2723,6 +2745,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get aiProviderTaglineGemini => 'Multimodal · transcriere audio';
+
+  @override
+  String get aiProviderTaglineLotti => 'Inclusă în contul Lotti';
 
   @override
   String get aiProviderTaglineMelious =>
@@ -13234,6 +13259,14 @@ class AppLocalizationsRo extends AppLocalizations {
   String get loggingDomainWhatsNew => 'Noutăți';
 
   @override
+  String get lottiAiLimitReached =>
+      'AI din contul Lotti s-a epuizat luna aceasta. În Setări → Cont vedeți când reîncepe. Până atunci puteți folosi propria cheie.';
+
+  @override
+  String get lottiAiSignedOut =>
+      'Sunteți deconectat de la contul Lotti. Conectați-vă din nou în Setări → Cont.';
+
+  @override
   String get maintenanceCheckIntegrity =>
       'Verificați integritatea bazei de date';
 
@@ -14020,6 +14053,14 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get nudgeBannerSnoozeTitle => 'Amânați bannerul';
+
+  @override
+  String get onboardingAccountAiChecking =>
+      'Un moment, verific AI-ul dumneavoastră.';
+
+  @override
+  String get onboardingAccountAiText =>
+      'Acum pot gândi, asculta și citi cu voce tare. Nu aveți nevoie de o cheie.';
 
   @override
   String get onboardingAccountReadyDetail =>

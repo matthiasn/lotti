@@ -10,6 +10,7 @@ import 'package:lotti/classes/ai_consumption/ai_consumption_enums.dart';
 import 'package:lotti/classes/audio_transcript_timing.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/transcript_correction.dart';
+import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/gemini_thinking_config.dart';
@@ -172,6 +173,12 @@ class AudioTranscriptionService {
               .where((p) => p.id == m.inferenceProviderId)
               .firstOrNull;
           if (candidate == null) return true; // keep orphans, fail later
+          // The account's AI stays listed while signed out, so its models
+          // come and go with the sign-in rather than with their rows.
+          if (candidate.inferenceProviderType == InferenceProviderType.lotti &&
+              !candidate.isUsable) {
+            return false;
+          }
           return !(candidate.inferenceProviderType ==
                   InferenceProviderType.mistral &&
               isRealtimeOnlyTranscriptionModel(m.providerModelId));
@@ -479,6 +486,12 @@ AiConfigModel _selectBatchAudioModel(
         type;
   }
 
+  bool speaksMistral(AiConfigModel model) =>
+      providersById[model.inferenceProviderId]
+          ?.inferenceProviderType
+          .speaksMistral ??
+      false;
+
   final embedded =
       audioModels
           .where(
@@ -490,7 +503,7 @@ AiConfigModel _selectBatchAudioModel(
 
   final mistralChatAudio = audioModels.firstWhereOrNull(
     (model) =>
-        hasProviderType(model, InferenceProviderType.mistral) &&
+        speaksMistral(model) &&
         MistralInferenceRepository.isMistralChatAudioModel(
           model.providerModelId,
         ),
@@ -501,7 +514,7 @@ AiConfigModel _selectBatchAudioModel(
 
   final mistralTranscription = audioModels.firstWhereOrNull(
     (model) =>
-        hasProviderType(model, InferenceProviderType.mistral) &&
+        speaksMistral(model) &&
         MistralTranscriptionRepository.isMistralTranscriptionModel(
           model.providerModelId,
         ),
@@ -511,7 +524,7 @@ AiConfigModel _selectBatchAudioModel(
   }
 
   final mistralBatch = audioModels.firstWhereOrNull(
-    (model) => hasProviderType(model, InferenceProviderType.mistral),
+    speaksMistral,
   );
   if (mistralBatch != null) {
     return mistralBatch;

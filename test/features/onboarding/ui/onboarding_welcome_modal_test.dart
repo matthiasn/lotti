@@ -36,6 +36,7 @@ import 'package:lotti/features/tasks/ui/widgets/task_page_guide.dart';
 import 'package:lotti/features/tts/cloud/cloud_speech_synthesizer.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/l10n/app_localizations_en.dart';
 import 'package:lotti/logic/repositories/onboarding_metrics_repository.dart';
 import 'package:lotti/services/logging_service.dart';
 import 'package:lotti/services/nav_service.dart';
@@ -136,6 +137,10 @@ void main() {
     expect(
       onboardingSeededProfileId(InferenceProviderType.mistral),
       profileMistralEuId,
+    );
+    expect(
+      onboardingSeededProfileId(InferenceProviderType.lotti),
+      profileLottiId,
     );
     expect(
       onboardingSeededProfileId(InferenceProviderType.gemini),
@@ -1644,6 +1649,37 @@ void main() {
     expect(her().line, isNull);
   });
 
+  // Regression: the launch opened a second welcome under the one opened from
+  // Settings, so finishing the first led back to a welcome.
+  testWidgets('opened twice, there is one welcome, and none under it', (
+    tester,
+  ) async {
+    await openWelcome(tester);
+    unawaited(
+      OnboardingWelcomeModal.show(
+        tester.element(find.text('open')),
+        metrics: repo,
+        onDismiss: () => fail('it never opened'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingCompanion), findsOneWidget);
+    expect(
+      (await db.select(db.onboardingEvents).get()).where(
+        (event) => event.eventName == OnboardingEventName.welcomeShown.name,
+      ),
+      hasLength(1),
+    );
+
+    await tapVisible(tester, find.byIcon(LottiIcons.close));
+    expect(find.byType(OnboardingCompanion), findsNothing);
+
+    // Closed, it can be opened again.
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingCompanion), findsOneWidget);
+  });
+
   group('with an account on offer', () {
     late FakeAccountService service;
     late FakeAccountKeystore keystore;
@@ -1691,6 +1727,51 @@ void main() {
       await tapVisible(tester, find.byIcon(LottiIcons.back));
       expect(find.text('Continue with email'), findsNothing);
       expect(find.text('Get started with one key'), findsOneWidget);
+    });
+
+    testWidgets('an account with AI goes straight on to the areas, as a '
+        'connected provider', (tester) async {
+      service.offerAi();
+      final aiConfigs = MockAiConfigRepository();
+      when(aiConfigs.getDefaultProfileId).thenAnswer((_) async => 'mine');
+      await openWelcome(
+        tester,
+        overrides: accountOverrides(
+          service: service,
+          keystore: keystore,
+          aiConfigs: aiConfigs,
+        ),
+      );
+      await signIn(tester);
+      await tapVisible(tester, find.text('Continue'));
+
+      expect(
+        find.text(AppLocalizationsEn().onboardingCategoryTitle),
+        findsOneWidget,
+      );
+      expect(find.text('One key is all it takes'), findsNothing);
+
+      await tapVisible(tester, find.byIcon(LottiIcons.close));
+      final state = await repo.funnelState();
+      expect(state.reached(OnboardingEventName.providerConnected), isTrue);
+      expect(state.reached(OnboardingEventName.welcomeSkipped), isFalse);
+      expect(state.reached(OnboardingEventName.providerModalShown), isFalse);
+    });
+
+    testWidgets('two asked for while the keystore is still read open '
+        'one', (tester) async {
+      final answer = Completer<String?>();
+      when(
+        () => keystore.storage.read(key: accountSessionKey),
+      ).thenAnswer((_) => answer.future);
+      await open(tester);
+      await tester.tap(find.text('open'));
+      await tester.pump();
+      answer.complete(null);
+      await tester.pumpAndSettle();
+
+      await tapVisible(tester, find.byIcon(LottiIcons.close));
+      expect(find.byType(OnboardingCompanion), findsNothing);
     });
 
     testWidgets('leaving once signed in keeps the account', (tester) async {

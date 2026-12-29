@@ -454,6 +454,14 @@ class AiConfigDb extends _$AiConfigDb {
     return config.copyWith(apiKeyStorageKey: storageKey);
   }
 
+  /// Keeps [apiKey] for provider [id] in the keystore; empty removes it.
+  Future<void> writeApiKey(String id, String apiKey) {
+    final storageKey = apiKeyStorageKeyFor(id, namespace: storageNamespace);
+    return apiKey.isEmpty
+        ? _apiKeyStorage.delete(storageKey)
+        : _apiKeyStorage.write(key: storageKey, value: apiKey);
+  }
+
   Map<String, dynamic> _databaseJson(AiConfig config) {
     final json = Map<String, dynamic>.from(config.toJson());
     if (config is AiConfigInferenceProvider) {

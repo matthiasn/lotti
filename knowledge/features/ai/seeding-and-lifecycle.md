@@ -44,6 +44,7 @@ each gated on a provider type via `providerTypeByProfileId`:
 | `Gemini Flash`, `Gemini Pro` | Gemini provider |
 | `OpenAI` | OpenAI provider |
 | `Mistral (EU)` | Mistral provider |
+| `Lotti AI` | the Lotti account's provider, signed in |
 | `Melious.ai`, `Melious.ai (Flash)` | Melious provider |
 | `Chinese AI Profile` | Alibaba provider |
 | `Anthropic Claude` | Anthropic provider |

@@ -106,8 +106,7 @@ class CloudInferenceGenerate {
     }
 
     // For Mistral, use the dedicated repository to handle streaming format differences
-    if (provider != null &&
-        provider.inferenceProviderType == InferenceProviderType.mistral) {
+    if (provider != null && provider.inferenceProviderType.speaksMistral) {
       return _mistralRepository.generateText(
         prompt: prompt,
         model: model,
@@ -255,7 +254,7 @@ class CloudInferenceGenerate {
 
     // Mistral's vision chat streams `delta.content` as a list of chunks,
     // which openai_dart's `String?` cast rejects; its own client parses both.
-    if (provider?.inferenceProviderType == InferenceProviderType.mistral) {
+    if (provider?.inferenceProviderType.speaksMistral ?? false) {
       return _mistralRepository.generateWithImages(
         prompt: prompt,
         images: images,

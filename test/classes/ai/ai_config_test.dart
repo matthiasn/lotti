@@ -348,4 +348,14 @@ void main() {
       expect(decoded.outputModalities, modalities);
     });
   });
+
+  test("only Mistral and the account's AI speak Mistral's API", () {
+    expect(
+      InferenceProviderType.values.where((type) => type.speaksMistral),
+      unorderedEquals([
+        InferenceProviderType.mistral,
+        InferenceProviderType.lotti,
+      ]),
+    );
+  });
 }

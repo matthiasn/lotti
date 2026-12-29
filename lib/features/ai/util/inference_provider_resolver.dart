@@ -204,10 +204,14 @@ Future<ResolvedInferenceProvider?> _resolveProviderForModel(
   return (model: model, provider: provider);
 }
 
+/// The types a bare [modelId] belongs to. Never the account's AI: it serves
+/// Mistral's models too, and a slot naming one by that id alone was set up
+/// for the user's own Mistral key.
 Set<InferenceProviderType> _providerTypesForKnownModel(String modelId) {
   return {
     for (final entry in knownModelsByProvider.entries)
-      if (entry.value.any((model) => model.providerModelId == modelId))
+      if (entry.key != InferenceProviderType.lotti &&
+          entry.value.any((model) => model.providerModelId == modelId))
         entry.key,
   };
 }

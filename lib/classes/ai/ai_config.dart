@@ -12,6 +12,9 @@ part 'ai_config.g.dart';
 /// provider picker chrome, and FTUE presets. Most entries are OpenAI-compatible
 /// cloud APIs; [ollama] and [omlx] connect to local services, and
 /// [elevenLabs] only speaks — its models fill a profile's read-aloud slot.
+/// [lotti] is the AI that comes with a Lotti account: it speaks Mistral's API
+/// ([InferenceProviderTypeApi.speaksMistral]), and its credential is this
+/// device's sign-in, which never leaves the device.
 /// The value is persisted as the enum name, so order can change freely but
 /// names must not.
 enum InferenceProviderType {
@@ -20,6 +23,7 @@ enum InferenceProviderType {
   elevenLabs,
   gemini,
   genericOpenAi,
+  lotti,
   melious,
   mistral,
   nebiusAiStudio,
@@ -30,6 +34,15 @@ enum InferenceProviderType {
   voxtral,
   whisper,
   sherpa,
+}
+
+/// The API a provider type is called through.
+extension InferenceProviderTypeApi on InferenceProviderType {
+  /// Whether requests take the shape of Mistral's API: Mistral itself, and
+  /// the Lotti account's AI, which passes them on to it.
+  bool get speaksMistral =>
+      this == InferenceProviderType.mistral ||
+      this == InferenceProviderType.lotti;
 }
 
 /// A kind of content a model can take as input or emit as output.

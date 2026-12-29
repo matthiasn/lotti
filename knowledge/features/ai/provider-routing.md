@@ -444,6 +444,24 @@ repository **strips the placeholders** instead of leaking broken image links int
 the journal. The OCR endpoint ignores the skill's prompt entirely — it only
 extracts text.
 
+## The Lotti account
+
+`InferenceProviderType.lotti` is the AI of a [Lotti account](../account.md): the
+account service takes Mistral's requests, checks the sign-in and passes them on.
+Code that shapes a request asks `speaksMistral`, which is true for both types,
+rather than comparing with `mistral`. What differs:
+
+- **It offers fewer models** (`lottiAiModels`): no OCR, no realtime
+  transcription, nothing the service has no price for.
+- **A bare model id never resolves to it.** Mistral serves the same ids, and a
+  slot that names one was set up for the user's own key
+  (`_providerTypesForKnownModel`).
+- **It is not in the list of providers to add.** Signing in adds it, and its
+  card in AI settings opens Settings → Account.
+- **It refuses in its own words**, `{"error": "<code>"}`. `LottiAiRefusal`
+  recognizes a used-up month and an ended sign-in, tags the exception with
+  them, and `lottiAiRefusalMessage` says what to do.
+
 ## oMLX
 
 `GET /models` on the configured local OpenAI-compatible base URL, mapping ids

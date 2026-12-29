@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/account/api/account_api.dart';
+import 'package:lotti/features/account/state/account_ai_controller.dart';
 import 'package:lotti/features/account/state/account_controller.dart';
 import 'package:lotti/features/account/state/account_providers.dart';
 import 'package:lotti/features/account/state/account_sign_in_controller.dart';
+import 'package:lotti/features/account/ui/account_ai_usage_section.dart';
 import 'package:lotti/features/account/ui/account_sign_in_builder.dart';
 import 'package:lotti/features/account/ui/account_sign_in_fields.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -143,6 +145,8 @@ class _SignedInState extends ConsumerState<_SignedIn> {
     // there; it may have been deleted from another device.
     // [AccountController.verify] settles its own failures.
     ref.read(accountControllerProvider.notifier).verify().ignore();
+    // The same goes for how much AI is left.
+    ref.invalidate(accountAiControllerProvider);
   }
 
   Future<void> _delete() async {
@@ -202,6 +206,7 @@ class _SignedInState extends ConsumerState<_SignedIn> {
               ],
             ),
           ),
+          const AccountAiUsageSection(),
           SizedBox(height: tokens.spacing.step5),
           DesignSystemGroupedList(
             children: [

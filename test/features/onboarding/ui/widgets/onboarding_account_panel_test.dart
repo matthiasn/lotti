@@ -8,7 +8,9 @@ import 'package:lotti/features/onboarding/ui/widgets/onboarding_companion.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_stage.dart';
 import 'package:lotti/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
+import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../account/test_utils.dart';
 
@@ -16,10 +18,15 @@ void main() {
   final messages = AppLocalizationsEn();
   late FakeAccountService service;
   late List<String> calls;
+  late MockAiConfigRepository aiConfigs;
+  late FakeLottiAiConnection ai;
 
   setUp(() {
     service = FakeAccountService();
     calls = [];
+    aiConfigs = MockAiConfigRepository();
+    ai = FakeLottiAiConnection();
+    when(aiConfigs.getDefaultProfileId).thenAnswer((_) async => 'mine');
   });
 
   Future<void> pump(WidgetTester tester) async {
@@ -31,6 +38,7 @@ void main() {
             onBack: () => calls.add('back'),
             onClose: () => calls.add('close'),
             onUseKey: () => calls.add('key'),
+            onUseAccount: () => calls.add('account'),
           ),
         ),
         mediaQueryData: const MediaQueryData(
@@ -40,6 +48,8 @@ void main() {
         overrides: accountOverrides(
           service: service,
           keystore: FakeAccountKeystore(),
+          aiConfigs: aiConfigs,
+          ai: ai,
         ),
       ),
     );
@@ -165,7 +175,75 @@ void main() {
     });
   });
 
-  group('signed in', () {
+  group('signed in to a service with AI', () {
+    setUp(() => service.offerAi());
+
+    testWidgets('she can think, listen and speak now, and says where that '
+        'goes', (tester) async {
+      await toDone(tester);
+      expect(beat(tester), OnboardingCompanionBeat.accountReady);
+      expect(find.text(messages.onboardingAccountAiText), findsOneWidget);
+      expect(find.text(messages.accountAiNote), findsOneWidget);
+      expect(find.text(messages.onboardingAccountReadyText), findsNothing);
+    });
+
+    testWidgets('leads on without a key; the own key stays one tap '
+        'away', (tester) async {
+      await toDone(tester);
+      await press(tester, button(messages.onboardingCategoryContinue));
+      await press(tester, button(messages.onboardingWelcomeUseKeyButton));
+      expect(calls, ['account', 'key']);
+    });
+
+    testWidgets('until the service has said, nothing is promised', (
+      tester,
+    ) async {
+      await toCode(tester);
+      final usage = Completer<void>();
+      service.holdUsage = usage;
+      await tester.enterText(find.byType(TextField), '12345678');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text(messages.onboardingAccountAiChecking), findsOneWidget);
+      expect(stage(tester).primaryLoading, isTrue);
+      expect(stage(tester).secondary, isNull);
+      expect(stage(tester).onClose, isNotNull);
+
+      usage.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(messages.onboardingAccountAiText), findsOneWidget);
+    });
+
+    testWidgets('no answer says why and can be tried again', (tester) async {
+      service.answers[FakeAccountService.usage] = () =>
+          accountError(500, 'internal');
+      await toDone(tester);
+      expect(find.text(messages.accountErrorService), findsOneWidget);
+      expect(
+        find.text(messages.onboardingWelcomeUseKeyButton),
+        findsOneWidget,
+      );
+
+      service.offerAi();
+      await press(tester, button(messages.aiInferenceErrorRetryButton));
+      expect(find.text(messages.onboardingAccountAiText), findsOneWidget);
+    });
+
+    testWidgets('a device that cannot keep the credential says so, too', (
+      tester,
+    ) async {
+      ai.failure = Exception('keystore locked');
+      await toDone(tester);
+      expect(find.text(messages.accountErrorService), findsOneWidget);
+      expect(
+        button(messages.aiInferenceErrorRetryButton),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('signed in to a service without AI', () {
     testWidgets('she is pleased, and says the key is still needed', (
       tester,
     ) async {

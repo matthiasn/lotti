@@ -75,6 +75,29 @@ class AccountSession {
   int get hashCode => Object.hash(token, account);
 }
 
+/// How much of the month's AI the account has used.
+@immutable
+class AccountAiUsage {
+  const new({required this.usedPercent, required this.resetsAt});
+
+  /// 0 to 100, rounded down.
+  final int usedPercent;
+
+  /// When the next month's share starts.
+  final DateTime resetsAt;
+
+  bool get usedUp => usedPercent >= 100;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AccountAiUsage &&
+      other.usedPercent == usedPercent &&
+      other.resetsAt == resetsAt;
+
+  @override
+  int get hashCode => Object.hash(usedPercent, resetsAt);
+}
+
 /// HTTP client for the account service.
 ///
 /// Talks to one configured base URL and follows no redirects, so neither a
@@ -132,6 +155,23 @@ class AccountApi {
   Future<void> deleteAccount(String token) =>
       _send('DELETE', 'account', token: token);
 
+  /// Where the account's AI is called: Mistral's API, with the session token
+  /// as its key.
+  Uri get aiBaseUrl => baseUrl.resolve('api/v1/ai');
+
+  /// What [token]'s account has used of the month's AI, or null when the
+  /// service offers no AI.
+  Future<AccountAiUsage?> aiUsage(String token) async {
+    final json = await _send('GET', 'ai/usage', token: token, orNone: true);
+    if (json.isEmpty) return null;
+    final used = json['used_percent'];
+    final resetsAt = DateTime.tryParse(_string(json, 'resets_at'));
+    if (used is! int || resetsAt == null) {
+      throw const AccountException(AccountFailure.service);
+    }
+    return AccountAiUsage(usedPercent: used, resetsAt: resetsAt);
+  }
+
   void close() => _http.close();
 
   Future<Map<String, dynamic>> _send(
@@ -140,6 +180,8 @@ class AccountApi {
     String? token,
     Map<String, Object?>? body,
     AccountFailure unauthorized = AccountFailure.signedOut,
+    // Whether a 404 is an answer, returned as an empty object.
+    bool orNone = false,
   }) async {
     final request = http.Request(method, baseUrl.resolve('api/v1/$path'))
       ..followRedirects = false;
@@ -166,7 +208,7 @@ class AccountApi {
 
     final json = _decode(response);
     final status = response.statusCode;
-    if (status == 204) return const {};
+    if (status == 204 || (status == 404 && orNone)) return const {};
     if (status >= 200 && status < 300 && json != null) return json;
     throw AccountException(
       switch (status) {

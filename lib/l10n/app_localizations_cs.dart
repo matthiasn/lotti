@@ -10,6 +10,25 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get accountAiNote =>
+      'Když používáš Lotti AI, potřebná data, třeba text, fotky a nahrávky, jdou přes server Lotti do Mistralu. Server Lotti si je nenechává.';
+
+  @override
+  String accountAiResets(String date) {
+    return 'Znovu začíná $date';
+  }
+
+  @override
+  String accountAiUsed(int percent) {
+    return 'Využito $percent % AI na tento měsíc';
+  }
+
+  @override
+  String accountAiUsedUp(String date) {
+    return 'AI na tento měsíc je vyčerpaná. Znovu začíná $date. Do té doby můžeš použít vlastní klíč.';
+  }
+
+  @override
   String get accountChangeEmailButton => 'Změnit e-mailovou adresu';
 
   @override
@@ -2684,6 +2703,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get aiProviderGenericOpenAiName => 'Kompatibilní s OpenAI';
 
   @override
+  String get aiProviderLottiName => 'Lotti AI';
+
+  @override
   String get aiProviderMeliousName => 'Melious.ai';
 
   @override
@@ -2719,6 +2741,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get aiProviderTaglineGemini => 'Multimodální · přepis zvuku';
+
+  @override
+  String get aiProviderTaglineLotti => 'Součást tvého účtu Lotti';
 
   @override
   String get aiProviderTaglineMelious =>
@@ -13147,6 +13172,14 @@ class AppLocalizationsCs extends AppLocalizations {
   String get loggingDomainWhatsNew => 'Novinky';
 
   @override
+  String get lottiAiLimitReached =>
+      'AI z tvého účtu Lotti je na tento měsíc vyčerpaná. Kdy začne znovu, najdeš v Nastavení → Účet. Do té doby můžeš použít vlastní klíč.';
+
+  @override
+  String get lottiAiSignedOut =>
+      'Jsi odhlášený z účtu Lotti. Přihlas se znovu v Nastavení → Účet.';
+
+  @override
   String get maintenanceCheckIntegrity => 'Zkontrolovat integritu databáze';
 
   @override
@@ -13941,6 +13974,13 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get nudgeBannerSnoozeTitle => 'Odložit banner';
+
+  @override
+  String get onboardingAccountAiChecking => 'Okamžik, kontroluju tvou AI.';
+
+  @override
+  String get onboardingAccountAiText =>
+      'Teď můžu přemýšlet, poslouchat a předčítat. Klíč nepotřebuješ.';
 
   @override
   String get onboardingAccountReadyDetail =>

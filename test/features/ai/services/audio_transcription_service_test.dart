@@ -725,6 +725,50 @@ void main() {
     },
   );
 
+  for (final (apiKey, heardBy) in [
+    ('token', 'voxtral-mini-transcribe-3-0'),
+    ('', 'gemini-own'),
+  ]) {
+    test(
+      "the account's AI hears ${apiKey.isEmpty ? 'nothing signed out' : 'signed in'}",
+      () async {
+        final aiRepo = isolatedRepo();
+        await aiRepo.saveConfig(
+          _provider(
+            id: lottiAiProviderId,
+            type: InferenceProviderType.lotti,
+            name: 'Lotti AI',
+            baseUrl: 'https://account.example.com/api/v1/ai',
+            apiKey: apiKey,
+          ),
+        );
+        await aiRepo.saveConfig(
+          _provider(id: _pGemini, baseUrl: 'https://api.gemini.test'),
+        );
+        for (final (id, provider, model) in [
+          ('m-account', lottiAiProviderId, 'voxtral-mini-transcribe-3-0'),
+          ('m-own', _pGemini, 'gemini-own'),
+        ]) {
+          await aiRepo.saveConfig(
+            _audioModel(
+              id: id,
+              providerId: provider,
+              name: model,
+              providerModelId: model,
+            ),
+          );
+        }
+        final file = await audioFile();
+        final cloud = MockCloudInferenceRepository();
+        _stubGenerateWithAudio(cloud, ['ok']);
+
+        await buildService(repo: aiRepo, cloud: cloud).transcribe(file.path);
+
+        expect(_verifyGenerateWithAudio(cloud).model, heardBy);
+      },
+    );
+  }
+
   group('batch guard: excludes realtime models', () {
     /// Saves a Mistral provider plus the listed audio models on an isolated
     /// repo, transcribes, and returns the model id the service actually

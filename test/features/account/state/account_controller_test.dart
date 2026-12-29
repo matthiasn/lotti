@@ -14,13 +14,21 @@ Matcher _failsWith(AccountFailure failure) => throwsA(
 void main() {
   late FakeAccountService service;
   late FakeAccountKeystore keystore;
+  late FakeLottiAiConnection ai;
 
-  setUp(() => service = FakeAccountService());
+  setUp(() {
+    service = FakeAccountService();
+    ai = FakeLottiAiConnection()..token = testSession.token;
+  });
 
   ProviderContainer start(FakeAccountKeystore stored) {
     keystore = stored;
     final container = ProviderContainer(
-      overrides: accountOverrides(service: service, keystore: stored),
+      overrides: accountOverrides(
+        service: service,
+        keystore: stored,
+        ai: ai,
+      ),
     );
     addTearDown(container.dispose);
     return container;
@@ -98,6 +106,7 @@ void main() {
       final container = start(FakeAccountKeystore.signedIn());
       await controller(container).verify();
       expect(await session(container), testSession);
+      expect(ai.token, testSession.token);
       expect(service.calls, [FakeAccountService.account]);
     });
 
@@ -107,6 +116,7 @@ void main() {
           accountError(401, 'unauthorized');
       await controller(container).verify();
       expect(await session(container), isNull);
+      expect(ai.token, isNull);
       expect(keystore.value, isNull);
     });
 
@@ -157,6 +167,21 @@ void main() {
 
   group('signOut', () {
     test('signs out here and with the service', () async {
+      final container = start(FakeAccountKeystore.signedIn());
+      await controller(container).signOut();
+      expect(await session(container), isNull);
+      expect(keystore.value, isNull);
+      expect(service.calls, [FakeAccountService.signOut]);
+    });
+
+    test('takes the AI its credential', () async {
+      final container = start(FakeAccountKeystore.signedIn());
+      await controller(container).signOut();
+      expect(ai.token, isNull);
+    });
+
+    test('is not held up by an AI that will not let go', () async {
+      ai.failure = Exception('keystore locked');
       final container = start(FakeAccountKeystore.signedIn());
       await controller(container).signOut();
       expect(await session(container), isNull);

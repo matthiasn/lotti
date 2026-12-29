@@ -59,10 +59,12 @@ void main() {
     expect(route?.cacheKey, 'eleven/eleven-row/en');
   });
 
-  test('the speaking provider types are Mistral and ElevenLabs', () {
+  test("the speaking provider types are Mistral, the account's AI, which "
+      'speaks through it, and ElevenLabs', () {
     expect(cloudSpeechProviderTypes, {
       InferenceProviderType.mistral,
       InferenceProviderType.elevenLabs,
+      InferenceProviderType.lotti,
     });
   });
 

@@ -85,7 +85,8 @@ logged in*. An attacker with file access does not need the password.
 `ai_provider_api_key:<namespace>:<config id>`; reading a provider puts the key
 back. The key does travel in the `aiConfig` sync message, so it is protected in
 transit by the sync channel's end-to-end encryption, and an outbox row waiting
-to be sent holds it like any other payload.
+to be sent holds it like any other payload. The one exception is the AI of a
+Lotti account: its credential is this device's sign-in, and no message carries it.
 
 **The GitHub token works the same way.** `GitHubTokenStorage` keeps one record
 per profile in `SecureStorage` — the token, its login and the stamp of the
@@ -205,8 +206,11 @@ revisit before deciding that the event remains unresolved.
 AI is the one path where content deliberately leaves the device, and it is
 governed by explicit configuration rather than a default:
 
-- Providers and models are configured by the user; nothing is preconfigured
-  with a vendor key.
+- Providers and models are configured by the user, or come with an account they
+  sign in to; nothing is preconfigured with a vendor key.
+- A [Lotti account](../features/account.md#the-ai-it-brings) that includes AI
+  sets up one provider at sign-in. Its requests go through the account service
+  to Mistral, and the screens say so.
 - **Ollama and other local endpoints keep inference on-device entirely.**
 - Automatic inference — transcribing new audio, analysing new images,
   summarising pull requests without a user gesture — is gated behind a

@@ -103,8 +103,7 @@ extension _SkillInferenceRunnerTranscription on SkillInferenceRunner {
             : null;
         List<AudioTimedSegment>? segments;
         // The only provider that times what it hears with every transcript.
-        final onSegments =
-            provider.inferenceProviderType == InferenceProviderType.mistral
+        final onSegments = provider.inferenceProviderType.speaksMistral
             ? (List<AudioTimedSegment> heard) => segments = heard
             : null;
         final responseStream = impactCollector == null

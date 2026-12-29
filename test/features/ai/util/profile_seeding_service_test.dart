@@ -362,7 +362,7 @@ void main() {
       );
     });
 
-    test('Mistral (EU) profile reads aloud with Voxtral TTS 3; other '
+    test('Mistral (EU) and Lotti AI read aloud with Voxtral TTS 3; other '
         'profiles name no read-aloud model', () async {
       final capturedConfigs = <AiConfig>[];
       when(
@@ -380,11 +380,36 @@ void main() {
       // Everywhere else read-aloud stays on the on-device voice.
       expect(
         profiles
-            .where((p) => p.id != profileMistralEuId)
+            .where(
+              (p) => p.id != profileMistralEuId && p.id != profileLottiId,
+            )
             .map(
               (p) => p.speechModelId,
             ),
         everyElement(isNull),
+      );
+    });
+
+    test("Lotti AI is Mistral's line-up, every slot of it a model the account "
+        'may use', () {
+      AiConfigInferenceProfile seeded(String id) =>
+          ProfileSeedingService.defaultProfiles.singleWhere((p) => p.id == id);
+      final account = seeded(profileLottiId);
+      final mistral = seeded(profileMistralEuId);
+
+      expect(
+        account.copyWith(id: mistral.id, name: mistral.name),
+        mistral.copyWith(createdAt: account.createdAt),
+      );
+      expect(
+        lottiAiModels.map((model) => model.providerModelId),
+        containsAll(<String?>{
+          account.thinkingModelId,
+          account.thinkingHighEndModelId,
+          account.imageRecognitionModelId,
+          account.transcriptionModelId,
+          account.speechModelId,
+        }),
       );
     });
 

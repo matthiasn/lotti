@@ -10,6 +10,25 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get accountAiNote =>
+      'Als je Lotti AI gebruikt, gaat wat nodig is, zoals tekst, foto\'s en opnamen, via de server van Lotti naar Mistral. De server van Lotti bewaart het niet.';
+
+  @override
+  String accountAiResets(String date) {
+    return 'Begint opnieuw op $date';
+  }
+
+  @override
+  String accountAiUsed(int percent) {
+    return '$percent% van de AI voor deze maand gebruikt';
+  }
+
+  @override
+  String accountAiUsedUp(String date) {
+    return 'De AI voor deze maand is op. Op $date begint die opnieuw. Tot die tijd kun je je eigen sleutel gebruiken.';
+  }
+
+  @override
   String get accountChangeEmailButton => 'E-mailadres wijzigen';
 
   @override
@@ -2662,6 +2681,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get aiProviderGenericOpenAiName => 'OpenAI Compatible';
 
   @override
+  String get aiProviderLottiName => 'Lotti AI';
+
+  @override
   String get aiProviderMeliousName => 'Melious.ai';
 
   @override
@@ -2698,6 +2720,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get aiProviderTaglineGemini => 'Multimodal · audio transcriptie';
+
+  @override
+  String get aiProviderTaglineLotti => 'Inbegrepen bij je Lotti-account';
 
   @override
   String get aiProviderTaglineMelious =>
@@ -13015,6 +13040,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get loggingDomainWhatsNew => 'Wat is er nieuw?';
 
   @override
+  String get lottiAiLimitReached =>
+      'De AI van je Lotti-account is op voor deze maand. Bij Instellingen → Account zie je wanneer die opnieuw begint. Tot die tijd kun je je eigen sleutel gebruiken.';
+
+  @override
+  String get lottiAiSignedOut =>
+      'Je bent uitgelogd bij je Lotti-account. Log opnieuw in bij Instellingen → Account.';
+
+  @override
   String get maintenanceCheckIntegrity => 'Database-integriteit controleren';
 
   @override
@@ -13780,6 +13813,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get nudgeBannerSnoozeTitle => 'Banner snoozen';
+
+  @override
+  String get onboardingAccountAiChecking => 'Een moment, ik controleer je AI.';
+
+  @override
+  String get onboardingAccountAiText =>
+      'Nu kan ik denken, luisteren en voorlezen. Je hebt geen sleutel nodig.';
 
   @override
   String get onboardingAccountReadyDetail =>

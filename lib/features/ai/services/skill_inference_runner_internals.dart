@@ -308,7 +308,7 @@ extension _SkillInferenceRunnerInternals on SkillInferenceRunner {
             modelId,
           ) =>
         override ?? target.model?.geminiThinkingMode ?? GeminiThinkingMode.low,
-      InferenceProviderType.mistral
+      InferenceProviderType.mistral || InferenceProviderType.lotti
           when isMistralAdjustableReasoningModelId(modelId) =>
         override ?? target.model?.geminiThinkingMode,
       InferenceProviderType.melious

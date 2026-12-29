@@ -271,6 +271,69 @@ void main() {
     });
   });
 
+  group('aiUsage', () {
+    test("reads the month's use, with the token", () async {
+      final service = FakeAccountService()..offerAi(usedPercent: 37);
+      expect(
+        await service.api.aiUsage('token-1'),
+        AccountAiUsage(usedPercent: 37, resetsAt: testAiResetsAt),
+      );
+      expect(service.calls, [FakeAccountService.usage]);
+      expect(
+        service.requests.single.headers['Authorization'],
+        'Bearer token-1',
+      );
+    });
+
+    test('is null where the service has no AI', () async {
+      expect(await FakeAccountService().api.aiUsage('token-1'), isNull);
+    });
+
+    test('an ended sign-in is not a service without AI', () {
+      final service = FakeAccountService()
+        ..answers[FakeAccountService.usage] = () =>
+            accountError(401, 'unauthorized');
+      expect(
+        service.api.aiUsage('token-1'),
+        _failsWith(AccountFailure.signedOut),
+      );
+    });
+
+    for (final body in [
+      {'used_percent': '37', 'resets_at': '2024-04-01T00:00:00Z'},
+      {'used_percent': 37, 'resets_at': 'soon'},
+      {'used_percent': 37},
+    ]) {
+      test('an answer of $body is a failure of the service', () {
+        final service = FakeAccountService()
+          ..answers[FakeAccountService.usage] = () => accountJson(body);
+        expect(
+          service.api.aiUsage('token-1'),
+          _failsWith(AccountFailure.service),
+        );
+      });
+    }
+
+    test('only a 404 on use means none: elsewhere it is a failure', () {
+      final service = FakeAccountService()
+        ..answers[FakeAccountService.account] = () =>
+            accountError(404, 'not_found');
+      expect(
+        service.api.account('token-1'),
+        _failsWith(AccountFailure.service),
+      );
+    });
+
+    test('is used up at a hundred percent, not before', () {
+      AccountAiUsage used(int percent) =>
+          AccountAiUsage(usedPercent: percent, resetsAt: testAiResetsAt);
+      expect(used(99).usedUp, isFalse);
+      expect(used(100).usedUp, isTrue);
+      expect(used(99).hashCode, used(99).hashCode);
+      expect(used(99), isNot(used(100)));
+    });
+  });
+
   test('close closes the HTTP client', () {
     final client = _ClosableClient();
     AccountApi(baseUrl: testAccountBaseUrl, httpClient: client).close();

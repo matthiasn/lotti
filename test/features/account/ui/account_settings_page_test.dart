@@ -164,7 +164,13 @@ void main() {
       expect(find.text(testAccount.email), findsOneWidget);
       expect(find.text(messages.accountPrivacyNote), findsOneWidget);
       expect(find.text(messages.accountSignOutTitle), findsOneWidget);
-      expect(service.calls, [FakeAccountService.account]);
+      expect(
+        service.calls,
+        unorderedEquals([
+          FakeAccountService.account,
+          FakeAccountService.usage,
+        ]),
+      );
     });
 
     testWidgets('an account deleted elsewhere brings the form back', (

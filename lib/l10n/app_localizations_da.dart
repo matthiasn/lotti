@@ -10,6 +10,25 @@ class AppLocalizationsDa extends AppLocalizations {
   AppLocalizationsDa([String locale = 'da']) : super(locale);
 
   @override
+  String get accountAiNote =>
+      'Når du bruger Lotti AI, sendes det nødvendige, f.eks. tekst, billeder og optagelser, via Lottis server til Mistral. Lottis server gemmer det ikke.';
+
+  @override
+  String accountAiResets(String date) {
+    return 'Starter forfra den $date';
+  }
+
+  @override
+  String accountAiUsed(int percent) {
+    return '$percent % af månedens AI er brugt';
+  }
+
+  @override
+  String accountAiUsedUp(String date) {
+    return 'Månedens AI er brugt op. Den starter forfra den $date. Indtil da kan du bruge din egen nøgle.';
+  }
+
+  @override
   String get accountChangeEmailButton => 'Skift e-mailadresse';
 
   @override
@@ -2650,6 +2669,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get aiProviderGenericOpenAiName => 'OpenAI-kompatibel';
 
   @override
+  String get aiProviderLottiName => 'Lotti AI';
+
+  @override
   String get aiProviderMeliousName => 'Melious.ai';
 
   @override
@@ -2685,6 +2707,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get aiProviderTaglineGemini => 'Multimodal · Lydtransskription';
+
+  @override
+  String get aiProviderTaglineLotti => 'Inkluderet i din Lotti-konto';
 
   @override
   String get aiProviderTaglineMelious =>
@@ -12989,6 +13014,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get loggingDomainWhatsNew => 'Hvad er nyt';
 
   @override
+  String get lottiAiLimitReached =>
+      'Månedens AI fra din Lotti-konto er brugt op. Under Indstillinger → Konto kan du se, hvornår den starter forfra. Indtil da kan du bruge din egen nøgle.';
+
+  @override
+  String get lottiAiSignedOut =>
+      'Du er logget ud af din Lotti-konto. Log ind igen under Indstillinger → Konto.';
+
+  @override
   String get maintenanceCheckIntegrity => 'Tjek databasens integritet';
 
   @override
@@ -13749,6 +13782,13 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get nudgeBannerSnoozeTitle => 'Udsæt banner';
+
+  @override
+  String get onboardingAccountAiChecking => 'Et øjeblik, jeg tjekker din AI.';
+
+  @override
+  String get onboardingAccountAiText =>
+      'Nu kan jeg tænke, lytte og læse op. Du behøver ingen nøgle.';
 
   @override
   String get onboardingAccountReadyDetail =>

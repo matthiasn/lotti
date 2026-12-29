@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/ai/model/inference_error.dart';
 import 'package:lotti/features/ai/ui/widgets/ai_error_display.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
@@ -54,6 +56,26 @@ void main() {
         await tester.pump();
 
         expect(find.text('Test error message'), findsOneWidget);
+      });
+
+      testWidgets("says what the account's refusal means, once, in place of "
+          'the raw message', (tester) async {
+        await tester.pumpWidget(
+          createTestWidget(
+            error: InferenceError(
+              message: 'HTTP 402',
+              type: InferenceErrorType.unknown,
+              originalError: Exception(LottiAiRefusal.limitReached.tag),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(
+          find.text(AppLocalizationsEn().lottiAiLimitReached),
+          findsOneWidget,
+        );
+        expect(find.text('HTTP 402'), findsNothing);
       });
 
       testWidgets('displays error type title', (WidgetTester tester) async {
