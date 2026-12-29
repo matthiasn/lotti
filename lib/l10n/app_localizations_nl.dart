@@ -20309,6 +20309,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voegt een Markdown-document toe dat je kunt herzien en kopiëren.';
 
   @override
+  String get taskDocumentsClose => 'Document sluiten';
+
+  @override
   String get taskDocumentsCopied => 'Markdown gekopieerd';
 
   @override

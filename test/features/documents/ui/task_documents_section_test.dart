@@ -14,11 +14,13 @@ import 'package:lotti/features/design_system/components/cards/design_system_sect
 import 'package:lotti/features/design_system/components/chips/ds_edge_pill.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
+import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/new_document_sheet.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/documents/ui/task_documents_section.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -32,6 +34,8 @@ void main() {
 
   const taskId = 'task-1';
   late MockTaskDocumentRepository repository;
+  late MockNavService navService;
+  late ValueNotifier<({String taskId, String documentId})?> openDocument;
   late MockAiConfigRepository aiConfigRepository;
 
   final withVersion = taskDocumentEntry(
@@ -59,6 +63,10 @@ void main() {
     when(
       () => aiConfigRepository.watchConfigsByType(any()),
     ).thenAnswer((_) => Stream.value(const []));
+    openDocument = ValueNotifier(null);
+    addTearDown(openDocument.dispose);
+    navService = MockNavService();
+    when(() => navService.desktopTaskDocument).thenReturn(openDocument);
     repository = MockTaskDocumentRepository();
     current = version3;
     when(() => repository.currentVersion(withVersion)).thenAnswer(
@@ -96,6 +104,7 @@ void main() {
         mediaQueryData: mediaQueryData,
         locale: locale,
         overrides: [
+          navServiceProvider.overrideWithValue(navService),
           taskDocumentRepositoryProvider.overrideWithValue(repository),
           taskDocumentsProvider(taskId).overrideWith(
             (ref) => documents ?? [first ?? withVersion, empty],
@@ -190,6 +199,28 @@ void main() {
         }
       },
     );
+
+    testWidgets('is marked while its document is open beside the task, and no '
+        'other row is', (tester) async {
+      await pump(
+        tester,
+        mediaQueryData: const MediaQueryData(size: Size(1280, 800)),
+      );
+      DesignSystemListItem row(String id) => tester.widget(
+        find.byKey(TaskDocumentsSectionKeys.row(id)),
+      );
+      expect(row(withVersion.id).activated, isFalse);
+
+      openDocument.value = (taskId: taskId, documentId: withVersion.id);
+      await tester.pump();
+      expect(row(withVersion.id).activated, isTrue);
+      expect(row(withVersion.id).selected, isTrue);
+      expect(row(empty.id).activated, isFalse);
+
+      openDocument.value = null;
+      await tester.pump();
+      expect(row(withVersion.id).activated, isFalse);
+    });
 
     testWidgets("rounds its focus border to the card's corners it reaches", (
       tester,

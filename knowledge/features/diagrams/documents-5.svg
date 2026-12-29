@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 568" width="488" height="568" role="img" aria-labelledby="documents-5-title documents-5-desc" data-source-hash="2f295f5ee66d6ade">
-<title id="documents-5-title">Side-by-side review</title>
-<desc id="documents-5-desc">State machine covering Loading, Open, Closed.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 884 380" width="884" height="380" role="img" aria-labelledby="documents-5-title documents-5-desc" data-source-hash="85663c5c197e4ea0">
+<title id="documents-5-title">Beside its task, or over it</title>
+<desc id="documents-5-desc">State machine covering Closed, Beside, Over.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,20 +83,28 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="488" height="568" rx="10"/>
-<path class="edge" d="M257,40 L257,84" marker-end="url(#ah)"/>
-<path class="edge" d="M242,124 L242,254" marker-end="url(#ah)"/>
-<path class="edge" d="M272,124 L272,136 Q272,144 280,144 L292,144 Q300,144 300,152 L300,408 Q300,416 292,416 L278,416 Q270,416 270,424 L270,440" marker-end="url(#ah)"/>
-<path class="edge focal" d="M208,267.3 L196.7,267.3 Q190,267.3 190,274 L190,274 Q190,280.7 196.7,280.7 L208,280.7" marker-end="url(#ahf)"/>
-<path class="edge" d="M242,294 L242,440" marker-end="url(#ah)"/>
-<path class="edge" d="M256,480 L256,524" marker-end="url(#ah)"/>
-<rect class="mask" x="76" y="168" width="160" height="36" rx="3"/><text class="label" x="156" y="181.2" text-anchor="middle">the version and its base</text><text class="label" x="156" y="197.2" text-anchor="middle">read, their blocks aligned</text>
-<rect class="mask" x="307" y="256" width="156" height="36" rx="3"/><text class="label" x="385" y="269.2" text-anchor="middle">the key names no</text><text class="label" x="385" y="285.2" text-anchor="middle">version of the document</text>
-<rect class="mask" x="24" y="248" width="160" height="52" rx="3"/><text class="label" x="104" y="261.2" text-anchor="middle">another version lands</text><text class="label" x="104" y="277.2" text-anchor="middle">(no longer current), rows</text><text class="label" x="104" y="293.2" text-anchor="middle">kept</text>
-<rect class="mask" x="88" y="344" width="148" height="52" rx="3"/><text class="label" x="162" y="357.2" text-anchor="middle">Close review, Escape,</text><text class="label" x="162" y="373.2" text-anchor="middle">back, or a restore from</text><text class="label" x="162" y="389.2" text-anchor="middle">here lands</text>
-<circle class="dot" cx="257" cy="32" r="7"/>
-<rect class="node" x="211" y="84" width="92" height="40" rx="6"/><text class="name" x="257" y="107.8" text-anchor="middle">Loading</text>
-<rect class="node focal" x="208" y="254" width="68" height="40" rx="6"/><text class="name" x="242" y="277.8" text-anchor="middle">Open</text>
-<rect class="node" x="214" y="440" width="84" height="40" rx="6"/><text class="name" x="256" y="463.8" text-anchor="middle">Closed</text>
-<circle class="ring" cx="256" cy="534" r="9"/><circle class="dot" cx="256" cy="534" r="5"/>
+<rect class="bg" x="0" y="0" width="884" height="380" rx="10"/>
+<path class="edge" d="M332,347 L344,347 Q352,347 352,339 L352,310 Q352,302 360,302 L406.4,302" marker-end="url(#ah)"/>
+<path class="edge" d="M406.4,274 L353,274 Q352,274 352,273 L352,273 Q352,272 351,272 L150,272 Q142,272 142,264 L142,192 Q142,184 134,184 L108,184" marker-end="url(#ah)"/>
+<path class="edge" d="M490.4,279 L750,279 Q758,279 758,271 L758,192 Q758,184 766,184 L792,184" marker-end="url(#ah)"/>
+<path class="edge" d="M108,139 L120,139 Q128,139 128,131 L128,32 Q128,24 136,24 L764,24 Q772,24 772,32 L772,131 Q772,139 780,139 L792,139" marker-end="url(#ah)"/>
+<path class="edge" d="M108,148 L134,148 Q142,148 142,140 L142,90 Q142,82 150,82 L750,82 Q758,82 758,90 L758,140 Q758,148 766,148 L792,148" marker-end="url(#ah)"/>
+<path class="edge" d="M792,157 L752,157 Q744,157 744,149 L744,132 Q744,124 736,124 L164,124 Q156,124 156,132 L156,149 Q156,157 148,157 L108,157" marker-end="url(#ah)"/>
+<path class="edge" d="M108,166 L792,166" marker-end="url(#ah)"/>
+<path class="edge" d="M792,175 L752,175 Q744,175 744,183 L744,200 Q744,208 736,208 L164,208 Q156,208 156,200 L156,183 Q156,175 148,175 L108,175" marker-end="url(#ah)"/>
+<path class="edge" d="M108,193 L120,193 Q128,193 128,201 L128,279 Q128,287 136,287 L351.5,287 Q352,287 352,287.5 L352,287.5 Q352,288 352.5,288 L406.4,288" marker-end="url(#ah)"/>
+<path class="edge" d="M792,193 L780,193 Q772,193 772,201 L772,289 Q772,297 764,297 L490.4,297" marker-end="url(#ah)"/>
+<rect class="mask" x="176" y="229" width="156" height="36" rx="3"/><text class="label" x="254" y="242.2" text-anchor="middle">opened, both fit once the</text><text class="label" x="254" y="258.2" text-anchor="middle">list steps aside</text>
+<rect class="mask" x="580" y="236" width="144" height="36" rx="3"/><text class="label" x="652" y="249.2" text-anchor="middle">opened, too narrow for</text><text class="label" x="652" y="265.2" text-anchor="middle">both</text>
+<rect class="mask" x="386" y="31" width="140" height="36" rx="3"/><text class="label" x="456" y="44.2" text-anchor="middle">list asked for where it</text><text class="label" x="456" y="60.2" text-anchor="middle">does not fit</text>
+<rect class="mask" x="384" y="89" width="144" height="20" rx="3"/><text class="label" x="456" y="102.2" text-anchor="middle">chat or a review opens</text>
+<rect class="mask" x="376" y="131" width="160" height="20" rx="3"/><text class="label" x="456" y="144.2" text-anchor="middle">chat or the review closes</text>
+<rect class="mask" x="398" y="173" width="116" height="20" rx="3"/><text class="label" x="456" y="186.2" text-anchor="middle">window narrowed</text>
+<rect class="mask" x="400" y="215" width="112" height="20" rx="3"/><text class="label" x="456" y="228.2" text-anchor="middle">window widened</text>
+<rect class="mask" x="214" y="294" width="80" height="20" rx="3"/><text class="label" x="254" y="307.2" text-anchor="middle">× or Escape</text>
+<rect class="mask" x="614" y="304" width="76" height="20" rx="3"/><text class="label" x="652" y="317.2" text-anchor="middle">back arrow</text>
+<circle class="dot" cx="324" cy="347" r="7"/>
+<rect class="node" x="406.4" y="260" width="84" height="56" rx="6"/><text class="name" x="448.4" y="291.8" text-anchor="middle">Closed</text>
+<rect class="node focal" x="24" y="130" width="84" height="72" rx="6"/><text class="name" x="66" y="169.8" text-anchor="middle">Beside</text>
+<rect class="node" x="792" y="130" width="68" height="72" rx="6"/><text class="name" x="826" y="169.8" text-anchor="middle">Over</text>
 </svg>

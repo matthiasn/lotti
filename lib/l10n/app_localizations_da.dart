@@ -20241,6 +20241,9 @@ class AppLocalizationsDa extends AppLocalizations {
       'Tilføjer et Markdown-dokument, som du kan redigere og kopiere ud.';
 
   @override
+  String get taskDocumentsClose => 'Luk dokument';
+
+  @override
   String get taskDocumentsCopied => 'Markdown kopieret';
 
   @override

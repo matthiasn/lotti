@@ -6,6 +6,7 @@ import 'package:lotti/features/design_system/components/cards/ds_edge_action_car
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_grouped_list_corners.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/logic/document_excerpt.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
@@ -13,6 +14,7 @@ import 'package:lotti/features/documents/ui/new_document_sheet.dart';
 import 'package:lotti/features/documents/ui/task_document_labels.dart';
 import 'package:lotti/features/documents/ui/task_document_navigation.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/utils/device_datetime.dart';
 import 'package:lotti/utils/relative_age_label.dart';
 import 'package:material_ui/material_ui.dart';
@@ -101,7 +103,8 @@ class TaskDocumentsSection extends ConsumerWidget {
 /// the agent writes without asking (ADR 0167), and this row is where the task
 /// shows that it did.
 ///
-/// Tapping the row opens the document page, and everything that can be done
+/// While its document is open beside the task, the row is marked as the open
+/// one. Tapping the row opens the document page, and everything that can be done
 /// with the document is there: the row has no controls of its own.
 class TaskDocumentRow extends ConsumerWidget {
   const new({
@@ -164,65 +167,78 @@ class TaskDocumentRow extends ConsumerWidget {
       color: tokens.colors.text.mediumEmphasis,
     );
 
-    return DesignSystemListItem(
-      key: TaskDocumentsSectionKeys.row(document.id),
-      onTap: () => openTaskDocument(
-        context,
-        taskId: taskId,
-        documentId: document.id,
-      ),
-      titleMaxLines: null,
-      titleContent: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            document.data.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: tokens.typography.styles.subtitle.subtitle2.copyWith(
-              color: tokens.colors.text.highEmphasis,
-            ),
-          ),
-          SizedBox(height: tokens.spacing.step1),
-          Text(
-            summary,
-            key: TaskDocumentsSectionKeys.summary(document.id),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            // What a model said of the text reads in the agent's violet, as
-            // AI-written one-liners do everywhere else.
-            style: written == null
-                ? meta
-                : meta.copyWith(color: tokens.colors.aiCard.accent),
-          ),
-          SizedBox(height: tokens.spacing.step2),
-          // On one line where there is room, else under each other. None of
-          // it is ever cut.
-          Wrap(
-            spacing: tokens.spacing.step4,
-            children: [
-              Text(
-                messages.taskDocumentsCreated(
-                  deviceTimestampLabel(context, document.meta.createdAt),
-                ),
-                key: TaskDocumentsSectionKeys.created(document.id),
-                style: meta,
+    // On desktop the document can be open beside this very row.
+    Widget marked(Widget Function({required bool isOpen}) row) =>
+        isDesktopLayout(context)
+        ? ValueListenableBuilder(
+            valueListenable: ref.read(navServiceProvider).desktopTaskDocument,
+            builder: (_, open, _) => row(isOpen: open == key),
+          )
+        : row(isOpen: false);
+
+    return marked(
+      ({required isOpen}) => DesignSystemListItem(
+        key: TaskDocumentsSectionKeys.row(document.id),
+        activated: isOpen,
+        selected: isOpen,
+        onTap: () => openTaskDocument(
+          context,
+          taskId: taskId,
+          documentId: document.id,
+        ),
+        titleMaxLines: null,
+        titleContent: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              document.data.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: tokens.typography.styles.subtitle.subtitle2.copyWith(
+                color: tokens.colors.text.highEmphasis,
               ),
-              if (since.isNotEmpty) Text(since, style: meta),
-            ],
-          ),
-        ],
-      ),
-      // The spark marks a version the agent wrote; a page, one written by
-      // hand.
-      leading: Icon(
-        key: TaskDocumentsSectionKeys.icon(document.id),
-        byAgent ? LottiIcons.aiSpark : LottiIcons.description,
-        size: IconSizes.m,
-        color: byAgent
-            ? tokens.colors.aiCard.accent
-            : tokens.colors.text.mediumEmphasis,
+            ),
+            SizedBox(height: tokens.spacing.step1),
+            Text(
+              summary,
+              key: TaskDocumentsSectionKeys.summary(document.id),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              // What a model said of the text reads in the agent's violet, as
+              // AI-written one-liners do everywhere else.
+              style: written == null
+                  ? meta
+                  : meta.copyWith(color: tokens.colors.aiCard.accent),
+            ),
+            SizedBox(height: tokens.spacing.step2),
+            // On one line where there is room, else under each other. None of
+            // it is ever cut.
+            Wrap(
+              spacing: tokens.spacing.step4,
+              children: [
+                Text(
+                  messages.taskDocumentsCreated(
+                    deviceTimestampLabel(context, document.meta.createdAt),
+                  ),
+                  key: TaskDocumentsSectionKeys.created(document.id),
+                  style: meta,
+                ),
+                if (since.isNotEmpty) Text(since, style: meta),
+              ],
+            ),
+          ],
+        ),
+        // The spark marks a version the agent wrote; a page, one written by
+        // hand.
+        leading: Icon(
+          key: TaskDocumentsSectionKeys.icon(document.id),
+          byAgent ? LottiIcons.aiSpark : LottiIcons.description,
+          size: IconSizes.m,
+          color: byAgent
+              ? tokens.colors.aiCard.accent
+              : tokens.colors.text.mediumEmphasis,
+        ),
       ),
     );
   }

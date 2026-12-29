@@ -7169,6 +7169,7 @@
   "taskDetailRetry": "Zkusit znovu",
   "taskDocumentsAddAction": "Napsat dokument",
   "taskDocumentsAddActionHint": "Přidá dokument v Markdownu, který můžeš upravit a zkopírovat.",
+  "taskDocumentsClose": "Zavřít dokument",
   "taskDocumentsCopied": "Markdown zkopírován",
   "taskDocumentsCopy": "Kopírovat Markdown",
   "taskDocumentsCopyAction": "Kopírovat",

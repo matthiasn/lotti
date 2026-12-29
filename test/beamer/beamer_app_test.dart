@@ -5891,12 +5891,12 @@ void main() {
 
     testWidgets(
       'a document review on screen hides the mounted day panel, and it comes '
-      'back when the review closes or the pane returns to the task',
+      'back when the document closes',
       (tester) async {
         final nav = await stubbedNavService();
         final stack = ValueNotifier<List<String>>(['task-42']);
         final document = ValueNotifier<({String taskId, String documentId})?>(
-          (taskId: 'task-42', documentId: 'doc-1'),
+          null,
         );
         addTearDown(stack.dispose);
         addTearDown(document.dispose);
@@ -5914,6 +5914,7 @@ void main() {
           tester.element(find.byType(AppScreen)),
         );
         final widths = container.read(paneWidthControllerProvider);
+        document.value = (taskId: 'task-42', documentId: 'doc-1');
         final review =
             container.read(
               documentReviewOpenProvider('task-42').notifier,
@@ -5939,10 +5940,43 @@ void main() {
         await tester.pump();
         expect(find.byType(DayViewSidePanel), findsNothing);
 
+        // The document it was of now stands beside its task, and the day
+        // column makes way for that too, until it closes.
         review.close();
+        await tester.pump();
+        expect(find.byType(DayViewSidePanel), findsNothing);
+        document.value = null;
         await tester.pump();
         expect(tester.element(find.byType(DayViewSidePanel)), same(panel));
         expect(container.read(paneWidthControllerProvider), widths);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+      },
+    );
+
+    testWidgets(
+      'stays beside a document that covers its task, on a window that could '
+      'not hold the two side by side',
+      (tester) async {
+        final nav = await stubbedNavService();
+        final stack = ValueNotifier<List<String>>(['task-42']);
+        final document = ValueNotifier<({String taskId, String documentId})?>(
+          (taskId: 'task-42', documentId: 'doc-1'),
+        );
+        addTearDown(stack.dispose);
+        addTearDown(document.dispose);
+        when(() => nav.desktopTaskDetailStack).thenReturn(stack);
+        when(() => nav.desktopTaskDocument).thenReturn(document);
+        await _pumpAppScreen(
+          tester,
+          navService: nav,
+          // 1210 less the sidebar's 256 and its divider's 3 is 951, under
+          // the 963 a task and its document need.
+          viewportSize: const Size(1210, 800),
+        );
+
+        expect(find.byType(DayViewSidePanelRail), findsOneWidget);
+
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
       },

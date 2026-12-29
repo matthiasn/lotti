@@ -575,9 +575,10 @@ wider task. `TasksRootPage` mounts it as a peer to the task page — its own
 title, a hairline left rule, and its own scroll, so glanced-at metadata does
 not move when the task beside it scrolls.
 
-Three conditions, all required:
+Four conditions, all required:
 
 - the task chat companion is closed (see [query chat](../agents/query-chat.md));
+- no document of the task is open: it [stands there](../documents.md#beside-its-task-or-over-it);
 - the list pane is collapsed **and** a task is selected — the column is the
   focus-mode layout, not a permanent fourth column; and
 - the detail pane measures at least `kTaskMetaColumnMinHostWidth` (960).

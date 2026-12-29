@@ -112,6 +112,7 @@ void main() {
     MarkdownBlockDiffStats? reviewStats,
     Locale? locale,
     double? textScale,
+    bool beside = false,
   }) async {
     if (textScale != null) {
       tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -128,6 +129,7 @@ void main() {
       taskId: key.taskId,
       documentId: key.documentId,
       onClose: onClose,
+      isBesideTask: beside,
       initialReview: initialReview,
       onInitialReviewOpened: onInitialReviewOpened,
     );
@@ -842,6 +844,91 @@ void main() {
             tester.getRect(find.byKey(TaskDocumentPageKeys.history)).right,
         tokens.spacing.step3,
       );
+    });
+
+    group('beside the task', () {
+      final close = find.byKey(TaskDocumentPageKeys.close);
+
+      testWidgets('has a × after Edit in place of the way back, which closes '
+          'the document', (tester) async {
+        var closed = 0;
+        await pump(
+          tester,
+          width: 1400,
+          paneWidth: 632,
+          beside: true,
+          onClose: () => closed++,
+        );
+
+        expect(find.byType(BackWidget), findsNothing);
+        expect(
+          tester.widget<DesignSystemIconAction>(close).tooltip,
+          'Close document',
+        );
+        expect(
+          tester.getRect(close).left,
+          greaterThanOrEqualTo(
+            tester.getRect(find.byKey(TaskDocumentPageKeys.edit)).right,
+          ),
+        );
+        await tester.tap(close);
+        expect(closed, 1);
+      });
+
+      testWidgets('at its narrowest, with enlarged text and German labels, '
+          'keeps the × and every action inside the pane', (tester) async {
+        await pump(
+          tester,
+          width: 1400,
+          paneWidth: 440,
+          beside: true,
+          textScale: 1.5,
+          locale: const Locale('de'),
+        );
+
+        expect(tester.takeException(), isNull);
+        final pane = tester.getRect(find.byType(TaskDocumentPage));
+        expect(tester.getRect(close).right, lessThanOrEqualTo(pane.right));
+        expect(
+          tester.getRect(find.byKey(TaskDocumentPageKeys.delete)).left,
+          greaterThanOrEqualTo(pane.left),
+        );
+      });
+
+      testWidgets('a document that is gone can still be closed', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          width: 1400,
+          paneWidth: 632,
+          beside: true,
+          gone: true,
+        );
+
+        final pane = tester.getRect(find.byType(TaskDocumentPage));
+        expect(tester.getRect(close).center.dx, greaterThan(pane.right - 48));
+        for (final action in actions) {
+          expect(find.byKey(action), findsNothing);
+        }
+      });
+
+      testWidgets('a review keeps its own way back', (tester) async {
+        await pump(
+          tester,
+          width: 1400,
+          beside: true,
+          initialReview: (
+            taskId: key.taskId,
+            documentId: key.documentId,
+            versionId: 'version-2',
+          ),
+        );
+        await tester.pump();
+
+        expect(close, findsNothing);
+        expect(find.byType(BackWidget), findsOneWidget);
+      });
     });
 
     for (final (state, gone, loading) in [
