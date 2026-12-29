@@ -21,17 +21,17 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/state/checklist_controller.dart';
 import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_chat_approval_caption.dart';
+import 'package:lotti/features/tasks/ui/checklists/checklist_inline_field.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_item_row.dart';
 import 'package:lotti/features/tasks/ui/checklists/consts.dart';
 import 'package:lotti/features/tasks/ui/checklists/drag_utils.dart';
-import 'package:lotti/features/tasks/ui/title_text_field.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/celebration/celebration_preferences_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// State for [ChecklistItemRow]. Manages inline title editing, the delayed
-/// hide/cross-fade when an item is checked off under the Open/Done filter
-/// (via `_holdTimer`), the undoable swipe-to-delete (whose grace period the
+/// move of an item from one section to the other when it is checked off (via
+/// `_holdTimer`), the undoable swipe-to-delete (whose grace period the
 /// repository times, since the row leaves the screen with the item), and the
 /// pulsing animation overlaid when an AI completion
 /// suggestion targets this item. Tracks the item's last checked/archived
@@ -106,13 +106,8 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
   @override
   void didUpdateWidget(ChecklistItemRow oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // React to parent-driven filter changes — no animation for tab switches.
-    if (oldWidget.hideIfChecked != widget.hideIfChecked ||
-        oldWidget.hideIfUnchecked != widget.hideIfUnchecked) {
-      _handleHideStateChange(
-        newIsChecked: _lastIsChecked,
-        newIsArchived: _lastIsArchived,
-      );
+    if (oldWidget.section != widget.section) {
+      _showRow = _belongsHere;
     }
   }
 
@@ -129,10 +124,8 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
   /// rebuild) so it runs while the row is still mounted and the checkbox rect
   /// is still readable.
   ///
-  /// This must NOT wait for a widget rebuild: completing the *last* open item
-  /// brings the checklist to 100%, and the card swaps the row list for an "all
-  /// done" line on the next build — unmounting this row before any
-  /// lifecycle-driven celebration could fire. [spawnCompletionBurst] captures
+  /// This must NOT wait for a widget rebuild, which may already be taking the
+  /// row away. [spawnCompletionBurst] captures
   /// the geometry here and renders in the overlay, so the sparks survive the
   /// row collapsing away. Burst + pop are suppressed under reduced motion.
   ///
@@ -196,56 +189,63 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
     return viewportRect.overlaps(checkboxRect);
   }
 
-  bool get _shouldHide {
-    // Archived items count as "done" for filtering purposes.
-    final isCompleted = _lastIsChecked || _lastIsArchived;
-    if (widget.hideIfChecked && isCompleted) return true;
-    if (widget.hideIfUnchecked && !isCompleted) return true;
-    return false;
+  /// Whether the item, as last seen, is one of this row's section. Archived
+  /// items count as done.
+  bool get _belongsHere =>
+      widget.section == null ||
+      (_lastIsChecked || _lastIsArchived) ==
+          (widget.section == ChecklistSection.done);
+
+  void _setEditing(bool isEditing) {
+    setState(() => _isEditing = isEditing);
+    widget.onEditingChanged?.call(isEditing);
   }
 
-  void _cancelTimers() {
-    _holdTimer?.cancel();
-    _holdTimer = null;
-  }
+  /// Decides where the item stands when the row first sees it. The done items
+  /// may be opened while one that was just checked is still among the open
+  /// ones; its row here waits for that one to leave.
+  void _placeRow(ChecklistItem item) {
+    _receivedInitialData = true;
+    _lastIsChecked = item.data.isChecked;
+    _lastIsArchived = item.data.isArchived;
+    _showRow = _belongsHere;
 
-  void _startHideSequence() {
-    if (!_shouldHide) return;
-    _holdTimer = Timer(checklistCompletionAnimationDuration, () {
-      if (!mounted || !_shouldHide) return;
-      setState(() => _showRow = false);
+    final checkedAt = item.data.checkedAt;
+    if (widget.section != ChecklistSection.done ||
+        !item.data.isChecked ||
+        checkedAt == null) {
+      return;
+    }
+    final elapsed = ref.read(clockProvider)().difference(checkedAt);
+    if (elapsed.isNegative || elapsed >= checklistCompletionAnimationDuration) {
+      return;
+    }
+    _showRow = false;
+    _holdTimer = Timer(checklistCompletionAnimationDuration - elapsed, () {
+      if (mounted) setState(() => _showRow = _belongsHere);
     });
   }
 
-  void _handleHideStateChange({
-    required bool newIsChecked,
-    required bool newIsArchived,
-    bool animate = false,
+  void _onItemChanged({
+    required bool isChecked,
+    required bool isArchived,
   }) {
-    final wasChecked = _lastIsChecked;
-    final wasArchived = _lastIsArchived;
+    final wasDone = _lastIsChecked || _lastIsArchived;
+    final isDone = isChecked || isArchived;
+    _lastIsChecked = isChecked;
+    _lastIsArchived = isArchived;
+    if (isDone == wasDone) return;
+    _holdTimer?.cancel();
 
-    _lastIsChecked = newIsChecked;
-    _lastIsArchived = newIsArchived;
-
-    final isCompleted = newIsChecked || newIsArchived;
-
-    // If the user just interactively checked an item while the Open filter
-    // is active, use the delayed hide animation so they see the checkmark
-    // feedback before the row disappears.
-    if (animate &&
-        widget.hideIfChecked &&
-        isCompleted &&
-        (!wasChecked && newIsChecked || !wasArchived && newIsArchived)) {
-      _cancelTimers();
-      _startHideSequence();
+    // An item that was just done stays among the open ones for a moment, so
+    // its checkmark is seen, and turns up among the done ones as it leaves.
+    if (isDone) {
+      _holdTimer = Timer(checklistCompletionAnimationDuration, () {
+        if (mounted) setState(() => _showRow = _belongsHere);
+      });
       return;
     }
-
-    // For everything else, compute the desired visibility directly from
-    // the current filter flags and item state.
-    _cancelTimers();
-    setState(() => _showRow = !_shouldHide);
+    setState(() => _showRow = _belongsHere);
   }
 
   @override
@@ -261,18 +261,9 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
       final item = next.whenOrNull(data: (item) => item);
       if (item == null) return;
 
-      // On the first data load, immediately hide items that don't match
-      // the active filter instead of using the animation delay (which is
-      // only for items the user just checked off interactively).
+      // The first load only decides where the item stands.
       if (!_receivedInitialData) {
-        _receivedInitialData = true;
-        _lastIsChecked = item.data.isChecked;
-        _lastIsArchived = item.data.isArchived;
-        final isCompleted = item.data.isChecked || item.data.isArchived;
-        if ((widget.hideIfChecked && isCompleted) ||
-            (widget.hideIfUnchecked && !isCompleted)) {
-          setState(() => _showRow = false);
-        }
+        setState(() => _placeRow(item));
         return;
       }
 
@@ -287,15 +278,15 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
       } else if (becameChecked) {
         if (_suppressDataCheckCelebration) {
           _suppressDataCheckCelebration = false;
-        } else {
+        } else if (_showRow) {
+          // Not the item's hidden twin in the other section.
           _celebrateCheck(interactive: false);
         }
       }
 
-      _handleHideStateChange(
-        newIsChecked: item.data.isChecked,
-        newIsArchived: item.data.isArchived,
-        animate: true,
+      _onItemChanged(
+        isChecked: item.data.isChecked,
+        isArchived: item.data.isArchived,
       );
     });
 
@@ -316,18 +307,10 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
     {
       // Synchronous first-frame fix: if the provider already has data
       // on the first build, ref.listen may not have fired yet.
-      // Set _showRow immediately so the row never renders its content
-      // before being hidden — avoids a single visible frame of
-      // strikethrough items in the Open tab.
+      // Set _showRow immediately so the row never shows for a frame in the
+      // section it does not belong to.
       if (!_receivedInitialData) {
-        _receivedInitialData = true;
-        _lastIsChecked = item.data.isChecked;
-        _lastIsArchived = item.data.isArchived;
-        final isCompleted = item.data.isChecked || item.data.isArchived;
-        if ((widget.hideIfChecked && isCompleted) ||
-            (widget.hideIfUnchecked && !isCompleted)) {
-          _showRow = false;
-        }
+        _placeRow(item);
       }
 
       final itemNotifier = ref.read(provider.notifier);
@@ -384,219 +367,93 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
         }
       }
 
-      // Build the visual row content.
-      Widget rowContent = Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Leading divider: it separates this row from the one above and is
-          // part of this row's widget, so it mounts/unmounts together with the
-          // row (no "row appears, divider follows a frame later" flicker).
-          if (widget.showDivider)
-            Divider(
-              height: 1,
-              thickness: 1,
-              color: tokens.colors.decorative.level01,
-            ),
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: tokens.spacing.step3,
-              vertical: tokens.spacing.step2,
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
-              child: Row(
-                children: [
-                  // Drag handle — purely visual affordance. Dragging the row
-                  // (a long press on touch) engages the Draggable below,
-                  // which serves BOTH within-list reorder (via
-                  // dropChecklistItem -> _reorderItem) and cross-checklist
-                  // moves (via moveToChecklist). A ReorderableDragStartListener here
-                  // would win the gesture race and trap drags inside the
-                  // source list.
-                  // The drag handle is a quiet hint only — a long-press
-                  // anywhere on the row starts the drag — so it sits at a
-                  // very low alpha to keep the repeating grip texture from
-                  // competing with the checkbox + title for attention.
-                  Icon(
-                    LottiIcons.drag,
-                    size: IconSizes.l,
-                    color: tokens.colors.text.lowEmphasis.withValues(
-                      alpha: SecondaryGlyphAlpha.hint,
-                    ),
-                  ),
-                  SizedBox(width: tokens.spacing.step3),
-                  // Checkbox
-                  // Checking an item off earns a small spark burst at the
-                  // checkbox — the same celebration language as habits, but
-                  // dialled down (no glow, fewer/finer sparks, quicker) so
-                  // rapid check-offs read as a cascade of little pops rather
-                  // than visual chaos. Fired imperatively (see [_celebrateCheck])
-                  // rather than from a widget edge, so it also fires when
-                  // checking the LAST item collapses the row, and the data
-                  // listener fires it for external check-offs (accepted AI
-                  // proposals) too. Reduced motion suppresses the sparks + pop.
-                  // One shape for one control: the design system's checkbox,
-                  // inside a 44×44 target that lights up under a pointer or a
-                  // press. It used to sit in a resting circular "well" — a
-                  // square inside a circle, two shapes for one checkbox. Both
-                  // the ring and the box route through [applyCheck].
-                  InkWell(
-                    onTap: canToggle
-                        ? () => applyCheck(checked: !item.data.isChecked)
+      Widget rowContent = ChecklistRowFrame(
+        isEditing: _isEditing,
+        // One shape for one control: the design system's checkbox, inside a
+        // target that lights up under a pointer or a press. Both the ring and
+        // the box route through [applyCheck]. The burst is fired from there
+        // rather than from a widget edge, so checking the last item, which
+        // takes the row away, still earns it.
+        leading: InkWell(
+          onTap: canToggle
+              ? () => applyCheck(checked: !item.data.isChecked)
+              : null,
+          borderRadius: BorderRadius.circular(tokens.radii.badgesPills),
+          hoverColor: tokens.colors.surface.hover,
+          child: SizedBox.square(
+            dimension: TapTargets.compact,
+            child: Center(
+              child: SizedBox.square(
+                key: _checkboxKey,
+                dimension: ControlSizes.checkbox,
+                child: ScaleTransition(
+                  scale: _checkPopScale,
+                  child: DesignSystemCheckbox(
+                    value: item.data.isChecked,
+                    semanticsLabel: item.data.title,
+                    onChanged: canToggle
+                        ? (value) => applyCheck(checked: value ?? false)
                         : null,
-                    borderRadius: BorderRadius.circular(
-                      tokens.radii.badgesPills,
-                    ),
-                    hoverColor: tokens.colors.surface.hover,
-                    child: SizedBox.square(
-                      dimension: TapTargets.compact,
-                      child: Center(
-                        child: SizedBox.square(
-                          key: _checkboxKey,
-                          dimension: ControlSizes.checkbox,
-                          child: ScaleTransition(
-                            scale: _checkPopScale,
-                            child: DesignSystemCheckbox(
-                              value: item.data.isChecked,
-                              semanticsLabel: item.data.title,
-                              onChanged: canToggle
-                                  ? (value) =>
-                                        applyCheck(checked: value ?? false)
-                                  : null,
-                            ),
-                          ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        child: _isEditing
+            ? ChecklistInlineField(
+                initialValue: item.data.title,
+                onSubmit: itemNotifier.updateTitle,
+                onClose: () => _setEditing(false),
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MouseRegion(
+                    cursor: SystemMouseCursors.text,
+                    child: GestureDetector(
+                      // Opaque so the whole column responds, including the
+                      // gaps between wrapped lines.
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _setEditing(true),
+                      child: Padding(
+                        padding: ChecklistRowFrame.textPadding(tokens),
+                        child: StrikethroughWipe(
+                          done: isStrikethrough,
+                          // Off: the strike-through still shows, but applies
+                          // instantly. Folds in the master switch.
+                          animate: ref
+                              .watch(celebrationPreferencesProvider)
+                              .animateChecklistItems,
+                          text: item.data.title,
+                          baseStyle: tokens.typography.styles.body.bodySmall
+                              .copyWith(
+                                color: tokens.colors.text.highEmphasis,
+                              ),
+                          struckStyle: tokens.typography.styles.body.bodySmall
+                              .copyWith(
+                                color: tokens.colors.text.lowEmphasis,
+                                decoration: TextDecoration.lineThrough,
+                              ),
+                          maxLines: 4,
+                          overflow: TextOverflow.fade,
                         ),
                       ),
                     ),
                   ),
-                  SizedBox(width: tokens.spacing.step3),
-                  // Title — editable or display
-                  Expanded(
-                    child: _isEditing
-                        ? TitleTextField(
-                            initialValue: item.data.title,
-                            onSave: (newTitle) {
-                              if (newTitle != null &&
-                                  newTitle.trim().isNotEmpty) {
-                                itemNotifier.updateTitle(newTitle.trim());
-                              }
-                              setState(() => _isEditing = false);
-                            },
-                            resetToInitialValue: true,
-                            onCancel: () => setState(() => _isEditing = false),
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              GestureDetector(
-                                // Tapping the words opens the editor, the
-                                // same as the pencil. This does not collide
-                                // with check-off: that gesture belongs to the
-                                // checkbox's own 44x44 well above, so the
-                                // title was simply dead space — the pencil
-                                // was the only way in, and it is a 16pt
-                                // target at the far end of the row.
-                                //
-                                // Opaque so the whole title column responds,
-                                // including the gaps between wrapped lines,
-                                // rather than only the glyphs themselves.
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () => setState(() => _isEditing = true),
-                                child: StrikethroughWipe(
-                                  done: isStrikethrough,
-                                  // Off → the strike-through still shows, but
-                                  // applies instantly with no left-to-right
-                                  // wipe. Folds in the master switch.
-                                  animate: ref
-                                      .watch(celebrationPreferencesProvider)
-                                      .animateChecklistItems,
-                                  text: item.data.title,
-                                  baseStyle: tokens
-                                      .typography
-                                      .styles
-                                      .body
-                                      .bodySmall
-                                      .copyWith(
-                                        color: tokens.colors.text.highEmphasis,
-                                      ),
-                                  struckStyle: tokens
-                                      .typography
-                                      .styles
-                                      .body
-                                      .bodySmall
-                                      .copyWith(
-                                        color: tokens.colors.text.lowEmphasis,
-                                        decoration: TextDecoration.lineThrough,
-                                      ),
-                                  maxLines: 4,
-                                  overflow: TextOverflow.fade,
-                                ),
-                              ),
-                              // Outside the title's tap-to-edit gesture, so
-                              // tapping it opens the chat instead.
-                              if (item.data.currentChatApproval
-                                  case final approval?)
-                                ChecklistChatApprovalCaption(
-                                  approval: approval,
-                                  taskId: widget.taskId,
-                                ),
-                            ],
-                          ),
-                  ),
-                  // Edit affordance.
-                  //
-                  // Centred in a [TapTargets.minimum] slot rather than sitting
-                  // flush at the content edge, for two reasons. It puts the
-                  // glyph on the same trailing axis as the Linked Tasks row's
-                  // chevron — which is itself centred in a 48pt slot so it
-                  // lands where manage mode's unlink button sits — so the two
-                  // cards' trailing marks line up instead of missing each
-                  // other by 25pt. And it gives the pencil the 48pt target the
-                  // checkbox beside it already takes: at a bare 20pt glyph it
-                  // was the one control on this row below the floor.
-                  //
-                  // Deliberately quieter than the checkbox and the title: this
-                  // is a secondary route into a row whose primary action is
-                  // checking it off, so it is sized down to [IconSizes.s] and
-                  // dimmed, the same way the drag handle above steps back.
-                  if (!_isEditing)
-                    GestureDetector(
-                      onTap: () => setState(() => _isEditing = true),
-                      // The extra trailing step3 is what puts this glyph on the
-                      // *same vertical line* as the Linked Tasks card's
-                      // chevron. That card insets its content by `cardPadding`
-                      // (16); this row insets by step3 (8), so two slots of
-                      // equal width still landed 8pt apart — close enough to
-                      // look like a mistake rather than a variation.
-                      child: SizedBox(
-                        // A step8 slot, not a full tap target: centred, it puts
-                        // the glyph on the same vertical line as the card
-                        // *header's* overflow control, which is the trailing
-                        // axis a reader actually sees. A 48pt slot sat 12pt
-                        // inboard of it and left ~33pt of dead margin.
-                        width: tokens.spacing.step8,
-                        height: TapTargets.minimum,
-                        child: Center(
-                          child: Icon(
-                            LottiIcons.edit,
-                            // Deliberately the caption tier. A pencil is a
-                            // dense glyph — at IconSizes.s it carried 2.5x the
-                            // chevron's ink and read as the loudest thing on a
-                            // row whose primary action is checking it off.
-                            size: IconSizes.xs,
-                            color: tokens.colors.text.lowEmphasis.withValues(
-                              alpha: SecondaryGlyphAlpha.affordance,
-                            ),
-                          ),
-                        ),
+                  // Outside the title's tap-to-edit gesture, so tapping it
+                  // opens the chat instead.
+                  if (item.data.currentChatApproval case final approval?)
+                    Padding(
+                      padding: EdgeInsets.only(bottom: tokens.spacing.step3),
+                      child: ChecklistChatApprovalCaption(
+                        approval: approval,
+                        taskId: widget.taskId,
                       ),
                     ),
                 ],
               ),
-            ),
-          ),
-        ],
       );
 
       // Overlay AI suggestion pulsing bar on the left side.
@@ -708,31 +565,34 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
       }
 
       final colors = tokens.colors;
-      Widget child = DesignSystemSwipeActions(
-        swipeKey: Key('dismissible-${item.id}'),
-        borderRadius: BorderRadius.zero,
-        startToEnd: DesignSystemSwipeAction(
-          color: colors.alert.warning.defaultColor,
-          foregroundColor: colors.text.onInteractiveAlert,
-          icon: item.data.isArchived
-              ? LottiIcons.unarchive
-              : LottiIcons.archive,
-          label: item.data.isArchived
-              ? context.messages.checklistItemSwipeRestore
-              : context.messages.checklistItemSwipeArchive,
-          onTrigger: toggleArchive,
-        ),
-        endToStart: _deletionPending
-            ? null
-            : DesignSystemSwipeAction(
-                color: colors.alert.error.defaultColor,
+      // While its words are being typed, a drag selects them.
+      var child = _isEditing
+          ? rowContent
+          : DesignSystemSwipeActions(
+              swipeKey: Key('dismissible-${item.id}'),
+              borderRadius: BorderRadius.zero,
+              startToEnd: DesignSystemSwipeAction(
+                color: colors.alert.warning.defaultColor,
                 foregroundColor: colors.text.onInteractiveAlert,
-                icon: LottiIcons.delete,
-                label: context.messages.checklistItemSwipeDelete,
-                onTrigger: () async => deleteWithUndo(),
+                icon: item.data.isArchived
+                    ? LottiIcons.unarchive
+                    : LottiIcons.archive,
+                label: item.data.isArchived
+                    ? context.messages.checklistItemSwipeRestore
+                    : context.messages.checklistItemSwipeArchive,
+                onTrigger: toggleArchive,
               ),
-        child: rowContent,
-      );
+              endToStart: _deletionPending
+                  ? null
+                  : DesignSystemSwipeAction(
+                      color: colors.alert.error.defaultColor,
+                      foregroundColor: colors.text.onInteractiveAlert,
+                      icon: LottiIcons.delete,
+                      label: context.messages.checklistItemSwipeDelete,
+                      onTrigger: () async => deleteWithUndo(),
+                    ),
+              child: rowContent,
+            );
 
       // The row is both a drop target (dropping here places the item at
       // this row) and draggable, for reorders and cross-checklist moves.
@@ -744,32 +604,28 @@ class ChecklistItemRowState extends ConsumerState<ChecklistItemRow>
               targetIndex: widget.index,
               targetItemId: widget.itemId,
             ),
-        builder: (context, candidates, rejected) => checklistItemDraggable(
-          data: checklistItemDragData(
-            itemId: item.id,
-            checklistId: widget.checklistId,
-          ),
-          title: item.data.title,
-          child: swipeable,
-        ),
+        builder: (context, candidates, rejected) => _isEditing
+            ? swipeable
+            : checklistItemDraggable(
+                data: checklistItemDragData(
+                  itemId: item.id,
+                  checklistId: widget.checklistId,
+                ),
+                title: item.data.title,
+                child: swipeable,
+              ),
       );
 
-      // Animated hide/show for filtered modes (open-only or done-only).
       // [SizeFadeCollapse] scales the row and shrinks the space it reserves on
-      // one shared factor, so the checkbox, title and trailing affordances
-      // shrink together. An AnimatedCrossFade to a zero-sized second child used
-      // to sit here and could not do that: it re-laid the outgoing row out
-      // against zero-size constraints (jumping its contents on frame one) and
-      // then clipped a still-full-size checkbox as the box closed.
-      if (widget.hideIfChecked || widget.hideIfUnchecked) {
-        child = SizeFadeCollapse(
+      // one shared factor, so the checkbox and the words leave together.
+      return RepaintBoundary(
+        child: SizeFadeCollapse(
           duration: checklistCompletionFadeDuration,
-          collapsed: !_showRow,
+          // Not with unsaved words in it.
+          collapsed: !_showRow && !_isEditing,
           child: child,
-        );
-      }
-
-      return RepaintBoundary(child: child);
+        ),
+      );
     }
   }
 

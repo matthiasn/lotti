@@ -3898,7 +3898,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get checklistAddItem => 'Lägg till ett nytt föremål';
+  String get checklistAddAnother => 'Lägg till ytterligare en checklista';
+
+  @override
+  String get checklistAddItem => 'Lägg till punkt';
 
   @override
   String checklistAiConfidenceLabel(String level) {
@@ -3915,7 +3918,20 @@ class AppLocalizationsSv extends AppLocalizations {
   String get checklistAiSuggestionTitle => 'AI-förslag';
 
   @override
-  String get checklistAllDone => 'Alla saker slutförda!';
+  String checklistAllDoneCount(int count) {
+    return 'Alla $count klara';
+  }
+
+  @override
+  String checklistArchivedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arkiverade',
+      one: '1 arkiverad',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get checklistCollapseTooltip => 'Kollaps';
@@ -3926,13 +3942,30 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get checklistCopied => 'Checklista kopierad';
+
+  @override
+  String get checklistCopyAsText => 'Kopiera som text';
+
+  @override
   String get checklistDelete => 'Radera checklista?';
 
   @override
-  String get checklistExpandTooltip => 'Utöka';
+  String get checklistDeleteAction => 'Ta bort checklista';
 
   @override
-  String get checklistExportAsMarkdown => 'Exportchecklista som Markdown';
+  String checklistDoneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count klara',
+      one: '1 klar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checklistExpandTooltip => 'Utöka';
 
   @override
   String get checklistExportFailed => 'Exporten misslyckades';
@@ -3962,6 +3995,12 @@ class AppLocalizationsSv extends AppLocalizations {
       'Denna åtgärd kan inte göras ogjort.';
 
   @override
+  String get checklistItemHint => 'Vad behöver göras?';
+
+  @override
+  String get checklistItemsReorder => 'Ändra ordning på punkter';
+
+  @override
   String get checklistItemSwipeArchive => 'Arkivera';
 
   @override
@@ -3971,28 +4010,24 @@ class AppLocalizationsSv extends AppLocalizations {
   String get checklistItemSwipeRestore => 'Återställ';
 
   @override
-  String get checklistMarkdownCopied => 'Checklista kopierad som Markdown';
-
-  @override
-  String get checklistMoreTooltip => 'Mer';
-
-  @override
-  String get checklistNoneDone => 'Inga färdiga föremål än.';
-
-  @override
   String get checklistNothingToExport => 'Inga varor att exportera';
 
   @override
-  String get checklistProgressSemantics => 'Checklistans framsteg';
+  String get checklistRename => 'Byt namn';
+
+  @override
+  String get checklistRenameTitle => 'Vad heter den?';
 
   @override
   String get checklistShare => 'Dela';
 
   @override
-  String get checklistShareHint => 'Lång press för att dela';
+  String checklistShowAllOpen(int count) {
+    return 'Visa alla $count öppna punkter';
+  }
 
   @override
-  String get checklistsReorder => 'Omordning';
+  String get checklistsReorder => 'Ändra ordning på checklistor';
 
   @override
   String citationSource(String number) {
@@ -7742,6 +7777,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get entryTypeLabelJournalVideo => 'Video';
+
+  @override
+  String get entryTypeLabelListen => 'Musik';
 
   @override
   String get entryTypeLabelMeasurementEntry => 'Uppmätt';
@@ -12771,6 +12809,44 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String linkSummarySupersedesPrimary(Object target) {
     return 'Denna uppgift ersätter $target';
+  }
+
+  @override
+  String listenEpisodeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString avsnitt',
+      one: '1 avsnitt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listenOpenInSpotify => 'Öppna i Spotify';
+
+  @override
+  String listenPlayedFor(String duration) {
+    return 'Spelades i $duration';
+  }
+
+  @override
+  String listenSongCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString låtar',
+      one: '1 låt',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -18827,6 +18903,160 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get speechVoicePreviewTooltip => 'Förhandsvisningsröst';
+
+  @override
+  String get spotifyImportAccountDataBody =>
+      'Kontodata (Account data) omfattar bara det senaste året. Be Spotify om utökad streaminghistorik (Extended streaming history).';
+
+  @override
+  String get spotifyImportAccountDataTitle => 'Det här är det andra paketet';
+
+  @override
+  String spotifyImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Uppspelningar per år, $from till $to. Flest $year: $countString.';
+  }
+
+  @override
+  String spotifyImportCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString uppspelningar',
+      one: '1 uppspelning',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportDeleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString uppspelningar som du har raderat förblir raderade.',
+      one: '1 uppspelning som du har raderat förblir raderad.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportDone =>
+      'Du hittar dem på dagsidan. Loggboken visar dem när du väljer Musik i filtret.';
+
+  @override
+  String get spotifyImportFrom => 'Börja med';
+
+  @override
+  String spotifyImportKnown(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString uppspelningar finns redan här.',
+      one: '1 uppspelning finns redan här.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportPrivacy =>
+      'Filerna läses på den här enheten. De innehåller också IP-adresser, enheter och länder, som inte kommer med i dina poster. Låtarna synkas sedan till dina egna enheter, som alla dina poster. De skickas inte till någon AI.';
+
+  @override
+  String spotifyImportShort(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString uppspelningar under 30 sekunder utelämnas.',
+      one: '1 uppspelning under 30 sekunder utelämnas.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importera $countString uppspelningar',
+      one: 'Importera 1 uppspelning',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportStep1Body =>
+      'Logga in och rulla ner till nedladdning av dina data.';
+
+  @override
+  String get spotifyImportStep1Title => 'Öppna spotify.com/account/privacy';
+
+  @override
+  String get spotifyImportStep2Body =>
+      'Den omfattar alla dina år på Spotify. Kontodata (Account data) omfattar bara det senaste.';
+
+  @override
+  String get spotifyImportStep2Title =>
+      'Välj utökad streaminghistorik (Extended streaming history)';
+
+  @override
+  String get spotifyImportStepsTitle => '1. Hämta din historik från Spotify';
+
+  @override
+  String get spotifyImportSubtitle => 'Behåll låtarna du har lyssnat på';
+
+  @override
+  String get spotifyImportTitle => 'Importera Spotify-historik';
+
+  @override
+  String get spotifyImportUnknownBody =>
+      'Välj ZIP-filen som Spotify har gjort av din utökade streaminghistorik (Extended streaming history).';
+
+  @override
+  String get spotifyImportUnknownTitle => 'Det här är ingen Spotify-historik';
+
+  @override
+  String spotifyImportUnnamed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString uppspelningar med ofullständiga uppgifter utelämnas.',
+      one: '1 uppspelning med ofullständiga uppgifter utelämnas.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get surveyBackButton => 'Tillbaka';

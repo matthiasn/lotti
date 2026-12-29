@@ -183,8 +183,8 @@ void main() {
       (tester) async {
         // With every flag off the root list is the always-on set
         // declared in `buildSettingsTree`: onboarding, demo, sections, ai, agents,
-        // daily-os, social-import, definitions, preferences, advanced,
-        // manual. Sync is gated
+        // daily-os, social-import, spotify-import, definitions, preferences,
+        // advanced, manual. Sync is gated
         // on enableMatrix so it drops out when the flag is off; onboarding and
         // sections are unconditional (the welcome has no flag, and the page
         // that turns features on cannot be gated behind one). A depth-0
@@ -194,7 +194,7 @@ void main() {
         final rootNodeFinder = find.byWidgetPredicate(
           (w) => w is SettingsTreeNodeWidget && w.depth == 0,
         );
-        expect(rootNodeFinder, findsNWidgets(11));
+        expect(rootNodeFinder, findsNWidgets(12));
         for (final title in const [
           'Demo world',
           'Sections',

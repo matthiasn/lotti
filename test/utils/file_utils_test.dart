@@ -24,6 +24,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:research_package/model.dart';
 
+import '../classes/listen_fixtures.dart';
 import '../classes/social_post_fixtures.dart';
 import '../helpers/fake_video.dart';
 import '../helpers/path_provider.dart';
@@ -228,6 +229,13 @@ void main() {
           Directory(''),
         ),
         '/social_posts/2012-03-15/test-id.social_post.json',
+      );
+    });
+
+    test('JSON file name for a listen', () {
+      expect(
+        entityPath(listenEntry(id: 'test-id'), Directory('')),
+        '/listens/2019-11-05/test-id.listen.json',
       );
     });
 

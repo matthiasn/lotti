@@ -398,6 +398,9 @@ abstract final class LottiIcons {
   /// An audio signal.
   static const IconData waveform = LucideIcons.audioWaveform;
 
+  /// Songs and episodes the user listened to.
+  static const IconData music = LucideIcons.music;
+
   /// A single picture.
   static const IconData image = LucideIcons.image;
 

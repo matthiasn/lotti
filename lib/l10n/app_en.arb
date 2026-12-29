@@ -2693,7 +2693,8 @@
       }
     }
   },
-  "checklistAddItem": "Add a new item",
+  "checklistAddAnother": "Add another checklist",
+  "checklistAddItem": "Add an item",
   "checklistAiConfidenceLabel": "Confidence: {level}",
   "@checklistAiConfidenceLabel": {
     "description": "Confidence level label in the AI suggestion dialog",
@@ -2707,7 +2708,22 @@
   "checklistAiMarkComplete": "Mark Complete",
   "checklistAiSuggestionBody": "This item appears to be completed:",
   "checklistAiSuggestionTitle": "AI Suggestion",
-  "checklistAllDone": "All items completed!",
+  "checklistAllDoneCount": "All {count} done",
+  "@checklistAllDoneCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checklistArchivedCount": "{count} archived",
+  "@checklistArchivedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "checklistCollapseTooltip": "Collapse",
   "checklistCompletedShort": "{completed}/{total} done",
   "@checklistCompletedShort": {
@@ -2720,9 +2736,19 @@
       }
     }
   },
+  "checklistCopied": "Checklist copied",
+  "checklistCopyAsText": "Copy as text",
   "checklistDelete": "Delete checklist?",
+  "checklistDeleteAction": "Delete checklist",
+  "checklistDoneCount": "{count} done",
+  "@checklistDoneCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "checklistExpandTooltip": "Expand",
-  "checklistExportAsMarkdown": "Export checklist as Markdown",
   "checklistExportFailed": "Export failed",
   "checklistItemApprovedInChat": "Approved by you in chat · {date}",
   "@checklistItemApprovedInChat": {
@@ -2739,6 +2765,8 @@
   "checklistItemDeleteConfirm": "Confirm",
   "checklistItemDeleted": "Item deleted",
   "checklistItemDeleteWarning": "This action cannot be undone.",
+  "checklistItemHint": "What needs to be done?",
+  "checklistItemsReorder": "Reorder items",
   "checklistItemSwipeArchive": "Archive",
   "@checklistItemSwipeArchive": {
     "description": "Label on the band revealed by swiping a checklist item."
@@ -2751,14 +2779,19 @@
   "@checklistItemSwipeRestore": {
     "description": "Label on the band revealed by swiping a checklist item."
   },
-  "checklistMarkdownCopied": "Checklist copied as Markdown",
-  "checklistMoreTooltip": "More",
-  "checklistNoneDone": "No completed items yet.",
   "checklistNothingToExport": "No items to export",
-  "checklistProgressSemantics": "Checklist progress",
+  "checklistRename": "Rename",
+  "checklistRenameTitle": "What is it called?",
   "checklistShare": "Share",
-  "checklistShareHint": "Long press to share",
-  "checklistsReorder": "Reorder",
+  "checklistShowAllOpen": "Show all {count} open items",
+  "@checklistShowAllOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checklistsReorder": "Reorder checklists",
   "citationSource": "Source {number}",
   "@citationSource": {
     "description": "Screen-reader name of the numbered badge an answer shows for a source it cites, e.g. [1].",
@@ -5644,6 +5677,7 @@
   "entryTypeLabelJournalEvent": "Event",
   "entryTypeLabelJournalImage": "Photo",
   "entryTypeLabelJournalVideo": "Video",
+  "entryTypeLabelListen": "Music",
   "entryTypeLabelMeasurementEntry": "Measured",
   "entryTypeLabelPerson": "Person",
   "entryTypeLabelPullRequest": "Pull request",
@@ -9764,6 +9798,33 @@
       "target": {}
     }
   },
+  "listenEpisodeCount": "{count, plural, =1{1 episode} other{{count} episodes}}",
+  "@listenEpisodeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "listenOpenInSpotify": "Open in Spotify",
+  "listenPlayedFor": "Played for {duration}",
+  "@listenPlayedFor": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "listenSongCount": "{count, plural, =1{1 song} other{{count} songs}}",
+  "@listenSongCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "listPaneHideTooltip": "Hide list",
   "listPaneShowTooltip": "Show list",
   "lockdownMenuActiveHeader": "Locked down",
@@ -13444,6 +13505,92 @@
   "speechVoiceGenderFemale": "Female",
   "speechVoiceGenderMale": "Male",
   "speechVoicePreviewTooltip": "Preview voice",
+  "spotifyImportAccountDataBody": "Account data covers only the last year. Ask Spotify for Extended streaming history.",
+  "spotifyImportAccountDataTitle": "This is the other package",
+  "spotifyImportChartLabel": "Plays per year, {from} to {to}. Most in {year}: {count}.",
+  "@spotifyImportChartLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "spotifyImportCount": "{count, plural, =1{1 play} other{{count} plays}}",
+  "@spotifyImportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spotifyImportDeleted": "{count, plural, =1{1 play you deleted stays deleted.} other{{count} plays you deleted stay deleted.}}",
+  "@spotifyImportDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spotifyImportDone": "You find them on the Day page. The Logbook shows them when you choose Music in its filter.",
+  "spotifyImportFrom": "Start with",
+  "spotifyImportKnown": "{count, plural, =1{1 play is already here.} other{{count} plays are already here.}}",
+  "@spotifyImportKnown": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spotifyImportPrivacy": "The files are read on this device. They also hold IP addresses, devices and countries, which do not go into your entries. The songs then sync to your own devices, like all your entries. They are not sent to any AI.",
+  "spotifyImportShort": "{count, plural, =1{1 play under 30 seconds is left out.} other{{count} plays under 30 seconds are left out.}}",
+  "@spotifyImportShort": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spotifyImportStart": "{count, plural, =1{Import 1 play} other{Import {count} plays}}",
+  "@spotifyImportStart": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spotifyImportStep1Body": "Sign in, then scroll to Download your data.",
+  "spotifyImportStep1Title": "Open spotify.com/account/privacy",
+  "spotifyImportStep2Body": "It covers all your years on Spotify. Account data covers only the last one.",
+  "spotifyImportStep2Title": "Choose Extended streaming history",
+  "spotifyImportStepsTitle": "1. Get your history from Spotify",
+  "spotifyImportSubtitle": "Keep the songs you listened to",
+  "spotifyImportTitle": "Import Spotify history",
+  "spotifyImportUnknownBody": "Choose the ZIP file that Spotify made of your Extended streaming history.",
+  "spotifyImportUnknownTitle": "This is not a Spotify history",
+  "spotifyImportUnnamed": "{count, plural, =1{1 play with missing details is left out.} other{{count} plays with missing details are left out.}}",
+  "@spotifyImportUnnamed": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "surveyBackButton": "Back",
   "surveyCancelConfirmation": "Cancel survey?",
   "surveyChooseOneOption": "Choose one option",

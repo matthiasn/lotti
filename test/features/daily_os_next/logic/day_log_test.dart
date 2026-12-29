@@ -3,6 +3,7 @@ import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/daily_os_next/logic/day_log.dart';
 
+import '../../../classes/listen_fixtures.dart';
 import '../../../helpers/entity_factories.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/real_journal_persistence.dart';
@@ -50,6 +51,73 @@ void main() {
           ('video', DayLogKind.video),
           ('late', DayLogKind.note),
         ],
+      );
+    });
+
+    test('a long episode under which songs ran is one sitting with them', () {
+      ListenEntry played(String id, DateTime at, int minutes) => listenEntry(
+        id: id,
+        at: at,
+        played: Duration(minutes: minutes),
+      );
+      final sittings = sittingsOf([
+        played('episode', logAt(9), 120),
+        played('song', logAt(9, 10), 3),
+        played('later', logAt(9, 50), 4),
+        played('after', logAt(11, 31), 4),
+      ]);
+      expect(
+        [
+          for (final sitting in sittings)
+            [for (final it in sitting) it.meta.id],
+        ],
+        [
+          ['episode', 'song', 'later'],
+          ['after'],
+        ],
+      );
+    });
+
+    test('has what was listened to in one go in one, silence of more than '
+        'half an hour between two', () async {
+      ListenEntry song(String id, DateTime at) =>
+          listenEntry(id: id, at: at, played: const Duration(minutes: 4));
+      for (final entity in [
+        song('second', logAt(9, 34)),
+        song('first', logAt(9)),
+        song('late', logAt(10, 9)),
+        logNote('between', logAt(9, 10), 'Rowed on'),
+        listenEntry(id: 'secret', at: logAt(9, 5), isPrivate: true),
+        song('before', logAt(-1, 59)),
+      ]) {
+        await save(entity);
+      }
+
+      final log = await load();
+      expect([for (final it in log) it.id], ['first', 'between', 'late']);
+      expect(log.first.kind, DayLogKind.listening);
+      expect(
+        [for (final it in log.first.listens) it.meta.id],
+        ['first', 'second'],
+      );
+      expect(log.first.tracked, Duration.zero);
+      expect(
+        log.first.words,
+        'Thin Ice · The Emperors\nThin Ice · The Emperors',
+      );
+    });
+
+    test('keeps songs of two categories apart, as a lockdown hides by '
+        'category', () async {
+      for (final (index, category) in ['choir', 'choir', null].indexed) {
+        final song = listenEntry(id: 'song-$index', at: logAt(9, 5 * index));
+        await save(
+          song.copyWith(meta: song.meta.copyWith(categoryId: category)),
+        );
+      }
+      expect(
+        [for (final it in await load()) (it.categoryId, it.listens.length)],
+        [('choir', 2), (null, 1)],
       );
     });
 

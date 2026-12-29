@@ -24,6 +24,7 @@ import 'package:lotti/features/journal/ui/widgets/entry_details/entry_detail_foo
 import 'package:lotti/features/journal/ui/widgets/entry_details/habit_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/entry_detail_header.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/health_summary.dart';
+import 'package:lotti/features/journal/ui/widgets/entry_details/listen_heading.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/measurement_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/social_post_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/survey_summary.dart';
@@ -523,6 +524,7 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
       final body = <Widget>[
         if (hasLabels) EntryLabelsDisplay(entryId: itemId),
         if (item is SocialPostEntry) SocialPostHeading(item),
+        if (item is ListenEntry) ListenHeading(item),
         if (item is JournalImage) EntryImageWidget(item),
         if (item is JournalVideo) EntryVideoWidget(item),
         // Payload-first read order: the structured value / summary line (e.g.

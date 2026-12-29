@@ -6480,10 +6480,16 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 word} other{{count} words}}'**
   String checkInWordCount(int count);
 
+  /// No description provided for @checklistAddAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another checklist'**
+  String get checklistAddAnother;
+
   /// No description provided for @checklistAddItem.
   ///
   /// In en, this message translates to:
-  /// **'Add a new item'**
+  /// **'Add an item'**
   String get checklistAddItem;
 
   /// Confidence level label in the AI suggestion dialog
@@ -6510,11 +6516,17 @@ abstract class AppLocalizations {
   /// **'AI Suggestion'**
   String get checklistAiSuggestionTitle;
 
-  /// No description provided for @checklistAllDone.
+  /// No description provided for @checklistAllDoneCount.
   ///
   /// In en, this message translates to:
-  /// **'All items completed!'**
-  String get checklistAllDone;
+  /// **'All {count} done'**
+  String checklistAllDoneCount(int count);
+
+  /// No description provided for @checklistArchivedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} archived'**
+  String checklistArchivedCount(int count);
 
   /// No description provided for @checklistCollapseTooltip.
   ///
@@ -6528,23 +6540,41 @@ abstract class AppLocalizations {
   /// **'{completed}/{total} done'**
   String checklistCompletedShort(int completed, int total);
 
+  /// No description provided for @checklistCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist copied'**
+  String get checklistCopied;
+
+  /// No description provided for @checklistCopyAsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as text'**
+  String get checklistCopyAsText;
+
   /// No description provided for @checklistDelete.
   ///
   /// In en, this message translates to:
   /// **'Delete checklist?'**
   String get checklistDelete;
 
+  /// No description provided for @checklistDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete checklist'**
+  String get checklistDeleteAction;
+
+  /// No description provided for @checklistDoneCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done'**
+  String checklistDoneCount(int count);
+
   /// No description provided for @checklistExpandTooltip.
   ///
   /// In en, this message translates to:
   /// **'Expand'**
   String get checklistExpandTooltip;
-
-  /// No description provided for @checklistExportAsMarkdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Export checklist as Markdown'**
-  String get checklistExportAsMarkdown;
 
   /// No description provided for @checklistExportFailed.
   ///
@@ -6594,6 +6624,18 @@ abstract class AppLocalizations {
   /// **'This action cannot be undone.'**
   String get checklistItemDeleteWarning;
 
+  /// No description provided for @checklistItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What needs to be done?'**
+  String get checklistItemHint;
+
+  /// No description provided for @checklistItemsReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder items'**
+  String get checklistItemsReorder;
+
   /// Label on the band revealed by swiping a checklist item.
   ///
   /// In en, this message translates to:
@@ -6612,35 +6654,23 @@ abstract class AppLocalizations {
   /// **'Restore'**
   String get checklistItemSwipeRestore;
 
-  /// No description provided for @checklistMarkdownCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Checklist copied as Markdown'**
-  String get checklistMarkdownCopied;
-
-  /// No description provided for @checklistMoreTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'More'**
-  String get checklistMoreTooltip;
-
-  /// No description provided for @checklistNoneDone.
-  ///
-  /// In en, this message translates to:
-  /// **'No completed items yet.'**
-  String get checklistNoneDone;
-
   /// No description provided for @checklistNothingToExport.
   ///
   /// In en, this message translates to:
   /// **'No items to export'**
   String get checklistNothingToExport;
 
-  /// No description provided for @checklistProgressSemantics.
+  /// No description provided for @checklistRename.
   ///
   /// In en, this message translates to:
-  /// **'Checklist progress'**
-  String get checklistProgressSemantics;
+  /// **'Rename'**
+  String get checklistRename;
+
+  /// No description provided for @checklistRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it called?'**
+  String get checklistRenameTitle;
 
   /// No description provided for @checklistShare.
   ///
@@ -6648,16 +6678,16 @@ abstract class AppLocalizations {
   /// **'Share'**
   String get checklistShare;
 
-  /// No description provided for @checklistShareHint.
+  /// No description provided for @checklistShowAllOpen.
   ///
   /// In en, this message translates to:
-  /// **'Long press to share'**
-  String get checklistShareHint;
+  /// **'Show all {count} open items'**
+  String checklistShowAllOpen(int count);
 
   /// No description provided for @checklistsReorder.
   ///
   /// In en, this message translates to:
-  /// **'Reorder'**
+  /// **'Reorder checklists'**
   String get checklistsReorder;
 
   /// Screen-reader name of the numbered badge an answer shows for a source it cites, e.g. [1].
@@ -12731,6 +12761,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Video'**
   String get entryTypeLabelJournalVideo;
+
+  /// No description provided for @entryTypeLabelListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get entryTypeLabelListen;
 
   /// No description provided for @entryTypeLabelMeasurementEntry.
   ///
@@ -20940,6 +20976,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This task supersedes {target}'**
   String linkSummarySupersedesPrimary(Object target);
+
+  /// No description provided for @listenEpisodeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 episode} other{{count} episodes}}'**
+  String listenEpisodeCount(int count);
+
+  /// No description provided for @listenOpenInSpotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Spotify'**
+  String get listenOpenInSpotify;
+
+  /// No description provided for @listenPlayedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Played for {duration}'**
+  String listenPlayedFor(String duration);
+
+  /// No description provided for @listenSongCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song} other{{count} songs}}'**
+  String listenSongCount(int count);
 
   /// No description provided for @listPaneHideTooltip.
   ///
@@ -30359,6 +30419,137 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preview voice'**
   String get speechVoicePreviewTooltip;
+
+  /// No description provided for @spotifyImportAccountDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Account data covers only the last year. Ask Spotify for Extended streaming history.'**
+  String get spotifyImportAccountDataBody;
+
+  /// No description provided for @spotifyImportAccountDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the other package'**
+  String get spotifyImportAccountDataTitle;
+
+  /// No description provided for @spotifyImportChartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays per year, {from} to {to}. Most in {year}: {count}.'**
+  String spotifyImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  );
+
+  /// No description provided for @spotifyImportCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 play} other{{count} plays}}'**
+  String spotifyImportCount(int count);
+
+  /// No description provided for @spotifyImportDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 play you deleted stays deleted.} other{{count} plays you deleted stay deleted.}}'**
+  String spotifyImportDeleted(int count);
+
+  /// No description provided for @spotifyImportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You find them on the Day page. The Logbook shows them when you choose Music in its filter.'**
+  String get spotifyImportDone;
+
+  /// No description provided for @spotifyImportFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with'**
+  String get spotifyImportFrom;
+
+  /// No description provided for @spotifyImportKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 play is already here.} other{{count} plays are already here.}}'**
+  String spotifyImportKnown(int count);
+
+  /// No description provided for @spotifyImportPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'The files are read on this device. They also hold IP addresses, devices and countries, which do not go into your entries. The songs then sync to your own devices, like all your entries. They are not sent to any AI.'**
+  String get spotifyImportPrivacy;
+
+  /// No description provided for @spotifyImportShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 play under 30 seconds is left out.} other{{count} plays under 30 seconds are left out.}}'**
+  String spotifyImportShort(int count);
+
+  /// No description provided for @spotifyImportStart.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Import 1 play} other{Import {count} plays}}'**
+  String spotifyImportStart(int count);
+
+  /// No description provided for @spotifyImportStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in, then scroll to Download your data.'**
+  String get spotifyImportStep1Body;
+
+  /// No description provided for @spotifyImportStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Open spotify.com/account/privacy'**
+  String get spotifyImportStep1Title;
+
+  /// No description provided for @spotifyImportStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'It covers all your years on Spotify. Account data covers only the last one.'**
+  String get spotifyImportStep2Body;
+
+  /// No description provided for @spotifyImportStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Extended streaming history'**
+  String get spotifyImportStep2Title;
+
+  /// No description provided for @spotifyImportStepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Get your history from Spotify'**
+  String get spotifyImportStepsTitle;
+
+  /// No description provided for @spotifyImportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the songs you listened to'**
+  String get spotifyImportSubtitle;
+
+  /// No description provided for @spotifyImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Spotify history'**
+  String get spotifyImportTitle;
+
+  /// No description provided for @spotifyImportUnknownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the ZIP file that Spotify made of your Extended streaming history.'**
+  String get spotifyImportUnknownBody;
+
+  /// No description provided for @spotifyImportUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a Spotify history'**
+  String get spotifyImportUnknownTitle;
+
+  /// No description provided for @spotifyImportUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 play with missing details is left out.} other{{count} plays with missing details are left out.}}'**
+  String spotifyImportUnnamed(int count);
 
   /// No description provided for @surveyBackButton.
   ///

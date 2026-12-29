@@ -11,6 +11,7 @@ import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/database/search_document.dart';
 import 'package:research_package/model.dart';
 
+import '../classes/listen_fixtures.dart';
 import '../classes/social_post_fixtures.dart';
 import '../classes/task_document_fixtures.dart';
 import '../features/github/pull_request_fixtures.dart';
@@ -148,6 +149,13 @@ void main() {
       document.extra,
       'Nuuk, Greenland\nOlive\nPingu Example\nLovely!\nWow',
     );
+  });
+
+  test('a listen is found by its song, who it is by and its note', () {
+    final document = documentOf(listenEntry(text: 'On the ferry'));
+    expect(document.title, 'Thin Ice');
+    expect(document.body, 'On the ferry');
+    expect(document.extra, 'The Emperors\nShelf Life');
   });
 
   test('a check-in is found by its topics and next-time notes', () {

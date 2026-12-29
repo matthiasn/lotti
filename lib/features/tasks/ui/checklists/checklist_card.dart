@@ -2,48 +2,41 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/design_system/components/cards/ds_edge_action_card.dart';
 import 'package:lotti/features/design_system/components/celebration/completion_celebration.dart';
-import 'package:lotti/features/design_system/theme/motion_tokens.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_card_body.dart';
-import 'package:lotti/features/tasks/ui/checklists/checklist_card_components.dart';
-import 'package:lotti/features/tasks/ui/checklists/checklist_item_row.dart';
-import 'package:lotti/features/tasks/ui/checklists/consts.dart';
-import 'package:lotti/features/tasks/ui/title_text_field.dart';
-import 'package:lotti/services/app_prefs_service.dart';
+import 'package:lotti/features/tasks/ui/checklists/checklist_sheets.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/celebration/celebration_preferences_controller.dart';
+import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A single checklist card with the new visual design.
+/// A checklist: its name and progress on the card's top border, its items
+/// inside ([Body]).
 ///
-/// Renders a header (title, progress ring, expand/collapse, menu), filter tabs,
-/// a reorderable item list using [ChecklistItemRow], and an add-item text field.
-///
-/// State managed here:
-/// - Expansion (collapsed / expanded)
-/// - Filter mode (open-only / all)
-/// - Title editing
-/// - Whether an item creation is in flight
-/// - Local item-ids list (optimistic reorder before persistence)
-///
-/// The parent is responsible for providing real callbacks that persist changes.
-class ChecklistCard extends ConsumerStatefulWidget {
+/// The name is the card's one control ([DsEdgeActionCard]): it opens what can
+/// be done with the list — rename, reorder, copy, share, delete, and, on a
+/// task page, add or reorder checklists.
+class ChecklistCard extends ConsumerWidget {
   const new({
     required this.id,
     required this.taskId,
     required this.title,
     required this.itemIds,
-    required this.completionRate,
+    required this.completedCount,
+    required this.totalCount,
     required this.onTitleSave,
     required this.onCreateItem,
-    this.completedCount,
-    this.totalCount,
-    this.onDelete,
-    this.onExportMarkdown,
-    this.onShareMarkdown,
-    this.isSortingMode = false,
-    this.initiallyExpanded,
-    this.reorderIndex,
-    this.onExpansionChanged,
+    required this.onReorderItems,
+    required this.onCopy,
+    required this.onShare,
+    required this.onDelete,
+    this.onAddChecklist,
+    this.onReorderChecklists,
+    this.startAdding = false,
     super.key,
   });
 
@@ -51,279 +44,164 @@ class ChecklistCard extends ConsumerStatefulWidget {
   final String taskId;
   final String title;
   final List<String> itemIds;
-  final double completionRate;
-  final int? completedCount;
-  final int? totalCount;
 
-  /// Called when the checklist title is saved.
-  final StringCallback onTitleSave;
+  /// Checked items, out of [totalCount]; neither counts archived ones.
+  final int completedCount;
+  final int totalCount;
+  final ValueChanged<String> onTitleSave;
+  final ValueChanged<String> onCreateItem;
 
-  /// Called when a new item should be created. Returns the new item's id or
-  /// null on failure.
-  final Future<String?> Function(String?) onCreateItem;
+  /// Reports the open items in their new order.
+  final ValueChanged<List<String>> onReorderItems;
+  final VoidCallback onCopy;
+  final VoidCallback onShare;
+  final VoidCallback onDelete;
 
-  final VoidCallback? onDelete;
-  final VoidCallback? onExportMarkdown;
-  final VoidCallback? onShareMarkdown;
+  /// Null where the checklist is not shown among its task's.
+  final VoidCallback? onAddChecklist;
 
-  /// When true, the card collapses and shows a drag handle for reordering
-  /// checklists within the task.
-  final bool isSortingMode;
+  /// Null unless there is another checklist to change places with.
+  final VoidCallback? onReorderChecklists;
 
-  /// Override the initial expansion state. Defaults to expanded when
-  /// completion rate < 1 or no items.
-  final bool? initiallyExpanded;
+  /// Opens the field for a new item, for a checklist just added.
+  final bool startAdding;
 
-  /// Index within the parent [ReorderableListView] (used in sorting mode).
-  final int? reorderIndex;
+  /// The open items, as the reorder sheet lists them.
+  List<ReorderEntry> _openItems(WidgetRef ref) => [
+    for (final itemId in itemIds)
+      if (ref
+              .read(
+                checklistItemControllerProvider((id: itemId, taskId: taskId)),
+              )
+              .value
+          case final item?
+          when !item.isDeleted && !item.data.isChecked && !item.data.isArchived)
+        (id: itemId, label: item.data.title),
+  ];
 
-  /// Called whenever the expansion state changes so the parent can track it.
-  final ValueChanged<bool>? onExpansionChanged;
-
-  @override
-  ConsumerState<ChecklistCard> createState() => _ChecklistCardState();
-}
-
-class _ChecklistCardState extends ConsumerState<ChecklistCard> {
-  late List<String> _itemIds;
-  late bool _isExpanded;
-  ChecklistFilter _filter = ChecklistFilter.openOnly;
-  bool _isEditingTitle = false;
-  bool _isCreatingItem = false;
-  final FocusNode _addFocusNode = FocusNode();
-
-  /// Whether the widget has completed its first frame. Animations use
-  /// [Duration.zero] until this is `true` so the initial layout snaps
-  /// into place without a visible collapse/expand transition.
-  bool _hasRendered = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _itemIds = widget.itemIds;
-    _isExpanded =
-        widget.initiallyExpanded ??
-        (widget.completionRate < 1 || widget.itemIds.isEmpty);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        widget.onExpansionChanged?.call(_isExpanded);
-        setState(() => _hasRendered = true);
-      }
-    });
-
-    _loadFilterPreference();
-  }
-
-  @override
-  void didUpdateWidget(ChecklistCard old) {
-    super.didUpdateWidget(old);
-    if (old.itemIds != widget.itemIds) {
-      setState(() => _itemIds = widget.itemIds);
-    }
-    // Restore expansion when exiting sorting mode.
-    if (old.isSortingMode && !widget.isSortingMode) {
-      if (widget.initiallyExpanded != null) {
-        _setExpanded(widget.initiallyExpanded!);
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _addFocusNode.dispose();
-    super.dispose();
-  }
-
-  Future<void> _loadFilterPreference() async {
-    final key = 'checklist_filter_mode_${widget.id}';
-    final prefs = makeSharedPrefsService();
-
-    // Try new string-based key first, fall back to legacy bool key.
-    final stringValue = await prefs.getString(key);
-    if (!mounted) return;
-
-    if (stringValue != null) {
-      final parsed = ChecklistFilter.values.where((v) => v.name == stringValue);
-      if (parsed.isNotEmpty) {
-        setState(() => _filter = parsed.first);
+  Future<void> _showOptions(
+    BuildContext context,
+    WidgetRef ref,
+    String name,
+  ) async {
+    final openItems = _openItems(ref);
+    final option = await showChecklistOptions(
+      context: context,
+      title: name,
+      options: {
+        ChecklistOption.rename,
+        if (openItems.length > 1) ChecklistOption.reorderItems,
+        if (itemIds.isNotEmpty) ...{
+          ChecklistOption.copy,
+          ChecklistOption.share,
+        },
+        if (onAddChecklist != null) ChecklistOption.addChecklist,
+        if (onReorderChecklists != null) ChecklistOption.reorderChecklists,
+        ChecklistOption.delete,
+      },
+    );
+    if (!context.mounted) return;
+    switch (option) {
+      case null:
         return;
-      }
+      case ChecklistOption.rename:
+        final renamed = await showChecklistRename(
+          context: context,
+          title: title,
+        );
+        // Sync may have taken the checklist away behind the sheet.
+        if (renamed != null && renamed != title && context.mounted) {
+          onTitleSave(renamed);
+        }
+      case ChecklistOption.reorderItems:
+        await showReorderSheet(
+          context: context,
+          title: name,
+          entries: openItems,
+          onReorder: (order) {
+            if (context.mounted) onReorderItems(order);
+          },
+        );
+      case ChecklistOption.copy:
+        onCopy();
+      case ChecklistOption.share:
+        onShare();
+      case ChecklistOption.addChecklist:
+        onAddChecklist?.call();
+      case ChecklistOption.reorderChecklists:
+        onReorderChecklists?.call();
+      case ChecklistOption.delete:
+        final confirmed = await showConfirmationModal(
+          context: context,
+          title: context.messages.checklistDelete,
+          message: context.messages.checklistItemDeleteWarning,
+          cancelLabel: context.messages.checklistItemDeleteCancel,
+          confirmLabel: context.messages.checklistItemDeleteConfirm,
+        );
+        if (confirmed && context.mounted) onDelete();
     }
-
-    // Legacy bool migration: true → openOnly, false → all. Rewrites
-    // as the new string form below on first read.
-    final boolValue = await prefs.getBool(key);
-    if (!mounted || boolValue == null) return;
-    final migrated = boolValue ? ChecklistFilter.openOnly : ChecklistFilter.all;
-    setState(() => _filter = migrated);
-    // Persist as the new string format so future reads use the string path.
-    await prefs.setString(key: key, value: migrated.name);
-  }
-
-  Future<void> _saveFilterPreference(ChecklistFilter filter) {
-    return makeSharedPrefsService().setString(
-      key: 'checklist_filter_mode_${widget.id}',
-      value: filter.name,
-    );
-  }
-
-  void _setExpanded(bool expanded) {
-    if (_isExpanded == expanded) return;
-    setState(() => _isExpanded = expanded);
-    widget.onExpansionChanged?.call(expanded);
-  }
-
-  void _setFilter(ChecklistFilter filter) {
-    setState(() => _filter = filter);
-    _saveFilterPreference(filter);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final total = widget.totalCount ?? _itemIds.length;
-    final completed = resolveCompletedCount(
-      completedCount: widget.completedCount,
-      completionRate: widget.completionRate,
-      total: total,
-    );
-
-    final showBody = _isExpanded && !widget.isSortingMode;
-    final animationDuration = _hasRendered
-        ? checklistCardCollapseAnimationDuration
-        : Duration.zero;
-    final chevronDuration = _hasRendered
-        ? checklistChevronRotationDuration
-        : Duration.zero;
-
-    // Celebrate the moment the checklist reaches 100% with a soft accent glow
-    // bloom around the card + a medium haptic — but NO card-spanning spark
-    // burst: the last item's own checkbox burst already fires the sparks, and a
-    // second burst painted across the whole section read as chaotic particle
-    // flashes. The glow halo is the "whole checklist done" beat; the checkbox
-    // sparks are the "this item done" beat. Fires only on the transition.
-    //
-    // The glow runs at a low intensity: the per-item bursts already carry the
-    // celebration, so a full-strength bloom across the whole card read as a
-    // blinding flash. This is a soft acknowledgement layered under the sparks.
+  Widget build(BuildContext context, WidgetRef ref) {
+    final messages = context.messages;
+    final tokens = context.designTokens;
     final prefs = ref.watch(celebrationPreferencesProvider);
+    final name = title.trim().isEmpty
+        ? messages.entryTypeLabelChecklist
+        : title.trim();
+    final isComplete = totalCount > 0 && completedCount == totalCount;
+
+    // Reaching 100% blooms a soft glow with a medium haptic, and no burst of
+    // its own: the last item's checkbox already fires the sparks.
     return CompletionCelebration(
-      completed: total > 0 && widget.completionRate >= 1.0,
+      completed: isComplete,
       showBurst: false,
       glowIntensity: 0.1,
       selection: prefs.checklistItemsSelection,
       paramsFor: prefs.paramsFor,
-      // The glow honours the master switch + the checklist switch; the medium
-      // haptic honours the independent haptics switch.
       animate: prefs.animateChecklistItems,
       onCelebrate: prefs.haptics
           ? () => unawaited(HapticFeedback.mediumImpact())
           : null,
-      child: Material(
-        color: Colors.transparent,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // ── Header ────────────────────────────────────────────────────────
-            if (widget.isSortingMode)
-              SortingHeader(
-                title: widget.title,
-                completedCount: completed,
-                totalCount: total,
-                completionRate: widget.completionRate,
-                reorderIndex: widget.reorderIndex,
-              )
-            else
-              Header(
-                title: widget.title,
-                isExpanded: _isExpanded,
-                isEditingTitle: _isEditingTitle,
-                completedCount: completed,
-                totalCount: total,
-                completionRate: widget.completionRate,
-                filter: _filter,
-                chevronDuration: chevronDuration,
-                filterStripDuration: animationDuration,
-                onToggleExpand: () => _setExpanded(!_isExpanded),
-                onTitleTap: () => setState(() => _isEditingTitle = true),
-                onTitleSave: (t) {
-                  widget.onTitleSave(t);
-                  setState(() => _isEditingTitle = false);
-                },
-                onTitleCancel: () => setState(() => _isEditingTitle = false),
-                onFilterChanged: _setFilter,
-                onDelete: widget.onDelete,
-                onExportMarkdown: widget.onExportMarkdown,
-                onShareMarkdown: widget.onShareMarkdown,
-              ),
-
-            // ── Body (animated) ───────────────────────────────────────────────
-            AnimatedCrossFade(
-              duration: animationDuration,
-              sizeCurve: MotionCurves.standard,
-              crossFadeState: showBody
-                  ? CrossFadeState.showFirst
-                  : CrossFadeState.showSecond,
-              firstChild: Body(
-                itemIds: _itemIds,
-                checklistId: widget.id,
-                taskId: widget.taskId,
-                filter: _filter,
-                completionRate: widget.completionRate,
-                activeTotalCount: total,
-                focusNode: _addFocusNode,
-                onCreateItem: (title) async {
-                  if (_isCreatingItem) return;
-                  setState(() => _isCreatingItem = true);
-                  String? id;
-                  try {
-                    id = await widget.onCreateItem(title);
-                  } finally {
-                    if (mounted) setState(() => _isCreatingItem = false);
-                  }
-                  if (!mounted || id == null) return;
-                  setState(() => _itemIds = [..._itemIds, id!]);
-                  // Restore keyboard focus on the add field.
-                  WidgetsBinding.instance.addPostFrameCallback((_) async {
-                    if (!mounted) return;
-                    _addFocusNode.unfocus();
-                    if (context.mounted) {
-                      FocusScope.of(context).requestFocus(_addFocusNode);
-                    }
-                    try {
-                      await SystemChannels.textInput.invokeMethod(
-                        'TextInput.show',
-                      );
-                    } catch (_) {
-                      // Best effort: a platform without TextInput.show keeps its keyboard as is.
-                    }
-                  });
-                },
-              ),
-              // Keep both cross-fade endpoints at the card's full width. A
-              // zero-width target makes AnimatedCrossFade squeeze the outgoing
-              // body horizontally as well as vertically, which relays out text
-              // into stacked fragments during collapse.
-              secondChild: const SizedBox(width: double.infinity),
+      child: DsEdgeActionCard(
+        actionKey: ChecklistCardKeys.name,
+        label: name,
+        detail: totalCount == 0 ? null : '$completedCount/$totalCount',
+        semanticsLabel: totalCount == 0
+            ? null
+            : '$name, '
+                  '${messages.checklistCompletedShort(completedCount, totalCount)}',
+        leading: Padding(
+          // The room an icon's glyph leaves inside its own box.
+          padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step1),
+          child: SizedBox.square(
+            dimension: IconSizes.xs,
+            child: CircularProgressIndicator(
+              value: totalCount == 0 ? 0 : completedCount / totalCount,
+              strokeWidth: BorderWidths.emphasis,
+              color: tokens.colors.interactive.enabled,
+              backgroundColor: tokens.colors.decorative.level02,
             ),
-          ],
+          ),
+        ),
+        onTap: () => _showOptions(context, ref, name),
+        // The card paints its own fill, so the lines' ink needs a Material
+        // above it.
+        child: Material(
+          type: MaterialType.transparency,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: tokens.spacing.step2),
+            child: Body(
+              itemIds: itemIds,
+              checklistId: id,
+              taskId: taskId,
+              onCreateItem: onCreateItem,
+              startAdding: startAdding,
+            ),
+          ),
         ),
       ),
     );
   }
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Header — full header shown in normal (non-sorting) mode.
-// ─────────────────────────────────────────────────────────────────────────────
-
-/// Resolves the completed-item count shown on the card header: an explicit
-/// [completedCount] wins; otherwise it is derived by rounding
-/// `completionRate * total` (zero when the checklist is empty).
-@visibleForTesting
-int resolveCompletedCount({
-  required int? completedCount,
-  required double completionRate,
-  required int total,
-}) => completedCount ?? (total == 0 ? 0 : (completionRate * total).round());

@@ -5,7 +5,7 @@ description: The seeded penguin-logistics play world — what the seed manifest 
 resource: ../../lib/features/demo
 tags: [demo, seed, penguin-logistics, copy-over, onboarding, ai]
 status: draft
-generated: { by: claude-code/fable-5, at: 2026-12-27T21:40:03Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T16:16:26Z }
 stale_after: 2027-02-22
 sources:
   - id: gateway
@@ -535,8 +535,13 @@ entering (see
 `DemoModeScaffold` wraps the app shell in `beamer_app.dart` and mounts the
 persistent banner while a demo world is active — structural height (a
 Column, never an overlay), absorbing the top safe-area itself. Entry and
-reset push a blocking full-screen progress route; the generation switch
-replaces the entire tree, which is also why no post-exit toast can report
+reset push a blocking full-screen progress route. It and the switch's splash
+show the same
+[`LottiLoader`](design_system/component-contracts.md#the-full-screen-wait-lottiloader)
+in the same place, so on entry the two waits look like one. A reset from
+inside the demo is two switches: the first, back to the real world, takes the
+progress route with it, so the real world shows while the new demo is seeded
+and the second switch brings the splash back. The generation switch replaces the entire tree, which is also why no post-exit toast can report
 the copied-item count (the gateway returns it for logs and tests only).
 Copy-apply *failures* do surface, though: they happen after the switch, so
 the gateway reports them into the static `DemoCopyFailureNotices` mailbox

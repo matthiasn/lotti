@@ -3936,7 +3936,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get checklistAddItem => 'Adicionar um novo item';
+  String get checklistAddAnother => 'Adicionar outra lista de verificação';
+
+  @override
+  String get checklistAddItem => 'Adicionar item';
 
   @override
   String checklistAiConfidenceLabel(String level) {
@@ -3953,7 +3956,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get checklistAiSuggestionTitle => 'Sugestão de IA';
 
   @override
-  String get checklistAllDone => 'Todos os itens concluídos!';
+  String checklistAllDoneCount(int count) {
+    return 'Tudo concluído ($count)';
+  }
+
+  @override
+  String checklistArchivedCount(int count) {
+    return 'Arquivados: $count';
+  }
 
   @override
   String get checklistCollapseTooltip => 'Recolher';
@@ -3964,14 +3974,24 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get checklistCopied => 'Lista copiada';
+
+  @override
+  String get checklistCopyAsText => 'Copiar como texto';
+
+  @override
   String get checklistDelete => 'Excluir lista de verificação?';
 
   @override
-  String get checklistExpandTooltip => 'Expandir';
+  String get checklistDeleteAction => 'Excluir lista de verificação';
 
   @override
-  String get checklistExportAsMarkdown =>
-      'Exportar lista de verificação como Markdown';
+  String checklistDoneCount(int count) {
+    return 'Concluídos: $count';
+  }
+
+  @override
+  String get checklistExpandTooltip => 'Expandir';
 
   @override
   String get checklistExportFailed => 'Falha na exportação';
@@ -4000,6 +4020,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get checklistItemDeleteWarning => 'Esta ação não pode ser desfeita.';
 
   @override
+  String get checklistItemHint => 'O que precisa ser feito?';
+
+  @override
+  String get checklistItemsReorder => 'Reordenar itens';
+
+  @override
   String get checklistItemSwipeArchive => 'Arquivar';
 
   @override
@@ -4009,29 +4035,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get checklistItemSwipeRestore => 'Restaurar';
 
   @override
-  String get checklistMarkdownCopied =>
-      'Lista de verificação copiada como Markdown';
-
-  @override
-  String get checklistMoreTooltip => 'Mais';
-
-  @override
-  String get checklistNoneDone => 'Nenhum item concluído ainda.';
-
-  @override
   String get checklistNothingToExport => 'Nenhum item para exportar';
 
   @override
-  String get checklistProgressSemantics => 'Progresso da lista de verificação';
+  String get checklistRename => 'Renomear';
+
+  @override
+  String get checklistRenameTitle => 'Como se chama?';
 
   @override
   String get checklistShare => 'Compartilhar';
 
   @override
-  String get checklistShareHint => 'Pressione e segure para compartilhar';
+  String checklistShowAllOpen(int count) {
+    return 'Mostrar todos os $count itens abertos';
+  }
 
   @override
-  String get checklistsReorder => 'Reordenar';
+  String get checklistsReorder => 'Reordenar listas';
 
   @override
   String citationSource(String number) {
@@ -7840,6 +7861,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get entryTypeLabelJournalVideo => 'Vídeo';
+
+  @override
+  String get entryTypeLabelListen => 'Música';
 
   @override
   String get entryTypeLabelMeasurementEntry => 'Medido';
@@ -12885,6 +12909,46 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String linkSummarySupersedesPrimary(Object target) {
     return 'Esta tarefa substitui $target';
+  }
+
+  @override
+  String listenEpisodeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString episódios',
+      one: '1 episódio',
+      zero: '0 episódios',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listenOpenInSpotify => 'Abrir no Spotify';
+
+  @override
+  String listenPlayedFor(String duration) {
+    return 'Ouvido durante $duration';
+  }
+
+  @override
+  String listenSongCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString músicas',
+      one: '1 música',
+      zero: '0 músicas',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -18995,6 +19059,165 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get speechVoicePreviewTooltip => 'Visualizar voz';
+
+  @override
+  String get spotifyImportAccountDataBody =>
+      'Os dados da conta (Account data) só abrangem o último ano. Pede ao Spotify o histórico de streaming alargado (Extended streaming history).';
+
+  @override
+  String get spotifyImportAccountDataTitle => 'Este é o outro pacote';
+
+  @override
+  String spotifyImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Reproduções por ano, de $from a $to. O máximo em $year: $countString.';
+  }
+
+  @override
+  String spotifyImportCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString reproduções',
+      one: '1 reprodução',
+      zero: '0 reproduções',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportDeleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString reproduções que apagaste continuam apagadas.',
+      one: '1 reprodução que apagaste continua apagada.',
+      zero: '0 reproduções que apagaste continuam apagadas.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportDone =>
+      'Encontra-las na página do dia. O Diário de bordo mostra-as quando escolhes Música no filtro.';
+
+  @override
+  String get spotifyImportFrom => 'Começar por';
+
+  @override
+  String spotifyImportKnown(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString reproduções já estão aqui.',
+      one: '1 reprodução já está aqui.',
+      zero: '0 reproduções já estão aqui.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportPrivacy =>
+      'Os ficheiros são lidos neste dispositivo. Também contêm endereços IP, dispositivos e países, que não passam para as tuas entradas. As músicas são depois sincronizadas com os teus próprios dispositivos, como todas as tuas entradas. Não são enviadas a nenhuma IA.';
+
+  @override
+  String spotifyImportShort(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString reproduções com menos de 30 segundos ficam de fora.',
+      one: '1 reprodução com menos de 30 segundos fica de fora.',
+      zero: '0 reproduções com menos de 30 segundos ficam de fora.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importar $countString reproduções',
+      one: 'Importar 1 reprodução',
+      zero: 'Importar 0 reproduções',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportStep1Body =>
+      'Inicia sessão e desce até à transferência dos teus dados.';
+
+  @override
+  String get spotifyImportStep1Title => 'Abre spotify.com/account/privacy';
+
+  @override
+  String get spotifyImportStep2Body =>
+      'Abrange todos os teus anos no Spotify. Os dados da conta (Account data) só abrangem o último.';
+
+  @override
+  String get spotifyImportStep2Title =>
+      'Escolhe o histórico de streaming alargado (Extended streaming history)';
+
+  @override
+  String get spotifyImportStepsTitle => '1. Obtém o teu histórico do Spotify';
+
+  @override
+  String get spotifyImportSubtitle => 'Guarda as músicas que ouviste';
+
+  @override
+  String get spotifyImportTitle => 'Importar histórico do Spotify';
+
+  @override
+  String get spotifyImportUnknownBody =>
+      'Escolhe o ficheiro ZIP que o Spotify criou com o teu histórico de streaming alargado (Extended streaming history).';
+
+  @override
+  String get spotifyImportUnknownTitle => 'Isto não é um histórico do Spotify';
+
+  @override
+  String spotifyImportUnnamed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString reproduções com dados incompletos ficam de fora.',
+      one: '1 reprodução com dados incompletos fica de fora.',
+      zero: '0 reproduções com dados incompletos ficam de fora.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get surveyBackButton => 'Voltar';

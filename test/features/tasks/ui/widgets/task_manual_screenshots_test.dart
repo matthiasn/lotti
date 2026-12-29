@@ -71,6 +71,8 @@ import 'package:lotti/features/tasks/state/task_due_view_counts.dart';
 import 'package:lotti/features/tasks/state/task_due_views_provider.dart';
 import 'package:lotti/features/tasks/state/task_live_data_provider.dart';
 import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
+import 'package:lotti/features/tasks/ui/checklists/checklist_card_body.dart';
+import 'package:lotti/features/tasks/ui/checklists/checklist_item_row.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/link_task_modal.dart';
 import 'package:lotti/features/tasks/ui/pages/task_details_page.dart';
 import 'package:lotti/features/tasks/ui/pages/tasks_root_page.dart';
@@ -1082,8 +1084,15 @@ void main() {
         if (clipStoryActive) {
           // A clip's narrator says what has been ticked off, so its
           // checklist shows every item, the done ones among them.
-          await tester.tap(find.text(messages.taskStatusAll));
+          await tester.tap(find.byKey(ChecklistCardKeys.done).first);
           await settleFrames(tester, 8);
+          expect(
+            find.descendant(
+              of: find.byKey(const ValueKey('done')),
+              matching: find.byType(ChecklistItemRow),
+            ),
+            findsWidgets,
+          );
         }
         await captureScreenshot(
           tester,

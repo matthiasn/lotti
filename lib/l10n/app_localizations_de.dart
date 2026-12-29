@@ -3928,7 +3928,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get checklistAddItem => 'Neues Element hinzufügen';
+  String get checklistAddAnother => 'Weitere Checkliste hinzufügen';
+
+  @override
+  String get checklistAddItem => 'Element hinzufügen';
 
   @override
   String checklistAiConfidenceLabel(String level) {
@@ -3946,7 +3949,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get checklistAiSuggestionTitle => 'KI-Vorschlag';
 
   @override
-  String get checklistAllDone => 'Alle Punkte erledigt!';
+  String checklistAllDoneCount(int count) {
+    return 'Alle $count erledigt';
+  }
+
+  @override
+  String checklistArchivedCount(int count) {
+    return '$count archiviert';
+  }
 
   @override
   String get checklistCollapseTooltip => 'Einklappen';
@@ -3957,13 +3967,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get checklistCopied => 'Checkliste kopiert';
+
+  @override
+  String get checklistCopyAsText => 'Als Text kopieren';
+
+  @override
   String get checklistDelete => 'Checkliste löschen?';
 
   @override
-  String get checklistExpandTooltip => 'Ausklappen';
+  String get checklistDeleteAction => 'Checkliste löschen';
 
   @override
-  String get checklistExportAsMarkdown => 'Checkliste als Markdown exportieren';
+  String checklistDoneCount(int count) {
+    return '$count erledigt';
+  }
+
+  @override
+  String get checklistExpandTooltip => 'Ausklappen';
 
   @override
   String get checklistExportFailed => 'Export fehlgeschlagen';
@@ -3993,6 +4014,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Aktion kann nicht rückgängig gemacht werden.';
 
   @override
+  String get checklistItemHint => 'Was ist zu tun?';
+
+  @override
+  String get checklistItemsReorder => 'Elemente sortieren';
+
+  @override
   String get checklistItemSwipeArchive => 'Archivieren';
 
   @override
@@ -4002,28 +4029,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get checklistItemSwipeRestore => 'Wiederherstellen';
 
   @override
-  String get checklistMarkdownCopied => 'Checkliste als Markdown kopiert';
-
-  @override
-  String get checklistMoreTooltip => 'Mehr';
-
-  @override
-  String get checklistNoneDone => 'Noch keine erledigten Punkte.';
-
-  @override
   String get checklistNothingToExport => 'Keine Einträge zum Exportieren';
 
   @override
-  String get checklistProgressSemantics => 'Checklisten-Fortschritt';
+  String get checklistRename => 'Umbenennen';
+
+  @override
+  String get checklistRenameTitle => 'Wie heißt sie?';
 
   @override
   String get checklistShare => 'Teilen';
 
   @override
-  String get checklistShareHint => 'Lange drücken zum Teilen';
+  String checklistShowAllOpen(int count) {
+    return 'Alle $count offenen Elemente anzeigen';
+  }
 
   @override
-  String get checklistsReorder => 'Neu anordnen';
+  String get checklistsReorder => 'Checklisten sortieren';
 
   @override
   String citationSource(String number) {
@@ -7783,6 +7806,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get entryTypeLabelJournalVideo => 'Video';
+
+  @override
+  String get entryTypeLabelListen => 'Musik';
 
   @override
   String get entryTypeLabelMeasurementEntry => 'Messung';
@@ -12833,6 +12859,44 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String linkSummarySupersedesPrimary(Object target) {
     return 'Diese Aufgabe ersetzt $target';
+  }
+
+  @override
+  String listenEpisodeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Folgen',
+      one: '1 Folge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listenOpenInSpotify => 'In Spotify öffnen';
+
+  @override
+  String listenPlayedFor(String duration) {
+    return '$duration lang gehört';
+  }
+
+  @override
+  String listenSongCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Songs',
+      one: '1 Song',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -18936,6 +19000,161 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get speechVoicePreviewTooltip => 'Stimme anhören';
+
+  @override
+  String get spotifyImportAccountDataBody =>
+      'Die Kontodaten (Account data) umfassen nur das letzte Jahr. Fordere bei Spotify den erweiterten Streamingverlauf (Extended streaming history) an.';
+
+  @override
+  String get spotifyImportAccountDataTitle => 'Das ist das andere Paket';
+
+  @override
+  String spotifyImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Wiedergaben pro Jahr, $from bis $to. Die meisten in $year: $countString.';
+  }
+
+  @override
+  String spotifyImportCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Wiedergaben',
+      one: '1 Wiedergabe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportDeleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString Wiedergaben, die du gelöscht hast, bleiben gelöscht.',
+      one: '1 Wiedergabe, die du gelöscht hast, bleibt gelöscht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportDone =>
+      'Du findest sie auf der Tagesseite. Das Logbuch zeigt sie, wenn du in seinem Filter Musik wählst.';
+
+  @override
+  String get spotifyImportFrom => 'Beginnen mit';
+
+  @override
+  String spotifyImportKnown(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Wiedergaben sind schon hier.',
+      one: '1 Wiedergabe ist schon hier.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportPrivacy =>
+      'Die Dateien werden auf diesem Gerät gelesen. Sie enthalten auch IP-Adressen, Geräte und Länder, die nicht in deine Einträge kommen. Die Songs werden dann wie alle deine Einträge mit deinen eigenen Geräten synchronisiert. Sie gehen an keine KI.';
+
+  @override
+  String spotifyImportShort(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Wiedergaben unter 30 Sekunden werden ausgelassen.',
+      one: '1 Wiedergabe unter 30 Sekunden wird ausgelassen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Wiedergaben importieren',
+      one: '1 Wiedergabe importieren',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportStep1Body =>
+      'Melde dich an und scrolle zum Herunterladen deiner Daten.';
+
+  @override
+  String get spotifyImportStep1Title => 'Öffne spotify.com/account/privacy';
+
+  @override
+  String get spotifyImportStep2Body =>
+      'Er umfasst alle deine Jahre bei Spotify. Die Kontodaten (Account data) umfassen nur das letzte.';
+
+  @override
+  String get spotifyImportStep2Title =>
+      'Wähle den erweiterten Streamingverlauf (Extended streaming history)';
+
+  @override
+  String get spotifyImportStepsTitle => '1. Hol dir deinen Verlauf von Spotify';
+
+  @override
+  String get spotifyImportSubtitle => 'Behalte die Songs, die du gehört hast';
+
+  @override
+  String get spotifyImportTitle => 'Spotify-Verlauf importieren';
+
+  @override
+  String get spotifyImportUnknownBody =>
+      'Wähle die ZIP-Datei, die Spotify von deinem erweiterten Streamingverlauf (Extended streaming history) erstellt hat.';
+
+  @override
+  String get spotifyImportUnknownTitle => 'Das ist kein Spotify-Verlauf';
+
+  @override
+  String spotifyImportUnnamed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString Wiedergaben mit fehlenden Angaben werden ausgelassen.',
+      one: '1 Wiedergabe mit fehlenden Angaben wird ausgelassen.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get surveyBackButton => 'Zurück';

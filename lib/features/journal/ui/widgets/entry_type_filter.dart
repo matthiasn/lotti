@@ -164,6 +164,7 @@ String _entryTypeLabel(BuildContext context, String type) {
     'JournalImage': context.messages.entryTypeLabelJournalImage,
     'JournalVideo': context.messages.entryTypeLabelJournalVideo,
     'SocialPost': context.messages.entryTypeLabelSocialPost,
+    'Listen': context.messages.entryTypeLabelListen,
     'CheckIn': context.messages.entryTypeLabelCheckIn,
     'MeasurementEntry': context.messages.entryTypeLabelMeasurementEntry,
     'SurveyEntry': context.messages.entryTypeLabelSurveyEntry,

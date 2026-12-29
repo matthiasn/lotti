@@ -3950,7 +3950,10 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get checklistAddItem => 'Přidat novou položku';
+  String get checklistAddAnother => 'Přidat další kontrolní seznam';
+
+  @override
+  String get checklistAddItem => 'Přidat položku';
 
   @override
   String checklistAiConfidenceLabel(String level) {
@@ -3967,7 +3970,14 @@ class AppLocalizationsCs extends AppLocalizations {
   String get checklistAiSuggestionTitle => 'Návrh AI';
 
   @override
-  String get checklistAllDone => 'Všechny položky splněny!';
+  String checklistAllDoneCount(int count) {
+    return 'Vše hotovo ($count)';
+  }
+
+  @override
+  String checklistArchivedCount(int count) {
+    return 'Archivováno: $count';
+  }
 
   @override
   String get checklistCollapseTooltip => 'Sbalit';
@@ -3978,14 +3988,24 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get checklistCopied => 'Kontrolní seznam zkopírován';
+
+  @override
+  String get checklistCopyAsText => 'Kopírovat jako text';
+
+  @override
   String get checklistDelete => 'Smazat kontrolní seznam?';
 
   @override
-  String get checklistExpandTooltip => 'Rozbalit';
+  String get checklistDeleteAction => 'Smazat kontrolní seznam';
 
   @override
-  String get checklistExportAsMarkdown =>
-      'Exportovat kontrolní seznam jako Markdown';
+  String checklistDoneCount(int count) {
+    return 'Hotovo: $count';
+  }
+
+  @override
+  String get checklistExpandTooltip => 'Rozbalit';
 
   @override
   String get checklistExportFailed => 'Export selhal';
@@ -4014,6 +4034,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get checklistItemDeleteWarning => 'Tuto akci nelze vrátit zpět.';
 
   @override
+  String get checklistItemHint => 'Co je potřeba udělat?';
+
+  @override
+  String get checklistItemsReorder => 'Změnit pořadí položek';
+
+  @override
   String get checklistItemSwipeArchive => 'Archivovat';
 
   @override
@@ -4023,29 +4049,24 @@ class AppLocalizationsCs extends AppLocalizations {
   String get checklistItemSwipeRestore => 'Obnovit';
 
   @override
-  String get checklistMarkdownCopied =>
-      'Kontrolní seznam zkopírován jako Markdown';
-
-  @override
-  String get checklistMoreTooltip => 'Více';
-
-  @override
-  String get checklistNoneDone => 'Zatím žádné dokončené položky.';
-
-  @override
   String get checklistNothingToExport => 'Žádné položky k exportu';
 
   @override
-  String get checklistProgressSemantics => 'Průběh kontrolního seznamu';
+  String get checklistRename => 'Přejmenovat';
+
+  @override
+  String get checklistRenameTitle => 'Jak se jmenuje?';
 
   @override
   String get checklistShare => 'Sdílet';
 
   @override
-  String get checklistShareHint => 'Dlouhé stisknutí pro sdílení';
+  String checklistShowAllOpen(int count) {
+    return 'Zobrazit všechny otevřené položky ($count)';
+  }
 
   @override
-  String get checklistsReorder => 'Přeuspořádat';
+  String get checklistsReorder => 'Změnit pořadí seznamů';
 
   @override
   String citationSource(String number) {
@@ -7849,6 +7870,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get entryTypeLabelJournalVideo => 'Video';
+
+  @override
+  String get entryTypeLabelListen => 'Hudba';
 
   @override
   String get entryTypeLabelMeasurementEntry => 'Naměřeno';
@@ -12915,6 +12939,46 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String linkSummarySupersedesPrimary(Object target) {
     return 'Tento úkol nahrazuje $target';
+  }
+
+  @override
+  String listenEpisodeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString epizod',
+      few: '$countString epizody',
+      one: '1 epizoda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listenOpenInSpotify => 'Otevřít ve Spotify';
+
+  @override
+  String listenPlayedFor(String duration) {
+    return 'Přehráváno $duration';
+  }
+
+  @override
+  String listenSongCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString skladeb',
+      few: '$countString skladby',
+      one: '1 skladba',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -19086,6 +19150,163 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get speechVoicePreviewTooltip => 'Přehrát ukázku hlasu';
+
+  @override
+  String get spotifyImportAccountDataBody =>
+      'Data účtu (Account data) zahrnují jen poslední rok. Požádej Spotify o rozšířenou historii streamování (Extended streaming history).';
+
+  @override
+  String get spotifyImportAccountDataTitle => 'Tohle je ten druhý balíček';
+
+  @override
+  String spotifyImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Přehrání za rok, $from až $to. Nejvíc v roce $year: $countString.';
+  }
+
+  @override
+  String spotifyImportCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString přehrání',
+      one: '1 přehrání',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportDeleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString smazaných přehrání zůstane smazaných.',
+      few: '$countString smazaná přehrání zůstanou smazaná.',
+      one: '1 smazané přehrání zůstane smazané.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportDone =>
+      'Najdeš je na stránce dne. Zápisník je zobrazí, když ve filtru vybereš Hudba.';
+
+  @override
+  String get spotifyImportFrom => 'Začít od';
+
+  @override
+  String spotifyImportKnown(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString přehrání už tu je.',
+      few: '$countString přehrání už tu jsou.',
+      one: '1 přehrání už tu je.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportPrivacy =>
+      'Soubory se čtou v tomto zařízení. Obsahují i IP adresy, zařízení a země, které se do tvých záznamů nedostanou. Skladby se pak synchronizují do tvých vlastních zařízení jako všechny tvé záznamy. Neposílají se žádné AI.';
+
+  @override
+  String spotifyImportShort(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString přehrání kratších než 30 sekund se vynechá.',
+      few: '$countString přehrání kratší než 30 sekund se vynechají.',
+      one: '1 přehrání kratší než 30 sekund se vynechá.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importovat $countString přehrání',
+      one: 'Importovat 1 přehrání',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportStep1Body =>
+      'Přihlas se a sjeď dolů ke stažení svých dat.';
+
+  @override
+  String get spotifyImportStep1Title => 'Otevři spotify.com/account/privacy';
+
+  @override
+  String get spotifyImportStep2Body =>
+      'Zahrnuje všechny tvé roky na Spotify. Data účtu (Account data) zahrnují jen ten poslední.';
+
+  @override
+  String get spotifyImportStep2Title =>
+      'Vyber rozšířenou historii streamování (Extended streaming history)';
+
+  @override
+  String get spotifyImportStepsTitle => '1. Získej svou historii ze Spotify';
+
+  @override
+  String get spotifyImportSubtitle => 'Uchovej si skladby, které posloucháš';
+
+  @override
+  String get spotifyImportTitle => 'Importovat historii Spotify';
+
+  @override
+  String get spotifyImportUnknownBody =>
+      'Vyber soubor ZIP, který Spotify vytvořilo z tvé rozšířené historie streamování (Extended streaming history).';
+
+  @override
+  String get spotifyImportUnknownTitle => 'Tohle není historie Spotify';
+
+  @override
+  String spotifyImportUnnamed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString přehrání s chybějícími údaji se vynechá.',
+      few: '$countString přehrání s chybějícími údaji se vynechají.',
+      one: '1 přehrání s chybějícími údaji se vynechá.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get surveyBackButton => 'Zpět';

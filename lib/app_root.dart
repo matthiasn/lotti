@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/app_bootstrap.dart';
 import 'package:lotti/beamer/beamer_app.dart';
+import 'package:lotti/features/design_system/components/spinners/lotti_loader.dart';
 import 'package:lotti/features/profiles/model/profile_context.dart';
 import 'package:lotti/features/profiles/repository/profile_registry.dart';
 import 'package:lotti/features/profiles/service/profile_switch_chrome.dart';
@@ -108,11 +109,7 @@ class ProfileSwitchSplash extends StatelessWidget {
       textDirection: TextDirection.ltr,
       child: ColoredBox(
         color: resolved.background,
-        child: Center(
-          child: CircularProgressIndicator(
-            color: resolved.tokens.colors.interactive.enabled,
-          ),
-        ),
+        child: Center(child: LottiLoader(tokens: resolved.tokens)),
       ),
     );
   }

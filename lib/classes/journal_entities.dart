@@ -13,6 +13,7 @@ import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/goal_data.dart';
 import 'package:lotti/classes/health.dart';
+import 'package:lotti/classes/listen_data.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/pull_request_data.dart';
 import 'package:lotti/classes/rating_data.dart';
@@ -468,6 +469,15 @@ sealed class JournalEntity with _$JournalEntity {
     Geolocation? geolocation,
   }) = SocialPostEntry;
 
+  /// A song or an episode the user listened to, imported from their Spotify
+  /// history.
+  const factory listen({
+    required Metadata meta,
+    required ListenData data,
+    EntryText? entryText,
+    Geolocation? geolocation,
+  }) = ListenEntry;
+
   factory fromJson(Map<String, dynamic> json) => _$JournalEntityFromJson(json);
 }
 
@@ -584,6 +594,9 @@ extension JournalEntityExtension on JournalEntity {
 
       case SocialPostEntry():
         ids.add(socialPostNotification);
+
+      case ListenEntry():
+        ids.add(listenNotification);
     }
 
     return ids;

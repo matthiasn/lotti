@@ -5,7 +5,7 @@ description: The journal back to its first entry as a scene to travel through. W
 resource: ../../lib/features/time_tunnel
 tags: [time-tunnel, timeline, visualization, custom-painter, memory-mark]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-27T21:40:03Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T17:04:11Z }
 stale_after: 2027-04-03
 sources:
   - id: builder
@@ -1093,7 +1093,9 @@ flowchart LR
 on. Opening it is what writes the missing [task lines](daily_os_next/task-lines.md) of that
 day. Above the rows it has a map of where that day was, the
 [day's own map](daily_os_next/ui-surfaces.md#the-map-tab) standing still on all of it. A
-day without a saved position has none, and it can be hidden there as well.
+day without a saved position has none, and it can be hidden there as well. The
+[music](social_import.md#what-was-listened-to) of the day is one row that unfolds its songs.
+The flight has no cards for it.
 
 # The year in space
 

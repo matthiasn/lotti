@@ -145,9 +145,12 @@ class JournalFilterPersistence {
 
   /// The entry types a persisted selection has not been reconciled against:
   /// the filter gained them after the selection was saved. Meaningful only
-  /// for a selection that exists — without one, every type is selected.
-  Future<Set<String>> loadPendingEntryTypes() async =>
-      entryTypes.toSet().difference(await _loadReconciledEntryTypes());
+  /// for a selection that exists — without one, every type is selected but
+  /// [quietEntryTypes], which never join by themselves.
+  Future<Set<String>> loadPendingEntryTypes() async => entryTypes
+      .toSet()
+      .difference(quietEntryTypes)
+      .difference(await _loadReconciledEntryTypes());
 
   /// Persists [entryTypes], skipping the write when unchanged, and records
   /// the [offered] types — those the filter showed as it was made — as

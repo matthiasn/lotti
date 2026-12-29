@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/social_import/service/social_export_reader.dart';
 import 'package:lotti/features/social_import/service/social_import_service.dart';
 import 'package:lotti/features/social_import/service/zip_picker.dart';
+import 'package:lotti/features/social_import/state/spotify_import_controller.dart';
 import 'package:lotti/map/cities.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -106,6 +107,12 @@ final socialImportControllerProvider =
 class SocialImportController extends Notifier<SocialImportState> {
   bool _stop = false;
 
+  List<PickedZip> _files = const [];
+
+  /// The files this import reads from, also while it runs. Another choice has
+  /// to keep them, or Android deletes its copies.
+  List<PickedZip> get filesInUse => _files;
+
   /// The photos and videos in the totals, over every run of the import.
   Set<String> _counted = {};
 
@@ -125,7 +132,14 @@ class SocialImportController extends Notifier<SocialImportState> {
     state = const SocialImportReading();
     final List<PickedZip> picked;
     try {
-      picked = await ref.read(zipPickerProvider).pick(keeping: before);
+      picked = await ref
+          .read(zipPickerProvider)
+          .pick(
+            keeping: [
+              ...before,
+              ...ref.read(spotifyImportControllerProvider.notifier).filesInUse,
+            ],
+          );
     } on Object catch (exception, stackTrace) {
       _log(exception, stackTrace, 'pick');
       state = SocialImportStart(
@@ -143,8 +157,9 @@ class SocialImportController extends Notifier<SocialImportState> {
       (picked.any((it) => it.name == old.name) ? replaced : kept).add(old);
     }
     if (replaced.isNotEmpty) await _forget(replaced);
+    _files = [...kept, ...picked];
     await _read(
-      [...kept, ...picked],
+      _files,
       categoryId: switch (stateBefore) {
         SocialImportPreview(:final categoryId) when adding => categoryId,
         _ => null,

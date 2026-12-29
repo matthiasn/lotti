@@ -6,8 +6,6 @@ import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/widgetbook/design_system_button_widgetbook.dart';
 import 'package:lotti/features/projects/widgetbook/project_widgetbook.dart';
 import 'package:lotti/features/settings/widgetbook/settings_widgetbook.dart';
-import 'package:lotti/features/tasks/ui/title_text_field.dart';
-import 'package:lotti/features/tasks/widgetbook/checklist_widgetbook.dart';
 import 'package:lotti/features/tasks/widgetbook/task_widgetbook.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
@@ -81,26 +79,7 @@ class WidgetbookApp extends StatelessWidget {
         buildDesignSystemWidgetbookFolder(),
         buildProjectsWidgetbookFolder(),
         buildSettingsWidgetbookFolder(),
-        buildChecklistWidgetbookFolder(),
         buildTasksWidgetbookFolder(),
-        WidgetbookFolder(
-          name: 'Task Widgets',
-          children: [
-            WidgetbookComponent(
-              name: 'TitleTextField',
-              useCases: [
-                WidgetbookUseCase(
-                  name: 'TitleTextField',
-                  builder: (context) => TitleTextField(
-                    onSave: (title) {
-                      debugPrint('Saved: $title');
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
       ],
     );
   }

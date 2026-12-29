@@ -39,6 +39,30 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('the struck text replaces the other, never covers it', (
+    tester,
+  ) async {
+    Rect clip(Finder text) => tester
+        .widget<ClipRect>(
+          find.ancestor(of: text, matching: find.byType(ClipRect)).first,
+        )
+        .clipper!
+        .getClip(const Size(100, 20));
+
+    await tester.pumpWidget(makeTestableWidget(wipe(done: false)));
+    expect(clip(find.text('Buy milk')).width, 100);
+
+    await tester.pumpWidget(makeTestableWidget(wipe(done: true)));
+    await tester.pump(const Duration(milliseconds: 120));
+    final struck = clip(find.text('Buy milk').last);
+    expect(struck.width, inExclusiveRange(0, 100));
+    expect(clip(find.text('Buy milk').first).left, struck.right);
+
+    await tester.pumpAndSettle();
+    expect(clip(find.text('Buy milk').first).width, 0);
+    expect(clip(find.text('Buy milk').last).width, 100);
+  });
+
   testWidgets('a new duration on rebuild paces the next wipe', (
     tester,
   ) async {

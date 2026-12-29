@@ -133,6 +133,7 @@ String conflictEntryTypeLabel(
   TaskDocumentEntry() ||
   TaskDocumentVersionEntry() => messages.entryTypeLabelDocument,
   SocialPostEntry() => messages.entryTypeLabelSocialPost,
+  ListenEntry() => messages.entryTypeLabelListen,
 };
 
 /// Where a version comes from, as the page names it: its device, told apart
