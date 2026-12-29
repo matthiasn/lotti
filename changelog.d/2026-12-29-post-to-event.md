@@ -1,6 +1,6 @@
 ### Added
-- **An old post can become an event.** In the time tunnel, a post imported from
-  Facebook or Instagram now offers *Make it an event*. Lotti shows the photos on
+- **An old post can become an event.** In the time tunnel, an imported post
+  now offers *Make it an event*. Lotti shows the photos on
   your phone or Mac from those days, starting with the run of days you took many. Pick
   the ones you want, say what it was like, and save. The post and its
   photos are part of the event, and the post itself stays as you imported it. The next
