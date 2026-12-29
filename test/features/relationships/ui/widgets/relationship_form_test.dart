@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -15,7 +16,7 @@ import 'package:lotti/features/design_system/components/inputs/design_system_pic
 import 'package:lotti/features/design_system/components/inputs/design_system_text_input.dart';
 import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
-import 'package:lotti/features/journal/repository/clipboard_images.dart';
+import 'package:lotti/features/journal/repository/clipboard_repository.dart';
 import 'package:lotti/features/relationships/model/imported_contact.dart';
 import 'package:lotti/features/relationships/repository/relationship_repository.dart';
 import 'package:lotti/features/relationships/runtime/relationship_agent_phase_a.dart';
@@ -194,7 +195,6 @@ void main() {
   /// because three cards exceed the harness's 800px child.
   Widget buildForm({
     RelationshipEntry? initial,
-    bool clipboardHasImage = false,
     MediaQueryData? mediaQueryData,
   }) {
     final handle = RelationshipFormHandle();
@@ -210,9 +210,6 @@ void main() {
         entryCategoryMoveProvider.overrideWithValue(mockCategoryMove),
         entitiesCacheServiceProvider.overrideWithValue(mockCacheService),
         contactsServiceProvider.overrideWithValue(contactsService),
-        clipboardHasImageProvider.overrideWith(
-          (ref) async => clipboardHasImage,
-        ),
       ],
     );
   }
@@ -314,27 +311,25 @@ void main() {
       );
     });
 
-    testWidgets('offers Paste for the banner while the clipboard holds an '
-        'image', (tester) async {
+    testWidgets('offers Paste for face and banner without reading the '
+        'clipboard', (tester) async {
       await tester.pumpWidget(
-        buildForm(initial: existing(), clipboardHasImage: true),
+        ProviderScope(
+          overrides: [
+            clipboardImageReaderProvider.overrideWithValue(
+              () => fail('opening the form is not a paste'),
+            ),
+          ],
+          child: buildForm(initial: existing()),
+        ),
       );
       await tester.pump();
-      expect(
-        find.byKey(const ValueKey('person-form-banner-paste')),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('offers no Paste while the clipboard holds no image', (
-      tester,
-    ) async {
-      await tester.pumpWidget(buildForm(initial: existing()));
-      await tester.pump();
-      expect(
-        find.byKey(const ValueKey('person-form-banner-paste')),
-        findsNothing,
-      );
+      for (final slot in ['face', 'banner']) {
+        expect(
+          find.byKey(ValueKey('person-form-$slot-paste')),
+          findsOneWidget,
+        );
+      }
     });
 
     testWidgets('after the card writes, Save is built from the re-read person '
@@ -2100,7 +2095,6 @@ void main() {
             entryCategoryMoveProvider.overrideWithValue(mockCategoryMove),
             entitiesCacheServiceProvider.overrideWithValue(mockCacheService),
             contactsServiceProvider.overrideWithValue(contactsService),
-            clipboardHasImageProvider.overrideWith((ref) async => false),
           ],
         ),
       );

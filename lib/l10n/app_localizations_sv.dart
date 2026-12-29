@@ -65,6 +65,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get addActionImportVideo => 'Importera en video';
 
   @override
+  String get addActionPasteImageFailed =>
+      'Det gick inte att klistra in en bild från urklippet';
+
+  @override
   String get addActionStartTimer => 'Starta en timer';
 
   @override

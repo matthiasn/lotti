@@ -647,7 +647,8 @@ to the still-mounted tab to expand and focus task search on the next frame.
 
 A cover is chosen three ways: *Set cover* in a linked image's `•••` menu, a
 generated one from a linked recording, or *Paste as cover* in the task's own
-`•••` menu, listed only while the clipboard holds an image. The paste imports
+`•••` menu, which reads the clipboard only
+once tapped. The paste imports
 the picture as an image linked to the task — collapsed, since the cover
 already shows it, and in the task's category — then sets `coverArtId`.
 

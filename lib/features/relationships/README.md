@@ -37,7 +37,7 @@ default when it names none) — *How to reach them*, *Your agent* — reminders
 and how often, the person's status and the names its transcripts should
 know — and the *Photo* last, whose changes save right away; tapping the avatar opens the
 person's photo: choose
-one from the library and pick which part of it is the face, adjust that
+one from the library or paste one, pick which part of it is the face, adjust that
 later, or remove it. The photo shows wherever the person does, inside their
 usual colour; it stays on the user's devices and never enters agent context.
 A person can also carry a banner image: it fills the whole top of the page,
@@ -60,7 +60,7 @@ sort wrote, and opens to the whole transcript with *Show more*; a spoken
 check-in shows a one-line summary of its recording the same way, written by
 the model the briefing names — for someone with reminders on, whose
 briefing already reads their check-ins. Typed check-ins are never summarized. *+* offers a check-in, a meeting, a note about the person (which
-can be pinned to *About*), a task, or photos. A meeting gets a title, a day,
+can be pinned to *About*), a task, or photos, chosen or pasted. A meeting gets a title, a day,
 a start and a length; it lands under *Upcoming*, keys *Before you talk* to its
 day, and shows on the Daily OS Day view even with the Events feature off. An
 overdue person's warning pill opens the same meeting sheet.

@@ -66,6 +66,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addActionImportVideo => 'Importer une vidéo';
 
   @override
+  String get addActionPasteImageFailed =>
+      'Impossible de coller une image du presse-papiers';
+
+  @override
   String get addActionStartTimer => 'Démarrer un minuteur';
 
   @override

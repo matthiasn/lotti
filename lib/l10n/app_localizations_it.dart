@@ -65,6 +65,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get addActionImportVideo => 'Importa un video';
 
   @override
+  String get addActionPasteImageFailed =>
+      'Impossibile incollare un\'immagine dagli appunti';
+
+  @override
   String get addActionStartTimer => 'Avvia un timer';
 
   @override

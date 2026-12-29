@@ -16,6 +16,7 @@
   "addActionImportImage": "Import an image",
   "addActionImportImageHint": "Opens your gallery or file picker.",
   "addActionImportVideo": "Import a video",
+  "addActionPasteImageFailed": "Couldn't paste an image from the clipboard",
   "addActionStartTimer": "Start a timer",
   "addActionStartTimerHint": "Begins tracking time right away.",
   "addHabitCommentLabel": "Comment",

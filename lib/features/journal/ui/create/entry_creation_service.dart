@@ -5,11 +5,16 @@ import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/ai/backfill/inference_backfill_queue.dart';
+import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
+import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/journal/create/create_entry.dart'
     as create_entry;
+import 'package:lotti/features/journal/repository/clipboard_images.dart';
+import 'package:lotti/features/journal/repository/clipboard_repository.dart';
 import 'package:lotti/features/journal/ui/widgets/create/create_entry_action_modal.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/image_analysis_trigger.dart';
 import 'package:lotti/logic/image_import.dart' as image_import;
 import 'package:lotti/logic/repositories/checklist_repository.dart';
@@ -168,6 +173,44 @@ class EntryCreationService {
       analysisTrigger: analysisTrigger,
       onExisting: catchUpExistingImage(linkedId),
     );
+  }
+
+  /// Adds the image on the clipboard as an entry linked to [linkedId], and
+  /// says so in a toast when there was none to add or adding it failed.
+  Future<void> pasteImage(
+    BuildContext context, {
+    String? linkedId,
+    String? categoryId,
+    ImageAnalysisTrigger? analysisTrigger,
+  }) async {
+    final ref = _ref;
+    if (ref == null) return;
+    // Read before the first await: the menu the paste was tapped in closes
+    // meanwhile.
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.messages.addActionPasteImageFailed;
+    image_import.ImportedImage? pasted;
+    try {
+      pasted = await importClipboardImage(
+        ref.read(clipboardImageReaderProvider),
+        linkedId: linkedId,
+        categoryId: categoryId,
+        analysisTrigger: analysisTrigger,
+      );
+    } catch (exception, stackTrace) {
+      _domainLogger.error(
+        LogDomain.persistence,
+        exception,
+        stackTrace: stackTrace,
+        subDomain: 'pasteImage',
+      );
+    }
+    if (pasted == null && messenger.mounted) {
+      messenger.showDesignSystemToast(
+        tone: DesignSystemToastTone.error,
+        title: failed,
+      );
+    }
   }
 
   /// What a picture the journal already held, linked to [subjectId] again by

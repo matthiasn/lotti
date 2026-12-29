@@ -9,9 +9,10 @@ import 'package:lotti/features/journal/repository/clipboard_repository.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:riverpod/riverpod.dart';
 
+import '../../../helpers/fake_image_compress_platform.dart';
 import '../../../helpers/fallbacks.dart';
+import '../../../helpers/target_platform.dart';
 import '../../../helpers/test_get_it.dart';
 import '../../../mocks/mocks.dart';
 
@@ -87,27 +88,6 @@ void main() {
     });
   });
 
-  group('clipboardHasImageProvider', () {
-    Future<bool> hasImage(Uint8List? bytes) {
-      final container = ProviderContainer(
-        overrides: [
-          clipboardImageReaderProvider.overrideWithValue(_holding(bytes)),
-        ],
-      );
-      addTearDown(container.dispose);
-      return container.read(clipboardHasImageProvider.future);
-    }
-
-    test('is true for an image the import accepts', () async {
-      expect(await hasImage(_jpeg), isTrue);
-    });
-
-    test('is false for an empty clipboard or other bytes', () async {
-      expect(await hasImage(null), isFalse);
-      expect(await hasImage(Uint8List.fromList([1, 2, 3])), isFalse);
-    });
-  });
-
   group('importClipboardImage', () {
     late Directory documents;
     late MockPersistenceLogic persistenceLogic;
@@ -180,12 +160,69 @@ void main() {
       expect(written.data.imageFile, endsWith('.png'));
     });
 
+    /// The image entry the import wrote.
+    JournalImage written() =>
+        verify(
+              () => persistenceLogic.createDbEntity(
+                captureAny(),
+                linkedId: 'person-1',
+                shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
+              ),
+            ).captured.single
+            as JournalImage;
+
+    test('stores a JPEG as jpg, and runs the given analysis on the new '
+        'entry', () async {
+      final trigger = MockAutomaticImageAnalysisTrigger();
+      when(
+        () => trigger.triggerAutomaticImageAnalysis(
+          imageEntryId: any(named: 'imageEntryId'),
+          linkedTaskId: any(named: 'linkedTaskId'),
+        ),
+      ).thenAnswer((_) async {});
+
+      await importClipboardImage(
+        _holding(_jpeg),
+        linkedId: 'person-1',
+        analysisTrigger: trigger,
+      );
+      await pumpEventQueue();
+
+      expect(written().data.imageFile, endsWith('.jpg'));
+      verify(
+        () => trigger.triggerAutomaticImageAnalysis(
+          imageEntryId: 'pasted-image',
+          linkedTaskId: 'person-1',
+        ),
+      ).called(1);
+    });
+
+    test(
+      'stores a HEIC image as JPEG where the platform converts it',
+      () async {
+        await withTargetPlatform(TargetPlatform.macOS, () async {
+          await withFakeImageCompressPlatform(
+            () => importClipboardImage(
+              _holding(
+                Uint8List.fromList([..._isoMedia('heic'), 0, 0, 0, 0]),
+              ),
+              linkedId: 'person-1',
+            ),
+          );
+
+          expect(written().data.imageFile, endsWith('.jpg'));
+        });
+      },
+    );
+
     test('returns null without importing when the clipboard holds no '
         'image', () async {
-      expect(
-        await importClipboardImage(_holding(null), linkedId: 'task-1'),
-        isNull,
-      );
+      for (final bytes in [null, Uint8List.fromList('text'.codeUnits)]) {
+        expect(
+          await importClipboardImage(_holding(bytes), linkedId: 'task-1'),
+          isNull,
+        );
+      }
       verifyNever(
         () => persistenceLogic.createDbEntity(
           any(),

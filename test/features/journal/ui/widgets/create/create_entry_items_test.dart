@@ -21,14 +21,12 @@ import 'package:lotti/features/design_system/components/action_modal/ds_action_r
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/model/entry_state.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
-import 'package:lotti/features/journal/state/image_paste_controller.dart';
 import 'package:lotti/features/journal/state/journal_focus_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/features/journal/ui/widgets/create/create_entry_items.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
-import 'package:lotti/logic/image_analysis_trigger.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
@@ -80,20 +78,6 @@ class _TestEntryController extends EntryController {
       shouldShowEditorToolBar: false,
     );
   }
-}
-
-/// An [ImagePasteController] override that always reports `true` and
-/// calls [onPaste] when [paste] is invoked (for tap verification).
-class _TrackingCanPasteController extends ImagePasteController {
-  new({required this.onPaste});
-  final void Function(ImageAnalysisTrigger? analysisTrigger) onPaste;
-
-  @override
-  Future<bool> build() async => true;
-
-  @override
-  Future<void> paste({ImageAnalysisTrigger? analysisTrigger}) async =>
-      onPaste(analysisTrigger);
 }
 
 // ---------------------------------------------------------------------------
@@ -354,106 +338,72 @@ void main() {
   });
 
   // -------------------------------------------------------------------------
-  // PasteImageItem – visible state (canPasteImage == true)
+  // PasteImageItem
   // -------------------------------------------------------------------------
-  group('PasteImageItem – canPasteImage true', () {
-    testWidgets(
-      'shows DsActionRow with clipboard icon when paste is available',
-      (tester) async {
-        const linkedId = 'linked-id';
-        const categoryId = 'cat-id';
+  group('PasteImageItem', () {
+    for (final ownTrigger in [true, false]) {
+      testWidgets(
+        'tapping it closes the sheet and pastes onto the host, analysed by '
+        "${ownTrigger ? "the host's trigger" : 'the automatic trigger'}",
+        (tester) async {
+          final service = MockEntryCreationService();
+          final hostTrigger = MockAutomaticImageAnalysisTrigger();
+          final automatic = MockAutomaticImageAnalysisTrigger();
+          when(
+            () => service.pasteImage(
+              any(),
+              linkedId: any(named: 'linkedId'),
+              categoryId: any(named: 'categoryId'),
+              analysisTrigger: any(named: 'analysisTrigger'),
+            ),
+          ).thenAnswer((_) async {});
 
-        await tester.pumpWidget(
-          makeTestableWidgetWithScaffold(
-            const PasteImageItem(linkedId, categoryId: categoryId),
-            overrides: [
-              imagePasteControllerProvider((
-                linkedFromId: linkedId,
-                categoryId: categoryId,
-              )).overrideWithBuild(
-                (ref, notifier) async => true,
-              ),
-            ],
-          ),
-        );
-        await tester.pump();
-
-        expect(find.byType(DsActionRow), findsOneWidget);
-        expect(find.byIcon(LottiIcons.copy), findsOneWidget);
-
-        final l10n = AppLocalizations.of(
-          tester.element(find.byType(DsActionRow)),
-        )!;
-        expect(find.text(l10n.addActionAddImageFromClipboard), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'tapping PasteImageItem invokes onTap (pops and calls paste)',
-      (tester) async {
-        const linkedId = 'linked-paste-tap-id';
-        const categoryId = 'cat-id';
-        var pasteCalled = false;
-        ImageAnalysisTrigger? pastedWith;
-        final hostTrigger = MockAutomaticImageAnalysisTrigger();
-
-        // Use a custom notifier that tracks paste() calls.
-        // We embed it inline to avoid issues with modal context inheritance.
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: withServiceOverrides([
-              imagePasteControllerProvider((
-                linkedFromId: linkedId,
-                categoryId: categoryId,
-              )).overrideWith(
-                () => _TrackingCanPasteController(
-                  onPaste: (trigger) {
-                    pasteCalled = true;
-                    pastedWith = trigger;
-                  },
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: withServiceOverrides([
+                entryCreationServiceProvider.overrideWithValue(service),
+                automaticImageAnalysisTriggerProvider.overrideWithValue(
+                  automatic,
                 ),
-              ),
-            ]),
-            child: makeTestableWidget2(
-              Builder(
-                builder: (ctx) => Scaffold(
-                  body: ElevatedButton(
-                    onPressed: () {
-                      showModalBottomSheet<void>(
+              ]),
+              child: makeTestableWidget2(
+                Builder(
+                  builder: (ctx) => Scaffold(
+                    body: ElevatedButton(
+                      onPressed: () => showModalBottomSheet<void>(
                         context: ctx,
                         builder: (_) => PasteImageItem(
-                          linkedId,
-                          categoryId: categoryId,
-                          analysisTrigger: hostTrigger,
+                          'linked-id',
+                          categoryId: 'cat-id',
+                          analysisTrigger: ownTrigger ? hostTrigger : null,
                         ),
-                      );
-                    },
-                    child: const Text('Open'),
+                      ),
+                      child: const Text('Open'),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
+          );
+          await tester.tap(find.text('Open'));
+          await tester.pumpAndSettle();
+          expect(find.byIcon(LottiIcons.copy), findsOneWidget);
 
-        await tester.tap(find.text('Open'));
-        await tester.pumpAndSettle();
+          await tester.tap(find.text('Paste an image'));
+          await tester.pumpAndSettle();
 
-        expect(find.byType(DsActionRow), findsOneWidget);
-
-        await tester.tap(find.byType(DsActionRow));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-        await tester.pumpAndSettle();
-
-        // After tap, paste() should have been called, with the host's
-        // trigger rather than the automatic one.
-        expect(pasteCalled, isTrue);
-        expect(pastedWith, same(hostTrigger));
-        // The sheet should be dismissed after pop.
-        expect(find.byType(DsActionRow), findsNothing);
-      },
-    );
+          verify(
+            () => service.pasteImage(
+              any(),
+              linkedId: 'linked-id',
+              categoryId: 'cat-id',
+              analysisTrigger: ownTrigger ? hostTrigger : automatic,
+            ),
+          ).called(1);
+          expect(find.byType(DsActionRow), findsNothing);
+        },
+      );
+    }
   });
 
   // -------------------------------------------------------------------------
@@ -2048,10 +1998,6 @@ void main() {
       });
     });
 
-    // PasteImageItem tests skipped - requires complex AsyncNotifier mocking
-    // The widget logic is straightforward: conditionally render based on async state
-    // Coverage will be achieved through integration tests
-
     group('Widget onTap Coverage Tests', () {
       testWidgets('CreateTaskItem onTap creates task and navigates', (
         tester,
@@ -2746,37 +2692,6 @@ void main() {
         expect(find.byType(DsActionRow), findsOneWidget);
         expect(find.byIcon(LottiIcons.screenshot), findsOneWidget);
       });
-    });
-
-    group('PasteImageItem Widget Integration Tests (modern)', () {
-      final bench = _DbBench();
-      setUpAll(bench.setUpAll);
-      tearDownAll(bench.tearDownAll);
-
-      testWidgets(
-        'renders unconditionally — the clipboard gate lives in the menu '
-        'list, which resolves visibility before assembling rows',
-        (tester) async {
-          const linkedId = 'linked-id';
-          const categoryId = 'category-id';
-
-          await tester.pumpWidget(
-            makeTestableWidgetWithScaffold(
-              const PasteImageItem(
-                linkedId,
-                categoryId: categoryId,
-              ),
-            ),
-          );
-
-          await tester.pump();
-
-          // The item itself no longer self-hides: were it to collapse after
-          // being listed, the sheet would close on an orphan divider — the
-          // exact defect the list-level gate exists to prevent.
-          expect(find.byType(DsActionRow), findsOneWidget);
-        },
-      );
     });
   });
   // -------------------------------------------------------------------------

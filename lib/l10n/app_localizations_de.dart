@@ -66,6 +66,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addActionImportVideo => 'Video importieren';
 
   @override
+  String get addActionPasteImageFailed =>
+      'Es konnte kein Bild aus der Zwischenablage eingefügt werden';
+
+  @override
   String get addActionStartTimer => 'Timer starten';
 
   @override

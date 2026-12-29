@@ -65,6 +65,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addActionImportVideo => 'Importar un vídeo';
 
   @override
+  String get addActionPasteImageFailed =>
+      'No se pudo pegar una imagen del portapapeles';
+
+  @override
   String get addActionStartTimer => 'Iniciar un temporizador';
 
   @override
