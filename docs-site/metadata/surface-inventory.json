@@ -804,8 +804,8 @@
       "routes": [
         "/settings/spotify-import"
       ],
-      "page": "sync-and-data/social-import",
-      "status": "planned"
+      "page": "sync-and-data/spotify-import",
+      "status": "verified"
     },
     {
       "id": "settings-definitions-hub",

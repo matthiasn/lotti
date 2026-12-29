@@ -1,0 +1,69 @@
+---
+title: Importera Spotify-historik
+description: Hämta låtarna och poddavsnitten du har lyssnat på i Spotify till Lotti.
+---
+
+# Importera Spotify-historik
+
+Lotti kan hämta allt du har lyssnat på i Spotify till din loggbok, ända från första
+dagen. Varje låt eller poddavsnitt blir en post vid den tid du lyssnade. Öppna
+**Inställningar → Importera Spotify-historik**.
+
+<ManualScreenshot
+  caseId="spotify-import/start"
+  alt="Importera Spotify-historik med tre steg till exporten och en knapp för att välja ZIP-filer"
+  caption="Sidan visar hur du får din historik och vad som händer med den."
+/>
+
+## Hämta din historik från Spotify
+
+1. Öppna [spotify.com/account/privacy](https://www.spotify.com/account/privacy),
+   logga in och rulla ner till nedladdning av dina data.
+2. Välj utökad streaminghistorik (**Extended streaming history**). Det andra
+   paketet, kontodata (**Account data**), omfattar bara det senaste året, och Lotti
+   importerar det inte.
+3. Bekräfta begäran i mejlet från Spotify och vänta på nästa. Det kan ta upp till 30
+   dagar. Ladda sedan ner ZIP-filen och packa inte upp den.
+
+## Importera filen
+
+Tryck på **Välj ZIP-filer** och välj filen. Lotti visar sedan hur mycket du har
+lyssnat varje år, innan något sparas.
+
+<ManualScreenshot
+  caseId="spotify-import/preview"
+  alt="Vad en historik innehåller: antal uppspelningar, uppspelningar per år, vad som utelämnas, den valda filen, det första året och importknappen"
+  caption="Uppspelningar under 30 sekunder och de med ofullständiga uppgifter utelämnas."
+/>
+
+Under **Börja med** väljer du det första året. En lång historik har tiotusentals
+uppspelningar, och var och en synkas till dina andra enheter. Börja därför med ett
+av de senaste åren. De tidigare kan du hämta senare från samma fil.
+
+Importen fortsätter när du lämnar sidan, så länge Lotti är öppet. **Stoppa
+importen** avslutar den i förtid, och **Fortsätt** återupptar den. Har du stängt
+Lotti under tiden väljer du samma fil igen. Inget importeras två gånger, och en
+uppspelning du tar bort förblir borttagen.
+
+## Se vad du har lyssnat på
+
+<ManualScreenshot
+  caseId="spotify-import/day"
+  alt="En dag i Daily OS med morgonens låtar på en rad, en anteckning och kvällens låtar på en annan rad"
+  caption="Låtar du lyssnat på i ett svep delar en rad."
+/>
+
+- **På en dag:** öppna **DailyOS**, välj dagen och byt till **Karta**.
+- **I tidstunneln:** öppna en dag för att se dess låtar.
+- **I loggboken:** musiken är dold från början, eftersom den skulle begrava allt
+  annat. Öppna filtret och välj **Musik**.
+
+Varje låt har en egen sida. Där kan du lägga till en anteckning eller lyssna igen
+med **Öppna i Spotify**.
+
+## Vart din historik tar vägen
+
+Filen läses på din enhet. IP-adresserna, enheterna och länderna i den kommer inte med
+i dina poster, och ingen AI får veta vad du har lyssnat på. Som alla poster synkas
+låtarna till dina egna enheter. Uppdatera Lotti där först, för äldre versioner kan
+inte läsa dem. Importera bara på en enhet och låt den synka klart.

@@ -441,6 +441,17 @@
       ]
     },
     {
+      "id": "spotify-import",
+      "title": "Spotify history import",
+      "page": "sync-and-data/spotify-import",
+      "status": "verified",
+      "screenshotCases": [
+        "spotify-import/start",
+        "spotify-import/preview",
+        "spotify-import/day"
+      ]
+    },
+    {
       "id": "sync-conflicts",
       "title": "Sync conflict resolution",
       "page": "sync-and-data/conflicts",
