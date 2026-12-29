@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/intl.dart';
 import 'package:lotti/beamer/ai_skill_wiring.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai/skill_type.dart';
@@ -31,6 +30,7 @@ import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/link_service.dart';
 import 'package:lotti/themes/theme.dart';
+import 'package:lotti/utils/device_datetime.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -799,14 +799,13 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      final local = testTextEntry.meta.dateFrom.toLocal();
-      // The time half goes through the platform-aware TimeOfDay formatting the
-      // widget uses; which clock it picks is asserted in
-      // entry_datetime_widget_test.dart, this only needs the stamp present.
+      // Which format it is gets asserted in device_datetime_test.dart; this
+      // only needs the stamp present.
       final entryDateFromFinder = find.text(
-        // The device's numeric order now, with its own clock.
-        '${DateFormat.yMd().format(local)} '
-        '${TimeOfDay.fromDateTime(local).format(tester.element(find.byType(EntryDetailHeader)))}',
+        deviceTimestampLabel(
+          tester.element(find.byType(EntryDetailHeader)),
+          testTextEntry.meta.dateFrom,
+        ),
       );
       expect(entryDateFromFinder, findsOneWidget);
     });

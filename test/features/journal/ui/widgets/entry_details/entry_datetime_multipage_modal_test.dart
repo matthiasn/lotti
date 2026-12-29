@@ -86,12 +86,12 @@ class _Launcher extends StatelessWidget {
   }
 }
 
-// A controller whose updateFromTo always throws, to exercise the Save handler's
-// catch block (logs and keeps the modal open).
-class _ThrowingEntryController extends EntryController {
-  new(this._entity);
+// A controller whose write fails: it throws, or reports false.
+class _FailingEntryController extends EntryController {
+  new(this._entity, {required this.throws});
 
   final JournalEntity _entity;
+  final bool throws;
 
   @override
   Future<EntryState?> build() {
@@ -112,7 +112,8 @@ class _ThrowingEntryController extends EntryController {
     required DateTime dateFrom,
     required DateTime dateTo,
   }) async {
-    throw Exception('boom');
+    if (throws) throw Exception('boom');
+    return false;
   }
 }
 
@@ -386,23 +387,35 @@ void main() {
       });
     });
 
-    testWidgets('a failing save logs and keeps the modal open', (tester) async {
-      await openModal(
-        tester,
-        _sameDay,
-        overrideController: entryControllerProvider(
-          _sameDay.meta.id,
-        ).overrideWith(() => _ThrowingEntryController(_sameDay)),
+    for (final throws in [true, false]) {
+      testWidgets(
+        'a save that ${throws ? 'throws' : 'reports false'} keeps the modal '
+        'open and says so',
+        (tester) async {
+          await openModal(
+            tester,
+            _sameDay,
+            overrideController:
+                entryControllerProvider(
+                  _sameDay.meta.id,
+                ).overrideWith(
+                  () => _FailingEntryController(_sameDay, throws: throws),
+                ),
+          );
+
+          await tester.tap(find.text('Today'));
+          await tester.pumpAndSettle();
+          expect(find.textContaining("didn't save"), findsNothing);
+          await tester.tap(find.widgetWithText(DesignSystemButton, 'Save'));
+          await tester.pumpAndSettle();
+
+          expect(find.text('Date & Time'), findsOneWidget);
+          expect(find.textContaining("didn't save"), findsOneWidget);
+          // The edit is still there to save again.
+          expect(saveButton(tester).onPressed, isNotNull);
+        },
       );
-
-      await tester.tap(find.text('Today'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(DesignSystemButton, 'Save'));
-      await tester.pumpAndSettle();
-
-      // updateFromTo threw → caught → the modal stays open.
-      expect(find.text('Date & Time'), findsOneWidget);
-    });
+    }
 
     testWidgets(
       'End Now preserves the start and sets a complete end endpoint',
@@ -575,7 +588,56 @@ void main() {
         isFalse,
       );
       expect(find.text('End date'), findsNothing);
-      expect(find.textContaining('Friday, June 14, 2024'), findsOneWidget);
+      expect(find.text('Friday, June 14, 2024'), findsOneWidget);
+    });
+
+    testWidgets('changing one endpoint saves the other with its seconds', (
+      tester,
+    ) async {
+      final from = DateTime(2024, 6, 15, 14, 30, 53, 120, 7);
+      final to = DateTime(2024, 6, 15, 15, 15, 42);
+      final tracker = await openModal(
+        tester,
+        _entry(id: 'e-keep', from: from, to: to),
+      );
+      // Nothing is changed yet, so there is nothing to save.
+      expect(saveButton(tester).onPressed, isNull);
+
+      await withClock(Clock.fixed(DateTime(2024, 6, 15, 16, 5, 20)), () async {
+        await tester.tap(quickAction('Set end date and time to now'));
+        await tester.pump();
+      });
+      // 14:30:53 to 16:05:00, not the 1h 35m between the whole minutes.
+      expect(find.text('1h 34m'), findsOneWidget);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(tracker.updateFromToCalls.single, {
+        'dateFrom': from,
+        'dateTo': DateTime(2024, 6, 15, 16, 5),
+      });
+    });
+
+    testWidgets('an end moved into the start minute never precedes the start', (
+      tester,
+    ) async {
+      final from = DateTime(2024, 6, 15, 14, 30, 53);
+      final tracker = await openModal(
+        tester,
+        _entry(id: 'e-minute', from: from, to: DateTime(2024, 6, 15, 15, 15)),
+      );
+
+      await withClock(Clock.fixed(DateTime(2024, 6, 15, 14, 30)), () async {
+        await tester.tap(quickAction('Set end date and time to now'));
+        await tester.pump();
+      });
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      expect(tracker.updateFromToCalls.single, {
+        'dateFrom': DateTime(2024, 6, 15, 14, 30),
+        'dateTo': DateTime(2024, 6, 15, 14, 30),
+      });
     });
   });
 }

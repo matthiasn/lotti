@@ -16,6 +16,7 @@
 		4016230B4975ED50F0A482EF /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 92D91E266C343C8D4FB2CAB2 /* Pods_Runner.framework */; };
 		4A3CEA9305ED768D9A038B1D /* Inter-VariableFont_opsz,wght.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 84BC031B59D4EA0CBE558B7D /* Inter-VariableFont_opsz,wght.ttf */; };
 		A4E1C07D52B84F1690D3A7C3 /* AppleMedications.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4E1C07D52B84F1690D3A7C2 /* AppleMedications.swift */; };
+		B7D2E94A13C6405F82A5E1F3 /* DeviceRegion.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7D2E94A13C6405F82A5E1F2 /* DeviceRegion.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
@@ -68,6 +69,7 @@
 		7470322C83215FC17417FF3E /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		A4E1C07D52B84F1690D3A7C2 /* AppleMedications.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppleMedications.swift; sourceTree = "<group>"; };
+		B7D2E94A13C6405F82A5E1F2 /* DeviceRegion.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DeviceRegion.swift; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		B7E41C0A5D2F48E19A63C7F1 /* Localizable.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		7499C506F25649AC4782062B /* LottiWidgets.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = LottiWidgets.xcconfig; sourceTree = "<group>"; };
@@ -181,6 +183,7 @@
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				A4E1C07D52B84F1690D3A7C2 /* AppleMedications.swift */,
+				B7D2E94A13C6405F82A5E1F2 /* DeviceRegion.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -437,6 +440,7 @@
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				A4E1C07D52B84F1690D3A7C3 /* AppleMedications.swift in Sources */,
+				B7D2E94A13C6405F82A5E1F3 /* DeviceRegion.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

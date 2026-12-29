@@ -49,8 +49,8 @@ void main() {
   ) async {
     await pumpFooter(tester, createdAt: created, updatedAt: updated);
 
-    final createdLine = find.text('Created 3/15/2024 2:30 PM');
-    final updatedLine = find.text('Last modified 11/2/2025 9:05 AM');
+    final createdLine = find.text('Created 3/15/2024, 2:30\u202fPM');
+    final updatedLine = find.text('Last modified 11/2/2025, 9:05\u202fAM');
     expect(createdLine, findsOneWidget);
     expect(updatedLine, findsOneWidget);
     // One group, read top to bottom: when it began, then its latest change.
@@ -75,8 +75,8 @@ void main() {
       use24Hour: true,
     );
 
-    expect(find.text('Created 3/15/2024 14:30'), findsOneWidget);
-    expect(find.text('Last modified 11/2/2025 09:05'), findsOneWidget);
+    expect(find.text('Created 3/15/2024, 14:30'), findsOneWidget);
+    expect(find.text('Last modified 11/2/2025, 09:05'), findsOneWidget);
   });
 
   testWidgets('an English app on a German phone writes German dates', (
@@ -91,8 +91,8 @@ void main() {
       use24Hour: true,
     );
 
-    expect(find.text('Created 15.3.2024 14:30'), findsOneWidget);
-    expect(find.text('Last modified 2.11.2025 09:05'), findsOneWidget);
+    expect(find.text('Created 15.3.2024, 14:30'), findsOneWidget);
+    expect(find.text('Last modified 2.11.2025, 09:05'), findsOneWidget);
   });
 
   testWidgets('a German app on a German phone reads German throughout, '
@@ -106,8 +106,8 @@ void main() {
       appLocale: const Locale('de'),
     );
 
-    expect(find.text('Erstellt am 15.3.2024 14:30'), findsOneWidget);
-    expect(find.text('Zuletzt geändert am 2.11.2025 09:05'), findsOneWidget);
+    expect(find.text('Erstellt am 15.3.2024, 14:30'), findsOneWidget);
+    expect(find.text('Zuletzt geändert am 2.11.2025, 09:05'), findsOneWidget);
   });
 
   testWidgets('styles both lines as low-emphasis captions', (tester) async {
@@ -148,13 +148,13 @@ void main() {
   testWidgets('leaves out a missing timestamp line', (tester) async {
     await pumpFooter(tester, createdAt: created, updatedAt: null);
 
-    expect(find.text('Created 3/15/2024 2:30 PM'), findsOneWidget);
+    expect(find.text('Created 3/15/2024, 2:30\u202fPM'), findsOneWidget);
     expect(find.textContaining('Last modified'), findsNothing);
 
     await pumpFooter(tester, createdAt: null, updatedAt: updated);
 
     expect(find.textContaining('Created'), findsNothing);
-    expect(find.text('Last modified 11/2/2025 9:05 AM'), findsOneWidget);
+    expect(find.text('Last modified 11/2/2025, 9:05\u202fAM'), findsOneWidget);
   });
 
   testWidgets('renders nothing, not even its spacing, with neither', (

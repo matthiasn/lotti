@@ -67,36 +67,25 @@ class EntryDatetimeWidget extends ConsumerWidget {
             fontFeatures: numericBadgeFontFeatures,
           );
 
-    // Humanized, locale-aware, and in the same date language as the list rows
-    // ("Mar 15, 2024" / "9:12 AM") — the machine-formatted ISO stamp this used
-    // to show read as log output and clashed with the row the user just
-    // tapped.
-    //
-    // The time goes through TimeOfDay.format rather than DateFormat.jm: only
-    // the former honours the *device's* 24-hour setting on top of the locale's
-    // own default. `DateFormat.jm('en_US')` is hard-wired to 12-hour, so a
-    // 21:54 recording read back as "9:54 PM" for every user running an English
-    // app locale on a 24-hour device — including in the header that opens a
-    // picker already showing 21:54. This is the same call the range summary in
-    // entry_datetime_status_bar.dart makes.
-    final date = entry.meta.dateFrom.toLocal();
-    final dateText = deviceDateLabel(context, date);
-    final timeText = TimeOfDay.fromDateTime(date).format(context);
+    // The same device format as the list rows, so the stamp the user tapped is
+    // the stamp they land on.
+    final date = entry.meta.dateFrom;
 
     return GestureDetector(
       onTap: () =>
           EntryDateTimeMultiPageModal.show(entry: entry, context: context),
       child: _AdaptiveDateTime(
-        dateText: dateText,
-        timeText: timeText,
+        dateText: deviceDateLabel(context, date),
+        timeText: deviceClockLabel(context, date),
+        oneLine: deviceTimestampLabel(context, date),
         style: style,
       ),
     );
   }
 }
 
-/// Renders `date time` on one line when the header gives it enough room, and
-/// stacks the date over the time on two lines when it does not.
+/// Renders the whole timestamp on one line when the header gives it enough
+/// room, and stacks the date over the time on two lines when it does not.
 ///
 /// On narrow phones the trailing action cluster (star, flag, AI, overflow …)
 /// eats the horizontal space, which previously ellipsized the timestamp to
@@ -109,19 +98,19 @@ class _AdaptiveDateTime extends StatelessWidget {
   const new({
     required this.dateText,
     required this.timeText,
+    required this.oneLine,
     required this.style,
   });
 
   final String dateText;
   final String timeText;
+  final String oneLine;
   final TextStyle style;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final oneLine = '$dateText $timeText';
-
         // Measure the combined single line against the width the header
         // actually hands us so the decision is exact rather than a guessed
         // breakpoint. An unbounded width (e.g. the collapsed linked-entry

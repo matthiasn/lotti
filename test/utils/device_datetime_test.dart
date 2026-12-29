@@ -1,9 +1,37 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:lotti/utils/device_datetime.dart';
+import 'package:lotti/utils/device_region.dart';
+import 'package:lotti/utils/platform.dart' as platform;
 import 'package:material_ui/material_ui.dart';
 
 import '../widget_test_utils.dart';
+
+/// Answers for a host, and can be changed the way a person changes System
+/// Settings while the app is running.
+class _FakeHost extends DeviceRegion {
+  new(this.formats);
+
+  DeviceDateFormats? formats;
+
+  @override
+  Future<DeviceDateFormats?> dateFormats() async => formats;
+}
+
+/// A Mac in English (US) with the Region set to Germany.
+const DeviceDateFormats _germanRegion = (
+  locale: 'en_US@rg=dezzzz',
+  date: 'dd.MM.y',
+  time: 'HH:mm',
+  dateTime: 'dd.MM.y, HH:mm',
+);
+
+const DeviceDateFormats _americanRegion = (
+  locale: 'en_US',
+  date: 'M/d/yy',
+  time: 'h:mm\u202Fa',
+  dateTime: 'M/d/yy, h:mm\u202Fa',
+);
 
 void main() {
   final at = DateTime(2026, 9, 20, 19, 8);
@@ -126,8 +154,197 @@ void main() {
         (context) => deviceTimestampLabel(context, at),
         use24Hour: true,
       ),
-      '20.9.2026 19:08',
+      '20.9.2026, 19:08',
     );
+  });
+
+  group('English outside the United States', () {
+    testWidgets('is written day first', (tester) async {
+      onDevice(tester, const Locale('en', 'DE'));
+
+      expect(await englishApp(tester, deviceFormatLocale), 'en_GB');
+      expect(
+        await englishApp(tester, (context) => deviceDateLabel(context, at)),
+        '20/09/2026',
+      );
+    });
+  });
+
+  group('DeviceFormatsScope', () {
+    final evening = DateTime(2026, 12, 29, 20, 51, 53);
+
+    Future<void> pumpLabels(
+      WidgetTester tester,
+      DeviceRegion host, {
+      Map<String, String> environment = const {},
+      bool use24Hour = false,
+    }) async {
+      // What Flutter reports on a Mac in English, whatever the Region.
+      // Only when it differs: setting it again tells the scope that the locale
+      // changed, which would hide whether anything else makes it reload.
+      if (tester.platformDispatcher.locale != const Locale('en', 'US')) {
+        onDevice(tester, const Locale('en', 'US'));
+      }
+      await tester.pumpWidget(
+        makeTestableWidget(
+          Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(alwaysUse24HourFormat: use24Hour),
+              child: DeviceFormatsScope(
+                deviceRegion: host,
+                environment: environment,
+                child: Builder(
+                  builder: (inner) => Column(
+                    children: [
+                      for (final label in [
+                        deviceDateLabel,
+                        deviceClockLabel,
+                        deviceTimestampLabel,
+                      ])
+                        Text(label(inner, evening)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    List<String?> labels(WidgetTester tester) => [
+      for (final text in tester.widgetList<Text>(find.byType(Text))) text.data,
+    ];
+
+    testWidgets('an English Mac in Germany writes German dates in English', (
+      tester,
+    ) async {
+      await pumpLabels(tester, _FakeHost(_germanRegion));
+
+      expect(labels(tester), [
+        '29.12.2026',
+        '20:51',
+        '29.12.2026, 20:51',
+      ]);
+    });
+
+    testWidgets('a 12-hour American host keeps its meridiem, with the whole '
+        'year', (tester) async {
+      await pumpLabels(tester, _FakeHost(_americanRegion));
+
+      expect(labels(tester), [
+        '12/29/2026',
+        '8:51\u202FPM',
+        '12/29/2026, 8:51\u202FPM',
+      ]);
+    });
+
+    testWidgets('a day period intl does not know is read as AM and PM, and '
+        'words in quotes are left alone', (tester) async {
+      await pumpLabels(
+        tester,
+        _FakeHost((
+          locale: 'en-GB',
+          date: "d MMM 'yy zb'",
+          time: 'h:mm B',
+          dateTime: 'd/M/yyyy',
+        )),
+      );
+
+      expect(labels(tester), ['29 Dec yy zb', '8:51 pm', '29/12/2026']);
+    });
+
+    testWidgets('returning from System Settings picks up the new format', (
+      tester,
+    ) async {
+      final host = _FakeHost(_americanRegion);
+      await pumpLabels(tester, host);
+
+      host.formats = _germanRegion;
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('29.12.2026, 20:51'), findsOneWidget);
+    });
+
+    testWidgets('a changed 24-hour setting or locale asks the host again', (
+      tester,
+    ) async {
+      final host = _FakeHost(_americanRegion);
+      await pumpLabels(tester, host);
+
+      host.formats = _germanRegion;
+      await pumpLabels(tester, host, use24Hour: true);
+      await tester.pump();
+      expect(find.text('20:51'), findsOneWidget);
+
+      host.formats = _americanRegion;
+      tester.binding.handleLocaleChanged();
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('8:51\u202FPM'), findsOneWidget);
+    });
+
+    group('on Linux', () {
+      setUp(() {
+        final isLinux = platform.isLinux;
+        platform.isLinux = true;
+        addTearDown(() => platform.isLinux = isLinux);
+      });
+
+      testWidgets('LC_TIME decides, not the language', (tester) async {
+        await initializeDateFormatting('de_DE');
+        await pumpLabels(
+          tester,
+          _FakeHost(null),
+          environment: {'LANG': 'en_US.UTF-8', 'LC_TIME': 'de_DE.UTF-8'},
+        );
+
+        expect(labels(tester), [
+          '29.12.2026',
+          '20:51',
+          '29.12.2026, 20:51',
+        ]);
+      });
+
+      testWidgets('LC_ALL wins, and the desktop clock setting applies', (
+        tester,
+      ) async {
+        const environment = {
+          'LC_ALL': 'en_US.UTF-8',
+          'LC_TIME': 'de_DE.UTF-8',
+        };
+        await pumpLabels(tester, _FakeHost(null), environment: environment);
+        expect(labels(tester).first, '12/29/2026');
+        expect(labels(tester)[1], contains('PM'));
+
+        await pumpLabels(
+          tester,
+          _FakeHost(null),
+          environment: environment,
+          use24Hour: true,
+        );
+        expect(labels(tester)[2], '12/29/2026, 20:51');
+      });
+
+      testWidgets('a session that names no locale leaves it to Flutter', (
+        tester,
+      ) async {
+        await pumpLabels(
+          tester,
+          _FakeHost(null),
+          environment: {'LANG': 'C.UTF-8'},
+        );
+
+        expect(labels(tester).first, '12/29/2026');
+      });
+    });
   });
 
   group('replaceIsoDays', () {

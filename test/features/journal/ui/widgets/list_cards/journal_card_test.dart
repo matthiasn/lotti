@@ -731,6 +731,28 @@ void main() {
       expect(find.text('1h'), findsOneWidget);
     });
 
+    testWidgets("a tracked span reads on the device's clock", (tester) async {
+      Future<TimeSpanBar> spanOn({required bool use24Hour}) async {
+        await tester.pumpWidget(
+          makeTestableWidget(
+            ModernJournalCard(item: testTextEntry, showLinkedDuration: true),
+            mediaQueryData: phoneMediaQueryData.copyWith(
+              alwaysUse24HourFormat: use24Hour,
+            ),
+          ),
+        );
+        return tester.widget<TimeSpanBar>(find.byType(TimeSpanBar));
+      }
+
+      final twelve = await spanOn(use24Hour: false);
+      expect(twelve.startLabel, '1:00\u202fPM');
+      expect(twelve.endLabel, '2:00\u202fPM');
+
+      final twentyFour = await spanOn(use24Hour: true);
+      expect(twentyFour.startLabel, '13:00');
+      expect(twentyFour.endLabel, '14:00');
+    });
+
     testWidgets(
       'a tracked entry with more text stacks the preview above the span bar',
       (tester) async {
