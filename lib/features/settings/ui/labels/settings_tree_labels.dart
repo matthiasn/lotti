@@ -22,6 +22,8 @@ SettingsTreeLabelResolver settingsTreeLabelsFor(BuildContext context) {
           title: m.yearInSpaceTitle,
           desc: m.settingsYearInSpaceSubtitle,
         );
+      case 'account':
+        return (title: m.accountTitle, desc: m.accountSubtitle);
       case 'onboarding':
         return (
           title: m.settingsOnboardingTitle,

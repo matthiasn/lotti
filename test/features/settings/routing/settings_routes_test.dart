@@ -9,6 +9,7 @@ import 'package:glados/glados.dart'
         Generator,
         Glados,
         any;
+import 'package:lotti/features/account/ui/account_settings_page.dart';
 import 'package:lotti/features/agents/ui/agent_settings_page.dart';
 import 'package:lotti/features/ai/ui/inference_profile_page.dart';
 import 'package:lotti/features/ai/ui/settings/ai_settings_page.dart';
@@ -152,6 +153,7 @@ List<SettingsNode> _allNodes() {
     enableSpeechTts: true,
     enableCompanion: companion,
     enableHealthImport: true,
+    enableAccount: true,
     syncFeatureAvailable: syncAvailable,
   );
   final nodes = <String, SettingsNode>{};
@@ -181,6 +183,7 @@ void main() {
     // registry relies on, pinned in one table: a page wired to the wrong
     // widget, or a panel that silently went missing, fails here by name.
     const expected = <String, (Type?, Type?)>{
+      'account': (AccountSettingsPage, AccountSettingsBody),
       'onboarding': (OnboardingSettingsPage, OnboardingSettingsBody),
       'demo': (DemoSettingsPage, DemoSettingsBody),
       'sections': (SectionsPage, SectionsBody),

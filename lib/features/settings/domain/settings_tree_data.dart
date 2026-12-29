@@ -33,6 +33,7 @@ List<SettingsNode> buildSettingsTree({
   bool enableCompanion = false,
   bool enableYearInSpace = false,
   bool enableHealthImport = false,
+  bool enableAccount = false,
   bool syncFeatureAvailable = true,
 }) {
   SettingsNode leaf(
@@ -81,6 +82,12 @@ List<SettingsNode> buildSettingsTree({
         'year-in-space',
         LottiIcons.night,
         action: SettingsNodeAction.openYearInSpace,
+      ),
+    // The Lotti account, in builds that name the service it lives on.
+    if (enableAccount)
+      leaf(
+        'account',
+        LottiIcons.personCircled,
       ),
     // Top-level entry point back to the FTUE welcome flow. Unconditional: the
     // welcome itself is always on, and this is the only way back to it once the

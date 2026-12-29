@@ -1,0 +1,193 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+import 'package:meta/meta.dart';
+
+/// Why something the user asked of their account did not happen, in the
+/// terms the screens need to say what to do about it.
+enum AccountFailure {
+  /// No connection, a timeout, or a TLS failure.
+  offline,
+
+  /// The service does not take the address for an email address.
+  invalidEmail,
+
+  /// The code is wrong, spent or too old.
+  invalidCode,
+
+  /// The stored sign-in is no longer accepted.
+  signedOut,
+
+  /// Too many tries from here or for this address.
+  rateLimited,
+
+  /// The service failed, or answered something this app cannot read.
+  service,
+
+  /// The device's keystore did not take the sign-in.
+  notStored,
+}
+
+class AccountException implements Exception {
+  const new(this.failure);
+
+  final AccountFailure failure;
+
+  @override
+  String toString() => 'AccountException(${failure.name})';
+}
+
+/// The Lotti account: an id and the email address it was made with. It
+/// carries nothing of what the user writes.
+@immutable
+class Account {
+  const new({required this.id, required this.email});
+
+  final String id;
+  final String email;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Account && other.id == id && other.email == email;
+
+  @override
+  int get hashCode => Object.hash(id, email);
+}
+
+/// This device's sign-in: the account, and the secret that speaks for it.
+@immutable
+class AccountSession {
+  const new({required this.token, required this.account});
+
+  final String token;
+  final Account account;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AccountSession &&
+      other.token == token &&
+      other.account == account;
+
+  @override
+  int get hashCode => Object.hash(token, account);
+}
+
+/// HTTP client for the account service.
+///
+/// Talks to one configured base URL and follows no redirects, so neither a
+/// code nor the session token can be sent anywhere else.
+class AccountApi {
+  new({required this.baseUrl, http.Client? httpClient})
+    : _http = httpClient ?? http.Client();
+
+  static const timeout = Duration(seconds: 15);
+
+  final Uri baseUrl;
+  final http.Client _http;
+
+  /// Has a code sent to [email]. The service answers the same whether or not
+  /// the address may sign up, so success does not mean that mail is coming.
+  Future<void> requestCode(String email) =>
+      _send('POST', 'account/codes', body: {'email': email});
+
+  /// Trades the code sent to [email] for a session, making the account if
+  /// there is none yet.
+  Future<AccountSession> signIn({
+    required String email,
+    required String code,
+  }) async {
+    final json = await _send(
+      'POST',
+      'account/sessions',
+      body: {'email': email, 'code': code},
+      unauthorized: AccountFailure.invalidCode,
+    );
+    final account = json['account'];
+    if (account is! Map<String, dynamic>) {
+      throw const AccountException(AccountFailure.service);
+    }
+    return AccountSession(
+      token: _string(json, 'token'),
+      account: _account(account),
+    );
+  }
+
+  /// The account [token] speaks for.
+  Future<Account> account(String token) async =>
+      _account(await _send('GET', 'account', token: token));
+
+  /// Ends the session [token] stands for.
+  Future<void> signOut(String token) =>
+      _send('DELETE', 'account/sessions/current', token: token);
+
+  /// Deletes the account, and with it every session it has.
+  Future<void> deleteAccount(String token) =>
+      _send('DELETE', 'account', token: token);
+
+  void close() => _http.close();
+
+  Future<Map<String, dynamic>> _send(
+    String method,
+    String path, {
+    String? token,
+    Map<String, Object?>? body,
+    AccountFailure unauthorized = AccountFailure.signedOut,
+  }) async {
+    final request = http.Request(method, baseUrl.resolve('api/v1/$path'))
+      ..followRedirects = false;
+    if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    if (body != null) {
+      request
+        ..headers['Content-Type'] = 'application/json'
+        ..body = jsonEncode(body);
+    }
+
+    final http.Response response;
+    try {
+      response = await http.Response.fromStream(
+        await _http.send(request).timeout(timeout),
+      ).timeout(timeout);
+    } on TimeoutException {
+      throw const AccountException(AccountFailure.offline);
+    } on IOException {
+      // No route, a refused connection, a failed TLS handshake.
+      throw const AccountException(AccountFailure.offline);
+    } on http.ClientException {
+      throw const AccountException(AccountFailure.offline);
+    }
+
+    final json = _decode(response.body);
+    final status = response.statusCode;
+    if (status == 204) return const {};
+    if (status >= 200 && status < 300 && json != null) return json;
+    throw AccountException(
+      switch (status) {
+        400 when json?['error'] == 'invalid_email' =>
+          AccountFailure.invalidEmail,
+        401 => unauthorized,
+        429 => AccountFailure.rateLimited,
+        _ => AccountFailure.service,
+      },
+    );
+  }
+
+  static Map<String, dynamic>? _decode(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  static Account _account(Map<String, dynamic> json) =>
+      Account(id: _string(json, 'id'), email: _string(json, 'email'));
+
+  static String _string(Map<String, dynamic> json, String key) {
+    final value = json[key];
+    if (value is String && value.isNotEmpty) return value;
+    throw const AccountException(AccountFailure.service);
+  }
+}

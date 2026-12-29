@@ -10,6 +10,102 @@ class AppLocalizationsRo extends AppLocalizations {
   AppLocalizationsRo([String locale = 'ro']) : super(locale);
 
   @override
+  String get accountChangeEmailButton => 'Schimbați adresa de e-mail';
+
+  @override
+  String get accountCodeLabel => 'Cod din șase cifre';
+
+  @override
+  String get accountCodeNote =>
+      'Nu a sosit nimic? Verificați dosarul de spam. Deocamdată înregistrarea se face doar pe bază de invitație, așa că doar adresele invitate primesc un cod.';
+
+  @override
+  String accountCodeSent(String email) {
+    return 'Introduceți codul trimis la $email. Este valabil 10 minute.';
+  }
+
+  @override
+  String get accountCodeTitle => 'Verificați-vă e-mailul';
+
+  @override
+  String get accountDeleteQuestion => 'Ștergeți contul?';
+
+  @override
+  String get accountDeleteSubtitle => 'Elimină definitiv contul dumneavoastră';
+
+  @override
+  String get accountDeleteTitle => 'Ștergeți contul';
+
+  @override
+  String get accountDeleteWarning =>
+      'Această acțiune șterge contul Lotti și vă deconectează de pe toate dispozitivele. Ce ați scris rămâne pe dispozitivele dumneavoastră. Acțiunea nu poate fi anulată.';
+
+  @override
+  String get accountEmailLabel => 'Adresă de e-mail';
+
+  @override
+  String get accountEmailText =>
+      'Veți primi prin e-mail un cod din șase cifre. Nu aveți nevoie de parolă.';
+
+  @override
+  String get accountEmailTitle => 'Care este adresa dumneavoastră de e-mail?';
+
+  @override
+  String get accountErrorInvalidCode =>
+      'Codul nu a funcționat. Verificați-l sau cereți unul nou.';
+
+  @override
+  String get accountErrorInvalidEmail =>
+      'Aceasta nu pare o adresă de e-mail. Verificați-o și încercați din nou.';
+
+  @override
+  String get accountErrorNotStored =>
+      'Dispozitivul nu a putut salva conectarea. Cereți un cod nou pentru a încerca din nou.';
+
+  @override
+  String get accountErrorOffline =>
+      'Serverul Lotti nu poate fi contactat. Verificați conexiunea și încercați din nou.';
+
+  @override
+  String get accountErrorRateLimited =>
+      'Prea multe încercări. Așteptați puțin, apoi încercați din nou.';
+
+  @override
+  String get accountErrorService =>
+      'Ceva nu a funcționat la noi. Încercați din nou peste câteva minute.';
+
+  @override
+  String get accountErrorSignedOut =>
+      'Conectarea nu mai este valabilă. Conectați-vă din nou pentru a continua.';
+
+  @override
+  String get accountPrivacyNote =>
+      'Contul conține doar adresa dumneavoastră de e-mail. Ce scrieți în Lotti nu face parte din el.';
+
+  @override
+  String get accountResendButton => 'Trimiteți un cod nou';
+
+  @override
+  String get accountSendCodeButton => 'Trimiteți codul';
+
+  @override
+  String get accountSignInButton => 'Conectare';
+
+  @override
+  String get accountSignOutSubtitle =>
+      'Ce se află pe acest dispozitiv rămâne aici';
+
+  @override
+  String get accountSignOutTitle => 'Deconectare';
+
+  @override
+  String get accountSubtitle =>
+      'Conectați-vă, deconectați-vă sau ștergeți contul';
+
+  @override
+  String get accountTitle => 'Cont';
+
+  @override
   String get activeLabel => 'Activ';
 
   @override
@@ -13922,6 +14018,17 @@ class AppLocalizationsRo extends AppLocalizations {
   String get nudgeBannerSnoozeTitle => 'Amânați bannerul';
 
   @override
+  String get onboardingAccountReadyDetail =>
+      'Contul nu include încă AI. Până atunci, conectați o cheie de la un serviciu AI. Puteți face asta și mai târziu, în Setări.';
+
+  @override
+  String get onboardingAccountReadyText =>
+      'Acum am nevoie de o cheie, ca să pot gândi, asculta și citi cu voce tare.';
+
+  @override
+  String get onboardingAccountReadyTitle => 'Conectare reușită';
+
+  @override
   String get onboardingApiKeyConnecting => 'Se conectează…';
 
   @override
@@ -14024,6 +14131,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get onboardingCategoryWork => 'Muncă';
+
+  @override
+  String get onboardingCompanionEmailOrKey =>
+      'Spuneți-mi ce aveți în minte și fac un plan. Începeți cu e-mailul sau cu propria cheie.';
 
   @override
   String get onboardingCompanionGreeting => 'Bună, sunt Lotti.';
@@ -14162,6 +14273,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get onboardingWelcomeConnectButton => 'Alegeți creierul AI';
 
   @override
+  String get onboardingWelcomeEmailButton => 'Continuați cu e-mailul';
+
+  @override
   String get onboardingWelcomeMessage =>
       'Conectați-vă creierul AI, rostiți un gând și urmăriți-l devenind o sarcină structurată.';
 
@@ -14199,6 +14313,9 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get onboardingWelcomeTitle =>
       'Vorbiți. Lotti transformă totul într-un plan.';
+
+  @override
+  String get onboardingWelcomeUseKeyButton => 'Folosiți propria cheie';
 
   @override
   String get optionalCategoryLabel => 'Categorie (opțional)';

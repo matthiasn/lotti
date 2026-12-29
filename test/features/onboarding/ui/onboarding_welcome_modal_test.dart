@@ -45,6 +45,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
+import '../../account/test_utils.dart';
 import '../../agents/test_data/ai_config_factories.dart';
 import '../../categories/test_utils.dart';
 import '../../tts/test_utils.dart';
@@ -1640,5 +1641,110 @@ void main() {
     await frames();
     expect(her().beat, OnboardingCompanionBeat.welcome);
     expect(her().line, isNull);
+  });
+
+  group('with an account on offer', () {
+    late FakeAccountService service;
+    late FakeAccountKeystore keystore;
+
+    setUp(() {
+      service = FakeAccountService();
+      keystore = FakeAccountKeystore();
+    });
+
+    Future<void> open(
+      WidgetTester tester, {
+      Widget? child,
+      MediaQueryData mediaQuery = mq,
+    }) => openWelcome(
+      tester,
+      child: child,
+      mediaQuery: mediaQuery,
+      overrides: accountOverrides(service: service, keystore: keystore),
+    );
+
+    Future<void> signIn(WidgetTester tester) async {
+      await tapVisible(tester, find.text('Continue with email'));
+      await tester.enterText(find.byType(TextField), testAccount.email);
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('Send code'));
+      await tester.enterText(find.byType(TextField), '123456');
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('Sign in'));
+      expect(find.text("You're signed in"), findsOneWidget);
+    }
+
+    testWidgets('signing in from the welcome goes on to the one key', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(find.text('Get started with one key'), findsNothing);
+      await signIn(tester);
+      expect(keystore.value, contains(testSession.token));
+
+      await tapVisible(tester, find.text('Use my own key'));
+      expect(find.text('One key is all it takes'), findsOneWidget);
+      final state = await repo.funnelState();
+      expect(state.reached(OnboardingEventName.providerModalShown), isTrue);
+
+      // Back on the welcome there is nothing left to sign in to.
+      await tapVisible(tester, find.byIcon(LottiIcons.back));
+      expect(find.text('Continue with email'), findsNothing);
+      expect(find.text('Get started with one key'), findsOneWidget);
+    });
+
+    testWidgets('leaving once signed in keeps the account', (tester) async {
+      var dismissed = 0;
+      await open(tester, child: host(onDismiss: () => dismissed++));
+      await signIn(tester);
+      await tapVisible(tester, find.text('Look around first'));
+
+      expect(find.byType(OnboardingCompanion), findsNothing);
+      expect(dismissed, 1);
+      expect(keystore.value, contains(testSession.token));
+    });
+
+    testWidgets('the own key is still one tap away', (tester) async {
+      await open(tester);
+      await tapVisible(tester, find.text('Use my own key'));
+      expect(find.text('One key is all it takes'), findsOneWidget);
+      expect(service.requests, isEmpty);
+    });
+
+    testWidgets('back from the address is the welcome, and a tap outside no '
+        'longer closes on the way', (tester) async {
+      // A window with room around the panel to tap in.
+      tester.view
+        ..physicalSize = const Size(1000, 1400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await open(
+        tester,
+        mediaQuery: const MediaQueryData(
+          size: Size(1000, 1400),
+          disableAnimations: true,
+        ),
+      );
+      await tapVisible(tester, find.text('Continue with email'));
+      expect(find.text("What's your email?"), findsOneWidget);
+
+      final left = tester
+          .getTopLeft(find.byKey(const ValueKey('onboarding-account')))
+          .dx;
+      expect(left, greaterThan(30));
+      await tester.tapAt(Offset(left - 20, 700));
+      await tester.pumpAndSettle();
+      expect(find.text("What's your email?"), findsOneWidget);
+
+      await tapVisible(tester, find.byIcon(LottiIcons.back));
+      expect(find.text('Continue with email'), findsOneWidget);
+    });
+
+    testWidgets('someone signed in is welcomed with the key', (tester) async {
+      keystore = FakeAccountKeystore.signedIn();
+      await open(tester);
+      expect(find.text('Continue with email'), findsNothing);
+      expect(find.text('Get started with one key'), findsOneWidget);
+    });
   });
 }

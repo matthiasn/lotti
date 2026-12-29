@@ -10,6 +10,101 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get accountChangeEmailButton => 'Alterar o endereço de e-mail';
+
+  @override
+  String get accountCodeLabel => 'Código de seis dígitos';
+
+  @override
+  String get accountCodeNote =>
+      'Não chegou nada? Vê na pasta de spam. Por agora o registo é só por convite, por isso só os endereços convidados recebem um código.';
+
+  @override
+  String accountCodeSent(String email) {
+    return 'Introduz o código enviado para $email. É válido durante 10 minutos.';
+  }
+
+  @override
+  String get accountCodeTitle => 'Vê o teu e-mail';
+
+  @override
+  String get accountDeleteQuestion => 'Eliminar a tua conta?';
+
+  @override
+  String get accountDeleteSubtitle => 'Remove a tua conta para sempre';
+
+  @override
+  String get accountDeleteTitle => 'Eliminar conta';
+
+  @override
+  String get accountDeleteWarning =>
+      'Isto elimina a tua conta Lotti e termina a sessão em todos os teus dispositivos. O que escreveste fica nos teus dispositivos. Não podes anular isto.';
+
+  @override
+  String get accountEmailLabel => 'Endereço de e-mail';
+
+  @override
+  String get accountEmailText =>
+      'Vais receber um código de seis dígitos por e-mail. Não precisas de palavra-passe.';
+
+  @override
+  String get accountEmailTitle => 'Qual é o teu e-mail?';
+
+  @override
+  String get accountErrorInvalidCode =>
+      'Esse código não funcionou. Verifica-o ou pede um novo.';
+
+  @override
+  String get accountErrorInvalidEmail =>
+      'Isso não parece um endereço de e-mail. Verifica-o e tenta novamente.';
+
+  @override
+  String get accountErrorNotStored =>
+      'O teu dispositivo não conseguiu guardar a sessão. Pede um novo código para tentar outra vez.';
+
+  @override
+  String get accountErrorOffline =>
+      'Não é possível contactar o servidor do Lotti. Verifica a tua ligação e tenta novamente.';
+
+  @override
+  String get accountErrorRateLimited =>
+      'Demasiadas tentativas. Espera um pouco e tenta novamente.';
+
+  @override
+  String get accountErrorService =>
+      'Algo falhou do nosso lado. Tenta novamente daqui a uns minutos.';
+
+  @override
+  String get accountErrorSignedOut =>
+      'Já não tens sessão iniciada. Inicia sessão outra vez para continuar.';
+
+  @override
+  String get accountPrivacyNote =>
+      'A tua conta contém apenas o teu endereço de e-mail. O que escreves no Lotti não faz parte dela.';
+
+  @override
+  String get accountResendButton => 'Enviar um novo código';
+
+  @override
+  String get accountSendCodeButton => 'Enviar código';
+
+  @override
+  String get accountSignInButton => 'Iniciar sessão';
+
+  @override
+  String get accountSignOutSubtitle => 'O que está neste dispositivo fica aqui';
+
+  @override
+  String get accountSignOutTitle => 'Terminar sessão';
+
+  @override
+  String get accountSubtitle =>
+      'Inicia sessão, termina sessão ou elimina a tua conta';
+
+  @override
+  String get accountTitle => 'Conta';
+
+  @override
   String get activeLabel => 'Ativo';
 
   @override
@@ -13796,6 +13891,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nudgeBannerSnoozeTitle => 'Adiar banner';
 
   @override
+  String get onboardingAccountReadyDetail =>
+      'A tua conta ainda não inclui IA. Até lá, ligas uma chave de um serviço de IA. Também podes fazer isso mais tarde nas Definições.';
+
+  @override
+  String get onboardingAccountReadyText =>
+      'Agora preciso de uma chave para poder pensar, ouvir e ler em voz alta.';
+
+  @override
+  String get onboardingAccountReadyTitle => 'Sessão iniciada';
+
+  @override
   String get onboardingApiKeyConnecting => 'Conectando…';
 
   @override
@@ -13898,6 +14004,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingCategoryWork => 'Trabalho';
+
+  @override
+  String get onboardingCompanionEmailOrKey =>
+      'Diz-me o que tens em mente e eu transformo isso num plano. Começa com o teu e-mail ou usa a tua própria chave.';
 
   @override
   String get onboardingCompanionGreeting => 'Olá! Chamo-me Lotti.';
@@ -14037,6 +14147,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onboardingWelcomeConnectButton => 'Escolhe o teu cérebro de IA';
 
   @override
+  String get onboardingWelcomeEmailButton => 'Continuar com e-mail';
+
+  @override
   String get onboardingWelcomeMessage =>
       'Conecte seu cérebro de IA, diga um pensamento e observe-o se tornar uma tarefa estruturada.';
 
@@ -14074,6 +14187,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get onboardingWelcomeTitle =>
       'Fale. Lotti transforma isso em um plano.';
+
+  @override
+  String get onboardingWelcomeUseKeyButton => 'Usar a minha própria chave';
 
   @override
   String get optionalCategoryLabel => 'Categoria (opcional)';

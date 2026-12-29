@@ -38,7 +38,7 @@ enum DesignSystemTextInputShape { rounded, pill }
 /// Sized by [DesignSystemTextInputSize] (small/medium). Drives an external
 /// [controller] or owns an internal one, reports edits via [onChanged]/
 /// [onSubmitted], and tracks focus/hover styling. Supports [obscureText],
-/// [autofocus], [keyboardType], [textCapitalization], a tappable
+/// [autofocus], [keyboardType], [autofillHints], [textCapitalization], a tappable
 /// [trailingIcon] via [onTrailingIconTap] (which requires
 /// [trailingIconTooltip]), and an [errorText] that switches the field to its
 /// error state. [enabled] toggles interactivity.
@@ -65,6 +65,7 @@ class DesignSystemTextInput extends StatefulWidget {
     this.obscureText = false,
     this.autofocus = false,
     this.keyboardType,
+    this.autofillHints,
     this.textCapitalization = TextCapitalization.none,
     this.onChanged,
     this.onSubmitted,
@@ -126,6 +127,10 @@ class DesignSystemTextInput extends StatefulWidget {
   final bool obscureText;
   final bool autofocus;
   final TextInputType? keyboardType;
+
+  /// What the field asks for, so the system can offer to fill it in — an
+  /// email address, a one-time code ([AutofillHints]).
+  final Iterable<String>? autofillHints;
   final TextCapitalization textCapitalization;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -282,6 +287,7 @@ class _DesignSystemTextInputState extends State<DesignSystemTextInput> {
                     obscureText: widget.obscureText,
                     autofocus: widget.autofocus,
                     keyboardType: widget.keyboardType,
+                    autofillHints: widget.autofillHints,
                     textCapitalization: widget.textCapitalization,
                     onChanged: widget.onChanged,
                     onSubmitted: widget.onSubmitted,

@@ -1058,6 +1058,24 @@ void main() {
       expect(textField.decoration?.isDense, isTrue);
     });
   });
+  testWidgets('tells the system what it asks for, and nothing by default', (
+    tester,
+  ) async {
+    await _pumpInput(tester, const DesignSystemTextInput(label: 'Name'));
+    final plain = tester.widget<TextField>(find.byType(TextField));
+    expect(plain.autofillHints, isNull);
+
+    await _pumpInput(
+      tester,
+      const DesignSystemTextInput(
+        label: 'Email',
+        autofillHints: [AutofillHints.email],
+      ),
+    );
+    final email = tester.widget<TextField>(find.byType(TextField));
+    expect(email.autofillHints, [AutofillHints.email]);
+  });
+
   testWidgets('multiline lets a long entry wrap, the field growing from its '
       'usual height instead of hiding all but the end', (tester) async {
     final controller = TextEditingController(

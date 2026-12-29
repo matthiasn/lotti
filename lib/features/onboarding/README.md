@@ -33,6 +33,10 @@ them to one moment: speak a thought, and watch it become a structured task.
   key is checked and, once it is connected, the areas open with her first
   words, in the provider's own voice where it has one (Mistral's Voxtral). No
   screen sits in between just to be tapped away.
+- **Offers an account where there is one.** A build with an account service
+  leads with *Continue with email*: an address, the code sent to it, and then
+  on to the key, which is still needed. Skipping it costs nothing, and the own
+  key stays one tap away. See the [account feature](../account/README.md).
 - **Says what it takes: one API key.** The connect step leads with one
   recommended provider, Mistral, already chosen, whose single key covers
   thinking, transcription and the voice; the others sit behind a disclosure.

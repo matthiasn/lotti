@@ -10,6 +10,100 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get accountChangeEmailButton => 'Změnit e-mailovou adresu';
+
+  @override
+  String get accountCodeLabel => 'Šestimístný kód';
+
+  @override
+  String get accountCodeNote =>
+      'Nic nepřišlo? Podívej se do spamu. Registrace je zatím jen na pozvánku, takže kód dostanou jen pozvané adresy.';
+
+  @override
+  String accountCodeSent(String email) {
+    return 'Zadej kód odeslaný na $email. Platí 10 minut.';
+  }
+
+  @override
+  String get accountCodeTitle => 'Podívej se do e-mailu';
+
+  @override
+  String get accountDeleteQuestion => 'Smazat tvůj účet?';
+
+  @override
+  String get accountDeleteSubtitle => 'Natrvalo odstraní tvůj účet';
+
+  @override
+  String get accountDeleteTitle => 'Smazat účet';
+
+  @override
+  String get accountDeleteWarning =>
+      'Tím se smaže tvůj účet Lotti a odhlásí se všechna tvá zařízení. To, co máš napsané, v zařízeních zůstane. Nejde to vrátit zpět.';
+
+  @override
+  String get accountEmailLabel => 'E-mailová adresa';
+
+  @override
+  String get accountEmailText =>
+      'E-mailem ti přijde šestimístný kód. Heslo nepotřebuješ.';
+
+  @override
+  String get accountEmailTitle => 'Jaký máš e-mail?';
+
+  @override
+  String get accountErrorInvalidCode =>
+      'Kód nefungoval. Zkontroluj ho, nebo si nech poslat nový.';
+
+  @override
+  String get accountErrorInvalidEmail =>
+      'Tohle nevypadá jako e-mailová adresa. Zkontroluj ji a zkus to znovu.';
+
+  @override
+  String get accountErrorNotStored =>
+      'Zařízení nedokázalo přihlášení uložit. Nech si poslat nový kód a zkus to znovu.';
+
+  @override
+  String get accountErrorOffline =>
+      'Server Lotti není dostupný. Zkontroluj připojení a zkus to znovu.';
+
+  @override
+  String get accountErrorRateLimited =>
+      'Příliš mnoho pokusů. Chvíli počkej a zkus to znovu.';
+
+  @override
+  String get accountErrorService =>
+      'Na naší straně se to nepovedlo. Zkus to za pár minut znovu.';
+
+  @override
+  String get accountErrorSignedOut =>
+      'Tvé přihlášení už neplatí. Pro pokračování se přihlas znovu.';
+
+  @override
+  String get accountPrivacyNote =>
+      'Tvůj účet obsahuje jen tvou e-mailovou adresu. To, co píšeš v Lotti, jeho součástí není.';
+
+  @override
+  String get accountResendButton => 'Poslat nový kód';
+
+  @override
+  String get accountSendCodeButton => 'Poslat kód';
+
+  @override
+  String get accountSignInButton => 'Přihlásit se';
+
+  @override
+  String get accountSignOutSubtitle => 'Co je v tomto zařízení, tu zůstane';
+
+  @override
+  String get accountSignOutTitle => 'Odhlásit se';
+
+  @override
+  String get accountSubtitle => 'Přihlas se, odhlas se nebo smaž svůj účet';
+
+  @override
+  String get accountTitle => 'Účet';
+
+  @override
   String get activeLabel => 'Aktivní';
 
   @override
@@ -13845,6 +13939,17 @@ class AppLocalizationsCs extends AppLocalizations {
   String get nudgeBannerSnoozeTitle => 'Odložit banner';
 
   @override
+  String get onboardingAccountReadyDetail =>
+      'Tvůj účet zatím neobsahuje AI. Do té doby připojíš klíč od některé služby AI. Můžeš to udělat i později v Nastavení.';
+
+  @override
+  String get onboardingAccountReadyText =>
+      'Teď potřebuji jeden klíč, abych mohla přemýšlet, poslouchat a předčítat.';
+
+  @override
+  String get onboardingAccountReadyTitle => 'Přihlášení se povedlo';
+
+  @override
   String get onboardingApiKeyConnecting => 'Připojuji…';
 
   @override
@@ -13944,6 +14049,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get onboardingCategoryWork => 'Práce';
+
+  @override
+  String get onboardingCompanionEmailOrKey =>
+      'Řekni mi, co máš na mysli, a udělám z toho plán. Začni e-mailem, nebo použij vlastní klíč.';
 
   @override
   String get onboardingCompanionGreeting => 'Ahoj, já jsem Lotti.';
@@ -14079,6 +14188,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get onboardingWelcomeConnectButton => 'Vybrat AI mozek';
 
   @override
+  String get onboardingWelcomeEmailButton => 'Pokračovat e-mailem';
+
+  @override
   String get onboardingWelcomeMessage =>
       'Připoj svůj AI mozek, vyslov myšlenku a sleduj, jak se mění ve strukturovaný úkol.';
 
@@ -14115,6 +14227,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get onboardingWelcomeTitle => 'Mluv. Lotti z toho udělá plán.';
+
+  @override
+  String get onboardingWelcomeUseKeyButton => 'Použít vlastní klíč';
 
   @override
   String get optionalCategoryLabel => 'Kategorie (volitelné)';

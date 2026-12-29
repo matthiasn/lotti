@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/account/state/account_providers.dart';
 import 'package:lotti/features/profiles/state/profile_providers.dart';
 import 'package:lotti/features/settings/domain/settings_node.dart';
 import 'package:lotti/features/settings/domain/settings_tree_data.dart';
@@ -37,6 +38,7 @@ List<SettingsNode> watchSettingsTree(BuildContext context, WidgetRef ref) {
         ref.watch(configFlagProvider(enableCompanionFlag)).value ?? false,
     enableYearInSpace:
         ref.watch(configFlagProvider(enableYearInSpaceFlag)).value ?? false,
+    enableAccount: ref.watch(accountAvailableProvider),
     // Health import is an iOS/Android-only utility; it surfaces under the
     // mobile Advanced hub and is absent on desktop platforms (matching the
     // pre-unification behaviour, where the entry was `if (isMobile)`).

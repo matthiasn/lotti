@@ -5,13 +5,13 @@ description: The first-run path to the "speak a thought, watch it become a task"
 resource: ../../lib/features/onboarding
 tags: [onboarding, ftue, metrics, activation]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-07T12:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T12:00:00Z }
 stale_after: 2027-03-04
 sources:
   - id: src
     resource: ../../lib/features/onboarding
     title: Onboarding feature source
-    last_modified: 2026-12-07
+    last_modified: 2026-12-29
   - id: metrics-db
     resource: ../../lib/database/onboarding_metrics_db.dart
     title: OnboardingMetricsDb
@@ -45,7 +45,10 @@ flowchart TD
   %% draw: {"focal":["KEY"]}
     L[First launch · no provider configured] -->|eligible| W[OnboardingWelcomeModal]
     L -->|budget spent / already completed| NONE[no auto-show · replay via Settings › Onboarding]
-    W --> WL[welcome · the companion + her one-key promise + CTA]
+    W --> WL[welcome · the companion + her promise + CTA]
+    WL -->|Continue with email · account on offer| AC[account · address, then code]
+    AC -->|signed in · Use my own key| CN
+    AC -->|close| SK
     WL -->|Get started with one key| CN[connect · the recommended card, chosen]
     CN -->|Other providers| CNO[the remaining provider cards]
     CN -->|Continue with the chosen provider| KEY[the key · verified live]
@@ -70,6 +73,9 @@ the welcome and the key, and no panel exists only to be tapped away: a
 connected key opens the areas directly, and that step's bubble is where the
 connection is confirmed. Her look and her voices are settings (Settings ›
 Companion, Settings › Speech), not steps of the first run.
+
+**A build with an account service has one more panel, and it is optional**: see
+[Signing in, where an account is on offer](#signing-in-where-an-account-is-on-offer).
 
 **The first task is not a panel.** Onboarding has no surface of its own for
 it: the areas step makes a real, blank task and opens its page — see
@@ -125,8 +131,9 @@ what the step is about. From the top:
   a second line on every step and phase.
 - **A tray** holding the step's own content under an optional caption
   (`OnboardingTrayCaption`, a size below the labels it names) with a helper
-  line under it, then the foot: one link a size below the main button, when
-  the step has one, and the main button. The button is pinned at the tray's
+  line under it, then the foot: a link a size below the main button, when
+  the step has one (the welcome has two where an account is on offer), and
+  the main button. The button is pinned at the tray's
   foot, so it is at one height either way, and a step without a link gives
   that room to its content.
 
@@ -171,6 +178,27 @@ goes back twice.
 
 **The keyboard does not resize the route.** The room it takes is added below
 the panel instead, so the key field can be scrolled clear of it.
+
+# Signing in, where an account is on offer
+
+`accountAvailableProvider` ([account](account.md)) decides, together with
+nobody being signed in yet. Then the welcome's main button is *Continue with
+email*, *Use my own key* and the demo are the two links above it, and her
+promise names both ways in (`onboardingCompanionWelcomeLine`,
+`offersAccount`). Everywhere else the welcome is as it always was, the key
+leading.
+
+`OnboardingAccountPanel` is one step of the flow with three faces on the same
+stage: the address, the code, and that it worked. It shows no progress, since
+it is none of the three things. Back from the code is the address; back from
+the address is the welcome; once signed in there is no way back, the code
+being spent.
+
+**The account brings no AI**, so the last face says that one key is still
+needed, and its main button goes on to the connect step. Leaving there keeps
+the account but connects nothing, so it counts as closing the welcome: it is
+recorded as `welcomeSkipped` and the welcome may show again, now with the key
+leading. She says nothing aloud on this step.
 
 # The one key
 
@@ -241,6 +269,7 @@ Each moment is an `OnboardingCompanionBeat`:
 |---|---|---|
 | `welcome` | the welcome panel | waves once |
 | `key` · `keyChecking` · `keyVerified` · `keyRejected` | the key step, by its check | waits · holds `think` · thumbs up · shrugs |
+| `account` · `accountReady` | the account step, by whether the user is signed in | waits · thumbs up |
 | `areas` | the area step, reached as the key works | celebrates once, saying her first words |
 | `recommend` | the connect step | presents the recommended card once |
 | `prompt` | the guide on an empty first task | waves once |

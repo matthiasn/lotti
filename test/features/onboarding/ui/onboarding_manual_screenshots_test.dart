@@ -5,6 +5,8 @@
 /// task is made on the real task page, so its captures — the page with the
 /// guide on it — come from the Tasks harness
 /// (`test/features/tasks/ui/widgets/task_manual_screenshots_test.dart`).
+/// The account cases show a build with an account service: the welcome that
+/// offers it, signing in, and the Settings page.
 /// Every case is rendered at mobile and desktop size in light and dark mode.
 ///
 /// Opt in with:
@@ -26,6 +28,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/onboarding_event.dart';
 import 'package:lotti/database/onboarding_metrics_db.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/account/ui/account_settings_page.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/ui/settings/services/connection_verifier_service.dart';
 import 'package:lotti/features/categories/repository/categories_repository.dart';
@@ -50,6 +53,7 @@ import '../../../helpers/service_overrides.dart';
 import '../../../helpers/target_platform.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
+import '../../account/test_utils.dart';
 import '../../daily_os_next/screenshot_harness.dart';
 
 AppLocalizations _messages(WidgetTester tester) =>
@@ -136,6 +140,22 @@ enum _OnboardingCase {
   providers,
   apiKey,
   categories,
+  accountWelcome,
+  accountEmail,
+  accountCode,
+  accountReady,
+  accountSignIn,
+  accountSettings;
+
+  /// Shown only by a build with an account service.
+  bool get withAccount => index >= accountWelcome.index;
+
+  /// A page of Settings rather than a step of the welcome.
+  String? get settingsPath => switch (this) {
+    settings => '/settings/onboarding',
+    accountSignIn || accountSettings => '/settings/account',
+    _ => null,
+  };
 }
 
 extension on _OnboardingCase {
@@ -145,6 +165,12 @@ extension on _OnboardingCase {
     _OnboardingCase.providers => 'providers',
     _OnboardingCase.apiKey => 'api_key',
     _OnboardingCase.categories => 'categories',
+    _OnboardingCase.accountWelcome => 'account_welcome',
+    _OnboardingCase.accountEmail => 'account_email',
+    _OnboardingCase.accountCode => 'account_code',
+    _OnboardingCase.accountReady => 'account_ready',
+    _OnboardingCase.accountSignIn => 'account_sign_in',
+    _OnboardingCase.accountSettings => 'account_settings',
   };
 }
 
@@ -220,7 +246,14 @@ void main() {
     await tearDownTestGetIt();
   });
 
-  List<Override> overrides() => withServiceOverrides([
+  List<Override> overrides(_OnboardingCase scenario) => withServiceOverrides([
+    if (scenario.withAccount)
+      ...accountOverrides(
+        service: FakeAccountService(),
+        keystore: scenario == _OnboardingCase.accountSettings
+            ? FakeAccountKeystore.signedIn()
+            : FakeAccountKeystore(),
+      ),
     // One outfit across every capture: each case is its own app, which
     // would otherwise roll its own.
     companionOutfitSeedProvider.overrideWithValue(7),
@@ -303,6 +336,30 @@ void main() {
     );
   }
 
+  Future<void> driveToEmail(WidgetTester tester) async {
+    await tapText(tester, _messages(tester).onboardingWelcomeEmailButton);
+    await tester.enterText(find.byType(TextField), testAccount.email);
+    await settleFrames(tester, 4);
+    expect(find.text(_messages(tester).accountEmailTitle), findsOneWidget);
+  }
+
+  Future<void> driveToCode(WidgetTester tester) async {
+    await driveToEmail(tester);
+    await tapText(tester, _messages(tester).accountSendCodeButton);
+    await tester.enterText(find.byType(TextField), '482913');
+    await settleFrames(tester, 4);
+    expect(find.text(_messages(tester).accountCodeTitle), findsOneWidget);
+  }
+
+  Future<void> driveToReady(WidgetTester tester) async {
+    await driveToCode(tester);
+    await tapText(tester, _messages(tester).accountSignInButton);
+    expect(
+      find.text(_messages(tester).onboardingAccountReadyTitle),
+      findsOneWidget,
+    );
+  }
+
   Future<void> pumpCase(
     WidgetTester tester, {
     required _OnboardingCase scenario,
@@ -314,26 +371,27 @@ void main() {
       applyScreenshotDevice(tester, device);
       navService.isDesktopMode = !device.isPhone;
       navService.desktopSelectedSettingsRoute.value =
-          scenario == _OnboardingCase.settings && !device.isPhone
+          scenario.settingsPath != null && !device.isPhone
           ? (
-              path: '/settings/onboarding',
+              path: scenario.settingsPath!,
               pathParameters: const <String, String>{},
               queryParameters: const <String, String>{},
             )
           : null;
 
-      final home = scenario == _OnboardingCase.settings
-          ? (device.isPhone
-                ? const OnboardingSettingsPage()
-                : const SettingsRootPage())
-          : const _OnboardingLaunchHost();
+      final home = switch (scenario.settingsPath) {
+        null => const _OnboardingLaunchHost(),
+        _ when !device.isPhone => const SettingsRootPage(),
+        '/settings/account' => const AccountSettingsPage(),
+        _ => const OnboardingSettingsPage(),
+      };
 
       await tester.pumpWidget(
         _app(
           home: home,
           brightness: brightness,
           size: device.size,
-          overrides: overrides(),
+          overrides: overrides(scenario),
         ),
       );
       await settleFrames(tester, 18);
@@ -355,6 +413,24 @@ void main() {
           await driveToApiKey(tester);
         case _OnboardingCase.categories:
           await driveToCategories(tester);
+        case _OnboardingCase.accountWelcome:
+          expect(
+            find.text(_messages(tester).onboardingWelcomeEmailButton),
+            findsOneWidget,
+          );
+        case _OnboardingCase.accountEmail:
+          await driveToEmail(tester);
+        case _OnboardingCase.accountCode:
+          await driveToCode(tester);
+        case _OnboardingCase.accountReady:
+          await driveToReady(tester);
+        case _OnboardingCase.accountSignIn:
+          expect(
+            find.text(_messages(tester).accountSendCodeButton),
+            findsOneWidget,
+          );
+        case _OnboardingCase.accountSettings:
+          expect(find.text(testAccount.email), findsOneWidget);
       }
     },
   );

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/onboarding_event.dart';
+import 'package:lotti/features/account/state/account_controller.dart';
+import 'package:lotti/features/account/state/account_providers.dart';
 import 'package:lotti/features/agents/service/agent_template_service.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/state/ai_runtime_settings_controller.dart';
@@ -15,6 +17,7 @@ import 'package:lotti/features/design_system/components/toasts/design_system_toa
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/onboarding/services/onboarding_first_task_service.dart';
+import 'package:lotti/features/onboarding/ui/widgets/onboarding_account_panel.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_api_key_panel.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_category_view.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_companion.dart';
@@ -50,7 +53,9 @@ String? onboardingSeededProfileId(InferenceProviderType type) => switch (type) {
 /// four steps, each asking for one thing — the welcome, the one key to start
 /// with (the recommended provider, the others behind a disclosure), the key
 /// itself (which creates the provider and runs the existing per-provider FTUE
-/// setup natively) and the areas it should work in.
+/// setup natively) and the areas it should work in. In a build with accounts
+/// the welcome also leads to signing in with an email address, which goes on
+/// to the key.
 ///
 /// The first task is not a step of this route. The areas step makes a blank
 /// task in the first area chosen, the route closes, and the real task page
@@ -337,6 +342,7 @@ class _OnboardingScaffold extends StatelessWidget {
 
 enum _FlowStep {
   welcome,
+  account,
   connect,
   apiKey,
   category,
@@ -344,7 +350,7 @@ enum _FlowStep {
 
 /// Internal step flow swapped with a crossfade + height animation. Owning
 /// the step locally keeps the in-panel back buttons hittable.
-class _OnboardingFlow extends StatefulWidget {
+class _OnboardingFlow extends ConsumerStatefulWidget {
   const new({
     required this.heroStyle,
     required this.outsideCloses,
@@ -372,10 +378,10 @@ class _OnboardingFlow extends StatefulWidget {
   final VoidCallback onExploreDemo;
 
   @override
-  State<_OnboardingFlow> createState() => _OnboardingFlowState();
+  ConsumerState<_OnboardingFlow> createState() => _OnboardingFlowState();
 }
 
-class _OnboardingFlowState extends State<_OnboardingFlow> {
+class _OnboardingFlowState extends ConsumerState<_OnboardingFlow> {
   _FlowStep _step = _FlowStep.welcome;
   late InferenceProviderType _type;
 
@@ -438,9 +444,21 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
     _step = step;
   }
 
+  /// To the one key: straight from the welcome, or once signed in.
+  void _toConnect() {
+    setState(() {
+      _greeted = true;
+      _go(_FlowStep.connect);
+    });
+    widget.recordEvent(OnboardingEventName.providerModalShown);
+  }
+
   Widget _buildStep() {
     switch (_step) {
       case _FlowStep.welcome:
+        final offersAccount =
+            ref.watch(accountAvailableProvider) &&
+            ref.watch(accountControllerProvider).value == null;
         return OnboardingHeroPanel(
           key: const ValueKey('onboarding-welcome'),
           heroStyle: widget.heroStyle,
@@ -450,19 +468,29 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
             beat: OnboardingCompanionBeat.welcome,
             line: _greeted
                 ? null
-                : onboardingCompanionWelcomeLine(context.messages),
+                : onboardingCompanionWelcomeLine(
+                    context.messages,
+                    offersAccount: offersAccount,
+                  ),
           ),
           // Straight to the one key: nothing optional stands between the
           // welcome and the step the first task depends on.
-          onConnect: () {
-            setState(() {
-              _greeted = true;
-              _go(_FlowStep.connect);
-            });
-            widget.recordEvent(OnboardingEventName.providerModalShown);
-          },
+          onConnect: _toConnect,
+          onEmail: offersAccount
+              ? () => setState(() {
+                  _greeted = true;
+                  _go(_FlowStep.account);
+                })
+              : null,
           onSkip: widget.onSkip,
           onExploreDemo: widget.onExploreDemo,
+        );
+      case _FlowStep.account:
+        return OnboardingAccountPanel(
+          key: const ValueKey('onboarding-account'),
+          onBack: () => setState(() => _go(_FlowStep.welcome)),
+          onClose: widget.onSkip,
+          onUseKey: _toConnect,
         );
       case _FlowStep.connect:
         return OnboardingConnectPanel(

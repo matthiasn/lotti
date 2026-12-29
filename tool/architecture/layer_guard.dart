@@ -69,6 +69,7 @@ const featureOrder = <String>[
   'speech',
   'journal',
   'profiles',
+  'account',
   'knowledge_graph',
   'sync',
   'nudges',

@@ -10,6 +10,100 @@ class AppLocalizationsDa extends AppLocalizations {
   AppLocalizationsDa([String locale = 'da']) : super(locale);
 
   @override
+  String get accountChangeEmailButton => 'Skift e-mailadresse';
+
+  @override
+  String get accountCodeLabel => 'Sekscifret kode';
+
+  @override
+  String get accountCodeNote =>
+      'Er der ikke noget? Kig i din spammappe. Man kan indtil videre kun oprette sig med invitation, så kun inviterede adresser får en kode.';
+
+  @override
+  String accountCodeSent(String email) {
+    return 'Indtast koden, der er sendt til $email. Den virker i 10 minutter.';
+  }
+
+  @override
+  String get accountCodeTitle => 'Tjek din e-mail';
+
+  @override
+  String get accountDeleteQuestion => 'Vil du slette din konto?';
+
+  @override
+  String get accountDeleteSubtitle => 'Fjerner din konto for altid';
+
+  @override
+  String get accountDeleteTitle => 'Slet konto';
+
+  @override
+  String get accountDeleteWarning =>
+      'Det sletter din Lotti-konto og logger dig ud på alle dine enheder. Det, du har skrevet, bliver på dine enheder. Du kan ikke fortryde det.';
+
+  @override
+  String get accountEmailLabel => 'E-mailadresse';
+
+  @override
+  String get accountEmailText =>
+      'Du får en sekscifret kode på e-mail. Du behøver ingen adgangskode.';
+
+  @override
+  String get accountEmailTitle => 'Hvad er din e-mail?';
+
+  @override
+  String get accountErrorInvalidCode =>
+      'Koden virkede ikke. Tjek den, eller få sendt en ny.';
+
+  @override
+  String get accountErrorInvalidEmail =>
+      'Det ligner ikke en e-mailadresse. Tjek den, og prøv igen.';
+
+  @override
+  String get accountErrorNotStored =>
+      'Din enhed kunne ikke gemme dit login. Få sendt en ny kode for at prøve igen.';
+
+  @override
+  String get accountErrorOffline =>
+      'Lottis server kan ikke nås. Tjek din forbindelse, og prøv igen.';
+
+  @override
+  String get accountErrorRateLimited =>
+      'For mange forsøg. Vent lidt, og prøv så igen.';
+
+  @override
+  String get accountErrorService =>
+      'Det lykkedes ikke hos os. Prøv igen om et par minutter.';
+
+  @override
+  String get accountErrorSignedOut =>
+      'Du er ikke længere logget ind. Log ind igen for at fortsætte.';
+
+  @override
+  String get accountPrivacyNote =>
+      'Din konto indeholder kun din e-mailadresse. Det, du skriver i Lotti, er ikke en del af den.';
+
+  @override
+  String get accountResendButton => 'Send en ny kode';
+
+  @override
+  String get accountSendCodeButton => 'Send kode';
+
+  @override
+  String get accountSignInButton => 'Log ind';
+
+  @override
+  String get accountSignOutSubtitle => 'Det, der er på denne enhed, bliver her';
+
+  @override
+  String get accountSignOutTitle => 'Log ud';
+
+  @override
+  String get accountSubtitle => 'Log ind, log ud eller slet din konto';
+
+  @override
+  String get accountTitle => 'Konto';
+
+  @override
   String get activeLabel => 'Aktiv';
 
   @override
@@ -13653,6 +13747,17 @@ class AppLocalizationsDa extends AppLocalizations {
   String get nudgeBannerSnoozeTitle => 'Udsæt banner';
 
   @override
+  String get onboardingAccountReadyDetail =>
+      'Din konto indeholder ikke AI endnu. Indtil da forbinder du en nøgle fra en AI-tjeneste. Det kan du også gøre senere i Indstillinger.';
+
+  @override
+  String get onboardingAccountReadyText =>
+      'Nu skal jeg bruge én nøgle, så jeg kan tænke, lytte og læse op.';
+
+  @override
+  String get onboardingAccountReadyTitle => 'Du er logget ind';
+
+  @override
   String get onboardingApiKeyConnecting => 'Forbinder...';
 
   @override
@@ -13753,6 +13858,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get onboardingCategoryWork => 'Værk';
+
+  @override
+  String get onboardingCompanionEmailOrKey =>
+      'Fortæl mig, hvad du har på hjerte, så laver jeg det om til en plan. Start med din e-mail, eller brug din egen nøgle.';
 
   @override
   String get onboardingCompanionGreeting => 'Hej, jeg er Lotti.';
@@ -13888,6 +13997,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get onboardingWelcomeConnectButton => 'Vælg din AI-hjerne';
 
   @override
+  String get onboardingWelcomeEmailButton => 'Fortsæt med e-mail';
+
+  @override
   String get onboardingWelcomeMessage =>
       'Forbind din AI-hjerne, sig derefter en tanke og se den blive en struktureret opgave.';
 
@@ -13924,6 +14036,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get onboardingWelcomeTitle => 'Tal. Lotti gør det til en plan.';
+
+  @override
+  String get onboardingWelcomeUseKeyButton => 'Brug min egen nøgle';
 
   @override
   String get optionalCategoryLabel => 'Kategori (valgfrit)';

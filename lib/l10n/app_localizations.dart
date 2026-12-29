@@ -117,6 +117,168 @@ abstract class AppLocalizations {
     Locale('sv'),
   ];
 
+  /// No description provided for @accountChangeEmailButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email address'**
+  String get accountChangeEmailButton;
+
+  /// No description provided for @accountCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Six-digit code'**
+  String get accountCodeLabel;
+
+  /// No description provided for @accountCodeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing there? Look in your spam folder. Sign-up is by invitation for now, so only invited addresses get a code.'**
+  String get accountCodeNote;
+
+  /// No description provided for @accountCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code sent to {email}. It works for 10 minutes.'**
+  String accountCodeSent(String email);
+
+  /// No description provided for @accountCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get accountCodeTitle;
+
+  /// No description provided for @accountDeleteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get accountDeleteQuestion;
+
+  /// No description provided for @accountDeleteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes your account for good'**
+  String get accountDeleteSubtitle;
+
+  /// No description provided for @accountDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDeleteTitle;
+
+  /// No description provided for @accountDeleteWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your Lotti account and signs you out on all your devices. What you wrote stays on your devices. You can\'t undo this.'**
+  String get accountDeleteWarning;
+
+  /// No description provided for @accountEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get accountEmailLabel;
+
+  /// No description provided for @accountEmailText.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll get a six-digit code by email. No password needed.'**
+  String get accountEmailText;
+
+  /// No description provided for @accountEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s your email?'**
+  String get accountEmailTitle;
+
+  /// No description provided for @accountErrorInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code didn\'t work. Check it, or send a new one.'**
+  String get accountErrorInvalidCode;
+
+  /// No description provided for @accountErrorInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'That doesn\'t look like an email address. Check it and try again.'**
+  String get accountErrorInvalidEmail;
+
+  /// No description provided for @accountErrorNotStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device couldn\'t save the sign-in. Send a new code to try again.'**
+  String get accountErrorNotStored;
+
+  /// No description provided for @accountErrorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Lotti\'s server can\'t be reached. Check your connection and try again.'**
+  String get accountErrorOffline;
+
+  /// No description provided for @accountErrorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a while, then try again.'**
+  String get accountErrorRateLimited;
+
+  /// No description provided for @accountErrorService.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work on our side. Try again in a few minutes.'**
+  String get accountErrorService;
+
+  /// No description provided for @accountErrorSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re no longer signed in. Sign in again to continue.'**
+  String get accountErrorSignedOut;
+
+  /// No description provided for @accountPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account holds only your email address. What you write in Lotti isn\'t part of it.'**
+  String get accountPrivacyNote;
+
+  /// No description provided for @accountResendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get accountResendButton;
+
+  /// No description provided for @accountSendCodeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get accountSendCodeButton;
+
+  /// No description provided for @accountSignInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get accountSignInButton;
+
+  /// No description provided for @accountSignOutSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s on this device stays here'**
+  String get accountSignOutSubtitle;
+
+  /// No description provided for @accountSignOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountSignOutTitle;
+
+  /// No description provided for @accountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in, sign out or delete your account'**
+  String get accountSubtitle;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountTitle;
+
   /// No description provided for @activeLabel.
   ///
   /// In en, this message translates to:
@@ -22412,6 +22574,24 @@ abstract class AppLocalizations {
   /// **'Snooze banner'**
   String get nudgeBannerSnoozeTitle;
 
+  /// No description provided for @onboardingAccountReadyDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account doesn\'t include AI yet. Until it does, you connect a key from an AI service. You can also do that later in Settings.'**
+  String get onboardingAccountReadyDetail;
+
+  /// No description provided for @onboardingAccountReadyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Next I need one key, so I can think, listen and read aloud.'**
+  String get onboardingAccountReadyText;
+
+  /// No description provided for @onboardingAccountReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in'**
+  String get onboardingAccountReadyTitle;
+
   /// No description provided for @onboardingApiKeyConnecting.
   ///
   /// In en, this message translates to:
@@ -22591,6 +22771,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Work'**
   String get onboardingCategoryWork;
+
+  /// No description provided for @onboardingCompanionEmailOrKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me what\'s on your mind and I\'ll turn it into a plan. Start with your email, or use your own key.'**
+  String get onboardingCompanionEmailOrKey;
 
   /// No description provided for @onboardingCompanionGreeting.
   ///
@@ -22826,6 +23012,12 @@ abstract class AppLocalizations {
   /// **'Choose your AI brain'**
   String get onboardingWelcomeConnectButton;
 
+  /// No description provided for @onboardingWelcomeEmailButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with email'**
+  String get onboardingWelcomeEmailButton;
+
   /// No description provided for @onboardingWelcomeMessage.
   ///
   /// In en, this message translates to:
@@ -22891,6 +23083,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Talk. Lotti turns it into a plan.'**
   String get onboardingWelcomeTitle;
+
+  /// No description provided for @onboardingWelcomeUseKeyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my own key'**
+  String get onboardingWelcomeUseKeyButton;
 
   /// No description provided for @optionalCategoryLabel.
   ///

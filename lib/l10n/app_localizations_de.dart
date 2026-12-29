@@ -10,6 +10,100 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get accountChangeEmailButton => 'E-Mail-Adresse ändern';
+
+  @override
+  String get accountCodeLabel => 'Sechsstelliger Code';
+
+  @override
+  String get accountCodeNote =>
+      'Nichts da? Schau im Spam-Ordner nach. Anmelden geht vorerst nur auf Einladung, deshalb bekommen nur eingeladene Adressen einen Code.';
+
+  @override
+  String accountCodeSent(String email) {
+    return 'Gib den Code ein, der an $email geschickt wurde. Er gilt 10 Minuten.';
+  }
+
+  @override
+  String get accountCodeTitle => 'Schau in deine E-Mails';
+
+  @override
+  String get accountDeleteQuestion => 'Dein Konto löschen?';
+
+  @override
+  String get accountDeleteSubtitle => 'Entfernt dein Konto endgültig';
+
+  @override
+  String get accountDeleteTitle => 'Konto löschen';
+
+  @override
+  String get accountDeleteWarning =>
+      'Das löscht dein Lotti-Konto und meldet dich auf allen Geräten ab. Was du geschrieben hast, bleibt auf deinen Geräten. Du kannst das nicht rückgängig machen.';
+
+  @override
+  String get accountEmailLabel => 'E-Mail-Adresse';
+
+  @override
+  String get accountEmailText =>
+      'Du bekommst einen sechsstelligen Code per E-Mail. Du brauchst kein Passwort.';
+
+  @override
+  String get accountEmailTitle => 'Wie lautet deine E-Mail-Adresse?';
+
+  @override
+  String get accountErrorInvalidCode =>
+      'Der Code hat nicht funktioniert. Prüf ihn oder lass dir einen neuen schicken.';
+
+  @override
+  String get accountErrorInvalidEmail =>
+      'Das sieht nicht nach einer E-Mail-Adresse aus. Prüf sie und versuch es noch mal.';
+
+  @override
+  String get accountErrorNotStored =>
+      'Dein Gerät konnte die Anmeldung nicht speichern. Lass dir einen neuen Code schicken und versuch es noch mal.';
+
+  @override
+  String get accountErrorOffline =>
+      'Der Lotti-Server ist nicht erreichbar. Prüf deine Verbindung und versuch es noch mal.';
+
+  @override
+  String get accountErrorRateLimited =>
+      'Zu viele Versuche. Warte eine Weile und versuch es dann noch mal.';
+
+  @override
+  String get accountErrorService =>
+      'Das hat bei uns nicht geklappt. Versuch es in ein paar Minuten noch mal.';
+
+  @override
+  String get accountErrorSignedOut =>
+      'Du bist nicht mehr angemeldet. Meld dich noch mal an, um weiterzumachen.';
+
+  @override
+  String get accountPrivacyNote =>
+      'Dein Konto enthält nur deine E-Mail-Adresse. Was du in Lotti schreibst, gehört nicht dazu.';
+
+  @override
+  String get accountResendButton => 'Neuen Code senden';
+
+  @override
+  String get accountSendCodeButton => 'Code senden';
+
+  @override
+  String get accountSignInButton => 'Anmelden';
+
+  @override
+  String get accountSignOutSubtitle => 'Was auf diesem Gerät ist, bleibt hier';
+
+  @override
+  String get accountSignOutTitle => 'Abmelden';
+
+  @override
+  String get accountSubtitle => 'Anmelden, abmelden oder dein Konto löschen';
+
+  @override
+  String get accountTitle => 'Konto';
+
+  @override
   String get activeLabel => 'Aktiv';
 
   @override
@@ -13744,6 +13838,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nudgeBannerSnoozeTitle => 'Banner pausieren';
 
   @override
+  String get onboardingAccountReadyDetail =>
+      'Dein Konto enthält noch keine KI. Bis dahin verbindest du einen Schlüssel von einem KI-Dienst. Das geht auch später in den Einstellungen.';
+
+  @override
+  String get onboardingAccountReadyText =>
+      'Jetzt brauche ich noch einen Schlüssel, damit ich denken, zuhören und vorlesen kann.';
+
+  @override
+  String get onboardingAccountReadyTitle => 'Du bist angemeldet';
+
+  @override
   String get onboardingApiKeyConnecting => 'Verbinde…';
 
   @override
@@ -13845,6 +13950,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingCategoryWork => 'Arbeit';
+
+  @override
+  String get onboardingCompanionEmailOrKey =>
+      'Erzähl mir, was dich beschäftigt, und ich mache einen Plan daraus. Starte per E-Mail oder mit eigenem Schlüssel.';
 
   @override
   String get onboardingCompanionGreeting => 'Hallo, ich bin Lotti.';
@@ -13985,6 +14094,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboardingWelcomeConnectButton => 'KI-Gehirn wählen';
 
   @override
+  String get onboardingWelcomeEmailButton => 'Weiter mit E-Mail';
+
+  @override
   String get onboardingWelcomeMessage =>
       'Verbinde dein KI-Gehirn, sprich einen Gedanken aus und sieh zu, wie er zur strukturierten Aufgabe wird.';
 
@@ -14021,6 +14133,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingWelcomeTitle => 'Sprich. Lotti macht einen Plan daraus.';
+
+  @override
+  String get onboardingWelcomeUseKeyButton => 'Eigenen Schlüssel verwenden';
 
   @override
   String get optionalCategoryLabel => 'Kategorie (optional)';

@@ -5,7 +5,7 @@ description: What is encrypted, what is not, where secrets live, and what leaves
 resource: ../..
 tags: [architecture, security, privacy, encryption, secure-storage]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-01T21:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-29T12:00:00Z }
 stale_after: 2027-01-11
 sources:
   - id: secure-storage
@@ -38,7 +38,9 @@ Amplitude. This is verifiable rather than asserted: the absence is in
 
 **No account is required.** The app is fully functional with no server. A
 Matrix account is needed only for multi-device sync, and Matrix is decentralized
-— self-hosted or any public homeserver, no vendor lock-in.
+— self-hosted or any public homeserver, no vendor lock-in. Builds that name an
+account service offer an optional [Lotti account](../features/account.md), which
+holds an email address and nothing the user writes.
 
 **Nothing leaves the device without a user action.** Journal content reaches a
 network only on two paths: end-to-end encrypted sync to the user's own devices,
@@ -62,7 +64,8 @@ document it as one.
 
 **Sync provisioning credentials** go to the OS keystore through
 `flutter_secure_storage`, wrapped by `SecureStorage`. That is the Matrix config
-JSON — homeserver, user, password.
+JSON — homeserver, user, password. The sign-in of the optional
+[Lotti account](../features/account.md) is there too, and stays on the device.
 
 **The Matrix session is not in the keystore.** `createMatrixClient()` hands the
 SDK a plain sqflite database at `<documents>/matrix/lotti_sync.db`, and
