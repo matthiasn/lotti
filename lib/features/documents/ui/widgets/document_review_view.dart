@@ -7,6 +7,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/design_system/components/buttons/design_system_modal_action_bar.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/design_system/theme/typography_helpers.dart';
 import 'package:lotti/features/documents/logic/markdown_block_diff.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
@@ -296,9 +297,7 @@ class _Header extends StatelessWidget {
             padding: titleEdge,
             child: Text(
               title,
-              style: tokens.typography.styles.heading.heading2.copyWith(
-                color: tokens.colors.text.highEmphasis,
-              ),
+              style: detailPageTitleStyle(tokens),
             ),
           ),
           SizedBox(height: tokens.spacing.step3),
@@ -319,7 +318,7 @@ class _Header extends StatelessWidget {
                   ? tokens.colors.aiCard.accent
                   : tokens.colors.text.mediumEmphasis,
               text: summary,
-              style: tokens.typography.styles.body.bodyMedium.copyWith(
+              style: tokens.typography.styles.body.bodySmall.copyWith(
                 color: tokens.colors.text.highEmphasis,
               ),
             ),
@@ -335,7 +334,7 @@ class _Header extends StatelessWidget {
                 stats.rewritten,
               ),
               key: DocumentReviewViewKeys.counts,
-              style: tokens.typography.styles.body.bodySmall.copyWith(
+              style: tokens.typography.styles.others.caption.copyWith(
                 color: tokens.colors.text.mediumEmphasis,
               ),
             ),

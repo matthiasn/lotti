@@ -204,9 +204,6 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
                     shown.data.markdown,
                     document?.data.title,
                   ),
-                  style: tokens.typography.styles.body.bodyMedium.copyWith(
-                    color: tokens.colors.text.highEmphasis,
-                  ),
                 ),
               ],
             ),

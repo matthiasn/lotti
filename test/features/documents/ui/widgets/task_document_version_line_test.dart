@@ -90,6 +90,10 @@ void main() {
         .designTokens;
     expect(tag(tester).color, tokens.colors.text.mediumEmphasis);
     expect(author(tester).style?.color, tokens.colors.text.mediumEmphasis);
+    expect(
+      author(tester).style?.fontSize,
+      tokens.typography.styles.others.caption.fontSize,
+    );
     expect(find.byIcon(LottiIcons.aiSpark), findsNothing);
   });
 

@@ -4,6 +4,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/design_system/components/cards/ds_edge_action_card.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
+import 'package:lotti/features/design_system/components/lists/design_system_grouped_list_corners.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/logic/document_excerpt.dart';
@@ -43,27 +44,41 @@ class TaskDocumentsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.designTokens;
     final documents = ref.watch(taskDocumentsProvider(taskId));
+    final corner = Radius.circular(tokens.radii.l);
+    final topCorner = DsEdgeActionCard.isPillInside(context)
+        ? Radius.zero
+        : corner;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: context.designTokens.spacing.step3),
+      padding: EdgeInsets.only(bottom: tokens.spacing.step3),
       child: DsEdgeActionCard(
         actionKey: TaskDocumentsSectionKeys.add,
         label: context.messages.taskDocumentsNew,
         onTap: () => showNewDocumentSheet(context, taskId: taskId),
+        // A row's own padding is as tall as the pill's lower half.
+        childClearsPill: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
             // Edge to edge with a hairline between rows, as the linked-tasks
             // and pull-request cards lay theirs out: a row's hover fill runs
-            // the card's full width, square.
+            // the card's full width. The first and last row also reach its top
+            // and bottom, and round their focus border to its corners.
             for (var i = 0; i < documents.length; i++) ...[
               if (i > 0) const DesignSystemDivider(),
-              TaskDocumentRow(
+              DesignSystemGroupedListCorners(
                 key: ValueKey(documents[i].id),
-                taskId: taskId,
-                document: documents[i],
+                borderRadius: BorderRadius.vertical(
+                  top: i == 0 ? topCorner : Radius.zero,
+                  bottom: i == documents.length - 1 ? corner : Radius.zero,
+                ),
+                child: TaskDocumentRow(
+                  taskId: taskId,
+                  document: documents[i],
+                ),
               ),
             ],
           ],

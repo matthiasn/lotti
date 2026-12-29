@@ -682,7 +682,9 @@ no title and no other header control. A checklist's pill is
 [its name, ring and count](checklists.md#one-control-the-name-on-the-cards-edge), and opens what can be done with it. Without a link, linked tasks and pull
 requests show the pill alone, where it will sit on the card. Above `TextScales.large` the pill moves inside
 the card. The room the pill's upper half needs belongs to the widget, or taps there
-would be lost. The linked-tasks card groups its rows by relation and shows five of
+would be lost. Its lower half is kept clear by a strip above the card's content,
+which `childClearsPill` drops where the first row's own padding does that (documents),
+so the row's hover fill meets the border. The linked-tasks card groups its rows by relation and shows five of
 them until *Show all* is tapped. While no other task exists to link to, it shows
 nothing at all.
 

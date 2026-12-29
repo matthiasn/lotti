@@ -49,8 +49,9 @@ documents already written stay stored and keep syncing.
   The skill and model pickers slide in as the sheet's next pages.
   Tapping a document opens its page.
 - **Shows a document on its own page**: one bar with Delete, Copy, History
-  and Edit, then its title, which version is on show and who wrote it, and
-  its text. History lists the versions, each with what it changed, who wrote it
+  and Edit, then a header set as a task's is — its title, what it is in a
+  line, which version is on show and who wrote it — and its text on a card,
+  at the size of the task timeline's text. History lists the versions, each with what it changed, who wrote it
   and when, and opens one in the same sheet,
   with Restore pinned under it; a restore over a version the document
   showed can be undone from its toast. While the version on show is the
