@@ -5,7 +5,7 @@ description: The repeating patterns that are contract rather than coincidence â€
 resource: ../../../lib/features/design_system/components
 tags: [design-system, components, accessibility, layout]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-27T21:40:03Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T16:07:30Z }
 stale_after: 2027-05-14
 sources:
   - id: components

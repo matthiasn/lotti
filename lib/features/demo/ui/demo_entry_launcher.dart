@@ -193,10 +193,14 @@ class DemoEnteringProgressPage extends StatelessWidget {
             children: [
               // Balances the caption, so the loader sits exactly where the
               // profile switch's splash, which has no caption, draws it next.
-              ExcludeSemantics(
-                child: Visibility.maintain(visible: false, child: caption),
+              // On a screen too short for that it gives way first.
+              Flexible(
+                child: ExcludeSemantics(
+                  child: Visibility.maintain(visible: false, child: caption),
+                ),
               ),
               const Flexible(
+                flex: 3,
                 child: FittedBox(fit: BoxFit.scaleDown, child: LottiLoader()),
               ),
               caption,

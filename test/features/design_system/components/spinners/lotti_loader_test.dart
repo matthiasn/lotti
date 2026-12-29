@@ -153,6 +153,28 @@ void main() {
       expect(shown(tester).$2, still);
     });
 
+    testWidgets('a long wait under reduced motion keeps its drawing in the '
+        'second loader', (tester) async {
+      await tester.pumpWidget(
+        host(
+          loader(LottiLoaderKind.clock, key: const ValueKey('first')),
+          reducedMotion: true,
+        ),
+      );
+      await tester.pump(LottiLoader.handover * 3);
+
+      await tester.pumpWidget(
+        host(
+          loader(LottiLoaderKind.icon, key: const ValueKey('second')),
+          reducedMotion: true,
+        ),
+      );
+      expect(shown(tester), (
+        LottiLoaderKind.clock,
+        LottiLoaderKind.clock.still,
+      ));
+    });
+
     testWidgets('stops asking for frames once it is gone', (tester) async {
       await tester.pumpWidget(host(loader(LottiLoaderKind.clock)));
       await tester.pump(frame);

@@ -72,6 +72,10 @@ class _LottiLoaderState extends State<LottiLoader>
   /// the whole tree and resets getIt, so nothing else survives it.
   static _Wait? _last;
 
+  /// Loaders on screen. While there is one, the wait is still going on, even
+  /// if reduced motion keeps it from ticking.
+  static int _mounted = 0;
+
   /// A stalled UI thread holds the drawing for a moment instead of making it
   /// jump.
   static const _maxStep = 0.05;
@@ -87,7 +91,9 @@ class _LottiLoaderState extends State<LottiLoader>
     final last = _last;
     final carriesOn =
         last != null &&
-        clock.now().difference(last.seen) < LottiLoader.handover;
+        (_mounted > 0 ||
+            clock.now().difference(last.seen) < LottiLoader.handover);
+    _mounted++;
     const kinds = LottiLoaderKind.values;
     _kind =
         widget.kind ??
@@ -125,6 +131,7 @@ class _LottiLoaderState extends State<LottiLoader>
 
   @override
   void dispose() {
+    _mounted--;
     _remember();
     _ticker.dispose();
     _seconds.dispose();
