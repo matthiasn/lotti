@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
-import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
+import 'package:lotti/features/design_system/components/ds_dashed_border.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_entrance.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
@@ -90,6 +90,7 @@ class _BodyState extends ConsumerState<Body> {
   @override
   Widget build(BuildContext context) {
     final messages = context.messages;
+    final tokens = context.designTokens;
 
     final open = <String>[];
     var done = 0;
@@ -157,17 +158,12 @@ class _BodyState extends ConsumerState<Body> {
         if (_adding)
           ChecklistRowFrame(
             isEditing: true,
-            // The items' own checkbox, only to look at: there is no item yet.
-            leading: ExcludeFocus(
-              child: ExcludeSemantics(
-                child: IgnorePointer(
-                  child: DesignSystemCheckbox(
-                    value: false,
-                    semanticsLabel: messages.checklistItemHint,
-                    onChanged: (_) {},
-                  ),
-                ),
-              ),
+            // The items' checkbox to come: its size and place, but dashed.
+            leading: DsDashedBorder(
+              color: tokens.colors.text.lowEmphasis,
+              radius: tokens.radii.xs,
+              strokeWidth: BorderWidths.emphasis,
+              child: const SizedBox.square(dimension: ControlSizes.checkbox),
             ),
             child: ChecklistInlineField(
               key: ChecklistCardKeys.addField,
@@ -285,7 +281,9 @@ class _ItemsState extends State<_Items> {
 }
 
 /// A line of the card that does one thing, set on the items' own columns.
-class _Line extends StatelessWidget {
+/// Under a pointer a line that folds is shaded, like an item; one that acts
+/// takes the interactive colour instead.
+class _Line extends StatefulWidget {
   const new({
     required this.icon,
     required this.label,
@@ -302,27 +300,38 @@ class _Line extends StatelessWidget {
   final bool? isOpen;
 
   @override
+  State<_Line> createState() => _LineState();
+}
+
+class _LineState extends State<_Line> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final ink = tokens.colors.text.lowEmphasis;
+    final folds = widget.isOpen != null;
+    final ink = _hovered && !folds
+        ? tokens.colors.interactive.enabled
+        : tokens.colors.text.lowEmphasis;
     return Semantics(
       button: true,
-      expanded: isOpen,
+      expanded: widget.isOpen,
       child: InkWell(
-        onTap: onTap,
-        hoverColor: tokens.colors.surface.hover,
+        onTap: widget.onTap,
+        onHover: (value) => setState(() => _hovered = value),
+        hoverColor: folds ? tokens.colors.surface.hover : Colors.transparent,
         child: ChecklistRowFrame(
           leading: AnimatedRotation(
-            turns: isOpen ?? false ? 0.5 : 0,
+            turns: widget.isOpen ?? false ? 0.5 : 0,
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
                 : MotionDurations.short4,
-            child: Icon(icon, size: IconSizes.m, color: ink),
+            child: Icon(widget.icon, size: IconSizes.m, color: ink),
           ),
           child: Padding(
             padding: ChecklistRowFrame.textPadding(tokens),
             child: Text(
-              label,
+              widget.label,
               style: tokens.typography.styles.body.bodySmall.copyWith(
                 color: ink,
               ),

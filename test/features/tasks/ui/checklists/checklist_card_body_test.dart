@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +6,7 @@ import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/celebration/completion_burst.dart';
 import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
+import 'package:lotti/features/design_system/components/ds_dashed_border.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_entrance.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
@@ -55,6 +57,7 @@ ChecklistItem _item(
 
 void main() {
   setUpAll(setUpTestGetIt);
+  setUpAll(loadAppFonts);
   tearDownAll(tearDownTestGetIt);
 
   late List<String> created;
@@ -390,6 +393,47 @@ void main() {
       expect(find.byKey(ChecklistCardKeys.add), findsOneWidget);
     });
 
+    testWidgets('under a pointer its line takes the interactive colour and no '
+        'shade, while a line that folds is shaded', (tester) async {
+      await pump(tester, [_item('a'), _item('b', isChecked: true)]);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      final colors = tester.element(find.byType(Body)).designTokens.colors;
+
+      Future<(Color?, Color?, Color?)> hover(Key key, String label) async {
+        final line = find.byKey(key);
+        await mouse.moveTo(tester.getCenter(line));
+        await tester.pump();
+        T inLine<T extends Widget>() => tester.widget<T>(
+          find.descendant(of: line, matching: find.byType(T)),
+        );
+        return (
+          inLine<Icon>().color,
+          tester.widget<Text>(find.text(label)).style?.color,
+          inLine<InkWell>().hoverColor,
+        );
+      }
+
+      final teal = colors.interactive.enabled;
+      final quiet = colors.text.lowEmphasis;
+      expect(await hover(ChecklistCardKeys.add, 'Add an item'), (
+        teal,
+        teal,
+        Colors.transparent,
+      ));
+      expect(await hover(ChecklistCardKeys.done, '1 done'), (
+        quiet,
+        quiet,
+        colors.surface.hover,
+      ));
+      // The pointer has left the first line.
+      expect(
+        tester.widget<Text>(find.text('Add an item')).style?.color,
+        quiet,
+      );
+    });
+
     // The app's own theme: it has a focused outline, and on desktop a compact
     // density, that would both squeeze the field.
     testWidgets(
@@ -400,9 +444,8 @@ void main() {
         final itemWords = tester.getRect(find.text('Item a'));
         await tap(tester, ChecklistCardKeys.add);
 
-        expect(find.byType(DesignSystemCheckbox), findsNWidgets(2));
-        final box = tester.getRect(find.byType(DesignSystemCheckbox).last);
-        expect(box.size, const Size.square(ControlSizes.checkbox));
+        final box = tester.getRect(find.byType(DsDashedBorder));
+        expect(box.size, itemBox.size);
         expect(box.left, itemBox.left);
 
         final field = tester.getRect(find.byType(TextField));
@@ -457,7 +500,7 @@ void main() {
       expect(done.right, lessThanOrEqualTo(phoneMediaQueryData.size.width));
 
       // The box beside the words is no control: there is no item to check.
-      await tester.tapAt(tester.getCenter(find.byType(DesignSystemCheckbox)));
+      await tester.tapAt(tester.getCenter(find.byType(DsDashedBorder)));
       await tester.pump();
       expect(created, isEmpty);
 
