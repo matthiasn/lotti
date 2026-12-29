@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_entrance.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
@@ -89,7 +90,6 @@ class _BodyState extends ConsumerState<Body> {
   @override
   Widget build(BuildContext context) {
     final messages = context.messages;
-    final tokens = context.designTokens;
 
     final open = <String>[];
     var done = 0;
@@ -157,10 +157,17 @@ class _BodyState extends ConsumerState<Body> {
         if (_adding)
           ChecklistRowFrame(
             isEditing: true,
-            leading: Icon(
-              LottiIcons.checkboxUnchecked,
-              size: ControlSizes.checkbox,
-              color: tokens.colors.text.lowEmphasis,
+            // The items' own checkbox, only to look at: there is no item yet.
+            leading: ExcludeFocus(
+              child: ExcludeSemantics(
+                child: IgnorePointer(
+                  child: DesignSystemCheckbox(
+                    value: false,
+                    semanticsLabel: messages.checklistItemHint,
+                    onChanged: (_) {},
+                  ),
+                ),
+              ),
             ),
             child: ChecklistInlineField(
               key: ChecklistCardKeys.addField,
