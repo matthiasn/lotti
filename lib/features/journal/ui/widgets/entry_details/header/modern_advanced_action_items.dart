@@ -126,7 +126,7 @@ class ModernSetCoverArtItem extends ConsumerWidget {
 }
 
 /// Makes the image on the clipboard the task's cover art. The menu lists it
-/// only on a task, and only while the clipboard holds an image.
+/// only on a task.
 class ModernPasteCoverArtItem extends ConsumerWidget {
   const new({required this.taskId, super.key});
 

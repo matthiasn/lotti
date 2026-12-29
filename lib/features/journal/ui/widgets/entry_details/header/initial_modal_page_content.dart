@@ -3,7 +3,6 @@ import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/design_system/components/action_modal/ds_action_modal.dart';
-import 'package:lotti/features/journal/repository/clipboard_images.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/journal_detail_slots.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/entry_toggle_chips.dart';
@@ -70,11 +69,6 @@ class InitialModalPageContent extends ConsumerWidget {
         : null;
     final linkedIsTask = linkedEntryState?.entry is Task;
 
-    // Paste as cover - only on a task, and only while the clipboard holds an
-    // image to paste.
-    final canPasteCover =
-        isTask && (ref.watch(clipboardHasImageProvider).value ?? false);
-
     final enableRatings =
         ref
             .watch(configFlagProvider(enableSessionRatingsFlag))
@@ -123,7 +117,8 @@ class InitialModalPageContent extends ConsumerWidget {
             linkedFromId: linkedFromId,
           ),
 
-        if (canPasteCover) ModernPasteCoverArtItem(taskId: entryId),
+        // Paste as cover - only on a task
+        if (isTask) ModernPasteCoverArtItem(taskId: entryId),
 
         // Set cover art - only for images linked to a task
         if (isImage && linkedFromId != null && linkedIsTask)

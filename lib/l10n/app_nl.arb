@@ -16,6 +16,7 @@
   "addActionImportImage": "Afbeelding importeren",
   "addActionImportImageHint": "Opent je galerij of bestandskiezer.",
   "addActionImportVideo": "Video importeren",
+  "addActionPasteImageFailed": "Kon geen afbeelding van het klembord plakken",
   "addActionStartTimer": "Timer starten",
   "addActionStartTimerHint": "Begint meteen met tijdregistratie.",
   "addHabitCommentLabel": "Opmerking",

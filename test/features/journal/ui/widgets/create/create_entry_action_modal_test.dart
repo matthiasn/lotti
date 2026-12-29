@@ -14,8 +14,8 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/github/state/github_providers.dart';
 import 'package:lotti/features/journal/model/entry_state.dart';
+import 'package:lotti/features/journal/repository/clipboard_repository.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
-import 'package:lotti/features/journal/state/image_paste_controller.dart';
 import 'package:lotti/features/journal/state/journal_detail_slots.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/journal/ui/widgets/create/create_entry_action_modal.dart';
@@ -35,6 +35,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../../helpers/service_overrides.dart';
 import '../../../../../mocks/mocks.dart';
+import '../../../../../test_data/test_data.dart';
 import '../../../../../widget_test_utils.dart';
 import '../../../../github/github_token_status.dart';
 import '../../../../github/pull_request_fixtures.dart';
@@ -361,10 +362,6 @@ void main() {
               'host-check-in',
             ).overrideWith(() => _HostEntryController(hostCheckIn)),
             gitHubTokenStatusOverride(GitHubTokenStatus.valid),
-            imagePasteControllerProvider((
-              linkedFromId: 'host-check-in',
-              categoryId: 'test-category-id',
-            )).overrideWithBuild((ref, notifier) async => true),
           ],
         );
 
@@ -601,31 +598,47 @@ void main() {
       expect(find.byIcon(LottiIcons.calendar), findsNothing);
     });
 
-    testWidgets(
-      'offers the Paste row only when the clipboard actually holds an image '
-      '— resolved before the list is assembled, so no orphan divider',
-      (tester) async {
-        // Default clipboard (empty) — no row.
-        await pumpAndOpenModal(tester);
-        expect(find.byIcon(LottiIcons.copy), findsNothing);
+    for (final host in <JournalEntity>[
+      testTask,
+      testTextEntry,
+      testRehearsalEvent,
+      makeTestProject(),
+    ]) {
+      testWidgets(
+        'offers Paste on a ${host.runtimeType}, reading the clipboard '
+        'only once it is tapped',
+        (tester) async {
+          var reads = 0;
+          await pumpAndOpenModal(
+            tester,
+            linkedFromId: host.meta.id,
+            host: host,
+            extraOverrides: [
+              gitHubTokenStatusOverride(GitHubTokenStatus.valid),
+              clipboardImageReaderProvider.overrideWithValue(() async {
+                reads++;
+                return null;
+              }),
+            ],
+          );
+          final paste = find.text('Paste an image');
+          expect(paste, findsOneWidget);
+          expect(reads, 0, reason: 'opening the sheet is not a paste');
 
-        await tester.tap(find.byIcon(LottiIcons.close));
-        await tester.pumpAndSettle();
+          await tester.ensureVisible(paste);
+          await tester.pumpAndSettle();
+          await tester.tap(paste);
+          await tester.pumpAndSettle();
 
-        // Clipboard holds an image — the row appears.
-        await tester.pumpWidget(const SizedBox.shrink());
-        await pumpAndOpenModal(
-          tester,
-          extraOverrides: [
-            imagePasteControllerProvider((
-              linkedFromId: 'test-linked-id',
-              categoryId: 'test-category-id',
-            )).overrideWithBuild((ref, notifier) async => true),
-          ],
-        );
-        expect(find.byIcon(LottiIcons.copy), findsOneWidget);
-      },
-    );
+          expect(reads, 1);
+          expect(paste, findsNothing);
+          expect(
+            find.text("Couldn't paste an image from the clipboard"),
+            findsOneWidget,
+          );
+        },
+      );
+    }
 
     testWidgets('displays correct icons for all standard menu items', (
       tester,

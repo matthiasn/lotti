@@ -16,6 +16,7 @@ import 'package:lotti/features/design_system/components/toasts/design_system_toa
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/features/relationships/model/person_name.dart';
 import 'package:lotti/features/relationships/model/person_timeline.dart';
 import 'package:lotti/features/relationships/model/relationship_agent_identity.dart';
@@ -404,6 +405,15 @@ class _RelationshipDetailsPageState
               entryId: entryId,
             ),
           );
+        case PersonCreateChoice.pastePhoto:
+          await ref
+              .read(entryCreationServiceProvider)
+              .pasteImage(
+                context,
+                linkedId: relationshipId,
+                categoryId: categoryId,
+                analysisTrigger: ref.read(personPhotoTimelineTriggerProvider),
+              );
         case PersonCreateChoice.videos:
           final trigger = ref.read(personPhotoTimelineTriggerProvider);
           await ref

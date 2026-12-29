@@ -17,6 +17,7 @@
   "addActionImportImage": "Bild importieren",
   "addActionImportImageHint": "Öffnet deine Galerie oder Dateiauswahl.",
   "addActionImportVideo": "Video importieren",
+  "addActionPasteImageFailed": "Es konnte kein Bild aus der Zwischenablage eingefügt werden",
   "addActionStartTimer": "Timer starten",
   "addActionStartTimerHint": "Beginnt sofort mit der Zeiterfassung.",
   "addHabitCommentLabel": "Kommentar",

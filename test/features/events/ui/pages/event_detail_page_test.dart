@@ -35,7 +35,6 @@ import 'package:lotti/features/events/ui/widgets/event_report_section.dart';
 import 'package:lotti/features/events/ui/widgets/event_star_rating.dart';
 import 'package:lotti/features/journal/model/entry_state.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
-import 'package:lotti/features/journal/state/image_paste_controller.dart';
 import 'package:lotti/features/journal/state/linked_ai_responses_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/journal/ui/widgets/create/create_entry_items.dart';
@@ -1291,12 +1290,6 @@ void main() {
         await pumpResolved(
           tester,
           linked: const [],
-          extraOverrides: [
-            imagePasteControllerProvider((
-              linkedFromId: _eventId,
-              categoryId: 'cat-1',
-            )).overrideWithBuild((ref, notifier) async => false),
-          ],
         );
         expect(find.byType(CreateTextItem), findsNothing);
 
@@ -1428,12 +1421,6 @@ void main() {
         await pumpResolved(
           tester,
           linked: const [],
-          extraOverrides: [
-            imagePasteControllerProvider((
-              linkedFromId: _eventId,
-              categoryId: 'cat-1',
-            )).overrideWithBuild((ref, notifier) async => false),
-          ],
         );
         expect(find.byType(CreateTextItem), findsNothing);
 

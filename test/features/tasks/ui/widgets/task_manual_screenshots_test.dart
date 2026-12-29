@@ -57,7 +57,6 @@ import 'package:lotti/features/github/service/pull_request_service.dart';
 import 'package:lotti/features/github/state/github_providers.dart';
 import 'package:lotti/features/github/ui/pull_request_row.dart';
 import 'package:lotti/features/github/ui/task_pull_requests_section.dart';
-import 'package:lotti/features/journal/repository/clipboard_images.dart';
 import 'package:lotti/features/journal/state/journal_detail_slots.dart';
 import 'package:lotti/features/journal/state/journal_page_controller.dart';
 import 'package:lotti/features/journal/state/journal_page_scope.dart';
@@ -1303,7 +1302,7 @@ void main() {
         );
       });
 
-      testWidgets('$viewport task menu, image on clipboard — $theme', (
+      testWidgets('$viewport task menu — $theme', (
         tester,
       ) async {
         await _pumpTaskSurface(
@@ -1316,7 +1315,6 @@ void main() {
           surface: TaskDetailsPage(
             taskId: world.orbitalHabitatTask.meta.id,
           ),
-          clipboardHasImage: true,
         );
 
         final context = tester.element(find.byType(TaskDetailsPage));
@@ -1338,7 +1336,7 @@ void main() {
         );
         await captureScreenshot(
           tester,
-          'task_menu_clipboard_image_${viewport}_$theme',
+          'task_menu_${viewport}_$theme',
           subdir: 'manual',
         );
       });
@@ -1825,7 +1823,6 @@ Future<void> _pumpTaskSurface(
   required Widget surface,
   bool automaticUpdates = true,
   bool showAgentSuggestions = false,
-  bool clipboardHasImage = false,
   bool imageGenerationRunning = false,
   List<PendingSuggestion>? suggestions,
   bool documents = false,
@@ -1892,9 +1889,6 @@ Future<void> _pumpTaskSurface(
         child: ProviderScope(
           overrides: withServiceOverrides([
             journalRepositoryProvider.overrideWithValue(journalRepository),
-            clipboardHasImageProvider.overrideWith(
-              (ref) async => clipboardHasImage,
-            ),
             journalPageScopeProvider.overrideWithValue(true),
             journalPageControllerProvider(
               true,

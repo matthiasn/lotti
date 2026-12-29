@@ -17,6 +17,7 @@
   "addActionImportImage": "Importera en bild",
   "addActionImportImageHint": "Öppnar ditt galleri eller filväljaren.",
   "addActionImportVideo": "Importera en video",
+  "addActionPasteImageFailed": "Det gick inte att klistra in en bild från urklippet",
   "addActionStartTimer": "Starta en timer",
   "addActionStartTimerHint": "Börjar spåra tid direkt.",
   "addHabitCommentLabel": "Kommentar",

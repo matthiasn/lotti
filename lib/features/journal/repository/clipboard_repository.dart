@@ -6,8 +6,7 @@ import 'package:pasteboard/pasteboard.dart';
 typedef ClipboardImageReader = Future<Uint8List?> Function();
 
 /// The platform clipboard's image reader, wrapped in a provider so tests can
-/// hand in their own bytes. Used by the image-paste flow to detect and read
-/// pasteable images.
+/// hand in their own bytes. Called only when the user taps a paste.
 ///
 /// `pasteboard` hands over PNG on macOS, iOS and Linux, a BMP on Windows and
 /// the copied file's own bytes on Android; `clipboard_images.dart` sorts that

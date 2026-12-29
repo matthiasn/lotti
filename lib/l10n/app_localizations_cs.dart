@@ -64,6 +64,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get addActionImportVideo => 'Importovat video';
 
   @override
+  String get addActionPasteImageFailed =>
+      'Obrázek ze schránky se nepodařilo vložit';
+
+  @override
   String get addActionStartTimer => 'Spustit časovač';
 
   @override

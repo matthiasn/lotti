@@ -27,6 +27,7 @@ import 'package:lotti/features/design_system/components/spinners/design_system_s
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/features/relationships/model/relationship_health_metrics.dart';
 import 'package:lotti/features/relationships/repository/relationship_repository.dart';
 import 'package:lotti/features/relationships/service/check_in_transcription_service.dart';
@@ -1487,6 +1488,42 @@ void main() {
         find.byKey(const ValueKey('check-in-inline-recorder')),
         findsNothing,
       );
+    });
+
+    testWidgets("+ Add pastes an image onto the timeline, through the photos' "
+        'own trigger', (tester) async {
+      final service = MockEntryCreationService();
+      final trigger = MockPersonPhotoTimelineTrigger();
+      when(
+        () => service.pasteImage(
+          any(),
+          linkedId: any(named: 'linkedId'),
+          categoryId: any(named: 'categoryId'),
+          analysisTrigger: any(named: 'analysisTrigger'),
+        ),
+      ).thenAnswer((_) async {});
+      await pumpTimeline(
+        tester,
+        overrides: [
+          entryCreationServiceProvider.overrideWithValue(service),
+          personPhotoTimelineTriggerProvider.overrideWithValue(trigger),
+        ],
+      );
+
+      await withClock(
+        Clock.fixed(now),
+        () => addFromMenu(tester, 'pastePhoto'),
+      );
+
+      verify(
+        () => service.pasteImage(
+          any(),
+          linkedId: 'rel-1',
+          categoryId: relationship().meta.categoryId,
+          // The plain link alone would leave the photo off the timeline.
+          analysisTrigger: trigger,
+        ),
+      ).called(1);
     });
 
     testWidgets('+ Add puts a chosen video on the timeline', (tester) async {

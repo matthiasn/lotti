@@ -17,6 +17,7 @@
   "addActionImportImage": "Importér et billede",
   "addActionImportImageHint": "Åbner dit galleri eller filvælgeren.",
   "addActionImportVideo": "Importér en video",
+  "addActionPasteImageFailed": "Kunne ikke indsætte et billede fra udklipsholderen",
   "addActionStartTimer": "Start en timer",
   "addActionStartTimerHint": "Begynder at spore tid med det samme.",
   "addHabitCommentLabel": "Kommentar",

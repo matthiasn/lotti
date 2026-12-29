@@ -1,6 +1,7 @@
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/relationship_data.dart';
 import 'package:lotti/features/relationships/repository/relationship_repository.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/logic/image_import.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 
@@ -14,10 +15,20 @@ enum PersonPhotoOutcome {
 
   /// The write was refused.
   failed,
+
+  /// The clipboard held no image to paste; nothing was written.
+  notPasted;
+
+  /// What the user is told, or null when the outcome speaks for itself.
+  String? failureMessage(AppLocalizations messages) => switch (this) {
+    changed || cancelled => null,
+    failed => messages.relationshipPhotoSaveFailed,
+    notPasted => messages.addActionPasteImageFailed,
+  };
 }
 
-/// Everything a surface can do to a person's two images — choose, re-crop
-/// or remove the avatar; choose, paste, reposition or remove the banner — as one
+/// Everything a surface can do to a person's two images — choose, paste,
+/// re-crop or remove the avatar; choose, paste, reposition or remove the banner — as one
 /// object whose only dependencies are the two repositories and the two
 /// surfaces it opens, both handed in as functions.
 ///
@@ -66,6 +77,20 @@ class PersonPhotoActions {
   Future<PersonPhotoOutcome> chooseAvatar(RelationshipEntry person) async {
     final picked = await pickImage();
     if (picked == null) return PersonPhotoOutcome.cancelled;
+    return _setAvatar(person, picked);
+  }
+
+  /// [chooseAvatar] with the image on the clipboard instead of the picker's.
+  Future<PersonPhotoOutcome> pasteAvatar(RelationshipEntry person) async {
+    final pasted = await pasteImage();
+    if (pasted == null) return PersonPhotoOutcome.notPasted;
+    return _setAvatar(person, pasted);
+  }
+
+  Future<PersonPhotoOutcome> _setAvatar(
+    RelationshipEntry person,
+    ImportedImage picked,
+  ) async {
     final crop = await chooseCrop(picked.id, null);
     if (crop == null) {
       await _discard(picked);
@@ -100,25 +125,27 @@ class PersonPhotoActions {
 
   /// Choose a wide picture for the person's page. It starts centred; the
   /// form's Photo card lets the user drag it into place afterwards.
-  Future<PersonPhotoOutcome> chooseBanner(RelationshipEntry person) =>
-      _setBanner(person, pickImage);
+  Future<PersonPhotoOutcome> chooseBanner(RelationshipEntry person) async {
+    final picked = await pickImage();
+    if (picked == null) return PersonPhotoOutcome.cancelled;
+    return _setBanner(person, picked);
+  }
 
   /// [chooseBanner] with the image on the clipboard instead of the picker's.
-  Future<PersonPhotoOutcome> pasteBanner(RelationshipEntry person) =>
-      _setBanner(person, pasteImage);
+  Future<PersonPhotoOutcome> pasteBanner(RelationshipEntry person) async {
+    final pasted = await pasteImage();
+    if (pasted == null) return PersonPhotoOutcome.notPasted;
+    return _setBanner(person, pasted);
+  }
 
   Future<PersonPhotoOutcome> _setBanner(
     RelationshipEntry person,
-    Future<ImportedImage?> Function() source,
-  ) async {
-    final picked = await source();
-    if (picked == null) return PersonPhotoOutcome.cancelled;
-    return _writeOrDiscard(
-      person,
-      person.data.copyWith(bannerImageId: picked.id, bannerCropX: 0.5),
-      picked,
-    );
-  }
+    ImportedImage picked,
+  ) => _writeOrDiscard(
+    person,
+    person.data.copyWith(bannerImageId: picked.id, bannerCropX: 0.5),
+    picked,
+  );
 
   /// Slide the banner left or right: [cropX] is the `BoxFit.cover`
   /// alignment, `0` hugging the left edge and `1` the right. The repository

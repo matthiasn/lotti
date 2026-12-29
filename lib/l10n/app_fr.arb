@@ -17,6 +17,7 @@
   "addActionImportImage": "Importer une image",
   "addActionImportImageHint": "Ouvre ta galerie ou le sélecteur de fichiers.",
   "addActionImportVideo": "Importer une vidéo",
+  "addActionPasteImageFailed": "Impossible de coller une image du presse-papiers",
   "addActionStartTimer": "Démarrer un minuteur",
   "addActionStartTimerHint": "Commence à suivre le temps immédiatement.",
   "addHabitCommentLabel": "Commentaire",

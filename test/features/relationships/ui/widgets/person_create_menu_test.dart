@@ -34,6 +34,7 @@ void main() {
     expect(find.text('Add a note about Pip'), findsOneWidget);
     expect(find.text('Add a task for Pip'), findsOneWidget);
     expect(find.text('Add photos'), findsOneWidget);
+    expect(find.text('Paste an image'), findsOneWidget);
     expect(find.text('Log check-in'), findsOneWidget);
     expect(find.text('Plan a meeting with Pip'), findsOneWidget);
   });

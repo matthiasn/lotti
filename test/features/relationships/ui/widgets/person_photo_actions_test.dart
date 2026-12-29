@@ -120,6 +120,39 @@ void main() {
       verifyNever(() => relationships.updateRelationship(any()));
     });
 
+    test('pasting frames the clipboard picture and writes it', () async {
+      expect(await actions().pasteAvatar(person()), PersonPhotoOutcome.changed);
+
+      expect(log, ['paste', 'crop image-pasted from null']);
+      final data = written()!;
+      expect(data.avatarImageId, 'image-pasted');
+      expect(data.avatarCrop, newCrop);
+    });
+
+    test('a paste with no image on the clipboard opens no crop and writes '
+        'nothing', () async {
+      pasteResult = null;
+
+      expect(
+        await actions().pasteAvatar(person()),
+        PersonPhotoOutcome.notPasted,
+      );
+
+      expect(log, ['paste']);
+      verifyNever(() => relationships.updateRelationship(any()));
+    });
+
+    test('cancelling the crop of a pasted picture deletes it again', () async {
+      cropResult = null;
+
+      expect(
+        await actions().pasteAvatar(person()),
+        PersonPhotoOutcome.cancelled,
+      );
+
+      verify(() => journal.deleteJournalEntity('image-pasted')).called(1);
+    });
+
     test('committing writes the image and the framing together', () async {
       expect(
         await actions().chooseAvatar(person()),
@@ -321,7 +354,7 @@ void main() {
       pasteResult = null;
       expect(
         await actions().pasteBanner(person()),
-        PersonPhotoOutcome.cancelled,
+        PersonPhotoOutcome.notPasted,
       );
       verifyNever(() => relationships.updateRelationship(any()));
     });

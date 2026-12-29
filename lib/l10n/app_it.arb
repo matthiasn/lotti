@@ -17,6 +17,7 @@
   "addActionImportImage": "Importa un'immagine",
   "addActionImportImageHint": "Apre la galleria o il selettore di file.",
   "addActionImportVideo": "Importa un video",
+  "addActionPasteImageFailed": "Impossibile incollare un'immagine dagli appunti",
   "addActionStartTimer": "Avvia un timer",
   "addActionStartTimerHint": "Inizia subito a tracciare il tempo.",
   "addHabitCommentLabel": "Commento",

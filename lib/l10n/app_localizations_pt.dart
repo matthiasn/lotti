@@ -65,6 +65,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get addActionImportVideo => 'Importar um vídeo';
 
   @override
+  String get addActionPasteImageFailed =>
+      'Não foi possível colar uma imagem da área de transferência';
+
+  @override
   String get addActionStartTimer => 'Iniciar um temporizador';
 
   @override

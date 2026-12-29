@@ -64,6 +64,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get addActionImportVideo => 'Importér en video';
 
   @override
+  String get addActionPasteImageFailed =>
+      'Kunne ikke indsætte et billede fra udklipsholderen';
+
+  @override
   String get addActionStartTimer => 'Start en timer';
 
   @override

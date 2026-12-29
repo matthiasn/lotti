@@ -203,7 +203,7 @@ ones.
 
 The feature owns the generic creation surfaces above domain-specific creation
 logic — `CreateEntryModal`, `FloatingAddActionButton`, `EntryActionBar`,
-`create_entry_items.dart` and `ImagePasteController` — covering text entries,
+and `create_entry_items.dart` — covering text entries,
 tasks, events, audio recordings, timer entries inside a parent, image and [video](videos.md) import,
 screenshots, clipboard paste, and drag-and-drop onto the detail page.
 
@@ -236,13 +236,19 @@ through `pasteboard` behind `clipboardImageReaderProvider`. The platform hands
 over one image: PNG on macOS, iOS and Linux, a BMP on Windows (re-encoded as
 PNG) and the copied file's own bytes on Android, so the format is read from the
 leading magic bytes (PNG, JPEG, then HEIC/HEIF where the platform converts
-them). `clipboardHasImageProvider` serves surfaces that offer a paste only while
-there is something to paste, and `importClipboardImage` a paste that makes the
-picture something's cover or banner and needs its id back (`importPastedImages`
-returns the entry it created). `ImagePasteController` attaches the clipboard's
-image; the
-task's `•••` menu offers *Paste as cover* (`EntryController.pasteCoverArt`),
-and the person form's Photo card offers *Paste* for the banner.
+them).
+
+**The clipboard is read only when the user taps a paste.** So every paste is
+always offered, nothing checks first whether there is an image, and a tap that
+finds none says so in a toast. Every paste imports through
+`importClipboardImage`:
+
+| Where | Entry point |
+| --- | --- |
+| *Add* sheet of a task, event, check-in, project or logbook entry, and the logbook's own | `PasteImageItem` → `EntryCreationService.pasteImage` |
+| A person's *Add* menu | `PersonCreateChoice.pastePhoto` → `EntryCreationService.pasteImage` |
+| A task's `•••` menu, *Paste as cover* | `EntryController.pasteCoverArt` |
+| A person's face and banner | `PersonPhotoActions.pasteAvatar` / `pasteBanner` |
 
 The sheet itself is the design system's action modal — the same
 `DsActionModal` shell, `DsActionRow` rows and row-owned spacing as the entry
