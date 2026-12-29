@@ -13296,7 +13296,7 @@
       }
     }
   },
-  "socialImportUnknownBody": "This doesn’t look like an export from Facebook or Instagram. Check that you picked the right file.",
+  "socialImportUnknownBody": "This doesn’t look like an export from Facebook, Instagram or X. Check that you picked the right file.",
   "socialImportUnknownTitle": "No posts found",
   "socialImportUnreadable": "{count, plural, =1{1 photo or video can’t be read} other{{count} photos or videos can’t be read}}",
   "@socialImportUnreadable": {
@@ -13316,6 +13316,13 @@
       }
     }
   },
+  "socialImportXStep1Body": "Your account, then Download an archive of your data.",
+  "socialImportXStep1Title": "Open Settings and privacy",
+  "socialImportXStep2Body": "X asks for your password and may send you a code.",
+  "socialImportXStep2Title": "Confirm it’s you and request the archive",
+  "socialImportXStep3Body": "X sends an email and a notification when the archive is ready. That can take a day or longer. Then download the ZIP file.",
+  "socialImportXStep3Title": "Wait for the notice",
+  "socialImportXStepsTitle": "Or get your archive from X",
   "socialImportYourFiles": "Your files",
   "socialPostAddLikes": "Add likes",
   "socialPostJoined": "You joined {platform}",

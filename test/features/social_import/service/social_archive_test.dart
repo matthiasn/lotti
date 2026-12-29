@@ -16,15 +16,19 @@ void main() {
 
   test('several ZIPs read as one export', () {
     final archive = SocialArchive.open([
-      writeZip(folder, '1.zip', {'posts/a.json': '{"text": "Grüße"}'}),
+      writeZip(folder, '1.zip', {
+        'posts/a.json': '{"text": "Grüße"}',
+        'data/a.js': 'a = ["Grüße"]',
+      }),
       writeZip(folder, '2.zip', {
         'media/b.jpg': [1, 2, 3],
       }),
     ]);
     addTearDown(archive.close);
 
-    expect(archive.names, ['posts/a.json', 'media/b.jpg']);
+    expect(archive.names, ['posts/a.json', 'data/a.js', 'media/b.jpg']);
     expect(archive.readJson('posts/a.json'), {'text': 'Grüße'});
+    expect(archive.readText('data/a.js'), 'a = ["Grüße"]');
     expect(archive.sizeOf('media/b.jpg'), 3);
     expect(archive.sizeOf('media/gone.jpg'), isNull);
   });

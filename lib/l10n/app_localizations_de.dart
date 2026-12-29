@@ -18739,7 +18739,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Das sieht nicht nach einem Export von Facebook oder Instagram aus. Prüf, ob du die richtige Datei gewählt hast.';
+      'Das sieht nicht nach einem Export von Facebook, Instagram oder X aus. Prüf, ob du die richtige Datei gewählt hast.';
 
   @override
   String get socialImportUnknownTitle => 'Keine Beiträge gefunden';
@@ -18773,6 +18773,31 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialImportXStep1Body =>
+      'Dein Account, dann Ein Archiv deiner Daten herunterladen.';
+
+  @override
+  String get socialImportXStep1Title => 'Einstellungen und Datenschutz öffnen';
+
+  @override
+  String get socialImportXStep2Body =>
+      'X fragt nach deinem Passwort und schickt dir vielleicht einen Code.';
+
+  @override
+  String get socialImportXStep2Title =>
+      'Bestätigen, dass du es bist, und das Archiv anfordern';
+
+  @override
+  String get socialImportXStep3Body =>
+      'X schickt eine E-Mail und eine Mitteilung, wenn das Archiv fertig ist. Das kann einen Tag oder länger dauern. Lade dann die ZIP-Datei herunter.';
+
+  @override
+  String get socialImportXStep3Title => 'Auf die Nachricht warten';
+
+  @override
+  String get socialImportXStepsTitle => 'Oder hol dir dein Archiv von X';
 
   @override
   String get socialImportYourFiles => 'Deine Dateien';

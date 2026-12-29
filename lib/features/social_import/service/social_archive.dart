@@ -42,11 +42,15 @@ class SocialArchive {
 
   /// The decoded JSON of the file [name]. Throws a [FormatException] when it
   /// is none.
-  Object? readJson(String name) {
+  Object? readJson(String name) => jsonDecode(readText(name));
+
+  /// The text of the file [name]. Throws a [FormatException] when it is no
+  /// UTF-8.
+  String readText(String name) {
     final file = _files[name]!;
     final bytes = file.readBytes()!;
     file.closeSync();
-    return jsonDecode(utf8.decode(bytes));
+    return utf8.decode(bytes);
   }
 
   /// The file at [path], which is as the export's own files write it. Someone
