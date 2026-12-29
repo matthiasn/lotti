@@ -4,24 +4,29 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/events/service/post_event_maker.dart';
 import 'package:lotti/features/events/state/post_event_controller.dart';
 import 'package:lotti/features/events/ui/widgets/post_event_photos.dart';
 import 'package:lotti/features/events/ui/widgets/post_event_sheet.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
+import 'package:lotti/features/speech/state/app_settings_opener.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
+import 'package:lotti/features/speech/state/recording_start_guard.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/inline_recorder.dart';
 import 'package:lotti/features/speech/ui/widgets/recording_playback.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_en.dart';
 import 'package:lotti/logic/photo_library.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/entities_cache_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
+import '../../../../test_utils/broken_image_provider.dart';
 import '../../../../test_utils/screenshot_harness.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../categories/test_utils.dart';
@@ -42,6 +47,7 @@ void main() {
   late FakeAudioRecorderController recorder;
   late List<JournalEntity> linked;
   late Future<String?>? answer;
+  var settingsOpened = 0;
   late List<Map<Symbol, dynamic>> asked;
   late FutureOr<PostEventMade?> Function() made;
 
@@ -88,9 +94,14 @@ void main() {
     final db = MockJournalDb();
     when(() => db.getBulkLinkedEntities(any())).thenAnswer((_) async => {});
     final cache = MockEntitiesCacheService();
-    when(() => cache.getCategoryById('trips')).thenReturn(
-      CategoryTestUtils.createTestCategory(id: 'trips', name: 'Trips'),
+    final trips = CategoryTestUtils.createTestCategory(
+      id: 'trips',
+      name: 'Trips',
     );
+    when(() => cache.getCategoryById('trips')).thenReturn(trips);
+    when(() => cache.sortedCategories).thenReturn([trips]);
+    // The category picker reads it from there.
+    getIt.registerSingleton<EntitiesCacheService>(cache);
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         Scaffold(
@@ -113,6 +124,10 @@ void main() {
           journalDbProvider.overrideWithValue(db),
           entitiesCacheServiceProvider.overrideWithValue(cache),
           loggingServiceProvider.overrideWithValue(MockLoggingService()),
+          appSettingsOpenerProvider.overrideWithValue(() async {
+            settingsOpened++;
+            return true;
+          }),
         ],
         mediaQueryData: MediaQueryData(
           size: size,
@@ -339,9 +354,23 @@ void main() {
     });
 
     testWidgets('shows what was said before, and takes more', (tester) async {
-      linked = [testAudioEntry];
+      final earlier = testAudioEntry.meta.dateFrom.subtract(
+        const Duration(days: 1),
+      );
+      linked = [
+        testAudioEntry,
+        testAudioEntry.copyWith(
+          meta: testAudioEntry.meta.copyWith(id: 'first', dateFrom: earlier),
+        ),
+      ];
       await open(tester);
-      expect(find.byType(RecordingPlayback), findsOneWidget);
+      final played = tester.widgetList<RecordingPlayback>(
+        find.byType(RecordingPlayback, skipOffstage: false),
+      );
+      expect(played.map((it) => it.key), [
+        const ValueKey('first'),
+        ValueKey(testAudioEntry.meta.id),
+      ]);
       expect(find.text('Say more'), findsOneWidget);
     });
 
@@ -369,6 +398,37 @@ void main() {
       expect(recorder.inlineHostVisibleLog.last, isFalse);
     });
 
+    testWidgets('without the microphone it leads to the settings', (
+      tester,
+    ) async {
+      settingsOpened = 0;
+      recorder = FakeAudioRecorderController(
+        recordFailure: AudioRecordingFailure.permissionDenied,
+      );
+      await open(tester);
+      await tapSpeak(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(AppLocalizationsEn().checkInOpenSettingsButton),
+      );
+      await tester.pumpAndSettle();
+      expect(settingsOpened, 1);
+      expect(speak, findsOneWidget);
+    });
+
+    testWidgets('one that could not be saved says so', (tester) async {
+      await open(tester);
+      await tapSpeak(tester);
+      tester
+          .widget<InlineRecorder>(find.byType(InlineRecorder))
+          .onFailed(InlineRecordingFailure.notSaved);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(AppLocalizationsEn().checkInRecordingNotSavedTitle),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('one that could not start says so', (tester) async {
       recorder = FakeAudioRecorderController(
         recordFailure: AudioRecordingFailure.startFailed,
@@ -394,6 +454,71 @@ void main() {
     expect(name(tester), 'Waves');
     expect(find.text('Trips'), findsOneWidget);
     expect(find.textContaining('Only '), findsNothing);
+  });
+
+  testWidgets('the event can be filed in a category, and taken out of '
+      'it', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Unassigned'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trips'));
+    await tester.pumpAndSettle();
+    expect(find.text('Unassigned'), findsNothing);
+
+    // Closing the picker changes nothing.
+    await tester.tap(find.text('Trips'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(195, 10));
+    await tester.pumpAndSettle();
+    expect(find.text('Trips'), findsOneWidget);
+
+    made = () => null;
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(asked.single[#categoryId], 'trips');
+
+    await tester.tap(find.text('Trips'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear'));
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(asked.last[#categoryId], isNull);
+  });
+
+  testWidgets('shows the photo the post came with', (tester) async {
+    linked = [
+      testImageEntry.copyWith(
+        meta: testImageEntry.meta.copyWith(id: 'added later'),
+      ),
+      testImageEntry.copyWith(meta: testImageEntry.meta.copyWith(id: 'own')),
+    ];
+    await open(tester, post: nuukPost(mediaIds: ['own']));
+    final shown = find.descendant(
+      of: find.byType(PostEventForm),
+      matching: find.byWidgetPredicate(
+        (it) => it is Image && it.image is ResizeImage,
+      ),
+    );
+    expect(shown, findsOneWidget);
+    expect(find.byType(PostEventPhotoStrip), findsOneWidget);
+  });
+
+  testWidgets('a picture that cannot be shown leaves its place, and a trip '
+      'over the end of a month says both', (tester) async {
+    library = FakePhotoLibrary(
+      photos: [
+        for (final day in [DateTime(2019, 8, 31), DateTime(2019, 9)])
+          for (var hour = 9; hour < 13; hour++)
+            libraryPhoto(
+              day.add(Duration(hours: hour)),
+              image: const BrokenImageProvider(),
+            ),
+      ],
+    );
+    await open(tester, post: nuukPost(at: DateTime(2019, 9, 1, 14)));
+    expect(find.text('31 Aug – 1 Sep'), findsOneWidget);
+    expect(find.byIcon(LottiIcons.imageBroken), findsWidgets);
   });
 
   testWidgets('fits with large text', (tester) async {
