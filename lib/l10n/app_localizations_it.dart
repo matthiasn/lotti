@@ -14218,6 +14218,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get onboardingWelcomeSkipButton => 'Prima dai un\'occhiata';
 
   @override
+  String get onboardingWelcomeStepAccount => 'Usa la tua email o la tua chiave';
+
+  @override
   String get onboardingWelcomeStepAreas => 'Scegli le tue aree';
 
   @override

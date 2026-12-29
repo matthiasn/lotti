@@ -14155,6 +14155,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboardingWelcomeSkipButton => 'Erst umsehen';
 
   @override
+  String get onboardingWelcomeStepAccount =>
+      'E-Mail oder eigenen Schlüssel nutzen';
+
+  @override
   String get onboardingWelcomeStepAreas => 'Deine Bereiche wählen';
 
   @override

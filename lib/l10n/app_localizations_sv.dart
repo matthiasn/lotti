@@ -14090,6 +14090,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get onboardingWelcomeSkipButton => 'Titta runt först';
 
   @override
+  String get onboardingWelcomeStepAccount =>
+      'Använd din e-post eller din egen nyckel';
+
+  @override
   String get onboardingWelcomeStepAreas => 'Välj dina områden';
 
   @override

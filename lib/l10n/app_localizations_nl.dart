@@ -14090,6 +14090,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get onboardingWelcomeSkipButton => 'Eerst rondkijken';
 
   @override
+  String get onboardingWelcomeStepAccount =>
+      'Gebruik je e-mail of je eigen sleutel';
+
+  @override
   String get onboardingWelcomeStepAreas => 'Kies je gebieden';
 
   @override

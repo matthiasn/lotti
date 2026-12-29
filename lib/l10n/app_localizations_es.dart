@@ -14226,6 +14226,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardingWelcomeSkipButton => 'Explorar primero';
 
   @override
+  String get onboardingWelcomeStepAccount => 'Usa tu correo o tu propia clave';
+
+  @override
   String get onboardingWelcomeStepAreas => 'Elige tus áreas';
 
   @override

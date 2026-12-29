@@ -14335,6 +14335,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get onboardingWelcomeSkipButton => 'Explorați mai întâi';
 
   @override
+  String get onboardingWelcomeStepAccount =>
+      'Folosiți e-mailul sau propria cheie';
+
+  @override
   String get onboardingWelcomeStepAreas => 'Alegeți-vă zonele';
 
   @override

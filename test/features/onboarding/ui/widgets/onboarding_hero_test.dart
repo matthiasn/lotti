@@ -939,6 +939,9 @@ void main() {
     expect(find.text(messages.onboardingWelcomeOneKeyButton), findsNothing);
     expect(find.text(messages.onboardingCompanionEmailOrKey), findsOneWidget);
     expect(find.text(messages.onboardingCompanionOneKey), findsNothing);
+    // The first of the three things doesn't ask for a key they may not need.
+    expect(find.text(messages.onboardingWelcomeStepAccount), findsOneWidget);
+    expect(find.text(messages.onboardingWelcomeStepKey), findsNothing);
     expect(
       buttonWithLabel(tester, messages.onboardingWelcomeEmailButton).variant,
       DesignSystemButtonVariant.primary,

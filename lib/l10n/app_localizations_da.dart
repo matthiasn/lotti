@@ -14058,6 +14058,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get onboardingWelcomeSkipButton => 'Se dig omkring først';
 
   @override
+  String get onboardingWelcomeStepAccount =>
+      'Brug din e-mail eller din egen nøgle';
+
+  @override
   String get onboardingWelcomeStepAreas => 'Vælg dine områder';
 
   @override

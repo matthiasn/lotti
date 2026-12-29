@@ -23108,6 +23108,12 @@ abstract class AppLocalizations {
   /// **'Look around first'**
   String get onboardingWelcomeSkipButton;
 
+  /// No description provided for @onboardingWelcomeStepAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your email or your own key'**
+  String get onboardingWelcomeStepAccount;
+
   /// No description provided for @onboardingWelcomeStepAreas.
   ///
   /// In en, this message translates to:

@@ -184,9 +184,9 @@ the panel instead, so the key field can be scrolled clear of it.
 
 `accountAvailableProvider` ([account](account.md)) decides, together with
 nobody being signed in yet. Then the welcome's main button is *Continue with
-email*, *Use my own key* and the demo are the two links above it, and her
-promise names both ways in (`onboardingCompanionWelcomeLine`,
-`offersAccount`). Everywhere else the welcome is as it always was, the key
+email*, *Use my own key* and the demo are the two links above it, and both her
+promise (`onboardingCompanionWelcomeLine`, `offersAccount`) and the first of the
+three things name both ways in. Everywhere else the welcome is as it always was, the key
 leading.
 
 `OnboardingAccountPanel` is one step of the flow with three faces on the same

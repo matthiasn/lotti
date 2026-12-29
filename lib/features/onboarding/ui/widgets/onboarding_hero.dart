@@ -385,7 +385,9 @@ class OnboardingHeroPanel extends StatelessWidget {
         child: _WelcomeSteps(
           steps: [
             (
-              messages.onboardingWelcomeStepKey,
+              onEmail == null
+                  ? messages.onboardingWelcomeStepKey
+                  : messages.onboardingWelcomeStepAccount,
               messages.onboardingWelcomeStepKeyDetail,
             ),
             (

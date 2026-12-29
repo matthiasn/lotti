@@ -14249,6 +14249,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get onboardingWelcomeSkipButton => 'Nejdřív se rozhlédnout';
 
   @override
+  String get onboardingWelcomeStepAccount => 'Použij e-mail nebo vlastní klíč';
+
+  @override
   String get onboardingWelcomeStepAreas => 'Vyber své oblasti';
 
   @override

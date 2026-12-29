@@ -14209,6 +14209,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onboardingWelcomeSkipButton => 'Explorar primeiro';
 
   @override
+  String get onboardingWelcomeStepAccount =>
+      'Usa o teu e-mail ou a tua própria chave';
+
+  @override
   String get onboardingWelcomeStepAreas => 'Escolhe as tuas áreas';
 
   @override

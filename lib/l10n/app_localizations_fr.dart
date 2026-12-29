@@ -14283,6 +14283,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboardingWelcomeSkipButton => 'Explorer d\'abord';
 
   @override
+  String get onboardingWelcomeStepAccount =>
+      'Utilise ton e-mail ou ta propre clé';
+
+  @override
   String get onboardingWelcomeStepAreas => 'Choisis tes domaines';
 
   @override

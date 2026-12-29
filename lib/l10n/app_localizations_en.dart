@@ -13992,6 +13992,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingWelcomeSkipButton => 'Look around first';
 
   @override
+  String get onboardingWelcomeStepAccount => 'Use your email or your own key';
+
+  @override
   String get onboardingWelcomeStepAreas => 'Pick your areas';
 
   @override
