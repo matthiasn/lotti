@@ -175,7 +175,9 @@ Two composition rules follow from the block, and both live on the *page*:
   intrinsic height, and the subtree contains `LayoutBuilder`s that cannot answer
   an intrinsic query. A `minHeight` constraint plus an `Align` composes the same
   way without ever asking, and being a floor rather than a fixed height it still
-  scrolls normally at large text scales.
+  scrolls normally at large text scales. Once the task has content the sliver
+  eases back and swaps to a plain adapter. A `GlobalKey` carries the form across
+  that swap, so the first checklist keeps its open field and what is typed in it.
 
 Row affordances say what the tap does: **`+` where the row creates something in
 place** (note, checklist), **a chevron where it opens a picker** (voice note,

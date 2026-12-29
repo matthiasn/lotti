@@ -926,6 +926,10 @@ class _FirstSliverState extends State<_FirstSliver> {
   /// scrolling never pays the layout-builder's rebuild-on-scroll cost).
   late bool _fillLayout = widget.fillRemaining;
 
+  /// Carries the child from one branch to the other, with what is being typed
+  /// in it: the first content may be a checklist whose field has just opened.
+  final GlobalKey _childKey = GlobalKey(debugLabel: 'first_sliver_child');
+
   @override
   void didUpdateWidget(covariant _FirstSliver oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -936,7 +940,8 @@ class _FirstSliverState extends State<_FirstSliver> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_fillLayout) return SliverToBoxAdapter(child: widget.child);
+    final child = KeyedSubtree(key: _childKey, child: widget.child);
+    if (!_fillLayout) return SliverToBoxAdapter(child: child);
     return SliverLayoutBuilder(
       builder: (context, constraints) => SliverToBoxAdapter(
         child: AnimatedContainer(
@@ -958,7 +963,7 @@ class _FirstSliverState extends State<_FirstSliver> {
             alignment: widget.fillRemaining
                 ? _opticalCentre
                 : Alignment.topCenter,
-            child: widget.child,
+            child: child,
           ),
         ),
       ),

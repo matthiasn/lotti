@@ -95,6 +95,21 @@ class _FixedEntryController extends EntryController {
   }
 }
 
+/// A task that can change mid-test, the way adding a checklist changes it.
+class _MutableTask extends _FixedEntryController {
+  new(super._entry);
+
+  void emit(Task task) => state = AsyncData(
+    EntryState.saved(
+      entryId: id,
+      entry: task,
+      showMap: false,
+      isFocused: false,
+      shouldShowEditorToolBar: false,
+    ),
+  );
+}
+
 /// A [FakeLinkedEntriesController] whose links can change mid-test, the way
 /// "Write a note" changes them mid-session.
 class _MutableLinkedEntries extends FakeLinkedEntriesController {
@@ -585,6 +600,73 @@ void main() {
               'after the release animation completes the measuring branch '
               'must be gone — it rebuilds on every scroll tick',
         );
+      },
+    );
+
+    testWidgets(
+      'the first checklist of a blank task keeps its open field, and what is '
+      'typed in it, while the page leaves the first-run layout',
+      (tester) async {
+        final blank = testTask.copyWith(
+          data: testTask.data.copyWith(title: '', checklistIds: const []),
+          entryText: null,
+        );
+        stubListedItemsNameTheirChecklist(mockJournalDb, () => const []);
+        when(() => mockJournalDb.journalEntityById('checklist-new')).thenAnswer(
+          (_) async => JournalEntity.checklist(
+            meta: testTask.meta.copyWith(id: 'checklist-new'),
+            data: ChecklistData(
+              title: 'Todos',
+              linkedChecklistItems: const [],
+              linkedTasks: [testTask.id],
+            ),
+          ),
+        );
+        final task = _MutableTask(blank);
+        await tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            TaskDetailsPage(taskId: testTask.id),
+            overrides: [
+              ...hTaskDetailsPageOverrides(),
+              entryControllerProvider(testTask.id).overrideWith(() => task),
+              linkedEntriesControllerProvider(
+                testTask.id,
+              ).overrideWith(_MutableLinkedEntries.new),
+              taskAgentProvider.overrideWith((ref, id) async => null),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(TaskFirstRunActions), findsOneWidget);
+
+        ProviderScope.containerOf(tester.element(find.byType(TaskDetailsPage)))
+            .read(taskFocusControllerProvider(testTask.id).notifier)
+            .publishNewChecklistFocus('checklist-new');
+        task.emit(
+          blank.copyWith(
+            data: blank.data.copyWith(checklistIds: const ['checklist-new']),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        await tester.pump();
+        final field = find.byKey(ChecklistCardKeys.addField);
+        await tester.enterText(field, 'Count the eggs');
+        expect(find.byType(SliverLayoutBuilder), findsWidgets);
+
+        // Not settled: the field's cursor keeps blinking.
+        for (var i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+
+        expect(find.byType(SliverLayoutBuilder), findsNothing);
+        expect(find.byType(TaskFirstRunActions), findsNothing);
+        expect(field, findsOneWidget);
+        final editable = tester.widget<EditableText>(
+          find.descendant(of: field, matching: find.byType(EditableText)),
+        );
+        expect(editable.controller.text, 'Count the eggs');
+        expect(editable.focusNode.hasFocus, isTrue);
       },
     );
 
