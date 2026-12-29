@@ -24,6 +24,27 @@ It shows only in builds made with
 `--dart-define=LOTTI_ACCOUNT_API_URL=https://…`, and never in a demo world. A
 debug build also takes `http://localhost:<port>`, for a service on this machine.
 
+## Trying it on your own machine
+
+No Mistral key and no mail account are needed. Start the service from a checkout
+of `matthiasn/lotti-marketing`:
+
+```bash
+docker compose -f account-service/compose.local.yml up --build
+```
+
+Then start the app from this repository, and read the sign-in codes at
+<http://localhost:18025>:
+
+```bash
+fvm flutter run -d <device> --dart-define=LOTTI_ACCOUNT_API_URL=http://localhost:18080
+```
+
+Without a key the AI is a stand-in: voice notes always become the same sentence,
+tasks get no title or summary, and reading aloud is silent.
+`account-service/README.md` in that repository has every step, including Android
+and the real Mistral.
+
 ## What it owns
 
 The client for the account service, the sign-in in the OS keystore, the state of
