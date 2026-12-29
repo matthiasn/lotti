@@ -70,6 +70,7 @@ const sidebars: SidebarsConfig = {
         'sync-and-data/maintenance',
         'sync-and-data/health-import',
         'sync-and-data/social-import',
+        'sync-and-data/spotify-import',
       ],
     },
     {

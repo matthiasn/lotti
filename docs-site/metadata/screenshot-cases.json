@@ -973,6 +973,39 @@
       }
     },
     {
+      "id": "spotify-import/start",
+      "title": "Spotify history import: where it begins",
+      "sourceTest": "test/features/social_import/ui/spotify_import_manual_screenshots_test.dart",
+      "variants": {
+        "mobile-light": "spotify_import_start_mobile_light.png",
+        "mobile-dark": "spotify_import_start_mobile_dark.png",
+        "desktop-light": "spotify_import_start_desktop_light.png",
+        "desktop-dark": "spotify_import_start_desktop_dark.png"
+      }
+    },
+    {
+      "id": "spotify-import/preview",
+      "title": "Spotify history import: what a history holds",
+      "sourceTest": "test/features/social_import/ui/spotify_import_manual_screenshots_test.dart",
+      "variants": {
+        "mobile-light": "spotify_import_preview_mobile_light.png",
+        "mobile-dark": "spotify_import_preview_mobile_dark.png",
+        "desktop-light": "spotify_import_preview_desktop_light.png",
+        "desktop-dark": "spotify_import_preview_desktop_dark.png"
+      }
+    },
+    {
+      "id": "spotify-import/day",
+      "title": "Spotify history import: the songs of a day",
+      "sourceTest": "test/features/social_import/ui/spotify_import_manual_screenshots_test.dart",
+      "variants": {
+        "mobile-light": "spotify_import_day_mobile_light.png",
+        "mobile-dark": "spotify_import_day_mobile_dark.png",
+        "desktop-light": "spotify_import_day_desktop_light.png",
+        "desktop-dark": "spotify_import_day_desktop_dark.png"
+      }
+    },
+    {
       "id": "advanced-settings/maintenance",
       "title": "Maintenance actions",
       "sourceTest": "test/features/settings/ui/settings_advanced_manual_screenshots_test.dart",
