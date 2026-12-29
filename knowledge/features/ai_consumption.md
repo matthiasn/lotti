@@ -5,7 +5,7 @@ description: "Two small facts per piece of AI work — who initiated it and what
 resource: ../../lib/features/ai_consumption
 tags: [ai-consumption, attribution, cost, impact]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T17:04:11Z }
 stale_after: 2027-03-13
 sources:
   - id: src

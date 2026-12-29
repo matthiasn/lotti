@@ -92,11 +92,14 @@ class EventsOverviewPage extends ConsumerWidget {
       for (final r in data.events)
         eventCardDataFromEvent(
           r.event,
-          dateLabel: eventDateLabel(
-            r.event.meta.dateFrom,
-            now,
-            locale: locale,
-          ),
+          dateLabel: r.event.meta.dateFrom.isAfter(now)
+              ? eventWhenLabel(
+                  r.event.meta.dateFrom,
+                  locale: locale,
+                  formatTime: (time) =>
+                      TimeOfDay.fromDateTime(time).format(context),
+                )
+              : eventDateLabel(r.event.meta.dateFrom, now, locale: locale),
           categoryColor: r.categoryColor,
           categoryName: r.categoryName,
           fallbackTitle: fallbackTitle,

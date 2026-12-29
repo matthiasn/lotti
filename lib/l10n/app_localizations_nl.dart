@@ -7996,6 +7996,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get eventsDeleteEvent => 'Gebeurtenis verwijderen';
 
   @override
+  String get eventsEditTitleLabel => 'Titel van de gebeurtenis bewerken';
+
+  @override
+  String get eventsEmptyTitle => 'Nog geen gebeurtenissen';
+
+  @override
   String get eventsFilterToComplete => 'Nog te voltooien';
 
   @override
@@ -8085,6 +8091,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get eventsPhotoAnalysisTitle => 'Wat de foto laat zien';
+
+  @override
+  String eventsPhotoPosition(int index, int count) {
+    return 'Foto $index van $count';
+  }
 
   @override
   String get eventsPhotosSection => 'Foto\'s';

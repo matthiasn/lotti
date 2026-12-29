@@ -83,7 +83,7 @@ void main() {
       expect(narrowTaps, 1);
     });
 
-    testWidgets('a wide card with a cover keeps the banner height', (
+    testWidgets('a wide card with a cover is a 21:9 strip of its own width', (
       tester,
     ) async {
       await pumpEventComponent(
@@ -91,7 +91,10 @@ void main() {
         width: 720,
         EventFeatureCard(data: buildEventCardData(coverImage: testImage())),
       );
-      expect(tester.getSize(find.byType(EventFeatureCard)).height, 248);
+      expect(
+        tester.getSize(find.byType(EventFeatureCard)).height,
+        moreOrLessEquals(720 * 9 / 21),
+      );
     });
 
     testWidgets('a cover whose file has not arrived still holds the room', (
@@ -107,7 +110,10 @@ void main() {
         width: 720,
         EventFeatureCard(data: buildEventCardData(coverImage: missing)),
       );
-      expect(tester.getSize(find.byType(EventFeatureCard)).height, 248);
+      expect(
+        tester.getSize(find.byType(EventFeatureCard)).height,
+        moreOrLessEquals(720 * 9 / 21),
+      );
       expect(find.byType(Image), findsNothing);
 
       // Phone: the 16:9 cover area stays, so the card does not jump when
@@ -146,7 +152,7 @@ void main() {
         tester.getRect(find.text('A surprise rooftop party.')).bottom,
         cardRect.bottom - pad,
       );
-      expect(cardRect.height, lessThan(248));
+      expect(cardRect.height, lessThan(720 * 9 / 21));
       // The category tint fills the whole card behind them, glyph left out:
       // the only calendar is the small one on the date line.
       expect(tester.getRect(find.byType(EventCoverImage)), cardRect);

@@ -3368,6 +3368,9 @@
       }
     }
   },
+  "eventsEditTitleLabel": "Titel van de gebeurtenis bewerken",
+  "eventsEmptyTitle": "Nog geen gebeurtenissen",
+  "eventsPhotoPosition": "Foto {index} van {count}",
   "eventsNewEvent": "Nieuwe gebeurtenis",
   "eventsNoResults": "Geen overeenkomende gebeurtenissen",
   "eventsNoveltyDifferent": "Net even anders",

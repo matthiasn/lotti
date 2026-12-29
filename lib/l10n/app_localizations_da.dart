@@ -7974,6 +7974,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventsDeleteEvent => 'Slet-begivenhed';
 
   @override
+  String get eventsEditTitleLabel => 'Rediger begivenhedens titel';
+
+  @override
+  String get eventsEmptyTitle => 'Ingen begivenheder endnu';
+
+  @override
   String get eventsFilterToComplete => 'Mangler at blive færdiggjort';
 
   @override
@@ -8063,6 +8069,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get eventsPhotoAnalysisTitle => 'Hvad fotoet viser';
+
+  @override
+  String eventsPhotoPosition(int index, int count) {
+    return 'Foto $index af $count';
+  }
 
   @override
   String get eventsPhotosSection => 'Fotos';

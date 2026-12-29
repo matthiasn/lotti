@@ -118,7 +118,7 @@ class _EventCoverImageState extends State<EventCoverImage>
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                stops: [0.15, 1],
+                stops: [0.1, 1],
                 colors: [Color(0x00000000), Color(0xE6000000)],
               ),
             ),

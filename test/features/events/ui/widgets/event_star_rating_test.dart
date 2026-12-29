@@ -43,6 +43,21 @@ void main() {
       .evaluate()
       .length;
 
+  testWidgets('a star that can be set is a full-size target that says whether '
+      'it is lit', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpRating(tester, rating: 2, onRatingChanged: (_) {});
+
+    for (final (star, lit) in const [(2, true), (3, false)]) {
+      final node = tester.getSemantics(
+        find.bySemanticsLabel('Rate $star of 5 stars'),
+      );
+      expect(node.rect.height, TapTargets.minimum);
+      expect(node.flagsCollection.isSelected.toBoolOrNull(), lit);
+    }
+    semantics.dispose();
+  });
+
   group('fill', () {
     testWidgets('a whole rating fills that many stars and outlines the rest', (
       tester,

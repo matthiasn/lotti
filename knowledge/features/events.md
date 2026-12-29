@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-26T18:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T21:00:00Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -115,12 +115,24 @@ language updates both surfaces immediately without migrating an event.
 The overview header is the shared `TabSectionHeader` the Projects and
 Logbook tabs use — title and bell, a full-width search field, and a *Filters*
 chip leading the lane beneath it — and the page, header and card grid share one content column
-(`detailContentInsets`), so the title, the field and the first card start on
+(`detailContentInsets` at `kEventsContentMaxWidth`, wider than the reading
+column because the page is pictures), so the title, the field and the first card start on
 the same edge. There is no events-only chip row: the filters work the
 way the Tasks filter does.
 
+**Where an event is created follows the pane.** From `kEventsWideMinWidth` up the
+header carries a *New event* button (`TabSectionHeader.titleAction`). A narrower
+pane beside the sidebar keeps the floating button, and a compact window hands the
+action to the menu button's row (`mobileNavigationLauncherOwnsPageActions`). With no
+events and no filter the page says so and offers the first one.
+
+**An upcoming event shows weekday, date, year and hour** (`eventWhenLabel`, the
+label of its own page). A past one shows the day alone (`eventDateLabel`).
+Its card names every status but *Completed*, so a past event still *Planned* says
+so. Under *Upcoming*, *Planned* and *Tentative* go without saying (`EventCard.upcoming`).
+
 **A card is only as tall as what it has to show.** An event with a cover gets
-the photo: a fixed-height banner in the featured *Upcoming* section
+the photo: a 21:9 banner of the column's width in the featured *Upcoming* section
 (`EventFeatureCard`), a 3:2 cover above the content block in the grid
 (`EventCard`). An event without one gets no cover area: the wide banner
 shrinks to its words over the category tint (`EventCoverImage` with a null
@@ -226,6 +238,25 @@ The Agenda lists the events of the day with their status, and today also those o
 two days before that took place and are not completed (`DayEventsSection`).
 
 # The hero is the interaction surface
+
+**The cover stands in the page's own column.** What decides is the pane the page is
+given, not the window (`LayoutBuilder` in `EventDetailView`):
+
+- From `kEventsWideMinWidth` up, the cover is a rounded picture as wide as the
+  content column, under a plain bar whose back and menu glyphs stand on the
+  column's edges.
+- Below it, the cover runs across the pane behind the bar, and its words stand on
+  the page's gutter.
+
+`_HeroCover` draws both. Its words set the least height, so larger text makes the
+cover taller. In the narrow form they report their height to `_HeroBar`, because a
+`SliverAppBar` has to be told how far it opens. The bar shows the event's name once
+the cover's title has scrolled away.
+
+Every control over the photo is a `_HeroTarget`: a button of `TapTargets.minimum`
+height for touch, keyboard and screen reader, drawn as a smaller pill inside it. The
+pills and the stars stand on one black fill (`EventOverlayPill.fillAlpha`), so they
+read on a bright photo too.
 
 Title is tap-to-edit; category and status pills open shared pickers (the
 status picker in `event_status_picker.dart` is the titled, icon-led

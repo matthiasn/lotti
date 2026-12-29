@@ -1,8 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/widgets/event_overlay_pill.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../test_utils.dart';
+
+Finder _dot(Color color) => find.descendant(
+  of: find.byType(EventOverlayPill),
+  matching: find.byWidgetPredicate((widget) {
+    final decoration = widget is DecoratedBox ? widget.decoration : null;
+    return decoration is BoxDecoration &&
+        decoration.shape == BoxShape.circle &&
+        decoration.color == color;
+  }),
+);
 
 void main() {
   group('EventOverlayPill', () {
@@ -15,14 +26,7 @@ void main() {
       );
 
       expect(find.text('Friends'), findsOneWidget);
-      // The pill container + the colour dot container.
-      expect(
-        find.descendant(
-          of: find.byType(EventOverlayPill),
-          matching: find.byType(Container),
-        ),
-        findsNWidgets(2),
-      );
+      expect(_dot(Colors.pink), findsOneWidget);
     });
 
     testWidgets('shows only the label when no dotColor', (tester) async {
@@ -32,14 +36,27 @@ void main() {
       );
 
       expect(find.text('in 8 weeks'), findsOneWidget);
-      // Just the pill container, no dot.
       expect(
         find.descendant(
           of: find.byType(EventOverlayPill),
-          matching: find.byType(Container),
+          matching: find.byType(Icon),
         ),
-        findsOneWidget,
+        findsNothing,
       );
+    });
+
+    testWidgets('a longer label than the room for it ends in an ellipsis', (
+      tester,
+    ) async {
+      await pumpEventComponent(
+        tester,
+        width: 120,
+        EventOverlayPill(label: 'Penguin ' * 8, icon: LottiIcons.add),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(EventOverlayPill)).width, 120);
+      expect(find.byIcon(LottiIcons.add), findsOneWidget);
     });
   });
 }

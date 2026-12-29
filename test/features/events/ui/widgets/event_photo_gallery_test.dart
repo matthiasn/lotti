@@ -48,6 +48,9 @@ void main() {
       );
       expect(find.byType(Image), findsNWidgets(4));
       expect(find.textContaining('+'), findsNothing);
+      // Each says which photo it is, so a screen reader can tell them apart.
+      expect(find.bySemanticsLabel('Photo 1 of 4'), findsOneWidget);
+      expect(find.bySemanticsLabel('Photo 4 of 4'), findsOneWidget);
     });
 
     testWidgets('caps the grid and badges the last tile with +N overflow', (

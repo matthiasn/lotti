@@ -5,6 +5,7 @@ import 'package:lotti/features/design_system/components/chips/design_system_chip
 import 'package:lotti/features/design_system/components/empty_states/design_system_empty_state.dart';
 import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
 import 'package:lotti/features/design_system/components/layout/detail_content_width.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
@@ -82,39 +83,40 @@ class EventsOverviewView extends StatelessWidget {
     final tokens = context.designTokens;
     final gap = tokens.spacing.step4;
     final create = onCreate;
-    final showFab =
-        create != null && !mobileNavigationLauncherOwnsPageActions(context);
 
-    return Scaffold(
-      backgroundColor: dsPageSurface(context),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      floatingActionButton: showFab
-          ? DesignSystemBottomNavigationFabPadding(
-              // A bare glyph, like Projects: the page title already says
-              // what the plus makes (see [MobileNavDockAction]).
-              child: DesignSystemFloatingActionButton(
-                semanticLabel: context.messages.eventsNewEvent,
-                onPressed: create,
-              ),
-            )
-          : null,
-      body: SafeArea(
-        bottom: false,
-        // One LayoutBuilder at the top resolves the shared content column and
-        // the grid's column count, so the lazy slivers below can chunk events
-        // into rows without each re-measuring.
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final insets = detailContentInsets(
-              context,
-              availableWidth: constraints.maxWidth,
-            );
-            final contentWidth = constraints.maxWidth - insets.horizontal;
-            final columns = (contentWidth / _targetCardWidth).floor().clamp(
-              1,
-              4,
-            );
-            return NotificationListener<ScrollNotification>(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final insets = detailContentInsets(
+          context,
+          availableWidth: constraints.maxWidth,
+          maxWidth: kEventsContentMaxWidth,
+        );
+        final contentWidth = constraints.maxWidth - insets.horizontal;
+        final columns = (contentWidth / _targetCardWidth).floor().clamp(1, 4);
+        // A floating button would stand at the window's corner, far from the
+        // cards, so a wide pane has it beside the title.
+        final floats =
+            create != null && !mobileNavigationLauncherOwnsPageActions(context);
+        final createInHeader =
+            floats && constraints.maxWidth >= kEventsWideMinWidth;
+        final showFab = floats && !createInHeader;
+
+        return Scaffold(
+          backgroundColor: dsPageSurface(context),
+          floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+          floatingActionButton: showFab
+              ? DesignSystemBottomNavigationFabPadding(
+                  // A bare glyph, like Projects: the page title already says
+                  // what the plus makes (see [MobileNavDockAction]).
+                  child: DesignSystemFloatingActionButton(
+                    semanticLabel: context.messages.eventsNewEvent,
+                    onPressed: create,
+                  ),
+                )
+              : null,
+          body: SafeArea(
+            bottom: false,
+            child: NotificationListener<ScrollNotification>(
               // Fetch the next page as the user nears the bottom. The controller
               // ignores repeat calls while a fetch is in flight or the archive
               // is fully loaded, so firing on every scroll tick is safe.
@@ -137,7 +139,16 @@ class EventsOverviewView extends StatelessWidget {
                 slivers: [
                   SliverToBoxAdapter(
                     child: TabSectionHeader(
+                      maxWidth: kEventsContentMaxWidth,
                       titleTrailing: const NotificationBell(),
+                      titleAction: createInHeader
+                          ? DesignSystemButton(
+                              label: context.messages.eventsNewEvent,
+                              leadingIcon: LottiIcons.add,
+                              tapTargetSize: MaterialTapTargetSize.padded,
+                              onPressed: create,
+                            )
+                          : null,
                       title: context.messages.eventsPageTitle,
                       query: query,
                       searchHint: context.messages.eventsSearchHint,
@@ -155,6 +166,21 @@ class EventsOverviewView extends StatelessWidget {
                         filters: activeFilters,
                         searchActive: query.trim().isNotEmpty,
                         onClearFilters: onClearFilters,
+                      ),
+                    ),
+                  if (sections.isEmpty && !_isFiltered && !isLoadingMore)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: DesignSystemEmptyState(
+                        icon: LottiIcons.calendar,
+                        title: context.messages.eventsEmptyTitle,
+                        action: create == null
+                            ? null
+                            : DesignSystemButton(
+                                label: context.messages.eventsNewEvent,
+                                variant: DesignSystemButtonVariant.secondary,
+                                onPressed: create,
+                              ),
                       ),
                     ),
                   if (sections.isEmpty && _isFiltered)
@@ -219,10 +245,10 @@ class EventsOverviewView extends StatelessWidget {
                   ),
                 ],
               ),
-            );
-          },
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -323,6 +349,7 @@ class _ActiveFilters extends StatelessWidget {
         clearAll != null && filters.length + (searchActive ? 1 : 0) >= 2;
 
     return DetailContentWidth(
+      maxWidth: kEventsContentMaxWidth,
       child: Padding(
         padding: EdgeInsets.only(
           top: tokens.spacing.step2,

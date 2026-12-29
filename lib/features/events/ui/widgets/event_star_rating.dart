@@ -82,8 +82,12 @@ class _Star extends StatelessWidget {
     final onRatingChanged = this.onRatingChanged;
     final star = index + 1;
 
-    Widget glyphFor({required bool highlighted}) => Padding(
-      padding: EdgeInsets.all(tokens.spacing.step1),
+    // The five share a row, so a star takes the full target height and only
+    // as much width as leaves them reading as one rating.
+    Widget glyphFor({required bool highlighted}) => Container(
+      height: onRatingChanged == null ? null : TapTargets.minimum,
+      padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step3),
+      alignment: onRatingChanged == null ? null : Alignment.center,
       child: AnimatedScale(
         scale: highlighted ? EventStarRating.hoverScale : 1,
         duration: reduceMotion ? Duration.zero : MotionDurations.short3,
@@ -104,6 +108,8 @@ class _Star extends StatelessWidget {
     // screen reader's activate sets the whole star, its long press the half.
     return Semantics(
       button: true,
+      // The rating stands at the last star that is not empty.
+      selected: fill != StarFill.empty,
       label: context.messages.eventsRatingStarLabel(
         star,
         EventStarRating.starCount,

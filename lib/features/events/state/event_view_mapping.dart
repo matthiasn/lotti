@@ -234,22 +234,13 @@ EventDetailData eventDetailDataFromEntities({
       ? aiResponses.last.data.response.trim()
       : (note != null && note.isNotEmpty ? note : null);
 
-  // One local instant for both halves of the header. `dateFrom` round-trips
-  // through `toIso8601String()`/`DateTime.parse`, so an entity synced from a
-  // device that stored UTC comes back `isUtc`-flagged — and both `DateFormat`
-  // and `TimeOfDay.fromDateTime` read that DateTime's own fields. Formatting
-  // it unconverted would print the UTC wall clock in the header while the
-  // timeline rows directly beneath it print the local one.
-  final eventStart = event.meta.dateFrom.toLocal();
-
   return EventDetailData(
     card: card,
-    // Date and clock are formatted separately: the clock half has to go
-    // through [formatTime] so it follows the device's 24-hour setting, which
-    // a single combined `HH:mm` pattern could never do.
-    whenLabel:
-        '${DateFormat('EEE, d MMM yyyy', locale).format(eventStart)}'
-        ' · ${formatTime(eventStart)}',
+    whenLabel: eventWhenLabel(
+      event.meta.dateFrom,
+      locale: locale,
+      formatTime: formatTime,
+    ),
     summary: summary,
     timeline: timeline,
     tasks: tasks,
@@ -260,6 +251,27 @@ EventDetailData eventDetailDataFromEntities({
     ]..sort((a, b) => a.createdAt.compareTo(b.createdAt)),
     placesDuringEvent: eventPlaces(event, sorted),
   );
+}
+
+/// When an event starts, in full: `Thu, 16 Jul 2026 · 6:30 PM`. For the
+/// event's own page and for the cards of events still to come, where the
+/// weekday and the hour are the question.
+String eventWhenLabel(
+  DateTime start, {
+  required String Function(DateTime time) formatTime,
+  String? locale,
+}) {
+  // One local instant for both halves. `dateFrom` round-trips through
+  // `toIso8601String()`/`DateTime.parse`, so an entity synced from a device
+  // that stored UTC comes back `isUtc`-flagged — and both `DateFormat` and
+  // `TimeOfDay.fromDateTime` read that DateTime's own fields. Formatting it
+  // unconverted would print the UTC wall clock in the header while the
+  // timeline rows beneath it print the local one.
+  final local = start.toLocal();
+  // The clock half goes through [formatTime] so it follows the device's
+  // 24-hour setting, which a single combined `HH:mm` pattern could never do.
+  return '${DateFormat('EEE, d MMM yyyy', locale).format(local)}'
+      ' · ${formatTime(local)}';
 }
 
 /// A glanceable, locale-formatted date for an event card: `12 May` when the

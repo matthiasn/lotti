@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_floating_action_button.dart';
 import 'package:lotti/features/design_system/components/chips/active_filter_chip.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/features/design_system/components/empty_states/design_system_empty_state.dart';
 import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
-import 'package:lotti/features/design_system/theme/icon_tokens.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/features/events/ui/widgets/event_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_feature_card.dart';
@@ -247,19 +249,66 @@ void main() {
       );
 
       expect(find.text('No matching events'), findsNothing);
+      // Without a way to create one it offers none.
+      expect(find.text('No events yet'), findsOneWidget);
+      expect(find.text('New event'), findsNothing);
     });
 
-    testWidgets('creates from the floating action button', (tester) async {
+    testWidgets('an empty archive offers the first event', (tester) async {
       var created = 0;
       await pumpEventScreen(
         tester,
-        EventsOverviewView(sections: _sections(), onCreate: () => created++),
-        size: _desktop,
+        EventsOverviewView(sections: const [], onCreate: () => created++),
       );
 
-      await tester.tap(find.byType(DesignSystemFloatingActionButton));
-
+      await tester.tap(
+        find.descendant(
+          of: find.byType(DesignSystemEmptyState),
+          matching: find.text('New event'),
+        ),
+      );
       expect(created, 1);
+    });
+
+    testWidgets('an archive still loading does not call itself empty', (
+      tester,
+    ) async {
+      await pumpEventScreen(
+        tester,
+        const EventsOverviewView(sections: [], isLoadingMore: true),
+      );
+      expect(find.text('No events yet'), findsNothing);
+    });
+
+    testWidgets('creates from the header on a wide pane, and from the '
+        'floating button on a narrow one', (tester) async {
+      var created = 0;
+      final view = EventsOverviewView(
+        sections: _sections(),
+        onCreate: () => created++,
+      );
+      await pumpEventScreen(tester, view, size: _desktop);
+      expect(find.byType(DesignSystemFloatingActionButton), findsNothing);
+      await tester.tap(find.widgetWithText(DesignSystemButton, 'New event'));
+      expect(created, 1);
+
+      // The list beside the desktop sidebar in a small window.
+      await pumpEventScreen(
+        tester,
+        Align(child: SizedBox(width: 744, child: view)),
+        size: const Size(1000, 900),
+      );
+      expect(
+        find.widgetWithText(DesignSystemButton, 'New event'),
+        findsNothing,
+      );
+      await tester.tap(find.byType(DesignSystemFloatingActionButton));
+      expect(created, 2);
+
+      // Without the sidebar, the menu button's row holds the action.
+      await pumpEventScreen(tester, view, size: const Size(940, 900));
+      expect(find.text('New event'), findsNothing);
+      expect(find.byType(DesignSystemFloatingActionButton), findsNothing);
     });
 
     testWidgets('floats no create button without a create action', (
@@ -292,14 +341,16 @@ void main() {
         expect(firstCard.left, title.left);
         expect(search.left, greaterThanOrEqualTo(title.left));
         // The column is capped and centred rather than spanning the window.
-        expect(
-          lastCard.right - firstCard.left,
-          lessThan(kDetailContentMaxWidth),
-        );
-        expect(
-          firstCard.left,
-          greaterThan((wide.width - kDetailContentMaxWidth) / 2),
-        );
+        final banner = tester.getRect(find.byType(EventFeatureCard));
+        final gutter = tester
+            .element(find.byType(EventCard).first)
+            .designTokens
+            .spacing
+            .step5;
+        expect(banner.width, kEventsContentMaxWidth - 2 * gutter);
+        expect(banner.center.dx, wide.width / 2);
+        expect(firstCard.left, banner.left);
+        expect(lastCard.right, lessThanOrEqualTo(banner.right));
       },
     );
 
@@ -328,7 +379,7 @@ void main() {
           sections: _sections(),
           onOpenEvent: (e) => opened = e,
         ),
-        size: _desktop,
+        size: const Size(1280, 1400),
       );
       await tester.tap(find.text('Team Offsite'));
       expect(opened?.id, 'e2');
