@@ -192,11 +192,6 @@ class TaskFirstRunActions extends ConsumerWidget {
         opensPicker: false,
         label: context.messages.taskFirstRunAddChecklist,
         subtitle: context.messages.taskFirstRunAddChecklistHint,
-        // No focus publish here, deliberately: the checklists section keys
-        // its rows itself rather than through the page's entry-key registry,
-        // so a focus intent for the new checklist id has no rendered key to
-        // land on and would only spin the scroll-retry loop. The section
-        // renders directly under the header, above the fold.
         onTap: () async =>
             await ref
                 .read(entryCreationServiceProvider)

@@ -54,7 +54,7 @@ class TaskDocumentsSection extends ConsumerWidget {
         : corner;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: tokens.spacing.step3),
+      padding: EdgeInsets.symmetric(vertical: tokens.spacing.step3),
       child: DsEdgeActionCard(
         actionKey: TaskDocumentsSectionKeys.add,
         label: context.messages.taskDocumentsNew,

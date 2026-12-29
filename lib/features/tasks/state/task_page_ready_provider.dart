@@ -8,7 +8,6 @@ import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/tasks/state/checklist_controller.dart';
 import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
-import 'package:lotti/features/tasks/state/linkable_tasks_controller.dart';
 import 'package:lotti/features/tasks/state/task_link_groups_controller.dart';
 import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
 import 'package:lotti/utils/async_value_settled.dart';
@@ -32,7 +31,6 @@ final ProviderFamily<bool, String> taskPageReadyProvider = Provider.autoDispose
         agent.isSettled,
         ref.watch(taskOneLinerProvider(taskId)).isSettled,
         ref.watch(taskLinkGroupsControllerProvider(taskId)).isSettled,
-        ref.watch(linkableTasksExistProvider(taskId)).isSettled,
         ref.watch(linkedEntriesReadyProvider(taskId)),
         if (agentId != null) ...[
           ref.watch(agentCardReadyProvider(agentId)),
