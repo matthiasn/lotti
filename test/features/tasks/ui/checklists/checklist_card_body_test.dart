@@ -400,6 +400,7 @@ void main() {
         final itemWords = tester.getRect(find.text('Item a'));
         await tap(tester, ChecklistCardKeys.add);
 
+        expect(find.byType(DesignSystemCheckbox), findsNWidgets(2));
         final box = tester.getRect(find.byType(DesignSystemCheckbox).last);
         expect(box.size, const Size.square(ControlSizes.checkbox));
         expect(box.left, itemBox.left);
