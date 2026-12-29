@@ -8,6 +8,7 @@ library;
 
 import 'dart:io';
 
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,12 +17,15 @@ import 'package:lotti/features/daily_os_next/logic/day_log.dart';
 import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_task_notes_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_log_view.dart';
+import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/social_import/service/zip_picker.dart';
 import 'package:lotti/features/social_import/state/spotify_import_controller.dart';
 import 'package:lotti/features/social_import/ui/pages/spotify_import_page.dart';
+import 'package:lotti/features/social_import/ui/widgets/posts_per_year_chart.dart';
 import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:material_ui/material_ui.dart';
@@ -144,13 +148,26 @@ void main() {
             ),
           ),
         ]);
+        final messages = tester
+            .element(find.byType(SpotifyImportPage))
+            .messages;
+        expect(find.text(messages.spotifyImportStep2Title), findsOneWidget);
+        expect(find.text(messages.socialImportChooseFiles), findsOneWidget);
         await capture(tester, 'start');
 
         await ProviderScope.containerOf(
           tester.element(find.byType(SpotifyImportPage)),
         ).read(spotifyImportControllerProvider.notifier).chooseFiles();
         await settleFrames(tester);
+        final plays = _playsPerYear.sum;
         expect(find.text('my_spotify_data.zip'), findsOneWidget);
+        expect(find.text(messages.spotifyImportCount(plays)), findsOneWidget);
+        expect(find.byType(PostsPerYearChart), findsOneWidget);
+        expect(
+          find.byType(DesignSystemChip),
+          findsNWidgets(_playsPerYear.length),
+        );
+        expect(find.text(messages.spotifyImportStart(plays)), findsOneWidget);
         await capture(tester, 'preview');
       });
 
