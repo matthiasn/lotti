@@ -113,7 +113,13 @@ class SpotifyImportController extends Notifier<SpotifyImportState> {
     state = const SpotifyImportReading();
     var files = const <PickedZip>[];
     try {
-      files = await ref.read(zipPickerProvider).pick();
+      files = await ref
+          .read(zipPickerProvider)
+          .pick(
+            keeping: ref
+                .read(socialImportControllerProvider.notifier)
+                .filesInUse,
+          );
       if (files.isEmpty) {
         state = before;
         return;

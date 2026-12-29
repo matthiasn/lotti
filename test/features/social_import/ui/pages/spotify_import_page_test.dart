@@ -151,6 +151,21 @@ void main() {
     expect(find.textContaining('Import '), findsNWidgets(1));
   });
 
+  testWidgets('another file can be chosen from any preview', (tester) async {
+    await show(tester);
+    await tap(tester, 'Choose ZIP files');
+    history = spotifyHistory(const [], short: 2);
+    await tap(tester, 'Choose another file');
+
+    // Nothing of it is here: it was all left out.
+    expect(find.text('0 plays'), findsOneWidget);
+    expect(find.textContaining('already here'), findsNothing);
+
+    history = spotifyHistory([spotifyPlay(DateTime(2021))]);
+    await tap(tester, 'Choose another file');
+    expect(find.text('Import 1 play'), findsOneWidget);
+  });
+
   testWidgets('can be stopped and gone on with, then shows them in the '
       'Logbook', (tester) async {
     service.gate = Completer<void>();

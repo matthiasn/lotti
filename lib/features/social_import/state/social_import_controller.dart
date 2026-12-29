@@ -106,6 +106,12 @@ final socialImportControllerProvider =
 class SocialImportController extends Notifier<SocialImportState> {
   bool _stop = false;
 
+  List<PickedZip> _files = const [];
+
+  /// The files this import reads from, also while it runs. Another choice has
+  /// to keep them, or Android deletes its copies.
+  List<PickedZip> get filesInUse => _files;
+
   /// The photos and videos in the totals, over every run of the import.
   Set<String> _counted = {};
 
@@ -143,8 +149,9 @@ class SocialImportController extends Notifier<SocialImportState> {
       (picked.any((it) => it.name == old.name) ? replaced : kept).add(old);
     }
     if (replaced.isNotEmpty) await _forget(replaced);
+    _files = [...kept, ...picked];
     await _read(
-      [...kept, ...picked],
+      _files,
       categoryId: switch (stateBefore) {
         SocialImportPreview(:final categoryId) when adding => categoryId,
         _ => null,

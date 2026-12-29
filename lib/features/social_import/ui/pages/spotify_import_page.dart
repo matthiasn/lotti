@@ -151,10 +151,16 @@ class _Preview extends ConsumerWidget {
           icon: LottiIcons.download,
           onPressed: _controller(ref).run,
         )
-      else ...[
+      else if (known + deleted > 0) ...[
         ImportNote(messages.socialImportNothingNew),
         const _LogbookButton(),
       ],
+      ImportButton(
+        label: messages.socialImportChooseOther,
+        icon: LottiIcons.folderOpen,
+        isPrimary: false,
+        onPressed: _controller(ref).chooseFiles,
+      ),
     ]);
   }
 }

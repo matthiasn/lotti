@@ -75,7 +75,10 @@ as on a full disk; the last two can go on, and the counts add up over the runs.
   `.part` name and renamed when complete.
 - **Android has its own picker**, `ZipPickerPlugin.kt`. The `file_selector` plugin
   loads each chosen file whole. It copies the ZIPs into the cache, and
-  `ZipPicker.forget` deletes the copies after a complete import.
+  `ZipPicker.forget` deletes the copies after a complete import. A new choice deletes all
+  copies it does not keep, and both imports share the folder. So the Spotify import keeps
+  those of a social import (`filesInUse`), which reads photos from them while it runs. The
+  Spotify history is in memory once it is read.
 
 # Importing twice
 

@@ -65,6 +65,38 @@ void main() {
     expect(state(), same(before));
   });
 
+  test('leaves the files of a social media import alone, which reads its '
+      'photos from them while it runs', () async {
+    final social = FakeSocialImportService()..gate = Completer<void>();
+    final both = ProviderContainer(
+      overrides: [
+        ...socialImportOverrides(picker: picker, service: social),
+        spotifyImportServiceProvider.overrideWithValue(service),
+        spotifyHistoryReaderProvider.overrideWithValue(
+          (_) async => spotifyHistory(plays),
+        ),
+      ],
+    );
+    addTearDown(both.dispose);
+    picker.next = [zip('facebook-pip.zip')];
+    final posts = both.read(socialImportControllerProvider.notifier);
+    await posts.chooseFiles();
+    final running = posts.run();
+    await pumpEventQueue();
+    expect(
+      both.read(socialImportControllerProvider),
+      isA<SocialImportRunning>(),
+    );
+
+    picker.next = [zip('my.zip')];
+    await both.read(spotifyImportControllerProvider.notifier).chooseFiles();
+
+    // What a choice does not keep, Android deletes.
+    expect(picker.kept.last.single.name, 'facebook-pip.zip');
+    social.gate!.complete();
+    await running;
+  });
+
   test('says what is wrong with the files', () async {
     fault = const SpotifyHistoryException(SpotifyHistoryProblem.accountData);
     await controller().chooseFiles();
