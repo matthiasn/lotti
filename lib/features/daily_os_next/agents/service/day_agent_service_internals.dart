@@ -2,8 +2,9 @@ part of 'day_agent_service.dart';
 
 /// Private helpers of [DayAgentService] that hold no state of their own; kept beside the class as an extension so the library stays readable.
 extension _DayAgentServiceInternals on DayAgentService {
-  /// Whether the coordinator already owns [dayId]'s artifacts (day-forward
-  /// cutover rule): a non-deleted plan it wrote, or any capture on the day.
+  /// Whether the coordinator owns [dayId]'s artifacts, which decides who
+  /// keeps a day gone by (day-forward cutover rule): a non-deleted plan it
+  /// wrote, or any capture on the day.
   Future<bool> _plannerOwnsDay({
     required AgentIdentityEntity planner,
     required String dayId,

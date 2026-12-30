@@ -392,6 +392,7 @@ class DayAgentWorkflow with AgentErrorLogging {
       return const WakeResult(
         success: false,
         error: 'No inference provider configured',
+        cause: DayAgentNoModelException(),
       );
     }
 

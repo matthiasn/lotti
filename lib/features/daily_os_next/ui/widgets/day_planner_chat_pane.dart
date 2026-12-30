@@ -15,7 +15,10 @@ import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
 import 'package:lotti/features/agents/ui/chat/agent_turn_failure_label.dart';
+import 'package:lotti/features/agents/wake/wake_audit.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
+import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goal_offer_provider.dart';
@@ -33,6 +36,7 @@ import 'package:lotti/features/design_system/theme/typography_helpers.dart';
 import 'package:lotti/features/tasks/state/task_preview_provider.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
 import 'package:lotti/features/tts/ui/playback_failure_toast.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -219,7 +223,7 @@ class DayPlannerChatPane extends ConsumerWidget {
               draft: composer.draft,
               isSending: composer.isSending,
               hasFailedTurn: composer.failedMessage != null,
-              failedTurnLabel: agentTurnFailureLabel(
+              failedTurnLabel: _failedTurnLabel(
                 messages,
                 composer.failureCause,
               ),
@@ -412,3 +416,16 @@ class _ProposedChanges extends StatelessWidget {
     );
   }
 }
+
+/// Why a turn was not answered, where the user can act on it: what the
+/// planner itself ran into, else what every agent chat says.
+String? _failedTurnLabel(AppLocalizations messages, Object? cause) =>
+    switch (cause) {
+      MissingChatReplyException() || DayAgentOutputLimitExceededException() =>
+        messages.dailyOsPlannerChatFailedNoAnswer,
+      DayAgentNoModelException() => messages.dailyOsPlannerChatFailedNoModel,
+      WakeRefusedError(cause: WakeDecisionCause.agentInactive) =>
+        messages.dailyOsPlannerChatFailedInactive,
+      DayHasNoChatException() => messages.dailyOsPlannerChatFailedNoChat,
+      _ => agentTurnFailureLabel(messages, cause),
+    };

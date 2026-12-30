@@ -60,6 +60,27 @@ void main() {
     });
   });
 
+  test('an agent changes its own artifacts, and what the coordinator wrote for '
+      'its own day', () {
+    const dayId = 'dayplan-2026-07-22';
+    const own = 'day_agent:$dayId';
+    const sibling = 'day_agent:dayplan-2026-07-21';
+    bool canChange(String agentId, String owner) => canChangeDailyOsDayArtifact(
+      agentId: agentId,
+      ownerAgentId: owner,
+      dayId: dayId,
+    );
+
+    expect(canChange(own, own), isTrue);
+    expect(canChange(own, dailyOsPlannerAgentId), isTrue);
+    expect(canChange(dailyOsPlannerAgentId, dailyOsPlannerAgentId), isTrue);
+
+    expect(canChange(sibling, dailyOsPlannerAgentId), isFalse);
+    expect(canChange(own, sibling), isFalse);
+    expect(canChange(dailyOsPlannerAgentId, own), isFalse);
+    expect(canChange('task-agent-1', dailyOsPlannerAgentId), isFalse);
+  });
+
   group('canReadDailyOsDayArtifact', () {
     const dayId = 'dayplan-2026-07-22';
     const dayAgent = 'day_agent:$dayId';

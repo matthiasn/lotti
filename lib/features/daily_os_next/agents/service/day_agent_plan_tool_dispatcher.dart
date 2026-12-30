@@ -10,6 +10,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_write
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_task_proposals.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:lotti/utils/day_agent_capture_helpers.dart';
 
 /// Translates raw day-plan tool calls into [DayAgentPlanWriter] /
 /// [DayAgentPlanEditor] operations and wraps the result for the agent loop.
@@ -191,21 +192,33 @@ class DayAgentPlanToolDispatcher {
     required String runKey,
     required Map<String, dynamic> args,
   }) async {
+    final dayId = requiredStringArg(args, 'dayId');
+    final dueDate = optionalStringArg(args['dueDate']);
     final proposal = await taskProposals.propose(
       agentId: agentId,
       threadId: threadId,
       runKey: runKey,
-      dayId: requiredStringArg(args, 'dayId'),
+      dayId: dayId,
       title: requiredStringArg(args, 'title'),
       categoryId: requiredStringArg(args, 'category'),
       estimateMinutes: optionalIntArg(args['estimate']),
-      due: dueFromAnchor(optionalStringArg(args['dueAnchor']), clock.now()),
+      due: dueDate == null ? _dueOnDay(dayId) : dueFromArgument(dueDate),
       reason: optionalStringArg(args['reason']),
     );
     return {
       'proposalId': proposal.id,
       'title': proposal.items.single.args['title'],
+      'due': proposal.items.single.args['due'],
       'status': 'waitingForUser',
     };
+  }
+
+  /// Work proposed while planning a day is due on that day. On a day gone by
+  /// it would be overdue from the start, so it gets no due date.
+  DateTime? _dueOnDay(String dayId) {
+    final day = dateFromDayId(dayId);
+    return day == null || day.isBefore(localDay(clock.now()))
+        ? null
+        : endOfDay(day);
   }
 }
