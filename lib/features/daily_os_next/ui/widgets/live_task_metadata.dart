@@ -151,7 +151,7 @@ final FutureProviderFamily<LiveTaskMetadata, String> liveTaskMetadataProvider =
 /// Watches live task metadata for [rawTaskId].
 ///
 /// With [isEvent] the id is an event's, which may be private: it stays unnamed
-/// until it is known that it may be shown, and when its lookup fails.
+/// until it is known that it may be shown, and when it is not found.
 ///
 /// Widget tests often render Daily OS cards without a registered journal DB, so
 /// this helper preserves the existing no-op behavior when live task resolution
@@ -168,7 +168,8 @@ LiveTaskMetadata watchLiveTaskMetadata(
 
   final lookup = ref.watch(liveTaskMetadataProvider(taskId));
   final live = lookup.value;
-  if (live == null ? !isEvent : !live.isPrivateEvent) {
+  final unknown = live == null || live.missing;
+  if (unknown ? !isEvent : !live.isPrivateEvent) {
     return live ?? const LiveTaskMetadata();
   }
   // As in the Agenda's events: hidden at once when the flag flips.
@@ -180,7 +181,7 @@ LiveTaskMetadata watchLiveTaskMetadata(
   return LiveTaskMetadata(
     title: pending ? '' : ref.context.messages.conflictListPrivateEntry,
     eventStatus: live?.eventStatus,
-    isPrivateEvent: live != null,
+    isPrivateEvent: !unknown,
     hidden: true,
   );
 }
@@ -206,7 +207,8 @@ Future<String?> readLiveTaskTitle(
   final hold = ref.listenManual(provider, (_, _) {});
   try {
     final live = await ref.read(provider.future);
-    return live.isPrivateEvent && !await db.getConfigFlag(privateFlag)
+    final mayBePrivate = live.isPrivateEvent || isEvent && live.missing;
+    return mayBePrivate && !await db.getConfigFlag(privateFlag)
         ? hiddenTitle
         : live.title;
   } on Object {

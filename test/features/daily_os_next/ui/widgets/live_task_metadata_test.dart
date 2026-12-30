@@ -327,12 +327,15 @@ void main() {
 
   // What the plan stored of an event may be private, so it stands in for the
   // event only where private entries are shown.
-  for (final (showsPrivate, pending, failed) in [
-    (true, 'stored', 'stored'),
-    (false, '', 'Private entry'),
+  for (final (showsPrivate, deleted, pending, resolved) in [
+    (true, false, 'stored', 'stored'),
+    (true, true, 'stored', 'stored'),
+    (false, false, '', 'Private entry'),
+    (false, true, '', 'Private entry'),
   ]) {
-    testWidgets('an event not looked up yet, or not found out about, is '
-        'named by what the plan stored: $showsPrivate', (tester) async {
+    testWidgets('an event not looked up yet, then '
+        '${deleted ? 'deleted' : 'unreadable'}, is named by what the plan '
+        'stored: $showsPrivate', (tester) async {
       final mocks = await setUpTestGetIt();
       addTearDown(tearDownTestGetIt);
       final lookup = Completer<JournalEntity?>();
@@ -358,10 +361,14 @@ void main() {
       await tester.pump();
       expect(find.text(pending), findsOneWidget);
 
-      lookup.completeError(ArgumentError('unreadable'));
+      if (deleted) {
+        lookup.complete(null);
+      } else {
+        lookup.completeError(ArgumentError('unreadable'));
+      }
       await tester.pump();
       await tester.pump();
-      expect(find.text(failed), findsOneWidget);
+      expect(find.text(resolved), findsOneWidget);
     });
   }
 
@@ -424,6 +431,13 @@ void main() {
           title,
         );
       }
+      // One that is gone is not named by its snapshot either.
+      expect(
+        await tester.runAsync(
+          () => readLiveTaskTitle(ref, 'gone', isEvent: true),
+        ),
+        'Private entry',
+      );
     });
 
     testWidgets('a read that fails is no live title, so the caller keeps its '
