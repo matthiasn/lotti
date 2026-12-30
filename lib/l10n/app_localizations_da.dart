@@ -5260,9 +5260,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsEveningPlanTitle => 'Aftenplan';
 
   @override
-  String get dailyOsGoalsToday => 'Dine mål i dag';
-
-  @override
   String get dailyOsNextActivityActionFailed =>
       'Handlingen blev ikke fuldført. Din optagelse er stadig i sikkerhed – prøv igen.';
 
@@ -5358,6 +5355,19 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsNextActivityWaitingForNetwork => 'Venter på forbindelse';
 
   @override
+  String dailyOsNextAgendaBudgetLeft(String duration) {
+    return '$duration tilbage af budgettet';
+  }
+
+  @override
+  String dailyOsNextAgendaBudgetOver(String duration) {
+    return '$duration over budget';
+  }
+
+  @override
+  String get dailyOsNextAgendaBudgetUsed => 'budgettet er brugt';
+
+  @override
   String dailyOsNextAgendaCapacityOf(String capacity) {
     return 'af $capacity';
   }
@@ -5382,6 +5392,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsNextAgendaDue => 'Forfalder';
 
   @override
+  String get dailyOsNextAgendaDueNotPlanned => 'Forfalder og ikke planlagt';
+
+  @override
   String get dailyOsNextAgendaFocus => 'Fokus';
 
   @override
@@ -5394,11 +5407,39 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsNextAgendaFocusPick => 'Vælg dagens fokus';
 
   @override
+  String dailyOsNextAgendaGoalLeft(String amount, int days, String period) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$amount tilbage i dag',
+        'week': '$amount tilbage i denne uge',
+        'month': '$amount tilbage i denne måned',
+        'other': '$amount tilbage på $days dage',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsNextAgendaGoalReached(int days, String period, String reading) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$reading i dag',
+        'week': '$reading i denne uge',
+        'month': '$reading i denne måned',
+        'other': '$reading på $days dage',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Skjul færdige punkter';
 
   @override
-  String dailyOsNextAgendaLeft(int count, String duration) {
-    return '$count tilbage · $duration';
+  String dailyOsNextAgendaLeftOf(int left, int total) {
+    return '$left af $total tilbage';
   }
 
   @override
@@ -5408,7 +5449,26 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsNextAgendaNow => 'Nu';
 
   @override
+  String get dailyOsNextAgendaPlanDone => 'Planen er færdig';
+
+  @override
+  String get dailyOsNextAgendaShowAll => 'Alt';
+
+  @override
   String get dailyOsNextAgendaShowDone => 'Vis færdige punkter';
+
+  @override
+  String get dailyOsNextAgendaShowLeft => 'Hvad der mangler';
+
+  @override
+  String dailyOsNextAgendaSoFar(String duration) {
+    return '$duration indtil nu';
+  }
+
+  @override
+  String dailyOsNextAgendaSpent(String duration) {
+    return '$duration brugt';
+  }
 
   @override
   String get dailyOsNextAgendaStateDone => 'Færdig';
@@ -5426,7 +5486,18 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsNextAgendaStateUntouched => 'Ingen tid registreret';
 
   @override
-  String get dailyOsNextAgendaTaskTotals => 'Tid pr. opgave';
+  String dailyOsNextAgendaTimeInAll(String duration) {
+    return '$duration i alt';
+  }
+
+  @override
+  String get dailyOsNextAgendaTimeNoTask => 'Uden opgave';
+
+  @override
+  String get dailyOsNextAgendaTimeSpent => 'Brugt tid';
+
+  @override
+  String get dailyOsNextAgendaTimeSpentToday => 'Brugt tid i dag';
 
   @override
   String get dailyOsNextBlockCreateEvent => 'Opret en begivenhed';

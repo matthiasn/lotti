@@ -24,11 +24,9 @@ const List<FontFeature> dayFigures = [FontFeature.tabularFigures()];
 /// widest time the device's clock writes ([timeColumnWidth]), so every row
 /// on the page shares it and no width is spent on a fixed guess.
 ///
-/// A row with no [time] and no [timeOverline] — one in a card whose rows
-/// have no time at all, such as the agenda's focus, due tasks and goals —
-/// drops the time column and its gutter, so its mark starts at the row's
-/// inset instead of after an empty column. Timed rows without a time pass
-/// "—" and keep the column.
+/// Every row keeps the time column, one without a time too, so all names on
+/// the page start on one line. A row can put something else there: a short
+/// figure as its [time], or a [timeMark].
 ///
 /// [below] — the row's meta, reason or actions — starts under [child] and
 /// runs under [trailing] too: only the first line gives up width to the
@@ -47,6 +45,7 @@ class DayRowScaffold extends StatelessWidget {
     this.below,
     this.firstLine,
     this.timeOverline,
+    this.timeMark,
     this.active = false,
     this.isNarrow = false,
     this.timeColor,
@@ -72,6 +71,9 @@ class DayRowScaffold extends StatelessWidget {
 
   /// The row's time, already formatted ("9:00 AM", or empty).
   final String time;
+
+  /// Stands in the time column in place of [time]: a due task's priority.
+  final Widget? timeMark;
 
   /// The row's mark: a category dot, a check, a status glyph.
   final Widget leading;
@@ -166,10 +168,7 @@ class DayRowScaffold extends StatelessWidget {
     final captionLine = scaler.scale(tokens.typography.lineHeight.caption);
     final trailing = this.trailing;
     final below = this.below;
-    final timed = time.isNotEmpty || timeOverline != null;
-    final timeColumn = timed
-        ? timeColumnWidth(context, isNarrow: isNarrow)
-        : 0.0;
+    final timeColumn = timeColumnWidth(context, isNarrow: isNarrow);
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: TapTargets.minimum),
       child: Align(
@@ -187,23 +186,28 @@ class DayRowScaffold extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (timed) ...[
-                    Container(
-                      key: const Key('day_row_time'),
-                      width: timeColumn,
-                      alignment: AlignmentDirectional.topEnd,
-                      padding: EdgeInsets.only(top: centred(captionLine)),
-                      child: Text(
-                        _timeOf(context, time, isNarrow: isNarrow),
-                        semanticsLabel: isNarrow ? time : null,
-                        textAlign: TextAlign.end,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _timeStyle(tokens).copyWith(color: timeColor),
-                      ),
-                    ),
-                    SizedBox(width: tokens.spacing.step2),
-                  ],
+                  Container(
+                    key: const Key('day_row_time'),
+                    width: timeColumn,
+                    height: timeMark == null ? null : line,
+                    alignment: timeMark == null
+                        ? AlignmentDirectional.topEnd
+                        : AlignmentDirectional.centerEnd,
+                    padding: timeMark == null
+                        ? EdgeInsets.only(top: centred(captionLine))
+                        : null,
+                    child:
+                        timeMark ??
+                        Text(
+                          _timeOf(context, time, isNarrow: isNarrow),
+                          semanticsLabel: isNarrow ? time : null,
+                          textAlign: TextAlign.end,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _timeStyle(tokens).copyWith(color: timeColor),
+                        ),
+                  ),
+                  SizedBox(width: tokens.spacing.step2),
                   Padding(
                     padding: EdgeInsets.only(top: centred(markSlot)),
                     child: SizedBox.square(
@@ -253,7 +257,7 @@ class DayRowScaffold extends StatelessWidget {
                     ),
                     SizedBox(
                       width:
-                          (timed ? tokens.spacing.step2 : 0) +
+                          tokens.spacing.step2 +
                           markSlot +
                           tokens.spacing.step3,
                     ),
@@ -283,12 +287,25 @@ class DayRowScaffold extends StatelessWidget {
 }
 
 /// The end of a row's first line: its figure (a duration, in caption
-/// [dayFigures]) and the chevron slot every row keeps, filled when the row
-/// opens something. Every row on the page ends this way, so every figure —
+/// [dayFigures]), a [progress] bar under it or in its place, and the chevron
+/// slot every row keeps, filled when the row opens something. Every row on the page ends this way, so every figure —
 /// and every section header's summary, inset by [slotWidth] — ends on one
 /// right edge.
 class DayRowTrailing extends StatelessWidget {
-  const new({this.figure, this.icon, super.key});
+  const new({
+    this.figure,
+    this.icon,
+    this.progress,
+    this.progressColor,
+    super.key,
+  });
+
+  /// How much of the row's target or budget is reached, 0 to 1. The bar is
+  /// one size on every row; the row says the same in words.
+  final double? progress;
+
+  /// The bar's fill, where it is not the bar's own.
+  final Color? progressColor;
 
   /// The row's time, already formatted ("1h 30m"), or null for none.
   final String? figure;
@@ -305,9 +322,17 @@ class DayRowTrailing extends StatelessWidget {
     final tokens = context.designTokens;
     final figure = this.figure;
     final icon = this.icon;
-    return Row(
+    final bar = switch (progress) {
+      null => null,
+      final value => SizedBox(
+        width: tokens.spacing.step10,
+        child: DayProgressBar(value: value, color: progressColor),
+      ),
+    };
+    final line = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (figure == null) ?bar,
         if (figure != null)
           Text(
             figure,
@@ -326,6 +351,20 @@ class DayRowTrailing extends StatelessWidget {
                   size: tokens.typography.size.subtitle2,
                   color: tokens.colors.text.lowEmphasis,
                 ),
+        ),
+      ],
+    );
+    if (figure == null || bar == null) return line;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        line,
+        Padding(
+          padding: EdgeInsets.only(
+            top: tokens.spacing.step2,
+            right: slotWidth(tokens),
+          ),
+          child: bar,
         ),
       ],
     );
@@ -357,5 +396,31 @@ class DayCategoryDot extends StatelessWidget {
     );
     final name = this.name;
     return name == null ? dot : Tooltip(message: name, child: dot);
+  }
+}
+
+/// The Agenda's one bar: a thin line under words that already say the same,
+/// so it says nothing to a screen reader.
+class DayProgressBar extends StatelessWidget {
+  const new({required this.value, this.color, super.key});
+
+  /// 0 to 1; anything past an end is drawn as that end.
+  final double value;
+
+  /// The fill; the accent colour otherwise.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    return ExcludeSemantics(
+      child: LinearProgressIndicator(
+        value: value.clamp(0, 1),
+        minHeight: tokens.spacing.step2,
+        borderRadius: BorderRadius.circular(tokens.radii.xs),
+        backgroundColor: tokens.colors.decorative.level01,
+        color: color ?? tokens.colors.interactive.enabled,
+      ),
+    );
   }
 }

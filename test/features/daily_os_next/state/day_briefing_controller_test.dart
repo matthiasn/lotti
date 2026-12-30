@@ -198,7 +198,13 @@ void main() {
     final swim = goalTestIdentity('swim', 'Swim to the far floe');
     final goals = (
       open: [
-        (agentId: 'swim', title: 'Swim', measured: null, verdict: null),
+        (
+          agentId: 'swim',
+          title: 'Swim',
+          measured: null,
+          verdict: null,
+          progress: null,
+        ),
       ],
       achieved: const <DayGoal>[],
     );

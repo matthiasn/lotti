@@ -25,6 +25,7 @@ import 'package:lotti/features/daily_os_next/ui/pages/day_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page_header.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_summary.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_block_event_picker.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_block_task_picker.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
@@ -1535,7 +1536,7 @@ void main() {
     });
 
     for (final view in PlanView.values) {
-      testWidgets('the briefing strip sits under the header on '
+      testWidgets('the summary sits under the header on '
           '${view.name}', (tester) async {
         _setSurface(tester);
         await tester.pumpWidget(_wrap(DayPage(draft: _drafted())));
@@ -1546,9 +1547,13 @@ void main() {
         await tester.pump();
         await tester.pump();
 
-        expect(find.byType(DayBriefingStrip), findsOneWidget);
+        // The Agenda's own summary stands in the strip's place.
+        final summary = view == PlanView.agenda
+            ? find.byType(DayAgendaSummary)
+            : find.byType(DayBriefingStrip);
+        expect(summary, findsOneWidget);
         expect(
-          tester.getTopLeft(find.byType(DayBriefingStrip)).dy,
+          tester.getTopLeft(summary).dy,
           greaterThanOrEqualTo(
             tester.getBottomLeft(find.byType(PlanViewToggle)).dy,
           ),
@@ -1755,6 +1760,26 @@ void main() {
           matching: find.byType(DayBriefingStrip),
         ),
         findsNothing,
+      );
+    });
+
+    testWidgets("on a wide pane too the Agenda's summary scrolls away with "
+        'it', (tester) async {
+      _setSurface(tester);
+      await tester.pumpWidget(_wrap(DayPage(draft: _drafted())));
+      await tester.pump();
+      tester
+          .widget<PlanViewToggle>(find.byType(PlanViewToggle))
+          .onChanged(PlanView.agenda);
+      await tester.pump();
+
+      expect(find.byType(DayBriefingStrip), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(AgendaView),
+          matching: find.byType(DayAgendaSummary),
+        ),
+        findsOneWidget,
       );
     });
 

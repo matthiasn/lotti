@@ -70,6 +70,27 @@ void main() {
       expect(find.byType(DaySectionHeader), findsNothing);
     });
 
+    testWidgets('with only what is left, the done rows and their fold are '
+        'gone and the sum counts what is left', (tester) async {
+      Widget group({List<Widget> open = const [Text('Open one')]}) =>
+          DayOpenDoneGroup(
+            label: 'Due',
+            open: open,
+            done: const [Text('Done one'), Text('Done two')],
+            leftOnly: true,
+          );
+      await _pump(tester, group());
+      final messages = tester.element(find.byType(DayOpenDoneGroup)).messages;
+
+      expect(find.text(messages.dailyOsNextAgendaLeftOf(1, 3)), findsOneWidget);
+      expect(find.text('Open one'), findsOneWidget);
+      expect(find.byType(DayDoneFoldRow), findsNothing);
+
+      // Nothing left: the whole group goes.
+      await _pump(tester, group(open: const []));
+      expect(find.byType(DaySectionHeader), findsNothing);
+    });
+
     testWidgets('keeps its fold through a rebuild with new rows', (
       tester,
     ) async {

@@ -5316,9 +5316,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsEveningPlanTitle => 'Večerní plán';
 
   @override
-  String get dailyOsGoalsToday => 'Tvoje cíle dnes';
-
-  @override
   String get dailyOsNextActivityActionFailed =>
       'Akci se nepodařilo dokončit. Nahrávka je pořád v bezpečí — zkus to znovu.';
 
@@ -5429,6 +5426,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextActivityWaitingForNetwork => 'Čekám na připojení';
 
   @override
+  String dailyOsNextAgendaBudgetLeft(String duration) {
+    return 'z rozpočtu zbývá $duration';
+  }
+
+  @override
+  String dailyOsNextAgendaBudgetOver(String duration) {
+    return '$duration nad rozpočet';
+  }
+
+  @override
+  String get dailyOsNextAgendaBudgetUsed => 'rozpočet vyčerpán';
+
+  @override
   String dailyOsNextAgendaCapacityOf(String capacity) {
     return 'z $capacity';
   }
@@ -5454,6 +5464,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextAgendaDue => 'Splatné';
 
   @override
+  String get dailyOsNextAgendaDueNotPlanned => 'Splatné a nenaplánované';
+
+  @override
   String get dailyOsNextAgendaFocus => 'Priorita';
 
   @override
@@ -5466,18 +5479,39 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextAgendaFocusPick => 'Vyber prioritu dne';
 
   @override
+  String dailyOsNextAgendaGoalLeft(String amount, int days, String period) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': 'dnes ještě $amount',
+        'week': 'tento týden ještě $amount',
+        'month': 'tento měsíc ještě $amount',
+        'other': 'ještě $amount za $days dní',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsNextAgendaGoalReached(int days, String period, String reading) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$reading dnes',
+        'week': '$reading tento týden',
+        'month': '$reading tento měsíc',
+        'other': '$reading za $days dní',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Skrýt hotové položky';
 
   @override
-  String dailyOsNextAgendaLeft(int count, String duration) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Zbývá $count · $duration',
-      few: 'Zbývají $count · $duration',
-      one: 'Zbývá $count · $duration',
-    );
-    return '$_temp0';
+  String dailyOsNextAgendaLeftOf(int left, int total) {
+    return 'ještě $left z $total';
   }
 
   @override
@@ -5487,7 +5521,26 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextAgendaNow => 'Teď';
 
   @override
+  String get dailyOsNextAgendaPlanDone => 'Plán hotový';
+
+  @override
+  String get dailyOsNextAgendaShowAll => 'Vše';
+
+  @override
   String get dailyOsNextAgendaShowDone => 'Zobrazit hotové položky';
+
+  @override
+  String get dailyOsNextAgendaShowLeft => 'Co zbývá';
+
+  @override
+  String dailyOsNextAgendaSoFar(String duration) {
+    return 'zatím $duration';
+  }
+
+  @override
+  String dailyOsNextAgendaSpent(String duration) {
+    return 'stráveno $duration';
+  }
 
   @override
   String get dailyOsNextAgendaStateDone => 'Hotovo';
@@ -5505,7 +5558,18 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextAgendaStateUntouched => 'Žádný zaznamenaný čas';
 
   @override
-  String get dailyOsNextAgendaTaskTotals => 'Čas podle úkolů';
+  String dailyOsNextAgendaTimeInAll(String duration) {
+    return 'celkem $duration';
+  }
+
+  @override
+  String get dailyOsNextAgendaTimeNoTask => 'Mimo úkoly';
+
+  @override
+  String get dailyOsNextAgendaTimeSpent => 'Strávený čas';
+
+  @override
+  String get dailyOsNextAgendaTimeSpentToday => 'Čas strávený dnes';
 
   @override
   String get dailyOsNextBlockCreateEvent => 'Vytvořit událost';

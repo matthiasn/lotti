@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/goal_window.dart';
-import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/model/goal_surface.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
@@ -10,26 +9,21 @@ import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The id of the goal surface the day's briefing draws.
-const dayBriefingGoalSurfaceId = 'day-briefing-goals';
-
-/// Today's goals as the day's briefing leads with them: the coach's line
-/// about them (the Goals page's own), the blocks of the goals under Today,
-/// and both as words to speak.
+/// Today's goals as the day's briefing leads with them: `spoken` is the
+/// coach's line about them (the Goals page's own) and the goals under Today
+/// in words, empty when there is no active goal. `neededIds` are those under
+/// Today, the ones that still need the user.
 ///
 /// `resolved` is false until every goal has been read once; nothing else is
 /// set before that. Afterwards the last whole reading is kept while a goal
-/// is read again ([goalHomeSettledEntriesProvider]), so the card, the
-/// Agenda's Goals section and the header's voice show and say the same
-/// goals. `line` is empty when there is no active goal.
+/// is read again ([goalHomeSettledEntriesProvider]), so the Agenda's Goals
+/// section and the header's voice agree.
 ///
 /// `entries` is every active goal, for "Go through today".
 typedef DayBriefingGoals = ({
   bool resolved,
-  String line,
-  AgentReplySurface? surface,
   String spoken,
-  Set<String> shownIds,
+  Set<String> neededIds,
   List<GoalHomeEntry> entries,
 });
 
@@ -46,10 +40,8 @@ DayBriefingGoals? watchDayBriefingGoals(
   if (!home.resolved || home.entries.isEmpty) {
     return (
       resolved: home.resolved,
-      line: '',
-      surface: null,
       spoken: '',
-      shownIds: const {},
+      neededIds: const {},
       entries: const [],
     );
   }
@@ -60,13 +52,11 @@ DayBriefingGoals? watchDayBriefingGoals(
   ];
   final surface = shown.isEmpty
       ? null
-      : goalTodaySurface(surfaceId: dayBriefingGoalSurfaceId, goalIds: shown);
+      : goalTodaySurface(surfaceId: 'day-briefing-goals', goalIds: shown);
   final line = goalCoachLine(messages, home.entries);
   return (
     resolved: true,
-    line: line,
-    surface: surface,
-    shownIds: shown.toSet(),
+    neededIds: shown.toSet(),
     entries: home.entries,
     spoken: [
       line,

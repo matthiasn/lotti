@@ -5328,9 +5328,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsEveningPlanTitle => 'Planul de seară';
 
   @override
-  String get dailyOsGoalsToday => 'Obiectivele dumneavoastră de azi';
-
-  @override
   String get dailyOsNextActivityActionFailed =>
       'Acțiunea nu s-a finalizat. Înregistrarea dvs. este în continuare în siguranță — încercați din nou.';
 
@@ -5436,6 +5433,19 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextActivityWaitingForNetwork => 'Se așteaptă conexiunea';
 
   @override
+  String dailyOsNextAgendaBudgetLeft(String duration) {
+    return '$duration disponibil din buget';
+  }
+
+  @override
+  String dailyOsNextAgendaBudgetOver(String duration) {
+    return '$duration peste buget';
+  }
+
+  @override
+  String get dailyOsNextAgendaBudgetUsed => 'buget epuizat';
+
+  @override
   String dailyOsNextAgendaCapacityOf(String capacity) {
     return 'din $capacity';
   }
@@ -5461,6 +5471,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextAgendaDue => 'Scadente';
 
   @override
+  String get dailyOsNextAgendaDueNotPlanned => 'Scadente și neplanificate';
+
+  @override
   String get dailyOsNextAgendaFocus => 'Prioritate';
 
   @override
@@ -5473,18 +5486,39 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextAgendaFocusPick => 'Alegeți prioritatea zilei';
 
   @override
+  String dailyOsNextAgendaGoalLeft(String amount, int days, String period) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': 'încă $amount astăzi',
+        'week': 'încă $amount săptămâna aceasta',
+        'month': 'încă $amount luna aceasta',
+        'other': 'încă $amount în $days zile',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsNextAgendaGoalReached(int days, String period, String reading) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$reading astăzi',
+        'week': '$reading săptămâna aceasta',
+        'month': '$reading luna aceasta',
+        'other': '$reading în $days zile',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Ascundeți elementele finalizate';
 
   @override
-  String dailyOsNextAgendaLeft(int count, String duration) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Rămân $count · $duration',
-      few: 'Rămân $count · $duration',
-      one: 'Rămâne $count · $duration',
-    );
-    return '$_temp0';
+  String dailyOsNextAgendaLeftOf(int left, int total) {
+    return '$left din $total de făcut';
   }
 
   @override
@@ -5495,7 +5529,26 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextAgendaNow => 'Acum';
 
   @override
+  String get dailyOsNextAgendaPlanDone => 'Plan finalizat';
+
+  @override
+  String get dailyOsNextAgendaShowAll => 'Toate';
+
+  @override
   String get dailyOsNextAgendaShowDone => 'Afișați elementele finalizate';
+
+  @override
+  String get dailyOsNextAgendaShowLeft => 'Ce a rămas';
+
+  @override
+  String dailyOsNextAgendaSoFar(String duration) {
+    return '$duration până acum';
+  }
+
+  @override
+  String dailyOsNextAgendaSpent(String duration) {
+    return '$duration petrecut';
+  }
 
   @override
   String get dailyOsNextAgendaStateDone => 'Finalizat';
@@ -5513,7 +5566,18 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextAgendaStateUntouched => 'Niciun timp înregistrat';
 
   @override
-  String get dailyOsNextAgendaTaskTotals => 'Timp pe sarcină';
+  String dailyOsNextAgendaTimeInAll(String duration) {
+    return '$duration în total';
+  }
+
+  @override
+  String get dailyOsNextAgendaTimeNoTask => 'Fără sarcină';
+
+  @override
+  String get dailyOsNextAgendaTimeSpent => 'Timp petrecut';
+
+  @override
+  String get dailyOsNextAgendaTimeSpentToday => 'Timp petrecut astăzi';
 
   @override
   String get dailyOsNextBlockCreateEvent => 'Creați un eveniment';

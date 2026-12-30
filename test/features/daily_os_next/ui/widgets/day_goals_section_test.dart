@@ -3,12 +3,16 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
+import 'package:lotti/features/daily_os_next/state/day_agenda_filter_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_done_fold_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_goals_section.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_section_header.dart';
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
+import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamedOverride;
@@ -26,7 +30,38 @@ DayGoal _goal(
   String title, {
   DayMarkState? measured,
   DayVerdict? verdict,
-}) => (agentId: id, title: title, measured: measured, verdict: verdict);
+  DayGoalProgress? progress,
+}) => (
+  agentId: id,
+  title: title,
+  measured: measured,
+  verdict: verdict,
+  progress: progress,
+);
+
+/// [done] of [target] in [window], with the rest owed.
+DayGoalProgress _progress(
+  num done,
+  num target, {
+  GoalWindow window = const GoalWindow.calendarWeek(),
+  num? owed,
+  GoalWindow? owedWindow,
+  String? unit,
+}) => (
+  done: done,
+  target: target,
+  window: window,
+  owed: owed ?? target - done,
+  owedWindow: owedWindow ?? window,
+  metric: unit == null
+      ? null
+      : GoalMetricProgressView(
+          name: 'Metric',
+          target: target,
+          days: const [],
+          unitName: unit,
+        ),
+);
 
 Future<void> _pump(
   WidgetTester tester,
@@ -102,17 +137,20 @@ void main() {
       )),
     ];
 
-    testWidgets('a goal the briefing shows above is left out here: it is on '
-        'the day once', (tester) async {
+    testWidgets('a goal that still needs the user leads the others', (
+      tester,
+    ) async {
       await _pump(tester, goals, extra: today(resolved: true));
       await tester.pump();
 
-      expect(find.text('Read nightly'), findsOneWidget);
-      expect(find.text('Swim twice a week'), findsNothing);
+      expect(
+        tester.getTopLeft(find.text('Swim twice a week')).dy,
+        lessThan(tester.getTopLeft(find.text('Read nightly')).dy),
+      );
     });
 
-    testWidgets("nothing is listed until the briefing's goals are read, so "
-        'no row shows here first and then moves up', (tester) async {
+    testWidgets('nothing is listed until it is known who needs the user, so '
+        'no row shows first and then moves', (tester) async {
       await _pump(tester, goals, extra: today(resolved: false));
       await tester.pump();
 
@@ -161,7 +199,6 @@ void main() {
 
       expect(tester.element(find.text('Read nightly')), same(row));
       expect(find.text('Walk every day'), findsOneWidget);
-      expect(find.text('Swim twice a week'), findsNothing);
     });
 
     testWidgets('another day lists every goal, whatever today asks for', (
@@ -179,6 +216,122 @@ void main() {
 
       expect(find.text('Read nightly'), findsOneWidget);
       expect(find.text('Swim twice a week'), findsOneWidget);
+    });
+  });
+
+  group('progress', () {
+    final open = [
+      _goal('swim', 'Swim', progress: _progress(1, 3)),
+      _goal(
+        'walk',
+        'Walk',
+        progress: _progress(
+          3100,
+          8000,
+          window: const GoalWindow.day(),
+          unit: 'steps',
+        ),
+      ),
+      _goal(
+        'read',
+        'Read',
+        progress: _progress(
+          12,
+          20,
+          window: const GoalWindow.rollingDays(count: 7),
+          unit: ' ',
+        ),
+      ),
+      // A daily habit: counted over its week, owed today.
+      _goal(
+        'pills',
+        'Vitamins',
+        progress: _progress(
+          4,
+          6,
+          window: const GoalWindow.calendarMonth(),
+          owed: 1,
+          owedWindow: const GoalWindow.day(),
+        ),
+      ),
+      // Today's part is done, so there is nothing left to say.
+      _goal('dive', 'Dive', progress: _progress(299, 300, owed: 0)),
+    ];
+    final goals = (
+      open: open,
+      achieved: [_goal('nap', 'Nap', measured: DayMarkState.full)],
+    );
+
+    List<String?> words(WidgetTester tester) => [
+      for (final row in tester.widgetList<DayRowScaffold>(
+        find.byType(DayRowScaffold),
+      ))
+        if (row.below case final Text below) below.data,
+    ];
+
+    testWidgets('each goal says how far it is, as a share, a bar and words', (
+      tester,
+    ) async {
+      await _pump(tester, goals);
+      await tester.pump();
+
+      expect(words(tester), [
+        '1 of 3 this week',
+        '3,100 of 8,000 steps today',
+        '12 of 20 in 7 days',
+        '4 of 6 this month',
+        '299 of 300 this week',
+      ]);
+      // Rounded down: 299 of 300 is not all of it.
+      for (final share in ['33%', '38%', '60%', '66%', '99%']) {
+        expect(find.text(share), findsOneWidget);
+      }
+      expect(
+        tester
+            .widgetList<LinearProgressIndicator>(
+              find.byType(LinearProgressIndicator),
+            )
+            .map((bar) => bar.value),
+        [1 / 3, 3100 / 8000, 0.6, 4 / 6, 299 / 300],
+      );
+      expect(find.text('1 of 6 done'), findsOneWidget);
+    });
+
+    testWidgets("under What's left each says what is still to do, and the "
+        'achieved ones are not listed', (tester) async {
+      await _pump(
+        tester,
+        goals,
+        extra: [dayAgendaLeftOnlyProvider.overrideWithBuild((_, _) => true)],
+      );
+      await tester.pump();
+
+      expect(words(tester), [
+        '2 left this week',
+        '4,900 steps left today',
+        '8 left in 7 days',
+        '1 left today',
+        '299 of 300 this week',
+      ]);
+      expect(find.text('5 of 6 left'), findsOneWidget);
+      expect(find.byType(DayDoneFoldRow), findsNothing);
+    });
+
+    testWidgets("the user's own verdict outranks the count", (tester) async {
+      await _pump(tester, (
+        open: [
+          _goal(
+            'swim',
+            'Swim',
+            verdict: DayVerdict.mixed,
+            progress: _progress(1, 3),
+          ),
+        ],
+        achieved: const [],
+      ));
+      await tester.pump();
+      final messages = tester.element(find.byType(DayGoalsSection)).messages;
+      expect(words(tester), [messages.goalAssessmentMixed]);
     });
   });
 

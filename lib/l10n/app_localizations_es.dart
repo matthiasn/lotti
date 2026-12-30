@@ -5304,9 +5304,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsEveningPlanTitle => 'Plan de la noche';
 
   @override
-  String get dailyOsGoalsToday => 'Tus objetivos de hoy';
-
-  @override
   String get dailyOsNextActivityActionFailed =>
       'La acción no terminó. Tu grabación sigue a salvo; inténtalo de nuevo.';
 
@@ -5417,6 +5414,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsNextActivityWaitingForNetwork => 'Esperando conexión';
 
   @override
+  String dailyOsNextAgendaBudgetLeft(String duration) {
+    return '$duration disponible del presupuesto';
+  }
+
+  @override
+  String dailyOsNextAgendaBudgetOver(String duration) {
+    return '$duration por encima del presupuesto';
+  }
+
+  @override
+  String get dailyOsNextAgendaBudgetUsed => 'presupuesto agotado';
+
+  @override
   String dailyOsNextAgendaCapacityOf(String capacity) {
     return 'de $capacity';
   }
@@ -5441,6 +5451,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsNextAgendaDue => 'Vence';
 
   @override
+  String get dailyOsNextAgendaDueNotPlanned => 'Vence y sin planificar';
+
+  @override
   String get dailyOsNextAgendaFocus => 'Prioridad';
 
   @override
@@ -5453,17 +5466,39 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsNextAgendaFocusPick => 'Elige la prioridad del día';
 
   @override
+  String dailyOsNextAgendaGoalLeft(String amount, int days, String period) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$amount por hacer hoy',
+        'week': '$amount por hacer esta semana',
+        'month': '$amount por hacer este mes',
+        'other': '$amount por hacer en $days días',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsNextAgendaGoalReached(int days, String period, String reading) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$reading hoy',
+        'week': '$reading esta semana',
+        'month': '$reading este mes',
+        'other': '$reading en $days días',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Ocultar elementos hechos';
 
   @override
-  String dailyOsNextAgendaLeft(int count, String duration) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Quedan $count · $duration',
-      one: 'Queda $count · $duration',
-    );
-    return '$_temp0';
+  String dailyOsNextAgendaLeftOf(int left, int total) {
+    return '$left de $total por hacer';
   }
 
   @override
@@ -5473,7 +5508,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsNextAgendaNow => 'Ahora';
 
   @override
+  String get dailyOsNextAgendaPlanDone => 'Plan terminado';
+
+  @override
+  String get dailyOsNextAgendaShowAll => 'Todo';
+
+  @override
   String get dailyOsNextAgendaShowDone => 'Mostrar elementos hechos';
+
+  @override
+  String get dailyOsNextAgendaShowLeft => 'Lo que queda';
+
+  @override
+  String dailyOsNextAgendaSoFar(String duration) {
+    return '$duration hasta ahora';
+  }
+
+  @override
+  String dailyOsNextAgendaSpent(String duration) {
+    return '$duration dedicado';
+  }
 
   @override
   String get dailyOsNextAgendaStateDone => 'Hecho';
@@ -5491,7 +5545,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsNextAgendaStateUntouched => 'Sin tiempo registrado';
 
   @override
-  String get dailyOsNextAgendaTaskTotals => 'Tiempo por tarea';
+  String dailyOsNextAgendaTimeInAll(String duration) {
+    return '$duration en total';
+  }
+
+  @override
+  String get dailyOsNextAgendaTimeNoTask => 'Sin tarea';
+
+  @override
+  String get dailyOsNextAgendaTimeSpent => 'Tiempo dedicado';
+
+  @override
+  String get dailyOsNextAgendaTimeSpentToday => 'Tiempo dedicado hoy';
 
   @override
   String get dailyOsNextBlockCreateEvent => 'Crear un evento';

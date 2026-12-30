@@ -2277,7 +2277,6 @@
   "dailyOsEveningPlanSettingsReminder": "Uiterlijk aanbieden om",
   "dailyOsEveningPlanStartNow": "Morgen plannen",
   "dailyOsEveningPlanTitle": "Avondplanning",
-  "dailyOsGoalsToday": "Je doelen vandaag",
   "dailyOsNextActivityActionFailed": "Die actie is niet afgerond. Je opname is nog veilig – probeer het opnieuw.",
   "dailyOsNextActivityDaySummary": "Dagoverzicht",
   "dailyOsNextActivityDeleteDialogBody": "De audio en de transcriptie die nog in behandeling is, worden van deze dag verwijderd.",
@@ -2327,6 +2326,9 @@
     }
   },
   "dailyOsNextActivityWaitingForNetwork": "Wachten op verbinding",
+  "dailyOsNextAgendaBudgetLeft": "nog {duration} budget",
+  "dailyOsNextAgendaBudgetOver": "{duration} boven budget",
+  "dailyOsNextAgendaBudgetUsed": "budget op",
   "dailyOsNextAgendaCapacityOf": "van {capacity}",
   "@dailyOsNextAgendaCapacityOf": {
     "placeholders": {
@@ -2348,37 +2350,35 @@
     }
   },
   "dailyOsNextAgendaDue": "Vervalt",
+  "dailyOsNextAgendaDueNotPlanned": "Vervalt en niet gepland",
   "dailyOsNextAgendaFocus": "Focus",
   "dailyOsNextAgendaFocusClear": "Focus wissen",
   "dailyOsNextAgendaFocusDone": "Klaar",
   "dailyOsNextAgendaFocusPick": "Kies de focus van de dag",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{vandaag nog {amount}} week{deze week nog {amount}} month{deze maand nog {amount}} other{nog {amount} in {days} dagen}}",
+  "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} vandaag} week{{reading} deze week} month{{reading} deze maand} other{{reading} in {days} dagen}}",
   "dailyOsNextAgendaHideDone": "Verberg afgeronde items",
-  "dailyOsNextAgendaLeft": "{count} te gaan · {duration}",
-  "@dailyOsNextAgendaLeft": {
-    "description": "Summary beside the agenda's 'Plan' header: how many items are not done yet, followed by the time they are planned for.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      },
-      "duration": {
-        "type": "String",
-        "example": "2h 45m"
-      }
-    }
-  },
+  "dailyOsNextAgendaLeftOf": "{left} van {total} te gaan",
   "dailyOsNextAgendaNoPlanTitle": "Nog geen plan voor deze dag.",
   "dailyOsNextAgendaNow": "Nu",
   "@dailyOsNextAgendaNow": {
     "description": "Marks the agenda row whose item is under way now, above its start time."
   },
+  "dailyOsNextAgendaPlanDone": "Plan klaar",
+  "dailyOsNextAgendaShowAll": "Alles",
   "dailyOsNextAgendaShowDone": "Toon afgeronde items",
+  "dailyOsNextAgendaShowLeft": "Wat er nog is",
+  "dailyOsNextAgendaSoFar": "{duration} tot nu toe",
+  "dailyOsNextAgendaSpent": "{duration} besteed",
   "dailyOsNextAgendaStateDone": "Klaar",
   "dailyOsNextAgendaStateInProgress": "In behandeling",
   "dailyOsNextAgendaStateOpen": "Openen",
   "dailyOsNextAgendaStateOverdue": "Te laat",
   "dailyOsNextAgendaStateUntouched": "Geen tijd vastgelegd",
-  "dailyOsNextAgendaTaskTotals": "Tijd per taak",
+  "dailyOsNextAgendaTimeInAll": "{duration} in totaal",
+  "dailyOsNextAgendaTimeNoTask": "Zonder taak",
+  "dailyOsNextAgendaTimeSpent": "Bestede tijd",
+  "dailyOsNextAgendaTimeSpentToday": "Vandaag bestede tijd",
   "dailyOsNextBlockCreateEvent": "Gebeurtenis maken",
   "dailyOsNextBlockCreateTask": "Taak maken",
   "dailyOsNextBlockEditCategoryLabel": "Categorie",

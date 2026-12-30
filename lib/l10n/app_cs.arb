@@ -2055,7 +2055,6 @@
   "dailyOsEveningPlanSettingsReminder": "Nabídnout nejpozději v",
   "dailyOsEveningPlanStartNow": "Naplánovat zítřek",
   "dailyOsEveningPlanTitle": "Večerní plán",
-  "dailyOsGoalsToday": "Tvoje cíle dnes",
   "dailyOsNextActivityActionFailed": "Akci se nepodařilo dokončit. Nahrávka je pořád v bezpečí — zkus to znovu.",
   "dailyOsNextActivityDaySummary": "Shrnutí dne",
   "dailyOsNextActivityDeleteDialogBody": "Zvuk a jeho čekající přepis budou z tohoto dne odstraněny.",
@@ -2105,6 +2104,9 @@
     }
   },
   "dailyOsNextActivityWaitingForNetwork": "Čekám na připojení",
+  "dailyOsNextAgendaBudgetLeft": "z rozpočtu zbývá {duration}",
+  "dailyOsNextAgendaBudgetOver": "{duration} nad rozpočet",
+  "dailyOsNextAgendaBudgetUsed": "rozpočet vyčerpán",
   "dailyOsNextAgendaCapacityOf": "z {capacity}",
   "@dailyOsNextAgendaCapacityOf": {
     "placeholders": {
@@ -2126,37 +2128,35 @@
     }
   },
   "dailyOsNextAgendaDue": "Splatné",
+  "dailyOsNextAgendaDueNotPlanned": "Splatné a nenaplánované",
   "dailyOsNextAgendaFocus": "Priorita",
   "dailyOsNextAgendaFocusClear": "Odebrat prioritu",
   "dailyOsNextAgendaFocusDone": "Hotovo",
   "dailyOsNextAgendaFocusPick": "Vyber prioritu dne",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{dnes ještě {amount}} week{tento týden ještě {amount}} month{tento měsíc ještě {amount}} other{ještě {amount} za {days} dní}}",
+  "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} dnes} week{{reading} tento týden} month{{reading} tento měsíc} other{{reading} za {days} dní}}",
   "dailyOsNextAgendaHideDone": "Skrýt hotové položky",
-  "dailyOsNextAgendaLeft": "{count, plural, one{Zbývá {count} · {duration}} few{Zbývají {count} · {duration}} other{Zbývá {count} · {duration}}}",
-  "@dailyOsNextAgendaLeft": {
-    "description": "Summary beside the agenda's 'Plan' header: how many items are not done yet, followed by the time they are planned for.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      },
-      "duration": {
-        "type": "String",
-        "example": "2h 45m"
-      }
-    }
-  },
+  "dailyOsNextAgendaLeftOf": "ještě {left} z {total}",
   "dailyOsNextAgendaNoPlanTitle": "Pro tento den zatím žádný plán.",
   "dailyOsNextAgendaNow": "Teď",
   "@dailyOsNextAgendaNow": {
     "description": "Marks the agenda row whose item is under way now, above its start time."
   },
+  "dailyOsNextAgendaPlanDone": "Plán hotový",
+  "dailyOsNextAgendaShowAll": "Vše",
   "dailyOsNextAgendaShowDone": "Zobrazit hotové položky",
+  "dailyOsNextAgendaShowLeft": "Co zbývá",
+  "dailyOsNextAgendaSoFar": "zatím {duration}",
+  "dailyOsNextAgendaSpent": "stráveno {duration}",
   "dailyOsNextAgendaStateDone": "Hotovo",
   "dailyOsNextAgendaStateInProgress": "Probíhá",
   "dailyOsNextAgendaStateOpen": "Otevřené",
   "dailyOsNextAgendaStateOverdue": "Po termínu",
   "dailyOsNextAgendaStateUntouched": "Žádný zaznamenaný čas",
-  "dailyOsNextAgendaTaskTotals": "Čas podle úkolů",
+  "dailyOsNextAgendaTimeInAll": "celkem {duration}",
+  "dailyOsNextAgendaTimeNoTask": "Mimo úkoly",
+  "dailyOsNextAgendaTimeSpent": "Strávený čas",
+  "dailyOsNextAgendaTimeSpentToday": "Čas strávený dnes",
   "dailyOsNextBlockCreateEvent": "Vytvořit událost",
   "dailyOsNextBlockCreateTask": "Vytvořit úkol",
   "dailyOsNextBlockEditCategoryLabel": "Kategorie",
