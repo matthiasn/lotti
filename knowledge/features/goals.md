@@ -1245,8 +1245,8 @@ handler would retract it; that wiring is a follow-up.
   returning starts a new episode. Writes per nudge are serialized in
   `NudgeInteractions` so a rapid flush/visibility-action pair cannot lose an
   update to a stale read.
-  The dock and the larger view both render the selected animation through
-  `NudgeBannerAnimatedText`; the dock and its animated tenant span their host,
+  The dock renders the selected animation through `NudgeBannerAnimatedText`,
+  while the larger view shows the headline as static text; the dock and its animated tenant span their host,
   and both desktop and compact docks show the complete authored headline with
   no avatar, secondary tagline, or line cap; compact snooze remains at the
   trailing edge. A chat-requested snooze accepts an arbitrary future duration

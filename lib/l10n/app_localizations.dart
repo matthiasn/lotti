@@ -26414,7 +26414,7 @@ abstract class AppLocalizations {
   /// **'Next due {day}'**
   String relationshipNextDueOn(String day);
 
-  /// Label over the next booked meeting with a person, at the head of Before you talk on the person page.
+  /// Label over the next booked meeting with a person, on the person page.
   ///
   /// In en, this message translates to:
   /// **'Next meeting'**

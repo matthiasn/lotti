@@ -1009,10 +1009,11 @@ its summary — and keeps what it shows through each: the detail is read with
 `.value`, so the loading shell is the first load's only. Blocks and rows also
 keep their *elements*: the timeline's builder list finds each slot again by
 its key (`findChildIndexCallback`), and every block above it carries a
-`person-block-*` key, since the brief card appears above the agent's card as
-soon as a check-in brings notes for next time. Without both, every row below
-a new check-in, and on a phone the agent's card, was torn down and rebuilt on
-each of those writes, and the page flickered after every check-in.
+`person-block-*` key, since on a phone `PersonNextMeetingCard` appears above
+the agent's card as soon as a meeting is planned. Without the first, every row
+below a new check-in was torn down and rebuilt on each of those writes, and the
+page flickered after every check-in; without the second, a new meeting did the
+same to the agent's card.
 
 Rows are also laid out at their final height the first time: the line a
 spoken row leads with — the newest audio summary's one-liner — is read with
@@ -1073,12 +1074,11 @@ different height then. A row that is open at that moment is measured open —
 its folded height at the new width is not known until it is folded — so it
 weighs on the guess, as one row among those measured, until then.
 
-The page sets four type sizes: the title for the name (23), `heading3` for
-the one headline the brief card leads with (20), 16 for section and card
-titles (`subtitle1`, semibold) and everything the user reads (`bodyMedium`),
-and the caption for dates and meta (12) — with labels (the category,
-the timeline's sections, the next-time fields) in `captionLabelStyle`, the
-caption's size told apart by weight. Dates in running text use
+The page sets three type sizes: the title for the name (23), 16 for section
+and card titles (`subtitle1`, semibold) and everything the user reads
+(`bodyMedium`), and the caption for dates and meta (12) — with labels (the
+category, the timeline's sections) in `captionLabelStyle`, the caption's size
+told apart by weight. Dates in running text use
 `dateFigureFontFeatures`: open digits, proportional spacing.
 
 # Status lifecycle

@@ -12104,7 +12104,7 @@
   },
   "relationshipNextMeetingLabel": "Next meeting",
   "@relationshipNextMeetingLabel": {
-    "description": "Label over the next booked meeting with a person, at the head of Before you talk on the person page."
+    "description": "Label over the next booked meeting with a person, on the person page."
   },
   "relationshipNicknameLabel": "Nickname",
   "relationshipNoteHint": "Where you met, what they love, a gift idea…",

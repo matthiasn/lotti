@@ -161,8 +161,9 @@ The person page is the worked example: its timeline
 ([`PersonTimelineSliver`](../../lib/features/relationships/ui/widgets/person_timeline_view.dart))
 looks each slot up by key, and its header and briefing blocks
 ([`RelationshipDetailsPage`](../../lib/features/relationships/ui/pages/relationship_details_page.dart))
-each carry a `person-block-*` key, because the brief card appears above the
-agent's card as soon as a check-in brings notes for next time.
+each carry a `person-block-*` key, because on a phone
+`PersonNextMeetingCard` appears above the agent's card as soon as a meeting is
+planned.
 
 Keys keep an element through a reload; they do not keep it through a scroll.
 A lazy list drops the rows outside its cache extent and builds them again on
