@@ -26096,12 +26096,6 @@ abstract class AppLocalizations {
   /// **'Due {day}'**
   String relationshipDueDay(String day);
 
-  /// No description provided for @relationshipDueSince.
-  ///
-  /// In en, this message translates to:
-  /// **'Due since {day} · {count, plural, =1{1 day overdue} other{{count} days overdue}}'**
-  String relationshipDueSince(String day, int count);
-
   /// No description provided for @relationshipDueToday.
   ///
   /// In en, this message translates to:

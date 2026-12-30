@@ -6292,17 +6292,6 @@
       }
     }
   },
-  "relationshipDueSince": "Försenad sedan {day} · {count, plural, =1{1 dag försenad} other{{count} dagar försenad}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "relationshipDueToday": "Dags i dag",
   "relationshipDurationHours": "{hours} h",
   "@relationshipDurationHours": {

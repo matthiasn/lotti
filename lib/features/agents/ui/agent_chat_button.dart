@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -19,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// Over a photograph the AI pair cannot be read — a soft wash and a coloured
 /// label vanish into a bright picture — so a host there passes the glass its
 /// other controls wear as [fill] and [foreground]: the pill then matches its
-/// neighbours and only the sparkle keeps the agent's hue.
+/// neighbours, blur and all, and only the sparkle keeps the agent's hue.
 class AgentChatButton extends StatelessWidget {
   const new({
     required this.onPressed,
@@ -67,46 +69,54 @@ class AgentChatButton extends StatelessWidget {
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: fill ?? ai.accentSoft,
-                  shape: shape.copyWith(
-                    side: BorderSide(
-                      // The border firms to the full accent on hover and
-                      // focus, the way the AI card's header disc answers.
-                      color: highlighted
-                          ? ai.accent
-                          : fill == null
-                          ? ai.border
-                          : Colors.transparent,
+              child: _OnGlass(
+                enabled: fill != null,
+                borderRadius: BorderRadius.circular(tokens.radii.badgesPills),
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: fill ?? ai.accentSoft,
+                    shape: shape.copyWith(
+                      side: BorderSide(
+                        // The border firms to the full accent on hover and
+                        // focus, the way the AI card's header disc answers.
+                        color: highlighted
+                            ? ai.accent
+                            : fill == null
+                            ? ai.border
+                            : Colors.transparent,
+                      ),
                     ),
                   ),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: tokens.spacing.step4,
-                    vertical: tokens.spacing.step2,
-                  ),
-                  child: ExcludeSemantics(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          LottiIcons.aiSpark,
-                          size: IconSizes.s,
-                          color: ai.accent,
-                        ),
-                        SizedBox(width: tokens.spacing.step2),
-                        Flexible(
-                          child: Text(
-                            text,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: tokens.typography.styles.subtitle.subtitle2
-                                .copyWith(color: foreground ?? ai.accent),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: tokens.spacing.step4,
+                      vertical: tokens.spacing.step2,
+                    ),
+                    child: ExcludeSemantics(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            LottiIcons.aiSpark,
+                            size: IconSizes.s,
+                            // The glass is dark in either theme, and so is the
+                            // light theme's accent.
+                            color: fill == null
+                                ? ai.accent
+                                : dsTokensDark.colors.aiCard.accent,
                           ),
-                        ),
-                      ],
+                          SizedBox(width: tokens.spacing.step2),
+                          Flexible(
+                            child: Text(
+                              text,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: tokens.typography.styles.subtitle.subtitle2
+                                  .copyWith(color: foreground ?? ai.accent),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -117,4 +127,29 @@ class AgentChatButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Blurs the picture behind the pill, as the glass discs beside it do: a
+/// fill alone lets a busy picture show between the letters.
+class _OnGlass extends StatelessWidget {
+  const new({
+    required this.enabled,
+    required this.borderRadius,
+    required this.child,
+  });
+
+  final bool enabled;
+  final BorderRadius borderRadius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => enabled
+      ? ClipRRect(
+          borderRadius: borderRadius,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: child,
+          ),
+        )
+      : child;
 }

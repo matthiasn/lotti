@@ -5,7 +5,7 @@ description: A personal CRM carried by two journal variants — why check-ins ar
 resource: ../../lib/features/relationships
 tags: [relationships, check-ins, journal-entity, privacy]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:45:52Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T12:46:26Z }
 stale_after: 2027-03-01
 sources:
   - id: tla-lifecycle
@@ -422,7 +422,7 @@ width, and reads top to bottom:
   on the person page does, and the person page's `PersonCardHeader`; the
   title names
   the nickname where there is one (`Check-in with Pip`, as the composer
-  says — and the person hero's one-liner says `Pip`, bare, not `"Pip"` in
+  says — and the one-liner on the person's cover says `Pip`, bare, not `"Pip"` in
   ASCII quotes); and the bar's Add comment is a speech bubble
   (`LottiIcons.chat`), so the page's one pencil is Edit.
 * **The timeline**: what the check-in holds, through the journal's own
@@ -508,7 +508,7 @@ accent; the ThumbHash stand-in inside the ring while the file is still
 syncing; and the initial inside the ring when the id is known but nothing can
 be drawn yet. Nothing ever shows an empty circle, and the accent is the same
 hash as before, so a photo never changes anyone's colour. Every surface that
-draws a person — the People row, the person hero, the import review — goes
+draws a person — the People row, the person's cover, the import review — goes
 through this one widget, so all three got the photograph at once. The ring is
 `spacing.step1` at every size: the design's 3 px at 80 would have needed a
 token spacing does not have.
@@ -524,8 +524,8 @@ the start and never re-decodes mid-gesture. The picture itself lives in
 [`avatar_crop_picture.dart`](../../lib/features/journal/ui/widgets/avatar_crop_picture.dart),
 since the page of a sync conflict draws it too.
 
-**Choosing the avatar.** Tapping the hero avatar (only while the band is
-open — a folded hero's faded avatar takes no taps) opens the avatar sheet:
+**Choosing the avatar.** Tapping the avatar on the cover (only while it is
+open — the faded name block of a folded cover takes no taps) opens the avatar sheet:
 the privacy line, *Choose from library*, *Paste an image*, and once there is a photo *Adjust
 crop* and *Remove photo*. A row pops the sheet with the flow it stands for
 and `showPersonAvatarSheet` runs that flow over the page once the sheet is
@@ -561,34 +561,37 @@ load-bearing:
   precedent (`setCoverArt(null)`): taking a picture off a person is not
   deleting it from the journal.
 
-**The banner renders.** With `bannerImageId` set, the photograph is the
-whole hero above the avatar's midline — the toolbar and the band — and there
-is no wash at all: the avatar sits across the picture's lower edge, its lower
-half over the page. `PersonHeroAppBar` resolves the
-banner *above* its sliver through `JournalImageResolver` (a component in a
-sliver slot returns the sliver), so the file's arrival rebuilds the hero; the
-ThumbHash stand-in shows under the same scrim meanwhile, and an id with
-nothing to show is the wash exactly as without a banner. Three things are
-fixed on purpose:
+**The banner is the page's cover.** [`PersonCover`](../../lib/features/relationships/ui/widgets/person_cover.dart)
+draws it over the whole cover, with the back button, *Talk to agent* and the
+menu at its top and who this is — avatar, category, name, last contact — at
+its foot. It resolves the file through `JournalImageResolver`, so its arrival
+rebuilds the cover; the ThumbHash stand-in shows meanwhile. A person without a
+picture, or whose picture has nothing to show yet, gets a field in their own
+colour with their initial in it: the light theme's `PersonaAccentHues` in both
+themes, the ramp made to carry contrast against white. The picture can be
+anything, so four things hold whatever it is:
 
-- **The chrome goes photo-neutral** (`PhotoNeutralGlass`, hand-authored in
-  `photo_chrome_tokens.dart`): the theme's ink is near-black in the light
-  theme and would vanish on a picture, so every glass action, the back
-  button and the kebab take black-at-45 % glass and a white glyph whenever a
-  banner is drawn — in both themes.
-- **The scrim's extent is pixels, not a fraction of the current strip.**
-  `PhotoScrim` darkens the top 70 % of the strip *at rest*; folding, the
-  strip shrinks with the band down to the toolbar — and the scrim, fixed,
-  still covers the toolbar row, which is what keeps the swapped-in name and
-  the actions legible over an arbitrary picture at every scroll position.
-- **The decode is bounded to the strip at rest**, so scrolling never re-keys
-  the picture through the image cache.
+- **The name block brings its own ground.** Behind it the picture is blurred,
+  which takes the detail out from between the letters, and shaded with black at
+  `PersonCover.shadeAlpha`, which leaves white text at 8:1 on a white picture.
+  The shade is as tall as the block was last laid out (`ReportHeight`), however
+  many lines the name takes and however large the text is; above it the picture
+  is untouched but for the light `PhotoScrim` under the controls.
+- **The chrome is photo-neutral** (`PhotoNeutralGlass`, hand-authored in
+  `photo_chrome_tokens.dart`): black-at-45 % glass that blurs what is behind
+  it, and white glyphs, in both themes and on the coloured field too.
+- **The folded bar is all shade**, so the name that fades in there reads as the
+  open cover's does.
+- **The decode is bounded by the cover at its full height**
+  (`PersonCover.decodeBounds`), so scrolling never re-keys the picture through
+  the image cache, and with room to spare, so a landscape picture on a phone is
+  not stretched to the cover's height.
 
 **Choosing the banner — and the face again — is the form's Photo card**
 (`PersonPhotoCard`, edit only). Face: the avatar at the import review's size
-with Change · Adjust crop · Remove. Banner: a strip the hero's own height,
-dragged left or right by `CoverCropGeometry` over the strip's viewport — the
-arithmetic the hero renders with — with the write made once, when the finger
+with Change · Adjust crop · Remove. Banner: a preview the cover's own height,
+dragged left or right by `CoverCropGeometry` over the preview's viewport — the
+arithmetic the cover renders with — with the write made once, when the finger
 lifts. Face and banner also offer *Paste*
 (`PersonPhotoActions.pasteAvatar` / `pasteBanner`): the same flow as choosing
 one, with the clipboard's picture imported in place of the picker's, and the same
@@ -624,7 +627,7 @@ Three properties are load-bearing and easy to break:
   appearance for "id known, file not here yet". `JournalImageResolver` owns
   that loop — resolve the entry, watch the filesystem, hand the host the file
   or the ThumbHash or nothing — for every picture-of-an-entry surface:
-  `PersonaAvatar`, the hero banner, the task cover thumbnail and background,
+  `PersonaAvatar`, the person's cover, the task cover thumbnail and background,
   and — through its file half, `JournalImageFileResolver`, because the list
   hands it the entry — the journal card image.
 
@@ -795,7 +798,7 @@ pane takes the shared pane-width controller, and the right pane hosts the
 person's page or the empty state. The route stays the single source of truth —
 tapping a row still beams to `/people/<id>`, and the page's back control
 beams to `/people` to clear the selection (on a phone it pops). While the
-list pane is folded away, the page's hero carries the control that brings it
+list pane is folded away, the page's cover carries the control that brings it
 back, so nothing is overlaid on the page's own chrome. The chat stacks as
 its own page on every layout. Phones keep the list alone.
 
@@ -968,8 +971,8 @@ sequenceDiagram
 
 | Region | Widget | Notes |
 |---|---|---|
-| Hero | [`PersonHeroAppBar`](../../lib/features/relationships/ui/widgets/person_header.dart) | A pinned `SliverPersistentHeader`: the avatar hangs half its diameter below it, inside the sliver's own extent so all of it is tappable. Back, *Talk to agent* (labelled, the agent's violet) and the ⋮ menu — Edit, contact linking, the agent's internals, Delete. The avatar is gone by half the fold; the folded bar names the person by `shortName`. |
-| Header block | `PersonHeaderBlock` (same file) | Category · name · one-liner — the category a selector ([`CategoryCrumb`](../../lib/features/categories/ui/widgets/category_crumb.dart), the one the goal page carries too: its icon, name and a down chevron on a touch-height target, *Set category* when there is none) that opens the shared `showCategoryPicker`, moves the person through `EntryCategoryMove` as the editor does, and confirms *Moved to …* with an Undo — then one row of actions: [`PersonContactRow`](../../lib/features/relationships/ui/widgets/person_contact_row.dart) — Call, Message, Email as dense labelled buttons, a call always confirming first — with `personHeaderPills` flowing after them: the cadence fact, [`PersonRemindersPill`](../../lib/features/relationships/ui/widgets/person_reminders_pill.dart) and the next due day. A lapsed cadence shows its overdue pill whether or not a meeting is booked — the list says it either way, and one rule serves both; here the pill is also the way out, a trailing chevron saying so: a tap opens the meeting sheet (`onPlanMeeting`). A person without reminders shows none, the offer card says it once. |
+| Cover | [`PersonCover`](../../lib/features/relationships/ui/widgets/person_cover.dart), placed by [`person_cover_scroll.dart`](../../lib/features/relationships/ui/widgets/person_cover_scroll.dart) | See *A person's two images* for how it is drawn. Back, *Talk to agent* and the ⋮ menu — Edit, contact linking, the agent's internals, Delete — at the top; at the foot the avatar, the category, the wrapping name and the one-liner. The category is a selector ([`CategoryCrumb`](../../lib/features/categories/ui/widgets/category_crumb.dart), the one the goal page carries too: its icon, name and a down chevron on a touch-height target, *Set category* when there is none) that opens the shared `showCategoryPicker`, moves the person through `EntryCategoryMove` as the editor does, and confirms *Moved to …* with an Undo. A picture gets a taller cover than the coloured field, neither more than 46 % of the window, and either as tall as its name block needs. The name block is gone by half the fold; the folded bar names the person by `shortName`. A tap on the cover never lands on what has scrolled behind it (`_TapShield`), a drag or the wheel does scroll it. |
+| Contact and state | [`PersonContactRow`](../../lib/features/relationships/ui/widgets/person_contact_row.dart), [`PersonStateRow`](../../lib/features/relationships/ui/widgets/person_header.dart) | Call, Message, Email across the row — a call always confirming first: in equal shares, by what each label needs where a share is too narrow for the longest, and stacked where the row is too narrow for all, so no label is cut off. Then the cadence fact and, on track, the next due day at the leading edge, and [`PersonRemindersPill`](../../lib/features/relationships/ui/widgets/person_reminders_pill.dart) at the trailing one; on a wide page this second row heads the timeline's column, across from the buttons. A lapsed cadence shows `{n} days overdue` whether or not a meeting is booked — the list says it either way, in the same words and ink — and is also the way out, a trailing chevron saying so: a tap opens the meeting sheet (`onPlanMeeting`). A person without reminders shows none, the offer card says it once. |
 | Callouts | `PostInteractionPrompt`, the paused-reminder callout | Where the user lands coming back from a call. |
 | Before you talk | [`PersonBriefCard`](../../lib/features/relationships/ui/widgets/person_brief_card.dart), `RelationshipBriefingCard`, [`PersonAboutSection`](../../lib/features/relationships/ui/widgets/person_timeline_view.dart) | One card with one thing that leads: the note to bring up, from the newest check-in that has notes (`PersonBriefCard.sourceOf`), set as a `heading3` headline; what to avoid under it in the quiet ink, marked by its glyph rather than a second label; a link into that check-in; and on a phone the next meeting as a row that opens it. With a meeting booked the label over the headline names its day — *Bring up before Sun 18 Oct* — on every width, rail included. Then the agent's briefing, then what the user pinned *About* the person. On a phone, when the user's notes lead, *About* folds to its heading and opens in place. A wide pane shows the first three *About* notes, the rest behind `personDisclosure`. |
 | Timeline | [`PersonTimelineSliver`](../../lib/features/relationships/ui/widgets/person_timeline_view.dart) | The heading, the filter pills once there is enough to filter (a filter that matches nothing says *Nothing under this filter yet.* with *Show all*, never a blank space), then a card per section — its heading on [`DesignSystemTimelineCardHeader`](../../lib/features/design_system/components/timeline/design_system_timeline_card.dart), the task page's section material drawn a slice per slot (`DesignSystemTimelineCardSlice`: the rounded top on the heading, the rounded bottom on the section's last row), because the lazy list builds one row at a time and no one widget can hold a section — and in it the section's rows on [`DesignSystemTimelineRow`](../../lib/features/design_system/components/timeline/design_system_timeline_row.dart): a tile on a continuous rail, the meta line (when · what · how long) shedding segments from the end on a narrow width, the words capped at the prose measure, and for a check-in a caption line of how it felt and its topics. A task row unlinks on a long press. Lazily built: the history grows without bound. |
@@ -977,21 +980,31 @@ sequenceDiagram
 
 The page opens in one step, and nothing written again above the reader moves
 what they read ([stay while reload](../conventions/stay-while-reload.md#moving-what-is-being-read)):
-`FirstLoadHold` waits for `personPageReadyProvider`, and the header and *Before
-you talk* are one `ViewportStableColumn`.
+`FirstLoadHold` waits for `personPageReadyProvider`, and everything between the
+cover and the timeline is one `ViewportStableColumn`.
 
-On a pane at least `kDesktopBreakpoint` wide the page splits half and half
-through
+On a pane at least `kDesktopBreakpoint` wide the cover crosses the whole page
+and what is under it splits half and half through
 [`DetailSplitView`](../../lib/features/design_system/components/layout/detail_split_view.dart),
-as a goal's page does: the person on the left — hero, header and *Before you
-talk*, in a column that is its own Scaffold so the bar docks under it, as a
-goal's bar docks under the goal — and the timeline on the right, scrolling on
-its own from the top of the page. The two halves together are at most
-`kEventsContentMaxWidth` wide and centred in the pane, the measure of an
-event's page: past it the picture and the timeline stretched with the window
-while their text did not. *Before you talk* leaves the next meeting to
-the timeline's *Upcoming* row right next to it. On a phone it is one column:
-the person first, the timeline last.
+as a goal's page does: the person on the left — the contact buttons and *Before
+you talk*, in a column that is its own Scaffold so the bar docks under it, as a
+goal's bar docks under the goal — and the timeline on the right, each scrolling
+on its own. Both together are at most `kEventsContentMaxWidth` wide and centred
+in the pane, the measure of an event's page: past it the picture and the
+timeline stretched with the window while their text did not. *Before you talk*
+leaves the next meeting to the timeline's *Upcoming* row right next to it. On a
+phone it is one column: the person first, the timeline last.
+
+`PersonCoverSplit` lets two scroll views fold one cover. Both run the full
+height behind it and start with a pinned header of its extents. A column that
+scrolls down folds the cover first; one that scrolls up shows its own content
+first and opens the cover at its top. The other column is moved by exactly what
+the cover folded or opened, so it keeps its place in what it shows. Both follow
+the scroll notification's own delta, because a layout that grows out of sight
+corrects an offset without saying so; and a cover whose height changes takes
+both columns along before they are laid out (`_setRange`), so a folded one
+stays folded. A filler at the end of each lets a short column ride along as far
+as the cover folds.
 
 Every section and the bar sit on `detailContentInsets`, measured with a
 `LayoutBuilder` because on the split the detail pane is narrower than the
@@ -1032,7 +1045,7 @@ every flick: the history seemed endless and its rows seemed replaced. The
 rule is [stay while reload](../conventions/stay-while-reload.md).
 
 Two quieter breaks of the same rule, fixed after the first round: the
-header's [`PersonContactRow`](../../lib/features/relationships/ui/widgets/person_contact_row.dart)
+page's [`PersonContactRow`](../../lib/features/relationships/ui/widgets/person_contact_row.dart)
 compares the reload's copy of the person's channels by value (`listEquals`),
 not identity — each reload reads the person again and hands the row a new
 list of the same channels, and compared by identity every write emptied the
@@ -1047,7 +1060,7 @@ row was dropped as soon as it left the screen and built again on the way
 back up, its photos resolved and decoded again in front of the reader; now
 the rows a couple of screens behind are the same elements when they return.
 
-The blocks above the timeline — the header, the paused-reminder callout, the
+The blocks above the timeline — the contact buttons, the paused-reminder callout, the
 post-call offer, the unsorted-capture offer and, on a phone, the briefing — are
 one always-built box (`SliverToBoxAdapter` over a `Column`), never a lazy
 list. A list dropped them once they were a cache extent behind the reader and
@@ -1893,13 +1906,13 @@ whose reminders are on. With reminders off the form leaves a stored interval
 untouched, and a row with neither reminders nor an interval leaves the cadence
 out of its status line: its band already says *No reminders*.
 
-The chat entry lives in the page's hero. There is no *Automatic updates*
+The chat entry lives on the page's cover. There is no *Automatic updates*
 switch, because the relationship runtime never reads
 `AgentConfig.automaticUpdatesEnabled`. Task proposals appear below the TL;DR,
 including when a later wake fails. Their scope and
 confirmation path are described below.
 
-The header's pills are its own: [`relationshipCadencePill`](../../lib/features/relationships/ui/widgets/person_header.dart)
+The row under the cover is its own ([`PersonStateRow`](../../lib/features/relationships/ui/widgets/person_header.dart)): [`relationshipCadencePill`](../../lib/features/relationships/ui/widgets/person_header.dart)
 renders the list model's cadence fact, and the next-due day follows it. It
 draws no pill for the band, which the card names behind *more*. Ages use
 the shared [`relativeAgoLabel`](../../lib/utils/relative_age_label.dart).
@@ -2430,12 +2443,12 @@ name}…* — replace the defaults that would address the agent's display name.
 **Only an active `relationship_agent` is a chat.**
 [`usableRelationshipAgent`](../../lib/features/relationships/model/relationship_agent_identity.dart)
 is the one predicate: the pane renders its *unavailable* state for anything
-else, and the person hero's *Talk to agent* is hidden unless that predicate
+else, and *Talk to agent* on the person's cover is hidden unless that predicate
 holds — enrolment stands in for it only while no identity row exists yet (the
 window before the agent has named itself). Destroying or pausing an agent
 preserves its identity row, and `ensureAgentForRelationship` keeps the
 lifecycle on re-enrolment, so "a row exists" is not "there is an agent to talk
-to" and neither is "the person is enrolled" — the hero once treated either as
+to" and neither is "the person is enrolled" — the page once treated either as
 one and led straight to the unavailable screen.
 
 It has two hosts, and the layout decides which:
@@ -2473,7 +2486,7 @@ over `showSideSheetPane` in
 panel a goal's conversation opens in. It slides in over the dimmed person
 page, so what the agent is asked about stays in view without either being
 squeezed: the earlier docked sidebar shrank the page to a strip on a laptop
-and had to push the People list aside to make room. The hero's *Talk to agent*
+and had to push the People list aside to make room. The cover's *Talk to agent*
 opens the sheet directly. A `/chat` address on desktop — a deep link or a
 restored route — still lands in it: `RelationshipsLocation` mirrors the
 segment into `NavService.desktopRelationshipChatOpen`, and the detail pane
@@ -2483,7 +2496,7 @@ address never claims a chat the screen is not showing. The sheet offers
 of its own — the phone route and the sheet each supply one, which the
 composer's field needs.
 
-The person hero's overflow menu offers *Agent details* whenever the person
+The cover's overflow menu offers *Agent details* whenever the person
 has an agent, opening `AgentInternalsPanel` in the same side sheet — reports,
 conversations, activity, the agent's lifetime cost and its AI setup (the
 route that runs, one tap from `AgentModelSheet`), without a trip to Settings.

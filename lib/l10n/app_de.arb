@@ -5741,17 +5741,6 @@
       }
     }
   },
-  "relationshipDueSince": "Fällig seit {day} · {count, plural, =1{1 Tag überfällig} other{{count} Tage überfällig}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "relationshipDueToday": "Heute fällig",
   "relationshipDurationHours": "{hours} Std.",
   "@relationshipDurationHours": {

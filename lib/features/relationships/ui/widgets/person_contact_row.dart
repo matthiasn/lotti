@@ -35,16 +35,14 @@ import 'package:material_ui/material_ui.dart';
 class PersonContactRow extends ConsumerStatefulWidget {
   const new({
     required this.relationship,
-    this.trailing = const [],
+    this.bottomGap = 0,
     super.key,
   });
 
   final RelationshipEntry relationship;
 
-  /// Controls that flow on after the contact verbs in the same row — the
-  /// header's reminders control — so a phone gets one row of actions, not
-  /// an orphaned second line.
-  final List<Widget> trailing;
+  /// The space under the buttons, which goes when there are none.
+  final double bottomGap;
 
   @override
   ConsumerState<PersonContactRow> createState() => _PersonContactRowState();
@@ -162,30 +160,82 @@ class _PersonContactRowState extends ConsumerState<PersonContactRow> {
   @override
   Widget build(BuildContext context) {
     final reachable = _reachable ?? const {};
-    final trailing = widget.trailing;
-    if (reachable.isEmpty && trailing.isEmpty) return const SizedBox.shrink();
-    final tokens = context.designTokens;
-    return Wrap(
-      key: const ValueKey('person-contact-row'),
-      spacing: tokens.spacing.step2,
-      runSpacing: tokens.spacing.step2,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        // Declaration order, so the buttons never reshuffle between people.
-        for (final action in ContactAction.values)
-          if (reachable[action] case final channels?)
-            DesignSystemButton(
-              key: ValueKey('person-contact-${action.name}'),
-              label: contactActionLabel(context, action),
-              leadingIcon: contactActionIcon(action),
-              variant: DesignSystemButtonVariant.secondary,
-              // Dense: the header's actions sit under the name in one row on
-              // a phone, and must not outrank the section headings below.
-              size: DesignSystemButtonSize.dense,
-              onPressed: () => _pressed(action, channels),
-            ),
-        ...trailing,
-      ],
+    if (reachable.isEmpty) return const SizedBox.shrink();
+    final gap = context.designTokens.spacing.step3;
+    // Declaration order, so the buttons never reshuffle between people.
+    final actions = [
+      for (final action in ContactAction.values)
+        if (reachable.containsKey(action)) action,
+    ];
+    final buttons = [
+      for (final action in actions)
+        DesignSystemButton(
+          key: ValueKey('person-contact-${action.name}'),
+          label: contactActionLabel(context, action),
+          leadingIcon: contactActionIcon(action),
+          variant: DesignSystemButtonVariant.secondary,
+          size: DesignSystemButtonSize.medium,
+          fullWidth: true,
+          onPressed: () => _pressed(action, reachable[action]!),
+        ),
+    ];
+    const key = ValueKey('person-contact-row');
+    return Padding(
+      padding: EdgeInsets.only(bottom: widget.bottomGap),
+      // Side by side in equal shares. Where a share is too narrow for the
+      // longest label, each button gets what its own needs and the rest is
+      // shared out; where that is not enough either, they stack. No label is
+      // cut off.
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final needs = [
+            for (final action in actions)
+              _buttonWidth(context, contactActionLabel(context, action)),
+          ];
+          final room = constraints.maxWidth - gap * (buttons.length - 1);
+          final spare = room - needs.reduce((a, b) => a + b);
+          if (spare < 0) {
+            return Column(key: key, spacing: gap, children: buttons);
+          }
+          final share = room / buttons.length;
+          final equal = needs.every((need) => need <= share);
+          return Row(
+            key: key,
+            spacing: gap,
+            children: [
+              for (final (index, button) in buttons.indexed)
+                SizedBox(
+                  width: equal ? share : needs[index] + spare / buttons.length,
+                  child: button,
+                ),
+            ],
+          );
+        },
+      ),
     );
+  }
+
+  /// What a medium [DesignSystemButton] with an icon needs to show [label]
+  /// whole.
+  double _buttonWidth(BuildContext context, String label) {
+    final tokens = context.designTokens;
+    final style = tokens.typography.styles.subtitle.subtitle2;
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: MediaQuery.boldTextOf(context)
+            ? style.copyWith(fontWeight: FontWeight.bold)
+            : style,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width.ceilToDouble();
+    painter.dispose();
+    return width +
+        2 * tokens.spacing.step4 +
+        tokens.typography.lineHeight.subtitle2 +
+        tokens.spacing.step3;
   }
 }

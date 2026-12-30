@@ -18,18 +18,22 @@ how often, with monthly preselected, and stores what it shows.
 Desktop uses a list/detail split; phones open a dedicated person page. A
 long press on a person starts speaking about them without opening the page.
 
-The person page holds a header with category, name, nickname and recent
-contact — the category one tap from the category picker, which moves the
-person and everything they hold, as on a journal entry — and one row of actions: call, message and email where the device
-can, and — for someone with reminders — how often they come, which one tap
+The person page opens with a cover: the person's picture, or a field in their
+own colour, with their face, category, name, nickname and last contact on it.
+The picture is blurred and darkened behind those words, so they read on any
+photo. The category is one tap from the category picker, which moves the
+person and everything they hold, as on a journal entry. The cover folds to a
+bar with the name while the page scrolls. Under it are call, message and email
+where the device can, then — for someone with reminders — whether a check-in
+is overdue and how often reminders come, which one tap
 changes or turns off. *Before you talk* follows as one card whose headline
 is the note the user left themselves to bring up, with what to avoid under it,
 a way into the check-in they came from, and the next meeting; then the
 agent's briefing and what the user pinned *About* the person — on a phone,
 when the user's own notes lead, *About* folds to a line and opens in place. Then the timeline, newest first under *Upcoming*, *Today*, *This week* and each month,
-filterable by kind; a day's photos share one row. On a wide window *Before
-you talk* sits in a rail beside the timeline, the two together no wider than
-an event's page. The header opens the agent
+filterable by kind; a day's photos share one row. On a wide window the
+cover crosses the page and *Before you talk* sits beside the timeline under it,
+the two together no wider than an event's page. The cover opens the agent
 conversation, and its menu — the same menu, over the same dimmed page, as a
 goal's — the person editor, a page like the goal editor's in the same
 container, which reads like it too: *Who* —
@@ -41,11 +45,9 @@ person's photo: choose
 one from the library or paste one, pick which part of it is the face, adjust that
 later, or remove it. The photo shows wherever the person does, inside their
 usual colour; it stays on the user's devices and never enters agent context.
-A person can also carry a banner image: it fills the whole top of the page,
-down to the avatar, which sits across its lower edge; the header's actions
-stay legible over it. Both
-pictures are managed from the person editor's Photo section — the banner is
-dragged sideways into place there — and the face from the page's avatar too.
+Both pictures are managed from the person editor's Photo section — the cover's,
+called the banner there, is dragged sideways into place — and the face from the
+page's avatar too.
 The editor also keeps a birthday, which the agent's briefings count down to.
 The bottom bar carries the round mic and *+*, as a task's, an event's and a
 goal's page do. The mic records right in the bar — it turns into a red Stop
@@ -64,7 +66,7 @@ briefing already reads their check-ins. Typed check-ins are never summarized. *+
 can be pinned to *About*), a task, or photos, chosen or pasted. A meeting gets a title, a day,
 a start and a length; it lands under *Upcoming*, keys *Before you talk* to its
 day, and shows on the Daily OS Day view even with the Events feature off. An
-overdue person's warning pill opens the same meeting sheet.
+overdue person's warning line opens the same meeting sheet.
 
 ## Briefings and suggestions
 
@@ -99,7 +101,7 @@ implemented yet.
 
 The conversation uses the shared agent chat surface under an identity header.
 Phones open `/people/<id>/chat`; on desktop the chat opens in the shared side
-sheet over the person's page, which stays in view behind the scrim. The hero's
+sheet over the person's page, which stays in view behind the scrim. The cover's
 menu opens the agent's internals in the same sheet.
 Check-in banners use the shared nudge system and open the person page.
 Cadence reminders also have an OS-notification projection for when the app

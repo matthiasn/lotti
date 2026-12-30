@@ -6292,17 +6292,6 @@
       }
     }
   },
-  "relationshipDueSince": "Forfalden siden {day} · {count, plural, =1{1 dag forsinket} other{{count} dage forsinket}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "relationshipDueToday": "Skal kontaktes i dag",
   "relationshipDurationHours": "{hours} t",
   "@relationshipDurationHours": {

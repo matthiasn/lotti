@@ -16409,18 +16409,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String relationshipDueSince(String day, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count de zile de întârziere',
-      few: '$count zile de întârziere',
-      one: '1 zi de întârziere',
-    );
-    return 'Scadent din $day · $_temp0';
-  }
-
-  @override
   String get relationshipDueToday => 'Scadent astăzi';
 
   @override

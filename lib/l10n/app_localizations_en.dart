@@ -16004,17 +16004,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String relationshipDueSince(String day, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days overdue',
-      one: '1 day overdue',
-    );
-    return 'Due since $day · $_temp0';
-  }
-
-  @override
   String get relationshipDueToday => 'Due today';
 
   @override

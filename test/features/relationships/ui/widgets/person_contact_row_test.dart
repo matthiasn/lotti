@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/relationship_data.dart';
@@ -9,6 +10,7 @@ import 'package:lotti/features/relationships/ui/widgets/person_contact_row.dart'
 import 'package:lotti/features/relationships/util/contact_channel_uri.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../test_utils/screenshot_harness.dart' show loadAppFonts;
 import '../../../../widget_test_utils.dart';
 import '../../helpers/fake_contact_launcher.dart';
 import '../../helpers/fake_pending_interaction_store.dart';
@@ -53,13 +55,24 @@ void main() {
   late FakeContactLauncher launcher;
   late FakePendingInteractionStore store;
 
+  // The row lays itself out by the width of its labels.
+  setUpAll(loadAppFonts);
+
   setUp(() {
     launcher = FakeContactLauncher();
     store = FakePendingInteractionStore();
   });
 
-  Widget build(List<ContactChannel> channels) => makeTestableWidgetWithScaffold(
-    PersonContactRow(relationship: person(channels)),
+  Widget build(
+    List<ContactChannel> channels, {
+    double? width,
+  }) => makeTestableWidgetWithScaffold(
+    Center(
+      child: SizedBox(
+        width: width,
+        child: PersonContactRow(relationship: person(channels)),
+      ),
+    ),
     overrides: [
       contactLauncherProvider.overrideWithValue(launcher),
       pendingInteractionStoreProvider.overrideWithValue(store),
@@ -87,6 +100,70 @@ void main() {
         for (final a in ContactAction.values) tester.getTopLeft(action(a)).dx,
       ];
       expect(xs, orderedEquals([...xs]..sort()));
+      expect(
+        {for (final a in ContactAction.values) tester.getSize(action(a)).width},
+        hasLength(1),
+        reason: 'equal shares of the row',
+      );
+    });
+
+    testWidgets('with large text the buttons stack, each across the row', (
+      tester,
+    ) async {
+      setTestSurfaceSize(tester, const Size(375, 700));
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        build(const [email, mobile], width: 343),
+      );
+      await tester.pumpAndSettle();
+
+      final row = tester.getRect(
+        find.byKey(const ValueKey('person-contact-row')),
+      );
+      final call = tester.getRect(action(ContactAction.call));
+      expect(call.width, row.width);
+      expect(
+        tester.getTopLeft(action(ContactAction.message)).dy,
+        greaterThan(call.bottom),
+      );
+    });
+
+    testWidgets('no label is cut off on a narrow phone: the buttons share '
+        'the row unevenly, and stack where that is too tight', (tester) async {
+      // Phones 375 and 320 wide, less the page's inset on each side.
+      for (final (width, stacked) in [(343.0, false), (288.0, true)]) {
+        setTestSurfaceSize(tester, Size(width + 32, 700));
+        await tester.pumpWidget(
+          build(const [email, mobile], width: width),
+        );
+        await tester.pumpAndSettle();
+        final row = tester.getRect(
+          find.byKey(const ValueKey('person-contact-row')),
+        );
+        expect(row.width, width);
+        for (final label in ['Call', 'Message', 'Email']) {
+          expect(
+            tester
+                .renderObject<RenderParagraph>(find.text(label))
+                .didExceedMaxLines,
+            isFalse,
+            reason: '$label at $width',
+          );
+        }
+        final call = tester.getRect(action(ContactAction.call));
+        final mail = tester.getRect(action(ContactAction.email));
+        expect(mail.top > call.top, stacked);
+        if (!stacked) {
+          expect(
+            mail.width,
+            isNot(
+              closeTo(tester.getSize(action(ContactAction.message)).width, 1),
+            ),
+          );
+        }
+        expect(mail.right, closeTo(row.right, 0.01));
+      }
     });
 
     testWidgets('a landline offers no message composer', (tester) async {
