@@ -5,7 +5,7 @@ description: A personal CRM carried by two journal variants — why check-ins ar
 resource: ../../lib/features/relationships
 tags: [relationships, check-ins, journal-entity, privacy]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:15:49Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:31:52Z }
 stale_after: 2027-03-01
 sources:
   - id: tla-lifecycle
@@ -1074,9 +1074,9 @@ different height then. A row that is open at that moment is measured open —
 its folded height at the new width is not known until it is folded — so it
 weighs on the guess, as one row among those measured, until then.
 
-The page sets three type sizes: the title for the name (23), 16 for section
-and card titles (`subtitle1`, semibold) and everything the user reads
-(`bodyMedium`), and the caption for dates and meta (12) — with labels (the
+The page sets four type sizes: the title for the name (23), 16 for section and
+card titles (`subtitle1`, semibold), 14 for everything the user reads
+(`bodySmall`), and the caption for dates and meta (12) — with labels (the
 category, the timeline's sections) in `captionLabelStyle`, the caption's size
 told apart by weight. Dates in running text use
 `dateFigureFontFeatures`: open digits, proportional spacing.

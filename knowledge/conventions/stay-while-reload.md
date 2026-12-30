@@ -5,7 +5,7 @@ description: "A surface that has shown its content never trades it for a loading
 resource: ../../lib/features/relationships/ui/pages/relationship_details_page.dart
 tags: [convention, ui, riverpod, async, loading, flicker]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:31:52Z }
 stale_after: 2027-04-20
 sources:
   - id: agents-md

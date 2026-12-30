@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:15:49Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:31:52Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
