@@ -218,7 +218,7 @@ class _Number extends StatelessWidget {
             color: number == null
                 ? colors.text.mediumEmphasis
                 : colors.text.onInteractiveAlert,
-            fontWeight: FontWeight.w600,
+            fontWeight: tokens.typography.weight.semiBold,
           ),
         ),
       ),

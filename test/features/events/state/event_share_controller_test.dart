@@ -212,6 +212,25 @@ void main() {
       expect(preview.pages!.single.maps, hasLength(1));
     });
 
+    test('changed while the tiles are on their way, the map stays', () async {
+      final online = Completer<void>();
+      final preview = previewOf(
+        tilesFrom((url) => online.future.then((_) => empty(url))),
+      );
+      addTearDown(preview.dispose);
+      unawaited(preview.show(_opened));
+      await pumpEventQueue();
+
+      final last = preview.show(_opened.copyWith(names: {'quay-1': 'Quay'}));
+      await pumpEventQueue();
+      expect(preview.canMap, isTrue);
+
+      online.complete();
+      await last;
+      expect(preview.canMap, isTrue);
+      expect(preview.pages!.single.maps, hasLength(1));
+    });
+
     test('does not wait for ever for a map', () {
       fakeAsync((async) {
         final preview = previewOf(
