@@ -72,6 +72,20 @@ Task _task({
   data: testTask.data.copyWith(title: title),
 );
 
+JournalEvent _event({
+  String id = 'event-walk',
+  String title = 'Walk along the ice shelf',
+  String? categoryId = 'life',
+  DateTime? deletedAt,
+}) => testRehearsalEvent.copyWith(
+  meta: testRehearsalEvent.meta.copyWith(
+    id: id,
+    categoryId: categoryId,
+    deletedAt: deletedAt,
+  ),
+  data: testRehearsalEvent.data.copyWith(title: title),
+);
+
 void main() {
   setUpAll(registerAllFallbackValues);
 
@@ -84,6 +98,9 @@ void main() {
   late List<({String title, String categoryId, int? estimateMinutes})>
   createdTasks;
   Task? Function()? factoryResult;
+  late List<({String title, String categoryId, DateTime start, DateTime end})>
+  createdEvents;
+  JournalEvent? Function(JournalEvent event)? eventResult;
 
   DayAgentBlockActions actions({
     TaskAgentService? taskAgentService,
@@ -113,6 +130,26 @@ void main() {
           return factoryResult == null
               ? _task(id: 'task-new', title: title, categoryId: categoryId)
               : factoryResult!();
+        },
+    eventFactory:
+        ({
+          required title,
+          required categoryId,
+          required start,
+          required end,
+        }) async {
+          createdEvents.add((
+            title: title,
+            categoryId: categoryId,
+            start: start,
+            end: end,
+          ));
+          final event = _event(
+            id: 'event-new',
+            title: title,
+            categoryId: categoryId,
+          );
+          return eventResult == null ? event : eventResult!(event);
         },
   );
 
@@ -159,6 +196,8 @@ void main() {
     upserted = [];
     notified = [];
     createdTasks = [];
+    createdEvents = [];
+    eventResult = null;
     factoryResult = null;
     when(() => agentRepository.getEntity(any())).thenAnswer(
       (invocation) async =>
@@ -435,17 +474,95 @@ void main() {
           taskId: 'task-new',
           requireUnlinked: true,
         ),
-        refusal('already has a task'),
+        refusal('already linked'),
       );
       expect(upserted, isEmpty);
     });
   });
 
-  group('unlinkTask', () {
+  group('linkEvent', () {
+    test("takes the event's title and category and keeps its own time, in "
+        'place of a task', () async {
+      seedPlan([_linked().copyWith(remainingMinutes: 120)]);
+      plannable('life');
+      when(
+        () => journalDb.journalEntityById('event-walk'),
+      ).thenAnswer((_) async => _event());
+
+      final linked = await actions().linkEvent(
+        agentId: _agentId,
+        dayId: _dayId,
+        blockId: 'block-linked',
+        eventId: 'event-walk',
+      );
+
+      expect(
+        blockOf(linked, 'block-linked'),
+        _linked().copyWith(
+          taskId: null,
+          eventId: 'event-walk',
+          title: 'Walk along the ice shelf',
+          categoryId: 'life',
+        ),
+      );
+      expect(upserted.single, linked);
+    });
+
+    test('a task linked later takes the place of the event', () async {
+      seedPlan([_standalone().copyWith(eventId: 'event-walk')]);
+      when(
+        () => journalDb.journalEntityById('task-sardines'),
+      ).thenAnswer((_) async => _task());
+
+      final linked = await actions().linkTask(
+        agentId: _agentId,
+        dayId: _dayId,
+        blockId: 'block-plain',
+        taskId: 'task-sardines',
+      );
+
+      final block = blockOf(linked, 'block-plain');
+      expect((block.taskId, block.eventId), ('task-sardines', null));
+    });
+
+    test(
+      'refuses what is no event, one that is deleted, and a buffer',
+      () async {
+        seedPlan([_standalone(), _buffer()]);
+        final found = {
+          'a-task': _task(id: 'a-task'),
+          'gone': _event(id: 'gone', deletedAt: _now),
+          'event-walk': _event(),
+        };
+        when(() => journalDb.journalEntityById(any())).thenAnswer(
+          (invocation) async => found[invocation.positionalArguments.single],
+        );
+
+        for (final (blockId, eventId, why) in [
+          ('block-plain', 'a-task', 'no event a-task'),
+          ('block-plain', 'gone', 'no event gone'),
+          ('block-buffer', 'event-walk', 'is a buffer'),
+        ]) {
+          await expectLater(
+            actions().linkEvent(
+              agentId: _agentId,
+              dayId: _dayId,
+              blockId: blockId,
+              eventId: eventId,
+            ),
+            refusal(why),
+          );
+        }
+        expect(upserted, isEmpty);
+      },
+    );
+  });
+
+  group('unlinkBlock', () {
     test("drops the task and keeps its title as the block's own", () async {
       seedPlan([_linked()]);
 
-      final unlinked = await actions().unlinkTask(
+      final unlinked = await actions().unlinkBlock(
         agentId: _agentId,
         dayId: _dayId,
         blockId: 'block-linked',
@@ -460,7 +577,7 @@ void main() {
     test("the task's unscheduled remainder leaves with it", () async {
       seedPlan([_linked().copyWith(remainingMinutes: 120)]);
 
-      final unlinked = await actions().unlinkTask(
+      final unlinked = await actions().unlinkBlock(
         agentId: _agentId,
         dayId: _dayId,
         blockId: 'block-linked',
@@ -469,16 +586,98 @@ void main() {
       expect(blockOf(unlinked, 'block-linked').remainingMinutes, isNull);
     });
 
-    test('refuses a block without a task', () async {
+    test("drops the event and keeps its title as the block's own", () async {
+      seedPlan([_standalone().copyWith(eventId: 'event-walk')]);
+
+      final unlinked = await actions().unlinkBlock(
+        agentId: _agentId,
+        dayId: _dayId,
+        blockId: 'block-plain',
+      );
+
+      expect(blockOf(unlinked, 'block-plain'), _standalone());
+    });
+
+    test('refuses a block that is not linked', () async {
       seedPlan([_standalone()]);
       await expectLater(
-        () => actions().unlinkTask(
+        () => actions().unlinkBlock(
           agentId: _agentId,
           dayId: _dayId,
           blockId: 'block-plain',
         ),
-        refusal('has no task'),
+        refusal('is not linked'),
       );
+    });
+  });
+
+  group('createEventForBlock', () {
+    test('makes an event named, filed and timed after the block, and links '
+        'it', () async {
+      seedPlan([_standalone()]);
+      plannable('work');
+
+      final created = await actions().createEventForBlock(
+        agentId: _agentId,
+        dayId: _dayId,
+        blockId: 'block-plain',
+      );
+
+      expect(createdEvents, [
+        (
+          title: 'Draft the launch memo',
+          categoryId: 'work',
+          start: DateTime(2026, 5, 25, 9),
+          end: DateTime(2026, 5, 25, 10, 30),
+        ),
+      ]);
+      expect(created.event.meta.id, 'event-new');
+      expect(blockOf(created.plan, 'block-plain').eventId, 'event-new');
+      expect(upserted.single, created.plan);
+    });
+
+    test('an event created but not linked is reported with its id', () async {
+      seedPlan([_standalone()]);
+      eventResult = (event) {
+        seedPlan([_standalone().copyWith(eventId: 'event-other')]);
+        return event;
+      };
+
+      await expectLater(
+        actions().createEventForBlock(
+          agentId: _agentId,
+          dayId: _dayId,
+          blockId: 'block-plain',
+        ),
+        throwsA(
+          isA<DayAgentCreatedNotLinkedException>().having(
+            (e) => e.entryId,
+            'entryId',
+            'event-new',
+          ),
+        ),
+      );
+      expect(upserted, isEmpty);
+    });
+
+    test('refuses a block that is linked already, and an event that could '
+        'not be made', () async {
+      seedPlan([_linked(), _standalone()]);
+      eventResult = (_) => null;
+      for (final (blockId, why) in [
+        ('block-linked', 'already linked'),
+        ('block-plain', 'could not create an entry'),
+      ]) {
+        await expectLater(
+          actions().createEventForBlock(
+            agentId: _agentId,
+            dayId: _dayId,
+            blockId: blockId,
+          ),
+          refusal(why),
+        );
+      }
+      expect(upserted, isEmpty);
     });
   });
 
@@ -621,8 +820,8 @@ void main() {
           blockId: 'block-plain',
         ),
         throwsA(
-          isA<DayAgentTaskNotLinkedException>()
-              .having((e) => e.taskId, 'taskId', 'task-new')
+          isA<DayAgentCreatedNotLinkedException>()
+              .having((e) => e.entryId, 'entryId', 'task-new')
               .having((e) => e.blockId, 'blockId', 'block-plain')
               .having((e) => e.cause, 'cause', isA<StateError>())
               .having(
@@ -648,9 +847,9 @@ void main() {
           blockId: 'block-plain',
         ),
         throwsA(
-          isA<DayAgentTaskNotLinkedException>().having(
-            (e) => e.taskId,
-            'taskId',
+          isA<DayAgentCreatedNotLinkedException>().having(
+            (e) => e.entryId,
+            'entryId',
             'task-new',
           ),
         ),
@@ -694,7 +893,7 @@ void main() {
           dayId: _dayId,
           blockId: 'block-linked',
         ),
-        refusal('already has a task'),
+        refusal('already linked'),
       );
       await expectLater(
         () => actions().createTaskForBlock(
@@ -711,7 +910,7 @@ void main() {
           dayId: _dayId,
           blockId: 'block-plain',
         ),
-        refusal('could not create a task'),
+        refusal('could not create an entry'),
       );
       expect(upserted, isEmpty);
     });

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agenda_order.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
@@ -19,6 +20,7 @@ import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart'
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Intent-first projection of the [DraftPlan]: its items as [DayAgendaRow]s
@@ -186,7 +188,12 @@ class _AgendaViewState extends State<AgendaView> {
                   _AgendaEmptyState(onTap: widget.onStartCheckIn),
                 ],
                 // The day's events, and which are still to be completed.
-                DayEventsSection(date: draft.dayDate),
+                DayEventsSection(
+                  date: draft.dayDate,
+                  plannedEventIds: {
+                    for (final item in draft.agendaItems) ?item.eventId,
+                  },
+                ),
                 // The active goals as they stand on the day.
                 DayGoalsSection(date: draft.dayDate),
                 // Where the day's time went, a total per task; the Activity
@@ -238,8 +245,8 @@ class _AgendaViewState extends State<AgendaView> {
   }
 }
 
-/// An agenda row that follows its linked task: the task's live category and
-/// title, or a visible fallback once the task is gone.
+/// An agenda row that follows its linked task or event: the live category and
+/// title and an event's status, or a visible fallback once it is gone.
 class _LiveAgendaRow extends ConsumerWidget {
   const new({
     required this.item,
@@ -262,14 +269,22 @@ class _LiveAgendaRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final liveTask = watchLiveTaskMetadata(ref, item.taskId);
+    final live = watchLiveTaskMetadata(ref, item.linkedId);
+    final eventId = item.eventId;
+    // With Events off no page opens an event.
+    final onTap =
+        eventId != null &&
+            (ref.watch(configFlagProvider(enableEventsFlag)).value ?? false)
+        ? () => beamToNamed('/events/$eventId')
+        : this.onTap;
     return DayAgendaRow(
-      item: item.copyWith(category: liveTask.categoryOr(item.category)),
+      item: item.copyWith(category: live.categoryOr(item.category)),
       start: start,
       plannedMinutes: plannedMinutes,
-      displayTitle: liveTask.missing
+      displayTitle: live.missing
           ? context.messages.conflictDetailEntryNotFoundTitle
-          : liveTask.title,
+          : live.title,
+      eventStatus: live.eventStatus,
       whyReason: whyReason,
       onTap: onTap,
       onRename: onRename,

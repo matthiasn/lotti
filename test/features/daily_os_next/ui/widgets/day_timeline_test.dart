@@ -397,6 +397,45 @@ void main() {
       expect(openedPath, '/events/evt-1');
     });
 
+    for (final (events, expected) in [(true, '/events/evt-2'), (false, null)]) {
+      testWidgets('a planned block opens the event it holds time for — events '
+          '${events ? 'on' : 'off'}', (tester) async {
+        _setView(tester, const Size(1280, 1200));
+        String? openedPath;
+        beamToNamedOverride = (path) => openedPath = path;
+
+        await tester.pumpWidget(
+          _wrap(
+            DayTimeline(
+              draft: _draftWithBlocks(
+                blocks: [
+                  _timeBlock(
+                    id: 'blk-walk',
+                    title: 'Ice walk',
+                    startHour: 8,
+                    endHour: 9,
+                    type: TimeBlockType.manual,
+                  ).copyWith(eventId: 'evt-2'),
+                ],
+              ),
+              clock: () => DateTime(2026, 5, 25, 9, 15),
+            ),
+            overrides: [
+              configFlagProvider(
+                enableEventsFlag,
+              ).overrideWith((ref) => Stream.value(events)),
+            ],
+          ),
+        );
+        await tester.pump();
+
+        await tester.tap(find.text('Ice walk'));
+        await tester.pump();
+
+        expect(openedPath, expected);
+      });
+    }
+
     // A tracked check-in has no task; like the journal list, the block opens
     // the check-in on its person's People page — while People is on. Off,
     // NavService would drop the route onto another tab, so it stays inert.

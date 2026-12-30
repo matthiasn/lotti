@@ -5,7 +5,7 @@ description: The Day page — its masthead and week strip — the planning chat 
 resource: ../../../lib/features/daily_os_next/ui
 tags: [daily-os, ui, voice, timeline, onboarding]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T17:04:11Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:08:05Z }
 stale_after: 2027-03-06
 sources:
   - id: ui
@@ -782,7 +782,9 @@ keyed by item id.
   is gone from the page after two days. A row has the start, the status as icon and word, the
   title and a chevron to the event's page; one that started on another day names the
   weekday. None are folded, as their status is what the group is there to say. The
-  "N of M done" leaves out those that were called off. With the Events feature off, or
+  "N of M done" leaves out those that were called off. An event a block of the plan
+  holds is left out: its row under Plan has the status icon in place of the category dot,
+  the status in its meta line, and opens the event. With the Events feature off, or
   without events, the section is absent. It reloads on any event change, private flip
   or new day and keeps the shown rows meanwhile, but for private ones, which go at once.
 - **Then the goals.** `DayGoalsSection`
@@ -939,7 +941,8 @@ Both projections resolve task identity through the lightweight
 notifications, re-fetches the task plus its current category directly from
 `JournalDb`, and **overlays the live title, category name and colour on the stored
 day-plan snapshot**. A task rename, category reassignment, or category name/colour
-edit therefore reaches the visible Agenda and timeline on the next frame. A
+edit therefore reaches the visible Agenda and timeline on the next frame. A block
+that holds an event is resolved by the same provider, which adds the event's status. A
 missing task renders the localized missing-entry title while category metadata
 falls back to the persisted snapshot.
 
@@ -954,9 +957,12 @@ glass footer.
 - **Standalone blocks** can change title, category and time atomically. The
   picker offers the strict `filterDayPlanCategories` universe, and
   the persistence boundary **revalidates that opt-in before writing**.
-- **Task-linked blocks** have read-only title and category fields — the task is
-  their source of truth — and the modal submits no identity fields for them. It
-  offers *Open task* and *Unlink task*; start and end stay editable.
+- **Linked blocks** hold a task or an event, never both (`TimeBlock.linkedId`,
+  [ADR 0239](../../../docs/adr/0239-a-planned-block-can-hold-an-event.md)). Their
+  title and category fields are read-only — the task or event is their source of
+  truth — and the modal submits no identity fields for them. It offers *Open task*
+  and *Unlink task*, or the same for the event; start and end stay editable, and
+  moving the block does not move the event.
 - **Block actions** (`DayBlockEditActions`) close the editor, then run on the
   Day page (`day_page_block_actions_part.dart`) through the day agent, backed by
   `DayAgentBlockActions`: *Remove from plan* (any non-calendar block; deletes it
@@ -964,10 +970,15 @@ glass footer.
   block, held in `RealDayAgent` for the session), *Link to a task* (standalone
   non-buffer blocks; the open-task picker `showDayBlockTaskPicker`, behind
   `dayBlockTaskPickerProvider`; the task then supplies the title, and the
-  category when it may be planned with), *Unlink task* (the block keeps the
-  task's title), and *Create a task* (a new open task named after the block, in
-  its category, estimated at its length, then linked; its toast offers *Open
-  task*). Calendar blocks get none of these; buffers only *Remove*.
+  category when it may be planned with), *Unlink task* or *Unlink event* (the
+  block keeps the title), and *Create a task* (a new open task named after the
+  block, in its category, estimated at its length, then linked; its toast offers
+  *Open task*). With the Events feature on, a standalone block also offers *Link
+  to an event* (`showDayBlockEventPicker`, behind `dayBlockEventPickerProvider`:
+  the events within 90 days of the block, the nearest first) and *Create an
+  event* (a `planned` event with the block's title, category, start and end,
+  and its agent where the category assigns one). An entry that was made but
+  could not be linked is said in a warning toast that opens it. Calendar blocks get none of these; buffers only *Remove*.
 - The time subpage reuses the public `EntryDateTimeEditor` and modal sizing
   contract from time-recording entries.
 

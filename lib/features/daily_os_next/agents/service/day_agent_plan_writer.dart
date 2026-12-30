@@ -452,6 +452,9 @@ class DayAgentPlanWriter {
               ),
       );
     }
+    if (!validateClosedBaseline) {
+      _keepEvents(blocks, validationBaselineBlocks);
+    }
     if (!windowClosed &&
         {for (final block in blocks) block.id}.length != blocks.length) {
       throw const DayAgentCaptureException(
@@ -465,9 +468,12 @@ class DayAgentPlanWriter {
           'persist an empty plan instead of adding blocks.',
         );
       }
-      final promptBaselineBlocks = planningSnapshotAt == null
-          ? validationBaselineBlocks
-          : validationBaselineBlocks.map(_asRenderedPromptBlock).toList();
+      // The echo cannot name a block's event, so events are left out of it.
+      final promptBaselineBlocks = [
+        for (final block in validationBaselineBlocks)
+          (planningSnapshotAt == null ? block : _asRenderedPromptBlock(block))
+              .copyWith(eventId: null),
+      ];
       final baselineRepeatedExactly = _sameBlocksWithMultiplicity(
         promptBaselineBlocks,
         // The schema requires a `reason` on every block, but a legacy
@@ -691,6 +697,37 @@ class DayAgentPlanWriter {
       unmatched.removeAt(match);
     }
     return true;
+  }
+
+  /// Gives the event of each [baseline] block back to its successor in
+  /// [blocks]: the block with its id, or else the one that carries its title
+  /// and nothing else. Only the user ties and unties an event, so a redraft
+  /// moves the block and leaves what it is alone.
+  static void _keepEvents(
+    List<PlannedBlock> blocks,
+    List<PlannedBlock> baseline,
+  ) {
+    String? named(PlannedBlock block) => block.title?.trim().toLowerCase();
+    for (final held in baseline) {
+      if (held.eventId == null) continue;
+      var index = blocks.indexWhere((block) => block.id == held.id);
+      if (index == -1) {
+        index = blocks.indexWhere(
+          (block) =>
+              block.linkedId == null &&
+              block.type != PlannedBlockType.buffer &&
+              named(block) == named(held),
+        );
+      }
+      if (index == -1) continue;
+      blocks[index] = blocks[index].copyWith(
+        eventId: held.eventId,
+        taskId: null,
+        remainingMinutes: null,
+        title: held.title,
+        categoryId: held.categoryId,
+      );
+    }
   }
 
   PlannedBlock _asRenderedPromptBlock(PlannedBlock block) => block.copyWith(

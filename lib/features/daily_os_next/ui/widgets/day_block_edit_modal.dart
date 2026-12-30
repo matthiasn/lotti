@@ -41,24 +41,32 @@ class DayBlockEditResult {
 @immutable
 class DayBlockEditActions {
   const new({
-    this.onOpenTask,
+    this.onOpen,
+    this.onUnlink,
     this.onLinkTask,
-    this.onUnlinkTask,
     this.onCreateTask,
+    this.onLinkEvent,
+    this.onCreateEvent,
     this.onRemove,
   });
 
-  /// Opens the block's task (task-linked blocks).
-  final VoidCallback? onOpenTask;
+  /// Opens the block's task or event (linked blocks).
+  final VoidCallback? onOpen;
+
+  /// Unties the block from its task or event (linked blocks).
+  final VoidCallback? onUnlink;
 
   /// Picks an existing task for the block (standalone blocks).
   final VoidCallback? onLinkTask;
 
-  /// Unties the block from its task (task-linked blocks).
-  final VoidCallback? onUnlinkTask;
-
   /// Turns the block into a new task (standalone blocks).
   final VoidCallback? onCreateTask;
+
+  /// Picks an existing event for the block (standalone blocks).
+  final VoidCallback? onLinkEvent;
+
+  /// Turns the block into a new event (standalone blocks).
+  final VoidCallback? onCreateEvent;
 
   /// Takes the block off the plan.
   final VoidCallback? onRemove;
@@ -68,8 +76,8 @@ class DayBlockEditActions {
 ///
 /// The overview follows the app's recent modal form language. Start/end opens
 /// a second page backed by the same responsive wheels and duration status used
-/// by time-recording entries. Task-owned title/category fields stay read-only;
-/// the task remains their source of truth.
+/// by time-recording entries. The title and category of a linked block stay
+/// read-only: its task or event is their source of truth.
 class DayBlockEditModal {
   static Future<DayBlockEditResult?> show({
     required BuildContext context,
@@ -155,10 +163,12 @@ class DayBlockEditModal {
             action();
           };
     return DayBlockEditActions(
-      onOpenTask: close(actions.onOpenTask),
+      onOpen: close(actions.onOpen),
+      onUnlink: close(actions.onUnlink),
       onLinkTask: close(actions.onLinkTask),
-      onUnlinkTask: close(actions.onUnlinkTask),
       onCreateTask: close(actions.onCreateTask),
+      onLinkEvent: close(actions.onLinkEvent),
+      onCreateEvent: close(actions.onCreateEvent),
       onRemove: close(actions.onRemove),
     );
   }
@@ -249,13 +259,28 @@ class _BlockEditOverview extends StatelessWidget {
   final VoidCallback onEditTime;
   final DayBlockEditActions actions;
 
-  bool get _taskOwned => block.taskId?.trim().isNotEmpty ?? false;
-  bool get _identityEditable =>
-      !_taskOwned && block.type != TimeBlockType.buffer;
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
+    final messages = context.messages;
+    final linked = block.linkedId != null;
+    final holdsEvent = linked && block.taskId == null;
+    final links = [
+      if (block.namesItself) ...[
+        if (actions.onLinkTask case final onPressed?)
+          (messages.dailyOsNextBlockLinkTask, LottiIcons.link, onPressed),
+        if (actions.onCreateTask case final onPressed?)
+          (messages.dailyOsNextBlockCreateTask, LottiIcons.addTask, onPressed),
+        if (actions.onLinkEvent case final onPressed?)
+          (messages.dailyOsNextBlockLinkEvent, LottiIcons.link, onPressed),
+        if (actions.onCreateEvent case final onPressed?)
+          (
+            messages.dailyOsNextBlockCreateEvent,
+            LottiIcons.addEvent,
+            onPressed,
+          ),
+      ],
+    ];
     return AnimatedBuilder(
       animation: Listenable.merge([categoryNotifier, rangeNotifier]),
       builder: (context, _) {
@@ -265,7 +290,7 @@ class _BlockEditOverview extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_identityEditable)
+            if (block.namesItself)
               DesignSystemPickerSection(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -287,7 +312,7 @@ class _BlockEditOverview extends StatelessWidget {
                   ],
                 ),
               )
-            else if (_taskOwned)
+            else if (linked)
               DesignSystemPickerSection(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -302,32 +327,36 @@ class _BlockEditOverview extends StatelessWidget {
                       value: category.name,
                       leading: _CategoryDot(category: category),
                     ),
-                    if (actions.onOpenTask case final onOpenTask?) ...[
+                    if (actions.onOpen case final onOpen?) ...[
                       SizedBox(height: tokens.spacing.step5),
                       DesignSystemButton(
-                        label: context.messages.dailyOsNextBlockEditOpenTask,
+                        label: holdsEvent
+                            ? messages.dailyOsNextBlockEditOpenEvent
+                            : messages.dailyOsNextBlockEditOpenTask,
                         leadingIcon: LottiIcons.openExternal,
                         variant: DesignSystemButtonVariant.secondary,
                         size: DesignSystemButtonSize.large,
                         fullWidth: true,
-                        onPressed: onOpenTask,
+                        onPressed: onOpen,
                       ),
                     ],
-                    if (actions.onUnlinkTask case final onUnlinkTask?) ...[
+                    if (actions.onUnlink case final onUnlink?) ...[
                       SizedBox(height: tokens.spacing.step3),
                       DesignSystemButton(
-                        label: context.messages.dailyOsNextBlockUnlinkTask,
+                        label: holdsEvent
+                            ? messages.dailyOsNextBlockUnlinkEvent
+                            : messages.dailyOsNextBlockUnlinkTask,
                         leadingIcon: LottiIcons.linkOff,
                         variant: DesignSystemButtonVariant.tertiary,
                         size: DesignSystemButtonSize.large,
                         fullWidth: true,
-                        onPressed: onUnlinkTask,
+                        onPressed: onUnlink,
                       ),
                     ],
                   ],
                 ),
               ),
-            if (_identityEditable || _taskOwned)
+            if (block.namesItself || linked)
               SizedBox(height: tokens.spacing.step6),
             DesignSystemPickerSection(
               child: SettingsPickerField(
@@ -345,34 +374,21 @@ class _BlockEditOverview extends StatelessWidget {
                 onTap: onEditTime,
               ),
             ),
-            if (_identityEditable &&
-                (actions.onLinkTask != null ||
-                    actions.onCreateTask != null)) ...[
+            if (links.isNotEmpty) ...[
               SizedBox(height: tokens.spacing.step6),
               DesignSystemPickerSection(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: tokens.spacing.step3,
                   children: [
-                    if (actions.onLinkTask case final onLinkTask?)
+                    for (final (label, icon, onPressed) in links)
                       DesignSystemButton(
-                        label: context.messages.dailyOsNextBlockLinkTask,
-                        leadingIcon: LottiIcons.link,
+                        label: label,
+                        leadingIcon: icon,
                         variant: DesignSystemButtonVariant.secondary,
                         size: DesignSystemButtonSize.large,
                         fullWidth: true,
-                        onPressed: onLinkTask,
-                      ),
-                    if (actions.onLinkTask != null &&
-                        actions.onCreateTask != null)
-                      SizedBox(height: tokens.spacing.step3),
-                    if (actions.onCreateTask case final onCreateTask?)
-                      DesignSystemButton(
-                        label: context.messages.dailyOsNextBlockCreateTask,
-                        leadingIcon: LottiIcons.addTask,
-                        variant: DesignSystemButtonVariant.secondary,
-                        size: DesignSystemButtonSize.large,
-                        fullWidth: true,
-                        onPressed: onCreateTask,
+                        onPressed: onPressed,
                       ),
                   ],
                 ),
@@ -503,10 +519,6 @@ class _SaveActionBar extends StatelessWidget {
   final ValueNotifier<DayAgentCategory> categoryNotifier;
   final ValueNotifier<EntryDateTimeRange> rangeNotifier;
 
-  bool get _identityEditable =>
-      !(block.taskId?.trim().isNotEmpty ?? false) &&
-      block.type != TimeBlockType.buffer;
-
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -529,10 +541,10 @@ class _SaveActionBar extends StatelessWidget {
         final changed =
             start != block.start ||
             end != block.end ||
-            (_identityEditable && title != block.title) ||
-            (_identityEditable && category != block.category);
+            (block.namesItself && title != block.title) ||
+            (block.namesItself && category != block.category);
         final canSave =
-            (!_identityEditable || title.isNotEmpty) &&
+            (!block.namesItself || title.isNotEmpty) &&
             end.isAfter(start) &&
             insidePlanDay &&
             changed;
@@ -546,8 +558,8 @@ class _SaveActionBar extends StatelessWidget {
             onPressed: canSave
                 ? () => Navigator.of(context).pop(
                     DayBlockEditResult(
-                      title: _identityEditable ? title : block.title,
-                      category: _identityEditable ? category : block.category,
+                      title: block.namesItself ? title : block.title,
+                      category: block.namesItself ? category : block.category,
                       start: start,
                       end: end,
                     ),

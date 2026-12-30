@@ -5463,6 +5463,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dailyOsNextAgendaTaskTotals => 'Zeit pro Aufgabe';
 
   @override
+  String get dailyOsNextBlockCreateEvent => 'Ereignis erstellen';
+
+  @override
   String get dailyOsNextBlockCreateTask => 'Aufgabe erstellen';
 
   @override
@@ -5474,6 +5477,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockEditNameLabel => 'Titel';
+
+  @override
+  String get dailyOsNextBlockEditOpenEvent => 'Ereignis öffnen';
 
   @override
   String get dailyOsNextBlockEditOpenTask => 'Aufgabe öffnen';
@@ -5497,7 +5503,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dailyOsNextBlockEditWhyLabel => 'Warum zu dieser Zeit';
 
   @override
+  String get dailyOsNextBlockEventCreated => 'Ereignis erstellt.';
+
+  @override
+  String get dailyOsNextBlockEventCreatedNotLinked =>
+      'Ereignis erstellt, aber nicht mit diesem Block verknüpft.';
+
+  @override
+  String get dailyOsNextBlockEventLinked => 'Mit dem Ereignis verknüpft.';
+
+  @override
+  String get dailyOsNextBlockEventUnlinked =>
+      'Verknüpfung mit dem Ereignis gelöst.';
+
+  @override
   String get dailyOsNextBlockLinked => 'Mit der Aufgabe verknüpft.';
+
+  @override
+  String get dailyOsNextBlockLinkEvent => 'Mit Ereignis verknüpfen';
 
   @override
   String get dailyOsNextBlockLinkTask => 'Mit Aufgabe verknüpfen';
@@ -5526,6 +5549,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockUnlinked => 'Verknüpfung mit der Aufgabe gelöst.';
+
+  @override
+  String get dailyOsNextBlockUnlinkEvent => 'Verknüpfung lösen';
 
   @override
   String get dailyOsNextBlockUnlinkTask => 'Verknüpfung lösen';

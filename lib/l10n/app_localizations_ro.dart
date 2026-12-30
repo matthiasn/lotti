@@ -5516,6 +5516,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextAgendaTaskTotals => 'Timp pe sarcină';
 
   @override
+  String get dailyOsNextBlockCreateEvent => 'Creați un eveniment';
+
+  @override
   String get dailyOsNextBlockCreateTask => 'Creați o sarcină';
 
   @override
@@ -5527,6 +5530,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockEditNameLabel => 'Titlu';
+
+  @override
+  String get dailyOsNextBlockEditOpenEvent => 'Deschideți evenimentul';
 
   @override
   String get dailyOsNextBlockEditOpenTask => 'Deschideți sarcina';
@@ -5550,7 +5556,23 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextBlockEditWhyLabel => 'De ce la această oră';
 
   @override
+  String get dailyOsNextBlockEventCreated => 'Eveniment creat.';
+
+  @override
+  String get dailyOsNextBlockEventCreatedNotLinked =>
+      'Evenimentul a fost creat, dar nu a fost asociat cu acest bloc.';
+
+  @override
+  String get dailyOsNextBlockEventLinked => 'Asociat cu evenimentul.';
+
+  @override
+  String get dailyOsNextBlockEventUnlinked => 'Dezasociat de eveniment.';
+
+  @override
   String get dailyOsNextBlockLinked => 'Asociat cu sarcina.';
+
+  @override
+  String get dailyOsNextBlockLinkEvent => 'Asociați cu un eveniment';
 
   @override
   String get dailyOsNextBlockLinkTask => 'Asociați cu o sarcină';
@@ -5579,6 +5601,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockUnlinked => 'Dezasociat de sarcină.';
+
+  @override
+  String get dailyOsNextBlockUnlinkEvent => 'Dezasociați evenimentul';
 
   @override
   String get dailyOsNextBlockUnlinkTask => 'Dezasociați sarcina';

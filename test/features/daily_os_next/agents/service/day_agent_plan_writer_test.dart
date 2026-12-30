@@ -692,6 +692,81 @@ void main() {
         expect(repeated.runKey, _runKey);
       },
     );
+
+    test('a closed day with an event on it can still be echoed back', () async {
+      final baseline = _seedPlan(
+        entities,
+        blocks: [_block().copyWith(eventId: 'event-walk')],
+      );
+      for (final snapshotAt in [_closedAt, null]) {
+        final repeated = await withClock(
+          Clock.fixed(_closedAt),
+          () => writer.persistDraftPlan(
+            agentId: _agentId,
+            dayId: _dayId,
+            planDate: _planDate,
+            rawBlocks: [_blockJson(baseline.data.plannedBlocks.single)],
+            planningSnapshotAt: snapshotAt,
+            planningBaselinePlan: snapshotAt == null ? null : baseline,
+          ),
+        );
+        expect(repeated.data.plannedBlocks.single.eventId, 'event-walk');
+      }
+    });
+  });
+
+  group('a redraft of a day with an event on it', () {
+    Future<List<PlannedBlock>> redraft(List<Map<String, Object?>> raw) async =>
+        (await withClock(
+          Clock.fixed(_openAt),
+          () => writer.persistDraftPlan(
+            agentId: _agentId,
+            dayId: _dayId,
+            planDate: _planDate,
+            rawBlocks: raw,
+          ),
+        )).data.plannedBlocks;
+
+    final held = _block().copyWith(eventId: 'event-walk');
+    final later = DateTime(2026, 5, 25, 14);
+    final moved = held.copyWith(
+      startTime: later,
+      endTime: later.add(const Duration(hours: 1)),
+    );
+
+    test('moves its block and leaves what it is alone', () async {
+      _seedPlan(entities, blocks: [held]);
+
+      final blocks = await redraft([
+        _blockJson(moved.copyWith(title: 'Something else', categoryId: 'life')),
+      ]);
+
+      expect(blocks.single, moved);
+    });
+
+    test('finds it by title when the draft leaves out the id', () async {
+      _seedPlan(entities, blocks: [held]);
+
+      final blocks = await redraft([
+        _blockJson(moved.copyWith(title: ' prep DEMO '))..remove('id'),
+        _blockJson(_block(id: 'other', title: 'Feed the fish')),
+      ]);
+
+      expect(
+        {for (final block in blocks) block.title: block.eventId},
+        {'Prep demo': 'event-walk', 'Feed the fish': null},
+      );
+    });
+
+    test('may still take it off the day', () async {
+      _seedPlan(entities, blocks: [held]);
+
+      final blocks = await redraft([
+        _blockJson(_block(id: 'other', title: 'Feed the fish')),
+      ]);
+
+      expect(blocks.single.eventId, isNull);
+    });
   });
 }
 

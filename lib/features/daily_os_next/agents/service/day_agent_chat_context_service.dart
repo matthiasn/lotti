@@ -502,6 +502,7 @@ class DayChatContext {
                     'id': block.id,
                     'title': block.title,
                     'taskId': block.taskId,
+                    'eventId': ?block.eventId,
                     'start': block.startTime.toIso8601String(),
                     'end': block.endTime.toIso8601String(),
                     'type': block.type.name,
@@ -523,6 +524,7 @@ class DayChatContext {
         {
           'title': block.title,
           'taskId': block.taskId,
+          'eventId': ?block.eventId,
           'start': block.startTime.toIso8601String(),
           'end': block.endTime.toIso8601String(),
           'type': block.type.name,

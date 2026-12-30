@@ -345,11 +345,26 @@ class RealDayAgent implements DayAgentInterface {
   }
 
   @override
-  Future<DraftPlan> unlinkBlockFromTask({
+  Future<DraftPlan> linkBlockToEvent({
+    required DraftPlan plan,
+    required String blockId,
+    required String eventId,
+  }) async {
+    final linked = await planService.linkBlockToEvent(
+      agentId: await _agentIdFor(plan.dayDate),
+      dayId: dayAgentIdForDate(plan.dayDate),
+      blockId: blockId,
+      eventId: eventId,
+    );
+    return _projectDayPlan(linked, plan.dayDate);
+  }
+
+  @override
+  Future<DraftPlan> unlinkBlock({
     required DraftPlan plan,
     required String blockId,
   }) async {
-    final unlinked = await planService.unlinkBlockFromTask(
+    final unlinked = await planService.unlinkBlock(
       agentId: await _agentIdFor(plan.dayDate),
       dayId: dayAgentIdForDate(plan.dayDate),
       blockId: blockId,
@@ -370,12 +385,34 @@ class RealDayAgent implements DayAgentInterface {
         dayId: dayAgentIdForDate(plan.dayDate),
         blockId: blockId,
       );
-    } on DayAgentTaskNotLinkedException catch (error) {
-      throw CreatedTaskNotLinkedException(error.taskId);
+    } on DayAgentCreatedNotLinkedException catch (error) {
+      throw CreatedNotLinkedException(error.entryId);
     }
     return (
       plan: await _projectDayPlan(created.plan, plan.dayDate),
       taskId: created.task.meta.id,
+    );
+  }
+
+  @override
+  Future<({DraftPlan plan, String eventId})> createEventForBlock({
+    required DraftPlan plan,
+    required String blockId,
+  }) async {
+    final agentId = await _agentIdFor(plan.dayDate);
+    final ({DayPlanEntity plan, JournalEvent event}) created;
+    try {
+      created = await planService.createEventForBlock(
+        agentId: agentId,
+        dayId: dayAgentIdForDate(plan.dayDate),
+        blockId: blockId,
+      );
+    } on DayAgentCreatedNotLinkedException catch (error) {
+      throw CreatedNotLinkedException(error.entryId);
+    }
+    return (
+      plan: await _projectDayPlan(created.plan, plan.dayDate),
+      eventId: created.event.meta.id,
     );
   }
 }

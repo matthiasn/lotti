@@ -382,9 +382,9 @@ class DayAgentPlanEditor {
         'no block $blockId on the plan for $dayId',
       );
     }
-    if (block.taskId != null && block.taskId!.isNotEmpty) {
+    if (block.linkedId != null) {
       throw DayAgentCaptureException(
-        'block $blockId is task-linked — rename the task instead',
+        'block $blockId is linked — rename its task or event instead',
       );
     }
 
@@ -440,8 +440,8 @@ class DayAgentPlanEditor {
   /// Applies one atomic manual edit to a planned block.
   ///
   /// The block may move, resize, and—when it is standalone—change title or
-  /// category in the same sync write. Task-linked title/category fields remain
-  /// owned by the task, while imported calendar blocks remain owned by their
+  /// category in the same sync write. Linked title/category fields remain owned
+  /// by the task or event, while imported calendar blocks remain owned by their
   /// calendar source. Category changes must stay inside the agent identity's
   /// allowed scope and use an active planning category. All ranges must stay
   /// inside the plan's local day.
@@ -505,10 +505,9 @@ class DayAgentPlanEditor {
     final titleChanged = trimmedTitle != null && trimmedTitle != block.title;
     final categoryChanged =
         trimmedCategoryId != null && trimmedCategoryId != block.categoryId;
-    final isTaskLinked = block.taskId?.trim().isNotEmpty ?? false;
-    if (isTaskLinked && (titleChanged || categoryChanged)) {
+    if (block.linkedId != null && (titleChanged || categoryChanged)) {
       throw DayAgentCaptureException(
-        'block $blockId is task-linked — edit title/category on the task',
+        'block $blockId is linked — edit title/category on its task or event',
       );
     }
     if (block.type == PlannedBlockType.buffer &&

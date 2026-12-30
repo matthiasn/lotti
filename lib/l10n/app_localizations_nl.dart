@@ -5447,6 +5447,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dailyOsNextAgendaTaskTotals => 'Tijd per taak';
 
   @override
+  String get dailyOsNextBlockCreateEvent => 'Gebeurtenis maken';
+
+  @override
   String get dailyOsNextBlockCreateTask => 'Taak maken';
 
   @override
@@ -5458,6 +5461,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockEditNameLabel => 'Titel';
+
+  @override
+  String get dailyOsNextBlockEditOpenEvent => 'Gebeurtenis openen';
 
   @override
   String get dailyOsNextBlockEditOpenTask => 'Open taak';
@@ -5481,7 +5487,24 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dailyOsNextBlockEditWhyLabel => 'Waarom dit tijdstip';
 
   @override
+  String get dailyOsNextBlockEventCreated => 'Gebeurtenis gemaakt.';
+
+  @override
+  String get dailyOsNextBlockEventCreatedNotLinked =>
+      'Gebeurtenis gemaakt, maar niet aan dit blok gekoppeld.';
+
+  @override
+  String get dailyOsNextBlockEventLinked => 'Gekoppeld aan de gebeurtenis.';
+
+  @override
+  String get dailyOsNextBlockEventUnlinked =>
+      'Losgekoppeld van de gebeurtenis.';
+
+  @override
   String get dailyOsNextBlockLinked => 'Gekoppeld aan de taak.';
+
+  @override
+  String get dailyOsNextBlockLinkEvent => 'Koppelen aan een gebeurtenis';
 
   @override
   String get dailyOsNextBlockLinkTask => 'Koppelen aan een taak';
@@ -5510,6 +5533,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockUnlinked => 'Losgekoppeld van de taak.';
+
+  @override
+  String get dailyOsNextBlockUnlinkEvent => 'Gebeurtenis ontkoppelen';
 
   @override
   String get dailyOsNextBlockUnlinkTask => 'Taak ontkoppelen';

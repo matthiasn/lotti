@@ -5,7 +5,7 @@ description: The day agent's tool surface and wake modes, the draft and diff wri
 resource: ../../../lib/features/daily_os_next/agents/service
 tags: [daily-os, capture, planning, transcription, tools]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T23:58:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:08:05Z }
 stale_after: 2027-03-18
 sources:
   - id: services
@@ -246,6 +246,17 @@ to express; `drafted` expresses it without claiming a verdict the user never
 gave. `committed` stays in the tool schema, unlike `cal`, because its
 carry-forward use is real — removing it would force a re-draft to call approved
 work `drafted` and silently un-commit it.
+
+**An event on a block is the user's.** Only the block editor ties and unties one
+(`DayAgentBlockActions`,
+[ADR 0239](../../../docs/adr/0239-a-planned-block-can-hold-an-event.md)). The model is
+shown `eventId` on a block and has no argument to set it. A redraft replaces the whole
+block list, so `DayAgentPlanWriter._keepEvents` gives each held event back to the block
+with the same id, or to the unlinked one with the same title, with the event's title and
+category. The exact-repeat comparison of a closed day leaves events out. A `move_block`
+change on such a block applies its times and reason and ignores title, category, task and
+remainder. A redraft or a drop may still take the block off the day.
+
 **Estimates are stated as they are.** The task corpus a chat turn sees as
 `openTasks` carries `estimateMinutes`, and serialization normalises zero to
 absent, because both creation paths store `Duration.zero` rather than null for

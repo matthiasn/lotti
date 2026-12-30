@@ -86,7 +86,7 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   briefing is shown once, as that goal's row. On a day gone by the ones still open say they are
   overdue; a day ahead shows what falls due on it. The day's events follow the plan,
   each with its status, and today also those of the two days before that are
-  not completed yet. Then come the active goals as
+  not completed yet; one the plan holds time for is listed under the plan only. Then come the active goals as
   they stand on that day, those whose part is done folded the same way. Then
   the day's recorded time adds up per task, each row opening its task;
   Activity keeps the session-by-session list.
@@ -112,7 +112,8 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   is transcribed, and a failed transcription is retried in the background rather
   than losing the recording. Closing the app mid-plan does not lose the request.
 - **Reviews and edits by hand.** Blocks can be dragged, resized, retitled,
-  recategorized or deleted, and a recording's text can be corrected in the normal
+  recategorized or deleted, tied to a task or an event or turned into one, and a
+  recording's text can be corrected in the normal
   editor — corrected text is respected and never overwritten by a late machine
   transcript.
 - **Hears how the day went in the same chat.** Tell the planner what got done

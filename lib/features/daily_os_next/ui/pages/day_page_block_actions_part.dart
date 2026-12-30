@@ -1,23 +1,29 @@
 part of 'day_page.dart';
 
 /// The block editor's actions beyond an edit: remove, link, unlink, create a
-/// task. Each writes through the day agent, reloads the plan in place and
+/// task or an event. Each writes through the day agent, reloads the plan in place and
 /// says what happened; a failure says so and changes nothing.
 extension _DayPageBlockActions on _DayPageState {
   DayBlockEditActions _blockActionsFor(TimeBlock block) {
-    final taskId = block.taskId?.trim();
-    final linked = taskId != null && taskId.isNotEmpty;
+    final linked = block.linkedId != null;
+    final eventId = block.eventId;
     final calendar = block.type == TimeBlockType.cal;
-    final taskable = !calendar && block.type != TimeBlockType.buffer;
+    final linkable = !calendar && block.type != TimeBlockType.buffer;
+    final free = !linked && linkable;
+    // With Events off no page opens an event, so none is offered either.
+    final events =
+        ref.read(configFlagProvider(enableEventsFlag)).value ?? false;
     return DayBlockEditActions(
-      onOpenTask: linked
-          ? () => nav_service.beamToNamed('/tasks/$taskId')
+      onOpen: eventId != null
+          ? (events ? () => nav_service.beamToNamed('/events/$eventId') : null)
+          : linked
+          ? () => nav_service.beamToNamed('/tasks/${block.linkedId}')
           : null,
-      onUnlinkTask: linked && taskable ? () => _unlinkBlock(block) : null,
-      onLinkTask: !linked && taskable ? () => _linkBlock(block) : null,
-      onCreateTask: !linked && taskable
-          ? () => _createTaskForBlock(block)
-          : null,
+      onUnlink: linked && linkable ? () => _unlinkBlock(block) : null,
+      onLinkTask: free ? () => _linkTask(block) : null,
+      onCreateTask: free ? () => _createTaskForBlock(block) : null,
+      onLinkEvent: free && events ? () => _linkEvent(block) : null,
+      onCreateEvent: free && events ? () => _createEventForBlock(block) : null,
       onRemove: calendar ? null : () => _removeBlock(block),
     );
   }
@@ -48,70 +54,106 @@ extension _DayPageBlockActions on _DayPageState {
     );
   }
 
-  Future<void> _linkBlock(TimeBlock block) async {
+  Future<void> _linkTask(TimeBlock block) async {
     final task = await ref.read(dayBlockTaskPickerProvider)(context);
     if (task == null || !mounted) return;
-    final done = await _runBlockAction(
-      () => ref
-          .read(dayAgentProvider)
-          .linkBlockToTask(
-            plan: widget.draft,
-            blockId: block.id,
-            taskId: task.meta.id,
-          ),
-    );
-    if (!done || !mounted) return;
-    context.showToast(
-      tone: DesignSystemToastTone.success,
-      title: context.messages.dailyOsNextBlockLinked,
-      replaceCurrent: true,
+    await _saying(
+      context.messages.dailyOsNextBlockLinked,
+      (agent) => agent.linkBlockToTask(
+        plan: widget.draft,
+        blockId: block.id,
+        taskId: task.meta.id,
+      ),
     );
   }
 
-  Future<void> _unlinkBlock(TimeBlock block) async {
-    final done = await _runBlockAction(
-      () => ref
-          .read(dayAgentProvider)
-          .unlinkBlockFromTask(plan: widget.draft, blockId: block.id),
-    );
-    if (!done || !mounted) return;
-    context.showToast(
-      tone: DesignSystemToastTone.success,
-      title: context.messages.dailyOsNextBlockUnlinked,
-      replaceCurrent: true,
+  Future<void> _linkEvent(TimeBlock block) async {
+    final event = await ref.read(dayBlockEventPickerProvider)(context, block);
+    if (event == null || !mounted) return;
+    await _saying(
+      context.messages.dailyOsNextBlockEventLinked,
+      (agent) => agent.linkBlockToEvent(
+        plan: widget.draft,
+        blockId: block.id,
+        eventId: event.meta.id,
+      ),
     );
   }
 
-  Future<void> _createTaskForBlock(TimeBlock block) async {
-    String? taskId;
-    String? orphanTaskId;
+  Future<void> _unlinkBlock(TimeBlock block) => _saying(
+    block.eventId == null
+        ? context.messages.dailyOsNextBlockUnlinked
+        : context.messages.dailyOsNextBlockEventUnlinked,
+    (agent) => agent.unlinkBlock(plan: widget.draft, blockId: block.id),
+  );
+
+  Future<void> _createTaskForBlock(TimeBlock block) => _createForBlock(
+    (agent) async => (await agent.createTaskForBlock(
+      plan: widget.draft,
+      blockId: block.id,
+    )).taskId,
+    route: '/tasks',
+    created: context.messages.dailyOsNextBlockTaskCreated,
+    notLinked: context.messages.dailyOsNextBlockTaskCreatedNotLinked,
+    open: context.messages.dailyOsNextBlockEditOpenTask,
+  );
+
+  Future<void> _createEventForBlock(TimeBlock block) => _createForBlock(
+    (agent) async => (await agent.createEventForBlock(
+      plan: widget.draft,
+      blockId: block.id,
+    )).eventId,
+    route: '/events',
+    created: context.messages.dailyOsNextBlockEventCreated,
+    notLinked: context.messages.dailyOsNextBlockEventCreatedNotLinked,
+    open: context.messages.dailyOsNextBlockEditOpenEvent,
+  );
+
+  Future<void> _createForBlock(
+    Future<String> Function(DayAgentInterface agent) create, {
+    required String route,
+    required String created,
+    required String notLinked,
+    required String open,
+  }) async {
+    late String id;
+    var isLinked = true;
     final done = await _runBlockAction(() async {
       try {
-        final created = await ref
-            .read(dayAgentProvider)
-            .createTaskForBlock(plan: widget.draft, blockId: block.id);
-        taskId = created.taskId;
-      } on CreatedTaskNotLinkedException catch (error) {
-        // The task exists; say so and point to it rather than failing
+        id = await create(ref.read(dayAgentProvider));
+      } on CreatedNotLinkedException catch (error) {
+        // The entry exists; say so and point to it rather than failing
         // silently, so a retry links it instead of making another.
-        orphanTaskId = error.taskId;
+        id = error.entryId;
+        isLinked = false;
       }
     });
     if (!done || !mounted) return;
-    final id = taskId ?? orphanTaskId;
     context.showToast(
-      tone: orphanTaskId == null
+      tone: isLinked
           ? DesignSystemToastTone.success
           : DesignSystemToastTone.warning,
-      title: orphanTaskId == null
-          ? context.messages.dailyOsNextBlockTaskCreated
-          : context.messages.dailyOsNextBlockTaskCreatedNotLinked,
-      action: id == null
-          ? null
-          : ToastAction(
-              label: context.messages.dailyOsNextBlockEditOpenTask,
-              onPressed: () => nav_service.beamToNamed('/tasks/$id'),
-            ),
+      title: isLinked ? created : notLinked,
+      action: ToastAction(
+        label: open,
+        onPressed: () => nav_service.beamToNamed('$route/$id'),
+      ),
+      replaceCurrent: true,
+    );
+  }
+
+  /// Runs [write] and says [done] once it is saved.
+  Future<void> _saying(
+    String done,
+    Future<void> Function(DayAgentInterface agent) write,
+  ) async {
+    final saved = await _runBlockAction(
+      () => write(ref.read(dayAgentProvider)),
+    );
+    if (!saved || !mounted) return;
+    context.showToast(
+      tone: DesignSystemToastTone.success,
+      title: done,
       replaceCurrent: true,
     );
   }

@@ -3458,6 +3458,38 @@ void main() {
         );
       });
 
+      test("rejects an event's block — rename the event instead", () async {
+        seedPlanEntity(
+          blocks: [
+            PlannedBlock(
+              id: 'block-event',
+              categoryId: 'life',
+              startTime: DateTime(2026, 5, 25, 18),
+              endTime: DateTime(2026, 5, 25, 19),
+              title: 'Ice walk',
+              eventId: 'event-1',
+            ),
+          ],
+        );
+
+        await expectLater(
+          createService().renameBlock(
+            agentId: _agentId,
+            dayId: _dayId,
+            blockId: 'block-event',
+            title: 'Renamed',
+          ),
+          throwsA(
+            isA<DayAgentCaptureException>().having(
+              (e) => e.message,
+              'message',
+              contains('is linked'),
+            ),
+          ),
+        );
+        expect(upsertedEntities, isEmpty);
+      });
+
       test('rejects task-linked blocks — rename the task instead', () async {
         seedRenamablePlan();
 
@@ -3472,7 +3504,7 @@ void main() {
             isA<DayAgentCaptureException>().having(
               (e) => e.message,
               'message',
-              contains('task-linked'),
+              contains('is linked'),
             ),
           ),
         );
@@ -3556,7 +3588,7 @@ void main() {
         );
         expect(linked.data.plannedBlocks.single.taskId, 'task-1');
 
-        final unlinked = await service.unlinkBlockFromTask(
+        final unlinked = await service.unlinkBlock(
           agentId: _agentId,
           dayId: _dayId,
           blockId: 'block-1',
@@ -3812,7 +3844,7 @@ void main() {
               isA<DayAgentCaptureException>().having(
                 (error) => error.message,
                 'message',
-                contains('task-linked'),
+                contains('is linked'),
               ),
             ),
           );

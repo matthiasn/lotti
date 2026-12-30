@@ -61,19 +61,19 @@ extension RealDayAgentProjection on RealDayAgent {
   }
 
   /// Build agenda items from drafted blocks. Buffers are dropped
-  /// (they are plumbing, not intent). Task-linked blocks are grouped
-  /// per `taskId`; standalone blocks become one agenda item each so
+  /// (they are plumbing, not intent). Blocks of one task or event are
+  /// grouped; standalone blocks become one agenda item each so
   /// the Agenda surface mirrors the Day timeline instead of going
   /// silent when the model has not linked tasks yet.
   List<AgendaItem> _agendaFor(List<TimeBlock> blocks) {
-    final taskGroups = <String, List<TimeBlock>>{};
+    final groups = <String, List<TimeBlock>>{};
     final standalone = <TimeBlock>[];
     for (final block in blocks) {
       if (block.state == TimeBlockState.dropped) continue;
       if (block.type == TimeBlockType.buffer) continue;
-      final taskId = block.taskId;
-      if (taskId != null && taskId.isNotEmpty) {
-        taskGroups.putIfAbsent(taskId, () => <TimeBlock>[]).add(block);
+      final linkedId = block.linkedId;
+      if (linkedId != null) {
+        groups.putIfAbsent(linkedId, () => <TimeBlock>[]).add(block);
       } else {
         standalone.add(block);
       }
@@ -84,7 +84,6 @@ extension RealDayAgentProjection on RealDayAgent {
       required String title,
       required DayAgentCategory category,
       required List<TimeBlock> linked,
-      String? taskId,
     }) {
       final estimate = linked.fold<int>(
         0,
@@ -100,20 +99,20 @@ extension RealDayAgentProjection on RealDayAgent {
         title: title,
         category: category,
         linkedBlockIds: linked.map((b) => b.id).toList(),
-        taskId: taskId,
+        taskId: linked.first.taskId,
+        eventId: linked.first.eventId,
         totalEstimateMinutes: estimate,
         state: state,
       );
     }
 
     return [
-      for (final entry in taskGroups.entries)
+      for (final entry in groups.entries)
         build(
           id: 'agenda_${entry.key}',
           title: entry.value.first.title,
           category: entry.value.first.category,
           linked: entry.value,
-          taskId: entry.key,
         ),
       for (final block in standalone)
         build(
@@ -136,6 +135,7 @@ extension RealDayAgentProjection on RealDayAgent {
       state: _projectBlockState(block.state),
       category: category,
       taskId: block.taskId,
+      eventId: block.eventId,
       reason: block.reason,
     );
   }

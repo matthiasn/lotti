@@ -133,8 +133,16 @@ abstract class DayAgentInterface {
     required String taskId,
   });
 
-  /// Unties a task-linked block; it keeps the task's title as its own.
-  Future<DraftPlan> unlinkBlockFromTask({
+  /// Ties a planned block to an existing event, as [linkBlockToTask] does to
+  /// a task. The block keeps its own time.
+  Future<DraftPlan> linkBlockToEvent({
+    required DraftPlan plan,
+    required String blockId,
+    required String eventId,
+  });
+
+  /// Unties a block from its task or event; it keeps that title as its own.
+  Future<DraftPlan> unlinkBlock({
     required DraftPlan plan,
     required String blockId,
   });
@@ -143,21 +151,33 @@ abstract class DayAgentInterface {
   /// the block, in its category, estimated at its length — and ties the
   /// block to it. Returns the plan and the new task's id.
   ///
-  /// Throws [CreatedTaskNotLinkedException] when the task was created but
+  /// Throws [CreatedNotLinkedException] when the task was created but
   /// the block could not be linked to it.
   Future<({DraftPlan plan, String taskId})> createTaskForBlock({
     required DraftPlan plan,
     required String blockId,
   });
+
+  /// Turns a standalone planned block into a new event — named after the
+  /// block, in its category, at its time — and ties the block to it. Returns
+  /// the plan and the new event's id.
+  ///
+  /// Throws [CreatedNotLinkedException] like [createTaskForBlock].
+  Future<({DraftPlan plan, String eventId})> createEventForBlock({
+    required DraftPlan plan,
+    required String blockId,
+  });
 }
 
-/// [DayAgentInterface.createTaskForBlock] created the task but could not link
-/// the block to it. The task exists ([taskId]); the block stays as it was.
-class CreatedTaskNotLinkedException implements Exception {
-  const new(this.taskId);
+/// [DayAgentInterface.createTaskForBlock] or
+/// [DayAgentInterface.createEventForBlock] created the entry but could not
+/// link the block to it. The entry exists ([entryId]); the block stays as it
+/// was.
+class CreatedNotLinkedException implements Exception {
+  const new(this.entryId);
 
-  final String taskId;
+  final String entryId;
 
   @override
-  String toString() => 'CreatedTaskNotLinkedException: task $taskId';
+  String toString() => 'CreatedNotLinkedException: entry $entryId';
 }

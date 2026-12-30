@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
@@ -11,6 +12,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/service_overrides.dart';
+import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../categories/test_utils.dart';
 
@@ -176,6 +178,30 @@ void main() {
           container.read(liveTaskMetadataProvider(id).future);
       expect((await read('task-1')).closed, isFalse);
       expect((await read('task-2')).closed, isTrue);
+    });
+
+    test('resolves an event with its title, category and status', () async {
+      when(() => mocks.journalDb.journalEntityById('event-1')).thenAnswer(
+        (_) async => testRehearsalEvent.copyWith(
+          meta: testRehearsalEvent.meta.copyWith(categoryId: 'cat-work'),
+        ),
+      );
+      when(() => mocks.journalDb.getCategoryById('cat-work')).thenAnswer(
+        (_) async => CategoryTestUtils.createTestCategory(
+          id: 'cat-work',
+          name: 'Aquarium Operations',
+        ),
+      );
+
+      final metadata = await container.read(
+        liveTaskMetadataProvider('event-1').future,
+      );
+
+      expect(metadata.title, testRehearsalEvent.data.title);
+      expect(metadata.categoryName, 'Aquarium Operations');
+      expect(metadata.eventStatus, EventStatus.tentative);
+      expect(metadata.missing, isFalse);
+      expect(metadata.closed, isFalse);
     });
 
     test('reports a missing linked task without querying a category', () async {

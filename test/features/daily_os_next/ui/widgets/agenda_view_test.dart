@@ -6,7 +6,9 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/evening_plan.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
@@ -28,6 +30,8 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/themes/event_status_colors.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -51,7 +55,7 @@ const _category = DayAgentCategory(
   colorHex: '5ED4B7',
 );
 
-DraftPlan _draft({String? taskId}) {
+DraftPlan _draft({String? taskId, String? eventId}) {
   final day = DateTime(2026, 5, 26);
   return DraftPlan(
     dayDate: day,
@@ -66,6 +70,7 @@ DraftPlan _draft({String? taskId}) {
         category: _category,
         linkedBlockIds: const ['block-1'],
         taskId: taskId,
+        eventId: eventId,
         totalEstimateMinutes: 60,
       ),
     ],
@@ -135,6 +140,57 @@ void main() {
         ),
       );
     });
+
+    for (final (events, path) in [
+      (true, '/events/${testRehearsalEvent.meta.id}'),
+      (false, null),
+    ]) {
+      testWidgets('shows an event the plan holds time for once, under the plan '
+          'with its status — events ${events ? 'on' : 'off'}', (tester) async {
+        String? openedPath;
+        beamToNamedOverride = (path) => openedPath = path;
+        final mocks = await setUpTestGetIt();
+        addTearDown(tearDownTestGetIt);
+        when(
+          () => mocks.journalDb.journalEntityById(testRehearsalEvent.meta.id),
+        ).thenAnswer((_) async => testRehearsalEvent);
+
+        await tester.pumpWidget(
+          _wrap(
+            AgendaView(draft: _draft(eventId: testRehearsalEvent.meta.id)),
+            overrides: [
+              dayEventsProvider.overrideWith(
+                (ref, date) async => [testRehearsalEvent],
+              ),
+              configFlagProvider(
+                enableEventsFlag,
+              ).overrideWith((ref) => Stream.value(events)),
+            ],
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        final row = find.byType(DayAgendaRow);
+        final title = find.text(testRehearsalEvent.data.title);
+        expect(title, findsOneWidget);
+        expect(find.descendant(of: row, matching: title), findsOneWidget);
+        expect(
+          find.descendant(of: row, matching: find.textContaining('Tentative')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: row,
+            matching: find.byIcon(EventStatus.tentative.icon),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(title);
+        expect(openedPath, path);
+      });
+    }
 
     testWidgets('marks a task whose time went by with nothing recorded', (
       tester,

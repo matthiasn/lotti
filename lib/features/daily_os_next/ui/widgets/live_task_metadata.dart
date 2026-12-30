@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
@@ -11,7 +12,7 @@ import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/utils/day_agent_capture_helpers.dart';
 
-/// Live task fields needed by Daily OS plan surfaces.
+/// Live fields of the task or event a Daily OS plan block is linked to.
 class LiveTaskMetadata {
   /// Creates task metadata.
   const new({
@@ -23,6 +24,7 @@ class LiveTaskMetadata {
     this.categoryColorHex,
     this.missing = false,
     this.closed = false,
+    this.eventStatus,
   });
 
   /// Live task title, if resolved and non-blank.
@@ -48,6 +50,9 @@ class LiveTaskMetadata {
 
   /// Whether the task is done or rejected.
   final bool closed;
+
+  /// Where the event stands; null for a task.
+  final EventStatus? eventStatus;
 
   /// Applies the live category fields over a persisted Daily OS snapshot.
   ///
@@ -95,12 +100,21 @@ final FutureProviderFamily<LiveTaskMetadata, String> liveTaskMetadataProvider =
       ref.onDispose(sub.cancel);
 
       final entity = await db.journalEntityById(taskId);
-      if (entity is! Task) {
+      final (title, coverArt, coverArtCropX) = switch (entity) {
+        Task(:final data) => (data.title, data.coverArtId, data.coverArtCropX),
+        JournalEvent(:final data) => (
+          data.title,
+          data.coverArtId,
+          data.coverArtCropX,
+        ),
+        _ => (null, null, 0.5),
+      };
+      if (entity == null || title == null) {
         return const LiveTaskMetadata(missing: true);
       }
 
-      final liveTitle = entity.data.title.trim();
-      final coverArtId = entity.data.coverArtId?.trim();
+      final liveTitle = title.trim();
+      final coverArtId = coverArt?.trim();
       final categoryId = entity.meta.categoryId?.trim();
       CategoryDefinition? category;
       if (categoryId != null && categoryId.isNotEmpty) {
@@ -111,11 +125,12 @@ final FutureProviderFamily<LiveTaskMetadata, String> liveTaskMetadataProvider =
         coverArtId: coverArtId == null || coverArtId.isEmpty
             ? null
             : coverArtId,
-        coverArtCropX: entity.data.coverArtCropX,
+        coverArtCropX: coverArtCropX,
         categoryId: categoryId,
         categoryName: category?.name,
         categoryColorHex: category?.color,
-        closed: isClosedTask(entity),
+        closed: entity is Task && isClosedTask(entity),
+        eventStatus: entity is JournalEvent ? entity.data.status : null,
       );
     });
 

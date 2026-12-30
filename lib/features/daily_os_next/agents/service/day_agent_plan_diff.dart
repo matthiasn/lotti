@@ -506,18 +506,25 @@ List<PlannedBlock> applyPlanDiffItem(
       // `args['blockReason']` per `PlanDiffChange.toArgs()`. Mixing them
       // would overwrite the block's placement reason with the diff
       // motivation.
-      final movedTaskId = args.containsKey('taskId')
+      // Only the user ties and unties an event: a change moves its block and
+      // leaves what it is alone.
+      final holdsEvent = block.eventId != null;
+      final movedTaskId = args.containsKey('taskId') && !holdsEvent
           ? args['taskId'] as String?
           : block.taskId;
       out[index] = block.copyWith(
         startTime: _argDate(args, 'toStart') ?? block.startTime,
         endTime: _argDate(args, 'toEnd') ?? block.endTime,
-        title: (args['title'] as String?) ?? block.title,
+        title: holdsEvent
+            ? block.title
+            : (args['title'] as String?) ?? block.title,
         // Applied at acceptance, not only at proposal, so a change set written
         // before this rule existed is filed correctly when the user accepts it.
         categoryId: categoryForPlannedBlock(
           taskId: movedTaskId,
-          fallback: (args['categoryId'] as String?) ?? block.categoryId,
+          fallback: holdsEvent
+              ? block.categoryId
+              : (args['categoryId'] as String?) ?? block.categoryId,
           taskCategoryIds: taskCategoryIds,
         ),
         taskId: movedTaskId,
@@ -525,7 +532,7 @@ List<PlannedBlock> applyPlanDiffItem(
         reason: args.containsKey('blockReason')
             ? args['blockReason'] as String?
             : block.reason,
-        remainingMinutes: args.containsKey('remainingMinutes')
+        remainingMinutes: args.containsKey('remainingMinutes') && !holdsEvent
             ? args['remainingMinutes'] as int?
             : block.remainingMinutes,
       );

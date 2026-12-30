@@ -298,7 +298,7 @@ class DayPlannerGoalOffer extends ConsumerWidget {
     // The block as the day shows it: by its task's title of now.
     final block = spot?.after;
     final after =
-        watchLiveTaskMetadata(ref, block?.taskId).title ?? block?.title;
+        watchLiveTaskMetadata(ref, block?.linkedId).title ?? block?.title;
     final (ask, words) = switch (spot) {
       null => (messages.dailyOsPlannerGoalNoRoom, null),
       (:final start, after: _) when after == null => (

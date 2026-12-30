@@ -1,9 +1,11 @@
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/editable_title.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/themes/event_status_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One item of the Agenda, as a row on the agenda's one card.
@@ -20,7 +22,8 @@ import 'package:material_ui/material_ui.dart';
 ///   row.
 /// - **Done**: the title struck through in low-emphasis ink, no reason line,
 ///   and the check, in the time's ink, in place of the category dot.
-/// - **Task-linked** rows end in a chevron and open the task ([onTap]);
+/// - **Linked** rows end in a chevron and open the task or event ([onTap]);
+///   an event's status takes the category dot's place and leads the meta line;
 ///   standalone rows are the unmarked default and, given [onRename], their
 ///   title is click-to-edit.
 class DayAgendaRow extends StatelessWidget {
@@ -29,6 +32,7 @@ class DayAgendaRow extends StatelessWidget {
     this.start,
     this.plannedMinutes,
     this.displayTitle,
+    this.eventStatus,
     this.whyReason,
     this.onTap,
     this.onRename,
@@ -59,17 +63,20 @@ class DayAgendaRow extends StatelessWidget {
   /// task's block on the timeline go by one name.
   final String? displayTitle;
 
+  /// Where the linked event stands, for an item that holds time for one.
+  final EventStatus? eventStatus;
+
   /// Why the agent placed the item where it did, when it says.
   final String? whyReason;
 
-  /// Opens the backing task.
+  /// Opens the backing task or event.
   final VoidCallback? onTap;
 
-  /// Renames a standalone item; ignored for task-linked items, whose title
-  /// belongs to the task.
+  /// Renames a standalone item; ignored for linked items, whose title belongs
+  /// to the task or event.
   final ValueChanged<String>? onRename;
 
-  bool get _isTaskLinked => item.taskId?.isNotEmpty ?? false;
+  bool get _isLinked => item.linkedId != null;
 
   @override
   Widget build(BuildContext context) {
@@ -86,12 +93,14 @@ class DayAgendaRow extends StatelessWidget {
     // on the meta line.
     final displayTitle = this.displayTitle;
     final renamed =
-        _isTaskLinked && displayTitle != null && displayTitle != item.title;
+        _isLinked && displayTitle != null && displayTitle != item.title;
     final primaryTitle = renamed ? displayTitle : item.title;
     // The agenda's wording joins the meta line only when it says something
     // the task's name does not: "Legal: Is a penguin a passenger?" under
     // "Ask Legal whether a penguin is a passenger" adds nothing.
+    final eventStatus = this.eventStatus;
     final meta = [
+      ?eventStatus?.localizedLabel(context),
       ?item.outcome,
       if (renamed && !_restates(item.title, primaryTitle)) item.title,
     ];
@@ -106,7 +115,7 @@ class DayAgendaRow extends StatelessWidget {
       decoration: done ? TextDecoration.lineThrough : null,
     );
     final onRename = this.onRename;
-    final title = !_isTaskLinked && onRename != null && !done
+    final title = !_isLinked && onRename != null && !done
         ? EditableTitle(
             value: item.title,
             onSubmitted: onRename,
@@ -216,16 +225,24 @@ class DayAgendaRow extends StatelessWidget {
               size: tokens.typography.size.caption,
               color: tokens.colors.text.mediumEmphasis,
             )
+          : eventStatus != null
+          ? Icon(
+              eventStatus.icon,
+              size: tokens.typography.size.caption,
+              color: eventStatus.colorForBrightness(
+                Theme.of(context).brightness,
+              ),
+            )
           : DayCategoryDot(
               key: const Key('daily_os_agenda_row_dot'),
               colorHex: item.category.colorHex,
               name: item.category.name,
             ),
-      trailing: estimate == null && !_isTaskLinked
+      trailing: estimate == null && !_isLinked
           ? null
           : DayRowTrailing(
               figure: estimate == null ? null : formatMinutesCompact(estimate),
-              icon: _isTaskLinked ? LottiIcons.chevronRight : null,
+              icon: _isLinked ? LottiIcons.chevronRight : null,
             ),
       below: below,
       child: title,

@@ -5494,6 +5494,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsNextAgendaTaskTotals => 'Tiempo por tarea';
 
   @override
+  String get dailyOsNextBlockCreateEvent => 'Crear un evento';
+
+  @override
   String get dailyOsNextBlockCreateTask => 'Crear una tarea';
 
   @override
@@ -5505,6 +5508,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockEditNameLabel => 'Título';
+
+  @override
+  String get dailyOsNextBlockEditOpenEvent => 'Abrir evento';
 
   @override
   String get dailyOsNextBlockEditOpenTask => 'Abrir tarea';
@@ -5528,7 +5534,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsNextBlockEditWhyLabel => 'Por qué a esta hora';
 
   @override
+  String get dailyOsNextBlockEventCreated => 'Evento creado.';
+
+  @override
+  String get dailyOsNextBlockEventCreatedNotLinked =>
+      'Evento creado, pero no vinculado a este bloque.';
+
+  @override
+  String get dailyOsNextBlockEventLinked => 'Vinculado al evento.';
+
+  @override
+  String get dailyOsNextBlockEventUnlinked => 'Desvinculado del evento.';
+
+  @override
   String get dailyOsNextBlockLinked => 'Vinculado a la tarea.';
+
+  @override
+  String get dailyOsNextBlockLinkEvent => 'Vincular a un evento';
 
   @override
   String get dailyOsNextBlockLinkTask => 'Vincular a una tarea';
@@ -5557,6 +5579,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockUnlinked => 'Desvinculado de la tarea.';
+
+  @override
+  String get dailyOsNextBlockUnlinkEvent => 'Desvincular evento';
 
   @override
   String get dailyOsNextBlockUnlinkTask => 'Desvincular tarea';
