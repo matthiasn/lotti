@@ -13440,6 +13440,132 @@ abstract class AppLocalizations {
   /// **'± 1 week'**
   String get eventsFromPostWeek;
 
+  /// Heading over entries recorded once the event was over
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded after the event'**
+  String get eventShareAfterEvent;
+
+  /// Ticks all photos of a stop
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get eventShareAll;
+
+  /// Small line at the foot of what is shared
+  ///
+  /// In en, this message translates to:
+  /// **'Generated with Lotti'**
+  String get eventShareCredit;
+
+  /// Follows the number of photos: it would fit on one page with so many fewer
+  ///
+  /// In en, this message translates to:
+  /// **'one page with {count} fewer'**
+  String eventShareFewerPhotos(int count);
+
+  /// Hint in the empty name field of a stop
+  ///
+  /// In en, this message translates to:
+  /// **'Name this stop'**
+  String get eventShareNameStop;
+
+  /// What a screen reader says of that field
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the stop at {time}'**
+  String eventShareNameStopAt(String time);
+
+  /// Under the map switch, when the map cannot be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a connection'**
+  String get eventShareNoConnection;
+
+  /// Unticks all photos of a stop
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get eventShareNone;
+
+  /// No description provided for @eventSharePageNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {pages}'**
+  String eventSharePageNumber(int page, int pages);
+
+  /// Printed at the foot of a page
+  ///
+  /// In en, this message translates to:
+  /// **'{page} of {pages}'**
+  String eventSharePageOf(int page, int pages);
+
+  /// No description provided for @eventSharePages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String eventSharePages(int count);
+
+  /// Format of a shared event: a PDF
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get eventSharePdf;
+
+  /// Switch that puts the report on the event into what is shared
+  ///
+  /// In en, this message translates to:
+  /// **'Your report'**
+  String get eventShareReport;
+
+  /// Button that opens a save dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Save…'**
+  String get eventShareSave;
+
+  /// The name of the file or folder it was saved to
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {name}'**
+  String eventShareSaved(String name);
+
+  /// Button that opens the share sheet of the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Share…'**
+  String get eventShareShare;
+
+  /// No description provided for @eventShareSlideNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide {page} of {pages}'**
+  String eventShareSlideNumber(int page, int pages);
+
+  /// How many story images it will be
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 slide} other{{count} slides}}'**
+  String eventShareSlides(int count);
+
+  /// Format of a shared event: images of 9 by 16 for the story of a social app
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get eventShareStory;
+
+  /// Menu item and title of the sheet that makes a PDF or story images from an event
+  ///
+  /// In en, this message translates to:
+  /// **'Share summary'**
+  String get eventShareTitle;
+
+  /// Follows the date of the event in what is shared
+  ///
+  /// In en, this message translates to:
+  /// **'with {people}'**
+  String eventShareWith(String people);
+
   /// Answer to how strongly an event was felt: the middle one.
   ///
   /// In en, this message translates to:
@@ -23198,6 +23324,12 @@ abstract class AppLocalizations {
   /// **'Recommended'**
   String get onboardingConnectRecommended;
 
+  /// No description provided for @onboardingConnectTinyAsrTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device · speech to text, English'**
+  String get onboardingConnectTinyAsrTagline;
+
   /// No description provided for @onboardingFirstTaskCreatedTitle.
   ///
   /// In en, this message translates to:
@@ -23263,6 +23395,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'yes'**
   String get onboardingMetricsYes;
+
+  /// No description provided for @onboardingSpeechModelText.
+  ///
+  /// In en, this message translates to:
+  /// **'With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings.'**
+  String get onboardingSpeechModelText;
+
+  /// No description provided for @onboardingSpeechModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No key needed, just one download.'**
+  String get onboardingSpeechModelTitle;
 
   /// No description provided for @onboardingStageProgress.
   ///
@@ -35398,24 +35542,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The year in space needs 3D graphics, which did not start on this device.'**
   String get yearInSpaceUnavailable;
-
-  /// No description provided for @onboardingConnectTinyAsrTagline.
-  ///
-  /// In en, this message translates to:
-  /// **'On this device · speech to text, English'**
-  String get onboardingConnectTinyAsrTagline;
-
-  /// No description provided for @onboardingSpeechModelTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No key needed, just one download.'**
-  String get onboardingSpeechModelTitle;
-
-  /// No description provided for @onboardingSpeechModelText.
-  ///
-  /// In en, this message translates to:
-  /// **'With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings.'**
-  String get onboardingSpeechModelText;
 }
 
 class _AppLocalizationsDelegate

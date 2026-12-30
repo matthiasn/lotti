@@ -8386,6 +8386,101 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventsFromPostWeek => '± 1 săptămână';
 
   @override
+  String get eventShareAfterEvent => 'Înregistrat după eveniment';
+
+  @override
+  String get eventShareAll => 'Toate';
+
+  @override
+  String get eventShareCredit => 'Creat cu Lotti';
+
+  @override
+  String eventShareFewerPhotos(int count) {
+    return 'o pagină cu $count mai puține';
+  }
+
+  @override
+  String get eventShareNameStop => 'Denumiți această oprire';
+
+  @override
+  String eventShareNameStopAt(String time) {
+    return 'Numele opririi de la $time';
+  }
+
+  @override
+  String get eventShareNoConnection => 'Necesită o conexiune';
+
+  @override
+  String get eventShareNone => 'Niciuna';
+
+  @override
+  String eventSharePageNumber(int page, int pages) {
+    return 'Pagina $page din $pages';
+  }
+
+  @override
+  String eventSharePageOf(int page, int pages) {
+    return '$page din $pages';
+  }
+
+  @override
+  String eventSharePages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de pagini',
+      few: '$count pagini',
+      one: '1 pagină',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventSharePdf => 'PDF';
+
+  @override
+  String get eventShareReport => 'Raportul dvs.';
+
+  @override
+  String get eventShareSave => 'Salvați…';
+
+  @override
+  String eventShareSaved(String name) {
+    return 'Salvat: $name';
+  }
+
+  @override
+  String get eventShareShare => 'Distribuiți…';
+
+  @override
+  String eventShareSlideNumber(int page, int pages) {
+    return 'Imaginea $page din $pages';
+  }
+
+  @override
+  String eventShareSlides(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de imagini',
+      few: '$count imagini',
+      one: '1 imagine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventShareStory => 'Story';
+
+  @override
+  String get eventShareTitle => 'Distribuiți rezumatul';
+
+  @override
+  String eventShareWith(String people) {
+    return 'cu $people';
+  }
+
+  @override
   String get eventsIntensityClear => 'Clar';
 
   @override
@@ -14501,6 +14596,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get onboardingConnectRecommended => 'Recomandat';
 
   @override
+  String get onboardingConnectTinyAsrTagline =>
+      'Pe acest dispozitiv · voce în text, engleză';
+
+  @override
   String get onboardingFirstTaskCreatedTitle => 'Prima dvs. sarcină este gata';
 
   @override
@@ -14536,6 +14635,13 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get onboardingMetricsYes => 'da';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Cu TinyASR transcriu engleza vorbită pe acest dispozitiv. Pentru tot ce mai fac cu AI, adăugați mai târziu un alt furnizor în Setări.';
+
+  @override
+  String get onboardingSpeechModelTitle => 'Fără cheie, doar o descărcare.';
 
   @override
   String onboardingStageProgress(int current, int total) {
@@ -22520,15 +22626,4 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Anul în spațiu are nevoie de grafică 3D, care nu a pornit pe acest dispozitiv.';
-
-  @override
-  String get onboardingConnectTinyAsrTagline =>
-      'Pe acest dispozitiv · voce în text, engleză';
-
-  @override
-  String get onboardingSpeechModelTitle => 'Fără cheie, doar o descărcare.';
-
-  @override
-  String get onboardingSpeechModelText =>
-      'Cu TinyASR transcriu engleza vorbită pe acest dispozitiv. Pentru tot ce mai fac cu AI, adăugați mai târziu un alt furnizor în Setări.';
 }

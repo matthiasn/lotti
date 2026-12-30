@@ -6159,6 +6159,141 @@
   "@eventsFromPostWeek": {
     "description": "Choice of days: a week before and after the post."
   },
+  "eventShareAfterEvent": "Recorded after the event",
+  "@eventShareAfterEvent": {
+    "description": "Heading over entries recorded once the event was over"
+  },
+  "eventShareAll": "All",
+  "@eventShareAll": {
+    "description": "Ticks all photos of a stop"
+  },
+  "eventShareCredit": "Generated with Lotti",
+  "@eventShareCredit": {
+    "description": "Small line at the foot of what is shared"
+  },
+  "eventShareFewerPhotos": "one page with {count} fewer",
+  "@eventShareFewerPhotos": {
+    "description": "Follows the number of photos: it would fit on one page with so many fewer",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventShareNameStop": "Name this stop",
+  "@eventShareNameStop": {
+    "description": "Hint in the empty name field of a stop"
+  },
+  "eventShareNameStopAt": "Name of the stop at {time}",
+  "@eventShareNameStopAt": {
+    "description": "What a screen reader says of that field",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "eventShareNoConnection": "Needs a connection",
+  "@eventShareNoConnection": {
+    "description": "Under the map switch, when the map cannot be loaded"
+  },
+  "eventShareNone": "None",
+  "@eventShareNone": {
+    "description": "Unticks all photos of a stop"
+  },
+  "eventSharePageNumber": "Page {page} of {pages}",
+  "@eventSharePageNumber": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "eventSharePageOf": "{page} of {pages}",
+  "@eventSharePageOf": {
+    "description": "Printed at the foot of a page",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "eventSharePages": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@eventSharePages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventSharePdf": "PDF",
+  "@eventSharePdf": {
+    "description": "Format of a shared event: a PDF"
+  },
+  "eventShareReport": "Your report",
+  "@eventShareReport": {
+    "description": "Switch that puts the report on the event into what is shared"
+  },
+  "eventShareSave": "Save…",
+  "@eventShareSave": {
+    "description": "Button that opens a save dialog"
+  },
+  "eventShareSaved": "Saved: {name}",
+  "@eventShareSaved": {
+    "description": "The name of the file or folder it was saved to",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventShareShare": "Share…",
+  "@eventShareShare": {
+    "description": "Button that opens the share sheet of the phone"
+  },
+  "eventShareSlideNumber": "Slide {page} of {pages}",
+  "@eventShareSlideNumber": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "eventShareSlides": "{count, plural, =1{1 slide} other{{count} slides}}",
+  "@eventShareSlides": {
+    "description": "How many story images it will be",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventShareStory": "Story",
+  "@eventShareStory": {
+    "description": "Format of a shared event: images of 9 by 16 for the story of a social app"
+  },
+  "eventShareTitle": "Share summary",
+  "@eventShareTitle": {
+    "description": "Menu item and title of the sheet that makes a PDF or story images from an event"
+  },
+  "eventShareWith": "with {people}",
+  "@eventShareWith": {
+    "description": "Follows the date of the event in what is shared",
+    "placeholders": {
+      "people": {
+        "type": "String"
+      }
+    }
+  },
   "eventsIntensityClear": "Clearly",
   "@eventsIntensityClear": {
     "description": "Answer to how strongly an event was felt: the middle one."
@@ -10757,6 +10892,7 @@
   "onboardingConnectQwenName": "Qwen",
   "onboardingConnectQwenTagline": "China",
   "onboardingConnectRecommended": "Recommended",
+  "onboardingConnectTinyAsrTagline": "On this device · speech to text, English",
   "onboardingFirstTaskCreatedTitle": "Your first task is ready",
   "onboardingFirstTaskTitle": "Create your first task",
   "onboardingFirstWordsQuiet": "We're connected, and I'm ready to help.",
@@ -10789,6 +10925,8 @@
   "@onboardingMetricsYes": {
     "description": "Positive boolean value in the onboarding metrics debug view."
   },
+  "onboardingSpeechModelText": "With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings.",
+  "onboardingSpeechModelTitle": "No key needed, just one download.",
   "onboardingStageProgress": "Step {current} of {total}",
   "@onboardingStageProgress": {
     "placeholders": {
@@ -15806,8 +15944,5 @@
   "whatsNewDoneButton": "Done",
   "whatsNewSkipButton": "Skip",
   "yearInSpaceTitle": "Year in space",
-  "yearInSpaceUnavailable": "The year in space needs 3D graphics, which did not start on this device.",
-  "onboardingConnectTinyAsrTagline": "On this device · speech to text, English",
-  "onboardingSpeechModelTitle": "No key needed, just one download.",
-  "onboardingSpeechModelText": "With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings."
+  "yearInSpaceUnavailable": "The year in space needs 3D graphics, which did not start on this device."
 }

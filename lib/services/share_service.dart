@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:share_plus/share_plus.dart';
 
 class ShareService {
@@ -15,6 +17,19 @@ class ShareService {
   Future<void> shareText({required String text, String? subject}) async {
     final sharePlus = _sharePlus ?? SharePlus.instance;
     await sharePlus.share(ShareParams(text: text, subject: subject));
+  }
+
+  /// Opens the share sheet for the files at [paths]. False when the user closed
+  /// it without picking anything. An iPad shows it at [origin] and needs one.
+  Future<bool> shareFiles(List<String> paths, {Rect? origin}) async {
+    final sharePlus = _sharePlus ?? SharePlus.instance;
+    final result = await sharePlus.share(
+      ShareParams(
+        files: [for (final path in paths) XFile(path)],
+        sharePositionOrigin: origin,
+      ),
+    );
+    return result.status != ShareResultStatus.dismissed;
   }
 
   static ShareService instance = ShareService();

@@ -116,6 +116,11 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   **Set cover** on the photo in view, or from the **Change cover** picker in
   the header's menu. The gallery badges the chosen cover, and the header says
   **Set cover** while the cover is only the default.
+- **Can be shown to somebody without Lotti.** *Share summary* in the header's
+  menu makes an A4 page of the event, or 9:16 pictures for a story. The user
+  ticks what is on them and sees them change; private entries, words that were
+  said, people, and what was recorded afterwards start unticked. Phones open the
+  share sheet, computers ask where to save.
 - **Reads in the user's language.** Statuses and relative dates are rendered in
   the active language, so switching language changes the wording immediately.
 
@@ -132,8 +137,8 @@ infrastructure without inheriting task behaviour.
 
 ```text
 lib/features/events/
-├── logic/      a report's draft: numbered sources in, sentences with sources out; the days around a post, the note of a picked moment
-├── service/    writes the report, makes an event of a post or of a picked moment
+├── logic/      a report's draft: numbered sources in, sentences with sources out; the days around a post, the note of a picked moment; what of an event is shared, and its pages and slides
+├── service/    writes the report, makes an event of a post or of a picked moment, draws what is shared and hands it over
 ├── state/
 └── ui/{model,pages,widgets}
 ```

@@ -8312,6 +8312,99 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventsFromPostWeek => '± 1 semana';
 
   @override
+  String get eventShareAfterEvent => 'Registrado después del evento';
+
+  @override
+  String get eventShareAll => 'Todas';
+
+  @override
+  String get eventShareCredit => 'Creado con Lotti';
+
+  @override
+  String eventShareFewerPhotos(int count) {
+    return 'una página con $count menos';
+  }
+
+  @override
+  String get eventShareNameStop => 'Ponle nombre a esta parada';
+
+  @override
+  String eventShareNameStopAt(String time) {
+    return 'Nombre de la parada de las $time';
+  }
+
+  @override
+  String get eventShareNoConnection => 'Necesita conexión';
+
+  @override
+  String get eventShareNone => 'Ninguna';
+
+  @override
+  String eventSharePageNumber(int page, int pages) {
+    return 'Página $page de $pages';
+  }
+
+  @override
+  String eventSharePageOf(int page, int pages) {
+    return '$page de $pages';
+  }
+
+  @override
+  String eventSharePages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventSharePdf => 'PDF';
+
+  @override
+  String get eventShareReport => 'Tu informe';
+
+  @override
+  String get eventShareSave => 'Guardar…';
+
+  @override
+  String eventShareSaved(String name) {
+    return 'Guardado: $name';
+  }
+
+  @override
+  String get eventShareShare => 'Compartir…';
+
+  @override
+  String eventShareSlideNumber(int page, int pages) {
+    return 'Imagen $page de $pages';
+  }
+
+  @override
+  String eventShareSlides(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count imágenes',
+      one: '1 imagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventShareStory => 'Historia';
+
+  @override
+  String get eventShareTitle => 'Compartir resumen';
+
+  @override
+  String eventShareWith(String people) {
+    return 'con $people';
+  }
+
+  @override
   String get eventsIntensityClear => 'Claramente';
 
   @override
@@ -14373,6 +14466,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardingConnectRecommended => 'Recomendado';
 
   @override
+  String get onboardingConnectTinyAsrTagline =>
+      'En este dispositivo · voz a texto, inglés';
+
+  @override
   String get onboardingFirstTaskCreatedTitle => 'Tu primera tarea está lista';
 
   @override
@@ -14409,6 +14506,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingMetricsYes => 'sí';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Con TinyASR escribo el inglés hablado en este dispositivo. Para todo lo demás que hago con IA, añade más tarde otro proveedor en Ajustes.';
+
+  @override
+  String get onboardingSpeechModelTitle => 'Sin clave, solo una descarga.';
 
   @override
   String onboardingStageProgress(int current, int total) {
@@ -22294,15 +22398,4 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'El año en el espacio necesita gráficos 3D, que no se han iniciado en este dispositivo.';
-
-  @override
-  String get onboardingConnectTinyAsrTagline =>
-      'En este dispositivo · voz a texto, inglés';
-
-  @override
-  String get onboardingSpeechModelTitle => 'Sin clave, solo una descarga.';
-
-  @override
-  String get onboardingSpeechModelText =>
-      'Con TinyASR escribo el inglés hablado en este dispositivo. Para todo lo demás que hago con IA, añade más tarde otro proveedor en Ajustes.';
 }
