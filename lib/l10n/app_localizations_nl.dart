@@ -13961,6 +13961,17 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String momentMissingPictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foto’s of video’s konden niet worden toegevoegd',
+      one: '1 foto of video kon niet worden toegevoegd',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String momentNoteMood(String mood) {
     String _temp0 = intl.Intl.selectLogic(
       mood,
@@ -14027,6 +14038,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Uit de dagboeksuggesties van Apple. Lotti ziet alleen wat je kiest.';
 
   @override
+  String get momentPicturesTitle => 'Foto’s en video’s';
+
+  @override
   String get momentPlaceOnMap => 'Een plaats op de kaart';
 
   @override
@@ -14037,6 +14051,16 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get momentReopen => 'Opnieuw openen';
+
+  @override
+  String momentSaving(int number, int total) {
+    return '$number van $total toevoegen';
+  }
+
+  @override
+  String momentVideoRemove(int number) {
+    return 'Video $number weglaten';
+  }
 
   @override
   String get momentWhoIsComing => 'Wie komen er?';

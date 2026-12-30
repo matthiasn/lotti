@@ -6,8 +6,8 @@ final launchPadMoment = AppleMoment(
   from: DateTime(2026, 7, 16, 18, 30),
   to: DateTime(2026, 7, 16, 21),
   photos: [
-    (path: '/nowhere/late.jpg', at: DateTime(2026, 7, 16, 20)),
-    (path: '/nowhere/early.jpg', at: DateTime(2026, 7, 16, 19)),
+    (path: '/nowhere/late.jpg', at: DateTime(2026, 7, 16, 20), isVideo: false),
+    (path: '/nowhere/early.jpg', at: DateTime(2026, 7, 16, 19), isVideo: false),
   ],
   places: const ['Ice pad 4'],
   coordinates: (latitude: 64.18, longitude: -51.72),

@@ -10,6 +10,7 @@ import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/logic/apple_moments.dart';
 import 'package:lotti/logic/image_import.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
+import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/providers/service_providers.dart';
 
 final Provider<MomentMaker> momentMakerProvider = Provider<MomentMaker>(
@@ -19,6 +20,7 @@ final Provider<MomentMaker> momentMakerProvider = Provider<MomentMaker>(
     people: ref.watch(personTimelineRepositoryProvider),
     importPhoto: (file, {required linkedId, required categoryId}) =>
         importImageXFiles([file], linkedId: linkedId, categoryId: categoryId),
+    videos: ref.watch(videoImporterProvider),
     logger: ref.watch(domainLoggerProvider),
   ),
   name: 'momentMakerProvider',
@@ -61,7 +63,7 @@ class MomentDraft {
   /// The note of the event, or the answer to the question.
   final String notes;
 
-  /// The photos that were not taken out.
+  /// The photos and videos that were not taken out.
   final List<MomentPhoto> photos;
 
   /// Whether the event says where it was.
@@ -78,6 +80,7 @@ class MomentDraft {
   final int? savingPhoto;
   final bool hasFailed;
 
+  bool get hasVideo => photos.any((it) => it.isVideo);
   bool get isSaving => savingPhoto != null;
   bool get isQuestion => moment.question != null;
   bool get canSave => !isSaving && (!isQuestion || notes.trim().isNotEmpty);
@@ -126,8 +129,8 @@ class MomentDraft {
   );
 }
 
-/// What was saved of a moment: where it is shown, and how many photos and people
-/// could not be added.
+/// What was saved of a moment: where it is shown, and how many photos, videos
+/// and people could not be added.
 typedef MomentSaved = ({String route, int missingPhotos, int missingPeople});
 
 /// The moment that was picked last, until it is saved or another one is picked.

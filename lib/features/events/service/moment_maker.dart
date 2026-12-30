@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:clock/clock.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:lotti/classes/entry_text.dart';
@@ -9,11 +11,12 @@ import 'package:lotti/features/relationships/repository/person_timeline_reposito
 import 'package:lotti/logic/apple_moments.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
+import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/geohash.dart';
 
-/// The event that was made of a moment, and how many of its photos and people
-/// could not be added to it.
+/// The event that was made of a moment, and how many of its photos, videos
+/// and people could not be added to it.
 typedef MomentMade = ({
   JournalEvent event,
   int missingPhotos,
@@ -31,6 +34,7 @@ class MomentMaker {
     required this._journal,
     required this._people,
     required this._importPhoto,
+    required this._videos,
     required this._logger,
   });
 
@@ -47,9 +51,10 @@ class MomentMaker {
     required String? categoryId,
   })
   _importPhoto;
+  final VideoImporter _videos;
   final DomainLogger _logger;
 
-  /// Makes the event, with the people [personIds] and the [photos]. [onPhoto]
+  /// Makes the event, with the people [personIds] and the [photos], videos among them. [onPhoto]
   /// is told which one is being added, from 1 on. Null when nothing was saved.
   Future<MomentMade?> make({
     required String title,
@@ -106,12 +111,25 @@ class MomentMaker {
     for (final (index, photo) in photos.indexed) {
       onPhoto?.call(index + 1);
       try {
-        final ids = await _importPhoto(
-          // Apple's time counts only for a photo that has none in it.
-          XFile(photo.path, lastModified: photo.at ?? span.from),
-          linkedId: id,
-          categoryId: categoryId,
-        );
+        final taken = photo.at ?? span.from;
+        final ids = photo.isVideo
+            ? [
+                (await _videos.importFile(
+                  File(photo.path),
+                  // The copy is of this pick alone, so one whose video was
+                  // deleted since can be picked again.
+                  key: photo.path,
+                  capturedAt: taken,
+                  linkedId: id,
+                  categoryId: categoryId,
+                ))?.meta.id,
+              ]
+            : await _importPhoto(
+                // Apple's time counts only for a photo that has none in it.
+                XFile(photo.path, lastModified: taken),
+                linkedId: id,
+                categoryId: categoryId,
+              );
         final linked = await _journal.getLinkedEntitiesIncludingPrivate(
           linkedTo: id,
         );

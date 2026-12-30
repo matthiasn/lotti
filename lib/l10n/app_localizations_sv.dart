@@ -13962,6 +13962,17 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String momentMissingPictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foton eller videor kunde inte läggas till',
+      one: '1 foto eller video kunde inte läggas till',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String momentNoteMood(String mood) {
     String _temp0 = intl.Intl.selectLogic(
       mood,
@@ -14028,6 +14039,9 @@ class AppLocalizationsSv extends AppLocalizations {
       'Från Apples dagboksförslag. Lotti ser bara det du väljer.';
 
   @override
+  String get momentPicturesTitle => 'Foton och videor';
+
+  @override
   String get momentPlaceOnMap => 'En plats på kartan';
 
   @override
@@ -14038,6 +14052,16 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get momentReopen => 'Öppna igen';
+
+  @override
+  String momentSaving(int number, int total) {
+    return 'Lägger till $number av $total';
+  }
+
+  @override
+  String momentVideoRemove(int number) {
+    return 'Ta bort video $number';
+  }
 
   @override
   String get momentWhoIsComing => 'Vilka kommer?';

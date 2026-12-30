@@ -14216,6 +14216,18 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String momentMissingPictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de fotografii sau videoclipuri nu au putut fi adăugate',
+      few: '$count fotografii sau videoclipuri nu au putut fi adăugate',
+      one: '1 fotografie sau videoclip nu a putut fi adăugat',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String momentNoteMood(String mood) {
     String _temp0 = intl.Intl.selectLogic(
       mood,
@@ -14283,6 +14295,9 @@ class AppLocalizationsRo extends AppLocalizations {
       'Din sugestiile de jurnal de la Apple. Lotti vede doar ce alegeți.';
 
   @override
+  String get momentPicturesTitle => 'Fotografii și videoclipuri';
+
+  @override
   String get momentPlaceOnMap => 'Un loc pe hartă';
 
   @override
@@ -14293,6 +14308,16 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get momentReopen => 'Redeschideți';
+
+  @override
+  String momentSaving(int number, int total) {
+    return 'Se adaugă $number din $total';
+  }
+
+  @override
+  String momentVideoRemove(int number) {
+    return 'Renunțați la videoclipul $number';
+  }
 
   @override
   String get momentWhoIsComing => 'Cine vine?';

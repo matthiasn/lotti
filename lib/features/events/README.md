@@ -26,7 +26,7 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   and what they say about it now. The post stays as it was imported and is a row
   on the timeline.
 - **Begins with a moment the iPhone suggests.** *Pick a moment* in the **Add** menu opens
-  Apple's Journaling Suggestions. The one picked there becomes a draft with its photos,
+  Apple's Journaling Suggestions. The one picked there becomes a draft with its photos and videos,
   place, people and date, and an event once it is saved; a question of Apple's
   becomes an entry. No agent reads such an event until the user says yes on its page.
   From iOS 26 on Apple's own journaling notification can open Lotti at its moment.

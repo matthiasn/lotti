@@ -11,6 +11,7 @@ import 'package:lotti/features/relationships/repository/person_timeline_reposito
 import 'package:lotti/l10n/app_localizations_en.dart';
 import 'package:lotti/logic/apple_moments.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
+import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -396,6 +397,7 @@ void main() {
           MockPersonTimelineRepository(),
         ),
         domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+        videoImporterProvider.overrideWithValue(MockVideoImporter()),
         journalRepositoryProvider.overrideWithValue(journal),
       ],
     );

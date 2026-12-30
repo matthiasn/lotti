@@ -14094,6 +14094,17 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String momentMissingPictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Impossibile aggiungere $count foto o video',
+      one: 'Impossibile aggiungere 1 foto o video',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String momentNoteMood(String mood) {
     String _temp0 = intl.Intl.selectLogic(
       mood,
@@ -14160,6 +14171,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Dai suggerimenti per il diario di Apple. Lotti vede solo ciò che scegli.';
 
   @override
+  String get momentPicturesTitle => 'Foto e video';
+
+  @override
   String get momentPlaceOnMap => 'Un luogo sulla mappa';
 
   @override
@@ -14170,6 +14184,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get momentReopen => 'Riapri';
+
+  @override
+  String momentSaving(int number, int total) {
+    return 'Aggiunta $number di $total';
+  }
+
+  @override
+  String momentVideoRemove(int number) {
+    return 'Togli il video $number';
+  }
 
   @override
   String get momentWhoIsComing => 'Chi viene?';

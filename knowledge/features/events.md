@@ -323,24 +323,26 @@ stateDiagram-v2
   [*] --> Picking: Pick a moment
   Picking --> [*]: closed without a choice, which Apple does not report
   Picking --> Draft: picked
-  Draft --> Draft: name, category, photos, place, people, note
+  Draft --> Draft: name, category, photos, videos, place, people, note
   Draft --> Closed: sheet closed, Reopen offered
   Closed --> Draft: Reopen
-  Closed --> [*]: another moment picked, photo copies deleted
+  Closed --> [*]: another moment picked, copies deleted
   Draft --> Saving: Save
   Saving --> Draft: not stored, says so
-  Saving --> [*]: stored and opened, photo copies deleted
+  Saving --> [*]: stored and opened, copies deleted
 ```
 
 </details>
 
 - **`AppleMoments` answers with what is picked.** The native `pick` only says whether the picker opened; the
   moment comes later as `picked`, with the number of its `pick`, so a slow answer is not taken for a later one's. A picker that was closed ends the wait with the next `pick`.
-- **One draft at a time** (`momentControllerProvider`), kept until it is saved or replaced. Its photos are copies
-  among the temporary files, so whoever ends the draft deletes them.
+- **One draft at a time** (`momentControllerProvider`), kept until it is saved or replaced. Its photos and videos are copies
+  among the temporary files, so whoever ends the draft deletes them, with the preview pictures of the videos.
+- **A video is a `MomentPhoto` with `isVideo`** ([ADR 0241](../../docs/adr/0241-a-video-of-a-picked-moment-comes-along.md)),
+  imported by [`VideoImporter`](journal/videos.md) under the path of its copy, so a deleted one can be picked again.
 - **What an event has no field for becomes its note** (`momentNotes`): steps, workouts, what was heard, the
   mood, contacts who are not people in Lotti, and at saving the name of the place.
-- **`MomentMaker` logs what fails after the event is stored** and goes on: missing photos and people are counted and said.
+- **`MomentMaker` logs what fails after the event is stored** and goes on: missing photos, videos and people are counted and said.
 - **The parts of the sheet are shared** with that of a post (`event_draft_parts.dart`).
 
 ## From a notification

@@ -14,10 +14,12 @@ import 'package:lotti/features/events/state/event_view_mapping.dart';
 import 'package:lotti/features/events/state/moment_controller.dart';
 import 'package:lotti/features/events/ui/widgets/event_draft_parts.dart';
 import 'package:lotti/features/events/ui/widgets/event_overlay_pill.dart';
+import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/features/relationships/ui/shared/persona_avatar.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/apple_moments.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/utils/video_utils.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:lotti/widgets/modal/sticky_action_bar_clearance.dart';
 import 'package:material_ui/material_ui.dart';
@@ -125,7 +127,7 @@ Future<void> showMomentSheet(BuildContext context) async {
   beamToNamed(saved.route);
   for (final missing in [
     if (saved.missingPhotos > 0)
-      messages.eventsFromPostMissing(saved.missingPhotos),
+      messages.momentMissingPictures(saved.missingPhotos),
     if (saved.missingPeople > 0)
       messages.momentMissingPeople(saved.missingPeople),
   ]) {
@@ -196,7 +198,9 @@ class _MomentEventFormState extends ConsumerState<MomentEventForm> {
           ),
           if (draft.photos.isNotEmpty || moment.missingPhotos > 0)
             _Section(
-              title: messages.eventsPhotosSection,
+              title: moment.photos.any((it) => it.isVideo)
+                  ? messages.momentPicturesTitle
+                  : messages.eventsPhotosSection,
               children: [
                 if (draft.photos.isNotEmpty)
                   Wrap(
@@ -206,7 +210,7 @@ class _MomentEventFormState extends ConsumerState<MomentEventForm> {
                       for (final (index, photo) in draft.photos.indexed)
                         _Photo(
                           key: ValueKey(photo.path),
-                          path: photo.path,
+                          photo: photo,
                           number: index + 1,
                           onRemove: () => _change(
                             draft.copyWith(
@@ -218,7 +222,7 @@ class _MomentEventFormState extends ConsumerState<MomentEventForm> {
                   ),
                 if (moment.missingPhotos > 0)
                   EventDraftError(
-                    messages.eventsFromPostMissing(moment.missingPhotos),
+                    messages.momentMissingPictures(moment.missingPhotos),
                   ),
               ],
             ),
@@ -379,16 +383,16 @@ class _Section extends StatelessWidget {
   }
 }
 
-/// A photo of the moment, with a button in its corner that leaves it out.
+/// A photo or video of the moment, with a button in its corner that leaves it out.
 class _Photo extends StatelessWidget {
   const new({
-    required this.path,
+    required this.photo,
     required this.number,
     required this.onRemove,
     super.key,
   });
 
-  final String path;
+  final MomentPhoto photo;
   final int number;
   final VoidCallback onRemove;
 
@@ -404,25 +408,26 @@ class _Photo extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: radius,
-            child: Image.file(
-              File(path),
-              fit: BoxFit.cover,
-              cacheWidth: 384,
-              excludeFromSemantics: true,
-              errorBuilder: (_, _, _) => ColoredBox(
-                color: tokens.colors.surface.enabled,
-                child: Icon(
-                  LottiIcons.imageBroken,
-                  color: tokens.colors.text.lowEmphasis,
-                ),
-              ),
-            ),
+            child: photo.isVideo
+                ? _VideoPicture(photo.path)
+                : _picture(
+                    photo.path,
+                    orElse: ColoredBox(
+                      color: tokens.colors.surface.enabled,
+                      child: Icon(
+                        LottiIcons.imageBroken,
+                        color: tokens.colors.text.lowEmphasis,
+                      ),
+                    ),
+                  ),
           ),
           Align(
             alignment: AlignmentDirectional.topEnd,
             child: Semantics(
               button: true,
-              label: context.messages.momentPhotoRemove(number),
+              label: photo.isVideo
+                  ? context.messages.momentVideoRemove(number)
+                  : context.messages.momentPhotoRemove(number),
               excludeSemantics: true,
               onTap: onRemove,
               child: GestureDetector(
@@ -458,6 +463,48 @@ class _Photo extends StatelessWidget {
   }
 }
 
+Widget _picture(String path, {required Widget orElse}) => Image.file(
+  File(path),
+  fit: BoxFit.cover,
+  cacheWidth: 384,
+  excludeFromSemantics: true,
+  errorBuilder: (_, _, _) => orElse,
+);
+
+/// The preview picture of a video of the draft, made when it is first shown.
+class _VideoPicture extends ConsumerStatefulWidget {
+  const new(this.path);
+
+  final String path;
+
+  @override
+  ConsumerState<_VideoPicture> createState() => _VideoPictureState();
+}
+
+class _VideoPictureState extends ConsumerState<_VideoPicture> {
+  late final Future<void> _made = ref.read(videoPosterMakerProvider)(
+    widget.path,
+  );
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      ColoredBox(color: context.designTokens.colors.background.level03),
+      FutureBuilder(
+        future: _made,
+        builder: (_, made) => made.connectionState == ConnectionState.done
+            ? _picture(
+                videoPosterPath(widget.path),
+                orElse: const SizedBox.shrink(),
+              )
+            : const SizedBox.shrink(),
+      ),
+      const Center(child: VideoPlayMark(size: IconSizes.s)),
+    ],
+  );
+}
+
 /// Saves the moment, and says how far that is.
 class MomentSaveBar extends ConsumerWidget {
   const new({super.key});
@@ -477,14 +524,17 @@ class MomentSaveBar extends ConsumerWidget {
     final draft = ref.watch(momentControllerProvider);
     final isQuestion = draft?.isQuestion ?? false;
     final count = draft?.photos.length ?? 0;
+    final hasVideo = draft?.hasVideo ?? false;
     final number = draft?.savingPhoto ?? 0;
     return EventDraftSaveBar(
       key: const ValueKey('momentSave'),
       label: isQuestion
           ? messages.momentAnswerSave
           : number > 0
-          ? messages.eventsFromPostSaving(number, count)
-          : messages.eventsFromPostSave(count),
+          ? hasVideo
+                ? messages.momentSaving(number, count)
+                : messages.eventsFromPostSaving(number, count)
+          : messages.eventsFromPostSave(hasVideo ? 0 : count),
       error: !(draft?.hasFailed ?? false)
           ? null
           : isQuestion

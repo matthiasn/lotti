@@ -12,6 +12,7 @@ import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/events/service/moment_maker.dart';
 import 'package:lotti/features/events/state/moment_controller.dart';
 import 'package:lotti/features/events/ui/widgets/moment_sheet.dart';
+import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/apple_moments.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
@@ -41,6 +42,9 @@ void main() {
   late Future<void>? saving;
   late List<String> routes;
 
+  /// The videos a preview picture was asked of.
+  late List<String> posters;
+
   setUp(() async {
     await setUpTestGetIt();
     maker = MockMomentMaker();
@@ -51,6 +55,7 @@ void main() {
     answer = testTextEntry;
     saving = null;
     routes = [];
+    posters = [];
     beamToNamedOverride = routes.add;
     when(() => moments.discard(any())).thenAnswer((_) async {});
     when(
@@ -110,6 +115,9 @@ void main() {
         overrides: [
           momentMakerProvider.overrideWithValue(maker),
           appleMomentsProvider.overrideWithValue(moments),
+          videoPosterMakerProvider.overrideWithValue((path) async {
+            posters.add(path);
+          }),
           journalRepositoryProvider.overrideWithValue(journal),
           entitiesCacheServiceProvider.overrideWithValue(cache),
           loggingServiceProvider.overrideWithValue(MockLoggingService()),
@@ -250,7 +258,7 @@ void main() {
         coordinates: (latitude: 64.18, longitude: -51.72),
       ),
     );
-    expect(find.text('2 photos could not be added'), findsOneWidget);
+    expect(find.text('2 photos or videos could not be added'), findsOneWidget);
     // One without a name.
     expect(find.text('A place on the map'), findsOneWidget);
     expect(button(tester).label, 'Save event');
@@ -260,7 +268,7 @@ void main() {
     made = (event: testRehearsalEvent, missingPhotos: 1, missingPeople: 1);
     await tap(tester, saveButton);
     expect(routes, hasLength(1));
-    expect(find.text('1 photo could not be added'), findsOneWidget);
+    expect(find.text('1 photo or video could not be added'), findsOneWidget);
     ScaffoldMessenger.of(
       tester.element(find.text('add')),
     ).removeCurrentSnackBar();
@@ -275,7 +283,7 @@ void main() {
       pick: () async => const AppleMoment(
         title: 'Ice walk',
         // Of its own: a read that another test left pending stays in the cache.
-        photos: [(path: '/nowhere/gone.jpg', at: null)],
+        photos: [(path: '/nowhere/gone.jpg', at: null, isVideo: false)],
       ),
     );
     final broken = find.byIcon(LottiIcons.imageBroken);
@@ -295,6 +303,43 @@ void main() {
     expect(find.text('Trips'), findsNothing);
     await tap(tester, saveButton);
     expect(asked.single[#categoryId], 'penguins');
+  });
+
+  testWidgets('a video is shown with a play mark, and can be left '
+      'out', (tester) async {
+    final done = Completer<void>();
+    saving = done.future;
+    await open(
+      tester,
+      pick: () async => const AppleMoment(
+        title: 'Ice walk',
+        photos: [
+          (path: '/nowhere/walk.jpg', at: null, isVideo: false),
+          (path: '/nowhere/slide.mov', at: null, isVideo: true),
+          (path: '/nowhere/splash.mov', at: null, isVideo: true),
+        ],
+        missingPhotos: 1,
+      ),
+    );
+    expect(find.text('Photos and videos'), findsOneWidget);
+    expect(find.text('1 photo or video could not be added'), findsOneWidget);
+    expect(find.byType(VideoPlayMark), findsNWidgets(2));
+    expect(posters, ['/nowhere/slide.mov', '/nowhere/splash.mov']);
+    expect(button(tester).label, 'Save event');
+
+    await tap(tester, find.bySemanticsLabel('Leave out video 2'));
+    expect(find.byType(VideoPlayMark), findsOneWidget);
+    await tester.tap(saveButton);
+    await tester.pump();
+    expect(asked.single[#photos], [
+      (path: '/nowhere/walk.jpg', at: null, isVideo: false),
+      (path: '/nowhere/splash.mov', at: null, isVideo: true),
+    ]);
+    (asked.single[#onPhoto] as void Function(int))(2);
+    await tester.pump();
+    expect(button(tester).label, 'Adding 2 of 2');
+    done.complete();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('says which photo is being added, and an answer that was not '

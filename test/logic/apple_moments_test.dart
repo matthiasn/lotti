@@ -80,6 +80,7 @@ void main() {
       'photos': [
         {'path': '/tmp/a.heic', 'at': at.millisecondsSinceEpoch},
         {'path': '/tmp/b.jpg'},
+        {'path': '/tmp/c.mov', 'video': true},
         {'missing': true},
       ],
       'places': [
@@ -106,8 +107,9 @@ void main() {
     expect(moment.from, DateTime(2026, 7, 16, 18, 30));
     expect(moment.to, DateTime(2026, 7, 16, 21));
     expect(moment.photos, [
-      (path: '/tmp/a.heic', at: at),
-      (path: '/tmp/b.jpg', at: null),
+      (path: '/tmp/a.heic', at: at, isVideo: false),
+      (path: '/tmp/b.jpg', at: null, isVideo: false),
+      (path: '/tmp/c.mov', at: null, isVideo: true),
     ]);
     expect(moment.missingPhotos, 1);
     expect(moment.places, ['Ice pad 4', 'Harbour']);
@@ -226,15 +228,19 @@ void main() {
     final folder = Directory.systemTemp.createTempSync('moment');
     addTearDown(() => folder.deleteSync(recursive: true));
     final copy = File('${folder.path}/a.jpg')..writeAsStringSync('photo');
+    final video = File('${folder.path}/b.mov')..writeAsStringSync('video');
+    File('${video.path}.jpg').writeAsStringSync('picture');
     await moments.discard(
       AppleMoment(
         title: '',
         photos: [
-          (path: '${folder.path}/gone.jpg', at: null),
-          (path: copy.path, at: null),
+          (path: '${folder.path}/gone.jpg', at: null, isVideo: false),
+          (path: copy.path, at: null, isVideo: false),
+          (path: video.path, at: null, isVideo: true),
         ],
       ),
     );
-    expect(copy.existsSync(), isFalse);
+    // The preview picture of the video goes with it.
+    expect(folder.listSync(), isEmpty);
   });
 }

@@ -22706,6 +22706,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 person could not be added} other{{count} people could not be added}}'**
   String momentMissingPeople(int count);
 
+  /// Warning in the draft and after an event was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo or video could not be added} other{{count} photos or videos could not be added}}'**
+  String momentMissingPictures(int count);
+
   /// Line in the note of an event: the state of mind logged in Apple Health.
   ///
   /// In en, this message translates to:
@@ -22772,6 +22778,12 @@ abstract class AppLocalizations {
   /// **'From Apple’s journaling suggestions. Lotti sees only what you pick.'**
   String get momentPickHint;
 
+  /// No description provided for @momentPicturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and videos'**
+  String get momentPicturesTitle;
+
   /// A place in a draft that has no name.
   ///
   /// In en, this message translates to:
@@ -22795,6 +22807,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reopen'**
   String get momentReopen;
+
+  /// On the save button while photos and videos are added.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding {number} of {total}'**
+  String momentSaving(int number, int total);
+
+  /// Spoken by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out video {number}'**
+  String momentVideoRemove(int number);
 
   /// No description provided for @momentWhoIsComing.
   ///
