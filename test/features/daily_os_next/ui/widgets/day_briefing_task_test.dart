@@ -128,7 +128,7 @@ void main() {
     DateTime? day,
     Future<void>? Function()? reading,
     bool unfold = true,
-    bool saves = true,
+    FutureOr<bool> saves = true,
   }) => withClock(Clock.fixed(_now), () async {
     final shown = ValueNotifier(true);
     addTearDown(shown.dispose);
@@ -488,6 +488,32 @@ void main() {
       }
     });
 
+    testWidgets('folding the task while a tick is being saved hides no '
+        'failure', (tester) async {
+      final saving = Completer<bool>();
+      await pump(
+        tester,
+        items: [_item('Oil the hinge')],
+        saves: saving.future,
+      );
+      await tap(tester, 'Oil the hinge');
+      await tap(tester, 'Fix the feeder');
+      expect(find.byType(DesignSystemCheckbox), findsNothing);
+
+      saving.complete(false);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(messages.saveFailedRetry), findsOneWidget);
+
+      await tap(tester, 'Fix the feeder');
+      expect(
+        tester
+            .widget<DesignSystemCheckbox>(find.byType(DesignSystemCheckbox))
+            .value,
+        isFalse,
+      );
+    });
+
     testWidgets('names at most as many as the planner was told of, and says '
         'how many more there are', (tester) async {
       await pump(
@@ -709,10 +735,12 @@ class _Item extends ChecklistItemController {
   final ChecklistItem _item;
   final List<(String, bool)> _ticks;
   final Future<void>? Function()? _reading;
-  final bool _saves;
+  final FutureOr<bool> _saves;
 
   @override
   Future<ChecklistItem?> build() async {
+    // Outlives a folded row, as the real one does for a while.
+    ref.keepAlive();
     await _reading?.call();
     return _item;
   }

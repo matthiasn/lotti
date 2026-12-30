@@ -500,23 +500,26 @@ class _ChecklistRow extends ConsumerWidget {
     ));
     final data = (ref.watch(provider).value ?? item).data;
     Future<void> check({required bool checked}) async {
+      // None of these is the row's own: it goes when the task is folded.
+      final container = ProviderScope.containerOf(context, listen: false);
+      final messenger = ScaffoldMessenger.of(context);
+      final failed = context.messages.saveFailedRetry;
       var saved = false;
       try {
         // A tap before the item is read waits for it.
-        await ref.read(provider.future);
-        if (!context.mounted) return;
-        saved = await ref
+        await container.read(provider.future);
+        saved = await container
             .read(provider.notifier)
             .updateChecked(checked: checked);
       } on Object {
         // Said below, like a save that stored nothing.
       }
-      if (saved || !context.mounted) return;
+      if (saved || !messenger.mounted) return;
       // Read again: the tick goes, and the next one starts afresh.
-      ref.invalidate(provider);
-      ScaffoldMessenger.of(context).showDesignSystemToast(
+      container.invalidate(provider);
+      messenger.showDesignSystemToast(
         tone: DesignSystemToastTone.error,
-        title: context.messages.saveFailedRetry,
+        title: failed,
         replaceCurrent: true,
       );
     }
