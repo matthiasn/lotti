@@ -23,6 +23,7 @@ import 'package:lotti/features/events/state/event_view_mapping.dart';
 import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_running.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
+import 'package:lotti/features/events/ui/widgets/event_consent_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_analysis_sheet.dart';
@@ -508,6 +509,9 @@ class EventDetailPage extends ConsumerWidget {
         eventId: eventId,
         categoryId: entry.meta.categoryId,
         fallbackSummary: data.summary,
+        consent: entry.isHeldFromModels
+            ? EventConsentCard(event: entry, photoCount: linkedImages.length)
+            : null,
       ),
       // Once it has started: a report tells what happened.
       report:

@@ -264,9 +264,12 @@ class RelationshipAgentWorkflow with AgentErrorLogging {
         .getAllEntriesForCheckIns({
           for (final checkIn in relationshipCheckInWindow(checkIns)) checkIn.id,
         });
-    final timelineEntries = await _relationshipRepository.getAllTimelineEntries(
-      relationshipId,
-    );
+    final timelineEntries = [
+      for (final entry in await _relationshipRepository.getAllTimelineEntries(
+        relationshipId,
+      ))
+        if (!entry.isHeldFromModels) entry,
+    ];
     final imageDescriptions = await _relationshipRepository
         .getImageDescriptions(
           relationshipFactsPhotoIds(checkInEntries, timelineEntries),

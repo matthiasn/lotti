@@ -12900,6 +12900,48 @@ abstract class AppLocalizations {
   /// **'Writes a recap from the event\'s photos and notes with built-in AI.'**
   String get eventAgentAssignHint;
 
+  /// What the agent would get to read.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{It gets the name, your notes, the place and who was there.} =1{It gets the name, your notes, the place, who was there and 1 photo.} other{It gets the name, your notes, the place, who was there and {count} photos.}} With a cloud model, all of it goes to the provider.'**
+  String eventConsentBody(int count);
+
+  /// No description provided for @eventConsentLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Let an agent read it'**
+  String get eventConsentLater;
+
+  /// No description provided for @eventConsentNoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here goes to a model on its own.'**
+  String get eventConsentNoBody;
+
+  /// Heading once the user said not now.
+  ///
+  /// In en, this message translates to:
+  /// **'No agent on this event'**
+  String get eventConsentNoTitle;
+
+  /// No description provided for @eventConsentNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get eventConsentNotNow;
+
+  /// Asked on an event made of a picked moment, before any model reads it.
+  ///
+  /// In en, this message translates to:
+  /// **'Let an agent read this event?'**
+  String get eventConsentTitle;
+
+  /// No description provided for @eventConsentYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, let it read'**
+  String get eventConsentYes;
+
   /// No description provided for @eventNameLabel.
   ///
   /// In en, this message translates to:
@@ -22351,6 +22393,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} model{count, plural, =1{} other{s}} selected'**
   String modelManagementSelectedCount(int count);
+
+  /// No description provided for @momentAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Take your time'**
+  String get momentAnswerHint;
+
+  /// No description provided for @momentAnswerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get momentAnswerLabel;
+
+  /// No description provided for @momentAnswerNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer is not saved.'**
+  String get momentAnswerNotSaved;
+
+  /// No description provided for @momentAnswerSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save entry'**
+  String get momentAnswerSave;
+
+  /// Line in the note of an event: the state of mind logged in Apple Health.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood: {mood, select, veryUnpleasant{very unpleasant} unpleasant{unpleasant} slightlyUnpleasant{slightly unpleasant} slightlyPleasant{slightly pleasant} pleasant{pleasant} veryPleasant{very pleasant} other{neutral}}'**
+  String momentNoteMood(String mood);
+
+  /// Line in the note of an event: what the places are called.
+  ///
+  /// In en, this message translates to:
+  /// **'Place: {places}'**
+  String momentNotePlace(String places);
+
+  /// No description provided for @momentNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything to add?'**
+  String get momentNotesLabel;
+
+  /// Line in the note of an event: steps walked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 step} other{{count} steps}}'**
+  String momentNoteSteps(int count);
+
+  /// Line in the note of an event: contacts who were there and are not among the people in Lotti.
+  ///
+  /// In en, this message translates to:
+  /// **'With: {names}'**
+  String momentNoteWith(String names);
+
+  /// Line in the note of an event: a workout whose kind is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get momentNoteWorkout;
+
+  /// No description provided for @momentNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The draft is not saved.'**
+  String get momentNotSaved;
+
+  /// Screen reader label of the button on a photo in a draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out photo {number}'**
+  String momentPhotoRemove(int number);
+
+  /// Row of the Add menu that opens Apple's Journaling Suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a moment'**
+  String get momentPick;
+
+  /// No description provided for @momentPickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The suggestions could not be opened'**
+  String get momentPickFailed;
+
+  /// No description provided for @momentPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From Apple’s journaling suggestions. Lotti sees only what you pick.'**
+  String get momentPickHint;
+
+  /// A place in a draft that has no name.
+  ///
+  /// In en, this message translates to:
+  /// **'A place on the map'**
+  String get momentPlaceOnMap;
+
+  /// No description provided for @momentPlaceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out the place'**
+  String get momentPlaceRemove;
+
+  /// Title of the sheet with a question Apple suggested to think about.
+  ///
+  /// In en, this message translates to:
+  /// **'A question for you'**
+  String get momentQuestionTitle;
+
+  /// No description provided for @momentReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get momentReopen;
+
+  /// No description provided for @momentWhoIsComing.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is coming?'**
+  String get momentWhoIsComing;
 
   /// No description provided for @multiSelectAddButton.
   ///

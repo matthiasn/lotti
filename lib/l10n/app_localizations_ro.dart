@@ -7976,6 +7976,40 @@ class AppLocalizationsRo extends AppLocalizations {
       'Redactează un rezumat din fotografiile și notițele evenimentului cu IA încorporată.';
 
   @override
+  String eventConsentBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Primește numele, notițele dumneavoastră, locul, cine a fost acolo și $count de fotografii.',
+      few:
+          'Primește numele, notițele dumneavoastră, locul, cine a fost acolo și $count fotografii.',
+      one: 'Primește numele, notițele dumneavoastră, locul, cine a fost acolo și 1 fotografie.',
+      zero: 'Primește numele, notițele dumneavoastră, locul și cine a fost acolo.',
+    );
+    return '$_temp0 Cu un model în cloud, totul ajunge la furnizor.';
+  }
+
+  @override
+  String get eventConsentLater => 'Permiteți unui agent să îl citească';
+
+  @override
+  String get eventConsentNoBody =>
+      'Nimic de aici nu ajunge de la sine la un model.';
+
+  @override
+  String get eventConsentNoTitle => 'Niciun agent la acest eveniment';
+
+  @override
+  String get eventConsentNotNow => 'Nu acum';
+
+  @override
+  String get eventConsentTitle => 'Poate un agent să citească acest eveniment?';
+
+  @override
+  String get eventConsentYes => 'Da, îl poate citi';
+
+  @override
   String get eventNameLabel => 'Eveniment:';
 
   @override
@@ -13932,6 +13966,100 @@ class AppLocalizationsRo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get momentAnswerHint => 'Nu vă grăbiți';
+
+  @override
+  String get momentAnswerLabel => 'Răspunsul dumneavoastră';
+
+  @override
+  String get momentAnswerNotSaved => 'Răspunsul dumneavoastră nu este salvat.';
+
+  @override
+  String get momentAnswerSave => 'Salvați înregistrarea';
+
+  @override
+  String momentNoteMood(String mood) {
+    String _temp0 = intl.Intl.selectLogic(
+      mood,
+      {
+        'veryUnpleasant': 'foarte neplăcută',
+        'unpleasant': 'neplăcută',
+        'slightlyUnpleasant': 'ușor neplăcută',
+        'slightlyPleasant': 'ușor plăcută',
+        'pleasant': 'plăcută',
+        'veryPleasant': 'foarte plăcută',
+        'other': 'neutră',
+      },
+    );
+    return 'Stare: $_temp0';
+  }
+
+  @override
+  String momentNotePlace(String places) {
+    return 'Loc: $places';
+  }
+
+  @override
+  String get momentNotesLabel => 'Doriți să adăugați ceva?';
+
+  @override
+  String momentNoteSteps(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de pași',
+      few: '$countString pași',
+      one: '1 pas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentNoteWith(String names) {
+    return 'Cu: $names';
+  }
+
+  @override
+  String get momentNoteWorkout => 'Antrenament';
+
+  @override
+  String get momentNotSaved => 'Ciorna nu este salvată.';
+
+  @override
+  String momentPhotoRemove(int number) {
+    return 'Renunțați la fotografia $number';
+  }
+
+  @override
+  String get momentPick => 'Alegeți un moment';
+
+  @override
+  String get momentPickFailed => 'Sugestiile nu au putut fi deschise';
+
+  @override
+  String get momentPickHint =>
+      'Din sugestiile de jurnal de la Apple. Lotti vede doar ce alegeți.';
+
+  @override
+  String get momentPlaceOnMap => 'Un loc pe hartă';
+
+  @override
+  String get momentPlaceRemove => 'Renunțați la loc';
+
+  @override
+  String get momentQuestionTitle => 'O întrebare pentru dumneavoastră';
+
+  @override
+  String get momentReopen => 'Redeschideți';
+
+  @override
+  String get momentWhoIsComing => 'Cine vine?';
 
   @override
   String get multiSelectAddButton => 'Adăugați';

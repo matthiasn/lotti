@@ -18,6 +18,7 @@ import 'package:lotti/features/journal/model/entry_state.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -415,6 +416,65 @@ void main() {
       },
     );
 
+    group('for an event that waits for a yes', () {
+      Future<_EventHarness> assign(
+        WidgetTester tester, {
+        required bool stores,
+      }) async {
+        final harness = _EventHarness.create(
+          categoryId: 'cat-events',
+          consent: EventModelConsent.asked,
+        );
+        when(
+          () => harness.journal.changeEventData('event-1', any()),
+        ).thenAnswer((it) async {
+          final change =
+              it.positionalArguments[1]
+                  as EventData? Function(
+                    EventData,
+                  );
+          expect(change(harness.event.data)!.isHeldFromModels, isFalse);
+          return stores;
+        });
+        await tester.pumpWidget(harness.build());
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Assign Agent'));
+        await tester.pumpAndSettle();
+        verifyNever(() => harness.journal.changeEventData(any(), any()));
+        await tester.tap(find.text('Solo'));
+        await tester.pumpAndSettle();
+        return harness;
+      }
+
+      testWidgets('choosing one is that yes, and is stored first', (
+        tester,
+      ) async {
+        final harness = await assign(tester, stores: true);
+        verifyInOrder([
+          () => harness.journal.changeEventData('event-1', any()),
+          () => harness.eventAgentService.createEventAgent(
+            eventId: 'event-1',
+            templateId: 'tpl-event',
+            profileId: 'prof-success',
+            allowedCategoryIds: {'cat-events'},
+          ),
+        ]);
+      });
+
+      testWidgets('it gets none while the yes is not stored', (tester) async {
+        final harness = await assign(tester, stores: false);
+        verifyNever(
+          () => harness.eventAgentService.createEventAgent(
+            eventId: any(named: 'eventId'),
+            templateId: any(named: 'templateId'),
+            allowedCategoryIds: any(named: 'allowedCategoryIds'),
+            profileId: any(named: 'profileId'),
+          ),
+        );
+        expect(harness.backfill.caughtUp, isEmpty);
+      });
+    });
+
     testWidgets('a failed creation queues no catch-up', (tester) async {
       final harness = _EventHarness.create(categoryId: 'cat-events');
       when(
@@ -580,6 +640,7 @@ class _EventHarness {
     JournalEntity? entity,
     List<AgentTemplateEntity>? categoryTemplates,
     List<AgentTemplateEntity> globalTemplates = const [],
+    EventModelConsent? consent,
   }) {
     final event = JournalEvent(
       meta: Metadata(
@@ -590,10 +651,11 @@ class _EventHarness {
         dateTo: DateTime(2026, 5, 2, 22),
         categoryId: categoryId,
       ),
-      data: const EventData(
+      data: EventData(
         title: 'Rooftop birthday',
         stars: 0,
         status: EventStatus.completed,
+        modelConsent: consent,
       ),
     );
     final templateService = MockAgentTemplateService();
@@ -641,6 +703,7 @@ class _EventHarness {
   final JournalEntity entity;
   final MockAgentTemplateService templateService;
   final MockEventAgentService eventAgentService;
+  final journal = MockJournalRepository();
   final AiConfig profile;
 
   /// Records the catch-up queued once the agent exists.
@@ -654,6 +717,9 @@ class _EventHarness {
 
   Widget build() {
     final eventId = event.meta.id;
+    when(
+      () => journal.getJournalEntityById(eventId),
+    ).thenAnswer((_) async => entity);
     return RiverpodWidgetTestBench(
       mediaQueryData: const MediaQueryData(size: Size(900, 1000)),
       overrides: [
@@ -664,6 +730,7 @@ class _EventHarness {
         journalDbProvider.overrideWithValue(_dbReturning(eventId, entity)),
         agentTemplateServiceProvider.overrideWith((ref) => templateService),
         eventAgentServiceProvider.overrideWithValue(eventAgentService),
+        journalRepositoryProvider.overrideWithValue(journal),
         inferenceBackfillQueueProvider.overrideWith(() => backfill),
         inferenceProfileControllerProvider.overrideWith(
           () => _FakeInferenceProfileController([profile]),

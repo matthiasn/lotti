@@ -71,9 +71,15 @@ JournalEntity _event(
   DateTime? to,
   EventStatus status = EventStatus.completed,
   bool private = false,
+  EventModelConsent? consent,
 }) => JournalEntity.event(
   meta: _meta(id, from, to: to, private: private),
-  data: EventData(title: 'Event $id', status: status, stars: 0),
+  data: EventData(
+    title: 'Event $id',
+    status: status,
+    stars: 0,
+    modelConsent: consent,
+  ),
 );
 
 JournalEntity _time(String id, DateTime from, DateTime to) =>
@@ -246,6 +252,12 @@ void main() {
         ),
         _event('off', DateTime(2026, 4), status: EventStatus.cancelled),
         _event('party', DateTime(2027), status: EventStatus.planned),
+        // Waits for the user's yes.
+        _event(
+          'held',
+          DateTime(2026, 4, 20),
+          consent: EventModelConsent.asked,
+        ),
       ];
       people = [
         _person('pebble', 'Pebble'),

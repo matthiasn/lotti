@@ -1,0 +1,181 @@
+import 'package:clock/clock.dart';
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/events/service/moment_maker.dart';
+import 'package:lotti/services/domain_logging.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../helpers/fallbacks.dart';
+import '../../../helpers/real_journal_persistence.dart';
+import '../../../mocks/mocks.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(registerAllFallbackValues);
+
+  final bench = RealJournalPersistence();
+  final from = DateTime(2026, 7, 16, 18, 30);
+  final to = DateTime(2026, 7, 16, 21);
+  late MockPersonTimelineRepository people;
+  late MockDomainLogger logger;
+  late List<(String, DateTime, String, String?)> imported;
+
+  MomentMaker maker() => MomentMaker(
+    persistence: bench.persistenceLogic,
+    people: people,
+    importPhoto: (file, {required linkedId, required categoryId}) async {
+      if (file.path == 'broken') throw StateError('no such photo');
+      imported.add((
+        file.path,
+        await file.lastModified(),
+        linkedId,
+        categoryId,
+      ));
+      return file.path != 'unreadable';
+    },
+    logger: logger,
+  );
+
+  setUp(() async {
+    await bench.setUp();
+    people = MockPersonTimelineRepository();
+    logger = MockDomainLogger();
+    imported = [];
+    when(
+      () => people.addToTimeline(
+        personId: any(named: 'personId'),
+        entryId: any(named: 'entryId'),
+      ),
+    ).thenAnswer((_) async => true);
+  });
+  tearDown(bench.tearDown);
+
+  void verifyLogged(String subDomain) => verify(
+    () => logger.error(
+      LogDomain.persistence,
+      any(),
+      stackTrace: any(named: 'stackTrace'),
+      subDomain: subDomain,
+    ),
+  ).called(1);
+
+  test('stores the event with its note, spot, people and photos, and it waits '
+      'for a yes', () async {
+    final numbers = <int>[];
+    final at = DateTime(2026, 7, 16, 18, 35);
+    final made = await withClock(
+      Clock.fixed(DateTime(2026, 7, 17)),
+      () => maker().make(
+        title: 'Evening at the launch pad',
+        notes: 'Place: Ice pad 4',
+        span: (from: from, to: to),
+        categoryId: 'trips',
+        coordinates: (latitude: 64.18, longitude: -51.72),
+        personIds: {'pip', 'skua'},
+        photos: [(path: 'a', at: at), (path: 'b', at: null)],
+        onPhoto: numbers.add,
+      ),
+    );
+
+    final id = made!.event.meta.id;
+    final event =
+        (await bench.journalDb.journalEntityById(id))! as JournalEvent;
+    expect(event.data.title, 'Evening at the launch pad');
+    expect(event.data.status, EventStatus.completed);
+    expect(event.data.modelConsent, EventModelConsent.asked);
+    expect(event.entryText?.plainText, 'Place: Ice pad 4');
+    expect(event.meta.dateFrom, from);
+    expect(event.meta.dateTo, to);
+    expect(event.meta.categoryId, 'trips');
+    expect(event.geolocation?.latitude, 64.18);
+    expect(event.geolocation?.longitude, -51.72);
+    expect(event.geolocation?.geohashString, isNotEmpty);
+    for (final person in ['pip', 'skua']) {
+      verify(() => people.addToTimeline(personId: person, entryId: id));
+    }
+    expect(imported, [('a', at, id, 'trips'), ('b', from, id, 'trips')]);
+    expect(numbers, [1, 2]);
+    expect(made.missingPhotos, 0);
+  });
+
+  test(
+    'one still to come is planned, and has no spot without a place',
+    () async {
+      final made = await withClock(
+        Clock.fixed(DateTime(2026, 7, 16)),
+        () => maker().make(
+          title: 'Launch',
+          notes: '',
+          span: (from: from, to: to),
+        ),
+      );
+      expect(made!.event.data.status, EventStatus.planned);
+      expect(made.event.geolocation, isNull);
+      expect(imported, isEmpty);
+    },
+  );
+
+  test('a photo or person that fails is logged, and the rest is '
+      'added', () async {
+    when(
+      () => people.addToTimeline(
+        personId: 'pip',
+        entryId: any(named: 'entryId'),
+      ),
+    ).thenThrow(StateError('no link'));
+    final made = await maker().make(
+      title: 'Launch',
+      notes: '',
+      span: (from: from, to: to),
+      personIds: ['pip', 'skua'],
+      photos: [
+        (path: 'broken', at: null),
+        (path: 'unreadable', at: null),
+        (path: 'fine', at: null),
+      ],
+    );
+    verify(
+      () => people.addToTimeline(
+        personId: 'skua',
+        entryId: made!.event.meta.id,
+      ),
+    );
+    expect(imported.map((it) => it.$1), ['unreadable', 'fine']);
+    expect(made!.missingPhotos, 2);
+    verifyLogged('MomentMaker.addPerson');
+    verifyLogged('MomentMaker.importPhoto');
+  });
+
+  test('adds nothing to an event that was not stored', () async {
+    final persistence = MockPersistenceLogic();
+    when(
+      () => persistence.createEventEntry(
+        data: any(named: 'data'),
+        entryText: any(named: 'entryText'),
+        categoryId: any(named: 'categoryId'),
+        dateFrom: any(named: 'dateFrom'),
+        dateTo: any(named: 'dateTo'),
+        geolocation: any(named: 'geolocation'),
+      ),
+    ).thenAnswer((_) async => null);
+    final made =
+        await MomentMaker(
+          persistence: persistence,
+          people: people,
+          importPhoto: (XFile _, {required linkedId, required categoryId}) =>
+              fail('imports a photo'),
+          logger: logger,
+        ).make(
+          title: 'Launch',
+          notes: '',
+          span: (from: from, to: to),
+          personIds: ['pip'],
+          photos: [(path: 'a', at: null)],
+        );
+    expect(made, isNull);
+    verifyZeroInteractions(people);
+  });
+}

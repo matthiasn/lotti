@@ -12,6 +12,11 @@ enum EventNovelty { routine, different, firstTime }
 /// How strongly an event hit the user, whether it felt good or bad.
 enum EventIntensity { light, clear, deep }
 
+/// What the user said when asked whether a model may read an event that was
+/// made of a moment Apple suggested. There is no value for yes: with it the
+/// event is one like any other.
+enum EventModelConsent { asked, declined }
+
 @freezed
 abstract class EventData with _$EventData {
   const factory({
@@ -56,7 +61,22 @@ abstract class EventData with _$EventData {
       unknownEnumValue: JsonKey.nullForUndefinedEnumValue,
     )
     EventIntensity? intensity,
+
+    /// Set while no model may read the event ([isHeldFromModels]). A value a
+    /// newer build wrote and this one does not know holds it back as well.
+    @JsonKey(
+      includeIfNull: false,
+      unknownEnumValue: EventModelConsent.declined,
+    )
+    EventModelConsent? modelConsent,
   }) = _EventData;
 
   factory fromJson(Map<String, dynamic> json) => _$EventDataFromJson(json);
+}
+
+extension EventDataHold on EventData {
+  /// Whether the event waits for the user's yes before any model reads it.
+  /// Whatever puts events into a prompt, or runs a model on its own for one,
+  /// leaves these out (ADR 0240).
+  bool get isHeldFromModels => modelConsent != null;
 }

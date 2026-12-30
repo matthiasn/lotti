@@ -7948,6 +7948,38 @@ class AppLocalizationsCs extends AppLocalizations {
       'Sepíše shrnutí z fotek a poznámek události pomocí vestavěné AI.';
 
   @override
+  String eventConsentBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dostane název, tvoje poznámky, místo, kdo tam byl, a $count fotek.',
+      few: 'Dostane název, tvoje poznámky, místo, kdo tam byl, a $count fotky.',
+      one: 'Dostane název, tvoje poznámky, místo, kdo tam byl, a 1 fotku.',
+      zero: 'Dostane název, tvoje poznámky, místo a kdo tam byl.',
+    );
+    return '$_temp0 U cloudového modelu jde vše k poskytovateli.';
+  }
+
+  @override
+  String get eventConsentLater => 'Nechat ji přečíst agentem';
+
+  @override
+  String get eventConsentNoBody => 'Nic odsud nejde samo do žádného modelu.';
+
+  @override
+  String get eventConsentNoTitle => 'Tato událost nemá agenta';
+
+  @override
+  String get eventConsentNotNow => 'Teď ne';
+
+  @override
+  String get eventConsentTitle => 'Smí si agent tuto událost přečíst?';
+
+  @override
+  String get eventConsentYes => 'Ano, smí číst';
+
+  @override
   String get eventNameLabel => 'Událost:';
 
   @override
@@ -13847,6 +13879,100 @@ class AppLocalizationsCs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get momentAnswerHint => 'Nespěchej';
+
+  @override
+  String get momentAnswerLabel => 'Tvoje odpověď';
+
+  @override
+  String get momentAnswerNotSaved => 'Tvoje odpověď není uložená.';
+
+  @override
+  String get momentAnswerSave => 'Uložit záznam';
+
+  @override
+  String momentNoteMood(String mood) {
+    String _temp0 = intl.Intl.selectLogic(
+      mood,
+      {
+        'veryUnpleasant': 'velmi nepříjemná',
+        'unpleasant': 'nepříjemná',
+        'slightlyUnpleasant': 'mírně nepříjemná',
+        'slightlyPleasant': 'mírně příjemná',
+        'pleasant': 'příjemná',
+        'veryPleasant': 'velmi příjemná',
+        'other': 'neutrální',
+      },
+    );
+    return 'Nálada: $_temp0';
+  }
+
+  @override
+  String momentNotePlace(String places) {
+    return 'Místo: $places';
+  }
+
+  @override
+  String get momentNotesLabel => 'Chceš něco dodat?';
+
+  @override
+  String momentNoteSteps(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString kroků',
+      few: '$countString kroky',
+      one: '1 krok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentNoteWith(String names) {
+    return 'S kým: $names';
+  }
+
+  @override
+  String get momentNoteWorkout => 'Cvičení';
+
+  @override
+  String get momentNotSaved => 'Koncept není uložený.';
+
+  @override
+  String momentPhotoRemove(int number) {
+    return 'Vynechat fotku $number';
+  }
+
+  @override
+  String get momentPick => 'Vybrat okamžik';
+
+  @override
+  String get momentPickFailed => 'Návrhy se nepodařilo otevřít';
+
+  @override
+  String get momentPickHint =>
+      'Z návrhů deníku od Applu. Lotti vidí jen to, co vybereš.';
+
+  @override
+  String get momentPlaceOnMap => 'Místo na mapě';
+
+  @override
+  String get momentPlaceRemove => 'Vynechat místo';
+
+  @override
+  String get momentQuestionTitle => 'Otázka pro tebe';
+
+  @override
+  String get momentReopen => 'Znovu otevřít';
+
+  @override
+  String get momentWhoIsComing => 'Kdo přijde?';
 
   @override
   String get multiSelectAddButton => 'Přidat';

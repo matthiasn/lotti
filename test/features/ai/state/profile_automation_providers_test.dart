@@ -5,6 +5,7 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai/skill_assignment.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/task.dart';
@@ -654,6 +655,23 @@ void main() {
         );
 
         expect(allowed, isFalse);
+      });
+
+      test('denies an event that waits for a yes, though its category opted '
+          'in', () async {
+        final allowed = await lookupFor(
+          entity: testRehearsalEvent.copyWith(
+            meta: testRehearsalEvent.meta.copyWith(categoryId: 'cat-1'),
+            data: testRehearsalEvent.data.copyWith(
+              modelConsent: EventModelConsent.asked,
+            ),
+          ),
+          category: makeCategory(),
+        );
+
+        expect(allowed, isFalse);
+        // It is not even asked.
+        verifyNever(() => mockDb.getCategoryById(any()));
       });
 
       test('denies when the entry is missing entirely', () async {

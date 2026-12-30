@@ -1,5 +1,6 @@
 import 'package:lotti/features/documents/ui/new_document_item.dart';
 import 'package:lotti/features/events/ui/widgets/linked_event_card.dart';
+import 'package:lotti/features/events/ui/widgets/moment_sheet.dart';
 import 'package:lotti/features/github/ui/link_pull_request_item.dart';
 import 'package:lotti/features/journal/state/journal_detail_slots.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_card_wrapper.dart';
@@ -32,4 +33,5 @@ final appJournalDetailSlots = JournalDetailSlots(
     linkPullRequestAction,
   ],
   taskMenuActions: const [editLinkedTasksAction],
+  momentAction: pickMomentAction,
 );
