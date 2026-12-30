@@ -284,7 +284,10 @@ window size. It needs no model.
   (`state/day_agenda_filter_provider.dart`), in memory only, so it survives a
   change of day and starts on All. Under *What's left* no group shows what is
   done: not the plan's done rows or their fold, done due tasks, completed or
-  called-off events, or achieved goals. The sums turn from "N of M done" to
+  called-off events, or achieved goals. A plan item counts as done when its
+  blocks are, or when its task or event is over by now
+  (`watchLiveAgendaItems`): one finished on its own page leaves its block as
+  it was. The sums turn from "N of M done" to
   "N of M left" and a group with nothing left is gone. Time spent is not
   something left, so it is the same in both.
 - **Go through today** (`GoalTodaySessionButton`,

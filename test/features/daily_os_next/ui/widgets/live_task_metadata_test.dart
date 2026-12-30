@@ -26,6 +26,21 @@ const _snapshotCategory = DayAgentCategory(
 );
 
 void main() {
+  test('is over once the task is closed, or the event was completed or did not '
+      'take place', () {
+    expect(const LiveTaskMetadata().isOver, isFalse);
+    expect(const LiveTaskMetadata(closed: true).isOver, isTrue);
+    expect(
+      EventStatus.values.where((s) => !LiveTaskMetadata(eventStatus: s).isOver),
+      [
+        EventStatus.tentative,
+        EventStatus.planned,
+        EventStatus.ongoing,
+        EventStatus.rescheduled,
+      ],
+    );
+  });
+
   group('LiveTaskMetadata.categoryOr', () {
     test('keeps the persisted category when no live assignment exists', () {
       const metadata = LiveTaskMetadata();

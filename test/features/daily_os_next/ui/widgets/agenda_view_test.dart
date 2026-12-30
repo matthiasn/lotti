@@ -9,9 +9,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
+import 'package:lotti/features/daily_os_next/state/day_agenda_filter_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_events_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
@@ -19,6 +21,7 @@ import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_summary.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/time_spent_card.dart';
@@ -346,6 +349,60 @@ void main() {
 
       expect(find.text('Renamed from task detail'), findsOneWidget);
       expect(find.text('Updated task title'), findsNothing);
+    });
+
+    testWidgets("a planned task finished on its own page is not what's left", (
+      tester,
+    ) async {
+      final updates = StreamController<Set<String>>.broadcast();
+      addTearDown(updates.close);
+      final mocks = await setUpTestGetIt();
+      addTearDown(tearDownTestGetIt);
+      when(
+        () => mocks.updateNotifications.updateStream,
+      ).thenAnswer((_) => updates.stream);
+      Task task({required bool done}) {
+        final at = DateTime(2026, 5, 26, 9);
+        return TestTaskFactory.create(
+          id: 't1',
+          title: 'Animate the penguins',
+          status: done
+              ? TaskStatus.done(id: 's', createdAt: at, utcOffset: 0)
+              : TaskStatus.open(id: 's', createdAt: at, utcOffset: 0),
+        );
+      }
+
+      var stored = task(done: false);
+      when(
+        () => mocks.journalDb.journalEntityById('t1'),
+      ).thenAnswer((_) async => stored);
+      // Its block stays open in the plan throughout.
+      final draft = _draft(taskId: 't1');
+      await tester.pumpWidget(
+        _wrap(
+          AgendaView(
+            draft: draft,
+            header: DayAgendaSummary(draft: draft, actualBlocks: const []),
+          ),
+          overrides: [
+            dayAgendaLeftOnlyProvider.overrideWithBuild((_, _) => true),
+          ],
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Animate the penguins'), findsOneWidget);
+      expect(find.text('1 of 1 left'), findsNWidgets(2));
+
+      stored = task(done: true);
+      updates.add({'t1'});
+      await tester.idle();
+      await tester.pump();
+      await tester.idle();
+      await tester.pump();
+
+      expect(find.text('Animate the penguins'), findsNothing);
+      final messages = tester.element(find.byType(AgendaView)).messages;
+      expect(find.text(messages.dailyOsNextAgendaPlanDone), findsOneWidget);
     });
 
     testWidgets(

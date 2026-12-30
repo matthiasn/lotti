@@ -93,7 +93,9 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
     final tokens = context.designTokens;
     final onRenameItem = widget.onRenameItem;
     final hasPlan = widget.hasPlan;
-    final ordered = agendaItemsByStart(draft);
+    final ordered = agendaItemsByStart(
+      draft.copyWith(agendaItems: watchLiveAgendaItems(ref, draft)),
+    );
     final doneRun = ordered
         .takeWhile((e) => e.item.state == AgendaItemState.done)
         .toList();

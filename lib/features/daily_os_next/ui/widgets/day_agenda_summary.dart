@@ -5,6 +5,7 @@ import 'package:lotti/features/daily_os_next/state/day_goal_steps_provider.dart'
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_goals.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
@@ -35,9 +36,10 @@ class DayAgendaSummary extends ConsumerWidget {
     final goals = watchDayBriefingGoals(context, ref, draft.dayDate);
 
     final total = draft.agendaItems.length;
-    final done = draft.agendaItems
-        .where((item) => item.state == AgendaItemState.done)
-        .length;
+    final done = watchLiveAgendaItems(
+      ref,
+      draft,
+    ).where((item) => item.state == AgendaItemState.done).length;
     final minutes = actualBlocks.totalMinutes;
     final words = [
       if (total > 0)
