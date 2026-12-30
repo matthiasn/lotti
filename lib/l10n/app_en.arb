@@ -5715,7 +5715,7 @@
   "@eventAgentAssignHint": {
     "description": "Subtitle of the Assign Agent row on an event without an agent: what an event agent does."
   },
-  "eventConsentBody": "{count, plural, =0{It gets the name, your notes, the place and who was there.} =1{It gets the name, your notes, the place, who was there and 1 photo.} other{It gets the name, your notes, the place, who was there and {count} photos.}} With a cloud model, all of it goes to the provider.",
+  "eventConsentBody": "{count, plural, =0{It gets the name, your notes, the place and who was there.} =1{It gets the name, your notes, the place, who was there and 1 photo.} other{It gets the name, your notes, the place, who was there and {count} photos.}} That includes what you add later, and your other agents can read it too. With a cloud model, all of it goes to the provider.",
   "@eventConsentBody": {
     "description": "What the agent would get to read.",
     "placeholders": {
@@ -10382,6 +10382,15 @@
   "momentAnswerLabel": "Your answer",
   "momentAnswerNotSaved": "Your answer is not saved.",
   "momentAnswerSave": "Save entry",
+  "momentMissingPeople": "{count, plural, =1{1 person could not be added} other{{count} people could not be added}}",
+  "@momentMissingPeople": {
+    "description": "Warning after an event was saved.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "momentNoteMood": "Mood: {mood, select, veryUnpleasant{very unpleasant} unpleasant{unpleasant} slightlyUnpleasant{slightly unpleasant} slightlyPleasant{slightly pleasant} pleasant{pleasant} veryPleasant{very pleasant} other{neutral}}",
   "@momentNoteMood": {
     "description": "Line in the note of an event: the state of mind logged in Apple Health.",

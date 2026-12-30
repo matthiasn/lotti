@@ -24,8 +24,8 @@ what comes from them to others only once the user has agreed.
 3. **The event waits for a yes.** It is stored with `modelConsent: asked`. While that is
    there it gets no agent, no photo or recording of it is processed on its own, and no
    other agent reads it: not that of a person, a project, the day or the front chat. The
-   event page asks, with the yes as its main button and what the agent would read
-   beside it. *Not now* stores `declined`, which holds it back in the same way and can
+   event page asks, with the yes as its main button and beside it what goes to the agent
+   and that the other agents may read the event too. *Not now* stores `declined`, which holds it back in the same way and can
    be changed later.
 4. **Giving the event an agent is the yes.** The mark is removed first, and the agent is
    made only if that was stored.
@@ -40,7 +40,8 @@ what comes from them to others only once the user has agreed.
 ## Consequences
 
 - An older version of Lotti on another device does not know the mark. Its catch-up can
-  still give the event an agent there until it is updated.
+  still give the event an agent and run it there until it is updated. A device that
+  knows the mark does not run that agent before the yes, and the yes keeps it.
 - The index of the on-device search holds the event, as that search runs on the device.
   An answer of the journal chat does not quote it.
 - The hours of the event count in the planner's totals by category, without its name.

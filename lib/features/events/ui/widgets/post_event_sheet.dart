@@ -182,6 +182,7 @@ class _PostEventFormState extends ConsumerState<PostEventForm> {
                 key: const ValueKey('postEventTitle'),
                 controller: _title,
                 hint: suggested,
+                enabled: !draft.isSaving,
                 onChanged: (title) => ref
                     .read(provider.notifier)
                     .change(ref.read(provider).copyWith(title: title)),

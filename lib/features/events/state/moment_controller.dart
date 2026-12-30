@@ -15,13 +15,10 @@ import 'package:lotti/providers/service_providers.dart';
 final Provider<MomentMaker> momentMakerProvider = Provider<MomentMaker>(
   (ref) => MomentMaker(
     persistence: ref.watch(persistenceLogicProvider),
+    journal: ref.watch(journalRepositoryProvider),
     people: ref.watch(personTimelineRepositoryProvider),
-    importPhoto: (file, {required linkedId, required categoryId}) async =>
-        (await importImageXFiles(
-          [file],
-          linkedId: linkedId,
-          categoryId: categoryId,
-        )).isNotEmpty,
+    importPhoto: (file, {required linkedId, required categoryId}) =>
+        importImageXFiles([file], linkedId: linkedId, categoryId: categoryId),
     logger: ref.watch(domainLoggerProvider),
   ),
   name: 'momentMakerProvider',
@@ -129,9 +126,9 @@ class MomentDraft {
   );
 }
 
-/// What was saved of a moment: where it is shown, and how many photos could not be
-/// added.
-typedef MomentSaved = ({String route, int missingPhotos});
+/// What was saved of a moment: where it is shown, and how many photos and people
+/// could not be added.
+typedef MomentSaved = ({String route, int missingPhotos, int missingPeople});
 
 /// The moment that was picked last, until it is saved or another one is picked.
 /// It outlives its sheet, so one that was closed by accident can be reopened.
@@ -145,27 +142,35 @@ class MomentController extends Notifier<MomentDraft?> {
   /// The save that is under way, or the last one, until [finished] is asked.
   Future<MomentSaved?>? _save;
 
+  /// The number of the last [start].
+  int _start = 0;
+
   @override
   MomentDraft? build() => null;
 
-  // ignore: use_setters_to_change_properties
-  void change(MomentDraft draft) => state = draft;
+  /// Takes over what the user changed, unless it is being saved or was.
+  void change(MomentDraft draft) {
+    if (state != null && !state!.isSaving) state = draft;
+  }
 
-  /// Starts a draft of [moment] in place of the one before.
-  Future<void> start(
+  /// Starts a draft of [moment] in place of the one before. False when another
+  /// one was started meanwhile, which then is the draft.
+  Future<bool> start(
     AppleMoment moment,
     AppLocalizations messages, {
     String? categoryId,
   }) async {
+    final number = ++_start;
+    final moments = ref.read(appleMomentsProvider);
     // One that is just being saved still needs its photos.
     await _save;
-    _save = null;
-    if (state?.moment case final last?) {
-      await ref.read(appleMomentsProvider).discard(last);
+    final people = await _people(moment);
+    if (number != _start) {
+      await moments.discard(moment);
+      return false;
     }
-    final people = moment.people.isEmpty
-        ? const <RelationshipEntry>[]
-        : await ref.read(journalRepositoryProvider).getRelationships();
+    _save = null;
+    final last = state?.moment;
     final known = <RelationshipEntry>[];
     final others = <String>[];
     for (final name in moment.people) {
@@ -199,7 +204,30 @@ class MomentController extends Notifier<MomentDraft?> {
       known: known,
       categoryId: categoryId,
     );
+    if (last != null) await moments.discard(last);
+    return true;
   }
+
+  /// The people in Lotti, if there are contacts to look for. When they cannot be
+  /// read the contacts are a line of the note instead.
+  Future<List<RelationshipEntry>> _people(AppleMoment moment) async {
+    if (moment.people.isEmpty) return const [];
+    try {
+      return await ref.read(journalRepositoryProvider).getRelationships();
+    } on Object catch (error, stackTrace) {
+      _log('people', error, stackTrace);
+      return const [];
+    }
+  }
+
+  void _log(String what, Object error, StackTrace stackTrace) => ref
+      .read(loggingServiceProvider)
+      .captureException(
+        error,
+        domain: 'EVENTS',
+        subDomain: 'moment.$what',
+        stackTrace: stackTrace,
+      );
 
   /// Saves the draft: a question with its answer as an entry, and anything else
   /// as an event. Asked twice, as by a double tap, it saves once.
@@ -214,14 +242,7 @@ class MomentController extends Notifier<MomentDraft?> {
           ? await _answer(draft)
           : await _make(draft, messages);
     } on Object catch (error, stackTrace) {
-      ref
-          .read(loggingServiceProvider)
-          .captureException(
-            error,
-            domain: 'EVENTS',
-            subDomain: 'saveMoment',
-            stackTrace: stackTrace,
-          );
+      _log('save', error, stackTrace);
     }
     if (saved == null) {
       // To be asked again.
@@ -241,7 +262,11 @@ class MomentController extends Notifier<MomentDraft?> {
     );
     return entry == null
         ? null
-        : (route: '/journal/${entry.meta.id}', missingPhotos: 0);
+        : (
+            route: '/journal/${entry.meta.id}',
+            missingPhotos: 0,
+            missingPeople: 0,
+          );
   }
 
   Future<MomentSaved?> _make(
@@ -273,6 +298,7 @@ class MomentController extends Notifier<MomentDraft?> {
         : (
             route: '/events/${made.event.meta.id}',
             missingPhotos: made.missingPhotos,
+            missingPeople: made.missingPeople,
           );
   }
 

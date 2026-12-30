@@ -202,6 +202,10 @@ Future<void> _assignAgent(
   final allowedCategoryIds = categoryId != null ? {categoryId} : <String>{};
 
   final logger = ref.read(domainLoggerProvider);
+  if (!context.mounted) return;
+  // Kept for an error at the end: what offered this can be gone by then.
+  final messenger = ScaffoldMessenger.of(context);
+  final messages = context.messages;
   try {
     final templates = await assignableAgentTemplates(
       ref.read(agentTemplateServiceProvider),
@@ -237,10 +241,10 @@ Future<void> _assignAgent(
       subDomain: 'AssignAgentCta',
       message: 'Failed to create ${kind.name}',
     );
-    if (context.mounted) {
-      context.showToast(
+    if (messenger.mounted) {
+      messenger.showDesignSystemToast(
         tone: DesignSystemToastTone.error,
-        title: context.messages.taskAgentCreateError(e.toString()),
+        title: messages.taskAgentCreateError(e.toString()),
       );
     }
   }

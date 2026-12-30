@@ -63,6 +63,9 @@ void main() {
       return true;
     });
     when(
+      () => agents.getEventAgentForEvent(eventId),
+    ).thenAnswer((_) async => null);
+    when(
       () => agents.createEventAgent(
         eventId: any(named: 'eventId'),
         templateId: any(named: 'templateId'),
@@ -76,6 +79,11 @@ void main() {
     });
   });
   tearDown(tearDownTestGetIt);
+
+  /// The event has the agent an older version of Lotti gave it.
+  void stubAgent() => when(
+    () => agents.getEventAgentForEvent(eventId),
+  ).thenAnswer((_) async => makeTestIdentity(kind: 'event_agent'));
 
   Future<void> pump(
     WidgetTester tester, {
@@ -129,7 +137,8 @@ void main() {
     expect(
       find.text(
         'It gets the name, your notes, the place, who was there and 3 photos. '
-        'With a cloud model, all of it goes to the provider.',
+        'That includes what you add later, and your other agents can read it '
+        'too. With a cloud model, all of it goes to the provider.',
       ),
       findsOneWidget,
     );
@@ -206,5 +215,35 @@ void main() {
     await tester.tap(find.text('Yes, let it read'));
     await tester.pumpAndSettle();
     expect(stored, [null]);
+  });
+
+  for (final templateId in ['tpl-event', null]) {
+    testWidgets('an agent it has already is kept, with $templateId as that of '
+        'its category', (tester) async {
+      stubAgent();
+      await pump(tester, templateId: templateId);
+      await tester.tap(find.text('Yes, let it read'));
+      await tester.pumpAndSettle();
+      expect(stored, [null]);
+      verifyNoAgent();
+      expect(backfill.caughtUp, [eventId]);
+    });
+  }
+
+  testWidgets('says when the agent could not be made', (tester) async {
+    when(
+      () => agents.createEventAgent(
+        eventId: any(named: 'eventId'),
+        templateId: any(named: 'templateId'),
+        profileId: any(named: 'profileId'),
+        allowedCategoryIds: any(named: 'allowedCategoryIds'),
+      ),
+    ).thenThrow(StateError('template is gone'));
+    await pump(tester);
+    await tester.tap(find.text('Yes, let it read'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('template is gone'), findsOneWidget);
+    expect(backfill.caughtUp, isEmpty);
   });
 }

@@ -13,12 +13,16 @@ void main() {
   late AppleMoments moments;
   late List<String> calls;
 
+  /// The number of the last pick.
+  late int number;
+
   AppleMoment read(Map<String, Object?> moment) =>
       AppleMoment.fromChannel(moment);
 
   void answer(Object? Function() reply) =>
       messenger.setMockMethodCallHandler(AppleMoments.channel, (call) async {
         calls.add(call.method);
+        if (call.method == 'pick') number = call.arguments as int;
         return reply();
       });
 
@@ -133,11 +137,12 @@ void main() {
   test('answers what is picked, and only that', () async {
     answer(() => true);
     final picked = moments.pick();
+    await pumpEventQueue();
     await send('somethingElse');
-    await send('picked', {'title': 'Ice walk'});
+    await send('picked', {'pick': number, 'title': 'Ice walk'});
     expect((await picked)!.title, 'Ice walk');
     // Nobody waits for another one.
-    await send('picked', {'title': 'Fish market'});
+    await send('picked', {'pick': number, 'title': 'Fish market'});
   });
 
   test('one that was closed without a choice ends with the next', () async {
@@ -145,10 +150,36 @@ void main() {
     final closed = moments.pick();
     final picked = moments.pick();
     expect(await closed, isNull);
-    await send('picked', {'title': 'Ice walk'});
+    await send('picked', {'pick': number, 'title': 'Ice walk'});
     expect((await picked)!.title, 'Ice walk');
     expect(calls, ['pick', 'pick']);
   });
+
+  test('a slow answer to an earlier one is not taken for the last, and its '
+      'photos go', () async {
+    final folder = Directory.systemTemp.createTempSync('moment');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final copy = File('${folder.path}/a.jpg')..writeAsStringSync('photo');
+    answer(() => true);
+    final slow = moments.pick();
+    await pumpEventQueue();
+    final first = number;
+    final picked = moments.pick();
+    await pumpEventQueue();
+    await send('picked', {
+      'pick': first,
+      'title': 'Fish market',
+      'photos': [
+        {'path': copy.path},
+      ],
+    });
+    await send('picked', {'pick': number, 'title': 'Ice walk'});
+    expect(await slow, isNull);
+    expect((await picked)!.title, 'Ice walk');
+    while (copy.existsSync()) {
+      await pumpEventQueue();
+    }
+  }, timeout: const Timeout(Duration(seconds: 10)));
 
   test('says when the picker cannot be opened, and can be asked '
       'again', () async {
@@ -156,7 +187,8 @@ void main() {
     await expectLater(moments.pick(), throwsStateError);
     answer(() => true);
     final picked = moments.pick();
-    await send('picked', {'title': 'Ice walk'});
+    await pumpEventQueue();
+    await send('picked', {'pick': number, 'title': 'Ice walk'});
     expect((await picked)!.title, 'Ice walk');
   });
 

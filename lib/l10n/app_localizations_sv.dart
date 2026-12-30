@@ -7864,7 +7864,7 @@ class AppLocalizationsSv extends AppLocalizations {
       one: 'Den får namnet, dina anteckningar, platsen, vilka som var där och 1 foto.',
       zero: 'Den får namnet, dina anteckningar, platsen och vilka som var där.',
     );
-    return '$_temp0 Med en molnmodell går allt till leverantören.';
+    return '$_temp0 Det gäller även det du lägger till senare, och dina andra agenter kan också läsa det. Med en molnmodell går allt till leverantören.';
   }
 
   @override
@@ -13732,6 +13732,17 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get momentAnswerSave => 'Spara inlägg';
+
+  @override
+  String momentMissingPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personer kunde inte läggas till',
+      one: '1 person kunde inte läggas till',
+    );
+    return '$_temp0';
+  }
 
   @override
   String momentNoteMood(String mood) {

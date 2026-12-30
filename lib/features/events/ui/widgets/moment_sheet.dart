@@ -68,10 +68,10 @@ Future<void> pickMoment(BuildContext context, {String? categoryId}) async {
     return;
   }
   if (moment == null || !context.mounted) return;
-  await container
+  final isDraft = await container
       .read(momentControllerProvider.notifier)
       .start(moment, context.messages, categoryId: categoryId);
-  if (context.mounted) await showMomentSheet(context);
+  if (isDraft && context.mounted) await showMomentSheet(context);
 }
 
 /// Opens the draft of the picked moment. What was saved is opened, and what was
@@ -115,11 +115,13 @@ Future<void> showMomentSheet(BuildContext context) async {
     return;
   }
   beamToNamed(saved.route);
-  if (saved.missingPhotos > 0) {
-    context.showToast(
-      tone: DesignSystemToastTone.warning,
-      title: messages.eventsFromPostMissing(saved.missingPhotos),
-    );
+  for (final missing in [
+    if (saved.missingPhotos > 0)
+      messages.eventsFromPostMissing(saved.missingPhotos),
+    if (saved.missingPeople > 0)
+      messages.momentMissingPeople(saved.missingPeople),
+  ]) {
+    context.showToast(tone: DesignSystemToastTone.warning, title: missing);
   }
 }
 
@@ -168,6 +170,7 @@ class _MomentEventFormState extends ConsumerState<MomentEventForm> {
                 key: const ValueKey('momentTitle'),
                 controller: _title,
                 hint: moment.title,
+                enabled: !draft.isSaving,
                 onChanged: (title) => _change(draft.copyWith(title: title)),
               ),
               EventDraftWhen(
@@ -266,6 +269,7 @@ class _MomentEventFormState extends ConsumerState<MomentEventForm> {
           DesignSystemTextarea(
             key: const ValueKey('momentNotes'),
             label: messages.momentNotesLabel,
+            enabled: !draft.isSaving,
             initialValue: draft.notes,
             growWithContent: true,
             onChanged: (notes) => _change(draft.copyWith(notes: notes)),
@@ -328,6 +332,7 @@ class _MomentQuestionFormState extends ConsumerState<MomentQuestionForm> {
             key: const ValueKey('momentAnswer'),
             semanticsLabel: messages.momentAnswerLabel,
             hintText: messages.momentAnswerHint,
+            enabled: !draft.isSaving,
             initialValue: draft.notes,
             minLines: 8,
             growWithContent: true,

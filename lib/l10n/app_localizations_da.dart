@@ -7847,7 +7847,7 @@ class AppLocalizationsDa extends AppLocalizations {
       one: 'Den får navnet, dine noter, stedet, hvem der var med, og 1 foto.',
       zero: 'Den får navnet, dine noter, stedet og hvem der var med.',
     );
-    return '$_temp0 Med en cloudmodel går det hele til udbyderen.';
+    return '$_temp0 Det gælder også det, du tilføjer senere, og dine andre agenter kan også læse det. Med en cloudmodel går det hele til udbyderen.';
   }
 
   @override
@@ -13698,6 +13698,17 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get momentAnswerSave => 'Gem indlæg';
+
+  @override
+  String momentMissingPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personer kunne ikke tilføjes',
+      one: '1 person kunne ikke tilføjes',
+    );
+    return '$_temp0';
+  }
 
   @override
   String momentNoteMood(String mood) {

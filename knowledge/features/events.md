@@ -327,12 +327,12 @@ stateDiagram-v2
 </details>
 
 - **`AppleMoments` answers with what is picked.** The native `pick` only says whether the picker opened; the
-  moment comes later as `picked`. A picker that was closed ends the wait with the next `pick`.
+  moment comes later as `picked`, with the number of its `pick`, so a slow answer is not taken for a later one's. A picker that was closed ends the wait with the next `pick`.
 - **One draft at a time** (`momentControllerProvider`), kept until it is saved or replaced. Its photos are copies
   among the temporary files, so whoever ends the draft deletes them.
 - **What an event has no field for becomes its note** (`momentNotes`): steps, workouts, what was heard, the
   mood, contacts who are not people in Lotti, and at saving the name of the place.
-- **`MomentMaker` logs what fails after the event is stored** and goes on: a missing photo is counted and named.
+- **`MomentMaker` logs what fails after the event is stored** and goes on: missing photos and people are counted and said.
 - **The parts of the sheet are shared** with that of a post (`event_draft_parts.dart`).
 
 ## Held back from models
@@ -359,13 +359,14 @@ stateDiagram-v2
 know. **Whatever hands events to a model on its own has to ask it.** These do:
 
 - `categoryAutomationLookupProvider` and `autoAssignCategoryEventAgentWith`, so nothing starts on its own;
+- `EventAgentWorkflow`, whose wake ends at once, for an agent an older version made on another device;
 - `QueryAccessSnapshot` for the front chat and the biographer;
 - `DayAgentChatContextService` for the planner, and the picker of a block's event, as the block takes its title;
 - the episode facts of the project agent, whose log renders no events, and the relationship agent.
 
 `EventConsentCard` asks on the page and stands in place of the recap card. A yes gives the event the agent of its
 category and lets the photos catch up; without such an agent the picker opens, and the event
-is free only once one is chosen.
+is free only once one is chosen. An agent the event has already is kept, and wakes on the change.
 
 # Back returns to where the event was opened
 

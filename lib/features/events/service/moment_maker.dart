@@ -8,12 +8,17 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/relationships/repository/person_timeline_repository.dart';
 import 'package:lotti/logic/apple_moments.dart';
 import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/geohash.dart';
 
-/// The event that was made of a moment, and how many of its photos could not be
-/// added to it.
-typedef MomentMade = ({JournalEvent event, int missingPhotos});
+/// The event that was made of a moment, and how many of its photos and people
+/// could not be added to it.
+typedef MomentMade = ({
+  JournalEvent event,
+  int missingPhotos,
+  int missingPeople,
+});
 
 /// Makes an event of a moment the user picked from Apple's suggestions
 /// (ADR 0240).
@@ -23,16 +28,19 @@ typedef MomentMade = ({JournalEvent event, int missingPhotos});
 class MomentMaker {
   const new({
     required this._persistence,
+    required this._journal,
     required this._people,
     required this._importPhoto,
     required this._logger,
   });
 
   final PersistenceLogic _persistence;
+  final JournalRepository _journal;
   final PersonTimelineRepository _people;
 
-  /// Imports a photo into the event, and answers whether that worked.
-  final Future<bool> Function(
+  /// Imports a photo into the event, and answers the id of its entry if that
+  /// worked. An id comes back also for an entry that was not stored.
+  final Future<List<String>> Function(
     XFile file, {
     required String linkedId,
     required String? categoryId,
@@ -80,30 +88,43 @@ class MomentMaker {
     if (event == null) return null;
     final id = event.meta.id;
 
+    var missingPeople = 0;
     for (final person in personIds) {
       try {
-        await _people.addToTimeline(personId: person, entryId: id);
+        final isAdded = await _people.addToTimeline(
+          personId: person,
+          entryId: id,
+        );
+        if (!isAdded) missingPeople++;
       } on Object catch (error, stackTrace) {
         _log('addPerson', error, stackTrace);
+        missingPeople++;
       }
     }
     var missing = 0;
     for (final (index, photo) in photos.indexed) {
       onPhoto?.call(index + 1);
       try {
-        final isAdded = await _importPhoto(
+        final ids = await _importPhoto(
           // Apple's time counts only for a photo that has none in it.
           XFile(photo.path, lastModified: photo.at ?? span.from),
           linkedId: id,
           categoryId: categoryId,
         );
+        final isAdded =
+            ids.isNotEmpty &&
+            await _journal.getJournalEntityById(ids.single) != null;
         if (!isAdded) missing++;
       } on Object catch (error, stackTrace) {
         _log('importPhoto', error, stackTrace);
         missing++;
       }
     }
-    return (event: event, missingPhotos: missing);
+    return (
+      event: event,
+      missingPhotos: missing,
+      missingPeople: missingPeople,
+    );
   }
 
   void _log(String what, Object error, StackTrace stackTrace) => _logger.error(

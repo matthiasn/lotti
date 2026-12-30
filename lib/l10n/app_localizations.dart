@@ -12903,7 +12903,7 @@ abstract class AppLocalizations {
   /// What the agent would get to read.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{It gets the name, your notes, the place and who was there.} =1{It gets the name, your notes, the place, who was there and 1 photo.} other{It gets the name, your notes, the place, who was there and {count} photos.}} With a cloud model, all of it goes to the provider.'**
+  /// **'{count, plural, =0{It gets the name, your notes, the place and who was there.} =1{It gets the name, your notes, the place, who was there and 1 photo.} other{It gets the name, your notes, the place, who was there and {count} photos.}} That includes what you add later, and your other agents can read it too. With a cloud model, all of it goes to the provider.'**
   String eventConsentBody(int count);
 
   /// No description provided for @eventConsentLater.
@@ -22417,6 +22417,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save entry'**
   String get momentAnswerSave;
+
+  /// Warning after an event was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person could not be added} other{{count} people could not be added}}'**
+  String momentMissingPeople(int count);
 
   /// Line in the note of an event: the state of mind logged in Apple Health.
   ///

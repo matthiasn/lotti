@@ -7958,7 +7958,7 @@ class AppLocalizationsCs extends AppLocalizations {
       one: 'Dostane název, tvoje poznámky, místo, kdo tam byl, a 1 fotku.',
       zero: 'Dostane název, tvoje poznámky, místo a kdo tam byl.',
     );
-    return '$_temp0 U cloudového modelu jde vše k poskytovateli.';
+    return '$_temp0 Patří k tomu i to, co přidáš později, a přečíst si to můžou i tvoji ostatní agenti. U cloudového modelu jde vše k poskytovateli.';
   }
 
   @override
@@ -13891,6 +13891,18 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get momentAnswerSave => 'Uložit záznam';
+
+  @override
+  String momentMissingPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count osob se nepodařilo přidat',
+      few: '$count osoby se nepodařilo přidat',
+      one: '1 osobu se nepodařilo přidat',
+    );
+    return '$_temp0';
+  }
 
   @override
   String momentNoteMood(String mood) {

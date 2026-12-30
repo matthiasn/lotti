@@ -147,6 +147,7 @@ import 'package:lotti/features/demo/state/live_world_services.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/service/task_document_summarizer.dart';
 import 'package:lotti/features/events/service/event_report_writer.dart';
+import 'package:lotti/features/events/service/moment_maker.dart';
 import 'package:lotti/features/front_agent/service/front_agent_service.dart';
 import 'package:lotti/features/front_agent/service/front_chat_service.dart';
 import 'package:lotti/features/front_agent/service/front_conversation_service.dart';
@@ -1152,6 +1153,8 @@ class MockGoalTaskRepository extends Mock implements GoalTaskRepository;
 class MockAppleMedications extends Mock implements AppleMedications;
 
 class MockAppleMoments extends Mock implements AppleMoments;
+
+class MockMomentMaker extends Mock implements MomentMaker;
 
 class MockGoalHabitProposalService extends Mock
     implements GoalHabitProposalService;

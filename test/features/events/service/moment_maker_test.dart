@@ -11,6 +11,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/real_journal_persistence.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_data/test_data.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -25,6 +26,7 @@ void main() {
 
   MomentMaker maker() => MomentMaker(
     persistence: bench.persistenceLogic,
+    journal: bench.journalRepository(),
     people: people,
     importPhoto: (file, {required linkedId, required categoryId}) async {
       if (file.path == 'broken') throw StateError('no such photo');
@@ -34,7 +36,15 @@ void main() {
         linkedId,
         categoryId,
       ));
-      return file.path != 'unreadable';
+      if (file.path == 'unreadable') return [];
+      if (file.path != 'unstored') {
+        await bench.journalDb.updateJournalEntity(
+          testImageEntry.copyWith(
+            meta: testImageEntry.meta.copyWith(id: file.path),
+          ),
+        );
+      }
+      return [file.path];
     },
     logger: logger,
   );
@@ -57,7 +67,7 @@ void main() {
     () => logger.error(
       LogDomain.persistence,
       any(),
-      stackTrace: any(named: 'stackTrace'),
+      stackTrace: any(named: 'stackTrace', that: isNotNull),
       subDomain: subDomain,
     ),
   ).called(1);
@@ -126,14 +136,21 @@ void main() {
         entryId: any(named: 'entryId'),
       ),
     ).thenThrow(StateError('no link'));
+    when(
+      () => people.addToTimeline(
+        personId: 'pebble',
+        entryId: any(named: 'entryId'),
+      ),
+    ).thenAnswer((_) async => false);
     final made = await maker().make(
       title: 'Launch',
       notes: '',
       span: (from: from, to: to),
-      personIds: ['pip', 'skua'],
+      personIds: ['pip', 'pebble', 'skua'],
       photos: [
         (path: 'broken', at: null),
         (path: 'unreadable', at: null),
+        (path: 'unstored', at: null),
         (path: 'fine', at: null),
       ],
     );
@@ -143,8 +160,9 @@ void main() {
         entryId: made!.event.meta.id,
       ),
     );
-    expect(imported.map((it) => it.$1), ['unreadable', 'fine']);
-    expect(made!.missingPhotos, 2);
+    expect(imported.map((it) => it.$1), ['unreadable', 'unstored', 'fine']);
+    expect(made!.missingPhotos, 3);
+    expect(made.missingPeople, 2);
     verifyLogged('MomentMaker.addPerson');
     verifyLogged('MomentMaker.importPhoto');
   });
@@ -164,6 +182,7 @@ void main() {
     final made =
         await MomentMaker(
           persistence: persistence,
+          journal: MockJournalRepository(),
           people: people,
           importPhoto: (XFile _, {required linkedId, required categoryId}) =>
               fail('imports a photo'),

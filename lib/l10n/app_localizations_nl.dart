@@ -7869,7 +7869,7 @@ class AppLocalizationsNl extends AppLocalizations {
       one: 'Die krijgt de naam, je notities, de plaats, wie erbij waren en 1 foto.',
       zero: 'Die krijgt de naam, je notities, de plaats en wie erbij waren.',
     );
-    return '$_temp0 Met een cloudmodel gaat dat allemaal naar de aanbieder.';
+    return '$_temp0 Dat geldt ook voor wat je later toevoegt, en je andere agents kunnen het ook lezen. Met een cloudmodel gaat dat allemaal naar de aanbieder.';
   }
 
   @override
@@ -13731,6 +13731,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get momentAnswerSave => 'Item opslaan';
+
+  @override
+  String momentMissingPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personen konden niet worden toegevoegd',
+      one: '1 persoon kon niet worden toegevoegd',
+    );
+    return '$_temp0';
+  }
 
   @override
   String momentNoteMood(String mood) {

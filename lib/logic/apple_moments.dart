@@ -143,6 +143,10 @@ class AppleMoments {
 
   Completer<AppleMoment?>? _waiting;
 
+  /// The number of the last [pick]. A slow answer to one before it is not
+  /// taken for this one's.
+  int _pick = 0;
+
   /// Whether this device can suggest moments at all.
   Future<bool> isSupported() async {
     if (!isIOS) return false;
@@ -159,15 +163,17 @@ class AppleMoments {
   Future<AppleMoment?> pick() async {
     _waiting?.complete(null);
     final waiting = _waiting = Completer<AppleMoment?>();
+    final number = ++_pick;
     channel.setMethodCallHandler((call) async {
       if (call.method != 'picked') return;
-      final moment = AppleMoment.fromChannel(
-        call.arguments as Map<dynamic, dynamic>,
-      );
-      _waiting?.complete(moment);
+      final picked = call.arguments as Map<dynamic, dynamic>;
+      final moment = AppleMoment.fromChannel(picked);
+      final waiting = _waiting;
+      if (waiting == null || picked['pick'] != _pick) return discard(moment);
+      waiting.complete(moment);
       _waiting = null;
     });
-    if (!(await channel.invokeMethod<bool>('pick') ?? false)) {
+    if (!(await channel.invokeMethod<bool>('pick', number) ?? false)) {
       _waiting = null;
       throw StateError('The journaling suggestions could not be opened');
     }

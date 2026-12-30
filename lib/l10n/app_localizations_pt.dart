@@ -7948,7 +7948,7 @@ class AppLocalizationsPt extends AppLocalizations {
       one: 'Recebe o nome, as tuas notas, o lugar, quem estava lá e 1 foto.',
       zero: 'Recebe o nome, as tuas notas, o lugar e quem estava lá.',
     );
-    return '$_temp0 Com um modelo na nuvem, tudo vai para o fornecedor.';
+    return '$_temp0 Isso inclui o que acrescentares depois, e os teus outros agentes também podem ler. Com um modelo na nuvem, tudo vai para o fornecedor.';
   }
 
   @override
@@ -13849,6 +13849,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get momentAnswerSave => 'Guardar entrada';
+
+  @override
+  String momentMissingPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Não foi possível adicionar $count pessoas',
+      one: 'Não foi possível adicionar 1 pessoa',
+    );
+    return '$_temp0';
+  }
 
   @override
   String momentNoteMood(String mood) {

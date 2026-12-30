@@ -475,6 +475,38 @@ void main() {
       });
     });
 
+    testWidgets('a failed creation is said even when what offered it is gone', (
+      tester,
+    ) async {
+      final harness = _EventHarness.create(categoryId: 'cat-events');
+      when(
+        () => harness.eventAgentService.createEventAgent(
+          eventId: any(named: 'eventId'),
+          templateId: any(named: 'templateId'),
+          allowedCategoryIds: any(named: 'allowedCategoryIds'),
+          profileId: any(named: 'profileId'),
+        ),
+      ).thenAnswer((_) async {
+        // As when the yes was stored: the card that asked goes.
+        harness.attachAgent();
+        ProviderScope.containerOf(
+          tester.element(find.byType(Scaffold).first),
+        ).invalidate(eventAgentProvider('event-1'));
+        await pumpEventQueue();
+        throw StateError('template is gone');
+      });
+
+      await tester.pumpWidget(harness.build());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Assign Agent'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Solo'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AssignAgentCta), findsNothing);
+      expect(find.textContaining('template is gone'), findsOneWidget);
+    });
+
     testWidgets('a failed creation queues no catch-up', (tester) async {
       final harness = _EventHarness.create(categoryId: 'cat-events');
       when(

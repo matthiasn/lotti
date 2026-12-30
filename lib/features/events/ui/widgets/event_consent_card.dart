@@ -9,10 +9,10 @@ import 'package:lotti/features/design_system/components/cards/design_system_sect
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/journal/create/create_entry.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Asks whether an agent may read the event [event], which was made of a moment
@@ -53,34 +53,57 @@ class _EventConsentCardState extends ConsumerState<EventConsentCard> {
   );
 
   /// Gives the event the agent of its category. Without one the user picks it, and
-  /// the event stays held back until they have.
+  /// the event stays held back until they have. One it already has, from an older
+  /// version of Lotti on another device, wakes on the change.
   Future<void> _allow() async {
-    final categoryId = widget.event.meta.categoryId;
-    final category = categoryId == null
-        ? null
-        : ref.read(entitiesCacheServiceProvider)?.getCategoryById(categoryId);
-    if (category?.defaultEventTemplateId == null) {
-      return showAssignEventAgentPicker(context, ref, _eventId);
-    }
     // Read before the first await: the card goes once the answer is stored.
     final service = ref.read(eventAgentServiceProvider);
     final logger = ref.read(domainLoggerProvider);
     final backfill = ref.read(inferenceBackfillQueueProvider.notifier);
     final container = ProviderScope.containerOf(context, listen: false);
-    final event = widget.event;
+    final messenger = ScaffoldMessenger.of(context);
+    final messages = context.messages;
+    final eventId = _eventId;
+    final categoryId = widget.event.meta.categoryId;
+    final category = categoryId == null
+        ? null
+        : ref.read(entitiesCacheServiceProvider)?.getCategoryById(categoryId);
+    final templateId = category?.defaultEventTemplateId;
     setState(() => _isBusy = true);
     try {
+      final hasAgent = await service.getEventAgentForEvent(eventId) != null;
+      if (!hasAgent && templateId == null) {
+        if (mounted) await showAssignEventAgentPicker(context, ref, eventId);
+        return;
+      }
       if (!await _store(null)) {
         if (mounted) _failed();
         return;
       }
-      await autoAssignCategoryEventAgentWith(
-        service,
-        event.copyWith(data: event.data.copyWith(modelConsent: null)),
-        domainLogger: logger,
+      if (!hasAgent) {
+        await service.createEventAgent(
+          eventId: eventId,
+          templateId: templateId!,
+          profileId: category!.defaultProfileId,
+          allowedCategoryIds: {category.id},
+        );
+      }
+      container.invalidate(eventAgentProvider(eventId));
+      await backfill.enqueueAllMissing(eventId);
+    } on Object catch (error, stackTrace) {
+      logger.error(
+        LogDomain.agentWorkflow,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'EventConsentCard',
+        message: 'Failed to give event $eventId its agent',
       );
-      container.invalidate(eventAgentProvider(event.meta.id));
-      await backfill.enqueueAllMissing(event.meta.id);
+      if (messenger.mounted) {
+        messenger.showDesignSystemToast(
+          tone: DesignSystemToastTone.error,
+          title: messages.taskAgentCreateError(error.toString()),
+        );
+      }
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }

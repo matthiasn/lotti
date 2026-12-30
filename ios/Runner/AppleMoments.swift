@@ -44,7 +44,7 @@ final class AppleMoments {
                 case "isSupported":
                     result(Self.isSupported)
                 case "pick":
-                    result(self.pick())
+                    result(self.pick(call.arguments))
                 default:
                     result(FlutterMethodNotImplemented)
                 }
@@ -70,10 +70,10 @@ final class AppleMoments {
 
     /// Opens Apple's picker. Whether it could be opened is the answer; what is
     /// picked follows as `picked`, as Apple hands it over only once the picker
-    /// is closed.
+    /// is closed, with the `number` of this call.
     @available(iOS 17.2, *)
     @MainActor
-    private func pick() -> Bool {
+    private func pick(_ number: Any?) -> Bool {
         let root = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)
@@ -85,9 +85,11 @@ final class AppleMoments {
         // nobody sees or can touch carries it.
         let host = UIHostingController(
             rootView: MomentPicker { [weak self] suggestion in
-                let moment = await MomentReader.read(suggestion)
+                var moment = await MomentReader.read(suggestion)
+                moment["pick"] = number
+                let picked = moment
                 await MainActor.run {
-                    self?.channel.invokeMethod("picked", arguments: moment)
+                    self?.channel.invokeMethod("picked", arguments: picked)
                 }
             }
         )
@@ -152,6 +154,10 @@ private enum MomentReader {
                 photos.append(photo(live.image, at: live.date))
             } else if let still = try? await item.content(forType: JournalingSuggestion.Photo.self) {
                 photos.append(photo(still.photo, at: still.date))
+            } else if item.hasContent(ofType: JournalingSuggestion.LivePhoto.self)
+                || item.hasContent(ofType: JournalingSuggestion.Photo.self)
+            {
+                photos.append(["missing": true])
             }
             if let one = try? await item.content(forType: JournalingSuggestion.Location.self) {
                 places.append(place(one))

@@ -20,17 +20,11 @@ import '../../../test_data/test_data.dart';
 import '../../relationships/helpers/test_people.dart';
 import '../moment_fixtures.dart';
 
-class _MockMaker extends Mock implements MomentMaker;
-
 void main() {
-  setUpAll(() {
-    registerAllFallbackValues();
-    registerFallbackValue(questionMoment);
-    registerFallbackValue((from: DateTime(2026), to: DateTime(2026)));
-  });
+  setUpAll(registerAllFallbackValues);
 
   final messages = AppLocalizationsEn();
-  late _MockMaker maker;
+  late MockMomentMaker maker;
   late MockAppleMoments moments;
   late MockJournalRepository journal;
   late MockLoggingService logging;
@@ -39,7 +33,7 @@ void main() {
   late ProviderContainer container;
 
   setUp(() {
-    maker = _MockMaker();
+    maker = MockMomentMaker();
     moments = MockAppleMoments();
     journal = MockJournalRepository();
     logging = MockLoggingService();
@@ -147,7 +141,7 @@ void main() {
 
   test('saves the event as it was left', () async {
     final asked = stubMaker(
-      () => (event: testRehearsalEvent, missingPhotos: 1),
+      () => (event: testRehearsalEvent, missingPhotos: 1, missingPeople: 0),
     );
     await controller().start(launchPadMoment, messages, categoryId: 'trips');
     controller().change(
@@ -163,6 +157,7 @@ void main() {
     expect(saved, (
       route: '/events/${testRehearsalEvent.meta.id}',
       missingPhotos: 1,
+      missingPeople: 0,
     ));
     final event = asked.single;
     expect(event[#title], 'Launch night');
@@ -185,7 +180,7 @@ void main() {
   test('keeps nothing of a place that was taken out, and the name of the '
       'moment for a cleared one', () async {
     final asked = stubMaker(
-      () => (event: testRehearsalEvent, missingPhotos: 0),
+      () => (event: testRehearsalEvent, missingPhotos: 0, missingPeople: 0),
     );
     await controller().start(launchPadMoment, messages);
     controller().change(
@@ -206,7 +201,11 @@ void main() {
     expect(draft()!.canSave, isFalse);
     (asked.single[#onPhoto] as void Function(int))(2);
     expect(draft()!.savingPhoto, 2);
-    done.complete((event: testRehearsalEvent, missingPhotos: 0));
+    done.complete((
+      event: testRehearsalEvent,
+      missingPhotos: 0,
+      missingPeople: 0,
+    ));
     expect((await saves.first)!.route, (await saves.last)!.route);
     expect(asked, hasLength(1));
   });
@@ -217,7 +216,7 @@ void main() {
       () => switch (++tries) {
         1 => null,
         2 => throw StateError('disk full'),
-        _ => (event: testRehearsalEvent, missingPhotos: 0),
+        _ => (event: testRehearsalEvent, missingPhotos: 0, missingPeople: 0),
       },
     );
     await controller().start(launchPadMoment, messages);
@@ -230,7 +229,7 @@ void main() {
       () => logging.captureException(
         any<Object>(),
         domain: 'EVENTS',
-        subDomain: 'saveMoment',
+        subDomain: 'moment.save',
         stackTrace: any<StackTrace>(named: 'stackTrace'),
       ),
     ).called(1);
@@ -247,13 +246,69 @@ void main() {
     final next = controller().start(questionMoment, messages);
     await pumpEventQueue();
     verifyNever(() => moments.discard(any()));
-    done.complete((event: testRehearsalEvent, missingPhotos: 0));
+    done.complete((
+      event: testRehearsalEvent,
+      missingPhotos: 0,
+      missingPeople: 0,
+    ));
     await next;
     verify(() => moments.discard(launchPadMoment)).called(1);
     expect(draft()!.moment, questionMoment);
 
     await controller().start(launchPadMoment, messages);
     verify(() => moments.discard(questionMoment)).called(1);
+  });
+
+  test('of two started at once the later one stays, and the photos of the '
+      'other go', () async {
+    final people = Completer<List<RelationshipEntry>>();
+    when(journal.getRelationships).thenAnswer((_) => people.future);
+    final first = controller().start(launchPadMoment, messages);
+    expect(await controller().start(questionMoment, messages), isTrue);
+    people.complete([]);
+    expect(await first, isFalse);
+    expect(draft()!.moment, questionMoment);
+    verify(() => moments.discard(launchPadMoment)).called(1);
+    verifyNever(() => moments.discard(questionMoment));
+  });
+
+  test('when the people cannot be read, the contacts are in the '
+      'note', () async {
+    when(journal.getRelationships).thenThrow(StateError('closed'));
+    expect(await controller().start(launchPadMoment, messages), isTrue);
+    expect(draft()!.known, isEmpty);
+    expect(
+      draft()!.notes,
+      startsWith('With: Pip, dr. skua brightwing, Oona\n'),
+    );
+    verify(
+      () => logging.captureException(
+        any<Object>(),
+        domain: 'EVENTS',
+        subDomain: 'moment.people',
+        stackTrace: any<StackTrace>(named: 'stackTrace', that: isNotNull),
+      ),
+    ).called(1);
+  });
+
+  test('what is changed while it is being saved, or after, is not taken '
+      'over', () async {
+    final done = Completer<MomentMade?>();
+    stubMaker(() => done.future);
+    await controller().start(launchPadMoment, messages);
+    final stale = draft()!;
+    final saved = controller().save(messages);
+    controller().change(stale.copyWith(title: 'Late'));
+    expect(draft()!.isSaving, isTrue);
+    expect(draft()!.title, launchPadMoment.title);
+    done.complete((
+      event: testRehearsalEvent,
+      missingPhotos: 0,
+      missingPeople: 0,
+    ));
+    await saved;
+    controller().change(stale);
+    expect(draft(), isNull);
   });
 
   test('a question is saved with its answer, once there is one', () async {
@@ -302,6 +357,7 @@ void main() {
           MockPersonTimelineRepository(),
         ),
         domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+        journalRepositoryProvider.overrideWithValue(journal),
       ],
     );
     addTearDown(container.dispose);

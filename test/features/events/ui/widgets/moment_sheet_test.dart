@@ -29,16 +29,10 @@ import '../../../categories/test_utils.dart';
 import '../../../relationships/helpers/test_people.dart';
 import '../../moment_fixtures.dart';
 
-class _MockMaker extends Mock implements MomentMaker;
-
 void main() {
-  setUpAll(() {
-    registerAllFallbackValues();
-    registerFallbackValue(questionMoment);
-    registerFallbackValue((from: DateTime(2026), to: DateTime(2026)));
-  });
+  setUpAll(registerAllFallbackValues);
 
-  late _MockMaker maker;
+  late MockMomentMaker maker;
   late MockAppleMoments moments;
   late List<Map<Symbol, dynamic>> asked;
   late MomentMade? made;
@@ -49,10 +43,10 @@ void main() {
 
   setUp(() async {
     await setUpTestGetIt();
-    maker = _MockMaker();
+    maker = MockMomentMaker();
     moments = MockAppleMoments();
     asked = [];
-    made = (event: testRehearsalEvent, missingPhotos: 0);
+    made = (event: testRehearsalEvent, missingPhotos: 0, missingPeople: 0);
     answers = [];
     answer = testTextEntry;
     saving = null;
@@ -263,10 +257,15 @@ void main() {
     await tap(tester, saveButton);
     expect(find.text('The event could not be saved'), findsOneWidget);
 
-    made = (event: testRehearsalEvent, missingPhotos: 1);
+    made = (event: testRehearsalEvent, missingPhotos: 1, missingPeople: 1);
     await tap(tester, saveButton);
     expect(routes, hasLength(1));
     expect(find.text('1 photo could not be added'), findsOneWidget);
+    ScaffoldMessenger.of(
+      tester.element(find.text('add')),
+    ).removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+    expect(find.text('1 person could not be added'), findsOneWidget);
   });
 
   testWidgets('its category can be changed, and a photo whose copy is gone '
@@ -308,6 +307,10 @@ void main() {
     (asked.single[#onPhoto] as void Function(int))(2);
     await tester.pump();
     expect(button(tester).label, 'Adding photo 2 of 2');
+    // Nothing can be typed that would be lost.
+    for (final field in tester.widgetList<TextField>(find.byType(TextField))) {
+      expect(field.enabled, isFalse);
+    }
     done.complete();
     await tester.pumpAndSettle();
     expect(find.byType(MomentEventForm), findsNothing);

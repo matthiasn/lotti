@@ -14,10 +14,14 @@ class EventDraftTitle extends StatelessWidget {
     required this.controller,
     required this.hint,
     required this.onChanged,
+    this.enabled = true,
     super.key,
   });
 
   final TextEditingController controller;
+
+  /// False while it is being saved, so nothing is typed that would be lost.
+  final bool enabled;
 
   /// The name it gets without one of the user's.
   final String hint;
@@ -29,6 +33,7 @@ class EventDraftTitle extends StatelessWidget {
     final style = tokens.typography.styles.heading.heading3;
     return TextField(
       controller: controller,
+      enabled: enabled,
       textCapitalization: TextCapitalization.sentences,
       style: style.copyWith(color: tokens.colors.text.highEmphasis),
       cursorColor: tokens.colors.text.mediumEmphasis,
@@ -37,6 +42,9 @@ class EventDraftTitle extends StatelessWidget {
         hintStyle: style.copyWith(color: tokens.colors.text.lowEmphasis),
         contentPadding: EdgeInsets.symmetric(vertical: tokens.spacing.step3),
         enabledBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: tokens.colors.decorative.level02),
+        ),
+        disabledBorder: UnderlineInputBorder(
           borderSide: BorderSide(color: tokens.colors.decorative.level02),
         ),
         focusedBorder: UnderlineInputBorder(

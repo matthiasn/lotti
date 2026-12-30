@@ -7987,7 +7987,7 @@ class AppLocalizationsRo extends AppLocalizations {
       one: 'Primește numele, notițele dumneavoastră, locul, cine a fost acolo și 1 fotografie.',
       zero: 'Primește numele, notițele dumneavoastră, locul și cine a fost acolo.',
     );
-    return '$_temp0 Cu un model în cloud, totul ajunge la furnizor.';
+    return '$_temp0 Este inclus și ce adăugați mai târziu, iar ceilalți agenți ai dumneavoastră pot citi și ei. Cu un model în cloud, totul ajunge la furnizor.';
   }
 
   @override
@@ -13978,6 +13978,18 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get momentAnswerSave => 'Salvați înregistrarea';
+
+  @override
+  String momentMissingPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de persoane nu au putut fi adăugate',
+      few: '$count persoane nu au putut fi adăugate',
+      one: '1 persoană nu a putut fi adăugată',
+    );
+    return '$_temp0';
+  }
 
   @override
   String momentNoteMood(String mood) {
