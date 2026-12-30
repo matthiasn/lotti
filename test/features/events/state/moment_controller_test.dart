@@ -272,6 +272,22 @@ void main() {
     verifyNever(() => moments.discard(questionMoment));
   });
 
+  test('one overtaken while it clears the photos before is not the draft '
+      'either', () async {
+    await controller().start(launchPadMoment, messages);
+    final cleared = Completer<void>();
+    when(
+      () => moments.discard(launchPadMoment),
+    ).thenAnswer((_) => cleared.future);
+    const second = AppleMoment(title: 'Fish market');
+    final overtaken = controller().start(second, messages);
+    await pumpEventQueue();
+    expect(await controller().start(questionMoment, messages), isTrue);
+    cleared.complete();
+    expect(await overtaken, isFalse);
+    expect(draft()!.moment, questionMoment);
+  });
+
   test('when the people cannot be read, the contacts are in the '
       'note', () async {
     when(journal.getRelationships).thenThrow(StateError('closed'));

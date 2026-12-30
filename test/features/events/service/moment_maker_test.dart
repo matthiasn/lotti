@@ -44,6 +44,12 @@ void main() {
           ),
         );
       }
+      if (file.path != 'unlinked') {
+        await bench.persistenceLogic.createLink(
+          fromId: linkedId,
+          toId: file.path,
+        );
+      }
       return [file.path];
     },
     logger: logger,
@@ -151,6 +157,7 @@ void main() {
         (path: 'broken', at: null),
         (path: 'unreadable', at: null),
         (path: 'unstored', at: null),
+        (path: 'unlinked', at: null),
         (path: 'fine', at: null),
       ],
     );
@@ -160,8 +167,13 @@ void main() {
         entryId: made!.event.meta.id,
       ),
     );
-    expect(imported.map((it) => it.$1), ['unreadable', 'unstored', 'fine']);
-    expect(made!.missingPhotos, 3);
+    expect(imported.map((it) => it.$1), [
+      'unreadable',
+      'unstored',
+      'unlinked',
+      'fine',
+    ]);
+    expect(made!.missingPhotos, 4);
     expect(made.missingPeople, 2);
     verifyLogged('MomentMaker.addPerson');
     verifyLogged('MomentMaker.importPhoto');

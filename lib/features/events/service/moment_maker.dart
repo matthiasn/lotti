@@ -39,7 +39,8 @@ class MomentMaker {
   final PersonTimelineRepository _people;
 
   /// Imports a photo into the event, and answers the id of its entry if that
-  /// worked. An id comes back also for an entry that was not stored.
+  /// worked. An id comes back also for an entry that was not stored
+  /// or not linked.
   final Future<List<String>> Function(
     XFile file, {
     required String linkedId,
@@ -111,10 +112,10 @@ class MomentMaker {
           linkedId: id,
           categoryId: categoryId,
         );
-        final isAdded =
-            ids.isNotEmpty &&
-            await _journal.getJournalEntityById(ids.single) != null;
-        if (!isAdded) missing++;
+        final linked = await _journal.getLinkedEntitiesIncludingPrivate(
+          linkedTo: id,
+        );
+        if (!linked.any((it) => ids.contains(it.meta.id))) missing++;
       } on Object catch (error, stackTrace) {
         _log('importPhoto', error, stackTrace);
         missing++;

@@ -205,7 +205,7 @@ class MomentController extends Notifier<MomentDraft?> {
       categoryId: categoryId,
     );
     if (last != null) await moments.discard(last);
-    return true;
+    return number == _start;
   }
 
   /// The people in Lotti, if there are contacts to look for. When they cannot be
