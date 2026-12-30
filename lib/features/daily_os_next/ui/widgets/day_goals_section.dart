@@ -95,12 +95,13 @@ class _DayGoalRow extends StatelessWidget {
       child: InkWell(
         onTap: () => beamToNamed(goalDetailPath(goal.agentId)),
         child: DayRowScaffold(
-          // Rounded down: only a target that is reached reads 100%.
+          // Rounded down: only a target that is reached reads 100%. The
+          // sliver keeps 0.58 * 100, which is 57.99…, at 58.
           time: share == null
               ? ''
               : NumberFormat.percentPattern(
                   Localizations.localeOf(context).toLanguageTag(),
-                ).format((share * 100).floor() / 100),
+                ).format((share * 100 + 1e-9).floor() / 100),
           leading: Icon(
             LottiIcons.focus,
             size: tokens.typography.size.caption,
@@ -176,9 +177,10 @@ String _leftWords(BuildContext context, DayGoalProgress progress) {
 
 String _figure(BuildContext context, num value, {required num against}) =>
     formatGoalAggregate(
+      // As many places as the rounding keeps to tell two values apart.
       NumberFormat.decimalPattern(
         Localizations.localeOf(context).toLanguageTag(),
-      ),
+      )..maximumFractionDigits = 6,
       value,
       against: against,
     );

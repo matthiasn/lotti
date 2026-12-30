@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// to the sum beside the label. The Activity tab lists the same time session
 /// by session; the agenda only needs where it went.
 ///
-/// Renders nothing when nothing was recorded, and first shows once every task's
+/// Renders nothing when nothing was recorded, and shows a task only once its
 /// whole time is read, so no row grows after it is on screen.
 class DayTaskTotalsCard extends ConsumerStatefulWidget {
   const new({required this.date, required this.blocks, super.key});
@@ -34,7 +34,8 @@ class DayTaskTotalsCard extends ConsumerStatefulWidget {
 }
 
 class _DayTaskTotalsCardState extends ConsumerState<DayTaskTotalsCard> {
-  bool _shown = false;
+  /// The card as last shown, which stays while a task new to the day is read.
+  Widget? _last;
 
   @override
   Widget build(BuildContext context) {
@@ -50,13 +51,12 @@ class _DayTaskTotalsCardState extends ConsumerState<DayTaskTotalsCard> {
               .map((t) => ref.watch(taskProgressControllerProvider(t.taskId)))
               .where((progress) => progress.isLoading && !progress.hasValue)
               .length;
-    if (reading > 0 && !_shown) return const SizedBox.shrink();
-    _shown = true;
+    if (reading > 0) return _last ?? const SizedBox.shrink();
     final onNoTask =
         minutes - totals.fold<int>(0, (sum, total) => sum + total.minutes);
     final today = DateUtils.isSameDay(date, clock.now());
     final spent = formatMinutesCompact(minutes);
-    return Column(
+    return _last = Column(
       key: const Key('daily_os_task_totals_card'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

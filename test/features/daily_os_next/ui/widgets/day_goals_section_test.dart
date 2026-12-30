@@ -349,6 +349,29 @@ void main() {
       );
       await tester.pump();
       expect(words(tester), ['0.04 hours left today']);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(tester, (
+        open: [
+          _goal('g', 'Focus', progress: _progress(0.9996, 1, unit: 'hours')),
+        ],
+        achieved: const <DayGoal>[],
+      ));
+      await tester.pump();
+      expect(words(tester), ['0.9996 of 1 hours this week']);
+    });
+
+    testWidgets('a whole share is not cut to the one below it', (tester) async {
+      await _pump(tester, (
+        open: [
+          for (final done in [29, 58])
+            _goal('g$done', 'Goal $done', progress: _progress(done, 100)),
+        ],
+        achieved: const <DayGoal>[],
+      ));
+      await tester.pump();
+      expect(find.text('29%'), findsOneWidget);
+      expect(find.text('58%'), findsOneWidget);
     });
 
     testWidgets("the user's own verdict outranks the count", (tester) async {

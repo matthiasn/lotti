@@ -150,14 +150,16 @@ void main() {
       await setUpTestGetIt();
       addTearDown(tearDownTestGetIt);
       final slow = Completer<TaskProgressState>();
-      await _pump(
-        tester,
-        [
-          _session('a', 'quick', 'Quick', 40),
-          _session('b', 'slow', 'Slow', 30),
-        ],
-        progress: {'quick': _noBudget, 'slow': slow.future},
-      );
+      final blocks = [
+        _session('a', 'quick', 'Quick', 40),
+        _session('b', 'slow', 'Slow', 30),
+      ];
+      // One map throughout: it is what the overridden provider reads.
+      final progress = <String, FutureOr<TaskProgressState>>{
+        'quick': _noBudget,
+        'slow': slow.future,
+      };
+      await _pump(tester, blocks, progress: progress);
       expect(find.text('Quick'), findsNothing);
 
       slow.complete(_noBudget);
@@ -165,6 +167,22 @@ void main() {
       await tester.pump();
       expect(find.text('Quick'), findsOneWidget);
       expect(find.text('1h 15m in all'), findsNWidgets(2));
+
+      // A task new to the day waits too; the shown rows stay meanwhile.
+      final added = Completer<TaskProgressState>();
+      progress['new'] = added.future;
+      await _pump(
+        tester,
+        [...blocks, _session('c', 'new', 'New', 20)],
+        progress: progress,
+      );
+      expect(find.text('Quick'), findsOneWidget);
+      expect(find.text('New'), findsNothing);
+      added.complete(_noBudget);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('New'), findsOneWidget);
+      expect(find.text('1h 15m in all'), findsNWidgets(3));
     });
 
     testWidgets('under its time a task says all its time and what that '
