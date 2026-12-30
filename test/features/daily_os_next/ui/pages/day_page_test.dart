@@ -863,6 +863,7 @@ void main() {
         TimeBlock? block,
         Task? picked,
         JournalEvent? pickedEvent,
+        Error? pickError,
         bool events = true,
       }) async {
         final shown = block ?? blockFor();
@@ -884,7 +885,8 @@ void main() {
                 (_) async => picked,
               ),
               dayBlockEventPickerProvider.overrideWithValue(
-                (_, _) async => pickedEvent,
+                (_, _) async =>
+                    pickError == null ? pickedEvent : throw pickError,
               ),
               configFlagProvider(
                 enableEventsFlag,
@@ -1034,6 +1036,24 @@ void main() {
           taskId: testRehearsalEvent.meta.id,
         ));
         expect(find.text(messages.dailyOsNextBlockEventLinked), findsOneWidget);
+      });
+
+      testWidgets('says so when the events cannot be read, and nothing when '
+          'none is picked', (tester) async {
+        final agent = RecordingDayAgent();
+        var messages = await openEditor(tester, agent: agent);
+        await tapText(tester, messages.dailyOsNextBlockLinkEvent);
+        expect(find.byType(DesignSystemToast), findsNothing);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        messages = await openEditor(
+          tester,
+          agent: agent,
+          pickError: StateError('db down'),
+        );
+        await tapText(tester, messages.dailyOsNextBlockLinkEvent);
+        expect(find.text(messages.dailyOsNextBlockEditFailed), findsOneWidget);
+        expect(agent.blockActions, isEmpty);
       });
 
       for (final (notLinked, tone) in [

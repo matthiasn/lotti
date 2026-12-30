@@ -660,6 +660,26 @@ void main() {
       expect(upserted, isEmpty);
     });
 
+    test('a link that was saved but not queued for sync is a link', () async {
+      seedPlan([_standalone()]);
+      when(() => syncService.upsertEntity(any()))
+          .thenAnswer((invocation) async {
+            final entity =
+                invocation.positionalArguments.single as AgentDomainEntity;
+            entities[entity.id] = entity;
+            throw StateError('outbox full');
+          });
+
+      final created = await actions().createEventForBlock(
+        agentId: _agentId,
+        dayId: _dayId,
+        blockId: 'block-plain',
+      );
+
+      expect(created.event.meta.id, 'event-new');
+      expect(blockOf(created.plan, 'block-plain').eventId, 'event-new');
+    });
+
     test('refuses a block that is linked already, and an event that could '
         'not be made', () async {
       seedPlan([_linked(), _standalone()]);

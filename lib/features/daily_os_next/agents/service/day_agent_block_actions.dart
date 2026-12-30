@@ -264,7 +264,21 @@ class DayAgentBlockActions {
         requireUnlinked: true,
       );
       return (plan: saved, created: created);
-    } on Object catch (error) {
+    } on Object catch (error, stackTrace) {
+      // The write can fail to queue for sync after the link is saved.
+      final saved = await reads.draftPlanForDay(agentId: agentId, dayId: dayId);
+      if (saved != null &&
+          saved.data.plannedBlocks.any(
+            (b) => b.id == blockId && b.linkedId == created.meta.id,
+          )) {
+        domainLogger?.error(
+          LogDomain.agentWorkflow,
+          error,
+          stackTrace: stackTrace,
+          message: 'A linked day plan block was saved but not queued for sync',
+        );
+        return (plan: saved, created: created);
+      }
       throw DayAgentCreatedNotLinkedException(
         entryId: created.meta.id,
         blockId: blockId,

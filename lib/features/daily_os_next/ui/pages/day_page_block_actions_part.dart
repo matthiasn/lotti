@@ -68,14 +68,19 @@ extension _DayPageBlockActions on _DayPageState {
   }
 
   Future<void> _linkEvent(TimeBlock block) async {
-    final event = await ref.read(dayBlockEventPickerProvider)(context, block);
-    if (event == null || !mounted) return;
+    String? picked;
+    await _orSayFailed(() async {
+      final event = await ref.read(dayBlockEventPickerProvider)(context, block);
+      picked = event?.meta.id;
+    });
+    final eventId = picked;
+    if (eventId == null || !mounted) return;
     await _saying(
       context.messages.dailyOsNextBlockEventLinked,
       (agent) => agent.linkBlockToEvent(
         plan: widget.draft,
         blockId: block.id,
-        eventId: event.meta.id,
+        eventId: eventId,
       ),
     );
   }
@@ -161,8 +166,14 @@ extension _DayPageBlockActions on _DayPageState {
   /// Runs [write], then reloads the plan. Returns false — after an error
   /// toast — when the write fails.
   Future<bool> _runBlockAction(Future<void> Function() write) async {
+    if (!await _orSayFailed(write)) return false;
+    ref.invalidate(currentDraftPlanProvider(widget.draft.dayDate));
+    return true;
+  }
+
+  Future<bool> _orSayFailed(Future<void> Function() action) async {
     try {
-      await write();
+      await action();
     } catch (_) {
       if (mounted) {
         context.showToast(
@@ -173,7 +184,6 @@ extension _DayPageBlockActions on _DayPageState {
       }
       return false;
     }
-    ref.invalidate(currentDraftPlanProvider(widget.draft.dayDate));
     return true;
   }
 }

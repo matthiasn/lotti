@@ -781,6 +781,23 @@ void main() {
       },
     );
 
+    test(
+      'does not move the event onto a block of its title that stayed',
+      () async {
+        _seedPlan(
+          entities,
+          blocks: [
+            held,
+            _block(id: 'plain'),
+          ],
+        );
+
+        final blocks = await redraft([_blockJson(_block(id: 'plain'))]);
+
+        expect(blocks.single.eventId, isNull);
+      },
+    );
+
     test('may still take it off the day', () async {
       _seedPlan(entities, blocks: [held]);
 

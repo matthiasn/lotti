@@ -2093,6 +2093,9 @@ void main() {
         );
         await _switchToDayView(tester);
         await _openBlockEditor(tester, blockId: 'blk-walk');
+        final messages = _messages(tester);
+        expect(find.text(messages.dailyOsNextBlockLinkEvent), findsOneWidget);
+        expect(find.text(messages.dailyOsNextBlockUnlinkEvent), findsNothing);
         await captureScreenshot(tester, 'day_10_walk_block_editor_$name');
       });
 
@@ -2106,6 +2109,15 @@ void main() {
         );
         await _switchToDayView(tester);
         await _openBlockEditor(tester, blockId: 'blk-walk');
+        final messages = _messages(tester);
+        expect(find.text(messages.dailyOsNextBlockUnlinkEvent), findsOneWidget);
+        expect(
+          find.widgetWithText(
+            TextField,
+            _t('Walk along the ice shelf', 'Spaziergang am Schelfeis'),
+          ),
+          findsNothing,
+        );
         await captureScreenshot(tester, 'day_12_walk_event_editor_$name');
       });
 
@@ -2123,6 +2135,11 @@ void main() {
           alignment: 0.8,
         );
         await settleFrames(tester);
+        // Listed under Plan and not a second time under Events.
+        final walk = find.text(
+          _t('Walk along the ice shelf', 'Spaziergang am Schelfeis'),
+        );
+        expect(walk, findsOneWidget);
         await captureScreenshot(tester, 'day_11_walk_agenda_$name');
       });
     }
