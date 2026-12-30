@@ -457,6 +457,7 @@ void main() {
         tester,
         goals: (open: [_sleep, _swim], achieved: const []),
         homes: {'swim': goalTestOpenRow('Swim', today: today)},
+        habits: [goalTestHabit('Swim', 'Swim')],
       );
       expect(find.text(messages.dailyOsBriefingGoalsNow), findsOneWidget);
       expect(find.text(_swim.title), findsOneWidget);
@@ -539,6 +540,37 @@ void main() {
 
       await tester.tap(find.text(_swim.title));
       expect(opened, contains('swim'));
+    });
+
+    testWidgets('a private next step shows only while private entries do', (
+      tester,
+    ) async {
+      final step = goalTestTask('gift', title: 'Buy a secret gift');
+      for (final flags in [
+        {privateFlag},
+        <String>{},
+      ]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await pump(
+          tester,
+          flags: flags,
+          goals: (open: [_swim], achieved: const []),
+          homes: {
+            // As read before private entries were hidden.
+            'swim': goalTestOpenRow(
+              'Swim',
+              today: today,
+              nextStep: step.copyWith(meta: step.meta.copyWith(private: true)),
+              nextStepDue: true,
+            ),
+          },
+        );
+        expect(find.text(_swim.title), findsOneWidget);
+        expect(
+          find.textContaining('Buy a secret gift'),
+          flags.isEmpty ? findsNothing : findsOneWidget,
+        );
+      }
     });
 
     testWidgets('its line goes once the hour it spoke of has passed', (

@@ -445,6 +445,7 @@ void main() {
     }
 
     test('is told for today, as the Goals page places them', () async {
+      habits = [goalTestHabit('Morning swim', 'Morning swim')];
       final goal = await briefedGoal(now: DateTime(2026, 6, 8, 9));
 
       expect(goal.needsYou, isTrue);
@@ -475,8 +476,10 @@ void main() {
       expect(goal.count, isNull);
     });
 
-    test('names a private next step only while private entries show', () async {
+    test('names a private habit and next step only while private entries '
+        'show', () async {
       final step = goalTestTask('step', title: 'Buy a secret gift');
+      habits = [goalTestHabit('Morning swim', 'Morning swim', private: true)];
       for (final showsPrivate in [false, true]) {
         when(
           () => db.getConfigFlag(privateFlag),
@@ -510,6 +513,10 @@ void main() {
           briefed.last.goals.single.nextStep?.title,
           showsPrivate ? 'Buy a secret gift' : isNull,
         );
+        expect(
+          briefed.last.goals.single.openToday,
+          showsPrivate ? ['Morning swim'] : isEmpty,
+        );
       }
     });
 
@@ -531,6 +538,7 @@ void main() {
     });
 
     test('is waited for while the goals are still read', () async {
+      habits = [goalTestHabit('Morning swim', 'Morning swim')];
       var resolved = false;
       final c = container(
         goals: goals,

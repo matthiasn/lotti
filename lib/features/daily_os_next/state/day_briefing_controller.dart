@@ -20,7 +20,6 @@ import 'package:lotti/features/daily_os_next/logic/day_goal_hours.dart';
 import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
-import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
@@ -254,9 +253,6 @@ class DayBriefingController extends Notifier<DayBriefingState> {
             _day.day == today.day
         ? await _settledGoals()
         : null;
-    final goalsToday = home != null && home.resolved
-        ? home.entries
-        : const <GoalHomeEntry>[];
     final dueIds = {
       for (final task in [...due.notDone, ...due.done]) task.meta.id,
     };
@@ -294,6 +290,17 @@ class DayBriefingController extends Notifier<DayBriefingState> {
       focusTaskId: focusTaskId,
     );
     final habits = ref.read(habitsControllerProvider).habitDefinitions;
+    // The goals keep their last whole reading while they are read again.
+    final goalsToday = [
+      if (home != null && home.resolved)
+        for (final goal in home.entries)
+          (
+            agentId: goal.agentId,
+            title: goal.title,
+            row: showsPrivate ? goal.row : goal.row.withoutPrivate(habits),
+            behind: goal.behind,
+          ),
+    ];
     final reports = await ref
         .read(agentRepositoryProvider)
         .getUsableTaskReportsForTaskIds([
@@ -334,8 +341,6 @@ class DayBriefingController extends Notifier<DayBriefingState> {
       },
       focusTaskId: focusTaskId,
       goalsToday: goalsToday,
-      // The goals keep their last whole reading while they are read again.
-      namesPrivate: showsPrivate,
       totals: totals,
       agentLines: {
         for (final MapEntry(key: id, value: report) in reports.entries)

@@ -124,7 +124,7 @@ void main() {
     (int, int)? progress,
     bool showsPrivate = false,
     DateTime? day,
-    Completer<void>? reading,
+    Future<void>? Function()? reading,
   }) => withClock(Clock.fixed(_now), () async {
     final shown = ValueNotifier(true);
     addTearDown(shown.dispose);
@@ -329,12 +329,39 @@ void main() {
       tester,
     ) async {
       final reading = Completer<void>();
-      await pump(tester, items: [_item('Oil the hinge')], reading: reading);
+      await pump(
+        tester,
+        items: [_item('Oil the hinge')],
+        reading: () => reading.future,
+      );
       await tap(tester, 'Oil the hinge');
       expect(ticks, isEmpty);
 
       reading.complete();
       await tester.pump();
+      expect(ticks, [('item-Oil the hinge', true)]);
+    });
+
+    testWidgets('a tick on an item that cannot be read says so, and the next '
+        'one tries again', (tester) async {
+      final reading = Completer<void>();
+      Future<void>? read = reading.future;
+      await pump(
+        tester,
+        items: [_item('Oil the hinge')],
+        reading: () => read,
+      );
+      await tap(tester, 'Oil the hinge');
+      reading.completeError(StateError('disk gone'));
+      read = null;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(tester.takeException(), isNull);
+      expect(ticks, isEmpty);
+      expect(find.text(messages.saveFailedRetry), findsOneWidget);
+
+      await tap(tester, 'Oil the hinge');
       expect(ticks, [('item-Oil the hinge', true)]);
     });
 
@@ -463,6 +490,26 @@ void main() {
       ));
     });
 
+    testWidgets('Undo puts the time back though the due date cannot be, and '
+        'says that not all is back', (tester) async {
+      await pump(
+        tester,
+        task: _task(due: _at(0)),
+        blocks: [_block(14, 15)],
+      );
+      await tap(tester, messages.dailyOsNextDayRelationTomorrow);
+      when(
+        () => persistence.updateTask(
+          journalEntityId: 'feeder',
+          change: any(named: 'change'),
+        ),
+      ).thenAnswer((_) async => null);
+      await tap(tester, messages.designSystemUndoLabel);
+
+      expect(agent.blockActions.last.action, 'restore');
+      expect(find.text(messages.dailyOsNextBlockEditFailed), findsOneWidget);
+    });
+
     testWidgets('keeps the time it was worked on', (tester) async {
       await pump(
         tester,
@@ -538,11 +585,11 @@ class _Item extends ChecklistItemController {
 
   final ChecklistItem _item;
   final List<(String, bool)> _ticks;
-  final Completer<void>? _reading;
+  final Future<void>? Function()? _reading;
 
   @override
   Future<ChecklistItem?> build() async {
-    await _reading?.future;
+    await _reading?.call();
     return _item;
   }
 

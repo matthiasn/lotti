@@ -382,10 +382,20 @@ class _DayBriefingTaskItemState extends ConsumerState<DayBriefingTaskItem> {
     }
 
     Future<void> takeBack(DayAgentInterface agent) async {
-      await setDue(due);
-      for (final id in removed) {
-        await agent.restoreBlock(plan: plan, blockId: id);
+      // Each on its own: one that fails does not keep the others away.
+      Object? failure;
+      for (final step in [
+        () => setDue(due),
+        for (final id in removed)
+          () => agent.restoreBlock(plan: plan, blockId: id),
+      ]) {
+        try {
+          await step();
+        } on Object catch (error) {
+          failure ??= error;
+        }
       }
+      if (failure != null) throw StateError('not all taken back: $failure');
     }
 
     final moved = await _run((agent) async {
@@ -442,7 +452,6 @@ Future<bool> _write(
 ) async {
   try {
     await write(container.read(dayAgentProvider));
-    container.invalidate(currentDraftPlanProvider(day));
     return true;
   } on Object {
     if (host.mounted) {
@@ -453,6 +462,9 @@ Future<bool> _write(
       );
     }
     return false;
+  } finally {
+    // A write that failed can have done a part of it.
+    container.invalidate(currentDraftPlanProvider(day));
   }
 }
 
@@ -506,7 +518,19 @@ class _ChecklistRow extends ConsumerWidget {
     final data = (ref.watch(provider).value ?? item).data;
     Future<void> check({required bool checked}) async {
       // A tap before the item is read waits for it.
-      await ref.read(provider.future);
+      try {
+        await ref.read(provider.future);
+      } on Object {
+        if (!context.mounted) return;
+        // The next tap reads it again.
+        ref.invalidate(provider);
+        ScaffoldMessenger.of(context).showDesignSystemToast(
+          tone: DesignSystemToastTone.error,
+          title: context.messages.saveFailedRetry,
+          replaceCurrent: true,
+        );
+        return;
+      }
       if (!context.mounted) return;
       ref.read(provider.notifier).updateChecked(checked: checked);
     }

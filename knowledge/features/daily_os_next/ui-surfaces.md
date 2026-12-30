@@ -363,8 +363,8 @@ Whether it is open is held per day in `dayBriefingControllerProvider`
   stays in the Goals section.
 - **An hour later it is outdated.** The page says when it was written and puts
   *Update* first. The goals' lines go, since they spoke of an hour now past; the
-  tasks' lines stay. Only the briefing's own day counts: one written in its last
-  hour stays the last word on it. A minute timer moves this on while the panel
+  tasks' lines stay. The hour is counted only to the end of the briefing's day:
+  one written in its last hour stays the last word on it. A minute timer moves this on while the panel
   is open.
 - **The facts are the boundary.** `DayBriefingController.write` gathers
   `DayBriefingFacts` (`logic/day_briefing_facts.dart`), which holds titles,

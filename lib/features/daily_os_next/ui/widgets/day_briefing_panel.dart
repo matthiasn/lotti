@@ -137,9 +137,9 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
     final state = ref.watch(dayBriefingControllerProvider(day));
     final read = ref.watch(dayBriefingProvider(day));
     // Written while private entries showed: hidden with them.
-    final hidden =
-        (read.value?.data.mayNamePrivate ?? false) &&
-        ref.watch(configFlagProvider(privateFlag)).value != true;
+    final showsPrivate =
+        ref.watch(configFlagProvider(privateFlag)).value ?? false;
+    final hidden = (read.value?.data.mayNamePrivate ?? false) && !showsPrivate;
     final briefing = hidden ? null : read.value;
     final leftOnly = ref.watch(dayAgendaLeftOnlyProvider);
     final focusTaskId = watchDayFocusTaskId(ref.watch, day);
@@ -191,7 +191,13 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
       for (final total in recordedTaskTotalsFor(widget.actualBlocks))
         total.taskId: total.minutes,
     };
-    final goals = _goals(context, briefing, now: now, leftOnly: leftOnly);
+    final goals = _goals(
+      context,
+      briefing,
+      now: now,
+      leftOnly: leftOnly,
+      showsPrivate: showsPrivate,
+    );
 
     final body = tokens.typography.styles.body.bodyMedium.copyWith(
       color: tokens.colors.text.highEmphasis,
@@ -393,6 +399,7 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
     DayBriefingEntity? briefing, {
     required DateTime now,
     required bool leftOnly,
+    required bool showsPrivate,
   }) {
     final day = widget.draft.dayDate;
     final today = watchDayBriefingGoals(context, ref, day);
@@ -404,7 +411,10 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
       habitsControllerProvider.select((state) => state.habitDefinitions),
     );
     final homes = {
-      for (final entry in today.entries) entry.agentId: entry.row,
+      for (final entry in today.entries)
+        entry.agentId: showsPrivate
+            ? entry.row
+            : entry.row.withoutPrivate(habits),
     };
     final minute = now.hour * 60 + now.minute;
     bool held(DayGoal goal) {
