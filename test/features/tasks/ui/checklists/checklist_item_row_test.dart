@@ -367,6 +367,18 @@ void main() {
       });
     });
 
+    testWidgets('the checkbox is centred on a title that wraps', (
+      tester,
+    ) async {
+      final title = List.filled(30, 'penguin').join(' ');
+      await _pump(tester, item: _makeItem(title: title));
+
+      final words = tester.getRect(find.byType(StrikethroughWipe));
+      final checkbox = tester.getRect(find.byType(DesignSystemCheckbox));
+      expect(words.height, greaterThan(checkbox.height * 1.5));
+      expect(checkbox.center.dy, moreOrLessEquals(words.center.dy));
+    });
+
     testWidgets('unchecked item shows unchecked Checkbox', (tester) async {
       await _pump(tester, item: _makeItem());
 
