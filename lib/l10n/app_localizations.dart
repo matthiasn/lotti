@@ -8628,6 +8628,12 @@ abstract class AppLocalizations {
   /// **'Briefing'**
   String get dailyOsBriefingOpen;
 
+  /// Button under a goal of the day briefing that opens the goal's page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open goal'**
+  String get dailyOsBriefingOpenGoal;
+
   /// Above a day briefing written a while ago; {time} is a clock time, or a date and a time.
   ///
   /// In en, this message translates to:

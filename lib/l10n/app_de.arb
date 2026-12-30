@@ -2036,6 +2036,7 @@
   "dailyOsBriefingNoTimeToday": "heute keine Zeit erfasst",
   "dailyOsBriefingNotPlanned": "Nicht geplant",
   "dailyOsBriefingOpen": "Briefing",
+  "dailyOsBriefingOpenGoal": "Ziel öffnen",
   "dailyOsBriefingOutdated": "Geschrieben: {time}. Der Tag ist weitergegangen.",
   "dailyOsBriefingPlanAt": "Um {time} einplanen",
   "dailyOsBriefingPlannedAt": "Geplant um {time}",

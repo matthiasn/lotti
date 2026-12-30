@@ -24,13 +24,16 @@ import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_goals.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_task.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_done_fold_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_goals_section.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
-import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
@@ -111,6 +114,9 @@ class DayBriefingPanel extends ConsumerStatefulWidget {
 class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
   /// What is offered and which goals show depend on the minute.
   late final Timer _minute;
+
+  bool _showDoneTasks = false;
+  bool _showDoneGoals = false;
 
   @override
   void initState() {
@@ -199,11 +205,18 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
       showsPrivate: showsPrivate,
     );
 
-    final body = tokens.typography.styles.body.bodyMedium.copyWith(
+    final body = tokens.typography.styles.subtitle.subtitle1.copyWith(
       color: tokens.colors.text.highEmphasis,
+    );
+    // The words keep the card's inset, the rows bring their own.
+    Widget inset(Widget child) => Padding(
+      padding: EdgeInsets.symmetric(horizontal: DayRowScaffold.inset(context)),
+      child: child,
     );
     Widget heading(String text) => Padding(
       padding: EdgeInsets.only(
+        left: DayRowScaffold.inset(context),
+        right: DayRowScaffold.inset(context),
         top: tokens.spacing.step5,
         bottom: tokens.spacing.step2,
       ),
@@ -217,99 +230,129 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
         ),
       ),
     );
+    Widget task(DayBriefingEntry entry) => DayBriefingTaskItem(
+      key: ValueKey('day_briefing_task_${entry.taskId}'),
+      entry: entry,
+      draft: draft,
+      hasPlan: widget.hasPlan,
+      minutesToday: minutesToday[entry.taskId] ?? 0,
+      line: briefing?.data.taskLines[entry.taskId],
+    );
+    final doneTasks = entries.where((entry) => entry.done).length;
+    Widget goalRow(({DayGoal goal, GoalHomeRow home}) goal) => _GoalItem(
+      key: ValueKey('day_briefing_goal_${goal.goal.agentId}'),
+      goal: goal.goal,
+      home: goal.home,
+      today: GoalWindow.dayUtc(now),
+      saysLeft: leftOnly,
+      // The line speaks of the hour it was written in.
+      line: outdated ? null : briefing?.data.goalLines[goal.goal.agentId],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (outdated)
-          Padding(
-            padding: EdgeInsets.only(bottom: tokens.spacing.step4),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: tokens.colors.surface.enabled,
-                borderRadius: BorderRadius.circular(tokens.radii.m),
-              ),
-              child: Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: tokens.spacing.step4,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        messages.dailyOsBriefingOutdated(
-                          _writtenAt(context, briefing, day),
-                        ),
-                        key: const ValueKey('day_briefing_outdated'),
-                        style: meta,
+        inset(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (outdated)
+                Padding(
+                  padding: EdgeInsets.only(bottom: tokens.spacing.step4),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: tokens.colors.surface.enabled,
+                      borderRadius: BorderRadius.circular(tokens.radii.m),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: tokens.spacing.step4,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              messages.dailyOsBriefingOutdated(
+                                _writtenAt(context, briefing, day),
+                              ),
+                              key: const ValueKey('day_briefing_outdated'),
+                              style: meta,
+                            ),
+                          ),
+                          update(leads: false),
+                        ],
                       ),
                     ),
-                    update(leads: false),
-                  ],
+                  ),
                 ),
-              ),
-            ),
+              if (briefing != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: TldrBody.maxReadingWidth,
+                    ),
+                    child: Text(
+                      briefing.data.lead,
+                      key: const ValueKey('day_briefing_lead'),
+                      style: body,
+                    ),
+                  ),
+                )
+              else if (awaited)
+                _Writing(label: messages.dailyOsBriefingWriting)
+              else if (failure == null)
+                Text(
+                  hidden
+                      ? messages.dailyOsBriefingIntro
+                      : messages.dailyOsBriefingEmpty,
+                  key: const ValueKey('day_briefing_hint'),
+                  style: meta,
+                ),
+              if (failure != null)
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: briefing == null ? 0 : tokens.spacing.step3,
+                  ),
+                  child: Text(
+                    failure,
+                    key: const ValueKey('day_briefing_failure'),
+                    style: meta.copyWith(color: tokens.colors.alert.error.ink),
+                  ),
+                ),
+            ],
           ),
-        if (briefing != null)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: TldrBody.maxReadingWidth,
-              ),
-              child: Text(
-                briefing.data.lead,
-                key: const ValueKey('day_briefing_lead'),
-                style: body,
-              ),
-            ),
-          )
-        else if (awaited)
-          _Writing(label: messages.dailyOsBriefingWriting)
-        else if (failure == null)
-          Text(
-            hidden
-                ? messages.dailyOsBriefingIntro
-                : messages.dailyOsBriefingEmpty,
-            key: const ValueKey('day_briefing_hint'),
-            style: meta,
-          ),
-        if (failure != null)
-          Padding(
-            padding: EdgeInsets.only(
-              top: briefing == null ? 0 : tokens.spacing.step3,
-            ),
-            child: Text(
-              failure,
-              key: const ValueKey('day_briefing_failure'),
-              style: meta.copyWith(color: tokens.colors.alert.error.ink),
-            ),
-          ),
+        ),
         if (entries.isNotEmpty) heading(messages.navTabTitleTasks),
         for (final entry in entries)
-          DayBriefingTaskItem(
-            key: ValueKey('day_briefing_task_${entry.taskId}'),
-            entry: entry,
-            draft: draft,
-            hasPlan: widget.hasPlan,
-            minutesToday: minutesToday[entry.taskId] ?? 0,
-            line: briefing?.data.taskLines[entry.taskId],
-            showDivider: entry != entries.first,
+          if (!entry.done) task(entry),
+        if (doneTasks > 0)
+          DayDoneFoldRow(
+            key: const ValueKey('day_briefing_done_tasks'),
+            count: doneTasks,
+            expanded: _showDoneTasks,
+            onToggle: () => setState(() => _showDoneTasks = !_showDoneTasks),
           ),
-        if (goals.now.isNotEmpty) heading(messages.dailyOsBriefingGoalsNow),
-        for (final goal in goals.now)
-          _GoalItem(
-            key: ValueKey('day_briefing_goal_${goal.goal.agentId}'),
-            goal: goal.goal,
-            home: goal.home,
-            today: GoalWindow.dayUtc(now),
-            saysLeft: leftOnly,
-            // The line speaks of the hour it was written in.
-            line: outdated ? null : briefing?.data.goalLines[goal.goal.agentId],
-            showDivider: goal != goals.now.first,
+        if (_showDoneTasks)
+          for (final entry in entries)
+            if (entry.done) task(entry),
+        if (goals.now.isNotEmpty || goals.done.isNotEmpty)
+          heading(messages.dailyOsBriefingGoalsNow),
+        ...goals.now.map(goalRow),
+        if (goals.done.isNotEmpty)
+          DayDoneFoldRow(
+            key: const ValueKey('day_briefing_done_goals'),
+            count: goals.done.length,
+            expanded: _showDoneGoals,
+            onToggle: () => setState(() => _showDoneGoals = !_showDoneGoals),
           ),
+        if (_showDoneGoals) ...goals.done.map(goalRow),
         if (goals.later.isNotEmpty)
           Padding(
-            padding: EdgeInsets.only(top: tokens.spacing.step4),
+            padding: EdgeInsets.only(
+              left: DayRowScaffold.inset(context),
+              right: DayRowScaffold.inset(context),
+              top: tokens.spacing.step4,
+            ),
             child: Text(
               messages.dailyOsBriefingLaterToday(goals.later.join(', ')),
               key: const ValueKey('day_briefing_later'),
@@ -317,12 +360,18 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
             ),
           ),
         SizedBox(height: tokens.spacing.step3),
-        _footer(
-          context,
-          update: outdated ? null : update(leads: true),
-          spoken: briefing == null
-              ? ''
-              : _spoken(briefing, entries, outdated ? const [] : goals.now),
+        inset(
+          _footer(
+            context,
+            update: outdated ? null : update(leads: true),
+            spoken: briefing == null
+                ? ''
+                : _spoken(
+                    briefing,
+                    entries,
+                    outdated ? const [] : [...goals.now, ...goals.done],
+                  ),
+          ),
         ),
       ],
     );
@@ -392,9 +441,14 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
   }
 
   /// Today's goals: those worth raising now, the ones that still need the
-  /// user first and the achieved ones last, and the names of those whose
+  /// user first, the achieved ones, and the names of those whose
   /// hour is still to come. None on another day.
-  ({List<({DayGoal goal, GoalHomeRow home})> now, List<String> later}) _goals(
+  ({
+    List<({DayGoal goal, GoalHomeRow home})> now,
+    List<({DayGoal goal, GoalHomeRow home})> done,
+    List<String> later,
+  })
+  _goals(
     BuildContext context,
     DayBriefingEntity? briefing, {
     required DateTime now,
@@ -405,7 +459,7 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
     final today = watchDayBriefingGoals(context, ref, day);
     final goals = ref.watch(dayGoalsProvider(day)).value;
     if (today == null || !today.resolved || goals == null) {
-      return (now: const [], later: const []);
+      return (now: const [], done: const [], later: const []);
     }
     final habits = ref.watch(
       habitsControllerProvider.select((state) => state.habitDefinitions),
@@ -427,15 +481,14 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
     }
 
     bool needed(DayGoal goal) => today.neededIds.contains(goal.agentId);
+    ({DayGoal goal, GoalHomeRow home}) placed(DayGoal goal) =>
+        (goal: goal, home: homes[goal.agentId] ?? GoalHomeRow.none);
     return (
       now: [
-        for (final goal in [
-          ...goals.open.where(needed).whereNot(held),
-          ...goals.open.whereNot(needed).whereNot(held),
-          if (!leftOnly) ...goals.achieved,
-        ])
-          (goal: goal, home: homes[goal.agentId] ?? GoalHomeRow.none),
+        ...goals.open.where(needed).whereNot(held).map(placed),
+        ...goals.open.whereNot(needed).whereNot(held).map(placed),
       ],
+      done: [if (!leftOnly) ...goals.achieved.map(placed)],
       later: [for (final goal in goals.open.where(held)) goal.title],
     );
   }
@@ -491,8 +544,9 @@ class _Writing extends StatelessWidget {
   }
 }
 
-/// One goal of the briefing: its title, which opens it, where it stands, the
-/// planner's line on it, and what records it for today.
+/// One goal of the briefing: how much of it is reached, its title and the
+/// planner's [line]. Unfolded, also where it stands, what records it for
+/// today, and the way to its page.
 class _GoalItem extends StatelessWidget {
   const new({
     required this.goal,
@@ -500,7 +554,6 @@ class _GoalItem extends StatelessWidget {
     required this.today,
     required this.saysLeft,
     required this.line,
-    required this.showDivider,
     super.key,
   });
 
@@ -509,16 +562,13 @@ class _GoalItem extends StatelessWidget {
   final DateTime today;
   final bool saysLeft;
   final String? line;
-  final bool showDivider;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final caption = tokens.typography.styles.others.caption.copyWith(
-      color: tokens.colors.text.mediumEmphasis,
-    );
     final words = dayGoalWords(context, goal, saysLeft: saysLeft);
+    final stacked = !isDesktopLayout(context);
     final step = home.nextStepDue ? home.nextStep : null;
     final stepLine = step == null
         ? null
@@ -528,49 +578,40 @@ class _GoalItem extends StatelessWidget {
             today: today,
             locale: Localizations.localeOf(context).toLanguageTag(),
           );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (showDivider) const DesignSystemDivider(),
-        InkWell(
-          onTap: () => beamToNamed(goalDetailPath(goal.agentId)),
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: tokens.spacing.step3),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: tokens.spacing.step1,
-              children: [
-                Text(
-                  goal.title,
-                  style: tokens.typography.styles.body.bodySmall.copyWith(
-                    fontWeight: tokens.typography.weight.semiBold,
-                    color: tokens.colors.text.highEmphasis,
-                  ),
-                ),
-                if (words != null) Text(words, style: caption),
-              ],
+    return DayBriefingRow(
+      title: goal.title,
+      time: dayGoalPercent(context, goal),
+      leading: Icon(
+        LottiIcons.focus,
+        size: tokens.typography.size.caption,
+        color: tokens.colors.text.mediumEmphasis,
+      ),
+      line: line ?? words,
+      details: [
+        if (line != null && words != null)
+          Text(
+            words,
+            style: tokens.typography.styles.others.caption.copyWith(
+              color: tokens.colors.text.mediumEmphasis,
             ),
-          ),
-        ),
-        if (line case final line?)
-          Padding(
-            padding: EdgeInsets.only(bottom: tokens.spacing.step3),
-            child: DayBriefingLine(line),
           ),
         if (step != null && stepLine != null)
-          Padding(
-            padding: EdgeInsets.only(bottom: tokens.spacing.step3),
-            child: GoalStepDue(step: step, line: stepLine),
-          ),
+          GoalStepDue(step: step, line: stepLine, stacked: stacked),
         if (goalHomeHabitLine(messages, home) != null)
-          Padding(
-            padding: EdgeInsets.only(bottom: tokens.spacing.step3),
-            child: GoalTodayAction(
-              agentId: goal.agentId,
-              home: home,
-              today: today,
-            ),
+          GoalTodayAction(
+            agentId: goal.agentId,
+            home: home,
+            today: today,
+            stacked: stacked,
           ),
+        DayBriefingActions([
+          DesignSystemButton(
+            label: messages.dailyOsBriefingOpenGoal,
+            variant: DesignSystemButtonVariant.quiet,
+            tapTargetSize: MaterialTapTargetSize.padded,
+            onPressed: () => beamToNamed(goalDetailPath(goal.agentId)),
+          ),
+        ]),
       ],
     );
   }

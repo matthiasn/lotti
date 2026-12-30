@@ -2036,6 +2036,7 @@
   "dailyOsBriefingNoTimeToday": "sin tiempo dedicado hoy",
   "dailyOsBriefingNotPlanned": "Sin planificar",
   "dailyOsBriefingOpen": "Resumen",
+  "dailyOsBriefingOpenGoal": "Abrir objetivo",
   "dailyOsBriefingOutdated": "Escrito: {time}. El día ha avanzado.",
   "dailyOsBriefingPlanAt": "Planificar: {time}",
   "dailyOsBriefingPlannedAt": "Planificado: {time}",

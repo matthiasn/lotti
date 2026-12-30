@@ -3828,6 +3828,10 @@
   "@dailyOsBriefingOpen": {
     "description": "Button on the Agenda's top card that unfolds the day briefing."
   },
+  "dailyOsBriefingOpenGoal": "Open goal",
+  "@dailyOsBriefingOpenGoal": {
+    "description": "Button under a goal of the day briefing that opens the goal's page."
+  },
   "dailyOsBriefingOutdated": "Written: {time}. The day has moved on.",
   "@dailyOsBriefingOutdated": {
     "description": "Above a day briefing written a while ago; {time} is a clock time, or a date and a time.",

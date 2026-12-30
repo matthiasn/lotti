@@ -40,8 +40,9 @@ const Tool dayBriefingTool = Tool(
         'lead': {
           'type': 'string',
           'description':
-              'One to three plain sentences: where the day stands now and '
-              'what matters most in what is left of it.',
+              'One or two short sentences, at most 140 characters in all: '
+              'what matters most in what is left of the day. Not a list of '
+              'its tasks.',
         },
         'tasks': {
           'type': 'array',
@@ -55,8 +56,8 @@ const Tool dayBriefingTool = Tool(
               'line': {
                 'type': 'string',
                 'description':
-                    'Where it stands and what is next on it: one or two '
-                    'short sentences, at most 140 characters.',
+                    'What is next on it, or what holds it up: one short '
+                    'sentence, at most 70 characters.',
               },
             },
             'required': ['task', 'line'],
@@ -75,7 +76,7 @@ const Tool dayBriefingTool = Tool(
                 'type': 'string',
                 'description':
                     'Where the day has room for it, or what would crowd it '
-                    'out: one short sentence.',
+                    'out: one short sentence, at most 70 characters.',
               },
               'from': {
                 'type': 'string',

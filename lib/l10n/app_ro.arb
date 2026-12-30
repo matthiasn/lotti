@@ -2036,6 +2036,7 @@
   "dailyOsBriefingNoTimeToday": "niciun timp petrecut astăzi",
   "dailyOsBriefingNotPlanned": "Neplanificat",
   "dailyOsBriefingOpen": "Briefing",
+  "dailyOsBriefingOpenGoal": "Deschideți obiectivul",
   "dailyOsBriefingOutdated": "Scris: {time}. Ziua a mers mai departe.",
   "dailyOsBriefingPlanAt": "Planificați la {time}",
   "dailyOsBriefingPlannedAt": "Planificat la {time}",

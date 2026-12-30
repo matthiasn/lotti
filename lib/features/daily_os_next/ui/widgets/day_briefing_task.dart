@@ -11,12 +11,12 @@ import 'package:lotti/features/daily_os_next/logic/day_free_slot.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_briefing_task_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_task_totals_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
-import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -31,9 +31,10 @@ import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/device_datetime.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One task of the day briefing: when it is planned and due, the planner's
-/// [line] on it, its status and time against its budget, its open checklist
-/// items to tick off, and what to do with it today.
+/// One task of the day briefing: when it is planned, its name, the time spent
+/// on it today and the planner's [line]. Unfolded, also when it is due, its
+/// status and time against its budget, its open checklist items to tick off,
+/// and what to do with it today.
 ///
 /// Everything but [line] is read live, so a tick or a finished task shows at
 /// once. Renders nothing before the task has been read and once it is gone.
@@ -43,7 +44,6 @@ class DayBriefingTaskItem extends ConsumerStatefulWidget {
     required this.draft,
     required this.hasPlan,
     required this.minutesToday,
-    required this.showDivider,
     this.line,
     super.key,
   });
@@ -59,7 +59,6 @@ class DayBriefingTaskItem extends ConsumerStatefulWidget {
 
   /// What the planner wrote about the task, if it did.
   final String? line;
-  final bool showDivider;
 
   @override
   ConsumerState<DayBriefingTaskItem> createState() =>
@@ -95,7 +94,6 @@ class _DayBriefingTaskItemState extends ConsumerState<DayBriefingTaskItem> {
       color: tokens.colors.text.mediumEmphasis,
       fontFeatures: dayFigures,
     );
-    final body = tokens.typography.styles.body.bodySmall;
     final open = [
       for (final item in items)
         if (!item.data.isArchived &&
@@ -104,43 +102,70 @@ class _DayBriefingTaskItemState extends ConsumerState<DayBriefingTaskItem> {
           item,
     ];
     final shown = open.take(dayBriefingMaxChecklistItems);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.showDivider) const DesignSystemDivider(),
-        SizedBox(height: tokens.spacing.step4),
-        Row(
-          spacing: tokens.spacing.step3,
-          children: [
-            DayCategoryDot(
+    final start = entry.blocks.firstOrNull?.start;
+    final now = clock.now();
+    final due = task.data.due;
+    final dueIn = done || due == null
+        ? null
+        : getDueDateStatus(dueDate: due, referenceDate: now).daysUntilDue;
+    final pressing = switch (task.data.priority) {
+      TaskPriority.p0Urgent || TaskPriority.p1High => !done,
+      _ => false,
+    };
+    final priority = Tooltip(
+      message: task.data.priority.localizedLabel(context),
+      child: TaskShowcasePriorityGlyph(priority: task.data.priority),
+    );
+    return DayBriefingRow(
+      title: task.data.title,
+      done: done,
+      time: start == null ? '' : formatClock(context, start),
+      // As under "Due and not planned".
+      timeMark: start == null ? priority : null,
+      leading: done
+          ? Icon(
+              LottiIcons.confirm,
+              size: tokens.typography.size.caption,
+              color: tokens.colors.text.mediumEmphasis,
+            )
+          : DayCategoryDot(
               colorHex: live.categoryColorHex ?? '',
               name: live.categoryName,
             ),
+      now:
+          !done &&
+          entry.blocks.any(
+            (block) => !block.start.isAfter(now) && block.end.isAfter(now),
+          ),
+      figure: today > 0 ? _spentOnDay(context, today) : null,
+      mark: start != null && pressing ? priority : null,
+      flag: switch (dueIn) {
+        0 => (
+          text: messages.taskDueToday,
+          ink: tokens.colors.alert.warning.ink,
+        ),
+        -1 => (
+          text: messages.taskDueYesterday,
+          ink: tokens.colors.alert.error.ink,
+        ),
+        final days? when days < 0 => (
+          text: messages.taskOverdueByDays(-days),
+          ink: tokens.colors.alert.error.ink,
+        ),
+        _ => null,
+      },
+      line: widget.line,
+      details: [
+        Row(
+          spacing: tokens.spacing.step3,
+          children: [
             Expanded(
-              child: Text(
-                task.data.title,
-                style: body.copyWith(
-                  fontWeight: tokens.typography.weight.semiBold,
-                  color: done
-                      ? tokens.colors.text.lowEmphasis
-                      : tokens.colors.text.highEmphasis,
-                  decoration: done ? TextDecoration.lineThrough : null,
-                ),
-              ),
+              child: Text(_when(context, task, done: done), style: caption),
             ),
-            Tooltip(
-              message: task.data.priority.localizedLabel(context),
-              child: TaskShowcasePriorityGlyph(priority: task.data.priority),
-            ),
+            // Already on the row itself, when it presses or has no time.
+            if (start != null && !pressing) priority,
           ],
         ),
-        SizedBox(height: tokens.spacing.step1),
-        Text(_when(context, task, done: done), style: caption),
-        if (widget.line case final line?) ...[
-          SizedBox(height: tokens.spacing.step3),
-          DayBriefingLine(line),
-        ],
-        SizedBox(height: tokens.spacing.step3),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -151,16 +176,9 @@ class _DayBriefingTaskItemState extends ConsumerState<DayBriefingTaskItem> {
               [
                 task.data.status.localizedLabel(context),
                 [
-                  if (!DateUtils.isSameDay(_day, clock.now())) ...[
-                    if (today > 0)
-                      messages.dailyOsBriefingSpentThatDay(
-                        formatMinutesCompact(today),
-                      ),
-                  ] else if (today > 0)
-                    messages.dailyOsBriefingSpentToday(
-                      formatMinutesCompact(today),
-                    )
-                  else
+                  if (today > 0)
+                    _spentOnDay(context, today)
+                  else if (DateUtils.isSameDay(_day, now))
                     messages.dailyOsBriefingNoTimeToday,
                   if (spent > today)
                     messages.dailyOsNextAgendaTimeInAll(
@@ -198,7 +216,6 @@ class _DayBriefingTaskItemState extends ConsumerState<DayBriefingTaskItem> {
           ],
         ),
         if (!done && open.isNotEmpty) ...[
-          SizedBox(height: tokens.spacing.step2),
           for (final item in shown)
             _ChecklistRow(
               key: ValueKey(item.meta.id),
@@ -211,10 +228,17 @@ class _DayBriefingTaskItemState extends ConsumerState<DayBriefingTaskItem> {
               style: caption,
             ),
         ],
-        SizedBox(height: tokens.spacing.step2),
         _actions(task, done: done),
       ],
     );
+  }
+
+  /// The [minutes] recorded on the day: "35m today", "35m that day".
+  String _spentOnDay(BuildContext context, int minutes) {
+    final spent = formatMinutesCompact(minutes);
+    return DateUtils.isSameDay(_day, clock.now())
+        ? context.messages.dailyOsBriefingSpentToday(spent)
+        : context.messages.dailyOsBriefingSpentThatDay(spent);
   }
 
   /// Whether all its time on the plan has passed. The block that starts last
@@ -253,7 +277,6 @@ class _DayBriefingTaskItemState extends ConsumerState<DayBriefingTaskItem> {
   }
 
   Widget _actions(Task task, {required bool done}) {
-    final tokens = context.designTokens;
     final messages = context.messages;
     final now = clock.now();
     final blocks = widget.entry.blocks;
@@ -294,29 +317,23 @@ class _DayBriefingTaskItemState extends ConsumerState<DayBriefingTaskItem> {
           tapTargetSize: MaterialTapTargetSize.padded,
           onPressed: _busy ? null : onPressed,
         );
-    return Transform.translate(
-      // The first label starts where the text above it does.
-      offset: Offset(-tokens.spacing.step3, 0),
-      child: Wrap(
-        children: [
-          if (slot != null)
-            button(
-              messages.dailyOsBriefingPlanAt(formatClock(context, slot)),
-              () => _plan(slot, minutes: minutes, missed: missed),
-              icon: LottiIcons.calendar,
-            ),
-          if (movable)
-            button(
-              messages.dailyOsNextDayRelationTomorrow,
-              () => _tomorrow(task, now: now),
-            ),
-          button(
-            messages.dailyOsNextBlockEditOpenTask,
-            () => beamToNamed('/tasks/${task.meta.id}'),
-          ),
-        ],
+    return DayBriefingActions([
+      if (slot != null)
+        button(
+          messages.dailyOsBriefingPlanAt(formatClock(context, slot)),
+          () => _plan(slot, minutes: minutes, missed: missed),
+          icon: LottiIcons.calendar,
+        ),
+      if (movable)
+        button(
+          messages.dailyOsNextDayRelationTomorrow,
+          () => _tomorrow(task, now: now),
+        ),
+      button(
+        messages.dailyOsNextBlockEditOpenTask,
+        () => beamToNamed('/tasks/${task.meta.id}'),
       ),
-    );
+    ]);
   }
 
   /// Gives the task [minutes] from [start]: its [missed] block moves there,
@@ -465,40 +482,6 @@ Future<bool> _write(
   } finally {
     // A write that failed can have done a part of it.
     container.invalidate(currentDraftPlanProvider(day));
-  }
-}
-
-/// The planner's words on one thing of the briefing, under its mark.
-class DayBriefingLine extends StatelessWidget {
-  const new(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    final style = tokens.typography.styles.body.bodySmall.copyWith(
-      color: tokens.colors.text.mediumEmphasis,
-    );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: tokens.spacing.step3,
-      children: [
-        // As tall as the first line, so the mark sits on it at any text size.
-        Text.rich(
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: Icon(
-              LottiIcons.aiSpark,
-              size: IconSizes.xs,
-              color: tokens.colors.aiCard.accent,
-            ),
-          ),
-          style: style,
-        ),
-        Expanded(child: Text(text, style: style)),
-      ],
-    );
   }
 }
 

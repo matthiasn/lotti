@@ -212,8 +212,9 @@ void main() {
     await _pump(tester, _plan(done: 1, open: 1), briefingOpen: true);
     final card = tester.getRect(find.byType(DesignSystemSectionCard));
     final panel = tester.getRect(find.byType(DayBriefingPanel));
-    expect(card.contains(panel.topLeft), isTrue);
-    expect(card.contains(panel.bottomRight), isTrue);
+    // Its rows reach the card's edges.
+    expect((panel.left, panel.right), (card.left, card.right));
+    expect(panel.bottom, lessThanOrEqualTo(card.bottom));
     expect(
       panel.top,
       greaterThan(tester.getRect(find.byType(DayBriefingButton)).bottom),

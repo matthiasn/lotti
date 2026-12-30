@@ -16,6 +16,7 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/state/checklist_item_controller.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_showcase_chips.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -125,6 +126,7 @@ void main() {
     bool showsPrivate = false,
     DateTime? day,
     Future<void>? Function()? reading,
+    bool unfold = true,
   }) => withClock(Clock.fixed(_now), () async {
     final shown = ValueNotifier(true);
     addTearDown(shown.dispose);
@@ -144,7 +146,6 @@ void main() {
                       hasPlan: hasPlan,
                       minutesToday: minutesToday,
                       line: line,
-                      showDivider: false,
                     )
                   : const SizedBox.shrink(),
             ),
@@ -174,6 +175,11 @@ void main() {
     await tester.pump();
     await tester.pump();
     messages = tester.element(find.byType(Scaffold)).messages;
+    final folded = find.byIcon(LottiIcons.chevronDown);
+    if (unfold && folded.evaluate().isNotEmpty) {
+      await tester.tap(folded);
+      await tester.pump();
+    }
   });
 
   Future<void> tap(WidgetTester tester, String label) =>
@@ -183,8 +189,101 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
       });
 
-  testWidgets("says when it is planned and due, the planner's line, its "
-      'status, time today and in all, and its budget', (tester) async {
+  testWidgets("folded it is one line with its time, today's work and the "
+      "planner's words; a tap shows the rest and hides it again", (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(
+      tester,
+      blocks: [_block(14, 15)],
+      items: [_item('Oil the hinge')],
+      minutesToday: 35,
+      line: 'One screw is missing.',
+      unfold: false,
+    );
+    for (final text in [
+      'Fix the feeder',
+      '2:00 PM',
+      '35m today',
+      'One screw is missing.',
+    ]) {
+      expect(find.text(text), findsOneWidget);
+    }
+    void folded({required bool isFolded}) {
+      final rest = isFolded ? findsNothing : findsOneWidget;
+      expect(find.text('Oil the hinge'), rest);
+      expect(find.text(messages.dailyOsNextBlockEditOpenTask), rest);
+      expect(find.textContaining('Planned at'), rest);
+      expect(
+        tester.getSemantics(find.text('Fix the feeder')),
+        isSemantics(isButton: true, isExpanded: !isFolded),
+      );
+    }
+
+    folded(isFolded: true);
+    await tap(tester, 'Fix the feeder');
+    folded(isFolded: false);
+    await tap(tester, 'Fix the feeder');
+    folded(isFolded: true);
+    semantics.dispose();
+  });
+
+  testWidgets('folded, an overdue task says so before the line; an unplanned '
+      'one shows its priority in place of a time', (tester) async {
+    await pump(
+      tester,
+      task: _task(due: DateTime(2026, 6, 5)),
+      line: 'One screw is missing.',
+      unfold: false,
+    );
+    expect(
+      find.text(
+        '${messages.taskOverdueByDays(3)} · One screw is missing.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(TaskShowcasePriorityGlyph), findsOneWidget);
+  });
+
+  testWidgets('only the task running now is marked so', (tester) async {
+    for (final (blocks, done, now) in [
+      ([_block(11, 13)], false, true),
+      ([_block(11, 13)], true, false),
+      ([_block(9, 10), _block(14, 15, id: 'ahead')], false, false),
+    ]) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pump(tester, blocks: blocks, done: done, unfold: false);
+      expect(
+        find.text(messages.dailyOsNextAgendaNow),
+        now ? findsOneWidget : findsNothing,
+      );
+    }
+  });
+
+  for (final (priority, shown) in [
+    (TaskPriority.p0Urgent, 1),
+    (TaskPriority.p1High, 1),
+    (TaskPriority.p2Medium, 0),
+  ]) {
+    testWidgets('a planned task names a priority of $priority '
+        '${shown == 1 ? 'at once' : 'unfolded'}', (tester) async {
+      final task = _task();
+      await pump(
+        tester,
+        task: task.copyWith(data: task.data.copyWith(priority: priority)),
+        blocks: [_block(14, 15)],
+        unfold: false,
+      );
+      final glyph = find.byType(TaskShowcasePriorityGlyph);
+      expect(glyph, findsNWidgets(shown));
+      await tap(tester, 'Fix the feeder');
+      expect(glyph, findsOneWidget);
+    });
+  }
+
+  testWidgets('unfolded it says when it is planned and due, its status, time '
+      'today and in all, and its budget', (tester) async {
     await pump(
       tester,
       task: _task(due: _at(0)),
@@ -196,7 +295,7 @@ void main() {
 
     expect(find.text('Fix the feeder'), findsOneWidget);
     expect(find.text('Planned at 2:00 PM · Due today'), findsOneWidget);
-    expect(find.text('One screw is missing.'), findsOneWidget);
+    expect(find.text('Due today · One screw is missing.'), findsOneWidget);
     expect(
       find.text('In progress · 35m today, 1h 30m in all'),
       findsOneWidget,
@@ -217,7 +316,6 @@ void main() {
 
     expect(find.text('Overdue by 3 days · Not planned'), findsOneWidget);
     expect(find.text('In progress · no time today'), findsOneWidget);
-    expect(find.byType(DayBriefingLine), findsNothing);
     expect(find.byType(DayProgressBar), findsNothing);
   });
 
@@ -253,6 +351,11 @@ void main() {
     testWidgets('names a due date: $words', (tester) async {
       await pump(tester, task: _task(due: due));
       expect(find.text('$words · Not planned'), findsOneWidget);
+      // On the folded row only what presses.
+      expect(
+        find.text(words),
+        due.isBefore(_at(0)) ? findsOneWidget : findsNothing,
+      );
     });
   }
 

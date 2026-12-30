@@ -5240,6 +5240,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dailyOsBriefingOpen => 'Briefing';
 
   @override
+  String get dailyOsBriefingOpenGoal => 'Doel openen';
+
+  @override
   String dailyOsBriefingOutdated(String time) {
     return 'Geschreven: $time. De dag is verdergegaan.';
   }

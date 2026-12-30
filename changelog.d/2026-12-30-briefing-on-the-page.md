@@ -1,9 +1,8 @@
 ### Changed
 - **The day's briefing opens on the Agenda and covers your goals too.** Tap
-  Briefing at the top: it says where the day stands, then lists each task with
-  its status, the time spent today and in all, and its open checklist items. You
-  can tick those off, give a task the next free time or move it to tomorrow right
-  there.
+  Briefing at the top: one sentence on where the day stands, then a short row for
+  each open task with the time you spent on it today. Tap a task to tick off its
+  checklist, give it the next free time or move it to tomorrow.
 - **Goals come up in the briefing when it is their time.** In the morning, sleep
   is only named as coming later today. A habit's own "show from" time decides
   first.

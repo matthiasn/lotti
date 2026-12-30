@@ -74,23 +74,14 @@ class _DayGoalRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final progress = goal.progress;
-    final share = progress == null
-        ? null
-        : (progress.done / progress.target).clamp(0.0, 1.0);
+    final share = dayGoalShare(goal);
     final below = dayGoalWords(context, goal, saysLeft: saysLeft);
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
         onTap: () => beamToNamed(goalDetailPath(goal.agentId)),
         child: DayRowScaffold(
-          // Rounded down: only a target that is reached reads 100%. The
-          // sliver keeps 0.58 * 100, which is 57.99…, at 58.
-          time: share == null
-              ? ''
-              : NumberFormat.percentPattern(
-                  Localizations.localeOf(context).toLanguageTag(),
-                ).format((share * 100 + 1e-9).floor() / 100),
+          time: dayGoalPercent(context, goal),
           leading: Icon(
             LottiIcons.focus,
             size: tokens.typography.size.caption,
@@ -124,6 +115,23 @@ class _DayGoalRow extends StatelessWidget {
     );
   }
 }
+
+/// How much of [goal]'s target is reached, 0 to 1; null without one.
+double? dayGoalShare(DayGoal goal) => switch (goal.progress) {
+  null => null,
+  final progress => (progress.done / progress.target).clamp(0.0, 1.0),
+};
+
+/// [dayGoalShare] as a row's time column says it. Rounded down: only a target
+/// that is reached reads 100%. The sliver keeps 0.58 * 100, which is 57.99…,
+/// at 58.
+String dayGoalPercent(BuildContext context, DayGoal goal) =>
+    switch (dayGoalShare(goal)) {
+      null => '',
+      final share => NumberFormat.percentPattern(
+        Localizations.localeOf(context).toLanguageTag(),
+      ).format((share * 100 + 1e-9).floor() / 100),
+    };
 
 /// Where [goal] stands: the user's verdict on the day, else its progress in
 /// words, or with [saysLeft] what is still to do. Null when nothing is known.

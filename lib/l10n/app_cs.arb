@@ -2043,6 +2043,7 @@
   "dailyOsBriefingNoTimeToday": "dnes žádný strávený čas",
   "dailyOsBriefingNotPlanned": "Nenaplánováno",
   "dailyOsBriefingOpen": "Přehled",
+  "dailyOsBriefingOpenGoal": "Otevřít cíl",
   "dailyOsBriefingOutdated": "Napsáno: {time}. Den mezitím pokročil.",
   "dailyOsBriefingPlanAt": "Naplánovat na {time}",
   "dailyOsBriefingPlannedAt": "Naplánováno na {time}",

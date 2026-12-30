@@ -1059,35 +1059,29 @@ DayBriefingEntity _writtenBriefing(DateTime writtenAt) =>
       dayId: dayAgentIdForDate(_day),
       data: DayBriefingData(
         lead: _t(
-          'Two of the three due tasks are still open, and asking Legal '
-              'whether a penguin is a passenger is your focus at 4:15 PM. '
-              'The feeder demo fits before it if you start now.',
-          'Zwei der drei fälligen Aufgaben sind noch offen, und die Frage '
-              'an die Rechtsabteilung, ob ein Pinguin ein Passagier ist, '
-              'ist um 16:15 Uhr dein Fokus. Die Futterautomaten-Demo '
-              'passt davor, wenn du jetzt anfängst.',
+          'Record the feeder demo now, and Legal still fits at 4:15 PM.',
+          'Nimm jetzt die Futterautomaten-Demo auf, dann passt die '
+              'Rechtsabteilung noch um 16:15 Uhr.',
         ),
         mayNamePrivate: false,
         taskLines: {
           manualSardineCargoTaskId: _t(
-            'The offers are in; only the reply to the harbour is missing.',
-            'Die Angebote liegen vor; nur die Antwort an den Hafen fehlt.',
+            'Only the reply to the harbour is missing.',
+            'Nur die Antwort an den Hafen fehlt.',
           ),
           manualFishFeederTaskId: _t(
-            'The hopper works. Record the demo while the penguins are in.',
-            'Der Trichter läuft. Nimm die Demo auf, solange die Pinguine '
-                'da sind.',
+            'Record the demo while the penguins are in.',
+            'Nimm die Demo auf, solange die Pinguine da sind.',
           ),
           manualPenguinPassengerTaskId: _t(
-            'Nothing written yet. One question to Legal settles it.',
-            'Noch nichts geschrieben. Eine Frage an die Rechtsabteilung '
-                'klärt es.',
+            'One question to Legal settles it.',
+            'Eine Frage an die Rechtsabteilung klärt es.',
           ),
         },
         goalLines: {
           'goal-stretch': _t(
-            'There is a gap after the feeder demo, long enough for it.',
-            'Nach der Demo ist eine Lücke, lang genug dafür.',
+            'There is a gap right after the demo.',
+            'Gleich nach der Demo ist eine Lücke.',
           ),
         },
         // The walk waits for the evening.
@@ -1921,15 +1915,15 @@ void main() {
     await captureScreenshot(tester, 'day_mini_02b_timeline_top_dark');
   });
 
-  // The day briefing, unfolded on the page: as it was just written, two hours
-  // later, and with only what is left.
+  // The day briefing on the page: as it was just written, two hours later,
+  // with only what is left, and with one task and one goal unfolded.
   for (final (device, brightness) in [
     (desktopDevice, Brightness.dark),
     (desktopDevice, Brightness.light),
     (proDevice, Brightness.dark),
     (proDevice, Brightness.light),
   ]) {
-    for (final state in ['written', 'outdated', 'left']) {
+    for (final state in ['written', 'outdated', 'left', 'unfolded']) {
       testWidgets('${device.name} day briefing $state — ${brightness.name}', (
         tester,
       ) async {
@@ -1954,6 +1948,25 @@ void main() {
             find.byKey(const ValueKey('day_briefing_outdated')),
             state == 'outdated' ? findsOne : findsNothing,
           );
+          if (state == 'unfolded') {
+            for (final row in [
+              ValueKey('day_briefing_task_$manualFishFeederTaskId'),
+              const ValueKey('day_briefing_goal_goal-stretch'),
+            ]) {
+              final chevron = find.descendant(
+                of: find.byKey(row),
+                matching: find.byIcon(LottiIcons.chevronDown),
+              );
+              await tester.ensureVisible(chevron);
+              await tester.tap(chevron);
+              await settleFrames(tester);
+            }
+            await Scrollable.ensureVisible(
+              tester.element(find.byKey(const ValueKey('day_briefing_lead'))),
+              alignment: 0.5,
+            );
+            await settleFrames(tester);
+          }
           final name = '${device.name}_briefing_${state}_${brightness.name}';
           await captureScreenshot(tester, 'day_$name');
           for (final part in [

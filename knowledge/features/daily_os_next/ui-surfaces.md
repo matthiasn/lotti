@@ -340,11 +340,20 @@ Whether it is open is held per day in `dayBriefingControllerProvider`
   waits for the recorded sessions and the day's goals, and up to ten seconds
   for what each goal asks for today; past that, the goals are told without it.
 - **Sentences from the model, facts from the app.** The model answers a lead,
-  one line per task and per goal and an hour per goal. `DayBriefingTaskItem`
-  (`ui/widgets/day_briefing_task.dart`) sets beside a line what is read live
-  (`dayBriefingTaskProvider`): plan and due date, status, time spent on the
-  day and in all, the budget second and in grey, and the checklist items open
-  or ticked that day, which can be ticked there.
+  one line per task and per goal and an hour per goal, each held to a sentence
+  by the tool's descriptions (`agents/service/day_briefing_writer.dart`). What
+  stands beside a line is read live (`dayBriefingTaskProvider`).
+- **A few rows, the rest behind a tap.** Tasks and goals are `DayBriefingRow`s
+  (`ui/widgets/day_briefing_row.dart`) on the Agenda's own grid. Folded, a task
+  shows its time (or priority, unplanned), name, a high priority, the time spent
+  on the day, *Due today* or overdue, and the planner's line, cut after two
+  lines; the one under way carries the Agenda's *Now* mark. Unfolded,
+  `DayBriefingTaskItem` (`ui/widgets/day_briefing_task.dart`) adds its status,
+  the time in all, the budget second and in grey, the checklist items open or
+  ticked that day, which can be ticked there, and what it offers. A goal
+  unfolds to what records it and *Open goal*. Finished tasks and goals wait
+  behind one *N items done* row each. Do not add to the folded row: everything
+  shown at once was a wall of text nobody read.
 - **The list is today's, not the briefing's.** `dayBriefingEntries`
   (`logic/day_briefing_entries.dart`) takes the plan's tasks and those due, so
   a task added since shows without a line. *What's left* leaves out what is

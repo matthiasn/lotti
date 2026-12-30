@@ -2265,6 +2265,7 @@
   "dailyOsBriefingNoTimeToday": "vandaag geen tijd besteed",
   "dailyOsBriefingNotPlanned": "Niet gepland",
   "dailyOsBriefingOpen": "Briefing",
+  "dailyOsBriefingOpenGoal": "Doel openen",
   "dailyOsBriefingOutdated": "Geschreven: {time}. De dag is verdergegaan.",
   "dailyOsBriefingPlanAt": "Om {time} inplannen",
   "dailyOsBriefingPlannedAt": "Gepland om {time}",

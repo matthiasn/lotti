@@ -2266,6 +2266,7 @@
   "dailyOsBriefingNoTimeToday": "ingen tid brugt i dag",
   "dailyOsBriefingNotPlanned": "Ikke planlagt",
   "dailyOsBriefingOpen": "Briefing",
+  "dailyOsBriefingOpenGoal": "Åbn mål",
   "dailyOsBriefingOutdated": "Skrevet: {time}. Dagen er gået videre.",
   "dailyOsBriefingPlanAt": "Planlæg kl. {time}",
   "dailyOsBriefingPlannedAt": "Planlagt kl. {time}",

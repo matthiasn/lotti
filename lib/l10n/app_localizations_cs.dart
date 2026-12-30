@@ -5277,6 +5277,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsBriefingOpen => 'Přehled';
 
   @override
+  String get dailyOsBriefingOpenGoal => 'Otevřít cíl';
+
+  @override
   String dailyOsBriefingOutdated(String time) {
     return 'Napsáno: $time. Den mezitím pokročil.';
   }

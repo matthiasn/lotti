@@ -5264,6 +5264,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsBriefingOpen => 'Resumen';
 
   @override
+  String get dailyOsBriefingOpenGoal => 'Abrir objetivo';
+
+  @override
   String dailyOsBriefingOutdated(String time) {
     return 'Escrito: $time. El día ha avanzado.';
   }

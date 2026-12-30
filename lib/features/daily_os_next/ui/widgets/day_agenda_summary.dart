@@ -165,7 +165,8 @@ class DayAgendaSummary extends ConsumerWidget {
           if (open) ...[
             const DesignSystemDivider(),
             Padding(
-              padding: inset,
+              // Its rows reach the card's edges, as the Agenda's do.
+              padding: EdgeInsets.symmetric(vertical: tokens.spacing.step4),
               child: DayBriefingPanel(
                 draft: draft,
                 hasPlan: hasPlan,

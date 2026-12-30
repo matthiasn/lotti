@@ -229,6 +229,15 @@ void main() {
     messages = tester.element(find.byType(Scaffold)).messages;
   });
 
+  /// Unfolds [row], at the hour the panel was pumped at.
+  Future<void> unfold(WidgetTester tester, Finder row) =>
+      withClock(Clock.fixed(_at(9, 30)), () async {
+        await tester.tap(row);
+        await tester.pump();
+      });
+
+  final doneTasks = find.byKey(const ValueKey('day_briefing_done_tasks'));
+  final doneGoals = find.byKey(const ValueKey('day_briefing_done_goals'));
   final lead = find.byKey(const ValueKey('day_briefing_lead'));
   final writing = find.byKey(const ValueKey('day_briefing_writing'));
   final hint = find.byKey(const ValueKey('day_briefing_hint'));
@@ -239,7 +248,7 @@ void main() {
       (finder) => tester.getTopLeft(finder).dy;
 
   testWidgets('says where the day stands, then each task with its line and '
-      "today's time, the done ones last", (tester) async {
+      "today's time, the done ones folded last", (tester) async {
     final top = topIn(tester);
     await pump(tester);
 
@@ -250,10 +259,17 @@ void main() {
       lead,
       find.text(messages.navTabTitleTasks),
       find.text('Fix the feeder'),
-      find.text('Count the colony'),
+      doneTasks,
       update,
     ].map(top).toList();
     expect(order, [...order]..sort());
+    expect(find.text('Count the colony'), findsNothing);
+
+    await unfold(tester, doneTasks);
+    expect(
+      top(find.text('Count the colony')),
+      inInclusiveRange(top(doneTasks), top(update)),
+    );
     final done = tester.widget<DayBriefingTaskItem>(
       find.byType(DayBriefingTaskItem).last,
     );
@@ -270,9 +286,9 @@ void main() {
       goals: (open: [_swim], achieved: [_read]),
     );
     expect(find.text('Fix the feeder'), findsOneWidget);
-    expect(find.text('Count the colony'), findsNothing);
+    expect(doneTasks, findsNothing);
     expect(find.text(_swim.title), findsOneWidget);
-    expect(find.text(_read.title), findsNothing);
+    expect(doneGoals, findsNothing);
   });
 
   group('the first briefing', () {
@@ -462,6 +478,8 @@ void main() {
       expect(find.text(messages.dailyOsBriefingGoalsNow), findsOneWidget);
       expect(find.text(_swim.title), findsOneWidget);
       expect(find.text('There is room before lunch.'), findsOneWidget);
+      expect(find.byType(GoalTodayAction), findsNothing);
+      await unfold(tester, find.text(_swim.title));
       expect(
         find.text(
           dayMarkStateLabel(
@@ -532,13 +550,16 @@ void main() {
       );
       final order = [
         find.text(_swim.title),
-        find.textContaining('Buy goggles'),
         find.text('Any day'),
-        find.text(_read.title),
+        doneGoals,
       ].map(top).toList();
       expect(order, [...order]..sort());
+      await unfold(tester, doneGoals);
+      expect(top(find.text(_read.title)), greaterThan(top(doneGoals)));
 
-      await tester.tap(find.text(_swim.title));
+      await unfold(tester, find.text(_swim.title));
+      expect(find.textContaining('Buy goggles'), findsOneWidget);
+      await tester.tap(find.text(messages.dailyOsBriefingOpenGoal));
       expect(opened, contains('swim'));
     });
 
@@ -565,7 +586,7 @@ void main() {
             ),
           },
         );
-        expect(find.text(_swim.title), findsOneWidget);
+        await unfold(tester, find.text(_swim.title));
         expect(
           find.textContaining('Buy a secret gift'),
           flags.isEmpty ? findsNothing : findsOneWidget,
