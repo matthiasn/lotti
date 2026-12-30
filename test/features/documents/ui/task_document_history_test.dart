@@ -173,6 +173,8 @@ void main() {
         v1,
       ];
       await openHistory(tester);
+      // The name is looked up once the rows are there.
+      await tester.pump();
 
       expect(find.text('Written by GLM 5 · $writtenAt'), findsOneWidget);
       expect(find.text('Written by you · $writtenAt'), findsOneWidget);

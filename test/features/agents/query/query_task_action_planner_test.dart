@@ -1214,7 +1214,7 @@ void main() {
       expect(
         QueryTaskActionPlanner.system,
         allOf(
-          contains('document is a simple one, ask nothing'),
+          contains('a simple one, "undecided" is empty and you ask nothing'),
           contains('There is no number of questions to reach'),
           contains('never ask what they already say'),
           contains('asks to have it written now'),
