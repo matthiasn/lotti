@@ -476,6 +476,31 @@ void main() {
     expect(state.writing, isFalse);
   });
 
+  test('a briefing that could not be read is read again on the next '
+      'Update', () async {
+    var unreadable = true;
+    when(() => repository.getEntity(any())).thenAnswer((invocation) async {
+      if (unreadable) throw StateError('disk gone');
+      return stored[invocation.positionalArguments.single];
+    });
+    final c = container()..listen(dayBriefingProvider(_day), (_, _) {});
+    final notifier = c.read(dayBriefingControllerProvider(_day).notifier);
+    await notifier.toggle(draft: draft, languageCode: 'en');
+    var state = c.read(dayBriefingControllerProvider(_day));
+    expect('${state.error}', contains('disk gone'));
+    expect(state.writing, isFalse);
+    expect(briefed, isEmpty);
+
+    unreadable = false;
+    await notifier.write(draft: draft, languageCode: 'en');
+    state = c.read(dayBriefingControllerProvider(_day));
+    expect(state.error, isNull);
+    expect(
+      c.read(dayBriefingProvider(_day)).value?.data.lead,
+      'Feeding is still open.',
+    );
+  });
+
   test(
     'a day emptied since the tap sends nothing and keeps the briefing',
     () async {

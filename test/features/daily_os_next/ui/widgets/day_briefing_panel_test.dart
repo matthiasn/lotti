@@ -90,12 +90,14 @@ final DayGoal _read = _goal('read', 'Read the ice report');
 void main() {
   late DayBriefingEntity? stored;
   late Completer<void>? holding;
+  late bool unreadable;
   late _Controller controller;
   late AppLocalizations messages;
 
   setUp(() {
     stored = _briefing(writtenAt: _at(9));
     holding = null;
+    unreadable = false;
     controller = _Controller();
   });
   tearDown(() => beamToNamedOverride = null);
@@ -149,6 +151,7 @@ void main() {
         overrides: [
           dayBriefingProvider.overrideWith((ref, day) async {
             await holding?.future;
+            if (unreadable) throw StateError('disk gone');
             return stored;
           }),
           dayBriefingControllerProvider.overrideWith2((_) => controller),
@@ -274,7 +277,38 @@ void main() {
         find.bySemanticsLabel(messages.dailyOsBriefingWriting),
         findsOneWidget,
       );
-      expect(find.byType(DayBriefingTaskItem), findsNothing);
+      expect(hint, findsNothing);
+      expect(find.text('Fix the feeder'), findsOneWidget);
+    });
+
+    testWidgets('tried again after a failure, the tasks on screen stay', (
+      tester,
+    ) async {
+      stored = null;
+      controller = _Controller(error: 'quota exceeded');
+      await pump(tester);
+      final task = tester.element(find.byType(DayBriefingTaskItem).first);
+
+      controller.startWriting();
+      await tester.pump();
+      expect(writing, findsOneWidget);
+      expect(find.textContaining('quota exceeded'), findsNothing);
+      expect(
+        tester.element(find.byType(DayBriefingTaskItem).first),
+        same(task),
+      );
+    });
+
+    testWidgets('one that cannot be read says so and offers Update', (
+      tester,
+    ) async {
+      unreadable = true;
+      await pump(tester);
+      expect(writing, findsNothing);
+      expect(find.textContaining('disk gone'), findsOneWidget);
+      expect(find.text('Fix the feeder'), findsOneWidget);
+      await tester.tap(update);
+      expect(controller.writes, 1);
     });
 
     testWidgets('a day with nothing to brief says so and offers Update', (
@@ -596,6 +630,8 @@ class _Controller extends DayBriefingController {
 
   @override
   DayBriefingState build() => (open: false, writing: writing, error: error);
+
+  void startWriting() => state = (open: true, writing: true, error: null);
 
   void fail(Object error) => state = (open: true, writing: false, error: error);
 

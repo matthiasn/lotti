@@ -152,9 +152,10 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
     final meta = tokens.typography.styles.others.caption.copyWith(
       color: tokens.colors.text.mediumEmphasis,
     );
-    if (briefing == null && (state.writing || !read.hasValue)) {
-      return _Writing(label: messages.dailyOsBriefingWriting);
-    }
+    // Only the words wait: the tasks and goals are live, and stay.
+    final awaited =
+        briefing == null &&
+        (state.writing || (!read.hasValue && !read.hasError));
 
     Widget update({required bool leads}) => DesignSystemButton(
       alignsLabelToLeadingEdge: leads,
@@ -172,7 +173,8 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
             focusTaskId: focusTaskId,
           ),
     );
-    final failure = switch (state.error) {
+    final failure = switch (state.error ??
+        (read.hasValue || state.writing ? null : read.error)) {
       null => null,
       DayBriefingNoModelException() => messages.dailyOsBriefingNoModel,
       // The model answered, but without a briefing: no internal words shown.
@@ -260,6 +262,8 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
               ),
             ),
           )
+        else if (awaited)
+          _Writing(label: messages.dailyOsBriefingWriting)
         else if (failure == null)
           Text(
             hidden

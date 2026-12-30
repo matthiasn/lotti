@@ -380,6 +380,9 @@ Whether it is open is held per day in `dayBriefingControllerProvider`
   writer wins. A failed write keeps the words shown and says why, in the
   provider's own words. A briefing written while private entries were shown is
   marked `mayNamePrivate`, and its words are hidden while private entries are.
+  While words are awaited only their place is held: the tasks and goals are
+  live and stay on screen. A stored briefing that cannot be read says so, and
+  *Update* reads it again.
 - **Read aloud** through the planner's voice, each line after its title, as
   `day-briefing-report:<yyyy-MM-dd>`.
 

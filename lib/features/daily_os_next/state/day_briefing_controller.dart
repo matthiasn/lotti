@@ -129,6 +129,8 @@ class DayBriefingController extends Notifier<DayBriefingState> {
     final reading = ref.container.listen(dayBriefingProvider(_day), (_, _) {});
     Object? failure;
     try {
+      // A read that failed is tried again, not answered from its failure.
+      if (reading.read().hasError) ref.invalidate(dayBriefingProvider(_day));
       final stored = await ref.read(dayBriefingProvider(_day).future);
       if (stored != null && onlyIfMissing) return;
       final showsPrivate = await ref
