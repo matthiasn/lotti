@@ -204,6 +204,13 @@ Before extending an expiry, re-check whether upstream has adopted a patched
 version. `tests/audit-gate.test.mjs` covers the logic against fixture reports
 and asserts the committed allowlist is justified, dated, and not expired.
 
+`shims/html-minifier-terser` clears GHSA-8hjf-fpv2-qp3w without a waiver.
+Docusaurus and `html-webpack-plugin` load `html-minifier-terser`, which has no
+patched release. An override points both at the shim, which hands the call to
+the maintained `html-minifier`; that package has no CommonJS entry, so it cannot
+stand in directly. The build itself minifies with SWC. Remove the shim once
+Docusaurus drops or replaces the dependency.
+
 ## Release model
 
 For app version `1.0.0`, a release build must check out the app's `1.0.0` tag and
