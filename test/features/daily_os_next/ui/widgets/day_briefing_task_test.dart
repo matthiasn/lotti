@@ -82,12 +82,14 @@ void main() {
 
   late RecordingDayAgent agent;
   late MockPersistenceLogic persistence;
+  late Task stored;
   late List<DateTime?> dues;
   late List<(String, bool)> ticks;
 
   setUp(() {
     agent = RecordingDayAgent();
     persistence = MockPersistenceLogic();
+    stored = _task(due: _at(0));
     dues = [];
     ticks = [];
     when(
@@ -98,10 +100,9 @@ void main() {
     ).thenAnswer((invocation) async {
       final change =
           invocation.namedArguments[#change] as TaskData Function(TaskData);
-      final task = _task(due: _at(0));
-      final data = change(task.data);
-      dues.add(data.due);
-      return task.copyWith(data: data);
+      stored = stored.copyWith(data: change(stored.data));
+      dues.add(stored.data.due);
+      return stored;
     });
   });
   tearDown(() => beamToNamedOverride = null);
@@ -215,6 +216,30 @@ void main() {
     expect(find.text('In progress · no time today'), findsOneWidget);
     expect(find.byType(DayBriefingLine), findsNothing);
     expect(find.byType(DayProgressBar), findsNothing);
+  });
+
+  testWidgets("on another day the time is that day's, and none is not said", (
+    tester,
+  ) async {
+    await pump(tester, day: DateTime(2026, 6, 5), minutesToday: 35);
+    expect(find.text('In progress · 35m that day'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pump(tester, day: DateTime(2026, 6, 9));
+    expect(find.text('In progress'), findsOneWidget);
+  });
+
+  testWidgets('is not missed while a longer block that began earlier runs', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      blocks: [
+        _block(8, 15),
+        _block(10, 11, id: 'short'),
+      ],
+    );
+    expect(find.textContaining('Planned at 8:00 AM'), findsOneWidget);
+    expect(find.byIcon(LottiIcons.calendar), findsNothing);
   });
 
   for (final (due, words) in [

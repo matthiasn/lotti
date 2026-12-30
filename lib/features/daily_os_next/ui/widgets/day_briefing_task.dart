@@ -151,7 +151,12 @@ class _DayBriefingTaskItemState extends ConsumerState<DayBriefingTaskItem> {
               [
                 task.data.status.localizedLabel(context),
                 [
-                  if (today > 0)
+                  if (!DateUtils.isSameDay(_day, clock.now())) ...[
+                    if (today > 0)
+                      messages.dailyOsBriefingSpentThatDay(
+                        formatMinutesCompact(today),
+                      ),
+                  ] else if (today > 0)
                     messages.dailyOsBriefingSpentToday(
                       formatMinutesCompact(today),
                     )
@@ -162,7 +167,7 @@ class _DayBriefingTaskItemState extends ConsumerState<DayBriefingTaskItem> {
                       formatMinutesCompact(spent),
                     ),
                 ].join(', '),
-              ].join(' · '),
+              ].where((part) => part.isNotEmpty).join(' · '),
               style: caption,
             ),
             if (budget > 0)
@@ -212,6 +217,11 @@ class _DayBriefingTaskItemState extends ConsumerState<DayBriefingTaskItem> {
     );
   }
 
+  /// Whether all its time on the plan has passed. The block that starts last
+  /// need not end last.
+  bool _allPassed(DateTime now) =>
+      widget.entry.blocks.every((block) => !block.end.isAfter(now));
+
   /// When the task was or is planned, and when it is due.
   String _when(BuildContext context, Task task, {required bool done}) {
     final messages = context.messages;
@@ -220,7 +230,7 @@ class _DayBriefingTaskItemState extends ConsumerState<DayBriefingTaskItem> {
     final now = clock.now();
     final planned = block == null
         ? null
-        : !done && !widget.entry.blocks.last.end.isAfter(now)
+        : !done && _allPassed(now)
         ? messages.dailyOsBriefingWasPlannedAt(
             formatClock(context, block.start),
           )
@@ -250,7 +260,7 @@ class _DayBriefingTaskItemState extends ConsumerState<DayBriefingTaskItem> {
     final today = DateUtils.isSameDay(_day, now) && !done;
     // Only a task without time ahead on the plan is offered some.
     final last = blocks.lastOrNull;
-    final missed = last != null && !last.end.isAfter(now) ? last : null;
+    final missed = _allPassed(now) ? last : null;
     final minutes = missed?.duration.inMinutes ?? plannedMinutesOf(task);
     final slot =
         today &&

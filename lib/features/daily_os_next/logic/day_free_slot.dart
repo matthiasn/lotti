@@ -20,8 +20,10 @@ DateTime? nextFreeSlot(
 }) {
   final end = DateTime(now.year, now.month, now.day, 22);
   DateTime quarter(DateTime at) {
-    final minute = at.hour * 60 + at.minute + (at.second > 0 ? 1 : 0);
-    return DateTime(at.year, at.month, at.day, 0, (minute + 14) ~/ 15 * 15);
+    final midnight = DateTime(at.year, at.month, at.day);
+    final whole = DateTime(at.year, at.month, at.day, at.hour, at.minute);
+    final minute = at.hour * 60 + at.minute + (at.isAfter(whole) ? 1 : 0);
+    return midnight.copyWith(minute: (minute + 14) ~/ 15 * 15);
   }
 
   var from = quarter(now.add(const Duration(minutes: 10)));

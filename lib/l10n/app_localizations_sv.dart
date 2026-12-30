@@ -5223,7 +5223,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Ställ in en modell för Daily OS så att den kan skriva genomgången.';
 
   @override
-  String get dailyOsBriefingNoTimeToday => 'ingen tid i dag';
+  String get dailyOsBriefingNoTimeToday => 'ingen tid använd i dag';
 
   @override
   String get dailyOsBriefingNotPlanned => 'Inte planerat';
@@ -5233,7 +5233,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String dailyOsBriefingOutdated(String time) {
-    return 'Skrivet kl. $time. Dagen har gått vidare.';
+    return 'Skrivet: $time. Dagen har gått vidare.';
   }
 
   @override
@@ -5248,6 +5248,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dailyOsBriefingReadAloud => 'Läs upp genomgången';
+
+  @override
+  String dailyOsBriefingSpentThatDay(String duration) {
+    return '$duration den dagen';
+  }
 
   @override
   String dailyOsBriefingSpentToday(String duration) {
@@ -14286,6 +14291,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get onboardingConnectRecommended => 'Rekommenderas';
 
   @override
+  String get onboardingConnectTinyAsrTagline =>
+      'På den här enheten · tal till text, engelska';
+
+  @override
   String get onboardingFirstTaskCreatedTitle => 'Din första uppgift är klar';
 
   @override
@@ -14320,6 +14329,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get onboardingMetricsYes => 'ja';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Med TinyASR skriver jag ner talad engelska på den här enheten. För allt annat jag gör med AI kan du lägga till en annan leverantör senare i Inställningar.';
+
+  @override
+  String get onboardingSpeechModelTitle =>
+      'Ingen nyckel behövs, bara en nedladdning.';
 
   @override
   String onboardingStageProgress(int current, int total) {
@@ -22146,16 +22163,4 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Året i rymden behöver 3D-grafik, som inte startade på den här enheten.';
-
-  @override
-  String get onboardingConnectTinyAsrTagline =>
-      'På den här enheten · tal till text, engelska';
-
-  @override
-  String get onboardingSpeechModelTitle =>
-      'Ingen nyckel behövs, bara en nedladdning.';
-
-  @override
-  String get onboardingSpeechModelText =>
-      'Med TinyASR skriver jag ner talad engelska på den här enheten. För allt annat jag gör med AI kan du lägga till en annan leverantör senare i Inställningar.';
 }

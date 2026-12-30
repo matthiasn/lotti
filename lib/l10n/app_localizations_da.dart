@@ -5212,7 +5212,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Opsæt en model til Daily OS, så den kan skrive briefingen.';
 
   @override
-  String get dailyOsBriefingNoTimeToday => 'ingen tid i dag';
+  String get dailyOsBriefingNoTimeToday => 'ingen tid brugt i dag';
 
   @override
   String get dailyOsBriefingNotPlanned => 'Ikke planlagt';
@@ -5222,7 +5222,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String dailyOsBriefingOutdated(String time) {
-    return 'Skrevet kl. $time. Dagen er gået videre.';
+    return 'Skrevet: $time. Dagen er gået videre.';
   }
 
   @override
@@ -5237,6 +5237,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dailyOsBriefingReadAloud => 'Læs briefingen højt';
+
+  @override
+  String dailyOsBriefingSpentThatDay(String duration) {
+    return '$duration den dag';
+  }
 
   @override
   String dailyOsBriefingSpentToday(String duration) {
@@ -14250,6 +14255,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get onboardingConnectRecommended => 'Anbefalet';
 
   @override
+  String get onboardingConnectTinyAsrTagline =>
+      'På denne enhed · tale til tekst, engelsk';
+
+  @override
   String get onboardingFirstTaskCreatedTitle => 'Din første opgave er klar';
 
   @override
@@ -14284,6 +14293,13 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get onboardingMetricsYes => 'Ja';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Med TinyASR skriver jeg talt engelsk ned på denne enhed. Til alt det andet, jeg gør med AI, kan du senere tilføje en anden udbyder i Indstillinger.';
+
+  @override
+  String get onboardingSpeechModelTitle => 'Ingen nøgle, kun én download.';
 
   @override
   String onboardingStageProgress(int current, int total) {
@@ -22100,15 +22116,4 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Året i rummet kræver 3D-grafik, som ikke startede på denne enhed.';
-
-  @override
-  String get onboardingConnectTinyAsrTagline =>
-      'På denne enhed · tale til tekst, engelsk';
-
-  @override
-  String get onboardingSpeechModelTitle => 'Ingen nøgle, kun én download.';
-
-  @override
-  String get onboardingSpeechModelText =>
-      'Med TinyASR skriver jeg talt engelsk ned på denne enhed. Til alt det andet, jeg gør med AI, kan du senere tilføje en anden udbyder i Indstillinger.';
 }

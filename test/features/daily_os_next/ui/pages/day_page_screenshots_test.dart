@@ -1956,7 +1956,11 @@ void main() {
           );
           final name = '${device.name}_briefing_${state}_${brightness.name}';
           await captureScreenshot(tester, 'day_$name');
-          for (final part in ['later', 'update']) {
+          for (final part in [
+            'later',
+            // Above the words then, so out of the way of the goals.
+            if (state != 'outdated') 'update',
+          ]) {
             await Scrollable.ensureVisible(
               tester.element(find.byKey(ValueKey('day_briefing_$part'))),
               alignment: 0.8,

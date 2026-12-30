@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -358,6 +359,44 @@ void main() {
     }
   });
 
+  test('a private task is told, due or planned, only while private entries '
+      'show', () async {
+    Task private(String id) {
+      final task = TestTaskFactory.create(id: id, title: 'Secret $id');
+      return task.copyWith(meta: task.meta.copyWith(private: true));
+    }
+
+    dueTasks = [due, private('vault')];
+    when(
+      () => db.journalEntityById('gift'),
+    ).thenAnswer((_) async => private('gift'));
+    final planned = DraftPlan.emptyForDay(_day).copyWith(
+      agendaItems: [
+        const AgendaItem(
+          id: 'gift',
+          title: 'Stored secret',
+          category: _ops,
+          linkedBlockIds: [],
+          taskId: 'gift',
+        ),
+      ],
+    );
+    for (final showsPrivate in [false, true]) {
+      when(
+        () => db.getConfigFlag(privateFlag),
+      ).thenAnswer((_) async => showsPrivate);
+      await container()
+          .read(dayBriefingControllerProvider(_day).notifier)
+          .write(draft: planned, languageCode: 'en');
+      final sent = briefed.last.toJson().toString().toLowerCase();
+      expect(sent.contains('secret'), showsPrivate);
+      expect(
+        briefed.last.tasks.map((task) => task.id),
+        showsPrivate ? containsAll(['vault', 'gift']) : isNot(contains('gift')),
+      );
+    }
+  });
+
   group('what the goals ask for', () {
     final swim = goalTestIdentity('swim', 'Swim to the far floe');
     final goals = (
@@ -432,15 +471,55 @@ void main() {
       expect(goal.count, isNull);
     });
 
-    test('is left out until every goal is read, so half a list is never '
-        'briefed', () async {
-      final goal = await briefedGoal(
-        now: DateTime(2026, 6, 8, 9),
-        resolved: false,
-      );
+    test('is left out when a goal cannot be read in time, so half a list is '
+        'never briefed', () {
+      fakeAsync((async) {
+        DayBriefingGoal? goal;
+        briefedGoal(
+          now: DateTime(2026, 6, 8, 9),
+          resolved: false,
+        ).then((read) => goal = read).ignore();
+        async.elapse(const Duration(seconds: 9));
+        expect(goal, isNull);
+        async.elapse(const Duration(seconds: 2));
 
-      expect(goal.needsYou, isFalse);
-      expect(goal.openToday, isEmpty);
+        expect(goal?.needsYou, isFalse);
+        expect(goal?.openToday, isEmpty);
+      });
+    });
+
+    test('is waited for while the goals are still read', () async {
+      var resolved = false;
+      final c = container(
+        goals: goals,
+        extra: [
+          habitsNowProvider.overrideWithValue(() => DateTime(2026, 6, 8, 9)),
+          goalHomeEntriesProvider.overrideWith(
+            (ref) => (
+              resolved: resolved,
+              entries: [
+                goalTestHomeEntry(
+                  swim,
+                  goalTestOpenRow(
+                    'Morning swim',
+                    today: DateTime.utc(2026, 6, 8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+      final written = c
+          .read(dayBriefingControllerProvider(_day).notifier)
+          .write(draft: draft, languageCode: 'en');
+      await pumpEventQueue();
+      expect(briefed, isEmpty);
+
+      resolved = true;
+      c.invalidate(goalHomeEntriesProvider);
+      await written;
+      expect(briefed.single.goals.single.openToday, ['Morning swim']);
     });
   });
 

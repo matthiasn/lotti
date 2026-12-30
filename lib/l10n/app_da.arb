@@ -2263,13 +2263,14 @@
   "dailyOsBriefingLaterToday": "Senere i dag: {goals}",
   "dailyOsBriefingMovedToTomorrow": "Flyttet til i morgen",
   "dailyOsBriefingNoModel": "Opsæt en model til Daily OS, så den kan skrive briefingen.",
-  "dailyOsBriefingNoTimeToday": "ingen tid i dag",
+  "dailyOsBriefingNoTimeToday": "ingen tid brugt i dag",
   "dailyOsBriefingNotPlanned": "Ikke planlagt",
   "dailyOsBriefingOpen": "Briefing",
-  "dailyOsBriefingOutdated": "Skrevet kl. {time}. Dagen er gået videre.",
+  "dailyOsBriefingOutdated": "Skrevet: {time}. Dagen er gået videre.",
   "dailyOsBriefingPlanAt": "Planlæg kl. {time}",
   "dailyOsBriefingPlannedAt": "Planlagt kl. {time}",
   "dailyOsBriefingReadAloud": "Læs briefingen højt",
+  "dailyOsBriefingSpentThatDay": "{duration} den dag",
   "dailyOsBriefingSpentToday": "{duration} i dag",
   "dailyOsBriefingTimeLabel": "Tid",
   "dailyOsBriefingUnreadable": "Modellens svar indeholdt ingen briefing. Prøv igen.",
@@ -5462,6 +5463,7 @@
   "onboardingConnectQwenName": "Qwen",
   "onboardingConnectQwenTagline": "Kina",
   "onboardingConnectRecommended": "Anbefalet",
+  "onboardingConnectTinyAsrTagline": "På denne enhed · tale til tekst, engelsk",
   "onboardingFirstTaskCreatedTitle": "Din første opgave er klar",
   "onboardingFirstTaskTitle": "Lav din første opgave",
   "onboardingFirstWordsQuiet": "Vi er forbundet, og jeg kan hjælpe dig.",
@@ -5494,6 +5496,8 @@
   "@onboardingMetricsYes": {
     "description": "Positive boolean value in the onboarding metrics debug view."
   },
+  "onboardingSpeechModelText": "Med TinyASR skriver jeg talt engelsk ned på denne enhed. Til alt det andet, jeg gør med AI, kan du senere tilføje en anden udbyder i Indstillinger.",
+  "onboardingSpeechModelTitle": "Ingen nøgle, kun én download.",
   "onboardingStageProgress": "Trin {current} af {total}",
   "onboardingTaskGuideCreatedText": "Sådan fungerer alle opgaver. Du kan redigere alt i den.",
   "onboardingTaskGuideDismiss": "Forstået",
@@ -8403,8 +8407,5 @@
   "whatsNewDoneButton": "Færdig",
   "whatsNewSkipButton": "Spring over",
   "yearInSpaceTitle": "Året i rummet",
-  "yearInSpaceUnavailable": "Året i rummet kræver 3D-grafik, som ikke startede på denne enhed.",
-  "onboardingConnectTinyAsrTagline": "På denne enhed · tale til tekst, engelsk",
-  "onboardingSpeechModelTitle": "Ingen nøgle, kun én download.",
-  "onboardingSpeechModelText": "Med TinyASR skriver jeg talt engelsk ned på denne enhed. Til alt det andet, jeg gør med AI, kan du senere tilføje en anden udbyder i Indstillinger."
+  "yearInSpaceUnavailable": "Året i rummet kræver 3D-grafik, som ikke startede på denne enhed."
 }

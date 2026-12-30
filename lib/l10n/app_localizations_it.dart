@@ -5266,7 +5266,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Configura un modello per Daily OS perché scriva il briefing.';
 
   @override
-  String get dailyOsBriefingNoTimeToday => 'nessun tempo oggi';
+  String get dailyOsBriefingNoTimeToday => 'nessun tempo impiegato oggi';
 
   @override
   String get dailyOsBriefingNotPlanned => 'Non pianificato';
@@ -5276,21 +5276,26 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String dailyOsBriefingOutdated(String time) {
-    return 'Scritto alle $time. La giornata è andata avanti.';
+    return 'Scritto: $time. La giornata è andata avanti.';
   }
 
   @override
   String dailyOsBriefingPlanAt(String time) {
-    return 'Pianifica alle $time';
+    return 'Pianifica: $time';
   }
 
   @override
   String dailyOsBriefingPlannedAt(String time) {
-    return 'Pianificato alle $time';
+    return 'Pianificato: $time';
   }
 
   @override
   String get dailyOsBriefingReadAloud => 'Leggi il briefing ad alta voce';
+
+  @override
+  String dailyOsBriefingSpentThatDay(String duration) {
+    return '$duration quel giorno';
+  }
 
   @override
   String dailyOsBriefingSpentToday(String duration) {
@@ -5306,7 +5311,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String dailyOsBriefingWasPlannedAt(String time) {
-    return 'Era pianificato per le $time';
+    return 'Era pianificato: $time';
   }
 
   @override
@@ -14417,6 +14422,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get onboardingConnectRecommended => 'Consigliato';
 
   @override
+  String get onboardingConnectTinyAsrTagline =>
+      'Su questo dispositivo · voce in testo, inglese';
+
+  @override
   String get onboardingFirstTaskCreatedTitle => 'Il tuo primo compito è pronto';
 
   @override
@@ -14450,6 +14459,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get onboardingMetricsYes => 'sì';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Con TinyASR scrivo l’inglese parlato su questo dispositivo. Per tutto il resto che faccio con l’IA, aggiungi più tardi un altro fornitore nelle Impostazioni.';
+
+  @override
+  String get onboardingSpeechModelTitle => 'Nessuna chiave, solo un download.';
 
   @override
   String onboardingStageProgress(int current, int total) {
@@ -22347,15 +22363,4 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'L’anno nello spazio ha bisogno della grafica 3D, che non si è avviata su questo dispositivo.';
-
-  @override
-  String get onboardingConnectTinyAsrTagline =>
-      'Su questo dispositivo · voce in testo, inglese';
-
-  @override
-  String get onboardingSpeechModelTitle => 'Nessuna chiave, solo un download.';
-
-  @override
-  String get onboardingSpeechModelText =>
-      'Con TinyASR scrivo l’inglese parlato su questo dispositivo. Per tutto il resto che faccio con l’IA, aggiungi più tardi un altro fornitore nelle Impostazioni.';
 }

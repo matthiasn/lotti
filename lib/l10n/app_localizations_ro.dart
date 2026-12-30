@@ -5279,7 +5279,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Configurați un model pentru Daily OS ca să scrie briefingul.';
 
   @override
-  String get dailyOsBriefingNoTimeToday => 'niciun timp astăzi';
+  String get dailyOsBriefingNoTimeToday => 'niciun timp petrecut astăzi';
 
   @override
   String get dailyOsBriefingNotPlanned => 'Neplanificat';
@@ -5289,7 +5289,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String dailyOsBriefingOutdated(String time) {
-    return 'Scris la $time. Ziua a mers mai departe.';
+    return 'Scris: $time. Ziua a mers mai departe.';
   }
 
   @override
@@ -5304,6 +5304,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dailyOsBriefingReadAloud => 'Citiți briefingul cu voce tare';
+
+  @override
+  String dailyOsBriefingSpentThatDay(String duration) {
+    return '$duration în ziua aceea';
+  }
 
   @override
   String dailyOsBriefingSpentToday(String duration) {
@@ -14543,6 +14548,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get onboardingConnectRecommended => 'Recomandat';
 
   @override
+  String get onboardingConnectTinyAsrTagline =>
+      'Pe acest dispozitiv · voce în text, engleză';
+
+  @override
   String get onboardingFirstTaskCreatedTitle => 'Prima dvs. sarcină este gata';
 
   @override
@@ -14578,6 +14587,13 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get onboardingMetricsYes => 'da';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Cu TinyASR transcriu engleza vorbită pe acest dispozitiv. Pentru tot ce mai fac cu AI, adăugați mai târziu un alt furnizor în Setări.';
+
+  @override
+  String get onboardingSpeechModelTitle => 'Fără cheie, doar o descărcare.';
 
   @override
   String onboardingStageProgress(int current, int total) {
@@ -22562,15 +22578,4 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Anul în spațiu are nevoie de grafică 3D, care nu a pornit pe acest dispozitiv.';
-
-  @override
-  String get onboardingConnectTinyAsrTagline =>
-      'Pe acest dispozitiv · voce în text, engleză';
-
-  @override
-  String get onboardingSpeechModelTitle => 'Fără cheie, doar o descărcare.';
-
-  @override
-  String get onboardingSpeechModelText =>
-      'Cu TinyASR transcriu engleza vorbită pe acest dispozitiv. Pentru tot ce mai fac cu AI, adăugați mai târziu un alt furnizor în Setări.';
 }

@@ -5268,7 +5268,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'Nastav model pro Daily OS, aby mohl přehled napsat.';
 
   @override
-  String get dailyOsBriefingNoTimeToday => 'dnes žádný čas';
+  String get dailyOsBriefingNoTimeToday => 'dnes žádný strávený čas';
 
   @override
   String get dailyOsBriefingNotPlanned => 'Nenaplánováno';
@@ -5278,7 +5278,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String dailyOsBriefingOutdated(String time) {
-    return 'Napsáno v $time. Den mezitím pokročil.';
+    return 'Napsáno: $time. Den mezitím pokročil.';
   }
 
   @override
@@ -5293,6 +5293,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dailyOsBriefingReadAloud => 'Přečíst přehled nahlas';
+
+  @override
+  String dailyOsBriefingSpentThatDay(String duration) {
+    return 'ten den $duration';
+  }
 
   @override
   String dailyOsBriefingSpentToday(String duration) {
@@ -14451,6 +14456,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get onboardingConnectRecommended => 'Doporučeno';
 
   @override
+  String get onboardingConnectTinyAsrTagline =>
+      'V tomto zařízení · řeč na text, angličtina';
+
+  @override
   String get onboardingFirstTaskCreatedTitle => 'Tvůj první úkol je připraven';
 
   @override
@@ -14485,6 +14494,14 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get onboardingMetricsYes => 'ano';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'S TinyASR přepisuji mluvenou angličtinu přímo v tomto zařízení. Na všechno ostatní, co dělám s AI, přidej později v Nastavení dalšího poskytovatele.';
+
+  @override
+  String get onboardingSpeechModelTitle =>
+      'Klíč není potřeba, stačí jedno stažení.';
 
   @override
   String onboardingStageProgress(int current, int total) {
@@ -22426,16 +22443,4 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Rok ve vesmíru potřebuje 3D grafiku, která se na tomto zařízení nespustila.';
-
-  @override
-  String get onboardingConnectTinyAsrTagline =>
-      'V tomto zařízení · řeč na text, angličtina';
-
-  @override
-  String get onboardingSpeechModelTitle =>
-      'Klíč není potřeba, stačí jedno stažení.';
-
-  @override
-  String get onboardingSpeechModelText =>
-      'S TinyASR přepisuji mluvenou angličtinu přímo v tomto zařízení. Na všechno ostatní, co dělám s AI, přidej později v Nastavení dalšího poskytovatele.';
 }

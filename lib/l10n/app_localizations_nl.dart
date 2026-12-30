@@ -5231,7 +5231,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Stel een model in voor Daily OS om de briefing te schrijven.';
 
   @override
-  String get dailyOsBriefingNoTimeToday => 'geen tijd vandaag';
+  String get dailyOsBriefingNoTimeToday => 'vandaag geen tijd besteed';
 
   @override
   String get dailyOsBriefingNotPlanned => 'Niet gepland';
@@ -5241,7 +5241,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String dailyOsBriefingOutdated(String time) {
-    return 'Geschreven om $time. De dag is verdergegaan.';
+    return 'Geschreven: $time. De dag is verdergegaan.';
   }
 
   @override
@@ -5255,7 +5255,12 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get dailyOsBriefingReadAloud => 'Briefing voorlesen';
+  String get dailyOsBriefingReadAloud => 'Briefing voorlezen';
+
+  @override
+  String dailyOsBriefingSpentThatDay(String duration) {
+    return '$duration die dag';
+  }
 
   @override
   String dailyOsBriefingSpentToday(String duration) {
@@ -14285,6 +14290,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get onboardingConnectRecommended => 'Aanbevolen';
 
   @override
+  String get onboardingConnectTinyAsrTagline =>
+      'Op dit apparaat · spraak naar tekst, Engels';
+
+  @override
   String get onboardingFirstTaskCreatedTitle => 'Je eerste taak is klaar.';
 
   @override
@@ -14319,6 +14328,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get onboardingMetricsYes => 'ja';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Met TinyASR schrijf ik gesproken Engels uit op dit apparaat. Voor al het andere dat ik met AI doe, voeg je later in Instellingen een andere aanbieder toe.';
+
+  @override
+  String get onboardingSpeechModelTitle =>
+      'Geen sleutel nodig, alleen één download.';
 
   @override
   String onboardingStageProgress(int current, int total) {
@@ -22173,16 +22190,4 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Het jaar in de ruimte heeft 3D-graphics nodig, die op dit apparaat niet zijn gestart.';
-
-  @override
-  String get onboardingConnectTinyAsrTagline =>
-      'Op dit apparaat · spraak naar tekst, Engels';
-
-  @override
-  String get onboardingSpeechModelTitle =>
-      'Geen sleutel nodig, alleen één download.';
-
-  @override
-  String get onboardingSpeechModelText =>
-      'Met TinyASR schrijf ik gesproken Engels uit op dit apparaat. Voor al het andere dat ik met AI doe, voeg je later in Instellingen een andere aanbieder toe.';
 }

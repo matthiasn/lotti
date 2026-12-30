@@ -37,6 +37,7 @@ import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
 import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
+import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamed;
 import 'package:lotti/utils/consts.dart';
@@ -146,6 +147,15 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
         (read.value?.data.mayNamePrivate ?? false) &&
         ref.watch(configFlagProvider(privateFlag)).value != true;
     final briefing = hidden ? null : read.value;
+    // What she is reading out can name what was just hidden.
+    ref.listen(configFlagProvider(privateFlag), (before, next) {
+      if ((before?.value ?? false) && next.value == false) {
+        ref
+            .read(ttsPlaybackControllerProvider.notifier)
+            .stop(sourceId: DayBriefingPanel.sourceIdFor(day))
+            .ignore();
+      }
+    });
     final leftOnly = ref.watch(dayAgendaLeftOnlyProvider);
     final focusTaskId = watchDayFocusTaskId(ref.watch, day);
 
@@ -441,12 +451,15 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
     List<({DayGoal goal, GoalHomeRow home})> goals,
   ) => [
     briefing.data.lead,
+    // As the rows: a private task is told only while private entries show.
     for (final entry in entries)
       if ((
             ref.watch(dayBriefingTaskProvider(entry.taskId)).value,
             briefing.data.taskLines[entry.taskId],
           )
-          case (final read?, final line?))
+          case (final read?, final line?)
+          when read.task.meta.private != true ||
+              ref.watch(configFlagProvider(privateFlag)).value == true)
         '${read.task.data.title}: $line',
     for (final (:goal, home: _) in goals)
       if (briefing.data.goalLines[goal.agentId] case final line?)

@@ -133,6 +133,15 @@ class DayAgentBlockActions {
         );
       }
       final plan = await _requirePlan(agentId: agentId, dayId: dayId);
+      // Free when it was offered; another block can have taken it since.
+      if (plan.data.plannedBlocks.any(
+        (block) =>
+            block.state != PlannedBlockState.dropped &&
+            block.startTime.isBefore(end) &&
+            block.endTime.isAfter(start),
+      )) {
+        throw DayAgentCaptureException('$start to $end is no longer free');
+      }
       return _save(
         agentId: agentId,
         dayId: dayId,

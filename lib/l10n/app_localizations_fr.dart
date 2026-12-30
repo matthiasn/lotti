@@ -5289,7 +5289,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Configure un modèle pour Daily OS afin qu\'il écrive le briefing.';
 
   @override
-  String get dailyOsBriefingNoTimeToday => 'aucun temps aujourd\'hui';
+  String get dailyOsBriefingNoTimeToday => 'aucun temps passé aujourd\'hui';
 
   @override
   String get dailyOsBriefingNotPlanned => 'Non prévu';
@@ -5299,7 +5299,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String dailyOsBriefingOutdated(String time) {
-    return 'Écrit à $time. La journée a avancé.';
+    return 'Écrit : $time. La journée a avancé.';
   }
 
   @override
@@ -5314,6 +5314,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dailyOsBriefingReadAloud => 'Lire le briefing à voix haute';
+
+  @override
+  String dailyOsBriefingSpentThatDay(String duration) {
+    return '$duration ce jour-là';
+  }
 
   @override
   String dailyOsBriefingSpentToday(String duration) {
@@ -14477,6 +14482,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboardingConnectRecommended => 'Recommandé';
 
   @override
+  String get onboardingConnectTinyAsrTagline =>
+      'Sur cet appareil · voix en texte, anglais';
+
+  @override
   String get onboardingFirstTaskCreatedTitle => 'Ta première tâche est prête';
 
   @override
@@ -14513,6 +14522,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingMetricsYes => 'oui';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Avec TinyASR, j’écris l’anglais parlé sur cet appareil. Pour tout ce que je fais d’autre avec l’IA, ajoute plus tard un autre fournisseur dans les Paramètres.';
+
+  @override
+  String get onboardingSpeechModelTitle =>
+      'Pas de clé, juste un téléchargement.';
 
   @override
   String onboardingStageProgress(int current, int total) {
@@ -22446,16 +22463,4 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'L’année dans l’espace a besoin de graphismes 3D, qui n’ont pas démarré sur cet appareil.';
-
-  @override
-  String get onboardingConnectTinyAsrTagline =>
-      'Sur cet appareil · voix en texte, anglais';
-
-  @override
-  String get onboardingSpeechModelTitle =>
-      'Pas de clé, juste un téléchargement.';
-
-  @override
-  String get onboardingSpeechModelText =>
-      'Avec TinyASR, j’écris l’anglais parlé sur cet appareil. Pour tout ce que je fais d’autre avec l’IA, ajoute plus tard un autre fournisseur dans les Paramètres.';
 }

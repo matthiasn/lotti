@@ -363,6 +363,12 @@ Future<void> _capture(
     ),
   );
   await withClock(Clock.fixed(_now), () => settleFrames(tester, 30));
+  if (goneThrough) {
+    expect(
+      find.byKey(const ValueKey('goal-today-session-open')),
+      findsOneWidget,
+    );
+  }
   if (scrolledBy > 0) {
     await tester.drag(find.byType(CustomScrollView), Offset(0, -scrolledBy));
     await withClock(Clock.fixed(_now), () => settleFrames(tester, 10));

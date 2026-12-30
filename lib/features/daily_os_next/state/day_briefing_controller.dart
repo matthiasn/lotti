@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -76,6 +78,9 @@ final FutureProviderFamily<DayBriefingEntity?, DateTime> dayBriefingProvider =
 /// Whether a day's briefing is unfolded on the Agenda, whether it is being
 /// written, and why the last try failed.
 typedef DayBriefingState = ({bool open, bool writing, Object? error});
+
+/// How long writing waits for the goals to be read.
+const _goalsWait = Duration(seconds: 10);
 
 /// Keep-alive per day, so a briefing is finished and stored when the user
 /// leaves the day meanwhile.
@@ -179,6 +184,24 @@ class DayBriefingController extends Notifier<DayBriefingState> {
     }
   }
 
+  /// The goals once each has been read, or as far as they are after
+  /// [_goalsWait]: the briefing is kept, so it is worth a moment.
+  Future<GoalHomeEntries> _settledGoals() async {
+    final whole = Completer<void>();
+    final reading = ref.container.listen(goalHomeSettledEntriesProvider, (
+      _,
+      next,
+    ) {
+      if (next.resolved && !whole.isCompleted) whole.complete();
+    }, fireImmediately: true);
+    try {
+      await whole.future.timeout(_goalsWait, onTimeout: () {});
+      return reading.read();
+    } finally {
+      reading.close();
+    }
+  }
+
   Future<DayBriefingFacts> _facts({
     required bool showsPrivate,
     required DraftPlan draft,
@@ -187,7 +210,14 @@ class DayBriefingController extends Notifier<DayBriefingState> {
     final actual = await ref.read(
       dailyOsActualTimeBlocksProvider(_day).future,
     );
-    final due = await ref.read(dayDueTasksProvider(_day).future);
+    // Saved with the day, on every device: what is private is told only while
+    // private entries show.
+    bool told(Task task) => showsPrivate || task.meta.private != true;
+    final allDue = await ref.read(dayDueTasksProvider(_day).future);
+    final due = (
+      notDone: allDue.notDone.where(told).toList(),
+      done: allDue.done.where(told).toList(),
+    );
     final goals = await ref.read(dayGoalsProvider(_day).future);
     // What the goals ask for is known for today only (the day the goals
     // themselves are read for), and only once every goal has been read:
@@ -198,7 +228,7 @@ class DayBriefingController extends Notifier<DayBriefingState> {
         _day.year == today.year &&
             _day.month == today.month &&
             _day.day == today.day
-        ? ref.read(goalHomeSettledEntriesProvider)
+        ? await _settledGoals()
         : null;
     final goalsToday = home != null && home.resolved
         ? home.entries
@@ -215,10 +245,15 @@ class DayBriefingController extends Notifier<DayBriefingState> {
     final db = ref.read(journalDbProvider);
     final otherTasks = [
       for (final id in otherIds)
-        if (await db.journalEntityById(id) case final Task task) task,
+        if (await db.journalEntityById(id) case final Task task when told(task))
+          task,
     ];
-    // An event that is private, or gone, is left out by the name the plan
-    // stored for it, unless private entries are shown.
+    // A task or an event that is private, or gone, is left out by the name
+    // the plan stored for it, unless private entries are shown.
+    final namedTaskIds = {
+      for (final task in [...due.notDone, ...due.done, ...otherTasks])
+        task.meta.id,
+    };
     final eventIds = {for (final item in draft.agendaItems) ?item.eventId};
     final namedEventIds = {
       for (final id in eventIds)
@@ -259,7 +294,11 @@ class DayBriefingController extends Notifier<DayBriefingState> {
       draft: draft.copyWith(
         agendaItems: [
           for (final item in draft.agendaItems)
-            if (item.eventId == null || namedEventIds.contains(item.eventId))
+            if ((item.eventId == null ||
+                    namedEventIds.contains(item.eventId)) &&
+                (showsPrivate ||
+                    item.taskId == null ||
+                    namedTaskIds.contains(item.taskId)))
               item,
         ],
       ),

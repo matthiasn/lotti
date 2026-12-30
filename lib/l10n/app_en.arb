@@ -3828,7 +3828,7 @@
   "@dailyOsBriefingOpen": {
     "description": "Button on the Agenda's top card that unfolds the day briefing."
   },
-  "dailyOsBriefingOutdated": "Written at {time}. The day has moved on.",
+  "dailyOsBriefingOutdated": "Written: {time}. The day has moved on.",
   "@dailyOsBriefingOutdated": {
     "description": "Above a day briefing written a while ago; {time} is a clock time, or a date and a time.",
     "placeholders": {
@@ -3858,6 +3858,15 @@
   "dailyOsBriefingReadAloud": "Read briefing aloud",
   "@dailyOsBriefingReadAloud": {
     "description": "Tooltip of the button that reads the day briefing aloud."
+  },
+  "dailyOsBriefingSpentThatDay": "{duration} that day",
+  "@dailyOsBriefingSpentThatDay": {
+    "description": "Time spent on a task on the shown day, when that is not today",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
   },
   "dailyOsBriefingSpentToday": "{duration} today",
   "@dailyOsBriefingSpentToday": {
@@ -10827,6 +10836,7 @@
   "onboardingConnectQwenName": "Qwen",
   "onboardingConnectQwenTagline": "China",
   "onboardingConnectRecommended": "Recommended",
+  "onboardingConnectTinyAsrTagline": "On this device · speech to text, English",
   "onboardingFirstTaskCreatedTitle": "Your first task is ready",
   "onboardingFirstTaskTitle": "Create your first task",
   "onboardingFirstWordsQuiet": "We're connected, and I'm ready to help.",
@@ -10859,6 +10869,8 @@
   "@onboardingMetricsYes": {
     "description": "Positive boolean value in the onboarding metrics debug view."
   },
+  "onboardingSpeechModelText": "With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings.",
+  "onboardingSpeechModelTitle": "No key needed, just one download.",
   "onboardingStageProgress": "Step {current} of {total}",
   "@onboardingStageProgress": {
     "placeholders": {
@@ -15876,8 +15888,5 @@
   "whatsNewDoneButton": "Done",
   "whatsNewSkipButton": "Skip",
   "yearInSpaceTitle": "Year in space",
-  "yearInSpaceUnavailable": "The year in space needs 3D graphics, which did not start on this device.",
-  "onboardingConnectTinyAsrTagline": "On this device · speech to text, English",
-  "onboardingSpeechModelTitle": "No key needed, just one download.",
-  "onboardingSpeechModelText": "With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings."
+  "yearInSpaceUnavailable": "The year in space needs 3D graphics, which did not start on this device."
 }

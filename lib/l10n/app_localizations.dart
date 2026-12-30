@@ -8631,7 +8631,7 @@ abstract class AppLocalizations {
   /// Above a day briefing written a while ago; {time} is a clock time, or a date and a time.
   ///
   /// In en, this message translates to:
-  /// **'Written at {time}. The day has moved on.'**
+  /// **'Written: {time}. The day has moved on.'**
   String dailyOsBriefingOutdated(String time);
 
   /// Button that puts a task on today's plan at the next free time.
@@ -8651,6 +8651,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read briefing aloud'**
   String get dailyOsBriefingReadAloud;
+
+  /// Time spent on a task on the shown day, when that is not today
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} that day'**
+  String dailyOsBriefingSpentThatDay(String duration);
 
   /// Time recorded on a task today, such as 1h 25m today.
   ///
@@ -23258,6 +23264,12 @@ abstract class AppLocalizations {
   /// **'Recommended'**
   String get onboardingConnectRecommended;
 
+  /// No description provided for @onboardingConnectTinyAsrTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device · speech to text, English'**
+  String get onboardingConnectTinyAsrTagline;
+
   /// No description provided for @onboardingFirstTaskCreatedTitle.
   ///
   /// In en, this message translates to:
@@ -23323,6 +23335,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'yes'**
   String get onboardingMetricsYes;
+
+  /// No description provided for @onboardingSpeechModelText.
+  ///
+  /// In en, this message translates to:
+  /// **'With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings.'**
+  String get onboardingSpeechModelText;
+
+  /// No description provided for @onboardingSpeechModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No key needed, just one download.'**
+  String get onboardingSpeechModelTitle;
 
   /// No description provided for @onboardingStageProgress.
   ///
@@ -35458,24 +35482,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The year in space needs 3D graphics, which did not start on this device.'**
   String get yearInSpaceUnavailable;
-
-  /// No description provided for @onboardingConnectTinyAsrTagline.
-  ///
-  /// In en, this message translates to:
-  /// **'On this device · speech to text, English'**
-  String get onboardingConnectTinyAsrTagline;
-
-  /// No description provided for @onboardingSpeechModelTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No key needed, just one download.'**
-  String get onboardingSpeechModelTitle;
-
-  /// No description provided for @onboardingSpeechModelText.
-  ///
-  /// In en, this message translates to:
-  /// **'With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings.'**
-  String get onboardingSpeechModelText;
 }
 
 class _AppLocalizationsDelegate

@@ -337,8 +337,8 @@ Whether it is open is held per day in `dayBriefingControllerProvider`
   after that only *Update* does, at any hour. It has no model of its own: it
   runs as the planner's profile does, which *Agent details* at its foot names
   and changes (ADR 0216). A day with nothing to brief sends nothing. The write
-  waits for the recorded sessions to load, so it never omits them for being
-  early.
+  waits for the recorded sessions, and up to ten seconds for the goals, so it
+  never omits them for being early.
 - **Sentences from the model, facts from the app.** The model answers a lead,
   one line per task and per goal and an hour per goal. `DayBriefingTaskItem`
   (`ui/widgets/day_briefing_task.dart`) sets beside a line what is read live
@@ -383,6 +383,9 @@ Whether it is open is held per day in `dayBriefingControllerProvider`
   While words are awaited only their place is held: the tasks and goals are
   live and stay on screen. A stored briefing that cannot be read says so, and
   *Update* reads it again.
+  Private tasks and events are left out of the facts while private entries
+  are hidden, by the plan's stored name too. Hiding private entries also stops
+  the briefing's voice.
 - **Read aloud** through the planner's voice, each line after its title, as
   `day-briefing-report:<yyyy-MM-dd>`.
 
