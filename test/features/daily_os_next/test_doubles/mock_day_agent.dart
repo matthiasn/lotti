@@ -132,6 +132,14 @@ class MockDayAgent implements DayAgentInterface {
   }) async => plan;
 
   @override
+  Future<DraftPlan> addTaskToPlan({
+    required DraftPlan plan,
+    required String taskId,
+    required DateTime start,
+    required DateTime end,
+  }) async => plan;
+
+  @override
   Future<DraftPlan> linkBlockToTask({
     required DraftPlan plan,
     required String blockId,

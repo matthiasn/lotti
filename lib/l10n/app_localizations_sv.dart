@@ -5204,28 +5204,70 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get dailyOsBriefingGoalsNow => 'Mål just nu';
+
+  @override
   String get dailyOsBriefingIntro =>
       'Var dagen står och vad som återstår, skrivet när du ber om det.';
+
+  @override
+  String dailyOsBriefingLaterToday(String goals) {
+    return 'Senare i dag: $goals';
+  }
+
+  @override
+  String get dailyOsBriefingMovedToTomorrow => 'Flyttat till i morgon';
 
   @override
   String get dailyOsBriefingNoModel =>
       'Ställ in en modell för Daily OS så att den kan skriva genomgången.';
 
   @override
-  String get dailyOsBriefingProgressLabel => 'Klart hittills';
+  String get dailyOsBriefingNoTimeToday => 'ingen tid i dag';
 
   @override
-  String get dailyOsBriefingRemainingLabel => 'Fortfarande öppet';
+  String get dailyOsBriefingNotPlanned => 'Inte planerat';
+
+  @override
+  String get dailyOsBriefingOpen => 'Genomgång';
+
+  @override
+  String dailyOsBriefingOutdated(String time) {
+    return 'Skrivet kl. $time. Dagen har gått vidare.';
+  }
+
+  @override
+  String dailyOsBriefingPlanAt(String time) {
+    return 'Planera kl. $time';
+  }
+
+  @override
+  String dailyOsBriefingPlannedAt(String time) {
+    return 'Planerat kl. $time';
+  }
+
+  @override
+  String get dailyOsBriefingReadAloud => 'Läs upp genomgången';
+
+  @override
+  String dailyOsBriefingSpentToday(String duration) {
+    return '$duration i dag';
+  }
 
   @override
   String get dailyOsBriefingTimeLabel => 'Tid';
 
   @override
-  String get dailyOsBriefingTitle => 'Dagsgenomgång';
-
-  @override
   String get dailyOsBriefingUnreadable =>
       'Modellens svar innehöll ingen genomgång. Försök igen.';
+
+  @override
+  String dailyOsBriefingWasPlannedAt(String time) {
+    return 'Var planerat till kl. $time';
+  }
+
+  @override
+  String get dailyOsBriefingWriting => 'Skriver genomgången';
 
   @override
   String get dailyOsDayPlan => 'Dagsplan';

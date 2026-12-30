@@ -960,6 +960,24 @@ void main() {
         ),
       );
 
+      final slot = DateTime(2026, 5, 25, 15);
+      when(
+        () => bench.planService.addTaskToPlan(
+          agentId: agentId,
+          dayId: dayId,
+          taskId: 'task-1',
+          start: slot,
+          end: slot.add(const Duration(minutes: 30)),
+        ),
+      ).thenAnswer((_) async => entity([linked]));
+      final afterAdd = await bench.adapter.addTaskToPlan(
+        plan: plan,
+        taskId: 'task-1',
+        start: slot,
+        end: slot.add(const Duration(minutes: 30)),
+      );
+      expect(afterAdd.blocks.single.taskId, 'task-1');
+
       final afterLink = await bench.adapter.linkBlockToTask(
         plan: plan,
         blockId: 'block_1',

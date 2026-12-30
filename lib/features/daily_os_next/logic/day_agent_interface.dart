@@ -124,6 +124,14 @@ abstract class DayAgentInterface {
     required String blockId,
   });
 
+  /// Puts the task [taskId] on [plan] in a block of its own.
+  Future<DraftPlan> addTaskToPlan({
+    required DraftPlan plan,
+    required String taskId,
+    required DateTime start,
+    required DateTime end,
+  });
+
   /// Ties a planned block to an existing task, which then owns the block's
   /// title (and its category, when that category may be planned with).
   /// Calendar blocks and buffers are rejected.

@@ -78,18 +78,7 @@ class _DayGoalRow extends StatelessWidget {
     final share = progress == null
         ? null
         : (progress.done / progress.target).clamp(0.0, 1.0);
-    final below = switch ((goal.verdict, progress, goal.measured)) {
-      (final verdict?, _, _) => dayVerdictLabel(context, verdict),
-      (null, final progress?, _) =>
-        saysLeft && progress.owed > 0
-            ? _leftWords(context, progress)
-            : _doneWords(context, progress),
-      (null, null, DayMarkState.partial) => dayMarkStateLabel(
-        context,
-        DayMarkState.partial,
-      ),
-      _ => null,
-    };
+    final below = dayGoalWords(context, goal, saysLeft: saysLeft);
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -135,6 +124,25 @@ class _DayGoalRow extends StatelessWidget {
     );
   }
 }
+
+/// Where [goal] stands: the user's verdict on the day, else its progress in
+/// words, or with [saysLeft] what is still to do. Null when nothing is known.
+String? dayGoalWords(
+  BuildContext context,
+  DayGoal goal, {
+  required bool saysLeft,
+}) => switch ((goal.verdict, goal.progress, goal.measured)) {
+  (final verdict?, _, _) => dayVerdictLabel(context, verdict),
+  (null, final progress?, _) =>
+    saysLeft && progress.owed > 0
+        ? _leftWords(context, progress)
+        : _doneWords(context, progress),
+  (null, null, DayMarkState.partial) => dayMarkStateLabel(
+    context,
+    DayMarkState.partial,
+  ),
+  _ => null,
+};
 
 /// "1 of 3 this week", "3,100 of 8,000 steps today".
 String _doneWords(BuildContext context, DayGoalProgress progress) {

@@ -31,10 +31,12 @@ import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
+import 'package:lotti/features/goals/logic/goal_today_session.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_assessment_state.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/state/goal_task_providers.dart';
+import 'package:lotti/features/goals/state/goal_today_session_providers.dart';
 import 'package:lotti/features/goals/ui/pages/unified_goals_page.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
@@ -265,6 +267,7 @@ Future<void> _capture(
   required String name,
   Locale? locale,
   double scrolledBy = 0,
+  bool goneThrough = false,
 }) async {
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump();
@@ -284,6 +287,10 @@ Future<void> _capture(
   final overrides = <Override>[
     habitsControllerProvider.overrideWith(() => FakeHabitsController(state)),
     habitsNowProvider.overrideWithValue(() => _now),
+    if (goneThrough)
+      goalTodaySessionDayProvider.overrideWithBuild(
+        (_, _) => goalTodaySessionDayKey(_now),
+      ),
     habitHeatmapControllerProvider.overrideWith(_FakeHeatmapController.new),
     firstDayOfWeekIndexProvider.overrideWith((ref) => 1),
     // The coach as the page shows her: her figure and the play control.
@@ -401,6 +408,18 @@ void main() {
         );
       });
       // The header stays put while the list moves beneath it.
+      // Gone through today, with goals that still need the user.
+      testWidgets('$viewport goals list gone through — $theme', (tester) async {
+        await _capture(
+          tester,
+          device: device,
+          brightness: brightness,
+          face: _Face.goals,
+          name: '${viewport}_goals_gone_through_$theme',
+          goneThrough: true,
+        );
+      });
+
       testWidgets('$viewport goals list scrolled — $theme', (tester) async {
         await _capture(
           tester,

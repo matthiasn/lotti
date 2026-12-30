@@ -79,6 +79,36 @@ class _DayTaskTotalsCardState extends ConsumerState<DayTaskTotalsCard> {
   }
 }
 
+/// How much of a task's budget is left, in minutes, in words set in [style];
+/// past it in the warning colour.
+TextSpan dayBudgetSpan(
+  BuildContext context, {
+  required int left,
+  required TextStyle style,
+}) {
+  final messages = context.messages;
+  if (left < 0) {
+    return TextSpan(
+      text: messages.dailyOsNextAgendaBudgetOver(formatMinutesCompact(-left)),
+      style: style.copyWith(
+        color: context.designTokens.colors.alert.warning.ink,
+      ),
+    );
+  }
+  return TextSpan(
+    text: left == 0
+        ? messages.dailyOsNextAgendaBudgetUsed
+        : messages.dailyOsNextAgendaBudgetLeft(formatMinutesCompact(left)),
+    style: style,
+  );
+}
+
+/// The fill of a budget's bar: quiet, and the warning colour once past it.
+Color dayBudgetColor(BuildContext context, {required int left}) {
+  final colors = context.designTokens.colors;
+  return left < 0 ? colors.alert.warning.defaultColor : colors.text.lowEmphasis;
+}
+
 /// One task's time on the shared row grid, named and coloured as the task is
 /// now. The day's time is the figure; under the name, quieter, all the time
 /// ever spent on the task and what that leaves of its estimate, which the bar
@@ -100,7 +130,6 @@ class _TaskTotalRow extends ConsumerWidget {
     final spent = all?.progress.inMinutes ?? 0;
     final budget = all?.estimate.inMinutes ?? 0;
     final left = budget - spent;
-    final over = tokens.colors.alert.warning;
     final caption = tokens.typography.styles.others.caption.copyWith(
       color: tokens.colors.text.lowEmphasis,
       fontFeatures: dayFigures,
@@ -119,9 +148,7 @@ class _TaskTotalRow extends ConsumerWidget {
             figure: formatMinutesCompact(total.minutes),
             icon: LottiIcons.chevronRight,
             progress: budget > 0 ? spent / budget : null,
-            progressColor: left < 0
-                ? over.defaultColor
-                : tokens.colors.text.lowEmphasis,
+            progressColor: dayBudgetColor(context, left: left),
           ),
           below: spent == 0
               ? null
@@ -133,21 +160,7 @@ class _TaskTotalRow extends ConsumerWidget {
                     children: [
                       if (budget > 0) ...[
                         const TextSpan(text: ' · '),
-                        if (left < 0)
-                          TextSpan(
-                            text: messages.dailyOsNextAgendaBudgetOver(
-                              formatMinutesCompact(-left),
-                            ),
-                            style: caption.copyWith(color: over.ink),
-                          )
-                        else
-                          TextSpan(
-                            text: left == 0
-                                ? messages.dailyOsNextAgendaBudgetUsed
-                                : messages.dailyOsNextAgendaBudgetLeft(
-                                    formatMinutesCompact(left),
-                                  ),
-                          ),
+                        dayBudgetSpan(context, left: left, style: caption),
                       ],
                     ],
                   ),

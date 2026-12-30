@@ -1021,6 +1021,7 @@ void main() {
       WidgetTester tester, {
       List<GoalHomeEntry>? entries,
       Future<String?> Function()? stored,
+      GoalTodayDoor door = GoalTodayDoor.goals,
     }) async {
       when(
         () => settings.itemByKey(goalTodaySessionDaySettingsKey),
@@ -1028,7 +1029,7 @@ void main() {
       await tester.pumpWidget(
         makeTestableWidgetWithScaffold(
           GoalTodaySessionButton(
-            door: GoalTodayDoor.goals,
+            door: door,
             entries: entries ?? asks,
           ),
           overrides: overrides(),
@@ -1059,8 +1060,10 @@ void main() {
       expect(open, findsOneWidget);
     });
 
-    testWidgets('going through it takes the button away', (tester) async {
-      await pumpButton(tester);
+    testWidgets('going through it takes the button off the day page', (
+      tester,
+    ) async {
+      await pumpButton(tester, door: GoalTodayDoor.day);
       await tester.tap(open);
       await tester.pumpAndSettle();
       await tap(tester, 'goal-today-session-later');
@@ -1072,9 +1075,12 @@ void main() {
       expect(open, findsNothing);
     });
 
-    testWidgets('is not offered once gone through today', (tester) async {
+    testWidgets('gone through today, it opens again on Goals for what was '
+        'left for later', (tester) async {
       await pumpButton(tester, stored: () async => '2027-01-07');
-      expect(open, findsNothing);
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      expect(find.byType(GoalTodaySessionPage), findsOneWidget);
     });
 
     testWidgets('is offered again the day after', (tester) async {
@@ -1101,7 +1107,11 @@ void main() {
     });
 
     testWidgets('takes no room when it is not offered', (tester) async {
-      await pumpButton(tester, stored: () async => '2027-01-07');
+      await pumpButton(
+        tester,
+        door: GoalTodayDoor.day,
+        stored: () async => '2027-01-07',
+      );
       expect(tester.getSize(find.byType(GoalTodaySessionButton)), Size.zero);
     });
   });

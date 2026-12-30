@@ -3,10 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
-import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart'
-    show dueTaskDefaultMinutes;
 import 'package:lotti/features/daily_os_next/logic/day_agent_interface.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/logic/day_free_slot.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
@@ -27,11 +26,6 @@ const _minimumFillMinutes = 15;
 
 /// A free stretch of the day, and the due tasks that fit in it.
 typedef _Slot = ({DateTime start, DateTime end, List<Task> tasks});
-
-int _minutesOf(Task task) => switch (task.data.estimate?.inMinutes) {
-  final minutes? when minutes > 0 => minutes,
-  _ => dueTaskDefaultMinutes,
-};
 
 /// What the planner wants to do to the day, as one card the user settles
 /// with one tap (ADR 0231): a drafted day, or changes to a live plan.
@@ -121,7 +115,8 @@ class _DayPlanCardState extends ConsumerState<DayPlanCard> {
       if (index > 0 && free >= _minimumFillMinutes) {
         final fitting = [
           for (final task in tasks)
-            if (task.meta.categoryId != null && _minutesOf(task) <= free) task,
+            if (task.meta.categoryId != null && plannedMinutesOf(task) <= free)
+              task,
         ];
         if (fitting.isNotEmpty) {
           return (start: from, end: block.start, tasks: fitting);
@@ -277,7 +272,7 @@ class _DayPlanCardState extends ConsumerState<DayPlanCard> {
                         taskId: task.meta.id,
                         start: slot.start,
                         end: slot.start.add(
-                          Duration(minutes: _minutesOf(task)),
+                          Duration(minutes: plannedMinutesOf(task)),
                         ),
                       ),
                     ).ignore(),
@@ -697,7 +692,7 @@ class _SlotPicker extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          formatMinutesCompact(_minutesOf(task)),
+                          formatMinutesCompact(plannedMinutesOf(task)),
                           style: body.copyWith(
                             color: tokens.colors.text.mediumEmphasis,
                             fontFeatures: numericBadgeFontFeatures,

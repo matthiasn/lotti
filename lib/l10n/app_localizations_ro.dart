@@ -5260,28 +5260,70 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get dailyOsBriefingGoalsNow => 'Obiective pentru acum';
+
+  @override
   String get dailyOsBriefingIntro =>
       'Unde se află ziua și ce mai rămâne, scris când cereți.';
+
+  @override
+  String dailyOsBriefingLaterToday(String goals) {
+    return 'Mai târziu astăzi: $goals';
+  }
+
+  @override
+  String get dailyOsBriefingMovedToTomorrow => 'Mutat pe mâine';
 
   @override
   String get dailyOsBriefingNoModel =>
       'Configurați un model pentru Daily OS ca să scrie briefingul.';
 
   @override
-  String get dailyOsBriefingProgressLabel => 'Realizat până acum';
+  String get dailyOsBriefingNoTimeToday => 'niciun timp astăzi';
 
   @override
-  String get dailyOsBriefingRemainingLabel => 'Încă deschis';
+  String get dailyOsBriefingNotPlanned => 'Neplanificat';
+
+  @override
+  String get dailyOsBriefingOpen => 'Briefing';
+
+  @override
+  String dailyOsBriefingOutdated(String time) {
+    return 'Scris la $time. Ziua a mers mai departe.';
+  }
+
+  @override
+  String dailyOsBriefingPlanAt(String time) {
+    return 'Planificați la $time';
+  }
+
+  @override
+  String dailyOsBriefingPlannedAt(String time) {
+    return 'Planificat la $time';
+  }
+
+  @override
+  String get dailyOsBriefingReadAloud => 'Citiți briefingul cu voce tare';
+
+  @override
+  String dailyOsBriefingSpentToday(String duration) {
+    return '$duration astăzi';
+  }
 
   @override
   String get dailyOsBriefingTimeLabel => 'Timp';
 
   @override
-  String get dailyOsBriefingTitle => 'Briefingul zilei';
-
-  @override
   String get dailyOsBriefingUnreadable =>
       'Răspunsul modelului nu a conținut niciun rezumat. Vă rugăm să încercați din nou.';
+
+  @override
+  String dailyOsBriefingWasPlannedAt(String time) {
+    return 'Era planificat la $time';
+  }
+
+  @override
+  String get dailyOsBriefingWriting => 'Se scrie briefingul';
 
   @override
   String get dailyOsDayPlan => 'Planul zilei';

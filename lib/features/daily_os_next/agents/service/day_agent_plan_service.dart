@@ -273,6 +273,21 @@ class DayAgentPlanService {
     block: block,
   );
 
+  /// Puts a task on the plan; see [DayAgentBlockActions.addTask].
+  Future<DayPlanEntity> addTaskToPlan({
+    required String agentId,
+    required String dayId,
+    required String taskId,
+    required DateTime start,
+    required DateTime end,
+  }) => _blockActions.addTask(
+    agentId: agentId,
+    dayId: dayId,
+    taskId: taskId,
+    start: start,
+    end: end,
+  );
+
   /// Ties a planned block to an existing task.
   Future<DayPlanEntity> linkBlockToTask({
     required String agentId,

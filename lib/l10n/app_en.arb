@@ -3791,31 +3791,101 @@
       }
     }
   },
+  "dailyOsBriefingGoalsNow": "Goals for now",
+  "@dailyOsBriefingGoalsNow": {
+    "description": "Heading in the day briefing over the goals worth thinking of at this hour."
+  },
   "dailyOsBriefingIntro": "Where the day stands and what remains, written when you ask.",
   "@dailyOsBriefingIntro": {
     "description": "Day briefing card before any briefing was written: what the card does when asked."
+  },
+  "dailyOsBriefingLaterToday": "Later today: {goals}",
+  "@dailyOsBriefingLaterToday": {
+    "description": "Under the goals of the day briefing: those it raises later in the day, by name, separated by commas.",
+    "placeholders": {
+      "goals": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsBriefingMovedToTomorrow": "Moved to tomorrow",
+  "@dailyOsBriefingMovedToTomorrow": {
+    "description": "Message after a task was moved from today to tomorrow."
   },
   "dailyOsBriefingNoModel": "Set up a model for Daily OS to write the briefing.",
   "@dailyOsBriefingNoModel": {
     "description": "Day briefing card when no model is set up for Daily OS to write with."
   },
-  "dailyOsBriefingProgressLabel": "Done so far",
-  "@dailyOsBriefingProgressLabel": {
-    "description": "Day briefing section label: what got done or moved this day."
+  "dailyOsBriefingNoTimeToday": "no time today",
+  "@dailyOsBriefingNoTimeToday": {
+    "description": "No time was recorded on a task today; follows its status after a dot."
   },
-  "dailyOsBriefingRemainingLabel": "Still open",
-  "@dailyOsBriefingRemainingLabel": {
-    "description": "Day briefing section label: what is still open for the day."
+  "dailyOsBriefingNotPlanned": "Not planned",
+  "@dailyOsBriefingNotPlanned": {
+    "description": "A task of the day that has no time on its plan."
+  },
+  "dailyOsBriefingOpen": "Briefing",
+  "@dailyOsBriefingOpen": {
+    "description": "Button on the Agenda's top card that unfolds the day briefing."
+  },
+  "dailyOsBriefingOutdated": "Written at {time}. The day has moved on.",
+  "@dailyOsBriefingOutdated": {
+    "description": "Above a day briefing written a while ago; {time} is a clock time, or a date and a time.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsBriefingPlanAt": "Plan at {time}",
+  "@dailyOsBriefingPlanAt": {
+    "description": "Button that puts a task on today's plan at the next free time.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsBriefingPlannedAt": "Planned at {time}",
+  "@dailyOsBriefingPlannedAt": {
+    "description": "When a task is on the day's plan; also the message after it was put there.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsBriefingReadAloud": "Read briefing aloud",
+  "@dailyOsBriefingReadAloud": {
+    "description": "Tooltip of the button that reads the day briefing aloud."
+  },
+  "dailyOsBriefingSpentToday": "{duration} today",
+  "@dailyOsBriefingSpentToday": {
+    "description": "Time recorded on a task today, such as 1h 25m today.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
   },
   "dailyOsBriefingTimeLabel": "Time",
   "@dailyOsBriefingTimeLabel": {
     "description": "Day briefing section label: where the day's recorded time went."
   },
-  "dailyOsBriefingTitle": "Day briefing",
-  "@dailyOsBriefingTitle": {
-    "description": "Title of the Daily OS day briefing card, written by the planner's model on request."
-  },
   "dailyOsBriefingUnreadable": "The model's answer held no briefing. Try again.",
+  "dailyOsBriefingWasPlannedAt": "Was planned for {time}",
+  "@dailyOsBriefingWasPlannedAt": {
+    "description": "When a task that is still open was on the day's plan; that time has passed.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsBriefingWriting": "Writing the briefing",
+  "@dailyOsBriefingWriting": {
+    "description": "Read to assistive technology while the day briefing is written."
+  },
   "dailyOsDayPlan": "Day Plan",
   "dailyOsDayViewPanelHide": "Hide day view",
   "dailyOsDayViewPanelShow": "Show day view",

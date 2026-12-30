@@ -3595,6 +3595,17 @@ void main() {
         );
         expect(unlinked.data.plannedBlocks.single.taskId, isNull);
 
+        await expectLater(
+          service.addTaskToPlan(
+            agentId: _agentId,
+            dayId: _dayId,
+            taskId: 'task-1',
+            start: DateTime(2026, 6, 8, 9),
+            end: DateTime(2026, 6, 8, 9),
+          ),
+          throwsA(isA<DayAgentCaptureException>()),
+        );
+
         when(
           () => journalDb.journalEntityById(testRehearsalEvent.meta.id),
         ).thenAnswer((_) async => testRehearsalEvent);

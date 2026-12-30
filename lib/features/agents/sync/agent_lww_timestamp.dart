@@ -42,6 +42,7 @@ extension AgentDomainEntityLwwTimestamp on AgentDomainEntity {
     daySummary: (e) => e.updatedAt,
     eveningPlan: (e) => e.updatedAt,
     dayTaskNotes: (e) => e.updatedAt,
+    dayBriefing: (e) => e.updatedAt,
     dayDirective: (e) => e.updatedAt,
     dayStatusEvent: (e) => e.createdAt,
     weekRollup: (e) => e.updatedAt,
@@ -117,6 +118,8 @@ extension AgentDomainEntityLwwTimestamp on AgentDomainEntity {
     eveningPlan: (e) =>
         (t) => e.copyWith(updatedAt: t),
     dayTaskNotes: (e) =>
+        (t) => e.copyWith(updatedAt: t),
+    dayBriefing: (e) =>
         (t) => e.copyWith(updatedAt: t),
     dayDirective: (e) =>
         (t) => e.copyWith(updatedAt: t),

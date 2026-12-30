@@ -49,9 +49,9 @@ Future<void> openGoalTodaySession(
   ),
 );
 
-/// "Go through today", offered while a goal still needs the user today and
-/// the session was not gone through ([goalTodaySessionOffered]); nothing
-/// otherwise. The same button on Goals and on the day page.
+/// "Go through today", offered while a goal still needs the user today, on
+/// the day page only until it was gone through ([goalTodaySessionOffered]);
+/// nothing otherwise. The same button on Goals and on the day page.
 class GoalTodaySessionButton extends ConsumerWidget {
   const new({
     required this.door,
@@ -72,6 +72,7 @@ class GoalTodaySessionButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final gone = ref.watch(goalTodaySessionDayProvider);
     if (!goalTodaySessionOffered(
+      door: door,
       entries: entries,
       today: ref.watch(habitsNowProvider)(),
       goneThrough: gone.value,

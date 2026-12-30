@@ -5236,28 +5236,70 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get dailyOsBriefingGoalsNow => 'Objetivos para ahora';
+
+  @override
   String get dailyOsBriefingIntro =>
       'Cómo va el día y lo que queda, escrito cuando lo pides.';
+
+  @override
+  String dailyOsBriefingLaterToday(String goals) {
+    return 'Más tarde hoy: $goals';
+  }
+
+  @override
+  String get dailyOsBriefingMovedToTomorrow => 'Movido a mañana';
 
   @override
   String get dailyOsBriefingNoModel =>
       'Configura un modelo para Daily OS para que escriba el resumen.';
 
   @override
-  String get dailyOsBriefingProgressLabel => 'Hecho hasta ahora';
+  String get dailyOsBriefingNoTimeToday => 'sin tiempo hoy';
 
   @override
-  String get dailyOsBriefingRemainingLabel => 'Todavía pendiente';
+  String get dailyOsBriefingNotPlanned => 'Sin planificar';
+
+  @override
+  String get dailyOsBriefingOpen => 'Resumen';
+
+  @override
+  String dailyOsBriefingOutdated(String time) {
+    return 'Escrito a las $time. El día ha avanzado.';
+  }
+
+  @override
+  String dailyOsBriefingPlanAt(String time) {
+    return 'Planificar a las $time';
+  }
+
+  @override
+  String dailyOsBriefingPlannedAt(String time) {
+    return 'Planificado a las $time';
+  }
+
+  @override
+  String get dailyOsBriefingReadAloud => 'Leer el resumen en voz alta';
+
+  @override
+  String dailyOsBriefingSpentToday(String duration) {
+    return '$duration hoy';
+  }
 
   @override
   String get dailyOsBriefingTimeLabel => 'Tiempo';
 
   @override
-  String get dailyOsBriefingTitle => 'Resumen del día';
-
-  @override
   String get dailyOsBriefingUnreadable =>
       'La respuesta del modelo no contenía ningún resumen. Inténtalo de nuevo.';
+
+  @override
+  String dailyOsBriefingWasPlannedAt(String time) {
+    return 'Estaba planificado para las $time';
+  }
+
+  @override
+  String get dailyOsBriefingWriting => 'Escribiendo el resumen';
 
   @override
   String get dailyOsDayPlan => 'Plan del día';

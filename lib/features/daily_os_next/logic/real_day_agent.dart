@@ -330,6 +330,23 @@ class RealDayAgent implements DayAgentInterface {
   }
 
   @override
+  Future<DraftPlan> addTaskToPlan({
+    required DraftPlan plan,
+    required String taskId,
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final added = await planService.addTaskToPlan(
+      agentId: await _agentIdFor(plan.dayDate),
+      dayId: dayAgentIdForDate(plan.dayDate),
+      taskId: taskId,
+      start: start,
+      end: end,
+    );
+    return _projectDayPlan(added, plan.dayDate);
+  }
+
+  @override
   Future<DraftPlan> linkBlockToTask({
     required DraftPlan plan,
     required String blockId,

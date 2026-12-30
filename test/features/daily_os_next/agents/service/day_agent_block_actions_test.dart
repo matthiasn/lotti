@@ -313,6 +313,67 @@ void main() {
     });
   });
 
+  group('addTask', () {
+    final start = _now.add(const Duration(hours: 2));
+    final end = start.add(const Duration(minutes: 45));
+    Future<DayPlanEntity> add({DateTime? until}) => actions().addTask(
+      agentId: _agentId,
+      dayId: _dayId,
+      taskId: 'task-sardines',
+      start: start,
+      end: until ?? end,
+    );
+
+    test('gives the task a block of its own beside what is planned', () async {
+      seedPlan([_standalone()]);
+      plannable('life');
+      when(
+        () => journalDb.journalEntityById('task-sardines'),
+      ).thenAnswer((_) async => _task());
+
+      final plan = await add();
+
+      expect(plan.data.plannedBlocks, hasLength(2));
+      final block = plan.data.plannedBlocks.singleWhere(
+        (block) => block.taskId == 'task-sardines',
+      );
+      expect((block.startTime, block.endTime), (start, end));
+      expect(block.title, 'Negotiate sardine futures');
+      expect(block.categoryId, 'life');
+      expect(block.type, PlannedBlockType.manual);
+      expect(block.state, PlannedBlockState.committed);
+      expect(upserted.single, plan);
+    });
+
+    test('refuses a task that is gone, has no category or one closed to '
+        'planning, an empty slot, and a day without a plan', () async {
+      seedPlan([_standalone()]);
+      plannable('closed', available: false);
+      for (final task in [
+        null,
+        _task(deletedAt: _now),
+        _task(categoryId: null),
+        _task(categoryId: 'closed'),
+      ]) {
+        when(
+          () => journalDb.journalEntityById('task-sardines'),
+        ).thenAnswer((_) async => task);
+        await expectLater(add, throwsA(isA<DayAgentCaptureException>()));
+      }
+      plannable('life');
+      when(
+        () => journalDb.journalEntityById('task-sardines'),
+      ).thenAnswer((_) async => _task());
+      await expectLater(
+        () => add(until: start),
+        throwsA(isA<DayAgentCaptureException>()),
+      );
+      entities.removeWhere((_, entity) => entity is DayPlanEntity);
+      await expectLater(add, throwsA(isA<DayAgentCaptureException>()));
+      expect(upserted, isEmpty);
+    });
+  });
+
   group('linkTask', () {
     test("takes the task's title and its plannable category", () async {
       seedPlan([_standalone()]);
