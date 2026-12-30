@@ -97,7 +97,8 @@ accepted call to that same tool cannot hide it, and its optimistic reply and
 sibling mutations are not published. The visible layer is on by default
 (`enable_unified_goals`, ADR 0197): procedural text banners (ADR 0058) on the day
 and habits pages — rendered through the kind-agnostic banner substrate in
-`lib/features/nudges/` since ADR 0059, and never on a goal's own page — and the unified Goals tab (`ui/pages/`,
+`lib/features/nudges/` since ADR 0059, with `ui/goal_banner_card.dart` as
+the goal-owned surface — and the unified Goals tab (`ui/pages/`,
 route root `/goals`)
 with per-goal health at a glance, deterministic rolling-window progress,
 proposal approval, goal creation/deletion, and durable conversation as a

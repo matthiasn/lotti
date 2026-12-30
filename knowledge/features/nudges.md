@@ -5,7 +5,7 @@ description: The kind-agnostic banner channel — one view over two entity varia
 resource: ../../lib/features/nudges
 tags: [nudges, banners, agents, sync, crdt, attention]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:15:49Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:53:56Z }
 stale_after: 2027-03-01
 sources:
   - id: src
@@ -174,7 +174,7 @@ An entry is visible when **all** of these hold:
 
 | Gate | Rule |
 |------|------|
-| Surface | `nudgeKindShowsOn(kind, surface)` — goal, new-AI-model and month banners on Tasks / DailyOS / Habits, relationship banners everywhere including People. |
+| Surface | `nudgeKindShowsOn(kind, surface)` — goal, new-AI-model and month banners on Tasks / DailyOS / Habits, relationship banners everywhere including People. A `null` surface skips the gate, for subject-owned pages like a goal's detail page. |
 | Staleness | `staleAt` is unset or still in the future. Stale copy never renders, even from retained data. |
 | Snooze | not inside a persisted quiet interval (`nudgeBannerIsSnoozed`). |
 | Day dismissal | not on the same **local calendar day** as `dismissedForDayAt` — component-based, so a DST day stays 23 or 25 hours. |
@@ -313,15 +313,13 @@ slot holds a `SizedBox.shrink()` and no dock at all, exactly as the bottom dock
 behaved. A `Column` reconciles positionally, so that slot changing type cannot
 disturb the shell beside it.
 
-**Lists only, never a detail page.** `_isDetailRoute` in
-`beamer_app_layout_part.dart` hands the lane a `null` surface while the active
-tab shows one task, person or habit, so the slot is the ineligible one above
-and the page keeps its own safe-area inset. No page renders a banner of its own
-either: a goal's page shows its banners nowhere, and its reminders speak in the
-strip above Tasks, Daily OS and Habits. On desktop a selected task or person is
-such a route too, so the strip leaves although the list stays beside it, and
-returns when the selection is cleared. The dock is unmounted meanwhile and
-starts a fresh rotation.
+**The strip speaks above lists, never above a detail page.** `_isDetailRoute`
+in `beamer_app_layout_part.dart` hands the lane a `null` surface while the
+active tab shows one task, person or habit, so the slot is the ineligible one
+above and the page keeps its own safe-area inset. On desktop a selected task or
+person is such a route too, so the strip leaves although the list stays beside
+it, and returns when the selection is cleared. The dock is unmounted meanwhile
+and starts a fresh rotation.
 
 # The strip and its larger view
 
@@ -386,8 +384,31 @@ A hold on the strip pauses the rotation and its release is not a tap: the row
 owns the long press, so a touch user does not open the sheet by letting go.
 The tenure hairline overlays the tenant's top edge and the dots sit below the
 frame (see *Pausing and paging by hand*), so a second tenant never changes
-the strip's height. The larger view keeps the tinted accent recipe
-(`nudgeBannerStyle`); the band takes only its chip.
+the strip's height. The goal banner card and the larger view keep the tinted
+accent recipe (`nudgeBannerStyle`); the band takes only its chip.
+
+# The card's action group: one filled control, two quiet ones
+
+The goal's own page still shows its banner as a card (`GoalBannerCard`) with
+its three controls inline — the CTA, the rating star and Snooze — and their
+visual weight is an invariant. The CTA pill (`NudgeBannerCtaPill`) is the
+**only filled control** and the **only place the accent appears at full
+strength**: the `washControl` fill over the register-tinted surface, edged in
+the undiluted accent, so it is the one element that advertises pressability
+(design handover 1a). Everything else in the hue stays below it — the chip at
+`washChip`, the border at `washBorder`. Rate and Snooze are
+`NudgeBannerQuietActions` (`ui/nudge_banner_quiet_actions.dart`): the same
+`quiet` dense `DesignSystemButton` twice, star and snooze glyph, in the
+neutral medium-emphasis ink on one `TapTargets.minimum` floor with no fill at
+rest, Snooze's button frame — not its label — meeting the host's trailing
+inset, mirroring the persona chip on the leading edge. Both are labelled: a
+lone glyph reads as a state, and on touch there is no hover to explain it.
+Only on a phone-width host above `TextScales.large` does the pair fall back
+to named glyphs, because two scaled labels no longer fit the caption row.
+
+The card's body is a quiet doorway too, and follows the host's CTA override
+exactly as the pill does — one doorway, one verb. Rate keeps its footprint
+while hidden, so the header never reflows after a rating.
 
 # Interactions: serialized, transactional, durably committed
 
@@ -420,8 +441,8 @@ notify. The UI handlers therefore call `invalidateNudgeBannerSources` after a
 visibility or rating action.
 
 **Opening a banner; for a relationship reminder it also pauses.** The larger
-view's primary button goes through `openNudgeBanner`: it opens `tapRoute`
-first, and for a relationship banner then writes a one-hour snooze
+view's primary button and the goal card both go through `openNudgeBanner`: it opens `tapRoute` first, and for a
+relationship banner then writes a one-hour snooze
 (`relationshipReminderOpenedSnooze`) with `reason: NudgeSnoozeReason.opened`,
 hiding it on this device at once like the snooze sheet does (ADR 0063, which
 amends ADR 0055 Decision 6 for this kind only). Every snooze event carries its
@@ -475,8 +496,8 @@ safe anywhere. Words drawn from the user's own entries ride beside it in
 provenance under `privateHeadline` and `privateTagline`, and
 `nudgeDisplayBrief` (`logic/nudge_private_copy.dart`) shows them only while the
 `private` config flag ("show private entries") is on (ADR 0147). Every render
-site — the dock's strip and the larger view — calls it; anything else that
-reads the brief, from history to an OS alert, shows the safe words.
+site — the goal banner card, the dock's strip and the larger view — calls it; anything else that reads
+the brief, from history to an OS alert, shows the safe words.
 
 The swap happens at render time and never on the entity: interactions write
 the view's entity back, and a swapped brief would persist the private words
@@ -503,7 +524,7 @@ into it.
 
 # Related
 
-- [Goal agents](goals.md) — the first producer.
+- [Goal agents](goals.md) — the first producer, and the goal-owned banner card.
 - [Relationships](relationships.md) — the second subject kind; its agent
   workflow produces `relationshipNudge` rows and registers
   `activeRelationshipNudgesProvider`.

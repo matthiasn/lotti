@@ -543,6 +543,69 @@ class _AgentReadCardState extends ConsumerState<_AgentReadCard> {
   }
 }
 
+/// The "back in the bar" caption under a banner that is snoozed or dismissed
+/// from the shell dock. A live countdown (the shared [WakeCountdownState]
+/// second-tick, TickerMode-aware) rather than a static estimate, and it
+/// renders nothing once the deadline passes — at that instant the dock shows
+/// the banner again and the caption would be stating a falsehood.
+class _GoalBannerShellReturnCountdown extends StatefulWidget {
+  const new({required this.hiddenUntil});
+
+  final DateTime hiddenUntil;
+
+  @override
+  State<_GoalBannerShellReturnCountdown> createState() =>
+      _GoalBannerShellReturnCountdownState();
+}
+
+class _GoalBannerShellReturnCountdownState
+    extends State<_GoalBannerShellReturnCountdown>
+    with WakeCountdownState<_GoalBannerShellReturnCountdown> {
+  @override
+  DateTime get nextWakeAt => widget.hiddenUntil;
+
+  @override
+  void didUpdateWidget(covariant _GoalBannerShellReturnCountdown oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.hiddenUntil != widget.hiddenUntil) resyncCountdown();
+  }
+
+  @override
+  void onCountdownExpired() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (countdownSeconds <= 0) return const SizedBox.shrink();
+    final tokens = context.designTokens;
+    return Row(
+      key: const ValueKey('goal-banner-shell-return-countdown'),
+      children: [
+        Icon(
+          LottiIcons.snooze,
+          size: tokens.typography.styles.others.caption.fontSize,
+          color: tokens.colors.text.lowEmphasis,
+        ),
+        SizedBox(width: tokens.spacing.step1),
+        Expanded(
+          child: Text(
+            // Wraps freely: the countdown value sits at the END of the
+            // sentence in most locales, and a one-line ellipsis would cut
+            // off the exact return time this caption exists to state.
+            context.messages.goalBannerHiddenFromBar(
+              formatCountdown(countdownSeconds),
+            ),
+            style: tokens.typography.styles.others.caption.copyWith(
+              color: tokens.colors.text.lowEmphasis,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// The check-ins as the split's timeline column: their own scroll axis
 /// beside the dashboard, so a long history never drags the cards with it.
 class _CheckInRail extends StatelessWidget {

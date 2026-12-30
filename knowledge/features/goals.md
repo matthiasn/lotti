@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:31:52Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:24:15Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
@@ -1021,7 +1021,9 @@ handler would retract it; that wiring is a follow-up.
   active-ad subset (a retired reusable ad is not a snooze target): the same active nudge
   keeps its activation and rating history, stores typed current snooze state,
   appends timing evidence, disappears from the SHELL banner surfaces (the
-  rotating dock and its reserved lane) and returns to the dock
+  rotating dock and its reserved lane — the goal's own detail page keeps the
+  banner with a return countdown, see the banner-surface invariant below),
+  and returns to the dock
   when the active-banner provider reaches the deadline or reloads after it.
   Snooze extends the
   activation's `staleAt` past that reveal instant so the hidden interval cannot
@@ -1152,10 +1154,12 @@ handler would retract it; that wiring is a follow-up.
 - **Banners**: procedural text banners per ADR 0058 — model-authored copy,
   code-owned animation presets (all degrade to plain text under reduced motion)
   and accent presets bound to design-system tokens. Since ADR 0059 the
-  substrate itself is kind-agnostic and lives in `lib/features/nudges/`. The
+  substrate itself is kind-agnostic and lives in `lib/features/nudges/`;
+  `ui/goal_banner_card.dart` is the goal-owned surface on top of it. The
   register TINTS the accent (`nudgeBannerStyle`):
-  one hue at graded washes (`SurfaceAlphas.washBorder/washChip` plus the
-  `tint` fill) for the card fill, border and persona chip, so the banner's state reads before a word is (celebrate green,
+  one hue at graded washes (`SurfaceAlphas.washBorder/washChip/washControl`
+  plus the `tint` fill) for the card fill, border, persona chip and CTA
+  pill, so the banner's state reads before a word is (celebrate green,
   restart teal, nudge ember, roast the hand-authored `GoalAccentHues.neon`
   lime). Rendered in a single **shell-level dock** (`NudgeBannerDock`,
   mounted in `beamer_app.dart`) — one rotating slot at the bottom of the
@@ -1173,9 +1177,13 @@ handler would retract it; that wiring is a follow-up.
   persona chip and a subject-title caption above the headline, on the desktop
   and compact (phone) docks alike, so the voice is never anonymous. The dock
   is mounted at the TOP of the shell, above the sidebar and the content, so it
-  displaces what is below it rather than overlaying it. It speaks above the
-  lists only: no detail page shows a banner, the goal's own page included
-  ([nudges](nudges.md)). Tapping a banner opens
+  displaces what is below it rather than overlaying it. The goal detail page shows that goal's
+  banners uncycled via `GoalBannerCard` directly — and applies NO snooze
+  filter: snoozes, day dismissals and the optimistic local echo quiet the
+  SHELL dock only (`nudgeBannerShellHiddenUntil`), while the page keeps the
+  banner captioned with a live countdown until it returns to the bar
+  (`goal-banner-shell-return-countdown`, the shared `WakeCountdownState`
+  tick). Tapping a banner opens
   its goal's detail page (the banner→conversation flow); the star button
   — rendered only while an outcome is due — opens the per-activation
   rating prompt (one outcome per activation, skips count). Snooze is the
@@ -1195,6 +1203,13 @@ handler would retract it; that wiring is a follow-up.
 
   What remains goal-owned:
 
+  - `ui/goal_banner_card.dart` — the full detail card. The goal detail page
+    lists that goal's banners uncycled through it rather than through the
+    shell dock, passing a CTA override that anchor-scrolls to the evidence the
+    page already hosts. The card keeps `cardPadding` on its lateral and bottom
+    edges but uses `spacing.step2` above the fixed-height action header,
+    preventing the rating and snooze tap targets from creating a visually
+    double-padded top edge.
   - Tapping a banner opens **its goal's** detail page — the
     banner→conversation flow, carried as the entry's `tapRoute`.
   - A **chat-requested snooze** accepts an arbitrary future duration or
@@ -1245,12 +1260,15 @@ handler would retract it; that wiring is a follow-up.
   returning starts a new episode. Writes per nudge are serialized in
   `NudgeInteractions` so a rapid flush/visibility-action pair cannot lose an
   update to a stale read.
-  The dock renders the selected animation through `NudgeBannerAnimatedText`,
-  while the larger view shows the headline as static text; the dock and its animated tenant span their host,
+  The dock and the full detail card both render the selected animation through
+  `NudgeBannerAnimatedText`; the dock and its animated tenant span their host,
   and both desktop and compact docks show the complete authored headline with
   no avatar, secondary tagline, or line cap; compact snooze remains at the
   trailing edge. A chat-requested snooze accepts an arbitrary future duration
   or date/time and automatically restores the exact banner at that deadline.
+  The card keeps `cardPadding` on its lateral and bottom edges but uses
+  `spacing.step2` above the fixed-height action header, preventing the rating
+  and snooze tap targets from creating a visually double-padded top edge.
 - **The goal detail surface** (hosted by the unified Goals tab under
   `/goals/details/:agentId`): per-goal health at a glance — the same status
   mark used by the Goals list and chat (`UnifiedGoalStatusMark`), the report one-liner, a pending-proposal badge and a trend
@@ -1414,7 +1432,9 @@ handler would retract it; that wiring is a follow-up.
   reading measure applies to the content *inside* the scroll view, never to
   the scroll view itself. The detail page builds **eagerly** — a `Column`
   in a `SingleChildScrollView`, never a lazy list: its section count is
-  small and bounded, and lazy mounting made scrolling janky. The detail page expands the
+  small and bounded, lazy mounting made scrolling janky, and a scrolled-away
+  lazy section could unmount the `ensureVisible` anchor the banner CTA
+  scrolls to. The detail page expands the
   same source into a habit grid or metric series using each leaf criterion's
   actual day/rolling/week/month range, CLAMPED to today (`_historyEnd`): a
   calendar window's `periodRange` covers its WHOLE week or month, and rendered
@@ -1582,8 +1602,9 @@ handler would retract it; that wiring is a follow-up.
   automatic updates on, and the freshness pill shows the running state while
   the active agent works. They are absent after the goal leaves the active
   lifecycle.
-  The detail page leads with the agent's voice: the standing report sits
-  directly under the goal definition header, then — only while active and only when something waits —
+  The detail page groups the agent's voice at the top: the standing report
+  and this goal's active banners (`_AgentSayingSection`) sit directly under
+  the goal definition header, then — only while active and only when something waits —
   the agent's proposals (a revision, a habit check-off for a named day) as
   rows inside the read card itself (`GoalSuggestionsBand`), so a decision
   the agent asks for is not below the fold, and the progress evidence —
@@ -1607,11 +1628,12 @@ handler would retract it; that wiring is a follow-up.
   anchors to the title's first line, the app bar reveals the goal name only
   after the header scrolls away (no doubled title in one viewport), and
   phones get a persistent chat action in the app bar; every chat doorway is
-  labelled "Talk to your coach" rather than repeating the goal's name. The Add menu's
-  *Log today* opens `GoalLogTodaySheet` — one-tap Mark done per habit
-  through the shared completion path, read-only rows naming the update
-  source for data dimensions — and is offered only for a goal with a habit
-  to tick off. The chat pane's
+  labelled "Talk to your coach" rather than repeating the goal's name. On the detail page a
+  banner's CTA performs its verb instead of navigating to the current route:
+  `GoalBannerCard.onCtaPressed` opens `GoalLogTodaySheet` — one-tap Mark
+  done per habit through the shared completion path, read-only rows naming
+  the update source for data dimensions — falling back to an anchor-scroll
+  to the evidence for goals without habit dimensions. The chat pane's
   subtitle is the coarse-health label, current state rather than the
   aspiration statement. Mobile opens durable conversation
   at `/goals/details/:agentId/chat`; desktop hosts the same

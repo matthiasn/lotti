@@ -27,7 +27,7 @@ what its banners advertise).
 - `ui/` — the shell dock (a one-line strip per banner, rotating tenants,
   top-of-shell banner lane, per-surface filtering), the larger view a tap on
   the strip opens (the whole banner with its open, snooze and rate actions),
-  the banner style/animated-text/persona-chip primitives, and the
+  the banner style/animated-text/persona-chip/CTA primitives, and the
   snooze/rating sheets.
 
 This module never imports a producing feature. Every producer registers

@@ -6909,6 +6909,16 @@
       }
     }
   },
+  "goalBannerHiddenFromBar": "Hidden from the banner bar · back in {countdown}",
+  "@goalBannerHiddenFromBar": {
+    "description": "Caption under a banner on the goal detail page while it is snoozed or dismissed from the shell banner bar",
+    "placeholders": {
+      "countdown": {
+        "type": "String",
+        "example": "25:10"
+      }
+    }
+  },
   "goalBannerSemanticLabel": "Goal banner for {goalTitle}",
   "@goalBannerSemanticLabel": {
     "description": "Accessibility label of one goal ad banner; goalTitle is the goal name.",
@@ -10430,6 +10440,7 @@
   "@nudgeBannerRateLabel": {
     "description": "Caption-tier label beside the star glyph on a banner's quiet rating button; the tooltip nudgeBannerRateTooltip explains it on hover."
   },
+  "nudgeBannerRateTooltip": "Rate this banner",
   "nudgeBannerRatingSkip": "Skip",
   "@nudgeBannerRatingSkip": {
     "description": "Skips the banner rating prompt for this activation."

@@ -9436,6 +9436,11 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String goalBannerHiddenFromBar(String countdown) {
+    return 'Ascuns din bara de bannere · revine în $countdown';
+  }
+
+  @override
   String goalBannerSemanticLabel(String goalTitle) {
     return 'Banner pentru obiectivul $goalTitle';
   }
@@ -14051,6 +14056,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get nudgeBannerRateLabel => 'Evaluați';
+
+  @override
+  String get nudgeBannerRateTooltip => 'Evaluați acest banner';
 
   @override
   String get nudgeBannerRatingSkip => 'Omiteți';

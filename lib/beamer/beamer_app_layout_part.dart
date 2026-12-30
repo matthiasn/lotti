@@ -760,7 +760,8 @@ RecentSearchSurface? _recentSearchSurfaceFor(
 };
 
 /// The banner surface a destination maps onto, or null where no dock
-/// mounts — Settings and the Logbook are deliberately excluded. Per-kind
+/// mounts — Settings and the Logbook are deliberately excluded, and goal
+/// detail shows its own goal's banner uncycled instead. Per-kind
 /// visibility on a surface is the dock's own filter (ADR 0059 Decision 6):
 /// goal nudges keep the main working tabs from the design handover
 /// (Tasks, DailyOS, Habits); relationship nudges add the People pages.

@@ -9265,6 +9265,11 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String goalBannerHiddenFromBar(String countdown) {
+    return 'Skjult fra bannerlinjen · tilbage om $countdown';
+  }
+
+  @override
   String goalBannerSemanticLabel(String goalTitle) {
     return 'Målbanner for $goalTitle';
   }
@@ -13771,6 +13776,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get nudgeBannerRateLabel => 'Bedøm';
+
+  @override
+  String get nudgeBannerRateTooltip => 'Bedøm dette banner';
 
   @override
   String get nudgeBannerRatingSkip => 'Spring over';

@@ -9389,6 +9389,11 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String goalBannerHiddenFromBar(String countdown) {
+    return 'Skryto z lišty bannerů · zpět za $countdown';
+  }
+
+  @override
   String goalBannerSemanticLabel(String goalTitle) {
     return 'Banner cíle $goalTitle';
   }
@@ -13966,6 +13971,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get nudgeBannerRateLabel => 'Ohodnotit';
+
+  @override
+  String get nudgeBannerRateTooltip => 'Ohodnotit tento banner';
 
   @override
   String get nudgeBannerRatingSkip => 'Přeskočit';

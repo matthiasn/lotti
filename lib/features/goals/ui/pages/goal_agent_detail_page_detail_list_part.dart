@@ -14,8 +14,10 @@ typedef _GoalDetailInputs = ({
   GoalProgressView? progress,
   int renderedTimeSpanDays,
   List<GoalAssessmentRecord> assessments,
+  List<({NudgeBannerEntry entry, DateTime? shellHiddenUntil})> nudges,
   bool hasStandingAssessment,
   AgentReportEntity? latestReport,
+  VoidCallback openComposer,
   Widget Function({int? maxBeats}) checkInsCard,
 });
 
@@ -39,8 +41,10 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       :progress,
       :renderedTimeSpanDays,
       :assessments,
+      :nudges,
       :hasStandingAssessment,
       :latestReport,
+      :openComposer,
       :checkInsCard,
     ) = inputs;
     final canReflect = isActive && spec != null;
@@ -165,10 +169,48 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
         agentId: agentId,
         editable: isActive,
       ),
+      // Every active banner remains reachable here, uncapped. The shell
+      // rotates one slot; this goal-owned surface does not. Banners are an
+      // interaction channel, not a replacement for the standing report.
+      for (final item in nudges) ...[
+        SizedBox(height: tokens.spacing.step3),
+        NudgeBannerExposureTracker(
+          key: ValueKey(
+            '${item.entry.nudge.id}:${item.entry.nudge.activationCount}',
+          ),
+          nudgeId: item.entry.nudge.id,
+          child: GoalBannerCard(
+            entry: item.entry,
+            // Always non-null: a null callback would fall back to the
+            // card's default navigate-to-detail — a self-navigation no-op
+            // on this page. While the evidence is still resolving the CTA
+            // anchors (or quietly no-ops) and heals when progress lands.
+            // Answer the banner with the verb it names. A nudge about a
+            // habit still opens the one-tap capture sheet; when there is
+            // nothing to tick off, the useful answer is to say something —
+            // "can't do it right now? Say when you will" — so the CTA opens
+            // the check-in composer instead of doing nothing.
+            onCtaPressed: () {
+              final resolved = progress;
+              if (resolved != null && resolved.habits.isNotEmpty) {
+                _logToday(resolved);
+              } else if (isActive) {
+                openComposer();
+              } else {
+                _scrollToProgress();
+              }
+            },
+          ),
+        ),
+        if (item.shellHiddenUntil case final hiddenUntil?) ...[
+          SizedBox(height: tokens.spacing.step1),
+          _GoalBannerShellReturnCountdown(hiddenUntil: hiddenUntil),
+        ],
+      ],
       if (progress != null) ...[
         SizedBox(height: tokens.spacing.cardItemSpacing),
         KeyedSubtree(
-          key: const ValueKey('goal-section-progress'),
+          key: _progressSectionKey,
           child: GoalProgressCard(
             isNew: isNew,
             progress: progress,
@@ -260,7 +302,7 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       // split's timeline column instead.
       if (!showRail) ...[
         SizedBox(height: tokens.spacing.sectionGap),
-        // Keyed: the cards above come and go, and an unkeyed section
+        // Keyed: the banners above come and go, and an unkeyed section
         // below them would be paired with another by position and built
         // again, folding a check-in the reader had opened.
         KeyedSubtree(
@@ -271,9 +313,10 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
     ];
     // Eager, not lazy: the section count is small and bounded, and the
     // lazily mounted ListView made scrolling janky — heavy cards laid out
-    // mid-fling — while also letting scrolled-away sections unmount. A single
-    // Column builds the whole page once and scrolls smoothly, and holds the
-    // reader's place while a section above it is written.
+    // mid-fling — while also letting scrolled-away sections unmount (which
+    // could null out the ensureVisible anchor). A single Column builds the
+    // whole page once and scrolls smoothly, and holds the reader's place
+    // while a section above it is written.
     return CustomScrollView(
       controller: _scrollController,
       slivers: [

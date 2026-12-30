@@ -16,6 +16,7 @@ import 'package:lotti/features/agents/ui/agent_chat_button.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
+import 'package:lotti/features/agents/ui/wake_countdown_state.dart';
 import 'package:lotti/features/agents/ui/widgets/agent_card_shell.dart';
 import 'package:lotti/features/agents/ui/widgets/agent_card_status_pill.dart';
 import 'package:lotti/features/agents/wake/wake_orchestrator.dart'
@@ -55,6 +56,7 @@ import 'package:lotti/features/goals/ui/checkins/goal_checkins_section.dart';
 import 'package:lotti/features/goals/ui/goal_action_bar.dart';
 import 'package:lotti/features/goals/ui/goal_agent_chat_pane.dart';
 import 'package:lotti/features/goals/ui/goal_assessment_widgets.dart';
+import 'package:lotti/features/goals/ui/goal_banner_card.dart';
 import 'package:lotti/features/goals/ui/goal_create_menu.dart';
 import 'package:lotti/features/goals/ui/goal_earlier_days_sheet.dart';
 import 'package:lotti/features/goals/ui/goal_health_direction.dart';
@@ -74,6 +76,10 @@ import 'package:lotti/features/goals/ui/unified/unified_goal_status.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/habits/ui/widgets/habits_chart_card.dart';
+import 'package:lotti/features/nudges/model/nudge_banner_entry.dart';
+import 'package:lotti/features/nudges/state/nudge_banner_providers.dart';
+import 'package:lotti/features/nudges/ui/nudge_banner_dock.dart';
+import 'package:lotti/features/nudges/ui/nudge_banner_exposure_tracker.dart';
 import 'package:lotti/features/nudges/ui/nudge_banner_widgets.dart';
 import 'package:lotti/features/tasks/state/task_due_day_provider.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
@@ -120,6 +126,7 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     with GoalHealthRefreshOnEntry {
   final _scrollController = ViewportStableScrollController();
   final ValueNotifier<bool> _appBarTitleVisible = ValueNotifier<bool>(false);
+  final GlobalKey _progressSectionKey = GlobalKey();
   final GlobalKey _headerKey = GlobalKey();
   GoalProgressView? _lastProgress;
   String? _lastProgressSpecId;
@@ -317,8 +324,8 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     }
   }
 
-  /// Opens the one-tap capture sheet for [progress]'s habits. Only offered
-  /// when there is at least one habit to tick off.
+  /// Opens the one-tap capture sheet for [progress]'s habits. The banner CTA
+  /// only calls this when there is at least one habit to tick off.
   void _logToday(GoalProgressView progress) {
     showModalBottomSheet<void>(
       context: context,
@@ -332,6 +339,17 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
         agentId: agentId,
         progress: progress,
       ),
+    );
+  }
+
+  void _scrollToProgress() {
+    final target = _progressSectionKey.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: MotionDurations.medium4,
+      curve: MotionCurves.emphasizedDecelerate,
+      alignment: 0.02,
     );
   }
 
@@ -501,6 +519,29 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
         : timeSpanDays;
     final assessments =
         ref.watch(goalAssessmentHistoryProvider(agentId)).value ?? const [];
+    // Same render-time staleness contract as the strip: retained data
+    // from a failed deadline reload keeps fresh banners (no-flash) but
+    // never expired copy — whose tracker would keep counting exposure.
+    final locallySnoozed = ref.watch(locallySnoozedNudgeDeadlinesProvider);
+    // Unlike the shell dock, this page applies NO snooze filter: snoozing
+    // quiets the rotating bar, but the goal's own page always shows the
+    // current banner — captioned with when it returns to the bar, so the
+    // banner never just vanishes without explanation.
+    final nudges = [
+      for (final entry
+          in ref.watch(activeGoalNudgesProvider).value ??
+              const <NudgeBannerEntry>[])
+        if (entry.nudge.agentId == agentId &&
+            (entry.nudge.staleAt == null ||
+                clock.now().isBefore(entry.nudge.staleAt!)))
+          (
+            entry: entry,
+            shellHiddenUntil: nudgeBannerShellHiddenUntil(
+              entry,
+              locallySnoozedDeadlines: locallySnoozed,
+            ),
+          ),
+    ];
     final report = ref.watch(agentReportProvider(agentId)).value;
     AgentReportEntity? latestReport;
     if (report is AgentReportEntity &&
@@ -560,8 +601,10 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
       progress: progress,
       renderedTimeSpanDays: renderedTimeSpanDays,
       assessments: assessments,
+      nudges: nudges,
       hasStandingAssessment: hasStandingAssessment,
       latestReport: latestReport,
+      openComposer: openComposer,
       checkInsCard: checkInsCard,
     );
 

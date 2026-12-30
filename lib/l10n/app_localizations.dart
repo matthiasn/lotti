@@ -15240,6 +15240,12 @@ abstract class AppLocalizations {
   /// **'{percent}% of target'**
   String goalAttainmentLabel(int percent);
 
+  /// Caption under a banner on the goal detail page while it is snoozed or dismissed from the shell banner bar
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from the banner bar · back in {countdown}'**
+  String goalBannerHiddenFromBar(String countdown);
+
   /// Accessibility label of one goal ad banner; goalTitle is the goal name.
   ///
   /// In en, this message translates to:
@@ -22537,6 +22543,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rate'**
   String get nudgeBannerRateLabel;
+
+  /// No description provided for @nudgeBannerRateTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate this banner'**
+  String get nudgeBannerRateTooltip;
 
   /// Skips the banner rating prompt for this activation.
   ///
