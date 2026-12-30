@@ -453,9 +453,9 @@ rather than comparing with `mistral`. What differs:
 
 - **It offers fewer models** (`lottiAiModels`): no OCR, no realtime
   transcription, nothing the service has no price for.
-- **A bare model id never resolves to it.** Mistral serves the same ids, and a
-  slot that names one was set up for the user's own key
-  (`_providerTypesForKnownModel`).
+- **A bare model id never resolves to it**, even when nothing else can answer.
+  Mistral serves the same ids, and a slot that names one was set up for the
+  user's own key (`resolveInferenceProviderWithModel`).
 - **It is not in the list of providers to add.** Signing in adds it, and its
   card in AI settings opens Settings → Account.
 - **It refuses in its own words**, `{"error": "<code>"}`. `LottiAiRefusal`

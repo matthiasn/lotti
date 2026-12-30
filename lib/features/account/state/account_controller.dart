@@ -16,6 +16,10 @@ class AccountController extends AsyncNotifier<AccountSession?> {
   @override
   Future<AccountSession?> build() => ref.watch(accountStoreProvider).load();
 
+  /// The last sign-in's record being dropped. A new one is stored only after
+  /// it, or the late removal would take the new one too.
+  Future<void>? _dropping;
+
   AccountApi get _api => ref.read(accountApiProvider);
 
   /// Signs in with the [code] sent to [email].
@@ -33,8 +37,10 @@ class AccountController extends AsyncNotifier<AccountSession?> {
       challenge: challenge,
       code: code,
     );
+    final store = ref.read(accountStoreProvider);
+    if (_dropping case final dropping?) await dropping;
     try {
-      await ref.read(accountStoreProvider).save(session);
+      await store.save(session);
     } on Object {
       await _endSession(api, session.token);
       throw const AccountException(AccountFailure.notStored);
@@ -85,6 +91,11 @@ class AccountController extends AsyncNotifier<AccountSession?> {
   /// Drops [session] unless another sign-in has replaced it meanwhile.
   Future<void> _forget(AccountSession session) async {
     if (state.value != session) return;
+    await (_dropping = _drop());
+  }
+
+  /// Never throws.
+  Future<void> _drop() async {
     final store = ref.read(accountStoreProvider);
     final ai = ref.read(lottiAiConnectionProvider);
     state = const AsyncData(null);

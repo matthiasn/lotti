@@ -427,6 +427,31 @@ void main() {
     expect(provider?.id, 'own');
   });
 
+  for (final (what, id) in [
+    ("a bare Mistral id without the user's own Mistral", 'mistral-large-4-0'),
+    ('a bare id nobody knows', 'mistral-of-tomorrow'),
+  ]) {
+    test("$what does not move to the account's AI", () async {
+      stubModels([
+        testAiModel(inferenceProviderId: 'account', providerModelId: id),
+      ]);
+      stubProvider(
+        'account',
+        testInferenceProvider(
+          id: 'account',
+          inferenceProviderType: InferenceProviderType.lotti,
+        ),
+      );
+
+      final provider = await resolveInferenceProvider(
+        modelId: id,
+        aiConfigRepository: mockAiConfig,
+      );
+
+      expect(provider, isNull);
+    });
+  }
+
   group('resolveInferenceProviderForModelConfigId', () {
     test('resolves the model row and its usable provider', () async {
       final model = testAiModel(id: 'config-row-1');

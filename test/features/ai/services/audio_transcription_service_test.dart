@@ -726,15 +726,16 @@ void main() {
   );
 
   /// Which model hears a take where the account's AI has [apiKey] and the user
-  /// set up [own] before it.
+  /// set up [own] with [ownKey] before it.
   Future<String> heardBy({
     required String apiKey,
     InferenceProviderType? own,
+    String ownKey = 'own-key',
   }) async {
     final aiRepo = isolatedRepo();
     final day = DateTime(2024, 3, 15);
     for (final (id, type, key, model, createdAt) in [
-      if (own != null) ('p-own', own, 'own-key', 'own-model', day),
+      if (own != null) ('p-own', own, ownKey, 'own-model', day),
       (
         lottiAiProviderId,
         InferenceProviderType.lotti,
@@ -786,6 +787,18 @@ void main() {
       });
     }
   }
+
+  // AI settings sync without their key.
+  test("the account's AI hears where an own provider has no key", () async {
+    expect(
+      await heardBy(
+        apiKey: 'token',
+        own: InferenceProviderType.mistral,
+        ownKey: '',
+      ),
+      'voxtral-mini-transcribe-3-0',
+    );
+  });
 
   test("the account's AI hears where there is nothing else", () async {
     expect(await heardBy(apiKey: 'token'), 'voxtral-mini-transcribe-3-0');

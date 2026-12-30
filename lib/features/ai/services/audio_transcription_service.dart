@@ -481,15 +481,25 @@ AiConfigModel _selectBatchAudioModel(
     for (final provider in providers) provider.id: provider,
   };
   // What the user set up themself goes first: signing in to an account must not
-  // move their recordings to another service.
-  final own = candidates
+  // move their recordings to another service. One without its key, as after
+  // syncing to a new device, can't take them, so the account's AI does.
+  final working = candidates
+      .where(
+        (model) => providersById[model.inferenceProviderId]?.isUsable ?? false,
+      )
+      .toList();
+  final own = working
       .where(
         (model) =>
             providersById[model.inferenceProviderId]?.inferenceProviderType !=
             InferenceProviderType.lotti,
       )
       .toList();
-  final audioModels = own.isEmpty ? candidates : own;
+  final audioModels = own.isNotEmpty
+      ? own
+      : working.isNotEmpty
+      ? working
+      : candidates;
 
   bool hasProviderType(AiConfigModel model, InferenceProviderType type) {
     return providersById[model.inferenceProviderId]?.inferenceProviderType ==

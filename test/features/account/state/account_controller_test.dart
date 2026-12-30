@@ -180,6 +180,30 @@ void main() {
       expect(ai.token, isNull);
     });
 
+    test('a sign-in right after it is not dropped with the old one', () async {
+      final container = start(FakeAccountKeystore.signedIn());
+      await session(container);
+      final hold = ai.hold = Completer<void>();
+      final signingOut = controller(container).signOut();
+      await pumpEventQueue();
+
+      service.answers[FakeAccountService.sessions] = () => accountJson({
+        'token': 'token-2',
+        'account': {'id': testAccount.id, 'email': testAccount.email},
+      });
+      final signingIn = controller(container).signIn(
+        email: 'pip@example.com',
+        challenge: testChallenge,
+        code: '12345678',
+      );
+      await pumpEventQueue();
+      hold.complete();
+      await (signingOut, signingIn).wait;
+
+      expect((await session(container))?.token, 'token-2');
+      expect(keystore.value, contains('token-2'));
+    });
+
     test('is not held up by an AI that will not let go', () async {
       ai.failure = Exception('keystore locked');
       final container = start(FakeAccountKeystore.signedIn());

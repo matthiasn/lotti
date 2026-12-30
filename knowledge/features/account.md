@@ -98,7 +98,8 @@ each device signs in for itself.
 | Delete account | Only once the service confirms. A 401 drops the sign-in. It can mean that an earlier try did delete the account and only its answer was lost, so the user is told it may be gone, and never to sign in again: that would make it anew |
 
 A late answer never touches a newer sign-in: `_forget` drops a session only
-while it is still the current one.
+while it is still the current one. A sign-in made while the old one is being
+dropped is stored only after that, or the removal would take it too.
 
 # The AI it brings
 
@@ -140,7 +141,8 @@ stateDiagram-v2
 - **It becomes the default profile only when none is chosen**, as it is turned
   on, and stops being it when it is turned off, so that a key connected later
   can take its place. An own key set up before keeps doing what it does: where a
-  recording names no model, one of the user's own hears it before the account's.
+  recording names no model, one of the user's own that has its key hears it
+  before the account's.
 - **No answer changes nothing**: offline, what was set up stays set up.
 
 The service gives each account a share per month. Settings → Account shows how

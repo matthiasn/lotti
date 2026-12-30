@@ -70,6 +70,18 @@ Future<ResolvedInferenceProvider?> resolveInferenceProviderWithModel({
       continue;
     }
 
+    // The account's AI serves Mistral's models too, but a bare id was set up
+    // for a key of the user's own: signing in must not move it.
+    if (provider.inferenceProviderType == InferenceProviderType.lotti) {
+      domainLogger.log(
+        LogDomain.ai,
+        'Skipping provider ${DomainLogger.sanitizeId(providerId)}: '
+        "a bare model id never resolves to the account's AI",
+        subDomain: logTag,
+      );
+      continue;
+    }
+
     if (preferredProviderTypes.isEmpty ||
         preferredProviderTypes.contains(provider.inferenceProviderType)) {
       return (model: model, provider: provider);
@@ -204,9 +216,8 @@ Future<ResolvedInferenceProvider?> _resolveProviderForModel(
   return (model: model, provider: provider);
 }
 
-/// The types a bare [modelId] belongs to. Never the account's AI: it serves
-/// Mistral's models too, and a slot naming one by that id alone was set up
-/// for the user's own Mistral key.
+/// The types a bare [modelId] belongs to. Never the account's AI, which a bare
+/// id does not resolve to.
 Set<InferenceProviderType> _providerTypesForKnownModel(String modelId) {
   return {
     for (final entry in knownModelsByProvider.entries)

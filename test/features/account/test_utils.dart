@@ -132,6 +132,9 @@ class FakeLottiAiConnection implements LottiAiConnection {
   /// Thrown by every call while set.
   Exception? failure;
 
+  /// Keeps [disconnect] waiting while set.
+  Completer<void>? hold;
+
   @override
   Future<void> connect({
     required String baseUrl,
@@ -146,6 +149,7 @@ class FakeLottiAiConnection implements LottiAiConnection {
 
   @override
   Future<void> disconnect() async {
+    await hold?.future;
     if (failure case final failure?) throw failure;
     token = null;
   }
