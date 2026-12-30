@@ -95,7 +95,7 @@ them; the speech dictionary reaches them here instead:
   With a category, those entries are themselves led by the names and nicknames
   of the people filed there, private and deleted people left out
   (`withCategoryPeople`); they count as entries for the sound and model
-  proposals too. Embedded sherpa, Whisper, local Voxtral and oMLX transcription
+  proposals too. Embedded sherpa and TinyASR, Whisper, local Voxtral and oMLX transcription
   routes get no hint; for them the terms only feed the proposals. The names lead
   so a provider's cap on the hint
   (Mistral and Melious keep 100 terms) never drops one: a category is the

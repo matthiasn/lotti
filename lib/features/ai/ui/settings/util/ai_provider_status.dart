@@ -34,7 +34,7 @@ AiProviderCardStatus aiProviderCardStatusFor({
   required int modelCount,
   int installedEmbeddedModelCount = 0,
 }) {
-  if (provider.inferenceProviderType == InferenceProviderType.sherpa) {
+  if (provider.inferenceProviderType.isEmbedded) {
     return installedEmbeddedModelCount > 0 && modelCount > 0
         ? AiProviderCardStatus.connected
         : AiProviderCardStatus.offline;

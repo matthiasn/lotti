@@ -4356,6 +4356,12 @@ abstract class AppLocalizations {
   /// **'GPT family · vision + reasoning'**
   String get aiProviderTaglineOpenAi;
 
+  /// No description provided for @aiProviderTinyAsrName.
+  ///
+  /// In en, this message translates to:
+  /// **'TinyASR (on device)'**
+  String get aiProviderTinyAsrName;
+
   /// No description provided for @aiProviderUnknownName.
   ///
   /// In en, this message translates to:
@@ -34841,6 +34847,18 @@ abstract class AppLocalizations {
   /// **'Your day'**
   String get timeTunnelYourDay;
 
+  /// No description provided for @tinyAsrModelSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB · English'**
+  String tinyAsrModelSize(String size);
+
+  /// No description provided for @tinyAsrProviderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe spoken English on this device without a server. Download the model, then select it in your inference profile.'**
+  String get tinyAsrProviderDescription;
+
   /// Error toast when accepting or rejecting a transcript correction could not be stored.
   ///
   /// In en, this message translates to:
@@ -35134,6 +35152,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The year in space needs 3D graphics, which did not start on this device.'**
   String get yearInSpaceUnavailable;
+
+  /// No description provided for @onboardingConnectTinyAsrTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device · speech to text, English'**
+  String get onboardingConnectTinyAsrTagline;
+
+  /// No description provided for @onboardingSpeechModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No key needed, just one download.'**
+  String get onboardingSpeechModelTitle;
+
+  /// No description provided for @onboardingSpeechModelText.
+  ///
+  /// In en, this message translates to:
+  /// **'With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings.'**
+  String get onboardingSpeechModelText;
 }
 
 class _AppLocalizationsDelegate

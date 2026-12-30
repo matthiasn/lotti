@@ -3,8 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/providers/model_catalog_repository_providers.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
-import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
+import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_model_repository.dart';
 import 'package:lotti/features/ai/ui/settings/inference_provider_form_edit.dart';
 import 'package:lotti/features/ai/ui/settings/provider/ai_provider_detail_widgets.dart';
 import 'package:lotti/features/ai/ui/settings/provider/ai_provider_model_watch_section.dart';
@@ -63,7 +64,7 @@ void main() {
           ),
           overrides: [
             sherpaModelRepositoryProvider.overrideWithValue(models),
-            sherpaInstalledModelIdsProvider.overrideWith(
+            installedSpeechModelIdsProvider.overrideWith(
               (ref) async => installed,
             ),
           ],
@@ -81,7 +82,7 @@ void main() {
         tester.element(find.byType(DetailBody)),
       );
       installed = {'tiny'};
-      container.invalidate(sherpaInstalledModelIdsProvider);
+      container.invalidate(installedSpeechModelIdsProvider);
       await tester.pumpAndSettle();
       expect(find.text('1 model'), findsOneWidget);
       final card = tester.widget<AiModelCard>(find.byType(AiModelCard));
@@ -89,12 +90,54 @@ void main() {
       expect(card.onDelete, isNull);
       expect(find.text('Download a model on this device'), findsNothing);
       installed = {};
-      container.invalidate(sherpaInstalledModelIdsProvider);
+      container.invalidate(installedSpeechModelIdsProvider);
       await tester.pumpAndSettle();
       expect(find.text('Download a model on this device'), findsNWidgets(2));
       expect(find.text('1 model'), findsNothing);
     },
   );
+
+  testWidgets('TinyASR detail says once that it hears English only', (
+    tester,
+  ) async {
+    final models = MockTinyAsrModelRepository();
+    when(() => models.isInstalled(any())).thenAnswer((_) async => false);
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        Material(
+          child: DetailBody(
+            provider: AiConfigInferenceProvider(
+              id: 'embedded',
+              name: 'Local speech',
+              baseUrl: '',
+              apiKey: '',
+              inferenceProviderType: InferenceProviderType.tinyAsr,
+              createdAt: DateTime.utc(2026),
+            ),
+            models: const [],
+            allModels: const [],
+            profilesUsingProvider: const [],
+            onAddModel: () {},
+            onEdit: () {},
+            onModelTap: (_) {},
+            onDeleteModel: (_) {},
+            onProfileTap: (_) {},
+            onRemove: () {},
+          ),
+        ),
+        overrides: [
+          tinyAsrModelRepositoryProvider.overrideWithValue(models),
+          installedSpeechModelIdsProvider.overrideWith((ref) async => {}),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Transcribe spoken English on this device'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('on this device without'), findsOneWidget);
+  });
 
   group('the new-models switch', () {
     late MockAiConfigRepository configs;

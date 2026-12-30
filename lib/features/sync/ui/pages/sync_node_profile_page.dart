@@ -203,6 +203,7 @@ String _capabilityLabel(BuildContext context, NodeCapability cap) {
     NodeCapability.voxtral => m.settingsSyncNodeProfileCapabilityVoxtral,
     NodeCapability.whisper => m.settingsSyncNodeProfileCapabilityWhisper,
     NodeCapability.sherpa => m.aiProviderSherpaName,
+    NodeCapability.tinyAsr => m.aiProviderTinyAsrName,
   };
 }
 

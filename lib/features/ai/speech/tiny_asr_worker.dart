@@ -1,0 +1,192 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:isolate';
+import 'dart:typed_data';
+
+import 'package:lotti/features/ai/speech/audio_resampler.dart';
+import 'package:lotti/features/ai/speech/speech_worker.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_model.dart';
+import 'package:lotti/features/ai/speech/wav_reader.dart';
+import 'package:path/path.dart' as p;
+import 'package:tinyasr/tinyasr.dart';
+
+/// File-only input sent to the worker; model pointers never cross isolates.
+class TinyAsrWorkerRequest {
+  const new({required this.wavPath, required this.modelDirectory});
+
+  final String wavPath;
+  final String modelDirectory;
+}
+
+/// Decodes [request] in a worker isolate, one piece at a time.
+Stream<String> runTinyAsrWorker(
+  TinyAsrWorkerRequest request, {
+  SpeechWorkerEntry<TinyAsrWorkerRequest> entry = tinyAsrWorkerEntry,
+}) => runSpeechWorker(request, entry: entry);
+
+/// Worker entry point.
+Future<void> tinyAsrWorkerEntry(
+  (SendPort, TinyAsrWorkerRequest) input,
+) async {
+  await decodeTinyAsrPieces(input);
+}
+
+/// The engine calls a recording needs, so the worker's flow and clean-up can
+/// be tested without a model.
+abstract interface class TinyAsrRecognition {
+  void push(Float32List samples);
+  void finish();
+  List<String>? next();
+  void close();
+}
+
+/// [TinyAsrRecognition] by the engine, on downloaded model files. Tests pass
+/// a `load` of their own, as the engine needs real models to run.
+class NativeTinyAsrRecognition implements TinyAsrRecognition {
+  factory(
+    String directory, {
+    TinyAsrModels Function({
+          required Uint8List recognizer,
+          required Uint8List vad,
+          required Uint8List paragraphs,
+          int threads,
+        })
+        load =
+        TinyAsrModels.load,
+  }) {
+    Uint8List unpack(String name) => Uint8List.fromList(
+      gzip.decode(File(p.join(directory, name)).readAsBytesSync()),
+    );
+    final models = load(
+      recognizer: unpack(TinyAsrModel.recognizerFile),
+      vad: unpack(TinyAsrModel.vadFile),
+      paragraphs: unpack(TinyAsrModel.paragraphsFile),
+      threads: 2,
+    );
+    try {
+      return NativeTinyAsrRecognition._(
+        models,
+        models.transcribe(language: TinyAsrModel.language),
+      );
+    } catch (_) {
+      models.close();
+      rethrow;
+    }
+  }
+
+  new _(this._models, this._transcription);
+
+  final TinyAsrModels _models;
+  final TinyAsrTranscription _transcription;
+
+  @override
+  void push(Float32List samples) => _transcription.push(samples);
+
+  @override
+  void finish() => _transcription.finish();
+
+  @override
+  List<String>? next() => _transcription.next();
+
+  @override
+  void close() {
+    _transcription.close();
+    _models.close();
+  }
+}
+
+/// Owns the recognizer for one recording and answers each command with the
+/// text of the next stretch of audio, which is empty where nothing is ready.
+Future<void> decodeTinyAsrPieces(
+  (SendPort, TinyAsrWorkerRequest) input, {
+  TinyAsrRecognition Function(String directory) open =
+      NativeTinyAsrRecognition.new,
+}) async {
+  final (output, request) = input;
+  final commands = ReceivePort();
+  WavReader? wav;
+  TinyAsrRecognition? recognition;
+  try {
+    wav = WavReader.open(request.wavPath);
+    recognition = open(request.modelDirectory);
+    final texts = tinyAsrTexts(wav, recognition).iterator;
+    output.send(commands.sendPort);
+    await for (final next in commands) {
+      if (next != true || !texts.moveNext()) break;
+      output.send(texts.current);
+    }
+  } catch (error) {
+    output.send([error.toString()]);
+  } finally {
+    recognition?.close();
+    wav?.close();
+    commands.close();
+    output.send(null);
+  }
+}
+
+/// How much audio is recognized between two chances to cancel.
+const _stretch = Duration(seconds: 10);
+
+/// Silence put before the recording. Without it the engine can miss the first
+/// words of one that starts in the middle of speech.
+const _leadIn = Duration(milliseconds: 500);
+
+int _frames(Duration duration, int sampleRate) =>
+    duration.inMilliseconds * sampleRate ~/ 1000;
+
+/// Reads [wav] through [recognition], one text per [_stretch] of audio.
+Iterable<String> tinyAsrTexts(
+  WavReader wav,
+  TinyAsrRecognition recognition,
+) sync* {
+  final joiner = TinyAsrTextJoiner();
+  String drain() {
+    final words = <String>[];
+    for (var piece = recognition.next(); piece != null;) {
+      words.addAll(piece);
+      piece = recognition.next();
+    }
+    return joiner.add(words);
+  }
+
+  final resampler = AudioResampler(
+    from: wav.sampleRate,
+    to: tinyAsrSampleRate,
+  );
+  recognition.push(Float32List(_frames(_leadIn, tinyAsrSampleRate)));
+  final frames = _frames(_stretch, wav.sampleRate);
+  for (var block = wav.read(frames); block != null;) {
+    recognition.push(resampler.add(block));
+    yield drain();
+    block = wav.read(frames);
+  }
+  recognition
+    ..push(resampler.finish())
+    ..finish();
+  yield drain();
+}
+
+/// Joins words into text. A break the engine puts at the end of one text
+/// opens the next instead, so it is neither lost nor left trailing.
+class TinyAsrTextJoiner {
+  String _break = '';
+
+  String add(List<String> words) {
+    final text = StringBuffer();
+    for (final word in words) {
+      if (word.trim().isEmpty) {
+        _break = word;
+        continue;
+      }
+      if (_break.isNotEmpty) {
+        text.write(_break);
+        _break = '';
+      } else if (text.isNotEmpty) {
+        text.write(' ');
+      }
+      text.write(word);
+    }
+    return text.toString();
+  }
+}

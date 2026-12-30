@@ -12,6 +12,7 @@ import '../../../mocks/mocks.dart';
 /// the implementation under test.
 const _localProviderTypes = <InferenceProviderType>{
   InferenceProviderType.sherpa,
+  InferenceProviderType.tinyAsr,
   InferenceProviderType.whisper,
   InferenceProviderType.ollama,
   InferenceProviderType.omlx,

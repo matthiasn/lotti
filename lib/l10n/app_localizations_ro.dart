@@ -2643,6 +2643,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get aiProviderTaglineOpenAi => 'Familia GPT · vision + raționament';
 
   @override
+  String get aiProviderTinyAsrName => 'TinyASR (pe dispozitiv)';
+
+  @override
   String get aiProviderUnknownName => 'Furnizor AI';
 
   @override
@@ -22085,6 +22088,15 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelYourDay => 'Ziua dumneavoastră';
 
   @override
+  String tinyAsrModelSize(String size) {
+    return '$size MB · Engleză';
+  }
+
+  @override
+  String get tinyAsrProviderDescription =>
+      'Transcrieți engleza vorbită pe acest dispozitiv fără un server. Descărcați modelul, apoi selectați-l în profilul dumneavoastră de inferență.';
+
+  @override
   String get transcriptCorrectionNotSaved =>
       'Răspunsul dumneavoastră nu a putut fi salvat. Încercați din nou.';
 
@@ -22292,4 +22304,15 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Anul în spațiu are nevoie de grafică 3D, care nu a pornit pe acest dispozitiv.';
+
+  @override
+  String get onboardingConnectTinyAsrTagline =>
+      'Pe acest dispozitiv · voce în text, engleză';
+
+  @override
+  String get onboardingSpeechModelTitle => 'Fără cheie, doar o descărcare.';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Cu TinyASR transcriu engleza vorbită pe acest dispozitiv. Pentru tot ce mai fac cu AI, adăugați mai târziu un alt furnizor în Setări.';
 }

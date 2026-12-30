@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
-import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
+import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/ui/inference_profile_slot_field.dart';
 import 'package:lotti/widgets/settings/settings_picker_field.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,7 +50,7 @@ void main() {
           ),
           overrides: [
             aiConfigRepositoryProvider.overrideWithValue(configs),
-            sherpaInstalledModelIdsProvider.overrideWith(
+            installedSpeechModelIdsProvider.overrideWith(
               (ref) async => installed,
             ),
           ],
@@ -79,7 +79,7 @@ void main() {
         tester.element(find.byType(ModelSlotField)),
       );
       installed = {'medium'};
-      container.invalidate(sherpaInstalledModelIdsProvider);
+      container.invalidate(installedSpeechModelIdsProvider);
       await tester.pump();
       await tester.pump();
       expect(field().valueText, model.name);
@@ -87,7 +87,7 @@ void main() {
       await tester.pump();
       expect(selections, [model.id]);
       installed = {};
-      container.invalidate(sherpaInstalledModelIdsProvider);
+      container.invalidate(installedSpeechModelIdsProvider);
       await tester.pump();
       await tester.pump();
       expect(field().valueText, isNot(model.name));

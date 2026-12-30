@@ -2641,6 +2641,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get aiProviderTaglineOpenAi => 'Rodina GPT · vize + uvažování';
 
   @override
+  String get aiProviderTinyAsrName => 'TinyASR (v zařízení)';
+
+  @override
   String get aiProviderUnknownName => 'AI poskytovatel';
 
   @override
@@ -21953,6 +21956,15 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timeTunnelYourDay => 'Tvůj den';
 
   @override
+  String tinyAsrModelSize(String size) {
+    return '$size MB · Angličtina';
+  }
+
+  @override
+  String get tinyAsrProviderDescription =>
+      'Přepisuj mluvenou angličtinu na tomto zařízení bez serveru. Stáhni model a pak ho vyber ve svém inferenčním profilu.';
+
+  @override
   String get transcriptCorrectionNotSaved =>
       'Tvou odpověď se nepodařilo uložit. Zkus to znovu.';
 
@@ -22158,4 +22170,16 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Rok ve vesmíru potřebuje 3D grafiku, která se na tomto zařízení nespustila.';
+
+  @override
+  String get onboardingConnectTinyAsrTagline =>
+      'V tomto zařízení · řeč na text, angličtina';
+
+  @override
+  String get onboardingSpeechModelTitle =>
+      'Klíč není potřeba, stačí jedno stažení.';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'S TinyASR přepisuji mluvenou angličtinu přímo v tomto zařízení. Na všechno ostatní, co dělám s AI, přidej později v Nastavení dalšího poskytovatele.';
 }

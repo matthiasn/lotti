@@ -12,23 +12,29 @@ import '../../../mocks/mocks.dart';
 void main() {
   final now = DateTime.utc(2026, 3, 15, 12);
 
-  for (final ready in [false, true]) {
-    test('advertises sherpa only with a device-local model ($ready)', () async {
+  for (final (:sherpa, :tinyAsr, :expected) in [
+    (sherpa: false, tinyAsr: false, expected: <NodeCapability>[]),
+    (sherpa: true, tinyAsr: false, expected: [NodeCapability.sherpa]),
+    (sherpa: false, tinyAsr: true, expected: [NodeCapability.tinyAsr]),
+  ]) {
+    test('advertises the embedded engines with a device-local model: '
+        '$expected', () async {
       final probe = makeDefaultSyncNodeCapabilityProbe(
-        sherpaProbe: () async => ready,
+        sherpaProbe: () async => sherpa,
+        tinyAsrProbe: () async => tinyAsr,
         ollamaProbe: ({Duration timeout = const Duration(seconds: 1)}) async =>
             false,
         omlxProbe: ({Duration timeout = const Duration(seconds: 1)}) async =>
             false,
       );
       final profile = await probe(hostId: 'local', now: now);
-      expect(profile.capabilities, ready ? [NodeCapability.sherpa] : isEmpty);
+      expect(profile.capabilities, expected);
     });
   }
 
   for (final state in ['installed', 'absent', 'unreadable']) {
     test(
-      'sherpa availability probe handles $state and closes its repository',
+      'speech model availability probe handles $state and closes its repository',
       () async {
         final models = MockSherpaModelRepository();
         when(() => models.models).thenReturn(sherpaModels);
@@ -39,7 +45,7 @@ void main() {
           return state == 'installed';
         });
         expect(
-          await probeSherpaAvailability(createRepository: () => models),
+          await probeSpeechModelAvailability(() => models),
           state == 'installed',
         );
         verify(models.close).called(1);

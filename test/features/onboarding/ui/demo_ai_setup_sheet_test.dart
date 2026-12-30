@@ -124,6 +124,21 @@ void main() {
     expect(find.text('AI in the demo is pretend'), findsOneWidget);
   });
 
+  testWidgets('offers no speech engine: it cannot run the demo agents', (
+    tester,
+  ) async {
+    await pumpFlow(
+      tester,
+      onConnected: () {},
+      onClose: () {},
+      initialStep: DemoAiSetupStep.connect,
+    );
+    await openOtherProviders(tester);
+
+    expect(find.text('Ollama'), findsOne);
+    expect(find.text('TinyASR'), findsNothing);
+  });
+
   testWidgets('picking a provider opens the reused onboarding API-key panel '
       'for exactly that provider', (tester) async {
     await pumpFlow(tester, onConnected: () {}, onClose: () {});

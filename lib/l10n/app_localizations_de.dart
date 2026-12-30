@@ -2629,6 +2629,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiProviderTaglineOpenAi => 'GPT-Familie · Vision + Reasoning';
 
   @override
+  String get aiProviderTinyAsrName => 'TinyASR (auf dem Gerät)';
+
+  @override
   String get aiProviderUnknownName => 'KI-Anbieter';
 
   @override
@@ -21796,6 +21799,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get timeTunnelYourDay => 'Dein Tag';
 
   @override
+  String tinyAsrModelSize(String size) {
+    return '$size MB · Englisch';
+  }
+
+  @override
+  String get tinyAsrProviderDescription =>
+      'Transkribiere gesprochenes Englisch auf diesem Gerät ohne Server. Lade das Modell herunter und wähle es dann in deinem Inferenzprofil aus.';
+
+  @override
   String get transcriptCorrectionNotSaved =>
       'Deine Antwort konnte nicht gespeichert werden. Versuch es noch einmal.';
 
@@ -21997,4 +22009,16 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Das Jahr im Weltraum braucht 3D-Grafik, die auf diesem Gerät nicht gestartet ist.';
+
+  @override
+  String get onboardingConnectTinyAsrTagline =>
+      'Auf diesem Gerät · Sprache zu Text, Englisch';
+
+  @override
+  String get onboardingSpeechModelTitle =>
+      'Kein Schlüssel nötig, nur ein Download.';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Mit TinyASR schreibe ich gesprochenes Englisch auf diesem Gerät auf. Für alles andere, was ich mit KI mache, füge später in den Einstellungen einen weiteren Anbieter hinzu.';
 }

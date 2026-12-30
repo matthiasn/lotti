@@ -67,6 +67,10 @@ class ResolvedProfile {
   /// The resolved inference provider for thinking.
   final AiConfigInferenceProvider thinkingProvider;
 
+  /// Whether the thinking slot can think: false when it names an on-device
+  /// speech model, the slot of a profile that can only transcribe.
+  bool get canThink => !thinkingProvider.inferenceProviderType.isEmbedded;
+
   /// The configured model row used for thinking, when resolved from a profile.
   final AiConfigModel? thinkingModel;
 
@@ -132,6 +136,11 @@ class ResolvedProfile {
       audioPostProcessingProvider ?? thinkingProvider;
   AiConfigModel? get effectiveAudioPostProcessingModel =>
       audioPostProcessingModel ?? thinkingModel;
+
+  /// Whether a recording can be summarized: false while the model that would
+  /// do it is an on-device speech model.
+  bool get canSummarize =>
+      !effectiveAudioPostProcessingProvider.inferenceProviderType.isEmbedded;
 
   /// The route that corrects a transcript against the speech dictionary —
   /// the post-processing slot, or the thinking model it falls back to — when

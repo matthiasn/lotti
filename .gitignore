@@ -28,6 +28,8 @@ flatpak/com.matthiasn.lotti.generated.yml
 
 !Podfile.lock
 !pubspec.lock
+# The build hook compiles this crate with --locked.
+!third_party/tinyasr/rust/Cargo.lock
 
 # IntelliJ related
 *.iml

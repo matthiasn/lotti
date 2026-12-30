@@ -4,8 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
-import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
+import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_model_repository.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/ai_settings_search_bar.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/sherpa_models_section.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -22,6 +23,7 @@ import '../../../../../widget_test_utils.dart';
 
 void main() {
   late MockSherpaModelRepository models;
+  late MockTinyAsrModelRepository tinyAsr;
   late MockAiConfigRepository configs;
   late MockSyncNodeProfileBroadcaster broadcaster;
   setUpAll(() async {
@@ -34,6 +36,8 @@ void main() {
     when(() => broadcaster.broadcastIfChanged()).thenAnswer((_) async => true);
     models = MockSherpaModelRepository();
     configs = MockAiConfigRepository();
+    tinyAsr = MockTinyAsrModelRepository();
+    when(() => tinyAsr.models).thenReturn(const []);
     when(() => models.models).thenReturn(sherpaModels);
     when(() => models.isAvailable(any())).thenAnswer(
       (call) => models.isInstalled(call.positionalArguments.single as String),
@@ -67,6 +71,7 @@ void main() {
         locale: locale,
         overrides: [
           sherpaModelRepositoryProvider.overrideWithValue(models),
+          tinyAsrModelRepositoryProvider.overrideWithValue(tinyAsr),
           aiConfigRepositoryProvider.overrideWithValue(configs),
           localNodeCapabilitiesChangedProvider.overrideWithValue(
             broadcaster.broadcastIfChanged,
@@ -279,7 +284,7 @@ void main() {
       tester.element(find.byType(SherpaModelsSection)),
     );
     installed = true;
-    container.invalidate(sherpaInstalledModelIdsProvider);
+    container.invalidate(installedSpeechModelIdsProvider);
     await tester.pumpAndSettle();
     expect(downloadFor('tiny'), findsNothing);
     final row = find.byKey(const ValueKey('sherpa-model-tiny'));
@@ -288,7 +293,7 @@ void main() {
       findsOneWidget,
     );
     installed = false;
-    container.invalidate(sherpaInstalledModelIdsProvider);
+    container.invalidate(installedSpeechModelIdsProvider);
     await tester.pumpAndSettle();
     expect(downloadFor('tiny'), findsOneWidget);
     expect(

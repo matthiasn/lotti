@@ -2620,6 +2620,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get aiProviderTaglineOpenAi => 'GPT-familie · zicht + redenering';
 
   @override
+  String get aiProviderTinyAsrName => 'TinyASR (op dit apparaat)';
+
+  @override
   String get aiProviderUnknownName => 'AI-aanbieder';
 
   @override
@@ -21712,6 +21715,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timeTunnelYourDay => 'Jouw dag';
 
   @override
+  String tinyAsrModelSize(String size) {
+    return '$size MB · Engels';
+  }
+
+  @override
+  String get tinyAsrProviderDescription =>
+      'Transcribeer gesproken Engels op dit apparaat zonder server. Download het model en selecteer het vervolgens in je inferentieprofiel.';
+
+  @override
   String get transcriptCorrectionNotSaved =>
       'Je antwoord kon niet worden opgeslagen. Probeer het opnieuw.';
 
@@ -21913,4 +21925,16 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Het jaar in de ruimte heeft 3D-graphics nodig, die op dit apparaat niet zijn gestart.';
+
+  @override
+  String get onboardingConnectTinyAsrTagline =>
+      'Op dit apparaat · spraak naar tekst, Engels';
+
+  @override
+  String get onboardingSpeechModelTitle =>
+      'Geen sleutel nodig, alleen één download.';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Met TinyASR schrijf ik gesproken Engels uit op dit apparaat. Voor al het andere dat ik met AI doe, voeg je later in Instellingen een andere aanbieder toe.';
 }

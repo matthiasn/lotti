@@ -2596,6 +2596,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiProviderTaglineOpenAi => 'GPT family · vision + reasoning';
 
   @override
+  String get aiProviderTinyAsrName => 'TinyASR (on device)';
+
+  @override
   String get aiProviderUnknownName => 'AI provider';
 
   @override
@@ -21526,6 +21529,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelYourDay => 'Your day';
 
   @override
+  String tinyAsrModelSize(String size) {
+    return '$size MB · English';
+  }
+
+  @override
+  String get tinyAsrProviderDescription =>
+      'Transcribe spoken English on this device without a server. Download the model, then select it in your inference profile.';
+
+  @override
   String get transcriptCorrectionNotSaved =>
       'Your answer could not be saved. Try again.';
 
@@ -21726,6 +21738,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'The year in space needs 3D graphics, which did not start on this device.';
+
+  @override
+  String get onboardingConnectTinyAsrTagline =>
+      'On this device · speech to text, English';
+
+  @override
+  String get onboardingSpeechModelTitle => 'No key needed, just one download.';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).

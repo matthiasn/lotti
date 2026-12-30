@@ -2606,6 +2606,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get aiProviderTaglineOpenAi => 'GPT-familien · Vision + ræsonnement';
 
   @override
+  String get aiProviderTinyAsrName => 'TinyASR (på enheden)';
+
+  @override
   String get aiProviderUnknownName => 'AI-udbyder';
 
   @override
@@ -21639,6 +21642,15 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timeTunnelYourDay => 'Din dag';
 
   @override
+  String tinyAsrModelSize(String size) {
+    return '$size MB · Engelsk';
+  }
+
+  @override
+  String get tinyAsrProviderDescription =>
+      'Transskriber talt engelsk på denne enhed uden en server. Download modellen, og vælg den derefter i din inferensprofil.';
+
+  @override
   String get transcriptCorrectionNotSaved =>
       'Dit svar kunne ikke gemmes. Prøv igen.';
 
@@ -21840,4 +21852,15 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Året i rummet kræver 3D-grafik, som ikke startede på denne enhed.';
+
+  @override
+  String get onboardingConnectTinyAsrTagline =>
+      'På denne enhed · tale til tekst, engelsk';
+
+  @override
+  String get onboardingSpeechModelTitle => 'Ingen nøgle, kun én download.';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Med TinyASR skriver jeg talt engelsk ned på denne enhed. Til alt det andet, jeg gør med AI, kan du senere tilføje en anden udbyder i Indstillinger.';
 }

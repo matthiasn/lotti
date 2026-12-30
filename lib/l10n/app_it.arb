@@ -1271,6 +1271,7 @@
   "aiProviderTaglineOllama": "Corre localmente · nessuna chiamata cloud",
   "aiProviderTaglineOmlx": "Inferenza locale MLX · compatibile con OpenAI",
   "aiProviderTaglineOpenAi": "Famiglia GPT · visione + ragionamento",
+  "aiProviderTinyAsrName": "TinyASR (sul dispositivo)",
   "aiProviderUnknownName": "Fornitore di AI",
   "aiProviderVoxtralName": "Voxtral (locale)",
   "aiProviderWhisperName": "Whisper (locale)",
@@ -8311,6 +8312,8 @@
   "timeTunnelWith": "Con {name}",
   "timeTunnelYearsBack": "{count, plural, =1{Un anno fa} other{{count} anni fa}}",
   "timeTunnelYourDay": "La tua giornata",
+  "tinyAsrModelSize": "{size} MB · Inglese",
+  "tinyAsrProviderDescription": "Trascrivi l’inglese parlato su questo dispositivo senza un server. Scarica il modello, poi selezionalo nel tuo profilo di inferenza.",
   "transcriptCorrectionNotSaved": "Non è stato possibile salvare la tua risposta. Riprova.",
   "transcriptCorrectionSemantics": "{heard}, correzione suggerita: {term}",
   "transcriptCorrectionsHint": "Le tue parole restano come sono finché non accetti una correzione.",
@@ -8362,5 +8365,8 @@
   "whatsNewDoneButton": "Fatto",
   "whatsNewSkipButton": "Salta",
   "yearInSpaceTitle": "Anno nello spazio",
-  "yearInSpaceUnavailable": "L’anno nello spazio ha bisogno della grafica 3D, che non si è avviata su questo dispositivo."
+  "yearInSpaceUnavailable": "L’anno nello spazio ha bisogno della grafica 3D, che non si è avviata su questo dispositivo.",
+  "onboardingConnectTinyAsrTagline": "Su questo dispositivo · voce in testo, inglese",
+  "onboardingSpeechModelTitle": "Nessuna chiave, solo un download.",
+  "onboardingSpeechModelText": "Con TinyASR scrivo l’inglese parlato su questo dispositivo. Per tutto il resto che faccio con l’IA, aggiungi più tardi un altro fornitore nelle Impostazioni."
 }

@@ -359,6 +359,7 @@ void main() {
         InferenceProviderType.alibaba: m.onboardingConnectQwenName,
         InferenceProviderType.openAi: m.onboardingConnectOpenAiName,
         InferenceProviderType.ollama: m.onboardingConnectOllamaName,
+        InferenceProviderType.tinyAsr: 'TinyASR',
       };
       for (final entry in cases.entries) {
         expect(
@@ -384,6 +385,7 @@ void main() {
         InferenceProviderType.gemini: m.onboardingConnectGeminiTagline,
         InferenceProviderType.mistral: m.onboardingConnectMistralTagline,
         InferenceProviderType.alibaba: m.onboardingConnectQwenTagline,
+        InferenceProviderType.tinyAsr: m.onboardingConnectTinyAsrTagline,
       };
       for (final entry in cases.entries) {
         expect(

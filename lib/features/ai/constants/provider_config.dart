@@ -33,6 +33,7 @@ abstract final class ProviderConfig {
     InferenceProviderType.voxtral: 'http://localhost:11344',
     InferenceProviderType.whisper: 'http://localhost:8084',
     InferenceProviderType.sherpa: '',
+    InferenceProviderType.tinyAsr: '',
   };
 
   /// Default names for each provider type
@@ -54,6 +55,7 @@ abstract final class ProviderConfig {
     InferenceProviderType.voxtral: 'Voxtral (local)',
     InferenceProviderType.whisper: 'Whisper (local)',
     InferenceProviderType.sherpa: 'sherpa-onnx',
+    InferenceProviderType.tinyAsr: 'TinyASR',
   };
 
   /// Provider types that don't require an API key
@@ -65,6 +67,7 @@ abstract final class ProviderConfig {
     InferenceProviderType.voxtral,
     InferenceProviderType.whisper,
     InferenceProviderType.sherpa,
+    InferenceProviderType.tinyAsr,
   };
 
   /// Provider types that expose a live, searchable model catalog.
@@ -81,8 +84,7 @@ abstract final class ProviderConfig {
   };
 
   /// Embedded inference has no server endpoint.
-  static bool usesBaseUrl(InferenceProviderType type) =>
-      type != InferenceProviderType.sherpa;
+  static bool usesBaseUrl(InferenceProviderType type) => !type.isEmbedded;
 
   /// Get the default base URL for a provider type
   ///
@@ -115,7 +117,7 @@ abstract final class ProviderConfig {
   /// a call is sent to, never from whether the provider needs a key — an
   /// Ollama can sit on another machine, and an oMLX on this one needs a key.
   static bool runsOnThisDevice(AiConfigInferenceProvider provider) {
-    if (provider.inferenceProviderType == InferenceProviderType.sherpa) {
+    if (provider.inferenceProviderType.isEmbedded) {
       return true;
     }
     final host = Uri.tryParse(provider.baseUrl.trim())?.host.toLowerCase();
@@ -135,7 +137,7 @@ extension AiConfigInferenceProviderUsability on AiConfigInferenceProvider {
   /// base URL — the base URL itself is set. A local provider with a cleared
   /// base URL cannot actually connect, so it is not considered usable.
   bool get isUsable =>
-      inferenceProviderType == InferenceProviderType.sherpa ||
+      inferenceProviderType.isEmbedded ||
       apiKey.trim().isNotEmpty ||
       (!ProviderConfig.requiresApiKey(inferenceProviderType) &&
           baseUrl.trim().isNotEmpty);
