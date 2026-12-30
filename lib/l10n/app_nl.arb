@@ -6205,6 +6205,7 @@
   "relationshipBirthdayLabel": "Verjaardag",
   "relationshipBriefingRequestFailed": "Kon de briefing niet aanvragen.",
   "relationshipBriefingTitle": "Briefing",
+  "relationshipBringUpBefore": "Bespreken vóór {day}",
   "relationshipCadenceEveryNDays": "{days, plural, =1{Elke dag} other{Elke {days} dagen}}",
   "relationshipCadenceFortnightly": "Om de twee weken",
   "relationshipCadenceMonthly": "Maandelijks",
@@ -6396,6 +6397,7 @@
     }
   },
   "relationshipNextMeetingLabel": "Volgende afspraak",
+  "relationshipNextTimeFromEarlier": "Uit je check-in van {day}",
   "relationshipNicknameLabel": "Bijnaam",
   "relationshipNoteHint": "Waar jullie elkaar ontmoetten, waar ze van houden, een cadeau-idee…",
   "relationshipNotEnrolled": "Zonder herinneringen",
@@ -6404,6 +6406,7 @@
   "relationshipNoteSheetTitle": "Notitie over {name}",
   "relationshipNotFound": "Deze persoon staat niet meer in je lijst.",
   "relationshipPageLoadFailed": "De pagina van deze persoon is niet geladen.",
+  "relationshipPayAttentionTo": "Let op",
   "relationshipPhotoAddBanner": "Banner toevoegen",
   "relationshipPhotoAdjustCrop": "Uitsnede aanpassen",
   "relationshipPhotoBanner": "Banner",

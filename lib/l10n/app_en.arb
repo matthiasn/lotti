@@ -11610,6 +11610,15 @@
   },
   "relationshipBriefingRequestFailed": "Could not request the briefing.",
   "relationshipBriefingTitle": "Briefing",
+  "relationshipBringUpBefore": "Bring up before {day}",
+  "@relationshipBringUpBefore": {
+    "description": "Label over the note to bring up, when a meeting is booked; {day} is like 'Sun 18 Oct'.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "relationshipCadenceEveryNDays": "{days, plural, =1{Every day} other{Every {days} days}}",
   "@relationshipCadenceEveryNDays": {
     "placeholders": {
@@ -12104,7 +12113,16 @@
   },
   "relationshipNextMeetingLabel": "Next meeting",
   "@relationshipNextMeetingLabel": {
-    "description": "Label over the next booked meeting with a person, on the person page."
+    "description": "Label over the next booked meeting with a person, at the head of Before you talk on the person page."
+  },
+  "relationshipNextTimeFromEarlier": "From your check-in on {day}",
+  "@relationshipNextTimeFromEarlier": {
+    "description": "Caption under the Next time card title when the notes come from a check-in older than the newest one; day is a short date such as Sat 1 Aug.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
   },
   "relationshipNicknameLabel": "Nickname",
   "relationshipNoteHint": "Where you met, what they love, a gift idea…",
@@ -12124,6 +12142,7 @@
   "@relationshipPageLoadFailed": {
     "description": "Person page: reading the person failed."
   },
+  "relationshipPayAttentionTo": "Pay attention to",
   "relationshipPhotoAddBanner": "Add banner",
   "relationshipPhotoAdjustCrop": "Adjust crop",
   "relationshipPhotoBanner": "Banner",

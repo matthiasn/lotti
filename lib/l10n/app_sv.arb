@@ -6206,6 +6206,7 @@
   "relationshipBirthdayLabel": "Födelsedag",
   "relationshipBriefingRequestFailed": "Det gick inte att begära briefingen.",
   "relationshipBriefingTitle": "Briefing",
+  "relationshipBringUpBefore": "Ta upp före {day}",
   "relationshipCadenceEveryNDays": "{days, plural, =1{Varje dag} other{Var {days}:e dag}}",
   "relationshipCadenceFortnightly": "Varannan vecka",
   "relationshipCadenceMonthly": "Varje månad",
@@ -6397,6 +6398,7 @@
     }
   },
   "relationshipNextMeetingLabel": "Nästa möte",
+  "relationshipNextTimeFromEarlier": "Från din avstämning {day}",
   "relationshipNicknameLabel": "Smeknamn",
   "relationshipNoteHint": "Var ni träffades, vad de älskar, en presentidé …",
   "relationshipNotEnrolled": "Utan påminnelser",
@@ -6405,6 +6407,7 @@
   "relationshipNoteSheetTitle": "Anteckning om {name}",
   "relationshipNotFound": "Den här personen följs inte längre.",
   "relationshipPageLoadFailed": "Den här personens sida kunde inte laddas.",
+  "relationshipPayAttentionTo": "Var uppmärksam på",
   "relationshipPhotoAddBanner": "Lägg till banner",
   "relationshipPhotoAdjustCrop": "Justera beskärning",
   "relationshipPhotoBanner": "Banner",

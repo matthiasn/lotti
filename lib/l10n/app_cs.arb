@@ -5662,6 +5662,7 @@
   "relationshipBirthdayLabel": "Narozeniny",
   "relationshipBriefingRequestFailed": "Briefing se nepodařilo vyžádat.",
   "relationshipBriefingTitle": "Briefing",
+  "relationshipBringUpBefore": "Zmínit před {day}",
   "relationshipCadenceEveryNDays": "{days, plural, =1{Každý den} few{Každé {days} dny} other{Každých {days} dní}}",
   "relationshipCadenceFortnightly": "Každé dva týdny",
   "relationshipCadenceMonthly": "Každý měsíc",
@@ -5853,6 +5854,7 @@
     }
   },
   "relationshipNextMeetingLabel": "Příští schůzka",
+  "relationshipNextTimeFromEarlier": "Z tvého check-inu {day}",
   "relationshipNicknameLabel": "Přezdívka",
   "relationshipNoteHint": "Kde jste se poznali, co má rád, nápad na dárek…",
   "relationshipNotEnrolled": "Bez připomínek",
@@ -5861,6 +5863,7 @@
   "relationshipNoteSheetTitle": "Poznámka o osobě {name}",
   "relationshipNotFound": "Tahle osoba už není sledovaná.",
   "relationshipPageLoadFailed": "Stránka této osoby se nenačetla.",
+  "relationshipPayAttentionTo": "Dávej pozor na",
   "relationshipPhotoAddBanner": "Přidat banner",
   "relationshipPhotoAdjustCrop": "Upravit ořez",
   "relationshipPhotoBanner": "Banner",

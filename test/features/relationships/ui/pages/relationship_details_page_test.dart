@@ -718,15 +718,53 @@ void main() {
     });
   });
 
-  testWidgets('notes for next time put no reminder on the page: they stay on '
-      'the check-in that carries them', (tester) async {
+  testWidgets('the Next time card appears only when the latest check-in '
+      'carries guidance', (tester) async {
     when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
       (_) async => relationship(),
     );
     when(
       () => mockRepository.getCheckInsForRelationship('rel-1'),
     ).thenAnswer(
-      (_) async => [checkIn('check-1', attention: 'Ask how the move went.')],
+      (_) async => [
+        checkIn('check-2', attention: 'Ask how the move went.'),
+        checkIn('check-1', attention: 'Older guidance.'),
+      ],
+    );
+
+    await pumpPage(tester);
+
+    expect(find.byKey(const ValueKey('person-brief')), findsOne);
+    expect(find.text('Ask how the move went.'), findsOneWidget);
+    expect(find.text('Older guidance.'), findsNothing);
+    // The user's own notes lead the page: under the briefing they sat below
+    // a phone's first screen, in the minute before a call.
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('person-brief'))).dy,
+      lessThan(
+        tester
+            .getTopLeft(
+              find.byKey(const ValueKey('relationship-briefing-card')),
+            )
+            .dy,
+      ),
+    );
+  });
+
+  testWidgets('a quick check-in without notes does not erase Next time: the '
+      'card keeps the newest notes there are, and says where they are from', (
+    tester,
+  ) async {
+    when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
+      (_) async => relationship(),
+    );
+    when(
+      () => mockRepository.getCheckInsForRelationship('rel-1'),
+    ).thenAnswer(
+      (_) async => [
+        checkIn('check-2', narrative: 'Quick hello.'),
+        checkIn('check-1', attention: 'Ask how the move went.'),
+      ],
     );
     final navigated = <String>[];
     beamToNamedOverride = navigated.add;
@@ -734,12 +772,10 @@ void main() {
 
     await pumpPage(tester);
 
-    expect(find.text('Pay attention to'), findsNothing);
-    expect(find.text('Ask how the move went.'), findsNothing);
-    // The check-in itself is still there, and still the way to its notes.
-    await tester.tap(
-      find.byKey(const ValueKey('person-timeline-row-check-1')),
-    );
+    expect(find.text('Ask how the move went.'), findsOneWidget);
+    // Where they are from is a way into that check-in — the older one that
+    // holds them, not the newest.
+    await tester.tap(find.byKey(const ValueKey('person-next-time-open')));
     await tester.pumpAndSettle();
     expect(navigated, ['/people/rel-1/check-ins/check-1']);
   });
@@ -1203,7 +1239,7 @@ void main() {
       return navServiceProvider.overrideWithValue(nav);
     }
 
-    testWidgets('the next meeting comes before the briefing, and opens '
+    testWidgets('Before you talk leads with the next meeting, which opens '
         "the event's own page", (tester) async {
       await pumpTimeline(
         tester,
@@ -3051,8 +3087,8 @@ void main() {
     expect(find.text('Anna'), findsOneWidget);
   });
 
-  testWidgets('a check-in and a planned meeting land without rebuilding the '
-      'page under the reader: the blocks below them keep their elements', (
+  testWidgets('a check-in with notes for next time lands without rebuilding '
+      'the page under the reader: the blocks below it keep their elements', (
     tester,
   ) async {
     final updates = StreamController<Set<String>>.broadcast();
@@ -3075,7 +3111,6 @@ void main() {
     );
     final older = checkIn('ci-old', narrative: 'Coffee in July.');
     var checkIns = [older];
-    final timelineEntries = <JournalEntity>[];
     when(
       () => mockRepository.getCheckInsForRelationship('rel-1'),
     ).thenAnswer((_) async => checkIns);
@@ -3085,7 +3120,6 @@ void main() {
     await pumpPage(
       tester,
       mediaQueryData: const MediaQueryData(size: phone),
-      timelineEntries: timelineEntries,
       overrides: [
         contactLauncherProvider.overrideWithValue(FakeContactLauncher()),
       ],
@@ -3098,32 +3132,21 @@ void main() {
     final briefing = block(briefingKey);
     final olderRow = block(olderRowKey);
     final call = block(callKey);
-    const meetingKey = ValueKey('person-block-next-meeting');
-    expect(find.byKey(meetingKey), findsNothing);
+    expect(find.byKey(const ValueKey('person-block-brief')), findsNothing);
 
-    // The meeting's card appears above the agent's card, the check-in's row
-    // above the older one.
-    checkIns = [checkIn('ci-new'), older];
-    final meetingAt = DateTime(2026, 8, 16, 15);
-    timelineEntries.add(
-      JournalEntity.event(
-        meta: meta('meeting-1').copyWith(
-          dateFrom: meetingAt,
-          dateTo: meetingAt.add(const Duration(hours: 1)),
-        ),
-        data: const EventData(
-          title: 'Coffee at the ice garden',
-          stars: 0,
-          status: EventStatus.planned,
-        ),
-      ),
-    );
+    // The check-in arrives with something to bring up next time, so the
+    // brief card appears above the agent's card, and its row above the
+    // older one.
+    checkIns = [
+      checkIn('ci-new', attention: 'Ask about the sled race.'),
+      older,
+    ];
     await withClock(Clock.fixed(now), () async {
       updates.add({'rel-1', checkInNotification, 'ci-new'});
       await tester.pumpAndSettle();
     });
 
-    expect(find.byKey(meetingKey), findsOne);
+    expect(find.byKey(const ValueKey('person-block-brief')), findsOne);
     expect(find.byKey(const ValueKey('person-timeline-row-ci-new')), findsOne);
     // Matched by key at their new places rather than torn down and built
     // again: a rebuilt card loses what the reader opened, a rebuilt row

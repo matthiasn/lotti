@@ -5655,6 +5655,7 @@
   "relationshipBirthdayLabel": "Zi de naștere",
   "relationshipBriefingRequestFailed": "Rezumatul nu a putut fi solicitat.",
   "relationshipBriefingTitle": "Rezumat",
+  "relationshipBringUpBefore": "De abordat înainte de {day}",
   "relationshipCadenceEveryNDays": "{days, plural, =1{În fiecare zi} few{La fiecare {days} zile} other{La fiecare {days} de zile}}",
   "relationshipCadenceFortnightly": "La două săptămâni",
   "relationshipCadenceMonthly": "Lunar",
@@ -5846,6 +5847,7 @@
     }
   },
   "relationshipNextMeetingLabel": "Următoarea întâlnire",
+  "relationshipNextTimeFromEarlier": "Din check-in-ul dvs. din {day}",
   "relationshipNicknameLabel": "Poreclă",
   "relationshipNoteHint": "Unde v-ați cunoscut, ce îi place, o idee de cadou…",
   "relationshipNotEnrolled": "Fără memento-uri",
@@ -5854,6 +5856,7 @@
   "relationshipNoteSheetTitle": "Notă despre {name}",
   "relationshipNotFound": "Această persoană nu mai este urmărită.",
   "relationshipPageLoadFailed": "Pagina acestei persoane nu s-a încărcat.",
+  "relationshipPayAttentionTo": "Fiți atent la",
   "relationshipPhotoAddBanner": "Adăugați un banner",
   "relationshipPhotoAdjustCrop": "Ajustați decuparea",
   "relationshipPhotoBanner": "Banner",

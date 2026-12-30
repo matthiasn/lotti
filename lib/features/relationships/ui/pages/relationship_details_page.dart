@@ -30,12 +30,12 @@ import 'package:lotti/features/relationships/state/relationships_providers.dart'
 import 'package:lotti/features/relationships/ui/model/people_list_model.dart';
 import 'package:lotti/features/relationships/ui/widgets/paused_reminder_callout.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_avatar_sheet.dart';
+import 'package:lotti/features/relationships/ui/widgets/person_brief_card.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_capture_sheet.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_contact_row.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_create_menu.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_header.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_meeting_sheet.dart';
-import 'package:lotti/features/relationships/ui/widgets/person_next_meeting_card.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_note_sheet.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_task_actions.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_timeline_view.dart';
@@ -61,9 +61,10 @@ import 'package:material_ui/material_ui.dart';
 /// order — one story rather than a stack of cards.
 ///
 /// The hero and the header block with the cadence pills, the person's
-/// labelled ways to reach them, then the agent's briefing, then the notes
-/// pinned *About* them, then their timeline (ADR 0138): check-ins, notes,
-/// voice notes, photos, tasks and meetings, a card per section. The sticky bar
+/// labelled ways to reach them, then *Before you talk* — the user's own
+/// notes for next time over the agent's briefing — then the notes pinned
+/// *About* them, then their timeline (ADR 0138): check-ins, notes, voice
+/// notes, photos, tasks and meetings, a card per section. The sticky bar
 /// captures — the mic, recording in place, and **+** for everything else.
 ///
 /// On the desktop split the same page sits centred in the detail pane, no
@@ -466,10 +467,11 @@ class _RelationshipDetailsPageState
     final gap = SizedBox(height: blockGap);
     // Every block is keyed. A list matches its children by position unless
     // it can match a key, and these blocks come and go above one another —
-    // a planned meeting puts its card above the agent's card — so an unkeyed
-    // block below the change was torn down and built again on the reload that
-    // brought the meeting, folding a card the reader had opened. The rule this
-    // keeps: `stay-while-reload` in knowledge/conventions.
+    // a check-in with notes for next time puts the brief card above the
+    // agent's card — so an unkeyed block below the change was torn down and
+    // built again on the reload that brought the check-in, folding a card
+    // the reader had opened. The rule this keeps: `stay-while-reload` in
+    // knowledge/conventions.
     final whoBlock = <Widget>[
       PersonHeaderBlock(
         key: const ValueKey('person-block-header'),
@@ -515,18 +517,28 @@ class _RelationshipDetailsPageState
         bottomGap: blockGap,
       ),
     ];
-    // What to know before you talk: the agent's briefing, then what the user
-    // pinned About the person. The notes for next time are not repeated here:
-    // they stay on the check-in that carries them.
+    final nextTime = PersonBriefCard.sourceOf(checkIns);
+    final hasNotes = PersonBriefCard.hasContent(nextTime);
+    // What to know before you talk: one card whose headline is the user's
+    // own note to bring up — never under the agent's tint, so their words
+    // read as theirs — with what to avoid and the next meeting under it;
+    // then the agent's briefing, then what they pinned About the person.
+    final showMeeting = nextMeeting != null;
     List<Widget> briefing({required bool compact}) => [
-      // On a wide pane the timeline's own Upcoming row sits right beside this
-      // rail and says it already.
-      if (nextMeeting != null && compact) ...[
-        PersonNextMeetingCard(
-          key: const ValueKey('person-block-next-meeting'),
+      if (hasNotes || (showMeeting && compact)) ...[
+        PersonBriefCard(
+          key: const ValueKey('person-block-brief'),
+          source: nextTime,
           meeting: nextMeeting,
+          // On a wide pane the timeline's own Upcoming row sits right beside
+          // this rail and says it already; the card still keys its notes to
+          // the meeting.
+          showMeetingRow: compact,
           now: now,
-          onOpen: () => actions.openEntry(nextMeeting.event),
+          onOpenSource: hasNotes ? () => actions.openCheckIn(nextTime!) : null,
+          onOpenMeeting: nextMeeting == null
+              ? null
+              : () => actions.openEntry(nextMeeting.event),
         ),
         SizedBox(height: tokens.spacing.step3),
       ],

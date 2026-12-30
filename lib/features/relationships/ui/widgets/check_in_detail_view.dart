@@ -30,6 +30,7 @@ import 'package:lotti/features/relationships/ui/widgets/check_in_inline_recorder
 import 'package:lotti/features/relationships/ui/widgets/check_in_meta_summary_line.dart';
 import 'package:lotti/features/relationships/ui/widgets/check_in_pickers.dart';
 import 'package:lotti/features/relationships/ui/widgets/check_in_speech_state.dart';
+import 'package:lotti/features/relationships/ui/widgets/person_brief_card.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/tasks/ui/header/desktop_task_header.dart';
 import 'package:lotti/l10n/app_localizations.dart';
@@ -699,10 +700,6 @@ class _Body extends StatelessWidget {
     final messages = context.messages;
     final data = checkIn.data;
     final note = checkIn.entryText?.plainText.trim() ?? '';
-    final nextTime = [
-      (messages.checkInPayAttentionLabel, data.payAttentionTo?.trim() ?? ''),
-      (messages.checkInAvoidLabel, data.avoid?.trim() ?? ''),
-    ].where((entry) => entry.$2.isNotEmpty);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -798,25 +795,28 @@ class _Body extends StatelessWidget {
                         color: tokens.colors.text.mediumEmphasis,
                       ),
                     ),
-                  // What the user wrote for next time, as part of the record
-                  // of this conversation, not a reminder card.
-                  for (final (index, (label, text)) in nextTime.indexed) ...[
-                    if (index > 0 || note.isNotEmpty || !_showsTimeline)
-                      SizedBox(height: tokens.spacing.step3),
-                    Text(label, style: captionLabelStyle(tokens)),
-                    SizedBox(height: tokens.spacing.step1),
-                    SelectableText(
-                      text,
-                      style: tokens.typography.styles.body.bodySmall.copyWith(
-                        color: tokens.colors.text.highEmphasis,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
-            if (note.isNotEmpty || nextTime.isNotEmpty || !_showsTimeline)
+            if (note.isNotEmpty || !_showsTimeline)
               SizedBox(height: tokens.spacing.step5),
+            // The person page's own card for the same notes: the note to bring
+            // up as its headline, what to avoid under it.
+            if (PersonBriefCard.hasContent(checkIn))
+              Padding(
+                padding: EdgeInsets.only(
+                  left: tokens.spacing.step2,
+                  right: tokens.spacing.step2,
+                  bottom: tokens.spacing.step4,
+                ),
+                child: PersonBriefCard(
+                  key: const ValueKey('check-in-detail-next-time'),
+                  source: checkIn,
+                  meeting: null,
+                  now: checkIn.meta.dateFrom,
+                  showProvenance: false,
+                ),
+              ),
             if (_showsTimeline)
               LinkedEntriesWidget(
                 checkIn,

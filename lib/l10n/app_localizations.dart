@@ -25724,6 +25724,12 @@ abstract class AppLocalizations {
   /// **'Briefing'**
   String get relationshipBriefingTitle;
 
+  /// Label over the note to bring up, when a meeting is booked; {day} is like 'Sun 18 Oct'.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring up before {day}'**
+  String relationshipBringUpBefore(String day);
+
   /// No description provided for @relationshipCadenceEveryNDays.
   ///
   /// In en, this message translates to:
@@ -26414,11 +26420,17 @@ abstract class AppLocalizations {
   /// **'Next due {day}'**
   String relationshipNextDueOn(String day);
 
-  /// Label over the next booked meeting with a person, on the person page.
+  /// Label over the next booked meeting with a person, at the head of Before you talk on the person page.
   ///
   /// In en, this message translates to:
   /// **'Next meeting'**
   String get relationshipNextMeetingLabel;
+
+  /// Caption under the Next time card title when the notes come from a check-in older than the newest one; day is a short date such as Sat 1 Aug.
+  ///
+  /// In en, this message translates to:
+  /// **'From your check-in on {day}'**
+  String relationshipNextTimeFromEarlier(String day);
 
   /// No description provided for @relationshipNicknameLabel.
   ///
@@ -26467,6 +26479,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This person\'s page didn\'t load.'**
   String get relationshipPageLoadFailed;
+
+  /// No description provided for @relationshipPayAttentionTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay attention to'**
+  String get relationshipPayAttentionTo;
 
   /// No description provided for @relationshipPhotoAddBanner.
   ///

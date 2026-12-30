@@ -5,7 +5,7 @@ description: "A surface that has shown its content never trades it for a loading
 resource: ../../lib/features/relationships/ui/pages/relationship_details_page.dart
 tags: [convention, ui, riverpod, async, loading, flicker]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:31:52Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:00:00Z }
 stale_after: 2027-04-20
 sources:
   - id: agents-md
@@ -161,9 +161,8 @@ The person page is the worked example: its timeline
 ([`PersonTimelineSliver`](../../lib/features/relationships/ui/widgets/person_timeline_view.dart))
 looks each slot up by key, and its header and briefing blocks
 ([`RelationshipDetailsPage`](../../lib/features/relationships/ui/pages/relationship_details_page.dart))
-each carry a `person-block-*` key, because on a phone
-`PersonNextMeetingCard` appears above the agent's card as soon as a meeting is
-planned.
+each carry a `person-block-*` key, because the brief card appears above the
+agent's card as soon as a check-in brings notes for next time.
 
 Keys keep an element through a reload; they do not keep it through a scroll.
 A lazy list drops the rows outside its cache extent and builds them again on

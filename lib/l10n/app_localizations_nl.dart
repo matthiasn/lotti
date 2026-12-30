@@ -15833,6 +15833,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get relationshipBriefingTitle => 'Briefing';
 
   @override
+  String relationshipBringUpBefore(String day) {
+    return 'Bespreken vóór $day';
+  }
+
+  @override
   String relationshipCadenceEveryNDays(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
@@ -16348,6 +16353,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get relationshipNextMeetingLabel => 'Volgende afspraak';
 
   @override
+  String relationshipNextTimeFromEarlier(String day) {
+    return 'Uit je check-in van $day';
+  }
+
+  @override
   String get relationshipNicknameLabel => 'Bijnaam';
 
   @override
@@ -16376,6 +16386,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get relationshipPageLoadFailed =>
       'De pagina van deze persoon is niet geladen.';
+
+  @override
+  String get relationshipPayAttentionTo => 'Let op';
 
   @override
   String get relationshipPhotoAddBanner => 'Banner toevoegen';

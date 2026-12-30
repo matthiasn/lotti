@@ -5655,6 +5655,7 @@
   "relationshipBirthdayLabel": "Anniversaire",
   "relationshipBriefingRequestFailed": "Impossible de demander le briefing.",
   "relationshipBriefingTitle": "Briefing",
+  "relationshipBringUpBefore": "À aborder avant le {day}",
   "relationshipCadenceEveryNDays": "{days, plural, =1{Chaque jour} other{Tous les {days} jours}}",
   "relationshipCadenceFortnightly": "Toutes les deux semaines",
   "relationshipCadenceMonthly": "Chaque mois",
@@ -5846,6 +5847,7 @@
     }
   },
   "relationshipNextMeetingLabel": "Prochain rendez-vous",
+  "relationshipNextTimeFromEarlier": "D'après ton point du {day}",
   "relationshipNicknameLabel": "Surnom",
   "relationshipNoteHint": "Où vous vous êtes rencontrés, ce qu’il ou elle adore, une idée cadeau…",
   "relationshipNotEnrolled": "Sans rappels",
@@ -5854,6 +5856,7 @@
   "relationshipNoteSheetTitle": "Note sur {name}",
   "relationshipNotFound": "Cette personne n'est plus dans ta liste.",
   "relationshipPageLoadFailed": "La page de cette personne n’a pas pu être chargée.",
+  "relationshipPayAttentionTo": "Faire attention à",
   "relationshipPhotoAddBanner": "Ajouter une bannière",
   "relationshipPhotoAdjustCrop": "Ajuster le cadrage",
   "relationshipPhotoBanner": "Bannière",

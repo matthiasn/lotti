@@ -6206,6 +6206,7 @@
   "relationshipBirthdayLabel": "Fødselsdag",
   "relationshipBriefingRequestFailed": "Kunne ikke bestille briefingen.",
   "relationshipBriefingTitle": "Briefing",
+  "relationshipBringUpBefore": "Tag op før {day}",
   "relationshipCadenceEveryNDays": "{days, plural, =1{Hver dag} other{Hver {days}. dag}}",
   "relationshipCadenceFortnightly": "Hver anden uge",
   "relationshipCadenceMonthly": "Månedligt",
@@ -6397,6 +6398,7 @@
     }
   },
   "relationshipNextMeetingLabel": "Næste møde",
+  "relationshipNextTimeFromEarlier": "Fra dit tjek-ind {day}",
   "relationshipNicknameLabel": "Kaldenavn",
   "relationshipNoteHint": "Hvor I mødtes, hvad de elsker, en gaveidé …",
   "relationshipNotEnrolled": "Uden påmindelser",
@@ -6405,6 +6407,7 @@
   "relationshipNoteSheetTitle": "Note om {name}",
   "relationshipNotFound": "Denne person følges ikke længere.",
   "relationshipPageLoadFailed": "Denne persons side blev ikke indlæst.",
+  "relationshipPayAttentionTo": "Vær opmærksom på",
   "relationshipPhotoAddBanner": "Tilføj banner",
   "relationshipPhotoAdjustCrop": "Justér beskæring",
   "relationshipPhotoBanner": "Banner",
