@@ -35,6 +35,7 @@ import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_documents_section.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -164,15 +165,15 @@ UnifiedSuggestionList _proposal() {
   const item = ChangeItem(
     toolName: TaskAgentToolNames.proposeDocument,
     args: {
-      'newTitle': 'Coding prompt: Habitat roll-call export',
+      'newTitle': 'Spec: Habitat roll-call export',
       'request':
-          'Write a coding prompt for exporting the morning roll-call as a '
+          'Write a spec for exporting the morning roll-call as a '
           'CSV the ground crew can open, with one row per penguin and the '
           'time each one answered. Keep the existing radio summary as it is.',
       'skillId': skillPromptGenId,
       'profileId': 'profile-1',
     },
-    humanSummary: 'Write document "Coding prompt: Habitat roll-call export"',
+    humanSummary: 'Write document "Spec: Habitat roll-call export"',
   );
   final changeSet = makeTestChangeSet(id: 'cs-doc', items: [item]);
   return UnifiedSuggestionList(
@@ -209,7 +210,7 @@ Future<void> _captureCard(
       report: makeTestReport(
         tldr:
             'Roll-call export is scoped: one CSV per morning, one row per '
-            'penguin. The coding prompt is ready to write.',
+            'penguin. The spec is ready to write.',
       ),
       suggestions: _proposal(),
       mediaQueryData: MediaQueryData(size: device.size),
@@ -230,7 +231,7 @@ Future<void> _captureCard(
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(card);
   await settleFrames(tester);
-  expect(find.text('Coding prompt: Habitat roll-call export'), findsOneWidget);
+  expect(find.text('Spec: Habitat roll-call export'), findsOneWidget);
   await _pickTwoImages(tester);
   await captureScreenshot(
     tester,
@@ -254,6 +255,12 @@ Future<void> _captureSheet(
   when(
     () => documentRepository.currentVersion(any()),
   ).thenAnswer((_) async => null);
+  final navService = MockNavService();
+  final openDocument = ValueNotifier<({String taskId, String documentId})?>(
+    null,
+  );
+  addTearDown(openDocument.dispose);
+  when(() => navService.desktopTaskDocument).thenReturn(openDocument);
   await tester.pumpWidget(
     RepaintBoundary(
       key: screenshotBoundaryKey,
@@ -263,6 +270,7 @@ Future<void> _captureSheet(
         surfaceConstraints: BoxConstraints.tight(device.size),
         overrides: [
           ..._overrides(),
+          navServiceProvider.overrideWithValue(navService),
           taskDocumentRepositoryProvider.overrideWithValue(documentRepository),
           taskDocumentsProvider(_taskId).overrideWith((ref) => [document]),
         ],
