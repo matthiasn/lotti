@@ -76,6 +76,7 @@ void main() {
     await type(tester, '1234 5678');
     await tester.pumpAndSettle();
     expect(tries(), 1);
+    await tester.pump(AccountSignInController.checkingAtLeast);
     expect(view.state.stage, AccountSignInStage.done);
   });
 

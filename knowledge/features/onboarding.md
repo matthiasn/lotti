@@ -196,6 +196,12 @@ it is none of the three things. Back from the code is the address; back from
 the address is the welcome; once signed in there is no way back, the code
 being spent.
 
+**A right code leads on in one move.** While it is checked the code stays up and
+she thinks. `AccountSignInController` takes at least 0.6 seconds, so the keyboard
+is down before anything changes, and waits up to two for the account's AI. Then
+one fade (`OnboardingStepFade`, the one between all steps) brings the last face
+with all it has to say. Only a slower answer still shows "one moment" there.
+
 `show` first waits for the keystore to say who is signed in, two seconds at the
 most, so the offer never changes while someone is about to tap it. Only one
 welcome is ever open: the launch may ask for it just after the user opened it
@@ -285,7 +291,7 @@ Each moment is an `OnboardingCompanionBeat`:
 |---|---|---|
 | `welcome` | the welcome panel | waves once |
 | `key` · `keyChecking` · `keyVerified` · `keyRejected` | the key step, by its check | waits · holds `think` · thumbs up · shrugs |
-| `account` · `accountReady` | the account step, by whether the user is signed in | waits · thumbs up |
+| `account` · `accountChecking` · `accountReady` | the account step: something to enter, the code being checked, signed in | waits · holds `think` · thumbs up |
 | `areas` | the area step, reached as the key works | celebrates once, saying her first words |
 | `recommend` | the connect step | presents the recommended card once |
 | `prompt` | the guide on an empty first task | waves once |

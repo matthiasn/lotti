@@ -6,6 +6,7 @@ import 'package:lotti/features/account/ui/account_sign_in_fields.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_companion.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_stage.dart';
+import 'package:lotti/features/onboarding/ui/widgets/onboarding_step_fade.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,15 +37,22 @@ class OnboardingAccountPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AccountSignInBuilder(
-    builder: (context, view) => switch (view.state.stage) {
-      AccountSignInStage.email => _email(context, view),
-      AccountSignInStage.code => _code(context, view),
-      AccountSignInStage.done => _SignedIn(
-        onClose: onClose,
-        onUseKey: onUseKey,
-        onUseAccount: onUseAccount,
+    // The address and the code share a key: the keyboard stays up between
+    // them, so only the way on from it fades.
+    builder: (context, view) => OnboardingStepFade(
+      child: KeyedSubtree(
+        key: ValueKey(view.state.stage == AccountSignInStage.done),
+        child: switch (view.state.stage) {
+          AccountSignInStage.email => _email(context, view),
+          AccountSignInStage.code => _code(context, view),
+          AccountSignInStage.done => _SignedIn(
+            onClose: onClose,
+            onUseKey: onUseKey,
+            onUseAccount: onUseAccount,
+          ),
+        },
       ),
-    },
+    ),
   );
 
   Widget _email(BuildContext context, AccountSignInView view) {
@@ -72,8 +80,10 @@ class OnboardingAccountPanel extends StatelessWidget {
   Widget _code(BuildContext context, AccountSignInView view) {
     final messages = context.messages;
     return OnboardingStage(
-      companion: const OnboardingCompanion(
-        beat: OnboardingCompanionBeat.account,
+      companion: OnboardingCompanion(
+        beat: view.state.busy
+            ? OnboardingCompanionBeat.accountChecking
+            : OnboardingCompanionBeat.account,
       ),
       title: messages.accountCodeTitle,
       text: messages.accountCodeSent(view.state.email),

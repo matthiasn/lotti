@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:lotti/features/account/api/account_api.dart';
 import 'package:lotti/features/account/state/account_controller.dart';
 import 'package:lotti/features/account/state/account_sign_in_controller.dart';
@@ -103,19 +105,83 @@ void main() {
       service.requests.clear();
     });
 
-    test('the right code signs in', () async {
-      await controller().submitCode('1234 5678');
+    http.Request sessionRequest() => service.requests.singleWhere(
+      (request) => request.url.path.endsWith('/sessions'),
+    );
 
-      expect(jsonDecode(service.requests.single.body), {
+    /// Submits [code] with the clock run on until nothing is waited for.
+    Future<void> signInWith(String code) async => fakeAsync((time) {
+      controller().submitCode(code).ignore();
+      time.elapse(AccountSignInController.checkingAtLeast);
+    });
+
+    test('a right code takes long enough to be seen checked', () {
+      fakeAsync((time) {
+        controller().submitCode('12345678').ignore();
+        time.elapse(
+          AccountSignInController.checkingAtLeast -
+              const Duration(milliseconds: 1),
+        );
+        expect(state().stage, AccountSignInStage.code);
+        expect(state().busy, isTrue);
+
+        time.elapse(const Duration(milliseconds: 1));
+        expect(state().stage, AccountSignInStage.done);
+      });
+    });
+
+    test("it waits for the account's AI, but not for long", () {
+      for (final (answersAfter, doneAfter) in [
+        (const Duration(seconds: 1), const Duration(seconds: 1)),
+        (null, AccountSignInController.checkingAtMost),
+      ]) {
+        fakeAsync((time) {
+          final scope = ProviderContainer(
+            overrides: accountOverrides(
+              service: service..holdUsage = Completer<void>(),
+              keystore: FakeAccountKeystore(),
+            ),
+          );
+          final shown = scope.listen(
+            accountSignInControllerProvider,
+            (_, _) {},
+          );
+          scope
+              .read(accountSignInControllerProvider.notifier)
+              .submitCode('12345678')
+              .ignore();
+          if (answersAfter != null) {
+            Timer(answersAfter, service.holdUsage!.complete);
+          }
+          time.elapse(doneAfter - const Duration(milliseconds: 1));
+          expect(shown.read().stage, AccountSignInStage.email);
+          expect(shown.read().busy, isTrue);
+          time.elapse(const Duration(milliseconds: 1));
+          expect(shown.read().stage, AccountSignInStage.done);
+          scope.dispose();
+          time.flushTimers();
+        });
+      }
+    });
+
+    test("an AI that can't be reached does not undo the sign-in", () async {
+      service.answers[FakeAccountService.usage] = () =>
+          accountError(500, 'internal');
+      await signInWith('12345678');
+      expect(state().stage, AccountSignInStage.done);
+      expect(state().failure, isNull);
+    });
+
+    test('the right code signs in', () async {
+      await signInWith('1234 5678');
+
+      expect(jsonDecode(service.requests.first.body), {
         'email': 'pip@example.com',
         'challenge': testChallenge,
         'code': '12345678',
       });
       expect(state().stage, AccountSignInStage.done);
-      expect(
-        await container.read(accountControllerProvider.future),
-        testSession,
-      );
+      expect(container.read(accountControllerProvider).value, testSession);
     });
 
     test('a wrong one asks again, saying so', () async {
@@ -140,9 +206,9 @@ void main() {
       });
       expect(state().stage, AccountSignInStage.code);
 
-      await controller().submitCode('12345678');
+      await signInWith('12345678');
       expect(
-        jsonDecode(service.requests.last.body),
+        jsonDecode(sessionRequest().body),
         containsPair('challenge', 'challenge-2'),
       );
     });
@@ -155,9 +221,9 @@ void main() {
       expect(state().failure, AccountFailure.rateLimited);
       expect(state().resent, isFalse);
 
-      await controller().submitCode('12345678');
+      await signInWith('12345678');
       expect(
-        jsonDecode(service.requests.last.body),
+        jsonDecode(sessionRequest().body),
         containsPair('challenge', testChallenge),
       );
     });

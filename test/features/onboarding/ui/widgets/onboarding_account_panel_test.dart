@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/account/state/account_sign_in_controller.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_account_panel.dart';
@@ -195,6 +196,36 @@ void main() {
       expect(calls, ['account', 'key']);
     });
 
+    // Regression: the screen changed twice in a blink, under a keyboard still
+    // on its way down.
+    testWidgets('she thinks while the code is checked, then one fade says '
+        'everything', (tester) async {
+      await toCode(tester);
+      final usage = Completer<void>();
+      service.holdUsage = usage;
+      await tester.enterText(find.byType(TextField), '12345678');
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(messages.accountCodeTitle), findsOneWidget);
+      expect(find.text(messages.onboardingAccountReadyTitle), findsNothing);
+      expect(beat(tester), OnboardingCompanionBeat.accountChecking);
+      expect(stage(tester).primaryLoading, isTrue);
+
+      usage.complete();
+      await tester.pump();
+      await tester.pump();
+      // Halfway both are there, the new one complete from its first frame.
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(find.text(messages.accountCodeTitle), findsOneWidget);
+      expect(find.text(messages.onboardingAccountAiText), findsOneWidget);
+      expect(find.text(messages.onboardingAccountAiChecking), findsNothing);
+
+      await tester.pump(MotionDurations.medium4);
+      await tester.pump();
+      expect(find.text(messages.accountCodeTitle), findsNothing);
+      expect(beat(tester), OnboardingCompanionBeat.accountReady);
+    });
+
     testWidgets('until the service has said, nothing is promised', (
       tester,
     ) async {
@@ -203,7 +234,11 @@ void main() {
       service.holdUsage = usage;
       await tester.enterText(find.byType(TextField), '12345678');
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(AccountSignInController.checkingAtMost);
+      await tester.pump();
+      await tester.pump(MotionDurations.medium4);
+      await tester.pump(MotionDurations.medium4);
+      await tester.pump();
 
       expect(find.text(messages.onboardingAccountAiChecking), findsOneWidget);
       expect(stage(tester).primaryLoading, isTrue);

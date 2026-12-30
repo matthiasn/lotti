@@ -1,5 +1,9 @@
+import 'dart:async';
+
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/account/api/account_api.dart';
+import 'package:lotti/features/account/state/account_ai_controller.dart';
 import 'package:lotti/features/account/state/account_controller.dart';
 import 'package:lotti/features/account/state/account_providers.dart';
 import 'package:meta/meta.dart';
@@ -68,6 +72,13 @@ accountSignInControllerProvider =
 /// Signing in, from the address to the session. Sign-up is the same: the
 /// service makes the account with the first code that is right.
 class AccountSignInController extends Notifier<AccountSignInState> {
+  /// How long checking a right code takes at the least. A quick answer would
+  /// change the screen while the keyboard is still on its way down.
+  static const checkingAtLeast = Duration(milliseconds: 600);
+
+  /// How long it waits for the account's AI at the most.
+  static const checkingAtMost = Duration(seconds: 2);
+
   static final _notADigit = RegExp(r'\D');
 
   /// How many digits a code has.
@@ -102,14 +113,34 @@ class AccountSignInController extends Notifier<AccountSignInState> {
   /// Sends another code to the same address.
   Future<void> resendCode() => sendCode(state.email);
 
+  /// Signs in with the code in [input]. It is done once the account's AI is
+  /// known as well, so that what comes next can say everything at once.
   Future<void> submitCode(String input) {
     final AccountSignInState(:email, :challenge) = state;
     return _run(email, () async {
+      final taken = clock.stopwatch()..start();
       await ref
           .read(accountControllerProvider.notifier)
           .signIn(email: email, challenge: challenge, code: codeDigits(input));
+      if (ref.mounted) await _aiKnown();
+      final left = checkingAtLeast - taken.elapsed;
+      if (ref.mounted && left > Duration.zero) {
+        await Future<void>.delayed(left);
+      }
       return AccountSignInState(stage: AccountSignInStage.done, email: email);
     });
+  }
+
+  /// Waits for the account's AI. That it failed or takes long is for the next
+  /// screen to say.
+  Future<void> _aiKnown() async {
+    try {
+      await ref
+          .read(accountAiControllerProvider.future)
+          .timeout(checkingAtMost);
+    } on Object {
+      return;
+    }
   }
 
   /// Back to the address, to correct it.

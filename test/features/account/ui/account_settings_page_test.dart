@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/account/state/account_sign_in_controller.dart';
 import 'package:lotti/features/account/ui/account_settings_page.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
@@ -112,6 +113,7 @@ void main() {
       expect(find.text(messages.accountCodeNote), findsOneWidget);
       await tester.enterText(find.byType(TextField), '12345678');
       await tester.pumpAndSettle();
+      await tester.pump(AccountSignInController.checkingAtLeast);
 
       expect(find.byType(TextField), findsNothing);
       expect(find.text(testAccount.email), findsOneWidget);
