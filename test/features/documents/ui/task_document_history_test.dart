@@ -103,6 +103,10 @@ void main() {
         ),
         overrides: [
           taskDocumentRepositoryProvider.overrideWithValue(repository),
+          taskDocumentModelProvider((
+            versionId: 'version-2',
+            modelId: 'glm-5',
+          )).overrideWith((ref) async => 'GLM 5'),
           taskDocumentProvider(
             key,
           ).overrideWith((ref) => documentGone ? null : (shown ?? document)),
@@ -160,6 +164,21 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testAtTwoHours('names the model that wrote a version, in the list and once '
+        'opened', (tester) async {
+      listed = [
+        v2.copyWith(data: v2.data.copyWith(modelId: 'glm-5')),
+        v1,
+      ];
+      await openHistory(tester);
+
+      expect(find.text('Written by GLM 5 · $writtenAt'), findsOneWidget);
+      expect(find.text('Written by you · $writtenAt'), findsOneWidget);
+      await tester.tap(find.byKey(TaskDocumentHistoryKeys.row('version-2')));
+      await settle(tester);
+      expect(openVersionLine(tester), 'v2 · Written by GLM 5 · $writtenAt');
     });
 
     testAtTwoHours('marks the version the document shows, and only it', (

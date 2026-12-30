@@ -1214,13 +1214,14 @@ void main() {
       expect(
         QueryTaskActionPlanner.system,
         allOf(
-          contains('Most documents need no question'),
-          contains('there is no number to reach'),
+          contains('document is a simple one, ask nothing'),
+          contains('There is no number of questions to reach'),
           contains('never ask what they already say'),
           contains('asks to have it written now'),
+          contains('While "undecided" is not empty, ask'),
           // The writer cannot ask: it is told what is still open.
-          contains('name as open what they left open'),
-          contains('the one that changes the document most first'),
+          contains('names what they chose to leave open'),
+          contains('one that changes the document most first'),
         ),
       );
     });

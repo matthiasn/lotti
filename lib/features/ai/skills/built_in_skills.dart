@@ -287,9 +287,11 @@ Write a spec: what to build or change, why, and how to tell it is done. A person
 - Open with the goal in one or two sentences. Never open with a role for the reader ("You are an expert…"), a greeting or advice on how to work.
 - Describe the software, not the reader: "The list keeps its position after a refresh", not "Make sure you keep the position".
 - Then these sections, each only where there is something to put in it: Current state, Requirements, Out of scope, Done when, Open questions.
-- Current state is what exists and what has already landed. Requirements are only what remains, one per bullet, each concrete enough to check.
+- Current state is what the notes say exists or has already landed. Never infer how it works today: leave the section out when they do not say.
+- Requirements are only what remains, one per bullet, each concrete enough to check. Every one comes from the task or the request; a refinement of your own is an open question instead.
+- Out of scope holds only what the task or the request rules out.
 - Name the technologies, files, platforms and limits the notes name, exactly as they appear. Leave how to implement it open unless the notes settle it.
-- Done when lists checks someone can run or see.
+- Done when lists checks of those requirements someone can run or see.
 - Decide nothing the task and the request leave open. Put it under Open questions, one question per bullet, with the options where the notes name some.
 - Keep the length to the size of the work: a small change needs a few lines.
 - Write in the same language as the task's languageCode (default English).''',
