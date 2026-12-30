@@ -335,6 +335,19 @@ stateDiagram-v2
 - **`MomentMaker` logs what fails after the event is stored** and goes on: missing photos and people are counted and said.
 - **The parts of the sheet are shared** with that of a post (`event_draft_parts.dart`).
 
+## From a notification
+
+From iOS 26 on a tap on Apple's own journaling notification opens Lotti
+([ADR 0242](../../docs/adr/0242-apples-journaling-notification-opens-lotti.md)), if the user chose it under
+*Settings › Notifications › Journaling Suggestions › Customize Notifications › Open Notifications With*.
+
+- **The link is a universal link** (`JSNotificationURLFormat` in `Info.plist`). Its host, path and parameter are
+  in the entitlements and in `AppleMoments.swift` as well; `ios_moment_link_test.dart` compares them.
+- **The native side keeps the tap** until `takeTapped` asks for it, once. `MomentNotificationHost` asks after the
+  first frame, on each return to the app and when told `tapped`, and only with the app in front.
+- **It opens the picker, not a draft.** The id of the moment goes along with `pick`; without one the picker opens
+  as from the Add menu. While a draft is open (`MomentController.isShown`), or without the events flag, nothing opens.
+
 ## Held back from models
 
 `EventData.modelConsent` says whether a model may read the event. Without it the event is like any other.

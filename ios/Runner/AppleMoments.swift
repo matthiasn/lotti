@@ -16,12 +16,17 @@ import HealthKit
 /// nothing was picked. Nothing about it is logged.
 ///
 /// `canImport` is false for the simulator, whose SDK has no such framework.
-final class AppleMoments {
+final class AppleMoments: NSObject, FlutterSceneLifeCycleDelegate {
     private let channel: FlutterMethodChannel
     private var host: UIViewController?
 
+    /// The id in the last notification of Apple's that was tapped, until Dart
+    /// asks for it. Empty for one that only reminds to write.
+    private var tapped: String?
+
     private init(channel: FlutterMethodChannel) {
         self.channel = channel
+        super.init()
     }
 
     static func register(with registry: FlutterPluginRegistry) {
@@ -34,6 +39,35 @@ final class AppleMoments {
         channel.setMethodCallHandler { call, result in
             moments.handle(call, result: result)
         }
+        registrar.addSceneDelegate(moments)
+    }
+
+    /// A notification that starts Lotti brings its link along here.
+    func scene(
+        _ scene: UIScene,
+        willConnectTo session: UISceneSession,
+        options connectionOptions: UIScene.ConnectionOptions?
+    ) -> Bool {
+        connectionOptions?.userActivities.contains(where: take) ?? false
+    }
+
+    /// While Lotti is running it comes here.
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) -> Bool {
+        guard take(userActivity) else { return false }
+        channel.invokeMethod("tapped", arguments: nil)
+        return true
+    }
+
+    /// Keeps the id of a link that has the form of `JSNotificationURLFormat` in
+    /// `Info.plist`.
+    private func take(_ activity: NSUserActivity) -> Bool {
+        guard activity.activityType == NSUserActivityTypeBrowsingWeb,
+            let url = activity.webpageURL,
+            url.path == "/lotti/moment"
+        else { return false }
+        tapped = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            .queryItems?.first { $0.name == "suggestion" }?.value ?? ""
+        return true
     }
 
     private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -44,7 +78,10 @@ final class AppleMoments {
                 case "isSupported":
                     result(Self.isSupported)
                 case "pick":
-                    result(self.pick(call.arguments))
+                    result(self.pick(call.arguments as? [String: Any] ?? [:]))
+                case "takeTapped":
+                    result(self.tapped)
+                    self.tapped = nil
                 default:
                     result(FlutterMethodNotImplemented)
                 }
@@ -70,10 +107,11 @@ final class AppleMoments {
 
     /// Opens Apple's picker. Whether it could be opened is the answer; what is
     /// picked follows as `picked`, as Apple hands it over only once the picker
-    /// is closed, with the `number` of this call.
+    /// is closed, with the `number` of this call. With a `suggestion`, the id from
+    /// a notification, the picker opens at that moment.
     @available(iOS 17.2, *)
     @MainActor
-    private func pick(_ number: Any?) -> Bool {
+    private func pick(_ call: [String: Any]) -> Bool {
         let root = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)
@@ -84,9 +122,11 @@ final class AppleMoments {
         // The picker only exists as a SwiftUI modifier, so an empty view that
         // nobody sees or can touch carries it.
         let host = UIHostingController(
-            rootView: MomentPicker { [weak self] suggestion in
+            rootView: MomentPicker(
+                notified: (call["suggestion"] as? String).flatMap(UUID.init)
+            ) { [weak self] suggestion in
                 var moment = await MomentReader.read(suggestion)
-                moment["pick"] = number
+                moment["pick"] = call["number"]
                 let picked = moment
                 await MainActor.run {
                     self?.channel.invokeMethod("picked", arguments: picked)
@@ -119,16 +159,32 @@ final class AppleMoments {
 #if canImport(JournalingSuggestions)
 @available(iOS 17.2, *)
 private struct MomentPicker: View {
+    /// The moment a notification was about.
+    let notified: UUID?
     let onPicked: (JournalingSuggestion) async -> Void
 
     @State private var isPresented = false
 
     var body: some View {
-        Color.clear
-            .journalingSuggestionsPicker(isPresented: $isPresented) { suggestion in
+        picker.onAppear { isPresented = true }
+    }
+
+    @ViewBuilder
+    private var picker: some View {
+        if #available(iOS 26.0, *), let notified {
+            Color.clear.journalingSuggestionsPicker(
+                isPresented: $isPresented,
+                journalingSuggestionToken: JournalingSuggestionPresentationToken(
+                    suggestionIdentifier: notified
+                )
+            ) { suggestion in
                 await onPicked(suggestion)
             }
-            .onAppear { isPresented = true }
+        } else {
+            Color.clear.journalingSuggestionsPicker(isPresented: $isPresented) { suggestion in
+                await onPicked(suggestion)
+            }
+        }
     }
 }
 

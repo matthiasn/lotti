@@ -13,8 +13,9 @@ void main() {
   late AppleMoments moments;
   late List<String> calls;
 
-  /// The number of the last pick.
+  /// The number of the last pick, and the moment it asked for.
   late int number;
+  late String? suggestion;
 
   AppleMoment read(Map<String, Object?> moment) =>
       AppleMoment.fromChannel(moment);
@@ -22,7 +23,13 @@ void main() {
   void answer(Object? Function() reply) =>
       messenger.setMockMethodCallHandler(AppleMoments.channel, (call) async {
         calls.add(call.method);
-        if (call.method == 'pick') number = call.arguments as int;
+        if (call.arguments case {
+          'number': final int asked,
+          'suggestion': final String? about,
+        }) {
+          number = asked;
+          suggestion = about;
+        }
         return reply();
       });
 
@@ -180,6 +187,27 @@ void main() {
       await pumpEventQueue();
     }
   }, timeout: const Timeout(Duration(seconds: 10)));
+
+  test('is told of a tapped notification, and opens the picker at its '
+      'moment', () async {
+    var taps = 0;
+    moments.listen(() => taps++);
+    await send('tapped');
+    expect(taps, 1);
+
+    answer(() => 'A5A193F6');
+    expect(await moments.takeTapped(), 'A5A193F6');
+    expect(calls, ['takeTapped']);
+    answer(() => true);
+    final picked = moments.pick(suggestion: 'A5A193F6');
+    await pumpEventQueue();
+    expect(suggestion, 'A5A193F6');
+    await send('picked', {'pick': number, 'title': 'Ice walk'});
+    expect((await picked)!.title, 'Ice walk');
+    // Also after a pick.
+    await send('tapped');
+    expect(taps, 2);
+  });
 
   test('says when the picker cannot be opened, and can be asked '
       'again', () async {
