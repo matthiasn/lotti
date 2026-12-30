@@ -195,6 +195,8 @@ void main() {
     await send('tapped');
     expect(taps, 1);
 
+    // An iOS that has no such notifications.
+    expect(await moments.takeTapped(), isNull);
     answer(() => 'A5A193F6');
     expect(await moments.takeTapped(), 'A5A193F6');
     expect(calls, ['takeTapped']);

@@ -202,7 +202,14 @@ class AppleMoments {
 
   /// The id in the notification that was tapped last, once: empty for one that
   /// only reminds to write, null when there is none.
-  Future<String?> takeTapped() => channel.invokeMethod<String>('takeTapped');
+  Future<String?> takeTapped() async {
+    try {
+      return await channel.invokeMethod<String>('takeTapped');
+    } on MissingPluginException {
+      // An iOS before 17.2.
+      return null;
+    }
+  }
 
   /// Deletes the copies of the photos of [moment].
   Future<void> discard(AppleMoment moment) async {
