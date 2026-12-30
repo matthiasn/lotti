@@ -102,6 +102,11 @@ def _before_verb(action, words):
     return f"{rest} {words} {verb}"
 
 
+def _open(steps, sealed):
+    """Training must not even mention in passing what a sealed note is about."""
+    return steps if sealed else [step for n, step in enumerate(steps) if not held_out(n)]
+
+
 def make_facts(split, language, seed, number):
     """Decide one note's answer, and the brief the writing model gets for it."""
     note_id = f"{split}-{language}-{seed}-{number}"
@@ -120,7 +125,7 @@ def make_facts(split, language, seed, number):
     title = source[job][language].format(person=person)
     if not small and rng.random() < 0.3:
         title = f"{title} for {person}" if language == "en" else _before_verb(title, f"für {person}")
-    chosen = [s[language].format(person=p) for s, p in zip(rng.sample(steps, step_count), others)]
+    chosen = [s[language].format(person=p) for s, p in zip(rng.sample(_open(steps, sealed), step_count), others)]
     durations = [d for d in _DURATIONS[language] if (d[1] <= 60 if small else d[1] >= 45)]
     brief, step_dates, corrected = [f"The task itself: {title}"], [], {}
     expected = {"title": [title], "items": [], "dueDate": None, "priority": None, "minutes": None}
@@ -165,7 +170,7 @@ def make_facts(split, language, seed, number):
     if rng.random() < 0.25:
         # From another domain, so that it cannot be mistaken for one of the steps.
         other = rng.choice([d for d in sorted(DOMAINS) if d != domain])
-        leave_out = [rng.choice([s[language] for s in DOMAINS[other][1] if "{" not in s[language]])]
+        leave_out = [rng.choice([s[language] for s in _open(DOMAINS[other][1], sealed) if "{" not in s[language]])]
         brief.append(f"An idea the speaker mentions but explicitly puts off, not part of the task: {leave_out[0]}")
     head, rest = brief[:1], brief[1:]
     rng.shuffle(rest)

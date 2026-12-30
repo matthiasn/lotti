@@ -12,6 +12,7 @@ server load, and possibly download, that model without the trained adapter.
 """
 
 import argparse
+import http.client
 import json
 import os
 import re
@@ -103,7 +104,7 @@ class Model:
                 if error.code not in RETRYABLE_PROVIDER_STATUSES or attempt == ATTEMPTS:
                     raise ModelError(f"HTTP {error.code}") from None
                 self.sleep(retry_delay(error.headers.get("Retry-After"), 2**attempt))
-            except (OSError, ValueError) as error:
+            except (OSError, ValueError, http.client.HTTPException) as error:
                 raise ModelError(type(error).__name__) from None
         try:
             choice, usage = reply["choices"][0], reply.get("usage") or {}

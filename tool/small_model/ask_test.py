@@ -1,4 +1,5 @@
 import contextlib
+import http.client
 import io
 import os
 import tempfile
@@ -7,7 +8,7 @@ from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
-from tool.small_model.ask import Model, ModelError, OverBudget, ask_all, main
+from tool.small_model.ask import _OPENER, Model, ModelError, OverBudget, ask_all, main
 from tool.small_model.check import SAMPLES
 from tool.small_model.costs import log_cost
 from tool.small_model.fake_model import FakeModel, reply
@@ -93,6 +94,22 @@ class AskTest(unittest.TestCase):
         with FakeModel(answer) as fake, self.assertRaisesRegex(ModelError, "1 of 3 requests failed.*HTTP 400"):
             ask_all(self.remote(fake), jobs, saved.extend, max_tokens=10, temperature=0, costs=self.costs, step="s", budget_usd=1, workers=2)
         self.assertEqual(saved, [(0, "hello"), (2, "hello")])
+
+    def test_a_reply_lost_on_the_way_is_booked_and_keeps_the_batch(self):
+        with FakeModel(lambda _: reply("hello")) as fake:
+            saved, real, lost = [], _OPENER.open, []
+
+            def flaky(request, **options):
+                if b"lost" in request.data:
+                    lost.append(request)
+                    raise http.client.IncompleteRead(b"{")
+                return real(request, **options)
+
+            jobs = [(0, PROMPT), (1, [{"role": "user", "content": "lost"}])]
+            with mock.patch.object(_OPENER, "open", flaky), self.assertRaisesRegex(ModelError, "1 of 2 .*IncompleteRead"):
+                ask_all(self.remote(fake), jobs, saved.extend, max_tokens=1000, temperature=0, costs=self.costs, step="s", budget_usd=1)
+        self.assertEqual(saved, [(0, "hello")])
+        self.assertGreater(self.paid(), Decimal("0.003"))  # the answer, and the lost one at its worst
 
     def test_a_paid_model_needs_prices_a_budget_and_https(self):
         with self.assertRaisesRegex(ValueError, "--usd-in"):

@@ -8,9 +8,10 @@ from pathlib import Path
 
 from tool.small_model import check
 from tool.small_model.fake_model import FakeModel, reply, speak
-from tool.small_model.generate import main, make_facts
+from tool.small_model.generate import held_out, main, make_facts
 from tool.small_model.language import LANGUAGES
 from tool.small_model.notes import answer_text, read_lines
+from tool.small_model.situations import DOMAINS
 
 
 class FactsTest(unittest.TestCase):
@@ -25,6 +26,14 @@ class FactsTest(unittest.TestCase):
         train, sealed = ({n["situation"] for n in self.notes(split, 2000)} for split in ("train", "sealed"))
         self.assertFalse(train & sealed)
         self.assertGreater(len(sealed), 50)
+
+    def test_training_never_mentions_a_task_kept_for_sealed_notes(self):
+        kept = {
+            words[language] for jobs, steps in DOMAINS.values() for part in (jobs, steps)
+            for n, words in enumerate(part) if held_out(n) for language in LANGUAGES if "{" not in words[language]
+        }
+        said = {t for n in self.notes("train", 2000) for t in (*n["expected"]["title"], *(i["title"][0] for i in n["expected"]["items"]), *n["leaveOut"])}
+        self.assertFalse(kept & said)
 
     def test_notes_vary_and_optional_fields_are_often_empty(self):
         notes = self.notes("train", 1000)
