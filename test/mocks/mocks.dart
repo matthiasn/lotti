@@ -150,6 +150,7 @@ import 'package:lotti/features/demo/state/live_world_services.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/service/task_document_summarizer.dart';
 import 'package:lotti/features/events/service/event_report_writer.dart';
+import 'package:lotti/features/events/service/moment_maker.dart';
 import 'package:lotti/features/front_agent/service/front_agent_service.dart';
 import 'package:lotti/features/front_agent/service/front_chat_service.dart';
 import 'package:lotti/features/front_agent/service/front_conversation_service.dart';
@@ -271,6 +272,7 @@ import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 import 'package:lotti/features/whats_new/model/whats_new_release.dart';
 import 'package:lotti/features/whats_new/repository/whats_new_service.dart';
 import 'package:lotti/logic/apple_medications.dart';
+import 'package:lotti/logic/apple_moments.dart';
 import 'package:lotti/logic/health_import.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
@@ -1153,6 +1155,10 @@ class MockGoalRepository extends Mock implements GoalRepository;
 class MockGoalTaskRepository extends Mock implements GoalTaskRepository;
 
 class MockAppleMedications extends Mock implements AppleMedications;
+
+class MockAppleMoments extends Mock implements AppleMoments;
+
+class MockMomentMaker extends Mock implements MomentMaker;
 
 class MockGoalHabitProposalService extends Mock
     implements GoalHabitProposalService;

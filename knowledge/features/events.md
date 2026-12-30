@@ -16,6 +16,14 @@ sources:
     resource: ../../lib/features/events/service/post_event_maker.dart
     title: PostEventMaker — an event of an imported post, its photos and notes
     last_modified: 2026-12-29
+  - id: from-a-moment
+    resource: ../../lib/features/events/service/moment_maker.dart
+    title: MomentMaker — an event of a moment picked from Apple's suggestions
+    last_modified: 2026-12-30
+  - id: apple-moments
+    resource: ../../lib/logic/apple_moments.dart
+    title: AppleMoments — the picker of Apple's Journaling Suggestions
+    last_modified: 2026-12-30
   - id: photo-library
     resource: ../../lib/logic/photo_library.dart
     title: PhotoLibrary — the photos of the device, asked by date
@@ -289,6 +297,76 @@ stateDiagram-v2
   taken out again; what the event had already stays.
 
 An event of several days shows its first and last day in the header and no time.
+
+# From a moment
+
+On an iPhone (iOS 17.2) or iPad (iPadOS 26) the Add menu has *Pick a moment*
+([ADR 0240](../../docs/adr/0240-an-event-of-a-picked-moment-waits-for-a-yes.md)). It opens the picker
+of Apple's Journaling Suggestions (`ios/Runner/AppleMoments.swift`), and what is picked
+there becomes the draft of an event, or for one of Apple's questions the draft of an entry.
+
+![From a moment](diagrams/events-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Picking: Pick a moment
+  Picking --> [*]: closed without a choice, which Apple does not report
+  Picking --> Draft: picked
+  Draft --> Draft: name, category, photos, place, people, note
+  Draft --> Closed: sheet closed, Reopen offered
+  Closed --> Draft: Reopen
+  Closed --> [*]: another moment picked, photo copies deleted
+  Draft --> Saving: Save
+  Saving --> Draft: not stored, says so
+  Saving --> [*]: stored and opened, photo copies deleted
+```
+
+</details>
+
+- **`AppleMoments` answers with what is picked.** The native `pick` only says whether the picker opened; the
+  moment comes later as `picked`, with the number of its `pick`, so a slow answer is not taken for a later one's. A picker that was closed ends the wait with the next `pick`.
+- **One draft at a time** (`momentControllerProvider`), kept until it is saved or replaced. Its photos are copies
+  among the temporary files, so whoever ends the draft deletes them.
+- **What an event has no field for becomes its note** (`momentNotes`): steps, workouts, what was heard, the
+  mood, contacts who are not people in Lotti, and at saving the name of the place.
+- **`MomentMaker` logs what fails after the event is stored** and goes on: missing photos and people are counted and said.
+- **The parts of the sheet are shared** with that of a post (`event_draft_parts.dart`).
+
+## Held back from models
+
+`EventData.modelConsent` says whether a model may read the event. Without it the event is like any other.
+
+![Held back from models](diagrams/events-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> asked: made of a picked moment
+  asked --> declined: Not now
+  asked --> free: Yes, or an agent assigned
+  declined --> free: Let an agent read it
+  free --> [*]
+```
+
+</details>
+
+`isHeldFromModels` is true for `asked` and `declined`, and for a value this version does not
+know. **Whatever hands events to a model on its own has to ask it.** These do:
+
+- `categoryAutomationLookupProvider` and `autoAssignCategoryEventAgentWith`, so nothing starts on its own;
+- `EventAgentWorkflow`, whose wake ends at once, for an agent an older version made on another device;
+- `QueryAccessSnapshot` for the front chat and the biographer;
+- `DayAgentChatContextService` for the planner, and the picker of a block's event, as the block takes its title;
+- the episode facts of the project agent, whose log renders no events, and the relationship agent.
+
+`EventConsentCard` asks on the page and stands in place of the recap card. A yes gives the event the agent of its
+category and lets the photos catch up; without such an agent the picker opens, and the event
+is free only once one is chosen. An agent the event has already is kept, and wakes on the change.
 
 # Back returns to where the event was opened
 
@@ -580,7 +658,7 @@ merge without a user-facing conflict. An event has one. The section
 (`EventReportSection`) shows above the agent's recap;
 `eventReportProvider` is the document.
 
-![The report](diagrams/events-4.svg)
+![The report](diagrams/events-6.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -670,7 +748,7 @@ publish tool and the tier rules are worded for an image
 what it shows, never a remark about relevance. The analysis then wakes the
 events that hold the photo, deliberately, as it wakes their tasks.
 
-![What a photo shows](diagrams/events-5.svg)
+![What a photo shows](diagrams/events-7.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -775,7 +853,7 @@ one fact. Once the event has begun and took place it is contact with each of
 them: their check-in cadence counts from it as from a check-in
 ([ADR 0200](../../docs/adr/0200-an-event-with-a-person-counts-as-contact.md)).
 
-![Who it was with](diagrams/events-6.svg)
+![Who it was with](diagrams/events-8.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -830,7 +908,7 @@ An event belongs to at most one project, and needs no task in between
 link is the `BasicLink` from the project to the event which the plus button on a
 project page writes, so an event created there belongs to the project already.
 
-![What it was part of](diagrams/events-7.svg)
+![What it was part of](diagrams/events-9.svg)
 
 <details>
 <summary>Mermaid source</summary>

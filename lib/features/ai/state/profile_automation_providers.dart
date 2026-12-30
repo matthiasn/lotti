@@ -133,11 +133,13 @@ Future<bool> categoryAutomationAvailable(Ref ref, String? profileId) async {
 }
 
 /// Whether the category owning an entry has automatic inference switched
-/// on: the consent every call made without a user gesture answers to.
+/// on: the consent every call made without a user gesture answers to. An event
+/// that still waits for the user's yes has none, whatever its category says.
 final categoryAutomationLookupProvider = Provider<CategoryAutomationLookup>(
   (ref) => (subjectId) async {
     final db = ref.read(journalDbProvider);
     final entity = await db.journalEntityById(subjectId);
+    if (entity?.isHeldFromModels ?? false) return false;
     final categoryId = entity?.meta.categoryId;
     // No entry or no category means nothing opted in — automation stays off
     // rather than defaulting to "run it".

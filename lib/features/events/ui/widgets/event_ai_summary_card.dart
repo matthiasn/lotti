@@ -16,6 +16,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/state/event_inference_setting.dart';
+import 'package:lotti/features/events/ui/widgets/event_consent_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_passive_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_suggestions_band.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -42,6 +43,8 @@ import 'package:material_ui/material_ui.dart';
 /// recording on its own — [EventInferenceWithheldCallout] says so, and opens
 /// the category to change it.
 ///
+/// An event no model may read yet shows [consent] instead of all that.
+///
 /// The event's **rating and cover are never shown or touched here** — the agent
 /// has no authority over them, so this card never surfaces or edits them.
 class EventAiSummaryCard extends ConsumerWidget {
@@ -49,10 +52,15 @@ class EventAiSummaryCard extends ConsumerWidget {
     required this.eventId,
     this.categoryId,
     this.fallbackSummary,
+    this.consent,
     super.key,
   });
 
   final String eventId;
+
+  /// The question whether a model may read the event, while it is open
+  /// ([EventConsentCard]). Then nothing else about an agent is shown.
+  final Widget? consent;
 
   /// The event's category, whose settings decide whether its media are
   /// analysed and transcribed on their own. Null: no category, no callout.
@@ -63,6 +71,17 @@ class EventAiSummaryCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (consent case final consent?) {
+      final summary = fallbackSummary?.trim() ?? '';
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: context.designTokens.spacing.step3,
+        children: [
+          consent,
+          if (summary.isNotEmpty) EventPassiveSummaryCard(summary: summary),
+        ],
+      );
+    }
     final categoryId = this.categoryId;
     final callout = categoryId == null
         ? null

@@ -7994,6 +7994,37 @@ class AppLocalizationsEs extends AppLocalizations {
       'Escribe un resumen a partir de las fotos y notas del evento con la IA integrada.';
 
   @override
+  String eventConsentBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Recibe el nombre, tus notas, el lugar, quién estuvo y $count fotos.',
+      one: 'Recibe el nombre, tus notas, el lugar, quién estuvo y 1 foto.',
+      zero: 'Recibe el nombre, tus notas, el lugar y quién estuvo.',
+    );
+    return '$_temp0 Eso incluye notas de voz, tareas y todo lo demás que añadas después, y tus otros agentes también pueden leerlo. Con un modelo en la nube, todo va al proveedor.';
+  }
+
+  @override
+  String get eventConsentLater => 'Dejar que lo lea un agente';
+
+  @override
+  String get eventConsentNoBody => 'Nada de esto va a un modelo por sí solo.';
+
+  @override
+  String get eventConsentNoTitle => 'Este evento no tiene agente';
+
+  @override
+  String get eventConsentNotNow => 'Ahora no';
+
+  @override
+  String get eventConsentTitle => '¿Puede un agente leer este evento?';
+
+  @override
+  String get eventConsentYes => 'Sí, puede leerlo';
+
+  @override
   String get eventNameLabel => 'Evento:';
 
   @override
@@ -13890,6 +13921,110 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$count modelo$_temp0 seleccionado$_temp1';
   }
+
+  @override
+  String get momentAnswerHint => 'Tómate tu tiempo';
+
+  @override
+  String get momentAnswerLabel => 'Tu respuesta';
+
+  @override
+  String get momentAnswerNotSaved => 'Tu respuesta no está guardada.';
+
+  @override
+  String get momentAnswerSave => 'Guardar entrada';
+
+  @override
+  String momentMissingPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No se pudo añadir a $count personas',
+      one: 'No se pudo añadir a 1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentNoteMood(String mood) {
+    String _temp0 = intl.Intl.selectLogic(
+      mood,
+      {
+        'veryUnpleasant': 'muy desagradable',
+        'unpleasant': 'desagradable',
+        'slightlyUnpleasant': 'algo desagradable',
+        'slightlyPleasant': 'algo agradable',
+        'pleasant': 'agradable',
+        'veryPleasant': 'muy agradable',
+        'other': 'neutro',
+      },
+    );
+    return 'Estado de ánimo: $_temp0';
+  }
+
+  @override
+  String momentNotePlace(String places) {
+    return 'Lugar: $places';
+  }
+
+  @override
+  String get momentNotesLabel => '¿Quieres añadir algo?';
+
+  @override
+  String momentNoteSteps(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString pasos',
+      one: '1 paso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentNoteWith(String names) {
+    return 'Con: $names';
+  }
+
+  @override
+  String get momentNoteWorkout => 'Entrenamiento';
+
+  @override
+  String get momentNotSaved => 'El borrador no está guardado.';
+
+  @override
+  String momentPhotoRemove(int number) {
+    return 'Quitar la foto $number';
+  }
+
+  @override
+  String get momentPick => 'Elegir un momento';
+
+  @override
+  String get momentPickFailed => 'No se pudieron abrir las sugerencias';
+
+  @override
+  String get momentPickHint =>
+      'De las sugerencias de diario de Apple. Lotti solo ve lo que eliges.';
+
+  @override
+  String get momentPlaceOnMap => 'Un lugar en el mapa';
+
+  @override
+  String get momentPlaceRemove => 'Quitar el lugar';
+
+  @override
+  String get momentQuestionTitle => 'Una pregunta para ti';
+
+  @override
+  String get momentReopen => 'Volver a abrir';
+
+  @override
+  String get momentWhoIsComing => '¿Quién viene?';
 
   @override
   String get multiSelectAddButton => 'Añadir';

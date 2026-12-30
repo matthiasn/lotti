@@ -4,16 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/social_post_data.dart';
-import 'package:lotti/features/categories/ui/widgets/category_picker_sheet.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_modal_action_bar.dart';
-import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/logic/post_event_days.dart';
 import 'package:lotti/features/events/state/event_view_mapping.dart';
 import 'package:lotti/features/events/state/post_event_controller.dart';
+import 'package:lotti/features/events/ui/widgets/event_draft_parts.dart';
 import 'package:lotti/features/events/ui/widgets/post_event_photos.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/speech/state/app_settings_opener.dart';
@@ -26,7 +24,6 @@ import 'package:lotti/features/speech/ui/widgets/recording/recording_failure.dar
 import 'package:lotti/features/speech/ui/widgets/recording_playback.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/photo_library.dart';
-import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/utils/entry_tools.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
@@ -119,25 +116,6 @@ class _PostEventFormState extends ConsumerState<PostEventForm> {
     super.dispose();
   }
 
-  Future<void> _pickCategory(String? current) async {
-    final picked = await showCategoryPicker(
-      context: context,
-      title: context.messages.habitCategoryLabel,
-      currentCategoryId: current,
-    );
-    if (!mounted) return;
-    final id = switch (picked) {
-      CategoryPicked(:final category) => category.id,
-      _ when picked.isExplicitClear => null,
-      _ => current,
-    };
-    if (id == current) return;
-    final provider = postEventControllerProvider(widget.post.meta.id);
-    ref
-        .read(provider.notifier)
-        .change(ref.read(provider).copyWith(category: (id: id)));
-  }
-
   Future<void> _recordingFailed(InlineRecordingFailure failure) async {
     final messages = context.messages;
     setState(() {
@@ -187,12 +165,6 @@ class _PostEventFormState extends ConsumerState<PostEventForm> {
     final categoryId = draft.category == null
         ? post.meta.categoryId
         : draft.category!.id;
-    final category = categoryId == null
-        ? null
-        : ref.watch(entitiesCacheServiceProvider)?.getCategoryById(categoryId);
-    final caption = styles.others.caption.copyWith(
-      color: tokens.colors.text.mediumEmphasis,
-    );
 
     return IgnorePointer(
       ignoring: draft.isSaving,
@@ -206,65 +178,25 @@ class _PostEventFormState extends ConsumerState<PostEventForm> {
             spacing: tokens.spacing.step3,
             children: [
               _Source(post: post, linked: linked),
-              TextField(
+              EventDraftTitle(
                 key: const ValueKey('postEventTitle'),
                 controller: _title,
-                textCapitalization: TextCapitalization.sentences,
-                style: styles.heading.heading3.copyWith(
-                  color: tokens.colors.text.highEmphasis,
-                ),
-                cursorColor: tokens.colors.text.mediumEmphasis,
-                decoration: InputDecoration(
-                  hintText: suggested,
-                  hintStyle: styles.heading.heading3.copyWith(
-                    color: tokens.colors.text.lowEmphasis,
-                  ),
-                  contentPadding: EdgeInsets.symmetric(
-                    vertical: tokens.spacing.step3,
-                  ),
-                  enabledBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(
-                      color: tokens.colors.decorative.level02,
-                    ),
-                  ),
-                  focusedBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(
-                      color: tokens.colors.interactive.enabled,
-                    ),
-                  ),
-                ),
+                hint: suggested,
+                enabled: !draft.isSaving,
                 onChanged: (title) => ref
                     .read(provider.notifier)
                     .change(ref.read(provider).copyWith(title: title)),
               ),
-              Row(
-                spacing: tokens.spacing.step3,
-                children: [
-                  Expanded(
-                    child: Text(
-                      eventDaysLabel(
-                        span.from,
-                        span.to,
-                        locale: Localizations.localeOf(context).toString(),
-                      ),
-                      style: caption,
-                    ),
-                  ),
-                  Flexible(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: DesignSystemChip(
-                        label:
-                            category?.name ??
-                            messages.taskCategoryUnassignedLabel,
-                        leadingIcon: LottiIcons.category,
-                        mutedLabel: category == null,
-                        size: DesignSystemChipSize.pillTouch,
-                        onPressed: () => _pickCategory(categoryId),
-                      ),
-                    ),
-                  ),
-                ],
+              EventDraftWhen(
+                when: eventDaysLabel(
+                  span.from,
+                  span.to,
+                  locale: Localizations.localeOf(context).toString(),
+                ),
+                categoryId: categoryId,
+                onCategory: (id) => ref
+                    .read(provider.notifier)
+                    .change(ref.read(provider).copyWith(category: (id: id))),
               ),
             ],
           ),
@@ -316,7 +248,7 @@ class _PostEventFormState extends ConsumerState<PostEventForm> {
                     _voiceError = null;
                   }),
                 ),
-              if (_voiceError case final error?) _ErrorLine(error),
+              if (_voiceError case final error?) EventDraftError(error),
             ],
           ),
         ],
@@ -392,26 +324,6 @@ class _Source extends StatelessWidget {
   }
 }
 
-class _ErrorLine extends StatelessWidget {
-  const new(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    return Semantics(
-      liveRegion: true,
-      child: Text(
-        text,
-        style: tokens.typography.styles.body.bodySmall.copyWith(
-          color: tokens.colors.alert.error.defaultColor,
-        ),
-      ),
-    );
-  }
-}
-
 /// Saves the event, and says how far that is.
 class PostEventSaveBar extends ConsumerWidget {
   const new({required this.post, super.key});
@@ -433,35 +345,19 @@ class PostEventSaveBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.designTokens;
     final messages = context.messages;
     final draft = ref.watch(postEventControllerProvider(post.meta.id));
     final suggested = _suggestedTitle(context, ref, post);
     final count = draft.photos.length;
     final number = draft.savingPhoto ?? 0;
-    return DesignSystemModalActionBar(
-      glass: true,
-      padding: EdgeInsets.all(tokens.spacing.step5),
-      primary: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: tokens.spacing.step3,
-        children: [
-          if (draft.hasFailed) _ErrorLine(messages.eventsFromPostFailed),
-          DesignSystemButton(
-            key: const ValueKey('postEventSave'),
-            label: number > 0
-                ? messages.eventsFromPostSaving(number, count)
-                : messages.eventsFromPostSave(count),
-            size: DesignSystemButtonSize.large,
-            fullWidth: true,
-            isLoading: draft.isSaving,
-            onPressed: draft.isSaving
-                ? null
-                : () => _save(context, ref, suggested),
-          ),
-        ],
-      ),
+    return EventDraftSaveBar(
+      key: const ValueKey('postEventSave'),
+      label: number > 0
+          ? messages.eventsFromPostSaving(number, count)
+          : messages.eventsFromPostSave(count),
+      error: draft.hasFailed ? messages.eventsFromPostFailed : null,
+      isSaving: draft.isSaving,
+      onSave: () => _save(context, ref, suggested),
     );
   }
 }

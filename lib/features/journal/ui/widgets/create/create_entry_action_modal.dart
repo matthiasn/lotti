@@ -115,6 +115,10 @@ class _CreateEntryMenuList extends ConsumerWidget {
         else if (!hostIsProject)
           CreateTaskItem(linkedFromId, categoryId: categoryId),
         if (enableEvents) CreateEventItem(linkedFromId, categoryId: categoryId),
+        // A moment stands for itself, so it is only offered where nothing is
+        // linked.
+        if (enableEvents && linkedFromId == null)
+          ?slots.momentAction?.call(ref, categoryId),
         // On a task host the Track time pill IS the timer — offering it here
         // a second time under a different name taxed every user with a
         // synonym.

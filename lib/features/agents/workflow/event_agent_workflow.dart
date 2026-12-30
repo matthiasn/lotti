@@ -149,6 +149,12 @@ class EventAgentWorkflow with AgentErrorLogging {
       );
       return const WakeResult(success: false, error: 'Event not found');
     }
+    // An older version of Lotti on another device can have given it this agent.
+    // The yes is a change of the event, which wakes the agent again.
+    if (eventEntity.isHeldFromModels) {
+      logInfo('no model may read the event yet', subDomain: 'execute');
+      return const WakeResult(success: true);
+    }
 
     // 3. Load observations and resolve template + provider.
     final observations = await recallAgentObservations(

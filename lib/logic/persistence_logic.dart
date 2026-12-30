@@ -2,6 +2,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/health.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
@@ -175,6 +176,7 @@ class PersistenceLogic implements PersistenceLogicContract {
     DateTime? dateFrom,
     DateTime? dateTo,
     bool? private,
+    Geolocation? geolocation,
   }) => _entries.createEventEntry(
     data: data,
     entryText: entryText,
@@ -183,6 +185,7 @@ class PersistenceLogic implements PersistenceLogicContract {
     dateFrom: dateFrom,
     dateTo: dateTo,
     private: private,
+    geolocation: geolocation,
   );
 
   Future<bool> createLink({
@@ -308,6 +311,7 @@ class PersistenceLogic implements PersistenceLogicContract {
     DateTime? dateFrom,
     DateTime? dateTo,
     bool? private,
+    Geolocation? geolocation,
   }) => _create.createEventEntryImpl(
     data: data,
     entryText: entryText,
@@ -316,6 +320,7 @@ class PersistenceLogic implements PersistenceLogicContract {
     dateFrom: dateFrom,
     dateTo: dateTo,
     private: private,
+    geolocation: geolocation,
   );
 
   // --- Entry updates (public wrappers, PersistenceUpdates) -----------------

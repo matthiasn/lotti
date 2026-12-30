@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/fts5_db.dart';
@@ -559,6 +560,36 @@ void main() {
         ).called(1);
       },
     );
+
+    test('autoAssignCategoryEventAgentWith leaves an event alone that no '
+        'model may read yet', () async {
+      const categoryId = 'cat-held-event';
+      when(
+        () => (getIt<EntitiesCacheService>() as MockEntitiesCacheService)
+            .getCategoryById(categoryId),
+      ).thenReturn(
+        CategoryDefinition(
+          id: categoryId,
+          name: 'Trips',
+          private: false,
+          active: true,
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+          vectorClock: null,
+          defaultEventTemplateId: 'event-template',
+        ),
+      );
+      final event = (await createEvent(categoryId: categoryId))!;
+      final service = MockEventAgentService();
+      await autoAssignCategoryEventAgentWith(
+        service,
+        event.copyWith(
+          data: event.data.copyWith(modelConsent: EventModelConsent.asked),
+        ),
+        domainLogger: logger,
+      );
+      verifyZeroInteractions(service);
+    });
 
     test(
       'autoAssignCategoryEventAgentWith does nothing when no categoryId',

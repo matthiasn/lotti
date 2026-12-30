@@ -5829,6 +5829,27 @@
   "@eventAgentAssignHint": {
     "description": "Subtitle of the Assign Agent row on an event without an agent: what an event agent does."
   },
+  "eventConsentBody": "{count, plural, =0{It gets the name, your notes, the place and who was there.} =1{It gets the name, your notes, the place, who was there and 1 photo.} other{It gets the name, your notes, the place, who was there and {count} photos.}} That includes voice notes, tasks and whatever else you add later, and your other agents can read it too. With a cloud model, all of it goes to the provider.",
+  "@eventConsentBody": {
+    "description": "What the agent would get to read.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventConsentLater": "Let an agent read it",
+  "eventConsentNoBody": "Nothing here goes to a model on its own.",
+  "eventConsentNoTitle": "No agent on this event",
+  "@eventConsentNoTitle": {
+    "description": "Heading once the user said not now."
+  },
+  "eventConsentNotNow": "Not now",
+  "eventConsentTitle": "Let an agent read this event?",
+  "@eventConsentTitle": {
+    "description": "Asked on an event made of a picked moment, before any model reads it."
+  },
+  "eventConsentYes": "Yes, let it read",
   "eventNameLabel": "Event:",
   "eventReportAdd": "Add it",
   "@eventReportAdd": {
@@ -10471,6 +10492,88 @@
       }
     }
   },
+  "momentAnswerHint": "Take your time",
+  "momentAnswerLabel": "Your answer",
+  "momentAnswerNotSaved": "Your answer is not saved.",
+  "momentAnswerSave": "Save entry",
+  "momentMissingPeople": "{count, plural, =1{1 person could not be added} other{{count} people could not be added}}",
+  "@momentMissingPeople": {
+    "description": "Warning after an event was saved.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "momentNoteMood": "Mood: {mood, select, veryUnpleasant{very unpleasant} unpleasant{unpleasant} slightlyUnpleasant{slightly unpleasant} slightlyPleasant{slightly pleasant} pleasant{pleasant} veryPleasant{very pleasant} other{neutral}}",
+  "@momentNoteMood": {
+    "description": "Line in the note of an event: the state of mind logged in Apple Health.",
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "momentNotePlace": "Place: {places}",
+  "@momentNotePlace": {
+    "description": "Line in the note of an event: what the places are called.",
+    "placeholders": {
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "momentNotesLabel": "Anything to add?",
+  "momentNoteSteps": "{count, plural, =1{1 step} other{{count} steps}}",
+  "@momentNoteSteps": {
+    "description": "Line in the note of an event: steps walked.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "momentNoteWith": "With: {names}",
+  "@momentNoteWith": {
+    "description": "Line in the note of an event: contacts who were there and are not among the people in Lotti.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "momentNoteWorkout": "Workout",
+  "@momentNoteWorkout": {
+    "description": "Line in the note of an event: a workout whose kind is not known."
+  },
+  "momentNotSaved": "The draft is not saved.",
+  "momentPhotoRemove": "Leave out photo {number}",
+  "@momentPhotoRemove": {
+    "description": "Screen reader label of the button on a photo in a draft.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "momentPick": "Pick a moment",
+  "@momentPick": {
+    "description": "Row of the Add menu that opens Apple's Journaling Suggestions."
+  },
+  "momentPickFailed": "The suggestions could not be opened",
+  "momentPickHint": "From Apple’s journaling suggestions. Lotti sees only what you pick.",
+  "momentPlaceOnMap": "A place on the map",
+  "@momentPlaceOnMap": {
+    "description": "A place in a draft that has no name."
+  },
+  "momentPlaceRemove": "Leave out the place",
+  "momentQuestionTitle": "A question for you",
+  "@momentQuestionTitle": {
+    "description": "Title of the sheet with a question Apple suggested to think about."
+  },
+  "momentReopen": "Reopen",
+  "momentWhoIsComing": "Who is coming?",
   "multiSelectAddButton": "Add",
   "multiSelectAddButtonWithCount": "Add ({count})",
   "@multiSelectAddButtonWithCount": {

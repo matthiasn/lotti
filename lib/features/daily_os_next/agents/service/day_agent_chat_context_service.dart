@@ -669,6 +669,7 @@ class DayAgentChatContextService {
       for (final entry in entries)
         if (entry is JournalEvent &&
             entry.meta.deletedAt == null &&
+            !entry.isHeldFromModels &&
             entry.meta.dateTo.isAfter(entry.meta.dateFrom) &&
             entry.data.status != EventStatus.cancelled &&
             entry.data.status != EventStatus.postponed &&

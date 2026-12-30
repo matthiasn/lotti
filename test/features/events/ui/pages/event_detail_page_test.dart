@@ -18,6 +18,7 @@ import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/assign_agent_cta_part.dart';
 import 'package:lotti/features/agents/ui/widgets/agent_card_shell.dart';
 import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/ai/ui/animation/ai_running_animation.dart';
@@ -28,6 +29,7 @@ import 'package:lotti/features/events/state/event_report.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
 import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
+import 'package:lotti/features/events/ui/widgets/event_consent_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_image.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
@@ -426,6 +428,23 @@ void main() {
         (hero.image! as FileImage).file.path,
         endsWith('cover.jpg'),
       );
+    });
+
+    testWidgets('asks before an agent reads one made of a picked moment', (
+      tester,
+    ) async {
+      final event = _event();
+      await pumpResolved(
+        tester,
+        linked: const [],
+        controllerBuilder: () => FakeEntryController(
+          event.copyWith(
+            data: event.data.copyWith(modelConsent: EventModelConsent.asked),
+          ),
+        ),
+      );
+      expect(find.byType(EventConsentCard), findsOneWidget);
+      expect(find.byType(AssignAgentCta), findsNothing);
     });
 
     testWidgets('dates the event against the injected clock', (tester) async {

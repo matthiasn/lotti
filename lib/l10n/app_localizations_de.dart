@@ -7959,6 +7959,38 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schreibt mit eingebauter KI eine Zusammenfassung aus den Fotos und Notizen des Ereignisses.';
 
   @override
+  String eventConsentBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Er bekommt den Namen, deine Notizen, den Ort, wer dabei war und $count Fotos.',
+      one: 'Er bekommt den Namen, deine Notizen, den Ort, wer dabei war und 1 Foto.',
+      zero: 'Er bekommt den Namen, deine Notizen, den Ort und wer dabei war.',
+    );
+    return '$_temp0 Dazu gehören auch Sprachnotizen, Aufgaben und alles andere, was du später ergänzt, und deine anderen Agenten können es ebenfalls lesen. Bei einem Cloud-Modell geht das alles an den Anbieter.';
+  }
+
+  @override
+  String get eventConsentLater => 'Von einem Agenten lesen lassen';
+
+  @override
+  String get eventConsentNoBody =>
+      'Nichts davon geht von selbst an ein Modell.';
+
+  @override
+  String get eventConsentNoTitle => 'Kein Agent für dieses Ereignis';
+
+  @override
+  String get eventConsentNotNow => 'Nicht jetzt';
+
+  @override
+  String get eventConsentTitle => 'Darf ein Agent dieses Ereignis lesen?';
+
+  @override
+  String get eventConsentYes => 'Ja, er darf lesen';
+
+  @override
   String get eventNameLabel => 'Ereignis:';
 
   @override
@@ -13821,6 +13853,110 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$count Modell$_temp0 ausgewählt';
   }
+
+  @override
+  String get momentAnswerHint => 'Lass dir Zeit';
+
+  @override
+  String get momentAnswerLabel => 'Deine Antwort';
+
+  @override
+  String get momentAnswerNotSaved => 'Deine Antwort ist nicht gespeichert.';
+
+  @override
+  String get momentAnswerSave => 'Eintrag speichern';
+
+  @override
+  String momentMissingPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Personen konnten nicht hinzugefügt werden',
+      one: '1 Person konnte nicht hinzugefügt werden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentNoteMood(String mood) {
+    String _temp0 = intl.Intl.selectLogic(
+      mood,
+      {
+        'veryUnpleasant': 'sehr unangenehm',
+        'unpleasant': 'unangenehm',
+        'slightlyUnpleasant': 'etwas unangenehm',
+        'slightlyPleasant': 'etwas angenehm',
+        'pleasant': 'angenehm',
+        'veryPleasant': 'sehr angenehm',
+        'other': 'neutral',
+      },
+    );
+    return 'Stimmung: $_temp0';
+  }
+
+  @override
+  String momentNotePlace(String places) {
+    return 'Ort: $places';
+  }
+
+  @override
+  String get momentNotesLabel => 'Möchtest du etwas ergänzen?';
+
+  @override
+  String momentNoteSteps(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Schritte',
+      one: '1 Schritt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentNoteWith(String names) {
+    return 'Mit: $names';
+  }
+
+  @override
+  String get momentNoteWorkout => 'Training';
+
+  @override
+  String get momentNotSaved => 'Der Entwurf ist nicht gespeichert.';
+
+  @override
+  String momentPhotoRemove(int number) {
+    return 'Foto $number weglassen';
+  }
+
+  @override
+  String get momentPick => 'Moment auswählen';
+
+  @override
+  String get momentPickFailed => 'Die Vorschläge konnten nicht geöffnet werden';
+
+  @override
+  String get momentPickHint =>
+      'Aus Apples Journal-Vorschlägen. Lotti sieht nur, was du auswählst.';
+
+  @override
+  String get momentPlaceOnMap => 'Ein Ort auf der Karte';
+
+  @override
+  String get momentPlaceRemove => 'Ort weglassen';
+
+  @override
+  String get momentQuestionTitle => 'Eine Frage an dich';
+
+  @override
+  String get momentReopen => 'Wieder öffnen';
+
+  @override
+  String get momentWhoIsComing => 'Wer kommt mit?';
 
   @override
   String get multiSelectAddButton => 'Hinzufügen';

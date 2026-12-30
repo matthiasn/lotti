@@ -35,8 +35,14 @@ JournalEvent _event(
   DateTime from,
   DateTime to, {
   EventStatus status = EventStatus.planned,
+  EventModelConsent? consent,
 }) => JournalEvent(
-  data: EventData(title: title, stars: 0, status: status),
+  data: EventData(
+    title: title,
+    stars: 0,
+    status: status,
+    modelConsent: consent,
+  ),
   meta: Metadata(
     id: id,
     createdAt: from,
@@ -823,6 +829,14 @@ void main() {
           DateTime(2026, 6, 8, 11),
           DateTime(2026, 6, 8, 12),
           status: EventStatus.cancelled,
+        ),
+        // Waits for the user's yes.
+        _event(
+          'held',
+          'Picked moment',
+          DateTime(2026, 6, 8, 13),
+          DateTime(2026, 6, 8, 14),
+          consent: EventModelConsent.asked,
         ),
         // A point in time, not an appointment that takes room.
         _event(
