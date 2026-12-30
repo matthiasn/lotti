@@ -72,7 +72,6 @@ import 'package:lotti/features/goals/ui/checkins/goal_checkins_section.dart';
 import 'package:lotti/features/goals/ui/goal_action_bar.dart';
 import 'package:lotti/features/goals/ui/goal_agent_chat_pane.dart';
 import 'package:lotti/features/goals/ui/goal_assessment_widgets.dart';
-import 'package:lotti/features/goals/ui/goal_banner_card.dart';
 import 'package:lotti/features/goals/ui/goal_earlier_days_sheet.dart';
 import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
 import 'package:lotti/features/goals/ui/goal_next_step_card.dart';
@@ -1070,206 +1069,6 @@ void main() {
     });
   });
 
-  testWidgets('a banner snoozed from the shell dock STAYS on its goal page, '
-      'captioned with when it returns to the bar', (tester) async {
-    final now = DateTime(2026, 8, 11, 12);
-    final snoozed = AgentDomainEntity.goalNudge(
-      id: 'ad-goal-1',
-      agentId: 'goal-1',
-      status: NudgeStatus.active,
-      brief: const NudgeBrief(
-        headline: 'Two walks left this window.',
-        tone: NudgeTone.nudge,
-        animation: NudgeBannerAnimation.steady,
-      ),
-      briefDigest: 'd',
-      createdAt: DateTime(2026, 8, 10),
-      updatedAt: DateTime(2026, 8, 10),
-      vectorClock: null,
-    ) as GoalNudgeEntity;
-    await withClock(Clock.fixed(now), () async {
-      await tester.pumpWidget(
-        makeTestableWidgetNoScroll(
-          const GoalAgentDetailPage(agentId: 'goal-1'),
-          overrides: [
-            habitsControllerProvider.overrideWith(
-              () => FakeHabitsController(
-                HabitsState.initial(now: DateTime(2026, 8, 11)),
-              ),
-            ),
-            agentIdentityProvider(
-              'goal-1',
-            ).overrideWith((ref) async => goalIdentity),
-            goalAgentHealthProvider('goal-1').overrideWith(
-              (ref) async => (
-                trackStatus: GoalTrackStatus.onTrack,
-                attainment: 1.0,
-                reportOneLiner: 'Seven for seven.',
-                pendingProposals: 0,
-                spec: null,
-                direction: null,
-                deficit: null,
-                buffer: null,
-              ),
-            ),
-            activeGoalNudgesProvider.overrideWith(
-              (ref) async => [
-                (
-                  nudge: NudgeEntityView.of(
-                    snoozed.copyWith(
-                      snoozedUntil: now.add(const Duration(hours: 1)),
-                    ),
-                  )!,
-                  subjectTitle: 'Move more',
-                  kind: NudgeBannerKind.goal,
-                  tapRoute: '/goals/details/goal-1',
-                ),
-              ],
-            ),
-            nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-            selfTargetedSuggestionListProvider(
-              'goal-1',
-            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
-            agentMessagesByThreadProvider(
-              'goal-1',
-            ).overrideWith((ref) async => {}),
-            agentReportProvider('goal-1').overrideWith((ref) async => null),
-          ],
-        ),
-      );
-      // Bounded pumps: the return countdown runs a real second-tick.
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-
-      // The shell dock filters this banner out (visibleNudgeBannerEntries),
-      // but the goal page does NOT: the banner card stays, and the caption
-      // says when it returns to the bar instead of letting it vanish.
-      expect(find.text('Two walks left this window.'), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('goal-banner-shell-return-countdown')),
-        findsOneWidget,
-      );
-      expect(
-        find.textContaining('Hidden from the banner bar'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('1:00:00'), findsOneWidget);
-    });
-  });
-
-  testWidgets('the return countdown ticks down, disappears when the quiet '
-      'interval passes, and re-arms when a new snooze lands on the same '
-      'banner', (tester) async {
-    var current = DateTime(2026, 8, 11, 12);
-    final entriesNotifier = ValueNotifier<List<NudgeBannerEntry>>([]);
-    addTearDown(entriesNotifier.dispose);
-    NudgeBannerEntry snoozedEntry(DateTime until) => (
-      nudge: NudgeEntityView.of(
-        AgentDomainEntity.goalNudge(
-          id: 'ad-goal-1',
-          agentId: 'goal-1',
-          status: NudgeStatus.active,
-          brief: const NudgeBrief(
-            headline: 'Two walks left this window.',
-            tone: NudgeTone.nudge,
-            animation: NudgeBannerAnimation.steady,
-          ),
-          briefDigest: 'd',
-          snoozedUntil: until,
-          createdAt: DateTime(2026, 8, 10),
-          updatedAt: DateTime(2026, 8, 10),
-          vectorClock: null,
-        ),
-      )!,
-      subjectTitle: 'Move more',
-      kind: NudgeBannerKind.goal,
-      tapRoute: '/goals/details/goal-1',
-    );
-    entriesNotifier.value = [
-      snoozedEntry(current.add(const Duration(seconds: 2))),
-    ];
-    await withClock(Clock(() => current), () async {
-      await tester.pumpWidget(
-        makeTestableWidgetNoScroll(
-          const GoalAgentDetailPage(agentId: 'goal-1'),
-          overrides: [
-            habitsControllerProvider.overrideWith(
-              () => FakeHabitsController(
-                HabitsState.initial(now: DateTime(2026, 8, 11)),
-              ),
-            ),
-            agentIdentityProvider(
-              'goal-1',
-            ).overrideWith((ref) async => goalIdentity),
-            goalAgentHealthProvider('goal-1').overrideWith(
-              (ref) async => (
-                trackStatus: GoalTrackStatus.onTrack,
-                attainment: 1.0,
-                reportOneLiner: 'Seven for seven.',
-                pendingProposals: 0,
-                spec: null,
-                direction: null,
-                deficit: null,
-                buffer: null,
-              ),
-            ),
-            activeGoalNudgesProvider.overrideWith((ref) async {
-              final listener = entriesNotifier;
-              void refresh() => ref.invalidateSelf();
-              listener.addListener(refresh);
-              ref.onDispose(() => listener.removeListener(refresh));
-              return listener.value;
-            }),
-            nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-            selfTargetedSuggestionListProvider(
-              'goal-1',
-            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
-            agentMessagesByThreadProvider(
-              'goal-1',
-            ).overrideWith((ref) async => {}),
-            agentReportProvider('goal-1').overrideWith((ref) async => null),
-          ],
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      final countdown = find.byKey(
-        const ValueKey('goal-banner-shell-return-countdown'),
-      );
-      expect(countdown, findsOneWidget);
-
-      // The deadline passes: the next tick recomputes zero remaining and
-      // the caption disappears — it must never state a falsehood about a
-      // banner the bar is already showing again.
-      current = current.add(const Duration(seconds: 3));
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pump();
-      expect(countdown, findsNothing);
-      // The banner card itself stays, of course.
-      expect(find.text('Two walks left this window.'), findsOneWidget);
-
-      // A NEW snooze lands on the same banner: the same countdown element
-      // gets the later deadline (didUpdateWidget resync) and re-arms.
-      entriesNotifier.value = [
-        snoozedEntry(current.add(const Duration(hours: 1))),
-      ];
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(countdown, findsOneWidget);
-      expect(find.textContaining('1:00:00'), findsOneWidget);
-
-      // Extending the snooze while the caption is VISIBLE updates the same
-      // element in place — the displayed remaining time jumps to the new
-      // deadline, proving the resync rather than a remount.
-      entriesNotifier.value = [
-        snoozedEntry(current.add(const Duration(hours: 2))),
-      ];
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.textContaining('2:00:00'), findsOneWidget);
-    });
-  });
-
   testWidgets('a standing report renders its one-liner instead of the '
       'no-report hint', (tester) async {
     await tester.pumpWidget(
@@ -1897,8 +1696,8 @@ void main() {
     expect(find.textContaining('No report yet'), findsNothing);
   });
 
-  testWidgets("the standing report stays surfaced while the goal's active "
-      'banners render uncapped — only its own', (tester) async {
+  testWidgets("the standing report leads the page, and none of the goal's "
+      'active reminder banners is on it', (tester) async {
     NudgeBannerEntry entry(String agentId, String headline) => (
       nudge: NudgeEntityView.of(
         AgentDomainEntity.goalNudge(
@@ -2046,11 +1845,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // All three of THIS goal's banners — more than the host strips'
-    // two-visible cap — and none of the other goal's. Each is wrapped in
-    // the shared exposure tracker: detail views count too.
-    expect(find.byType(GoalBannerCard), findsNWidgets(3));
-    expect(find.byType(NudgeBannerExposureTracker), findsNWidgets(3));
+    // Reminder banners speak in the strip above the lists, never here.
+    for (final headline in [
+      'Shoes miss you.',
+      'Third day on the couch.',
+      'The stairs filed a complaint.',
+      'Sleep is a skill too.',
+    ]) {
+      expect(find.text(headline), findsNothing);
+    }
+    expect(find.byType(NudgeBannerExposureTracker), findsNothing);
     expect(find.textContaining('Three walks'), findsOneWidget);
     expect(find.textContaining('Delayed historical report'), findsNothing);
     expect(find.text('more'), findsOneWidget);
@@ -2148,32 +1952,6 @@ void main() {
     expect(find.text('more'), findsOneWidget);
     // The flat composed text is the fallback, not the rendering.
     expect(find.textContaining('The current routine needs'), findsNothing);
-    expect(find.text('The stairs filed a complaint.'), findsOneWidget);
-    expect(find.text('Sleep is a skill too.'), findsNothing);
-
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(GoalAgentDetailPage)),
-      listen: false,
-    );
-    container
-        .read(locallySnoozedNudgeDeadlinesProvider.notifier)
-        .add(
-          'ad-goal-1-The stairs filed a complaint.',
-          1,
-          DateTime.utc(2099),
-        );
-    await tester.pump();
-
-    // Snooze quiets the SHELL dock, never this page: the goal's own page
-    // keeps the banner and captions it with the return countdown instead.
-    expect(find.byType(GoalBannerCard), findsNWidgets(3));
-    expect(find.text('The stairs filed a complaint.'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('goal-banner-shell-return-countdown')),
-      findsOneWidget,
-    );
-    expect(find.text('Shoes miss you.'), findsOneWidget);
-    expect(find.text('Third day on the couch.'), findsOneWidget);
   });
 
   testWidgets('the read card offers Read more alone, with no hover fill and '
@@ -2509,21 +2287,6 @@ void main() {
       vectorClock: null,
     ) as GoalSpecVersionEntity;
     final today = DateTime.utc(2026, 8, 11);
-    final banner = AgentDomainEntity.goalNudge(
-      id: 'ad-goal-1',
-      agentId: 'goal-1',
-      status: NudgeStatus.active,
-      brief: const NudgeBrief(
-        headline: 'Two walks left this window.',
-        cta: 'Log today',
-        tone: NudgeTone.nudge,
-        animation: NudgeBannerAnimation.steady,
-      ),
-      briefDigest: 'd',
-      createdAt: DateTime(2026, 8, 10),
-      updatedAt: DateTime(2026, 8, 10),
-      vectorClock: null,
-    ) as GoalNudgeEntity;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const GoalAgentDetailPage(agentId: 'goal-1'),
@@ -2571,17 +2334,6 @@ void main() {
               ],
             ),
           ),
-          activeGoalNudgesProvider.overrideWith(
-            (ref) async => [
-              (
-                nudge: NudgeEntityView.of(banner)!,
-                subjectTitle: 'Move more',
-                kind: NudgeBannerKind.goal,
-                tapRoute: '/goals/details/goal-1',
-              ),
-            ],
-          ),
-          nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
           selfTargetedSuggestionListProvider('goal-1')
               .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
@@ -2629,6 +2381,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('goal-create-logToday')), findsNothing);
     expect(find.byType(GoalLogTodaySheet), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('goal-log-today-mark-walk')),
+      findsOneWidget,
+    );
     Navigator.of(tester.element(find.byType(GoalLogTodaySheet))).pop();
     await tester.pumpAndSettle();
 
@@ -2663,22 +2419,6 @@ void main() {
     expect(find.byType(GoalCheckInComposer), findsNothing);
     expect(find.byType(GoalLogTodaySheet), findsNothing);
 
-    // The banner CTA performs the verb: it opens the one-tap logging
-    // sheet instead of navigating to the route the page is already on.
-    await tester.ensureVisible(find.text('Log today'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Log today'));
-    await tester.pumpAndSettle();
-    expect(navigated, isEmpty);
-    expect(find.byType(GoalLogTodaySheet), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('goal-log-today-mark-walk')),
-      findsOneWidget,
-    );
-    await tester.tapAt(const Offset(5, 5));
-    await tester.pumpAndSettle();
-    expect(find.byType(GoalLogTodaySheet), findsNothing);
-
     // Scrolled away from the header, the app bar reveals the name.
     await tester.drag(
       find.byType(CustomScrollView).first,
@@ -2693,8 +2433,8 @@ void main() {
     expect(navigated, ['/goals/details/goal-1/chat']);
   });
 
-  testWidgets('a habit-less goal falls back to the anchor scroll and the '
-      'reflect row opens the day assessment sheet', (tester) async {
+  testWidgets('a habit-less goal offers no habit to log, and the reflect row '
+      'opens the day assessment sheet', (tester) async {
     await setUpTestGetIt();
     addTearDown(tearDownTestGetIt);
     tester.view.physicalSize = const Size(390, 844);
@@ -2722,21 +2462,6 @@ void main() {
       vectorClock: null,
     ) as GoalSpecVersionEntity;
     final today = DateTime.utc(2026, 8, 11);
-    final banner = AgentDomainEntity.goalNudge(
-      id: 'ad-goal-1',
-      agentId: 'goal-1',
-      status: NudgeStatus.active,
-      brief: const NudgeBrief(
-        headline: 'Two averages left to move.',
-        cta: 'Log today',
-        tone: NudgeTone.nudge,
-        animation: NudgeBannerAnimation.steady,
-      ),
-      briefDigest: 'd',
-      createdAt: DateTime(2026, 8, 10),
-      updatedAt: DateTime(2026, 8, 10),
-      vectorClock: null,
-    ) as GoalNudgeEntity;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const GoalAgentDetailPage(agentId: 'goal-1'),
@@ -2780,17 +2505,6 @@ void main() {
               ),
             ),
           ),
-          activeGoalNudgesProvider.overrideWith(
-            (ref) async => [
-              (
-                nudge: NudgeEntityView.of(banner)!,
-                subjectTitle: 'Move more',
-                kind: NudgeBannerKind.goal,
-                tapRoute: '/goals/details/goal-1',
-              ),
-            ],
-          ),
-          nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
           selfTargetedSuggestionListProvider('goal-1')
               .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
@@ -2814,22 +2528,6 @@ void main() {
         ],
       ),
     );
-    await tester.pumpAndSettle();
-
-    // No habit dimensions, so there is nothing to tick off: the CTA opens the
-    // check-in composer — "can't do it right now? say when you will" — rather
-    // than the logging sheet, and never navigates to the route it is already
-    // on.
-    await tester.ensureVisible(find.text('Log today'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Log today'));
-    await tester.pumpAndSettle();
-    expect(find.byType(GoalLogTodaySheet), findsNothing);
-    expect(find.byType(GoalCheckInComposer), findsOneWidget);
-    expect(navigated, isEmpty);
-
-    // Dismiss the composer before continuing.
-    Navigator.of(tester.element(find.byType(GoalCheckInComposer))).pop();
     await tester.pumpAndSettle();
 
     // With no habit to tick off, the + does not offer to log one.
@@ -2871,179 +2569,6 @@ void main() {
     await tester.tap(find.textContaining('Daily reflection'));
     await tester.pumpAndSettle();
     expect(find.byType(GoalDayAssessmentSheet), findsOneWidget);
-  });
-
-  testWidgets('the banner CTA never self-navigates while progress is still '
-      'resolving', (tester) async {
-    final navigated = <String>[];
-    beamToNamedOverride = navigated.add;
-    addTearDown(() => beamToNamedOverride = null);
-    final banner = AgentDomainEntity.goalNudge(
-      id: 'ad-goal-1',
-      agentId: 'goal-1',
-      status: NudgeStatus.active,
-      brief: const NudgeBrief(
-        headline: 'Still warming up.',
-        cta: 'Log today',
-        tone: NudgeTone.nudge,
-        animation: NudgeBannerAnimation.steady,
-      ),
-      briefDigest: 'd',
-      createdAt: DateTime(2026, 8, 10),
-      updatedAt: DateTime(2026, 8, 10),
-      vectorClock: null,
-    ) as GoalNudgeEntity;
-    final settings = MockSettingsDb();
-    when(() => settings.itemByKey(any())).thenAnswer((_) async => null);
-    await tester.pumpWidget(
-      makeTestableWidgetNoScroll(
-        const GoalAgentDetailPage(agentId: 'goal-1'),
-        overrides: [
-          settingsDbProvider.overrideWithValue(settings),
-          habitsControllerProvider.overrideWith(
-            () => FakeHabitsController(
-              HabitsState.initial(now: DateTime(2026, 8, 11)),
-            ),
-          ),
-          agentIdentityProvider(
-            'goal-1',
-          ).overrideWith((ref) async => goalIdentity),
-          goalAgentHealthProvider('goal-1').overrideWith(
-            (ref) async => (
-              trackStatus: GoalTrackStatus.offTrack,
-              attainment: 0.4,
-              reportOneLiner: 'Loading evidence.',
-              pendingProposals: 0,
-              spec: null,
-              direction: null,
-              deficit: null,
-              buffer: null,
-            ),
-          ),
-          // Progress never resolves: the first load is still in flight.
-          goalAgentProgressViewForSpanProvider((
-            agentId: 'goal-1',
-            historyDays: 14,
-          )).overrideWith(
-            (ref) => Completer<GoalProgressView?>().future,
-          ),
-          activeGoalNudgesProvider.overrideWith(
-            (ref) async => [
-              (
-                nudge: NudgeEntityView.of(banner)!,
-                subjectTitle: 'Move more',
-                kind: NudgeBannerKind.goal,
-                tapRoute: '/goals/details/goal-1',
-              ),
-            ],
-          ),
-          nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-          selfTargetedSuggestionListProvider('goal-1')
-              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
-          agentMessagesByThreadProvider(
-            'goal-1',
-          ).overrideWith((ref) async => {}),
-        ],
-      ),
-    );
-    await tester.pump();
-    await tester.pump();
-
-    await tester.tap(find.text('Log today'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    // Neither a navigation to the route we are on, nor a sheet for
-    // evidence that has not resolved: saying something always works.
-    expect(navigated, isEmpty);
-    expect(find.byType(GoalLogTodaySheet), findsNothing);
-    expect(find.byType(GoalCheckInComposer), findsOneWidget);
-  });
-
-  testWidgets('a banner past its staleAt is filtered out at render time even '
-      'while still active — the fresh sibling still renders', (tester) async {
-    final now = DateTime(2026, 8, 10, 12);
-    NudgeBannerEntry entry(String id, String headline, DateTime staleAt) => (
-      nudge: NudgeEntityView.of(
-        AgentDomainEntity.goalNudge(
-          id: id,
-          agentId: 'goal-1',
-          status: NudgeStatus.active,
-          brief: NudgeBrief(
-            headline: headline,
-            tone: NudgeTone.nudge,
-            animation: NudgeBannerAnimation.steady,
-          ),
-          briefDigest: 'd-$id',
-          createdAt: DateTime(2026, 8, 9),
-          updatedAt: DateTime(2026, 8, 9),
-          vectorClock: null,
-          staleAt: staleAt,
-        ) as GoalNudgeEntity,
-      )!,
-      subjectTitle: 'goal-1',
-      kind: NudgeBannerKind.goal,
-      tapRoute: '/goals/details/goal-1',
-    );
-
-    await withClock(Clock.fixed(now), () async {
-      await tester.pumpWidget(
-        makeTestableWidgetNoScroll(
-          const GoalAgentDetailPage(agentId: 'goal-1'),
-          overrides: [
-            habitsControllerProvider.overrideWith(
-              () => FakeHabitsController(
-                HabitsState.initial(now: DateTime(2026, 8, 11)),
-              ),
-            ),
-            agentIdentityProvider(
-              'goal-1',
-            ).overrideWith((ref) async => goalIdentity),
-            goalAgentHealthProvider('goal-1').overrideWith(
-              (ref) async => (
-                trackStatus: GoalTrackStatus.offTrack,
-                attainment: 0.4,
-                reportOneLiner: null,
-                pendingProposals: 0,
-                spec: null,
-                direction: null,
-                deficit: null,
-                buffer: null,
-              ),
-            ),
-            activeGoalNudgesProvider.overrideWith(
-              (ref) async => [
-                entry(
-                  'ad-stale',
-                  'This one already expired.',
-                  now.subtract(const Duration(minutes: 1)),
-                ),
-                entry(
-                  'ad-fresh',
-                  'This one is still current.',
-                  now.add(const Duration(hours: 1)),
-                ),
-              ],
-            ),
-            nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-            selfTargetedSuggestionListProvider(
-              'goal-1',
-            ).overrideWith((ref) async => const UnifiedSuggestionList.empty()),
-            agentMessagesByThreadProvider(
-              'goal-1',
-            ).overrideWith((ref) async => {}),
-            agentReportProvider(
-              'goal-1',
-            ).overrideWith((ref) async => null),
-          ],
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(GoalBannerCard), findsOneWidget);
-      expect(find.text('This one is still current.'), findsOneWidget);
-      expect(find.text('This one already expired.'), findsNothing);
-    });
   });
 
   testWidgets('an error-only health load with a resolved goal identity shows '
@@ -3144,35 +2669,32 @@ void main() {
     expect(find.text('Dismissed'), findsNothing);
   });
 
-  testWidgets('on a desktop pane too narrow to split, a banner arriving '
-      'above the check-ins keeps the same check-ins section', (tester) async {
+  testWidgets('on a desktop pane too narrow to split, the progress card '
+      'arriving above the check-ins keeps the same check-ins section', (
+    tester,
+  ) async {
     // A desktop window, so the cards take the capped measure — each section
     // wrapped for it — in a pane narrower than the split's threshold, so the
-    // check-ins are the list's last section, below the banners.
+    // check-ins are the list's last section, below the progress.
     setTestSurfaceSize(tester, const Size(1400, 1000));
-    final entriesNotifier = ValueNotifier<List<NudgeBannerEntry>>([]);
-    addTearDown(entriesNotifier.dispose);
-    final banner = (
-      nudge: NudgeEntityView.of(
-        AgentDomainEntity.goalNudge(
-          id: 'ad-goal-1',
-          agentId: 'goal-1',
-          status: NudgeStatus.active,
-          brief: const NudgeBrief(
-            headline: 'Two walks left this window.',
-            tone: NudgeTone.nudge,
-            animation: NudgeBannerAnimation.steady,
-          ),
-          briefDigest: 'd',
-          createdAt: DateTime(2026, 8, 10),
-          updatedAt: DateTime(2026, 8, 10),
-          vectorClock: null,
-        ),
-      )!,
-      subjectTitle: 'Move more',
-      kind: NudgeBannerKind.goal,
-      tapRoute: '/goals/details/goal-1',
-    );
+    GoalProgressView? progress;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Walk this week.',
+      criteria: const GoalCriterion.habit(
+        criterionId: 'walk',
+        habitId: 'walk',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 3,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const Center(
@@ -3196,20 +2718,15 @@ void main() {
               attainment: 1.0,
               reportOneLiner: null,
               pendingProposals: 0,
-              spec: null,
+              spec: spec,
               direction: null,
               deficit: null,
               buffer: null,
             ),
           ),
-          activeGoalNudgesProvider.overrideWith((ref) async {
-            final listener = entriesNotifier;
-            void refresh() => ref.invalidateSelf();
-            listener.addListener(refresh);
-            ref.onDispose(() => listener.removeListener(refresh));
-            return listener.value;
-          }),
-          nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
+          goalAgentProgressViewForSpanProvider.overrideWith(
+            (ref, _) async => progress,
+          ),
           selfTargetedSuggestionListProvider('goal-1')
               .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
           agentMessagesByThreadProvider(
@@ -3228,11 +2745,23 @@ void main() {
     );
     final before = tester.element(find.byType(GoalCheckInsSection));
 
-    entriesNotifier.value = [banner];
+    expect(find.byType(GoalProgressCard), findsNothing);
+
+    progress = GoalProgressView(
+      today: DateTime.utc(2026, 8, 11),
+      metric: GoalMetricProgressView(
+        name: 'Daily steps',
+        target: 10000,
+        days: [GoalProgressDay(day: DateTime.utc(2026, 8, 11), value: 8000)],
+      ),
+    );
+    ProviderScope.containerOf(
+      tester.element(find.byType(GoalAgentDetailPage)),
+    ).invalidate(goalAgentProgressViewForSpanProvider);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Two walks left this window.'), findsOneWidget);
+    expect(find.byType(GoalProgressCard), findsOneWidget);
     // The same element: matched by identity, not torn down and built again
     // with whatever the reader had opened in it.
     expect(tester.element(find.byType(GoalCheckInsSection)), same(before));
@@ -5044,158 +4573,6 @@ void main() {
     await tester.tapAt(const Offset(40, 500));
     await tester.pumpAndSettle();
     expect(find.byType(GoalAgentChatPane), findsNothing);
-  });
-
-  testWidgets('on a dormant goal with nothing to tick off, the banner CTA '
-      'scrolls the evidence into view instead of opening a composer', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final navigated = <String>[];
-    beamToNamedOverride = navigated.add;
-    addTearDown(() => beamToNamedOverride = null);
-    final stepsSpec = AgentDomainEntity.goalSpecVersion(
-      id: 'goal-1:spec-v1',
-      agentId: 'goal-1',
-      version: 1,
-      status: GoalSpecVersionStatus.active,
-      authoredBy: 'user',
-      title: 'Move more',
-      statement: 'Average 10,000 steps.',
-      criteria: const GoalCriterion.metric(
-        criterionId: 'steps',
-        dataType: 'cumulative_step_count',
-        window: GoalWindow.rollingDays(count: 7),
-        aggregation: GoalAggregation.dailySumThenAverage,
-        target: 10000,
-      ),
-      createdAt: DateTime(2026, 8),
-      vectorClock: null,
-    ) as GoalSpecVersionEntity;
-    final banner = AgentDomainEntity.goalNudge(
-      id: 'ad-goal-1',
-      agentId: 'goal-1',
-      status: NudgeStatus.active,
-      brief: const NudgeBrief(
-        headline: 'Look at how the week went.',
-        cta: 'See progress',
-        tone: NudgeTone.nudge,
-        animation: NudgeBannerAnimation.steady,
-      ),
-      briefDigest: 'd',
-      createdAt: DateTime(2026, 8, 10),
-      updatedAt: DateTime(2026, 8, 10),
-      vectorClock: null,
-    ) as GoalNudgeEntity;
-    await tester.pumpWidget(
-      makeTestableWidgetNoScroll(
-        const GoalAgentDetailPage(agentId: 'goal-1'),
-        overrides: [
-          habitsControllerProvider.overrideWith(
-            () => FakeHabitsController(
-              HabitsState.initial(now: DateTime(2026, 8, 11)),
-            ),
-          ),
-          agentIdentityProvider('goal-1').overrideWith(
-            (ref) async => goalIdentity.copyWith(
-              lifecycle: AgentLifecycle.dormant,
-            ),
-          ),
-          goalAgentHealthProvider('goal-1').overrideWith(
-            (ref) async => (
-              trackStatus: GoalTrackStatus.offTrack,
-              attainment: 0.4,
-              reportOneLiner: 'Quiet week.',
-              pendingProposals: 0,
-              spec: stepsSpec,
-              direction: null,
-              deficit: null,
-              buffer: null,
-            ),
-          ),
-          goalAgentProgressViewForSpanProvider((
-            agentId: 'goal-1',
-            historyDays: 14,
-          )).overrideWith(
-            (ref) async => GoalProgressView(
-              today: DateTime.utc(2026, 8, 11),
-              metric: GoalMetricProgressView(
-                name: 'Daily steps',
-                target: 10000,
-                days: [
-                  for (var day = 5; day <= 11; day++)
-                    GoalProgressDay(
-                      day: DateTime.utc(2026, 8, day),
-                      value: 8000,
-                    ),
-                ],
-              ),
-            ),
-          ),
-          activeGoalNudgesProvider.overrideWith(
-            (ref) async => [
-              (
-                nudge: NudgeEntityView.of(banner)!,
-                subjectTitle: 'Move more',
-                kind: NudgeBannerKind.goal,
-                tapRoute: '/goals/details/goal-1',
-              ),
-            ],
-          ),
-          nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
-          goalNudgeHistoryProvider('goal-1').overrideWith((ref) async => []),
-          selfTargetedSuggestionListProvider('goal-1')
-              .overrideWith((ref) async => const UnifiedSuggestionList.empty()),
-          agentMessagesByThreadProvider(
-            'goal-1',
-          ).overrideWith((ref) async => {}),
-          agentReportProvider('goal-1').overrideWith((ref) async => null),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final scrollable = find
-        .descendant(
-          of: find.byType(CustomScrollView).first,
-          matching: find.byType(Scrollable),
-        )
-        .first;
-    final position = tester.state<ScrollableState>(scrollable).position;
-    expect(position.pixels, 0);
-    final viewportTop = tester.getTopLeft(scrollable).dy;
-    final viewportHeight = tester.getSize(scrollable).height;
-    // The section is held at 2% of the room left around it.
-    final inset =
-        (viewportHeight -
-            tester.getSize(find.byType(GoalProgressCard)).height) *
-        0.02;
-    final cardOffset =
-        tester.getTopLeft(find.byType(GoalProgressCard)).dy - viewportTop;
-    // Below the fold on a phone before the CTA is used.
-    expect(cardOffset, greaterThan(inset));
-
-    await tester.tap(find.text('See progress'));
-    await tester.pumpAndSettle();
-
-    expect(navigated, isEmpty);
-    expect(find.byType(GoalCheckInComposer), findsNothing);
-    expect(find.byType(GoalLogTodaySheet), findsNothing);
-    // The page scrolls the progress section toward the top of the viewport
-    // (2% inset), as far as the content allows.
-    expect(position.pixels, greaterThan(0));
-    expect(
-      position.pixels,
-      moreOrLessEquals(
-        (cardOffset - inset).clamp(
-          0,
-          position.maxScrollExtent,
-        ),
-        epsilon: 1,
-      ),
-    );
   });
 
   testWidgets("the agent's open question rides the bar, and the standing "

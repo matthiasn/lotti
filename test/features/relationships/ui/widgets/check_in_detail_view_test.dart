@@ -229,13 +229,22 @@ void main() {
     expect(find.text('11 min'), findsOneWidget);
     expect(find.text('Good'), findsOneWidget);
     expect(find.text('krill contract'), findsOneWidget);
-    // The notes for next time in the person page's own card.
-    expect(
-      find.byKey(const ValueKey('check-in-detail-next-time')),
-      findsOneWidget,
-    );
-    expect(find.text('The launch nerves.'), findsOneWidget);
-    expect(find.text('Budget talk.'), findsOneWidget);
+    // The notes for next time are part of the record, each under its label,
+    // on the page itself rather than in a reminder card.
+    for (final (label, words) in [
+      ('Next time, pay attention to', 'The launch nerves.'),
+      ('Better to avoid', 'Budget talk.'),
+    ]) {
+      final text = find.text(words);
+      expect(
+        tester.getTopLeft(find.text(label)).dy,
+        lessThan(tester.getTopLeft(text).dy),
+      );
+      expect(
+        find.ancestor(of: text, matching: find.byType(DesignSystemSectionCard)),
+        findsNothing,
+      );
+    }
   });
 
   testWidgets('the text a check-in was logged with sits on the page under '
@@ -261,9 +270,7 @@ void main() {
       find.byKey(const ValueKey('check-in-detail-rule')),
     );
     final words = tester.getTopLeft(note);
-    final nextTime = tester.getTopLeft(
-      find.byKey(const ValueKey('check-in-detail-next-time')),
-    );
+    final nextTime = tester.getTopLeft(find.text('The launch nerves.'));
     expect(rule.dy, lessThan(words.dy));
     expect(words.dy, lessThan(nextTime.dy));
     // One left rail from the rule down, as a task's page has.

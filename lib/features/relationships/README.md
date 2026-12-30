@@ -22,13 +22,12 @@ The person page holds a header with category, name, nickname and recent
 contact — the category one tap from the category picker, which moves the
 person and everything they hold, as on a journal entry — and one row of actions: call, message and email where the device
 can, and — for someone with reminders — how often they come, which one tap
-changes or turns off. *Before you talk* follows as one card whose headline
-is the note the user left themselves to bring up, with what to avoid under it,
-a way into the check-in they came from, and the next meeting; then the
-agent's briefing and what the user pinned *About* the person — on a phone,
-when the user's own notes lead, *About* folds to a line and opens in place. Then the timeline, newest first under *Upcoming*, *Today*, *This week* and each month,
-filterable by kind; a day's photos share one row. On a wide window *Before
-you talk* sits in a rail beside the timeline. The header opens the agent
+changes or turns off. On a phone the next meeting follows as a card, then the
+agent's briefing and what the user pinned *About* the person, which folds to a
+line there and opens in place. What the user left themselves to bring up or
+avoid is read on the check-in that holds it, not as a reminder here. Then the timeline, newest first under *Upcoming*, *Today*, *This week* and each month,
+filterable by kind; a day's photos share one row. On a wide window the person
+sits beside their timeline, the two together no wider than an event's page. The header opens the agent
 conversation, and its menu — the same menu, over the same dimmed page, as a
 goal's — the person editor, a page like the goal editor's in the same
 container, which reads like it too: *Who* —
@@ -61,8 +60,7 @@ check-in shows a one-line summary of its recording the same way, written by
 the model the briefing names — for someone with reminders on, whose
 briefing already reads their check-ins. Typed check-ins are never summarized. *+* offers a check-in, a meeting, a note about the person (which
 can be pinned to *About*), a task, or photos, chosen or pasted. A meeting gets a title, a day,
-a start and a length; it lands under *Upcoming*, keys *Before you talk* to its
-day, and shows on the Daily OS Day view even with the Events feature off. An
+a start and a length; it lands under *Upcoming* and shows on the Daily OS Day view even with the Events feature off. An
 overdue person's warning pill opens the same meeting sheet.
 
 ## Briefings and suggestions

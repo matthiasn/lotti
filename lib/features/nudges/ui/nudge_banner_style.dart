@@ -3,8 +3,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The resolved look of one banner: an accent hue and its three washes —
-/// the card fill, the 1 px border, the persona-chip fill and the CTA-pill
-/// fill are the SAME hue at descending strengths, so a banner reads as one
+/// the card fill, the 1 px border and the persona-chip fill are the SAME hue at descending strengths, so a banner reads as one
 /// colour statement (the design handover's surface recipe). Every value
 /// binds to a design-system token; no banner ever introduces a colour or an
 /// alpha of its own.
@@ -13,7 +12,6 @@ typedef NudgeBannerStyle = ({
   Color fill,
   Color border,
   Color chipFill,
-  Color controlFill,
 });
 
 /// Resolves a banner's style from its register and accent preset.
@@ -57,6 +55,5 @@ NudgeBannerStyle nudgeBannerStyle({
     ),
     border: hue.withValues(alpha: SurfaceAlphas.washBorder),
     chipFill: hue.withValues(alpha: SurfaceAlphas.washChip),
-    controlFill: hue.withValues(alpha: SurfaceAlphas.washControl),
   );
 }

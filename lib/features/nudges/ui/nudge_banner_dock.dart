@@ -26,8 +26,7 @@ const nudgeBannerDockTenure = Duration(seconds: 15);
 /// shell lane that reserves space for it, including the per-kind surface
 /// gate (ADR 0059 Decision 6): an entry whose kind does not speak on
 /// [surface] is not visible there, whatever its own state says. A null
-/// [surface] skips the gate — subject-owned pages (a goal's detail page)
-/// list their own banners regardless of shell surface.
+/// [surface] skips the gate.
 List<NudgeBannerEntry> visibleNudgeBannerEntries({
   required Iterable<NudgeBannerEntry>? entries,
   required Map<String, NudgeBannerLocalSuppression> locallySnoozedDeadlines,
@@ -52,41 +51,6 @@ List<NudgeBannerEntry> visibleNudgeBannerEntries({
           !isLocallySuppressed(entry))
         entry,
   ];
-}
-
-/// When [entry] returns to the SHELL dock, or null while it is eligible now.
-///
-/// Snoozes and day dismissals quiet the rotating dock only — the subject's own
-/// page (a goal's detail page, a person's page) always shows its current
-/// banner, captioned with this deadline as a countdown, so "where did my
-/// banner go" is answered on the page that owns it. Considers the durable
-/// snooze, the durable rest-of-day dismissal (until the next local midnight)
-/// and this device's optimistic local echo, returning the LATEST active
-/// deadline.
-DateTime? nudgeBannerShellHiddenUntil(
-  NudgeBannerEntry entry, {
-  required Map<String, NudgeBannerLocalSuppression> locallySnoozedDeadlines,
-  DateTime? now,
-}) {
-  final instant = now ?? clock.now();
-  DateTime? latest;
-  void consider(DateTime? candidate) {
-    if (candidate == null || !candidate.isAfter(instant)) return;
-    if (latest == null || candidate.isAfter(latest!)) latest = candidate;
-  }
-
-  if (nudgeBannerIsSnoozed(entry.nudge, instant)) {
-    consider(nudgeBannerSnoozedUntil(entry.nudge));
-  }
-  if (nudgeBannerIsDismissedForDay(entry.nudge, instant)) {
-    consider(nudgeBannerNextLocalMidnight(instant));
-  }
-  final suppression = locallySnoozedDeadlines[entry.nudge.id];
-  if (suppression != null &&
-      suppression.activation == entry.nudge.activationCount) {
-    consider(suppression.until);
-  }
-  return latest;
 }
 
 /// The dock — one rotating slot for the agents' standing voices, the

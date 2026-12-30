@@ -15240,12 +15240,6 @@ abstract class AppLocalizations {
   /// **'{percent}% of target'**
   String goalAttainmentLabel(int percent);
 
-  /// Caption under a banner on the goal detail page while it is snoozed or dismissed from the shell banner bar
-  ///
-  /// In en, this message translates to:
-  /// **'Hidden from the banner bar · back in {countdown}'**
-  String goalBannerHiddenFromBar(String countdown);
-
   /// Accessibility label of one goal ad banner; goalTitle is the goal name.
   ///
   /// In en, this message translates to:
@@ -22544,12 +22538,6 @@ abstract class AppLocalizations {
   /// **'Rate'**
   String get nudgeBannerRateLabel;
 
-  /// No description provided for @nudgeBannerRateTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Rate this banner'**
-  String get nudgeBannerRateTooltip;
-
   /// Skips the banner rating prompt for this activation.
   ///
   /// In en, this message translates to:
@@ -25736,12 +25724,6 @@ abstract class AppLocalizations {
   /// **'Briefing'**
   String get relationshipBriefingTitle;
 
-  /// Label over the note to bring up, when a meeting is booked; {day} is like 'Sun 18 Oct'.
-  ///
-  /// In en, this message translates to:
-  /// **'Bring up before {day}'**
-  String relationshipBringUpBefore(String day);
-
   /// No description provided for @relationshipCadenceEveryNDays.
   ///
   /// In en, this message translates to:
@@ -26438,12 +26420,6 @@ abstract class AppLocalizations {
   /// **'Next meeting'**
   String get relationshipNextMeetingLabel;
 
-  /// Caption under the Next time card title when the notes come from a check-in older than the newest one; day is a short date such as Sat 1 Aug.
-  ///
-  /// In en, this message translates to:
-  /// **'From your check-in on {day}'**
-  String relationshipNextTimeFromEarlier(String day);
-
   /// No description provided for @relationshipNicknameLabel.
   ///
   /// In en, this message translates to:
@@ -26491,12 +26467,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This person\'s page didn\'t load.'**
   String get relationshipPageLoadFailed;
-
-  /// No description provided for @relationshipPayAttentionTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay attention to'**
-  String get relationshipPayAttentionTo;
 
   /// No description provided for @relationshipPhotoAddBanner.
   ///

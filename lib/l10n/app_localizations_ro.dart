@@ -9436,11 +9436,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String goalBannerHiddenFromBar(String countdown) {
-    return 'Ascuns din bara de bannere · revine în $countdown';
-  }
-
-  @override
   String goalBannerSemanticLabel(String goalTitle) {
     return 'Banner pentru obiectivul $goalTitle';
   }
@@ -14058,9 +14053,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get nudgeBannerRateLabel => 'Evaluați';
 
   @override
-  String get nudgeBannerRateTooltip => 'Evaluați acest banner';
-
-  @override
   String get nudgeBannerRatingSkip => 'Omiteți';
 
   @override
@@ -16124,11 +16116,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get relationshipBriefingTitle => 'Rezumat';
 
   @override
-  String relationshipBringUpBefore(String day) {
-    return 'De abordat înainte de $day';
-  }
-
-  @override
   String relationshipCadenceEveryNDays(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
@@ -16658,11 +16645,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get relationshipNextMeetingLabel => 'Următoarea întâlnire';
 
   @override
-  String relationshipNextTimeFromEarlier(String day) {
-    return 'Din check-in-ul dvs. din $day';
-  }
-
-  @override
   String get relationshipNicknameLabel => 'Poreclă';
 
   @override
@@ -16689,9 +16671,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get relationshipPageLoadFailed =>
       'Pagina acestei persoane nu s-a încărcat.';
-
-  @override
-  String get relationshipPayAttentionTo => 'Fiți atent la';
 
   @override
   String get relationshipPhotoAddBanner => 'Adăugați un banner';

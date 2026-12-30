@@ -9292,11 +9292,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String goalBannerHiddenFromBar(String countdown) {
-    return 'Dold från bannerfältet · tillbaka om $countdown';
-  }
-
-  @override
   String goalBannerSemanticLabel(String goalTitle) {
     return 'Målbanner för $goalTitle';
   }
@@ -13812,9 +13807,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get nudgeBannerRateLabel => 'Betygsätt';
 
   @override
-  String get nudgeBannerRateTooltip => 'Betygsätt den här bannern';
-
-  @override
   String get nudgeBannerRatingSkip => 'Hoppa över';
 
   @override
@@ -15840,11 +15832,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get relationshipBriefingTitle => 'Briefing';
 
   @override
-  String relationshipBringUpBefore(String day) {
-    return 'Ta upp före $day';
-  }
-
-  @override
   String relationshipCadenceEveryNDays(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
@@ -16360,11 +16347,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get relationshipNextMeetingLabel => 'Nästa möte';
 
   @override
-  String relationshipNextTimeFromEarlier(String day) {
-    return 'Från din avstämning $day';
-  }
-
-  @override
   String get relationshipNicknameLabel => 'Smeknamn';
 
   @override
@@ -16391,9 +16373,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get relationshipPageLoadFailed =>
       'Den här personens sida kunde inte laddas.';
-
-  @override
-  String get relationshipPayAttentionTo => 'Var uppmärksam på';
 
   @override
   String get relationshipPhotoAddBanner => 'Lägg till banner';

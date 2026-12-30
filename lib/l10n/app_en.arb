@@ -6909,16 +6909,6 @@
       }
     }
   },
-  "goalBannerHiddenFromBar": "Hidden from the banner bar · back in {countdown}",
-  "@goalBannerHiddenFromBar": {
-    "description": "Caption under a banner on the goal detail page while it is snoozed or dismissed from the shell banner bar",
-    "placeholders": {
-      "countdown": {
-        "type": "String",
-        "example": "25:10"
-      }
-    }
-  },
   "goalBannerSemanticLabel": "Goal banner for {goalTitle}",
   "@goalBannerSemanticLabel": {
     "description": "Accessibility label of one goal ad banner; goalTitle is the goal name.",
@@ -10440,7 +10430,6 @@
   "@nudgeBannerRateLabel": {
     "description": "Caption-tier label beside the star glyph on a banner's quiet rating button; the tooltip nudgeBannerRateTooltip explains it on hover."
   },
-  "nudgeBannerRateTooltip": "Rate this banner",
   "nudgeBannerRatingSkip": "Skip",
   "@nudgeBannerRatingSkip": {
     "description": "Skips the banner rating prompt for this activation."
@@ -11621,15 +11610,6 @@
   },
   "relationshipBriefingRequestFailed": "Could not request the briefing.",
   "relationshipBriefingTitle": "Briefing",
-  "relationshipBringUpBefore": "Bring up before {day}",
-  "@relationshipBringUpBefore": {
-    "description": "Label over the note to bring up, when a meeting is booked; {day} is like 'Sun 18 Oct'.",
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
   "relationshipCadenceEveryNDays": "{days, plural, =1{Every day} other{Every {days} days}}",
   "@relationshipCadenceEveryNDays": {
     "placeholders": {
@@ -12126,15 +12106,6 @@
   "@relationshipNextMeetingLabel": {
     "description": "Label over the next booked meeting with a person, at the head of Before you talk on the person page."
   },
-  "relationshipNextTimeFromEarlier": "From your check-in on {day}",
-  "@relationshipNextTimeFromEarlier": {
-    "description": "Caption under the Next time card title when the notes come from a check-in older than the newest one; day is a short date such as Sat 1 Aug.",
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
   "relationshipNicknameLabel": "Nickname",
   "relationshipNoteHint": "Where you met, what they love, a gift idea…",
   "relationshipNotEnrolled": "No reminders",
@@ -12153,7 +12124,6 @@
   "@relationshipPageLoadFailed": {
     "description": "Person page: reading the person failed."
   },
-  "relationshipPayAttentionTo": "Pay attention to",
   "relationshipPhotoAddBanner": "Add banner",
   "relationshipPhotoAdjustCrop": "Adjust crop",
   "relationshipPhotoBanner": "Banner",

@@ -23,6 +23,20 @@ extension _AppScreenLayout on _AppScreenState {
       activeKind == _AppNavigationDestinationKind.events &&
       isEventDetailRoute(navService.eventsDelegate.currentBeamLocation);
 
+  /// Whether the active tab shows one task, person or habit rather than its
+  /// list. Reminder banners speak on the lists only.
+  bool _isDetailRoute(_AppNavigationDestinationKind activeKind) =>
+      switch (activeKind) {
+        _AppNavigationDestinationKind.tasks => _isTaskDetailRoute(0),
+        _AppNavigationDestinationKind.people => peopleRouteHidesBottomNav(
+          navService.relationshipsDelegate.currentBeamLocation,
+        ),
+        _AppNavigationDestinationKind.habits => habitsRouteHidesBottomNav(
+          navService.habitsDelegate.currentBeamLocation,
+        ),
+        _ => false,
+      };
+
   Widget _buildDesktopLayout({
     required BuildContext context,
     required int index,
@@ -746,8 +760,7 @@ RecentSearchSurface? _recentSearchSurfaceFor(
 };
 
 /// The banner surface a destination maps onto, or null where no dock
-/// mounts — Settings and the Logbook are deliberately excluded, and goal
-/// detail shows its own goal's banner uncycled instead. Per-kind
+/// mounts — Settings and the Logbook are deliberately excluded. Per-kind
 /// visibility on a surface is the dock's own filter (ADR 0059 Decision 6):
 /// goal nudges keep the main working tabs from the design handover
 /// (Tasks, DailyOS, Habits); relationship nudges add the People pages.

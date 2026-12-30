@@ -5,7 +5,7 @@ description: A personal CRM carried by two journal variants — why check-ins ar
 resource: ../../lib/features/relationships
 tags: [relationships, check-ins, journal-entity, privacy]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:15:49Z }
 stale_after: 2027-03-01
 sources:
   - id: tla-lifecycle
@@ -393,14 +393,11 @@ width, and reads top to bottom:
 * **A faint rule, then the logged note** on the page itself, where a task
   keeps its description (`TaskForm`'s `decorative.level01` divider): the
   user's own words, not boxed under a caption.
-* **Next time** in the person page's own card,
-  [`PersonBriefCard`](../../lib/features/relationships/ui/widgets/person_brief_card.dart)
-  with `showProvenance: false` — the note to bring up as its headline, what
-  to avoid under it — so the two pages draw the same notes one way. It
-  follows the logged note rather than preceding it (a reader opens a
-  check-in for what was said; the derived notes come after) and wears the
-  linked entry cards' horizontal `step2` margin, so the page has one card
-  edge.
+* **Next time**, on the page itself under the note: what to pay attention to
+  and what to avoid, each under its label (`checkInPayAttentionLabel`,
+  `checkInAvoidLabel`) in `captionLabelStyle`. They are part of this
+  conversation's record, so they are plain text rather than a reminder card,
+  and this page is the one place that shows them.
 * **Leaving while a take is live asks first.** The view sits in a
   `PopScope` that holds the route while `_recording`; the system back and
   the bar's back both run `_confirmLeaveRecording` — the recorder's own
@@ -418,8 +415,6 @@ width, and reads top to bottom:
   rail less the `step2` every card adds as its margin, and the crumb, the
   title, the read-outs, the rule and the note sit on that same `step2`
   edge, so the three People pages put their text on one left edge; the
-  Next time card takes the design system's own card inset, as every card
-  on the person page does, and the person page's `PersonCardHeader`; the
   title names
   the nickname where there is one (`Check-in with Pip`, as the composer
   says — and the person hero's one-liner says `Pip`, bare, not `"Pip"` in
@@ -971,7 +966,7 @@ sequenceDiagram
 | Hero | [`PersonHeroAppBar`](../../lib/features/relationships/ui/widgets/person_header.dart) | A pinned `SliverPersistentHeader`: the avatar hangs half its diameter below it, inside the sliver's own extent so all of it is tappable. Back, *Talk to agent* (labelled, the agent's violet) and the ⋮ menu — Edit, contact linking, the agent's internals, Delete. The avatar is gone by half the fold; the folded bar names the person by `shortName`. |
 | Header block | `PersonHeaderBlock` (same file) | Category · name · one-liner — the category a selector ([`CategoryCrumb`](../../lib/features/categories/ui/widgets/category_crumb.dart), the one the goal page carries too: its icon, name and a down chevron on a touch-height target, *Set category* when there is none) that opens the shared `showCategoryPicker`, moves the person through `EntryCategoryMove` as the editor does, and confirms *Moved to …* with an Undo — then one row of actions: [`PersonContactRow`](../../lib/features/relationships/ui/widgets/person_contact_row.dart) — Call, Message, Email as dense labelled buttons, a call always confirming first — with `personHeaderPills` flowing after them: the cadence fact, [`PersonRemindersPill`](../../lib/features/relationships/ui/widgets/person_reminders_pill.dart) and the next due day. A lapsed cadence shows its overdue pill whether or not a meeting is booked — the list says it either way, and one rule serves both; here the pill is also the way out, a trailing chevron saying so: a tap opens the meeting sheet (`onPlanMeeting`). A person without reminders shows none, the offer card says it once. |
 | Callouts | `PostInteractionPrompt`, the paused-reminder callout | Where the user lands coming back from a call. |
-| Before you talk | [`PersonBriefCard`](../../lib/features/relationships/ui/widgets/person_brief_card.dart), `RelationshipBriefingCard`, [`PersonAboutSection`](../../lib/features/relationships/ui/widgets/person_timeline_view.dart) | One card with one thing that leads: the note to bring up, from the newest check-in that has notes (`PersonBriefCard.sourceOf`), set as a `heading3` headline; what to avoid under it in the quiet ink, marked by its glyph rather than a second label; a link into that check-in; and on a phone the next meeting as a row that opens it. With a meeting booked the label over the headline names its day — *Bring up before Sun 18 Oct* — on every width, rail included. Then the agent's briefing, then what the user pinned *About* the person. On a phone, when the user's notes lead, *About* folds to its heading and opens in place. A wide pane shows the first three *About* notes, the rest behind `personDisclosure`. |
+| Before you talk | [`PersonNextMeetingCard`](../../lib/features/relationships/ui/widgets/person_next_meeting_card.dart), `RelationshipBriefingCard`, [`PersonAboutSection`](../../lib/features/relationships/ui/widgets/person_timeline_view.dart) | On a phone the next meeting as a card that opens it; then the agent's briefing, then what the user pinned *About* the person. The notes left for next time make no card here: no detail page carries a reminder, and they are read on the check-in that holds them. On a phone *About* folds to its heading and opens in place; a wide pane shows the first three *About* notes, the rest behind `personDisclosure`. |
 | Timeline | [`PersonTimelineSliver`](../../lib/features/relationships/ui/widgets/person_timeline_view.dart) | The heading, the filter pills once there is enough to filter (a filter that matches nothing says *Nothing under this filter yet.* with *Show all*, never a blank space), then a card per section — its heading on [`DesignSystemTimelineCardHeader`](../../lib/features/design_system/components/timeline/design_system_timeline_card.dart), the task page's section material drawn a slice per slot (`DesignSystemTimelineCardSlice`: the rounded top on the heading, the rounded bottom on the section's last row), because the lazy list builds one row at a time and no one widget can hold a section — and in it the section's rows on [`DesignSystemTimelineRow`](../../lib/features/design_system/components/timeline/design_system_timeline_row.dart): a tile on a continuous rail, the meta line (when · what · how long) shedding segments from the end on a narrow width, the words capped at the prose measure, and for a check-in a caption line of how it felt and its topics. A task row unlinks on a long press. Lazily built: the history grows without bound. |
 | Bar | [`RelationshipActionBar`](../../lib/features/relationships/ui/widgets/relationship_action_bar.dart) — the bar a task's, an event's, a project's and a goal's page dock | The round mic ([`GlassRecordButton`](../../lib/features/speech/ui/widgets/recording/glass_record_button.dart)) records about the person in place: the take starts through `RecordingSession.start` (linked to the person, in their category, `transcriptionHandledByCaller`), and while it runs the mic becomes the Stop of [`ActionBarRecording`](../../lib/features/speech/ui/widgets/recording/action_bar_recording.dart)'s row. When the take is saved — wherever it was stopped — *Speak about Pip* opens on it (`showPersonCaptureSheet(recordedAudioId:)`), see *Speak your mind*; a page left before then still puts it on the timeline, marks it for the sort and starts its words (`placePersonCapture`). Then **+**, whose [menu](../../lib/features/relationships/ui/widgets/person_create_menu.dart) offers a check-in, a meeting, a note, a task and photos, each naming the person. A meeting is planned in [its own sheet](../../lib/features/relationships/ui/widgets/person_meeting_sheet.dart): a title prefilled *Meet {name}*, then when and how long as the composer's own fact tags (`FactTag`) — tomorrow at the next full hour for an hour until changed — each opening its picker (`pickMeetingStart`, which looks ahead from today and moves a time already past to the next full hour, and the check-in duration picker). While the meeting is being written the sheet holds — Cancel off, and a `PopScope` the modal's close respects — so it never closes on a write that then lands anyway. |
 
@@ -986,7 +981,10 @@ through
 as a goal's page does: the person on the left — hero, header and *Before you
 talk*, in a column that is its own Scaffold so the bar docks under it, as a
 goal's bar docks under the goal — and the timeline on the right, scrolling on
-its own from the top of the page. *Before you talk* leaves the next meeting to
+its own from the top of the page. The two halves together are at most
+`kEventsContentMaxWidth` wide and centred in the pane, the measure of an
+event's page: past it the picture and the timeline stretched with the window
+while their text did not. *Before you talk* leaves the next meeting to
 the timeline's *Upcoming* row right next to it. On a phone it is one column:
 the person first, the timeline last.
 
