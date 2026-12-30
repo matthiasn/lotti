@@ -399,9 +399,16 @@ class _ChangeTable extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
-    // An event is named as it may be shown now, not as the plan stored it.
+    // An event is named as it may be shown now, not as the plan stored it. A
+    // change whose block is gone cannot be saved, and what the block held is
+    // no longer known, so it is not named either.
     LiveTaskMetadata eventOf(PlanDiffChange change) =>
-        watchLiveTaskMetadata(ref, change.eventId, isEvent: true);
+        change.blockId != null && change.fromStart == null
+        ? LiveTaskMetadata(
+            title: context.messages.conflictDetailEntryNotFoundTitle,
+            hidden: true,
+          )
+        : watchLiveTaskMetadata(ref, change.eventId, isEvent: true);
     return Table(
       columnWidths: const {
         0: MinColumnWidth(IntrinsicColumnWidth(), FractionColumnWidth(0.4)),

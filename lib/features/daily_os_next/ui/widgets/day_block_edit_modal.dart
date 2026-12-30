@@ -324,7 +324,7 @@ class _BlockEditOverview extends ConsumerWidget {
                   children: [
                     _ReadOnlyValue(
                       label: context.messages.dailyOsNextBlockEditNameLabel,
-                      value: event.hidden ? event.title! : block.title,
+                      value: event.title ?? block.title,
                     ),
                     SizedBox(height: tokens.spacing.step5),
                     _ReadOnlyValue(
@@ -400,7 +400,8 @@ class _BlockEditOverview extends ConsumerWidget {
                 ),
               ),
             ],
-            if (block.reason?.trim().isNotEmpty ?? false) ...[
+            if (!event.hidden &&
+                (block.reason?.trim().isNotEmpty ?? false)) ...[
               SizedBox(height: tokens.spacing.step6),
               DesignSystemPickerSection(
                 child: _ReadOnlyValue(

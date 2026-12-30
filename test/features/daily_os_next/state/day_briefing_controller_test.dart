@@ -113,6 +113,9 @@ void main() {
 
   setUp(() {
     db = MockJournalDb();
+    when(
+      () => db.getConfigFlag(privateFlag),
+    ).thenAnswer((_) async => false);
     checklists = MockChecklistRepository();
     briefed = [];
     dueTasks = [due];
@@ -179,9 +182,14 @@ void main() {
       when(
         () => db.getConfigFlag(privateFlag),
       ).thenAnswer((_) async => showsPrivate);
-      await container()
+      final c = container();
+      await c
           .read(dayBriefingControllerProvider(_day).notifier)
           .write(draft: withEvents, actual: actual, languageCode: 'en');
+      expect(
+        c.read(dayBriefingControllerProvider(_day)).mayNamePrivate,
+        showsPrivate,
+      );
       expect(briefed.last.plan.map((item) => item.title), told);
     }
   });

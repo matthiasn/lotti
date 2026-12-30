@@ -258,7 +258,10 @@ extension RealDayAgentProjection on RealDayAgent {
       // A drafted day says why in the planner's words, not row by row.
       reason: isDraft ? '' : reason,
       blockId: blockId,
-      taskId: (args['taskId'] as String?) ?? existing?.taskId,
+      // A block that holds an event keeps it, whatever task a change names.
+      taskId: existing?.eventId != null
+          ? null
+          : (args['taskId'] as String?) ?? existing?.taskId,
       eventId: existing?.eventId,
       buffer: switch (args['type']) {
         final String type => type == PlannedBlockType.buffer.name,

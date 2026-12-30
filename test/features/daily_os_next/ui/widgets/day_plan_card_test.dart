@@ -490,6 +490,18 @@ void main() {
               fromStart: _at(9),
               fromEnd: _at(10),
             ),
+            // Its block was taken off the day since.
+            PlanDiffChange(
+              id: 'c1',
+              itemIndex: 1,
+              kind: PlanDiffChangeKind.moved,
+              title: 'Second ice walk',
+              category: _category,
+              reason: 'The ice walk moves.',
+              blockId: 'gone',
+              toStart: _at(11),
+              toEnd: _at(12),
+            ),
           ],
         ),
         overrides: [
@@ -505,6 +517,10 @@ void main() {
       await tester.pump();
 
       expect(find.text('Private entry'), findsOneWidget);
+      expect(
+        find.text(messages.conflictDetailEntryNotFoundTitle),
+        findsOneWidget,
+      );
       expect(
         find.byTooltip(messages.dailyOsPlanCardDiscardChange('Private entry')),
         findsOneWidget,

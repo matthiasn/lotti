@@ -50,11 +50,13 @@ final Provider<DayBriefingWrite> dayBriefingWriterProvider =
     );
 
 /// A day's briefing: the last one written, whether one is being written,
-/// and why the last try failed.
+/// and why the last try failed. One written while private entries were shown
+/// may name them, so it is not shown while they are hidden.
 typedef DayBriefingState = ({
   DayBriefingReport? report,
   bool writing,
   Object? error,
+  bool mayNamePrivate,
 });
 
 /// Keep-alive per day: the briefing stays until it is written again.
@@ -77,7 +79,8 @@ class DayBriefingController extends Notifier<DayBriefingState> {
   final DateTime _day;
 
   @override
-  DayBriefingState build() => (report: null, writing: false, error: null);
+  DayBriefingState build() =>
+      (report: null, writing: false, error: null, mayNamePrivate: false);
 
   /// Gathers the day's facts and has them briefed; a briefing already shown
   /// stays until the new one replaces it, and stays when writing fails.
@@ -88,9 +91,18 @@ class DayBriefingController extends Notifier<DayBriefingState> {
     String? focusTaskId,
   }) async {
     if (state.writing) return;
-    state = (report: state.report, writing: true, error: null);
+    state = (
+      report: state.report,
+      writing: true,
+      error: null,
+      mayNamePrivate: state.mayNamePrivate,
+    );
     try {
+      final showsPrivate = await ref
+          .read(journalDbProvider)
+          .getConfigFlag(privateFlag);
       final facts = await _facts(
+        showsPrivate: showsPrivate,
         draft: draft,
         actual: actual,
         focusTaskId: focusTaskId,
@@ -98,7 +110,12 @@ class DayBriefingController extends Notifier<DayBriefingState> {
       // The day emptied since the tap: nothing to brief, nothing sent.
       if (facts.isEmpty) {
         if (ref.mounted) {
-          state = (report: state.report, writing: false, error: null);
+          state = (
+            report: state.report,
+            writing: false,
+            error: null,
+            mayNamePrivate: state.mayNamePrivate,
+          );
         }
         return;
       }
@@ -107,14 +124,25 @@ class DayBriefingController extends Notifier<DayBriefingState> {
         languageCode,
       );
       if (!ref.mounted) return;
-      state = (report: report, writing: false, error: null);
+      state = (
+        report: report,
+        writing: false,
+        error: null,
+        mayNamePrivate: showsPrivate,
+      );
     } on Object catch (error) {
       if (!ref.mounted) return;
-      state = (report: state.report, writing: false, error: error);
+      state = (
+        report: state.report,
+        writing: false,
+        error: error,
+        mayNamePrivate: state.mayNamePrivate,
+      );
     }
   }
 
   Future<DayBriefingFacts> _facts({
+    required bool showsPrivate,
     required DraftPlan draft,
     required List<TimeBlock> actual,
     String? focusTaskId,
@@ -152,8 +180,6 @@ class DayBriefingController extends Notifier<DayBriefingState> {
     // An event that is private, or gone, is left out by the name the plan
     // stored for it, unless private entries are shown.
     final eventIds = {for (final item in draft.agendaItems) ?item.eventId};
-    final showsPrivate =
-        eventIds.isEmpty || await db.getConfigFlag(privateFlag);
     final namedEventIds = {
       for (final id in eventIds)
         if (showsPrivate)

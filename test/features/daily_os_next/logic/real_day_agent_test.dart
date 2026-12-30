@@ -157,7 +157,10 @@ void main() {
         args: <String, dynamic>{
           'title': title,
           'reason': 'r',
-          if (status == ChangeItemStatus.pending) 'blockId': 'block-walk',
+          if (status == ChangeItemStatus.pending) ...{
+            'blockId': 'block-walk',
+            'taskId': 'task-1',
+          },
         },
         status: status,
       );
@@ -189,6 +192,7 @@ void main() {
       expect(changes.map((c) => c.title), ['Accepted', 'Still open']);
       expect(changes.map((c) => c.itemIndex), [0, 2]);
       expect(changes.map((c) => c.eventId), [null, 'event-1']);
+      expect(changes.last.taskId, isNull);
       expect(changes.map((c) => c.decision), [
         PlanDiffChangeDecision.accepted,
         PlanDiffChangeDecision.pending,

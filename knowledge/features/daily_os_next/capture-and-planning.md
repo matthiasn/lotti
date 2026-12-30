@@ -253,7 +253,8 @@ work `drafted` and silently un-commit it.
 shown `eventId` on a block and has no argument to set it. A redraft replaces the whole
 block list, so `DayAgentPlanWriter._keepEvents` gives each held event back to the block
 with the same id, or to an unlinked one with the same title that is neither a buffer nor
-kept from the old plan, with the event's title, category and block type. The exact-repeat comparison of a closed day leaves events out. A `move_block`
+kept from the old plan, with the title, category and type that block had in the old plan
+(not the event's current ones). The exact-repeat comparison of a closed day leaves events out. A `move_block`
 change on such a block applies its times and reason and ignores title, category, type, task
 and remainder. A redraft or a drop may still take the block off the day.
 

@@ -1089,8 +1089,12 @@ class _WrittenBriefing extends DayBriefingController {
   new() : super(_day);
 
   @override
-  DayBriefingState build() =>
-      (report: _writtenBriefing, writing: false, error: null);
+  DayBriefingState build() => (
+    report: _writtenBriefing,
+    writing: false,
+    error: null,
+    mayNamePrivate: false,
+  );
 }
 
 class _OpenPlannerChat extends DayPlannerChatOpen {

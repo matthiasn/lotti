@@ -5,6 +5,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
@@ -22,6 +23,7 @@ import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The written day briefing, at the foot of the Agenda: the planner's
@@ -85,7 +87,10 @@ class _DayBriefingCardState extends ConsumerState<DayBriefingCard> {
     final messages = context.messages;
     final day = draft.dayDate;
     final briefing = ref.watch(dayBriefingControllerProvider(day));
-    final report = briefing.report;
+    final hidden =
+        briefing.mayNamePrivate &&
+        ref.watch(configFlagProvider(privateFlag)).value != true;
+    final report = hidden ? null : briefing.report;
     final due = ref.watch(dayDueTasksProvider(day)).value;
     final goals = ref.watch(dayGoalsProvider(day)).value;
     final focusTaskId = watchDayFocusTaskId(ref.watch, day);
