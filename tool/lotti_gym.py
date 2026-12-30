@@ -614,13 +614,13 @@ def recover_jobs(output, manifest):
 
 
 @contextmanager
-def run_lock(directory):
+def run_lock(directory, name=".lock"):
     """A kernel lock survives crashes without leaving a stale lock to delete."""
     if os.name != "posix":
         raise ValueError("LottiGym currently requires Linux or macOS")
     import fcntl
 
-    with (directory / ".lock").open("a") as lock:
+    with (directory / name).open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:

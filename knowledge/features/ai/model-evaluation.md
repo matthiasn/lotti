@@ -5,7 +5,7 @@ description: One-call model assessment over Lotti's live harnesses, with explici
 resource: ../../../tool/lotti_gym.py
 tags: [ai, evaluation, benchmarking, model-selection, lotti-gym]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-19T23:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T23:24:29Z }
 stale_after: 2027-03-13
 sources:
   - id: day-requests
@@ -32,6 +32,10 @@ sources:
     resource: ../../../tool/lotti_gym_history.py
     title: Public aggregate run history and duration accounting
     last_modified: 2026-09-15
+  - id: small-model
+    resource: ../../../tool/small_model/README.md
+    title: Note generator, checker and scorer for one small-model job
+    last_modified: 2026-12-30
   - id: judge
     resource: ../../../tool/task_agent_model_eval_judge.py
     title: Diagnostic task-report rubric
@@ -505,6 +509,20 @@ open, where calling `refresh_pull_requests` fails the case.
 `build/task_agent_model_eval/` by default; `LOCAL_TASK_AGENT_EVAL_OUTPUT_ROOT`
 relocates them outside the repository. Gym supplies explicit selectors and output paths, so
 ambient standalone switches do not alter a Gym run.
+
+# Small models on one job
+
+`tool/small_model/` measures one narrow job outside the app: the transcript of
+a spoken note, in English or German, becomes a title, checklist, due date,
+priority and estimate. It is not a Gym suite and calls no app code. Its answer
+format takes the field names of the task tools, which `notes_test.py` checks
+against the Dart definitions.
+
+Notes, answers and results stay outside any Git checkout; the commands refuse a
+path inside one. The note checker rejects anything that repeats the text of a
+Gym exercise, following the imports of `tool/lotti_gym_catalog.dart`, so a new
+suite is covered without a change there. The commands are described in the
+[tool's README](../../../tool/small_model/README.md).
 
 # Historical findings and related contracts
 
