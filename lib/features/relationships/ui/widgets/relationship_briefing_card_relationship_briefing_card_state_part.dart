@@ -337,7 +337,8 @@ class _RelationshipBriefingCardState
     } else {
       _cancelAgeTick();
     }
-    final setup = ref.watch(taskAgentResolvedSetupProvider(agentId)).value;
+    final setupAsync = ref.watch(taskAgentResolvedSetupProvider(agentId));
+    final setup = setupAsync.value;
     final provenance = report == null
         ? null
         : ReportInferenceProvenance.tryRead(report.provenance);
@@ -346,9 +347,11 @@ class _RelationshipBriefingCardState
       reportProvenance: provenance,
       hasReport: report != null,
     );
+    // A setup not read yet is not a missing one.
     final modelMissing =
-        identityData.presentation == TaskAgentIdentityPresentation.disabled ||
-        identityData.presentation == TaskAgentIdentityPresentation.broken;
+        setupAsync.isSettled &&
+        (identityData.presentation == TaskAgentIdentityPresentation.disabled ||
+            identityData.presentation == TaskAgentIdentityPresentation.broken);
     final identity = ref.watch(agentIdentityProvider(agentId)).value;
     // The relationship agent is NAMED after the person it watches, and this
     // card sits under a hero already carrying that name — so only the

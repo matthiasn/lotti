@@ -94,6 +94,22 @@ void main() {
       );
     });
 
+    testWidgets('a page may ask for a wider column', (tester) async {
+      final context = await pump(tester, const Size(1440, 800));
+
+      final gutter = context.designTokens.spacing.step5;
+      expect(
+        detailContentInsets(
+          context,
+          availableWidth: 1440,
+          maxWidth: kEventsContentMaxWidth,
+        ),
+        EdgeInsets.symmetric(
+          horizontal: gutter + (1440 - kEventsContentMaxWidth) / 2,
+        ),
+      );
+    });
+
     testWidgets('an unbounded parent gets the plain gutter', (tester) async {
       final context = await pump(tester, const Size(1280, 800));
 

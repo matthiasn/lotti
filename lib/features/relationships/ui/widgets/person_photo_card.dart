@@ -36,7 +36,6 @@ class PersonPhotoCard extends ConsumerStatefulWidget {
     required this.person,
     required this.actions,
     required this.onChanged,
-    this.canPasteBanner = false,
     this.readImageSize = readImageFileSize,
     super.key,
   });
@@ -47,10 +46,6 @@ class PersonPhotoCard extends ConsumerStatefulWidget {
 
   /// Runs after a successful write, before the card settles.
   final Future<void> Function() onChanged;
-
-  /// Whether the clipboard holds an image, which offers *Paste* beside the
-  /// banner's Add / Change.
-  final bool canPasteBanner;
 
   /// How the banner preview learns its picture's size, which a drag moves
   /// against. Production reads the file's header; a test hands in the size.
@@ -101,11 +96,9 @@ class _PersonPhotoCardState extends ConsumerState<PersonPhotoCard> {
       _busy = false;
       _draggingCropX = null;
     });
-    if (outcome == PersonPhotoOutcome.failed) {
-      context.showToast(
-        tone: DesignSystemToastTone.error,
-        title: context.messages.relationshipPhotoSaveFailed,
-      );
+    final failure = outcome.failureMessage(context.messages);
+    if (failure != null) {
+      context.showToast(tone: DesignSystemToastTone.error, title: failure);
     }
   }
 
@@ -173,6 +166,15 @@ class _PersonPhotoCardState extends ConsumerState<PersonPhotoCard> {
                           ? null
                           : () => _run(widget.actions.chooseAvatar),
                     ),
+                    DesignSystemButton(
+                      key: const ValueKey('person-form-face-paste'),
+                      label: messages.relationshipPhotoPaste,
+                      variant: DesignSystemButtonVariant.tertiary,
+                      size: DesignSystemButtonSize.dense,
+                      onPressed: _busy
+                          ? null
+                          : () => _run(widget.actions.pasteAvatar),
+                    ),
                     if (hasAvatar) ...[
                       DesignSystemButton(
                         key: const ValueKey('person-form-face-crop'),
@@ -217,54 +219,61 @@ class _PersonPhotoCardState extends ConsumerState<PersonPhotoCard> {
               },
             ),
           gap(tokens.spacing.step2),
-          Row(
-            children: [
-              if (hasBanner)
-                Expanded(
-                  child: Text(
+          // Wraps, so no label is cut on a narrow phone or at large text.
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: hasBanner
+                  ? WrapAlignment.spaceBetween
+                  : WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: tokens.spacing.step2,
+              runSpacing: tokens.spacing.step2,
+              children: [
+                if (hasBanner)
+                  Text(
                     messages.relationshipPhotoDragToReposition,
                     key: const ValueKey('person-form-banner-hint'),
                     style: labelStyle,
                   ),
-                )
-              else
-                const Spacer(),
-              if (widget.canPasteBanner) ...[
-                DesignSystemButton(
-                  key: const ValueKey('person-form-banner-paste'),
-                  label: messages.relationshipPhotoPaste,
-                  variant: DesignSystemButtonVariant.tertiary,
-                  size: DesignSystemButtonSize.dense,
-                  onPressed: _busy
-                      ? null
-                      : () => _run(widget.actions.pasteBanner),
+                Wrap(
+                  spacing: tokens.spacing.step2,
+                  runSpacing: tokens.spacing.step2,
+                  children: [
+                    DesignSystemButton(
+                      key: const ValueKey('person-form-banner-paste'),
+                      label: messages.relationshipPhotoPaste,
+                      variant: DesignSystemButtonVariant.tertiary,
+                      size: DesignSystemButtonSize.dense,
+                      onPressed: _busy
+                          ? null
+                          : () => _run(widget.actions.pasteBanner),
+                    ),
+                    DesignSystemButton(
+                      key: const ValueKey('person-form-banner-change'),
+                      label: hasBanner
+                          ? messages.relationshipPhotoChange
+                          : messages.relationshipPhotoAddBanner,
+                      variant: DesignSystemButtonVariant.secondary,
+                      size: DesignSystemButtonSize.dense,
+                      onPressed: _busy
+                          ? null
+                          : () => _run(widget.actions.chooseBanner),
+                    ),
+                    if (hasBanner)
+                      DesignSystemButton(
+                        key: const ValueKey('person-form-banner-remove'),
+                        label: messages.relationshipPhotoRemoveAction,
+                        variant: DesignSystemButtonVariant.tertiary,
+                        size: DesignSystemButtonSize.dense,
+                        onPressed: _busy
+                            ? null
+                            : () => _run(widget.actions.removeBanner),
+                      ),
+                  ],
                 ),
-                SizedBox(width: tokens.spacing.step2),
               ],
-              DesignSystemButton(
-                key: const ValueKey('person-form-banner-change'),
-                label: hasBanner
-                    ? messages.relationshipPhotoChange
-                    : messages.relationshipPhotoAddBanner,
-                variant: DesignSystemButtonVariant.secondary,
-                size: DesignSystemButtonSize.dense,
-                onPressed: _busy
-                    ? null
-                    : () => _run(widget.actions.chooseBanner),
-              ),
-              if (hasBanner) ...[
-                SizedBox(width: tokens.spacing.step2),
-                DesignSystemButton(
-                  key: const ValueKey('person-form-banner-remove'),
-                  label: messages.relationshipPhotoRemoveAction,
-                  variant: DesignSystemButtonVariant.tertiary,
-                  size: DesignSystemButtonSize.dense,
-                  onPressed: _busy
-                      ? null
-                      : () => _run(widget.actions.removeBanner),
-                ),
-              ],
-            ],
+            ),
           ),
         ],
       ),

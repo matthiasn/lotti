@@ -331,7 +331,7 @@ void main() {
         ),
       );
 
-      expect(plainSpaces(label), '3/15/2024 10:30 AM');
+      expect(plainSpaces(label), '3/15/2024, 10:30 AM');
     });
   });
 

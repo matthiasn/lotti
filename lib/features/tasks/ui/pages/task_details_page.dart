@@ -25,6 +25,7 @@ import 'package:lotti/features/journal/ui/widgets/entry_detail_linked_from.dart'
 import 'package:lotti/features/journal/ui/widgets/linked_entries_with_timer.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/recording_origin_scroll_anchor.dart';
 import 'package:lotti/features/tasks/state/task_link_groups_controller.dart';
+import 'package:lotti/features/tasks/state/task_page_ready_provider.dart';
 import 'package:lotti/features/tasks/ui/checklists/consts.dart';
 import 'package:lotti/features/tasks/ui/task_app_bar.dart';
 import 'package:lotti/features/tasks/ui/task_form.dart';
@@ -42,6 +43,7 @@ import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/scroll_anchor.dart';
 import 'package:lotti/widgets/layout/empty_scaffold.dart';
+import 'package:lotti/widgets/layout/first_load_hold.dart';
 import 'package:lotti/widgets/layout/viewport_stable_animated_size.dart';
 import 'package:lotti/widgets/media/media_drop_target.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,6 +89,10 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage>
     debugLabel: 'task_pull_requests',
   );
   final GlobalKey _documentsKey = GlobalKey(debugLabel: 'task_documents');
+  final GlobalKey _newChecklistKey = GlobalKey(debugLabel: 'new_checklist');
+  final GlobalKey _linkedTaskDraftKey = GlobalKey(
+    debugLabel: 'linked_task_draft',
+  );
 
   /// Anchors the seam just below the AI card (the linked-entries sliver). When
   /// the card grows while scrolled fully above the viewport, pinning this seam
@@ -474,7 +480,12 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage>
     entryViewBuilder: (entryId) =>
         EntryDetailsPage(itemId: entryId, showBackButton: false),
     scope: QueryScope(kind: QueryScopeKind.task, id: widget.taskId),
-    child: _buildDetail(context),
+    child: FirstLoadHold(
+      subject: widget.taskId,
+      ready: taskPageReadyProvider(widget.taskId),
+      loading: const EmptyScaffoldWithTitle(''),
+      child: _buildDetail(context),
+    ),
   );
 
   /// Data-dependent content stays inside the companion so a missing task
@@ -484,6 +495,12 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage>
 
     void handleFocus(TaskFocusIntent? intent, {bool isInitialLoad = false}) {
       if (intent == null) return;
+      void scrollTo(GlobalKey section) => _scrollToSection(
+        section,
+        intent.alignment,
+        onScrolled: () => ref.read(focusProvider.notifier).clearIntent(),
+        isInitialLoad: isInitialLoad,
+      );
       switch (intent.target) {
         case TaskFocusTarget.entry:
           // The entry-target constructor requires an id; only the
@@ -501,32 +518,18 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage>
             onScrolled: () => ref.read(focusProvider.notifier).clearIntent(),
             isInitialLoad: isInitialLoad,
           );
+        // A section may mount only a frame or two after it is asked for, once
+        // what it shows is read back; the retry waits for it.
         case TaskFocusTarget.suggestions:
-          _scrollToSection(
-            _suggestionsKey,
-            intent.alignment,
-            onScrolled: () => ref.read(focusProvider.notifier).clearIntent(),
-            isInitialLoad: isInitialLoad,
-          );
+          scrollTo(_suggestionsKey);
         case TaskFocusTarget.pullRequests:
-          // Published as the section is turned on: it mounts a frame or two
-          // later, once the task's new version is read back, and the retry
-          // waits for it.
-          _scrollToSection(
-            _pullRequestsKey,
-            intent.alignment,
-            onScrolled: () => ref.read(focusProvider.notifier).clearIntent(),
-            isInitialLoad: isInitialLoad,
-          );
+          scrollTo(_pullRequestsKey);
         case TaskFocusTarget.documents:
-          // Published as the first document is created: the band mounts once
-          // the new link is read back, and the retry waits for it.
-          _scrollToSection(
-            _documentsKey,
-            intent.alignment,
-            onScrolled: () => ref.read(focusProvider.notifier).clearIntent(),
-            isInitialLoad: isInitialLoad,
-          );
+          scrollTo(_documentsKey);
+        case TaskFocusTarget.newChecklist:
+          scrollTo(_newChecklistKey);
+        case TaskFocusTarget.linkedTaskDraft:
+          scrollTo(_linkedTaskDraftKey);
       }
     }
 
@@ -660,7 +663,11 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage>
             child: CustomScrollView(
               controller: _scrollController,
               slivers: [
-                TaskSliverAppBar(taskId: widget.taskId),
+                // A cover that arrives makes the bar taller.
+                ViewportStableSliver(
+                  controller: _scrollController,
+                  child: TaskSliverAppBar(taskId: widget.taskId),
+                ),
                 // On a first-run task the page has one short card and nothing
                 // else, so the remainder is composed rather than left over:
                 // `SliverFillRemaining` claims the rest of the viewport and the
@@ -705,6 +712,8 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage>
                           suggestionsFocusKey: _suggestionsKey,
                           pullRequestsFocusKey: _pullRequestsKey,
                           documentsFocusKey: _documentsKey,
+                          newChecklistFocusKey: _newChecklistKey,
+                          linkedTaskDraftFocusKey: _linkedTaskDraftKey,
                           cardRegionKey: _cardRegionKey,
                           linkedTasksRegionKey: _linkedTasksRegionKey,
                           onSuggestionResolveStart: _holdSuggestionsStable,
@@ -928,6 +937,10 @@ class _FirstSliverState extends State<_FirstSliver> {
   /// scrolling never pays the layout-builder's rebuild-on-scroll cost).
   late bool _fillLayout = widget.fillRemaining;
 
+  /// Carries the child from one branch to the other, with what is being typed
+  /// in it: the first content may be a checklist whose field has just opened.
+  final GlobalKey _childKey = GlobalKey(debugLabel: 'first_sliver_child');
+
   @override
   void didUpdateWidget(covariant _FirstSliver oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -938,7 +951,8 @@ class _FirstSliverState extends State<_FirstSliver> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_fillLayout) return SliverToBoxAdapter(child: widget.child);
+    final child = KeyedSubtree(key: _childKey, child: widget.child);
+    if (!_fillLayout) return SliverToBoxAdapter(child: child);
     return SliverLayoutBuilder(
       builder: (context, constraints) => SliverToBoxAdapter(
         child: AnimatedContainer(
@@ -960,7 +974,7 @@ class _FirstSliverState extends State<_FirstSliver> {
             alignment: widget.fillRemaining
                 ? _opticalCentre
                 : Alignment.topCenter,
-            child: widget.child,
+            child: child,
           ),
         ),
       ),

@@ -22,11 +22,16 @@ class DayChatTurnException implements Exception {
   /// The durable user turn, when it was stored — Retry answers it again.
   final String? messageId;
 
-  /// What the wake failed on, for the failure label.
+  /// What the turn failed on, for the failure label.
   final Object? cause;
 
   @override
   String toString() => 'DayChatTurnException($message)';
+}
+
+/// The day has gone by and belongs to the coordinator, so it has no chat.
+class DayHasNoChatException implements Exception {
+  const new();
 }
 
 /// Each day's plan is a conversation with that day's planner agent
@@ -53,12 +58,15 @@ class DayPlannerChatService {
   static const _uuid = Uuid();
 
   /// The agent whose conversation is [day]'s planning chat, created when the
-  /// day has none yet. A day from before the per-day cutover belongs to the
-  /// coordinator, whose log spans every day, so it has no chat.
+  /// day has none yet. Only a day gone by can belong to the coordinator,
+  /// whose log spans every day, so it has no chat.
   Future<String> chatAgentIdFor(DateTime day) async {
     final agent = await dayAgentService.getOrCreateDayAgentForDate(day);
     if (agent.agentId == dailyOsPlannerAgentId) {
-      throw const DayChatTurnException('this day has no planning chat');
+      throw const DayChatTurnException(
+        'this day has no planning chat',
+        cause: DayHasNoChatException(),
+      );
     }
     return agent.agentId;
   }
@@ -130,7 +138,11 @@ class DayPlannerChatService {
         throw DayChatTurnException(
           result.error?.toString(),
           messageId: messageId,
-          cause: wakeFailureCause(result.error),
+          // A refused wake, or a run that hit its cap, never got to the
+          // workflow: the error itself says why.
+          cause: result.error is WakeFailedException
+              ? wakeFailureCause(result.error)
+              : result.error,
         );
       }
     } finally {

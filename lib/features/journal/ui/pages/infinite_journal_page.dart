@@ -17,6 +17,7 @@ import 'package:lotti/features/journal/ui/widgets/create/create_entry_action_mod
 import 'package:lotti/features/journal/ui/widgets/list_cards/card_wrapper_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/logbook_filter_modal.dart';
 import 'package:lotti/features/journal/ui/widgets/logbook_related_by_meaning_header.dart';
+import 'package:lotti/features/journal/utils/entry_types.dart';
 import 'package:lotti/features/keyboard/domain/app_command.dart';
 import 'package:lotti/features/keyboard/domain/app_command_handler.dart';
 import 'package:lotti/features/keyboard/ui/app_command_scope.dart';
@@ -192,14 +193,17 @@ bool _feedNarrowedByUser(JournalPageState state) {
 /// currently allow. Compares the selection against the live
 /// [JournalPageState.allowedEntryTypes] baseline rather than a static set, so
 /// deselecting an enabled gated type (e.g. events) counts as narrowing, while a
-/// type hidden by a feature flag — which is never in the baseline — does not.
+/// type hidden by a feature flag — which is never in the baseline — does not,
+/// and neither does one of [quietEntryTypes].
 bool _entryTypesNarrowedByUser(JournalPageState state) {
   final allowed = state.allowedEntryTypes;
   if (allowed.isEmpty) {
     return false;
   }
   final selected = state.selectedEntryTypes.toSet();
-  return allowed.any((type) => !selected.contains(type));
+  return allowed.any(
+    (type) => !selected.contains(type) && !quietEntryTypes.contains(type),
+  );
 }
 
 class _InfiniteJournalPageBody extends ConsumerStatefulWidget {

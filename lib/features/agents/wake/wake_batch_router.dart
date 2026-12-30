@@ -89,7 +89,7 @@ extension WakeBatchRouter on WakeOrchestrator {
 
       // 3. Apply optional fine-grained predicate before any queueing path.
       final predicate = sub.predicate;
-      if (predicate != null && !predicate(allMatched)) continue;
+      if (predicate != null && !predicate(tokens)) continue;
 
       if (sub.reportStaleOnly) {
         _auditRouted(sub, allMatched, WakeDecisionCause.markedStaleOnly);

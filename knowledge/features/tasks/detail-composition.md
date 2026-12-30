@@ -5,7 +5,7 @@ description: The band order on the detail page, the header's two lanes and edit 
 resource: ../../../lib/features/tasks/ui/header
 tags: [tasks, detail, header, scroll-stability, design-tokens]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-28T18:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T23:00:00Z }
 stale_after: 2027-03-02
 sources:
   - id: header
@@ -51,7 +51,7 @@ sources:
   - id: scroll-stability
     resource: ../../../lib/widgets/layout/viewport_stable_animated_size.dart
     title: TaskScrollStabilityScope and ViewportStableScrollController
-    last_modified: 2026-09-08
+    last_modified: 2026-12-29
   - id: estimate-quick-pick
     resource: ../../../lib/features/tasks/ui/header/estimate_quick_pick_chips.dart
     title: Estimate quick-pick chips
@@ -175,7 +175,9 @@ Two composition rules follow from the block, and both live on the *page*:
   intrinsic height, and the subtree contains `LayoutBuilder`s that cannot answer
   an intrinsic query. A `minHeight` constraint plus an `Align` composes the same
   way without ever asking, and being a floor rather than a fixed height it still
-  scrolls normally at large text scales.
+  scrolls normally at large text scales. Once the task has content the sliver
+  eases back and swaps to a plain adapter. A `GlobalKey` carries the form across
+  that swap, so the first checklist keeps its open field and what is typed in it.
 
 Row affordances say what the tap does: **`+` where the row creates something in
 place** (note, checklist), **a chevron where it opens a picker** (voice note,
@@ -575,9 +577,10 @@ wider task. `TasksRootPage` mounts it as a peer to the task page — its own
 title, a hairline left rule, and its own scroll, so glanced-at metadata does
 not move when the task beside it scrolls.
 
-Three conditions, all required:
+Four conditions, all required:
 
 - the task chat companion is closed (see [query chat](../agents/query-chat.md));
+- no document of the task is open: it [stands there](../documents.md#beside-its-task-or-over-it);
 - the list pane is collapsed **and** a task is selected — the column is the
   focus-mode layout, not a permanent fourth column; and
 - the detail pane measures at least `kTaskMetaColumnMinHostWidth` (960).
@@ -644,7 +647,8 @@ to the still-mounted tab to expand and focus task search on the next frame.
 
 A cover is chosen three ways: *Set cover* in a linked image's `•••` menu, a
 generated one from a linked recording, or *Paste as cover* in the task's own
-`•••` menu, listed only while the clipboard holds an image. The paste imports
+`•••` menu, which reads the clipboard only
+once tapped. The paste imports
 the picture as an image linked to the task — collapsed, since the cover
 already shows it, and in the task's category — then sets `coverArtId`.
 
@@ -679,12 +683,26 @@ part of the same system.
 **Linked tasks, pull requests, documents and checklists are `DsEdgeActionCard`s**: a `DesignSystemSectionCard`
 whose one action, a `DsEdgePill` on the top border, also names it, so the card has
 no title and no other header control. A checklist's pill is
-[its name, ring and count](checklists.md#one-control-the-name-on-the-cards-edge), and opens what can be done with it. Without a link, linked tasks and pull
-requests show the pill alone, where it will sit on the card. Above `TextScales.large` the pill moves inside
+[its name, ring and count](checklists.md#one-control-the-name-on-the-cards-edge), and opens what can be done with it. Above `TextScales.large` the pill moves inside
 the card. The room the pill's upper half needs belongs to the widget, or taps there
-would be lost. The linked-tasks card groups its rows by relation and shows five of
-them until *Show all* is tapped. While no other task exists to link to, it shows
-nothing at all.
+would be lost. Its lower half is kept clear by a strip above the card's content,
+which `childClearsPill` drops where the first row's own padding does that (documents),
+so the row's hover fill meets the border. The linked-tasks card groups its rows by relation and shows five of
+them until *Show all* is tapped.
+
+**A section with nothing in it shows nothing**, so no button stands on the page
+by itself. The first of each kind is added from the action bar's Add sheet
+(`CreateEntryModal`), and what is added there shows on the page at once:
+
+| Row | What appears | Focus target |
+|---|---|---|
+| Add a checklist | the stored checklist, [open with its first item's field ready](checklists.md#one-control-the-name-on-the-cards-edge) | `newChecklist` |
+| Add linked task | [an empty linked task](relationships.md#the-empty-linked-task), with the sheet that fills it on top | `linkedTaskDraft` |
+| Write a document | the document, in its editor | `documents` |
+| Link a pull request | the link sheet; the section once [one is linked](../github.md#a-task-that-tracks-pull-requests) | `pullRequests` |
+
+The page scrolls to it: each target has a `GlobalKey` on the page, and
+`_scrollToSection` retries until what it marks has mounted.
 
 **The AI Summary card is the deliberate exception.** It is
 [`AgentCardShell`](../agents/ui-surfaces.md#the-shared-card): the page's own
@@ -699,6 +717,11 @@ is a `compact` density tier in `tokens.typography.styles.*` rather than continue
 call-site tuning.
 
 # Scroll stability
+
+The page opens in one step: `FirstLoadHold` keeps its loading shell up until
+`taskPageReadyProvider` has every read that decides a band's height
+([the rule](../../conventions/stay-while-reload.md#reading-not-read-yet-as-none)).
+What follows is about changes after that.
 
 `TaskDetailsPage` wraps its scroll view in `TaskScrollStabilityScope`, which has
 three region-adapter modes over one `ViewportStableScrollController`:
@@ -777,6 +800,13 @@ The two anchors are never armed together: they sit either side of the work
 bands, so the correction that holds one moves the other by exactly those bands'
 height change, which the other then reads as drift and undoes on the next
 post-frame.
+
+The guide, pull-request and documents bands come and go, and their reporters
+do not: a reporter that is not mounted cannot report its band's arrival. So
+each stays, empty, inside the entrance of a band that is always there — the
+guide's with the header, the other two with the linked tasks — because an
+entrance of its own would delay the ones after it. The app bar, which grows
+when a cover arrives, sits in a `ViewportStableSliver`.
 
 Each band carries a distinct, task-scoped `ValueKey`. `StaggeredEntrance` wraps
 each child in a `flutter_animate` entrance and **keys that wrapper by the child's

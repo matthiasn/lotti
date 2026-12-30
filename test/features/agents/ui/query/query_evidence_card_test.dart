@@ -331,7 +331,7 @@ void main() {
         await tester.pump();
         expect(
           // Minutes, not seconds, and the device's date order.
-          find.text('Saved version: 7/18/2026 9:30 AM'),
+          find.text('Saved version: 7/18/2026, 9:30\u202fAM'),
           findsOneWidget,
         );
         expect(

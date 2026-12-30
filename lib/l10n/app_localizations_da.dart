@@ -181,6 +181,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get addActionImportVideo => 'Importér en video';
 
   @override
+  String get addActionPasteImageFailed =>
+      'Kunne ikke indsætte et billede fra udklipsholderen';
+
+  @override
   String get addActionStartTimer => 'Start en timer';
 
   @override
@@ -6193,6 +6197,22 @@ class AppLocalizationsDa extends AppLocalizations {
       'Fortæl mig, hvad denne dag skal rumme. Jeg laver planen ved siden af dig og ændrer den, mens vi taler.';
 
   @override
+  String get dailyOsPlannerChatFailedInactive =>
+      'Planlæggeren for denne dag kører ikke. Åbn dens detaljer øverst for at genoptage eller fjerne den.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoAnswer =>
+      'Planlæggeren fik ikke svaret færdigt. Prøv igen, eller bed om mindre ad gangen.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoChat =>
+      'Denne tidligere dag har ikke sin egen chat, så den kan ikke ændres her.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoModel =>
+      'Der er ingen AI-model sat op til planlæggeren. Vælg en i Indstillinger.';
+
+  @override
   String get dailyOsPlannerChatHint => 'Hvad vil du nå?';
 
   @override
@@ -7884,6 +7904,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get entryTypeLabelJournalVideo => 'Video';
 
   @override
+  String get entryTypeLabelListen => 'Musik';
+
+  @override
   String get entryTypeLabelMeasurementEntry => 'Målt';
 
   @override
@@ -8094,6 +8117,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventsDeleteEvent => 'Slet-begivenhed';
 
   @override
+  String get eventsEditTitleLabel => 'Rediger begivenhedens titel';
+
+  @override
+  String get eventsEmptyTitle => 'Ingen begivenheder endnu';
+
+  @override
   String get eventsFilterToComplete => 'Mangler at blive færdiggjort';
 
   @override
@@ -8101,6 +8130,89 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get eventsFilterWithoutFinalReport => 'Ingen færdig rapport';
+
+  @override
+  String eventsFromPostAdded(String title) {
+    return 'Føjet til $title';
+  }
+
+  @override
+  String get eventsFromPostAddFailed => 'Opslaget kunne ikke tilføjes';
+
+  @override
+  String get eventsFromPostAllow => 'Giv adgang';
+
+  @override
+  String get eventsFromPostChooseMore => 'Vælg flere';
+
+  @override
+  String eventsFromPostChosen(int count) {
+    return '$count valgt';
+  }
+
+  @override
+  String get eventsFromPostFailed => 'Begivenheden kunne ikke gemmes';
+
+  @override
+  String eventsFromPostMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotos kunne ikke tilføjes',
+      one: '1 foto kunne ikke tilføjes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFromPostNoAccess => 'Lotti må ikke se dine fotos.';
+
+  @override
+  String get eventsFromPostNoPhotos => 'Ingen fotos fra de her dage.';
+
+  @override
+  String eventsFromPostOnly(String place) {
+    return 'Kun $place';
+  }
+
+  @override
+  String get eventsFromPostPhotos => 'Fotos fra dengang';
+
+  @override
+  String eventsFromPostSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gem begivenhed med $count fotos',
+      one: 'Gem begivenhed med 1 foto',
+      zero: 'Gem begivenhed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventsFromPostSaving(int number, int total) {
+    return 'Tilføjer foto $number af $total';
+  }
+
+  @override
+  String get eventsFromPostSayMore => 'Fortæl mere';
+
+  @override
+  String get eventsFromPostSomeAccess =>
+      'Lotti ser kun de fotos, du har givet adgang til.';
+
+  @override
+  String get eventsFromPostTell => 'Fortæl, hvordan det var';
+
+  @override
+  String get eventsFromPostThatDay => 'Den dag';
+
+  @override
+  String get eventsFromPostThreeDays => '± 3 dage';
+
+  @override
+  String get eventsFromPostWeek => '± 1 uge';
 
   @override
   String get eventsIntensityClear => 'Tydeligt';
@@ -8183,6 +8295,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get eventsPhotoAnalysisTitle => 'Hvad fotoet viser';
+
+  @override
+  String eventsPhotoPosition(int index, int count) {
+    return 'Foto $index af $count';
+  }
 
   @override
   String get eventsPhotosSection => 'Fotos';
@@ -12901,6 +13018,44 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String linkSummarySupersedesPrimary(Object target) {
     return 'Denne opgave erstatter $target';
+  }
+
+  @override
+  String listenEpisodeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString episoder',
+      one: '1 episode',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listenOpenInSpotify => 'Åbn i Spotify';
+
+  @override
+  String listenPlayedFor(String duration) {
+    return 'Afspillet i $duration';
+  }
+
+  @override
+  String listenSongCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString sange',
+      one: '1 sang',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -18732,7 +18887,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Det ligner ikke en eksport fra Facebook eller Instagram. Tjek, at du har valgt den rigtige fil.';
+      'Det ligner ikke en eksport fra Facebook, Instagram eller X. Tjek, at du har valgt den rigtige fil.';
 
   @override
   String get socialImportUnknownTitle => 'Ingen opslag fundet';
@@ -18766,6 +18921,31 @@ class AppLocalizationsDa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialImportXStep1Body =>
+      'Din konto, og derefter Download et arkiv med dine data.';
+
+  @override
+  String get socialImportXStep1Title => 'Åbn Indstillinger og privatliv';
+
+  @override
+  String get socialImportXStep2Body =>
+      'X beder om din adgangskode og sender dig måske en kode.';
+
+  @override
+  String get socialImportXStep2Title =>
+      'Bekræft, at det er dig, og anmod om arkivet';
+
+  @override
+  String get socialImportXStep3Body =>
+      'X sender en mail og en notifikation, når arkivet er klar. Det kan tage et døgn eller længere. Download derefter ZIP-filen.';
+
+  @override
+  String get socialImportXStep3Title => 'Vent på beskeden';
+
+  @override
+  String get socialImportXStepsTitle => 'Eller hent dit arkiv fra X';
 
   @override
   String get socialImportYourFiles => 'Dine filer';
@@ -18965,6 +19145,159 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get speechVoicePreviewTooltip => 'Forhåndsvisning af stemme';
+
+  @override
+  String get spotifyImportAccountDataBody =>
+      'Kontodata (Account data) dækker kun det seneste år. Bed Spotify om udvidet streaminghistorik (Extended streaming history).';
+
+  @override
+  String get spotifyImportAccountDataTitle => 'Det er den anden pakke';
+
+  @override
+  String spotifyImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Afspilninger pr. år, $from til $to. Flest i $year: $countString.';
+  }
+
+  @override
+  String spotifyImportCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString afspilninger',
+      one: '1 afspilning',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportDeleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString afspilninger, du har slettet, forbliver slettet.',
+      one: '1 afspilning, du har slettet, forbliver slettet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportDone =>
+      'Du finder dem på dagssiden. Logbogen viser dem, når du vælger Musik i filteret.';
+
+  @override
+  String get spotifyImportFrom => 'Begynd med';
+
+  @override
+  String spotifyImportKnown(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString afspilninger er her allerede.',
+      one: '1 afspilning er her allerede.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportPrivacy =>
+      'Filerne læses på denne enhed. De indeholder også IP-adresser, enheder og lande, som ikke kommer med i dine poster. Sangene synkroniseres derefter til dine egne enheder, som alle dine poster. De sendes ikke til nogen AI.';
+
+  @override
+  String spotifyImportShort(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString afspilninger under 30 sekunder udelades.',
+      one: '1 afspilning under 30 sekunder udelades.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importér $countString afspilninger',
+      one: 'Importér 1 afspilning',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportStep1Body =>
+      'Log ind, og rul ned til download af dine data.';
+
+  @override
+  String get spotifyImportStep1Title => 'Åbn spotify.com/account/privacy';
+
+  @override
+  String get spotifyImportStep2Body =>
+      'Den dækker alle dine år på Spotify. Kontodata (Account data) dækker kun det seneste.';
+
+  @override
+  String get spotifyImportStep2Title =>
+      'Vælg udvidet streaminghistorik (Extended streaming history)';
+
+  @override
+  String get spotifyImportStepsTitle => '1. Hent din historik fra Spotify';
+
+  @override
+  String get spotifyImportSubtitle => 'Behold de sange, du har lyttet til';
+
+  @override
+  String get spotifyImportTitle => 'Importér Spotify-historik';
+
+  @override
+  String get spotifyImportUnknownBody =>
+      'Vælg den ZIP-fil, som Spotify har lavet af din udvidede streaminghistorik (Extended streaming history).';
+
+  @override
+  String get spotifyImportUnknownTitle => 'Det er ikke en Spotify-historik';
+
+  @override
+  String spotifyImportUnnamed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString afspilninger med manglende oplysninger udelades.',
+      one: '1 afspilning med manglende oplysninger udelades.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get surveyBackButton => 'Tilbage';
@@ -20091,6 +20424,9 @@ class AppLocalizationsDa extends AppLocalizations {
       'Tilføjer et Markdown-dokument, som du kan redigere og kopiere ud.';
 
   @override
+  String get taskDocumentsClose => 'Luk dokument';
+
+  @override
   String get taskDocumentsCopied => 'Markdown kopieret';
 
   @override
@@ -21017,6 +21353,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get timelineTranscriptMissing => 'Ikke transskriberet';
 
   @override
+  String timeTunnelAddToEvent(String title) {
+    return 'Føj til $title';
+  }
+
+  @override
   String timeTunnelAfter(String memory) {
     return 'Efter: $memory';
   }
@@ -21195,6 +21536,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get timeTunnelLoadError => 'Året kunne ikke læses på denne enhed.';
+
+  @override
+  String get timeTunnelMakeEvent => 'Gør det til en begivenhed';
 
   @override
   String get timeTunnelMattered => 'Det her betød noget';

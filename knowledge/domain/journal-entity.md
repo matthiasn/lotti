@@ -1,11 +1,11 @@
 ---
 type: Domain Model
 title: JournalEntity
-description: The twenty-four-variant union every recorded journal entry is, what sits outside it, and the shared Metadata envelope that carries identity, time, ownership and sync state.
+description: The twenty-five-variant union every recorded journal entry is, what sits outside it, and the shared Metadata envelope that carries identity, time, ownership and sync state.
 resource: ../../lib/classes/journal_entities.dart
 tags: [domain, journal-entity, metadata, freezed]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-27T17:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T17:04:11Z }
 stale_after: 2027-07-12
 sources:
   - id: entities
@@ -18,7 +18,7 @@ sources:
     last_modified: 2026-07-22
 ---
 
-# One union, twenty-four variants
+# One union, twenty-five variants
 
 Every entry the user *records* is a `JournalEntity` — a Freezed union whose
 variants are:
@@ -27,14 +27,15 @@ variants are:
 `checklist`, `quantitative`, `measurement`, `aiResponse`, `workout`,
 `habitCompletion`, `survey`, `dayPlan`, `rating`, `project`, `relationship`,
 `checkIn`, `goal`, `pullRequest`, `taskDocument`, `taskDocumentVersion`,
-[`socialPost`](../features/social_import.md).
+[`socialPost`](../features/social_import.md),
+[`listen`](../features/social_import.md#what-was-listened-to).
 
 That breadth is why the [journal feature](../features/journal/) is the app's
 substrate rather than a note-taking screen: create, browse, search, link, focus
 and delete are implemented **once** over the union, and each variant contributes
 its own detail widget.
 
-![One union, twenty-four variants](diagrams/journal-entity-1.svg)
+![One union, twenty-five variants](diagrams/journal-entity-1.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -43,7 +44,7 @@ its own detail widget.
 classDiagram
   %% draw: {"focal":["JournalEntity"]}
   class JournalEntity {
-    <<Freezed union — 24 variants>>
+    <<Freezed union — 25 variants>>
     Metadata meta
   }
   class Metadata {
@@ -90,6 +91,7 @@ classDiagram
   JournalEntity <|-- TaskDocumentEntry
   JournalEntity <|-- TaskDocumentVersionEntry
   JournalEntity <|-- SocialPostEntry
+  JournalEntity <|-- ListenEntry
 
   Task o-- TaskData : payload
   JournalEvent o-- EventData : payload

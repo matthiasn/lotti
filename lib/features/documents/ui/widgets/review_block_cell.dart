@@ -112,7 +112,7 @@ class ReviewBlockCell extends StatelessWidget {
               ),
             ),
           ],
-          style: tokens.typography.styles.body.bodyMedium.copyWith(
+          style: tokens.typography.styles.body.bodySmall.copyWith(
             color: same || quiet
                 ? tokens.colors.text.mediumEmphasis
                 : tokens.colors.text.highEmphasis,

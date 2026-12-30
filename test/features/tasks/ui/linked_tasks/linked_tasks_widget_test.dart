@@ -9,7 +9,8 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
-import 'package:lotti/features/tasks/state/linkable_tasks_controller.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/tasks/state/linked_task_draft_controller.dart';
 import 'package:lotti/features/tasks/state/task_link_groups_controller.dart';
 import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/link_task_modal.dart';
@@ -154,10 +155,6 @@ void main() {
     List<EntryLink> extraTypedLinks = const [],
     List<Task> extraTypedTasks = const [],
     Map<String, String> oneLinersByTaskId = const {},
-    // Defaults to "the app has other tasks", the world every case below the
-    // first-run ones lives in. False is the fresh-install state where the
-    // card must not render at all.
-    bool linkableTasksExist = true,
   }) async {
     final journalRepo = stubLinkGroupsRepository(
       taskId: 'task-main',
@@ -170,7 +167,6 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: withServiceOverrides([
-          linkableTasksOverride('task-main', exists: linkableTasksExist),
           taskOneLinersProvider.overrideWith(
             (ref, request) async {
               final result = <String, String>{};
@@ -300,7 +296,6 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: withServiceOverrides([
-            linkableTasksOverride('task-main', exists: true),
             taskLinkGroupsControllerProvider('task-main').overrideWith(
               () => groupsController = _ControllableTaskLinkGroupsController(
                 initialGroups,
@@ -344,63 +339,16 @@ void main() {
       expect(rowFor(addedTask.id).data.oneLiner, 'New summary');
     });
 
-    testWidgets('without links only the button stands there', (tester) async {
-      await pumpWidget(tester, incoming: const [], outgoing: const []);
-
-      expect(find.text('Add linked task'), findsOneWidget);
-      expect(find.byType(DesignSystemSectionCard), findsNothing);
-    });
-
-    testWidgets('the button stays in place when the first link arrives', (
-      tester,
-    ) async {
-      final task = buildTask(id: 'task-2', title: 'Order pebbles');
+    testWidgets('without links nothing takes up room', (tester) async {
       await pumpWidget(
         tester,
         incoming: const [],
         outgoing: const [],
         width: 390,
       );
-      final before = tester.getRect(find.byKey(LinkedTasksKeys.add));
 
-      await tester.pumpWidget(const SizedBox.shrink());
-      await pumpWidget(
-        tester,
-        incoming: const [],
-        outgoing: [task],
-        width: 390,
-      );
-
-      expect(find.byType(DesignSystemSectionCard), findsOneWidget);
-      expect(tester.getRect(find.byKey(LinkedTasksKeys.add)), before);
-    });
-
-    testWidgets(
-      'nothing shows while there is no link and no other task to link to',
-      (tester) async {
-        await pumpWidget(
-          tester,
-          incoming: const [],
-          outgoing: const [],
-          linkableTasksExist: false,
-          width: 390,
-        );
-
-        expect(tester.getSize(find.byType(LinkedTasksWidget)).height, 0);
-      },
-    );
-
-    testWidgets('existing links show even when nothing else can be linked', (
-      tester,
-    ) async {
-      await pumpWidget(
-        tester,
-        incoming: const [],
-        outgoing: [buildTask(id: 'task-2', title: 'Order pebbles')],
-        linkableTasksExist: false,
-      );
-
-      expect(find.text('Order pebbles'), findsOneWidget);
+      expect(find.text('Add linked task'), findsNothing);
+      expect(tester.getSize(find.byType(LinkedTasksWidget)).height, 0);
     });
 
     testWidgets('tells a screen reader what the card is and how many', (
@@ -432,8 +380,12 @@ void main() {
       expect(find.bySemanticsLabel('Linked tasks, 1'), findsOneWidget);
     });
 
-    testWidgets('the button opens the add sheet', (tester) async {
-      await pumpWidget(tester, incoming: const [], outgoing: const []);
+    testWidgets('the button on the card opens the add sheet', (tester) async {
+      await pumpWidget(
+        tester,
+        incoming: const [],
+        outgoing: [buildTask(id: 'task-2', title: 'Order pebbles')],
+      );
 
       await tester.tap(find.byKey(LinkedTasksKeys.add));
       await tester.pump();
@@ -460,6 +412,132 @@ void main() {
 
       expect(find.text('How are they related?'), findsOneWidget);
       expect(find.text('Remove link'), findsOneWidget);
+    });
+  });
+
+  group('an empty linked task', () {
+    void addDraft(WidgetTester tester) => ProviderScope.containerOf(
+      tester.element(find.byType(LinkedTasksWidget)),
+    ).read(linkedTaskDraftProvider('task-main').notifier).add();
+
+    testWidgets('shows at once, no taller than its own row, and only once', (
+      tester,
+    ) async {
+      await pumpWidget(
+        tester,
+        incoming: const [],
+        outgoing: const [],
+        width: 390,
+      );
+
+      addDraft(tester);
+      await tester.pump();
+
+      expect(find.text('Name a new task or find one'), findsOneWidget);
+      final row = tester.getSize(find.byKey(LinkedTasksKeys.draft));
+      expect(row.height, TapTargets.minimum);
+      // The card adds its border and the room the button needs, no gap.
+      final card = tester.getSize(find.byType(DesignSystemSectionCard));
+      expect(
+        card.height - row.height,
+        inInclusiveRange(0, TapTargets.compact / 2),
+      );
+
+      addDraft(tester);
+      await tester.pump();
+      expect(find.byKey(LinkedTasksKeys.draft), findsOneWidget);
+    });
+
+    testWidgets('opens the add sheet, and stays when that is closed', (
+      tester,
+    ) async {
+      await pumpWidget(tester, incoming: const [], outgoing: const []);
+      addDraft(tester);
+      await tester.pump();
+
+      await tester.tap(find.text('Name a new task or find one'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        tester.widget<LinkTaskModal>(find.byType(LinkTaskModal)).currentTaskId,
+        'task-main',
+      );
+
+      Navigator.of(tester.element(find.byType(LinkTaskModal))).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(LinkTaskModal), findsNothing);
+      expect(find.byKey(LinkedTasksKeys.draft), findsOneWidget);
+    });
+
+    testWidgets('its × takes it away and opens nothing', (tester) async {
+      await pumpWidget(
+        tester,
+        incoming: const [],
+        outgoing: const [],
+        width: 390,
+      );
+      addDraft(tester);
+      await tester.pump();
+
+      await tester.tap(find.byKey(LinkedTasksKeys.removeDraft));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byType(LinkTaskModal), findsNothing);
+      expect(tester.getSize(find.byType(LinkedTasksWidget)).height, 0);
+    });
+
+    testWidgets('is the last row beside links, which stay where they are, and '
+        'gives way to the next one', (tester) async {
+      TaskLinkEntry entry(String id, String title) => TaskLinkEntry(
+        linkId: 'link-$id',
+        task: buildTask(id: id, title: title),
+        kind: TaskLinkKind.basic,
+        direction: TaskLinkDirection.outgoing,
+      );
+      final first = entry('task-2', 'Order pebbles');
+      late _ControllableTaskLinkGroupsController links;
+      await pumpWidget(
+        tester,
+        incoming: const [],
+        outgoing: const [],
+        width: 390,
+        extraOverrides: [
+          taskLinkGroupsControllerProvider('task-main').overrideWith(
+            () => links = _ControllableTaskLinkGroupsController(
+              TaskLinkGroups(flat: [first], typed: const []),
+            ),
+          ),
+        ],
+      );
+      final link = tester.getRect(find.byType(LinkedTaskRow));
+      final pill = tester.getRect(find.byKey(LinkedTasksKeys.add));
+
+      addDraft(tester);
+      await tester.pump();
+
+      expect(tester.getRect(find.byType(LinkedTaskRow)), link);
+      expect(tester.getRect(find.byKey(LinkedTasksKeys.add)), pill);
+      expect(
+        tester.getTopLeft(find.byKey(LinkedTasksKeys.draft)).dy,
+        closeTo(link.bottom, 1),
+      );
+      expect(
+        tester.getTopLeft(find.text('Name a new task or find one')).dx,
+        closeTo(tester.getTopLeft(find.text('Order pebbles')).dx, 1),
+      );
+
+      links.push(
+        TaskLinkGroups(
+          flat: [first, entry('task-3', 'Count the eggs')],
+          typed: const [],
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Count the eggs'), findsOneWidget);
+      expect(find.byKey(LinkedTasksKeys.draft), findsNothing);
     });
   });
 
@@ -513,7 +591,6 @@ void main() {
         ProviderScope(
           overrides: withServiceOverrides([
             for (final id in ['first', 'second']) ...[
-              linkableTasksOverride(id, exists: true),
               taskLinkGroupsControllerProvider(id).overrideWith(
                 () => _ControllableTaskLinkGroupsController(groups(id)),
               ),
@@ -559,31 +636,26 @@ void main() {
             textScaler: TextScaler.linear(scale),
           ),
         );
+        ProviderScope.containerOf(
+          tester.element(find.byType(LinkedTasksWidget)),
+        ).read(linkedTaskDraftProvider('task-main').notifier).add();
+        await tester.pump();
 
         expect(tester.takeException(), isNull);
         final pill = tester.getRect(find.byKey(LinkedTasksKeys.add));
         expect(pill.left, greaterThanOrEqualTo(0));
         expect(pill.right, lessThanOrEqualTo(320));
+        // Its words wrap beside the ×, never under it.
+        final hint = tester.getRect(
+          find.descendant(
+            of: find.byKey(LinkedTasksKeys.draft),
+            matching: find.byType(Text),
+          ),
+        );
+        final remove = tester.getRect(find.byKey(LinkedTasksKeys.removeDraft));
+        expect(hint.right, lessThanOrEqualTo(remove.left));
         await tester.pumpWidget(const SizedBox.shrink());
       }
     });
   }
 }
-
-/// Serves a fixed answer to "does any other task exist to link to?", so a
-/// test can state which world it is in instead of depending on a JournalDb
-/// stub three layers down. The card renders nothing at all when this is
-/// false — see `LinkedTasksWidget.build`.
-class _StaticLinkableTasks extends LinkableTasksController {
-  new({required this.exists});
-
-  final bool exists;
-
-  @override
-  Future<bool> build() async => exists;
-}
-
-Override linkableTasksOverride(String taskId, {required bool exists}) =>
-    linkableTasksExistProvider(
-      taskId,
-    ).overrideWith(() => _StaticLinkableTasks(exists: exists));

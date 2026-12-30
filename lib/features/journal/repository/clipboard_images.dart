@@ -1,9 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 import 'package:lotti/features/journal/repository/clipboard_repository.dart';
+import 'package:lotti/logic/image_analysis_trigger.dart';
 import 'package:lotti/logic/image_import.dart';
 
 /// A clipboard image in a format the import accepts, with the file extension
@@ -57,30 +55,20 @@ Uint8List? _bmpToPng(Uint8List bmp) {
   return image == null ? null : img.encodePng(image);
 }
 
-/// Whether the clipboard currently holds an image the import accepts.
-///
-/// Read once per listener: a menu or form that offers a paste watches it
-/// while open, and a fresh open reads the clipboard again.
-final FutureProvider<bool> clipboardHasImageProvider =
-    FutureProvider.autoDispose<bool>(
-      (ref) async {
-        final bytes = await ref.watch(clipboardImageReaderProvider)();
-        return bytes != null && clipboardImageFormatOf(bytes) != null;
-      },
-      name: 'clipboardHasImageProvider',
-    );
-
-/// Imports the clipboard's image as a journal image linked to [linkedId] —
-/// for a paste that makes *one* picture something's cover or banner — and
+/// Imports the clipboard's image as a journal image linked to [linkedId] and
 /// returns it, or null when the clipboard holds no image or the import
 /// refused it.
 ///
-/// [linkCollapsed] keeps the picture out of the host's timeline as an
+/// Every paste goes through here, and only once the user tapped it: nothing
+/// reads the clipboard to decide whether to offer a paste.
+///
+/// [analysisTrigger] runs for the created entry. [linkCollapsed] keeps the picture out of the host's timeline as an
 /// expanded card; a cover or banner is already on screen as itself.
 Future<ImportedImage?> importClipboardImage(
   ClipboardImageReader read, {
-  required String linkedId,
+  required String? linkedId,
   String? categoryId,
+  ImageAnalysisTrigger? analysisTrigger,
   bool linkCollapsed = false,
 }) async {
   final image = await readClipboardImage(read);
@@ -90,6 +78,7 @@ Future<ImportedImage?> importClipboardImage(
     fileExtension: image.extension,
     linkedId: linkedId,
     categoryId: categoryId,
+    analysisTrigger: analysisTrigger,
     linkCollapsed: linkCollapsed,
   );
 }

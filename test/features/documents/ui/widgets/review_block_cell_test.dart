@@ -159,7 +159,7 @@ void main() {
     expect(headingStyle, isNotNull);
     expect(
       headingStyle!.fontSize,
-      tokens.typography.styles.body.bodyMedium.fontSize,
+      tokens.typography.styles.body.bodySmall.fontSize,
     );
     expect(headingStyle!.color, tokens.colors.text.mediumEmphasis);
   });

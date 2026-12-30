@@ -295,7 +295,7 @@ final List<(EntryField, String, Map<String, Object?>, String)> _values = [
         },
       ],
     },
-    '3/15/2024 9:00 AM · voxtral: The ice held.',
+    '3/15/2024, 9:00 AM · voxtral: The ice held.',
   ),
 ];
 

@@ -5,13 +5,13 @@ description: Each day's plan as one persisted conversation with that day's plann
 resource: ../../../lib/features/daily_os_next/agents/service/day_planner_chat_service.dart
 tags: [daily-os, planning-chat, day-agent, evening-plan, banner, goal-follow]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-28T12:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T23:50:00Z }
 stale_after: 2027-03-06
 sources:
   - id: service
     resource: ../../../lib/features/daily_os_next/agents/service/day_planner_chat_service.dart
     title: DayPlannerChatService — a turn and the wake that answers it
-    last_modified: 2026-12-06
+    last_modified: 2026-12-29
   - id: context
     resource: ../../../lib/features/daily_os_next/agents/service/day_agent_chat_context_service.dart
     title: DayChatContext — what a chat wake sees
@@ -19,11 +19,11 @@ sources:
   - id: controller
     resource: ../../../lib/features/daily_os_next/state/day_planner_chat_controller.dart
     title: DayPlannerChatController and the open state
-    last_modified: 2026-12-18
+    last_modified: 2026-12-29
   - id: pane
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart
     title: DayPlannerChatPane, DayPlannerChatPage and the proposals
-    last_modified: 2026-12-27
+    last_modified: 2026-12-29
   - id: opener
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_planner_opener.dart
     title: DayPlannerOpener — the planner speaks first in an empty chat
@@ -153,12 +153,20 @@ sequenceDiagram
   The stored turn is already in the thread, so its words stay out of the
   composer. A turn that never got stored goes back into an empty composer,
   and Retry sends it again.
+- **A failed turn says why.** Beside Retry the pane names what the user can act
+  on: no finished answer (`MissingChatReplyException`, or the output limit), no
+  model (`DayAgentNoModelException`), a planner that is paused or ended (`WakeRefusedError`), no
+  chat for the day (`DayHasNoChatException`). Everything else goes through
+  `agentTurnFailureLabel`, which every agent chat shares: the provider's own
+  words, a timeout, no connection, or null for the generic line. The log gets the
+  exception's type only, since its text can hold the user's words.
 - **After every successful turn** the controller calls
   `EveningPlanPrompts.onDayPlanned(day)`; it does nothing unless the day has a
   plan now.
-- **A day still kept by the coordinator has no chat.** A day from before the
-  per-day cutover belongs to `daily_os_planner`, whose log spans every day;
-  `chatAgentIdFor` refuses it.
+- **A past day kept by the coordinator has no chat.** Its owner is
+  `daily_os_planner`, whose log spans every day; `chatAgentIdFor` refuses it.
+  Today and the days ahead always have
+  [an agent of their own](agent-identities.md#day-forward-cutover-no-migration).
 
 # What a chat wake sees and does
 
@@ -565,6 +573,13 @@ to the day, not the plan: id `day_task:<uuid>`, `taskId` the day id
 (`dayplan-YYYY-MM-DD`), one item with tool `create_task` and the title,
 category id and, when given, estimate, due date and reason as its args.
 Plan-diff reads filter on the plan's id, so they never see it.
+
+**The task is due on the day being planned**, by its end, unless the planner
+passes `dueDate` for another date the user named. Only a calendar date is
+accepted: in a chat on the 29th about the 31st, "today" can mean either, so the
+tool refuses it and the planner names the date. Work proposed while looking back
+on a day gets none by default, or it would be overdue from the start; a date the
+user named still counts.
 
 `DayChatTaskProposal` reads it through `taskProposalProvider` and draws it as
 a `TaskProposalCard` — "New task", the title, the category and why — with

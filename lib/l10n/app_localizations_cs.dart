@@ -181,6 +181,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get addActionImportVideo => 'Importovat video';
 
   @override
+  String get addActionPasteImageFailed =>
+      'Obrázek ze schránky se nepodařilo vložit';
+
+  @override
   String get addActionStartTimer => 'Spustit časovač';
 
   @override
@@ -6291,6 +6295,22 @@ class AppLocalizationsCs extends AppLocalizations {
       'Řekni mi, co má tento den obsahovat. Navrhnu plán vedle tebe a budu ho měnit, jak spolu mluvíme.';
 
   @override
+  String get dailyOsPlannerChatFailedInactive =>
+      'Plánovač tohoto dne neběží. Otevři nahoře jeho podrobnosti a nech ho pokračovat, nebo ho odstraň.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoAnswer =>
+      'Plánovač nedokončil odpověď. Zkus to znovu, nebo chtěj méně najednou.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoChat =>
+      'Tento minulý den nemá vlastní chat, takže ho tady nejde změnit.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoModel =>
+      'Pro plánovač není nastavený žádný model AI. Vyber nějaký v Nastavení.';
+
+  @override
   String get dailyOsPlannerChatHint => 'Co chceš stihnout?';
 
   @override
@@ -7995,6 +8015,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get entryTypeLabelJournalVideo => 'Video';
 
   @override
+  String get entryTypeLabelListen => 'Hudba';
+
+  @override
   String get entryTypeLabelMeasurementEntry => 'Naměřeno';
 
   @override
@@ -8209,6 +8232,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventsDeleteEvent => 'Smazat událost';
 
   @override
+  String get eventsEditTitleLabel => 'Upravit název události';
+
+  @override
+  String get eventsEmptyTitle => 'Zatím žádné události';
+
+  @override
   String get eventsFilterToComplete => 'Ještě k dokončení';
 
   @override
@@ -8216,6 +8245,90 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get eventsFilterWithoutFinalReport => 'Bez hotové zprávy';
+
+  @override
+  String eventsFromPostAdded(String title) {
+    return 'Přidáno k: $title';
+  }
+
+  @override
+  String get eventsFromPostAddFailed => 'Příspěvek se nepodařilo přidat';
+
+  @override
+  String get eventsFromPostAllow => 'Povolit přístup';
+
+  @override
+  String get eventsFromPostChooseMore => 'Vybrat další';
+
+  @override
+  String eventsFromPostChosen(int count) {
+    return 'Vybráno: $count';
+  }
+
+  @override
+  String get eventsFromPostFailed => 'Událost se nepodařilo uložit';
+
+  @override
+  String eventsFromPostMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotek se nepodařilo přidat',
+      few: '$count fotky se nepodařilo přidat',
+      one: '1 fotku se nepodařilo přidat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFromPostNoAccess => 'Lotti nemá přístup ke tvým fotkám.';
+
+  @override
+  String get eventsFromPostNoPhotos => 'Z těchto dnů tu nejsou žádné fotky.';
+
+  @override
+  String eventsFromPostOnly(String place) {
+    return 'Jen $place';
+  }
+
+  @override
+  String get eventsFromPostPhotos => 'Fotky z té doby';
+
+  @override
+  String eventsFromPostSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uložit událost s $count fotkami',
+      one: 'Uložit událost s 1 fotkou',
+      zero: 'Uložit událost',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventsFromPostSaving(int number, int total) {
+    return 'Přidávání fotky $number z $total';
+  }
+
+  @override
+  String get eventsFromPostSayMore => 'Říct víc';
+
+  @override
+  String get eventsFromPostSomeAccess =>
+      'Lotti vidí jen fotky, které máš povolené.';
+
+  @override
+  String get eventsFromPostTell => 'Řekni, jaké to bylo';
+
+  @override
+  String get eventsFromPostThatDay => 'Ten den';
+
+  @override
+  String get eventsFromPostThreeDays => '± 3 dny';
+
+  @override
+  String get eventsFromPostWeek => '± 1 týden';
 
   @override
   String get eventsIntensityClear => 'Zřetelně';
@@ -8300,6 +8413,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get eventsPhotoAnalysisTitle => 'Co fotka ukazuje';
+
+  @override
+  String eventsPhotoPosition(int index, int count) {
+    return 'Fotka $index z $count';
+  }
 
   @override
   String get eventsPhotosSection => 'Fotky';
@@ -13059,6 +13177,46 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String linkSummarySupersedesPrimary(Object target) {
     return 'Tento úkol nahrazuje $target';
+  }
+
+  @override
+  String listenEpisodeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString epizod',
+      few: '$countString epizody',
+      one: '1 epizoda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listenOpenInSpotify => 'Otevřít ve Spotify';
+
+  @override
+  String listenPlayedFor(String duration) {
+    return 'Přehráváno $duration';
+  }
+
+  @override
+  String listenSongCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString skladeb',
+      few: '$countString skladby',
+      one: '1 skladba',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -19005,7 +19163,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Tohle nevypadá jako export z Facebooku nebo Instagramu. Zkontroluj, že máš vybraný správný soubor.';
+      'Tohle nevypadá jako export z Facebooku, Instagramu nebo X. Zkontroluj, že máš vybraný správný soubor.';
 
   @override
   String get socialImportUnknownTitle => 'Nenalezeny žádné příspěvky';
@@ -19041,6 +19199,31 @@ class AppLocalizationsCs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialImportXStep1Body =>
+      'Tvůj účet, pak Stáhnout archiv tvých dat.';
+
+  @override
+  String get socialImportXStep1Title => 'Otevři Nastavení a soukromí';
+
+  @override
+  String get socialImportXStep2Body =>
+      'X se zeptá na tvé heslo a může ti poslat kód.';
+
+  @override
+  String get socialImportXStep2Title =>
+      'Potvrď, že jsi to ty, a vyžádej si archiv';
+
+  @override
+  String get socialImportXStep3Body =>
+      'X pošle e-mail a oznámení, až bude archiv připravený. Může to trvat den i déle. Pak si stáhni soubor ZIP.';
+
+  @override
+  String get socialImportXStep3Title => 'Počkej na oznámení';
+
+  @override
+  String get socialImportXStepsTitle => 'Nebo získej svůj archiv z X';
 
   @override
   String get socialImportYourFiles => 'Tvoje soubory';
@@ -19244,6 +19427,163 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get speechVoicePreviewTooltip => 'Přehrát ukázku hlasu';
+
+  @override
+  String get spotifyImportAccountDataBody =>
+      'Data účtu (Account data) zahrnují jen poslední rok. Požádej Spotify o rozšířenou historii streamování (Extended streaming history).';
+
+  @override
+  String get spotifyImportAccountDataTitle => 'Tohle je ten druhý balíček';
+
+  @override
+  String spotifyImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Přehrání za rok, $from až $to. Nejvíc v roce $year: $countString.';
+  }
+
+  @override
+  String spotifyImportCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString přehrání',
+      one: '1 přehrání',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportDeleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString smazaných přehrání zůstane smazaných.',
+      few: '$countString smazaná přehrání zůstanou smazaná.',
+      one: '1 smazané přehrání zůstane smazané.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportDone =>
+      'Najdeš je na stránce dne. Zápisník je zobrazí, když ve filtru vybereš Hudba.';
+
+  @override
+  String get spotifyImportFrom => 'Začít od';
+
+  @override
+  String spotifyImportKnown(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString přehrání už tu je.',
+      few: '$countString přehrání už tu jsou.',
+      one: '1 přehrání už tu je.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportPrivacy =>
+      'Soubory se čtou v tomto zařízení. Obsahují i IP adresy, zařízení a země, které se do tvých záznamů nedostanou. Skladby se pak synchronizují do tvých vlastních zařízení jako všechny tvé záznamy. Neposílají se žádné AI.';
+
+  @override
+  String spotifyImportShort(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString přehrání kratších než 30 sekund se vynechá.',
+      few: '$countString přehrání kratší než 30 sekund se vynechají.',
+      one: '1 přehrání kratší než 30 sekund se vynechá.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importovat $countString přehrání',
+      one: 'Importovat 1 přehrání',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportStep1Body =>
+      'Přihlas se a sjeď dolů ke stažení svých dat.';
+
+  @override
+  String get spotifyImportStep1Title => 'Otevři spotify.com/account/privacy';
+
+  @override
+  String get spotifyImportStep2Body =>
+      'Zahrnuje všechny tvé roky na Spotify. Data účtu (Account data) zahrnují jen ten poslední.';
+
+  @override
+  String get spotifyImportStep2Title =>
+      'Vyber rozšířenou historii streamování (Extended streaming history)';
+
+  @override
+  String get spotifyImportStepsTitle => '1. Získej svou historii ze Spotify';
+
+  @override
+  String get spotifyImportSubtitle => 'Uchovej si skladby, které posloucháš';
+
+  @override
+  String get spotifyImportTitle => 'Importovat historii Spotify';
+
+  @override
+  String get spotifyImportUnknownBody =>
+      'Vyber soubor ZIP, který Spotify vytvořilo z tvé rozšířené historie streamování (Extended streaming history).';
+
+  @override
+  String get spotifyImportUnknownTitle => 'Tohle není historie Spotify';
+
+  @override
+  String spotifyImportUnnamed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString přehrání s chybějícími údaji se vynechá.',
+      few: '$countString přehrání s chybějícími údaji se vynechají.',
+      one: '1 přehrání s chybějícími údaji se vynechá.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get surveyBackButton => 'Zpět';
@@ -20377,6 +20717,9 @@ class AppLocalizationsCs extends AppLocalizations {
       'Přidá dokument v Markdownu, který můžeš upravit a zkopírovat.';
 
   @override
+  String get taskDocumentsClose => 'Zavřít dokument';
+
+  @override
   String get taskDocumentsCopied => 'Markdown zkopírován';
 
   @override
@@ -21308,6 +21651,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get timelineTranscriptMissing => 'Nepřepsáno';
 
   @override
+  String timeTunnelAddToEvent(String title) {
+    return 'Přidat k: $title';
+  }
+
+  @override
   String timeTunnelAfter(String memory) {
     return 'Potom: $memory';
   }
@@ -21489,6 +21837,9 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get timeTunnelLoadError =>
       'Rok se na tomto zařízení nepodařilo načíst.';
+
+  @override
+  String get timeTunnelMakeEvent => 'Udělat z toho událost';
 
   @override
   String get timeTunnelMattered => 'Tohle bylo důležité';

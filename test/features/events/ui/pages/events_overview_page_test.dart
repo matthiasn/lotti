@@ -11,7 +11,6 @@ import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_floating_action_button.dart';
 import 'package:lotti/features/design_system/components/chips/active_filter_chip.dart';
 import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
 import 'package:lotti/features/design_system/components/task_filters/design_system_task_filter_sheet.dart';
@@ -265,7 +264,7 @@ void main() {
     // Both events sit in the real past; only the pinned clock makes the
     // August one upcoming.
     stubPaged([
-      _event('summit', DateTime(2026, 8, 3), title: 'Europa summit'),
+      _event('summit', DateTime(2026, 8, 3, 14), title: 'Europa summit'),
       _event('launch', DateTime(2026, 6, 2), title: 'Launch review'),
     ]);
 
@@ -274,6 +273,12 @@ void main() {
     });
 
     expect(find.text('Upcoming'), findsOneWidget);
+    // Ahead, the weekday and the hour are the question; behind, the day is.
+    expect(
+      find.textContaining('Mon, 3 Aug 2026 · 2:00'),
+      findsOneWidget,
+    );
+    expect(find.text('2 Jun'), findsOneWidget);
     expect(find.text('2026'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Europa summit')).dy,
@@ -534,7 +539,7 @@ void main() {
     );
 
     await pumpPage(tester);
-    await tester.tap(find.byType(DesignSystemFloatingActionButton));
+    await tester.tap(find.text('New event'));
     await tester.pump();
     await tester.pump();
 

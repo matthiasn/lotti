@@ -76,6 +76,7 @@
   "addActionImportImage": "Import an image",
   "addActionImportImageHint": "Opens your gallery or file picker.",
   "addActionImportVideo": "Import a video",
+  "addActionPasteImageFailed": "Couldn't paste an image from the clipboard",
   "addActionStartTimer": "Start a timer",
   "addActionStartTimerHint": "Begins tracking time right away.",
   "addHabitCommentLabel": "Comment",
@@ -4598,6 +4599,22 @@
   },
   "dailyOsPlannerChatClose": "Close the chat",
   "dailyOsPlannerChatEmpty": "Tell me what this day should hold. I'll draft the plan beside you and change it as we talk.",
+  "dailyOsPlannerChatFailedInactive": "This day's planner isn't running. Open its details at the top to resume or remove it.",
+  "@dailyOsPlannerChatFailedInactive": {
+    "description": "Day planner chat: why a turn did not go through, shown beside Try again."
+  },
+  "dailyOsPlannerChatFailedNoAnswer": "The planner didn't finish an answer. Try again, or ask for less at once.",
+  "@dailyOsPlannerChatFailedNoAnswer": {
+    "description": "Day planner chat: why a turn did not go through, shown beside Try again."
+  },
+  "dailyOsPlannerChatFailedNoChat": "This past day has no chat of its own, so it can't be changed here.",
+  "@dailyOsPlannerChatFailedNoChat": {
+    "description": "Day planner chat: why a turn did not go through, shown beside Try again."
+  },
+  "dailyOsPlannerChatFailedNoModel": "No AI model is set up for the planner. Choose one in Settings.",
+  "@dailyOsPlannerChatFailedNoModel": {
+    "description": "Day planner chat: why a turn did not go through, shown beside Try again."
+  },
   "dailyOsPlannerChatHint": "What do you want to get done?",
   "dailyOsPlannerChatOpen": "Plan",
   "dailyOsPlannerChatProposed": "Proposed changes",
@@ -5739,6 +5756,7 @@
   "entryTypeLabelJournalEvent": "Event",
   "entryTypeLabelJournalImage": "Photo",
   "entryTypeLabelJournalVideo": "Video",
+  "entryTypeLabelListen": "Music",
   "entryTypeLabelMeasurementEntry": "Measured",
   "entryTypeLabelPerson": "Person",
   "entryTypeLabelPullRequest": "Pull request",
@@ -5949,6 +5967,14 @@
   },
   "eventsChangeCover": "Change cover",
   "eventsDeleteEvent": "Delete event",
+  "eventsEditTitleLabel": "Edit event title",
+  "@eventsEditTitleLabel": {
+    "description": "Screen-reader label of the event's title, which turns into a text field when tapped."
+  },
+  "eventsEmptyTitle": "No events yet",
+  "@eventsEmptyTitle": {
+    "description": "The Events list before the first event exists."
+  },
   "eventsFilterToComplete": "Still to complete",
   "@eventsFilterToComplete": {
     "description": "A choice in the status filter of the events list, and its chip: every event that is not completed and was not cancelled, missed or postponed."
@@ -5957,6 +5983,100 @@
   "eventsFilterWithoutFinalReport": "No final report",
   "@eventsFilterWithoutFinalReport": {
     "description": "A switch in the filter of the events list, and its chip: only events whose report was not confirmed as final."
+  },
+  "eventsFromPostAdded": "Added to {title}",
+  "@eventsFromPostAdded": {
+    "description": "Confirmation after a post went into an event.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "eventsFromPostAddFailed": "The post could not be added",
+  "eventsFromPostAllow": "Allow access",
+  "eventsFromPostChooseMore": "Choose more",
+  "eventsFromPostChosen": "{count} chosen",
+  "@eventsFromPostChosen": {
+    "description": "How many photos are chosen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventsFromPostFailed": "The event could not be saved",
+  "eventsFromPostMissing": "{count, plural, =1{1 photo could not be added} other{{count} photos could not be added}}",
+  "@eventsFromPostMissing": {
+    "description": "Warning after an event was saved.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventsFromPostNoAccess": "Lotti may not see your photos.",
+  "@eventsFromPostNoAccess": {
+    "description": "Shown where the photos would be when the system denies access to them."
+  },
+  "eventsFromPostNoPhotos": "No photos from these days.",
+  "eventsFromPostOnly": "Only {place}",
+  "@eventsFromPostOnly": {
+    "description": "Switch: only the photos taken in this town.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "eventsFromPostPhotos": "Photos from then",
+  "@eventsFromPostPhotos": {
+    "description": "Heading of the photos taken around the date of a post."
+  },
+  "eventsFromPostSave": "{count, plural, =0{Save event} =1{Save event with 1 photo} other{Save event with {count} photos}}",
+  "@eventsFromPostSave": {
+    "description": "Button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventsFromPostSaving": "Adding photo {number} of {total}",
+  "@eventsFromPostSaving": {
+    "description": "Progress while photos are copied into the event.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "eventsFromPostSayMore": "Say more",
+  "@eventsFromPostSayMore": {
+    "description": "Button that records another voice note."
+  },
+  "eventsFromPostSomeAccess": "Lotti sees only the photos you allowed.",
+  "@eventsFromPostSomeAccess": {
+    "description": "Shown when the user gave access to some photos only."
+  },
+  "eventsFromPostTell": "Tell what it was like",
+  "@eventsFromPostTell": {
+    "description": "Button that records a voice note about an event of the past."
+  },
+  "eventsFromPostThatDay": "That day",
+  "@eventsFromPostThatDay": {
+    "description": "Choice of days: the photos of the day of the post."
+  },
+  "eventsFromPostThreeDays": "± 3 days",
+  "@eventsFromPostThreeDays": {
+    "description": "Choice of days: three days before and after the post."
+  },
+  "eventsFromPostWeek": "± 1 week",
+  "@eventsFromPostWeek": {
+    "description": "Choice of days: a week before and after the post."
   },
   "eventsIntensityClear": "Clearly",
   "@eventsIntensityClear": {
@@ -6032,6 +6152,18 @@
   "eventsPhotoAnalysisTitle": "What the photo shows",
   "@eventsPhotoAnalysisTitle": {
     "description": "Title of the sheet showing a photo's full AI analysis, opened from an event's timeline."
+  },
+  "eventsPhotoPosition": "Photo {index} of {count}",
+  "@eventsPhotoPosition": {
+    "description": "Screen-reader label of a photo in an event's photo grid.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "eventsPhotosSection": "Photos",
   "eventsPlacesNoneDuringEvent": "No place was recorded between the event's start and end.",
@@ -9859,6 +9991,33 @@
       "target": {}
     }
   },
+  "listenEpisodeCount": "{count, plural, =1{1 episode} other{{count} episodes}}",
+  "@listenEpisodeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "listenOpenInSpotify": "Open in Spotify",
+  "listenPlayedFor": "Played for {duration}",
+  "@listenPlayedFor": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "listenSongCount": "{count, plural, =1{1 song} other{{count} songs}}",
+  "@listenSongCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "listPaneHideTooltip": "Hide list",
   "listPaneShowTooltip": "Show list",
   "lockdownMenuActiveHeader": "Locked down",
@@ -13341,7 +13500,7 @@
       }
     }
   },
-  "socialImportUnknownBody": "This doesn’t look like an export from Facebook or Instagram. Check that you picked the right file.",
+  "socialImportUnknownBody": "This doesn’t look like an export from Facebook, Instagram or X. Check that you picked the right file.",
   "socialImportUnknownTitle": "No posts found",
   "socialImportUnreadable": "{count, plural, =1{1 photo or video can’t be read} other{{count} photos or videos can’t be read}}",
   "@socialImportUnreadable": {
@@ -13361,6 +13520,13 @@
       }
     }
   },
+  "socialImportXStep1Body": "Your account, then Download an archive of your data.",
+  "socialImportXStep1Title": "Open Settings and privacy",
+  "socialImportXStep2Body": "X asks for your password and may send you a code.",
+  "socialImportXStep2Title": "Confirm it’s you and request the archive",
+  "socialImportXStep3Body": "X sends an email and a notification when the archive is ready. That can take a day or longer. Then download the ZIP file.",
+  "socialImportXStep3Title": "Wait for the notice",
+  "socialImportXStepsTitle": "Or get your archive from X",
   "socialImportYourFiles": "Your files",
   "socialPostAddLikes": "Add likes",
   "socialPostJoined": "You joined {platform}",
@@ -13543,6 +13709,92 @@
   "speechVoiceGenderFemale": "Female",
   "speechVoiceGenderMale": "Male",
   "speechVoicePreviewTooltip": "Preview voice",
+  "spotifyImportAccountDataBody": "Account data covers only the last year. Ask Spotify for Extended streaming history.",
+  "spotifyImportAccountDataTitle": "This is the other package",
+  "spotifyImportChartLabel": "Plays per year, {from} to {to}. Most in {year}: {count}.",
+  "@spotifyImportChartLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "spotifyImportCount": "{count, plural, =1{1 play} other{{count} plays}}",
+  "@spotifyImportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spotifyImportDeleted": "{count, plural, =1{1 play you deleted stays deleted.} other{{count} plays you deleted stay deleted.}}",
+  "@spotifyImportDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spotifyImportDone": "You find them on the Day page. The Logbook shows them when you choose Music in its filter.",
+  "spotifyImportFrom": "Start with",
+  "spotifyImportKnown": "{count, plural, =1{1 play is already here.} other{{count} plays are already here.}}",
+  "@spotifyImportKnown": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spotifyImportPrivacy": "The files are read on this device. They also hold IP addresses, devices and countries, which do not go into your entries. The songs then sync to your own devices, like all your entries. They are not sent to any AI.",
+  "spotifyImportShort": "{count, plural, =1{1 play under 30 seconds is left out.} other{{count} plays under 30 seconds are left out.}}",
+  "@spotifyImportShort": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spotifyImportStart": "{count, plural, =1{Import 1 play} other{Import {count} plays}}",
+  "@spotifyImportStart": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "spotifyImportStep1Body": "Sign in, then scroll to Download your data.",
+  "spotifyImportStep1Title": "Open spotify.com/account/privacy",
+  "spotifyImportStep2Body": "It covers all your years on Spotify. Account data covers only the last one.",
+  "spotifyImportStep2Title": "Choose Extended streaming history",
+  "spotifyImportStepsTitle": "1. Get your history from Spotify",
+  "spotifyImportSubtitle": "Keep the songs you listened to",
+  "spotifyImportTitle": "Import Spotify history",
+  "spotifyImportUnknownBody": "Choose the ZIP file that Spotify made of your Extended streaming history.",
+  "spotifyImportUnknownTitle": "This is not a Spotify history",
+  "spotifyImportUnnamed": "{count, plural, =1{1 play with missing details is left out.} other{{count} plays with missing details are left out.}}",
+  "@spotifyImportUnnamed": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "surveyBackButton": "Back",
   "surveyCancelConfirmation": "Cancel survey?",
   "surveyChooseOneOption": "Choose one option",
@@ -14137,6 +14389,10 @@
   "taskDocumentsAddActionHint": "Adds a markdown document you can revise and copy out.",
   "@taskDocumentsAddActionHint": {
     "description": "Subtitle of the add-sheet row that creates a task document."
+  },
+  "taskDocumentsClose": "Close document",
+  "@taskDocumentsClose": {
+    "description": "Tooltip of the × on a document that is open beside its task on desktop. Closes the document, not the task."
   },
   "taskDocumentsCopied": "Markdown copied",
   "@taskDocumentsCopied": {
@@ -14779,6 +15035,15 @@
   "@timelineTranscriptMissing": {
     "description": "Timeline label for a recording that was never picked up for transcription — no job ran and none failed"
   },
+  "timeTunnelAddToEvent": "Add to {title}",
+  "@timeTunnelAddToEvent": {
+    "description": "Action under an imported post from the same days as an event: puts the post into that event.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "timeTunnelAfter": "After: {memory}",
   "@timeTunnelAfter": {
     "description": "Read out for the card of a memory just after the one in focus.",
@@ -15026,6 +15291,10 @@
     "description": "Title of the sheet that picks the goal whose good weeks make the time tunnel brighter."
   },
   "timeTunnelLoadError": "The year could not be read on this device.",
+  "timeTunnelMakeEvent": "Make it an event",
+  "@timeTunnelMakeEvent": {
+    "description": "Quiet action under an imported social media post: turns it into an event."
+  },
   "timeTunnelMattered": "This one mattered",
   "timeTunnelMemories": "{count, plural, =1{One memory} other{{count} memories}}",
   "@timeTunnelMemories": {

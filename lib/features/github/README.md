@@ -92,18 +92,19 @@ lib/features/github/
   state/github_providers.dart             providers, account, token status, refresh
   ui/                                     settings page, task card, row, link modal,
                                           the details and a description's image,
-                                          the Add sheet's tracking row
+                                          the Add sheet's row
 ```
 
 There is no config flag. A token GitHub accepts, added under Settings →
 Advanced Settings → GitHub, makes pull requests trackable. That page's "Create
 a token on GitHub" opens GitHub's token form with Lotti's name, a one-year
 lifetime and the read-only permissions filled in; the user picks the
-repositories, creates the token and pastes it back. A task shows its
-Pull requests section once the user picks "Pull request tracking" from the
-"+" of its action bar — a choice stored on the task, so it holds on every
-device — or while a pull request is linked to it. A category names its
-repository; the "+" picker lists that repository's open pull requests no
+repositories, creates the token and pastes it back. "Pull request tracking" in
+the "+" of a task's action bar turns tracking on — a choice stored on the task,
+so it holds on every device — and opens the sheet that links the first one;
+from then on the "+" offers "Link a pull request". A task shows its Pull
+requests section while one is linked to it. A category names its
+repository; the link sheet lists that repository's open pull requests no
 task holds, with their sizes; a pasted pull request another task holds is linked here too only
 once the user confirms it. Coding prompts and task-agent wakes carry the
 task's pull requests, refreshed for them. The concept below describes all of

@@ -27,7 +27,7 @@ import kotlin.concurrent.thread
  * `pick` answers with a list of `name` and `path`, empty when nothing was
  * chosen. `forget` deletes copies this plugin made. Copies of an earlier
  * import that was never finished are deleted when a new choice begins with
- * none kept.
+ * none kept, unless files are still being copied for another one.
  */
 class ZipPickerPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
     PluginRegistry.ActivityResultListener {
@@ -43,6 +43,9 @@ class ZipPickerPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
     private val mainHandler = Handler(Looper.getMainLooper())
     private var activityBinding: ActivityPluginBinding? = null
     private var pending: Result? = null
+
+    /** Choices whose files are being copied. Used on the main thread only. */
+    private var copying = 0
 
     private val folder get() = File(context.cacheDir, "social_import")
 
@@ -91,8 +94,11 @@ class ZipPickerPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
             result.success(emptyList<Any>())
             return
         }
-        folder.listFiles()?.forEach {
-            if (it.path !in kept) it.delete()
+        // Dart cannot name files to keep whose paths it does not have yet.
+        if (copying == 0) {
+            folder.listFiles()?.forEach {
+                if (it.path !in kept) it.delete()
+            }
         }
         pending = result
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -116,16 +122,21 @@ class ZipPickerPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
             clip != null -> List(clip.itemCount) { clip.getItemAt(it).uri }
             else -> listOfNotNull(data?.data)
         }
+        copying++
         thread {
             val copies = mutableListOf<File>()
             try {
                 val files = uris.map { copy(it, copies) }
-                mainHandler.post { result.success(files) }
+                mainHandler.post {
+                    copying--
+                    result.success(files)
+                }
             } catch (exception: Exception) {
                 // No space left, or the provider took the file away. Dart
                 // gets no path, so nobody else would delete these.
                 copies.forEach { it.delete() }
                 mainHandler.post {
+                    copying--
                     result.error("copy_failed", exception.message, null)
                 }
             }

@@ -14,7 +14,6 @@ import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/services/domain_logging.dart';
-import 'package:lotti/utils/date_utils_extension.dart';
 import 'package:lotti/utils/day_agent_capture_helpers.dart';
 import 'package:uuid/uuid.dart';
 
@@ -164,27 +163,24 @@ String? _optionalString(Object? value) {
   return blankToNull(value);
 }
 
-/// The due date a `dueAnchor` names — `today`, `tomorrow` or an ISO-8601
-/// date-time — relative to [now]; null for none. Throws
-/// [DayAgentCaptureException] for anything else.
-DateTime? dueFromAnchor(String? raw, DateTime now) {
-  if (raw == null) return null;
+/// The due date a `dueDate` argument names: an ISO-8601 date, which is due by
+/// its end, or a date-time. Throws [DayAgentCaptureException] for anything
+/// else — "today" and "tomorrow" too, since in a chat about another day they
+/// can mean that day or the one it is being planned on.
+DateTime dueFromArgument(String raw) {
   final trimmed = raw.trim();
-  final due = switch (trimmed.toLowerCase()) {
-    'today' => endOfDay(now),
-    'tomorrow' => endOfDay(now.dateOnly.addCalendarDays(1)),
-    _ => _parseDueDate(trimmed),
-  };
+  final due = _parseDueDate(trimmed);
   if (due == null) {
     // Surfacing this as a structured failure (rather than silently dropping
-    // the anchor) keeps a malformed `dueAnchor` from becoming an undated
+    // the date) keeps a malformed `dueDate` from becoming a wrongly dated
     // task.
     throw DayAgentCaptureException(
-      'dueAnchor must be "today", "tomorrow", or a valid ISO-8601 '
-      'date-time; got "$raw"',
+      'dueDate must be a date like 2026-12-31; got "$raw"',
     );
   }
-  return due;
+  return _isoCalendarDate.firstMatch(trimmed)!.end == trimmed.length
+      ? endOfDay(due)
+      : due;
 }
 
 // DateTime.tryParse normalizes impossible dates. Check the original calendar

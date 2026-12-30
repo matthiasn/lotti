@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
+import 'package:lotti/classes/checklist_data.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -37,10 +38,13 @@ import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_detail_linked_from.dart';
 import 'package:lotti/features/journal/ui/widgets/linked_entries_with_timer.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/recording_origin_scroll_anchor.dart';
+import 'package:lotti/features/tasks/state/linked_task_draft_controller.dart';
 import 'package:lotti/features/tasks/state/task_link_groups_controller.dart';
+import 'package:lotti/features/tasks/ui/checklists/checklist_card_body.dart';
 import 'package:lotti/features/tasks/ui/header/desktop_task_header_connector.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/linked_tasks_widget.dart';
 import 'package:lotti/features/tasks/ui/pages/task_details_page.dart';
+import 'package:lotti/features/tasks/ui/task_form.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_action_bar.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_first_run_actions.dart';
 import 'package:lotti/features/user_activity/state/user_activity_service.dart';
@@ -70,6 +74,8 @@ import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/entity_factories.dart';
 import '../../../agents/ui/evolution/widgets/evolution_recorder_test_utils.dart';
+import '../../../github/linked_pull_request_overrides.dart';
+import '../../shown_items_stub.dart';
 import 'task_details_page_test_helpers.dart';
 
 /// Serves a fixed entry so a link target resolves without a database.
@@ -88,6 +94,21 @@ class _FixedEntryController extends EntryController {
       shouldShowEditorToolBar: false,
     );
   }
+}
+
+/// A task that can change mid-test, the way adding a checklist changes it.
+class _MutableTask extends _FixedEntryController {
+  new(super._entry);
+
+  void emit(Task task) => state = AsyncData(
+    EntryState.saved(
+      entryId: id,
+      entry: task,
+      showMap: false,
+      isFocused: false,
+      shouldShowEditorToolBar: false,
+    ),
+  );
 }
 
 /// A [FakeLinkedEntriesController] whose links can change mid-test, the way
@@ -584,6 +605,73 @@ void main() {
     );
 
     testWidgets(
+      'the first checklist of a blank task keeps its open field, and what is '
+      'typed in it, while the page leaves the first-run layout',
+      (tester) async {
+        final blank = testTask.copyWith(
+          data: testTask.data.copyWith(title: '', checklistIds: const []),
+          entryText: null,
+        );
+        stubListedItemsNameTheirChecklist(mockJournalDb, () => const []);
+        when(() => mockJournalDb.journalEntityById('checklist-new')).thenAnswer(
+          (_) async => JournalEntity.checklist(
+            meta: testTask.meta.copyWith(id: 'checklist-new'),
+            data: ChecklistData(
+              title: 'Todos',
+              linkedChecklistItems: const [],
+              linkedTasks: [testTask.id],
+            ),
+          ),
+        );
+        final task = _MutableTask(blank);
+        await tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            TaskDetailsPage(taskId: testTask.id),
+            overrides: [
+              ...hTaskDetailsPageOverrides(),
+              entryControllerProvider(testTask.id).overrideWith(() => task),
+              linkedEntriesControllerProvider(
+                testTask.id,
+              ).overrideWith(_MutableLinkedEntries.new),
+              taskAgentProvider.overrideWith((ref, id) async => null),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(TaskFirstRunActions), findsOneWidget);
+
+        ProviderScope.containerOf(tester.element(find.byType(TaskDetailsPage)))
+            .read(taskFocusControllerProvider(testTask.id).notifier)
+            .publishNewChecklistFocus('checklist-new');
+        task.emit(
+          blank.copyWith(
+            data: blank.data.copyWith(checklistIds: const ['checklist-new']),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        await tester.pump();
+        final field = find.byKey(ChecklistCardKeys.addField);
+        await tester.enterText(field, 'Count the eggs');
+        expect(find.byType(SliverLayoutBuilder), findsWidgets);
+
+        // Not settled: the field's cursor keeps blinking.
+        for (var i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+
+        expect(find.byType(SliverLayoutBuilder), findsNothing);
+        expect(find.byType(TaskFirstRunActions), findsNothing);
+        expect(field, findsOneWidget);
+        final editable = tester.widget<EditableText>(
+          find.descendant(of: field, matching: find.byType(EditableText)),
+        );
+        expect(editable.controller.text, 'Count the eggs');
+        expect(editable.focusNode.hasFocus, isTrue);
+      },
+    );
+
+    testWidgets(
       'removing the only content returns the task to first-run and re-mounts '
       'the composed fill',
       (tester) async {
@@ -1030,17 +1118,13 @@ void main() {
         tester.view.physicalSize = const Size(800, 400);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        when(
-          () => mockJournalDb.journalEntityById(testTask.meta.id),
-        ).thenAnswer(
-          (_) async => testTask.copyWith(
-            data: testTask.data.copyWith(tracksPullRequests: true),
-          ),
-        );
         await tester.pumpWidget(
           makeTestableWidgetWithScaffold(
             TaskDetailsPage(taskId: testTask.id),
-            overrides: withServiceOverrides(hTaskDetailsPageOverrides()),
+            overrides: withServiceOverrides([
+              ...hTaskDetailsPageOverrides(),
+              ...linkedPullRequestOverrides(testTask.id),
+            ]),
           ),
         );
         await tester.pumpAndSettle();
@@ -1148,6 +1232,89 @@ void main() {
         expect(top, lessThan(viewportBottom));
       },
     );
+
+    for (final (name, add, shown) in [
+      (
+        'an empty linked task',
+        (ProviderContainer container) async {
+          container.read(linkedTaskDraftProvider(testTask.id).notifier).add();
+          container
+              .read(taskFocusControllerProvider(testTask.id).notifier)
+              .publishLinkedTaskDraftFocus();
+        },
+        find.byKey(LinkedTasksKeys.draft, skipOffstage: false),
+      ),
+      (
+        'a new checklist',
+        (ProviderContainer container) async {
+          container
+              .read(taskFocusControllerProvider(testTask.id).notifier)
+              .publishNewChecklistFocus('checklist-new');
+        },
+        find.byKey(ChecklistCardKeys.addField, skipOffstage: false),
+      ),
+    ]) {
+      testWidgets('$name just added is scrolled into view', (tester) async {
+        tester.view.physicalSize = const Size(800, 300);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final task = testTask.copyWith(
+          data: testTask.data.copyWith(checklistIds: const ['checklist-new']),
+        );
+        when(
+          () => mockJournalDb.journalEntityById(testTask.id),
+        ).thenAnswer((_) async => task);
+        stubListedItemsNameTheirChecklist(mockJournalDb, () => const []);
+        when(() => mockJournalDb.journalEntityById('checklist-new')).thenAnswer(
+          (_) async => JournalEntity.checklist(
+            meta: testTask.meta.copyWith(id: 'checklist-new'),
+            data: ChecklistData(
+              title: 'Todos',
+              linkedChecklistItems: const [],
+              linkedTasks: [testTask.id],
+            ),
+          ),
+        );
+        await tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            TaskDetailsPage(taskId: testTask.id),
+            overrides: withServiceOverrides(hTaskDetailsPageOverrides()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(shown, findsNothing);
+
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(TaskDetailsPage)),
+        );
+        await add(container);
+        for (
+          var i = 0;
+          i < 10 &&
+              container.read(taskFocusControllerProvider(testTask.id)) != null;
+          i++
+        ) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        // Not settled: the open checklist field's cursor keeps blinking. Two
+        // pumps, as the field brings itself into view once it has the focus.
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(
+          container.read(taskFocusControllerProvider(testTask.id)),
+          isNull,
+        );
+        expect(shown, findsOneWidget);
+        expect(
+          Scrollable.of(tester.element(shown)).position.pixels,
+          greaterThan(0),
+        );
+        final row = tester.getRect(shown);
+        expect(row.top, greaterThanOrEqualTo(0));
+        expect(row.bottom, lessThan(300));
+      });
+    }
 
     testWidgets('suggestions focus intent scrolls to proposals section', (
       tester,
@@ -1805,6 +1972,34 @@ void main() {
       },
     );
 
+    testWidgets('opens in one step: the bands wait for the AI card', (
+      tester,
+    ) async {
+      final report = Completer<AgentReportEntity?>();
+      await tester.pumpWidget(
+        makeTestableWidget2(
+          TaskDetailsPage(taskId: testTask.id),
+          overrides: withServiceOverrides([
+            ...hTaskDetailsPageOverrides(),
+            ...hLinkedEntriesOverrides(),
+            ...hControllableSuggestionOverrides(report: () => report.future),
+          ]),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(EmptyScaffoldWithTitle), findsOneWidget);
+      expect(find.byType(TaskForm), findsNothing);
+
+      report.complete(makeTestReport());
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(EmptyScaffoldWithTitle), findsNothing);
+      expect(find.byType(TaskForm), findsOneWidget);
+      expect(find.byType(AiSummaryCard), findsOneWidget);
+      // The bands' entrance runs out.
+      await tester.pump(const Duration(seconds: 1));
+    });
+
     testWidgets('a user scroll during the resolve window releases the hold', (
       tester,
     ) async {
@@ -2123,6 +2318,8 @@ void main() {
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump(const Duration(milliseconds: 300));
+        // The bands have risen into place.
         await tester.pump(const Duration(milliseconds: 300));
 
         // Stay at the top, where the header is what the user is reading and

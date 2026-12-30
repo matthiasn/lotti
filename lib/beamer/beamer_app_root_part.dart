@@ -200,7 +200,9 @@ class _MyBeamerAppState extends ConsumerState<MyBeamerApp> {
                             context,
                         child: ZoomWrapper(
                           scale: ref.watch(zoomControllerProvider),
-                          child: child ?? const SizedBox.shrink(),
+                          child: DeviceFormatsScope(
+                            child: child ?? const SizedBox.shrink(),
+                          ),
                         ),
                       ),
                     ),

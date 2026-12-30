@@ -184,6 +184,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get addActionImportVideo => 'Importați un videoclip';
 
   @override
+  String get addActionPasteImageFailed =>
+      'Nu s-a putut lipi o imagine din clipboard';
+
+  @override
   String get addActionStartTimer => 'Porniți un cronometru';
 
   @override
@@ -6309,6 +6313,22 @@ class AppLocalizationsRo extends AppLocalizations {
       'Spuneți-mi ce ar trebui să cuprindă această zi. Pregătesc planul alături de dumneavoastră și îl schimb pe măsură ce vorbim.';
 
   @override
+  String get dailyOsPlannerChatFailedInactive =>
+      'Planificatorul acestei zile nu este activ. Deschideți detaliile lui de sus pentru a-l relua sau elimina.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoAnswer =>
+      'Planificatorul nu a terminat răspunsul. Încercați din nou sau cereți mai puțin o dată.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoChat =>
+      'Această zi trecută nu are propriul chat, deci nu poate fi modificată aici.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoModel =>
+      'Nu este configurat niciun model AI pentru planificator. Alegeți unul în Setări.';
+
+  @override
   String get dailyOsPlannerChatHint => 'Ce doriți să realizați?';
 
   @override
@@ -8025,6 +8045,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get entryTypeLabelJournalVideo => 'Videoclip';
 
   @override
+  String get entryTypeLabelListen => 'Muzică';
+
+  @override
   String get entryTypeLabelMeasurementEntry => 'Măsurătoare';
 
   @override
@@ -8243,6 +8266,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventsDeleteEvent => 'Ștergeți evenimentul';
 
   @override
+  String get eventsEditTitleLabel => 'Editați titlul evenimentului';
+
+  @override
+  String get eventsEmptyTitle => 'Încă niciun eveniment';
+
+  @override
   String get eventsFilterToComplete => 'Încă de finalizat';
 
   @override
@@ -8250,6 +8279,98 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get eventsFilterWithoutFinalReport => 'Fără raport definitiv';
+
+  @override
+  String eventsFromPostAdded(String title) {
+    return 'Adăugat la $title';
+  }
+
+  @override
+  String get eventsFromPostAddFailed => 'Postarea nu a putut fi adăugată';
+
+  @override
+  String get eventsFromPostAllow => 'Permiteți accesul';
+
+  @override
+  String get eventsFromPostChooseMore => 'Alegeți mai multe';
+
+  @override
+  String eventsFromPostChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alese',
+      one: '1 aleasă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFromPostFailed => 'Evenimentul nu a putut fi salvat';
+
+  @override
+  String eventsFromPostMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de fotografii nu au putut fi adăugate',
+      few: '$count fotografii nu au putut fi adăugate',
+      one: '1 fotografie nu a putut fi adăugată',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFromPostNoAccess =>
+      'Lotti nu are permisiunea să vă vadă fotografiile.';
+
+  @override
+  String get eventsFromPostNoPhotos => 'Nicio fotografie din aceste zile.';
+
+  @override
+  String eventsFromPostOnly(String place) {
+    return 'Doar $place';
+  }
+
+  @override
+  String get eventsFromPostPhotos => 'Fotografii de atunci';
+
+  @override
+  String eventsFromPostSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Salvați evenimentul cu $count de fotografii',
+      few: 'Salvați evenimentul cu $count fotografii',
+      one: 'Salvați evenimentul cu 1 fotografie',
+      zero: 'Salvați evenimentul',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventsFromPostSaving(int number, int total) {
+    return 'Se adaugă fotografia $number din $total';
+  }
+
+  @override
+  String get eventsFromPostSayMore => 'Povestiți mai mult';
+
+  @override
+  String get eventsFromPostSomeAccess =>
+      'Lotti vede doar fotografiile permise de dumneavoastră.';
+
+  @override
+  String get eventsFromPostTell => 'Povestiți cum a fost';
+
+  @override
+  String get eventsFromPostThatDay => 'În ziua aceea';
+
+  @override
+  String get eventsFromPostThreeDays => '± 3 zile';
+
+  @override
+  String get eventsFromPostWeek => '± 1 săptămână';
 
   @override
   String get eventsIntensityClear => 'Clar';
@@ -8335,6 +8456,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get eventsPhotoAnalysisTitle => 'Ce arată fotografia';
+
+  @override
+  String eventsPhotoPosition(int index, int count) {
+    return 'Fotografia $index din $count';
+  }
 
   @override
   String get eventsPhotosSection => 'Fotografii';
@@ -13146,6 +13272,46 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String linkSummarySupersedesPrimary(Object target) {
     return 'Această sarcină înlocuiește $target';
+  }
+
+  @override
+  String listenEpisodeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de episoade',
+      few: '$countString episoade',
+      one: '1 episod',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listenOpenInSpotify => 'Deschideți în Spotify';
+
+  @override
+  String listenPlayedFor(String duration) {
+    return 'Ascultat timp de $duration';
+  }
+
+  @override
+  String listenSongCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de piese',
+      few: '$countString piese',
+      one: '1 piesă',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -19107,7 +19273,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Nu pare un export de la Facebook sau Instagram. Verificați dacă ați ales fișierul corect.';
+      'Nu pare un export de la Facebook, Instagram sau X. Verificați dacă ați ales fișierul corect.';
 
   @override
   String get socialImportUnknownTitle => 'Nu s-au găsit postări';
@@ -19143,6 +19309,32 @@ class AppLocalizationsRo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialImportXStep1Body =>
+      'Contul dvs., apoi Descărcați o arhivă a datelor dvs.';
+
+  @override
+  String get socialImportXStep1Title =>
+      'Deschideți Setări și confidențialitate';
+
+  @override
+  String get socialImportXStep2Body =>
+      'X vă cere parola și vă poate trimite un cod.';
+
+  @override
+  String get socialImportXStep2Title =>
+      'Confirmați că sunteți dvs. și solicitați arhiva';
+
+  @override
+  String get socialImportXStep3Body =>
+      'X trimite un e-mail și o notificare când arhiva este gata. Poate dura o zi sau mai mult. Apoi descărcați fișierul ZIP.';
+
+  @override
+  String get socialImportXStep3Title => 'Așteptați înștiințarea';
+
+  @override
+  String get socialImportXStepsTitle => 'Sau obțineți arhiva de la X';
 
   @override
   String get socialImportYourFiles => 'Fișierele dumneavoastră';
@@ -19349,6 +19541,167 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get speechVoicePreviewTooltip => 'Ascultați vocea';
+
+  @override
+  String get spotifyImportAccountDataBody =>
+      'Datele contului (Account data) acoperă doar ultimul an. Cereți de la Spotify istoricul de streaming extins (Extended streaming history).';
+
+  @override
+  String get spotifyImportAccountDataTitle => 'Acesta este celălalt pachet';
+
+  @override
+  String spotifyImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Redări pe an, din $from până în $to. Cele mai multe în $year: $countString.';
+  }
+
+  @override
+  String spotifyImportCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de redări',
+      few: '$countString redări',
+      one: '1 redare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportDeleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de redări șterse rămân șterse.',
+      few: '$countString redări șterse rămân șterse.',
+      one: '1 redare ștearsă rămâne ștearsă.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportDone =>
+      'Le găsiți pe pagina zilei. Jurnalul le arată când alegeți Muzică în filtrul său.';
+
+  @override
+  String get spotifyImportFrom => 'Începeți cu';
+
+  @override
+  String spotifyImportKnown(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de redări sunt deja aici.',
+      few: '$countString redări sunt deja aici.',
+      one: '1 redare este deja aici.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportPrivacy =>
+      'Fișierele sunt citite pe acest dispozitiv. Ele conțin și adrese IP, dispozitive și țări, care nu ajung în intrările dumneavoastră. Piesele se sincronizează apoi cu propriile dispozitive, ca toate intrările dumneavoastră. Nu sunt trimise niciunei IA.';
+
+  @override
+  String spotifyImportShort(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de redări sub 30 de secunde sunt omise.',
+      few: '$countString redări sub 30 de secunde sunt omise.',
+      one: '1 redare sub 30 de secunde este omisă.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importați $countString de redări',
+      few: 'Importați $countString redări',
+      one: 'Importați 1 redare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportStep1Body =>
+      'Conectați-vă, apoi derulați până la descărcarea datelor.';
+
+  @override
+  String get spotifyImportStep1Title =>
+      'Deschideți spotify.com/account/privacy';
+
+  @override
+  String get spotifyImportStep2Body =>
+      'Acoperă toți anii dumneavoastră pe Spotify. Datele contului (Account data) îl acoperă doar pe ultimul.';
+
+  @override
+  String get spotifyImportStep2Title =>
+      'Alegeți istoricul de streaming extins (Extended streaming history)';
+
+  @override
+  String get spotifyImportStepsTitle => '1. Obțineți istoricul de la Spotify';
+
+  @override
+  String get spotifyImportSubtitle =>
+      'Păstrați piesele pe care le-ați ascultat';
+
+  @override
+  String get spotifyImportTitle => 'Importați istoricul Spotify';
+
+  @override
+  String get spotifyImportUnknownBody =>
+      'Alegeți fișierul ZIP creat de Spotify cu istoricul de streaming extins (Extended streaming history).';
+
+  @override
+  String get spotifyImportUnknownTitle => 'Acesta nu este un istoric Spotify';
+
+  @override
+  String spotifyImportUnnamed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString de redări cu date incomplete sunt omise.',
+      few: '$countString redări cu date incomplete sunt omise.',
+      one: '1 redare cu date incomplete este omisă.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get surveyBackButton => 'Înapoi';
@@ -20499,6 +20852,9 @@ class AppLocalizationsRo extends AppLocalizations {
       'Adaugă un document Markdown pe care îl puteți revizui și copia.';
 
   @override
+  String get taskDocumentsClose => 'Închideți documentul';
+
+  @override
   String get taskDocumentsCopied => 'Markdown copiat';
 
   @override
@@ -21435,6 +21791,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timelineTranscriptMissing => 'Netranscris';
 
   @override
+  String timeTunnelAddToEvent(String title) {
+    return 'Adăugați la $title';
+  }
+
+  @override
   String timeTunnelAfter(String memory) {
     return 'După: $memory';
   }
@@ -21616,6 +21977,9 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get timeTunnelLoadError =>
       'Anul nu a putut fi citit pe acest dispozitiv.';
+
+  @override
+  String get timeTunnelMakeEvent => 'Transformați în eveniment';
 
   @override
   String get timeTunnelMattered => 'Aceasta a contat';

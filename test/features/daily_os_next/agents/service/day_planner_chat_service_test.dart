@@ -6,6 +6,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_agent_trigger_tokens.dart';
 import 'package:lotti/classes/day_plan.dart';
+import 'package:lotti/features/agents/wake/wake_audit.dart';
 import 'package:lotti/features/agents/wake/wake_orchestrator.dart';
 import 'package:lotti/features/agents/workflow/wake_result.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
@@ -150,6 +151,35 @@ void main() {
     expect(error.toString(), startsWith('DayChatTurnException('));
   });
 
+  for (final (label, error, cause) in <(String, Object, Object?)>[
+    (
+      'a refused wake',
+      const WakeRefusedError(WakeDecisionCause.agentInactive),
+      isA<WakeRefusedError>(),
+    ),
+    (
+      'a run that hit its cap',
+      TimeoutException('timeout'),
+      isA<TimeoutException>(),
+    ),
+    (
+      'a workflow error with no exception behind it',
+      const WakeFailedException(kind: 'day', reason: 'internal words'),
+      isNull,
+    ),
+  ]) {
+    test('$label says why it failed', () async {
+      wakeFinishes(WakeRunStatus.failed, error: error);
+
+      await expectLater(
+        service.answer(day: _day, agentId: _agentId, messageId: 'msg-1'),
+        throwsA(
+          isA<DayChatTurnException>().having((e) => e.cause, 'cause', cause),
+        ),
+      );
+    });
+  }
+
   test('answer waits for its own run, and stops listening after', () async {
     wakeFinishes(WakeRunStatus.completed);
 
@@ -168,7 +198,13 @@ void main() {
 
     await expectLater(
       service.chatAgentIdFor(_day),
-      throwsA(isA<DayChatTurnException>()),
+      throwsA(
+        isA<DayChatTurnException>().having(
+          (e) => e.cause,
+          'cause',
+          isA<DayHasNoChatException>(),
+        ),
+      ),
     );
   });
 }

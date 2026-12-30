@@ -157,7 +157,15 @@ class TimeTunnelRepository {
         for (final task in entries.whereType<Task>()) task.meta.id,
     };
     final checkIns = checkInEntries.whereType<CheckInEntry>().toList();
-    final (projectByTask, photoLinks, closedReports, said, ofPosts) = await (
+    final postIds = {for (final post in postEntries) post.meta.id};
+    final (
+      projectByTask,
+      photoLinks,
+      closedReports,
+      said,
+      ofPosts,
+      inEvents,
+    ) = await (
       _db.getProjectIdMapForTasks(taskIds),
       _photoLinkTimes(linked),
       readTunnelReports(_db, linked),
@@ -167,12 +175,17 @@ class TimeTunnelRepository {
         withPeople: checkIns,
         names: {for (final person in people) person.meta.id: person.data.title},
       ),
-      _linkedEntries({for (final post in postEntries) post.meta.id}),
+      _linkedEntries(postIds),
+      _postsInEvents(postIds),
     ).wait;
     final spoken = [
       ...said,
       ...tunnelPosts(
-        postEntries.whereType<SocialPostEntry>(),
+        [
+          for (final post in postEntries.whereType<SocialPostEntry>())
+            // The event stands for it.
+            if (!inEvents.contains(post.meta.id)) post,
+        ],
         linked: ofPosts,
         messages: _messages(),
       ),
@@ -281,10 +294,43 @@ class TimeTunnelRepository {
     return (projectByEvent: projectByEvent, firstEvents: firstEvents);
   }
 
+  /// Which of [postIds] an event that took place holds, as far as the owner may see
+  /// that right now.
+  Future<Set<String>> _postsInEvents(Set<String> postIds) async {
+    final postsByOther = <String, Set<String>>{};
+    for (final chunk in _chunks(postIds.toList())) {
+      for (final link in await _db.typedLinksForTaskIds(
+        chunk.toSet(),
+        types: const {'BasicLink'},
+      )) {
+        if (postIds.contains(link.toId)) {
+          postsByOther.putIfAbsent(link.fromId, () => {}).add(link.toId);
+        }
+      }
+    }
+    final inEvents = <String>{};
+    for (final chunk in _chunks(postsByOther.keys.toList())) {
+      for (final event in await _db.getLiveEntitiesOfTypesByIds(
+        chunk.toSet(),
+        types: const {'JournalEvent'},
+      )) {
+        if (event is JournalEvent &&
+            eventTookPlace(event) &&
+            (_showPrivate() || event.meta.private != true)) {
+          inEvents.addAll(postsByOther[event.meta.id]!);
+        }
+      }
+    }
+    return inEvents;
+  }
+
   /// Everything around the event [eventId], from as long ago and as lately as there is
   /// anything about it. Null when there is no such event to see.
-  Future<TunnelAround?> loadAround(String eventId) =>
-      TunnelAroundReader(db: _db, photoOnDevice: _photoOnDevice).read(eventId);
+  Future<TunnelAround?> loadAround(String eventId) => TunnelAroundReader(
+    db: _db,
+    photoOnDevice: _photoOnDevice,
+    messages: _messages,
+  ).read(eventId);
 
   /// The place of every category in the tunnel, hidden ones included, so that
   /// showing private entries moves nothing. A new place goes on the category as
@@ -386,6 +432,7 @@ class TimeTunnelRepository {
     TunnelReport? closedReport,
   ) {
     final images = linked.whereType<JournalImage>();
+    final posts = linked.whereType<SocialPostEntry>();
     // The cover the Events pages show: the owner's pick, or the photo linked
     // first.
     final cover =
@@ -405,6 +452,7 @@ class TimeTunnelRepository {
     return TunnelEventSource(
       id: event.meta.id,
       at: event.meta.dateFrom,
+      until: event.meta.dateTo,
       title: event.data.title,
       projectId: projectId,
       categoryId: event.meta.categoryId,
@@ -422,7 +470,8 @@ class TimeTunnelRepository {
           closedReport != null ||
           linked.any(
             (it) =>
-                it is JournalEntry && _text(it.entryText?.plainText) != null,
+                (it is JournalEntry || it is SocialPostEntry) &&
+                _text(it.entryText?.plainText) != null,
           ),
       mediaCount: media,
       stars: event.data.stars,
@@ -434,6 +483,12 @@ class TimeTunnelRepository {
           ? null
           : (id: cover.meta.id, path: getFullImagePath(cover)),
       places: eventPlaces(event, linked),
+      postPlaces: posts.isEmpty
+          ? null
+          : [
+              for (final post in posts)
+                ?tunnelPlaceOf(post, post.meta.dateFrom),
+            ],
     );
   }
 

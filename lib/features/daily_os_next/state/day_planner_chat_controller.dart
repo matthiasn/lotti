@@ -9,6 +9,9 @@ import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.da
 import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
+import 'package:lotti/providers/service_providers.dart'
+    show domainLoggerProvider;
+import 'package:lotti/services/domain_logging.dart' show LogDomain;
 
 /// The composer of one day's planning chat.
 @immutable
@@ -164,6 +167,7 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
       // and the planning goal counts it. Not the turn's failure if it fails.
       ref.read(eveningPlanPromptsProvider).onDayPlanned(_day).ignore();
     } on DayChatTurnException catch (error) {
+      _logFailure(error.cause ?? error);
       final stored = error.messageId ?? messageId;
       state = DayPlannerChatState(
         draft: _draftAfterFailure(message, stored: stored),
@@ -171,14 +175,25 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
         failedMessageId: stored,
         failureCause: error.cause,
       );
-    } on Object {
+    } on Object catch (error) {
+      _logFailure(error);
       state = DayPlannerChatState(
         draft: _draftAfterFailure(message, stored: messageId),
         failedMessage: message,
         failedMessageId: messageId,
+        failureCause: error,
       );
     }
   }
+
+  /// By type only: an exception's text can hold the user's words.
+  void _logFailure(Object error) => ref
+      .read(domainLoggerProvider)
+      .log(
+        LogDomain.agentRuntime,
+        'day chat turn failed: ${error.runtimeType}',
+        subDomain: 'dayChat',
+      );
 
   /// The words leave the box as they are sent — the thread shows them as
   /// the user's turn, with the planner's dots under it. Other words in the

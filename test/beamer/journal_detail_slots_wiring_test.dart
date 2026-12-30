@@ -6,7 +6,7 @@ import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/documents/ui/new_document_item.dart';
 import 'package:lotti/features/events/ui/widgets/linked_event_card.dart';
-import 'package:lotti/features/github/ui/track_pull_requests_item.dart';
+import 'package:lotti/features/github/ui/link_pull_request_item.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_card_wrapper.dart';
 import 'package:lotti/features/tasks/ui/checklists/checklist_item_row.dart';
 import 'package:lotti/features/tasks/ui/checklists/linked_from_checklist_widget.dart';
@@ -89,12 +89,11 @@ void main() {
   });
 
   test(
-    'the task create actions are a new document, then GitHub pull request '
-    'tracking',
+    'the task create actions are a new document, then a GitHub pull request',
     () {
       expect(appJournalDetailSlots.taskCreateActions, [
         same(newDocumentAction),
-        same(pullRequestTrackingAction),
+        same(linkPullRequestAction),
       ]);
     },
   );

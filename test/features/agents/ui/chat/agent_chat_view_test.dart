@@ -455,6 +455,9 @@ void main() {
   testWidgets('reply links keep message attribution and accessible actions', (
     tester,
   ) async {
+    // The clock is the device's, not the app language's.
+    tester.platformDispatcher.localeTestValue = const Locale('fr');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
     final semantics = tester.ensureSemantics();
     final taps = <(AgentChatMessage, String, String)>[];
     final message = AgentChatMessage(
@@ -606,6 +609,9 @@ void main() {
   testWidgets('the visible message footer follows locale word order', (
     tester,
   ) async {
+    // The clock is the device's, not the app language's.
+    tester.platformDispatcher.localeTestValue = const Locale('fr');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         Scaffold(

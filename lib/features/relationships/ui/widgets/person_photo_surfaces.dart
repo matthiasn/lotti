@@ -7,6 +7,8 @@ import 'package:lotti/features/relationships/ui/widgets/avatar_crop_sheet.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_photo_actions.dart';
 import 'package:lotti/logic/image_import.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
+import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// [PersonPhotoActions] over the real repositories, the real picker, the
@@ -28,11 +30,26 @@ PersonPhotoActions productionPersonPhotoActions(
     linkedId: relationship.id,
     categoryId: relationship.meta.categoryId,
   ),
-  pasteImage: () => importClipboardImage(
-    ref.read(clipboardImageReaderProvider),
-    linkedId: relationship.id,
-    categoryId: relationship.meta.categoryId,
-  ),
+  pasteImage: () async {
+    // Read before the first await: the avatar sheet, and its ref, close
+    // meanwhile.
+    final logger = ref.read(domainLoggerProvider);
+    try {
+      return await importClipboardImage(
+        ref.read(clipboardImageReaderProvider),
+        linkedId: relationship.id,
+        categoryId: relationship.meta.categoryId,
+      );
+    } catch (exception, stackTrace) {
+      logger.error(
+        LogDomain.persistence,
+        exception,
+        stackTrace: stackTrace,
+        subDomain: 'personPhotoPaste',
+      );
+      return null;
+    }
+  },
   chooseCrop: (imageId, initial) => showAvatarCropSheet(
     context: context,
     relationship: relationship,

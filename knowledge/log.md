@@ -1,5 +1,11 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-29
+* **Update**: [Social import](features/social_import.md) — Spotify's listening history
+  becomes entries, one per play, with a page of its own (ADR 0234).
+* **Update**: [Browse and linking](features/journal/browse-and-linking.md) — quiet entry
+  types stay out of the Logbook until they are chosen.
+
 ## 2026-12-28
 * **Update**: [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — the Map tab
   leaves rough places out on a day that has precise ones, with a switch in the settings.

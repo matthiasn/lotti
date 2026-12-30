@@ -35,6 +35,7 @@ import 'package:lotti/widgets/media/thumb_hash_backed_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../classes/listen_fixtures.dart';
 import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/fake_video.dart';
 import '../../../../helpers/journal_image_fixtures.dart';
@@ -194,6 +195,51 @@ void main() {
       expect(went, ['/journal/cook', '/journal/ramp']);
     },
   );
+
+  testWidgets('has the songs of a sitting in one row, which unfolds them, '
+      'each leading to its page', (tester) async {
+    final sitting = DayLogEntry.listening([
+      for (var i = 0; i < 5; i++)
+        listenEntry(
+          id: 'song-$i',
+          at: logAt(9, 4 * i),
+          data: iceSong.copyWith(title: 'Song $i'),
+        ),
+      listenEntry(id: 'talk', at: logAt(9, 30), data: fishEpisode),
+    ]);
+    await pump(
+      tester,
+      () => [busy[0], sitting],
+      size: const Size(390, 3000),
+    );
+
+    expect(find.text('5 songs · 1 episode'), findsOneWidget);
+    expect(find.text('Music 6'), findsOneWidget);
+    // A song has no place that could be missing.
+    expect(find.byType(DayMap), findsOneWidget);
+    expect(find.textContaining('No location saved'), findsNothing);
+    await tester.tap(find.text('5 songs · 1 episode'));
+    expect(went, isEmpty);
+
+    expect(find.text('Song 4'), findsNothing);
+    await tester.tap(find.text('Show more'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Song 4'));
+    await tester.tap(find.text('Where the herring went'));
+    expect(went, ['/journal/song-4', '/journal/talk']);
+  });
+
+  testWidgets('a song on its own leads to its page', (tester) async {
+    await pump(
+      tester,
+      () => [
+        DayLogEntry.listening([listenEntry(at: logAt(9))]),
+      ],
+      size: const Size(390, 3000),
+    );
+    await tester.tap(find.text('1 song'));
+    expect(went, ['/journal/listen-1']);
+  });
 
   testWidgets('shows one kind or several, on the map too', (tester) async {
     await pump(tester, () => busy, size: const Size(390, 3000));

@@ -22,6 +22,7 @@ import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../classes/listen_fixtures.dart';
 import '../../../helpers/test_app.dart';
 import '../../../mocks/mocks.dart';
 import '../../daily_os_next/day_log_fixtures.dart';
@@ -36,6 +37,7 @@ void main() {
   late TunnelScene scene;
   late List<String> went;
   late List<String> opened;
+  var logbookOpens = false;
 
   TunnelCurrent current(
     String id,
@@ -122,7 +124,9 @@ void main() {
       scene: scene,
       day: day,
       onOpenMoment: (placed) => opened.add(placed.moment.id),
-      goTo: (path) => path.startsWith('/journal') ? null : () => went.add(path),
+      goTo: (path) => path.startsWith('/journal') && !logbookOpens
+          ? null
+          : () => went.add(path),
     ).ignore();
     await tester.pumpAndSettle();
   }
@@ -419,5 +423,40 @@ void main() {
       expect(find.text('December 21, 2026'), findsNothing);
       expect(opened, ['feast']);
     });
+  });
+
+  testWidgets(
+    'has the music of the day in one row, and a song closes the sheet '
+    'to open its page',
+    (tester) async {
+      logbookOpens = true;
+      addTearDown(() => logbookOpens = false);
+      DayLogEntry sitting(int hour) => DayLogEntry.listening([
+        for (var i = 0; i < 3; i++)
+          listenEntry(
+            id: 'song-$hour-$i',
+            at: day.add(Duration(hours: hour, minutes: 4 * i)),
+            data: iceSong.copyWith(title: 'Song $hour-$i'),
+          ),
+      ]);
+      await pump(tester, log: [sitting(9), sitting(18)]);
+
+      expect(find.text('6 songs'), findsOneWidget);
+      await tester.ensureVisible(find.text('Show more'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Show more'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Song 18-2'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Song 18-2'));
+      await tester.pumpAndSettle();
+      expect(went, ['/journal/song-18-2']);
+      expect(find.text('6 songs'), findsNothing);
+    },
+  );
+
+  testWidgets('says nothing of music on a day without any', (tester) async {
+    await pump(tester);
+    expect(find.byIcon(LottiIcons.music), findsNothing);
   });
 }

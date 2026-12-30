@@ -183,6 +183,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get addActionImportVideo => 'Importa un video';
 
   @override
+  String get addActionPasteImageFailed =>
+      'Impossibile incollare un\'immagine dagli appunti';
+
+  @override
   String get addActionStartTimer => 'Avvia un timer';
 
   @override
@@ -6268,6 +6272,22 @@ class AppLocalizationsIt extends AppLocalizations {
       'Dimmi cosa deve contenere questa giornata. Preparo il piano accanto a te e lo cambio mentre parliamo.';
 
   @override
+  String get dailyOsPlannerChatFailedInactive =>
+      'Il pianificatore di questo giorno non è attivo. Apri i suoi dettagli in alto per riprenderlo o rimuoverlo.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoAnswer =>
+      'Il pianificatore non ha finito la risposta. Riprova, o chiedi meno in una volta.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoChat =>
+      'Questo giorno passato non ha una propria chat, quindi non si può modificare qui.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoModel =>
+      'Nessun modello di IA è configurato per il pianificatore. Scegline uno nelle Impostazioni.';
+
+  @override
   String get dailyOsPlannerChatHint => 'Cosa vuoi portare a termine?';
 
   @override
@@ -7975,6 +7995,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get entryTypeLabelJournalVideo => 'Video';
 
   @override
+  String get entryTypeLabelListen => 'Musica';
+
+  @override
   String get entryTypeLabelMeasurementEntry => 'Misura';
 
   @override
@@ -8185,6 +8208,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventsDeleteEvent => 'Elimina evento';
 
   @override
+  String get eventsEditTitleLabel => 'Modifica il titolo dell’evento';
+
+  @override
+  String get eventsEmptyTitle => 'Ancora nessun evento';
+
+  @override
   String get eventsFilterToComplete => 'Ancora da completare';
 
   @override
@@ -8192,6 +8221,96 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get eventsFilterWithoutFinalReport => 'Senza resoconto definitivo';
+
+  @override
+  String eventsFromPostAdded(String title) {
+    return 'Aggiunto a $title';
+  }
+
+  @override
+  String get eventsFromPostAddFailed =>
+      'Non è stato possibile aggiungere il post';
+
+  @override
+  String get eventsFromPostAllow => 'Consenti l’accesso';
+
+  @override
+  String get eventsFromPostChooseMore => 'Scegli altre';
+
+  @override
+  String eventsFromPostChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count scelte',
+      one: '1 scelta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFromPostFailed => 'Non è stato possibile salvare l’evento';
+
+  @override
+  String eventsFromPostMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Non è stato possibile aggiungere $count foto',
+      one: 'Non è stato possibile aggiungere 1 foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFromPostNoAccess => 'Lotti non può vedere le tue foto.';
+
+  @override
+  String get eventsFromPostNoPhotos => 'Nessuna foto di questi giorni.';
+
+  @override
+  String eventsFromPostOnly(String place) {
+    return 'Solo $place';
+  }
+
+  @override
+  String get eventsFromPostPhotos => 'Foto di allora';
+
+  @override
+  String eventsFromPostSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Salva evento con $count foto',
+      one: 'Salva evento con 1 foto',
+      zero: 'Salva evento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventsFromPostSaving(int number, int total) {
+    return 'Aggiunta della foto $number di $total';
+  }
+
+  @override
+  String get eventsFromPostSayMore => 'Racconta altro';
+
+  @override
+  String get eventsFromPostSomeAccess =>
+      'Lotti vede solo le foto che hai consentito.';
+
+  @override
+  String get eventsFromPostTell => 'Racconta com’è stato';
+
+  @override
+  String get eventsFromPostThatDay => 'Quel giorno';
+
+  @override
+  String get eventsFromPostThreeDays => '± 3 giorni';
+
+  @override
+  String get eventsFromPostWeek => '± 1 settimana';
 
   @override
   String get eventsIntensityClear => 'Chiaramente';
@@ -8274,6 +8393,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get eventsPhotoAnalysisTitle => 'Cosa mostra la foto';
+
+  @override
+  String eventsPhotoPosition(int index, int count) {
+    return 'Foto $index di $count';
+  }
 
   @override
   String get eventsPhotosSection => 'Fotografie';
@@ -13039,6 +13163,44 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String linkSummarySupersedesPrimary(Object target) {
     return 'Questa attività sostituisce $target';
+  }
+
+  @override
+  String listenEpisodeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString episodi',
+      one: '1 episodio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listenOpenInSpotify => 'Apri in Spotify';
+
+  @override
+  String listenPlayedFor(String duration) {
+    return 'Ascoltato per $duration';
+  }
+
+  @override
+  String listenSongCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString brani',
+      one: '1 brano',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -18949,7 +19111,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Non sembra un’esportazione di Facebook o Instagram. Controlla di aver scelto il file giusto.';
+      'Non sembra un’esportazione di Facebook, Instagram o X. Controlla di aver scelto il file giusto.';
 
   @override
   String get socialImportUnknownTitle => 'Nessun post trovato';
@@ -18983,6 +19145,31 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialImportXStep1Body =>
+      'Il tuo account, poi Scarica un archivio dei tuoi dati.';
+
+  @override
+  String get socialImportXStep1Title => 'Apri Impostazioni e privacy';
+
+  @override
+  String get socialImportXStep2Body =>
+      'X chiede la tua password e può inviarti un codice.';
+
+  @override
+  String get socialImportXStep2Title =>
+      'Conferma che sei tu e richiedi l’archivio';
+
+  @override
+  String get socialImportXStep3Body =>
+      'X invia un’e-mail e una notifica quando l’archivio è pronto. Può volerci un giorno o più. Poi scarica il file ZIP.';
+
+  @override
+  String get socialImportXStep3Title => 'Aspetta l’avviso';
+
+  @override
+  String get socialImportXStepsTitle => 'Oppure ottieni il tuo archivio da X';
 
   @override
   String get socialImportYourFiles => 'I tuoi file';
@@ -19185,6 +19372,161 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get speechVoicePreviewTooltip => 'Anteprima voce';
+
+  @override
+  String get spotifyImportAccountDataBody =>
+      'I dati dell’account (Account data) coprono solo l’ultimo anno. Chiedi a Spotify la cronologia di streaming estesa (Extended streaming history).';
+
+  @override
+  String get spotifyImportAccountDataTitle => 'Questo è l’altro pacchetto';
+
+  @override
+  String spotifyImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Ascolti all’anno, dal $from al $to. Il massimo nel $year: $countString.';
+  }
+
+  @override
+  String spotifyImportCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ascolti',
+      one: '1 ascolto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportDeleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ascolti che hai eliminato restano eliminati.',
+      one: '1 ascolto che hai eliminato resta eliminato.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportDone =>
+      'Li trovi nella pagina del giorno. Il Diario li mostra quando scegli Musica nel suo filtro.';
+
+  @override
+  String get spotifyImportFrom => 'Inizia da';
+
+  @override
+  String spotifyImportKnown(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ascolti sono già qui.',
+      one: '1 ascolto è già qui.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportPrivacy =>
+      'I file vengono letti su questo dispositivo. Contengono anche indirizzi IP, dispositivi e paesi, che non finiscono nelle tue voci. I brani si sincronizzano poi con i tuoi dispositivi, come tutte le tue voci. Non vengono inviati a nessuna IA.';
+
+  @override
+  String spotifyImportShort(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ascolti sotto i 30 secondi vengono tralasciati.',
+      one: '1 ascolto sotto i 30 secondi viene tralasciato.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importa $countString ascolti',
+      one: 'Importa 1 ascolto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportStep1Body =>
+      'Accedi, poi scorri fino al download dei tuoi dati.';
+
+  @override
+  String get spotifyImportStep1Title => 'Apri spotify.com/account/privacy';
+
+  @override
+  String get spotifyImportStep2Body =>
+      'Copre tutti i tuoi anni su Spotify. I dati dell’account (Account data) coprono solo l’ultimo.';
+
+  @override
+  String get spotifyImportStep2Title =>
+      'Scegli la cronologia di streaming estesa (Extended streaming history)';
+
+  @override
+  String get spotifyImportStepsTitle =>
+      '1. Ottieni la tua cronologia da Spotify';
+
+  @override
+  String get spotifyImportSubtitle => 'Conserva i brani che hai ascoltato';
+
+  @override
+  String get spotifyImportTitle => 'Importa cronologia Spotify';
+
+  @override
+  String get spotifyImportUnknownBody =>
+      'Scegli il file ZIP che Spotify ha creato con la tua cronologia di streaming estesa (Extended streaming history).';
+
+  @override
+  String get spotifyImportUnknownTitle =>
+      'Questa non è una cronologia di Spotify';
+
+  @override
+  String spotifyImportUnnamed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ascolti con dati incompleti vengono tralasciati.',
+      one: '1 ascolto con dati incompleti viene tralasciato.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get surveyBackButton => 'Indietro';
@@ -20323,6 +20665,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Aggiunge un documento Markdown che puoi rivedere e copiare.';
 
   @override
+  String get taskDocumentsClose => 'Chiudi documento';
+
+  @override
   String get taskDocumentsCopied => 'Markdown copiato';
 
   @override
@@ -21253,6 +21598,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get timelineTranscriptMissing => 'Non trascritto';
 
   @override
+  String timeTunnelAddToEvent(String title) {
+    return 'Aggiungi a $title';
+  }
+
+  @override
   String timeTunnelAfter(String memory) {
     return 'Dopo: $memory';
   }
@@ -21433,6 +21783,9 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get timeTunnelLoadError =>
       'Non è stato possibile leggere l’anno su questo dispositivo.';
+
+  @override
+  String get timeTunnelMakeEvent => 'Trasforma in evento';
 
   @override
   String get timeTunnelMattered => 'Questo ha contato';

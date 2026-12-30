@@ -235,6 +235,8 @@ class PersistenceUpdates extends PersistenceCollaboratorBase {
             ?linkedId,
             ...parentIds,
             for (final id in parentIds) propagatedNotification(id),
+            if (journalEntity is JournalImage)
+              for (final id in parentIds) linkedPhotoNotification(id),
             labelUsageNotification,
           };
           if (isAgentExecution) {

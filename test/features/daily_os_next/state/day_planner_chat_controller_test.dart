@@ -11,12 +11,17 @@ import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
+import 'package:lotti/providers/service_providers.dart'
+    show domainLoggerProvider;
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../test_utils.dart';
 
 void main() {
+  setUpAll(registerAllFallbackValues);
+
   final day = DateTime(2026, 6, 8);
   late MockDayPlannerChatService service;
   late MockEveningPlanPrompts prompts;
@@ -29,6 +34,7 @@ void main() {
 
   late MockDayRecapKeeper recaps;
   late RecordingDayAgent agent;
+  late MockDomainLogger logger;
   List<String>? settledWhenSent;
 
   setUp(() {
@@ -36,6 +42,7 @@ void main() {
     prompts = MockEveningPlanPrompts();
     recaps = MockDayRecapKeeper();
     agent = RecordingDayAgent();
+    logger = MockDomainLogger();
     when(() => prompts.onDayPlanned(any())).thenAnswer((_) async {});
     container =
         ProviderContainer(
@@ -44,6 +51,7 @@ void main() {
               dayAgentProvider.overrideWithValue(agent),
               dayRecapKeeperProvider.overrideWithValue(recaps),
               eveningPlanPromptsProvider.overrideWithValue(prompts),
+              domainLoggerProvider.overrideWithValue(logger),
             ],
           )
           // Keep the family alive between reads.
@@ -340,6 +348,34 @@ void main() {
     expect(state().failedMessage, isNull);
     verify(() => prompts.onDayPlanned(day)).called(1);
   });
+
+  test(
+    'a failed turn keeps what it failed on, and logs only its type',
+    () async {
+      const words = 'Walk the penguins at five';
+      for (final (thrown, cause) in <(Object, Object)>[
+        (const FormatException(words), isA<FormatException>()),
+        (
+          const DayChatTurnException(words, cause: FormatException(words)),
+          isA<FormatException>(),
+        ),
+      ]) {
+        when(() => service.send(day: day, text: words)).thenThrow(thrown);
+
+        await controller().sendText(words);
+
+        expect(state().failureCause, cause);
+      }
+      final logged = verify(
+        () => logger.log(
+          any(),
+          captureAny(),
+          subDomain: any(named: 'subDomain'),
+        ),
+      ).captured;
+      expect(logged, List.filled(2, 'day chat turn failed: FormatException'));
+    },
+  );
 
   test('a turn that was never stored is sent again on Retry', () async {
     var calls = 0;

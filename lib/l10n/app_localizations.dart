@@ -411,6 +411,12 @@ abstract class AppLocalizations {
   /// **'Import a video'**
   String get addActionImportVideo;
 
+  /// No description provided for @addActionPasteImageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t paste an image from the clipboard'**
+  String get addActionPasteImageFailed;
+
   /// No description provided for @addActionStartTimer.
   ///
   /// In en, this message translates to:
@@ -10062,6 +10068,30 @@ abstract class AppLocalizations {
   /// **'Tell me what this day should hold. I\'ll draft the plan beside you and change it as we talk.'**
   String get dailyOsPlannerChatEmpty;
 
+  /// Day planner chat: why a turn did not go through, shown beside Try again.
+  ///
+  /// In en, this message translates to:
+  /// **'This day\'s planner isn\'t running. Open its details at the top to resume or remove it.'**
+  String get dailyOsPlannerChatFailedInactive;
+
+  /// Day planner chat: why a turn did not go through, shown beside Try again.
+  ///
+  /// In en, this message translates to:
+  /// **'The planner didn\'t finish an answer. Try again, or ask for less at once.'**
+  String get dailyOsPlannerChatFailedNoAnswer;
+
+  /// Day planner chat: why a turn did not go through, shown beside Try again.
+  ///
+  /// In en, this message translates to:
+  /// **'This past day has no chat of its own, so it can\'t be changed here.'**
+  String get dailyOsPlannerChatFailedNoChat;
+
+  /// Day planner chat: why a turn did not go through, shown beside Try again.
+  ///
+  /// In en, this message translates to:
+  /// **'No AI model is set up for the planner. Choose one in Settings.'**
+  String get dailyOsPlannerChatFailedNoModel;
+
   /// No description provided for @dailyOsPlannerChatHint.
   ///
   /// In en, this message translates to:
@@ -12966,6 +12996,12 @@ abstract class AppLocalizations {
   /// **'Video'**
   String get entryTypeLabelJournalVideo;
 
+  /// No description provided for @entryTypeLabelListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get entryTypeLabelListen;
+
   /// No description provided for @entryTypeLabelMeasurementEntry.
   ///
   /// In en, this message translates to:
@@ -13290,6 +13326,18 @@ abstract class AppLocalizations {
   /// **'Delete event'**
   String get eventsDeleteEvent;
 
+  /// Screen-reader label of the event's title, which turns into a text field when tapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit event title'**
+  String get eventsEditTitleLabel;
+
+  /// The Events list before the first event exists.
+  ///
+  /// In en, this message translates to:
+  /// **'No events yet'**
+  String get eventsEmptyTitle;
+
   /// A choice in the status filter of the events list, and its chip: every event that is not completed and was not cancelled, missed or postponed.
   ///
   /// In en, this message translates to:
@@ -13307,6 +13355,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No final report'**
   String get eventsFilterWithoutFinalReport;
+
+  /// Confirmation after a post went into an event.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {title}'**
+  String eventsFromPostAdded(String title);
+
+  /// No description provided for @eventsFromPostAddFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The post could not be added'**
+  String get eventsFromPostAddFailed;
+
+  /// No description provided for @eventsFromPostAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access'**
+  String get eventsFromPostAllow;
+
+  /// No description provided for @eventsFromPostChooseMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose more'**
+  String get eventsFromPostChooseMore;
+
+  /// How many photos are chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} chosen'**
+  String eventsFromPostChosen(int count);
+
+  /// No description provided for @eventsFromPostFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The event could not be saved'**
+  String get eventsFromPostFailed;
+
+  /// Warning after an event was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo could not be added} other{{count} photos could not be added}}'**
+  String eventsFromPostMissing(int count);
+
+  /// Shown where the photos would be when the system denies access to them.
+  ///
+  /// In en, this message translates to:
+  /// **'Lotti may not see your photos.'**
+  String get eventsFromPostNoAccess;
+
+  /// No description provided for @eventsFromPostNoPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos from these days.'**
+  String get eventsFromPostNoPhotos;
+
+  /// Switch: only the photos taken in this town.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {place}'**
+  String eventsFromPostOnly(String place);
+
+  /// Heading of the photos taken around the date of a post.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos from then'**
+  String get eventsFromPostPhotos;
+
+  /// Button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Save event} =1{Save event with 1 photo} other{Save event with {count} photos}}'**
+  String eventsFromPostSave(int count);
+
+  /// Progress while photos are copied into the event.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding photo {number} of {total}'**
+  String eventsFromPostSaving(int number, int total);
+
+  /// Button that records another voice note.
+  ///
+  /// In en, this message translates to:
+  /// **'Say more'**
+  String get eventsFromPostSayMore;
+
+  /// Shown when the user gave access to some photos only.
+  ///
+  /// In en, this message translates to:
+  /// **'Lotti sees only the photos you allowed.'**
+  String get eventsFromPostSomeAccess;
+
+  /// Button that records a voice note about an event of the past.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell what it was like'**
+  String get eventsFromPostTell;
+
+  /// Choice of days: the photos of the day of the post.
+  ///
+  /// In en, this message translates to:
+  /// **'That day'**
+  String get eventsFromPostThatDay;
+
+  /// Choice of days: three days before and after the post.
+  ///
+  /// In en, this message translates to:
+  /// **'± 3 days'**
+  String get eventsFromPostThreeDays;
+
+  /// Choice of days: a week before and after the post.
+  ///
+  /// In en, this message translates to:
+  /// **'± 1 week'**
+  String get eventsFromPostWeek;
 
   /// Answer to how strongly an event was felt: the middle one.
   ///
@@ -13439,6 +13601,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What the photo shows'**
   String get eventsPhotoAnalysisTitle;
+
+  /// Screen-reader label of a photo in an event's photo grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {index} of {count}'**
+  String eventsPhotoPosition(int index, int count);
 
   /// No description provided for @eventsPhotosSection.
   ///
@@ -21174,6 +21342,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This task supersedes {target}'**
   String linkSummarySupersedesPrimary(Object target);
+
+  /// No description provided for @listenEpisodeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 episode} other{{count} episodes}}'**
+  String listenEpisodeCount(int count);
+
+  /// No description provided for @listenOpenInSpotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Spotify'**
+  String get listenOpenInSpotify;
+
+  /// No description provided for @listenPlayedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Played for {duration}'**
+  String listenPlayedFor(String duration);
+
+  /// No description provided for @listenSongCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song} other{{count} songs}}'**
+  String listenSongCount(int count);
 
   /// No description provided for @listPaneHideTooltip.
   ///
@@ -30309,7 +30501,7 @@ abstract class AppLocalizations {
   /// No description provided for @socialImportUnknownBody.
   ///
   /// In en, this message translates to:
-  /// **'This doesn’t look like an export from Facebook or Instagram. Check that you picked the right file.'**
+  /// **'This doesn’t look like an export from Facebook, Instagram or X. Check that you picked the right file.'**
   String get socialImportUnknownBody;
 
   /// No description provided for @socialImportUnknownTitle.
@@ -30329,6 +30521,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 video} other{{count} videos}}'**
   String socialImportVideoCount(int count);
+
+  /// No description provided for @socialImportXStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account, then Download an archive of your data.'**
+  String get socialImportXStep1Body;
+
+  /// No description provided for @socialImportXStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings and privacy'**
+  String get socialImportXStep1Title;
+
+  /// No description provided for @socialImportXStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'X asks for your password and may send you a code.'**
+  String get socialImportXStep2Body;
+
+  /// No description provided for @socialImportXStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it’s you and request the archive'**
+  String get socialImportXStep2Title;
+
+  /// No description provided for @socialImportXStep3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'X sends an email and a notification when the archive is ready. That can take a day or longer. Then download the ZIP file.'**
+  String get socialImportXStep3Body;
+
+  /// No description provided for @socialImportXStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the notice'**
+  String get socialImportXStep3Title;
+
+  /// No description provided for @socialImportXStepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Or get your archive from X'**
+  String get socialImportXStepsTitle;
 
   /// No description provided for @socialImportYourFiles.
   ///
@@ -30617,6 +30851,137 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preview voice'**
   String get speechVoicePreviewTooltip;
+
+  /// No description provided for @spotifyImportAccountDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Account data covers only the last year. Ask Spotify for Extended streaming history.'**
+  String get spotifyImportAccountDataBody;
+
+  /// No description provided for @spotifyImportAccountDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the other package'**
+  String get spotifyImportAccountDataTitle;
+
+  /// No description provided for @spotifyImportChartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays per year, {from} to {to}. Most in {year}: {count}.'**
+  String spotifyImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  );
+
+  /// No description provided for @spotifyImportCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 play} other{{count} plays}}'**
+  String spotifyImportCount(int count);
+
+  /// No description provided for @spotifyImportDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 play you deleted stays deleted.} other{{count} plays you deleted stay deleted.}}'**
+  String spotifyImportDeleted(int count);
+
+  /// No description provided for @spotifyImportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You find them on the Day page. The Logbook shows them when you choose Music in its filter.'**
+  String get spotifyImportDone;
+
+  /// No description provided for @spotifyImportFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with'**
+  String get spotifyImportFrom;
+
+  /// No description provided for @spotifyImportKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 play is already here.} other{{count} plays are already here.}}'**
+  String spotifyImportKnown(int count);
+
+  /// No description provided for @spotifyImportPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'The files are read on this device. They also hold IP addresses, devices and countries, which do not go into your entries. The songs then sync to your own devices, like all your entries. They are not sent to any AI.'**
+  String get spotifyImportPrivacy;
+
+  /// No description provided for @spotifyImportShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 play under 30 seconds is left out.} other{{count} plays under 30 seconds are left out.}}'**
+  String spotifyImportShort(int count);
+
+  /// No description provided for @spotifyImportStart.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Import 1 play} other{Import {count} plays}}'**
+  String spotifyImportStart(int count);
+
+  /// No description provided for @spotifyImportStep1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in, then scroll to Download your data.'**
+  String get spotifyImportStep1Body;
+
+  /// No description provided for @spotifyImportStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Open spotify.com/account/privacy'**
+  String get spotifyImportStep1Title;
+
+  /// No description provided for @spotifyImportStep2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'It covers all your years on Spotify. Account data covers only the last one.'**
+  String get spotifyImportStep2Body;
+
+  /// No description provided for @spotifyImportStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Extended streaming history'**
+  String get spotifyImportStep2Title;
+
+  /// No description provided for @spotifyImportStepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Get your history from Spotify'**
+  String get spotifyImportStepsTitle;
+
+  /// No description provided for @spotifyImportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the songs you listened to'**
+  String get spotifyImportSubtitle;
+
+  /// No description provided for @spotifyImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Spotify history'**
+  String get spotifyImportTitle;
+
+  /// No description provided for @spotifyImportUnknownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the ZIP file that Spotify made of your Extended streaming history.'**
+  String get spotifyImportUnknownBody;
+
+  /// No description provided for @spotifyImportUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a Spotify history'**
+  String get spotifyImportUnknownTitle;
+
+  /// No description provided for @spotifyImportUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 play with missing details is left out.} other{{count} plays with missing details are left out.}}'**
+  String spotifyImportUnnamed(int count);
 
   /// No description provided for @surveyBackButton.
   ///
@@ -32484,6 +32849,12 @@ abstract class AppLocalizations {
   /// **'Adds a markdown document you can revise and copy out.'**
   String get taskDocumentsAddActionHint;
 
+  /// Tooltip of the × on a document that is open beside its task on desktop. Closes the document, not the task.
+  ///
+  /// In en, this message translates to:
+  /// **'Close document'**
+  String get taskDocumentsClose;
+
   /// Toast after a document's markdown was copied.
   ///
   /// In en, this message translates to:
@@ -34062,6 +34433,12 @@ abstract class AppLocalizations {
   /// **'Not transcribed'**
   String get timelineTranscriptMissing;
 
+  /// Action under an imported post from the same days as an event: puts the post into that event.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to {title}'**
+  String timeTunnelAddToEvent(String title);
+
   /// Read out for the card of a memory just after the one in focus.
   ///
   /// In en, this message translates to:
@@ -34337,6 +34714,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The year could not be read on this device.'**
   String get timeTunnelLoadError;
+
+  /// Quiet action under an imported social media post: turns it into an event.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it an event'**
+  String get timeTunnelMakeEvent;
 
   /// No description provided for @timeTunnelMattered.
   ///

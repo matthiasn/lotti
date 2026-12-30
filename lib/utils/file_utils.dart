@@ -40,6 +40,7 @@ String folderForJournalEntity(JournalEntity journalEntity) {
     taskDocument: (_) => 'task_documents',
     taskDocumentVersion: (_) => 'task_document_versions',
     socialPost: (_) => 'social_posts',
+    listen: (_) => 'listens',
   );
 }
 
@@ -69,6 +70,7 @@ String typeSuffix(JournalEntity journalEntity) {
     taskDocument: (_) => 'task_document',
     taskDocumentVersion: (_) => 'task_document_version',
     socialPost: (_) => 'social_post',
+    listen: (_) => 'listen',
   );
 }
 

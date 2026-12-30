@@ -11,13 +11,20 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   a title, when it happened, its status and its rating: stars for how much you
   liked it, and one word for how new it was.
 - **Collects everything about it.** Photos, notes and voice memos added to the
-  event link straight back to it and appear on its timeline. Photos open in a
-  swipeable full-screen gallery that follows phone rotation on iOS and Android.
+  event link straight back to it and appear on its timeline. The photos lead the
+  page as one row under the cover and open in a swipeable full-screen gallery
+  that follows phone rotation on iOS and Android.
+- **Goes back to where you came from.** An event opened from a person, the Day
+  page or a task returns there, not to the list of events.
 - **Grows from one bar.** An event's page ends in the same bar an entry's page
   has: **Add a task** creates a preparation or follow-up task linked to the
   event and opens it, the record button captures a voice memo for it, and the
   plus opens the full **Add** menu for photos, notes and the rest. The
   **Tasks** section appears once the first task is linked.
+- **Begins with an old post.** In the time tunnel an imported post can be made an
+  event: with the photos on the device from those days, found by date and chosen by the user,
+  and what they say about it now. The post stays as it was imported and is a row
+  on the timeline.
 - **Finds a moment fast.** The overview's search field matches event titles and
   notes as you type, and the filter narrows by status and by category, and to
   events with no final report, in any combination — the same header, filter
@@ -121,8 +128,8 @@ infrastructure without inheriting task behaviour.
 
 ```text
 lib/features/events/
-├── logic/      a report's draft: numbered sources in, sentences with sources out
-├── service/    writes the report
+├── logic/      a report's draft: numbered sources in, sentences with sources out; the days around a post
+├── service/    writes the report, makes an event of a post
 ├── state/
 └── ui/{model,pages,widgets}
 ```

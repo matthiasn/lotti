@@ -1,11 +1,18 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/supported_language.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
+import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
+import 'package:lotti/features/design_system/components/layout/detail_content_width.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
+import 'package:lotti/features/design_system/theme/photo_chrome_tokens.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_image.dart';
 import 'package:lotti/features/events/ui/widgets/event_novelty_question.dart';
@@ -23,6 +30,7 @@ import 'package:lotti/features/tasks/ui/linked_tasks/linked_task_row.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/themes/event_status_colors.dart';
 import 'package:lotti/themes/theme.dart';
+import 'package:lotti/widgets/layout/viewport_stable_animated_size.dart';
 import 'package:material_ui/material_ui.dart';
 
 part 'event_detail_view_hero_content_part.dart';
@@ -168,36 +176,50 @@ class EventDetailView extends StatelessWidget {
   /// the bottom edge bare, for read-only renders.
   final Widget? bottomBar;
 
-  /// Content cap so the body doesn't sprawl on very wide screens.
-  static const double _contentMaxWidth = 1080;
-
   /// At/above this body width the layout splits into two columns.
   static const double _twoColumnBreakpoint = 900;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
+    final styles = tokens.typography.styles;
 
-    return Scaffold(
-      backgroundColor: dsPageSurface(context),
-      // extendBody so the backdrop blur inside [bottomBar]'s glass strip has
-      // body content underneath to sample. The Scaffold then publishes the
-      // bar's height as the body's bottom inset, which the trailing sliver
-      // below consumes — no magic-number bottom padding.
-      extendBody: true,
-      bottomNavigationBar: bottomBar,
-      // Builder so MediaQuery.paddingOf reads the Scaffold-modified value.
-      body: Builder(
-        builder: (context) => CustomScrollView(
-          slivers: [
-            _HeroSliver(
+    return _HeroLayout(
+      builder: (context, layout) => Scaffold(
+        backgroundColor: dsPageSurface(context),
+        // extendBody so the backdrop blur inside [bottomBar]'s glass strip has
+        // body content underneath to sample. The Scaffold then publishes the
+        // bar's height as the body's bottom inset, which the trailing sliver
+        // below consumes — no magic-number bottom padding.
+        extendBody: true,
+        bottomNavigationBar: bottomBar,
+        // MediaQuery.paddingOf below the LayoutBuilder reads the
+        // Scaffold-modified value.
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final framed = width >= kEventsWideMinWidth;
+            final insets = detailContentInsets(
+              context,
+              availableWidth: width,
+              maxWidth: kEventsContentMaxWidth,
+            );
+            // Less than half the window, so the summary starts above the fold.
+            final coverHeight = (MediaQuery.sizeOf(context).height * 0.46)
+                .clamp(
+                  280.0,
+                  framed ? 400.0 : 420.0,
+                );
+            final heroContent = _HeroContent(
+              key: layout.contentKey,
               card: data.card,
+              onBelowTitleHeight: layout.onBelowTitleHeight,
+              // display2 is too large for a phone and truncates long titles.
+              titleStyle: width < 600
+                  ? styles.heading.heading1
+                  : styles.display.display2,
               whenLabel: data.whenLabel,
               recapOneLiner: recapOneLiner,
-              onBack: onBack,
-              onDelete: onDelete,
-              onChangeCover: onChangeCover,
-              onShowInTunnel: onShowInTunnel,
               onRenameTitle: onRenameTitle,
               onTapCategory: onTapCategory,
               onTapStatus: onTapStatus,
@@ -206,67 +228,140 @@ class EventDetailView extends StatelessWidget {
               onSetRating: onSetRating,
               onSetNovelty: onSetNovelty,
               onAddCover: onAddCover,
-            ),
-            SliverToBoxAdapter(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: _contentMaxWidth,
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      tokens.spacing.step4,
-                      tokens.spacing.step4,
-                      tokens.spacing.step4,
-                      tokens.spacing.step10,
+            );
+            return CustomScrollView(
+              // The controller of [_HeroLayout], so a tap on the status bar
+              // finds it too.
+              primary: true,
+              slivers: [
+                ViewportStableSliver(
+                  controller: layout.scrollController,
+                  child: _HeroBar(
+                    title: data.card.title,
+                    framed: framed,
+                    gutter: insets.left,
+                    coverHeight: coverHeight,
+                    layout: layout,
+                    cover: _HeroCover(
+                      card: data.card,
+                      onContentHeight: layout.onContentHeight,
+                      child: heroContent,
                     ),
+                    onBack: onBack,
+                    onDelete: onDelete,
+                    onChangeCover: onChangeCover,
+                    onShowInTunnel: onShowInTunnel,
+                  ),
+                ),
+                ViewportStableSliver(
+                  controller: layout.scrollController,
+                  child: SliverPadding(
+                    padding: insets,
+                    sliver: SliverToBoxAdapter(
+                      child: framed
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                tokens.radii.l,
+                              ),
+                              child: _HeroCover(
+                                card: data.card,
+                                minHeight: coverHeight,
+                                onContentHeight: layout.onContentHeight,
+                                child: heroContent,
+                              ),
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+                // Right under the cover, before anything is asked or told.
+                ViewportStableSliver(
+                  controller: layout.scrollController,
+                  child: SliverPadding(
+                    padding: framed ? insets : EdgeInsets.zero,
+                    sliver: SliverToBoxAdapter(
+                      child: data.photos.isNotEmpty
+                          ? Padding(
+                              padding: EdgeInsets.only(
+                                top: tokens.spacing.step3,
+                              ),
+                              child: EventPhotoStrip(
+                                // Another event starts at its first photo.
+                                key: ValueKey('event-photos-${data.card.id}'),
+                                photos: data.photos,
+                                tileSize: framed
+                                    ? tokens.spacing.step13
+                                    : tokens.spacing.step12,
+                                padding: framed ? EdgeInsets.zero : insets,
+                                onSetCover: onSetCover,
+                              ),
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: insets.copyWith(
+                    top: tokens.spacing.step4,
+                    bottom: tokens.spacing.step10,
+                  ),
+                  sliver: SliverToBoxAdapter(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        // The tasks rail exists only once there are tasks;
-                        // an event without any reads as one column at every
-                        // width instead of a column beside an empty rail.
+                        // The tasks rail exists only once there are tasks; an
+                        // event without any reads as one column at every width
+                        // instead of a column beside an empty rail.
                         final twoColumn =
                             data.tasks.isNotEmpty &&
                             constraints.maxWidth >= _twoColumnBreakpoint;
-                        return _body(context, twoColumn: twoColumn);
+                        return _body(
+                          context,
+                          scrollController: layout.scrollController,
+                          twoColumn: twoColumn,
+                        );
                       },
                     ),
                   ),
                 ),
-              ),
-            ),
-            // The docked bar's height — or, with none, the home-indicator
-            // inset — so the last section can scroll fully clear of the
-            // bottom edge instead of ending behind it.
-            SliverPadding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.paddingOf(context).bottom,
-              ),
-            ),
-          ],
+                // The docked bar's height — or, with none, the home-indicator
+                // inset — so the last section can scroll fully clear of the
+                // bottom edge instead of ending behind it.
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.paddingOf(context).bottom,
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 
-  /// The main column, with the tasks below it or in a rail beside it.
+  /// The main column, with the tasks above its timeline or in a rail beside it.
   ///
   /// Both keep the main column at the same place in the tree, so a first task
   /// or a resized window does not reset what its sections hold.
-  Widget _body(BuildContext context, {required bool twoColumn}) {
+  Widget _body(
+    BuildContext context, {
+    required ViewportStableScrollController scrollController,
+    required bool twoColumn,
+  }) {
     final tokens = context.designTokens;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Column(
+          // The recap, the report and a photo's caption are written while the
+          // reader is further down: none of it may move what they read.
+          child: ViewportStableColumn(
+            key: ValueKey('event-body-${data.card.id}'),
+            controller: scrollController,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ..._mainColumn(context),
-              if (!twoColumn) ...[
-                if (data.tasks.isNotEmpty) ..._tasksBlock(context),
-                SizedBox(height: tokens.spacing.step2),
-              ],
+              ..._mainColumn(context, twoColumn: twoColumn),
+              if (!twoColumn) SizedBox(height: tokens.spacing.step2),
             ],
           ),
         ),
@@ -276,7 +371,7 @@ class EventDetailView extends StatelessWidget {
             width: 320,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: _tasksBlock(context),
+              children: _tasksBlock(context, leadsColumn: true),
             ),
           ),
         ],
@@ -284,7 +379,7 @@ class EventDetailView extends StatelessWidget {
     );
   }
 
-  List<Widget> _mainColumn(BuildContext context) {
+  List<Widget> _mainColumn(BuildContext context, {required bool twoColumn}) {
     final spacing = context.designTokens.spacing;
     final invites = [
       if (people.isEmpty && onEditPeople != null)
@@ -311,18 +406,24 @@ class EventDetailView extends StatelessWidget {
       // adds it.
       if (people.isNotEmpty) ...[
         EventSectionHeader(
+          key: const ValueKey('event-people-heading'),
           title: context.messages.eventsPeopleSection,
           count: people.length,
         ),
         EventPeopleRow(
+          key: const ValueKey('event-people'),
           people: people,
           onOpenPerson: onOpenPerson,
           onEditPeople: onEditPeople,
         ),
       ],
       if (project != null) ...[
-        EventSectionHeader(title: context.messages.projectPickerLabel),
+        EventSectionHeader(
+          key: const ValueKey('event-project-heading'),
+          title: context.messages.projectPickerLabel,
+        ),
         EventProjectRow(
+          key: const ValueKey('event-project'),
           project: project,
           onOpen: onOpenProject,
           onEdit: onEditProject,
@@ -331,6 +432,7 @@ class EventDetailView extends StatelessWidget {
       if (invites.isNotEmpty) ...[
         SizedBox(height: spacing.step4),
         Wrap(
+          key: const ValueKey('event-invites'),
           spacing: spacing.step2,
           runSpacing: spacing.step2,
           children: invites,
@@ -345,15 +447,9 @@ class EventDetailView extends StatelessWidget {
           duringEvent: data.placesDuringEvent,
           all: data.places,
         ),
-      // A flat, scannable photo wall (distinct from the narrative timeline).
-      if (data.photos.isNotEmpty) ...[
-        EventSectionHeader(
-          title: context.messages.eventsPhotosSection,
-          count: data.photos.length,
-        ),
-        EventPhotoGrid(photos: data.photos, onSetCover: onSetCover),
-      ],
+      if (!twoColumn && data.tasks.isNotEmpty) ..._tasksBlock(context),
       EventSectionHeader(
+        key: const ValueKey('event-timeline-heading'),
         title: context.messages.eventsTimelineSection,
         count: data.timeline.length,
       ),
@@ -361,6 +457,7 @@ class EventDetailView extends StatelessWidget {
         _EmptyTimelineHint(label: context.messages.eventsTimelineEmpty)
       else
         EventTimeline(
+          key: const ValueKey('event-timeline'),
           entries: data.timeline,
           onOpenEntry: onOpenTimelineEntry,
           onOpenPhoto: onOpenPhoto,
@@ -371,15 +468,18 @@ class EventDetailView extends StatelessWidget {
 
   /// The Tasks section. Only ever built with at least one task: the bar adds
   /// the first one, so an empty section would only repeat what the bar says.
-  List<Widget> _tasksBlock(BuildContext context) {
+  List<Widget> _tasksBlock(BuildContext context, {bool leadsColumn = false}) {
     return [
       EventSectionHeader(
+        key: const ValueKey('event-tasks-heading'),
         title: context.messages.eventsTasksSection,
         count: data.tasks.length,
+        leadsColumn: leadsColumn,
       ),
       // The task page's own linked-tasks rows, in its card, so a task looks
       // the same wherever it is linked from.
       DesignSystemSectionCard(
+        key: const ValueKey('event-tasks'),
         padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

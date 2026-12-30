@@ -223,6 +223,7 @@ List<SettingsNode> buildSettingsTree({
       ),
     // Above Definitions, which reads as a pair with Preferences below it.
     leaf('social-import', LottiIcons.archive),
+    leaf('spotify-import', LottiIcons.music),
     // Entity definitions branch — groups habits / categories / labels /
     // dashboards / measurables behind a single "Definitions" entry so the
     // root list reads as: AI · Agents · Sync · Definitions · Theming ·

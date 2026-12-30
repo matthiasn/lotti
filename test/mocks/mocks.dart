@@ -209,6 +209,7 @@ import 'package:lotti/features/relationships/service/relationship_chat_service.d
 import 'package:lotti/features/relationships/service/relationship_proposal_service.dart';
 import 'package:lotti/features/relationships/service/relationship_reminder_service.dart';
 import 'package:lotti/features/relationships/workflow/relationship_agent_workflow.dart';
+import 'package:lotti/features/speech/helpers/automatic_prompt_trigger.dart';
 import 'package:lotti/features/speech/repository/audio_recorder_repository.dart';
 import 'package:lotti/features/speech/services/audio_waveform_service.dart';
 import 'package:lotti/features/speech/services/speech_dictionary_service.dart';
@@ -1435,6 +1436,8 @@ class MockAgentRuntimeMaintenance extends Mock
 class MockSubjectAgentResolver extends Mock implements SubjectAgentResolver;
 
 class MockEventAgentService extends Mock implements EventAgentService;
+
+class MockAutomaticPromptTrigger extends Mock implements AutomaticPromptTrigger;
 
 class MockTaskAgentWorkflow extends Mock implements TaskAgentWorkflow;
 

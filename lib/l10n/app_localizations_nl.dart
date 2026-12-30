@@ -181,6 +181,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get addActionImportVideo => 'Video importeren';
 
   @override
+  String get addActionPasteImageFailed =>
+      'Kon geen afbeelding van het klembord plakken';
+
+  @override
   String get addActionStartTimer => 'Timer starten';
 
   @override
@@ -6207,6 +6211,22 @@ class AppLocalizationsNl extends AppLocalizations {
       'Vertel me wat deze dag moet bevatten. Ik maak het plan naast je en pas het aan terwijl we praten.';
 
   @override
+  String get dailyOsPlannerChatFailedInactive =>
+      'De planner van deze dag is niet actief. Open bovenaan de details om hem te hervatten of te verwijderen.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoAnswer =>
+      'De planner heeft geen antwoord afgemaakt. Probeer het opnieuw of vraag minder tegelijk.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoChat =>
+      'Deze voorbije dag heeft geen eigen chat, dus je kunt hem hier niet wijzigen.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoModel =>
+      'Er is geen AI-model ingesteld voor de planner. Kies er een in Instellingen.';
+
+  @override
   String get dailyOsPlannerChatHint => 'Wat wil je gedaan krijgen?';
 
   @override
@@ -7906,6 +7926,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get entryTypeLabelJournalVideo => 'Video';
 
   @override
+  String get entryTypeLabelListen => 'Muziek';
+
+  @override
   String get entryTypeLabelMeasurementEntry => 'Gemeten';
 
   @override
@@ -8116,6 +8139,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get eventsDeleteEvent => 'Gebeurtenis verwijderen';
 
   @override
+  String get eventsEditTitleLabel => 'Titel van de gebeurtenis bewerken';
+
+  @override
+  String get eventsEmptyTitle => 'Nog geen gebeurtenissen';
+
+  @override
   String get eventsFilterToComplete => 'Nog te voltooien';
 
   @override
@@ -8123,6 +8152,91 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get eventsFilterWithoutFinalReport => 'Geen definitief verslag';
+
+  @override
+  String eventsFromPostAdded(String title) {
+    return 'Toegevoegd aan $title';
+  }
+
+  @override
+  String get eventsFromPostAddFailed =>
+      'Het bericht kon niet worden toegevoegd';
+
+  @override
+  String get eventsFromPostAllow => 'Toegang geven';
+
+  @override
+  String get eventsFromPostChooseMore => 'Meer kiezen';
+
+  @override
+  String eventsFromPostChosen(int count) {
+    return '$count gekozen';
+  }
+
+  @override
+  String get eventsFromPostFailed =>
+      'De gebeurtenis kon niet worden opgeslagen';
+
+  @override
+  String eventsFromPostMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foto’s konden niet worden toegevoegd',
+      one: '1 foto kon niet worden toegevoegd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFromPostNoAccess => 'Lotti mag je foto’s niet zien.';
+
+  @override
+  String get eventsFromPostNoPhotos => 'Geen foto’s van deze dagen.';
+
+  @override
+  String eventsFromPostOnly(String place) {
+    return 'Alleen $place';
+  }
+
+  @override
+  String get eventsFromPostPhotos => 'Foto’s van toen';
+
+  @override
+  String eventsFromPostSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gebeurtenis opslaan met $count foto’s',
+      one: 'Gebeurtenis opslaan met 1 foto',
+      zero: 'Gebeurtenis opslaan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventsFromPostSaving(int number, int total) {
+    return 'Foto $number van $total toevoegen';
+  }
+
+  @override
+  String get eventsFromPostSayMore => 'Vertel meer';
+
+  @override
+  String get eventsFromPostSomeAccess =>
+      'Lotti ziet alleen de foto’s die je hebt toegestaan.';
+
+  @override
+  String get eventsFromPostTell => 'Vertel hoe het was';
+
+  @override
+  String get eventsFromPostThatDay => 'Die dag';
+
+  @override
+  String get eventsFromPostThreeDays => '± 3 dagen';
+
+  @override
+  String get eventsFromPostWeek => '± 1 week';
 
   @override
   String get eventsIntensityClear => 'Duidelijk';
@@ -8205,6 +8319,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get eventsPhotoAnalysisTitle => 'Wat de foto laat zien';
+
+  @override
+  String eventsPhotoPosition(int index, int count) {
+    return 'Foto $index van $count';
+  }
 
   @override
   String get eventsPhotosSection => 'Foto\'s';
@@ -12927,6 +13046,44 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String linkSummarySupersedesPrimary(Object target) {
     return 'Deze taak vervangt $target';
+  }
+
+  @override
+  String listenEpisodeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString afleveringen',
+      one: '1 aflevering',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listenOpenInSpotify => 'Openen in Spotify';
+
+  @override
+  String listenPlayedFor(String duration) {
+    return '$duration beluisterd';
+  }
+
+  @override
+  String listenSongCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString nummers',
+      one: '1 nummer',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -18781,7 +18938,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get socialImportUnknownBody =>
-      'Dit lijkt geen export van Facebook of Instagram. Controleer of je het juiste bestand hebt gekozen.';
+      'Dit lijkt geen export van Facebook, Instagram of X. Controleer of je het juiste bestand hebt gekozen.';
 
   @override
   String get socialImportUnknownTitle => 'Geen berichten gevonden';
@@ -18815,6 +18972,31 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get socialImportXStep1Body =>
+      'Je account, en daarna Een archief van je gegevens downloaden.';
+
+  @override
+  String get socialImportXStep1Title => 'Open Instellingen en privacy';
+
+  @override
+  String get socialImportXStep2Body =>
+      'X vraagt om je wachtwoord en stuurt je misschien een code.';
+
+  @override
+  String get socialImportXStep2Title =>
+      'Bevestig dat jij het bent en vraag het archief aan';
+
+  @override
+  String get socialImportXStep3Body =>
+      'X stuurt een e-mail en een melding als het archief klaar is. Dat kan een dag of langer duren. Download daarna het ZIP-bestand.';
+
+  @override
+  String get socialImportXStep3Title => 'Wacht op het bericht';
+
+  @override
+  String get socialImportXStepsTitle => 'Of haal je archief op bij X';
 
   @override
   String get socialImportYourFiles => 'Je bestanden';
@@ -19018,6 +19200,163 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get speechVoicePreviewTooltip => 'Voorbeeld van spraak';
+
+  @override
+  String get spotifyImportAccountDataBody =>
+      'Accountgegevens (Account data) omvatten alleen het laatste jaar. Vraag Spotify om de uitgebreide streaminggeschiedenis (Extended streaming history).';
+
+  @override
+  String get spotifyImportAccountDataTitle => 'Dit is het andere pakket';
+
+  @override
+  String spotifyImportChartLabel(
+    int count,
+    String from,
+    String to,
+    String year,
+  ) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Weergaven per jaar, $from tot $to. De meeste in $year: $countString.';
+  }
+
+  @override
+  String spotifyImportCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString keer afgespeeld',
+      one: '1 keer afgespeeld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportDeleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString weergaven die je hebt verwijderd, blijven verwijderd.',
+      one: '1 weergave die je hebt verwijderd, blijft verwijderd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportDone =>
+      'Je vindt ze op de dagpagina. Het logboek toont ze als je Muziek kiest in het filter.';
+
+  @override
+  String get spotifyImportFrom => 'Beginnen met';
+
+  @override
+  String spotifyImportKnown(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString weergaven zijn hier al.',
+      one: '1 weergave is hier al.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportPrivacy =>
+      'De bestanden worden op dit apparaat gelezen. Ze bevatten ook IP-adressen, apparaten en landen, die niet in je items komen. De nummers worden daarna met je eigen apparaten gesynchroniseerd, net als al je items. Ze gaan naar geen enkele AI.';
+
+  @override
+  String spotifyImportShort(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString weergaven korter dan 30 seconden worden weggelaten.',
+      one: '1 weergave korter dan 30 seconden wordt weggelaten.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String spotifyImportStart(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString weergaven importeren',
+      one: '1 weergave importeren',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spotifyImportStep1Body =>
+      'Log in en scrol naar het downloaden van je gegevens.';
+
+  @override
+  String get spotifyImportStep1Title => 'Open spotify.com/account/privacy';
+
+  @override
+  String get spotifyImportStep2Body =>
+      'Die omvat al je jaren op Spotify. Accountgegevens (Account data) omvatten alleen het laatste.';
+
+  @override
+  String get spotifyImportStep2Title =>
+      'Kies de uitgebreide streaminggeschiedenis (Extended streaming history)';
+
+  @override
+  String get spotifyImportStepsTitle =>
+      '1. Haal je geschiedenis op bij Spotify';
+
+  @override
+  String get spotifyImportSubtitle =>
+      'Bewaar de nummers die je hebt beluisterd';
+
+  @override
+  String get spotifyImportTitle => 'Spotify-geschiedenis importeren';
+
+  @override
+  String get spotifyImportUnknownBody =>
+      'Kies het ZIP-bestand dat Spotify van je uitgebreide streaminggeschiedenis (Extended streaming history) heeft gemaakt.';
+
+  @override
+  String get spotifyImportUnknownTitle => 'Dit is geen Spotify-geschiedenis';
+
+  @override
+  String spotifyImportUnnamed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString weergaven met ontbrekende gegevens worden weggelaten.',
+      one: '1 weergave met ontbrekende gegevens wordt weggelaten.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get surveyBackButton => 'Terug';
@@ -20153,6 +20492,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voegt een Markdown-document toe dat je kunt herzien en kopiëren.';
 
   @override
+  String get taskDocumentsClose => 'Document sluiten';
+
+  @override
   String get taskDocumentsCopied => 'Markdown gekopieerd';
 
   @override
@@ -21080,6 +21422,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get timelineTranscriptMissing => 'Niet getranscribeerd';
 
   @override
+  String timeTunnelAddToEvent(String title) {
+    return 'Toevoegen aan $title';
+  }
+
+  @override
   String timeTunnelAfter(String memory) {
     return 'Daarna: $memory';
   }
@@ -21260,6 +21607,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get timeTunnelLoadError =>
       'Het jaar kon op dit apparaat niet worden gelezen.';
+
+  @override
+  String get timeTunnelMakeEvent => 'Maak er een gebeurtenis van';
 
   @override
   String get timeTunnelMattered => 'Dit deed ertoe';

@@ -25,6 +25,7 @@ import '../features/agents/query/query_audio_test_utils.dart';
 import '../features/github/pull_request_fixtures.dart';
 import '../helpers/entity_factories.dart';
 import '../test_data/test_data.dart';
+import 'listen_fixtures.dart';
 import 'social_post_fixtures.dart';
 import 'task_document_fixtures.dart';
 
@@ -707,6 +708,13 @@ void main() {
       expect(
         socialPostEntry(id: 'entity-1').affectedIds,
         <String>{'entity-1', socialPostNotification},
+      );
+    });
+
+    test('a listen notifies listenNotification', () {
+      expect(
+        listenEntry(id: 'entity-1').affectedIds,
+        <String>{'entity-1', listenNotification},
       );
     });
 

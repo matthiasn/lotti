@@ -20,5 +20,6 @@ import Flutter
     func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
         GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
         AppleMedications.register(with: engineBridge.pluginRegistry)
+        DeviceRegion.register(with: engineBridge.pluginRegistry)
     }
 }

@@ -23,7 +23,8 @@ class AgentSubscription {
   final Set<String> matchEntityIds;
 
   /// Optional fine-grained filter applied after the initial token match.
-  /// Receives the full batch of matched tokens; return `true` to proceed.
+  /// Receives the whole batch, unmatched tokens included; return `true` to
+  /// proceed.
   final bool Function(Set<String> tokens)? predicate;
 
   /// Whether a match made only through [propagatedNotification] should use the

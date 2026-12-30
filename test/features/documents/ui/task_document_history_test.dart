@@ -67,7 +67,7 @@ void main() {
 
   /// When the fixtures were written, on this machine's clock.
   final writtenAt = DateFormat(
-    'M/d/yyyy h:mm a',
+    'M/d/yyyy, h:mm\u202fa',
   ).format(taskDocFixtureEpoch.toLocal());
 
   /// A widget test two hours after the fixtures were written, for as long
@@ -253,6 +253,16 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('History'), findsOneWidget);
+      // Set at the size the page sets the text.
+      expect(
+        tester.getSize(find.text('The first draft.')).height,
+        tester
+            .element(find.byType(TaskDocumentHistory))
+            .designTokens
+            .typography
+            .lineHeight
+            .bodySmall,
+      );
     });
 
     testAtTwoHours('names the version: its number, who wrote it and when', (

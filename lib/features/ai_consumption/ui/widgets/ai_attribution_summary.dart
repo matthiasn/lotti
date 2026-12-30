@@ -26,7 +26,6 @@ class AiAttributionSummary extends ConsumerWidget {
     this.attribution,
     this.compact = false,
     this.asCaption = false,
-    this.includeTopSpacing = true,
     this.unrecordedModel,
     super.key,
   });
@@ -35,7 +34,6 @@ class AiAttributionSummary extends ConsumerWidget {
   final AiWorkAttribution? attribution;
   final bool compact;
   final bool asCaption;
-  final bool includeTopSpacing;
 
   /// The model the output itself names, for an output made before
   /// attribution was recorded. When no attribution resolves, the caption shows
@@ -82,7 +80,6 @@ class AiAttributionSummary extends ConsumerWidget {
   }
 
   Widget _withTopSpacing(BuildContext context, Widget child) {
-    if (!includeTopSpacing) return child;
     return Padding(
       padding: EdgeInsets.only(top: context.designTokens.spacing.step3),
       child: child,

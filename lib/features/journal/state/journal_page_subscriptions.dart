@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/journal/utils/entry_type_gating.dart';
+import 'package:lotti/features/journal/utils/entry_types.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:rxdart/rxdart.dart';
@@ -122,11 +123,18 @@ class JournalPageSubscriptions {
     ).toSet();
 
     final hadAllPreviouslySelected =
-        oldAllowed.isNotEmpty && setEquals(selectedEntryTypes, oldAllowed);
+        oldAllowed.isNotEmpty &&
+        setEquals(
+          selectedEntryTypes.difference(quietEntryTypes),
+          oldAllowed.difference(quietEntryTypes),
+        );
 
     Set<String> newEntryTypes;
     if (selectedEntryTypes.isEmpty || hadAllPreviouslySelected) {
-      newEntryTypes = newAllowed;
+      // Of the quiet ones only what was chosen.
+      newEntryTypes = newAllowed.difference(
+        quietEntryTypes.difference(selectedEntryTypes),
+      );
     } else {
       newEntryTypes = selectedEntryTypes.intersection(newAllowed);
     }

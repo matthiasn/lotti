@@ -181,7 +181,6 @@
     "lib/features/sync/ui/re_sync_modal.dart": {"lookups": 4},
     "lib/features/sync/ui/widgets/sync_list_scaffold.dart": {"lookups": 1},
     "lib/features/system_health/ui/pages/logging_settings_page.dart": {"lookups": 2},
-    "lib/features/tasks/state/linkable_tasks_controller.dart": {"lookups": 1},
     "lib/features/tasks/state/saved_filters/saved_task_filter_count_provider.dart": {"lookups": 1},
     "lib/features/tasks/state/saved_filters/saved_task_filters_controller.dart": {"lookups": 1},
     "lib/features/tasks/state/task_list_density_controller.dart": {"isRegistered": 2},

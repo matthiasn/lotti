@@ -1270,6 +1270,107 @@ void main() {
       });
     });
 
+    group('returnFromEvent', () {
+      const event = '/events/e1';
+
+      late NavService nav;
+
+      setUp(() {
+        final bench = _NavFlagBench()..emitAll(enabled: true);
+        bench.events.add(true);
+        bench.relationships.add(true);
+        nav = bench.navService;
+      });
+
+      test('brings back the person the event was opened from', () {
+        nav
+          ..beamToNamed('/people/pip')
+          ..beamToNamed(event)
+          ..returnFromEvent('e1');
+
+        expect(nav.activeRoute, '/people/pip');
+        expect(nav.currentPath, '/people/pip');
+      });
+
+      test('stays on the Events tab for an event opened from its list', () {
+        nav
+          ..beamToNamed('/people/pip')
+          ..beamToNamed('/events')
+          ..beamToNamed(event)
+          ..returnFromEvent('e1');
+
+        expect(nav.index, nav.eventsIndex);
+      });
+
+      test('survives a look at one of the event’s entries', () {
+        nav
+          ..beamToNamed('/people/pip')
+          ..beamToNamed(event)
+          ..beamToNamed('$event/entries/note')
+          ..beamToNamed(event)
+          ..returnFromEvent('e1');
+
+        expect(nav.activeRoute, '/people/pip');
+      });
+
+      test('forgets the origin once another tab or event was chosen', () {
+        nav
+          ..beamToNamed('/people/pip')
+          ..beamToNamed(event)
+          ..tapIndex(nav.tasksIndex)
+          ..tapIndex(nav.eventsIndex)
+          ..returnFromEvent('e1');
+        expect(nav.index, nav.eventsIndex);
+
+        nav
+          ..beamToNamed('/people/pip')
+          ..beamToNamed(event)
+          ..beamToNamed('/events/e2')
+          ..returnFromEvent('e2');
+        expect(nav.index, nav.eventsIndex);
+      });
+
+      test('works once, and only for the event that is left', () {
+        nav
+          ..beamToNamed('/people/pip')
+          ..beamToNamed(event)
+          ..returnFromEvent('e2');
+        expect(nav.index, nav.eventsIndex);
+
+        nav
+          ..returnFromEvent('e1')
+          ..tapIndex(nav.eventsIndex)
+          ..returnFromEvent('e1');
+        expect(nav.index, nav.eventsIndex);
+      });
+
+      test('stays when the origin was switched off meanwhile', () {
+        final bench = _NavFlagBench()..emitAll(enabled: true);
+        bench.events.add(true);
+        bench.relationships.add(true);
+        final nav = bench.navService
+          ..beamToNamed('/people/pip')
+          ..beamToNamed(event);
+        bench.relationships.add(false);
+
+        nav.returnFromEvent('e1');
+        expect(nav.index, nav.eventsIndex);
+      });
+
+      test('beamBack out of a deleted event returns too, out of an entry on '
+          'it does not', () {
+        nav
+          ..beamToNamed('/people/pip')
+          ..beamToNamed(event)
+          ..beamToNamed('$event/entries/note')
+          ..beamBack();
+        expect(nav.activeRoute, event);
+
+        nav.beamBack();
+        expect(nav.activeRoute, '/people/pip');
+      });
+    });
+
     group('beamBack', () {
       test('calls beamBack on the current delegate without throwing', () {
         // beamBack delegates to the active BeamerDelegate. Since Beamer

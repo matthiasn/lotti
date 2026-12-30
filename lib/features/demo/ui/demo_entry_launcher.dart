@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/demo/state/demo_mode_gateway.dart';
 import 'package:lotti/features/demo/ui/demo_media_download_prompt.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/spinners/lotti_loader.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -173,6 +174,16 @@ class DemoEnteringProgressPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
+    final caption = Padding(
+      padding: EdgeInsets.all(tokens.spacing.step5),
+      child: Text(
+        context.messages.demoEnteringProgress,
+        textAlign: TextAlign.center,
+        style: tokens.typography.styles.body.bodyMedium.copyWith(
+          color: tokens.colors.text.mediumEmphasis,
+        ),
+      ),
+    );
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -180,15 +191,19 @@ class DemoEnteringProgressPage extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const CircularProgressIndicator(),
-              SizedBox(height: tokens.spacing.step5),
-              Text(
-                context.messages.demoEnteringProgress,
-                textAlign: TextAlign.center,
-                style: tokens.typography.styles.body.bodyMedium.copyWith(
-                  color: tokens.colors.text.mediumEmphasis,
+              // Balances the caption, so the loader sits exactly where the
+              // profile switch's splash, which has no caption, draws it next.
+              // On a screen too short for that it gives way first.
+              Flexible(
+                child: ExcludeSemantics(
+                  child: Visibility.maintain(visible: false, child: caption),
                 ),
               ),
+              const Flexible(
+                flex: 3,
+                child: FittedBox(fit: BoxFit.scaleDown, child: LottiLoader()),
+              ),
+              caption,
             ],
           ),
         ),

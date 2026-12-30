@@ -12,6 +12,7 @@ import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_moment_opening.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_photo.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_post_actions.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_quote_player.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,7 +42,7 @@ int _linesIn(BuildContext context, double height) =>
 
 /// What the large card says about one memory.
 class TunnelRestWords {
-  new(BuildContext context, TunnelScene scene, this.placed)
+  new(BuildContext context, TunnelScene scene, this.placed, {this.action})
     : when =
           '${_whenLine(context, placed.moment)} · '
           '${tunnelDistance(context, placed.tau)}',
@@ -62,6 +63,9 @@ class TunnelRestWords {
   }
 
   final TunnelPlacedMoment placed;
+
+  /// What a post can become, under its words.
+  final TunnelPostAction? action;
   final String when;
   final TunnelCheckIn? voice;
   late final String title;
@@ -145,6 +149,17 @@ class TunnelRestWords {
       );
       height += _gap + (canPlay ? math.max(button, words) : words);
     }
+    if (action != null) {
+      final label = MediaQuery.textScalerOf(
+        context,
+      ).scale(dsTokensDark.typography.lineHeight.subtitle2);
+      height +=
+          _gap +
+          math.max(
+            kMinInteractiveDimension,
+            label + 2 * dsTokensDark.spacing.step3,
+          );
+    }
     return height;
   }
 
@@ -152,7 +167,7 @@ class TunnelRestWords {
   String get spoken => [title, when, if (cue.isNotEmpty) cue, ?said].join('\n');
 
   /// The words, which a screen reader finds in [spoken]: only the player is
-  /// something of its own.
+  /// something of its own, and what a post can become.
   Widget build(BuildContext context) {
     Widget line(String text, TextStyle style, int lines) => ExcludeSemantics(
       child: Text(
@@ -183,6 +198,19 @@ class TunnelRestWords {
                   ),
                 Expanded(child: line(said, _saidStyle, _saidLines)),
               ],
+            ),
+          if (action case (:final label, :final onTap)?)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: DesignSystemButton(
+                key: const ValueKey('timeTunnelPostAction'),
+                label: label,
+                leadingIcon: LottiIcons.addEvent,
+                variant: DesignSystemButtonVariant.tertiary,
+                alignsLabelToLeadingEdge: true,
+                tapTargetSize: MaterialTapTargetSize.padded,
+                onPressed: onTap,
+              ),
             ),
         ],
       ),

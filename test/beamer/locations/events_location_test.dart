@@ -1,14 +1,34 @@
 import 'package:beamer/beamer.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/beamer/locations/events_location.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
 import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/events/ui/pages/events_overview_page.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../mocks/mocks.dart';
+
 class _MockBuildContext extends Mock implements BuildContext;
+
+/// The real pages' keys and ways back, over names instead of the pages.
+class _NamedPagesLocation extends EventsLocation {
+  new(super.routeInformation);
+
+  @override
+  List<BeamPage> buildPages(BuildContext context, BeamState state) => [
+    for (final page in super.buildPages(context, state))
+      BeamPage(
+        key: page.key,
+        popToNamed: page.popToNamed,
+        onPopPage: page.onPopPage,
+        child: Text('${page.child.runtimeType}'),
+      ),
+  ];
+}
 
 void main() {
   group('EventsLocation', () {
@@ -87,6 +107,42 @@ void main() {
       final entry = deeper.last.child as EntryDetailsPage;
       expect((entry.itemId, entry.linkedFromId), (entryId, eventId));
       expect(deeper.last.popToNamed, route);
+    });
+
+    testWidgets('leaving the event tells where to return; leaving an entry on '
+        'it does not', (tester) async {
+      const eventId = '11111111-1111-4111-8111-111111111111';
+      const entryId = '22222222-2222-4222-8222-222222222222';
+      final nav = MockNavService();
+      final delegate = BeamerDelegate(
+        initialPath: '/events/$eventId/entries/$entryId',
+        locationBuilder: (info, _) => _NamedPagesLocation(info),
+      );
+      addTearDown(delegate.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [navServiceProvider.overrideWithValue(nav)],
+          child: MaterialApp.router(
+            routerDelegate: delegate,
+            routeInformationParser: BeamerParser(),
+            backButtonDispatcher: BeamerBackButtonDispatcher(
+              delegate: delegate,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The system's back button, which the page itself never hears.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('EventDetailPage'), findsOneWidget);
+      verifyNever(() => nav.returnFromEvent(any()));
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('EventsOverviewPage'), findsOneWidget);
+      verify(() => nav.returnFromEvent(eventId)).called(1);
     });
 
     test('ignores a non-uuid entry id (event page on top)', () {

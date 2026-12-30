@@ -3,9 +3,11 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/social_post_data.dart';
+import 'package:lotti/features/social_import/logic/spotify_history_parser.dart';
 import 'package:lotti/features/social_import/model/social_export.dart';
 import 'package:lotti/features/social_import/service/social_export_reader.dart';
 import 'package:lotti/features/social_import/service/social_import_service.dart';
+import 'package:lotti/features/social_import/service/spotify_import_service.dart';
 import 'package:lotti/features/social_import/service/zip_picker.dart';
 import 'package:lotti/features/social_import/state/social_import_controller.dart';
 import 'package:lotti/map/cities.dart';
@@ -174,3 +176,47 @@ List<Override> socialImportOverrides({
     return export ?? penguinExport();
   }),
 ];
+
+/// Stores plays without a journal.
+class FakeSpotifyImportService implements SpotifyImportService {
+  /// How many of the plays are in the journal, or were.
+  ({int known, int deleted}) there = (known: 0, deleted: 0);
+  int failed = 0;
+
+  /// Holds the import after its first play until completed.
+  Completer<void>? gate;
+
+  /// The disk is full once so many plays are stored.
+  int? breaksAfter;
+  final runs = <List<SpotifyPlay>>[];
+  int _stored = 0;
+
+  @override
+  Future<SpotifyImportPlan> plan(List<SpotifyPlay> plays) async => (
+    fresh: plays.skip(there.known + there.deleted).toList(),
+    known: there.known,
+    deleted: there.deleted,
+  );
+
+  @override
+  Future<SpotifyImportResult> store(
+    List<SpotifyPlay> plays, {
+    required void Function(int done, SpotifyImportResult soFar) onProgress,
+    required bool Function() isCancelled,
+  }) async {
+    runs.add(plays);
+    final before = _stored;
+    SpotifyImportResult result({bool cancelled = false}) =>
+        (added: _stored - before, failed: failed, cancelled: cancelled);
+    for (var done = 0; done < plays.length; done++) {
+      if (isCancelled()) return result(cancelled: true);
+      if (done == breaksAfter) {
+        throw const FileSystemException('No space left on device');
+      }
+      if (done >= _stored) _stored++;
+      onProgress(done + 1, result());
+      if (done == 0) await gate?.future;
+    }
+    return result();
+  }
+}

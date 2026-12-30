@@ -5,7 +5,7 @@ description: The Day page — its masthead and week strip — the planning chat 
 resource: ../../../lib/features/daily_os_next/ui
 tags: [daily-os, ui, voice, timeline, onboarding]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-17T16:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T17:04:11Z }
 stale_after: 2027-03-06
 sources:
   - id: ui
@@ -433,6 +433,8 @@ owns the rules once, for this lane *and* the planner's week-context lookback:
   a new one; every other status — tentative, planned, ongoing, completed,
   rescheduled — stands at its stored slot and is not second-guessed against
   the date;
+- and only when it lasted **a day at most**: a longer one is a trip, which says when
+  that was and not where the hours went;
 - an event resolves with **no linked-from entity**: its own title and category
   are the block's, never those of a task it was created under, and it carries
   no `taskId`.
@@ -839,6 +841,10 @@ told; this is about what the day was.
   18:00). Tracked time comes before what was recorded while it ran, and its category's
   colour runs along all of that (`trackedDuring`). Private entries follow the private
   switch, and in a lockdown only its categories are there (`dayLogProvider`).
+- **What was listened to is one row per sitting** (`sittingsOf`), which ends with more than
+  30 minutes of silence or where the category changes, as a lockdown hides by category. The
+  row unfolds its songs and episodes, and each leads to its page (`DayListens`). It has no
+  place and does not say that one is missing.
 - **Filters**: a chip per kind that the day has, with its count or its hours. None chosen
   shows all. The map has what the list has.
 - **A place is never guessed.** It is the position saved with the entry itself. One without

@@ -1,12 +1,12 @@
 ---
 type: Feature Module
 title: Social import
-description: How a social media export becomes journal entries - reading ZIPs from disk, one parser per platform, ids that make a second import harmless, and what a post shows.
+description: How a social media export or a Spotify history becomes journal entries - reading ZIPs from disk, one parser per platform, ids that make a second import harmless, and what they show.
 resource: ../../lib/features/social_import/
 tags: [social, import, media, privacy]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-27T23:00:00Z }
-stale_after: 2027-06-27
+generated: { by: claude-code/fable-5.2, at: 2026-12-29T18:00:00Z }
+stale_after: 2027-06-28
 sources:
   - id: controller
     resource: ../../lib/features/social_import/state/social_import_controller.dart
@@ -24,12 +24,24 @@ sources:
     resource: ../../lib/features/social_import/logic/instagram_export_parser.dart
     title: Instagram's export
     last_modified: 2026-12-27
+  - id: x
+    resource: ../../lib/features/social_import/logic/x_export_parser.dart
+    title: X's archive
+    last_modified: 2026-12-28
+  - id: spotify
+    resource: ../../lib/features/social_import/logic/spotify_history_parser.dart
+    title: Spotify's listening history
+    last_modified: 2026-12-29
+  - id: spotify-service
+    resource: ../../lib/features/social_import/service/spotify_import_service.dart
+    title: Comparing and storing plays
+    last_modified: 2026-12-29
 ---
 
 *Settings → Import social media* turns the export of a network into
 `SocialPostEntry` entries, with their photos and videos linked from them
 ([ADR 0230](../../docs/adr/0230-imported-social-posts-are-entries.md)). It reads
-Facebook and Instagram, also both in one go.
+Facebook, Instagram and X (Twitter), also several in one go.
 
 # The way of an import
 
@@ -67,7 +79,13 @@ as on a full disk; the last two can go on, and the counts add up over the runs.
   `.part` name and renamed when complete.
 - **Android has its own picker**, `ZipPickerPlugin.kt`. The `file_selector` plugin
   loads each chosen file whole. It copies the ZIPs into the cache, and
-  `ZipPicker.forget` deletes the copies after a complete import.
+  `ZipPicker.forget` deletes the copies: those of a social import after it is complete,
+  those of a Spotify history as soon as it is read, as it is in memory from then on. A new
+  choice deletes all copies it does not keep, and both imports share the folder. So each
+  keeps the files the other still reads from (`filesInUse`), and the plugin deletes none
+  while it is still copying for one of them.
+- **On iOS the system's picker makes a copy too**, in the app's temporary folder.
+  `forget` does not delete it; the system does in its own time.
 
 # Importing twice
 
@@ -138,6 +156,44 @@ chosen together are both read. It runs in an isolate, so it can hold no services
 - Texts are encoded like Facebook's. What both share is in
   [`meta_export.dart`](../../lib/features/social_import/logic/meta_export.dart).
 
+## What X's holds
+
+| File under `data/` | Becomes |
+|---|---|
+| `tweets.js`, `tweets-partN.js`, `tweet.js` in archives up to about 2022 | Posts and replies, keyed by their id |
+| `tweets_media/<post id>-<name>`, `tweet_media/` in older ones | The photos and videos of that post |
+| `account.js` | The day the user joined, where `createdAt` reads as a date |
+
+- **The data files are JavaScript**, a JSON list assigned to a variable:
+  `window.YTD.tweets.part0 = […]`. `SocialArchive.readText` reads them, and the parser
+  drops what stands before the `=`. A post is wrapped in `tweet`, or stands there itself.
+  A file that holds no list counts as damaged, like one that is cut off: read as empty, its
+  posts would be left out without a word.
+- **Every value is text**, numbers too: `favorite_count` is `"12"`. Both are read.
+- **Reposts are left out.** They are somebody else's words, cut off. One is told by
+  `retweeted_status`, or by a text that begins with `RT @`: the `retweeted` flag is false
+  on them, too.
+- The text has short `t.co` links. A link gets its real address back, and the one that
+  stands for the post's own pictures is removed. `&amp;`, `&lt;` and `&gt;` are unescaped.
+- Likes are `favorite_count`, and the people are those the post mentions.
+- The place is `coordinates`, longitude first as in GeoJSON, or `geo`, latitude first. A
+  latitude past 90 is a longitude in the wrong place, and the two are swapped.
+- **A file is its post's by the id its name begins with.** A photo is named after its
+  address, a video after the largest of its versions. What a post names and no chosen ZIP
+  holds counts as missing. Of videos, as many as the post names more than are held: a
+  video held under another name stands for one of them, as a video's name is less sure.
+- An id is text in the archive, and a number is read as the same id. A post without one
+  is keyed `at:` with its second and a hash of its words, which no id can be taken for,
+  so that two posts of one second stay two.
+- **A post longer than 280 characters is cut off** in `tweets.js`. Whatever else of the
+  archive holds its whole text is not read.
+- The archive holds a web page (`Your archive.html`) beside the data. It is read all the
+  same: only an export no parser matches is refused as HTML.
+
+The page says how to ask for the archive apart from Meta's export, as the two have
+nothing in common: *Settings and privacy → Your account → Download an archive of your
+data*, the password, and a wait for X's email.
+
 # What a post shows
 
 `SocialPostHeading` stands above the text (platform, town, who was tagged) and
@@ -152,11 +208,47 @@ the town's size as its `accuracy`, estimated from how many people live there (`C
 so [maps draw a ring](../architecture/shared-widgets.md#the-trail) instead of claiming a spot. An
 import adds that to a post from before, too.
 
+A post can be made an [event](events.md#from-a-post), which it is then linked from. It stays as it was imported,
+and another import still finds it.
+
 Posts show in the Logbook, where they have a type filter, in search, and in the
 [time tunnel](time_tunnel.md#imported-posts). Not on the Day page, where only their photos
 and videos do.
 
+# What was listened to
+
+*Settings → Import Spotify history* turns Spotify's "Extended streaming history" into one
+`ListenEntry` per play ([ADR 0234](../../docs/adr/0234-the-listening-history-is-imported.md)).
+It has its own page and state (`SpotifyImportController`, with the states of the diagram
+above), and shares the archive, the file picker and the parts of the page
+([`import_sections.dart`](../../lib/features/social_import/ui/widgets/import_sections.dart)).
+
+| In a row of `Streaming_History_*.json`, older `endsong_*.json` | Becomes |
+|---|---|
+| `ts` (UTC), when the play **ended** | `dateTo` |
+| `ts` less `ms_played` | `dateFrom` |
+| track, album artist, album, `spotify_track_uri` | `ListenData` |
+| `episode_name`, `episode_show_name`, `spotify_episode_uri` | `ListenData`, the show as its artist |
+| user name, IP address, device, country | not read |
+
+- **Left out and counted**: plays under 30 seconds (`shortestListen`), and rows that lack a
+  name, a date or an address, as those of videos and audiobooks do.
+- **The id is the address and the end of the play** (`SpotifyPlay.key`), so files that
+  overlap and later exports name a play once. What was deleted stays deleted. A play that is
+  here is never changed.
+- **The other package, "Account data", is refused** and named: it covers one year, without
+  albums or addresses.
+- **The user chooses the first year.** An entry costs about 1.3 KB in the database and is
+  its own message to the other devices, and a long history has tens of thousands.
+- There are no covers and no request to Spotify. *Open in Spotify* is a link.
+
+A listen has a note, like any entry. It is on the [Day
+page](daily_os_next/ui-surfaces.md#the-map-tab), on the tunnel's sheet of a day, in search,
+and in the Logbook once [its type is chosen](journal/browse-and-linking.md). It is no
+tracked time.
+
 # No AI
 
-No agent, chat or embedding reads a `socialPost`. **A caption goes into the post's text,
-never into its photo's `entryText`**: the companion's search reads the text of photos.
+No agent, chat or embedding reads a `socialPost` or a `listen`. **A caption goes into the post's text,
+never into its photo's `entryText`**: the companion's search reads the text of photos. The photos
+of a post that became an event are photos of the event, and its agent may see them.

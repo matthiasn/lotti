@@ -19,6 +19,7 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_years.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_plan_port.dart';
+import 'package:lotti/features/time_tunnel/state/tunnel_post_event_port.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_tick_controller.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_year_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_cards.dart';
@@ -28,6 +29,7 @@ import 'package:lotti/features/time_tunnel/ui/tunnel_flight_view.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_light_painter.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_moment_opening.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_placeholder.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_post_actions.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_trail.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -135,6 +137,8 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
     // would not know yet.
     ref
       ..listenManual(tunnelPlannerProvider, (_, _) {})
+      // The card in focus offers it, so it follows a change.
+      ..listenManual(tunnelPostEventsProvider, (_, _) => setState(() {}))
       ..listenManual(tunnelTickProvider, (_, _) {});
     _motion
       ..addListener(_readAhead)
@@ -421,6 +425,7 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       goTo: widget.goTo ?? (_) => null,
       filter: widget.view.filter,
       onFilter: widget.onFilter == null ? null : _narrowTo,
+      onEvent: _motion.flyTo,
       onDay: () => showTunnelDay(
         context,
         scene: _scene!,
@@ -629,6 +634,12 @@ class _TimeTunnelPageState extends ConsumerState<TimeTunnelPage>
       motion: _motion,
       onOpen: _open,
       onQuiet: _keepQuiet,
+      postAction: (moment) => tunnelPostActions(
+        context,
+        ref,
+        moment,
+        onDone: _motion.flyTo,
+      ).firstOrNull,
       onStep: _step,
       onYear: _goToYear,
       onPlaces: _showPlaces,

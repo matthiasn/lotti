@@ -1365,7 +1365,7 @@ void main() {
         });
       });
 
-      test('predicate receives only matched tokens, not the full batch', () {
+      test('a predicate sees the whole batch, not only what matched', () {
         fakeAsync((async) {
           Set<String>? receivedTokens;
 
@@ -1384,8 +1384,8 @@ void main() {
           orchestrator.start(controller.stream);
 
           // Batch contains entity-1 (matches) plus entity-99 and entity-100
-          // (do not match the subscription). The predicate should only see
-          // the intersection: {entity-1}.
+          // (do not match the subscription). The predicate sees them all:
+          // what else was written is what tells one write from another.
           emitAndDrain(
             async,
             controller,
@@ -1394,10 +1394,7 @@ void main() {
 
           expect(
             receivedTokens,
-            equals({'entity-1'}),
-            reason:
-                'Predicate must receive only the tokens that matched '
-                "the subscription's entityIds, not the entire batch",
+            equals({'entity-1', 'entity-99', 'entity-100'}),
           );
 
           controller.close();

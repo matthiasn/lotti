@@ -5,13 +5,21 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-26T18:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:30:00Z }
 stale_after: 2027-04-13
 sources:
   - id: src
     resource: ../../lib/features/events
     title: Events feature source
     last_modified: 2026-11-01
+  - id: from-a-post
+    resource: ../../lib/features/events/service/post_event_maker.dart
+    title: PostEventMaker — an event of an imported post, its photos and notes
+    last_modified: 2026-12-29
+  - id: photo-library
+    resource: ../../lib/logic/photo_library.dart
+    title: PhotoLibrary — the photos of the device, asked by date
+    last_modified: 2026-12-29
   - id: timeline
     resource: ../../lib/features/events/ui/widgets/event_timeline.dart
     title: EventTimeline — the event's rows on DesignSystemTimelineRow, its photo thumbnail and the unlink menu
@@ -115,12 +123,24 @@ language updates both surfaces immediately without migrating an event.
 The overview header is the shared `TabSectionHeader` the Projects and
 Logbook tabs use — title and bell, a full-width search field, and a *Filters*
 chip leading the lane beneath it — and the page, header and card grid share one content column
-(`detailContentInsets`), so the title, the field and the first card start on
+(`detailContentInsets` at `kEventsContentMaxWidth`, wider than the reading
+column because the page is pictures), so the title, the field and the first card start on
 the same edge. There is no events-only chip row: the filters work the
 way the Tasks filter does.
 
+**Where an event is created follows the pane.** From `kEventsWideMinWidth` up the
+header carries a *New event* button (`TabSectionHeader.titleAction`). A narrower
+pane beside the sidebar keeps the floating button, and a compact window hands the
+action to the menu button's row (`mobileNavigationLauncherOwnsPageActions`). With no
+events and no filter the page says so and offers the first one.
+
+**An upcoming event shows weekday, date, year and hour** (`eventWhenLabel`, the
+label of its own page). A past one shows the day alone (`eventDateLabel`).
+Its card names every status but *Completed*, so a past event still *Planned* says
+so. Under *Upcoming*, *Planned* and *Tentative* go without saying (`EventCard.upcoming`).
+
 **A card is only as tall as what it has to show.** An event with a cover gets
-the photo: a fixed-height banner in the featured *Upcoming* section
+the photo: a 21:9 banner of the column's width in the featured *Upcoming* section
 (`EventFeatureCard`), a 3:2 cover above the content block in the grid
 (`EventCard`). An event without one gets no cover area: the wide banner
 shrinks to its words over the category tint (`EventCoverImage` with a null
@@ -197,23 +217,23 @@ is selected, and from two narrowings up — the query counts as one — a **Clea
 ends the session. *Clear* in the sheet takes back the switch too, as its toggle
 `narrows`.
 
-**New event** is the page's `DesignSystemFloatingActionButton`, a bare glyph
-like Projects'. On phones the navigation launcher docks it instead
-(`eventsTabDockAction`). The launcher itself leaves on an event's own page
+**New event**, where it floats, is a `DesignSystemFloatingActionButton`, a bare glyph
+like Projects'. The launcher's row takes it as `eventsTabDockAction`. The launcher itself leaves on an event's own page
 (`isEventDetailRoute`), which docks the entry action bar in its place — see
 [Adding to an event](#adding-to-an-event).
 
 # One way in
 
 There is **one** way to open an event: `/events/<id>`. Every entry point routes
-there — the overview, a logbook card tap, a freshly created event, a linked
+there — the overview, a logbook card tap, a person's timeline and their *Before
+you talk* card, a freshly created event, a linked
 event inside a task's timeline, and the event's block on the Daily OS Day
 timeline. A linked event renders as a compact summary card resolved the same
 way the detail page resolves its cover, **not** the generic entry editor.
 
 # On the day
 
-An event with a span is recorded time on the Daily OS Day timeline: it sits on
+An event with a span of up to a day is recorded time on the Daily OS Day timeline: it sits on
 the recorded lane at the start and end the date line gave it, titled and
 coloured as the event itself — never as a task it hangs off — and its block
 opens the event page. A cancelled, missed or postponed event stays off the
@@ -224,7 +244,82 @@ query, the flag gate and the status rule live with the lane, in
 The Agenda lists the events of the day with their status, and today also those of the
 two days before that took place and are not completed (`DayEventsSection`).
 
+# From a post
+
+A [post in the time tunnel](time_tunnel.md#imported-posts) can become an event
+([ADR 0235](../../docs/adr/0235-a-post-becomes-an-event.md)). `showPostEventSheet` is the
+one sheet for it: a name, the photos of the device from those days, and a voice note.
+
+![From a post](diagrams/events-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Draft: sheet opened
+  Draft --> Draft: name, days, photos, category, voice note
+  Draft --> [*]: closed, and kept until the app ends
+  Draft --> Saving: Save event
+  Saving --> Failed: no event, or its post could not be linked
+  Failed --> Saving: Save event
+  Saving --> [*]: event made, missing photos named
+```
+
+</details>
+
+- **The draft outlives the sheet** (`postEventControllerProvider`, one per post), so a sheet closed
+  by accident opens as it was. A second tap on *Save event* gets the event of the first.
+- **`PostEventMaker` links the post first**, then the photos and videos it came with, then imports the
+  chosen photos and links the voice notes. The photo linked first is the
+  cover until the user picks one, so the post brings it. An event whose post cannot be
+  linked is deleted again; a photo that cannot be read is counted and the rest go on.
+- **The photos are asked for by date** (`PhotoLibrary`, two weeks either side). `busyDays` finds the run of days
+  with at least four photos that is nearest to the post. *Only Nuuk* reads where each photo
+  was taken, eight at a time, as Android keeps that in the file.
+- **Android's own date filter asks when a file came to the device**, which after a change of phone is one day for
+  all of them. `photosTakenBetween` asks when they were taken.
+- **A recording goes on the post**, as there is no event yet. One that still runs is saved first.
+- **Saving analyses no photo.** The import gets no `analysisTrigger`. A photo without an analysis is
+  offered in the agent's card, and the [catch-up at the next start](ai/inference-backfill.md) takes it
+  along if the event has an agent and its category analyses photos on its own.
+- **A post is added to an event whole or not at all.** When one link fails, the ones made before it are
+  taken out again; what the event had already stays.
+
+An event of several days shows its first and last day in the header and no time.
+
+# Back returns to where the event was opened
+
+An event opened from another tab — a person, the Day page, a task — goes back to that
+tab, as it was left. `NavService.beamToNamed` notes the tab it came from, and
+`returnFromEvent` brings it back. The event page's `onPopPage` in `EventsLocation` calls
+it, so the arrow, the system's back button and the edge swipe agree; deleting the event
+goes through `beamBack` to the same place. The Events tab is left at its list.
+
+Looking at one of the event's entries keeps the way back. Opening another event from
+within Events, or choosing any other tab, ends it, and Back then uncovers the list.
+
 # The hero is the interaction surface
+
+**The cover stands in the page's own column.** What decides is the pane the page is
+given, not the window (`LayoutBuilder` in `EventDetailView`):
+
+- From `kEventsWideMinWidth` up, the cover is a rounded picture as wide as the
+  content column, under a plain bar whose back and menu glyphs stand on the
+  column's edges.
+- Below it, the cover runs across the pane behind the bar, and its words stand on
+  the page's gutter.
+
+`_HeroCover` draws both. Its words set the least height, so larger text makes the
+cover taller. `_HeroLayout` keeps what they measured for `_HeroBar`: a `SliverAppBar`
+has to be told how far it opens, and the bar shows the event's name only once the
+cover's title has scrolled away. Its key also moves the words between the two forms,
+so a title half typed outlives a resize.
+
+Every control over the photo is a `_HeroTarget`: a button of `TapTargets.minimum`
+height for touch, keyboard and screen reader, drawn as a smaller pill inside it. The
+pills and the stars stand on one black fill (`EventOverlayPill.fillAlpha`), so they
+read on a bright photo too.
 
 Title is tap-to-edit; category and status pills open shared pickers (the
 status picker in `event_status_picker.dart` is the titled, icon-led
@@ -353,7 +448,7 @@ set it, all through `EntryController.updateEventCover`: the overflow menu's
 picker (`showEventCoverPicker`) — the only cover control on the hero once any
 cover stands, chosen or default — and the full-screen viewer's
 "Set cover" pill for the photo in view (`EventPhotoGalleryViewer.onSetCover`,
-forwarded through `EventPhotoGrid`). The viewer sits on the root navigator
+forwarded through `EventPhotoStrip`). The viewer sits on the root navigator
 with a snapshot of the photos, so it advances its own cover id optimistically
 to flip the pill to "Cover" at once and awaits the write. The controller's
 event edits (`_updateEventData`) return the persistence layer's verdict and
@@ -364,14 +459,16 @@ does — and shows the shared save-failed line. One gap is deliberate and lives
 below this feature: `updateEvent` logs a storage exception and, by its
 documented contract (pinned in `persistence_logic_test`), reports `true`, so
 such a failure is invisible to every event edit on the page, not only to the
-cover; the grid's "Cover"
-badge follows on the page's next resolve. When the grid is capped, the "+N"
-tile wears the badge whenever the chosen cover is among the photos it stands
-for. The viewer chips — counter, date, badge, labelled action — all sit on one
+cover; the strip's "Cover"
+badge follows on the page's next resolve. The viewer chips — counter, date, badge, labelled action — all sit on one
 `ImageViewerPill` shell in the journal's image-viewer widgets.
 
-Linked photos render as a compact grid and open into a swipeable, zoomable
-full-screen gallery. The gallery contains each image without changing its aspect
+**The photos come first**, right under the cover: `EventPhotoStrip`, one row pulled
+sideways by finger or mouse, before any question, the recap or the people. It is as wide
+as the cover, so on a phone the photos pass through the page's gutters. It has no heading.
+Without a tasks rail the tasks stand above the timeline, which can be long.
+
+A tap opens a swipeable, zoomable full-screen gallery. The gallery contains each image without changing its aspect
 ratio, downloads the currently visible file, shows its capture/file date, hides
 all chrome on a single tap, and keeps pinch zoom/pan while rotation is disabled.
 It participates in the shared mobile image-viewer orientation lifecycle described
@@ -380,7 +477,7 @@ in [shared widgets](../architecture/shared-widgets.md).
 **The timeline is the goal and person timeline.** `EventTimeline` puts each
 linked entry on a `DesignSystemTimelineRow`, the row Goals and People hang on
 their rails: a neutral tile naming the kind (note, photo, voice note, time
-recording), a `time · kind` meta line (a voice memo adds its length), the
+recording, imported post), a `time · kind` meta line (a voice memo adds its length), the
 words as `FoldedWords`, a voice memo as what was said rather than a player —
 its `RecordingTranscript` led by the one-liner of its newest audio summary
 (`audioSummaryOneLiner`), the whole transcript a *Show more* away, or the
@@ -392,7 +489,8 @@ with an entry ends in a triple-dot menu (`AgentSurfaceMenuButton`) whose one
 row, *Unlink*, asks the entry page's confirmation and then removes only the
 link from the event (`LinkedEntriesController.removeLink`): the entry keeps
 its category, analyses and other links, and the link notification drops the
-row — for the wrong photo added. The rows sit in one
+row — for the wrong photo added. A row of
+another day than the first of the event says which (`18 Sep, 10:30`). The rows sit in one
 `DesignSystemSectionCard`, as a goal's day and a person's section hold theirs,
 so the timeline is the same card material as the rest of the page.
 
@@ -430,6 +528,16 @@ The grid tile and `EventCoverImage` bound theirs the same way. Handing
 4032 × 3024 — about 1.9 GB of decoded pixels — and the app was closed on
 opening the event on a phone; bounded, the same forty take about 20 MB.
 Only the full-screen viewer decodes a photo whole, one page at a time.
+
+# A page that stays put
+
+The page opens in one step, and nothing written again above the reader moves
+what they read ([stay while reload](../conventions/stay-while-reload.md#moving-what-is-being-read)):
+`FirstLoadHold` waits for `eventPageReadyProvider` — before, the page offered
+to add a cover, people and a project the event already had. The hero and the
+photo strip under it are each a `ViewportStableSliver`, and the recap, the
+report and the timeline are keyed children of one `ViewportStableColumn`. The words a recap would
+replace (`fallbackSummary`) show only once the event is known to have no agent.
 
 # Where it was
 
@@ -470,7 +578,7 @@ merge without a user-facing conflict. An event has one. The section
 (`EventReportSection`) shows above the agent's recap;
 `eventReportProvider` is the document.
 
-![The report](diagrams/events-3.svg)
+![The report](diagrams/events-4.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -560,7 +668,7 @@ publish tool and the tier rules are worded for an image
 what it shows, never a remark about relevance. The analysis then wakes the
 events that hold the photo, deliberately, as it wakes their tasks.
 
-![What a photo shows](diagrams/events-4.svg)
+![What a photo shows](diagrams/events-5.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -665,7 +773,7 @@ one fact. Once the event has begun and took place it is contact with each of
 them: their check-in cadence counts from it as from a check-in
 ([ADR 0200](../../docs/adr/0200-an-event-with-a-person-counts-as-contact.md)).
 
-![Who it was with](diagrams/events-5.svg)
+![Who it was with](diagrams/events-6.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -720,7 +828,7 @@ An event belongs to at most one project, and needs no task in between
 link is the `BasicLink` from the project to the event which the plus button on a
 project page writes, so an event created there belongs to the project already.
 
-![What it was part of](diagrams/events-6.svg)
+![What it was part of](diagrams/events-7.svg)
 
 <details>
 <summary>Mermaid source</summary>

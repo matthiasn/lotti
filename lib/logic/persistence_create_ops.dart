@@ -400,6 +400,9 @@ class PersistenceCreateOps extends PersistenceCollaboratorBase {
     required EntryText entryText,
     String? linkedId,
     String? categoryId,
+    DateTime? dateFrom,
+    DateTime? dateTo,
+    bool? private,
   }) async {
     try {
       final journalEvent = JournalEvent(
@@ -408,12 +411,20 @@ class PersistenceCreateOps extends PersistenceCollaboratorBase {
         meta: await logic.createMetadata(
           starred: true,
           categoryId: categoryId,
+          dateFrom: dateFrom,
+          dateTo: dateTo,
+          private: private,
         ),
       );
 
-      await logic.createDbEntity(journalEvent, linkedId: linkedId);
+      final saved = await logic.createDbEntity(
+        journalEvent,
+        linkedId: linkedId,
+        // Where the user is now says nothing about an event of another day.
+        shouldAddGeolocation: dateFrom == null,
+      );
 
-      return journalEvent;
+      return (saved ?? false) ? journalEvent : null;
     } catch (exception, stackTrace) {
       loggingService.error(
         LogDomain.persistence,

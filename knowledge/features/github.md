@@ -5,7 +5,7 @@ description: Pull requests linked to tasks as journal entries carrying a server-
 resource: ../../lib/features/github
 tags: [github, pull-requests, tasks, sync, agents, tla]
 status: draft
-generated: { by: claude-code/fable-5.2, at: 2026-12-19T23:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T23:00:00Z }
 stale_after: 2027-03-26
 sources:
   - id: spec
@@ -66,11 +66,11 @@ sources:
     last_modified: 2026-11-12
   - id: providers
     resource: ../../lib/features/github/state/github_providers.dart
-    title: The token status, whether tracking is available, and whether a task shows its section
+    title: The token status, whether tracking is available, and whether a task tracks pull requests
     last_modified: 2026-12-13
   - id: track-item
-    resource: ../../lib/features/github/ui/track_pull_requests_item.dart
-    title: TrackPullRequestsItem — the "Pull request tracking" row of a task's Add sheet
+    resource: ../../lib/features/github/ui/link_pull_request_item.dart
+    title: LinkPullRequestItem — the pull request row of a task's Add sheet
   - id: task-data
     resource: ../../lib/classes/task.dart
     title: TaskData.tracksPullRequests and the joins that keep it on
@@ -524,21 +524,27 @@ token at all still shows what synced in from one that has it.
 
 # A task that tracks pull requests
 
-A task does not show the Pull requests section by default. The "+" of the
-task's action bar opens the Add sheet, which offers **Pull request tracking**
-while tracking is available and the task shows no section yet
-(`TrackPullRequestsItem`, offered through `pullRequestTrackingAction` in
-journal's `JournalDetailSlots.taskCreateActions`, after the documents row). It sets `TaskData.tracksPullRequests`
-(`PullRequestRepository.track`, written on the task as stored, and not
-written at all when it is set already), then asks the page to scroll to the
-section (`TaskFocusTarget.pullRequests`), which retries until the section
-has mounted. Once the section is there the row stands down: the section's
-own "Link a pull request" is the way in.
+The "+" of the task's action bar opens the Add sheet, whose last row is the way
+to a first pull request (`LinkPullRequestItem`, offered through
+`linkPullRequestAction` in journal's `JournalDetailSlots.taskCreateActions`,
+after the documents row):
 
-`taskShowsPullRequestsProvider` shows the section when the task tracks pull
+| The task | The row |
+|---|---|
+| tracks pull requests | **Link a pull request** opens the link sheet |
+| does not, and tracking is available | **Pull request tracking** turns it on, then opens the link sheet |
+| does not, and tracking is not available | none |
+
+Turning it on sets `TaskData.tracksPullRequests`
+(`PullRequestRepository.track`, written on the task as stored, and not
+written at all when it is set already). When the sheet linked one, the page
+scrolls to the section (`TaskFocusTarget.pullRequests`), retrying until it has
+mounted. The section itself shows only while a pull request is linked: tracking
+alone adds nothing to the page.
+
+`taskTracksPullRequestsProvider` is true when the task was set to track pull
 requests **or** has one linked. The second clause is how tasks linked to a
-pull request before tracking was a choice keep their section with no
-migration.
+pull request before tracking was a choice track them with no migration.
 
 Tracking only turns on, so it is a grow-only flag, and every path that
 writes a task joins it with an `or` (`TaskDataOnStored.withTrackingOf`):
@@ -559,9 +565,8 @@ resolution joins, so a conflict differing only there is not shown as an
 unmodelled difference. Two devices turning tracking on at once agree, and
 one turning it on while another edits the task keeps both — the join is
 commutative and idempotent, so no further model is needed. A device on a
-version from before the field drops it when it rewrites the task; the
-section then shows only while a pull request is linked, until tracking is
-turned on again.
+version from before the field drops it when it rewrites the task; with none
+linked, the Add sheet then offers to turn tracking on again.
 
 # In the task
 
@@ -573,8 +578,7 @@ edge with a hairline between them (`PullRequestRowList`), so a row's square hove
 fill spans the card and covers the hairline beside it. The companion's chat draws
 the same rows in a card of its own, under their task (`PullRequestsCard`, see
 [front agent](front_agent.md)). The section comes
-directly after its linked tasks, once the task tracks pull requests or while
-one is linked (`taskShowsPullRequestsProvider`, next section). Each row
+directly after its linked tasks, while one is linked. Each row
 leads with its state's glyph (`PullRequestGlyph`: open and draft neutral,
 merged in the success ink, closed in the error ink, each its own shape, so the
 state reads without its colour), then carries the number — in the quiet ink
@@ -615,7 +619,8 @@ latest at the top (`distinctPullRequests`). One whose opening is not known
 yet — never refreshed, or stored before the field — comes after them,
 highest number first.
 
-With nothing linked there is no card, only the button. It opens the link modal: a field for a pasted URL or
+With nothing linked there is no section, and the Add sheet's row opens the link
+modal. The card's button opens the same one: a field for a pasted URL or
 `owner/repo#123`, and below it — framed as the field is, on the sheet's own
 surface — the open pull requests of the task's repository that no task holds, newest
 first — GitHub is asked for them by creation, and the list is sorted again

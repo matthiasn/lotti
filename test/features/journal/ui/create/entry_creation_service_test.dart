@@ -15,6 +15,7 @@ import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/ai/backfill/inference_backfill_queue.dart';
 import 'package:lotti/features/design_system/components/action_modal/ds_action_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/journal/repository/clipboard_repository.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/features/speech/repository/audio_recorder_repository.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
@@ -29,6 +30,7 @@ import 'package:lotti/logic/repositories/entry_category_move.dart';
 import 'package:lotti/logic/services/geolocation_service.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -451,13 +453,55 @@ void main() {
         );
         addTearDown(container.dispose);
 
+        // The task's page keeps the intent alive.
+        final focus = taskFocusControllerProvider(fakeTaskId);
+        container.listen(focus, (_, _) {});
+
         final scopedService = container.read(entryCreationServiceProvider);
         final result = await scopedService.createChecklist(task: taskEntity);
 
         expect(result, equals(fakeReturnedChecklist));
+        // The page opens the new checklist ready to type in.
+        expect(container.read(focus)?.target, TaskFocusTarget.newChecklist);
+        expect(container.read(focus)?.entryId, fakeReturnedChecklist!.meta.id);
         verify(
           () => mockChecklistRepository.createChecklist(taskId: fakeTaskId),
         ).called(1);
+      },
+    );
+
+    test(
+      'createChecklist returns the checklist when the profile went away '
+      'during the write',
+      () async {
+        final mockChecklistRepository = MockChecklistRepository();
+        final written = Completer<JournalEntity?>();
+        when(
+          () => mockChecklistRepository.createChecklist(
+            taskId: any(named: 'taskId'),
+          ),
+        ).thenAnswer(
+          (_) async => (
+            checklist: await written.future,
+            createdItems: const <({String id, String title, bool isChecked})>[],
+          ),
+        );
+        final container = ProviderContainer(
+          overrides: withServiceOverrides([
+            checklistRepositoryProvider.overrideWithValue(
+              mockChecklistRepository,
+            ),
+          ]),
+        );
+        final checklist = await service.createTextEntry();
+
+        final result = container
+            .read(entryCreationServiceProvider)
+            .createChecklist(task: testTask);
+        container.dispose();
+        written.complete(checklist);
+
+        expect(await result, checklist);
       },
     );
 
@@ -509,10 +553,14 @@ void main() {
         );
         addTearDown(container.dispose);
 
+        final focus = taskFocusControllerProvider(taskEntity.id);
+        container.listen(focus, (_, _) {});
+
         final scopedService = container.read(entryCreationServiceProvider);
         final result = await scopedService.createChecklist(task: taskEntity);
 
         expect(result, isNull);
+        expect(container.read(focus), isNull);
       },
     );
   });
@@ -802,6 +850,122 @@ void main() {
       },
     );
 
+    group('pasteImage', () {
+      const failed = "Couldn't paste an image from the clipboard";
+
+      /// Taps a paste whose clipboard answers with [read].
+      Future<void> paste(
+        WidgetTester tester,
+        ClipboardImageReader read, {
+        DomainLogger? logger,
+      }) async {
+        Future<void>? pasted;
+        await pumpServiceHost(
+          tester,
+          overrides: [
+            clipboardImageReaderProvider.overrideWithValue(read),
+            if (logger != null) domainLoggerProvider.overrideWithValue(logger),
+          ],
+          onTap: (service, context) =>
+              pasted = service.pasteImage(context, linkedId: 'person-1'),
+        );
+        // The import writes a real file, which needs the real event loop.
+        await tester.runAsync(() async {
+          await tester.tap(find.text('go'));
+          await pasted;
+        });
+        await tester.pump();
+      }
+
+      testWidgets('adds the clipboard image linked to the subject, saying '
+          'nothing', (tester) async {
+        final documents = Directory.systemTemp.createTempSync('paste_image_');
+        addTearDown(() => documents.deleteSync(recursive: true));
+        final persistence = MockPersistenceLogic();
+        final at = DateTime(2026, 12, 29);
+        when(
+          () => persistence.createMetadata(
+            dateFrom: any(named: 'dateFrom'),
+            dateTo: any(named: 'dateTo'),
+            uuidV5Input: any(named: 'uuidV5Input'),
+            flag: any(named: 'flag'),
+            categoryId: any(named: 'categoryId'),
+          ),
+        ).thenAnswer(
+          (_) async => Metadata(
+            id: 'pasted',
+            createdAt: at,
+            updatedAt: at,
+            dateFrom: at,
+            dateTo: at,
+          ),
+        );
+        when(
+          () => persistence.createDbEntity(
+            any(),
+            linkedId: any(named: 'linkedId'),
+            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
+          ),
+        ).thenAnswer((_) async => true);
+        getIt
+          ..registerSingleton<Directory>(documents)
+          ..registerSingleton<PersistenceLogic>(persistence);
+
+        await paste(
+          tester,
+          () async => Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 0, 0]),
+        );
+
+        verify(
+          () => persistence.createDbEntity(
+            any(that: isA<JournalImage>()),
+            linkedId: 'person-1',
+            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
+          ),
+        ).called(1);
+        expect(find.text(failed), findsNothing);
+      });
+
+      for (final (name, bytes) in [
+        ('an empty clipboard', null),
+        ('text on the clipboard', Uint8List.fromList('some text'.codeUnits)),
+      ]) {
+        testWidgets('$name tells the user nothing was pasted', (tester) async {
+          await paste(tester, () async => bytes);
+
+          expect(find.text(failed), findsOneWidget);
+        });
+      }
+
+      testWidgets('a clipboard that cannot be read is logged and told, not '
+          'thrown', (tester) async {
+        final logger = MockDomainLogger();
+        final refused = PlatformException(code: 'denied');
+
+        await paste(tester, () async => throw refused, logger: logger);
+
+        expect(find.text(failed), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        verify(
+          () => logger.error(
+            LogDomain.persistence,
+            refused,
+            stackTrace: any(named: 'stackTrace', that: isNotNull),
+            subDomain: 'pasteImage',
+          ),
+        ).called(1);
+      });
+
+      test('does nothing without a Ref', () async {
+        await expectLater(
+          EntryCreationService(
+            domainLogger: MockDomainLogger(),
+          ).pasteImage(_FakeContext()),
+          completes,
+        );
+      });
+    });
+
     testWidgets(
       'showCreateEntryModal opens the create-entry menu',
       (tester) async {
@@ -831,6 +995,8 @@ void main() {
     );
   });
 }
+
+class _FakeContext extends Fake implements BuildContext;
 
 /// Records which photos are caught up, running no inference.
 class _RecordingQueue extends InferenceBackfillQueue {

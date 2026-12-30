@@ -38,6 +38,7 @@ import 'package:lotti/features/relationships/ui/widgets/relationship_suggestions
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:lotti/utils/async_value_settled.dart';
 import 'package:lotti/utils/relative_age_label.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -135,8 +136,15 @@ class _AgentCard extends StatelessWidget {
     // What the opened reading says about itself: the band and why it says
     // what it does, then what the briefing read. Only a current briefing can
     // say what it was written from — on an out-of-date one the count already
-    // includes the check-in it missed.
-    final about = state == RelationshipAgentCardState.current
+    // includes the check-in it missed. A current one stays so while it is
+    // written again: dropping the lines would fold a card the user opened.
+    final about =
+        switch (state) {
+          RelationshipAgentCardState.current => true,
+          RelationshipAgentCardState.running =>
+            report != null && !(agentState?.isReportStale ?? false),
+          _ => false,
+        }
         ? _BriefingAbout(health: health, checkInCount: checkIns.length)
         : null;
     final hasMore = (additional?.trim().isNotEmpty ?? false) || about != null;

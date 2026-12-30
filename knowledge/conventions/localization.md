@@ -5,7 +5,7 @@ description: "Every user-visible string comes from an ARB catalog, in an informa
 resource: ../../lib/l10n
 tags: [convention, l10n, arb, translation]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-07-26T10:00:00Z }
+generated: { by: claude-code/opus-5, at: 2026-12-29T20:48:00Z }
 stale_after: 2027-01-18
 sources:
   - id: l10n
@@ -24,6 +24,10 @@ sources:
     resource: ../../lib/features/agents/ui/localized_change_summary.dart
     title: Render-time proposal summaries
     last_modified: 2026-11-18
+  - id: device-datetime
+    resource: ../../lib/utils/device_datetime.dart
+    title: Dates and times in the host's own format
+    last_modified: 2026-12-29
 ---
 
 # The rule
@@ -170,6 +174,25 @@ Persisted values stay **locale-neutral**: a due date is a `DateTime`, a status i
 an enum. Localization happens at the presentation boundary — for example
 `DateFormat.yMMMd` in the active locale for a due-date chip, and localized status
 labels resolved when an event renders.
+
+**A timestamp follows the host's region, not the app's language.** Flutter's
+locale is the preferred *language* on macOS and iOS and ignores `LC_TIME` on
+Linux, so it cannot answer for a Mac in English with the Region set to Germany.
+`DeviceFormatsScope` (`lib/utils/device_datetime.dart`, mounted once in the root
+app's builder) therefore reads the host's own patterns and hands them to
+`deviceDateLabel`, `deviceClockLabel` and `deviceTimestampLabel`.
+Use those for any numeric date or clock:
+
+| Host | Where the patterns come from |
+|------|------------------------------|
+| macOS, iOS | `DateFormatter` over the `com.matthiasn.lotti/device_region` channel: Region, date format and 24-hour setting applied |
+| Android | `getBestDateTimePattern` over the same channel, with `is24HourFormat` |
+| Linux | `intl`, for the first of `LC_ALL`, `LC_TIME` and `LANG` that is set, or Flutter's locale when that is `C` or `POSIX`; the clock from the desktop's setting |
+| anything else, or no answer yet | `intl`, for Flutter's locale |
+
+The scope asks again when the app resumes and when Flutter reports a changed
+locale or 24-hour setting. A year is always written whole, whatever the host's
+short format does.
 
 That split is what lets a language change update every surface immediately
 without migrating a single record. See [events](../features/events.md).

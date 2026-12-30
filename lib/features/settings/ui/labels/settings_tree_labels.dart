@@ -39,6 +39,11 @@ SettingsTreeLabelResolver settingsTreeLabelsFor(BuildContext context) {
           title: m.socialImportTitle,
           desc: m.socialImportSubtitle,
         );
+      case 'spotify-import':
+        return (
+          title: m.spotifyImportTitle,
+          desc: m.spotifyImportSubtitle,
+        );
       case 'sections':
         return (
           title: m.settingsSectionsTitle,

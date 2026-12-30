@@ -172,11 +172,17 @@ class PersistenceLogic implements PersistenceLogicContract {
     required EntryText entryText,
     String? linkedId,
     String? categoryId,
+    DateTime? dateFrom,
+    DateTime? dateTo,
+    bool? private,
   }) => _entries.createEventEntry(
     data: data,
     entryText: entryText,
     linkedId: linkedId,
     categoryId: categoryId,
+    dateFrom: dateFrom,
+    dateTo: dateTo,
+    private: private,
   );
 
   Future<bool> createLink({
@@ -299,11 +305,17 @@ class PersistenceLogic implements PersistenceLogicContract {
     required EntryText entryText,
     String? linkedId,
     String? categoryId,
+    DateTime? dateFrom,
+    DateTime? dateTo,
+    bool? private,
   }) => _create.createEventEntryImpl(
     data: data,
     entryText: entryText,
     linkedId: linkedId,
     categoryId: categoryId,
+    dateFrom: dateFrom,
+    dateTo: dateTo,
+    private: private,
   );
 
   // --- Entry updates (public wrappers, PersistenceUpdates) -----------------

@@ -577,10 +577,10 @@ void _registerLifecycleAndSearch(JournalControllerTestSetup setup) {
         settle(async);
 
         // No config-flag event has been emitted, so the controller keeps the
-        // full default selection (`entryTypes`) it was constructed with.
+        // default selection it was constructed with.
         expect(
           controller.state.selectedEntryTypes.toSet(),
-          equals(entryTypes.toSet()),
+          equals(entryTypes.toSet()..remove('Listen')),
         );
       });
     });

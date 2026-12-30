@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
@@ -9,9 +10,12 @@ import 'package:lotti/features/design_system/components/context_menus/design_sys
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
+import 'package:lotti/features/events/ui/widgets/event_cover_image.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
+import 'package:lotti/features/events/ui/widgets/event_overlay_pill.dart';
 import 'package:lotti/features/events/ui/widgets/event_passive_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_people_row.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
@@ -24,6 +28,7 @@ import 'package:lotti/features/tasks/ui/linked_tasks/linked_task_row.dart';
 import 'package:lotti/widgets/misc/map_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../test_utils/screenshot_harness.dart';
 import '../../test_utils.dart';
 
 const _tallMobile = Size(390, 1640);
@@ -44,6 +49,9 @@ EventDetailData _emptyData() => EventDetailData(
 );
 
 void main() {
+  // Where a title wraps decides how tall the cover is.
+  setUpAll(loadAppFonts);
+
   group('EventDetailView', () {
     testWidgets('renders hero identity: title, category, status, rating', (
       tester,
@@ -315,12 +323,13 @@ void main() {
         await pump();
         expect(find.text('Places'), findsOneWidget);
         expect(showsAll(), isTrue);
-        await tapAndSettle(
-          find.descendant(
-            of: find.byType(EventPlacesSection),
-            matching: find.byIcon(LottiIcons.moreVertical),
-          ),
+        final menu = find.descendant(
+          of: find.byType(EventPlacesSection),
+          matching: find.byIcon(LottiIcons.moreVertical),
         );
+        await tester.ensureVisible(menu);
+        await tester.pump();
+        await tapAndSettle(menu);
         await tapAndSettle(find.byType(DesignSystemToggle));
         await tapAndSettle(find.byTooltip('Close'));
         expect(find.byType(DesignSystemToggle), findsNothing);
@@ -341,6 +350,62 @@ void main() {
         await pump(eventId: 'e2');
         expect(showsAll(), isTrue);
       });
+    });
+
+    testWidgets('photos and a first task arriving out of sight leave the '
+        'timeline where it is', (tester) async {
+      Future<void> pump({
+        List<EventPhoto> photos = const [],
+        List<Task> tasks = const [],
+      }) => pumpEventScreen(
+        tester,
+        EventDetailView(
+          data: buildEventDetailData(
+            photos: photos,
+            tasks: tasks,
+            timeline: [
+              for (var i = 0; i < 20; i++)
+                EventTimelineEntry(
+                  timeLabel: '20:15',
+                  kind: EventTimelineKind.note,
+                  entryId: 'note-$i',
+                  text: 'Note $i',
+                ),
+            ],
+          ),
+        ),
+        size: const Size(390, 700),
+      );
+      double read() => tester.getTopLeft(find.text('Note 19')).dy;
+
+      await pump();
+      final position = tester
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byType(CustomScrollView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pump();
+      final top = read();
+      final offset = position.pixels;
+
+      final photos = [EventPhoto(testImage(), id: 'p1')];
+      await pump(photos: photos);
+      expect(read(), closeTo(top, .1));
+      expect(position.pixels, greaterThan(offset + 20));
+      final withPhotos = position.pixels;
+
+      await pump(
+        photos: photos,
+        tasks: [eventTestTask(id: 'task-1', title: 'Book it')],
+      );
+      expect(read(), closeTo(top, .1));
+      expect(position.pixels, greaterThan(withPhotos + 20));
     });
 
     testWidgets('hides the rating on a fresh, not-yet-happened event', (
@@ -533,23 +598,55 @@ void main() {
       expect(find.text('Book the venue'), findsOneWidget);
     });
 
-    testWidgets('renders a Photos gallery section when photos are present', (
-      tester,
-    ) async {
+    for (final size in const [Size(402, 1640), Size(1440, 1480)]) {
+      testWidgets('at ${size.width.toInt()} the photos follow the cover, '
+          'before the question and the summary', (tester) async {
+        await pumpEventScreen(
+          tester,
+          EventDetailView(
+            data: buildEventDetailData(
+              photos: [
+                for (var i = 0; i < 20; i++) EventPhoto(testImage(), id: 'p$i'),
+              ],
+            ),
+            onSetNovelty: (_) {},
+          ),
+          size: size,
+        );
+        final strip = tester.getRect(find.byType(EventPhotoStrip));
+        final cover = tester.getRect(find.byType(EventCoverImage).first);
+        final question = tester.getRect(find.text('How new was it?'));
+        final gutter = tester
+            .element(find.byType(EventDetailView))
+            .designTokens
+            .spacing
+            .step5;
+
+        expect(strip.top, inInclusiveRange(cover.bottom, cover.bottom + 16));
+        expect(question.top, greaterThan(strip.bottom));
+        expect(
+          tester.getRect(find.byType(EventPassiveSummaryCard)).top,
+          greaterThan(strip.bottom),
+        );
+        // As wide as the cover, and the first photo on the page's edge.
+        expect((strip.left, strip.right), (cover.left, cover.right));
+        expect(
+          tester.getRect(find.bySemanticsLabel('Photo 1 of 20')).left,
+          size.width < kEventsWideMinWidth ? gutter : cover.left,
+        );
+      });
+    }
+
+    testWidgets('no strip when there are no photos', (tester) async {
       await pumpEventScreen(
         tester,
-        EventDetailView(
-          data: buildEventDetailData(
-            photos: [EventPhoto(testImage()), EventPhoto(testImage())],
-          ),
-        ),
+        EventDetailView(data: buildEventDetailData()),
         size: _tallMobile,
       );
-      expect(find.text('Photos'), findsOneWidget);
-      expect(find.byType(EventPhotoGrid), findsOneWidget);
+      expect(find.byType(EventPhotoStrip), findsNothing);
     });
 
-    testWidgets('omits the Photos section when there are no photos', (
+    testWidgets('on a phone the tasks stand above the timeline', (
       tester,
     ) async {
       await pumpEventScreen(
@@ -557,8 +654,10 @@ void main() {
         EventDetailView(data: buildEventDetailData()),
         size: _tallMobile,
       );
-      expect(find.text('Photos'), findsNothing);
-      expect(find.byType(EventPhotoGrid), findsNothing);
+      expect(
+        tester.getRect(find.text('Share the album')).bottom,
+        lessThan(tester.getRect(find.text('Timeline')).top),
+      );
     });
 
     testWidgets(
@@ -586,7 +685,7 @@ void main() {
           find.ancestor(of: hint, matching: find.byType(Material)).first,
         );
         final viewRect = tester.getRect(find.byType(EventDetailView));
-        final inset = tester.element(hint).designTokens.spacing.step4;
+        final inset = tester.element(hint).designTokens.spacing.step5;
         expect(hintRect.left, viewRect.left + inset);
         expect(hintRect.right, viewRect.right - inset);
         // Nothing to list, nothing to invite: the section waits for the
@@ -606,7 +705,7 @@ void main() {
       );
 
       // Photos, Timeline and Tasks all render — none with an "Add".
-      expect(find.text('Photos'), findsOneWidget);
+      expect(find.byType(EventPhotoStrip), findsOneWidget);
       expect(find.text('Timeline'), findsOneWidget);
       expect(find.text('Tasks'), findsOneWidget);
       expect(find.text('Add'), findsNothing);
@@ -625,7 +724,7 @@ void main() {
             .designTokens;
         // The 1080 content cap minus the body's side insets; the rail is its
         // fixed 320 plus the gutter beside it.
-        final contentWidth = 1080 - 2 * tokens.spacing.step4;
+        final contentWidth = kEventsContentMaxWidth - 2 * tokens.spacing.step5;
         final railWidth = 320 + tokens.spacing.step6;
 
         // Tasks beside the timeline, which gives up the rail's width.
@@ -973,7 +1072,7 @@ void main() {
       expect(find.text('Add cover photo'), findsNothing);
     });
 
-    testWidgets('the photo grid receives the set-cover handler', (
+    testWidgets('the photo strip receives the set-cover handler', (
       tester,
     ) async {
       Future<bool> setCover(String id) async => true;
@@ -988,8 +1087,10 @@ void main() {
         size: _tallMobile,
       );
 
-      final grid = tester.widget<EventPhotoGrid>(find.byType(EventPhotoGrid));
-      expect(grid.onSetCover, same(setCover));
+      final strip = tester.widget<EventPhotoStrip>(
+        find.byType(EventPhotoStrip),
+      );
+      expect(strip.onSetCover, same(setCover));
     });
 
     testWidgets('the overflow menu changes the cover', (tester) async {
@@ -1009,6 +1110,308 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(changes, 1);
+    });
+
+    // Every width the page is used at: phone, tablet, laptop, large monitor.
+    for (final size in const [
+      Size(402, 874),
+      Size(834, 1112),
+      Size(1440, 900),
+      Size(2304, 1300),
+    ]) {
+      testWidgets('at ${size.width.toInt()} the header and the page share one '
+          'column', (tester) async {
+        await pumpEventScreen(
+          tester,
+          EventDetailView(
+            data: buildEventDetailData(
+              card: buildEventCardData(coverImage: testImage()),
+            ),
+            onDelete: () {},
+          ),
+          size: size,
+        );
+        final gutter = tester
+            .element(find.byType(EventDetailView))
+            .designTokens
+            .spacing
+            .step5;
+        final cover = tester.getRect(find.byType(EventCoverImage).first);
+        final timeline = tester.getRect(find.byType(EventTimeline));
+        final back = tester.getRect(find.byIcon(LottiIcons.back));
+        if (size.width < kEventsWideMinWidth) {
+          // The photo runs to the edges; its words stand on the page's gutter.
+          expect(cover.width, size.width);
+          expect(cover.top, 0);
+          expect(
+            tester.getRect(find.text("Anna's 30th Birthday")).left,
+            timeline.left,
+          );
+          expect(timeline.left, gutter);
+        } else {
+          expect(cover.width, kEventsContentMaxWidth - 2 * gutter);
+          expect(cover.center.dx, size.width / 2);
+          expect(cover.top, greaterThanOrEqualTo(kToolbarHeight));
+          expect(timeline.left, cover.left);
+          expect(back.left, cover.left);
+          expect(
+            tester.getRect(find.byIcon(LottiIcons.more)).right,
+            cover.right,
+          );
+        }
+      });
+
+      for (final scale in const [1.3, 2.0]) {
+        testWidgets('at ${size.width.toInt()} text at $scale makes the cover '
+            'taller instead of being cut off', (tester) async {
+          await pumpEventScreen(
+            tester,
+            MediaQuery(
+              data: MediaQueryData(
+                size: size,
+                textScaler: TextScaler.linear(scale),
+              ),
+              child: EventDetailView(
+                data: buildEventDetailData(
+                  card: buildEventCardData(
+                    title: 'The long launch gala of the northern penguins',
+                    coverImage: testImage(),
+                  ),
+                ),
+                recapOneLiner: 'The habitat opened on time and all were there.',
+                onTapCategory: () {},
+                onTapStatus: () {},
+                onTapLanguage: () {},
+                onTapDateTime: () {},
+                onSetRating: (_) {},
+                onRenameTitle: (_) {},
+              ),
+            ),
+            size: size,
+          );
+          await tester.pump();
+
+          expect(tester.takeException(), isNull);
+          final cover = tester.getRect(find.byType(EventCoverImage).first);
+          final pill = tester.getRect(find.byType(EventOverlayPill).first);
+          // Clear of the bar with its two buttons, and inside the picture.
+          expect(pill.top, greaterThanOrEqualTo(kToolbarHeight));
+          expect(pill.top, greaterThanOrEqualTo(cover.top));
+          expect(
+            tester.getRect(find.byIcon(LottiIcons.edit)).bottom,
+            lessThanOrEqualTo(cover.bottom),
+          );
+        });
+      }
+    }
+
+    testWidgets('every control over the cover is a button of full height that '
+        'the keyboard reaches', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final taps = <String>[];
+      await pumpEventScreen(
+        tester,
+        EventDetailView(
+          data: buildEventDetailData(
+            card: buildEventCardData(languageCode: 'de'),
+          ),
+          onBack: () {},
+          onDelete: () {},
+          onTapCategory: () => taps.add('category'),
+          onTapStatus: () => taps.add('status'),
+          onTapLanguage: () => taps.add('language'),
+          onTapDateTime: () => taps.add('date'),
+          onRenameTitle: (_) {},
+          onSetRating: (_) {},
+          onAddCover: () => taps.add('cover'),
+        ),
+        size: _tallMobile,
+      );
+
+      for (final label in const [
+        'Friends',
+        'Completed',
+        'German',
+        "Anna's 30th Birthday",
+        'Rate 3 of 5 stars',
+        'Add cover photo',
+      ]) {
+        final node = tester.getSemantics(find.bySemanticsLabel(label));
+        expect(node.flagsCollection.isButton, isTrue, reason: label);
+        expect(
+          node.rect.height,
+          greaterThanOrEqualTo(TapTargets.minimum),
+          reason: label,
+        );
+      }
+      for (final icon in [LottiIcons.back, LottiIcons.more]) {
+        expect(
+          tester.getSize(find.widgetWithIcon(IconButton, icon)),
+          const Size.square(TapTargets.minimum),
+        );
+      }
+
+      for (var i = 0; i < 20; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        // Enter would swap the title for its field or open a menu.
+        final label = find.descendant(
+          of: find.byWidget(
+            FocusManager.instance.primaryFocus!.context!.widget,
+          ),
+          matching: find.byType(EventOverlayPill),
+        );
+        if (label.evaluate().isNotEmpty) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        }
+      }
+      // Twenty steps may come round again; the order is the row's.
+      expect(taps.take(3), ['category', 'status', 'language']);
+      semantics.dispose();
+    });
+
+    for (final size in const [Size(402, 874), Size(1440, 900)]) {
+      testWidgets('at ${size.width.toInt()} the bar names the event once its '
+          'title has scrolled away', (tester) async {
+        await pumpEventScreen(
+          tester,
+          EventDetailView(
+            data: buildEventDetailData(
+              timeline: [
+                for (var i = 0; i < 20; i++)
+                  EventTimelineEntry(
+                    timeLabel: '20:$i',
+                    kind: EventTimelineKind.note,
+                    entryId: 'note-$i',
+                    text: 'Speech $i',
+                  ),
+              ],
+            ),
+          ),
+          size: size,
+        );
+        final barTitle = find.byKey(const ValueKey('event-bar-title'));
+        expect(barTitle, findsNothing);
+
+        await tester.drag(
+          find.byType(CustomScrollView),
+          const Offset(0, -420),
+        );
+        await tester.pump();
+        await tester.pump(MotionDurations.short3);
+        expect(
+          tester.widget<Text>(barTitle).data,
+          "Anna's 30th Birthday",
+        );
+        expect(tester.getRect(barTitle).bottom, lessThan(kToolbarHeight));
+
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, 800));
+        await tester.pumpAndSettle();
+        expect(barTitle, findsNothing);
+      });
+    }
+
+    for (final (name, recap, scale) in const [
+      ('with a recap', 'All were there.', 1.0),
+      ('without a recap', null, 1.0),
+      ('at text scale 2', 'All were there.', 2.0),
+    ]) {
+      testWidgets('$name the bar waits until the framed title is behind it', (
+        tester,
+      ) async {
+        const size = Size(1280, 700);
+        await pumpEventScreen(
+          tester,
+          MediaQuery(
+            data: MediaQueryData(
+              size: size,
+              textScaler: TextScaler.linear(scale),
+            ),
+            child: EventDetailView(
+              data: buildEventDetailData(
+                timeline: [
+                  for (var i = 0; i < 20; i++)
+                    EventTimelineEntry(
+                      timeLabel: '20:$i',
+                      kind: EventTimelineKind.note,
+                      entryId: 'note-$i',
+                      text: 'Speech $i',
+                    ),
+                ],
+              ),
+              recapOneLiner: recap,
+              onTapDateTime: () {},
+            ),
+          ),
+          size: size,
+        );
+        await tester.pump();
+        const title = "Anna's 30th Birthday";
+        final barTitle = find.byKey(const ValueKey('event-bar-title'));
+        final gone = tester.getRect(find.text(title)).bottom - kToolbarHeight;
+        final position = tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position;
+
+        void scrollTo(double offset) => position.jumpTo(offset);
+        scrollTo(gone - 2);
+        await tester.pump();
+        expect(barTitle, findsNothing);
+
+        scrollTo(gone + 2);
+        await tester.pump();
+        expect(barTitle, findsOneWidget);
+      });
+    }
+
+    testWidgets('a title half typed outlives the pane growing past the framed '
+        'width and back', (tester) async {
+      final renames = <String>[];
+      Future<void> show(Size size) => pumpEventScreen(
+        tester,
+        EventDetailView(
+          data: buildEventDetailData(),
+          onRenameTitle: renames.add,
+        ),
+        size: size,
+      );
+      await show(const Size(834, 1112));
+      await tester.tap(find.text("Anna's 30th Birthday"));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'Anna turns');
+
+      for (final size in const [Size(1280, 1112), Size(834, 1112)]) {
+        await show(size);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.widgetWithText(TextField, 'Anna turns'), findsOneWidget);
+      }
+      expect(renames, isEmpty);
+
+      await tester.enterText(find.byType(TextField), 'Anna turns 30');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      expect(renames, ['Anna turns 30']);
+    });
+
+    testWidgets('a title of one line is a full-height target too', (
+      tester,
+    ) async {
+      await pumpEventScreen(
+        tester,
+        EventDetailView(
+          data: buildEventDetailData(card: buildEventCardData(title: 'Gala')),
+          onRenameTitle: (_) {},
+        ),
+        size: _tallMobile,
+      );
+      final target = find.ancestor(
+        of: find.text('Gala'),
+        matching: find.byType(InkWell),
+      );
+      expect(
+        tester.getSize(target).height,
+        greaterThanOrEqualTo(TapTargets.minimum),
+      );
     });
 
     testWidgets('wires the back callback', (tester) async {

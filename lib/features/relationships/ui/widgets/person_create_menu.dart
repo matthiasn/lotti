@@ -5,7 +5,15 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What the person page's create menu can add.
-enum PersonCreateChoice { note, task, photos, videos, checkIn, meeting }
+enum PersonCreateChoice {
+  note,
+  task,
+  photos,
+  pastePhoto,
+  videos,
+  checkIn,
+  meeting,
+}
 
 /// The person page's create menu — the bar's **+** (design panel
 /// 2026-10-15): everything that can go on the person's timeline besides
@@ -59,6 +67,11 @@ Future<PersonCreateChoice?> showPersonCreateMenu({
             PersonCreateChoice.photos,
             LottiIcons.addPhoto,
             messages.relationshipAddPhotos,
+          ),
+          row(
+            PersonCreateChoice.pastePhoto,
+            LottiIcons.copy,
+            messages.addActionAddImageFromClipboard,
           ),
           row(
             PersonCreateChoice.videos,

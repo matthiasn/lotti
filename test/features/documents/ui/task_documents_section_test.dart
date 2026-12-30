@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
@@ -18,6 +20,7 @@ import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/new_document_sheet.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/documents/ui/task_documents_section.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -31,6 +34,8 @@ void main() {
 
   const taskId = 'task-1';
   late MockTaskDocumentRepository repository;
+  late MockNavService navService;
+  late ValueNotifier<({String taskId, String documentId})?> openDocument;
   late MockAiConfigRepository aiConfigRepository;
 
   final withVersion = taskDocumentEntry(
@@ -58,6 +63,10 @@ void main() {
     when(
       () => aiConfigRepository.watchConfigsByType(any()),
     ).thenAnswer((_) => Stream.value(const []));
+    openDocument = ValueNotifier(null);
+    addTearDown(openDocument.dispose);
+    navService = MockNavService();
+    when(() => navService.desktopTaskDocument).thenReturn(openDocument);
     repository = MockTaskDocumentRepository();
     current = version3;
     when(() => repository.currentVersion(withVersion)).thenAnswer(
@@ -95,6 +104,7 @@ void main() {
         mediaQueryData: mediaQueryData,
         locale: locale,
         overrides: [
+          navServiceProvider.overrideWithValue(navService),
           taskDocumentRepositoryProvider.overrideWithValue(repository),
           taskDocumentsProvider(taskId).overrideWith(
             (ref) => documents ?? [first ?? withVersion, empty],
@@ -110,14 +120,14 @@ void main() {
   }
 
   testWidgets(
-    'rows run edge to edge and square, the hairline flush between them, and '
-    'the title stands clear of the pill on the border',
+    'rows run edge to edge, the hairline flush between them, and the title '
+    'stands clear of the pill on the border',
     (tester) async {
       await withClock(Clock.fixed(taskDocFixtureEpoch), () => pump(tester));
 
       final card = tester.getRect(find.byType(DesignSystemSectionCard));
       final title = tester.getRect(find.text('Launch brief'));
-      expect(title.top - card.top, greaterThan(DsPill.height / 2));
+      expect(title.top - card.top, greaterThanOrEqualTo(DsPill.height / 2));
 
       final first = tester.getRect(
         find.byKey(TaskDocumentsSectionKeys.row(withVersion.id)),
@@ -132,13 +142,123 @@ void main() {
       }
       expect(divider.top, first.bottom);
       expect(second.top, divider.bottom);
-
-      final rows = tester.widgetList<DesignSystemListItem>(
-        find.byType(DesignSystemListItem),
-      );
-      expect(rows.map((row) => row.borderRadius), everyElement(isNull));
+      expect(first.top, card.top);
+      expect(second.bottom, card.bottom);
     },
   );
+
+  group('a pointed-at or focused row', () {
+    BoxDecoration decorationOf(WidgetTester tester, String documentId) =>
+        tester
+                .widget<Ink>(
+                  find.descendant(
+                    of: find.byKey(TaskDocumentsSectionKeys.row(documentId)),
+                    matching: find.byType(Ink),
+                  ),
+                )
+                .decoration!
+            as BoxDecoration;
+
+    DsTokens tokensOf(WidgetTester tester) =>
+        tester.element(find.byType(TaskDocumentsSection)).designTokens;
+
+    testWidgets(
+      'fills the card of a single document up to its top border, and nothing '
+      'moves however often the pointer comes and goes',
+      (tester) async {
+        await pump(tester, documents: [withVersion]);
+        final row = find.byKey(TaskDocumentsSectionKeys.row(withVersion.id));
+        List<Rect> rects() => [
+          tester.getRect(find.byType(DesignSystemSectionCard)),
+          tester.getRect(row),
+          tester.getRect(find.text('Launch brief')),
+          tester.getRect(find.byKey(TaskDocumentsSectionKeys.add)),
+        ];
+        final atRest = rects();
+        expect(atRest[1], atRest[0], reason: 'the row is the whole card');
+
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: Offset.zero);
+        addTearDown(mouse.removePointer);
+        for (var i = 0; i < 3; i++) {
+          await mouse.moveTo(tester.getCenter(row));
+          await tester.pump();
+          expect(
+            decorationOf(tester, withVersion.id).color,
+            tokensOf(tester).colors.surface.hover,
+          );
+          expect(rects(), atRest);
+
+          await mouse.moveTo(Offset.zero);
+          await tester.pump();
+          expect(
+            decorationOf(tester, withVersion.id).color,
+            Colors.transparent,
+          );
+          expect(rects(), atRest);
+        }
+      },
+    );
+
+    testWidgets('is marked while its document is open beside the task, and no '
+        'other row is', (tester) async {
+      await pump(
+        tester,
+        mediaQueryData: const MediaQueryData(size: Size(1280, 800)),
+      );
+      DesignSystemListItem row(String id) => tester.widget(
+        find.byKey(TaskDocumentsSectionKeys.row(id)),
+      );
+      expect(row(withVersion.id).activated, isFalse);
+
+      openDocument.value = (taskId: taskId, documentId: withVersion.id);
+      await tester.pump();
+      expect(row(withVersion.id).activated, isTrue);
+      expect(row(withVersion.id).selected, isTrue);
+      expect(row(empty.id).activated, isFalse);
+
+      openDocument.value = null;
+      await tester.pump();
+      expect(row(withVersion.id).activated, isFalse);
+    });
+
+    testWidgets("rounds its focus border to the card's corners it reaches", (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+
+      final corner = Radius.circular(tokensOf(tester).radii.l);
+      final first = decorationOf(tester, withVersion.id);
+      expect(
+        first.border!.top.color,
+        tokensOf(tester).colors.interactive.enabled,
+      );
+      expect(first.borderRadius, BorderRadius.vertical(top: corner));
+      expect(
+        decorationOf(tester, empty.id).borderRadius,
+        BorderRadius.vertical(bottom: corner),
+      );
+    });
+
+    testWidgets('keeps square top corners under a pill inside the card', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        documents: [withVersion],
+        mediaQueryData: const MediaQueryData(textScaler: TextScaler.linear(2)),
+      );
+
+      expect(
+        decorationOf(tester, withVersion.id).borderRadius,
+        BorderRadius.vertical(
+          bottom: Radius.circular(tokensOf(tester).radii.l),
+        ),
+      );
+    });
+  });
 
   IconData? iconOf(WidgetTester tester, String documentId) => tester
       .widget<Icon>(find.byKey(TaskDocumentsSectionKeys.icon(documentId)))
@@ -163,7 +283,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Launch brief'), findsOneWidget);
-      expect(find.text('Created 3/12/2026 9:05 AM'), findsOneWidget);
+      expect(find.text('Created 3/12/2026, 9:05\u202fAM'), findsOneWidget);
       // Its own first heading only repeats the title.
       expect(summaryOf(tester, 'doc-brief'), 'All 37 penguins present.');
       expect(find.textContaining('Edited'), findsNothing);
@@ -198,11 +318,11 @@ void main() {
         ),
       );
 
-      expect(find.text('Created 3/12/2026 9:05 AM'), findsOneWidget);
+      expect(find.text('Created 3/12/2026, 9:05\u202fAM'), findsOneWidget);
       expect(find.text('v3 · Edited 12 min ago'), findsOneWidget);
 
       expect(summaryOf(tester, 'doc-empty'), 'No text yet');
-      expect(find.text('Created 3/13/2026 9:05 AM'), findsOneWidget);
+      expect(find.text('Created 3/13/2026, 9:05\u202fAM'), findsOneWidget);
     },
   );
 
@@ -215,7 +335,7 @@ void main() {
       final newer = createdAt(empty, DateTime(2026, 3, 12, 9, 5, 30));
       await pump(tester, documents: [older, newer]);
 
-      expect(find.text('Created 3/12/2026 9:05 AM'), findsNWidgets(2));
+      expect(find.text('Created 3/12/2026, 9:05\u202fAM'), findsNWidgets(2));
       expect(
         tester
             .getTopLeft(find.byKey(TaskDocumentsSectionKeys.row(older.id)))

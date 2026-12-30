@@ -39,6 +39,7 @@ import 'package:lotti/features/journal/ui/widgets/editor/editor_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/entry_datetime_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/habit_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/entry_detail_header.dart';
+import 'package:lotti/features/journal/ui/widgets/entry_details/listen_heading.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/measurement_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/social_post_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details_borders.dart';
@@ -72,6 +73,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../classes/listen_fixtures.dart';
 import '../../../../classes/social_post_fixtures.dart';
 import '../../../../classes/task_document_fixtures.dart';
 import '../../../../helpers/path_provider.dart';
@@ -847,7 +849,7 @@ void main() {
     });
     tearDown(getIt.reset);
 
-    Future<void> show(WidgetTester tester, SocialPostEntry post) async {
+    Future<void> show(WidgetTester tester, JournalEntity post) async {
       await tester.pumpWidget(
         makeTestableWidget(
           EntryDetailsWidget(
@@ -889,6 +891,15 @@ void main() {
       await show(tester, socialPostEntry());
 
       expect(find.text('Add likes'), findsOneWidget);
+    });
+
+    testWidgets('a listen has its song above a note to write', (tester) async {
+      await show(tester, listenEntry());
+
+      expect(
+        tester.getTopLeft(find.byType(ListenHeading)).dy,
+        lessThan(tester.getTopLeft(find.byType(EditorWidget)).dy),
+      );
     });
 
     testWidgets('the day the user joined has nothing to edit', (tester) async {
@@ -4523,13 +4534,6 @@ void main() {
         await tester.pump(AppTheme.chevronRotationDuration);
       }
 
-      // A description is a model's words about a picture of someone the
-      // user knows, and it used to render in the same ink as their own
-      // caption — nothing said a model had written it, or which one.
-      // The expanded card has always carried AiAttributionSummary for a
-      // JournalImage; the collapsed row did not, so a model's description
-      // sat in exactly the ink the user's own caption uses. It is the same
-      // pill, not a second way of saying the same thing.
       AiAttributionDetails describedByModel() {
         final attribution = makeAiWorkAttribution();
         return AiAttributionDetails(
@@ -4555,9 +4559,8 @@ void main() {
             ),
           ]);
 
-      testWidgets('a photo the AI worked on carries the attribution caption', (
-        tester,
-      ) async {
+      testWidgets('a collapsed photo keeps the model, its usage and its cost '
+          'to itself until it is opened', (tester) async {
         await pumpCollapsedImage(
           tester,
           [
@@ -4571,20 +4574,27 @@ void main() {
         );
         await tester.pump();
 
-        final pill = find.byKey(
-          const ValueKey('image-analysis-attribution'),
-        );
-        expect(pill, findsOneWidget);
-        // The model that wrote it, named from the consumption record rather
-        // than guessed from the response's wire id — and its cost, which no
-        // surface showed for an automatic description before.
+        final line = find.text('Two penguins on the ice.');
+        expect(line, findsOneWidget);
+        final caption = find.textContaining('gpt-5').hitTestable();
+        expect(caption, findsNothing);
+        expect(find.textContaining('€0.25').hitTestable(), findsNothing);
+        // Beside the thumbnail alone, with no room kept for a caption.
         expect(
-          find.descendant(of: pill, matching: find.textContaining('gpt-5')),
-          findsOneWidget,
+          tester.getCenter(line).dy,
+          moreOrLessEquals(tester.getCenter(find.byType(CardImageWidget)).dy),
         );
+
+        await tester.tap(line);
+        await tester.pump();
+        await tester.pump(AppTheme.collapseAnimationDuration);
+        await tester.pump(const Duration(milliseconds: 50));
+
+        await tester.ensureVisible(find.textContaining('€0.25').first);
+        expect(caption, findsWidgets);
         expect(
-          find.descendant(of: pill, matching: find.textContaining('€0.25')),
-          findsOneWidget,
+          find.textContaining('€0.25').hitTestable(),
+          findsWidgets,
         );
       });
 
@@ -4640,32 +4650,12 @@ void main() {
         final caption = find.byWidgetPredicate(
           (widget) =>
               widget is AiAttributionSummary &&
-              widget.key == null &&
               widget.artifact.type == AiArtifactType.journalImage,
         );
         expect(tester.getSize(caption).height, 0);
         expect(
           tester.getTopLeft(find.byType(NestedAiResponsesWidget)).dy,
           tester.getBottomLeft(find.byType(EditorWidget)).dy,
-        );
-      });
-
-      testWidgets('a photo with no AI work behind it shows no attribution', (
-        tester,
-      ) async {
-        await pumpCollapsedImage(
-          tester,
-          const [],
-          extraOverrides: attribution(null),
-        );
-        await tester.pump();
-
-        final caption = find.byKey(
-          const ValueKey('image-analysis-attribution'),
-        );
-        expect(
-          find.descendant(of: caption, matching: find.byType(Text)),
-          findsNothing,
         );
       });
 

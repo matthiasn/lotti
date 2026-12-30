@@ -28,10 +28,14 @@ import 'package:material_ui/material_ui.dart';
 /// contain rich text, the
 /// [AiSummaryCard] (whose proposals can be scrolled into view via
 /// [suggestionsFocusKey]), the [ChecklistsWidget], the [LinkedTasksWidget],
-/// the [TaskPullRequestsSection] once the task tracks pull requests (scrolled
-/// into view via [pullRequestsFocusKey]), the [TaskDocumentsSection] while the
-/// task holds a document (scrolled into view via [documentsFocusKey]), and —
-/// on a task with no content at all — [TaskFirstRunActions].
+/// the [TaskPullRequestsSection] (scrolled into view via
+/// [pullRequestsFocusKey]), the [TaskDocumentsSection] (scrolled into view via
+/// [documentsFocusKey]), and — on a task with no content at all —
+/// [TaskFirstRunActions].
+///
+/// Checklists, linked tasks, pull requests and documents show only while there
+/// is one: the "Add" sheet is the way to the first of each, so no section
+/// stands empty.
 ///
 /// Every band a confirmed agent proposal can resize reports its geometry to
 /// the task page's pre-paint scroll stabilizer, because an unreported change
@@ -55,10 +59,8 @@ import 'package:material_ui/material_ui.dart';
 ///   growth is the visible reflow under the proposals — new content appears
 ///   and only what is beneath it moves; only the below-card hold absorbs it.
 /// * **linked tasks**, off-screen only — `create_follow_up_task` links a new
-///   task here, and the first link is a large step: two tall empty-state
-///   actions plus a divider give way to one compact row while the card header
-///   gains a chevron, count badge and Link button. Same below-the-card rule
-///   as the checklist band.
+///   task here, and the first link brings in the whole card. Same
+///   below-the-card rule as the checklist band.
 ///
 /// The legacy body band is deliberately not reported: no agent tool writes the
 /// task's own `entryText`, and [EditorWidget] changes height on focus and while
@@ -77,6 +79,8 @@ class TaskForm extends ConsumerWidget {
     this.suggestionsFocusKey,
     this.pullRequestsFocusKey,
     this.documentsFocusKey,
+    this.newChecklistFocusKey,
+    this.linkedTaskDraftFocusKey,
     this.cardRegionKey,
     this.linkedTasksRegionKey,
     this.onSuggestionResolveStart,
@@ -86,13 +90,19 @@ class TaskForm extends ConsumerWidget {
   final String taskId;
   final GlobalKey? suggestionsFocusKey;
 
-  /// Marks the Pull requests band, so turning tracking on can scroll it into
+  /// Marks the Pull requests band, so linking the first one can scroll it into
   /// view.
   final GlobalKey? pullRequestsFocusKey;
 
   /// Marks the Documents band, so creating the first document can scroll it
   /// into view.
   final GlobalKey? documentsFocusKey;
+
+  /// Marks the checklist just added, so adding one can scroll it into view.
+  final GlobalKey? newChecklistFocusKey;
+
+  /// Marks the empty linked task, so adding one can scroll it into view.
+  final GlobalKey? linkedTaskDraftFocusKey;
 
   /// Marks the AI card band so the page can measure where it sits relative to
   /// the viewport. Deliberately the reporter's own child, so the page's
@@ -120,14 +130,12 @@ class TaskForm extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    // A band, not an empty child, only once the task tracks pull requests:
-    // the entrance staggers by position, so a band that renders nothing
-    // still delays it.
-    final showPullRequests = ref.watch(taskShowsPullRequestsProvider(taskId));
+    // Only while one is linked. The Add sheet is the way to the first.
+    final showPullRequests = ref
+        .watch(taskPullRequestsProvider(taskId))
+        .isNotEmpty;
 
-    // The same rule for documents: a band only while the task holds one. The
-    // Add sheet is the way to the first. Nothing while task documents are
-    // switched off.
+    // The same for documents. Nothing while task documents are switched off.
     final showDocuments =
         ref.watch(taskDocumentsEnabledProvider) &&
         ref.watch(taskDocumentsProvider(taskId)).isNotEmpty;
@@ -143,8 +151,6 @@ class TaskForm extends ConsumerWidget {
     // the AI card's standalone CTA stands down while it is showing.
     final isFirstRun = watchTaskIsFirstRun(ref, task);
 
-    // A band only while a guide stands on this task: the entrance staggers
-    // by position, so a band that renders nothing still delays it.
     final guide = watchTaskPageGuide(ref, taskId);
 
     // Reading zones top-to-bottom: identity (header), the legacy body, the
@@ -157,21 +163,28 @@ class TaskForm extends ConsumerWidget {
     // cascades evenly.
     return StaggeredEntrance(
       children: [
-        ViewportStableSizeReporter(
-          key: ValueKey('header-size-reporter-$taskId'),
-          child: DesktopTaskHeaderConnector(taskId: taskId),
-        ),
-        if (guide != null)
-          // Above the AI card like the header, so its changes are reported
-          // the same way: a line of the guide growing or the guide leaving
-          // while it is scrolled out of view must not move what is on screen.
-          ViewportStableSizeReporter(
-            key: ValueKey('guide-size-reporter-$taskId'),
-            child: Padding(
-              padding: EdgeInsets.only(top: tokens.spacing.step4),
-              child: Builder(builder: guide.builder),
+        // A band that comes and goes keeps its reporter, inside the entrance of
+        // the band above it: a reporter that is not there cannot report, and
+        // an empty entrance of its own would delay the ones after it.
+        Column(
+          key: ValueKey('header-bands-$taskId'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ViewportStableSizeReporter(
+              key: ValueKey('header-size-reporter-$taskId'),
+              child: DesktopTaskHeaderConnector(taskId: taskId),
             ),
-          ),
+            ViewportStableSizeReporter(
+              key: ValueKey('guide-size-reporter-$taskId'),
+              child: guide == null
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: EdgeInsets.only(top: tokens.spacing.step4),
+                      child: Builder(builder: guide.builder),
+                    ),
+            ),
+          ],
+        ),
         if (hasBody)
           Padding(
             padding: EdgeInsets.only(top: tokens.spacing.sectionGap),
@@ -234,36 +247,46 @@ class TaskForm extends ConsumerWidget {
           child: ChecklistsWidget(
             entryId: taskId,
             task: task,
-            // The first-run block below offers the first one.
-            offerFirst: !isFirstRun,
+            newChecklistFocusKey: newChecklistFocusKey,
           ),
         ),
-        ViewportStableSizeReporter(
-          key: ValueKey('linked-tasks-size-reporter-$taskId'),
-          offscreenOnly: true,
-          child: KeyedSubtree(
-            key: linkedTasksRegionKey,
-            child: LinkedTasksWidget(taskId: taskId),
-          ),
+        Column(
+          key: ValueKey('linked-bands-$taskId'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ViewportStableSizeReporter(
+              key: ValueKey('linked-tasks-size-reporter-$taskId'),
+              offscreenOnly: true,
+              child: KeyedSubtree(
+                key: linkedTasksRegionKey,
+                child: LinkedTasksWidget(
+                  taskId: taskId,
+                  draftFocusKey: linkedTaskDraftFocusKey,
+                ),
+              ),
+            ),
+            ViewportStableSizeReporter(
+              key: ValueKey('pull-requests-size-reporter-$taskId'),
+              offscreenOnly: true,
+              child: showPullRequests
+                  ? KeyedSubtree(
+                      key: pullRequestsFocusKey,
+                      child: TaskPullRequestsSection(taskId: taskId),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            ViewportStableSizeReporter(
+              key: ValueKey('documents-size-reporter-$taskId'),
+              offscreenOnly: true,
+              child: showDocuments
+                  ? KeyedSubtree(
+                      key: documentsFocusKey,
+                      child: TaskDocumentsSection(taskId: taskId),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
         ),
-        if (showPullRequests)
-          ViewportStableSizeReporter(
-            key: ValueKey('pull-requests-size-reporter-$taskId'),
-            offscreenOnly: true,
-            child: KeyedSubtree(
-              key: pullRequestsFocusKey,
-              child: TaskPullRequestsSection(taskId: taskId),
-            ),
-          ),
-        if (showDocuments)
-          ViewportStableSizeReporter(
-            key: ValueKey('documents-size-reporter-$taskId'),
-            offscreenOnly: true,
-            child: KeyedSubtree(
-              key: documentsFocusKey,
-              child: TaskDocumentsSection(taskId: taskId),
-            ),
-          ),
         if (isFirstRun)
           Padding(
             // A full sectionGap: the block is a different register from the

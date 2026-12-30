@@ -5,6 +5,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/logic/event_cover.dart';
 import 'package:lotti/logic/event_places.dart';
+import 'package:lotti/utils/date_utils_extension.dart';
 import 'package:lotti/utils/entry_tools.dart';
 
 String? _trimmedNote(JournalEntity entity) {
@@ -84,6 +85,13 @@ EventTimelineEntry? eventTimelineEntryFor(
       },
     ),
     final JournalEntry entry => _journalEntryBeat(entry, timeLabel, formatTime),
+    final SocialPostEntry post => EventTimelineEntry(
+      timeLabel: timeLabel,
+      kind: EventTimelineKind.post,
+      entryId: post.meta.id,
+      text: _trimmedNote(post) ?? post.data.title ?? post.data.place,
+      post: post.data,
+    ),
     _ => null,
   };
 }
@@ -114,6 +122,7 @@ EventTimelineEntry _journalEntryBeat(
       timeLabel: timeLabel,
       kind: EventTimelineKind.timeRecording,
       entryId: entry.meta.id,
+      startTimeLabel: formatTime(entry.meta.dateFrom.toLocal()),
       endTimeLabel: formatTime(entry.meta.dateTo.toLocal()),
       durationLabel: formatRangeDuration(span),
       text: _trimmedNote(entry),
@@ -125,6 +134,37 @@ EventTimelineEntry _journalEntryBeat(
     entryId: entry.meta.id,
     text: _trimmedNote(entry),
   );
+}
+
+bool _isLaterDay(DateTime first, DateTime last) =>
+    last.dayAtMidnight.isAfter(first.dayAtMidnight);
+
+/// The day of an event, or its first and last one: "Thu, 19 Sep 2019",
+/// "Thu, 19 Sep – Sat, 21 Sep 2019".
+String eventDaysLabel(DateTime start, DateTime end, {String? locale}) {
+  final whole = DateFormat('EEE, d MMM yyyy', locale);
+  if (!_isLaterDay(start, end)) return whole.format(start);
+  final first = start.year == end.year
+      ? DateFormat('EEE, d MMM', locale)
+      : whole;
+  return '${first.format(start)} – ${whole.format(end)}';
+}
+
+/// The time of an entry [at], after its day where that is not the first one of
+/// the event: a voice note can be years later.
+String _timeLabel(
+  DateTime at, {
+  required DateTime eventStart,
+  required String locale,
+  required String Function(DateTime) formatTime,
+}) {
+  final time = formatTime(at);
+  if (at.dayAtMidnight == eventStart.dayAtMidnight) return time;
+  final day = DateFormat(
+    at.year == eventStart.year ? 'd MMM' : 'd MMM yyyy',
+    locale,
+  ).format(at);
+  return '$day, $time';
 }
 
 /// Maps a person whose timeline holds the event to the [EventPerson] its
@@ -144,7 +184,8 @@ EventPerson eventPersonFor(RelationshipEntry person) => EventPerson(
 ///   (the chosen cover — that photo's [EventPhoto.isCover]), else
 ///   [defaultEventCover] (ordered by [linkedAt]) as an unmarked default,
 ///   else none.
-/// - **Timeline**: linked photos/notes/audio, oldest first; a photo captioned
+/// - **Timeline**: linked photos/notes/audio/imported posts, oldest first; a
+///   photo captioned
 ///   by [imageSummaryFor] when it answers, else by its note; a voice memo
 ///   summarized by [audioSummaryFor] when it answers.
 /// - **Tasks**: linked tasks.
@@ -200,7 +241,12 @@ EventDetailData eventDetailDataFromEntities({
   for (final entity in sorted) {
     final timelineEntry = eventTimelineEntryFor(
       entity,
-      timeLabel: formatTime(entity.meta.dateFrom.toLocal()),
+      timeLabel: _timeLabel(
+        entity.meta.dateFrom.toLocal(),
+        eventStart: event.meta.dateFrom.toLocal(),
+        locale: locale,
+        formatTime: formatTime,
+      ),
       formatTime: formatTime,
       imageProviderFor: imageProviderFor,
       imagePathFor: imagePathFor,
@@ -234,22 +280,14 @@ EventDetailData eventDetailDataFromEntities({
       ? aiResponses.last.data.response.trim()
       : (note != null && note.isNotEmpty ? note : null);
 
-  // One local instant for both halves of the header. `dateFrom` round-trips
-  // through `toIso8601String()`/`DateTime.parse`, so an entity synced from a
-  // device that stored UTC comes back `isUtc`-flagged — and both `DateFormat`
-  // and `TimeOfDay.fromDateTime` read that DateTime's own fields. Formatting
-  // it unconverted would print the UTC wall clock in the header while the
-  // timeline rows directly beneath it print the local one.
-  final eventStart = event.meta.dateFrom.toLocal();
-
   return EventDetailData(
     card: card,
-    // Date and clock are formatted separately: the clock half has to go
-    // through [formatTime] so it follows the device's 24-hour setting, which
-    // a single combined `HH:mm` pattern could never do.
-    whenLabel:
-        '${DateFormat('EEE, d MMM yyyy', locale).format(eventStart)}'
-        ' · ${formatTime(eventStart)}',
+    whenLabel: eventWhenLabel(
+      event.meta.dateFrom,
+      end: event.meta.dateTo,
+      locale: locale,
+      formatTime: formatTime,
+    ),
     summary: summary,
     timeline: timeline,
     tasks: tasks,
@@ -260,6 +298,33 @@ EventDetailData eventDetailDataFromEntities({
     ]..sort((a, b) => a.createdAt.compareTo(b.createdAt)),
     placesDuringEvent: eventPlaces(event, sorted),
   );
+}
+
+/// When an event starts, in full: `Thu, 16 Jul 2026 · 6:30 PM`. For the
+/// event's own page and for the cards of events still to come, where the
+/// weekday and the hour are the question. With an [end] on a later day, its first
+/// and last day instead ([eventDaysLabel]).
+String eventWhenLabel(
+  DateTime start, {
+  required String Function(DateTime time) formatTime,
+  DateTime? end,
+  String? locale,
+}) {
+  // One local instant for both halves. `dateFrom` round-trips through
+  // `toIso8601String()`/`DateTime.parse`, so an entity synced from a device
+  // that stored UTC comes back `isUtc`-flagged — and both `DateFormat` and
+  // `TimeOfDay.fromDateTime` read that DateTime's own fields. Formatting it
+  // unconverted would print the UTC wall clock in the header while the
+  // timeline rows beneath it print the local one.
+  final local = start.toLocal();
+  final last = end?.toLocal();
+  if (last != null && _isLaterDay(local, last)) {
+    return eventDaysLabel(local, last, locale: locale);
+  }
+  // The clock half goes through [formatTime] so it follows the device's
+  // 24-hour setting, which a single combined `HH:mm` pattern could never do.
+  return '${DateFormat('EEE, d MMM yyyy', locale).format(local)}'
+      ' · ${formatTime(local)}';
 }
 
 /// A glanceable, locale-formatted date for an event card: `12 May` when the

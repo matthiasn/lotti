@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/database/fts5_db.dart';
+import 'package:lotti/features/tasks/state/linked_task_draft_controller.dart';
 import 'package:lotti/features/tasks/state/task_link_groups_controller.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/link_task_modal.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/linked_tasks_actions.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -90,10 +92,24 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
   }
 
-  testWidgets('"Add linked task" leads to the add sheet', (tester) async {
+  testWidgets('"Add linked task" puts an empty one on the page and leads to '
+      'the add sheet', (tester) async {
     await open(tester, TaskLinkGroups.empty);
+    // The page keeps both alive.
+    final container =
+        ProviderScope.containerOf(
+            tester.element(find.text('Open')),
+          )
+          ..listen(linkedTaskDraftProvider('anchor'), (_, _) {})
+          ..listen(taskFocusControllerProvider('anchor'), (_, _) {});
 
     await tapRow(tester, 'Add linked task');
+
+    expect(container.read(linkedTaskDraftProvider('anchor')), isTrue);
+    expect(
+      container.read(taskFocusControllerProvider('anchor'))?.target,
+      TaskFocusTarget.linkedTaskDraft,
+    );
 
     expect(find.text('The sheet'), findsNothing);
     expect(

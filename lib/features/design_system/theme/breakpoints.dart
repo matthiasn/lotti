@@ -19,6 +19,17 @@ bool isDesktopLayout(BuildContext context) =>
 /// unbalanced two-row layout.
 const kDetailContentMaxWidth = 960.0;
 
+/// The content measure of the Events pages — the list and an event's own
+/// page. Wider than [kDetailContentMaxWidth] because both are led by photos:
+/// the event page sets a 320 px tasks rail beside its text, and the list a
+/// wall of cards.
+const kEventsContentMaxWidth = 1080.0;
+
+/// The pane width from which the Events pages take their wide form: the
+/// event's cover becomes a framed picture under the bar, and the list's *New
+/// event* button moves beside the page title.
+const kEventsWideMinWidth = 900.0;
+
 /// The tallest a task's cover art may stand above its title. The cover is a
 /// 16:9 picture of the column's width, which on a phone is ~220 but at the
 /// full [kDetailContentMaxWidth] reaches 540 — 60% of a laptop window, so the
@@ -73,6 +84,12 @@ const kPageHeaderFoldWidth = 520.0;
 /// one column — the changes in reading order — wherever it is not. Below
 /// [kProseMeasureWidth] by design: a column is half a comparison, not a page.
 const kReviewColumnMinWidth = 440.0;
+
+/// The narrowest a task's document may be beside its task in the desktop
+/// detail pane. Below [kProseMeasureWidth] by design: at this width a line
+/// still holds about as many words as on a phone, and the task beside it
+/// keeps [kActionListContentMaxWidth].
+const kDocumentPaneMinWidth = 440.0;
 
 /// The width of an agent conversation: a goal's or a person's side sheet
 /// (design handover §4b: "~400px right overlay"), which slides in over the

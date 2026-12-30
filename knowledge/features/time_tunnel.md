@@ -5,7 +5,7 @@ description: The journal back to its first entry as a scene to travel through. W
 resource: ../../lib/features/time_tunnel
 tags: [time-tunnel, timeline, visualization, custom-painter, memory-mark]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-27T21:40:03Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T17:04:11Z }
 stale_after: 2027-04-03
 sources:
   - id: builder
@@ -1012,6 +1012,14 @@ one test for both.
 - **They stay out of what is told.** `monthFacts` and `monthFactIds` skip them, so the
   biographer never sees one ([ADR 0230](../../docs/adr/0230-imported-social-posts-are-entries.md)).
   They are no reason for a banner of the month and never the voice of an event.
+- **A post can become an event** ([ADR 0235](../../docs/adr/0235-a-post-becomes-an-event.md)). `tunnelPostActions` is
+  what both cards offer while Events are on: *Add to …* when `tunnelEventForPost` finds an event of the same trip that
+  already holds a post, else *Make it an event*; the opened card has both. The [sheet](events.md#from-a-post) is the
+  events feature's, behind `tunnelPostEventsProvider`. Afterwards `TunnelYearController.readAgain` reads the years
+  around that day once more, with what is shown staying until then, and the flight goes to the event.
+- **An event stands for the posts in it.** `_postsInEvents` leaves those out that a live event which took place holds,
+  and they are back when it is deleted, does not hold them any more, or is private and hidden. Their words are
+  among what there is around the event (`TunnelAroundReader`).
 
 **An opened check-in can be heard.** `TunnelQuotePlayer` plays the best moment
 with a player of its own (`playerFactoryProvider`), from the start to the end
@@ -1093,7 +1101,9 @@ flowchart LR
 on. Opening it is what writes the missing [task lines](daily_os_next/task-lines.md) of that
 day. Above the rows it has a map of where that day was, the
 [day's own map](daily_os_next/ui-surfaces.md#the-map-tab) standing still on all of it. A
-day without a saved position has none, and it can be hidden there as well.
+day without a saved position has none, and it can be hidden there as well. The
+[music](social_import.md#what-was-listened-to) of the day is one row that unfolds its songs.
+The flight has no cards for it.
 
 # The year in space
 

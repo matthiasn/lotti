@@ -13,14 +13,14 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One of the avatar sheet's flows — [PersonPhotoActions.chooseAvatar],
-/// [PersonPhotoActions.adjustAvatar] or [PersonPhotoActions.removeAvatar] —
+/// [PersonPhotoActions.pasteAvatar], [PersonPhotoActions.adjustAvatar] or [PersonPhotoActions.removeAvatar] —
 /// as the value a row pops the sheet with.
 typedef PersonPhotoFlow = Future<PersonPhotoOutcome> Function(
   RelationshipEntry person,
 );
 
 /// Opens the sheet under a person's avatar (design 2026-09-08 turn 2): the
-/// privacy line, then *Choose from library*, and — once there is a photo —
+/// privacy line, then *Choose from library* and *Paste an image*, and — once there is a photo —
 /// *Adjust crop* and *Remove photo*.
 ///
 /// A row closes the sheet *first* and hands back the flow it chose; the flow
@@ -71,14 +71,13 @@ Future<PersonPhotoOutcome?> showPersonAvatarSheet({
     );
     outcome = PersonPhotoOutcome.failed;
   }
-  // The one outcome the user has to hear about: they chose and cropped, and
-  // the write was refused. Backing out says nothing, and success shows
-  // itself — the avatar changes.
-  if (outcome == PersonPhotoOutcome.failed && pageContext.mounted) {
-    pageContext.showToast(
-      tone: DesignSystemToastTone.error,
-      title: pageContext.messages.relationshipPhotoSaveFailed,
-    );
+  // The outcomes the user has to hear about: they chose and cropped, and the
+  // write was refused, or there was nothing to paste. Backing out says
+  // nothing, and success shows itself — the avatar changes.
+  if (!pageContext.mounted) return outcome;
+  final failure = outcome.failureMessage(pageContext.messages);
+  if (failure != null) {
+    pageContext.showToast(tone: DesignSystemToastTone.error, title: failure);
   }
   return outcome;
 }
@@ -141,6 +140,14 @@ class PersonAvatarSheet extends ConsumerWidget {
           tone: DsActionRowTone.accent,
           trailing: DsActionRowTrailing.chevron,
           onTap: () => choose(actions.chooseAvatar),
+        ),
+        DsActionRow(
+          key: const ValueKey('person-photo-paste'),
+          icon: LottiIcons.copy,
+          title: messages.addActionAddImageFromClipboard,
+          tone: DsActionRowTone.accent,
+          trailing: DsActionRowTrailing.chevron,
+          onTap: () => choose(actions.pasteAvatar),
         ),
         if (hasPhoto) ...[
           DsActionRow(

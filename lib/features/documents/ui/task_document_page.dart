@@ -4,10 +4,13 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
+import 'package:lotti/features/design_system/theme/typography_helpers.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_copy.dart';
@@ -26,6 +29,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Keys the tests find the page's controls by.
 abstract final class TaskDocumentPageKeys {
+  static const close = Key('task-document-page-close');
   static const edit = Key('task-document-page-edit');
   static const copy = Key('task-document-page-copy');
   static const history = Key('task-document-page-history');
@@ -39,9 +43,10 @@ abstract final class TaskDocumentPageKeys {
 }
 
 /// One document of a task, for reading (ADR 0167): one bar with the way
-/// back and the document's actions — Delete, Copy, History and Edit — then
-/// its title, the version on show ([TaskDocumentVersionLine]), and its text
-/// rendered at the prose measure. It offers no Ask of its own: it sits
+/// back and the document's actions — Delete, Copy, History and Edit — then a
+/// header set as a task's is (title, one-liner, the version on show as a
+/// [TaskDocumentVersionLine]), and its text on a section card, set as a text
+/// entry in the task's timeline is. It offers no Ask of its own: it sits
 /// inside the task's chat companion ([QueryCompanion]), so a chat opened on
 /// the task page stays beside the document.
 ///
@@ -59,12 +64,14 @@ abstract final class TaskDocumentPageKeys {
 ///
 /// [onClose] leaves the page: the desktop detail pane passes the action that
 /// returns it to the task. Without it, the back arrow pops the page or beams
-/// back, as for any page.
+/// back, as for any page. With [isBesideTask] the task is on screen next to it,
+/// and a × takes the back arrow's place ([DocumentToolbar.onClose]).
 class TaskDocumentPage extends ConsumerStatefulWidget {
   const new({
     required this.taskId,
     required this.documentId,
     this.onClose,
+    this.isBesideTask = false,
     this.initialReview,
     this.onInitialReviewOpened,
     super.key,
@@ -73,6 +80,9 @@ class TaskDocumentPage extends ConsumerStatefulWidget {
   final String taskId;
   final String documentId;
   final VoidCallback? onClose;
+
+  /// Whether the document stands beside its task rather than over it.
+  final bool isBesideTask;
 
   /// A version of this document to open for review as the page appears, or
   /// when a later link asks for it — the review route's. Ignored when it
@@ -194,6 +204,7 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
               children: [
                 DocumentToolbar(
                   onBack: showingReview ? review.close : onClose,
+                  onClose: widget.isBesideTask && !showingReview ? close : null,
                   // On the edge of what is under it: the review's wider
                   // column, or the reading measure.
                   measure: showingReview
@@ -256,7 +267,7 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                                         .typography
                                         .styles
                                         .body
-                                        .bodyMedium
+                                        .bodySmall
                                         .copyWith(
                                           color:
                                               tokens.colors.text.mediumEmphasis,
@@ -341,38 +352,35 @@ class _DocumentBody extends StatelessWidget {
       children: [
         Center(
           child: ConstrainedBox(
-            // One measure for header and text, so the title, the rule and
-            // the prose share both edges.
+            // One measure for the header and the cards under it.
             constraints: const BoxConstraints(maxWidth: kProseMeasureWidth),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   document.data.title,
-                  style: tokens.typography.styles.heading.heading2.copyWith(
-                    color: tokens.colors.text.highEmphasis,
-                  ),
+                  style: detailPageTitleStyle(tokens),
                 ),
-                if (version != null) ...[
-                  SizedBox(height: tokens.spacing.step3),
-                  TaskDocumentVersionLine(version: version),
-                ],
                 // What the writing skill said the text is, in the agent's
                 // violet, as every AI-written one-liner reads.
                 if (oneLiner case final oneLiner?) ...[
-                  SizedBox(height: tokens.spacing.step3),
+                  SizedBox(height: tokens.spacing.step2),
                   Text(
                     oneLiner,
                     key: TaskDocumentPageKeys.oneLiner,
-                    style: tokens.typography.styles.body.bodyMedium.copyWith(
+                    style: tokens.typography.styles.body.bodySmall.copyWith(
                       color: tokens.colors.aiCard.accent,
                     ),
                   ),
                 ],
+                if (version != null) ...[
+                  SizedBox(height: tokens.spacing.step3),
+                  TaskDocumentVersionLine(version: version),
+                ],
                 // The agent wrote this version without asking, so the way to
                 // see what it changed comes before the text.
                 if (review != null) ...[
-                  SizedBox(height: tokens.spacing.step4),
+                  SizedBox(height: tokens.spacing.step5),
                   SizedBox(
                     width: double.infinity,
                     child: _AgentVersionNotice(
@@ -382,27 +390,25 @@ class _DocumentBody extends StatelessWidget {
                     ),
                   ),
                 ],
-                // Air, not a rule: the notice's own edge and the text's first
-                // heading already draw their lines.
-                SizedBox(height: tokens.spacing.step6),
-                if (!hasText)
-                  Text(
-                    messages.taskDocumentsNoText,
-                    style: tokens.typography.styles.body.bodyMedium.copyWith(
-                      color: tokens.colors.text.mediumEmphasis,
-                    ),
-                  )
-                else if (version != null)
+                SizedBox(height: tokens.spacing.step5),
+                if (!hasText || version != null)
                   SizedBox(
                     width: double.infinity,
-                    child: AgentMarkdownView(
-                      withoutRepeatedTitle(
-                        version.data.markdown,
-                        document.data.title,
-                      ),
-                      style: tokens.typography.styles.body.bodyMedium.copyWith(
-                        color: tokens.colors.text.highEmphasis,
-                      ),
+                    child: DesignSystemSectionCard(
+                      child: version == null
+                          ? Text(
+                              messages.taskDocumentsNoText,
+                              style: tokens.typography.styles.body.bodySmall
+                                  .copyWith(
+                                    color: tokens.colors.text.mediumEmphasis,
+                                  ),
+                            )
+                          : AgentMarkdownView(
+                              withoutRepeatedTitle(
+                                version.data.markdown,
+                                document.data.title,
+                              ),
+                            ),
                     ),
                   ),
               ],
@@ -414,8 +420,8 @@ class _DocumentBody extends StatelessWidget {
   }
 }
 
-/// The version on show is the agent's: one card on the agent's own
-/// surface — violet on its spark alone — that says what the version did, in
+/// The version on show is the agent's: one card in the agent cards' fill and
+/// violet outline that says what the version did, in
 /// the agent's own words where it left a summary ("Corrected the head
 /// count…") and as the plain fact where it did not, with how much changed
 /// under it as a sentence ("1 added, 0 removed, 2 rewritten"), once the two
@@ -445,7 +451,7 @@ class _AgentVersionNotice extends ConsumerWidget {
     final tokens = context.designTokens;
     final messages = context.messages;
     final ai = tokens.colors.aiCard;
-    final radius = BorderRadius.circular(tokens.radii.m);
+    final radius = BorderRadius.circular(tokens.radii.l);
     // Only the counts wait for the two versions to be read and aligned —
     // and stay while anything reloads; the summary is the version's own.
     final stats = ref.watch(documentReviewProvider(review))?.snapshot.stats;
@@ -462,7 +468,7 @@ class _AgentVersionNotice extends ConsumerWidget {
       key: TaskDocumentPageKeys.noticeSummary,
       maxLines: maxLines,
       overflow: TextOverflow.ellipsis,
-      style: tokens.typography.styles.body.bodyMedium.copyWith(
+      style: tokens.typography.styles.body.bodySmall.copyWith(
         color: tokens.colors.text.highEmphasis,
       ),
     );
@@ -475,7 +481,7 @@ class _AgentVersionNotice extends ConsumerWidget {
               stats.rewritten,
             ),
             key: TaskDocumentPageKeys.noticeCounts,
-            style: tokens.typography.styles.body.bodySmall.copyWith(
+            style: tokens.typography.styles.others.caption.copyWith(
               color: tokens.colors.text.mediumEmphasis,
             ),
           );
@@ -487,7 +493,7 @@ class _AgentVersionNotice extends ConsumerWidget {
       onPressed: onReview,
     );
     return Material(
-      color: ai.background,
+      color: dsCardSurface(context),
       shape: RoundedRectangleBorder(
         borderRadius: radius,
         side: BorderSide(color: ai.border),

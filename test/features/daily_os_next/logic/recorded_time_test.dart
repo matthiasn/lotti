@@ -469,6 +469,24 @@ void main() {
       expect(resolved, isEmpty);
     });
 
+    test('an event of several days says when a trip was, not where the hours '
+        'went', () {
+      List<String> resolved(int minutes) => [
+        for (final it in resolveTimeEntries(
+          entries: [
+            _event(id: 'evt-1', startHour: 9, durationMinutes: minutes),
+          ],
+          links: const [],
+          linkedFromById: const {},
+          eventsEnabled: true,
+        ))
+          it.entry.meta.id,
+      ];
+
+      expect(resolved(24 * 60), ['evt-1']);
+      expect(resolved(24 * 60 + 1), isEmpty);
+    });
+
     test('an event survives only in the statuses where it took place', () {
       for (final status in EventStatus.values) {
         final resolved = resolveTimeEntries(

@@ -65,7 +65,6 @@ import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/journal/repository/clipboard_images.dart';
 import 'package:lotti/features/journal/state/linked_ai_responses_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/journal/ui/widgets/avatar_crop_picture.dart';
@@ -2914,6 +2913,14 @@ void main() {
         'person_form_edit_${viewport}_dark',
         subdir: _subdir,
       );
+      final photo = find.byKey(const ValueKey('person-form-photo-card'));
+      await tester.ensureVisible(photo);
+      await settleFrames(tester);
+      await captureScreenshot(
+        tester,
+        'person_form_edit_${viewport}_photo_dark',
+        subdir: _subdir,
+      );
       // The form's close: the agent's section, as the goal editor ends.
       final agent = find.byKey(const ValueKey('person-form-agent-section'));
       await tester.ensureVisible(agent);
@@ -2921,63 +2928,6 @@ void main() {
       await captureScreenshot(
         tester,
         'person_form_edit_${viewport}_agent_dark',
-        subdir: _subdir,
-      );
-    });
-
-    testWidgets('$viewport person form, edit, image on clipboard — dark', (
-      tester,
-    ) async {
-      await pumpSurface(
-        tester,
-        home: _ModalHost(
-          open: (context) => _pushEditor(context, _pipId),
-        ),
-        device: device,
-        brightness: Brightness.dark,
-        overrides: [
-          ...personOverrides(),
-          clipboardHasImageProvider.overrideWith((ref) async => true),
-        ],
-      );
-      // The Photo card's banner strip decodes at the card's width.
-      await warmAfterDryRun(
-        tester,
-        open: () => openModal(tester),
-        close: () async =>
-            tester.state<NavigatorState>(find.byType(Navigator).last).pop(),
-        measure: find.byKey(const ValueKey('person-form-banner-preview')),
-        keyFor: (strip) => boundedFileImage(
-          getFullImagePath(_pipBanner),
-          bounds: strip,
-          devicePixelRatio: _mediaQueryFor(device).devicePixelRatio,
-        ),
-      );
-      await openModal(tester);
-
-      expect(
-        find.text('Commander Pip Frostbeak'),
-        findsOneWidget,
-        reason: 'the edit form is prefilled from the person',
-      );
-      expect(
-        find.byKey(const ValueKey('person-form-photo-card')),
-        findsOneWidget,
-        reason: 'editing an existing person offers the Photo card',
-      );
-      expect(
-        find.byKey(const ValueKey('person-form-save')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const ValueKey('person-form-banner-paste')),
-        findsOneWidget,
-        reason: 'an image on the clipboard offers Paste for the banner',
-      );
-      expectPhotosDrawn(tester);
-      await captureScreenshot(
-        tester,
-        'person_form_edit_clipboard_image_${viewport}_dark',
         subdir: _subdir,
       );
     });

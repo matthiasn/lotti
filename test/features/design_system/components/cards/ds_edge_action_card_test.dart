@@ -15,8 +15,9 @@ void main() {
 
   Future<List<String>> pump(
     WidgetTester tester, {
-    Widget? child,
+    required Widget child,
     double textScale = 1,
+    bool childClearsPill = false,
   }) async {
     final taps = <String>[];
     await tester.pumpWidget(
@@ -33,6 +34,7 @@ void main() {
               actionKey: pill,
               label: 'Add pebble',
               onTap: () => taps.add('add'),
+              childClearsPill: childClearsPill,
               child: child,
             ),
           ),
@@ -57,18 +59,17 @@ void main() {
     expect(taps, ['add', 'add']);
   });
 
-  testWidgets('without content the pill stands alone, in the same place', (
-    tester,
-  ) async {
+  testWidgets('a child that keeps clear of the pill itself starts at the '
+      "card's top edge; any other is held below it", (tester) async {
+    double gap() =>
+        tester.getRect(find.text('Pebbles')).top -
+        tester.getRect(find.byType(DesignSystemSectionCard)).top;
+
     await pump(tester, child: const Text('Pebbles'));
-    final withCard = tester.getRect(find.byKey(pill));
+    expect(gap(), greaterThan(0));
 
-    final taps = await pump(tester);
-
-    expect(find.byType(DesignSystemSectionCard), findsNothing);
-    expect(tester.getRect(find.byKey(pill)), withCard);
-    await tester.tap(find.byKey(pill));
-    expect(taps, ['add']);
+    await pump(tester, child: const Text('Pebbles'), childClearsPill: true);
+    expect(gap(), 0);
   });
 
   testWidgets('large text moves the pill inside the card', (tester) async {

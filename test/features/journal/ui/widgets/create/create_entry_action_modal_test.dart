@@ -14,8 +14,8 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/github/state/github_providers.dart';
 import 'package:lotti/features/journal/model/entry_state.dart';
+import 'package:lotti/features/journal/repository/clipboard_repository.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
-import 'package:lotti/features/journal/state/image_paste_controller.dart';
 import 'package:lotti/features/journal/state/journal_detail_slots.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/journal/ui/widgets/create/create_entry_action_modal.dart';
@@ -35,6 +35,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../../helpers/service_overrides.dart';
 import '../../../../../mocks/mocks.dart';
+import '../../../../../test_data/test_data.dart';
 import '../../../../../widget_test_utils.dart';
 import '../../../../github/github_token_status.dart';
 import '../../../../github/pull_request_fixtures.dart';
@@ -58,6 +59,8 @@ class _HostEntryController extends EntryController {
     );
   }
 }
+
+enum _PullRequestRow { none, track, link }
 
 void main() {
   group('CreateEntryModal', () {
@@ -361,10 +364,6 @@ void main() {
               'host-check-in',
             ).overrideWith(() => _HostEntryController(hostCheckIn)),
             gitHubTokenStatusOverride(GitHubTokenStatus.valid),
-            imagePasteControllerProvider((
-              linkedFromId: 'host-check-in',
-              categoryId: 'test-category-id',
-            )).overrideWithBuild((ref, notifier) async => true),
           ],
         );
 
@@ -405,7 +404,7 @@ void main() {
       },
     );
 
-    group('pull request tracking row', () {
+    group('pull request row', () {
       final now = DateTime(2026, 8, 4);
       Task hostTask({bool tracks = false}) => Task(
         meta: Metadata(
@@ -436,7 +435,8 @@ void main() {
         getIt.registerSingleton<UpdateNotifications>(updates);
       });
 
-      Future<bool> offered(
+      /// Which way in to pull requests the sheet offers, if any.
+      Future<_PullRequestRow> offered(
         WidgetTester tester, {
         required GitHubTokenStatus token,
         Task? host,
@@ -459,16 +459,21 @@ void main() {
         final messages = AppLocalizations.of(
           tester.element(find.byType(DsActionRow).first),
         )!;
-        return find
-            .text(messages.githubTrackPullRequests)
-            .evaluate()
-            .isNotEmpty;
+        final track = find.text(messages.githubTrackPullRequests).evaluate();
+        final link = find.text(messages.githubLinkPullRequestTitle).evaluate();
+        expect(track.length + link.length, lessThanOrEqualTo(1));
+        if (track.isNotEmpty) return _PullRequestRow.track;
+        return link.isNotEmpty ? _PullRequestRow.link : _PullRequestRow.none;
       }
 
       testWidgets(
-        'is offered on a task without the section while the token is valid',
+        'offers to track pull requests on a task that does not yet, while the '
+        'token is valid',
         (tester) async {
-          expect(await offered(tester, token: GitHubTokenStatus.valid), isTrue);
+          expect(
+            await offered(tester, token: GitHubTokenStatus.valid),
+            _PullRequestRow.track,
+          );
           expect(find.byIcon(LottiIcons.merge), findsOneWidget);
           // The slot rows keep the order they are wired in: a document,
           // then pull request tracking.
@@ -485,7 +490,10 @@ void main() {
       );
 
       testWidgets('is not offered without a token', (tester) async {
-        expect(await offered(tester, token: GitHubTokenStatus.none), isFalse);
+        expect(
+          await offered(tester, token: GitHubTokenStatus.none),
+          _PullRequestRow.none,
+        );
       });
 
       testWidgets('is not offered while GitHub rejects the token', (
@@ -493,28 +501,28 @@ void main() {
       ) async {
         expect(
           await offered(tester, token: GitHubTokenStatus.rejected),
-          isFalse,
+          _PullRequestRow.none,
         );
       });
 
       testWidgets(
-        'stands down once the task tracks pull requests — the section is '
-        'the way in',
+        'links a pull request on a task that tracks them, also while the token '
+        'is not valid',
         (tester) async {
           expect(
             await offered(
               tester,
-              token: GitHubTokenStatus.valid,
+              token: GitHubTokenStatus.rejected,
               host: hostTask(tracks: true),
             ),
-            isFalse,
+            _PullRequestRow.link,
           );
         },
       );
 
       testWidgets(
-        'stands down on a task that shows the section for a pull request '
-        'linked before tracking was a choice',
+        'links another on a task with a pull request linked before tracking was '
+        'a choice',
         (tester) async {
           expect(
             await offered(
@@ -524,7 +532,7 @@ void main() {
                 prEntry(clock: {'a': 1}),
               ],
             ),
-            isFalse,
+            _PullRequestRow.link,
           );
         },
       );
@@ -601,31 +609,47 @@ void main() {
       expect(find.byIcon(LottiIcons.calendar), findsNothing);
     });
 
-    testWidgets(
-      'offers the Paste row only when the clipboard actually holds an image '
-      '— resolved before the list is assembled, so no orphan divider',
-      (tester) async {
-        // Default clipboard (empty) — no row.
-        await pumpAndOpenModal(tester);
-        expect(find.byIcon(LottiIcons.copy), findsNothing);
+    for (final host in <JournalEntity>[
+      testTask,
+      testTextEntry,
+      testRehearsalEvent,
+      makeTestProject(),
+    ]) {
+      testWidgets(
+        'offers Paste on a ${host.runtimeType}, reading the clipboard '
+        'only once it is tapped',
+        (tester) async {
+          var reads = 0;
+          await pumpAndOpenModal(
+            tester,
+            linkedFromId: host.meta.id,
+            host: host,
+            extraOverrides: [
+              gitHubTokenStatusOverride(GitHubTokenStatus.valid),
+              clipboardImageReaderProvider.overrideWithValue(() async {
+                reads++;
+                return null;
+              }),
+            ],
+          );
+          final paste = find.text('Paste an image');
+          expect(paste, findsOneWidget);
+          expect(reads, 0, reason: 'opening the sheet is not a paste');
 
-        await tester.tap(find.byIcon(LottiIcons.close));
-        await tester.pumpAndSettle();
+          await tester.ensureVisible(paste);
+          await tester.pumpAndSettle();
+          await tester.tap(paste);
+          await tester.pumpAndSettle();
 
-        // Clipboard holds an image — the row appears.
-        await tester.pumpWidget(const SizedBox.shrink());
-        await pumpAndOpenModal(
-          tester,
-          extraOverrides: [
-            imagePasteControllerProvider((
-              linkedFromId: 'test-linked-id',
-              categoryId: 'test-category-id',
-            )).overrideWithBuild((ref, notifier) async => true),
-          ],
-        );
-        expect(find.byIcon(LottiIcons.copy), findsOneWidget);
-      },
-    );
+          expect(reads, 1);
+          expect(paste, findsNothing);
+          expect(
+            find.text("Couldn't paste an image from the clipboard"),
+            findsOneWidget,
+          );
+        },
+      );
+    }
 
     testWidgets('displays correct icons for all standard menu items', (
       tester,

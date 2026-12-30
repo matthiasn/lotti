@@ -10,8 +10,10 @@ import 'package:lotti/features/time_tunnel/logic/tunnel_moments.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_rest.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_route.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_scene.dart';
+import 'package:lotti/features/time_tunnel/model/tunnel_year.dart';
 import 'package:lotti/features/time_tunnel/state/tunnel_motion_controller.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_mini_map.dart';
+import 'package:lotti/features/time_tunnel/ui/tunnel_post_actions.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_rail.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_rest_view.dart';
 import 'package:lotti/features/time_tunnel/ui/tunnel_style.dart';
@@ -41,6 +43,7 @@ class TunnelFlightView extends StatefulWidget {
     this.narrowed,
     this.showsHours = false,
     this.chosenId,
+    this.postAction,
     super.key,
   });
 
@@ -48,6 +51,9 @@ class TunnelFlightView extends StatefulWidget {
   final TunnelMotionController motion;
   final ValueChanged<TunnelPlacedMoment> onOpen;
   final ValueChanged<TunnelPlacedMoment> onQuiet;
+
+  /// What the memory in focus can become. Null for all but a post.
+  final TunnelPostAction? Function(TunnelMoment moment)? postAction;
 
   /// Goes to the next older memory for 1, to the next newer one for -1.
   final ValueChanged<int> onStep;
@@ -184,7 +190,12 @@ class _TunnelFlightViewState extends State<TunnelFlightView> {
     TunnelRestLayout? layout;
     if (placed != null) {
       final rows = tunnelRowHeights(context);
-      final said = words = TunnelRestWords(context, scene, placed);
+      final said = words = TunnelRestWords(
+        context,
+        scene,
+        placed,
+        action: widget.postAction?.call(placed.moment),
+      );
       layout = TunnelRestLayout(
         space: (
           free: free,

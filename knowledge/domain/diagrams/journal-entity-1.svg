@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1168 1640" width="1168" height="1640" role="img" aria-labelledby="journal-entity-1-title journal-entity-1-desc" data-source-hash="5d133f0b74e83236">
-<title id="journal-entity-1-title">One union, twenty-four variants</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1196 1712" width="1196" height="1712" role="img" aria-labelledby="journal-entity-1-title journal-entity-1-desc" data-source-hash="ebfb3c47285b51ca">
+<title id="journal-entity-1-title">One union, twenty-five variants</title>
 <desc id="journal-entity-1-desc">Class diagram covering JournalEntity, Metadata, JournalEntry, JournalImage, JournalVideo, JournalAudio and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
@@ -83,75 +83,77 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="1168" height="1640" rx="10"/>
-<path class="edge dash" d="M684,550 L728,550"/>
-<path class="edge" d="M236,830 L332,830 Q340,830 340,822 L340,392 Q340,384 348,384 L696,384 Q704,384 704,392 L704,436 Q704,444 712,444 L728,444" marker-start="url(#ahd)"/>
-<path class="edge" d="M236,802 L304,802 Q312,802 312,794 L312,290 Q312,282 320,282 L444,282" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,774 L276,774 Q284,774 284,766 L284,170 Q284,162 292,162 L444,162" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,760 L262,760 Q270,760 270,752 L270,110 Q270,102 278,102 L444,102" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,746 L248,746 Q256,746 256,738 L256,50 Q256,42 264,42 L496,42" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,788 L290,788 Q298,788 298,780 L298,230 Q298,222 306,222 L516,222" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,816 L318,816 Q326,816 326,808 L326,350 Q326,342 334,342 L496,342" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,844 L346,844 Q354,844 354,836 L354,462 Q354,454 362,454 L444,454" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,942 L388,942 Q396,942 396,950 L396,980 Q396,988 404,988 L444,988" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,984 L346,984 Q354,984 354,992 L354,1160 Q354,1168 362,1168 L444,1168" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,998 L332,998 Q340,998 340,1006 L340,1220 Q340,1228 348,1228 L478,1228" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,1026 L304,1026 Q312,1026 312,1034 L312,1340 Q312,1348 320,1348 L444,1348" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,1040 L290,1040 Q298,1040 298,1048 L298,1400 Q298,1408 306,1408 L444,1408" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,1054 L276,1054 Q284,1054 284,1062 L284,1460 Q284,1468 292,1468 L444,1468" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,1068 L262,1068 Q270,1068 270,1076 L270,1520 Q270,1528 278,1528 L444,1528" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,1082 L248,1082 Q256,1082 256,1090 L256,1580 Q256,1588 264,1588 L496,1588" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,1012 L318,1012 Q326,1012 326,1020 L326,1280 Q326,1288 334,1288 L444,1288" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,970 L360,970 Q368,970 368,978 L368,1100 Q368,1108 376,1108 L444,1108" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,956 L374,956 Q382,956 382,964 L382,1040 Q382,1048 390,1048 L444,1048" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,928 L444,928" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,914 L416,914 Q424,914 424,906 L424,876 Q424,868 432,868 L444,868" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,900 L402,900 Q410,900 410,892 L410,816 Q410,808 418,808 L444,808" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,886 L388,886 Q396,886 396,878 L396,756 Q396,748 404,748 L444,748" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,872 L374,872 Q382,872 382,864 L382,696 Q382,688 390,688 L444,688" marker-start="url(#ahe)"/>
-<path class="edge" d="M236,858 L360,858 Q368,858 368,850 L368,636 Q368,628 376,628 L444,628" marker-start="url(#ahe)"/>
-<path class="edge" d="M612,222 L980,222" marker-start="url(#aho2)"/>
-<path class="edge" d="M632,342 L696,342 Q704,342 704,334 L704,293 Q704,285 712,285 L980,285" marker-start="url(#aho2)"/>
-<path class="edge" d="M632,42 L980,42" marker-start="url(#aho2)"/>
-<path class="edge" d="M650,1228 L980,1228" marker-start="url(#aho2)"/>
-<path class="edge" d="M632,1588 L980,1588" marker-start="url(#aho2)"/>
-<path class="edge link" d="M548,514 L548,504 Q548,496 556,496 L608,496 Q616,496 616,504 L616,514"/>
-<rect class="mask" x="484" y="391" width="160" height="20" rx="3"/><text class="label" x="564" y="404.2" text-anchor="middle">every variant carries one</text>
-<rect class="mask" x="804" y="229" width="56" height="20" rx="3"/><text class="label" x="832" y="242.2" text-anchor="middle">payload</text>
-<rect class="mask" x="804" y="292" width="56" height="20" rx="3"/><text class="label" x="832" y="305.2" text-anchor="middle">payload</text>
-<rect class="mask" x="804" y="49" width="56" height="20" rx="3"/><text class="label" x="832" y="62.2" text-anchor="middle">payload</text>
-<rect class="mask" x="804" y="1201" width="56" height="20" rx="3"/><text class="label" x="832" y="1214.2" text-anchor="middle">payload</text>
-<rect class="mask" x="804" y="1595" width="56" height="20" rx="3"/><text class="label" x="832" y="1608.2" text-anchor="middle">payload</text>
-<rect class="node focal" x="24" y="732" width="212" height="364" rx="6"/><text class="sub" x="130" y="751.2" text-anchor="middle">«Freezed union — 24 variants»</text><text class="name mono" style="font-size:13px" x="130" y="769.3" text-anchor="middle">JournalEntity</text><line class="edge" x1="24" y1="783" x2="236" y2="783" style="stroke-width:1"/><text class="sub mono" style="font-size:11px" x="38" y="800.9" text-anchor="start">Metadata meta</text>
-<rect class="node" x="728" y="337" width="208" height="320" rx="6"/><text class="name" x="832" y="358.3" text-anchor="middle">Metadata</text><line class="edge" x1="728" y1="372" x2="936" y2="372" style="stroke-width:1"/><text class="sub mono" style="font-size:11px" x="742" y="389.9" text-anchor="start">String id</text><text class="sub mono" style="font-size:11px" x="742" y="406.9" text-anchor="start">DateTime createdAt</text><text class="sub mono" style="font-size:11px" x="742" y="423.9" text-anchor="start">DateTime updatedAt</text><text class="sub mono" style="font-size:11px" x="742" y="440.9" text-anchor="start">DateTime dateFrom</text><text class="sub mono" style="font-size:11px" x="742" y="457.9" text-anchor="start">DateTime dateTo</text><text class="sub mono" style="font-size:11px" x="742" y="474.9" text-anchor="start">String? categoryId</text><text class="sub mono" style="font-size:11px" x="742" y="491.9" text-anchor="start">List&lt;String&gt;? labelIds</text><text class="sub mono" style="font-size:11px" x="742" y="508.9" text-anchor="start">int? utcOffset</text><text class="sub mono" style="font-size:11px" x="742" y="525.9" text-anchor="start">String? timezone</text><text class="sub mono" style="font-size:11px" x="742" y="542.9" text-anchor="start">VectorClock? vectorClock</text><text class="sub mono" style="font-size:11px" x="742" y="559.9" text-anchor="start">DateTime? deletedAt</text><text class="sub mono" style="font-size:11px" x="742" y="576.9" text-anchor="start">EntryFlag? flag</text><text class="sub mono" style="font-size:11px" x="742" y="593.9" text-anchor="start">bool? starred</text><text class="sub mono" style="font-size:11px" x="742" y="610.9" text-anchor="start">bool? private</text><text class="sub mono" style="font-size:11px" x="742" y="627.9" text-anchor="start">DateTime? purgedAt</text><text class="sub mono" style="font-size:11px" x="742" y="644.9" text-anchor="start">MemoryMark? memoryMark</text>
-<rect class="node" x="444" y="264" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="512" y="285.3" text-anchor="middle">JournalEntry</text>
-<rect class="node" x="444" y="144" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="512" y="165.3" text-anchor="middle">JournalImage</text>
-<rect class="node" x="444" y="84" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="512" y="105.3" text-anchor="middle">JournalVideo</text>
-<rect class="node" x="496" y="24" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="564" y="45.3" text-anchor="middle">JournalAudio</text>
-<rect class="node" x="516" y="204" width="96" height="36" rx="6"/><text class="name" x="564" y="225.3" text-anchor="middle">Task</text>
-<rect class="node" x="496" y="324" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="564" y="345.3" text-anchor="middle">JournalEvent</text>
-<rect class="node" x="444" y="436" width="100" height="36" rx="6"/><text class="name" x="494" y="457.3" text-anchor="middle">Checklist</text>
-<rect class="node" x="444" y="970" width="144" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="516" y="991.3" text-anchor="middle">ChecklistItem</text>
-<rect class="node" x="444" y="1150" width="180" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="534" y="1171.3" text-anchor="middle">QuantitativeEntry</text>
-<rect class="node" x="478" y="1210" width="172" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="564" y="1231.3" text-anchor="middle">MeasurementEntry</text>
-<rect class="node" x="444" y="1330" width="164" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="526" y="1351.3" text-anchor="middle">AiResponseEntry</text>
-<rect class="node" x="444" y="1390" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="512" y="1411.3" text-anchor="middle">WorkoutEntry</text>
-<rect class="node" x="444" y="1450" width="204" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="546" y="1471.3" text-anchor="middle">HabitCompletionEntry</text>
-<rect class="node" x="444" y="1510" width="128" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="508" y="1531.3" text-anchor="middle">SurveyEntry</text>
-<rect class="node" x="496" y="1570" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="564" y="1591.3" text-anchor="middle">DayPlanEntry</text>
-<rect class="node" x="444" y="1270" width="128" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="508" y="1291.3" text-anchor="middle">RatingEntry</text>
-<rect class="node" x="444" y="1090" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="512" y="1111.3" text-anchor="middle">ProjectEntry</text>
-<rect class="node" x="444" y="1030" width="180" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="534" y="1051.3" text-anchor="middle">RelationshipEntry</text>
-<rect class="node" x="444" y="910" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="512" y="931.3" text-anchor="middle">CheckInEntry</text>
-<rect class="node" x="444" y="850" width="112" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="500" y="871.3" text-anchor="middle">GoalEntry</text>
-<rect class="node" x="444" y="790" width="172" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="530" y="811.3" text-anchor="middle">PullRequestEntry</text>
-<rect class="node" x="444" y="730" width="180" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="534" y="751.3" text-anchor="middle">TaskDocumentEntry</text>
-<rect class="node" x="444" y="670" width="240" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="564" y="691.3" text-anchor="middle">TaskDocumentVersionEntry</text>
-<rect class="node" x="444" y="610" width="164" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="526" y="631.3" text-anchor="middle">SocialPostEntry</text>
-<rect class="node" x="980" y="204" width="104" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="1032" y="225.3" text-anchor="middle">TaskData</text>
-<rect class="node" x="980" y="267" width="112" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="1036" y="288.3" text-anchor="middle">EventData</text>
-<rect class="node" x="980" y="24" width="112" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="1036" y="45.3" text-anchor="middle">AudioData</text>
-<rect class="node" x="980" y="1210" width="164" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="1062" y="1231.3" text-anchor="middle">MeasurementData</text>
-<rect class="node" x="980" y="1570" width="128" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="1044" y="1591.3" text-anchor="middle">DayPlanData</text>
-<rect class="node note" x="480" y="514" width="204" height="72" rx="4"/><text class="note-text serif" x="582" y="535.6" text-anchor="middle">The envelope is uniform.</text><text class="note-text serif" x="582" y="553.6" text-anchor="middle">Only the payload differs per</text><text class="note-text serif" x="582" y="571.6" text-anchor="middle">variant.</text>
+<rect class="bg" x="0" y="0" width="1196" height="1712" rx="10"/>
+<path class="edge dash" d="M712,439 L756,439"/>
+<path class="edge" d="M236,916 L318,916 Q326,916 326,908 L326,341 Q326,333 334,333 L756,333" marker-start="url(#ahd)"/>
+<path class="edge" d="M236,902 L304,902 Q312,902 312,894 L312,299 Q312,291 320,291 L472,291" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,874 L276,874 Q284,874 284,866 L284,179 Q284,171 292,171 L472,171" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,860 L262,860 Q270,860 270,852 L270,119 Q270,111 278,111 L472,111" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,846 L248,846 Q256,846 256,838 L256,59 Q256,51 264,51 L524,51" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,888 L290,888 Q298,888 298,880 L298,239 Q298,231 306,231 L544,231" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,1057 L524,1057" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,1085 L360,1085 Q368,1085 368,1093 L368,1169 Q368,1177 376,1177 L472,1177" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,1099 L346,1099 Q354,1099 354,1107 L354,1229 Q354,1237 362,1237 L472,1237" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,1113 L332,1113 Q340,1113 340,1121 L340,1289 Q340,1297 348,1297 L472,1297" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,1128 L318,1128 Q326,1128 326,1136 L326,1349 Q326,1357 334,1357 L506,1357" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,1142 L304,1142 Q312,1142 312,1150 L312,1409 Q312,1417 320,1417 L472,1417" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,1156 L290,1156 Q298,1156 298,1164 L298,1469 Q298,1477 306,1477 L472,1477" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,1170 L276,1170 Q284,1170 284,1178 L284,1529 Q284,1537 292,1537 L472,1537" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,1184 L262,1184 Q270,1184 270,1192 L270,1589 Q270,1597 278,1597 L472,1597" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,1198 L248,1198 Q256,1198 256,1206 L256,1649 Q256,1657 264,1657 L524,1657" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,1071 L374,1071 Q382,1071 382,1079 L382,1109 Q382,1117 390,1117 L472,1117" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,1043 L444,1043 Q452,1043 452,1035 L452,1005 Q452,997 460,997 L472,997" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,1029 L430,1029 Q438,1029 438,1021 L438,945 Q438,937 446,937 L472,937" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,1015 L416,1015 Q424,1015 424,1007 L424,885 Q424,877 432,877 L472,877" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,1001 L402,1001 Q410,1001 410,993 L410,825 Q410,817 418,817 L472,817" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,987 L388,987 Q396,987 396,979 L396,765 Q396,757 404,757 L472,757" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,973 L374,973 Q382,973 382,965 L382,705 Q382,697 390,697 L472,697" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,959 L360,959 Q368,959 368,951 L368,645 Q368,637 376,637 L472,637" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,945 L346,945 Q354,945 354,937 L354,585 Q354,577 362,577 L472,577" marker-start="url(#ahe)"/>
+<path class="edge" d="M236,931 L332,931 Q340,931 340,923 L340,525 Q340,517 348,517 L472,517" marker-start="url(#ahe)"/>
+<path class="edge" d="M640,231 L724,231 Q732,231 732,223 L732,182 Q732,174 740,174 L1008,174" marker-start="url(#aho2)"/>
+<path class="edge" d="M660,1057 L1008,1057" marker-start="url(#aho2)"/>
+<path class="edge" d="M660,51 L1008,51" marker-start="url(#aho2)"/>
+<path class="edge" d="M678,1357 L1008,1357" marker-start="url(#aho2)"/>
+<path class="edge" d="M660,1657 L1008,1657" marker-start="url(#aho2)"/>
+<path class="edge link" d="M576,403 L576,393 Q576,385 584,385 L636,385 Q644,385 644,393 L644,403"/>
+<rect class="mask" x="512" y="340" width="160" height="20" rx="3"/><text class="label" x="592" y="353.2" text-anchor="middle">every variant carries one</text>
+<rect class="mask" x="832" y="181" width="56" height="20" rx="3"/><text class="label" x="860" y="194.2" text-anchor="middle">payload</text>
+<rect class="mask" x="832" y="1064" width="56" height="20" rx="3"/><text class="label" x="860" y="1077.2" text-anchor="middle">payload</text>
+<rect class="mask" x="832" y="24" width="56" height="20" rx="3"/><text class="label" x="860" y="37.2" text-anchor="middle">payload</text>
+<rect class="mask" x="832" y="1364" width="56" height="20" rx="3"/><text class="label" x="860" y="1377.2" text-anchor="middle">payload</text>
+<rect class="mask" x="832" y="1664" width="56" height="20" rx="3"/><text class="label" x="860" y="1677.2" text-anchor="middle">payload</text>
+<rect class="node focal" x="24" y="832" width="212" height="380" rx="6"/><text class="sub" x="130" y="851.2" text-anchor="middle">«Freezed union — 25 variants»</text><text class="name mono" style="font-size:13px" x="130" y="869.3" text-anchor="middle">JournalEntity</text><line class="edge" x1="24" y1="883" x2="236" y2="883" style="stroke-width:1"/><text class="sub mono" style="font-size:11px" x="38" y="900.9" text-anchor="start">Metadata meta</text>
+<rect class="node" x="756" y="226" width="208" height="320" rx="6"/><text class="name" x="860" y="247.3" text-anchor="middle">Metadata</text><line class="edge" x1="756" y1="261" x2="964" y2="261" style="stroke-width:1"/><text class="sub mono" style="font-size:11px" x="770" y="278.9" text-anchor="start">String id</text><text class="sub mono" style="font-size:11px" x="770" y="295.9" text-anchor="start">DateTime createdAt</text><text class="sub mono" style="font-size:11px" x="770" y="312.9" text-anchor="start">DateTime updatedAt</text><text class="sub mono" style="font-size:11px" x="770" y="329.9" text-anchor="start">DateTime dateFrom</text><text class="sub mono" style="font-size:11px" x="770" y="346.9" text-anchor="start">DateTime dateTo</text><text class="sub mono" style="font-size:11px" x="770" y="363.9" text-anchor="start">String? categoryId</text><text class="sub mono" style="font-size:11px" x="770" y="380.9" text-anchor="start">List&lt;String&gt;? labelIds</text><text class="sub mono" style="font-size:11px" x="770" y="397.9" text-anchor="start">int? utcOffset</text><text class="sub mono" style="font-size:11px" x="770" y="414.9" text-anchor="start">String? timezone</text><text class="sub mono" style="font-size:11px" x="770" y="431.9" text-anchor="start">VectorClock? vectorClock</text><text class="sub mono" style="font-size:11px" x="770" y="448.9" text-anchor="start">DateTime? deletedAt</text><text class="sub mono" style="font-size:11px" x="770" y="465.9" text-anchor="start">EntryFlag? flag</text><text class="sub mono" style="font-size:11px" x="770" y="482.9" text-anchor="start">bool? starred</text><text class="sub mono" style="font-size:11px" x="770" y="499.9" text-anchor="start">bool? private</text><text class="sub mono" style="font-size:11px" x="770" y="516.9" text-anchor="start">DateTime? purgedAt</text><text class="sub mono" style="font-size:11px" x="770" y="533.9" text-anchor="start">MemoryMark? memoryMark</text>
+<rect class="node" x="472" y="273" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="540" y="294.3" text-anchor="middle">JournalEntry</text>
+<rect class="node" x="472" y="153" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="540" y="174.3" text-anchor="middle">JournalImage</text>
+<rect class="node" x="472" y="93" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="540" y="114.3" text-anchor="middle">JournalVideo</text>
+<rect class="node" x="524" y="33" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="592" y="54.3" text-anchor="middle">JournalAudio</text>
+<rect class="node" x="544" y="213" width="96" height="36" rx="6"/><text class="name" x="592" y="234.3" text-anchor="middle">Task</text>
+<rect class="node" x="524" y="1039" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="592" y="1060.3" text-anchor="middle">JournalEvent</text>
+<rect class="node" x="472" y="1159" width="100" height="36" rx="6"/><text class="name" x="522" y="1180.3" text-anchor="middle">Checklist</text>
+<rect class="node" x="472" y="1219" width="144" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="544" y="1240.3" text-anchor="middle">ChecklistItem</text>
+<rect class="node" x="472" y="1279" width="180" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="562" y="1300.3" text-anchor="middle">QuantitativeEntry</text>
+<rect class="node" x="506" y="1339" width="172" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="592" y="1360.3" text-anchor="middle">MeasurementEntry</text>
+<rect class="node" x="472" y="1399" width="164" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="554" y="1420.3" text-anchor="middle">AiResponseEntry</text>
+<rect class="node" x="472" y="1459" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="540" y="1480.3" text-anchor="middle">WorkoutEntry</text>
+<rect class="node" x="472" y="1519" width="204" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="574" y="1540.3" text-anchor="middle">HabitCompletionEntry</text>
+<rect class="node" x="472" y="1579" width="128" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="536" y="1600.3" text-anchor="middle">SurveyEntry</text>
+<rect class="node" x="524" y="1639" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="592" y="1660.3" text-anchor="middle">DayPlanEntry</text>
+<rect class="node" x="472" y="1099" width="128" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="536" y="1120.3" text-anchor="middle">RatingEntry</text>
+<rect class="node" x="472" y="979" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="540" y="1000.3" text-anchor="middle">ProjectEntry</text>
+<rect class="node" x="472" y="919" width="180" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="562" y="940.3" text-anchor="middle">RelationshipEntry</text>
+<rect class="node" x="472" y="859" width="136" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="540" y="880.3" text-anchor="middle">CheckInEntry</text>
+<rect class="node" x="472" y="799" width="112" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="528" y="820.3" text-anchor="middle">GoalEntry</text>
+<rect class="node" x="472" y="739" width="172" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="558" y="760.3" text-anchor="middle">PullRequestEntry</text>
+<rect class="node" x="472" y="679" width="180" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="562" y="700.3" text-anchor="middle">TaskDocumentEntry</text>
+<rect class="node" x="472" y="619" width="240" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="592" y="640.3" text-anchor="middle">TaskDocumentVersionEntry</text>
+<rect class="node" x="472" y="559" width="164" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="554" y="580.3" text-anchor="middle">SocialPostEntry</text>
+<rect class="node" x="472" y="499" width="128" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="536" y="520.3" text-anchor="middle">ListenEntry</text>
+<rect class="node" x="1008" y="156" width="104" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="1060" y="177.3" text-anchor="middle">TaskData</text>
+<rect class="node" x="1008" y="1039" width="112" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="1064" y="1060.3" text-anchor="middle">EventData</text>
+<rect class="node" x="1008" y="33" width="112" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="1064" y="54.3" text-anchor="middle">AudioData</text>
+<rect class="node" x="1008" y="1339" width="164" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="1090" y="1360.3" text-anchor="middle">MeasurementData</text>
+<rect class="node" x="1008" y="1639" width="128" height="36" rx="6"/><text class="name mono" style="font-size:13px" x="1072" y="1660.3" text-anchor="middle">DayPlanData</text>
+<rect class="node note" x="508" y="403" width="204" height="72" rx="4"/><text class="note-text serif" x="610" y="424.6" text-anchor="middle">The envelope is uniform.</text><text class="note-text serif" x="610" y="442.6" text-anchor="middle">Only the payload differs per</text><text class="note-text serif" x="610" y="460.6" text-anchor="middle">variant.</text>
 </svg>

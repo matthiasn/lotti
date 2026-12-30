@@ -398,6 +398,9 @@ abstract final class LottiIcons {
   /// An audio signal.
   static const IconData waveform = LucideIcons.audioWaveform;
 
+  /// Songs and episodes the user listened to.
+  static const IconData music = LucideIcons.music;
+
   /// A single picture.
   static const IconData image = LucideIcons.image;
 
@@ -703,6 +706,9 @@ abstract final class LottiIcons {
 
   /// Everything in a set is done, not just one thing.
   static const IconData confirmAll = LucideIcons.checkCheck;
+
+  /// Something becomes an event.
+  static const IconData addEvent = LucideIcons.calendarPlus;
 
   /// A date that is settled.
   static const IconData eventConfirmed = LucideIcons.calendarCheck;

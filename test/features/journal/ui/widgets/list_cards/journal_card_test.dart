@@ -52,6 +52,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 import 'package:research_package/model.dart';
 
+import '../../../../../classes/listen_fixtures.dart';
 import '../../../../../classes/social_post_fixtures.dart';
 import '../../../../../classes/task_document_fixtures.dart';
 import '../../../../../helpers/fake_entry_controller.dart';
@@ -293,6 +294,23 @@ void main() {
         expect(find.text('Social media post'), findsNothing);
       },
     );
+
+    testWidgets('a listen is titled with its song and says who it is by', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        makeTestableWidget(
+          ModernJournalCard(item: listenEntry(text: 'On the ferry')),
+        ),
+      );
+      expect(find.text('Thin Ice'), findsOneWidget);
+      expect(
+        find.textContaining(' · The Emperors · Shelf Life'),
+        findsOneWidget,
+      );
+      expect(find.text('On the ferry'), findsOneWidget);
+      expect(find.byIcon(LottiIcons.music), findsOneWidget);
+    });
 
     testWidgets('an imported post shows its place, likes and first photo', (
       tester,
@@ -711,6 +729,28 @@ void main() {
       expect(find.byType(TimeSpanBar), findsOneWidget);
       expect(find.byIcon(LottiIcons.timer), findsOneWidget);
       expect(find.text('1h'), findsOneWidget);
+    });
+
+    testWidgets("a tracked span reads on the device's clock", (tester) async {
+      Future<TimeSpanBar> spanOn({required bool use24Hour}) async {
+        await tester.pumpWidget(
+          makeTestableWidget(
+            ModernJournalCard(item: testTextEntry, showLinkedDuration: true),
+            mediaQueryData: phoneMediaQueryData.copyWith(
+              alwaysUse24HourFormat: use24Hour,
+            ),
+          ),
+        );
+        return tester.widget<TimeSpanBar>(find.byType(TimeSpanBar));
+      }
+
+      final twelve = await spanOn(use24Hour: false);
+      expect(twelve.startLabel, '1:00\u202fPM');
+      expect(twelve.endLabel, '2:00\u202fPM');
+
+      final twentyFour = await spanOn(use24Hour: true);
+      expect(twentyFour.startLabel, '13:00');
+      expect(twentyFour.endLabel, '14:00');
     });
 
     testWidgets(

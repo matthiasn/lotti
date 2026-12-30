@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 588 280" width="588" height="280" role="img" aria-labelledby="relationships-1-title relationships-1-desc" data-source-hash="4a1c32ae7a9dad13">
-<title id="relationships-1-title">Blockedness is derived, not stored</title>
-<desc id="relationships-1-desc">State machine covering Ready, Blocked.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 464 252" width="464" height="252" role="img" aria-labelledby="relationships-1-title relationships-1-desc" data-source-hash="0daab87fe3660d27">
+<title id="relationships-1-title">The empty linked task</title>
+<desc id="relationships-1-desc">State machine covering none, shown.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,16 +83,15 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="588" height="280" rx="10"/>
-<path class="edge" d="M150,70 L150,184 Q150,192 158,192 L365,192 Q373,192 373,200 L373,216" marker-end="url(#ah)"/>
-<path class="edge" d="M393,216 L393,70" marker-end="url(#ah)"/>
-<path class="edge" d="M423,70 L423,91 Q423,96 418,96 L418,96 Q413,96 413,101 L413,216" marker-end="url(#ah)"/>
-<path class="edge focal" d="M362,43.3 L350.7,43.3 Q344,43.3 344,50 L344,50 Q344,56.7 350.7,56.7 L362,56.7" marker-end="url(#ahf)"/>
-<rect class="mask" x="24" y="136" width="120" height="20" rx="3"/><text class="label" x="84" y="149.2" text-anchor="middle">no live blocks-link</text>
-<rect class="mask" x="243" y="128" width="144" height="36" rx="3"/><text class="label" x="315" y="141.2" text-anchor="middle">blocks edge created to</text><text class="label" x="315" y="157.2" text-anchor="middle">an open blocker</text>
-<rect class="mask" x="420" y="120" width="144" height="52" rx="3"/><text class="label" x="492" y="133.2" text-anchor="middle">blocker closes</text><text class="label" x="492" y="149.2" text-anchor="middle">(DONE/REJECTED) or</text><text class="label" x="492" y="165.2" text-anchor="middle">link tombstoned</text>
-<rect class="mask" x="182" y="24" width="156" height="52" rx="3"/><text class="label" x="260" y="37.2" text-anchor="middle">blocker link unresolved</text><text class="label" x="260" y="53.2" text-anchor="middle">(conservative, ADR 0042</text><text class="label" x="260" y="69.2" text-anchor="middle">§4)</text>
-<circle class="dot" cx="150" cy="62" r="7"/>
-<rect class="node" x="353" y="216" width="80" height="40" rx="6"/><text class="name" x="393" y="239.8" text-anchor="middle">Ready</text>
-<rect class="node focal" x="362" y="30" width="92" height="40" rx="6"/><text class="name" x="408" y="53.8" text-anchor="middle">Blocked</text>
+<rect class="bg" x="0" y="0" width="464" height="252" rx="10"/>
+<path class="edge" d="M431,144 L431,156 Q431,164 423,164 L261,164 Q253,164 253,172 L253,188" marker-end="url(#ah)"/>
+<path class="edge" d="M219,188 L219,64" marker-end="url(#ah)"/>
+<path class="edge" d="M192,37.3 L180.7,37.3 Q174,37.3 174,44 L174,44 Q174,50.7 180.7,50.7 L192,50.7" marker-end="url(#ah)"/>
+<path class="edge" d="M245,64 L245,79.5 Q245,84 240.5,84 L240.5,84 Q236,84 236,88.5 L236,188" marker-end="url(#ah)"/>
+<rect class="mask" x="109" y="116" width="104" height="20" rx="3"/><text class="label" x="161" y="129.2" text-anchor="middle">Add linked task</text>
+<rect class="mask" x="24" y="26" width="144" height="36" rx="3"/><text class="label" x="96" y="39.2" text-anchor="middle">sheet closed, or added</text><text class="label" x="96" y="55.2" text-anchor="middle">again</text>
+<rect class="mask" x="243" y="108" width="156" height="36" rx="3"/><text class="label" x="321" y="121.2" text-anchor="middle">a link is added, × or page</text><text class="label" x="321" y="137.2" text-anchor="middle">closed</text>
+<circle class="dot" cx="431" cy="136" r="7"/>
+<rect class="node" x="202" y="188" width="68" height="40" rx="6"/><text class="name" x="236" y="211.8" text-anchor="middle">none</text>
+<rect class="node" x="192" y="24" width="80" height="40" rx="6"/><text class="name" x="232" y="47.8" text-anchor="middle">shown</text>
 </svg>

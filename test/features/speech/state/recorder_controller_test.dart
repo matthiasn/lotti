@@ -35,8 +35,6 @@ import '../../tts/test_utils.dart';
 
 class MockAmplitude extends Mock implements Amplitude;
 
-class MockAutomaticPromptTrigger extends Mock implements AutomaticPromptTrigger;
-
 /// An AudioPlayerController whose pause() throws so _pauseAudioPlayer()'s
 /// catch block (lines 707, 709) is exercised.
 class _PauseThrowingAudioPlayerController extends AudioPlayerController {

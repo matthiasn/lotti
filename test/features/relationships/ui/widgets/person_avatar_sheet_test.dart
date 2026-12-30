@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/relationship_data.dart';
 import 'package:lotti/features/design_system/components/action_modal/ds_action_row.dart';
+import 'package:lotti/features/journal/repository/clipboard_repository.dart';
 import 'package:lotti/features/relationships/repository/relationship_repository.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_avatar_sheet.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_photo_actions.dart';
@@ -107,8 +108,8 @@ void main() {
     return result;
   }
 
-  testWidgets('a person without a photo is offered only the library, under '
-      'the privacy line', (tester) async {
+  testWidgets('a person without a photo is offered the library and a paste, '
+      'under the privacy line', (tester) async {
     await open(tester, person());
 
     expect(find.byKey(const ValueKey('person-photo-privacy')), findsOneWidget);
@@ -117,6 +118,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('person-photo-choose')), findsOneWidget);
+    expect(find.byKey(const ValueKey('person-photo-paste')), findsOneWidget);
     expect(find.byKey(const ValueKey('person-photo-adjust')), findsNothing);
     expect(find.byKey(const ValueKey('person-photo-remove')), findsNothing);
   });
@@ -291,6 +293,48 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('Paste reads the real clipboard once the sheet is gone, and '
+        'says when it holds no image', (tester) async {
+      var reads = 0;
+      late Future<PersonPhotoOutcome?> result;
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => result = showPersonAvatarSheet(
+                  context: context,
+                  relationship: person(),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+          overrides: [
+            relationshipRepositoryProvider.overrideWithValue(relationships),
+            journalRepositoryProvider.overrideWithValue(journal),
+            clipboardImageReaderProvider.overrideWithValue(() async {
+              reads++;
+              return null;
+            }),
+          ],
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(reads, 0);
+
+      await tester.tap(find.byKey(const ValueKey('person-photo-paste')));
+      await tester.pumpAndSettle();
+
+      expect(reads, 1);
+      expect(await result, PersonPhotoOutcome.notPasted);
+      expect(
+        find.text("Couldn't paste an image from the clipboard"),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('backing out says nothing', (tester) async {
       late Future<PersonPhotoOutcome?> result;

@@ -10,6 +10,8 @@ enum GoalCreateChoice {
   logToday,
   earlierDay,
   reflectToday,
+  photos,
+  pastePhoto,
   nextStep,
   promise,
   writeAbout,
@@ -46,6 +48,8 @@ Future<GoalCreateChoice?> showGoalCreateMenu({
                 GoalCreateChoice.logToday => LottiIcons.confirmCircled,
                 GoalCreateChoice.earlierDay => LottiIcons.calendar,
                 GoalCreateChoice.reflectToday => LottiIcons.note,
+                GoalCreateChoice.photos => LottiIcons.addPhoto,
+                GoalCreateChoice.pastePhoto => LottiIcons.copy,
                 GoalCreateChoice.nextStep => LottiIcons.addCircled,
                 GoalCreateChoice.promise => LottiIcons.favorite,
                 GoalCreateChoice.writeAbout => LottiIcons.edit,
@@ -56,6 +60,9 @@ Future<GoalCreateChoice?> showGoalCreateMenu({
                 GoalCreateChoice.earlierDay => messages.goalEarlierDayAction,
                 GoalCreateChoice.reflectToday =>
                   messages.goalAssessmentReflectToday,
+                GoalCreateChoice.photos => messages.relationshipAddPhotos,
+                GoalCreateChoice.pastePhoto =>
+                  messages.addActionAddImageFromClipboard,
                 GoalCreateChoice.nextStep => messages.goalNextStepAdd,
                 GoalCreateChoice.promise => messages.goalPromiseAdd,
                 GoalCreateChoice.writeAbout => messages.goalCharterAdd,

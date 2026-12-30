@@ -8,10 +8,6 @@ import 'package:material_ui/material_ui.dart';
 /// top border, in the place and the shape of an agent card's *Update*, and the
 /// card has no title of its own.
 ///
-/// Without a [child] there is no card: the pill stands alone, where it would
-/// sit on the border, so it stays in place when the first entry brings the
-/// card in around it.
-///
 /// A card that has a name of its own wears it as the [label], with [leading]
 /// and [detail] around it; the pill then opens what can be done with the card.
 ///
@@ -22,11 +18,12 @@ class DsEdgeActionCard extends StatelessWidget {
   const new({
     required this.label,
     required this.onTap,
+    required this.child,
     this.actionKey,
     this.leading,
     this.detail,
     this.semanticsLabel,
-    this.child,
+    this.childClearsPill = false,
     super.key,
   });
 
@@ -47,15 +44,23 @@ class DsEdgeActionCard extends StatelessWidget {
   /// Key of the pill.
   final Key? actionKey;
 
+  /// Whether [child] keeps its own words clear of the pill's lower half, so
+  /// that it can start at the card's top edge: a first row whose hover fill is
+  /// then flush with the border. Otherwise a strip above [child] keeps it clear.
+  final bool childClearsPill;
+
   /// The card's content, edge to edge.
-  final Widget? child;
+  final Widget child;
+
+  /// Whether the pill stands inside the card, above the child, rather than on
+  /// the card's border.
+  static bool isPillInside(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(1) > TextScales.large;
 
   @override
   Widget build(BuildContext context) {
     final spacing = context.designTokens.spacing;
-    final child = this.child;
-    final largeText =
-        MediaQuery.textScalerOf(context).scale(1) > TextScales.large;
+    final largeText = isPillInside(context);
     final pill = _ActionPill(
       key: actionKey,
       label: label,
@@ -64,17 +69,6 @@ class DsEdgeActionCard extends StatelessWidget {
       detail: detail,
       semanticsLabel: semanticsLabel,
     );
-
-    if (child == null) {
-      return Padding(
-        padding: EdgeInsets.symmetric(horizontal: spacing.step4),
-        child: Align(
-          alignment: AlignmentDirectional.centerEnd,
-          heightFactor: 1,
-          child: pill,
-        ),
-      );
-    }
 
     final card = DesignSystemSectionCard(
       padding: EdgeInsets.zero,
@@ -92,7 +86,7 @@ class DsEdgeActionCard extends StatelessWidget {
                 child: pill,
               ),
             )
-          else
+          else if (!childClearsPill)
             // Clear of the pill's lower half, so a long title never runs
             // under it.
             SizedBox(height: spacing.step3),

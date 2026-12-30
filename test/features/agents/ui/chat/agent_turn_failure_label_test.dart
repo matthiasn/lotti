@@ -1,10 +1,28 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/agents/ui/chat/agent_turn_failure_label.dart';
 import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
-import 'package:lotti/l10n/app_localizations_en.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 
 void main() {
-  final messages = AppLocalizationsEn();
+  final messages = lookupAppLocalizations(const Locale('en'));
+
+  test('says that the provider took too long or could not be reached', () {
+    expect(
+      agentTurnFailureLabel(messages, TimeoutException('timeout')),
+      messages.frontChatFailedTimeout,
+    );
+    expect(
+      agentTurnFailureLabel(
+        messages,
+        const SocketException('Failed host lookup'),
+      ),
+      messages.frontChatFailedNetwork,
+    );
+  });
 
   test("a used-up month of the account is not a provider's empty balance", () {
     final cause = Exception(
@@ -16,7 +34,13 @@ void main() {
     );
   });
 
-  test('a failure that is not about the turn has no line of its own', () {
-    expect(agentTurnFailureLabel(messages, null), isNull);
+  test('has no words of its own for a stopped run or an unknown error', () {
+    for (final cause in [
+      TimeoutException('cancelled'),
+      StateError('internal detail'),
+      null,
+    ]) {
+      expect(agentTurnFailureLabel(messages, cause), isNull);
+    }
   });
 }

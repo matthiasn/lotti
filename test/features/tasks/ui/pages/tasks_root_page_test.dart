@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
@@ -9,6 +10,7 @@ import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/design_system/components/navigation/desktop_detail_empty_state.dart';
 import 'package:lotti/features/design_system/components/navigation/resizable_divider.dart';
 import 'package:lotti/features/design_system/state/pane_width_controller.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
@@ -28,6 +30,7 @@ import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/widgets/app_bar/title_app_bar.dart' show BackWidget;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -221,11 +224,14 @@ void main() {
       );
       const key = (taskId: 'task-42', documentId: 'doc-1');
       desktopDocument.value = key;
+      // Too narrow for the two side by side, with or without the list.
+      await tester.binding.setSurfaceSize(const Size(960, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(
         makeTestableWidgetNoScroll(
           const TasksRootPage(),
-          mediaQueryData: const MediaQueryData(size: Size(1280, 800)),
+          mediaQueryData: const MediaQueryData(size: Size(960, 800)),
           overrides: [
             journalPageScopeProvider.overrideWithValue(true),
             journalPageControllerProvider(
@@ -475,69 +481,372 @@ void main() {
     },
   );
 
-  group('a document review on screen', () {
-    const document = (taskId: 'task-42', documentId: 'doc-1');
-    const version = (
-      taskId: 'task-42',
-      documentId: 'doc-1',
-      versionId: 'version-2',
-    );
+  const document = (taskId: 'task-42', documentId: 'doc-1');
+  const version = (
+    taskId: 'task-42',
+    documentId: 'doc-1',
+    versionId: 'version-2',
+  );
 
-    /// The task split at [width], with document-1 open over task-42;
-    /// returns the container.
-    Future<ProviderContainer> pumpSplit(
-      WidgetTester tester, {
-      required double width,
-    }) async {
-      fakeController = FakeJournalPageController(state());
-      final stack = ValueNotifier<List<String>>(['task-42']);
-      addTearDown(stack.dispose);
-      when(
-        () => (getIt<NavService>() as MockNavService).desktopTaskDetailStack,
-      ).thenReturn(stack);
-      desktopDocument.value = document;
-      await tester.binding.setSurfaceSize(Size(width, 900));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        makeTestableWidgetNoScroll(
-          const TasksRootPage(),
-          mediaQueryData: MediaQueryData(size: Size(width, 900)),
-          overrides: [
-            journalPageScopeProvider.overrideWithValue(true),
-            journalPageControllerProvider(
-              true,
-            ).overrideWith(() => fakeController),
-            taskDocumentProvider(document).overrideWith(
-              (ref) => taskDocumentEntry(clock: {'a': 1}, id: 'doc-1'),
-            ),
-            taskDocumentCurrentVersionProvider(
-              document,
-            ).overrideWith((ref) async => null),
-            // The rows themselves are the view's business, not the split's:
-            // the review stays on its first load.
-            documentReviewSnapshotProvider(version).overrideWith(
-              (ref) => Completer<DocumentReviewSnapshot?>().future,
-            ),
-          ],
+  /// The task split at [width], with document-1 open over task-42;
+  /// returns the container.
+  Future<ProviderContainer> pumpSplit(
+    WidgetTester tester, {
+    required double width,
+    bool documentOpen = true,
+    double textScale = 1,
+  }) async {
+    fakeController = FakeJournalPageController(state());
+    final stack = ValueNotifier<List<String>>(['task-42']);
+    addTearDown(stack.dispose);
+    when(
+      () => (getIt<NavService>() as MockNavService).desktopTaskDetailStack,
+    ).thenReturn(stack);
+    desktopDocument.value = documentOpen ? document : null;
+    await tester.binding.setSurfaceSize(Size(width, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        const AppCommandHost(
+          handlers: {},
+          platform: TargetPlatform.windows,
+          child: TasksRootPage(),
         ),
-      );
+        mediaQueryData: MediaQueryData(
+          size: Size(width, 900),
+          textScaler: TextScaler.linear(textScale),
+        ),
+        overrides: [
+          queryChatEnabledProvider.overrideWithValue(true),
+          journalPageScopeProvider.overrideWithValue(true),
+          journalPageControllerProvider(
+            true,
+          ).overrideWith(() => fakeController),
+          taskDocumentProvider(document).overrideWith(
+            (ref) => taskDocumentEntry(clock: {'a': 1}, id: 'doc-1'),
+          ),
+          taskDocumentCurrentVersionProvider(
+            document,
+          ).overrideWith((ref) async => null),
+          // The rows themselves are the view's business, not the split's:
+          // the review stays on its first load.
+          documentReviewSnapshotProvider(version).overrideWith(
+            (ref) => Completer<DocumentReviewSnapshot?>().future,
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+    // The document slides in.
+    await tester.pump(MotionDurations.short4);
+    return ProviderScope.containerOf(
+      tester.element(find.byType(TasksRootPage)),
+    );
+  }
+
+  Future<void> tearDownTree(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  }
+
+  group('an open document', () {
+    final show = find.byKey(const ValueKey('tasks-show-list-pane'));
+    final closeButton = find.byKey(TaskDocumentPageKeys.close);
+    // The document's own; a task page can have one too.
+    final back = find.descendant(
+      of: find.byType(TaskDocumentPage),
+      matching: find.byType(BackWidget),
+    );
+    const scope = QueryScope(kind: QueryScopeKind.task, id: 'task-42');
+
+    Future<void> open(WidgetTester tester) async {
+      desktopDocument.value = document;
       await tester.pump();
-      return ProviderScope.containerOf(
-        tester.element(find.byType(TasksRootPage)),
+      await tester.pump(MotionDurations.short4);
+      await tester.pump();
+    }
+
+    /// The document stands beside the task: both on screen, sharing the pane
+    /// without overlapping.
+    void expectBeside(WidgetTester tester) {
+      final task = tester.getRect(find.byType(TaskDetailsPage));
+      final page = tester.getRect(find.byType(TaskDocumentPage));
+      expect(page.left, task.right + ResizableDivider.layoutWidth);
+      expect(task.width, greaterThanOrEqualTo(kActionListContentMaxWidth));
+      expect(page.width, greaterThanOrEqualTo(kDocumentPaneMinWidth));
+      expect(closeButton, findsOneWidget);
+      expect(back, findsNothing);
+    }
+
+    void expectCovers(WidgetTester tester) {
+      expect(find.byType(TaskDocumentPage), findsOneWidget);
+      expect(find.byType(TaskDetailsPage), findsNothing);
+      expect(closeButton, findsNothing);
+      expect(back, findsOneWidget);
+    }
+
+    testWidgets('stands beside its task, the list stepping aside for the two, '
+        'and closing it brings back the same list and task, settings '
+        'untouched', (tester) async {
+      final container = await pumpSplit(
+        tester,
+        width: 1181,
+        documentOpen: false,
       );
+      final list = tester.element(find.byType(TasksTabPage));
+      final task = tester.state(find.byType(TaskDetailsPage));
+      final widths = container.read(paneWidthControllerProvider);
+
+      await open(tester);
+
+      expect(find.byType(TasksTabPage), findsNothing);
+      expectBeside(tester);
+      // Its reading measure and margins: 600 and two of 16.
+      expect(tester.getSize(find.byType(TaskDocumentPage)).width, 632);
+      expect(tester.state(find.byType(TaskDetailsPage)), same(task));
+
+      await tester.tap(closeButton);
+      await tester.pump();
+
+      expect(desktopDocument.value, isNull);
+      expect(tester.element(find.byType(TasksTabPage)), same(list));
+      expect(tester.state(find.byType(TaskDetailsPage)), same(task));
+      expect(container.read(paneWidthControllerProvider), widths);
+      await tearDownTree(tester);
+    });
+
+    // List 432 and divider 3, task 520, divider 3, document 440.
+    for (final (width, listStays) in [(1398.0, true), (1397.0, false)]) {
+      testWidgets('at $width ${listStays ? 'leaves' : 'takes'} the list '
+          '${listStays ? 'where all three fit' : 'the width it lacks'}', (
+        tester,
+      ) async {
+        await pumpSplit(tester, width: width);
+
+        expectBeside(tester);
+        expect(
+          find.byType(TasksTabPage),
+          listStays ? findsOneWidget : findsNothing,
+        );
+        await tearDownTree(tester);
+      });
     }
 
-    Future<void> tearDownTree(WidgetTester tester) async {
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpAndSettle();
+    testWidgets('covers the task where the pane could not hold both even '
+        'without the list, which then stays', (tester) async {
+      await pumpSplit(tester, width: 962);
+
+      expectCovers(tester);
+      expect(find.byType(TasksTabPage), findsOneWidget);
+      await tearDownTree(tester);
+    });
+
+    testWidgets('covers the task at a text size that needs more width', (
+      tester,
+    ) async {
+      await pumpSplit(tester, width: 1181, textScale: 1.5);
+
+      expectCovers(tester);
+      expect(find.byType(TasksTabPage), findsOneWidget);
+      await tearDownTree(tester);
+    });
+
+    testWidgets('makes way when the list is asked for: it covers the task '
+        'until it closes, and stands beside it when opened again', (
+      tester,
+    ) async {
+      final container = await pumpSplit(tester, width: 1181);
+      expectBeside(tester);
+
+      await tester.tap(show);
+      await tester.pump();
+
+      expect(find.byType(TasksTabPage), findsOneWidget);
+      expectCovers(tester);
+      expect(
+        container.read(paneWidthControllerProvider).listPaneCollapsed,
+        isFalse,
+      );
+
+      desktopDocument.value = null;
+      await tester.pump();
+      await open(tester);
+      expectBeside(tester);
+      expect(find.byType(TasksTabPage), findsNothing);
+      await tearDownTree(tester);
+    });
+
+    testWidgets('covers the task while chat is open, and stands beside it '
+        'again after', (tester) async {
+      final container = await pumpSplit(tester, width: 1181);
+      final page = tester.state(find.byType(TaskDocumentPage));
+
+      container.read(queryPaneOpenProvider(scope).notifier).open = true;
+      await tester.pump();
+      expectCovers(tester);
+
+      container.read(queryPaneOpenProvider(scope).notifier).open = false;
+      await tester.pump();
+      expectBeside(tester);
+      expect(tester.state(find.byType(TaskDocumentPage)), same(page));
+      await tearDownTree(tester);
+    });
+
+    testWidgets('covers the task for a review, whose back arrow the button '
+        'for the list stands clear of', (tester) async {
+      final container = await pumpSplit(tester, width: 1181);
+      final review = container.read(
+        documentReviewOpenProvider('task-42').notifier,
+      )..open(version);
+      await tester.pump();
+
+      expectCovers(tester);
+      expect(
+        tester.getRect(show).left,
+        greaterThanOrEqualTo(tester.getRect(back).right),
+      );
+
+      review.close();
+      await tester.pump();
+      expectBeside(tester);
+      await tearDownTree(tester);
+    });
+
+    testWidgets("takes the metadata column's place while the list is "
+        'collapsed', (tester) async {
+      final container = await pumpSplit(
+        tester,
+        width: 1600,
+        documentOpen: false,
+      );
+      container.read(paneWidthControllerProvider.notifier).collapseListPane();
+      await tester.pump();
+      expect(find.byType(TaskMetaColumn), findsOneWidget);
+
+      await open(tester);
+      expect(find.byType(TaskMetaColumn), findsNothing);
+      expectBeside(tester);
+      await tearDownTree(tester);
+    });
+
+    testWidgets('is resized by the divider between the least each of the two '
+        'needs, and keeps its width for the next document', (tester) async {
+      await pumpSplit(tester, width: 1181);
+      double width() => tester.getSize(find.byType(TaskDocumentPage)).width;
+      final divider = find.byType(ResizableDivider);
+
+      await tester.drag(divider, const Offset(100, 0));
+      await tester.pump();
+      final dragged = width();
+      expect(dragged, lessThan(632));
+      expect(dragged, greaterThan(kDocumentPaneMinWidth));
+      expectBeside(tester);
+
+      desktopDocument.value = null;
+      await tester.pump();
+      await open(tester);
+      expect(width(), dragged);
+
+      await tester.drag(divider, const Offset(900, 0));
+      await tester.pump();
+      expect(width(), kDocumentPaneMinWidth);
+
+      await tester.drag(divider, const Offset(-900, 0));
+      await tester.pump();
+      expect(
+        tester.getSize(find.byType(TaskDetailsPage)).width,
+        kActionListContentMaxWidth,
+      );
+      await tearDownTree(tester);
+    });
+
+    testWidgets('that a link opened together with its task closes on Escape '
+        'at once', (tester) async {
+      await pumpSplit(tester, width: 1181);
+      expectBeside(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+
+      expect(desktopDocument.value, isNull);
+      await tearDownTree(tester);
+    });
+
+    /// Focuses a control of the task, as the reader does who opens a row.
+    Future<FocusNode> focusInTask(WidgetTester tester) async {
+      final node =
+          FocusManager.instance.rootScope.traversalDescendants.firstWhere(
+            (node) =>
+                node.context
+                    ?.findAncestorWidgetOfExactType<TaskDetailsPage>() !=
+                null,
+          )..requestFocus();
+      await tester.pump();
+      return node;
     }
 
+    // With the list stepping aside, and with room for all three.
+    for (final width in [1181.0, 1500.0]) {
+      testWidgets('at $width takes the focus as it opens, closes on Escape, '
+          'and gives the focus back to the task', (tester) async {
+        await pumpSplit(tester, width: width, documentOpen: false);
+        final inTask = await focusInTask(tester);
+        expect(inTask.hasFocus, isTrue);
+
+        await open(tester);
+        expect(inTask.hasFocus, isFalse);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pump();
+        await tester.pump();
+
+        expect(desktopDocument.value, isNull);
+        expect(find.byType(TaskDocumentPage), findsNothing);
+        expect(find.byType(TasksTabPage), findsOneWidget);
+        expect(inTask.hasFocus, isTrue);
+        await tearDownTree(tester);
+      });
+    }
+
+    testWidgets('closing it leaves the focus where the reader has moved '
+        'it since', (tester) async {
+      await pumpSplit(tester, width: 1500, documentOpen: false);
+      final search = tester
+          .widget<TextField>(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is TextField &&
+                  widget.focusNode?.debugLabel == 'tasks-search',
+            ),
+          )
+          .focusNode!;
+      await focusInTask(tester);
+      await open(tester);
+      search.requestFocus();
+      await tester.pump();
+
+      await tester.tap(closeButton);
+      await tester.pump();
+      await tester.pump();
+
+      expect(search.hasFocus, isTrue);
+      await tearDownTree(tester);
+    });
+  });
+
+  group('a document review on screen', () {
     testWidgets('hides the list where two columns would not fit beside it, '
         'and closing the review brings the same list back, settings '
         'untouched', (tester) async {
-      final container = await pumpSplit(tester, width: 1100);
+      final container = await pumpSplit(
+        tester,
+        width: 1100,
+        documentOpen: false,
+      );
       final list = tester.element(find.byType(TasksTabPage));
       final widths = container.read(paneWidthControllerProvider);
+      desktopDocument.value = document;
+      await tester.pump();
 
       container
           .read(documentReviewOpenProvider('task-42').notifier)
@@ -553,7 +862,12 @@ void main() {
       );
       expect(container.read(paneWidthControllerProvider), widths);
 
+      // The document it was of now stands beside its task; the list is back
+      // once that closes too.
       container.read(documentReviewOpenProvider('task-42').notifier).close();
+      await tester.pump();
+      expect(find.byType(TasksTabPage), findsNothing);
+      desktopDocument.value = null;
       await tester.pump();
 
       expect(tester.element(find.byType(TasksTabPage)), same(list));

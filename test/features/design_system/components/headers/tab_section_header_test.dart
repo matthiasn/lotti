@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
 import 'package:lotti/features/design_system/components/search/design_system_search.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,6 +38,8 @@ void main() {
       Widget? titleLeading,
       Widget? titleTrailing,
       Widget? titleSuffix,
+      Widget? titleAction,
+      double maxWidth = kDetailContentMaxWidth,
       bool filtersActive = false,
       String query = '',
     }) {
@@ -52,6 +55,8 @@ void main() {
         titleLeading: titleLeading,
         titleTrailing: titleTrailing,
         titleSuffix: titleSuffix,
+        titleAction: titleAction,
+        maxWidth: maxWidth,
         filtersActive: filtersActive,
       );
     }
@@ -118,6 +123,35 @@ void main() {
       expect(tester.getTopRight(bellSlot.first).dx, edge);
       // Nothing in or beside the field takes its width.
       expect(tester.getTopRight(find.byType(DesignSystemSearch)).dx, edge);
+    });
+
+    testWidgets('a page action stands before the trailing slot, in a column '
+        'as wide as the page asks for', (tester) async {
+      const actionKey = Key('action');
+      const trailingKey = Key('trailing');
+      await pump(
+        tester,
+        size: const Size(1440, 800),
+        header: buildHeader(
+          titleAction: const SizedBox(key: actionKey, width: 100, height: 32),
+          titleTrailing: const SizedBox(key: trailingKey),
+          maxWidth: kEventsContentMaxWidth,
+        ),
+      );
+      final gutter = tester
+          .element(find.byType(TabSectionHeader))
+          .designTokens
+          .spacing
+          .step5;
+
+      expect(
+        tester.getRect(find.byKey(actionKey)).right,
+        lessThan(tester.getRect(find.byKey(trailingKey)).left),
+      );
+      expect(
+        tester.getRect(find.text('Tasks')).left,
+        (1440 - kEventsContentMaxWidth) / 2 + gutter,
+      );
     });
 
     testWidgets('fires onSearchChanged as the user types', (tester) async {

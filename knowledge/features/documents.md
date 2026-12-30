@@ -75,19 +75,19 @@ sources:
   - id: page
     resource: ../../lib/features/documents/ui/task_document_page.dart
     title: TaskDocumentPage
-    last_modified: 2026-11-30
+    last_modified: 2026-12-29
   - id: review-view
     resource: ../../lib/features/documents/ui/widgets/document_review_view.dart
     title: DocumentReviewView — the side-by-side review and its gate
-    last_modified: 2026-11-30
+    last_modified: 2026-12-29
   - id: history
     resource: ../../lib/features/documents/ui/task_document_history.dart
     title: TaskDocumentHistory and TaskDocumentVersionActions
-    last_modified: 2026-11-30
+    last_modified: 2026-12-29
   - id: navigation
     resource: ../../lib/features/documents/ui/task_document_navigation.dart
     title: openTaskDocument
-    last_modified: 2026-11-23
+    last_modified: 2026-12-29
   - id: tasks-location
     resource: ../../lib/beamer/locations/tasks_location.dart
     title: The document route and the review route
@@ -95,7 +95,7 @@ sources:
   - id: section
     resource: ../../lib/features/documents/ui/task_documents_section.dart
     title: TaskDocumentsSection and TaskDocumentRow
-    last_modified: 2026-12-26
+    last_modified: 2026-12-29
   - id: editor
     resource: ../../lib/features/documents/ui/task_document_editor.dart
     title: TaskDocumentEditor, which edits an existing document
@@ -182,12 +182,12 @@ sources:
     last_modified: 2026-10-14
   - id: tasks-root
     resource: ../../lib/features/tasks/ui/pages/tasks_root_page.dart
-    title: Derived task-list suppression while chat or a review is open
-    last_modified: 2026-11-23
+    title: A document beside its task, and the list stepping aside for it, chat or a review
+    last_modified: 2026-12-29
   - id: shell-layout
     resource: ../../lib/beamer/beamer_app_layout_part.dart
-    title: Day column offstage while chat or a review is open
-    last_modified: 2026-11-23
+    title: Day column offstage for a document beside its task, chat or a review
+    last_modified: 2026-12-29
 ---
 
 # Task documents
@@ -692,6 +692,10 @@ A device on an older build skips both variants as undeserializable.
   [agent card](agents/ui-surfaces.md#the-shared-card), in the section card's
   own colours. The room its upper half needs belongs to the section, or taps
   there would be lost. Above `TextScales.large` it moves inside the card.
+  The first row starts at the card's top edge (`childClearsPill`): its own
+  padding is as tall as the pill's lower half, so its hover fill meets the
+  border and its title still clears the pill. The first and last row round
+  their focus border to the card's corners (`DesignSystemGroupedListCorners`).
 - **Add sheet.** `NewDocumentItem`, wired into
   `JournalDetailSlots.taskCreateActions` ahead of pull request tracking, is
   offered on every task while task documents are switched on; it closes the
@@ -746,18 +750,24 @@ A device on an older build skips both variants as undeserializable.
   is too wide for it — a long label at a large text size in a very narrow
   pane — it is scaled to fit rather than reaching over the back arrow or
   past the pane's edge. A first load and a deleted document
-  keep the way back alone; a review has its one labelled way out there
+  keep the way back alone. Beside its task the page is a panel with nothing
+  behind it, so the way back gives its place to a × after Edit, on the
+  pane's trailing edge. A review has its one labelled way out there
   instead ("Close review", on the trailing edge of the review's wider
-  column). Under the bar: the title, the version on show
+  column). Under the bar, the header is set as a task's is: the title
+  (`detailPageTitleStyle`), the version's one-liner where a skill left one, in
+  full, `bodySmall` in `aiCard.accent`, then the version on show
   ([`TaskDocumentVersionLine`](../../lib/features/documents/ui/widgets/task_document_version_line.dart):
   an outlined tag, "v2", then who wrote it and when, "Written by the agent
   · 2 h ago", or "Meeting summary by the agent" for the agent's version a
   default writing skill wrote (a skill of the user's own reads as the agent's)
   — the one way a version is named on the page, in History and
-  in the review), the version's one-liner where a skill left one, in full,
-  `aiCard.accent`, then the text rendered by `AgentMarkdownView`, with no
-  rule between the header and it.
-  Header and text share `kProseMeasureWidth`. A leading `# heading` that only
+  in the review), in `caption`. The text stands under it on a
+  `DesignSystemSectionCard`, as an entry in the task's timeline does, rendered
+  by `AgentMarkdownView` in that view's default style: the timeline's own
+  `bodySmall` with its headings above it. An opened version in History is set
+  the same, and the review's blocks at the same size.
+  Header and card share `kProseMeasureWidth`. A leading `# heading` that only
   repeats the title is not shown a second time (`withoutRepeatedTitle` in
   [`markdown_title.dart`](../../lib/widgets/markdown/markdown_title.dart));
   the page and the version view both do this, and Copy
@@ -765,8 +775,9 @@ A device on an older build skips both variants as undeserializable.
   `taskDocumentCurrentVersionProvider`, which re-reads only when the
   document moves to another version (a rename reads nothing) and keeps the
   version on show while the next loads, so the text is replaced in place.
-  While the version on show is the agent's, one card on the agent's
-  surface between the version line and the text says what the version did:
+  While the version on show is the agent's, one card in the agent cards' fill
+  (`dsCardSurface`) and a violet outline, between the version line and the
+  text, says what the version did:
   the agent's own change summary where it left one, else a writing skill's
   summary of the whole text, "The agent wrote this version" where there is
   neither, and under it how much changed as a sentence
@@ -847,16 +858,15 @@ A device on an older build skips both variants as undeserializable.
 follows the rule `openLinkedTaskDetail` follows for a linked task:
 
 - **Desktop**, from the detail pane: `NavService.desktopTaskDocument` names
-  the document, and `TasksRootPage` shows it over its task. The task page
-  stays mounted beneath — offstage, tickers paused, focus excluded — so
-  closing returns to it with its scroll position. The task stack is not
-  touched: it still names the task, which the list highlight and the chat
-  scope read.
+  the document, and `TasksRootPage` shows it **beside its task** where the
+  pane holds both, else over it ([below](#beside-its-task-or-over-it)). The
+  task stack is not touched: it still names the task, which the list
+  highlight and the chat scope read.
 - **Phone**, or from a pushed page: the page is pushed; back pops it.
 - **Deep link** `/tasks/:taskId/documents/:documentId`
   ([`tasks_location.dart`](../../lib/beamer/locations/tasks_location.dart)):
   on a phone the document page is stacked over the task page; on desktop the
-  pane opens it over the task, and a URL naming only the task returns the
+  pane opens it with the task, and a URL naming only the task returns the
   pane to the task. History records it as a visit to the task. Closing or
   deleting the document goes through `NavService.closeDesktopTaskDocument`,
   which also takes a route still naming the document back to the task,
@@ -882,10 +892,68 @@ stateDiagram-v2
   %% draw: {"focal":["Document"]}
   [*] --> Task
   Task --> Document: openTaskDocument, or the document route
-  Document --> Task: back arrow (onClose)
+  Document --> Task: × or Escape beside the task, back arrow over it
   Document --> Task: the task route without a document
   Document --> OtherTask: another task selected, the document closes
   OtherTask --> Task: the task selected again
+```
+
+</details>
+
+#### Beside its task, or over it
+
+`documentBesideTaskMinWidth` in
+[`task_document_navigation.dart`](../../lib/features/documents/ui/task_document_navigation.dart)
+is the one answer to "do they fit": a task of `kActionListContentMaxWidth`
+(520), a document of `kDocumentPaneMinWidth` (440) and the divider, both
+widths times the text scale. `_TaskWithDocument` in
+[`tasks_root_page.dart`](../../lib/features/tasks/ui/pages/tasks_root_page.dart)
+lays the two out:
+
+- **Beside**, where the pane is that wide. The document starts at its
+  reading measure with its margins and the divider resizes it down to its
+  minimum and up to the task's; the width is kept for the session, not
+  stored. Its row in the task's documents card is marked, and another row
+  replaces the document in place. The metadata column gives way.
+- **The list makes room.** Where list, task and document do not all fit but
+  the last two would, the list steps aside. Its stored setting is not
+  written, so it is back when the document closes. Asking for the list
+  (Show list, the search shortcut) keeps the document open over the task,
+  next to the list, until it closes or another one opens.
+- **The day column makes room** too, rail included, where the window without
+  it holds the two; on a narrower window hiding it would gain nothing, and
+  it stays. See
+  [`beamer_app_layout_part.dart`](../../lib/beamer/beamer_app_layout_part.dart).
+- **Over the task**, elsewhere, and while chat or a review is open: those
+  need the pane whole. The task page stays mounted beneath — offstage,
+  tickers paused, focus excluded.
+
+The tree has one shape in all of these, so neither page loses its scroll
+position when the document moves between the two places. Escape, as the
+`cancel` command of a scope around the document, closes it only beside the
+task. That handler is *disabled* over the task rather than left out:
+`AppCommandScope` builds another tree without handlers, which would rebuild
+the page. Focus moves into the document as it opens and back to what had it
+as it closes, unless the reader has moved on to the task by then.
+
+![Beside its task, or over it](diagrams/documents-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  %% draw: {"focal":["Beside"]}
+  [*] --> Closed
+  Closed --> Beside: opened, both fit once the list steps aside
+  Closed --> Over: opened, too narrow for both
+  Beside --> Over: list asked for where it does not fit
+  Beside --> Over: chat or a review opens
+  Over --> Beside: chat or the review closes
+  Beside --> Over: window narrowed
+  Over --> Beside: window widened
+  Beside --> Closed: × or Escape
+  Over --> Closed: back arrow
 ```
 
 </details>
@@ -922,7 +990,7 @@ document. `documentReviewProvider` adds the one thing that can move around
 the rows, live: `isCurrent`, whether the document still shows the version
 under review.
 
-![Side-by-side review](diagrams/documents-5.svg)
+![Side-by-side review](diagrams/documents-6.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -979,7 +1047,7 @@ reading body for the review while it names a version of its document
 the page's "Review changes" (the version on show, when the agent wrote it),
 by "Review changes" on a version in the history, and by the review route.
 
-- **Header.** The title at `heading2` (the page's own) and the version
+- **Header.** The title in the page's own style and the version
   line (`TaskDocumentVersionLine`, closing with a "Current" tag while the
   document still shows the reviewed version — nothing here is a decision,
   and the tag says the version is already live), then the version's
@@ -1051,14 +1119,15 @@ by "Review changes" on a version in the history, and by the review route.
   [`beamer_app_layout_part.dart`](../../lib/beamer/beamer_app_layout_part.dart)
   puts the day column offstage — the same derived terms task chat uses. No
   stored pane setting is written, so a list the user had collapsed stays
-  collapsed and the layout returns exactly on close. Asking for the list
+  collapsed and the layout returns exactly on close — to the document
+  [beside its task](#beside-its-task-or-over-it) where both fit. Asking for the list
   while the review holds its width (Show list, the search shortcut) closes
   the review, as it closes chat.
 - **Chat takes the width back.** [`QueryCompanion`](../../lib/features/agents/ui/query/query_companion.dart)
   docks chat as a column, so opening chat from review usually drops it to
   one column.
 
-![Side-by-side review](diagrams/documents-6.svg)
+![Side-by-side review](diagrams/documents-7.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -1086,7 +1155,7 @@ a summary. A version written by hand had neither, so after an edit the row
 fell back to "v4 · 2 h ago" and the line that said what the document holds
 was gone. Now it is said for the user.
 
-![Describing a hand-written version](diagrams/documents-7.svg)
+![Describing a hand-written version](diagrams/documents-8.svg)
 
 <details>
 <summary>Mermaid source</summary>

@@ -2,6 +2,7 @@ import 'package:lotti/features/design_system/components/chips/design_system_chip
 import 'package:lotti/features/design_system/components/layout/detail_content_width.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_palette.dart';
 import 'package:lotti/features/design_system/components/search/design_system_search.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
@@ -88,7 +89,9 @@ class TabSectionHeader extends StatelessWidget {
     this.titleLeading,
     this.titleTrailing,
     this.titleSuffix,
+    this.titleAction,
     this.searchFocusNode,
+    this.maxWidth = kDetailContentMaxWidth,
     super.key,
   });
 
@@ -111,6 +114,12 @@ class TabSectionHeader extends StatelessWidget {
   /// Optional inline suffix rendered after [title].
   final Widget? titleSuffix;
 
+  /// A second control, just before the trailing slot.
+  final Widget? titleAction;
+
+  /// The content cap the rows align to; the list below passes the same one.
+  final double maxWidth;
+
   /// Whether any list filter is currently narrowing the results.
   ///
   /// Drives the filter affordance: neutral at rest, accent with a tonal fill
@@ -130,12 +139,15 @@ class TabSectionHeader extends StatelessWidget {
           titleLeading: titleLeading,
           titleTrailing: titleTrailing,
           titleSuffix: titleSuffix,
+          titleAction: titleAction,
+          maxWidth: maxWidth,
         ),
         SizedBox(height: tokens.spacing.step5),
         // The search field keeps the row to itself: nothing in or beside
         // it takes its width.
         DetailContentWidth(
           endBleed: tabHeaderTrailingBleed(tokens),
+          maxWidth: maxWidth,
           child: DesignSystemSearch(
             focusNode: searchFocusNode,
             hintText: searchHint,
@@ -149,6 +161,7 @@ class TabSectionHeader extends StatelessWidget {
         SizedBox(height: tokens.spacing.step3),
         // The filter entry leads the chip lane under the field.
         DetailContentWidth(
+          maxWidth: maxWidth,
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: DesignSystemChip(
@@ -181,6 +194,7 @@ class TabSectionTitleRow extends StatelessWidget {
     this.titleAction,
     this.titleTrailing,
     this.titleSuffix,
+    this.maxWidth = kDetailContentMaxWidth,
     super.key,
   });
 
@@ -199,6 +213,9 @@ class TabSectionTitleRow extends StatelessWidget {
   /// narrows its list here ("Tasks · Errands").
   final Widget? titleSuffix;
 
+  /// The content cap the row aligns to.
+  final double maxWidth;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
@@ -206,6 +223,7 @@ class TabSectionTitleRow extends StatelessWidget {
       padding: EdgeInsets.only(top: tokens.spacing.step3),
       child: DetailContentWidth(
         endBleed: tabHeaderTrailingBleed(tokens),
+        maxWidth: maxWidth,
         child: Row(
           children: [
             if (titleLeading != null) ...[

@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/demo/state/demo_mode_gateway.dart';
 import 'package:lotti/features/demo/ui/demo_entry_launcher.dart';
+import 'package:lotti/features/design_system/components/spinners/lotti_loader.dart';
+import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/profiles/state/profile_providers.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
@@ -16,10 +19,13 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_utils/screenshot_harness.dart';
 import '../../../widget_test_utils.dart';
 
 void main() {
   setUpAll(registerAllFallbackValues);
+  // The progress page's tests assert how its caption wraps.
+  setUpAll(loadAppFonts);
 
   late MockDemoModeGateway gateway;
 
@@ -77,7 +83,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.byType(DemoEnteringProgressPage), findsOneWidget);
-      expect(find.text('Demo-Welt wird eingerichtet…'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Demo-Welt wird eingerichtet…'),
+        findsOneWidget,
+      );
       verify(
         () => gateway.enterDemo(
           locale: const Locale('de'),
@@ -445,4 +454,50 @@ void main() {
       ).called(1);
     });
   });
+
+  for (final (:scale, :centred) in [
+    (scale: 1.0, centred: true),
+    (scale: 2.0, centred: false),
+    (scale: 3.0, centred: false),
+  ]) {
+    testWidgets('progress page fits the whole caption and the loader on a '
+        'short screen at ${scale}x text', (tester) async {
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          const DemoEnteringProgressPage(),
+          theme: DesignSystemTheme.dark(),
+          mediaQueryData: MediaQueryData(
+            size: const Size(568, 320),
+            textScaler: TextScaler.linear(scale),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      // The last one is the visible caption; the first only balances it.
+      final caption = find.text('Setting up the demo world…').last;
+      final paragraph = tester.renderObject<RenderParagraph>(caption);
+      expect(
+        paragraph.size.height,
+        paragraph.getMaxIntrinsicHeight(paragraph.size.width),
+      );
+      final text = tester.getRect(caption);
+      final loader = tester.getRect(find.byType(LottiLoader));
+      expect(text.bottom, lessThanOrEqualTo(320));
+      expect(loader.bottom, lessThanOrEqualTo(text.top));
+      expect(loader.top, greaterThanOrEqualTo(0));
+      expect(loader.height, greaterThan(40));
+      if (centred) {
+        // The size and place the profile switch's splash draws it with.
+        expect(
+          loader,
+          Rect.fromCenter(
+            center: const Offset(284, 160),
+            width: LottiLoader.size,
+            height: LottiLoader.size,
+          ),
+        );
+      }
+    });
+  }
 }

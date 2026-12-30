@@ -38,10 +38,13 @@ abstract final class LinkPullRequestKeys {
 /// (`specs/tla/PullRequestAssignment.tla`), so the modal stays open with the
 /// reason when it cannot be. One another task holds is asked about: the user
 /// links it here too, or keeps it where it is.
-Future<void> showLinkPullRequestModal(
+///
+/// Returns true once one was linked, and null when the modal was closed
+/// without that.
+Future<bool?> showLinkPullRequestModal(
   BuildContext context, {
   required String taskId,
-}) => ModalUtils.showSinglePageModal<void>(
+}) => ModalUtils.showSinglePageModal<bool>(
   context: context,
   title: context.messages.githubLinkPullRequestTitle,
   // The footer is part of the form, not a sticky bar: the sheet's default
@@ -137,7 +140,7 @@ class _LinkPullRequestFormState extends ConsumerState<_LinkPullRequestForm> {
     }
     if (!mounted) return;
     if (result is PullRequestLinked) {
-      Navigator.of(context).pop();
+      Navigator.of(context).pop(true);
       return;
     }
     setState(() {

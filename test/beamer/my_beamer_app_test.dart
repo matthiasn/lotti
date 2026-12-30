@@ -45,6 +45,7 @@ import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/services/time_service.dart';
 import 'package:lotti/services/window_service.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
+import 'package:lotti/utils/device_datetime.dart';
 import 'package:lotti/widgets/app_closing_overlay.dart';
 import 'package:lotti/widgets/misc/zoom_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
@@ -610,6 +611,31 @@ void main() {
         await tester.pump();
       }
       expect(ai.token, testSession.token);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets("every route and sheet reads the host's date formats", (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: withServiceOverrides(shellOverrides()),
+          child: MyBeamerApp(navService: mockNavService),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      // Above the outermost navigator, so a sheet pushed on it is below too.
+      expect(
+        find.ancestor(
+          of: find.byType(Navigator).first,
+          matching: find.byType(DeviceFormatsScope),
+        ),
+        findsOneWidget,
+      );
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();

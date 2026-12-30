@@ -129,7 +129,7 @@ void main() {
 
         await longPress(tester);
 
-        expect(find.text('Yesterday, 2:04 PM'), findsOneWidget);
+        expect(find.text('Yesterday, 2:04\u202fPM'), findsOneWidget);
         // A small window: as wide as its longest line, its edge drawn.
         final window = tester.widget<DesignSystemContextMenu>(
           find.byType(DesignSystemContextMenu),

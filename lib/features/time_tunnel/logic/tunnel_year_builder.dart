@@ -6,6 +6,7 @@ import 'package:lotti/classes/tunnel_view.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_currents.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_depth.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_matching.dart';
+import 'package:lotti/features/time_tunnel/logic/tunnel_post_event.dart';
 import 'package:lotti/features/time_tunnel/logic/tunnel_threads.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_check_in.dart';
 import 'package:lotti/features/time_tunnel/model/tunnel_goal.dart';
@@ -464,6 +465,7 @@ TunnelYear buildTunnelYear(
               (ownCheckIns.contains(checkIn) || isAlso(checkIn.at)))
             checkIn,
       ],
+      hosts: sources.events,
       marks: sources.marks,
       eventDays: {for (final event in events) _dayOf(event.at)},
       shownPersonIds: shownPersonIds,
@@ -602,9 +604,10 @@ DateTime _dayOf(DateTime at) => DateTime(at.year, at.month, at.day);
 ///
 /// They weigh nothing: the days they tell of have their events for that. Only
 /// a mark gives one room. Those in [fills] are what a narrowed year is about:
-/// each has room and shows its words.
+/// each has room and shows its words. A post can go into one of [hosts].
 List<TunnelMoment> _checkIns(
   List<TunnelCheckInSource> checkIns, {
+  required List<TunnelEventSource> hosts,
   required Map<String, TunnelMark> marks,
   required Set<DateTime> eventDays,
   required Set<String> shownPersonIds,
@@ -662,6 +665,7 @@ List<TunnelMoment> _checkIns(
         isLight: isHeldBack || !isFull && (place ?? 0) >= tunnelCheckInsPerWeek,
         leadsWeek: place == 0 && !it.checkIn.isPost,
         about: aboutPerson(it.personId),
+        fitsInto: tunnelEventForPost(it, hosts),
       ),
     );
   }

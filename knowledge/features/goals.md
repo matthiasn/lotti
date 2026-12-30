@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-28T12:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:24:15Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
@@ -2026,6 +2026,16 @@ handler would retract it; that wiring is a follow-up.
   phone-viewport tests in `unified_goals_page_test.dart` pin both: built at
   open, and nothing disposed or reloaded across a full scroll.
 
+### A page that stays put
+
+The page opens in one step, and nothing written again above the reader moves
+what they read ([stay while reload](../conventions/stay-while-reload.md#moving-what-is-being-read)):
+`FirstLoadHold` waits for `goalPageReadyProvider`, and every section is a keyed
+child of one `ViewportStableColumn`. The coach's card shows with nothing in it
+only while a run that writes a read is in flight, not on every wake. The Goals
+list holds its groups until every goal is read once (`goalsListReadyProvider`),
+because a goal's group is not known before.
+
 ### A new goal's page
 
 For its first seven days (`isNew`, from the spec's `createdAt`) a goal's page
@@ -2164,10 +2174,30 @@ or quoted, and is counted apart in `userVoice.history` as
 block's interpretation policy tells the agent it was made and cannot be read
 yet — not that it is empty, and not that the user did not check in.
 
+**A photo is evidence for the user, not a check-in.** The bar's **+** adds
+photos from the picker or the clipboard (`addGoalPhotos`), linked to the goal
+row like a check-in, and a day's photos stand on the timeline as one
+`GoalPhotosItem` under the day they were taken. The coach never gets them:
+
+- The import is given no image-analysis trigger, so nothing about them goes
+  to a model.
+- `goalCheckInFrom` answers null for a photo, so it reaches neither the
+  coach's FACTS nor check-in minutes nor the time tunnel, and it does not
+  answer the coach's open question.
+- Linking one notifies the goal's row as a check-in does.
+  `GoalRepository.onlyPhotosWritten` tells the two apart by reading what the
+  batch names among the goal's links, so a photo neither marks the report out
+  of date (`GoalCheckInNotifier`) nor, once synced, runs Phase A
+  (`GoalSignalSyncDispatcher`). The local wake decides without a read, in the
+  goal subscription's `predicate`: a photo's write also announces
+  `linkedPhotoNotification(goalId)`, and `goalRowWrittenByPhoto` looks for
+  that. Whatever stays unclear counts as news. An unrelated photo in the same
+  batch never hides a check-in.
+
 Key pieces:
 
 - `lib/features/goals/logic/goal_timeline_projection.dart` — pure merge of
-  linked journal entries and standing reflections, newest first. Reflection
+  linked journal entries, standing reflections and photos, newest first. Reflection
   history deliberately survives spec revisions: the rail is the goal's only
   reflection surface, so records judged under superseded criteria stay
   readable there (only the day strip's colouring stays spec-scoped).

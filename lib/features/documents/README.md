@@ -49,15 +49,18 @@ documents already written stay stored and keep syncing.
   The skill and model pickers slide in as the sheet's next pages.
   Tapping a document opens its page.
 - **Shows a document on its own page**: one bar with Delete, Copy, History
-  and Edit, then its title, which version is on show and who wrote it, and
-  its text. History lists the versions, each with what it changed, who wrote it
+  and Edit, then a header set as a task's is — its title, what it is in a
+  line, which version is on show and who wrote it — and its text on a card,
+  at the size of the task timeline's text. History lists the versions, each with what it changed, who wrote it
   and when, and opens one in the same sheet,
   with Restore pinned under it; a restore over a version the document
   showed can be undone from its toast. While the version on show is the
   agent's, the page shows the agent's own summary of it when it left one,
   and says the agent wrote it when it did not, with how much it changed. On desktop the page
-  opens over its task in the detail pane, which comes back as it was on
-  close; on a phone it is pushed.
+  opens beside its task, so the task can be worked on while reading; the
+  task list and the day column make room where they must, and a pane too
+  narrow for both shows the document over the task, which comes back as it
+  was on close. On a phone it is pushed.
 - **Lays a version beside the one before it**, block by block, with what was
   added, removed and rewritten marked, and offers going back to the earlier
   one. It opens from the page for the agent's version, and from the history
@@ -96,7 +99,8 @@ hand-written version to. It owns the section
 the New document sheet (`ui/new_document_sheet.dart`, on the writing
 controls the proposal card shares), and the document page with
 its history (`ui/task_document_page.dart`, `ui/task_document_history.dart`).
-The tasks feature shows the page in its detail pane, and the app shell routes
+The tasks feature shows the page in its detail pane, beside the task where
+`documentBesideTaskMinWidth` allows, and the app shell routes
 `/tasks/:taskId/documents/:documentId` to it. The tasks feature places
 the section in its page, and the app shell wires the row into the journal's
 Add sheet through `JournalDetailSlots.taskCreateActions`.

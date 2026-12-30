@@ -24,6 +24,7 @@ import 'package:lotti/features/journal/ui/widgets/entry_details/entry_detail_foo
 import 'package:lotti/features/journal/ui/widgets/entry_details/habit_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/entry_detail_header.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/health_summary.dart';
+import 'package:lotti/features/journal/ui/widgets/entry_details/listen_heading.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/measurement_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/social_post_summary.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/survey_summary.dart';
@@ -203,62 +204,47 @@ class EntryDetailsWidget extends ConsumerWidget {
       child: body,
     );
 
-    // Timer highlight takes precedence (persistent, border-centric glow)
+    final Widget? border;
     if (isActiveTimer) {
-      final color = context.colorScheme.error;
-      return Stack(
-        children: [
-          card,
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Padding(
-                padding: cardMargin,
-                child: TimerBorder(
-                  color: color,
-                  radius: AppTheme.cardBorderRadius,
-                  strokeWidth: 1,
-                ),
-              ),
-            ),
-          ),
-        ],
+      // Timer highlight takes precedence (persistent, border-centric glow)
+      border = TimerBorder(
+        color: context.colorScheme.error,
+        radius: AppTheme.cardBorderRadius,
+        strokeWidth: 1,
       );
-    }
-
-    // Scroll highlight (temporary, border-centric; color differs from timer)
-    if (isHighlighted) {
-      // Use the category color for the entry to match calendar tint
-      final categoryId = item.meta.categoryId;
+    } else if (isHighlighted) {
+      // Scroll highlight (temporary, border-centric; color differs from
+      // timer). Use the category color for the entry to match calendar tint
       final category = getIt<EntitiesCacheService>().getCategoryById(
-        categoryId,
+        item.meta.categoryId,
       );
-      final fallback = context.designTokens.colors.interactive.enabled;
-      final categoryColor = category != null
-          ? colorFromCssHex(category.color)
-          : fallback;
-      return Stack(
-        children: [
-          card,
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Padding(
-                padding: cardMargin,
-                child: PulsingBorder(
-                  color: categoryColor,
-                  radius: AppTheme.cardBorderRadius,
-                  strokeWidth: 1,
-                  duration: const Duration(milliseconds: 4800),
-                  startDelay: const Duration(milliseconds: 1000),
-                  loopCount: 4,
-                ),
-              ),
-            ),
-          ),
-        ],
+      border = PulsingBorder(
+        color: category != null
+            ? colorFromCssHex(category.color)
+            : context.designTokens.colors.interactive.enabled,
+        radius: AppTheme.cardBorderRadius,
+        strokeWidth: 1,
+        duration: const Duration(milliseconds: 4800),
+        startDelay: const Duration(milliseconds: 1000),
+        loopCount: 4,
       );
+    } else {
+      border = null;
     }
 
-    return card;
+    // Always the same tree around the card: a border that comes or goes must
+    // not build the card anew and fold what the reader opened in it.
+    return Stack(
+      children: [
+        card,
+        if (border != null)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Padding(padding: cardMargin, child: border),
+            ),
+          ),
+      ],
+    );
   }
 }
 
@@ -523,6 +509,7 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
       final body = <Widget>[
         if (hasLabels) EntryLabelsDisplay(entryId: itemId),
         if (item is SocialPostEntry) SocialPostHeading(item),
+        if (item is ListenEntry) ListenHeading(item),
         if (item is JournalImage) EntryImageWidget(item),
         if (item is JournalVideo) EntryVideoWidget(item),
         // Payload-first read order: the structured value / summary line (e.g.
@@ -835,7 +822,8 @@ class _CollapsedAudioOneLiner extends ConsumerWidget {
 /// The line prefers the newest analysis's one-liner, which is written to be
 /// exactly this label, and falls back to the image's own entry text — where
 /// the legacy analysis path appends, and where a user's own caption lives.
-/// With neither, the thumbnail stands alone.
+/// With neither, the thumbnail stands alone. Which model wrote it and what it
+/// cost is on the expanded card only.
 class _CollapsedImagePreview extends ConsumerWidget {
   const new({required this.image, this.onTap});
 
@@ -868,37 +856,13 @@ class _CollapsedImagePreview extends ConsumerWidget {
           Expanded(
             child: oneLiner == null
                 ? const SizedBox.shrink()
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        oneLiner,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: tokens.typography.styles.body.bodySmall.copyWith(
-                          color: tokens.colors.text.mediumEmphasis,
-                        ),
-                      ),
-                      // The same caption the expanded card carries, so a
-                      // collapsed photo says who wrote the line above it
-                      // rather than leaving a model's words in the ink of
-                      // the user's own caption. It hides itself when the
-                      // image carries no AI work at all.
-                      Padding(
-                        padding: EdgeInsets.only(top: tokens.spacing.step1),
-                        child: AiAttributionSummary(
-                          key: const ValueKey('image-analysis-attribution'),
-                          artifact: AiArtifactReference(
-                            type: AiArtifactType.journalImage,
-                            id: image.id,
-                          ),
-                          attribution: image.data.aiAttribution,
-                          asCaption: true,
-                          includeTopSpacing: false,
-                        ),
-                      ),
-                    ],
+                : Text(
+                    oneLiner,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: tokens.typography.styles.body.bodySmall.copyWith(
+                      color: tokens.colors.text.mediumEmphasis,
+                    ),
                   ),
           ),
         ],

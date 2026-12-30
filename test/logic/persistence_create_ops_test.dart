@@ -404,6 +404,56 @@ void main() {
     },
   );
 
+  test('an event of the past is private when asked, and is not placed where '
+      'the user is now', () async {
+    final from = DateTime(2019, 9, 17, 9);
+    final to = DateTime(2019, 9, 21, 12);
+    await ops.createEventEntryImpl(
+      data: const EventData(
+        title: 'Nuuk',
+        status: EventStatus.completed,
+        stars: 0,
+      ),
+      entryText: const EntryText(plainText: ''),
+      dateFrom: from,
+      dateTo: to,
+      private: true,
+    );
+    verify(
+      () => logic.createMetadata(
+        dateFrom: from,
+        dateTo: to,
+        uuidV5Input: any(named: 'uuidV5Input'),
+        private: true,
+        labelIds: any(named: 'labelIds'),
+        categoryId: any(named: 'categoryId'),
+        starred: any(named: 'starred'),
+        flag: any(named: 'flag'),
+      ),
+    ).called(1);
+    verify(
+      () => logic.createDbEntity(any(), shouldAddGeolocation: false),
+    ).called(1);
+  });
+
+  test('createEventEntryImpl returns null when the event was not '
+      'saved', () async {
+    when(
+      () => logic.createDbEntity(any(), linkedId: any(named: 'linkedId')),
+    ).thenAnswer((_) async => false);
+    expect(
+      await ops.createEventEntryImpl(
+        data: const EventData(
+          title: 'Nuuk',
+          status: EventStatus.completed,
+          stars: 0,
+        ),
+        entryText: const EntryText(plainText: ''),
+      ),
+      isNull,
+    );
+  });
+
   test(
     'createTaskEntryImpl returns null when the write is not applied',
     () async {
