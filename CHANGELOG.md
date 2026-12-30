@@ -4,6 +4,58 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.159]
+
+### Added
+
+- **Photos on a goal's timeline.** Keep evidence of how a goal is going: the
+  **+** on a goal's page now has *Add photos* and *Paste an image*, and the
+  pictures stand on the timeline under the day they were taken. They are for
+  you alone. Your coach does not see them, and they do not count as
+  check-ins.
+- **A time block can hold an event.** The block editor now links a block to
+  an event you already have, or makes a new one with the block's name,
+  category and time. The block then opens the event, and the planner can move
+  it but leaves the event as it is. This needs Events to be turned on.
+
+### Changed
+
+- **No more reminder banners on top of what you are reading.** The reminder
+  strip at the top no longer shows over a single task, person, check-in or
+  habit. It still shows above your lists.
+- **A person's page keeps a readable width on a large window.** It is now as
+  wide as an event's page and centred, instead of stretching the picture and
+  the timeline across the whole window.
+- **A person's page opens with a cover.** Their picture now carries their
+  face, category, name and when you last spoke, across the whole page on a
+  large window too. Without a picture the cover is in the person's own
+  colour. It folds to a bar with their name as you scroll.
+- **The name on the cover stays readable on any picture.** Behind the words
+  the picture is blurred and darkened, however bright or busy it is.
+- **Call, Message and Email are full-width buttons under the cover.** The
+  line below them says how overdue a check-in is and how often you are
+  reminded.
+- **An event you planned time for shows once on the Agenda.** It is listed
+  under Plan, with its status, instead of a second time under Events.
+
+### Fixed
+
+- **The planner no longer locks you out of a day.** When the planner had
+  already looked at a day in the background, its chat could refuse every
+  message for that day with "That didn't send", however often you tried
+  again. Today and the days ahead now always have a chat you can plan in, and
+  a day that was locked opens again.
+- **A task from the planner chat is due on the day you are planning.**
+  Planning Thursday on a Tuesday made tasks that were due on Tuesday, or not
+  at all. They are now due on Thursday, unless you name another date.
+- **The planner says why a message failed.** Instead of only "That didn't
+  send", it tells you when your AI provider took too long or could not be
+  reached, when the answer was not finished, when no model is set up and when
+  the day's planner is not running. The coach, person and month chats name a
+  timeout or a missing connection too.
+- **Talk to agent no longer pushes the menu off a narrow screen with large
+  text.**
+
 ## [1.1.158]
 
 ### Added
