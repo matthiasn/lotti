@@ -724,6 +724,18 @@ Set<String> goalImmediateSignalTriggerTokens(GoalCriterion criteria) {
 bool goalCriteriaMeasureCheckInTime(GoalCriterion criteria) =>
     (_SignalNeeds()..collect(criteria)).checkInTime;
 
+/// Whether [tokens] — one batch of local update notifications — writes the row
+/// of [goalEntryId] only because a photo linked to it was written.
+///
+/// A photo is not a check-in, yet it notifies the goal like one. A check-in
+/// made in the same moment names its kind, and then the batch is not the
+/// photo's alone. Where a read is possible, `GoalRepository.onlyPhotosWritten`
+/// answers this from the journal, synced writes included.
+bool goalRowWrittenByPhoto(Set<String> tokens, String goalEntryId) =>
+    tokens.contains(linkedPhotoNotification(goalEntryId)) &&
+    !tokens.contains(audioNotification) &&
+    !tokens.contains(textEntryNotification);
+
 /// Whether [criteria] counts a habit: a goal whose check-ins may say that a
 /// day's habit was done.
 bool goalCriteriaCountHabit(GoalCriterion criteria) =>

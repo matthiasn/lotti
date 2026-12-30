@@ -141,8 +141,10 @@ instead of sitting under it.
 An active goal's page docks the capture bar a task's, an event's and a
 project's page have: the round mic records a check-in right in the bar — the
 mic becomes the Stop of a recording row with the level, the running time and
-pause — a pencil writes one, and *+* logs a day, reflects on it, or adds a
-next step, a promise or words about the goal. The
+pause — a pencil writes one, and *+* logs a day, reflects on it, or adds
+photos, a next step, a promise or words about the goal. Photos, chosen or
+pasted, stand on the timeline as evidence for the user; the agent never sees
+them and they count as no check-in. The
 agent's open question floats over the bar in its violet-edged card until the user
 answers it, by checking in or in the chat. The check-in history carries the
 same bar. A recording is never deleted because its transcription failed or it

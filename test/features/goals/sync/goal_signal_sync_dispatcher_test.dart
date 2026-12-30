@@ -250,6 +250,9 @@ void main() {
     );
     // The synced link notifies both of its ends.
     const syncedLink = {'goal-row-a', 'recording-id'};
+    // The goals a batch wrote nothing but photos to.
+    var photosOnly = <String>{};
+    setUp(() => photosOnly = {});
 
     GoalSignalSyncDispatcher withGoalRows() => GoalSignalSyncDispatcher(
       agentService: agentService,
@@ -257,6 +260,7 @@ void main() {
       phaseA: phaseA,
       onAgentEvaluated: evaluated.add,
       goalEntryIdFor: (agentId) => 'goal-row-${agentId.split('-').last}',
+      onlyPhotosWritten: (goalId, _) async => photosOnly.contains(goalId),
     );
 
     setUp(() {
@@ -280,6 +284,15 @@ void main() {
       stubSpec('goal-a');
 
       await withGoalRows().dispatchBatch(syncedLink);
+
+      expect(phaseA.calls, isEmpty);
+    });
+
+    test('leaves the goal alone when what arrived is a photo', () async {
+      stubSpec('goal-a', goalCriteria: checkIns);
+
+      photosOnly = {'goal-row-a'};
+      await withGoalRows().dispatchBatch({'goal-row-a', 'photo-id'});
 
       expect(phaseA.calls, isEmpty);
     });

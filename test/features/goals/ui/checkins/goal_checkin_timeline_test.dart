@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +20,7 @@ import 'package:lotti/features/goals/ui/checkins/goal_checkin_duration.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_timeline.dart';
 import 'package:lotti/features/speech/ui/widgets/recording_playback.dart';
 import 'package:lotti/features/tasks/state/task_due_day_provider.dart';
+import 'package:lotti/get_it.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/widgets/day_indicators/day_mark.dart';
 import 'package:lotti/widgets/transcript/folded_words.dart';
@@ -25,6 +28,7 @@ import 'package:lotti/widgets/transcript/transcript_status.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../mocks/mocks.dart';
+import '../../../../test_data/test_data.dart';
 import '../../../../test_data/transcript_corrections.dart';
 import '../../../../widget_test_utils.dart';
 
@@ -879,5 +883,67 @@ void main() {
     expect(last('today'), isTrue);
     expect(last('yesterday'), isFalse);
     expect(last('yesterday-2'), isTrue);
+  });
+
+  group('photos', () {
+    // The thumbnails resolve their files under the documents directory.
+    late Directory documents;
+    setUp(() {
+      documents = Directory.systemTemp.createTempSync('goal_timeline_');
+      getIt.registerSingleton<Directory>(documents);
+    });
+    tearDown(() async {
+      await getIt.unregister<Directory>();
+      documents.deleteSync(recursive: true);
+    });
+
+    GoalPhotosItem photos(int n) => GoalPhotosItem([
+      for (var i = 0; i < n; i++)
+        testImageEntry.copyWith(
+          meta: meta('p$i', today.subtract(Duration(minutes: i))),
+        ),
+    ]);
+    Finder thumbnail(int i) => find.byKey(ValueKey('timeline-photo-p$i'));
+
+    testWidgets("a day's photos are one row, counted apart from its "
+        'check-ins, each opening its own photo', (tester) async {
+      await pump(tester, [
+        GoalAudioCheckIn(audio('a1', today, transcript: 'Ran 5k.')),
+        photos(2),
+      ]);
+      final routes = <String>[];
+      beamToNamedOverride = routes.add;
+      addTearDown(() => beamToNamedOverride = null);
+
+      expect(find.text('1 check-in · 2 photos'), findsOneWidget);
+      expect(find.text('09:00 · 2 photos'), findsOneWidget);
+
+      await tester.tap(thumbnail(1));
+      await tester.tap(find.text('09:00 · 2 photos'));
+      expect(routes, [
+        '/goals/details/goal-1/entries/p1',
+        '/goals/details/goal-1/entries/p0',
+      ]);
+    });
+
+    testWidgets('a day with photos alone claims no check-in', (tester) async {
+      await pump(tester, [photos(3)]);
+
+      expect(find.text('3 photos'), findsOneWidget);
+      expect(find.textContaining('check-in'), findsNothing);
+    });
+
+    testWidgets('the preview shows four, the full history all of them', (
+      tester,
+    ) async {
+      await pump(tester, [photos(6)], maxBeats: 3);
+      expect(find.text('+2'), findsOneWidget);
+      expect(thumbnail(3), findsOneWidget);
+      expect(thumbnail(4), findsNothing);
+
+      await pump(tester, [photos(6)]);
+      expect(find.text('+2'), findsNothing);
+      expect(thumbnail(5), findsOneWidget);
+    });
   });
 }

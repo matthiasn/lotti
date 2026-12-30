@@ -1363,7 +1363,7 @@ void main() {
 
       expect(find.text('+2'), findsOneWidget);
       await tester.tap(
-        find.byKey(const ValueKey('person-timeline-photo-photo-4')),
+        find.byKey(const ValueKey('timeline-photo-photo-4')),
       );
       expect(opened, ['entry photo-4']);
     });

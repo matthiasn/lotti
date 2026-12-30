@@ -234,6 +234,44 @@ void main() {
     });
   });
 
+  test('only photos written: every linked entry the batch names is a photo; '
+      'nothing named, or an entry that is gone, counts as news', () async {
+    LinkedDbEntry link(String toId) => LinkedDbEntry(
+      id: 'link-$toId',
+      fromId: 'goal-1',
+      toId: toId,
+      serialized: '{}',
+      type: 'BasicLink',
+      hidden: false,
+    );
+    when(() => mockDb.linksFromIds(['goal-1'])).thenAnswer(
+      (_) => MockSelectable<LinkedDbEntry>([
+        link('photo'),
+        link('recording'),
+        link('gone'),
+      ]),
+    );
+    final entries = {
+      'photo': testImageEntry.copyWith(meta: meta('photo')),
+      'recording': audio('recording'),
+    };
+    when(() => mockDb.getJournalEntitiesForIds(any())).thenAnswer(
+      (call) async => [
+        for (final id in call.positionalArguments.single as Set<String>)
+          ?entries[id],
+      ],
+    );
+    Future<bool> only(Set<String> batch) =>
+        repository.onlyPhotosWritten('goal-1', {'goal-1', ...batch});
+
+    expect(await only({'photo'}), isTrue);
+    // Somebody else's photo beside a check-in, or beside a removed link.
+    expect(await only({'photo', 'recording'}), isFalse);
+    expect(await only({'unrelated-photo', 'recording'}), isFalse);
+    expect(await only({'unrelated-photo'}), isFalse);
+    expect(await only({'photo', 'gone'}), isFalse);
+  });
+
   group('checkInSources', () {
     LinkedDbEntry link(String toId) => LinkedDbEntry(
       id: 'link-$toId',

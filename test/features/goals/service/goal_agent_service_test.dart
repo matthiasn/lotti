@@ -949,6 +949,33 @@ void main() {
       expect(immediateTokens(), {'gym-habit', 'goal-row-of-$agentId'});
     });
 
+    test('a photo linked to the goal wakes nothing; a check-in or a habit '
+        'done beside it does', () {
+      withGoalRows().registerSignalSubscription(
+        agentId,
+        makeTestGoalSpecVersion(criteria: criteria, checkInsAreSubstance: true),
+      );
+      final wakes = verify(() => orchestrator.addSubscription(captureAny()))
+          .captured
+          .cast<AgentSubscription>()
+          .singleWhere(
+            (subscription) =>
+                subscription.id == goalSignalSubscriptionId(agentId),
+          )
+          .predicate!;
+      final photo = {
+        'goal-row-of-$agentId',
+        'photo-1',
+        imageNotification,
+        linkedPhotoNotification('goal-row-of-$agentId'),
+      };
+
+      expect(wakes(photo), isFalse);
+      expect(wakes({...photo, audioNotification}), isTrue);
+      expect(wakes({...photo, 'gym-habit'}), isTrue);
+      expect(wakes({'goal-row-of-$agentId', 'recording-1'}), isTrue);
+    });
+
     test('a check-in time goal the user says is not a journal still watches '
         'its row, because the minutes are a criterion', () {
       withGoalRows().registerSignalSubscription(
