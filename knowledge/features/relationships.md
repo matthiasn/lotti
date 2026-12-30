@@ -999,11 +999,12 @@ phone it is one column: the person first, the timeline last.
 height behind it and start with a pinned header of its extents. A column that
 scrolls down folds the cover first; one that scrolls up shows its own content
 first and opens the cover at its top. The other column is moved by exactly what
-the cover folded or opened, so it keeps its place in what it shows. Both follow the scroll notification's own
-delta, because a layout that grows out of sight corrects an offset without
-saying so; and a cover whose height changes takes both columns along before they
-are laid out (`_setRange`), so a folded one stays folded. A filler at
-the end of each lets a short column ride along as far as the cover folds.
+the cover folded or opened, so it keeps its place in what it shows. Both follow
+the scroll notification's own delta, because a layout that grows out of sight
+corrects an offset without saying so; and a cover whose height changes takes
+both columns along before they are laid out (`_setRange`), so a folded one
+stays folded. A filler at the end of each lets a short column ride along as far
+as the cover folds.
 
 Every section and the bar sit on `detailContentInsets`, measured with a
 `LayoutBuilder` because on the split the detail pane is narrower than the
