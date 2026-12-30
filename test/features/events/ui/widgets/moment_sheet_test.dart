@@ -44,6 +44,7 @@ void main() {
 
   /// The videos a preview picture was asked of.
   late List<String> posters;
+  late Future<void>? making;
 
   setUp(() async {
     await setUpTestGetIt();
@@ -56,6 +57,7 @@ void main() {
     saving = null;
     routes = [];
     posters = [];
+    making = null;
     beamToNamedOverride = routes.add;
     when(() => moments.discard(any())).thenAnswer((_) async {});
     when(
@@ -117,6 +119,7 @@ void main() {
           appleMomentsProvider.overrideWithValue(moments),
           videoPosterMakerProvider.overrideWithValue((path) async {
             posters.add(path);
+            if (making case final making?) await making;
           }),
           journalRepositoryProvider.overrideWithValue(journal),
           entitiesCacheServiceProvider.overrideWithValue(cache),
@@ -340,6 +343,28 @@ void main() {
     expect(button(tester).label, 'Adding 2 of 2');
     done.complete();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('a preview picture that is ready only after its draft has ended '
+      'does not stay', (tester) async {
+    final folder = Directory.systemTemp.createTempSync('moment');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final video = File('${folder.path}/slide.mov')..writeAsStringSync('video');
+    final made = Completer<void>();
+    making = made.future;
+    await open(
+      tester,
+      pick: () async => AppleMoment(
+        title: 'Ice walk',
+        photos: [(path: video.path, at: null, isVideo: true)],
+      ),
+    );
+    await tap(tester, saveButton);
+    video.deleteSync();
+    File('${video.path}.jpg').writeAsStringSync('picture');
+    made.complete();
+    await tester.pumpAndSettle();
+    expect(folder.listSync(), isEmpty);
   });
 
   testWidgets('says which photo is being added, and an answer that was not '

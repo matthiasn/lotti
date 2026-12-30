@@ -482,9 +482,20 @@ class _VideoPicture extends ConsumerStatefulWidget {
 }
 
 class _VideoPictureState extends ConsumerState<_VideoPicture> {
-  late final Future<void> _made = ref.read(videoPosterMakerProvider)(
+  late final Future<void> _made = _make(
+    ref.read(videoPosterMakerProvider),
     widget.path,
   );
+
+  static Future<void> _make(
+    Future<void> Function(String path) make,
+    String path,
+  ) async {
+    await make(path);
+    // The draft can have ended meanwhile, and its copies with it.
+    final picture = File(videoPosterPath(path));
+    if (!File(path).existsSync() && picture.existsSync()) picture.deleteSync();
+  }
 
   @override
   Widget build(BuildContext context) => Stack(
