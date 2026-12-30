@@ -5,7 +5,7 @@ description: The repeating patterns that are contract rather than coincidence â€
 resource: ../../../lib/features/design_system/components
 tags: [design-system, components, accessibility, layout]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T16:07:30Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T19:21:00Z }
 stale_after: 2027-05-14
 sources:
   - id: components
@@ -1236,6 +1236,10 @@ change:
   host, which puts its words in the field after anything already written;
   nothing is sent until Send. Escape cancels a take, while transcribing too:
   the transcript line holds focus once the field gives way to it.
+- **Words may arrive before Done.** With a `partialTranscript` the spoken words
+  take the field's place, after the draft and in quieter ink, while recording
+  as while transcribing, so stopping moves nothing. Past `maxLines` the oldest
+  leave at the top and the newest stay in view.
 - **The helper says only what is true.** The host's `helperText` (the
   companion: "Type @ to name a category") and, on a desktop platform, how
   Enter (send) and Shift+Enter (new line) work. `@` offers the host's

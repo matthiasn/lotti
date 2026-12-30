@@ -18,15 +18,7 @@ class EvolutionTranscriptionProgress extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: EvolutionTranscriptContainer(
-            child: SingleChildScrollView(
-              reverse: true,
-              child: Text(
-                partialTranscript,
-                style: const TextStyle(color: Colors.white),
-              ),
-            ),
-          ),
+          child: EvolutionTranscriptWords(partialTranscript),
         ),
         const SizedBox(width: 8),
         SizedBox(

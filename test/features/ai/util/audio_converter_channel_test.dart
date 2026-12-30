@@ -7,8 +7,10 @@ import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/features/ai/util/audio_converter_channel.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:lotti/utils/platform.dart' as platform;
 
 import '../../../widget_test_utils.dart';
+import '../speech/wav_test_utils.dart';
 
 class _FakeDomainLogger extends Fake implements DomainLogger {
   String? lastEvent;
@@ -54,6 +56,98 @@ void main() {
       ..setMockMethodCallHandler(channel, handler)
       ..setMockMethodCallHandler(decoderChannel, handler);
   }
+
+  group('convertWavToM4a', () {
+    void onLinux({required bool value}) {
+      final before = platform.isLinux;
+      addTearDown(() => platform.isLinux = before);
+      platform.isLinux = value;
+    }
+
+    for (final (written, matcher) in [
+      (2000, completes),
+      // A few frames of padding or trimming are normal.
+      (1700, completes),
+      (
+        1000,
+        throwsA(
+          isA<AudioConversionException>().having(
+            (error) => error.message,
+            'message',
+            'The M4A is cut short',
+          ),
+        ),
+      ),
+    ]) {
+      test('the platform encoder writing $written ms of 2 s', () async {
+        onLinux(value: false);
+        final directory = Directory.systemTemp.createTempSync('to-m4a-');
+        addTearDown(() => directory.deleteSync(recursive: true));
+        final wav = File('${directory.path}/a.wav')
+          ..writeAsBytesSync(wavBytes(List.filled(32000, 0)));
+        final calls = <MethodCall>[];
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+              ..setMockMethodCallHandler(decoderChannel, (call) async {
+                calls.add(call);
+                return call.method == 'convertToM4a'
+                    ? '/b.m4a'
+                    : {
+                        'durationMs': written,
+                        'sampleRate': 16000,
+                        'channels': 1,
+                        'bitRate': 128000,
+                        'format': 'aac',
+                      };
+              });
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(decoderChannel, null),
+        );
+        await expectLater(
+          convertWavToM4a(inputPath: wav.path, outputPath: '/b.m4a'),
+          matcher,
+        );
+        expect(calls, [
+          isMethodCall(
+            'convertToM4a',
+            arguments: {'inputPath': wav.path, 'outputPath': '/b.m4a'},
+          ),
+          isMethodCall('getAudioInfo', arguments: {'path': '/b.m4a'}),
+        ]);
+      });
+    }
+
+    for (final (exitCode, matcher) in [
+      (0, completes),
+      (
+        1,
+        throwsA(
+          isA<AudioConversionException>().having(
+            (error) => error.details,
+            'details',
+            'bad input',
+          ),
+        ),
+      ),
+    ]) {
+      test('ffmpeg ending with $exitCode', () async {
+        onLinux(value: true);
+        final runs = <List<String>>[];
+        await expectLater(
+          convertWavToM4a(
+            inputPath: '/a.wav',
+            outputPath: '/b.m4a',
+            run: (program, arguments) async {
+              runs.add([program, ...arguments]);
+              return ProcessResult(1, exitCode, '', 'bad input');
+            },
+          ),
+          matcher,
+        );
+        expect(runs.single, containsAllInOrder(['ffmpeg', '/a.wav', '/b.m4a']));
+      });
+    }
+  });
 
   group('AudioConverterChannel', () {
     setUp(() async {

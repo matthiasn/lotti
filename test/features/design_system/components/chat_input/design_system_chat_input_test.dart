@@ -373,6 +373,79 @@ void main() {
     });
   });
 
+  group('live words while recording', () {
+    testWidgets('land after the draft, over the running take', (tester) async {
+      await pump(
+        tester,
+        text: 'First Oslo',
+        phase: DesignSystemChatInputPhase.recording,
+        partial: 'then Berlin',
+      );
+      await tester.pump();
+
+      expect(find.text('First Oslo then Berlin'), findsOneWidget);
+      expect(find.byKey(DesignSystemChatInputKeys.field), findsNothing);
+      expect(find.byKey(DesignSystemChatInputKeys.waveform), findsOneWidget);
+      // The draft itself is untouched until the take is done.
+      expect(controller.text, 'First Oslo');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      expect(cancels, 1);
+    });
+
+    testWidgets('until there are any, the field says it is listening', (
+      tester,
+    ) async {
+      for (final partial in [null, ' ']) {
+        await pump(
+          tester,
+          phase: DesignSystemChatInputPhase.recording,
+          partial: partial,
+        );
+        expect(find.byKey(DesignSystemChatInputKeys.field), findsOneWidget);
+        expect(find.text('Listening...'), findsOneWidget);
+      }
+    });
+
+    testWidgets('past six lines the newest stay in view, and stopping moves '
+        'nothing', (tester) async {
+      final long = [for (var i = 0; i < 40; i++) 'line $i'].join('\n');
+      await pump(
+        tester,
+        phase: DesignSystemChatInputPhase.recording,
+        partial: 'one line',
+      );
+      final line = tester.getSize(find.text('one line')).height;
+      await pump(
+        tester,
+        phase: DesignSystemChatInputPhase.recording,
+        partial: long,
+      );
+      final view = find.ancestor(
+        of: find.text(long),
+        matching: find.byType(SingleChildScrollView),
+      );
+      final recording = tester.getRect(view.first);
+      expect(recording.height, moreOrLessEquals(line * 6, epsilon: 1));
+      // All forty lines are laid out, not only the six that fit.
+      expect(
+        tester.getRect(find.text(long)).height,
+        moreOrLessEquals(line * 40, epsilon: 2),
+      );
+      expect(
+        tester.getRect(find.text(long)).bottom,
+        moreOrLessEquals(recording.bottom, epsilon: 1),
+      );
+
+      await pump(
+        tester,
+        phase: DesignSystemChatInputPhase.transcribing,
+        partial: long,
+      );
+      expect(tester.getRect(view.first).height, recording.height);
+    });
+  });
+
   group('transcribing', () {
     testWidgets('what has arrived shows where it will land, after the words '
         'already there; cancel and a spinner hold the controls', (

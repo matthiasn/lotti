@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
+import 'package:lotti/features/agents/ui/evolution/widgets/evolution_transcript_container.dart';
 import 'package:lotti/features/agents/ui/evolution/widgets/evolution_voice_controls.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -38,6 +39,32 @@ void main() {
 
     expect(find.byKey(const ValueKey('evolution_waveform')), findsOneWidget);
     expect(find.byIcon(LottiIcons.close), findsOneWidget);
+    expect(find.byIcon(LottiIcons.stop), findsOneWidget);
+  });
+
+  testWidgets('words followed live stand above the waveform', (tester) async {
+    late RecordingCallbackController recorder;
+    await tester.pumpWidget(
+      makeTestableWidgetWithScaffold(
+        EvolutionVoiceControls(onCancel: () {}, onStop: () {}),
+        overrides: [
+          chatRecorderControllerProvider.overrideWith(
+            () => recorder = RecordingCallbackController(),
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(EvolutionTranscriptWords), findsNothing);
+
+    recorder.updateWords('Shorter answers');
+    await tester.pump();
+    expect(
+      tester.getRect(find.text('Shorter answers')).bottom,
+      lessThan(
+        tester.getRect(find.byKey(const ValueKey('evolution_waveform'))).top,
+      ),
+    );
     expect(find.byIcon(LottiIcons.stop), findsOneWidget);
   });
 

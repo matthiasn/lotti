@@ -79,6 +79,15 @@ class WavReader {
   final int _channels;
   int _remaining;
 
+  /// How long the audio that is not read yet lasts.
+  Duration get remaining => Duration(
+    microseconds:
+        _remaining ~/
+        (_channels * 2) *
+        Duration.microsecondsPerSecond ~/
+        sampleRate,
+  );
+
   /// The next [frames] mono samples, fewer at the end, or null after it.
   Float32List? read(int frames) {
     final frameBytes = _channels * 2;
@@ -86,22 +95,26 @@ class WavReader {
     if (wanted == 0) return null;
     final bytes = _file.readSync(wanted * frameBytes);
     _remaining -= wanted * frameBytes;
-    final data = ByteData.sublistView(bytes);
-    final samples = Float32List(bytes.length ~/ frameBytes);
-    for (var frame = 0; frame < samples.length; frame++) {
-      var sum = 0;
-      for (var channel = 0; channel < _channels; channel++) {
-        sum += data.getInt16(
-          frame * frameBytes + channel * 2,
-          Endian.little,
-        );
-      }
-      samples[frame] = sum / (_channels * 32768);
-    }
-    return samples;
+    return monoFromPcm16(bytes, channels: _channels);
   }
 
   void close() => _file.closeSync();
+}
+
+/// The whole frames of interleaved 16-bit little-endian PCM, as mono samples
+/// in -1..1.
+Float32List monoFromPcm16(Uint8List bytes, {required int channels}) {
+  final frameBytes = channels * 2;
+  final data = ByteData.sublistView(bytes);
+  final samples = Float32List(bytes.length ~/ frameBytes);
+  for (var frame = 0; frame < samples.length; frame++) {
+    var sum = 0;
+    for (var channel = 0; channel < channels; channel++) {
+      sum += data.getInt16(frame * frameBytes + channel * 2, Endian.little);
+    }
+    samples[frame] = sum / (channels * 32768);
+  }
+  return samples;
 }
 
 String _tag(Uint8List bytes, int offset) =>

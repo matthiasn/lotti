@@ -51,7 +51,8 @@ applied until the user confirms it.
   own instructions are revised, with every change approved by the user first.
 - **Supports text and voice conversations.** Shared chat components serve goal
   and relationship discussions and agent improvement, including recording,
-  transcription feedback, and expandable reasoning in improvement replies.
+  words that appear while the user speaks (with TinyASR), and expandable
+  reasoning in improvement replies.
 - **Answers questions about earlier notes and meetings.** Ask from a task,
   project or category, inspect saved verbatim quotes, and keep separate chats.
   Discovery stays within the same category; hidden private sources also hide

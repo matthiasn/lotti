@@ -1,5 +1,5 @@
 /// Dart bindings for the parts of tinyasr (`rust/include/tinyasr.h`) that
-/// transcribe a recording.
+/// transcribe a recording, finished or still being made.
 library;
 
 import 'dart:convert';
@@ -11,6 +11,8 @@ import 'package:ffi/ffi.dart';
 final class _Models extends Opaque {}
 
 final class _File extends Opaque {}
+
+final class _Session extends Opaque {}
 
 @Native<
   Pointer<_Models> Function(
@@ -79,6 +81,39 @@ external Pointer<Utf8> _fileNext(Pointer<_File> file);
 @Native<Void Function(Pointer<_File>)>(symbol: 'tinyasr_file_free')
 external void _fileFree(Pointer<_File> file);
 
+@Native<
+  Pointer<_Session> Function(
+    Pointer<_Models>,
+    Pointer<Utf8>,
+    Pointer<Void>,
+    Uint32,
+    Int,
+    Pointer<Utf8>,
+    Size,
+  )
+>(symbol: 'tinyasr_session_new')
+external Pointer<_Session> _sessionNew(
+  Pointer<_Models> models,
+  Pointer<Utf8> language,
+  Pointer<Void> clock,
+  int beam,
+  int lowCpu,
+  Pointer<Utf8> error,
+  int errorLength,
+);
+
+@Native<Pointer<Utf8> Function(Pointer<_Session>, Pointer<Float>, Size)>(
+  symbol: 'tinyasr_session_push',
+)
+external Pointer<Utf8> _sessionPush(
+  Pointer<_Session> session,
+  Pointer<Float> samples,
+  int count,
+);
+
+@Native<Void Function(Pointer<_Session>)>(symbol: 'tinyasr_session_free')
+external void _sessionFree(Pointer<_Session> session);
+
 /// The sample rate of the mono audio every recognition takes.
 const tinyAsrSampleRate = 16000;
 
@@ -93,7 +128,7 @@ class TinyAsrException implements Exception {
 }
 
 /// A loaded recognizer. Native memory: call [close] when done, after closing
-/// every [TinyAsrTranscription] made from it.
+/// every [TinyAsrTranscription] and [TinyAsrSession] made from it.
 class TinyAsrModels {
   TinyAsrModels._(this._pointer);
 
@@ -147,6 +182,22 @@ class TinyAsrModels {
     return TinyAsrTranscription._(file);
   });
 
+  /// Starts recognizing speech in [language] while it is being spoken.
+  TinyAsrSession listen({required String language}) => using((arena) {
+    final error = arena<Uint8>(_errorLength).cast<Utf8>();
+    final session = _sessionNew(
+      _pointer,
+      language.toNativeUtf8(allocator: arena),
+      nullptr,
+      0,
+      0,
+      error,
+      _errorLength,
+    );
+    if (session == nullptr) throw TinyAsrException(error.toDartString());
+    return TinyAsrSession._(session);
+  });
+
   void close() => _free(_pointer);
 }
 
@@ -180,6 +231,50 @@ class TinyAsrTranscription {
   }
 
   void close() => _fileFree(_pointer);
+}
+
+/// What [TinyAsrSession.push] changed: the words that are now `settled`, to
+/// add to the ones before, and the `open` ones after them, which may still
+/// change and replace the last open ones. `open` is null when it is as it was.
+typedef TinyAsrHeard = ({List<String> settled, List<String>? open});
+
+/// Speech recognized while it is being spoken.
+class TinyAsrSession {
+  TinyAsrSession._(this._pointer);
+
+  final Pointer<_Session> _pointer;
+
+  /// Adds mono samples at [tinyAsrSampleRate], each in -1..1. A line or
+  /// paragraph break is a word of its own, as in [TinyAsrTranscription.next].
+  TinyAsrHeard push(Float32List samples) => using((arena) {
+    final copy = arena<Float>(samples.length);
+    copy.asTypedList(samples.length).setAll(0, samples);
+    final json = _sessionPush(_pointer, copy, samples.length);
+    return parseTinyAsrEvents(json == nullptr ? '[]' : json.toDartString());
+  });
+
+  void close() => _sessionFree(_pointer);
+}
+
+/// Reads the events of `tinyasr_session_push`.
+TinyAsrHeard parseTinyAsrEvents(String json) {
+  final settled = <String>[];
+  List<String>? open;
+  List<String> texts(Object? words) => [
+    for (final word in words as List<dynamic>? ?? const <dynamic>[])
+      (word as Map<String, dynamic>)['text'] as String,
+  ];
+  for (final event in jsonDecode(json) as List<dynamic>) {
+    final fields = event as Map<String, dynamic>;
+    switch (fields['type']) {
+      case 'commit':
+        settled.addAll(texts(fields['words']));
+        open = const [];
+      case 'partial':
+        open = [...texts(fields['open']), ...texts(fields['tail'])];
+    }
+  }
+  return (settled: settled, open: open);
 }
 
 const _errorLength = 512;
