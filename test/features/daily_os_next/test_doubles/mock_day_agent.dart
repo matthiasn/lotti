@@ -144,7 +144,25 @@ class MockDayAgent implements DayAgentInterface {
   );
 
   @override
-  Future<DraftPlan> unlinkBlockFromTask({
+  Future<DraftPlan> linkBlockToEvent({
+    required DraftPlan plan,
+    required String blockId,
+    required String eventId,
+  }) async => plan.copyWith(
+    blocks: [
+      for (final block in plan.blocks)
+        if (block.id == blockId) block.copyWith(eventId: eventId) else block,
+    ],
+  );
+
+  @override
+  Future<({DraftPlan plan, String eventId})> createEventForBlock({
+    required DraftPlan plan,
+    required String blockId,
+  }) async => (plan: plan, eventId: 'event-for-$blockId');
+
+  @override
+  Future<DraftPlan> unlinkBlock({
     required DraftPlan plan,
     required String blockId,
   }) async => plan;

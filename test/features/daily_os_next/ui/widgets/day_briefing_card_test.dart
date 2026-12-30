@@ -84,10 +84,17 @@ final DayBriefingReport _written = (
 
 /// A day whose briefing is already written.
 class _Written extends DayBriefingController {
-  new() : super(_day);
+  new({this.mayNamePrivate = false}) : super(_day);
+
+  final bool mayNamePrivate;
 
   @override
-  DayBriefingState build() => (report: _written, writing: false, error: null);
+  DayBriefingState build() => (
+    report: _written,
+    writing: false,
+    error: null,
+    mayNamePrivate: mayNamePrivate,
+  );
 }
 
 void main() {
@@ -96,6 +103,7 @@ void main() {
   late List<DayBriefingFacts> briefed;
   late Future<DayBriefingReport> Function() answer;
   late MockChecklistRepository checklists;
+  late MockJournalDb db;
   late List<Task> dueTasks;
   // Set: the next read of the due tasks waits for it.
   Completer<void>? holdDue;
@@ -105,6 +113,10 @@ void main() {
     dueTasks = const [];
     holdDue = null;
     answer = () async => _written;
+    db = MockJournalDb();
+    when(
+      () => db.getConfigFlag(privateFlag),
+    ).thenAnswer((_) async => false);
     checklists = MockChecklistRepository();
     when(
       () => checklists.getChecklistItemsForTask(task: any(named: 'task')),
@@ -155,7 +167,7 @@ void main() {
             dailyOsPlannerAgentId,
           ).overrideWith((ref) async => setup ?? _plannerSetup),
           checklistRepositoryProvider.overrideWithValue(checklists),
-          journalDbProvider.overrideWithValue(MockJournalDb()),
+          journalDbProvider.overrideWithValue(db),
           dayBriefingWriterProvider.overrideWithValue((facts, languageCode) {
             briefed.add(facts);
             return answer();
@@ -470,6 +482,37 @@ void main() {
     );
     expect(stage.sourceId, sourceId);
     expect(stage.spokenText, spokenDayBriefing(_written));
+  });
+
+  testWidgets('a briefing written while private entries were shown is not '
+      'shown while they are hidden', (tester) async {
+    final showsPrivate = StreamController<bool>();
+    // Not awaited: closing a stream nothing listens to never completes.
+    addTearDown(() => unawaited(showsPrivate.close()));
+    await pump(
+      tester,
+      extra: [
+        dayBriefingControllerProvider(
+          _day,
+        ).overrideWith(() => _Written(mayNamePrivate: true)),
+        configFlagProvider(
+          privateFlag,
+        ).overrideWith((ref) => showsPrivate.stream),
+      ],
+    );
+
+    for (final (shown, headline) in [
+      (true, findsOneWidget),
+      (false, findsNothing),
+    ]) {
+      showsPrivate.add(shown);
+      await tester.pump();
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey('day_briefing_headline')),
+        headline,
+      );
+    }
   });
 
   testWidgets('opens on its headline; Read more unfolds the rest and Show '

@@ -44,15 +44,14 @@ class _BlockContent extends StatelessWidget {
     final tokens = context.designTokens;
     final isBuffer = block.type == TimeBlockType.buffer;
     final isCal = block.type == TimeBlockType.cal;
-    final isTaskLinked =
-        block.taskId != null && block.taskId!.trim().isNotEmpty;
+    final isLinked = block.linkedId != null;
     final isDone = block.state == TimeBlockState.completed;
     final running = tracked && block.state == TimeBlockState.inProgress;
     final reason = tracked ? null : _reasonFor(block);
     // Standalone ai/manual placements are click-to-edit; everything
-    // else (cal events, buffers, task-linked, tracked) is read-only.
+    // else (cal events, buffers, linked, tracked) is read-only.
     final editable =
-        !tracked && !isBuffer && !isCal && !isTaskLinked && onRename != null;
+        !tracked && !isBuffer && !isCal && !isLinked && onRename != null;
     // Recorded titles and the plan still to come read at full strength; a
     // planned block already past recedes a step.
     final titleStyle = tokens.typography.styles.body.bodySmall.copyWith(

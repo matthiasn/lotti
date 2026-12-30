@@ -25,10 +25,17 @@ import 'package:material_ui/material_ui.dart';
 /// Renders nothing while the events first load and when there are none, and
 /// keeps the shown rows through a reload.
 class DayEventsSection extends ConsumerWidget {
-  const new({required this.date, super.key});
+  const new({
+    required this.date,
+    this.plannedEventIds = const {},
+    super.key,
+  });
 
   /// The local day whose events are shown.
   final DateTime date;
+
+  /// The events the plan holds time for: its rows show those.
+  final Set<String> plannedEventIds;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,7 +45,9 @@ class DayEventsSection extends ConsumerWidget {
     final events = [
       for (final event
           in ref.watch(dayEventsProvider(date)).value ?? const <JournalEvent>[])
-        if (!hidesPrivate || event.meta.private != true) event,
+        if ((!hidesPrivate || event.meta.private != true) &&
+            !plannedEventIds.contains(event.meta.id))
+          event,
     ];
     if (events.isEmpty) return const SizedBox.shrink();
     // One that was called off is not to be completed.

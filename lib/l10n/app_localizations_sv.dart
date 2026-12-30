@@ -5448,6 +5448,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextAgendaTaskTotals => 'Tid per uppgift';
 
   @override
+  String get dailyOsNextBlockCreateEvent => 'Skapa ett evenemang';
+
+  @override
   String get dailyOsNextBlockCreateTask => 'Skapa en uppgift';
 
   @override
@@ -5459,6 +5462,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockEditNameLabel => 'Titel';
+
+  @override
+  String get dailyOsNextBlockEditOpenEvent => 'Öppna evenemanget';
 
   @override
   String get dailyOsNextBlockEditOpenTask => 'Öppen uppgift';
@@ -5482,7 +5488,23 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextBlockEditWhyLabel => 'Varför den här tiden';
 
   @override
+  String get dailyOsNextBlockEventCreated => 'Evenemang skapat.';
+
+  @override
+  String get dailyOsNextBlockEventCreatedNotLinked =>
+      'Evenemanget är skapat men inte kopplat till det här blocket.';
+
+  @override
+  String get dailyOsNextBlockEventLinked => 'Kopplat till evenemanget.';
+
+  @override
+  String get dailyOsNextBlockEventUnlinked => 'Bortkopplat från evenemanget.';
+
+  @override
   String get dailyOsNextBlockLinked => 'Kopplat till uppgiften.';
+
+  @override
+  String get dailyOsNextBlockLinkEvent => 'Koppla till ett evenemang';
 
   @override
   String get dailyOsNextBlockLinkTask => 'Koppla till en uppgift';
@@ -5511,6 +5533,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockUnlinked => 'Bortkopplat från uppgiften.';
+
+  @override
+  String get dailyOsNextBlockUnlinkEvent => 'Koppla bort evenemanget';
 
   @override
   String get dailyOsNextBlockUnlinkTask => 'Koppla bort uppgiften';

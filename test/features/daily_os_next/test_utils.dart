@@ -39,15 +39,16 @@ class RecordingDayAgent implements DayAgentInterface {
   /// `(id, categoryId)` for every proposal filed under another category.
   final List<({String id, String categoryId})> taskProposalCategories = [];
 
-  /// When true, [createTaskForBlock] reports a task it created but could not
-  /// link (`CreatedTaskNotLinkedException`).
+  /// When true, [createTaskForBlock] and [createEventForBlock] report an entry
+  /// they created but could not link (`CreatedNotLinkedException`).
   final bool createdTaskNotLinked;
 
   /// When set, the block actions (remove, restore, link, unlink, create a
   /// task) throw this error.
   final Error? blockActionError;
 
-  /// `(action, blockId, taskId)` for every block action received, in order.
+  /// `(action, blockId, taskId)` for every block action received, in order;
+  /// `taskId` is the event's id for one that links an event.
   final List<({String action, String blockId, String? taskId})> blockActions =
       [];
 
@@ -83,7 +84,26 @@ class RecordingDayAgent implements DayAgentInterface {
   }) => _blockAction('link', plan, blockId, taskId: taskId);
 
   @override
-  Future<DraftPlan> unlinkBlockFromTask({
+  Future<DraftPlan> linkBlockToEvent({
+    required DraftPlan plan,
+    required String blockId,
+    required String eventId,
+  }) => _blockAction('linkEvent', plan, blockId, taskId: eventId);
+
+  @override
+  Future<({DraftPlan plan, String eventId})> createEventForBlock({
+    required DraftPlan plan,
+    required String blockId,
+  }) async {
+    final created = await _blockAction('createEvent', plan, blockId);
+    if (createdTaskNotLinked) {
+      throw CreatedNotLinkedException('event-for-$blockId');
+    }
+    return (plan: created, eventId: 'event-for-$blockId');
+  }
+
+  @override
+  Future<DraftPlan> unlinkBlock({
     required DraftPlan plan,
     required String blockId,
   }) => _blockAction('unlink', plan, blockId);
@@ -95,7 +115,7 @@ class RecordingDayAgent implements DayAgentInterface {
   }) async {
     final created = await _blockAction('create', plan, blockId);
     if (createdTaskNotLinked) {
-      throw CreatedTaskNotLinkedException('task-for-$blockId');
+      throw CreatedNotLinkedException('task-for-$blockId');
     }
     return (plan: created, taskId: 'task-for-$blockId');
   }

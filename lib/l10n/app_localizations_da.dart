@@ -5429,6 +5429,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsNextAgendaTaskTotals => 'Tid pr. opgave';
 
   @override
+  String get dailyOsNextBlockCreateEvent => 'Opret en begivenhed';
+
+  @override
   String get dailyOsNextBlockCreateTask => 'Opret en opgave';
 
   @override
@@ -5440,6 +5443,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockEditNameLabel => 'Titel';
+
+  @override
+  String get dailyOsNextBlockEditOpenEvent => 'Åbn begivenhed';
 
   @override
   String get dailyOsNextBlockEditOpenTask => 'Åben opgave';
@@ -5463,7 +5469,24 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsNextBlockEditWhyLabel => 'Hvorfor dette tidspunkt';
 
   @override
+  String get dailyOsNextBlockEventCreated => 'Begivenhed oprettet.';
+
+  @override
+  String get dailyOsNextBlockEventCreatedNotLinked =>
+      'Begivenheden er oprettet, men ikke knyttet til denne blok.';
+
+  @override
+  String get dailyOsNextBlockEventLinked => 'Knyttet til begivenheden.';
+
+  @override
+  String get dailyOsNextBlockEventUnlinked =>
+      'Ikke længere knyttet til begivenheden.';
+
+  @override
   String get dailyOsNextBlockLinked => 'Knyttet til opgaven.';
+
+  @override
+  String get dailyOsNextBlockLinkEvent => 'Knyt til en begivenhed';
 
   @override
   String get dailyOsNextBlockLinkTask => 'Knyt til en opgave';
@@ -5492,6 +5515,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockUnlinked => 'Ikke længere knyttet til opgaven.';
+
+  @override
+  String get dailyOsNextBlockUnlinkEvent => 'Fjern begivenhedslink';
 
   @override
   String get dailyOsNextBlockUnlinkTask => 'Fjern opgavelink';

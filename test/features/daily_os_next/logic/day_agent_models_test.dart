@@ -387,6 +387,7 @@ void main() {
         String id,
         PlanDiffChangeKind kind, {
         String? blockId,
+        String? eventId,
         int? toHour,
         bool removed = false,
         PlanDiffChangeDecision decision = PlanDiffChangeDecision.pending,
@@ -397,6 +398,7 @@ void main() {
         category: category,
         reason: '',
         blockId: blockId,
+        eventId: eventId,
         removed: removed,
         decision: decision,
         toStart: toHour == null ? null : day.copyWith(hour: toHour),
@@ -406,7 +408,13 @@ void main() {
         id: 'd1',
         changes: [
           change('late', PlanDiffChangeKind.added, toHour: 18),
-          change('moved', PlanDiffChangeKind.moved, blockId: 'a', toHour: 12),
+          change(
+            'moved',
+            PlanDiffChangeKind.moved,
+            blockId: 'a',
+            eventId: 'event-1',
+            toHour: 12,
+          ),
           change('drop', PlanDiffChangeKind.dropped, blockId: 'b'),
           change(
             'kept off',
@@ -434,6 +442,10 @@ void main() {
       expect(
         diff.resultingBlocks.map((b) => (b.title, b.start.hour, b.unsaved)),
         [('c', 11, false), ('moved', 12, true), ('late', 18, true)],
+      );
+      expect(
+        [for (final block in diff.resultingBlocks) block.eventId],
+        [null, 'event-1', null],
       );
       expect(diff.waits, isTrue);
     });

@@ -8988,6 +8988,12 @@ abstract class AppLocalizations {
   /// **'Time per task'**
   String get dailyOsNextAgendaTaskTotals;
 
+  /// No description provided for @dailyOsNextBlockCreateEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an event'**
+  String get dailyOsNextBlockCreateEvent;
+
   /// No description provided for @dailyOsNextBlockCreateTask.
   ///
   /// In en, this message translates to:
@@ -9011,6 +9017,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Title'**
   String get dailyOsNextBlockEditNameLabel;
+
+  /// No description provided for @dailyOsNextBlockEditOpenEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Open event'**
+  String get dailyOsNextBlockEditOpenEvent;
 
   /// No description provided for @dailyOsNextBlockEditOpenTask.
   ///
@@ -9054,11 +9066,41 @@ abstract class AppLocalizations {
   /// **'Why this time'**
   String get dailyOsNextBlockEditWhyLabel;
 
+  /// No description provided for @dailyOsNextBlockEventCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Event created.'**
+  String get dailyOsNextBlockEventCreated;
+
+  /// No description provided for @dailyOsNextBlockEventCreatedNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Event created, but not linked to this block.'**
+  String get dailyOsNextBlockEventCreatedNotLinked;
+
+  /// No description provided for @dailyOsNextBlockEventLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to the event.'**
+  String get dailyOsNextBlockEventLinked;
+
+  /// No description provided for @dailyOsNextBlockEventUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlinked from the event.'**
+  String get dailyOsNextBlockEventUnlinked;
+
   /// No description provided for @dailyOsNextBlockLinked.
   ///
   /// In en, this message translates to:
   /// **'Linked to the task.'**
   String get dailyOsNextBlockLinked;
+
+  /// No description provided for @dailyOsNextBlockLinkEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to an event'**
+  String get dailyOsNextBlockLinkEvent;
 
   /// No description provided for @dailyOsNextBlockLinkTask.
   ///
@@ -9113,6 +9155,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlinked from the task.'**
   String get dailyOsNextBlockUnlinked;
+
+  /// No description provided for @dailyOsNextBlockUnlinkEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink event'**
+  String get dailyOsNextBlockUnlinkEvent;
 
   /// No description provided for @dailyOsNextBlockUnlinkTask.
   ///
