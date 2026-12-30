@@ -323,8 +323,9 @@ class DayAgentBlockActions {
     return task;
   }
 
-  /// Links [entry], a task or an event, to the block on the plan as it is now, read and written in
-  /// one transaction so a concurrent change to the plan is not overwritten.
+  /// Links [entry], a task or an event, to the block on the plan as it is now,
+  /// read and written in one transaction so a concurrent change to the plan is
+  /// not overwritten.
   /// The unscheduled remainder survives only a re-link to the same task.
   Future<DayPlanEntity> _link({
     required String agentId,

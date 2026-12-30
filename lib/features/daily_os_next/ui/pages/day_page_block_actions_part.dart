@@ -1,8 +1,8 @@
 part of 'day_page.dart';
 
 /// The block editor's actions beyond an edit: remove, link, unlink, create a
-/// task or an event. Each writes through the day agent, reloads the plan in place and
-/// says what happened; a failure says so and changes nothing.
+/// task or an event. Each writes through the day agent, reloads the plan in
+/// place and says what happened; a failure says so and changes nothing.
 extension _DayPageBlockActions on _DayPageState {
   DayBlockEditActions _blockActionsFor(TimeBlock block) {
     final linked = block.linkedId != null;
