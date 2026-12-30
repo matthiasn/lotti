@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
@@ -122,6 +124,7 @@ void main() {
     (int, int)? progress,
     bool showsPrivate = false,
     DateTime? day,
+    Completer<void>? reading,
   }) => withClock(Clock.fixed(_now), () async {
     final shown = ValueNotifier(true);
     addTearDown(shown.dispose);
@@ -163,7 +166,7 @@ void main() {
             checklistItemControllerProvider((
               id: item.meta.id,
               taskId: 'feeder',
-            )).overrideWith(() => _Item(item, ticks)),
+            )).overrideWith(() => _Item(item, ticks, reading)),
         ],
         mediaQueryData: const MediaQueryData(size: Size(900, 900)),
       ),
@@ -322,6 +325,19 @@ void main() {
       expect(ticks.last, ('item-Buy screws', false));
     });
 
+    testWidgets('a tick made before the item is read is not lost', (
+      tester,
+    ) async {
+      final reading = Completer<void>();
+      await pump(tester, items: [_item('Oil the hinge')], reading: reading);
+      await tap(tester, 'Oil the hinge');
+      expect(ticks, isEmpty);
+
+      reading.complete();
+      await tester.pump();
+      expect(ticks, [('item-Oil the hinge', true)]);
+    });
+
     testWidgets('names at most as many as the planner was told of, and says '
         'how many more there are', (tester) async {
       await pump(
@@ -368,6 +384,8 @@ void main() {
       await tap(tester, messages.dailyOsBriefingPlanAt('12:15 PM'));
 
       expect(agent.addedTasks, isEmpty);
+      // Taken meanwhile, the slot is refused.
+      expect(agent.guardedEdits, ['b']);
       final edit = agent.editedBlocks.single;
       expect(
         (edit.blockId, edit.start, edit.end),
@@ -515,13 +533,18 @@ class _Progress extends TaskProgressController {
 }
 
 class _Item extends ChecklistItemController {
-  new(this._item, this._ticks) : super((id: _item.meta.id, taskId: 'feeder'));
+  new(this._item, this._ticks, this._reading)
+    : super((id: _item.meta.id, taskId: 'feeder'));
 
   final ChecklistItem _item;
   final List<(String, bool)> _ticks;
+  final Completer<void>? _reading;
 
   @override
-  Future<ChecklistItem?> build() async => _item;
+  Future<ChecklistItem?> build() async {
+    await _reading?.future;
+    return _item;
+  }
 
   @override
   void updateChecked({required bool checked}) => _ticks.add((id, checked));

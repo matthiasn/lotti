@@ -740,6 +740,7 @@ void main() {
           end: any(named: 'end'),
           title: any(named: 'title'),
           categoryId: any(named: 'categoryId'),
+          onlyIfFree: any(named: 'onlyIfFree'),
         ),
       ).thenAnswer(
         (_) async => AgentDomainEntity.dayPlan(
@@ -784,6 +785,7 @@ void main() {
         end: end,
         title: 'Lunch with Sarah',
         category: category,
+        onlyIfFree: true,
       );
 
       expect(result.blocks.single.start, start);
@@ -798,6 +800,7 @@ void main() {
           end: end,
           title: 'Lunch with Sarah',
           categoryId: 'life',
+          onlyIfFree: true,
         ),
       ).called(1);
     });

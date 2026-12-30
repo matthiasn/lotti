@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/goal_window.dart';
@@ -37,7 +36,6 @@ import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
 import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
-import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamed;
 import 'package:lotti/utils/consts.dart';
@@ -106,10 +104,6 @@ class DayBriefingPanel extends ConsumerStatefulWidget {
   /// The day's recorded sessions.
   final List<TimeBlock> actualBlocks;
 
-  /// The read-aloud utterance id of [day]'s written briefing.
-  static String sourceIdFor(DateTime day) =>
-      'day-briefing-report:${DateFormat('yyyy-MM-dd').format(day)}';
-
   @override
   ConsumerState<DayBriefingPanel> createState() => _DayBriefingPanelState();
 }
@@ -147,15 +141,6 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
         (read.value?.data.mayNamePrivate ?? false) &&
         ref.watch(configFlagProvider(privateFlag)).value != true;
     final briefing = hidden ? null : read.value;
-    // What she is reading out can name what was just hidden.
-    ref.listen(configFlagProvider(privateFlag), (before, next) {
-      if ((before?.value ?? false) && next.value == false) {
-        ref
-            .read(ttsPlaybackControllerProvider.notifier)
-            .stop(sourceId: DayBriefingPanel.sourceIdFor(day))
-            .ignore();
-      }
-    });
     final leftOnly = ref.watch(dayAgendaLeftOnlyProvider);
     final focusTaskId = watchDayFocusTaskId(ref.watch, day);
 
@@ -355,7 +340,9 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
         const Spacer(),
         if (spoken.isNotEmpty && SummaryReadAloudButton.canSpeak(ref, voice))
           SummaryReadAloudButton(
-            sourceId: DayBriefingPanel.sourceIdFor(widget.draft.dayDate),
+            sourceId: DayBriefingController.speechSourceIdFor(
+              widget.draft.dayDate,
+            ),
             text: spoken,
             cloudRoute: voice,
             playLabel: messages.dailyOsBriefingReadAloud,

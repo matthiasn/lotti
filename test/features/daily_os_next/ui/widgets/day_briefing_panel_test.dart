@@ -33,9 +33,7 @@ import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/habits/state/habits_state.dart';
-import 'package:lotti/features/tts/model/tts_playback_state.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
-import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/task_progress_controller.dart';
@@ -119,9 +117,7 @@ void main() {
     List<HabitDefinition> habits = const [],
     bool leftOnly = false,
     Set<String> flags = const {},
-    Stream<bool>? private,
     bool privateTasks = false,
-    _Voice? voice,
     bool speaks = false,
     Widget? child,
     String? focusTaskId,
@@ -216,15 +212,11 @@ void main() {
           )),
           agentResolvedSetupProvider.overrideWith((ref, id) async => null),
           configFlagProvider.overrideWith(
-            (ref, name) => name == privateFlag && private != null
-                ? private
-                : Stream.value(
-                    flags.contains(name) ||
-                        (speaks && name == enableAiSummaryTtsFlag),
-                  ),
+            (ref, name) => Stream.value(
+              flags.contains(name) ||
+                  (speaks && name == enableAiSummaryTtsFlag),
+            ),
           ),
-          if (voice != null)
-            ttsPlaybackControllerProvider.overrideWith(() => voice),
           if (speaks) ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
           dayAgendaLeftOnlyProvider.overrideWithBuild((_, _) => leftOnly),
         ],
@@ -612,22 +604,6 @@ void main() {
     );
   });
 
-  testWidgets('hiding private entries stops the voice', (tester) async {
-    final private = StreamController<bool>();
-    addTearDown(private.close);
-    final voice = _Voice();
-    await pump(tester, private: private.stream, voice: voice);
-    private.add(true);
-    await tester.pump();
-    await tester.pump();
-    expect(voice.stopped, isEmpty);
-
-    private.add(false);
-    await tester.pump();
-    await tester.pump();
-    expect(voice.stopped, ['day-briefing-report:2026-06-08']);
-  });
-
   testWidgets("opens the planner's details", (tester) async {
     await pump(tester);
     await tester.tap(findMaterialTooltip(messages.aiInternalsTitle));
@@ -704,14 +680,4 @@ class _NoProgress extends TaskProgressController {
 
   @override
   Future<TaskProgressState?> build() async => null;
-}
-
-class _Voice extends TtsPlaybackController {
-  final List<String?> stopped = [];
-
-  @override
-  TtsPlaybackState build() => const TtsPlaybackState();
-
-  @override
-  Future<void> stop({String? sourceId}) async => stopped.add(sourceId);
 }

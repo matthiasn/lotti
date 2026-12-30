@@ -337,8 +337,8 @@ Whether it is open is held per day in `dayBriefingControllerProvider`
   after that only *Update* does, at any hour. It has no model of its own: it
   runs as the planner's profile does, which *Agent details* at its foot names
   and changes (ADR 0216). A day with nothing to brief sends nothing. The write
-  waits for the recorded sessions, and up to ten seconds for the goals, so it
-  never omits them for being early.
+  waits for the recorded sessions and the day's goals, and up to ten seconds
+  for what each goal asks for today; past that, the goals are told without it.
 - **Sentences from the model, facts from the app.** The model answers a lead,
   one line per task and per goal and an hour per goal. `DayBriefingTaskItem`
   (`ui/widgets/day_briefing_task.dart`) sets beside a line what is read live
@@ -351,18 +351,21 @@ Whether it is open is held per day in `dayBriefingControllerProvider`
   done.
 - **What it offers.** *Plan at …* takes the next free time
   (`nextFreeSlot`, `logic/day_free_slot.dart`): an unplanned task gets a block,
-  one whose time has passed is moved. *Tomorrow* makes the task due tomorrow
+  one whose time has passed is moved; a slot taken since is refused. *Tomorrow* makes the task due tomorrow
   and frees its time still ahead; the time it was worked on stays. It takes
   the row away, so the toast's *Undo* runs without the row. Neither is offered
   on another day, nor *Plan at …* without a plan or for a task without a
   category.
 - **A goal waits for its hour.** `goalShownFrom` (`logic/day_goal_hours.dart`)
   is the earliest "show from" of the goal's habits open today, which outweighs
-  the hour the model gave. A goal held back is named in *Later today: …* and
+  the hour the model gave. Where one of them has none, the model's hour counts,
+  and without that the goal shows at any hour. A goal held back is named in *Later today: …* and
   stays in the Goals section.
 - **An hour later it is outdated.** The page says when it was written and puts
   *Update* first. The goals' lines go, since they spoke of an hour now past; the
-  tasks' lines stay. A minute timer moves this on while the panel is open.
+  tasks' lines stay. Only the briefing's own day counts: one written in its last
+  hour stays the last word on it. A minute timer moves this on while the panel
+  is open.
 - **The facts are the boundary.** `DayBriefingController.write` gathers
   `DayBriefingFacts` (`logic/day_briefing_facts.dart`), which holds titles,
   statuses, priorities, dates, minutes, category names, checklist item titles,
@@ -720,8 +723,8 @@ sentence, line and its planned/free captions, without the legend.
 ## The Agenda list
 
 The groups come in one order on every day: Plan, Events, "Due and not
-planned", Goals, "Time spent today", and the written briefing last. A task or
-an event the plan has is under Plan only, done or not.
+planned", Goals, "Time spent today". A task or an event the plan has is under
+Plan only, done or not.
 
 On macOS the list does not pull past its ends (`_NoOverscrollPhysics`): dragged
 away from the header standing still above it, it looked like a pull to refresh.

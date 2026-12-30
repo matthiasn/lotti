@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:intl/intl.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_briefing_data.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
@@ -21,6 +23,7 @@ import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
+import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -98,8 +101,29 @@ class DayBriefingController extends Notifier<DayBriefingState> {
 
   final DateTime _day;
 
+  /// The read-aloud utterance id of [day]'s written briefing.
+  static String speechSourceIdFor(DateTime day) =>
+      'day-briefing-report:${DateFormat('yyyy-MM-dd').format(day)}';
+
   @override
-  DayBriefingState build() => (open: false, writing: false, error: null);
+  DayBriefingState build() {
+    // What is being read out can name what was just hidden. The voice goes on
+    // when the page is left, so this listens on the container: a listener of
+    // its own would pause with nothing watching this controller.
+    final private = ref.container.listen(configFlagProvider(privateFlag), (
+      before,
+      next,
+    ) {
+      if ((before?.value ?? false) && next.value == false) {
+        ref
+            .read(ttsPlaybackControllerProvider.notifier)
+            .stop(sourceId: speechSourceIdFor(_day))
+            .ignore();
+      }
+    });
+    ref.onDispose(private.close);
+    return (open: false, writing: false, error: null);
+  }
 
   /// Folds the briefing, or unfolds it. Opening a day that has none asks for
   /// one: nothing is written before that tap.
@@ -310,6 +334,8 @@ class DayBriefingController extends Notifier<DayBriefingState> {
       },
       focusTaskId: focusTaskId,
       goalsToday: goalsToday,
+      // The goals keep their last whole reading while they are read again.
+      namesPrivate: showsPrivate,
       totals: totals,
       agentLines: {
         for (final MapEntry(key: id, value: report) in reports.entries)

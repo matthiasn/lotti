@@ -164,6 +164,9 @@ class RecordingDayAgent implements DayAgentInterface {
   >
   editedBlocks = [];
 
+  /// The blocks [editBlock] was to move only into a free slot.
+  final List<String> guardedEdits = [];
+
   /// Number of calls received by [editBlock].
   int get editCalls => editedBlocks.length;
 
@@ -264,7 +267,9 @@ class RecordingDayAgent implements DayAgentInterface {
     required DateTime end,
     String? title,
     DayAgentCategory? category,
+    bool onlyIfFree = false,
   }) async {
+    if (onlyIfFree) guardedEdits.add(blockId);
     editedBlocks.add((
       blockId: blockId,
       start: start,

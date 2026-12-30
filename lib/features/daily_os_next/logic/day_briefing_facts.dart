@@ -94,6 +94,7 @@ class DayBriefingFacts {
     Map<String, ({int spent, int estimate})> totals = const {},
     Map<String, String> agentLines = const {},
     Map<String, int> shownFrom = const {},
+    bool namesPrivate = true,
   }) {
     final today = {for (final entry in goalsToday) entry.agentId: entry};
     final spentByTask = <String, int>{};
@@ -208,10 +209,12 @@ class DayBriefingFacts {
               final count => (done: count.done, target: count.target),
             },
             nextStep: switch (today[goal.agentId]?.row) {
-              GoalHomeRow(:final nextStep?, :final nextStepDue) => (
-                title: nextStep.data.title,
-                dueToday: nextStepDue,
-              ),
+              GoalHomeRow(:final nextStep?, :final nextStepDue)
+                  when namesPrivate || nextStep.meta.private != true =>
+                (
+                  title: nextStep.data.title,
+                  dueToday: nextStepDue,
+                ),
               _ => null,
             },
             shownFrom: shownFrom[goal.agentId],

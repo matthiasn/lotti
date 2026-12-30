@@ -7,6 +7,7 @@ import 'package:lotti/features/agents/service/task_agent_assignment.dart';
 import 'package:lotti/features/agents/service/task_agent_service.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_editor.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_reads.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -133,15 +134,7 @@ class DayAgentBlockActions {
         );
       }
       final plan = await _requirePlan(agentId: agentId, dayId: dayId);
-      // Free when it was offered; another block can have taken it since.
-      if (plan.data.plannedBlocks.any(
-        (block) =>
-            block.state != PlannedBlockState.dropped &&
-            block.startTime.isBefore(end) &&
-            block.endTime.isAfter(start),
-      )) {
-        throw DayAgentCaptureException('$start to $end is no longer free');
-      }
+      requireFreeSlot(plan, start, end);
       return _save(
         agentId: agentId,
         dayId: dayId,

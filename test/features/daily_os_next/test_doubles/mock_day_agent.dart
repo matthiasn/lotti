@@ -105,6 +105,7 @@ class MockDayAgent implements DayAgentInterface {
     required DateTime end,
     String? title,
     DayAgentCategory? category,
+    bool onlyIfFree = false,
   }) => _planning.editBlock(
     plan: plan,
     blockId: blockId,
@@ -112,6 +113,7 @@ class MockDayAgent implements DayAgentInterface {
     end: end,
     title: title,
     category: category,
+    onlyIfFree: onlyIfFree,
   );
 
   @override

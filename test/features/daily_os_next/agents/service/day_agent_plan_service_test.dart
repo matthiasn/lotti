@@ -3703,6 +3703,29 @@ void main() {
         },
       );
 
+      test('moves only into a free slot when asked to, its own time '
+          'aside', () async {
+        seedEditablePlan();
+        Future<DayPlanEntity> move(int hour, {bool onlyIfFree = true}) =>
+            createService().editBlock(
+              agentId: _agentId,
+              dayId: _dayId,
+              blockId: 'block-focus',
+              start: DateTime(2026, 5, 25, hour, 15),
+              end: DateTime(2026, 5, 25, hour + 1, 15),
+              onlyIfFree: onlyIfFree,
+            );
+
+        await expectLater(
+          () => move(14),
+          throwsA(isA<DayAgentCaptureException>()),
+        );
+        expect(upsertedEntities, isEmpty);
+        await move(15);
+        await move(14, onlyIfFree: false);
+        expect(upsertedEntities, hasLength(2));
+      });
+
       test('resizing a partial block restates what is left of it', () async {
         // allocated + remainingMinutes is the task's estimate, so the
         // estimate survives without being known here: 60 of 180 dragged out

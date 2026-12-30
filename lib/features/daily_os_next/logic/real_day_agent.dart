@@ -262,6 +262,7 @@ class RealDayAgent implements DayAgentInterface {
     required DateTime end,
     String? title,
     DayAgentCategory? category,
+    bool onlyIfFree = false,
   }) async {
     final identity = await dayAgentService.getDayAgentForDate(plan.dayDate);
     if (identity is! AgentIdentityEntity) {
@@ -277,6 +278,7 @@ class RealDayAgent implements DayAgentInterface {
       end: end,
       title: title,
       categoryId: category?.id,
+      onlyIfFree: onlyIfFree,
     );
     return _projectDayPlan(edited, plan.dayDate);
   }

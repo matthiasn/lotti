@@ -11,6 +11,7 @@ import 'package:lotti/classes/day_briefing_data.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_progress_state.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
@@ -27,6 +28,8 @@ import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/habits/state/habits_state.dart';
+import 'package:lotti/features/tts/model/tts_playback_state.dart';
+import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -42,6 +45,7 @@ import '../../agents/test_data/ai_config_factories.dart';
 import '../../agents/test_data/entity_factories.dart';
 import '../../goals/helpers/goal_habit_fixtures.dart';
 import '../../goals/helpers/goal_home_fixtures.dart';
+import '../../goals/helpers/goal_task_fixtures.dart';
 import '../../habits/test_utils.dart';
 
 final _day = DateTime(2026, 6, 8);
@@ -471,6 +475,44 @@ void main() {
       expect(goal.count, isNull);
     });
 
+    test('names a private next step only while private entries show', () async {
+      final step = goalTestTask('step', title: 'Buy a secret gift');
+      for (final showsPrivate in [false, true]) {
+        when(
+          () => db.getConfigFlag(privateFlag),
+        ).thenAnswer((_) async => showsPrivate);
+        final c = container(
+          goals: goals,
+          extra: [
+            habitsNowProvider.overrideWithValue(() => DateTime(2026, 6, 8, 9)),
+            goalHomeEntriesProvider.overrideWithValue((
+              resolved: true,
+              entries: [
+                goalTestHomeEntry(
+                  swim,
+                  goalTestOpenRow(
+                    'Morning swim',
+                    today: DateTime.utc(2026, 6, 8),
+                    nextStep: step.copyWith(
+                      meta: step.meta.copyWith(private: true),
+                    ),
+                    nextStepDue: true,
+                  ),
+                ),
+              ],
+            )),
+          ],
+        );
+        await c
+            .read(dayBriefingControllerProvider(_day).notifier)
+            .write(draft: draft, languageCode: 'en');
+        expect(
+          briefed.last.goals.single.nextStep?.title,
+          showsPrivate ? 'Buy a secret gift' : isNull,
+        );
+      }
+    });
+
     test('is left out when a goal cannot be read in time, so half a list is '
         'never briefed', () {
       fakeAsync((async) {
@@ -521,6 +563,28 @@ void main() {
       await written;
       expect(briefed.single.goals.single.openToday, ['Morning swim']);
     });
+  });
+
+  test('hiding private entries stops the voice, though the briefing is folded '
+      'or its page left; showing them does not', () async {
+    final private = StreamController<bool>();
+    addTearDown(private.close);
+    final voice = _Voice();
+    final c = container(
+      extra: [
+        configFlagProvider.overrideWith((ref, name) => private.stream),
+        ttsPlaybackControllerProvider.overrideWith(() => voice),
+      ],
+    );
+    // Read once, watched by nothing.
+    expect(c.read(dayBriefingControllerProvider(_day)).open, isFalse);
+    private.add(true);
+    await pumpEventQueue();
+    expect(voice.stopped, isEmpty);
+
+    private.add(false);
+    await pumpEventQueue();
+    expect(voice.stopped, ['day-briefing-report:2026-06-08']);
   });
 
   test('a focus picked apart from the plan is briefed too', () async {
@@ -719,4 +783,14 @@ class _Progress extends TaskProgressController {
           estimate: Duration(minutes: 120),
         )
       : null;
+}
+
+class _Voice extends TtsPlaybackController {
+  final List<String?> stopped = [];
+
+  @override
+  TtsPlaybackState build() => const TtsPlaybackState();
+
+  @override
+  Future<void> stop({String? sourceId}) async => stopped.add(sourceId);
 }

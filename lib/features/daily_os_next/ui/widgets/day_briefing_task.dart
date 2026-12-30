@@ -343,6 +343,7 @@ class _DayBriefingTaskItemState extends ConsumerState<DayBriefingTaskItem> {
               blockId: missed.id,
               start: start,
               end: end,
+              onlyIfFree: true,
             ),
     );
     if (!planned || !host.mounted) return;
@@ -503,8 +504,13 @@ class _ChecklistRow extends ConsumerWidget {
       taskId: taskId,
     ));
     final data = (ref.watch(provider).value ?? item).data;
-    void check({required bool checked}) =>
-        ref.read(provider.notifier).updateChecked(checked: checked);
+    Future<void> check({required bool checked}) async {
+      // A tap before the item is read waits for it.
+      await ref.read(provider.future);
+      if (!context.mounted) return;
+      ref.read(provider.notifier).updateChecked(checked: checked);
+    }
+
     // The whole row ticks, not only the box and its words.
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
