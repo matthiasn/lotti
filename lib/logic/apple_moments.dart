@@ -147,6 +147,9 @@ class AppleMoments {
   /// taken for this one's.
   int _pick = 0;
 
+  /// Called when a notification of Apple's was tapped while Lotti was running.
+  VoidCallback? _onTapped;
+
   /// Whether this device can suggest moments at all.
   Future<bool> isSupported() async {
     if (!isIOS) return false;
@@ -160,24 +163,52 @@ class AppleMoments {
   /// Opens the picker and answers what is picked in it. Apple does not say when
   /// it is closed without a choice, so then this answers null only once it is
   /// asked again. Throws a [StateError] when the picker cannot be opened.
-  Future<AppleMoment?> pick() async {
+  ///
+  /// With [suggestion], what [takeTapped] answered, it opens at the moment the
+  /// notification was about.
+  Future<AppleMoment?> pick({String? suggestion}) async {
     _waiting?.complete(null);
     final waiting = _waiting = Completer<AppleMoment?>();
     final number = ++_pick;
-    channel.setMethodCallHandler((call) async {
-      if (call.method != 'picked') return;
-      final picked = call.arguments as Map<dynamic, dynamic>;
-      final moment = AppleMoment.fromChannel(picked);
-      final waiting = _waiting;
-      if (waiting == null || picked['pick'] != _pick) return discard(moment);
-      waiting.complete(moment);
-      _waiting = null;
+    channel.setMethodCallHandler(_called);
+    final isOpen = await channel.invokeMethod<bool>('pick', {
+      'number': number,
+      'suggestion': suggestion,
     });
-    if (!(await channel.invokeMethod<bool>('pick', number) ?? false)) {
+    if (!(isOpen ?? false)) {
       _waiting = null;
       throw StateError('The journaling suggestions could not be opened');
     }
     return waiting.future;
+  }
+
+  Future<void> _called(MethodCall call) async {
+    if (call.method == 'tapped') return _onTapped?.call();
+    if (call.method != 'picked') return;
+    final picked = call.arguments as Map<dynamic, dynamic>;
+    final moment = AppleMoment.fromChannel(picked);
+    final waiting = _waiting;
+    if (waiting == null || picked['pick'] != _pick) return discard(moment);
+    waiting.complete(moment);
+    _waiting = null;
+  }
+
+  /// Has [onTapped] called from now on when a notification of Apple's is tapped
+  /// while Lotti is running, in place of what was called before.
+  void listen(VoidCallback onTapped) {
+    _onTapped = onTapped;
+    channel.setMethodCallHandler(_called);
+  }
+
+  /// The id in the notification that was tapped last, once: empty for one that
+  /// only reminds to write, null when there is none.
+  Future<String?> takeTapped() async {
+    try {
+      return await channel.invokeMethod<String>('takeTapped');
+    } on MissingPluginException {
+      // An iOS before 17.2.
+      return null;
+    }
   }
 
   /// Deletes the copies of the photos of [moment].

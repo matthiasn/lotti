@@ -29,6 +29,7 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   Apple's Journaling Suggestions. The one picked there becomes a draft with its photos,
   place, people and date, and an event once it is saved; a question of Apple's
   becomes an entry. No agent reads such an event until the user says yes on its page.
+  From iOS 26 on Apple's own journaling notification can open Lotti at its moment.
 - **Finds a moment fast.** The overview's search field matches event titles and
   notes as you type, and the filter narrows by status and by category, and to
   events with no final report, in any combination — the same header, filter

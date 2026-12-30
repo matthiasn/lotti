@@ -142,6 +142,9 @@ class MomentController extends Notifier<MomentDraft?> {
   /// The save that is under way, or the last one, until [finished] is asked.
   Future<MomentSaved?>? _save;
 
+  /// Whether the draft is on the screen.
+  bool isShown = false;
+
   /// The number of the last [start].
   int _start = 0;
 

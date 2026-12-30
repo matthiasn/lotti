@@ -52,12 +52,18 @@ Widget? pickMomentAction(WidgetRef ref, String? categoryId) =>
     : null;
 
 /// Opens Apple's picker, and the draft of what is picked in it. Without a choice
-/// nothing happens.
-Future<void> pickMoment(BuildContext context, {String? categoryId}) async {
+/// nothing happens. With [suggestion] it opens at the moment of a notification.
+Future<void> pickMoment(
+  BuildContext context, {
+  String? categoryId,
+  String? suggestion,
+}) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final AppleMoment? moment;
   try {
-    moment = await container.read(appleMomentsProvider).pick();
+    moment = await container
+        .read(appleMomentsProvider)
+        .pick(suggestion: suggestion);
   } on Object {
     if (context.mounted) {
       context.showToast(
@@ -83,6 +89,7 @@ Future<void> showMomentSheet(BuildContext context) async {
   if (draft == null) return;
   final isQuestion = draft.isQuestion;
   final clearance = StickyActionBarClearance();
+  controller.isShown = true;
   await ModalUtils.showSinglePageModal<void>(
     context: context,
     title: isQuestion
@@ -93,6 +100,7 @@ Future<void> showMomentSheet(BuildContext context) async {
       isQuestion ? const MomentQuestionForm() : const MomentEventForm(),
     ),
   );
+  controller.isShown = false;
   final saved = await controller.finished();
   if (!context.mounted) return;
   final messages = context.messages;
