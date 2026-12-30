@@ -169,13 +169,15 @@ open. Neither suppression writes the saved pane preferences. Close restores the
 previous arrangement; explicitly showing the task list closes chat when space
 cannot accommodate both.
 
-Smaller hosts use an attached draggable sheet, initially half height, with an
-explicit Expand/Collapse control. While a keyboard is visible, the sheet uses the full
-available height and hides its collapse control; dismissing the keyboard restores
-the expansion controls. Dragging cannot shrink below the half-height detent. The task remains beneath the sheet. A fully expanded or keyboard-height sheet
-excludes the covered task from focus traversal and accessibility semantics. Changing window size
-reparents the same keyed chat state between sheet and dock; the detail retains
-its parent. Close unmounts chat so its recorder subscription cannot consume a
+On a smaller host the chat is a page of its own: it slides in over the whole
+detail, its header starts with a back arrow, and back (the arrow, the system
+back, or an iPhone's drag from the leading edge) slides it out again. There is
+no half height and nothing to expand. The detail stays mounted beneath, so it is
+found where it was left, and it is out of focus traversal and accessibility
+semantics while covered. While the chat is open on a document page, back closes
+the chat first and then an open review. Changing window size
+reparents the same keyed chat state between page and dock; the detail retains
+its parent. Close unmounts chat, once its page has slid out, so its recorder subscription cannot consume a
 later unrelated recording. The host retains the chat's `PageStorageBucket` for
 scroll restoration; selected chat, draft and running request remain owned by the
 query controller. Close cancels recording and returns focus to the opener when
@@ -193,20 +195,18 @@ stateDiagram-v2
   %% draw: {"focal":["Docked"]}
   [*] --> Closed
   Closed --> Docked: Ask with room for two reading columns
-  Closed --> Sheet: Ask in a smaller host
-  Docked --> Sheet: available width shrinks
-  Sheet --> Docked: available width grows
-  Sheet --> ExpandedSheet: Expand
-  ExpandedSheet --> Sheet: Collapse
+  Closed --> Page: Ask in a smaller host
+  Docked --> Page: available width shrinks
+  Page --> Docked: available width grows
   Docked --> Closed: Close
-  Sheet --> Closed: Close
-  ExpandedSheet --> Closed: Close
+  Page --> Closed: Back
 ```
 
 </details>
 
 The header leads with the current scope title and provides a dedicated Close
-control in companion mode. In the conversation view the chat picker always
+control beside its task, or a back arrow in front of the title on a page of its
+own. In the conversation view the chat picker always
 has a row of its own; while a reader has an evidence source open
 (`_sourceId`), the header shows neither the picker nor reach and filters. On a
 header narrower than `kPageHeaderFoldWidth` at the current text scale the

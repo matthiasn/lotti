@@ -2,52 +2,62 @@ part of 'query_chat_pane.dart';
 
 /// Section builders for the query chat pane: the shell, empty state, recovery and recall blocks, footer, summary basis, progress and chat rows. Builders that write state stay in the State (the repo's extension-split rule).
 extension _QueryChatPaneSections on _QueryChatPaneState {
-  Widget _shell(BuildContext context, String? message) => Scaffold(
-    appBar: AppBar(
-      leading: DesignSystemIconAction(
-        icon: widget.companion ? LottiIcons.close : LottiIcons.back,
-        tooltip: widget.companion
-            ? context.messages.queryCloseChat
-            : MaterialLocalizations.of(context).backButtonTooltip,
-        onPressed: widget.onClose,
+  Widget _shell(BuildContext context, String? message) => PopScope(
+    canPop: false,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) widget.onClose();
+    },
+    child: Scaffold(
+      appBar: AppBar(
+        leading: DesignSystemIconAction(
+          icon: widget.companion ? LottiIcons.close : LottiIcons.back,
+          tooltip: widget.companion
+              ? context.messages.queryCloseChat
+              : MaterialLocalizations.of(context).backButtonTooltip,
+          onPressed: widget.onClose,
+        ),
       ),
-    ),
-    body: Center(
-      child: message == null
-          ? const CircularProgressIndicator()
-          : Padding(
-              padding: EdgeInsets.all(context.designTokens.spacing.step5),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    message,
-                    style:
-                        context.designTokens.typography.styles.body.bodyMedium,
-                  ),
-                  DesignSystemButton(
-                    label: context.messages.aiInferenceErrorRetryButton,
-                    variant: DesignSystemButtonVariant.tertiary,
-                    onPressed: () {
-                      final agentId = ref
-                          .read(queryChatTargetProvider(widget.scope))
-                          .value
-                          ?.agent
-                          ?.id;
-                      ref.invalidate(queryChatTargetProvider(widget.scope));
-                      if (agentId != null) {
-                        ref.invalidate(
-                          queryChatDataProvider((
-                            agentId: agentId,
-                            scope: widget.scope,
-                          )),
-                        );
-                      }
-                    },
-                  ),
-                ],
+      body: Center(
+        child: message == null
+            ? const CircularProgressIndicator()
+            : Padding(
+                padding: EdgeInsets.all(context.designTokens.spacing.step5),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      message,
+                      style: context
+                          .designTokens
+                          .typography
+                          .styles
+                          .body
+                          .bodyMedium,
+                    ),
+                    DesignSystemButton(
+                      label: context.messages.aiInferenceErrorRetryButton,
+                      variant: DesignSystemButtonVariant.tertiary,
+                      onPressed: () {
+                        final agentId = ref
+                            .read(queryChatTargetProvider(widget.scope))
+                            .value
+                            ?.agent
+                            ?.id;
+                        ref.invalidate(queryChatTargetProvider(widget.scope));
+                        if (agentId != null) {
+                          ref.invalidate(
+                            queryChatDataProvider((
+                              agentId: agentId,
+                              scope: widget.scope,
+                            )),
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ),
+      ),
     ),
   );
 

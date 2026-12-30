@@ -11200,7 +11200,6 @@
     }
   },
   "queryCloseChat": "Close chat",
-  "queryCollapseChat": "Collapse chat",
   "queryCopied": "Copied",
   "queryCopyQuote": "Copy quote",
   "queryCoverage": "What was searched",
@@ -11226,7 +11225,6 @@
   "queryExampleDecision": "What did we agree on?",
   "queryExampleMeeting": "In which meeting did we discuss this?",
   "queryExampleSuggestion": "Was that a decision or a suggestion?",
-  "queryExpandChat": "Expand chat",
   "queryExpanding": "Checking other entries in this category…",
   "queryFailed": "The search could not finish. Try again.",
   "queryForgetConclusions": "Forget conclusions",

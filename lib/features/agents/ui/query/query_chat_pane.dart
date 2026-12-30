@@ -57,16 +57,12 @@ class QueryChatPane extends ConsumerStatefulWidget {
     required this.entryViewBuilder,
     this.companion = false,
     this.storageBucket,
-    this.onToggleExpanded,
-    this.expanded = false,
     super.key,
   });
   final QueryScope scope;
   final VoidCallback onClose;
   final bool companion;
   final PageStorageBucket? storageBucket;
-  final VoidCallback? onToggleExpanded;
-  final bool expanded;
 
   /// Builds the view of a source entry that is neither a task nor a project
   /// with a summary — the journal's entry details, which the hosting page
@@ -724,6 +720,7 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
             children: [
               Row(
                 children: [
+                  if (!widget.companion) close,
                   if (widget.companion && _sourceId != null)
                     DesignSystemIconAction(
                       icon: LottiIcons.back,
@@ -741,14 +738,14 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
                           label,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: compact
+                          style: compact && widget.companion
                               ? tokens.typography.styles.body.bodySmall
                               : tokens.typography.styles.subtitle.subtitle1,
                         ),
                       ),
                     ),
                   ),
-                  close,
+                  if (widget.companion) close,
                 ],
               ),
               if (!compact)
@@ -773,16 +770,6 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
                                 setState(() => _showScope = !_showScope),
                           ),
                         ),
-                      ),
-                    if (widget.onToggleExpanded != null)
-                      DesignSystemIconAction(
-                        icon: widget.expanded
-                            ? LottiIcons.collapseBoth
-                            : LottiIcons.expandFull,
-                        tooltip: widget.expanded
-                            ? messages.queryCollapseChat
-                            : messages.queryExpandChat,
-                        onPressed: widget.onToggleExpanded,
                       ),
                   ],
                 ),

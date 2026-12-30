@@ -15518,9 +15518,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get queryCloseChat => 'Închideți conversația';
 
   @override
-  String get queryCollapseChat => 'Restrângeți conversația';
-
-  @override
   String get queryCopied => 'Copiat';
 
   @override
@@ -15591,9 +15588,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get queryExampleSuggestion => 'A fost o decizie sau o sugestie?';
-
-  @override
-  String get queryExpandChat => 'Extindeți conversația';
 
   @override
   String get queryExpanding =>

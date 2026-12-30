@@ -15445,9 +15445,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get queryCloseChat => 'Zavřít chat';
 
   @override
-  String get queryCollapseChat => 'Sbalit chat';
-
-  @override
   String get queryCopied => 'Zkopírováno';
 
   @override
@@ -15518,9 +15515,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get queryExampleSuggestion => 'Bylo to rozhodnutí, nebo návrh?';
-
-  @override
-  String get queryExpandChat => 'Rozbalit chat';
 
   @override
   String get queryExpanding => 'Kontrola dalších záznamů v této kategorii…';

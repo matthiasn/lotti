@@ -15478,9 +15478,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get queryCloseChat => 'Fermer le chat';
 
   @override
-  String get queryCollapseChat => 'Réduire le chat';
-
-  @override
   String get queryCopied => 'Copié';
 
   @override
@@ -15554,9 +15551,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get queryExampleSuggestion =>
       'Était-ce une décision ou une suggestion ?';
-
-  @override
-  String get queryExpandChat => 'Agrandir le chat';
 
   @override
   String get queryExpanding =>

@@ -1646,5 +1646,31 @@ void main() {
       expect(find.byType(TaskDocumentPage), findsOneWidget);
       expect(left, 0);
     });
+
+    testWidgets('back leaves the chat that lies over the review first, and '
+        'then the review', (tester) async {
+      await pump(tester, initialReview: reviewKey, chat: true, width: 390);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      const scope = QueryScope(kind: QueryScopeKind.task, id: 'task-1');
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(TaskDocumentPage)),
+      );
+      container.read(queryPaneOpenProvider(scope).notifier).open = true;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(container.read(queryPaneOpenProvider(scope)), isFalse);
+      expect(find.byType(DocumentReviewView), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(DocumentReviewView), findsNothing);
+      expect(find.byType(TaskDocumentPage), findsOneWidget);
+    });
   });
 }

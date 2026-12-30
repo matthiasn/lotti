@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
@@ -182,20 +183,26 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
     }
 
     final showingReview = reviewing != null && document != null;
+    final chat = QueryScope(kind: QueryScopeKind.task, id: taskId);
 
     // While reviewing, back — the arrow, the system back, the iOS swipe —
-    // closes the review onto the text instead of leaving the document.
+    // closes the review onto the text instead of leaving the document. The
+    // chat goes first while it is open: it lies over the review, and closes
+    // itself.
     return PopScope<void>(
       canPop: !showingReview,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && showingReview) review.close();
+        if (didPop || !showingReview || ref.read(queryPaneOpenProvider(chat))) {
+          return;
+        }
+        review.close();
       },
       child: Scaffold(
         // The task's chat docks beside the document, so a revision can be
         // asked for while reading; it is the task's own discussion, the one
         // its page opens.
         body: QueryCompanion(
-          scope: QueryScope(kind: QueryScopeKind.task, id: taskId),
+          scope: chat,
           entryViewBuilder: (entryId) =>
               EntryDetailsPage(itemId: entryId, showBackButton: false),
           child: SafeArea(

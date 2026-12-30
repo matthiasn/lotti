@@ -21,6 +21,9 @@
   starts with the second one.
 - **The task chat is on by default.** It was an experiment you had to switch
   on. The switch is still in Settings, under Config Flags.
+- **On a phone the task chat is a page of its own.** It used to cover the lower
+  half of the task. Now it fills the screen, and back returns to the same spot
+  in the task.
 - **What you say in a task's chat counts as part of the task.** The task agent
   and the model that writes a document read it like a note, along with the
   questions it answers. The agent catches up once the chat has been quiet for a

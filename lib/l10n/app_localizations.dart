@@ -24902,12 +24902,6 @@ abstract class AppLocalizations {
   /// **'Close chat'**
   String get queryCloseChat;
 
-  /// No description provided for @queryCollapseChat.
-  ///
-  /// In en, this message translates to:
-  /// **'Collapse chat'**
-  String get queryCollapseChat;
-
   /// No description provided for @queryCopied.
   ///
   /// In en, this message translates to:
@@ -25039,12 +25033,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Was that a decision or a suggestion?'**
   String get queryExampleSuggestion;
-
-  /// No description provided for @queryExpandChat.
-  ///
-  /// In en, this message translates to:
-  /// **'Expand chat'**
-  String get queryExpandChat;
 
   /// No description provided for @queryExpanding.
   ///

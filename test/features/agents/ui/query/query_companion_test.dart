@@ -205,91 +205,134 @@ void main() {
   );
 
   testWidgets(
-    'phone sheet expands and collapses while retaining the task and chat state',
+    'on a phone the chat is a page over the whole task, with a way back to '
+    'the same task',
     (tester) async {
       await pump(tester, size: const Size(390, 844));
       final detail = tester.element(find.byKey(detailKey));
       await open(tester);
-      final chat = tester.state(find.byType(QueryChatPane));
-      // A real downward drag cannot shrink the fixed header/composer into
-      // Flutter's default quarter-height detent.
-      await tester.drag(find.text(testTask.data.title), const Offset(0, 500));
-      await tester.pumpAndSettle();
-      expect(tester.getRect(find.byType(QueryChatPane)).top, closeTo(422, 1));
-      tester
-          .widget<QueryChatPane>(find.byType(QueryChatPane))
-          .onToggleExpanded!();
-      await tester.pump();
-      await tester.pump(MotionDurations.medium2);
-      await tester.pump();
-      expect(tester.getRect(find.byType(QueryChatPane)).top, closeTo(0, 1));
+      // It comes in from the side: on its way it stands between the two.
+      await tester.pump(MotionDurations.short2);
       expect(
-        tester.widget<QueryChatPane>(find.byType(QueryChatPane)).expanded,
-        isTrue,
+        tester.getRect(find.byType(QueryChatPane)).left,
+        inExclusiveRange(0, 390),
       );
-      tester
-          .widget<QueryChatPane>(find.byType(QueryChatPane))
-          .onToggleExpanded!();
-      await tester.pump();
-      await tester.pump(MotionDurations.medium2);
-      await tester.pump();
-      expect(tester.getRect(find.byType(QueryChatPane)).top, closeTo(422, 1));
-      expect(tester.state(find.byType(QueryChatPane)), same(chat));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byType(QueryChatPane)),
+        const Rect.fromLTWH(0, 0, 390, 844),
+      );
+      expect(find.byIcon(LottiIcons.close), findsNothing);
+      expect(
+        tester.getRect(find.byIcon(LottiIcons.back)).right,
+        lessThan(tester.getRect(find.text(testTask.data.title)).left),
+      );
+      await tester.tap(find.byIcon(LottiIcons.back));
+      await tester.pumpAndSettle();
+      expect(container.read(queryPaneOpenProvider(scope)), isFalse);
+      expect(find.byType(QueryChatPane), findsNothing);
       expect(tester.element(find.byKey(detailKey)), same(detail));
     },
   );
 
-  testWidgets('expanded phone chat excludes covered task focus and semantics', (
+  testWidgets('back on a phone closes the chat and stays on the task', (
+    tester,
+  ) async {
+    await pump(tester, size: const Size(390, 844));
+    await open(tester);
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(container.read(queryPaneOpenProvider(scope)), isFalse);
+    expect(find.byType(QueryChatPane), findsNothing);
+    expect(find.byKey(detailKey), findsOneWidget);
+  });
+
+  testWidgets('without animations the page is there at once and gone at once', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      size: const Size(390, 844),
+      mediaQueryData: const MediaQueryData(
+        size: Size(390, 844),
+        disableAnimations: true,
+      ),
+    );
+    await open(tester);
+    expect(tester.getRect(find.byType(QueryChatPane)).left, 0);
+    await close(tester);
+    expect(find.byType(QueryChatPane), findsNothing);
+  });
+
+  testWidgets(
+    "an iPhone's drag from the edge takes the chat back, a short one not",
+    (tester) async {
+      await pump(tester, size: const Size(390, 844));
+      await open(tester);
+      await tester.pumpAndSettle();
+      Offset at() => tester.getTopLeft(find.byType(QueryChatPane));
+
+      final short = await tester.startGesture(const Offset(5, 400));
+      await short.moveBy(const Offset(40, 0));
+      await short.moveBy(const Offset(60, 0));
+      await tester.pump();
+      expect(at().dx, inExclusiveRange(0, 390));
+      await tester.pump(const Duration(seconds: 1));
+      await short.up(timeStamp: const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(at().dx, 0);
+      expect(container.read(queryPaneOpenProvider(scope)), isTrue);
+
+      await tester.flingFrom(const Offset(5, 400), const Offset(200, 0), 1500);
+      await tester.pumpAndSettle();
+      expect(container.read(queryPaneOpenProvider(scope)), isFalse);
+      expect(find.byType(QueryChatPane), findsNothing);
+      expect(find.byKey(detailKey), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets('the phone chat excludes covered task focus and semantics', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
 
     await pump(tester, size: const Size(390, 844));
-    await open(tester);
     expect(taskFocus.canRequestFocus, isTrue);
     expect(find.semantics.byLabel('Task detail controls'), findsOneWidget);
-    tester
-        .widget<QueryChatPane>(find.byType(QueryChatPane))
-        .onToggleExpanded!();
+    await open(tester);
     await tester.pumpAndSettle();
     expect(taskFocus.canRequestFocus, isFalse);
     expect(find.semantics.byLabel('Task detail controls'), findsNothing);
-    tester
-        .widget<QueryChatPane>(find.byType(QueryChatPane))
-        .onToggleExpanded!();
+    await close(tester);
     await tester.pumpAndSettle();
     expect(taskFocus.canRequestFocus, isTrue);
     expect(find.semantics.byLabel('Task detail controls'), findsOneWidget);
     semantics.dispose();
   });
 
-  testWidgets(
-    'keyboard uses the available phone height and cannot drag below its reading area',
-    (tester) async {
-      await pump(
-        tester,
-        size: const Size(320, 844),
-        mediaQueryData: const MediaQueryData(
-          size: Size(320, 844),
-          viewInsets: EdgeInsets.only(bottom: 240),
-          textScaler: TextScaler.linear(1.5),
-        ),
-      );
-      await open(tester);
-      final before = tester.getRect(find.byType(QueryChatPane));
-      expect(before.top, 0);
-      expect(
-        tester
-            .widget<QueryChatPane>(find.byType(QueryChatPane))
-            .onToggleExpanded,
-        isNull,
-      );
-      await tester.drag(find.text(testTask.data.title), const Offset(0, 500));
-      await tester.pumpAndSettle();
-      expect(tester.getRect(find.byType(QueryChatPane)), before);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('the phone chat keeps its place above the keyboard', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      size: const Size(320, 844),
+      mediaQueryData: const MediaQueryData(
+        size: Size(320, 844),
+        viewInsets: EdgeInsets.only(bottom: 240),
+        textScaler: TextScaler.linear(1.5),
+      ),
+    );
+    await open(tester);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byType(QueryChatPane)).top, 0);
+    expect(
+      tester.getRect(find.byType(TextField)).bottom,
+      lessThanOrEqualTo(844 - 240),
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'window resize keeps the same chat and detail, and close retains the draft',

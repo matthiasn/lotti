@@ -17,15 +17,21 @@ library;
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/change_set.dart';
+import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/agents/query/query_chat_projection.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
+import 'package:lotti/features/agents/query/query_source_access.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/document_writing_controls.dart';
+import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
+import 'package:lotti/features/agents/ui/query/query_companion.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
@@ -41,11 +47,14 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../classes/task_document_fixtures.dart';
 import '../../../../mocks/mocks.dart';
+import '../../../../test_data/test_data.dart';
 import '../../../../test_helper.dart';
 import '../../../ai/test_utils.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
+import '../../query/query_test_utils.dart';
 import '../../test_data/change_set_factories.dart';
 import '../../test_data/entity_factories.dart';
+import '../evolution/widgets/evolution_recorder_test_utils.dart';
 import 'test_bench.dart';
 
 const _subdir = 'document_writing';
@@ -240,6 +249,130 @@ Future<void> _captureCard(
   );
 }
 
+/// The task's chat opened from the card on a phone: the agent asks what the
+/// spec needs decided.
+Future<void> _captureChat(
+  WidgetTester tester,
+  ScreenshotDevice device,
+  Brightness brightness,
+) async {
+  applyScreenshotDevice(tester, device);
+  const scope = QueryScope(kind: QueryScopeKind.task, id: _taskId);
+  final task = testTask.copyWith(
+    meta: testTask.meta.copyWith(
+      id: _taskId,
+      categoryId: categoryMindfulness.id,
+    ),
+    data: testTask.data.copyWith(title: 'Export the habitat roll-call'),
+  );
+  final category = categoryMindfulness.copyWith(name: 'Penguin Parade');
+  final access = QueryAccessSnapshot(
+    showPrivate: false,
+    categories: {category.id: category},
+    entries: {_taskId: task},
+  );
+  final events = <QueryChatEventData>[
+    const QueryChatEventData.created(
+      scope: scope,
+      title: 'Spec: Habitat roll-call export',
+    ),
+    const QueryChatEventData.question(
+      text: 'Let’s talk about “Spec: Habitat roll-call export”.',
+    ),
+    const QueryChatEventData.answer(
+      questionId: 'e1',
+      text:
+          'You recorded that Pip was missing from the count and nobody '
+          'noticed until morning. How should the export show a penguin who '
+          'did not answer?',
+      coverage: QueryCoverage(),
+      clarification: QueryClarification(
+        options: ['A row with no time', 'A separate list at the top'],
+        forDocument: true,
+      ),
+    ),
+    const QueryChatEventData.read(throughEventId: 'e2'),
+  ];
+  final card = RepaintBoundary(
+    key: screenshotBoundaryKey,
+    child: AgentTestBench(
+      report: makeTestReport(
+        tldr:
+            'Roll-call export is scoped: one CSV per morning, one row per '
+            'penguin. The spec is ready to write.',
+      ),
+      suggestions: _proposal(),
+      mediaQueryData: MediaQueryData(size: device.size),
+      theme: _theme(brightness),
+      surfaceConstraints: BoxConstraints.tight(device.size),
+      width: device.size.width - 24,
+      wrap: (card) => QueryCompanion(
+        scope: scope,
+        entryViewBuilder: (_) => const SizedBox.shrink(),
+        child: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+            child: card,
+          ),
+        ),
+      ),
+      extraOverrides: [
+        ..._overrides(),
+        queryChatTargetProvider(scope).overrideWith(
+          (ref) async => QueryChatTarget(
+            scope: scope,
+            label: task.data.title,
+            agent: makeTestIdentity(
+              id: 'agent',
+              agentId: 'agent',
+              displayName: 'Task Laura',
+            ),
+            categoryId: category.id,
+            categoryLabel: category.name,
+          ),
+        ),
+        queryChatStoreProvider.overrideWithValue(MockQueryChatStore()),
+        querySourceAccessProvider.overrideWithValue(
+          QueryTestBench().crawler.access,
+        ),
+        queryChatDataProvider((agentId: 'agent', scope: scope)).overrideWith(
+          (ref) => Stream.value(
+            QueryChatData(
+              projection: QueryChatProjection([
+                for (final (index, data) in events.indexed)
+                  AgentQueryChatEventEntity(
+                    id: 'e$index',
+                    agentId: 'agent',
+                    chatId: 'chat',
+                    data: data,
+                    createdAt: DateTime(2026, 12, 29, 9, index),
+                    vectorClock: null,
+                  ),
+              ]),
+              access: access,
+            ),
+          ),
+        ),
+        chatRecorderControllerProvider.overrideWith(
+          TranscriptEmittingController.new,
+        ),
+      ],
+    ).build(),
+  );
+  await tester.pumpWidget(card);
+  await settleFrames(tester);
+  ProviderScope.containerOf(
+    tester.element(find.byType(QueryCompanion)),
+  ).read(queryPaneOpenProvider(scope).notifier).open = true;
+  await settleFrames(tester);
+  expect(find.text('A row with no time'), findsOneWidget);
+  await captureScreenshot(
+    tester,
+    '${device.name}_task_chat_${_themeName(brightness)}',
+    subdir: _subdir,
+  );
+}
+
 Future<void> _captureSheet(
   WidgetTester tester,
   ScreenshotDevice device,
@@ -409,6 +542,11 @@ void main() {
       testWidgets('${device.name} proposal card $theme', (tester) async {
         await _captureCard(tester, device, brightness);
       });
+      if (device.isPhone) {
+        testWidgets('${device.name} task chat $theme', (tester) async {
+          await _captureChat(tester, device, brightness);
+        });
+      }
       testWidgets('${device.name} new document sheet $theme', (tester) async {
         await _captureSheet(tester, device, brightness);
       });
