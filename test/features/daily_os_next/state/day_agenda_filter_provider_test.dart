@@ -8,7 +8,9 @@ void main() {
     addTearDown(container.dispose);
     expect(container.read(dayAgendaLeftOnlyProvider), isFalse);
 
-    container.read(dayAgendaLeftOnlyProvider.notifier).select(true);
+    final notifier = container.read(dayAgendaLeftOnlyProvider.notifier)
+      ..leftOnly = true;
     expect(container.read(dayAgendaLeftOnlyProvider), isTrue);
+    expect(notifier.leftOnly, isTrue);
   });
 }

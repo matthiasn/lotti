@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
+import '../../../../test_utils/screenshot_harness.dart' show loadAppFonts;
 import '../../../../widget_test_utils.dart';
 import '../../../goals/helpers/goal_home_fixtures.dart';
 
@@ -93,6 +94,8 @@ Future<void> _pump(
 }
 
 void main() {
+  setUpAll(loadAppFonts);
+
   final line = find.byKey(const Key('daily_os_agenda_summary_line'));
   String words(WidgetTester tester) =>
       tester.widget<Text>(line).textSpan!.toPlainText();

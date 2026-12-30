@@ -8940,10 +8940,10 @@ abstract class AppLocalizations {
   /// **'Pick the day\'s focus'**
   String get dailyOsNextAgendaFocusPick;
 
-  /// Under a goal on the agenda: how much is still to do in its period. amount is like 2, or 4,900 steps.
+  /// Under a goal on the agenda: how much is still to do in its period. amount is like 2, or 4,900 steps. A rolling period is the days up to today, never days to come.
   ///
   /// In en, this message translates to:
-  /// **'{period, select, day{{amount} left today} week{{amount} left this week} month{{amount} left this month} other{{amount} left in {days} days}}'**
+  /// **'{period, select, day{{amount} left today} week{{amount} left this week} month{{amount} left this month} other{{amount} left · last {days} days}}'**
   String dailyOsNextAgendaGoalLeft(String amount, int days, String period);
 
   /// Under a goal on the agenda: how much of a measured target is reached in its period. reading is like 3,100 of 8,000 steps.

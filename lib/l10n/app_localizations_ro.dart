@@ -5487,30 +5487,42 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String dailyOsNextAgendaGoalLeft(String amount, int days, String period) {
-    String _temp0 = intl.Intl.selectLogic(
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'ultimele $days de zile',
+      few: 'ultimele $days zile',
+    );
+    String _temp1 = intl.Intl.selectLogic(
       period,
       {
         'day': 'încă $amount astăzi',
         'week': 'încă $amount săptămâna aceasta',
         'month': 'încă $amount luna aceasta',
-        'other': 'încă $amount în $days zile',
+        'other': 'încă $amount · $_temp0',
       },
     );
-    return '$_temp0';
+    return '$_temp1';
   }
 
   @override
   String dailyOsNextAgendaGoalReached(int days, String period, String reading) {
-    String _temp0 = intl.Intl.selectLogic(
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days de zile',
+      few: '$days zile',
+    );
+    String _temp1 = intl.Intl.selectLogic(
       period,
       {
         'day': '$reading astăzi',
         'week': '$reading săptămâna aceasta',
         'month': '$reading luna aceasta',
-        'other': '$reading în $days zile',
+        'other': '$reading în $_temp0',
       },
     );
-    return '$_temp0';
+    return '$_temp1';
   }
 
   @override

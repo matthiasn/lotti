@@ -5499,7 +5499,7 @@ class AppLocalizationsFr extends AppLocalizations {
         'day': '$amount à faire aujourd’hui',
         'week': '$amount à faire cette semaine',
         'month': '$amount à faire ce mois-ci',
-        'other': '$amount à faire en $days jours',
+        'other': '$amount à faire · $days derniers jours',
       },
     );
     return '$_temp0';

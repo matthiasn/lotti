@@ -5389,7 +5389,7 @@ class AppLocalizationsEn extends AppLocalizations {
         'day': '$amount left today',
         'week': '$amount left this week',
         'month': '$amount left this month',
-        'other': '$amount left in $days days',
+        'other': '$amount left · last $days days',
       },
     );
     return '$_temp0';

@@ -5448,7 +5448,7 @@ class AppLocalizationsDe extends AppLocalizations {
         'day': 'heute noch $amount',
         'week': 'diese Woche noch $amount',
         'month': 'diesen Monat noch $amount',
-        'other': 'noch $amount in $days Tagen',
+        'other': 'noch $amount · letzte $days Tage',
       },
     );
     return '$_temp0';

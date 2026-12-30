@@ -16,7 +16,7 @@ class DayAgendaLeftOnly extends Notifier<bool> {
   @override
   bool build() => false;
 
-  /// Shows only what is left, or everything.
-  // ignore: use_setters_to_change_properties
-  void select(bool leftOnly) => state = leftOnly;
+  /// Whether only what is left is shown.
+  bool get leftOnly => state;
+  set leftOnly(bool value) => state = value;
 }

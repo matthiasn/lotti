@@ -5432,7 +5432,7 @@ class AppLocalizationsNl extends AppLocalizations {
         'day': 'vandaag nog $amount',
         'week': 'deze week nog $amount',
         'month': 'deze maand nog $amount',
-        'other': 'nog $amount in $days dagen',
+        'other': 'nog $amount · laatste $days dagen',
       },
     );
     return '$_temp0';

@@ -2356,7 +2356,7 @@
   "dailyOsNextAgendaFocusClear": "Fjern fokus",
   "dailyOsNextAgendaFocusDone": "Færdig",
   "dailyOsNextAgendaFocusPick": "Vælg dagens fokus",
-  "dailyOsNextAgendaGoalLeft": "{period, select, day{{amount} tilbage i dag} week{{amount} tilbage i denne uge} month{{amount} tilbage i denne måned} other{{amount} tilbage på {days} dage}}",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{{amount} tilbage i dag} week{{amount} tilbage i denne uge} month{{amount} tilbage i denne måned} other{{amount} tilbage · seneste {days} dage}}",
   "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} i dag} week{{reading} i denne uge} month{{reading} i denne måned} other{{reading} på {days} dage}}",
   "dailyOsNextAgendaHideDone": "Skjul færdige punkter",
   "dailyOsNextAgendaLeftOf": "{left} af {total} tilbage",

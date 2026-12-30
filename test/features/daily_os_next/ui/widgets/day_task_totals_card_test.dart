@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/task_progress_state.dart';
@@ -43,7 +45,7 @@ const _noBudget = TaskProgressState(
 class _Progress extends TaskProgressController {
   new(super.id, this.byTask);
 
-  final Map<String, TaskProgressState> byTask;
+  final Map<String, FutureOr<TaskProgressState>> byTask;
 
   @override
   Future<TaskProgressState?> build() async => byTask[id];
@@ -55,7 +57,7 @@ Future<void> _pump(
   WidgetTester tester,
   List<TimeBlock> blocks, {
   DateTime? now,
-  Map<String, TaskProgressState> progress = const {},
+  Map<String, FutureOr<TaskProgressState>> progress = const {},
 }) => withClock(Clock.fixed(now ?? DateTime(2026, 6, 8, 18)), () async {
   await tester.pumpWidget(
     makeTestableWidgetNoScroll(
@@ -141,6 +143,28 @@ void main() {
 
       expect(find.byKey(const Key('daily_os_task_totals_card')), findsNothing);
       expect(find.byType(DayRowScaffold), findsNothing);
+    });
+
+    testWidgets('shows once every task is read, so no row grows under the '
+        'reader', (tester) async {
+      await setUpTestGetIt();
+      addTearDown(tearDownTestGetIt);
+      final slow = Completer<TaskProgressState>();
+      await _pump(
+        tester,
+        [
+          _session('a', 'quick', 'Quick', 40),
+          _session('b', 'slow', 'Slow', 30),
+        ],
+        progress: {'quick': _noBudget, 'slow': slow.future},
+      );
+      expect(find.text('Quick'), findsNothing);
+
+      slow.complete(_noBudget);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Quick'), findsOneWidget);
+      expect(find.text('1h 15m in all'), findsNWidgets(2));
     });
 
     testWidgets('under its time a task says all its time and what that '

@@ -2126,7 +2126,7 @@
   "dailyOsNextAgendaFocusClear": "Retirer la priorité",
   "dailyOsNextAgendaFocusDone": "Fait",
   "dailyOsNextAgendaFocusPick": "Choisis la priorité du jour",
-  "dailyOsNextAgendaGoalLeft": "{period, select, day{{amount} à faire aujourd’hui} week{{amount} à faire cette semaine} month{{amount} à faire ce mois-ci} other{{amount} à faire en {days} jours}}",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{{amount} à faire aujourd’hui} week{{amount} à faire cette semaine} month{{amount} à faire ce mois-ci} other{{amount} à faire · {days} derniers jours}}",
   "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} aujourd’hui} week{{reading} cette semaine} month{{reading} ce mois-ci} other{{reading} en {days} jours}}",
   "dailyOsNextAgendaHideDone": "Masquer les éléments terminés",
   "dailyOsNextAgendaLeftOf": "{left} sur {total} à faire",

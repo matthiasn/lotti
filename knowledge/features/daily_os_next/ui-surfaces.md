@@ -822,7 +822,8 @@ keyed by item id.
   past the estimate both turn to warning ink. A task without an estimate has
   no budget and no bar. Time recorded against no task (an event, a workout) is
   the last row, so the rows add up to the sum; the Activity tab lists every
-  session.
+  session. The card first shows once every task's whole time is read, so no
+  row grows on screen.
 
 ## The Activity list
 

@@ -18,8 +18,9 @@ import 'package:material_ui/material_ui.dart';
 /// to the sum beside the label. The Activity tab lists the same time session
 /// by session; the agenda only needs where it went.
 ///
-/// Renders nothing when nothing was recorded.
-class DayTaskTotalsCard extends StatelessWidget {
+/// Renders nothing when nothing was recorded, and first shows once every task's
+/// whole time is read, so no row grows after it is on screen.
+class DayTaskTotalsCard extends ConsumerStatefulWidget {
   const new({required this.date, required this.blocks, super.key});
 
   /// The local day the sessions were recorded on.
@@ -29,11 +30,28 @@ class DayTaskTotalsCard extends StatelessWidget {
   final List<TimeBlock> blocks;
 
   @override
+  ConsumerState<DayTaskTotalsCard> createState() => _DayTaskTotalsCardState();
+}
+
+class _DayTaskTotalsCardState extends ConsumerState<DayTaskTotalsCard> {
+  bool _shown = false;
+
+  @override
   Widget build(BuildContext context) {
     final messages = context.messages;
+    final DayTaskTotalsCard(:date, :blocks) = widget;
     final minutes = blocks.totalMinutes;
     if (minutes == 0) return const SizedBox.shrink();
     final totals = recordedTaskTotalsFor(blocks);
+    // Every one is watched, so they are read at once, not in turn.
+    final reading = !canResolveLiveTaskMetadata()
+        ? 0
+        : totals
+              .map((t) => ref.watch(taskProgressControllerProvider(t.taskId)))
+              .where((progress) => progress.isLoading && !progress.hasValue)
+              .length;
+    if (reading > 0 && !_shown) return const SizedBox.shrink();
+    _shown = true;
     final onNoTask =
         minutes - totals.fold<int>(0, (sum, total) => sum + total.minutes);
     final today = DateUtils.isSameDay(date, clock.now());

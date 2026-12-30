@@ -2356,7 +2356,7 @@
   "dailyOsNextAgendaFocusClear": "Ta bort fokus",
   "dailyOsNextAgendaFocusDone": "Klar",
   "dailyOsNextAgendaFocusPick": "Välj dagens fokus",
-  "dailyOsNextAgendaGoalLeft": "{period, select, day{{amount} kvar i dag} week{{amount} kvar den här veckan} month{{amount} kvar den här månaden} other{{amount} kvar på {days} dagar}}",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{{amount} kvar i dag} week{{amount} kvar den här veckan} month{{amount} kvar den här månaden} other{{amount} kvar · senaste {days} dagarna}}",
   "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} i dag} week{{reading} den här veckan} month{{reading} den här månaden} other{{reading} på {days} dagar}}",
   "dailyOsNextAgendaHideDone": "Dölj klara punkter",
   "dailyOsNextAgendaLeftOf": "{left} av {total} kvar",

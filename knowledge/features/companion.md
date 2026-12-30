@@ -5,7 +5,7 @@ description: The animated character rig — a per-frame animator of springs and 
 resource: ../../lib/features/companion
 tags: [companion, avatar, animation, lip-sync, custompainter, widgetbook]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-11-01T12:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T16:00:00Z }
 stale_after: 2027-03-31
 sources:
   - id: read-along

@@ -73,6 +73,16 @@ void main() {
     expect(l('ro').dailyOsNextActivityHandledCount(20), '20 de rezolvate');
   });
 
+  test('a goal over the days gone by counts them in the right form', () {
+    String left(String code, int days) =>
+        l(code).dailyOsNextAgendaGoalLeft('2', days, 'other');
+    expect(left('en', 7), '2 left · last 7 days');
+    expect(left('cs', 3), 'ještě 2 · poslední 3 dny');
+    expect(left('cs', 7), 'ještě 2 · posledních 7 dní');
+    expect(left('ro', 7), 'încă 2 · ultimele 7 zile');
+    expect(left('ro', 30), 'încă 2 · ultimele 30 de zile');
+  });
+
   test('the no-plan row names no particular day', () {
     for (final code in ['en', 'de', 'fr', 'sv']) {
       final title = l(code).dailyOsNextAgendaNoPlanTitle.toLowerCase();

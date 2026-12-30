@@ -92,7 +92,8 @@ class DayAgendaSummary extends ConsumerWidget {
       children: [
         DsSegmentedToggle<bool>(
           selected: leftOnly,
-          onChanged: ref.read(dayAgendaLeftOnlyProvider.notifier).select,
+          onChanged: (value) =>
+              ref.read(dayAgendaLeftOnlyProvider.notifier).leftOnly = value,
           segments: [
             DsSegment(false, messages.dailyOsNextAgendaShowAll),
             DsSegment(true, messages.dailyOsNextAgendaShowLeft),

@@ -5,7 +5,7 @@ description: Speech for task summaries, generated coding prompts, goal reports a
 resource: ../../lib/features/tts
 tags: [tts, onnx, on-device, cloud, voxtral, elevenlabs, ios, macos]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T16:00:00Z }
 stale_after: 2027-04-26
 sources:
   - id: src

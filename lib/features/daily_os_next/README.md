@@ -47,7 +47,8 @@ via the rail's calendar button and resized by its edge; both survive restarts.
 - **Opens on how the day stands.** The Agenda's first card says how much of
   the plan is done and the time spent so far. Its switch shows everything or
   only what is left, over the plan, events, due tasks and goals alike, and
-  *Go through today* is there while a goal still needs you.
+  *Go through today* is there today while a goal still needs you, until you
+  have gone through it once.
 - **Briefs the day when asked.** A folded card at the foot of the Agenda
   holds the written briefing: where the day stands and what remains. Unfold
   it and *Update now* writes it with the planner profile's model, from

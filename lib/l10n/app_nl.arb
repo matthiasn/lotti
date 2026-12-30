@@ -2355,7 +2355,7 @@
   "dailyOsNextAgendaFocusClear": "Focus wissen",
   "dailyOsNextAgendaFocusDone": "Klaar",
   "dailyOsNextAgendaFocusPick": "Kies de focus van de dag",
-  "dailyOsNextAgendaGoalLeft": "{period, select, day{vandaag nog {amount}} week{deze week nog {amount}} month{deze maand nog {amount}} other{nog {amount} in {days} dagen}}",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{vandaag nog {amount}} week{deze week nog {amount}} month{deze maand nog {amount}} other{nog {amount} · laatste {days} dagen}}",
   "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} vandaag} week{{reading} deze week} month{{reading} deze maand} other{{reading} in {days} dagen}}",
   "dailyOsNextAgendaHideDone": "Verberg afgeronde items",
   "dailyOsNextAgendaLeftOf": "{left} van {total} te gaan",

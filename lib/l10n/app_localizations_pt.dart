@@ -5492,7 +5492,7 @@ class AppLocalizationsPt extends AppLocalizations {
         'day': '$amount por fazer hoje',
         'week': '$amount por fazer esta semana',
         'month': '$amount por fazer este mês',
-        'other': '$amount por fazer em $days dias',
+        'other': '$amount por fazer · últimos $days dias',
       },
     );
     return '$_temp0';

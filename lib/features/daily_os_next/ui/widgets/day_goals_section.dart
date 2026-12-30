@@ -146,8 +146,9 @@ String _doneWords(BuildContext context, DayGoalProgress progress) {
       window: progress.window,
     ));
   }
-  final done = _figure(context, progress.done);
-  final target = _figure(context, progress.target);
+  // Against each other, so 0.96 of 1 never reads "1 of 1".
+  final done = _figure(context, progress.done, against: progress.target);
+  final target = _figure(context, progress.target, against: progress.done);
   final unit = _unit(context, metric);
   final (period, days) = _period(progress.window);
   return messages.dailyOsNextAgendaGoalReached(
@@ -165,7 +166,7 @@ String _leftWords(BuildContext context, DayGoalProgress progress) {
   final (period, days) = _period(progress.owedWindow);
   return context.messages.dailyOsNextAgendaGoalLeft(
     [
-      _figure(context, progress.owed),
+      _figure(context, progress.owed, against: 0),
       if (metric != null) _unit(context, metric),
     ].where((part) => part.isNotEmpty).join(' '),
     days,
@@ -173,17 +174,21 @@ String _leftWords(BuildContext context, DayGoalProgress progress) {
   );
 }
 
-String _figure(BuildContext context, num value) => formatGoalAggregate(
-  NumberFormat.decimalPattern(Localizations.localeOf(context).toLanguageTag()),
-  value,
-);
+String _figure(BuildContext context, num value, {required num against}) =>
+    formatGoalAggregate(
+      NumberFormat.decimalPattern(
+        Localizations.localeOf(context).toLanguageTag(),
+      ),
+      value,
+      against: against,
+    );
 
 String _unit(BuildContext context, GoalMetricProgressView metric) =>
     goalMetricUnit(context, metric) ?? '';
 
 /// [window] as the period the words select on, and the days a rolling one has.
 (String, int) _period(GoalWindow window) => switch (window) {
-  GoalWindowDay() => ('day', 0),
+  GoalWindowDay() || GoalWindowRollingDays(count: 1) => ('day', 0),
   GoalWindowCalendarWeek() => ('week', 0),
   GoalWindowCalendarMonth() => ('month', 0),
   GoalWindowRollingDays(:final count) => ('other', count),

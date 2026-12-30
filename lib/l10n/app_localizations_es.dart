@@ -5473,7 +5473,7 @@ class AppLocalizationsEs extends AppLocalizations {
         'day': '$amount por hacer hoy',
         'week': '$amount por hacer esta semana',
         'month': '$amount por hacer este mes',
-        'other': '$amount por hacer en $days días',
+        'other': '$amount por hacer · últimos $days días',
       },
     );
     return '$_temp0';

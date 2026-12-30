@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:24:15Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T16:00:00Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
@@ -3859,7 +3859,8 @@ stateDiagram-v2
   own buttons leave their day check to the page when it runs their writes,
   so the tap reaches the session.
 - **The end.** The last screen lists what was saved per goal. From the day
-  door her last line also counts the tasks still listed under Due
+  door her last line also counts the tasks due that day and not done, planned
+  or not, but for the ones that are a goal's step
   (`dayOpenDueCountProvider`, read when that screen is shown, so a task
   done during the session is not counted), and the button is named for its
   door. The count is null while the due tasks are being read, and she

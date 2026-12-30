@@ -5414,7 +5414,7 @@ class AppLocalizationsDa extends AppLocalizations {
         'day': '$amount tilbage i dag',
         'week': '$amount tilbage i denne uge',
         'month': '$amount tilbage i denne måned',
-        'other': '$amount tilbage på $days dage',
+        'other': '$amount tilbage · seneste $days dage',
       },
     );
     return '$_temp0';

@@ -3959,9 +3959,9 @@
   "@dailyOsNextAgendaFocusPick": {
     "description": "Agenda row that opens a task picker to choose the day's focus task."
   },
-  "dailyOsNextAgendaGoalLeft": "{period, select, day{{amount} left today} week{{amount} left this week} month{{amount} left this month} other{{amount} left in {days} days}}",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{{amount} left today} week{{amount} left this week} month{{amount} left this month} other{{amount} left · last {days} days}}",
   "@dailyOsNextAgendaGoalLeft": {
-    "description": "Under a goal on the agenda: how much is still to do in its period. amount is like 2, or 4,900 steps.",
+    "description": "Under a goal on the agenda: how much is still to do in its period. amount is like 2, or 4,900 steps. A rolling period is the days up to today, never days to come.",
     "placeholders": {
       "amount": {
         "type": "String",

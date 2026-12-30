@@ -2126,7 +2126,7 @@
   "dailyOsNextAgendaFocusClear": "Fokus entfernen",
   "dailyOsNextAgendaFocusDone": "Erledigt",
   "dailyOsNextAgendaFocusPick": "Wähle den Fokus des Tages",
-  "dailyOsNextAgendaGoalLeft": "{period, select, day{heute noch {amount}} week{diese Woche noch {amount}} month{diesen Monat noch {amount}} other{noch {amount} in {days} Tagen}}",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{heute noch {amount}} week{diese Woche noch {amount}} month{diesen Monat noch {amount}} other{noch {amount} · letzte {days} Tage}}",
   "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} heute} week{{reading} diese Woche} month{{reading} diesen Monat} other{{reading} in {days} Tagen}}",
   "dailyOsNextAgendaHideDone": "Erledigte Punkte ausblenden",
   "dailyOsNextAgendaLeftOf": "{left} von {total} offen",

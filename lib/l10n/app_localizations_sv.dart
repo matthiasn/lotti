@@ -5433,7 +5433,7 @@ class AppLocalizationsSv extends AppLocalizations {
         'day': '$amount kvar i dag',
         'week': '$amount kvar den här veckan',
         'month': '$amount kvar den här månaden',
-        'other': '$amount kvar på $days dagar',
+        'other': '$amount kvar · senaste $days dagarna',
       },
     );
     return '$_temp0';

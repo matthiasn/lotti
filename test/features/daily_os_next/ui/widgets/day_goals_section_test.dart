@@ -309,12 +309,46 @@ void main() {
       expect(words(tester), [
         '2 left this week',
         '4,900 steps left today',
-        '8 left in 7 days',
+        '8 left · last 7 days',
         '1 left today',
         '299 of 300 this week',
       ]);
       expect(find.text('5 of 6 left'), findsOneWidget);
       expect(find.byType(DayDoneFoldRow), findsNothing);
+    });
+
+    testWidgets('what is almost reached never reads as reached', (
+      tester,
+    ) async {
+      final almost = (
+        open: [
+          _goal(
+            'focus',
+            'Focus',
+            // A window of one day is today.
+            progress: _progress(
+              0.96,
+              1,
+              window: const GoalWindow.rollingDays(count: 1),
+              owed: 0.04,
+              unit: 'hours',
+            ),
+          ),
+        ],
+        achieved: const <DayGoal>[],
+      );
+      await _pump(tester, almost);
+      await tester.pump();
+      expect(words(tester), ['0.96 of 1 hours today']);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(
+        tester,
+        almost,
+        extra: [dayAgendaLeftOnlyProvider.overrideWithBuild((_, _) => true)],
+      );
+      await tester.pump();
+      expect(words(tester), ['0.04 hours left today']);
     });
 
     testWidgets("the user's own verdict outranks the count", (tester) async {

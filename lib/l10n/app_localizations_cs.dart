@@ -5480,30 +5480,42 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String dailyOsNextAgendaGoalLeft(String amount, int days, String period) {
-    String _temp0 = intl.Intl.selectLogic(
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'posledních $days dní',
+      few: 'poslední $days dny',
+    );
+    String _temp1 = intl.Intl.selectLogic(
       period,
       {
         'day': 'dnes ještě $amount',
         'week': 'tento týden ještě $amount',
         'month': 'tento měsíc ještě $amount',
-        'other': 'ještě $amount za $days dní',
+        'other': 'ještě $amount · $_temp0',
       },
     );
-    return '$_temp0';
+    return '$_temp1';
   }
 
   @override
   String dailyOsNextAgendaGoalReached(int days, String period, String reading) {
-    String _temp0 = intl.Intl.selectLogic(
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dní',
+      few: '$days dny',
+    );
+    String _temp1 = intl.Intl.selectLogic(
       period,
       {
         'day': '$reading dnes',
         'week': '$reading tento týden',
         'month': '$reading tento měsíc',
-        'other': '$reading za $days dní',
+        'other': '$reading za $_temp0',
       },
     );
-    return '$_temp0';
+    return '$_temp1';
   }
 
   @override
