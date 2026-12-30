@@ -290,6 +290,7 @@ void main() {
         profileLocalGemmaOmlxId,
         profileLocalGemmaId,
         profileLocalGemmaPowerId,
+        profileTinyAsrId,
       ]) {
         verify(
           () => mockRepo.getConfigById(
@@ -576,6 +577,22 @@ void main() {
         }
       },
     );
+
+    test('the TinyASR profile transcribes automatically and asks nothing '
+        'else of its model', () {
+      final profile = ProfileSeedingService.defaultProfiles.singleWhere(
+        (p) => p.id == profileTinyAsrId,
+      );
+      expect(profile.transcriptionModelId, 'tinyasr');
+      expect(profile.imageRecognitionModelId, isNull);
+      expect(profile.skillAssignments, const [
+        SkillAssignment(skillId: skillTranscribeId, automate: true),
+      ]);
+      expect(
+        ProfileSeedingService.providerTypeByProfileId[profileTinyAsrId],
+        InferenceProviderType.tinyAsr,
+      );
+    });
 
     test('all default profiles have skillAssignments', () async {
       final capturedConfigs = <AiConfig>[];

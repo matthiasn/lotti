@@ -1049,6 +1049,7 @@
   "aiProviderTaglineOllama": "Rulează local · fără apeluri în cloud",
   "aiProviderTaglineOmlx": "Inferență MLX locală · compatibilă OpenAI",
   "aiProviderTaglineOpenAi": "Familia GPT · vision + raționament",
+  "aiProviderTinyAsrName": "TinyASR (pe dispozitiv)",
   "aiProviderUnknownName": "Furnizor AI",
   "aiProviderVoxtralName": "Voxtral (local)",
   "aiProviderWhisperName": "Whisper (local)",
@@ -7644,6 +7645,8 @@
   "timeTunnelWith": "Cu {name}",
   "timeTunnelYearsBack": "{count, plural, =1{Acum un an} few{Acum {count} ani} other{Acum {count} de ani}}",
   "timeTunnelYourDay": "Ziua dumneavoastră",
+  "tinyAsrModelSize": "{size} MB · Engleză",
+  "tinyAsrProviderDescription": "Transcrieți engleza vorbită pe acest dispozitiv fără un server. Descărcați modelul, apoi selectați-l în profilul dumneavoastră de inferență.",
   "transcriptCorrectionNotSaved": "Răspunsul dumneavoastră nu a putut fi salvat. Încercați din nou.",
   "transcriptCorrectionSemantics": "{heard}, corectură propusă: {term}",
   "transcriptCorrectionsHint": "Cuvintele dumneavoastră rămân neschimbate până când acceptați o corectură.",
@@ -7692,5 +7695,8 @@
   "whatsNewDoneButton": "Gata",
   "whatsNewSkipButton": "Omiteți",
   "yearInSpaceTitle": "Anul în spațiu",
-  "yearInSpaceUnavailable": "Anul în spațiu are nevoie de grafică 3D, care nu a pornit pe acest dispozitiv."
+  "yearInSpaceUnavailable": "Anul în spațiu are nevoie de grafică 3D, care nu a pornit pe acest dispozitiv.",
+  "onboardingConnectTinyAsrTagline": "Pe acest dispozitiv · voce în text, engleză",
+  "onboardingSpeechModelTitle": "Fără cheie, doar o descărcare.",
+  "onboardingSpeechModelText": "Cu TinyASR transcriu engleza vorbită pe acest dispozitiv. Pentru tot ce mai fac cu AI, adăugați mai târziu un alt furnizor în Setări."
 }

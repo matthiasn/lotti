@@ -1056,6 +1056,7 @@
   "aiProviderTaglineOllama": "Běží lokálně · bez cloudových volání",
   "aiProviderTaglineOmlx": "Lokální MLX inference · kompatibilní s OpenAI",
   "aiProviderTaglineOpenAi": "Rodina GPT · vize + uvažování",
+  "aiProviderTinyAsrName": "TinyASR (v zařízení)",
   "aiProviderUnknownName": "AI poskytovatel",
   "aiProviderVoxtralName": "Voxtral (lokální)",
   "aiProviderWhisperName": "Whisper (lokální)",
@@ -7651,6 +7652,8 @@
   "timeTunnelWith": "S osobou {name}",
   "timeTunnelYearsBack": "{count, plural, =1{Před rokem} few{Před {count} lety} many{Před {count} roku} other{Před {count} lety}}",
   "timeTunnelYourDay": "Tvůj den",
+  "tinyAsrModelSize": "{size} MB · Angličtina",
+  "tinyAsrProviderDescription": "Přepisuj mluvenou angličtinu na tomto zařízení bez serveru. Stáhni model a pak ho vyber ve svém inferenčním profilu.",
   "transcriptCorrectionNotSaved": "Tvou odpověď se nepodařilo uložit. Zkus to znovu.",
   "transcriptCorrectionSemantics": "{heard}, navržená oprava: {term}",
   "transcriptCorrectionsHint": "Tvoje slova zůstanou, jak jsou, dokud opravu nepřijmeš.",
@@ -7699,5 +7702,8 @@
   "whatsNewDoneButton": "Hotovo",
   "whatsNewSkipButton": "Přeskočit",
   "yearInSpaceTitle": "Rok ve vesmíru",
-  "yearInSpaceUnavailable": "Rok ve vesmíru potřebuje 3D grafiku, která se na tomto zařízení nespustila."
+  "yearInSpaceUnavailable": "Rok ve vesmíru potřebuje 3D grafiku, která se na tomto zařízení nespustila.",
+  "onboardingConnectTinyAsrTagline": "V tomto zařízení · řeč na text, angličtina",
+  "onboardingSpeechModelTitle": "Klíč není potřeba, stačí jedno stažení.",
+  "onboardingSpeechModelText": "S TinyASR přepisuji mluvenou angličtinu přímo v tomto zařízení. Na všechno ostatní, co dělám s AI, přidej později v Nastavení dalšího poskytovatele."
 }

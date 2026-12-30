@@ -174,7 +174,8 @@ the policies in [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
   Gemini, Alibaba, Nebius, OpenRouter, ElevenLabs for voices, and any
   OpenAI-compatible endpoint, including your own gateway.
 - **Local:** speech recognition runs inside the app on every platform with
-  sherpa-onnx (Whisper and other model families), and on desktop also through
+  sherpa-onnx (Whisper and other model families) or TinyASR (small and fast,
+  English), and on desktop also through
   local Whisper or Voxtral servers. Ollama and oMLX have their own provider
   types; vLLM, llama.cpp's `llama-server`, LM Studio and similar servers
   connect as OpenAI-compatible endpoints.

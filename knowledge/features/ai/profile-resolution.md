@@ -191,6 +191,21 @@ chat presents its existing recoverable setup error. An unavailable audio
 post-processing model sets `audioPostProcessingModelUnavailable` the same way,
 and only the recording summary fails.
 
+## Speech-only profiles
+
+The thinking slot cannot be empty, so the seeded TinyASR profile names its
+speech model there too. `ResolvedProfile.canThink` is false for such a profile
+(any whose thinking provider `isEmbedded`), and `resolveByProfileId` and
+`resolveDefaultProfile` treat it as unresolvable unless the caller passes
+`allowSpeechOnly`. Only callers that ask about transcription do: the
+[transcription profile](#the-transcription-profile), the automation fallbacks,
+the synced-audio dispatcher, and `categoryAutomationAvailable`, which decides
+whether a category offers its automation switch. Agents, chats and writers
+therefore see no profile rather than a model that cannot answer, and an agent with a built-in
+model keeps it when the Settings default is speech-only. The profile
+transcribes without a summary or a dictionary correction until an audio
+post-processing or thinking model is chosen in it.
+
 # Agents that follow their category
 
 An agent's profile is resolved on every run, never fixed when the agent is
@@ -372,7 +387,8 @@ A recording that belongs to no task — a goal's check-in, a person's check-in,
 a voice note filed in a category — transcribes through the profile
 `ProfileAutomationResolver.resolveTranscriptionProfile` picks for the
 recording's subject (the goal's entry, the person) and category, in a strict
-order. Each tier is a profile id resolved with `resolveByProfileId`; one that
+order. Each tier is a profile id resolved with `resolveByProfileId`, speech-only
+profiles included; one that
 resolves without both a transcription model and provider is passed over, and
 an id reached through two tiers is resolved once.
 
@@ -480,7 +496,8 @@ The direct `AudioTranscriptionService` path used by Daily OS capture/refine
 prefers installed sherpa models, then Mistral contextual Voxtral and a Mistral batch audio model; next come
 the seeded Melious Whisper Large v3 default, other Melious transcription models,
 and contextual Melious Voxtral. Gemini Flash follows, then the first remaining
-audio-capable model. Realtime-only Mistral models are excluded because they
+audio-capable model. An installed TinyASR model is used only when no other audio
+model exists, because it hears everything as English. Realtime-only Mistral models are excluded because they
 require a WebSocket pipeline. Explicit profile targets bypass this discovery.
 
 # Profile pinning
@@ -498,7 +515,7 @@ every entry. The selector is embedded in `inference_profile_form.dart`.
 ## Locality is fail-closed
 
 `profileIsLocal(profile, repo)` returns true **iff every populated model id
-resolves to a provider in `{ollama, omlx, voxtral, whisper, sherpa}`**.
+resolves to a provider in `{ollama, omlx, voxtral, whisper, sherpa, tinyAsr}`**.
 
 A referenced-but-unresolved model id counts as **not local**. A legacy
 `providerModelId` shared by several model rows also counts as unresolved,

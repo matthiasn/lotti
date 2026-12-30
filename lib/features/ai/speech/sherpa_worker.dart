@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:lotti/features/ai/speech/sherpa_model_catalog.dart';
+import 'package:lotti/features/ai/speech/speech_worker.dart';
 import 'package:path/path.dart' as p;
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
@@ -54,49 +55,11 @@ class SherpaWorkerRequest {
   final String modelId;
 }
 
-typedef SherpaWorkerEntry = Future<void> Function(
-  (SendPort, SherpaWorkerRequest),
-);
-
-/// Runs native decoding outside Flutter's UI isolate. The worker decodes one
-/// segment per request, so cancellation frees native resources after the active
-/// segment instead of starting the remainder of a long recording.
+/// Decodes [request] in a worker isolate, one segment at a time.
 Stream<String> runSherpaWorker(
   SherpaWorkerRequest request, {
-  SherpaWorkerEntry entry = sherpaWorkerEntry,
-}) async* {
-  final messages = ReceivePort();
-  final exited = ReceivePort();
-  SendPort? commands;
-  Isolate? isolate;
-  try {
-    isolate = await Isolate.spawn(
-      entry,
-      (messages.sendPort, request),
-      onExit: exited.sendPort,
-      onError: messages.sendPort,
-    );
-    await for (final message in messages) {
-      if (message is SendPort) {
-        commands = message..send(true);
-      } else if (message is String) {
-        if (message.isNotEmpty) yield message;
-        commands?.send(true);
-      } else if (message == null) {
-        break;
-      } else if (message is List) {
-        throw StateError('Embedded transcription failed: ${message.first}');
-      }
-    }
-  } finally {
-    commands?.send(false);
-    // Allow the native decode to finish and release its recognizer before the
-    // caller deletes the WAV file. Killing an isolate would leak FFI pointers.
-    if (isolate != null) await exited.first;
-    messages.close();
-    exited.close();
-  }
-}
+  SpeechWorkerEntry<SherpaWorkerRequest> entry = sherpaWorkerEntry,
+}) => runSpeechWorker(request, entry: entry);
 
 /// Worker entry point. Every isolate initializes its own native bindings.
 Future<void> sherpaWorkerEntry((SendPort, SherpaWorkerRequest) input) async {

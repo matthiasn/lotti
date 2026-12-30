@@ -16,6 +16,7 @@ import 'package:lotti/features/ai/services/audio_transcription_service.dart';
 import 'package:lotti/features/ai/skills/transcript_correction_tool.dart';
 import 'package:lotti/features/ai/skills/transcript_name_correction_tool.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_model_repository.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/speech_dictionary/repository/speech_dictionary_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -175,6 +176,7 @@ void main() {
     required AiConfigRepository repo,
     MockCloudInferenceRepository? cloud,
     MockSherpaModelRepository? embedded,
+    MockTinyAsrModelRepository? tinyAsr,
     MockJournalDb? journalDb,
     MockSpeechDictionaryRepository? dictionary,
   }) {
@@ -186,6 +188,8 @@ void main() {
           speechDictionaryRepositoryProvider.overrideWithValue(dictionary),
         if (embedded != null)
           sherpaModelRepositoryProvider.overrideWithValue(embedded),
+        if (tinyAsr != null)
+          tinyAsrModelRepositoryProvider.overrideWithValue(tinyAsr),
         if (cloud != null)
           cloudInferenceRepositoryProvider.overrideWith((_) => cloud),
       ],
@@ -250,6 +254,52 @@ void main() {
         _verifyGenerateWithAudio(cloud).model,
         installed ? 'tiny' : 'gemini-2.5-flash',
       );
+    });
+  }
+
+  for (final (:withCloud, :installed, :expected) in [
+    (withCloud: true, installed: true, expected: 'gemini-2.5-flash'),
+    (withCloud: false, installed: true, expected: 'tinyasr'),
+    (withCloud: false, installed: false, expected: null),
+  ]) {
+    test('discovery takes English-only TinyASR as a last resort '
+        '(cloud=$withCloud, installed=$installed)', () async {
+      final repo = isolatedRepo();
+      await repo.saveConfig(
+        _provider(
+          id: 'tiny',
+          type: InferenceProviderType.tinyAsr,
+          apiKey: '',
+          baseUrl: '',
+        ),
+        fromSync: true,
+      );
+      await repo.saveConfig(
+        _audioModel(
+          id: 'tiny-model',
+          providerId: 'tiny',
+          providerModelId: 'tinyasr',
+        ),
+        fromSync: true,
+      );
+      if (withCloud) {
+        await repo.saveConfig(_provider(id: 'cloud'), fromSync: true);
+        await repo.saveConfig(
+          _audioModel(id: 'cloud-model', providerId: 'cloud'),
+          fromSync: true,
+        );
+      }
+      final tinyAsr = MockTinyAsrModelRepository();
+      when(
+        () => tinyAsr.isAvailable('tinyasr'),
+      ).thenAnswer((_) async => installed);
+      final service = buildService(repo: repo, tinyAsr: tinyAsr);
+      if (expected == null) {
+        await expectLater(service.discoverTarget(), throwsException);
+      } else {
+        final target = await service.discoverTarget();
+        expect(target.model.providerModelId, expected);
+      }
     });
   }
 

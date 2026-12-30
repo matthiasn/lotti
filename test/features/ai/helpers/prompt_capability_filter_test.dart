@@ -386,6 +386,7 @@ void main() {
           InferenceProviderType.omlx,
           InferenceProviderType.voxtral,
           InferenceProviderType.sherpa,
+          InferenceProviderType.tinyAsr,
         }.contains(providerType);
 
         expect(
@@ -836,6 +837,7 @@ void main() {
   group('isLocalOnlyProviderType — Glados property', () {
     const localOnlyTypes = {
       InferenceProviderType.sherpa,
+      InferenceProviderType.tinyAsr,
       InferenceProviderType.whisper,
       InferenceProviderType.ollama,
       InferenceProviderType.omlx,

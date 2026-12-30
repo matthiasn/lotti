@@ -5,7 +5,7 @@ import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/services/audio_transcription_service.dart';
-import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
+import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
 import 'package:lotti/features/ai/util/speech_to_text_route.dart';
@@ -188,10 +188,10 @@ Future<ResolvedInferenceProvider> _transcriptionSlotOf(
           isRealtimeOnlyTranscriptionModel(model.providerModelId))) {
     throw _unavailable();
   }
-  if (provider.inferenceProviderType == InferenceProviderType.sherpa &&
-      !await ref
-          .read(sherpaModelRepositoryProvider)
-          .isAvailable(model.providerModelId)) {
+  if (!await ref.read(speechModelRunsHereProvider)(
+    provider.inferenceProviderType,
+    model.providerModelId,
+  )) {
     throw _unavailable();
   }
   return (model: model, provider: provider);

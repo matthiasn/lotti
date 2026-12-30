@@ -100,7 +100,7 @@ class AiPickProviderModal extends StatefulWidget {
   });
 
   /// Default tile lineup: Mistral (RECOMMENDED) → Melious.ai → Gemini →
-  /// Alibaba (NEW) → OpenAI → Anthropic (NEW) → sherpa-onnx (ON DEVICE) →
+  /// Alibaba (NEW) → OpenAI → Anthropic (NEW) → sherpa-onnx and TinyASR (ON DEVICE) →
   /// oMLX (DESKTOP ONLY) → Ollama (DESKTOP ONLY) → Voxtral (DESKTOP ONLY).
   /// The first tile is the pre-selected default. Hosted providers land before
   /// the local options so the desktop providers stay last in the list.
@@ -125,6 +125,7 @@ class AiPickProviderModal extends StatefulWidget {
           badge: AiPickProviderBadge.newcomer,
         ),
         AiPickProviderTileSpec(providerType: InferenceProviderType.sherpa),
+        AiPickProviderTileSpec(providerType: InferenceProviderType.tinyAsr),
         AiPickProviderTileSpec(
           providerType: InferenceProviderType.omlx,
           badge: AiPickProviderBadge.desktopOnly,

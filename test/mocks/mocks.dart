@@ -111,6 +111,9 @@ import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/services/transcript_correction_service.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
 import 'package:lotti/features/ai/speech/sherpa_transcription_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_model_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_transcription_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_worker.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/ai/ui/settings/services/provider_prompt_setup_service.dart';
@@ -315,6 +318,7 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:record/record.dart' as record;
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
+import 'package:tinyasr/tinyasr.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 import 'package:wechat_assets_picker/wechat_assets_picker.dart';
 
@@ -2060,6 +2064,17 @@ class MockSherpaModelRepository extends Mock implements SherpaModelRepository;
 
 class MockSherpaTranscriptionRepository extends Mock
     implements SherpaTranscriptionRepository;
+
+class MockTinyAsrModelRepository extends Mock implements TinyAsrModelRepository;
+
+class MockTinyAsrTranscriptionRepository extends Mock
+    implements TinyAsrTranscriptionRepository;
+
+class MockTinyAsrModels extends Mock implements TinyAsrModels;
+
+class MockTinyAsrTranscription extends Mock implements TinyAsrTranscription;
+
+class MockTinyAsrRecognition extends Mock implements TinyAsrRecognition;
 
 class MockSherpaRecognizer extends Mock implements sherpa.OfflineRecognizer;
 

@@ -2613,6 +2613,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get aiProviderTaglineOpenAi => 'GPT-familjen · Vision + resonemang';
 
   @override
+  String get aiProviderTinyAsrName => 'TinyASR (på enheten)';
+
+  @override
   String get aiProviderUnknownName => 'AI-leverantör';
 
   @override
@@ -21755,6 +21758,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get timeTunnelYourDay => 'Din dag';
 
   @override
+  String tinyAsrModelSize(String size) {
+    return '$size MB · Engelska';
+  }
+
+  @override
+  String get tinyAsrProviderDescription =>
+      'Transkribera talad engelska på den här enheten utan server. Ladda ner modellen och välj den sedan i din inferensprofil.';
+
+  @override
   String get transcriptCorrectionNotSaved =>
       'Ditt svar kunde inte sparas. Försök igen.';
 
@@ -21956,4 +21968,16 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Året i rymden behöver 3D-grafik, som inte startade på den här enheten.';
+
+  @override
+  String get onboardingConnectTinyAsrTagline =>
+      'På den här enheten · tal till text, engelska';
+
+  @override
+  String get onboardingSpeechModelTitle =>
+      'Ingen nyckel behövs, bara en nedladdning.';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Med TinyASR skriver jag ner talad engelska på den här enheten. För allt annat jag gör med AI kan du lägga till en annan leverantör senare i Inställningar.';
 }

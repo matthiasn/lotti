@@ -1271,6 +1271,7 @@
   "aiProviderTaglineOllama": "Körs lokalt · inga molnsamtal",
   "aiProviderTaglineOmlx": "Lokal MLX-inferens · OpenAI-kompatibel",
   "aiProviderTaglineOpenAi": "GPT-familjen · Vision + resonemang",
+  "aiProviderTinyAsrName": "TinyASR (på enheten)",
   "aiProviderUnknownName": "AI-leverantör",
   "aiProviderVoxtralName": "Voxtral (lokal)",
   "aiProviderWhisperName": "Whisper (lokal)",
@@ -8311,6 +8312,8 @@
   "timeTunnelWith": "Med {name}",
   "timeTunnelYearsBack": "{count, plural, =1{Ett år tillbaka} other{{count} år tillbaka}}",
   "timeTunnelYourDay": "Din dag",
+  "tinyAsrModelSize": "{size} MB · Engelska",
+  "tinyAsrProviderDescription": "Transkribera talad engelska på den här enheten utan server. Ladda ner modellen och välj den sedan i din inferensprofil.",
   "transcriptCorrectionNotSaved": "Ditt svar kunde inte sparas. Försök igen.",
   "transcriptCorrectionSemantics": "{heard}, föreslagen rättelse: {term}",
   "transcriptCorrectionsHint": "Dina ord förblir som de är tills du godkänner en rättelse.",
@@ -8362,5 +8365,8 @@
   "whatsNewDoneButton": "Klart",
   "whatsNewSkipButton": "Hoppa över",
   "yearInSpaceTitle": "Året i rymden",
-  "yearInSpaceUnavailable": "Året i rymden behöver 3D-grafik, som inte startade på den här enheten."
+  "yearInSpaceUnavailable": "Året i rymden behöver 3D-grafik, som inte startade på den här enheten.",
+  "onboardingConnectTinyAsrTagline": "På den här enheten · tal till text, engelska",
+  "onboardingSpeechModelTitle": "Ingen nyckel behövs, bara en nedladdning.",
+  "onboardingSpeechModelText": "Med TinyASR skriver jag ner talad engelska på den här enheten. För allt annat jag gör med AI kan du lägga till en annan leverantör senare i Inställningar."
 }

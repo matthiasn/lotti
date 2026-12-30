@@ -9,7 +9,7 @@ import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/services/audio_transcription_service.dart';
-import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
+import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
 import 'package:lotti/providers/service_providers.dart';
 
@@ -47,11 +47,10 @@ queryTranscriptionTargetResolverProvider =
                 ))) {
           throw _unavailable();
         }
-        if (target.provider.inferenceProviderType ==
-                InferenceProviderType.sherpa &&
-            !await ref
-                .read(sherpaModelRepositoryProvider)
-                .isAvailable(target.model.providerModelId)) {
+        if (!await ref.read(speechModelRunsHereProvider)(
+          target.provider.inferenceProviderType,
+          target.model.providerModelId,
+        )) {
           throw _unavailable();
         }
         final liveProfile = await configs.getConfigById(profileId);

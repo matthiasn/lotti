@@ -3,6 +3,7 @@ import 'package:lotti/classes/ai/skill_assignment.dart';
 import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_model.dart';
 import 'package:lotti/features/ai/state/consts.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -55,6 +56,7 @@ class ProfileSeedingService {
     profileLocalGemmaOmlxId: InferenceProviderType.omlx,
     profileLocalGemmaId: InferenceProviderType.ollama,
     profileLocalGemmaPowerId: InferenceProviderType.ollama,
+    profileTinyAsrId: InferenceProviderType.tinyAsr,
   };
 
   /// Seeds the default profiles whose provider type has a usable provider.
@@ -481,6 +483,20 @@ class ProfileSeedingService {
       ],
       isDefault: true,
       desktopOnly: true,
+      createdAt: DateTime(2026),
+    ),
+    // Transcription only. The thinking slot cannot be empty, so it names the
+    // speech model too, which every caller that thinks treats as no profile
+    // (`ResolvedProfile.canThink`) until the user picks a thinking model.
+    AiConfigInferenceProfile(
+      id: profileTinyAsrId,
+      name: 'TinyASR',
+      thinkingModelId: tinyAsrModel.id,
+      transcriptionModelId: tinyAsrModel.id,
+      skillAssignments: const [
+        SkillAssignment(skillId: skillTranscribeId, automate: true),
+      ],
+      isDefault: true,
       createdAt: DateTime(2026),
     ),
     AiConfigInferenceProfile(

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/constants/provider_config.dart';
-import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
+import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/ui/settings/inference_provider_form_edit.dart';
 import 'package:lotti/features/ai/ui/settings/provider/ai_provider_connection_section.dart';
 import 'package:lotti/features/ai/ui/settings/provider/ai_provider_model_watch_section.dart';
@@ -63,14 +63,13 @@ class DetailBody extends ConsumerWidget {
     final installedModels = modelsAvailableOnDevice(
       models: models,
       providers: [provider],
-      installedSherpaModelIds:
-          provider.inferenceProviderType == InferenceProviderType.sherpa
-          ? ref.watch(sherpaInstalledModelIdsProvider).value ?? const {}
+      installedSpeechModelIds: provider.inferenceProviderType.isEmbedded
+          ? ref.watch(installedSpeechModelIdsProvider).value ?? const {}
           : const {},
     );
     final showsModelCatalog =
         ProviderConfig.supportsDynamicCatalog(provider.inferenceProviderType) ||
-        provider.inferenceProviderType == InferenceProviderType.sherpa;
+        provider.inferenceProviderType.isEmbedded;
     // Pad the bottom by the height the app's bottom nav bar occupies
     // (zero on desktop, ~88pt on mobile with the home indicator) plus
     // the page's normal step6 gap, so the danger-zone card always
@@ -136,10 +135,9 @@ class _HeaderStrip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isEmbedded =
-        provider.inferenceProviderType == InferenceProviderType.sherpa;
+    final isEmbedded = provider.inferenceProviderType.isEmbedded;
     final installed = isEmbedded
-        ? ref.watch(sherpaInstalledModelIdsProvider).value ?? <String>{}
+        ? ref.watch(installedSpeechModelIdsProvider).value ?? <String>{}
         : const <String>{};
     final modelCount = isEmbedded
         ? models

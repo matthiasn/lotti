@@ -36,7 +36,9 @@ them to one moment: speak a thought, and watch it become a structured task.
 - **Says what it takes: one API key.** The connect step leads with one
   recommended provider, Mistral, already chosen, whose single key covers
   thinking, transcription and the voice; the others sit behind a disclosure.
-  A card chooses a provider and the main button goes on with it.
+  A card chooses a provider and the main button goes on with it. TinyASR, the
+  one without a server or a key, downloads its speech model instead; it
+  transcribes in the areas but runs no agent there.
 - **Never traps anyone.** Every step has the same close button. Closing before
   a key is connected persists nothing and keeps the offer available later.
 - **Does not nag.** The welcome auto-shows a small number of times within a fixed

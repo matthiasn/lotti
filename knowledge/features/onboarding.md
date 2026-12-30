@@ -85,7 +85,8 @@ then, in place of the first task, `OnboardingWelcomeModal.show` beams to
 resolves only the device's Settings default profile, which a fresh install
 does not have. So either ending of the step calls
 `_defaultToConnectedProfile`: when no default is chosen, the profile seeded
-for the just-connected provider becomes it; a default someone chose is kept,
+for the just-connected provider becomes it; a default someone chose is kept
+(one set for TinyASR alone gives way to a provider that can think),
 and a failed write is logged and never blocks the step
 ([ADR 0197](../../docs/adr/0197-goal-coaching-is-on-by-default.md),
 [profile resolution](ai/profile-resolution.md)).
@@ -187,7 +188,26 @@ chosen one reads as chosen. The key step shows the same card under "Your
 provider", with the state of its connection inside it in place of a check of
 its own; once the key checks out she says so, and the button reads
 "Continue with …" there too. The demo AI sheet reuses the panel without her, and states the
-recommendation as a plain subtitle instead.
+recommendation as a plain subtitle instead, and leaves TinyASR out, since it is
+there to run the demo's agents.
+
+**TinyASR has a download where the others have a key.** It takes the same place
+in the flow (`OnboardingSpeechModelPanel`): nothing is fetched until the button
+is pressed, the 35 MB model is downloaded with its progress in the card, and
+only then are the provider, its model row and its seeded profile written. A
+failure says so in the card and the same button tries again. A TinyASR provider
+that already exists is kept instead of adding a second. It then sets up the
+areas and the Settings default as any provider does, with these differences, because its profile can only
+[transcribe](ai/profile-resolution.md#speech-only-profiles):
+
+- new areas get the profile and automatic transcription, but no task-agent
+  template;
+- a reused area keeps the profile it has, so its agents keep the model they
+  think with;
+- the first task opens without her guide, which promises a title that only an
+  agent can write;
+- a provider that can think, connected in a later run of the flow, replaces it
+  as the Settings default, unless the user gave the profile a thinking model.
 
 # The companion
 
@@ -240,7 +260,7 @@ Each moment is an `OnboardingCompanionBeat`:
 | Beat | When | She |
 |---|---|---|
 | `welcome` | the welcome panel | waves once |
-| `key` · `keyChecking` · `keyVerified` · `keyRejected` | the key step, by its check | waits · holds `think` · thumbs up · shrugs |
+| `key` · `keyChecking` · `keyVerified` · `keyRejected` | the key step, by its check (`ofSpeechModel` maps TinyASR's download onto the same beats) | waits · holds `think` · thumbs up · shrugs |
 | `areas` | the area step, reached as the key works | celebrates once, saying her first words |
 | `recommend` | the connect step | presents the recommended card once |
 | `prompt` | the guide on an empty first task | waves once |

@@ -52,6 +52,7 @@ void main() {
   });
 
   late MockSherpaTranscriptionRepository sherpaRepo;
+  late MockTinyAsrTranscriptionRepository tinyAsrRepo;
   late MockHttpClient httpClient;
   late MockOllamaInferenceRepository ollamaRepo;
   late MockGeminiInferenceRepository geminiRepo;
@@ -91,6 +92,7 @@ void main() {
   }) {
     return CloudInferenceGenerateMore(
       sherpaRepository: () => sherpaRepo,
+      tinyAsrRepository: () => tinyAsrRepo,
       ollamaRepository: ollamaRepo,
       geminiRepository: geminiRepo,
       dashScopeRepository: dashScopeRepo,
@@ -107,57 +109,61 @@ void main() {
     );
   }
 
-  test('sherpa rejects chat history rather than selecting the HTTP route', () {
-    expect(
-      () => generateMore.generateWithMessages(
-        messages: [
-          const UserMessage(content: UserTextContent('private prompt')),
-        ],
-        model: 'tiny',
-        temperature: null,
-        provider: providerOfType(InferenceProviderType.sherpa),
-      ),
-      throwsUnsupportedError,
-    );
-    verifyNever(() => httpClient.send(any()));
-  });
-
-  test('sherpa audio routes to the embedded runner without HTTP', () async {
-    const chunk = ChatStreamEvent(
-      id: 'embedded',
-      object: 'chat.completion.chunk',
-      created: 0,
-      choices: [
-        ChatStreamChoice(
-          index: 0,
-          delta: ChatDelta(content: 'local transcript'),
+  for (final type in [
+    InferenceProviderType.sherpa,
+    InferenceProviderType.tinyAsr,
+  ]) {
+    test('${type.name} rejects chat history rather than selecting the HTTP '
+        'route', () {
+      expect(
+        () => generateMore.generateWithMessages(
+          messages: [
+            const UserMessage(content: UserTextContent('private prompt')),
+          ],
+          model: 'local',
+          temperature: null,
+          provider: providerOfType(type),
         ),
-      ],
-    );
-    when(
-      () => sherpaRepo.transcribeAudio(model: 'tiny', audioBase64: 'audio'),
-    ).thenAnswer((_) => Stream.value(chunk));
-    final result = await generateMore
-        .generateWithAudio(
-          'transcribe',
-          model: 'tiny',
-          audioBase64: 'audio',
-          baseUrl: '',
-          apiKey: '',
-          provider: providerOfType(InferenceProviderType.sherpa),
-          speechDictionaryTerms: ['Lotti'],
-        )
-        .toList();
-    expect(result, [chunk]);
-    verify(
-      () => sherpaRepo.transcribeAudio(model: 'tiny', audioBase64: 'audio'),
-    ).called(1);
-    verifyNever(() => httpClient.send(any()));
-  });
+        throwsUnsupportedError,
+      );
+      verifyNever(() => httpClient.send(any()));
+    });
+
+    test('${type.name} audio routes to its own runner without HTTP', () async {
+      ChatStreamEvent chunk(String content) => ChatStreamEvent(
+        id: content,
+        object: 'chat.completion.chunk',
+        created: 0,
+        choices: [
+          ChatStreamChoice(index: 0, delta: ChatDelta(content: content)),
+        ],
+      );
+      when(
+        () => sherpaRepo.transcribeAudio(model: 'local', audioBase64: 'audio'),
+      ).thenAnswer((_) => Stream.value(chunk('sherpa')));
+      when(
+        () => tinyAsrRepo.transcribeAudio(model: 'local', audioBase64: 'audio'),
+      ).thenAnswer((_) => Stream.value(chunk('tinyAsr')));
+      final result = await generateMore
+          .generateWithAudio(
+            'transcribe',
+            model: 'local',
+            audioBase64: 'audio',
+            baseUrl: '',
+            apiKey: '',
+            provider: providerOfType(type),
+            speechDictionaryTerms: ['Lotti'],
+          )
+          .toList();
+      expect(result.map((event) => event.id), [type.name]);
+      verifyNever(() => httpClient.send(any()));
+    });
+  }
 
   setUp(() {
     domainLogger = MockDomainLogger();
     sherpaRepo = MockSherpaTranscriptionRepository();
+    tinyAsrRepo = MockTinyAsrTranscriptionRepository();
     httpClient = MockHttpClient();
     ollamaRepo = MockOllamaInferenceRepository();
     geminiRepo = MockGeminiInferenceRepository();

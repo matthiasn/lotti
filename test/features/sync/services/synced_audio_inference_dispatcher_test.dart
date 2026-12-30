@@ -203,7 +203,10 @@ class _Bench {
           : null,
     );
     when(
-      () => profileResolver.resolveByProfileId(_kProfileId),
+      () => profileResolver.resolveByProfileId(
+        _kProfileId,
+        allowSpeechOnly: any(named: 'allowSpeechOnly'),
+      ),
     ).thenAnswer((_) async => resolvedProfile);
 
     // runTranscription is a no-op stub (the prior/post reads control the
@@ -849,7 +852,10 @@ void main() {
       () async {
         bench.stubHappyPath();
         when(
-          () => bench.profileResolver.resolveByProfileId(_kProfileId),
+          () => bench.profileResolver.resolveByProfileId(
+            _kProfileId,
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
         ).thenAnswer((_) async => null);
 
         await bench.dispatcher.maybeDispatch(_kAudioId);

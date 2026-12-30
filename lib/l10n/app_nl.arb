@@ -1270,6 +1270,7 @@
   "aiProviderTaglineOllama": "Lokaal draait · geen cloudgesprekken",
   "aiProviderTaglineOmlx": "Lokale MLX-inferentie · OpenAI-compatibel",
   "aiProviderTaglineOpenAi": "GPT-familie · zicht + redenering",
+  "aiProviderTinyAsrName": "TinyASR (op dit apparaat)",
   "aiProviderUnknownName": "AI-aanbieder",
   "aiProviderVoxtralName": "Voxtral (lokaal)",
   "aiProviderWhisperName": "Whisper (lokaal)",
@@ -8310,6 +8311,8 @@
   "timeTunnelWith": "Met {name}",
   "timeTunnelYearsBack": "{count, plural, =1{Eén jaar terug} other{{count} jaar terug}}",
   "timeTunnelYourDay": "Jouw dag",
+  "tinyAsrModelSize": "{size} MB · Engels",
+  "tinyAsrProviderDescription": "Transcribeer gesproken Engels op dit apparaat zonder server. Download het model en selecteer het vervolgens in je inferentieprofiel.",
   "transcriptCorrectionNotSaved": "Je antwoord kon niet worden opgeslagen. Probeer het opnieuw.",
   "transcriptCorrectionSemantics": "{heard}, voorgestelde correctie: {term}",
   "transcriptCorrectionsHint": "Je woorden blijven zoals ze zijn tot je een correctie accepteert.",
@@ -8361,5 +8364,8 @@
   "whatsNewDoneButton": "Klaar",
   "whatsNewSkipButton": "Overslaan",
   "yearInSpaceTitle": "Jaar in de ruimte",
-  "yearInSpaceUnavailable": "Het jaar in de ruimte heeft 3D-graphics nodig, die op dit apparaat niet zijn gestart."
+  "yearInSpaceUnavailable": "Het jaar in de ruimte heeft 3D-graphics nodig, die op dit apparaat niet zijn gestart.",
+  "onboardingConnectTinyAsrTagline": "Op dit apparaat · spraak naar tekst, Engels",
+  "onboardingSpeechModelTitle": "Geen sleutel nodig, alleen één download.",
+  "onboardingSpeechModelText": "Met TinyASR schrijf ik gesproken Engels uit op dit apparaat. Voor al het andere dat ik met AI doe, voeg je later in Instellingen een andere aanbieder toe."
 }
