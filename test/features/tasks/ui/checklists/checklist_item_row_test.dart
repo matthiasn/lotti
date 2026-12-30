@@ -30,6 +30,7 @@ import 'package:lotti/widgets/celebration/celebration_preferences_controller.dar
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/service_overrides.dart';
+import '../../../../test_utils/screenshot_harness.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_utils.dart' show makeTestChecklistApproval;
 
@@ -310,6 +311,7 @@ _pumpWithControllers(
 void main() {
   group('ChecklistItemRow', () {
     setUpAll(setUpTestGetIt);
+    setUpAll(loadAppFonts);
 
     tearDownAll(() async {
       await tearDownTestGetIt();
@@ -370,6 +372,7 @@ void main() {
     testWidgets('the checkbox is centred on a title that wraps', (
       tester,
     ) async {
+      setTestSurfaceSize(tester, const Size(390, 844));
       final title = List.filled(30, 'penguin').join(' ');
       await _pump(tester, item: _makeItem(title: title));
 
