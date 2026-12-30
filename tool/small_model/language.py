@@ -472,19 +472,18 @@ def negated(wording, transcript, language):
     said, group = words(transcript, language), action_group(wording, language)
     return any(
         _NOT[language].fullmatch(said[before]) and said[before + 1] not in _NOT_ABOUT_IT[language]
-        and "eilt" not in said[max(0, before - 2) : before]  # "das eilt nicht" is the priority
+        and not (said[before] == "nicht" and "eilt" in said[max(0, before - 2) : before])  # that is the priority
         for n, word in enumerate(said) if any(same_verb(verb, word, language) for verb in group)
         for before in range(max(0, n - 3), n)
     )
 
 
 def _quantities(spoken, group, language):
-    """Each number with the words up to the next one, without the verb: what it counts comes first."""
+    """Each number with the words up to the next one: what it counts comes first."""
+    if language == "de" and any(same_verb(verb, spoken[-1], language) for verb in group):
+        spoken = spoken[:-1]  # the verb at the end belongs to every number
     at = [n for n, word in enumerate(spoken) if word[0].isdigit() and not word.endswith("o")]
-    return [
-        (spoken[n], [w for w in _content(spoken[n + 1 : end], language) if not any(same_verb(verb, w, language) for verb in group)])
-        for n, end in zip(at, [*at[1:], None])
-    ]
+    return [(spoken[n], _content(spoken[n + 1 : end], language)) for n, end in zip(at, [*at[1:], None])]
 
 
 def _quantity_moved(wanted, given, group, language):
