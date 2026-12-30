@@ -730,6 +730,7 @@ class DayAgentPlanWriter {
         remainingMinutes: null,
         title: held.title,
         categoryId: held.categoryId,
+        type: held.type,
       );
     }
   }

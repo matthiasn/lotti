@@ -16,6 +16,7 @@ import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/utils/consts.dart';
 
 /// Writes a briefing from a day's facts, in the language with the given
 /// code: the planner profile's thinking model, through [writeDayBriefing].
@@ -148,6 +149,19 @@ class DayBriefingController extends Notifier<DayBriefingState> {
       for (final id in otherIds)
         if (await db.journalEntityById(id) case final Task task) task,
     ];
+    // An event that is private, or gone, is left out by the name the plan
+    // stored for it, unless private entries are shown.
+    final eventIds = {for (final item in draft.agendaItems) ?item.eventId};
+    final showsPrivate =
+        eventIds.isEmpty || await db.getConfigFlag(privateFlag);
+    final namedEventIds = {
+      for (final id in eventIds)
+        if (showsPrivate)
+          id
+        else if (await db.journalEntityById(id) case final event?
+            when event.meta.private != true)
+          id,
+    };
     final checklists = ref.read(checklistRepositoryProvider);
     final relevant = DayBriefingFacts.relevantTasks(
       due: due,
@@ -159,7 +173,13 @@ class DayBriefingController extends Notifier<DayBriefingState> {
       now: clock.now(),
       due: due,
       otherTasks: otherTasks,
-      draft: draft,
+      draft: draft.copyWith(
+        agendaItems: [
+          for (final item in draft.agendaItems)
+            if (item.eventId == null || namedEventIds.contains(item.eventId))
+              item,
+        ],
+      ),
       actual: actual,
       goals: goals,
       checklists: {

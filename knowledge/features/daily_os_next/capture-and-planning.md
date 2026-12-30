@@ -252,10 +252,10 @@ work `drafted` and silently un-commit it.
 [ADR 0239](../../../docs/adr/0239-a-planned-block-can-hold-an-event.md)). The model is
 shown `eventId` on a block and has no argument to set it. A redraft replaces the whole
 block list, so `DayAgentPlanWriter._keepEvents` gives each held event back to the block
-with the same id, or to an unlinked one with the same title that did not keep the id of
-another event's block, with the event's title and category. The exact-repeat comparison of a closed day leaves events out. A `move_block`
-change on such a block applies its times and reason and ignores title, category, task and
-remainder. A redraft or a drop may still take the block off the day.
+with the same id, or to an unlinked one with the same title that is neither a buffer nor
+kept from the old plan, with the event's title, category and block type. The exact-repeat comparison of a closed day leaves events out. A `move_block`
+change on such a block applies its times and reason and ignores title, category, type, task
+and remainder. A redraft or a drop may still take the block off the day.
 
 **Estimates are stated as they are.** The task corpus a chat turn sees as
 `openTasks` carries `estimateMinutes`, and serialization normalises zero to

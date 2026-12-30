@@ -680,6 +680,30 @@ void main() {
       expect(blockOf(created.plan, 'block-plain').eventId, 'event-new');
     });
 
+    test('still names the entry it made when the plan cannot be read '
+        'back', () async {
+      seedPlan([_standalone()]);
+      when(() => syncService.upsertEntity(any())).thenAnswer((_) async {
+        when(
+          () => agentRepository.getEntity(any()),
+        ).thenThrow(StateError('database closed'));
+        throw StateError('outbox full');
+      });
+
+      await expectLater(
+        actions().createEventForBlock(
+          agentId: _agentId,
+          dayId: _dayId,
+          blockId: 'block-plain',
+        ),
+        throwsA(
+          isA<DayAgentCreatedNotLinkedException>()
+              .having((e) => e.entryId, 'entryId', 'event-new')
+              .having((e) => '${e.cause}', 'cause', contains('outbox full')),
+        ),
+      );
+    });
+
     test('refuses a block that is linked already, and an event that could '
         'not be made', () async {
       seedPlan([_linked(), _standalone()]);

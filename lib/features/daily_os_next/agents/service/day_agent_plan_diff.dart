@@ -528,7 +528,7 @@ List<PlannedBlock> applyPlanDiffItem(
           taskCategoryIds: taskCategoryIds,
         ),
         taskId: movedTaskId,
-        type: _argType(args) ?? block.type,
+        type: holdsEvent ? block.type : _argType(args) ?? block.type,
         reason: args.containsKey('blockReason')
             ? args['blockReason'] as String?
             : block.reason,

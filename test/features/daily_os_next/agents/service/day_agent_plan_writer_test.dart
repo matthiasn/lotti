@@ -738,7 +738,13 @@ void main() {
       _seedPlan(entities, blocks: [held]);
 
       final blocks = await redraft([
-        _blockJson(moved.copyWith(title: 'Something else', categoryId: 'life')),
+        _blockJson(
+          moved.copyWith(
+            title: 'Something else',
+            categoryId: 'life',
+            type: PlannedBlockType.buffer,
+          ),
+        ),
       ]);
 
       expect(blocks.single, moved);

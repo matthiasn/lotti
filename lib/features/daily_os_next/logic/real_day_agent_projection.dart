@@ -259,6 +259,7 @@ extension RealDayAgentProjection on RealDayAgent {
       reason: isDraft ? '' : reason,
       blockId: blockId,
       taskId: (args['taskId'] as String?) ?? existing?.taskId,
+      eventId: existing?.eventId,
       buffer: switch (args['type']) {
         final String type => type == PlannedBlockType.buffer.name,
         _ => existing?.type == TimeBlockType.buffer,

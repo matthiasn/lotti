@@ -1,8 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/features/categories/ui/widgets/category_picker_sheet.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/category_color.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/calendar_pickers/design_system_date_picker_modal.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
@@ -240,7 +242,7 @@ class _BlockEditSessionHostState extends State<_BlockEditSessionHost> {
   Widget build(BuildContext context) => widget.child;
 }
 
-class _BlockEditOverview extends StatelessWidget {
+class _BlockEditOverview extends ConsumerWidget {
   const new({
     required this.block,
     required this.titleController,
@@ -260,11 +262,16 @@ class _BlockEditOverview extends StatelessWidget {
   final DayBlockEditActions actions;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
     final messages = context.messages;
     final linked = block.linkedId != null;
     final holdsEvent = linked && block.taskId == null;
+    // Untied, the block would show the title and reason stored for an event
+    // that is private.
+    final hidden =
+        holdsEvent &&
+        watchLiveTaskMetadata(ref, block.eventId, isEvent: true).hidden;
     final links = [
       if (block.namesItself) ...[
         if (actions.onLinkTask case final onPressed?)
@@ -340,7 +347,7 @@ class _BlockEditOverview extends StatelessWidget {
                         onPressed: onOpen,
                       ),
                     ],
-                    if (actions.onUnlink case final onUnlink?) ...[
+                    if (actions.onUnlink case final onUnlink? when !hidden) ...[
                       SizedBox(height: tokens.spacing.step3),
                       DesignSystemButton(
                         label: holdsEvent

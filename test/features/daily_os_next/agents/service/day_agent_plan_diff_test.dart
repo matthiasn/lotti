@@ -292,6 +292,7 @@ void main() {
           'title': 'Ops work',
           'categoryId': 'cat-ops',
           'taskId': 'task-ops',
+          'type': 'buffer',
           'remainingMinutes': 30,
         }),
         [held],

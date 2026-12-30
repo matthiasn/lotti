@@ -266,7 +266,18 @@ class DayAgentBlockActions {
       return (plan: saved, created: created);
     } on Object catch (error, stackTrace) {
       // The write can fail to queue for sync after the link is saved.
-      final saved = await reads.draftPlanForDay(agentId: agentId, dayId: dayId);
+      // When that cannot be read back, the created entry is still named.
+      DayPlanEntity? saved;
+      try {
+        saved = await reads.draftPlanForDay(agentId: agentId, dayId: dayId);
+      } on Object catch (readError, readStackTrace) {
+        domainLogger?.error(
+          LogDomain.agentWorkflow,
+          readError,
+          stackTrace: readStackTrace,
+          message: 'Could not check whether a day plan block was linked',
+        );
+      }
       if (saved != null &&
           saved.data.plannedBlocks.any(
             (b) => b.id == blockId && b.linkedId == created.meta.id,

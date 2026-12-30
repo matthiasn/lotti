@@ -945,7 +945,9 @@ edit therefore reaches the visible Agenda and timeline on the next frame. A bloc
 that holds an event is resolved by the same provider, which adds the event's status.
 While private entries are hidden, a private event is shown and spoken as *Private entry*
 (`LiveTaskMetadata.hidden`), without the title and reason stored with its block; until an event is looked up it has no
-name there. A
+name there. The planner's change card follows the same rule, the written briefing leaves such
+an event out, and the block editor does not offer to unlink it, since an unlinked block shows
+its stored title. A
 missing task renders the localized missing-entry title while category metadata
 falls back to the persisted snapshot.
 

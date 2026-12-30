@@ -122,6 +122,9 @@ void main() {
     test('pending changes carry their stored item index, past decided and '
         'unprojectable items', () async {
       const agentId = 'day-agent-001';
+      when(
+        () => bench.journalDb.getCategoryById(any()),
+      ).thenAnswer((_) async => null);
       final dayId = dayAgentIdForDate(_asOf);
       when(() => bench.dayAgentService.getDayAgentForDate(any())).thenAnswer(
         (_) async => makeTestIdentity(
@@ -132,11 +135,30 @@ void main() {
       );
       when(
         () => bench.planService.draftPlanForDay(agentId: agentId, dayId: dayId),
-      ).thenAnswer((_) async => buildDayPlan(agentId: agentId, dayId: dayId));
+      ).thenAnswer(
+        (_) async => buildDayPlan(
+          agentId: agentId,
+          dayId: dayId,
+          blocks: [
+            PlannedBlock(
+              id: 'block-walk',
+              categoryId: 'ops',
+              startTime: _asOf,
+              endTime: _asOf.add(const Duration(hours: 1)),
+              title: 'Ice walk',
+              eventId: 'event-1',
+            ),
+          ],
+        ),
+      );
       ChangeItem drop(String title, ChangeItemStatus status) => ChangeItem(
         toolName: 'drop_block',
         humanSummary: title,
-        args: <String, dynamic>{'title': title, 'reason': 'r'},
+        args: <String, dynamic>{
+          'title': title,
+          'reason': 'r',
+          if (status == ChangeItemStatus.pending) 'blockId': 'block-walk',
+        },
         status: status,
       );
       when(
@@ -166,6 +188,7 @@ void main() {
       final changes = diffs.single.changes;
       expect(changes.map((c) => c.title), ['Accepted', 'Still open']);
       expect(changes.map((c) => c.itemIndex), [0, 2]);
+      expect(changes.map((c) => c.eventId), [null, 'event-1']);
       expect(changes.map((c) => c.decision), [
         PlanDiffChangeDecision.accepted,
         PlanDiffChangeDecision.pending,

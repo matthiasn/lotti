@@ -1,13 +1,19 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_block_edit_modal.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/time_pickers/design_system_picker_wheels.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/settings/settings_picker_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -644,6 +650,7 @@ void main() {
       WidgetTester tester, {
       required TimeBlock block,
       required DayBlockEditActions Function(List<String> calls) actions,
+      List<Override> overrides = const [],
     }) async {
       useWideView(tester);
       final calls = <String>[];
@@ -655,6 +662,7 @@ void main() {
             onResult: (_) {},
             actions: actions(calls),
           ),
+          overrides: overrides,
         ),
       );
       await tester.tap(find.text('Open'));
@@ -748,6 +756,39 @@ void main() {
       await tester.pumpAndSettle();
       await tapText(tester, messages.dailyOsNextBlockEditOpenEvent);
       expect(calls, ['unlink', 'open']);
+    });
+
+    testWidgets('a hidden private event is not unlinked, which would show '
+        'what the plan stored of it', (tester) async {
+      await setUpTestGetIt();
+      addTearDown(tearDownTestGetIt);
+      final showsPrivate = StreamController<bool>();
+      addTearDown(showsPrivate.close);
+      await openWith(
+        tester,
+        block: _block(eventId: 'event-1'),
+        actions: all,
+        overrides: [
+          liveTaskMetadataProvider.overrideWith(
+            (ref, id) async =>
+                const LiveTaskMetadata(title: 'Ice walk', isPrivateEvent: true),
+          ),
+          configFlagProvider(
+            privateFlag,
+          ).overrideWith((ref) => showsPrivate.stream),
+        ],
+      );
+      final messages = messagesOf(tester);
+
+      for (final (shown, unlink) in [
+        (false, findsNothing),
+        (true, findsOneWidget),
+      ]) {
+        showsPrivate.add(shown);
+        await tester.pumpAndSettle();
+        expect(find.text(messages.dailyOsNextBlockUnlinkEvent), unlink);
+        expect(find.text(messages.dailyOsNextBlockRemove), findsOneWidget);
+      }
     });
 
     testWidgets('a task-linked block offers open, unlink and remove', (

@@ -12,6 +12,7 @@ import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:lotti/features/daily_os_next/state/plan_card_providers.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
@@ -387,7 +388,7 @@ DateTime _startOf(PlanDiffChange change) =>
 
 /// The changes as rows sharing one time column, whatever the clock format
 /// or the text size.
-class _ChangeTable extends StatelessWidget {
+class _ChangeTable extends ConsumerWidget {
   const new({required this.rows, required this.onToggle});
 
   final List<PlanDiffChange> rows;
@@ -396,8 +397,11 @@ class _ChangeTable extends StatelessWidget {
   final ValueChanged<PlanDiffChange>? onToggle;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
+    // An event is named as it may be shown now, not as the plan stored it.
+    LiveTaskMetadata eventOf(PlanDiffChange change) =>
+        watchLiveTaskMetadata(ref, change.eventId, isEvent: true);
     return Table(
       columnWidths: const {
         0: MinColumnWidth(IntrinsicColumnWidth(), FractionColumnWidth(0.4)),
@@ -409,7 +413,9 @@ class _ChangeTable extends StatelessWidget {
         horizontalInside: BorderSide(color: tokens.colors.decorative.level01),
       ),
       children: [
-        for (final change in rows)
+        for (final (change, event) in [
+          for (final change in rows) (change, eventOf(change)),
+        ])
           TableRow(
             key: ValueKey(change.id),
             children: [
@@ -421,16 +427,20 @@ class _ChangeTable extends StatelessWidget {
               ),
               Padding(
                 padding: EdgeInsets.symmetric(vertical: tokens.spacing.step3),
-                child: _ChangeTitle(change: change),
+                child: _ChangeTitle(
+                  change: change,
+                  title: event.title ?? change.title,
+                  reason: event.hidden ? '' : change.reason,
+                ),
               ),
-              _toggle(context, change),
+              _toggle(context, change, event.title ?? change.title),
             ],
           ),
       ],
     );
   }
 
-  Widget _toggle(BuildContext context, PlanDiffChange change) {
+  Widget _toggle(BuildContext context, PlanDiffChange change, String title) {
     final messages = context.messages;
     final toggle = onToggle;
     final onPressed = toggle == null ? null : () => toggle(change);
@@ -439,7 +449,7 @@ class _ChangeTable extends StatelessWidget {
         key: ValueKey('plan_card_put_back_${change.id}'),
         variant: DesignSystemButtonVariant.tertiary,
         label: messages.dailyOsPlanCardPutBack,
-        semanticsLabel: messages.dailyOsPlanCardPutBackNamed(change.title),
+        semanticsLabel: messages.dailyOsPlanCardPutBackNamed(title),
         onPressed: onPressed,
       );
     }
@@ -449,8 +459,8 @@ class _ChangeTable extends StatelessWidget {
         key: ValueKey('plan_card_remove_${change.id}'),
         icon: LottiIcons.close,
         tooltip: change.kind == PlanDiffChangeKind.added
-            ? messages.dailyOsPlanCardRemove(change.title)
-            : messages.dailyOsPlanCardDiscardChange(change.title),
+            ? messages.dailyOsPlanCardRemove(title)
+            : messages.dailyOsPlanCardDiscardChange(title),
         onPressed: onPressed,
       ),
     );
@@ -520,9 +530,11 @@ class _ChangeTimes extends StatelessWidget {
 /// What a change is about, and the one thing worth knowing about it: that
 /// the planner chose its time, that it drops out, or why.
 class _ChangeTitle extends StatelessWidget {
-  const new({required this.change});
+  const new({required this.change, required this.title, required this.reason});
 
   final PlanDiffChange change;
+  final String title;
+  final String reason;
 
   @override
   Widget build(BuildContext context) {
@@ -532,14 +544,14 @@ class _ChangeTitle extends StatelessWidget {
     final dropped = change.kind == PlanDiffChangeKind.dropped;
     final note = [
       if (dropped) messages.dailyOsNextRefineDiffDropped,
-      if (change.reason.isNotEmpty) change.reason,
+      if (reason.isNotEmpty) reason,
     ].join(' · ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          change.title,
+          title,
           style: tokens.typography.styles.subtitle.subtitle2.copyWith(
             color: change.removed
                 ? tokens.colors.text.lowEmphasis
