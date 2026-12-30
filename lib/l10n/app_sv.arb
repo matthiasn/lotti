@@ -2278,7 +2278,6 @@
   "dailyOsEveningPlanSettingsReminder": "Erbjud det senast kl.",
   "dailyOsEveningPlanStartNow": "Planera morgondagen",
   "dailyOsEveningPlanTitle": "Kvällsplan",
-  "dailyOsGoalsToday": "Dina mål idag",
   "dailyOsNextActivityActionFailed": "Åtgärden slutfördes inte. Din inspelning är fortfarande säker – försök igen.",
   "dailyOsNextActivityDaySummary": "Dagssammanfattning",
   "dailyOsNextActivityDeleteDialogBody": "Ljudet och dess väntande transkription tas bort från den här dagen.",
@@ -2328,6 +2327,9 @@
     }
   },
   "dailyOsNextActivityWaitingForNetwork": "Väntar på anslutning",
+  "dailyOsNextAgendaBudgetLeft": "{duration} kvar av budgeten",
+  "dailyOsNextAgendaBudgetOver": "{duration} över budget",
+  "dailyOsNextAgendaBudgetUsed": "budgeten slut",
   "dailyOsNextAgendaCapacityOf": "av {capacity}",
   "@dailyOsNextAgendaCapacityOf": {
     "placeholders": {
@@ -2349,37 +2351,35 @@
     }
   },
   "dailyOsNextAgendaDue": "Förfaller",
+  "dailyOsNextAgendaDueNotPlanned": "Förfaller och inte planerat",
   "dailyOsNextAgendaFocus": "Fokus",
   "dailyOsNextAgendaFocusClear": "Ta bort fokus",
   "dailyOsNextAgendaFocusDone": "Klar",
   "dailyOsNextAgendaFocusPick": "Välj dagens fokus",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{{amount} kvar i dag} week{{amount} kvar den här veckan} month{{amount} kvar den här månaden} other{{amount} kvar · senaste {days} dagarna}}",
+  "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} i dag} week{{reading} den här veckan} month{{reading} den här månaden} other{{reading} på {days} dagar}}",
   "dailyOsNextAgendaHideDone": "Dölj klara punkter",
-  "dailyOsNextAgendaLeft": "{count} kvar · {duration}",
-  "@dailyOsNextAgendaLeft": {
-    "description": "Summary beside the agenda's 'Plan' header: how many items are not done yet, followed by the time they are planned for.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      },
-      "duration": {
-        "type": "String",
-        "example": "2h 45m"
-      }
-    }
-  },
+  "dailyOsNextAgendaLeftOf": "{left} av {total} kvar",
   "dailyOsNextAgendaNoPlanTitle": "Ingen plan än för den här dagen.",
   "dailyOsNextAgendaNow": "Nu",
   "@dailyOsNextAgendaNow": {
     "description": "Marks the agenda row whose item is under way now, above its start time."
   },
+  "dailyOsNextAgendaPlanDone": "Planen klar",
+  "dailyOsNextAgendaShowAll": "Allt",
   "dailyOsNextAgendaShowDone": "Visa klara punkter",
+  "dailyOsNextAgendaShowLeft": "Kvar att göra",
+  "dailyOsNextAgendaSoFar": "{duration} hittills",
+  "dailyOsNextAgendaSpent": "{duration} använt",
   "dailyOsNextAgendaStateDone": "Klart",
   "dailyOsNextAgendaStateInProgress": "Pågående",
   "dailyOsNextAgendaStateOpen": "Öppet",
   "dailyOsNextAgendaStateOverdue": "Försenad",
   "dailyOsNextAgendaStateUntouched": "Ingen tid registrerad",
-  "dailyOsNextAgendaTaskTotals": "Tid per uppgift",
+  "dailyOsNextAgendaTimeInAll": "{duration} totalt",
+  "dailyOsNextAgendaTimeNoTask": "Utan uppgift",
+  "dailyOsNextAgendaTimeSpent": "Använd tid",
+  "dailyOsNextAgendaTimeSpentToday": "Använd tid i dag",
   "dailyOsNextBlockCreateEvent": "Skapa ett evenemang",
   "dailyOsNextBlockCreateTask": "Skapa en uppgift",
   "dailyOsNextBlockEditCategoryLabel": "Kategori",

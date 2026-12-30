@@ -20,6 +20,7 @@ import 'package:lotti/features/daily_os_next/state/plan_view_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page_header.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_summary.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_block_edit_modal.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_block_event_picker.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_block_task_picker.dart';
@@ -390,9 +391,11 @@ class _DayPageState extends ConsumerState<DayPage> {
                   // On a phone the summary scrolls away with every tab,
                   // giving the screen back to the day; over the timeline it
                   // is reduced to its sentence and line. On a wide pane it
-                  // stays above every tab.
+                  // stays above every tab but the Agenda, whose own slim
+                  // summary always scrolls with it.
                   final compact = !isDesktopLayout(context);
-                  final pinned = !compact;
+                  final agenda = _view == PlanView.agenda;
+                  final pinned = !compact && !agenda;
                   final summary = Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -405,12 +408,17 @@ class _DayPageState extends ConsumerState<DayPage> {
                           top: tokens.spacing.step4,
                           right: tokens.spacing.step5,
                         ),
-                        child: DayBriefingStrip(
-                          draft: widget.draft,
-                          hasPlan: widget.hasPlan,
-                          actualBlocks: actualBlocks ?? const [],
-                          dense: compact && _view == PlanView.day,
-                        ),
+                        child: agenda
+                            ? DayAgendaSummary(
+                                draft: widget.draft,
+                                actualBlocks: actualBlocks ?? const [],
+                              )
+                            : DayBriefingStrip(
+                                draft: widget.draft,
+                                hasPlan: widget.hasPlan,
+                                actualBlocks: actualBlocks ?? const [],
+                                dense: compact && _view == PlanView.day,
+                              ),
                       ),
                       if (setupStatus?.needsAttention ?? false)
                         _DailyOsSetupNudge(
@@ -483,7 +491,7 @@ class _DayPageState extends ConsumerState<DayPage> {
                                 draft: widget.draft,
                                 hasPlan: widget.hasPlan,
                                 onRenameItem: onRenameItem,
-                                header: pinned ? null : summary,
+                                header: summary,
                                 onStartCheckIn: _openChat,
                                 actualBlocks: actualBlocks ?? const [],
                               ),

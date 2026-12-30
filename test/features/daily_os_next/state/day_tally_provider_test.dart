@@ -24,7 +24,7 @@ Task _task(String id, {bool done = false}) => TestTaskFactory.create(
 );
 
 DayGoal _goal(String id) =>
-    (agentId: id, title: id, measured: null, verdict: null);
+    (agentId: id, title: id, measured: null, verdict: null, progress: null);
 
 void main() {
   Future<DayTally> tally({

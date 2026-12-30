@@ -16,6 +16,7 @@ Future<void> _pump(
   String? overline,
   Widget? trailing,
   Widget? below,
+  Widget? timeMark,
   bool active = false,
   double? firstLine,
   double width = 600,
@@ -31,6 +32,7 @@ Future<void> _pump(
           child: DayRowScaffold(
             time: time,
             timeOverline: overline,
+            timeMark: timeMark,
             firstLine: firstLine,
             leading: const SizedBox.square(key: _leading, dimension: 4),
             trailing: trailing,
@@ -69,24 +71,35 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('a row with no time keeps no empty time column', (
-      tester,
-    ) async {
+    testWidgets('the words start on one line whether the row has a time, a '
+        'mark in its place or neither', (tester) async {
+      const meta = Key('meta');
+      await _pump(tester, below: const Text('Meta', key: meta));
+      final words = tester.getTopLeft(find.byKey(_child)).dx;
+
       await _pump(
         tester,
         time: '',
-        below: const Text('Meta', key: Key('meta')),
+        below: const Text('Meta', key: meta),
       );
-      final tokens = _tokens(tester);
-      final markSlot = tokens.typography.size.caption;
-      final inset = tokens.spacing.step4;
-
-      expect(find.byKey(const Key('day_row_time')), findsNothing);
-      // The mark's slot starts on the row's inset, the words after it, and
-      // the line below under the words.
-      final words = inset + markSlot + tokens.spacing.step3;
       expect(tester.getTopLeft(find.byKey(_child)).dx, words);
-      expect(tester.getTopLeft(find.byKey(const Key('meta'))).dx, words);
+      expect(tester.getTopLeft(find.byKey(meta)).dx, words);
+
+      const mark = Key('mark');
+      await _pump(
+        tester,
+        time: '',
+        timeMark: const SizedBox.square(key: mark, dimension: 10),
+      );
+      expect(tester.getTopLeft(find.byKey(_child)).dx, words);
+      final column = tester.getRect(find.byKey(const Key('day_row_time')));
+      final box = tester.getRect(find.byKey(mark));
+      expect(box.right, column.right);
+      // Level with the mark beside it.
+      expect(
+        box.center.dy,
+        closeTo(tester.getCenter(find.byKey(_leading)).dy, 0.5),
+      );
     });
 
     testWidgets('is at least a tap target tall', (tester) async {
@@ -366,6 +379,41 @@ void main() {
         );
       },
     );
+
+    testWidgets('a bar has one size and one end, in place of the figure and '
+        'under it', (tester) async {
+      await pumpTrailing(
+        tester,
+        const Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            DayRowTrailing(progress: 0.5, icon: LottiIcons.chevronRight),
+            DayRowTrailing(
+              figure: '45m',
+              progress: 1.4,
+              progressColor: Colors.orange,
+            ),
+          ],
+        ),
+      );
+      final tokens = tester.element(find.byType(Column).first).designTokens;
+      final bars = find.byType(LinearProgressIndicator);
+      final alone = tester.getRect(bars.first);
+      final under = tester.getRect(bars.last);
+      expect(alone.size, Size(tokens.spacing.step10, tokens.spacing.step2));
+      expect(under.size, alone.size);
+      expect(under.right, closeTo(alone.right, 0.01));
+      expect(
+        under.top,
+        greaterThan(tester.getBottomLeft(find.text('45m')).dy),
+      );
+      LinearProgressIndicator bar(Finder f) => tester.widget(f);
+      expect(bar(bars.first).value, 0.5);
+      expect(bar(bars.first).color, tokens.colors.interactive.enabled);
+      // Past its end it is drawn full, in the colour it was given.
+      expect(bar(bars.last).value, 1);
+      expect(bar(bars.last).color, Colors.orange);
+    });
 
     testWidgets('a slot alone, with no figure', (tester) async {
       await pumpTrailing(

@@ -3,14 +3,17 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
+import 'package:lotti/features/daily_os_next/state/day_agenda_filter_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_events_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
@@ -18,16 +21,15 @@ import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_summary.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/time_spent_card.dart';
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
-import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/journal/ui/widgets/cover_art_thumbnail.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/themes/event_status_colors.dart';
@@ -37,7 +39,6 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/fake_entry_controller.dart';
-import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../categories/test_utils.dart';
@@ -348,6 +349,60 @@ void main() {
 
       expect(find.text('Renamed from task detail'), findsOneWidget);
       expect(find.text('Updated task title'), findsNothing);
+    });
+
+    testWidgets("a planned task finished on its own page is not what's left", (
+      tester,
+    ) async {
+      final updates = StreamController<Set<String>>.broadcast();
+      addTearDown(updates.close);
+      final mocks = await setUpTestGetIt();
+      addTearDown(tearDownTestGetIt);
+      when(
+        () => mocks.updateNotifications.updateStream,
+      ).thenAnswer((_) => updates.stream);
+      Task task({required bool done}) {
+        final at = DateTime(2026, 5, 26, 9);
+        return TestTaskFactory.create(
+          id: 't1',
+          title: 'Animate the penguins',
+          status: done
+              ? TaskStatus.done(id: 's', createdAt: at, utcOffset: 0)
+              : TaskStatus.open(id: 's', createdAt: at, utcOffset: 0),
+        );
+      }
+
+      var stored = task(done: false);
+      when(
+        () => mocks.journalDb.journalEntityById('t1'),
+      ).thenAnswer((_) async => stored);
+      // Its block stays open in the plan throughout.
+      final draft = _draft(taskId: 't1');
+      await tester.pumpWidget(
+        _wrap(
+          AgendaView(
+            draft: draft,
+            header: DayAgendaSummary(draft: draft, actualBlocks: const []),
+          ),
+          overrides: [
+            dayAgendaLeftOnlyProvider.overrideWithBuild((_, _) => true),
+          ],
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Animate the penguins'), findsOneWidget);
+      expect(find.text('1 of 1 left'), findsNWidgets(2));
+
+      stored = task(done: true);
+      updates.add({'t1'});
+      await tester.idle();
+      await tester.pump();
+      await tester.idle();
+      await tester.pump();
+
+      expect(find.text('Animate the penguins'), findsNothing);
+      final messages = tester.element(find.byType(AgendaView)).messages;
+      expect(find.text(messages.dailyOsNextAgendaPlanDone), findsOneWidget);
     });
 
     testWidgets(
@@ -993,18 +1048,22 @@ void main() {
       expect(find.byKey(const Key('daily_os_task_totals_card')), findsNothing);
     });
 
-    testWidgets('the tasks due on the shown day lead the plan', (
+    testWidgets('a planned task that is also due is under Plan only', (
       tester,
     ) async {
       DateTime? asked;
       await tester.pumpWidget(
         _wrap(
-          AgendaView(draft: _draft()),
+          AgendaView(draft: _draft(taskId: 't1')),
           overrides: [
             dayDueTasksProvider.overrideWith((ref, date) async {
               asked = date;
               return (
                 notDone: [
+                  TestTaskFactory.create(
+                    id: 't1',
+                    title: 'Complete client animation',
+                  ),
                   TestTaskFactory.create(id: 'due-1', title: 'File taxes'),
                 ],
                 done: const <Task>[],
@@ -1019,59 +1078,45 @@ void main() {
 
       expect(asked, DateTime(2026, 5, 26));
       final planned = find.text('Complete client animation');
-      final due = find.text(messages.dailyOsNextAgendaDue);
-      expect(due, findsOneWidget);
-      expect(find.text('File taxes'), findsOneWidget);
-      expect(top(due), lessThan(top(planned)));
+      expect(planned, findsOneWidget);
+      final due = find.text(messages.dailyOsNextAgendaDueNotPlanned);
+      expect(top(planned), lessThan(top(due)));
+      expect(top(due), lessThan(top(find.text('File taxes'))));
     });
 
-    testWidgets("today the coach's card leads, ahead of the page's summary "
-        'and of what is due', (tester) async {
-      final settings = MockSettingsDb();
-      when(() => settings.itemByKey(any<String>()))
-          .thenAnswer((_) async => null);
+    testWidgets('on a Mac, pulling past the top leaves the list where it is', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(
-          AgendaView(draft: _draft(), header: const Text('summary')),
-          overrides: [
-            habitsNowProvider.overrideWithValue(
-              () => DateTime(2026, 5, 26, 8),
-            ),
-            goalHomeEntriesProvider.overrideWithValue((
-              entries: const [],
-              resolved: true,
-            )),
-            settingsDbProvider.overrideWithValue(settings),
-            dayDueTasksProvider.overrideWith(
-              (ref, date) async => (
-                notDone: [
-                  TestTaskFactory.create(id: 'due-1', title: 'File taxes'),
-                ],
-                done: const <Task>[],
-              ),
-            ),
-          ],
+          // Longer than the window: a list that fits does not scroll at all.
+          AgendaView(
+            draft: _draft(),
+            header: const SizedBox(height: 1200, child: Text('summary')),
+          ),
         ),
       );
-      await tester.pump();
-      await tester.pump();
-      double top(Finder f) => tester.getTopLeft(f).dy;
+      final summary = find.text('summary');
+      final rest = tester.getTopLeft(summary).dy;
 
-      final coach = find.byKey(const ValueKey('day_coach_card'));
-      expect(
-        find.descendant(
-          of: coach,
-          matching: find.text('One task waits on your day.'),
-        ),
-        findsOneWidget,
+      final gesture = await tester.createGesture(
+        kind: PointerDeviceKind.trackpad,
       );
-      expect(top(coach), lessThan(top(find.text('summary'))));
-      expect(top(find.text('summary')), lessThan(top(find.text('File taxes'))));
-    });
+      await gesture.panZoomStart(tester.getCenter(find.byType(AgendaView)));
+      await gesture.panZoomUpdate(
+        tester.getCenter(find.byType(AgendaView)),
+        pan: const Offset(0, 120),
+      );
+      await tester.pump();
+      expect(tester.getTopLeft(summary).dy, rest);
+      await gesture.panZoomEnd();
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.getTopLeft(summary).dy, rest);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
     testWidgets(
-      'the focus marks its plan row; what is due leads the plan, the '
-      'goals follow it and the written briefing comes last',
+      'the focus marks its plan row; the plan comes first, then events, '
+      'what is due, goals, the time spent and the written briefing',
       (
         tester,
       ) async {
@@ -1079,8 +1124,25 @@ void main() {
         await withClock(Clock.fixed(DateTime(2026, 5, 26, 8)), () async {
           await tester.pumpWidget(
             _wrap(
-              AgendaView(draft: _draft(taskId: 't1')),
+              AgendaView(
+                draft: _draft(taskId: 't1'),
+                actualBlocks: [
+                  TimeBlock(
+                    id: 'session',
+                    title: 'Write report',
+                    start: DateTime(2026, 5, 26, 7),
+                    end: DateTime(2026, 5, 26, 7, 30),
+                    type: TimeBlockType.manual,
+                    state: TimeBlockState.completed,
+                    category: _category,
+                    taskId: 't2',
+                  ),
+                ],
+              ),
               overrides: [
+                dayEventsProvider.overrideWith(
+                  (ref, date) async => [testRehearsalEvent],
+                ),
                 dayFocusProvider.overrideWith((ref, date) async {
                   asked['focus'] = date;
                   return (
@@ -1100,7 +1162,6 @@ void main() {
                     done: const <Task>[],
                   ),
                 ),
-                // No goal is in the briefing above, so all are listed.
                 goalHomeEntriesProvider.overrideWithValue((
                   entries: const [],
                   resolved: true,
@@ -1114,6 +1175,7 @@ void main() {
                         title: 'Swim twice a week',
                         measured: null,
                         verdict: null,
+                        progress: null,
                       ),
                     ],
                     achieved: const <DayGoal>[],
@@ -1144,12 +1206,30 @@ void main() {
         );
         expect(focusLabel, findsOneWidget);
         final planned = find.text('Complete client animation');
-        final due = find.text('File taxes');
-        final goal = find.text('Swim twice a week');
-        expect(top(planned), lessThan(top(focusLabel)));
-        expect(top(due), lessThan(top(planned)));
-        expect(top(focusLabel), lessThan(top(goal)));
-        expect(top(goal), lessThan(top(find.byType(DayBriefingCard))));
+        final order = [
+          planned,
+          focusLabel,
+          find.text(testRehearsalEvent.data.title),
+          find.text('File taxes'),
+          find.text('Swim twice a week'),
+          find.text('Write report'),
+          find.byType(DayBriefingCard),
+        ].map(top).toList();
+        expect(order, [...order]..sort());
+        // Every name starts on one line, whatever leads its row.
+        expect(
+          {
+            for (final name in [
+              planned,
+              find.text(testRehearsalEvent.data.title),
+              find.text('File taxes'),
+              find.text('Swim twice a week'),
+              find.text('Write report'),
+            ])
+              tester.getTopLeft(name).dx,
+          },
+          hasLength(1),
+        );
       },
     );
 

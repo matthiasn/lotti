@@ -260,7 +260,7 @@ class GoalProgressCard extends StatelessWidget {
                   title: _metricTitle(context, metric),
                   detail: _valueWithUnit(
                     _targetAnnotation(context, metric),
-                    _metricUnit(context, metric),
+                    goalMetricUnit(context, metric),
                   ),
                   card: _MetricDimensionCard(
                     metric: metric,

@@ -9,6 +9,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/goals/model/goal_assessment.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
@@ -121,6 +122,17 @@ void main() {
           progressReads++;
           return GoalProgressView(
             today: _now,
+            habits: [
+              if (request.agentId == 'swim')
+                const GoalHabitProgressView(
+                  habitId: 'swim',
+                  name: 'Swim',
+                  targetCount: 2,
+                  successfulWeeks: null,
+                  evaluatedSuccesses: 1,
+                  days: [],
+                ),
+            ],
             // Oldest to newest, ending today: the day before is full for
             // the walk and empty for the swim.
             compositeCompactWindow: request.agentId == 'walk'
@@ -160,6 +172,23 @@ void main() {
     expect(goals.open.map((g) => g.title), ['Draft goal', 'Swim twice a week']);
     expect(goals.open.last.measured, DayMarkState.none);
     expect(requestedSpans, everyElement(7));
+  });
+
+  test("only today's goals carry their progress", () async {
+    Future<Map<String, DayGoalProgress?>> progressOn(DateTime day) =>
+        at(() async {
+          final goals = await container().read(dayGoalsProvider(day).future);
+          return {
+            for (final goal in [...goals.open, ...goals.achieved])
+              goal.agentId: goal.progress,
+          };
+        });
+
+    final today = await progressOn(DateTime(2026, 6, 10));
+    expect((today['swim']!.done, today['swim']!.target), (1, 2));
+    expect(today['walk'], isNull);
+    final yesterday = await progressOn(DateTime(2026, 6, 9));
+    expect(yesterday.values, everyElement(isNull));
   });
 
   test('a verdict on the day outranks its measurement', () async {

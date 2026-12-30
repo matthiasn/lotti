@@ -73,12 +73,14 @@ class DayDoneFoldRow extends StatelessWidget {
 /// [DaySectionHeader] named [label], summed "N of M done", over one card of
 /// [open] rows and then the [done] ones, folded by default into one
 /// [DayDoneFoldRow]. The fold is this widget's state, so a reload keeps it as
-/// the user left it. Renders nothing when both lists are empty.
+/// the user left it. With [leftOnly] the done ones are not there at all, and
+/// the sum says how many are left. Renders nothing when no row is to show.
 class DayOpenDoneGroup extends StatefulWidget {
   const new({
     required this.label,
     required this.open,
     required this.done,
+    this.leftOnly = false,
     super.key,
   });
 
@@ -90,6 +92,9 @@ class DayOpenDoneGroup extends StatefulWidget {
   /// What is done, in the order to show once unfolded.
   final List<Widget> done;
 
+  /// Whether only what is still to do is shown.
+  final bool leftOnly;
+
   @override
   State<DayOpenDoneGroup> createState() => _DayOpenDoneGroupState();
 }
@@ -100,18 +105,18 @@ class _DayOpenDoneGroupState extends State<DayOpenDoneGroup> {
   @override
   Widget build(BuildContext context) {
     final open = widget.open;
-    final done = widget.done;
+    final done = widget.leftOnly ? const <Widget>[] : widget.done;
     if (open.isEmpty && done.isEmpty) return const SizedBox.shrink();
+    final total = open.length + widget.done.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(height: context.designTokens.spacing.sectionGap),
         DaySectionHeader(
           label: widget.label,
-          summary: context.messages.dailyOsNextAgendaDoneOf(
-            done.length,
-            open.length + done.length,
-          ),
+          summary: widget.leftOnly
+              ? context.messages.dailyOsNextAgendaLeftOf(open.length, total)
+              : context.messages.dailyOsNextAgendaDoneOf(done.length, total),
         ),
         DsRowsCard(
           rows: [

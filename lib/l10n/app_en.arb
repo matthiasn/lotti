@@ -3829,7 +3829,6 @@
   "dailyOsEveningPlanSettingsReminder": "Offer it at the latest at",
   "dailyOsEveningPlanStartNow": "Plan tomorrow",
   "dailyOsEveningPlanTitle": "Evening plan",
-  "dailyOsGoalsToday": "Your goals today",
   "dailyOsNextActivityActionFailed": "That action didn't finish. Your recording is still safe—try again.",
   "dailyOsNextActivityDaySummary": "Day summary",
   "dailyOsNextActivityDeleteDialogBody": "The audio and its pending transcription are removed from this day.",
@@ -3879,6 +3878,30 @@
     }
   },
   "dailyOsNextActivityWaitingForNetwork": "Waiting for connection",
+  "dailyOsNextAgendaBudgetLeft": "{duration} of budget left",
+  "@dailyOsNextAgendaBudgetLeft": {
+    "description": "Under a task in the agenda's time list, after its total time: what is left of the task's estimate. Follows a middle dot.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "1h 35m"
+      }
+    }
+  },
+  "dailyOsNextAgendaBudgetOver": "{duration} over budget",
+  "@dailyOsNextAgendaBudgetOver": {
+    "description": "Under a task in the agenda's time list, after its total time: how far its time is past its estimate. Follows a middle dot.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "1h 35m"
+      }
+    }
+  },
+  "dailyOsNextAgendaBudgetUsed": "budget used up",
+  "@dailyOsNextAgendaBudgetUsed": {
+    "description": "Under a task in the agenda's time list, after its total time: its time is exactly its estimate. Follows a middle dot."
+  },
   "dailyOsNextAgendaCapacityOf": "of {capacity}",
   "@dailyOsNextAgendaCapacityOf": {
     "placeholders": {
@@ -3916,6 +3939,10 @@
   "@dailyOsNextAgendaDue": {
     "description": "Agenda section header over the tasks due on the day, done or not."
   },
+  "dailyOsNextAgendaDueNotPlanned": "Due and not planned",
+  "@dailyOsNextAgendaDueNotPlanned": {
+    "description": "Agenda section header over the tasks due that day which the day's plan does not have."
+  },
   "dailyOsNextAgendaFocus": "Focus",
   "@dailyOsNextAgendaFocus": {
     "description": "Agenda section header over the day's focus: the one task that must happen that day."
@@ -3932,18 +3959,54 @@
   "@dailyOsNextAgendaFocusPick": {
     "description": "Agenda row that opens a task picker to choose the day's focus task."
   },
-  "dailyOsNextAgendaHideDone": "Hide finished items",
-  "dailyOsNextAgendaLeft": "{count} left · {duration}",
-  "@dailyOsNextAgendaLeft": {
-    "description": "Summary beside the agenda's 'Plan' header: how many items are not done yet, followed by the time they are planned for.",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{{amount} left today} week{{amount} left this week} month{{amount} left this month} other{{amount} left · last {days} days}}",
+  "@dailyOsNextAgendaGoalLeft": {
+    "description": "Under a goal on the agenda: how much is still to do in its period. amount is like 2, or 4,900 steps. A rolling period is the days up to today, never days to come.",
     "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      },
-      "duration": {
+      "amount": {
         "type": "String",
-        "example": "2h 45m"
+        "example": "4,900 steps"
+      },
+      "days": {
+        "type": "int",
+        "example": "7"
+      },
+      "period": {
+        "type": "String",
+        "example": "week"
+      }
+    }
+  },
+  "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} today} week{{reading} this week} month{{reading} this month} other{{reading} in {days} days}}",
+  "@dailyOsNextAgendaGoalReached": {
+    "description": "Under a goal on the agenda: how much of a measured target is reached in its period. reading is like 3,100 of 8,000 steps.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      },
+      "period": {
+        "type": "String",
+        "example": "week"
+      },
+      "reading": {
+        "type": "String",
+        "example": "3,100 of 8,000 steps"
+      }
+    }
+  },
+  "dailyOsNextAgendaHideDone": "Hide finished items",
+  "dailyOsNextAgendaLeftOf": "{left} of {total} left",
+  "@dailyOsNextAgendaLeftOf": {
+    "description": "Summary beside an agenda section header, and of the whole plan, while only what is left is shown: how many of all items are still to do.",
+    "placeholders": {
+      "left": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "5"
       }
     }
   },
@@ -3952,7 +4015,39 @@
   "@dailyOsNextAgendaNow": {
     "description": "Marks the agenda row whose item is under way now, above its start time."
   },
+  "dailyOsNextAgendaPlanDone": "Plan done",
+  "@dailyOsNextAgendaPlanDone": {
+    "description": "Agenda summary line under the What's left filter when every planned item is done."
+  },
+  "dailyOsNextAgendaShowAll": "All",
+  "@dailyOsNextAgendaShowAll": {
+    "description": "Agenda switch: show everything, done or not."
+  },
   "dailyOsNextAgendaShowDone": "Show finished items",
+  "dailyOsNextAgendaShowLeft": "What’s left",
+  "@dailyOsNextAgendaShowLeft": {
+    "description": "Agenda switch: show only what is still to do. Keep it short, it shares a small segmented control."
+  },
+  "dailyOsNextAgendaSoFar": "{duration} so far",
+  "@dailyOsNextAgendaSoFar": {
+    "description": "Beside the header of the time spent today: the day's total up to now.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "1h 35m"
+      }
+    }
+  },
+  "dailyOsNextAgendaSpent": "{duration} spent",
+  "@dailyOsNextAgendaSpent": {
+    "description": "Agenda summary line: the time recorded on the day so far.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "1h 35m"
+      }
+    }
+  },
   "dailyOsNextAgendaStateDone": "Done",
   "dailyOsNextAgendaStateInProgress": "In progress",
   "dailyOsNextAgendaStateOpen": "Open",
@@ -3961,9 +4056,27 @@
   "@dailyOsNextAgendaStateUntouched": {
     "description": "Agenda row: the planned time of an open task went by and no time was recorded on it that day."
   },
-  "dailyOsNextAgendaTaskTotals": "Time per task",
-  "@dailyOsNextAgendaTaskTotals": {
-    "description": "Daily OS agenda: heading over the day's recorded time summed per task."
+  "dailyOsNextAgendaTimeInAll": "{duration} in all",
+  "@dailyOsNextAgendaTimeInAll": {
+    "description": "Under a task in the agenda's time list: all time ever recorded on the task.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "1h 35m"
+      }
+    }
+  },
+  "dailyOsNextAgendaTimeNoTask": "Not on a task",
+  "@dailyOsNextAgendaTimeNoTask": {
+    "description": "Last row of the agenda's time list: time recorded on an event, a workout or an entry without a task."
+  },
+  "dailyOsNextAgendaTimeSpent": "Time spent",
+  "@dailyOsNextAgendaTimeSpent": {
+    "description": "Agenda section header over the time recorded per task on a day other than today."
+  },
+  "dailyOsNextAgendaTimeSpentToday": "Time spent today",
+  "@dailyOsNextAgendaTimeSpentToday": {
+    "description": "Agenda section header over the time recorded per task today."
   },
   "dailyOsNextBlockCreateEvent": "Create an event",
   "dailyOsNextBlockCreateTask": "Create a task",

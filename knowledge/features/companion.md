@@ -5,7 +5,7 @@ description: The animated character rig — a per-frame animator of springs and 
 resource: ../../lib/features/companion
 tags: [companion, avatar, animation, lip-sync, custompainter, widgetbook]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-11-01T12:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T16:00:00Z }
 stale_after: 2027-03-31
 sources:
   - id: read-along
@@ -518,7 +518,7 @@ She has five kinds of host, each with its own framing:
 | Every agent card ([`AgentCardShell`](agents/ui-surfaces.md#the-shared-card)): task, goal, person, day briefing, project, event | `bust`, on the card's top border, in the goal's pose on a goal | `ControlSizes.companionEdge` square; a tap on her opens her stage (`agents/ui/ai_summary_card/companion_stage_page.dart`) — on a phone a full-screen read-along under her bust, on a wider window a dialog with her `full` framing beside the read-along | the host's: the id of the task, person, project or event, `goal-report:<agentId>` (`goalReportSpeechSourceId`), `day-briefing-report:<yyyy-MM-dd>` |
 | Day page header ([Daily OS](daily_os_next/ui-surfaces.md#the-day-briefing)) | `bust` | `ControlSizes.avatar` square | `day-briefing:<yyyy-MM-dd>` |
 | Onboarding welcome and first task ([onboarding](onboarding.md#the-companion)) | `full` in the welcome hero, `bust` on the first task | the hero frame's height; `ControlSizes.avatarHero` square | `onboarding-companion` |
-| Coach's card on the Goals list and at the head of today's Agenda (`CoachCard`, `goals/ui/unified/goal_coach_card.dart`) | `bust` | `ControlSizes.avatar` tile; a tap on her opens her stage, dressed as on the card, whose play control says her line and the rows that wait | `goals-coach` (`goalsCoachSpeechSourceId`) on Goals, `day-coach:<yyyy-MM-dd>` on the Agenda |
+| Coach's card on the Goals list (`CoachCard`, `goals/ui/unified/goal_coach_card.dart`) | `bust` | `ControlSizes.avatar` tile; a tap on her opens her stage, whose play control says her line and the rows that wait | `goals-coach` (`goalsCoachSpeechSourceId`) |
 | [Front agent](front_agent.md#her-voice)'s surface (`front_agent/ui/front_companion_figure.dart`) | `bust` | a `ControlSizes.avatarCompact` rounded tile in the header, whose tap shows her `full` framing in a `CompanionFloatingCard` over the thread, in place, moved and resized by the user — or, beside a desktop's list, docked under it, collapsed to her `bust` until expanded — the tile hidden while the card is out, Hide in the card's menu putting it away ([front agent](front_agent.md#her-voice)) | `front-chat:<conversation>` (`frontVoiceSourceId`), her spoken reply in the voice of her own profile |
 
 On the goal card and the goal agent's read card her pose carries the

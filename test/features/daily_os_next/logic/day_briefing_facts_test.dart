@@ -82,7 +82,13 @@ void main() {
     actual: actual,
     goals: (
       open: const [
-        (agentId: 'g1', title: 'Swim daily', measured: null, verdict: null),
+        (
+          agentId: 'g1',
+          title: 'Swim daily',
+          measured: null,
+          verdict: null,
+          progress: null,
+        ),
       ],
       achieved: const [
         (
@@ -90,6 +96,7 @@ void main() {
           title: 'Stretch',
           measured: DayMarkState.full,
           verdict: null,
+          progress: null,
         ),
       ],
     ),

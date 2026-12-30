@@ -2277,7 +2277,6 @@
   "dailyOsEveningPlanSettingsReminder": "Propor o mais tardar às",
   "dailyOsEveningPlanStartNow": "Planear amanhã",
   "dailyOsEveningPlanTitle": "Plano da noite",
-  "dailyOsGoalsToday": "Os teus objetivos de hoje",
   "dailyOsNextActivityActionFailed": "Essa ação não terminou. A tua gravação continua segura – tenta novamente.",
   "dailyOsNextActivityDaySummary": "Resumo do dia",
   "dailyOsNextActivityDeleteDialogBody": "O áudio e a respetiva transcrição pendente são removidos deste dia.",
@@ -2327,6 +2326,9 @@
     }
   },
   "dailyOsNextActivityWaitingForNetwork": "A aguardar ligação",
+  "dailyOsNextAgendaBudgetLeft": "{duration} disponível no orçamento",
+  "dailyOsNextAgendaBudgetOver": "{duration} acima do orçamento",
+  "dailyOsNextAgendaBudgetUsed": "orçamento esgotado",
   "dailyOsNextAgendaCapacityOf": "de {capacity}",
   "@dailyOsNextAgendaCapacityOf": {
     "placeholders": {
@@ -2348,37 +2350,35 @@
     }
   },
   "dailyOsNextAgendaDue": "Vence",
+  "dailyOsNextAgendaDueNotPlanned": "Vence e não planeado",
   "dailyOsNextAgendaFocus": "Prioridade",
   "dailyOsNextAgendaFocusClear": "Remover a prioridade",
   "dailyOsNextAgendaFocusDone": "Feito",
   "dailyOsNextAgendaFocusPick": "Escolhe a prioridade do dia",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{{amount} por fazer hoje} week{{amount} por fazer esta semana} month{{amount} por fazer este mês} other{{amount} por fazer · últimos {days} dias}}",
+  "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} hoje} week{{reading} esta semana} month{{reading} este mês} other{{reading} em {days} dias}}",
   "dailyOsNextAgendaHideDone": "Ocultar itens concluídos",
-  "dailyOsNextAgendaLeft": "{count, plural, =0{Faltam {count} · {duration}} one{Falta {count} · {duration}} other{Faltam {count} · {duration}}}",
-  "@dailyOsNextAgendaLeft": {
-    "description": "Summary beside the agenda's 'Plan' header: how many items are not done yet, followed by the time they are planned for.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      },
-      "duration": {
-        "type": "String",
-        "example": "2h 45m"
-      }
-    }
-  },
+  "dailyOsNextAgendaLeftOf": "{left} de {total} por fazer",
   "dailyOsNextAgendaNoPlanTitle": "Ainda não há plano para este dia.",
   "dailyOsNextAgendaNow": "Agora",
   "@dailyOsNextAgendaNow": {
     "description": "Marks the agenda row whose item is under way now, above its start time."
   },
+  "dailyOsNextAgendaPlanDone": "Plano concluído",
+  "dailyOsNextAgendaShowAll": "Tudo",
   "dailyOsNextAgendaShowDone": "Mostrar itens concluídos",
+  "dailyOsNextAgendaShowLeft": "O que falta",
+  "dailyOsNextAgendaSoFar": "{duration} até agora",
+  "dailyOsNextAgendaSpent": "{duration} gasto",
   "dailyOsNextAgendaStateDone": "Concluído",
   "dailyOsNextAgendaStateInProgress": "Em andamento",
   "dailyOsNextAgendaStateOpen": "Abrir",
   "dailyOsNextAgendaStateOverdue": "Atrasado",
   "dailyOsNextAgendaStateUntouched": "Nenhum tempo registado",
-  "dailyOsNextAgendaTaskTotals": "Tempo por tarefa",
+  "dailyOsNextAgendaTimeInAll": "{duration} no total",
+  "dailyOsNextAgendaTimeNoTask": "Sem tarefa",
+  "dailyOsNextAgendaTimeSpent": "Tempo gasto",
+  "dailyOsNextAgendaTimeSpentToday": "Tempo gasto hoje",
   "dailyOsNextBlockCreateEvent": "Criar um evento",
   "dailyOsNextBlockCreateTask": "Criar uma tarefa",
   "dailyOsNextBlockEditCategoryLabel": "Categoria",
