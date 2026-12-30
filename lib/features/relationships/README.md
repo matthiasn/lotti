@@ -28,7 +28,8 @@ a way into the check-in they came from, and the next meeting; then the
 agent's briefing and what the user pinned *About* the person — on a phone,
 when the user's own notes lead, *About* folds to a line and opens in place. Then the timeline, newest first under *Upcoming*, *Today*, *This week* and each month,
 filterable by kind; a day's photos share one row. On a wide window *Before
-you talk* sits in a rail beside the timeline. The header opens the agent
+you talk* sits in a rail beside the timeline, the two together no wider than
+an event's page. The header opens the agent
 conversation, and its menu — the same menu, over the same dimmed page, as a
 goal's — the person editor, a page like the goal editor's in the same
 container, which reads like it too: *Who* —

@@ -701,7 +701,9 @@ class _AppScreenState extends ConsumerState<AppScreen> {
         return ListenableBuilder(
           listenable: _routeChangeListenable,
           builder: (context, _) => _NudgeBannerTopLane(
-            surface: _nudgeBannerSurfaceFor(destinations[index].kind),
+            surface: _isDetailRoute(destinations[index].kind)
+                ? null
+                : _nudgeBannerSurfaceFor(destinations[index].kind),
             child: isWide
                 ? _buildDesktopLayout(
                     context: context,

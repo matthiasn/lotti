@@ -20,9 +20,9 @@ bool isDesktopLayout(BuildContext context) =>
 const kDetailContentMaxWidth = 960.0;
 
 /// The content measure of the Events pages — the list and an event's own
-/// page. Wider than [kDetailContentMaxWidth] because both are led by photos:
-/// the event page sets a 320 px tasks rail beside its text, and the list a
-/// wall of cards.
+/// page — and of a person's page. Wider than [kDetailContentMaxWidth] because
+/// each sets more than one column: the event page a 320 px tasks rail beside
+/// its text, the list a wall of cards, a person their timeline beside them.
 const kEventsContentMaxWidth = 1080.0;
 
 /// The pane width from which the Events pages take their wide form: the
