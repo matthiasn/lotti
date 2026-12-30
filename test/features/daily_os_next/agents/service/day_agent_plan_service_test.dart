@@ -3595,6 +3595,28 @@ void main() {
         );
         expect(unlinked.data.plannedBlocks.single.taskId, isNull);
 
+        when(
+          () => journalDb.journalEntityById(testRehearsalEvent.meta.id),
+        ).thenAnswer((_) async => testRehearsalEvent);
+        final held = await service.linkBlockToEvent(
+          agentId: _agentId,
+          dayId: _dayId,
+          blockId: 'block-1',
+          eventId: testRehearsalEvent.meta.id,
+        );
+        expect(
+          held.data.plannedBlocks.single.eventId,
+          testRehearsalEvent.meta.id,
+        );
+
+        await expectLater(
+          service.createEventForBlock(
+            agentId: _agentId,
+            dayId: _dayId,
+            blockId: 'block-unknown',
+          ),
+          throwsA(isA<DayAgentCaptureException>()),
+        );
         await expectLater(
           service.createTaskForBlock(
             agentId: _agentId,
