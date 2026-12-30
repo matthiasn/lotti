@@ -124,7 +124,7 @@ Future<void> _capture(
       child: makeTestableWidgetNoScroll(
         QueryChatPane(
           scope: _scope,
-          companion: true,
+          companion: !device.isPhone,
           onClose: () {},
           entryViewBuilder: (_) => const SizedBox.shrink(),
         ),
