@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""Reject notes whose transcript does not carry the expected answer, and notes that repeat others.
+
+python3 -m tool.small_model.check NOTES --out ACCEPTED --rejects REJECTED [--against OTHER_NOTES ...]
+
+Notes are always compared with the LottiGym exercises and the public sample
+notes too. Check the sealed notes first, then the training notes with
+--against the accepted sealed ones. Only counts are printed: sealed notes stay
+unread.
+"""
+
+import argparse
+import re
+import sys
+from collections import Counter, defaultdict
+from datetime import date
+from pathlib import Path
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+
+from tool.lotti_gym import ROOT
+from tool.small_model.language import (
+    LANGUAGES,
+    find_dates,
+    find_minutes,
+    find_priorities,
+    looks_like,
+    supported,
+    unexplained_actions,
+    words,
+)
+from tool.small_model.notes import (
+    FIELDS,
+    MAX_ANSWER_TOKENS,
+    MAX_INPUT_TOKENS,
+    PRIORITIES,
+    SPLITS,
+    answer_text,
+    append_lines,
+    estimate_tokens,
+    messages,
+    read_lines,
+)
+from tool.small_model.score import score_note
+
+SAMPLES = Path(__file__).with_name("sample_notes.jsonl")
+# Neither puts a condition on what the model's output is used for.
+TRAINING_LICENCES = frozenset({"apache-2.0", "mit"})
+# "It should be done by Friday" is a deadline, not a finished step.
+_DONE = {
+    "en": r"\balready\b|(?<!\bbe )(?<!\bget )\b(?:done|finished)\b(?! by\b)",
+    "de": r"\b(?:schon|bereits|erledigt)\b",
+}
+_SURELY_DONE = {"en": r"\balready\b", "de": r"\b(?:bereits|erledigt)\b"}
+SHINGLE = 4
+NEAR_COPY = 0.35  # share of four-word runs two notes may have in common
+GYM_COPY = 0.2  # the same for a whole file of exercises, which has far more text
+
+
+def _last_said(value, find, text):
+    """How late in the text a value is last named, as a word index."""
+    spoken = text.split()
+    return next((n for n in range(len(spoken) - 1, -1, -1) if value in find(" ".join(spoken[n:]))[0]), -1)
+
+
+def _check_said(name, find, expected, corrected, others, text):
+    """The transcript must name the expected value and nothing unaccounted for."""
+    said, vague = find(text)
+    if vague:
+        yield f"{name}: ambiguous wording"
+    if expected is not None and expected not in said:
+        yield f"{name}: the expected value is not said"
+    if said - {expected, corrected, *others}:
+        yield f"{name}: another value is said"
+    if corrected is not None and expected is not None and _last_said(corrected, find, text) > _last_said(expected, find, text):
+        yield f"{name}: the correction comes before the mistake"
+
+
+def problems(note):
+    """Why this note cannot be used; empty when its answer follows from its transcript."""
+    language, text, expected = note["language"], note["transcript"], note["expected"]
+    if language not in LANGUAGES or note["split"] not in SPLITS or set(expected) != set(FIELDS):
+        return ["malformed note"]
+    found = []
+    source = note["source"]
+    if note["split"] != "sample" and not (source.get("model") and source.get("licence") and source.get("seed") is not None):
+        found.append("source: model, licence or seed is missing")
+    if note["split"] == "train" and source.get("licence") not in TRAINING_LICENCES:
+        found.append("source: the licence does not allow training on the output")
+    if expected["priority"] not in (None, *PRIORITIES):
+        found.append("priority: not one of P0 to P3")
+    if expected["minutes"] is not None and not 1 <= expected["minutes"] <= 1440:
+        found.append("minutes: outside 1 to 1440")
+    if not text.strip() or re.search(r"[{}`*#]|\n\s*[-\d]|\d{4}-\d{2}-\d{2}|\bP[0-3]\b", text):
+        found.append("transcript: written, not spoken")
+    if not looks_like(text, language):
+        found.append("transcript: not in the expected language")
+    if sum(estimate_tokens(m["content"]) for m in messages(note)) > MAX_INPUT_TOKENS:
+        found.append("transcript: too long")
+    if estimate_tokens(answer_text(expected)) > MAX_ANSWER_TOKENS:
+        found.append("answer: too long")
+
+    if not any(supported(t, text, language) for t in expected["title"]):
+        found.append("title: not said")
+    for item in expected["items"]:
+        if not any(supported(t, text, language) for t in item["title"]):
+            found.append("items: a step is not said")
+    finished = any(i["isChecked"] for i in expected["items"])
+    if finished and not re.search(_DONE[language], text, re.I):
+        found.append("items: nothing is said to be done")
+    if not finished and re.search(_SURELY_DONE[language], text, re.I):
+        found.append("items: something is said to be done")
+    known = [*expected["title"], *(t for i in expected["items"] for t in i["title"]), *note["leaveOut"]]
+    if unexplained_actions(text, known, language):
+        found.append("items: another action is said")
+
+    today, corrected = date.fromisoformat(note["today"]), note["corrected"]
+    day = lambda value: value and date.fromisoformat(value)
+    found += _check_said(
+        "dueDate", lambda t: find_dates(t, today, language), day(expected["dueDate"]),
+        day(corrected.get("dueDate")), map(day, note["stepDates"]), text,
+    )
+    found += _check_said(
+        "minutes", lambda t: find_minutes(t, language), expected["minutes"], corrected.get("minutes"), (), text,
+    )
+    if find_priorities(text, language) != {expected["priority"]} - {None}:
+        found.append("priority: what is said does not match")
+    if not found and set(score_note(note, answer_text(expected))["fields"].values()) != {"right"}:
+        found.append("answer: the scorer does not accept it")
+    return found
+
+
+def _runs(text, language):
+    spoken = words(text, language)
+    return {tuple(spoken[i : i + SHINGLE]) for i in range(len(spoken) - SHINGLE + 1)}
+
+
+class Seen:
+    """What a new note may not repeat."""
+
+    def __init__(self, exercises=()):
+        self.exercises = {code: [_runs(text, code) for text in exercises] for code in LANGUAGES}
+        self.runs, self.answers, self.situations = defaultdict(set), set(), defaultdict(set)
+
+    def add(self, note):
+        for run in _runs(note["transcript"], note["language"]):
+            self.runs[run].add(note["id"])
+        self.answers.add(answer_text(note["expected"]).casefold())
+        self.situations[note.get("situation")].add(note["split"])
+
+    def overlap(self, note):
+        runs = _runs(note["transcript"], note["language"])
+        shared = Counter(other for run in runs for other in self.runs.get(run, ()))
+        if answer_text(note["expected"]).casefold() in self.answers:
+            return ["duplicate: same answer"]
+        if shared and shared.most_common(1)[0][1] >= NEAR_COPY * len(runs):
+            return ["duplicate: almost the same words"]
+        # Holds across languages: the same job in German is the same job.
+        if note.get("situation") and self.situations[note["situation"]] - {note["split"]}:
+            return ["overlap: this job is in another set"]
+        if any(runs and len(runs & exercise) >= GYM_COPY * len(runs) for exercise in self.exercises[note["language"]]):
+            return ["overlap: words of a LottiGym exercise"]
+        return []
+
+
+def gym_exercises():
+    """Raw text of every file the Gym catalogue takes its exercises from.
+
+    Comparing words needs no Dart parsing, and following the catalogue's own
+    imports picks up a new suite by itself.
+    """
+    todo, texts = [ROOT / "tool/lotti_gym_catalog.dart"], {}
+    while todo:
+        path = todo.pop().resolve()
+        if path in texts or not path.is_file():
+            continue
+        texts[path] = path.read_text(encoding="utf-8")
+        for target in re.findall(r"^(?:import|part) '([^']+\.dart)'", texts[path], re.M):
+            if target.startswith("package:lotti/features/demo/"):
+                todo.append(ROOT / "lib" / target.removeprefix("package:lotti/"))
+            elif ":" not in target:
+                todo.append(path.parent / target)
+    todo = sorted((ROOT / "lib/features/demo/seed").glob("*.dart"))
+    return [*texts.values(), *(p.read_text(encoding="utf-8") for p in todo if p.resolve() not in texts)]
+
+
+def check(notes, others=(), exercises=()):
+    """Split notes into accepted ones and (note, reasons) pairs."""
+    seen, accepted, rejected = Seen(exercises), [], []
+    for note in others:
+        seen.add(note)
+    ids = {note["id"] for note in others}
+    for note in notes:
+        reasons = ["duplicate: id"] if note["id"] in ids else problems(note) or seen.overlap(note)
+        if reasons:
+            rejected.append((note, reasons))
+        else:
+            accepted.append(note)
+            seen.add(note)
+            ids.add(note["id"])
+    return accepted, rejected
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("notes", type=Path)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--rejects", type=Path, required=True)
+    parser.add_argument("--against", type=Path, action="append", default=[])
+    args = parser.parse_args(argv)
+    for path in (args.out, args.rejects):
+        if path.exists():
+            raise ValueError(f"{path} exists; choose a new file")
+    others = [note for path in (SAMPLES, *args.against) for note in read_lines(path)]
+    accepted, rejected = check(read_lines(args.notes), others, gym_exercises())
+    append_lines(args.out, accepted)
+    append_lines(args.rejects, [note | {"rejected": reasons} for note, reasons in rejected])
+    print(f"accepted {len(accepted)}, rejected {len(rejected)}")
+    for reason, count in Counter(r for _, reasons in rejected for r in reasons).most_common():
+        print(f"{count:6}  {reason}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

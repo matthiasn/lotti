@@ -1,0 +1,119 @@
+import contextlib
+import copy
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from tool.small_model.check import SAMPLES, check, gym_exercises, main, problems
+from tool.small_model.notes import read_lines
+
+NOTES = {note["id"]: note for note in read_lines(SAMPLES)}
+
+
+def changed(name, **changes):
+    note = copy.deepcopy(NOTES[name])
+    expected = {k: changes.pop(k) for k in list(changes) if k in note["expected"]}
+    return note | changes | {"expected": note["expected"] | expected}
+
+
+def training(name, number=0, **changes):
+    source = {"model": "writer", "licence": "mit", "seed": 1}
+    return changed(name, **{"split": "train", "id": f"train-{number}", "source": source, **changes})
+
+
+class ProblemsTest(unittest.TestCase):
+    def test_all_samples_are_sound(self):
+        for note in NOTES.values():
+            with self.subTest(note=note["id"]):
+                self.assertEqual(problems(note), [])
+
+    def test_answers_the_transcript_does_not_support(self):
+        for name, changes, reason in (
+            ("sample-en-01", {"title": ["Repair the balcony"]}, "title: not said"),
+            ("sample-en-01", {"items": [{"title": ["Buy new candles"], "isChecked": False}]}, "a step is not said"),
+            ("sample-en-04", {"items": [{"title": ["Order fifty sausages"], "isChecked": False}]}, "a step is not said"),
+            ("sample-en-01", {"items": [{"title": ["Sweep the floor"], "isChecked": True}]}, "nothing is said to be done"),
+            ("sample-en-05", {"items": [{"title": ["Label the books"], "isChecked": False}]}, "something is said to be done"),
+            ("sample-en-01", {"dueDate": "2026-03-27"}, "dueDate: the expected value is not said"),
+            ("sample-en-01", {"dueDate": None}, "dueDate: another value is said"),
+            ("sample-en-04", {"stepDates": []}, "dueDate: another value is said"),
+            ("sample-en-01", {"minutes": 90}, "minutes: the expected value is not said"),
+            ("sample-en-01", {"minutes": None}, "minutes: another value is said"),
+            ("sample-en-02", {"priority": "P1"}, "priority: what is said does not match"),
+            ("sample-de-03", {"priority": None}, "priority: what is said does not match"),
+            ("sample-en-03", {"dueDate": "2026-05-12", "corrected": {"dueDate": "2026-05-11"}}, "the correction comes before the mistake"),
+            ("sample-en-01", {"language": "de"}, "not in the expected language"),
+            ("sample-en-02", {"transcript": "note to self uh cancel the old phone contract and invite Bo"}, "another action is said"),
+            ("sample-en-02", {"transcript": "note to self uh cancel the old phone contract by next Friday"}, "ambiguous wording"),
+            ("sample-en-02", {"transcript": "- cancel the old phone contract `now`"}, "written, not spoken"),
+            ("sample-en-02", {"transcript": "I have to cancel the old phone contract " + "and so on and on " * 600}, "too long"),
+        ):
+            with self.subTest(reason=reason, name=name):
+                self.assertTrue(any(reason in p for p in problems(changed(name, **changes))), problems(changed(name, **changes)))
+
+    def test_training_notes_need_a_licence_for_training(self):
+        self.assertEqual(problems(training("sample-en-01")), [])
+        source = {"model": "writer", "licence": "research-only", "seed": 1}
+        self.assertIn("licence", problems(training("sample-en-01", source=source))[0])
+        # A sealed note is never trained on; its licence only has to be on record.
+        self.assertEqual(problems(training("sample-en-01", split="sealed", source=source)), [])
+        self.assertTrue(problems(training("sample-en-01", split="sealed", source=source | {"licence": None})))
+        self.assertTrue(problems(training("sample-en-01", source=source | {"licence": "mit", "seed": None})))
+
+
+class OverlapTest(unittest.TestCase):
+    def reasons(self, notes, others=(), exercises=()):
+        return [reasons for _, reasons in check(notes, others, exercises)[1]]
+
+    def test_duplicates(self):
+        first = training("sample-en-01")
+        text = first["transcript"]
+        self.assertEqual(self.reasons([first, first]), [["duplicate: id"]])
+        self.assertEqual(self.reasons([first, training("sample-en-01", 1)]), [["duplicate: same answer"]])
+        near = training("sample-en-01", 1, transcript=text.replace("three hours", "two hours"), minutes=120)
+        self.assertEqual(self.reasons([first, near]), [["duplicate: almost the same words"]])
+        self.assertEqual(self.reasons([first, training("sample-en-02", 1)]), [])
+
+    def test_a_sealed_job_may_not_return_in_training_in_any_language(self):
+        sealed = training("sample-en-02", 1, split="sealed", situation="office/job/3")
+        other = training("sample-de-02", 2, situation="office/job/3")
+        self.assertEqual(self.reasons([other], [sealed]), [["overlap: this job is in another set"]])
+        self.assertEqual(self.reasons([other | {"situation": "office/job/4"}], [sealed]), [])
+
+    def test_words_of_a_real_gym_exercise_are_refused(self):
+        exercises = gym_exercises()
+        text = (
+            "Was wir wirklich tun muessen: den kaputten CSV-Export reparieren, Sam nach anonymisierten "
+            "Testdaten fragen und danach den Regressionstest laufen lassen"
+        )
+        self.assertTrue(any("den kaputten CSV-Export reparieren" in e for e in exercises))
+        note = training(
+            "sample-de-02", transcript=text, title=["CSV-Export reparieren"],
+            items=[{"title": [t], "isChecked": False} for t in ("Sam nach anonymisierten Testdaten fragen", "Regressionstest laufen lassen")],
+        )
+        self.assertEqual(problems(note), [])
+        self.assertEqual(self.reasons([note], (), exercises), [["overlap: words of a LottiGym exercise"]])
+        self.assertEqual(self.reasons([training("sample-de-01")], (), exercises), [])
+
+    def test_the_gym_catalogue_is_followed_into_the_demo_world(self):
+        self.assertGreater(len(gym_exercises()), 30)
+
+    def test_command_compares_with_the_public_samples_and_prints_counts_only(self):
+        with tempfile.TemporaryDirectory() as folder:
+            notes, out, rejects = (Path(folder) / name for name in ("n.jsonl", "ok.jsonl", "no.jsonl"))
+            notes.write_text(json.dumps(training("sample-en-01")) + "\n")
+            screen = io.StringIO()
+            with contextlib.redirect_stdout(screen):
+                main([str(notes), "--out", str(out), "--rejects", str(rejects)])
+            self.assertEqual(read_lines(rejects)[0]["rejected"], ["duplicate: same answer"])
+            self.assertEqual(read_lines(out), [])
+            self.assertIn("accepted 0, rejected 1", screen.getvalue())
+            self.assertNotIn("balcony", screen.getvalue())
+            with self.assertRaisesRegex(ValueError, "exists"):
+                main([str(notes), "--out", str(out), "--rejects", str(rejects)])
+
+
+if __name__ == "__main__":
+    unittest.main()
