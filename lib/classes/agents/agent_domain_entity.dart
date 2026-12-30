@@ -7,6 +7,7 @@ import 'package:lotti/classes/agents/attention_negotiation.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/day_agent_plan_models.dart';
+import 'package:lotti/classes/day_briefing_data.dart';
 import 'package:lotti/classes/day_directive_models.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/evening_plan.dart';
@@ -207,17 +208,12 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
 
   /// Persisted scheduled-wake record (ADR 0022 Decision 12).
   ///
-  /// A single `AgentStateEntity.scheduledWakeAt` cannot represent several
-  /// outstanding day-scoped wakes under one long-lived planner — a second
-  /// day's `set_next_wake` would clobber the first. Each day-scoped scheduled
-  /// wake (e.g. the morning pre-warm) is its own record carrying the
-  /// [workspaceKey] and [triggerTokens], so the scheduled-wake manager
-  /// restores it with full day context after a restart and never overwrites
-  /// another day's wake.
+  /// One planner can have wakes outstanding for several days, which a single
+  /// `AgentStateEntity.scheduledWakeAt` cannot hold: each is its own record
+  /// with its [workspaceKey] and [triggerTokens], restored after a restart.
   ///
-  /// The id is deterministic per `(agentId, workspaceKey)` so re-scheduling
-  /// the same workspace's pre-warm overwrites the prior record (LWW) rather
-  /// than accumulating; firing flips [status] to
+  /// The id is deterministic per `(agentId, workspaceKey)`, so scheduling a
+  /// workspace again overwrites its record (LWW); firing flips [status] to
   /// [ScheduledWakeStatus.consumed] in place.
   const factory scheduledWake({
     required String id,
@@ -234,17 +230,14 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
     /// Host that most recently claimed this record, for records whose work
     /// must run on exactly one device (the coordinator digest).
     ///
-    /// The record is one synced last-write-wins register, so concurrent claims
-    /// converge to a single surviving host — that convergence *is* the
-    /// election. A claimant confirms by re-reading after a settle period and
-    /// only proceeds if the survivor is still itself.
+    /// Concurrent claims converge to one surviving host (LWW). A claimant
+    /// re-reads after a settle period and proceeds only if it survived.
     String? leaseHostId,
 
     /// When the `leaseHostId` claim lapses.
     ///
-    /// Without an expiry a device that claims and then goes offline would
-    /// silently drop that window forever; past this instant any device may
-    /// claim again.
+    /// Past it any device may claim again, so one that claims and then goes
+    /// offline does not drop the window.
     DateTime? leaseUntil,
     DateTime? deletedAt,
   }) = ScheduledWakeEntity;
@@ -276,13 +269,11 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// Durable, compaction-exempt planner knowledge — "memorize what I tell you"
   /// (ADR 0022 Decisions 9–10).
   ///
-  /// Each entry is keyed by a stable [key] (e.g. `deep-work-earliest-start`).
-  /// The active entry per key is the most recent non-retracted one (recency
-  /// wins; [supersedesId] points at the entry it replaces). Entries are NEVER
-  /// folded into the compaction substrate, so user instructions cannot dissolve
-  /// over the planner's life. They are surfaced two-tier: a compact [hook]
-  /// index is always in the prompt; the full [statementText] is pulled on
-  /// demand, scoped by [scope].
+  /// Each entry has a stable [key] (e.g. `deep-work-earliest-start`); the most
+  /// recent non-retracted one is active ([supersedesId] names what it
+  /// replaces). Entries are NEVER folded into the compaction substrate, so user
+  /// instructions cannot dissolve. The [hook] is always in the prompt; the full
+  /// [statementText] is pulled on demand, scoped by [scope].
   const factory plannerKnowledge({
     required String id,
     required String agentId,
@@ -407,6 +398,19 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
     DateTime? deletedAt,
   }) = DayTaskNotesEntity;
 
+  /// The day briefing of [dayId] as last written, id `day_briefing:<dayId>`
+  /// (ADR 0241). Newest `updatedAt`, which is when it was written, wins.
+  const factory dayBriefing({
+    required String id,
+    required String agentId,
+    required String dayId,
+    required DayBriefingData data,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    required VectorClock? vectorClock,
+    DateTime? deletedAt,
+  }) = DayBriefingEntity;
+
   /// Coordinator-issued directive for one day (ADR 0032 §2, phase 3).
   ///
   /// Keyed `day_directive:<dayId>` — a deterministic per-day register the
@@ -414,9 +418,8 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
   /// [directiveRevisionId] marks each revision). Contains only distilled,
   /// bounded facts — never capture transcripts or another day's log content.
   /// The per-day agent reads the newest revision at wake start; its prompt
-  /// contract requires every commitment to be represented in the plan,
-  /// explicitly traded away in a proposed diff, or escalated via a status
-  /// event.
+  /// contract requires every commitment to be in the plan, traded away in a
+  /// proposed diff, or escalated via a status event.
   const factory dayDirective({
     required String id,
     required String agentId,
@@ -438,11 +441,9 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
 
   /// Typed status event raised by a day-owner agent (ADR 0032 §2, phase 3).
   ///
-  /// Append-only (`day_status:<dayId>:<uuid>`), never revised — the upward
-  /// channel the coordinator scans at its digest wake. A new entity variant
-  /// (not an [AgentMessageKind]) so status stays out of the compaction fold
-  /// and gets an indexed typed scan via the type/subtype columns (subtype =
-  /// [status] name).
+  /// Append-only (`day_status:<dayId>:<uuid>`): what the coordinator scans at
+  /// its digest wake. Not an [AgentMessageKind], so status stays out of the
+  /// compaction fold and is scanned by its type column.
   const factory dayStatusEvent({
     required String id,
     required String agentId,
@@ -458,12 +459,11 @@ abstract class AgentDomainEntity with _$AgentDomainEntity {
 
   /// Deterministic weekly rollup register (ADR 0032 digest pooling).
   ///
-  /// Keyed `week_rollup_v2:<ISO Monday date>` and coordinator-owned: a pure
-  /// aggregation over one calendar week's day plans (planned minutes per
-  /// category, days that had a plan) and recorded time entries (recorded
-  /// minutes per category). Recomputed from source data — never accumulated
-  /// in place — whenever the digest wake refreshes rollups, so concurrent
-  /// revisions converge via plain LWW. Minutes maps are keyed by category id;
+  /// Keyed `week_rollup_v2:<ISO Monday date>` and coordinator-owned: one
+  /// calendar week's planned minutes per category, days that had a plan, and
+  /// recorded minutes per category. Recomputed from source data — never
+  /// accumulated in place — whenever the digest wake refreshes rollups, so
+  /// concurrent revisions converge via plain LWW. Minutes maps are keyed by category id;
   /// the empty-string key buckets uncategorized recorded time.
   const factory weekRollup({
     required String id,

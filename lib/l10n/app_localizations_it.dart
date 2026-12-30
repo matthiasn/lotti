@@ -5247,28 +5247,78 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get dailyOsBriefingGoalsNow => 'Obiettivi per ora';
+
+  @override
   String get dailyOsBriefingIntro =>
       'A che punto è la giornata e cosa resta, scritto quando lo chiedi.';
+
+  @override
+  String dailyOsBriefingLaterToday(String goals) {
+    return 'Più tardi oggi: $goals';
+  }
+
+  @override
+  String get dailyOsBriefingMovedToTomorrow => 'Spostato a domani';
 
   @override
   String get dailyOsBriefingNoModel =>
       'Configura un modello per Daily OS perché scriva il briefing.';
 
   @override
-  String get dailyOsBriefingProgressLabel => 'Fatto finora';
+  String get dailyOsBriefingNoTimeToday => 'nessun tempo impiegato oggi';
 
   @override
-  String get dailyOsBriefingRemainingLabel => 'Ancora aperto';
+  String get dailyOsBriefingNotPlanned => 'Non pianificato';
+
+  @override
+  String get dailyOsBriefingOpen => 'Briefing';
+
+  @override
+  String get dailyOsBriefingOpenGoal => 'Apri l\'obiettivo';
+
+  @override
+  String dailyOsBriefingOutdated(String time) {
+    return 'Scritto: $time. La giornata è andata avanti.';
+  }
+
+  @override
+  String dailyOsBriefingPlanAt(String time) {
+    return 'Pianifica: $time';
+  }
+
+  @override
+  String dailyOsBriefingPlannedAt(String time) {
+    return 'Pianificato: $time';
+  }
+
+  @override
+  String get dailyOsBriefingReadAloud => 'Leggi il briefing ad alta voce';
+
+  @override
+  String dailyOsBriefingSpentThatDay(String duration) {
+    return '$duration quel giorno';
+  }
+
+  @override
+  String dailyOsBriefingSpentToday(String duration) {
+    return '$duration oggi';
+  }
 
   @override
   String get dailyOsBriefingTimeLabel => 'Tempo';
 
   @override
-  String get dailyOsBriefingTitle => 'Briefing del giorno';
-
-  @override
   String get dailyOsBriefingUnreadable =>
       'La risposta del modello non conteneva alcun riepilogo. Riprova.';
+
+  @override
+  String dailyOsBriefingWasPlannedAt(String time) {
+    return 'Era pianificato: $time';
+  }
+
+  @override
+  String get dailyOsBriefingWriting => 'Sto scrivendo il briefing';
 
   @override
   String get dailyOsDayPlan => 'Piano giornaliero';

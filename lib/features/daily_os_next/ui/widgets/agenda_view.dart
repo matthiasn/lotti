@@ -7,7 +7,6 @@ import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_done_fold_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_due_tasks_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_events_section.dart';
@@ -203,12 +202,6 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
                 DayTaskTotalsCard(
                   date: draft.dayDate,
                   blocks: widget.actualBlocks,
-                ),
-                // The planner's written word on the day, when asked: last,
-                // the long form of what the page already shows.
-                Padding(
-                  padding: EdgeInsets.only(top: tokens.spacing.sectionGap),
-                  child: DayBriefingCard(draft: draft),
                 ),
               ],
             ),

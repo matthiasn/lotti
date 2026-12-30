@@ -411,6 +411,7 @@ class _DayPageState extends ConsumerState<DayPage> {
                         child: agenda
                             ? DayAgendaSummary(
                                 draft: widget.draft,
+                                hasPlan: widget.hasPlan,
                                 actualBlocks: actualBlocks ?? const [],
                               )
                             : DayBriefingStrip(

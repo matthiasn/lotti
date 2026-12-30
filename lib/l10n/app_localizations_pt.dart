@@ -5256,28 +5256,78 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get dailyOsBriefingGoalsNow => 'Objetivos para agora';
+
+  @override
   String get dailyOsBriefingIntro =>
       'Como está o dia e o que falta, escrito quando pedes.';
+
+  @override
+  String dailyOsBriefingLaterToday(String goals) {
+    return 'Mais tarde hoje: $goals';
+  }
+
+  @override
+  String get dailyOsBriefingMovedToTomorrow => 'Movido para amanhã';
 
   @override
   String get dailyOsBriefingNoModel =>
       'Configura um modelo para o Daily OS escrever o resumo.';
 
   @override
-  String get dailyOsBriefingProgressLabel => 'Feito até agora';
+  String get dailyOsBriefingNoTimeToday => 'sem tempo gasto hoje';
 
   @override
-  String get dailyOsBriefingRemainingLabel => 'Ainda em aberto';
+  String get dailyOsBriefingNotPlanned => 'Não planeado';
+
+  @override
+  String get dailyOsBriefingOpen => 'Resumo';
+
+  @override
+  String get dailyOsBriefingOpenGoal => 'Abrir objetivo';
+
+  @override
+  String dailyOsBriefingOutdated(String time) {
+    return 'Escrito: $time. O dia avançou.';
+  }
+
+  @override
+  String dailyOsBriefingPlanAt(String time) {
+    return 'Planear: $time';
+  }
+
+  @override
+  String dailyOsBriefingPlannedAt(String time) {
+    return 'Planeado: $time';
+  }
+
+  @override
+  String get dailyOsBriefingReadAloud => 'Ler o resumo em voz alta';
+
+  @override
+  String dailyOsBriefingSpentThatDay(String duration) {
+    return '$duration nesse dia';
+  }
+
+  @override
+  String dailyOsBriefingSpentToday(String duration) {
+    return '$duration hoje';
+  }
 
   @override
   String get dailyOsBriefingTimeLabel => 'Tempo';
 
   @override
-  String get dailyOsBriefingTitle => 'Resumo do dia';
-
-  @override
   String get dailyOsBriefingUnreadable =>
       'A resposta do modelo não trazia nenhum resumo. Tenta de novo.';
+
+  @override
+  String dailyOsBriefingWasPlannedAt(String time) {
+    return 'Estava planeado: $time';
+  }
+
+  @override
+  String get dailyOsBriefingWriting => 'Escrevendo o resumo';
 
   @override
   String get dailyOsDayPlan => 'Plano do dia';

@@ -7,9 +7,13 @@ import 'package:lotti/features/agents/service/task_agent_assignment.dart';
 import 'package:lotti/features/agents/service/task_agent_service.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_editor.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_reads.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:uuid/uuid.dart';
+
+const _uuid = Uuid();
 
 /// The user's own actions on one planned block, from the Day surface's block
 /// editor: take it off the plan (and put it back, for Undo), tie it to a
@@ -104,6 +108,53 @@ class DayAgentBlockActions {
       blocks: [...plan.data.plannedBlocks, block],
     );
   });
+
+  /// Gives the task [taskId] a block of its own on the plan, placed by the
+  /// user from [start] to [end], in the task's category.
+  Future<DayPlanEntity> addTask({
+    required String agentId,
+    required String dayId,
+    required String taskId,
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final task = await journalDb.journalEntityById(taskId);
+    final categoryId = task?.meta.categoryId;
+    if (task is! Task ||
+        task.meta.deletedAt != null ||
+        categoryId == null ||
+        !end.isAfter(start)) {
+      throw DayAgentCaptureException('cannot plan task $taskId in that slot');
+    }
+    return syncService.runInTransaction(() async {
+      final identity = await reads.requireIdentity(agentId);
+      if (!await _categoryPlannable(categoryId, identity)) {
+        throw DayAgentCaptureException(
+          'category $categoryId may not be planned with',
+        );
+      }
+      final plan = await _requirePlan(agentId: agentId, dayId: dayId);
+      requireFreeSlot(plan, start, end);
+      return _save(
+        agentId: agentId,
+        dayId: dayId,
+        plan: plan,
+        blocks: [
+          ...plan.data.plannedBlocks,
+          PlannedBlock(
+            id: 'block_${_uuid.v4()}',
+            categoryId: categoryId,
+            startTime: start,
+            endTime: end,
+            taskId: taskId,
+            title: task.data.title,
+            type: PlannedBlockType.manual,
+            state: PlannedBlockState.committed,
+          ),
+        ],
+      );
+    });
+  }
 
   /// Ties the block to the task [taskId]. The task becomes the source of the
   /// block's title, and of its category when that category may be planned

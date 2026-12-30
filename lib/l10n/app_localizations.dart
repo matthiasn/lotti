@@ -8580,11 +8580,29 @@ abstract class AppLocalizations {
   /// **'The briefing couldn\'t be written: {reason}'**
   String dailyOsBriefingFailed(String reason);
 
+  /// Heading in the day briefing over the goals worth thinking of at this hour.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals for now'**
+  String get dailyOsBriefingGoalsNow;
+
   /// Day briefing card before any briefing was written: what the card does when asked.
   ///
   /// In en, this message translates to:
   /// **'Where the day stands and what remains, written when you ask.'**
   String get dailyOsBriefingIntro;
+
+  /// Under the goals of the day briefing: those it raises later in the day, by name, separated by commas.
+  ///
+  /// In en, this message translates to:
+  /// **'Later today: {goals}'**
+  String dailyOsBriefingLaterToday(String goals);
+
+  /// Message after a task was moved from today to tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to tomorrow'**
+  String get dailyOsBriefingMovedToTomorrow;
 
   /// Day briefing card when no model is set up for Daily OS to write with.
   ///
@@ -8592,17 +8610,65 @@ abstract class AppLocalizations {
   /// **'Set up a model for Daily OS to write the briefing.'**
   String get dailyOsBriefingNoModel;
 
-  /// Day briefing section label: what got done or moved this day.
+  /// No time was recorded on a task today; follows its status after a dot.
   ///
   /// In en, this message translates to:
-  /// **'Done so far'**
-  String get dailyOsBriefingProgressLabel;
+  /// **'no time today'**
+  String get dailyOsBriefingNoTimeToday;
 
-  /// Day briefing section label: what is still open for the day.
+  /// A task of the day that has no time on its plan.
   ///
   /// In en, this message translates to:
-  /// **'Still open'**
-  String get dailyOsBriefingRemainingLabel;
+  /// **'Not planned'**
+  String get dailyOsBriefingNotPlanned;
+
+  /// Button on the Agenda's top card that unfolds the day briefing.
+  ///
+  /// In en, this message translates to:
+  /// **'Briefing'**
+  String get dailyOsBriefingOpen;
+
+  /// Button under a goal of the day briefing that opens the goal's page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open goal'**
+  String get dailyOsBriefingOpenGoal;
+
+  /// Above a day briefing written a while ago; {time} is a clock time, or a date and a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Written: {time}. The day has moved on.'**
+  String dailyOsBriefingOutdated(String time);
+
+  /// Button that puts a task on today's plan at the next free time.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan at {time}'**
+  String dailyOsBriefingPlanAt(String time);
+
+  /// When a task is on the day's plan; also the message after it was put there.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned at {time}'**
+  String dailyOsBriefingPlannedAt(String time);
+
+  /// Tooltip of the button that reads the day briefing aloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read briefing aloud'**
+  String get dailyOsBriefingReadAloud;
+
+  /// Time spent on a task on the shown day, when that is not today
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} that day'**
+  String dailyOsBriefingSpentThatDay(String duration);
+
+  /// Time recorded on a task today, such as 1h 25m today.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} today'**
+  String dailyOsBriefingSpentToday(String duration);
 
   /// Day briefing section label: where the day's recorded time went.
   ///
@@ -8610,17 +8676,23 @@ abstract class AppLocalizations {
   /// **'Time'**
   String get dailyOsBriefingTimeLabel;
 
-  /// Title of the Daily OS day briefing card, written by the planner's model on request.
-  ///
-  /// In en, this message translates to:
-  /// **'Day briefing'**
-  String get dailyOsBriefingTitle;
-
   /// No description provided for @dailyOsBriefingUnreadable.
   ///
   /// In en, this message translates to:
   /// **'The model\'s answer held no briefing. Try again.'**
   String get dailyOsBriefingUnreadable;
+
+  /// When a task that is still open was on the day's plan; that time has passed.
+  ///
+  /// In en, this message translates to:
+  /// **'Was planned for {time}'**
+  String dailyOsBriefingWasPlannedAt(String time);
+
+  /// Read to assistive technology while the day briefing is written.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the briefing'**
+  String get dailyOsBriefingWriting;
 
   /// No description provided for @dailyOsDayPlan.
   ///

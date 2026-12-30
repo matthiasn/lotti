@@ -22,7 +22,6 @@ import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_summary.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/time_spent_card.dart';
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
@@ -382,7 +381,11 @@ void main() {
         _wrap(
           AgendaView(
             draft: draft,
-            header: DayAgendaSummary(draft: draft, actualBlocks: const []),
+            header: DayAgendaSummary(
+              draft: draft,
+              hasPlan: true,
+              actualBlocks: const [],
+            ),
           ),
           overrides: [
             dayAgendaLeftOnlyProvider.overrideWithBuild((_, _) => true),
@@ -975,18 +978,12 @@ void main() {
       );
       final messages = tester.element(find.byType(AgendaView)).messages;
 
-      // The briefing card's model row has a chevron of its own.
       expect(
-        find
-            .descendant(
-              of: find.byType(AgendaView),
-              matching: find.byIcon(LottiIcons.chevronRight),
-            )
-            .evaluate()
-            .where(
-              (e) => e.findAncestorWidgetOfExactType<DayBriefingCard>() == null,
-            ),
-        hasLength(1),
+        find.descendant(
+          of: find.byType(AgendaView),
+          matching: find.byIcon(LottiIcons.chevronRight),
+        ),
+        findsOneWidget,
       );
       await tester.tap(find.text(messages.dailyOsNextAgendaNoPlanTitle));
       expect(started, 1);
@@ -1213,7 +1210,6 @@ void main() {
           find.text('File taxes'),
           find.text('Swim twice a week'),
           find.text('Write report'),
-          find.byType(DayBriefingCard),
         ].map(top).toList();
         expect(order, [...order]..sort());
         // Every name starts on one line, whatever leads its row.
@@ -1246,16 +1242,11 @@ void main() {
       );
 
       expect(
-        find
-            .descendant(
-              of: find.byType(AgendaView),
-              matching: find.byIcon(LottiIcons.chevronRight),
-            )
-            .evaluate()
-            .where(
-              (e) => e.findAncestorWidgetOfExactType<DayBriefingCard>() == null,
-            ),
-        isEmpty,
+        find.descendant(
+          of: find.byType(AgendaView),
+          matching: find.byIcon(LottiIcons.chevronRight),
+        ),
+        findsNothing,
       );
       expect(
         find.byKey(const Key('daily_os_agenda_start_check_in')),

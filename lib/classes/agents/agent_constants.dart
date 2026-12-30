@@ -85,6 +85,7 @@ abstract final class AgentEntityTypes {
   static const daySummary = 'daySummary';
   static const eveningPlan = 'evening_plan';
   static const dayTaskNotes = 'day_task_notes';
+  static const dayBriefing = 'day_briefing';
   static const dayDirective = 'day_directive';
   static const dayStatusEvent = 'day_status_event';
   static const weekRollup = 'week_rollup';

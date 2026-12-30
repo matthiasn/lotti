@@ -5169,28 +5169,78 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get dailyOsBriefingGoalsNow => 'Goals for now';
+
+  @override
   String get dailyOsBriefingIntro =>
       'Where the day stands and what remains, written when you ask.';
+
+  @override
+  String dailyOsBriefingLaterToday(String goals) {
+    return 'Later today: $goals';
+  }
+
+  @override
+  String get dailyOsBriefingMovedToTomorrow => 'Moved to tomorrow';
 
   @override
   String get dailyOsBriefingNoModel =>
       'Set up a model for Daily OS to write the briefing.';
 
   @override
-  String get dailyOsBriefingProgressLabel => 'Done so far';
+  String get dailyOsBriefingNoTimeToday => 'no time today';
 
   @override
-  String get dailyOsBriefingRemainingLabel => 'Still open';
+  String get dailyOsBriefingNotPlanned => 'Not planned';
+
+  @override
+  String get dailyOsBriefingOpen => 'Briefing';
+
+  @override
+  String get dailyOsBriefingOpenGoal => 'Open goal';
+
+  @override
+  String dailyOsBriefingOutdated(String time) {
+    return 'Written: $time. The day has moved on.';
+  }
+
+  @override
+  String dailyOsBriefingPlanAt(String time) {
+    return 'Plan at $time';
+  }
+
+  @override
+  String dailyOsBriefingPlannedAt(String time) {
+    return 'Planned at $time';
+  }
+
+  @override
+  String get dailyOsBriefingReadAloud => 'Read briefing aloud';
+
+  @override
+  String dailyOsBriefingSpentThatDay(String duration) {
+    return '$duration that day';
+  }
+
+  @override
+  String dailyOsBriefingSpentToday(String duration) {
+    return '$duration today';
+  }
 
   @override
   String get dailyOsBriefingTimeLabel => 'Time';
 
   @override
-  String get dailyOsBriefingTitle => 'Day briefing';
-
-  @override
   String get dailyOsBriefingUnreadable =>
       'The model\'s answer held no briefing. Try again.';
+
+  @override
+  String dailyOsBriefingWasPlannedAt(String time) {
+    return 'Was planned for $time';
+  }
+
+  @override
+  String get dailyOsBriefingWriting => 'Writing the briefing';
 
   @override
   String get dailyOsDayPlan => 'Day Plan';

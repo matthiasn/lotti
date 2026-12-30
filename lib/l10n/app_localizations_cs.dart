@@ -5249,28 +5249,78 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get dailyOsBriefingGoalsNow => 'Cíle pro tuto chvíli';
+
+  @override
   String get dailyOsBriefingIntro =>
       'Jak si den stojí a co zbývá, napsané, když o to požádáš.';
+
+  @override
+  String dailyOsBriefingLaterToday(String goals) {
+    return 'Později dnes: $goals';
+  }
+
+  @override
+  String get dailyOsBriefingMovedToTomorrow => 'Přesunuto na zítřek';
 
   @override
   String get dailyOsBriefingNoModel =>
       'Nastav model pro Daily OS, aby mohl přehled napsat.';
 
   @override
-  String get dailyOsBriefingProgressLabel => 'Zatím hotovo';
+  String get dailyOsBriefingNoTimeToday => 'dnes žádný strávený čas';
 
   @override
-  String get dailyOsBriefingRemainingLabel => 'Stále otevřené';
+  String get dailyOsBriefingNotPlanned => 'Nenaplánováno';
+
+  @override
+  String get dailyOsBriefingOpen => 'Přehled';
+
+  @override
+  String get dailyOsBriefingOpenGoal => 'Otevřít cíl';
+
+  @override
+  String dailyOsBriefingOutdated(String time) {
+    return 'Napsáno: $time. Den mezitím pokročil.';
+  }
+
+  @override
+  String dailyOsBriefingPlanAt(String time) {
+    return 'Naplánovat na $time';
+  }
+
+  @override
+  String dailyOsBriefingPlannedAt(String time) {
+    return 'Naplánováno na $time';
+  }
+
+  @override
+  String get dailyOsBriefingReadAloud => 'Přečíst přehled nahlas';
+
+  @override
+  String dailyOsBriefingSpentThatDay(String duration) {
+    return 'ten den $duration';
+  }
+
+  @override
+  String dailyOsBriefingSpentToday(String duration) {
+    return 'dnes $duration';
+  }
 
   @override
   String get dailyOsBriefingTimeLabel => 'Čas';
 
   @override
-  String get dailyOsBriefingTitle => 'Denní přehled';
-
-  @override
   String get dailyOsBriefingUnreadable =>
       'Odpověď modelu neobsahovala žádný přehled. Zkus to znovu.';
+
+  @override
+  String dailyOsBriefingWasPlannedAt(String time) {
+    return 'Bylo naplánováno na $time';
+  }
+
+  @override
+  String get dailyOsBriefingWriting => 'Píšu přehled';
 
   @override
   String get dailyOsDayPlan => 'Plán dne';
