@@ -594,6 +594,27 @@ void main() {
       }
     });
 
+    testWidgets('one asking only for a hidden private step does not lead', (
+      tester,
+    ) async {
+      final step = goalTestTask('gift', title: 'Buy a secret gift');
+      await pump(
+        tester,
+        goals: (open: [_goal('gift', 'Gifts'), _swim], achieved: const []),
+        homes: {
+          'gift': GoalHomeRow(
+            group: GoalHomeGroup.today,
+            nextStep: step.copyWith(meta: step.meta.copyWith(private: true)),
+            nextStepDue: true,
+          ),
+          'swim': goalTestOpenRow('Swim', today: today),
+        },
+        habits: [goalTestHabit('Swim', 'Swim')],
+      );
+      final top = topIn(tester);
+      expect(top(find.text(_swim.title)), lessThan(top(find.text('Gifts'))));
+    });
+
     testWidgets('its line goes once the hour it spoke of has passed', (
       tester,
     ) async {

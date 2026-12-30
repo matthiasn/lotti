@@ -480,7 +480,7 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
       return from > minute;
     }
 
-    bool needed(DayGoal goal) => today.neededIds.contains(goal.agentId);
+    bool needed(DayGoal goal) => homes[goal.agentId]?.needsYou ?? false;
     ({DayGoal goal, GoalHomeRow home}) placed(DayGoal goal) =>
         (goal: goal, home: homes[goal.agentId] ?? GoalHomeRow.none);
     return (

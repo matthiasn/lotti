@@ -500,22 +500,25 @@ class _ChecklistRow extends ConsumerWidget {
     ));
     final data = (ref.watch(provider).value ?? item).data;
     Future<void> check({required bool checked}) async {
-      // A tap before the item is read waits for it.
+      var saved = false;
       try {
+        // A tap before the item is read waits for it.
         await ref.read(provider.future);
-      } on Object {
         if (!context.mounted) return;
-        // The next tap reads it again.
-        ref.invalidate(provider);
-        ScaffoldMessenger.of(context).showDesignSystemToast(
-          tone: DesignSystemToastTone.error,
-          title: context.messages.saveFailedRetry,
-          replaceCurrent: true,
-        );
-        return;
+        saved = await ref
+            .read(provider.notifier)
+            .updateChecked(checked: checked);
+      } on Object {
+        // Said below, like a save that stored nothing.
       }
-      if (!context.mounted) return;
-      ref.read(provider.notifier).updateChecked(checked: checked);
+      if (saved || !context.mounted) return;
+      // Read again: the tick goes, and the next one starts afresh.
+      ref.invalidate(provider);
+      ScaffoldMessenger.of(context).showDesignSystemToast(
+        tone: DesignSystemToastTone.error,
+        title: context.messages.saveFailedRetry,
+        replaceCurrent: true,
+      );
     }
 
     // The whole row ticks, not only the box and its words.

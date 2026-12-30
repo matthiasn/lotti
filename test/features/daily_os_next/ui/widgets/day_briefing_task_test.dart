@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -127,6 +128,7 @@ void main() {
     DateTime? day,
     Future<void>? Function()? reading,
     bool unfold = true,
+    bool saves = true,
   }) => withClock(Clock.fixed(_now), () async {
     final shown = ValueNotifier(true);
     addTearDown(shown.dispose);
@@ -167,7 +169,7 @@ void main() {
             checklistItemControllerProvider((
               id: item.meta.id,
               taskId: 'feeder',
-            )).overrideWith(() => _Item(item, ticks, reading)),
+            )).overrideWith(() => _Item(item, ticks, reading, saves)),
         ],
         mediaQueryData: const MediaQueryData(size: Size(900, 900)),
       ),
@@ -468,6 +470,24 @@ void main() {
       expect(ticks, [('item-Oil the hinge', true)]);
     });
 
+    testWidgets('a tick that is not saved goes, and says so', (tester) async {
+      for (final saves in [true, false]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await pump(tester, items: [_item('Oil the hinge')], saves: saves);
+        await tap(tester, 'Oil the hinge');
+        expect(
+          tester
+              .widget<DesignSystemCheckbox>(find.byType(DesignSystemCheckbox))
+              .value,
+          saves,
+        );
+        expect(
+          find.text(messages.saveFailedRetry),
+          saves ? findsNothing : findsOneWidget,
+        );
+      }
+    });
+
     testWidgets('names at most as many as the planner was told of, and says '
         'how many more there are', (tester) async {
       await pump(
@@ -683,12 +703,13 @@ class _Progress extends TaskProgressController {
 }
 
 class _Item extends ChecklistItemController {
-  new(this._item, this._ticks, this._reading)
+  new(this._item, this._ticks, this._reading, this._saves)
     : super((id: _item.meta.id, taskId: 'feeder'));
 
   final ChecklistItem _item;
   final List<(String, bool)> _ticks;
   final Future<void>? Function()? _reading;
+  final bool _saves;
 
   @override
   Future<ChecklistItem?> build() async {
@@ -697,5 +718,11 @@ class _Item extends ChecklistItemController {
   }
 
   @override
-  void updateChecked({required bool checked}) => _ticks.add((id, checked));
+  Future<bool> updateChecked({required bool checked}) async {
+    _ticks.add((id, checked));
+    state = AsyncData(
+      _item.copyWith(data: _item.data.copyWith(isChecked: checked)),
+    );
+    return _saves;
+  }
 }

@@ -95,11 +95,12 @@ class FakeChecklistItemController extends ChecklistItemController {
   }
 
   @override
-  void updateChecked({required bool checked}) {
+  Future<bool> updateChecked({required bool checked}) async {
     checkedValue = checked;
-    if (_item == null) return;
+    if (_item == null) return false;
     _item = _item!.copyWith(data: _item!.data.copyWith(isChecked: checked));
     state = AsyncData(_item);
+    return true;
   }
 
   @override
@@ -720,7 +721,7 @@ void main() {
         // No tap on the checkbox: the item becomes checked from outside — an
         // accepted AI "check off" proposal (or a sync) updating the controller.
         // The data listener celebrates it just like a direct tap would.
-        ctrls.itemController.updateChecked(checked: true);
+        ctrls.itemController.updateChecked(checked: true).ignore();
         await tester.pump(); // listener fires → schedule the overlay burst
         await tester.pump(const Duration(milliseconds: 100));
         await tester.pump(const Duration(milliseconds: 300));
@@ -780,7 +781,7 @@ void main() {
         );
         expect(find.byType(CompletionBurst), findsNothing);
 
-        itemCtrl.updateChecked(checked: true);
+        itemCtrl.updateChecked(checked: true).ignore();
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 100));
         await tester.pump(const Duration(milliseconds: 300));
@@ -1253,7 +1254,7 @@ void main() {
           // Uncheck the item.
           // The checkbox is inside the collapsed SizeFadeCollapse,
           // so we call the controller directly.
-          ctrls.itemController.updateChecked(checked: false);
+          ctrls.itemController.updateChecked(checked: false).ignore();
           await tester.pump();
 
           final crossFadeVisible = tester.widget<SizeFadeCollapse>(
@@ -1402,7 +1403,7 @@ void main() {
           tester.widget<SizeFadeCollapse>(find.byType(SizeFadeCollapse));
       expect(collapse().collapsed, isTrue);
 
-      ctrls.itemController.updateChecked(checked: true);
+      ctrls.itemController.updateChecked(checked: true).ignore();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(collapse().collapsed, isTrue);
@@ -1419,7 +1420,7 @@ void main() {
         section: ChecklistSection.open,
       );
       await tester.pump();
-      ctrls.itemController.updateChecked(checked: true);
+      ctrls.itemController.updateChecked(checked: true).ignore();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 700));
       ctrls.itemController.updateTitle('Do the right thing');
