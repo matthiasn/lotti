@@ -4,14 +4,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/relationship_data.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/relationships/service/contact_launcher.dart';
 import 'package:lotti/features/relationships/service/pending_interaction_store.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_contact_row.dart';
 import 'package:lotti/features/relationships/util/contact_channel_uri.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../test_utils/screenshot_harness.dart' show loadAppFonts;
 import '../../../../widget_test_utils.dart';
 import '../../helpers/fake_contact_launcher.dart';
 import '../../helpers/fake_pending_interaction_store.dart';
@@ -56,6 +55,9 @@ void main() {
   late FakeContactLauncher launcher;
   late FakePendingInteractionStore store;
 
+  // The row lays itself out by the width of its labels.
+  setUpAll(loadAppFonts);
+
   setUp(() {
     launcher = FakeContactLauncher();
     store = FakePendingInteractionStore();
@@ -83,37 +85,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// The least width that shows all three buttons whole, side by side:
-  /// measured, because the font a test run draws with is not always the same.
-  Future<double> tightWidth(WidgetTester tester) async {
-    const key = ValueKey('natural');
-    await tester.pumpWidget(
-      makeTestableWidgetWithScaffold(
-        Builder(
-          builder: (context) => UnconstrainedBox(
-            child: Row(
-              key: key,
-              mainAxisSize: MainAxisSize.min,
-              spacing: context.designTokens.spacing.step3,
-              children: [
-                for (final label in ['Call', 'Message', 'Email'])
-                  DesignSystemButton(
-                    label: label,
-                    leadingIcon: LottiIcons.call,
-                    size: DesignSystemButtonSize.medium,
-                    onPressed: () {},
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    final width = tester.getSize(find.byKey(key)).width;
-    await tester.pumpWidget(const SizedBox());
-    return width;
-  }
-
   Finder action(ContactAction a) =>
       find.byKey(ValueKey('person-contact-${a.name}'));
 
@@ -139,11 +110,11 @@ void main() {
     testWidgets('with large text the buttons stack, each across the row', (
       tester,
     ) async {
-      final width = await tightWidth(tester);
+      setTestSurfaceSize(tester, const Size(375, 700));
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpWidget(
-        build(const [email, mobile], width: width + 10),
+        build(const [email, mobile], width: 343),
       );
       await tester.pumpAndSettle();
 
@@ -160,9 +131,9 @@ void main() {
 
     testWidgets('no label is cut off on a narrow phone: the buttons share '
         'the row unevenly, and stack where that is too tight', (tester) async {
-      final tight = await tightWidth(tester);
-      // The row rounds each label up to a whole pixel.
-      for (final (width, stacked) in [(tight + 3, false), (tight - 1, true)]) {
+      // Phones 375 and 320 wide, less the page's inset on each side.
+      for (final (width, stacked) in [(343.0, false), (288.0, true)]) {
+        setTestSurfaceSize(tester, Size(width + 32, 700));
         await tester.pumpWidget(
           build(const [email, mobile], width: width),
         );
@@ -183,6 +154,13 @@ void main() {
         final call = tester.getRect(action(ContactAction.call));
         final mail = tester.getRect(action(ContactAction.email));
         expect(mail.top > call.top, stacked);
+        if (!stacked)
+          expect(
+            mail.width,
+            isNot(
+              closeTo(tester.getSize(action(ContactAction.message)).width, 1),
+            ),
+          );
         expect(mail.right, closeTo(row.right, 0.01));
       }
     });

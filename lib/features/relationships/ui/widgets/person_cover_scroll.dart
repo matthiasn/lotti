@@ -148,7 +148,10 @@ class _PersonCoverSplitState extends State<PersonCoverSplit> {
   }) {
     if (_takingAlong) return;
     final fold = _fold.value;
-    final folded = (by > 0 ? fold + by : math.min(fold, now)).clamp(
+    // A column springing back from a pull past its top scrolls down without
+    // hiding anything: only the way past zero folds.
+    final down = math.max<double>(0, math.min(by, now));
+    final folded = (by > 0 ? fold + down : math.min(fold, now)).clamp(
       0.0,
       _range,
     );

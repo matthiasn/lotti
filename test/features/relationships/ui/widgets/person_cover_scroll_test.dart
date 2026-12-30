@@ -14,8 +14,12 @@ void main() {
   late ViewportStableScrollController details;
   late ScrollController timeline;
   late PersonCoverExtent extent;
+  ScrollPhysics? physics;
 
-  setUp(() => details = ViewportStableScrollController());
+  setUp(() {
+    details = ViewportStableScrollController();
+    physics = null;
+  });
   tearDown(() => details.dispose());
 
   Widget column(
@@ -26,6 +30,7 @@ void main() {
     double height,
   ) => CustomScrollView(
     controller: controller,
+    physics: physics,
     slivers: [
       header,
       SliverToBoxAdapter(
@@ -161,6 +166,32 @@ void main() {
     expect(extent.open, greaterThan(0));
     expect(topOf(tester, 'timeline'), coverBottom(tester));
     expect(topOf(tester, 'details'), coverBottom(tester));
+  });
+
+  testWidgets('a column pulled past its top springs back without folding '
+      'the cover or moving the other', (tester) async {
+    physics = const BouncingScrollPhysics();
+    for (final mine in ['details', 'timeline']) {
+      await tester.pumpWidget(const SizedBox());
+      await pumpSplit(tester);
+      final moved = mine == 'details' ? details : timeline;
+      final x = tester.getCenter(find.byKey(ValueKey(mine))).dx;
+      final start = coverBottom(tester);
+
+      final pull = await tester.startGesture(Offset(x, 600));
+      await pull.moveBy(const Offset(0, 40));
+      await pull.moveBy(const Offset(0, 160));
+      await tester.pump();
+      expect(moved.offset, lessThan(-20));
+      await pull.up();
+      await tester.pumpAndSettle();
+
+      expect(moved.offset, 0);
+      expect(extent.open, 1);
+      expect(coverBottom(tester), start);
+      expect(topOf(tester, 'details'), start);
+      expect(topOf(tester, 'timeline'), start);
+    }
   });
 
   testWidgets('an offset the layout corrected is no scrolling: the next '
