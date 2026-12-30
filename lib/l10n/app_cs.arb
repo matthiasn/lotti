@@ -5748,17 +5748,6 @@
       }
     }
   },
-  "relationshipDueSince": "Po termínu od {day} · {count, plural, =1{1 den po termínu} few{{count} dny po termínu} other{{count} dní po termínu}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "relationshipDueToday": "Dnes na řadě",
   "relationshipDurationHours": "{hours} h",
   "@relationshipDurationHours": {

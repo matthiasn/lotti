@@ -5741,17 +5741,6 @@
       }
     }
   },
-  "relationshipDueSince": "Scadent din {day} · {count, plural, =1{1 zi de întârziere} few{{count} zile de întârziere} other{{count} de zile de întârziere}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "relationshipDueToday": "Scadent astăzi",
   "relationshipDurationHours": "{hours} h",
   "@relationshipDurationHours": {

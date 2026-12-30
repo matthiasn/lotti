@@ -6291,17 +6291,6 @@
       }
     }
   },
-  "relationshipDueSince": "Pendente desde {day} · {count, plural, =1{1 dia de atraso} other{{count} dias de atraso}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "relationshipDueToday": "Pendente hoje",
   "relationshipDurationHours": "{hours} h",
   "@relationshipDurationHours": {

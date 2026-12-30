@@ -6292,17 +6292,6 @@
       }
     }
   },
-  "relationshipDueSince": "In ritardo da {day} · {count, plural, =1{1 giorno di ritardo} other{{count} giorni di ritardo}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "relationshipDueToday": "In scadenza oggi",
   "relationshipDurationHours": "{hours} h",
   "@relationshipDurationHours": {

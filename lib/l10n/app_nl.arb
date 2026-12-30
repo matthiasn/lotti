@@ -6291,17 +6291,6 @@
       }
     }
   },
-  "relationshipDueSince": "Te laat sinds {day} · {count, plural, =1{1 dag te laat} other{{count} dagen te laat}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "relationshipDueToday": "Vandaag aan de beurt",
   "relationshipDurationHours": "{hours} u",
   "@relationshipDurationHours": {

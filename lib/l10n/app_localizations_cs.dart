@@ -16336,18 +16336,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String relationshipDueSince(String day, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dní po termínu',
-      few: '$count dny po termínu',
-      one: '1 den po termínu',
-    );
-    return 'Po termínu od $day · $_temp0';
-  }
-
-  @override
   String get relationshipDueToday => 'Dnes na řadě';
 
   @override

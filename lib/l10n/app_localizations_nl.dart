@@ -16119,17 +16119,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String relationshipDueSince(String day, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dagen te laat',
-      one: '1 dag te laat',
-    );
-    return 'Te laat sinds $day · $_temp0';
-  }
-
-  @override
   String get relationshipDueToday => 'Vandaag aan de beurt';
 
   @override

@@ -35,16 +35,10 @@ import 'package:material_ui/material_ui.dart';
 class PersonContactRow extends ConsumerStatefulWidget {
   const new({
     required this.relationship,
-    this.trailing = const [],
     super.key,
   });
 
   final RelationshipEntry relationship;
-
-  /// Controls that flow on after the contact verbs in the same row — the
-  /// header's reminders control — so a phone gets one row of actions, not
-  /// an orphaned second line.
-  final List<Widget> trailing;
 
   @override
   ConsumerState<PersonContactRow> createState() => _PersonContactRowState();
@@ -162,30 +156,31 @@ class _PersonContactRowState extends ConsumerState<PersonContactRow> {
   @override
   Widget build(BuildContext context) {
     final reachable = _reachable ?? const {};
-    final trailing = widget.trailing;
-    if (reachable.isEmpty && trailing.isEmpty) return const SizedBox.shrink();
-    final tokens = context.designTokens;
-    return Wrap(
-      key: const ValueKey('person-contact-row'),
-      spacing: tokens.spacing.step2,
-      runSpacing: tokens.spacing.step2,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        // Declaration order, so the buttons never reshuffle between people.
-        for (final action in ContactAction.values)
-          if (reachable[action] case final channels?)
-            DesignSystemButton(
-              key: ValueKey('person-contact-${action.name}'),
-              label: contactActionLabel(context, action),
-              leadingIcon: contactActionIcon(action),
-              variant: DesignSystemButtonVariant.secondary,
-              // Dense: the header's actions sit under the name in one row on
-              // a phone, and must not outrank the section headings below.
-              size: DesignSystemButtonSize.dense,
-              onPressed: () => _pressed(action, channels),
-            ),
-        ...trailing,
-      ],
-    );
+    if (reachable.isEmpty) return const SizedBox.shrink();
+    final gap = context.designTokens.spacing.step3;
+    // Declaration order, so the buttons never reshuffle between people.
+    final buttons = [
+      for (final action in ContactAction.values)
+        if (reachable[action] case final channels?)
+          DesignSystemButton(
+            key: ValueKey('person-contact-${action.name}'),
+            label: contactActionLabel(context, action),
+            leadingIcon: contactActionIcon(action),
+            variant: DesignSystemButtonVariant.secondary,
+            size: DesignSystemButtonSize.medium,
+            fullWidth: true,
+            onPressed: () => _pressed(action, channels),
+          ),
+    ];
+    const key = ValueKey('person-contact-row');
+    // Side by side in equal shares; with large text a third of a phone holds
+    // no more than the start of a word, so they stack.
+    return MediaQuery.textScalerOf(context).scale(1) > TextScales.large
+        ? Column(key: key, spacing: gap, children: buttons)
+        : Row(
+            key: key,
+            spacing: gap,
+            children: [for (final button in buttons) Expanded(child: button)],
+          );
   }
 }

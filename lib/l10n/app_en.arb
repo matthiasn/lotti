@@ -11899,17 +11899,6 @@
       }
     }
   },
-  "relationshipDueSince": "Due since {day} · {count, plural, =1{1 day overdue} other{{count} days overdue}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "relationshipDueToday": "Due today",
   "relationshipDurationHours": "{hours} h",
   "@relationshipDurationHours": {

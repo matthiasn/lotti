@@ -87,6 +87,29 @@ void main() {
         for (final a in ContactAction.values) tester.getTopLeft(action(a)).dx,
       ];
       expect(xs, orderedEquals([...xs]..sort()));
+      expect(
+        {for (final a in ContactAction.values) tester.getSize(action(a)).width},
+        hasLength(1),
+        reason: 'equal shares of the row',
+      );
+    });
+
+    testWidgets('with large text the buttons stack, each across the row', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(tester, const [email, mobile]);
+
+      final row = tester.getRect(
+        find.byKey(const ValueKey('person-contact-row')),
+      );
+      final call = tester.getRect(action(ContactAction.call));
+      expect(call.width, row.width);
+      expect(
+        tester.getTopLeft(action(ContactAction.message)).dy,
+        greaterThan(call.bottom),
+      );
     });
 
     testWidgets('a landline offers no message composer', (tester) async {
