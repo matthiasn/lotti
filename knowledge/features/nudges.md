@@ -5,7 +5,7 @@ description: The kind-agnostic banner channel — one view over two entity varia
 resource: ../../lib/features/nudges
 tags: [nudges, banners, agents, sync, crdt, attention]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-17T16:23:58Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:53:56Z }
 stale_after: 2027-03-01
 sources:
   - id: src
@@ -312,6 +312,14 @@ tenure state across a tenant arriving or leaving. On an ineligible surface the
 slot holds a `SizedBox.shrink()` and no dock at all, exactly as the bottom dock
 behaved. A `Column` reconciles positionally, so that slot changing type cannot
 disturb the shell beside it.
+
+**The strip speaks above lists, never above a detail page.** `_isDetailRoute`
+in `beamer_app_layout_part.dart` hands the lane a `null` surface while the
+active tab shows one task, person or habit, so the slot is the ineligible one
+above and the page keeps its own safe-area inset. On desktop a selected task or
+person is such a route too, so the strip leaves although the list stays beside
+it, and returns when the selection is cleared. The dock is unmounted meanwhile
+and starts a fresh rotation.
 
 # The strip and its larger view
 
