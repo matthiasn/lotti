@@ -16,8 +16,8 @@ The optional Lotti account: an email address, and a code instead of a password.
 - **Brings AI, where the service offers it.** Signing in sets it up: no key to
   find or paste. Settings → Account shows how much of the month is used and
   when it starts again. An own key works beside it as before.
-- **Says what it is.** The account holds an email address and nothing they
-  write. The screens say that AI requests go through Lotti's server to Mistral.
+- **Says what it is.** The account holds an email address, how much AI was
+  used this month, and nothing they write. The screens say that AI requests go through Lotti's server to Mistral.
   It includes no sync yet.
 
 It shows only in builds made with
@@ -48,8 +48,8 @@ Then start the app from this repository, and read the sign-in codes at
 fvm flutter run -d <device> --dart-define=LOTTI_ACCOUNT_API_URL=http://localhost:18080
 ```
 
-Without the key only signing up can be tried: every voice note becomes the same
-sentence, and tasks get no title or summary. `account-service/README.md` in that
+Without the key only signing up can be tried: every voice note and its summary
+become the same sentence, and tasks get no title or summary. `account-service/README.md` in that
 repository has every step, including Android.
 
 ## What it owns

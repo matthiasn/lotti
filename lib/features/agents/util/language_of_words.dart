@@ -3,21 +3,28 @@ import 'package:lotti/classes/supported_language.dart';
 /// The language [text] is written in, or null when that isn't clear.
 ///
 /// It counts the small words every sentence needs and answers only when one
-/// language has several of them and clearly more than any other, so a short or
-/// mixed text gets null rather than a guess. Only the languages in
+/// language has several different ones and clearly more than any other, so a
+/// short or mixed text gets null rather than a guess. One word is not enough
+/// however often it comes: "on" is Finnish for "is". Only the languages in
 /// [recognizedLanguages] are told apart; text in any other gets null, or in
 /// rare cases the language of a close relative.
 SupportedLanguage? languageOfWords(String text) {
   final counts = <SupportedLanguage, int>{};
+  final heard = <SupportedLanguage, Set<String>>{};
+  final words = <String>{};
   for (final match in _word.allMatches(text.toLowerCase())) {
-    for (final language
-        in _languagesOf[match[0]] ?? const <SupportedLanguage>[]) {
+    final word = match[0]!;
+    words.add(word);
+    for (final language in _languagesOf[word] ?? const <SupportedLanguage>[]) {
       counts.update(language, (count) => count + 1, ifAbsent: () => 1);
+      heard.putIfAbsent(language, () => {}).add(word);
     }
   }
+  if (_pidgin.intersection(words).length > 1) return null;
   final ranked = counts.entries.toList()
     ..sort((a, b) => b.value.compareTo(a.value));
-  if (ranked.isEmpty || ranked.first.value < _enoughWords) return null;
+  if (ranked.isEmpty) return null;
+  if (heard[ranked.first.key]!.length < _enoughWords) return null;
   if (ranked.length > 1 && ranked.first.value < ranked[1].value * _clearLead) {
     return null;
   }
@@ -29,6 +36,12 @@ Set<SupportedLanguage> get recognizedLanguages => _smallWords.keys.toSet();
 
 const _enoughWords = 3;
 const _clearLead = 1.5;
+
+/// Nigerian Pidgin shares most small words with English, so counting can't tell
+/// them apart. These are never English.
+const _pidgin = {
+  'dey', 'wey', 'wetin', 'sabi', 'abeg', 'pikin', 'wahala', 'oga', //
+};
 
 final _word = RegExp(r'\p{L}+', unicode: true);
 
@@ -42,8 +55,9 @@ final Map<String, List<SupportedLanguage>> _languagesOf = () {
   return languagesOf;
 }();
 
-/// Norwegian, Slovak and Catalan are here to keep them from being taken for
-/// Danish, Czech and Spanish.
+/// The ones the app isn't translated into are here to keep them from being
+/// taken for another: Norwegian for Danish, Slovak for Czech, Catalan for
+/// Spanish, Finnish and Estonian for English, and Indonesian for Italian.
 const _smallWords = <SupportedLanguage, String>{
   SupportedLanguage.en:
       'the and to of is are was were be been it that this these with for from '
@@ -116,4 +130,16 @@ const _smallWords = <SupportedLanguage, String>{
       'està estan jo tu ell ella nosaltres meu meva teu teva seu seva no que '
       'qui en per amb sense sobre al als abans després tinc té tenim hi ha fer '
       'aquest aquesta com quan també més molt es em',
+  SupportedLanguage.fi:
+      'on ja ei se että olla oli ovat olen en minä sinä hän me te he mutta tai '
+      'kun jos niin kuin myös vain sitten nyt tämä tämän sen pitää täytyy voi '
+      'voin mitä missä miten vielä jo kanssa ennen jälkeen',
+  SupportedLanguage.et:
+      'on ja ei see et ma mina sa sina ta me te nad aga või kui siis ka nii '
+      'mis kes kus kuidas oli olen pole veel juba ning pean peab vaja enne '
+      'pärast kuni koos minu',
+  SupportedLanguage.id:
+      'dan yang di ke dari untuk dengan ini itu saya aku kamu kami kita dia '
+      'mereka tidak bukan ada akan sudah belum harus bisa atau tapi karena '
+      'kalau juga lagi lalu pada adalah jadi sebelum setelah',
 };

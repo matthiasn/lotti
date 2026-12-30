@@ -76,8 +76,13 @@ class AccountSignInController extends Notifier<AccountSignInState> {
   /// The digits of [input]: a code is pasted with spaces as often as not.
   static String codeDigits(String input) => input.replaceAll(_notADigit, '');
 
+  /// Someone signed in already has nothing left to enter.
   @override
-  AccountSignInState build() => const AccountSignInState();
+  AccountSignInState build() => AccountSignInState(
+    stage: ref.read(accountControllerProvider).value == null
+        ? AccountSignInStage.email
+        : AccountSignInStage.done,
+  );
 
   /// Sends a code to [email] and asks for it.
   Future<void> sendCode(String email) {

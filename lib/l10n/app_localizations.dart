@@ -198,7 +198,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeleteWarning.
   ///
   /// In en, this message translates to:
-  /// **'This deletes your Lotti account and signs you out on all your devices. What you wrote stays on your devices. You can\'t undo this.'**
+  /// **'This deletes your Lotti account and signs you out on all your devices. What you wrote stays on your devices. How much AI you used this month is kept until the month ends. You can\'t undo this.'**
   String get accountDeleteWarning;
 
   /// No description provided for @accountEmailLabel.
@@ -264,7 +264,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountPrivacyNote.
   ///
   /// In en, this message translates to:
-  /// **'Your account holds only your email address. What you write in Lotti isn\'t part of it.'**
+  /// **'Your account holds only your email address and how much AI you used this month. What you write in Lotti isn\'t part of it.'**
   String get accountPrivacyNote;
 
   /// No description provided for @accountResendButton.

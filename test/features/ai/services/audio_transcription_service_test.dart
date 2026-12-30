@@ -725,49 +725,84 @@ void main() {
     },
   );
 
-  for (final (apiKey, heardBy) in [
-    ('token', 'voxtral-mini-transcribe-3-0'),
-    ('', 'gemini-own'),
-  ]) {
-    test(
-      "the account's AI hears ${apiKey.isEmpty ? 'nothing signed out' : 'signed in'}",
-      () async {
-        final aiRepo = isolatedRepo();
-        await aiRepo.saveConfig(
-          _provider(
-            id: lottiAiProviderId,
-            type: InferenceProviderType.lotti,
-            name: 'Lotti AI',
-            baseUrl: 'https://account.example.com/api/v1/ai',
-            apiKey: apiKey,
-          ),
-        );
-        await aiRepo.saveConfig(
-          _provider(id: _pGemini, baseUrl: 'https://api.gemini.test'),
-        );
-        for (final (id, provider, model) in [
-          ('m-account', lottiAiProviderId, 'voxtral-mini-transcribe-3-0'),
-          ('m-own', _pGemini, 'gemini-own'),
-        ]) {
-          await aiRepo.saveConfig(
-            _audioModel(
-              id: id,
-              providerId: provider,
-              name: model,
-              providerModelId: model,
-            ),
-          );
-        }
-        final file = await audioFile();
-        final cloud = MockCloudInferenceRepository();
-        _stubGenerateWithAudio(cloud, ['ok']);
-
-        await buildService(repo: aiRepo, cloud: cloud).transcribe(file.path);
-
-        expect(_verifyGenerateWithAudio(cloud).model, heardBy);
-      },
-    );
+  /// Which model hears a take where the account's AI has [apiKey] and the user
+  /// set up [own] before it.
+  Future<String> heardBy({
+    required String apiKey,
+    InferenceProviderType? own,
+  }) async {
+    final aiRepo = isolatedRepo();
+    final day = DateTime(2024, 3, 15);
+    for (final (id, type, key, model, createdAt) in [
+      if (own != null) ('p-own', own, 'own-key', 'own-model', day),
+      (
+        lottiAiProviderId,
+        InferenceProviderType.lotti,
+        apiKey,
+        'voxtral-mini-transcribe-3-0',
+        day.add(const Duration(days: 1)),
+      ),
+    ]) {
+      await aiRepo.saveConfig(
+        AiConfig.inferenceProvider(
+          id: id,
+          baseUrl: 'https://$id.example.com/v1',
+          apiKey: key,
+          name: id,
+          createdAt: createdAt,
+          inferenceProviderType: type,
+        ),
+      );
+      await aiRepo.saveConfig(
+        AiConfig.model(
+          id: 'm-$id',
+          name: model,
+          providerModelId: model,
+          inferenceProviderId: id,
+          createdAt: createdAt,
+          inputModalities: const [Modality.audio],
+          outputModalities: const [Modality.text],
+          isReasoningModel: false,
+        ),
+      );
+    }
+    final file = await audioFile();
+    final cloud = MockCloudInferenceRepository();
+    _stubGenerateWithAudio(cloud, ['ok']);
+    await buildService(repo: aiRepo, cloud: cloud).transcribe(file.path);
+    return _verifyGenerateWithAudio(cloud).model! as String;
   }
+
+  // Regression: signing in moved recordings from the user's own Mistral key to
+  // the account.
+  for (final own in [
+    InferenceProviderType.mistral,
+    InferenceProviderType.gemini,
+  ]) {
+    for (final apiKey in ['token', '']) {
+      test('an own ${own.name} key goes on hearing, signed '
+          '${apiKey.isEmpty ? 'out' : 'in'}', () async {
+        expect(await heardBy(apiKey: apiKey, own: own), 'own-model');
+      });
+    }
+  }
+
+  test("the account's AI hears where there is nothing else", () async {
+    expect(await heardBy(apiKey: 'token'), 'voxtral-mini-transcribe-3-0');
+  });
+
+  test("signed out, the account's AI hears nothing", () async {
+    await expectLater(
+      heardBy(apiKey: ''),
+      throwsA(
+        isA<Exception>().having(
+          (e) => '$e',
+          'message',
+          contains('No audio-capable models'),
+        ),
+      ),
+    );
+  });
 
   group('batch guard: excludes realtime models', () {
     /// Saves a Mistral provider plus the listed audio models on an isolated

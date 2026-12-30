@@ -61,7 +61,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountDeleteWarning =>
-      'Cela supprime ton compte Lotti et te déconnecte sur tous tes appareils. Ce que tu as écrit reste sur tes appareils. C\'est irréversible.';
+      'Cela supprime ton compte Lotti et te déconnecte sur tous tes appareils. Ce que tu as écrit reste sur tes appareils. La quantité d\'IA que tu as utilisée ce mois-ci est conservée jusqu\'à la fin du mois. C\'est irréversible.';
 
   @override
   String get accountEmailLabel => 'Adresse e-mail';
@@ -103,7 +103,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountPrivacyNote =>
-      'Ton compte ne contient que ton adresse e-mail. Ce que tu écris dans Lotti n\'en fait pas partie.';
+      'Ton compte ne contient que ton adresse e-mail et la quantité d\'IA que tu as utilisée ce mois-ci. Ce que tu écris dans Lotti n\'en fait pas partie.';
 
   @override
   String get accountResendButton => 'Envoyer un nouveau code';

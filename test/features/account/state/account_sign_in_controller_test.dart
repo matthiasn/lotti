@@ -36,6 +36,21 @@ void main() {
     expect(state().failure, isNull);
   });
 
+  test('has nothing to ask of someone signed in', () async {
+    final signedIn = ProviderContainer(
+      overrides: accountOverrides(
+        service: service,
+        keystore: FakeAccountKeystore.signedIn(),
+      ),
+    );
+    addTearDown(signedIn.dispose);
+    await signedIn.read(accountControllerProvider.future);
+    expect(
+      signedIn.read(accountSignInControllerProvider).stage,
+      AccountSignInStage.done,
+    );
+  });
+
   group('sendCode', () {
     test('sends to the trimmed address and asks for the code', () async {
       await controller().sendCode('  pip@example.com ');

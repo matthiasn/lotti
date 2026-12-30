@@ -61,7 +61,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get accountDeleteWarning =>
-      'Această acțiune șterge contul Lotti și vă deconectează de pe toate dispozitivele. Ce ați scris rămâne pe dispozitivele dumneavoastră. Acțiunea nu poate fi anulată.';
+      'Această acțiune șterge contul Lotti și vă deconectează de pe toate dispozitivele. Ce ați scris rămâne pe dispozitivele dumneavoastră. Cât AI ați folosit luna aceasta se păstrează până la sfârșitul lunii. Acțiunea nu poate fi anulată.';
 
   @override
   String get accountEmailLabel => 'Adresă de e-mail';
@@ -103,7 +103,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get accountPrivacyNote =>
-      'Contul conține doar adresa dumneavoastră de e-mail. Ce scrieți în Lotti nu face parte din el.';
+      'Contul conține doar adresa dumneavoastră de e-mail și cât AI ați folosit luna aceasta. Ce scrieți în Lotti nu face parte din el.';
 
   @override
   String get accountResendButton => 'Trimiteți un cod nou';

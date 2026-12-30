@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/state/ai_runtime_settings_controller.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/ai/util/profile_seeding_service.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -14,6 +15,9 @@ final lottiAiConnectionProvider = Provider<LottiAiConnection>(
   (ref) => LottiAiConnection(
     repository: ref.watch(aiConfigRepositoryProvider),
     domainLogger: ref.watch(domainLoggerProvider),
+    selectDefaultProfile: (id) => ref
+        .read(defaultInferenceProfileControllerProvider.notifier)
+        .selectProfile(id),
   ),
   name: 'lottiAiConnectionProvider',
 );
@@ -24,15 +28,27 @@ final lottiAiConnectionProvider = Provider<LottiAiConnection>(
 /// profile ([profileLottiId]), as after setting up any other. Their rows sync
 /// like all AI settings; the credential, this device's sign-in, never does.
 /// Off, only the credential goes: other devices may still be signed in.
+///
+/// What has no profile of its own runs on the Settings default. That is the
+/// account's AI where the user has chosen none, for as long as it is on.
 class LottiAiConnection {
-  new({required this._repository, required this._domainLogger});
+  new({
+    required this._repository,
+    required this._domainLogger,
+    required this._selectDefaultProfile,
+  });
 
   final AiConfigRepository _repository;
   final DomainLogger _domainLogger;
+  final Future<void> Function(String? id) _selectDefaultProfile;
 
   /// Turns run one at a time, in the order they were asked for, so signing
   /// out while the AI is being set up ends with it off.
   Future<void> _last = Future.value();
+
+  /// Turning the AI on stopped halfway, so the next try has to finish it even
+  /// though the provider has its credential by then.
+  bool _unfinished = false;
 
   /// Sets the AI up at [baseUrl] with the session [token], unless
   /// [stillWanted] says by its turn that the sign-in has changed.
@@ -44,6 +60,8 @@ class LottiAiConnection {
     if (!stillWanted()) return;
     final held = await _repository.getConfigById(lottiAiProviderId);
     final provider = held is AiConfigInferenceProvider ? held : null;
+    final turnsOn = _unfinished || !(provider?.isUsable ?? false);
+    _unfinished = turnsOn;
     if (provider == null || provider.baseUrl != baseUrl) {
       await _repository.saveConfig(
         AiConfig.inferenceProvider(
@@ -61,20 +79,27 @@ class LottiAiConnection {
     await _addMissingModels();
     // Signing in asks for the AI, so a profile deleted earlier comes back.
     // While it was on, a deletion is the user's word.
-    if (!(provider?.isUsable ?? false)) {
-      await _repository.restoreConfig(profileLottiId);
-    }
+    if (turnsOn) await _repository.restoreConfig(profileLottiId);
     final profiles = ProfileSeedingService(
       aiConfigRepository: _repository,
       domainLogger: _domainLogger,
     );
     await profiles.seedDefaults();
     await profiles.upgradeExisting();
+    if (turnsOn && await _repository.getDefaultProfileId() == null) {
+      await _selectDefaultProfile(profileLottiId);
+    }
+    _unfinished = false;
   });
 
-  /// Takes the credential away; nothing is deleted.
-  Future<void> disconnect() =>
-      _inTurn(() => _repository.setDeviceApiKey(lottiAiProviderId, ''));
+  /// Takes the credential away; nothing is deleted. A default that can't answer
+  /// any more goes too, so that the next provider can take its place.
+  Future<void> disconnect() => _inTurn(() async {
+    await _repository.setDeviceApiKey(lottiAiProviderId, '');
+    if (await _repository.getDefaultProfileId() == profileLottiId) {
+      await _selectDefaultProfile(null);
+    }
+  });
 
   /// Creates the models that have no row. Unlike the startup backfill, this
   /// brings back ones deleted together with the provider, whose id, and so

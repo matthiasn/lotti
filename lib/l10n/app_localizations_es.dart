@@ -61,7 +61,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accountDeleteWarning =>
-      'Esto elimina tu cuenta de Lotti y cierra la sesión en todos tus dispositivos. Lo que has escrito se queda en tus dispositivos. No se puede deshacer.';
+      'Esto elimina tu cuenta de Lotti y cierra la sesión en todos tus dispositivos. Lo que has escrito se queda en tus dispositivos. Cuánta IA has usado este mes se guarda hasta que termine el mes. No se puede deshacer.';
 
   @override
   String get accountEmailLabel => 'Correo electrónico';
@@ -103,7 +103,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accountPrivacyNote =>
-      'Tu cuenta solo contiene tu correo electrónico. Lo que escribes en Lotti no forma parte de ella.';
+      'Tu cuenta solo contiene tu correo electrónico y cuánta IA has usado este mes. Lo que escribes en Lotti no forma parte de ella.';
 
   @override
   String get accountResendButton => 'Enviar un código nuevo';

@@ -34,6 +34,79 @@ void main() {
       });
     }
 
+    test('does not take a language the app lacks for one it has', () {
+      const others = [
+        (
+          SupportedLanguage.fi,
+          'Kokous on maanantaina ja esitys on vielä kesken. Projekti on '
+              'myöhässä.',
+        ),
+        (
+          SupportedLanguage.fi,
+          'On tärkeää, että lasku on maksettu. Se on nyt valmis.',
+        ),
+        (
+          SupportedLanguage.et,
+          'Koosolek on homme ja esitlus on veel pooleli. See on tähtis, et '
+              'arve on makstud.',
+        ),
+        (
+          SupportedLanguage.id,
+          'Saya harus membeli sayur di pasar, lalu bertemu teman di kantor '
+              'dan makan malam di rumah.',
+        ),
+        (
+          SupportedLanguage.pcm,
+          'I wan go market but the rain dey fall and my pikin dey for house, '
+              'so I no fit go. Wetin I go do?',
+        ),
+        (
+          SupportedLanguage.no,
+          'Jeg må ringe legen og så kjøpe noe til middag etter jobb, men ikke '
+              'før klokka fem.',
+        ),
+        (
+          SupportedLanguage.sk,
+          'Musím zavolať lekárovi a potom ešte kúpiť niečo na večeru, pretože '
+              'nie je čo jesť.',
+        ),
+        (
+          SupportedLanguage.ca,
+          'He de trucar al metge i després comprar el sopar per als nens, '
+              'però no tinc temps.',
+        ),
+        (
+          SupportedLanguage.pl,
+          'Muszę zadzwonić do lekarza i kupić coś na kolację, bo nie ma nic '
+              'w domu.',
+        ),
+        (
+          SupportedLanguage.hu,
+          'Fel kell hívnom az orvost, és utána vennem kell valamit vacsorára.',
+        ),
+        (
+          SupportedLanguage.tr,
+          'Doktoru aramam ve sonra akşam yemeği için bir şeyler almam lazım.',
+        ),
+        (
+          SupportedLanguage.hr,
+          'Moram nazvati liječnika i onda kupiti nešto za večeru jer nema '
+              'ničega.',
+        ),
+        (
+          SupportedLanguage.sw,
+          'Ninahitaji kumpigia daktari na kisha kununua chakula cha jioni.',
+        ),
+      ];
+      for (final (language, text) in others) {
+        expect(languageOfWords(text), anyOf(isNull, language), reason: text);
+      }
+    });
+
+    test('one small word is not enough, however often it comes', () {
+      expect(languageOfWords('on on on on on'), isNull);
+    });
+
     test('does not guess at a few words, names or another script', () {
       for (final text in ['', 'Go-to-Market', 'Call the dentist', 'Купить']) {
         expect(languageOfWords(text), isNull, reason: text);

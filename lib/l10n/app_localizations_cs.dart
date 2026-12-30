@@ -61,7 +61,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get accountDeleteWarning =>
-      'Tím se smaže tvůj účet Lotti a odhlásí se všechna tvá zařízení. To, co máš napsané, v zařízeních zůstane. Nejde to vrátit zpět.';
+      'Tím se smaže tvůj účet Lotti a odhlásí se všechna tvá zařízení. To, co máš napsané, v zařízeních zůstane. Kolik AI bylo tento měsíc využito, zůstane uloženo do konce měsíce. Nejde to vrátit zpět.';
 
   @override
   String get accountEmailLabel => 'E-mailová adresa';
@@ -103,7 +103,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get accountPrivacyNote =>
-      'Tvůj účet obsahuje jen tvou e-mailovou adresu. To, co píšeš v Lotti, jeho součástí není.';
+      'Tvůj účet obsahuje jen tvou e-mailovou adresu a to, kolik AI bylo tento měsíc využito. To, co píšeš v Lotti, jeho součástí není.';
 
   @override
   String get accountResendButton => 'Poslat nový kód';

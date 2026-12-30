@@ -19,6 +19,7 @@ import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/services/audio_transcription_service.dart';
 import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
 import 'package:lotti/features/tts/model/tts_playback_state.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/get_it.dart';
@@ -3241,6 +3242,16 @@ void main() {
         'a missing audio model',
         Exception('No audio-capable models configured'),
         ChatRecorderErrorKind.noAudioModel,
+      ),
+      (
+        "an account whose month's AI is used up",
+        Exception('HTTP 402, ${LottiAiRefusal.limitReached.tag}'),
+        ChatRecorderErrorKind.accountLimitReached,
+      ),
+      (
+        'an account that is signed out',
+        Exception('HTTP 401, ${LottiAiRefusal.signedOut.tag}'),
+        ChatRecorderErrorKind.accountSignedOut,
       ),
     ]) {
       test('$name: the take is handed to the journal while its file still '

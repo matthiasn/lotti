@@ -474,12 +474,22 @@ List<ToolCall> _toolCallsOf(
 }
 
 AiConfigModel _selectBatchAudioModel(
-  List<AiConfigModel> audioModels,
+  List<AiConfigModel> candidates,
   Iterable<AiConfigInferenceProvider> providers,
 ) {
   final providersById = {
     for (final provider in providers) provider.id: provider,
   };
+  // What the user set up themself goes first: signing in to an account must not
+  // move their recordings to another service.
+  final own = candidates
+      .where(
+        (model) =>
+            providersById[model.inferenceProviderId]?.inferenceProviderType !=
+            InferenceProviderType.lotti,
+      )
+      .toList();
+  final audioModels = own.isEmpty ? candidates : own;
 
   bool hasProviderType(AiConfigModel model, InferenceProviderType type) {
     return providersById[model.inferenceProviderId]?.inferenceProviderType ==

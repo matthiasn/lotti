@@ -1794,20 +1794,24 @@ The first language is checked against what the user said. Left to detect it, a
 model now and then answers in another language: DeepSeek V4.1 Flash gave 2 of 9
 English notes a German title. So while `languageCode` is null,
 [`TaskWords`](../../../lib/features/agents/workflow/task_words.dart) reads the
-linked entries, or the title where they have no words, and
+task's text and its linked entries, or the title where they have no words, and
 [`languageOfWords`](../../../lib/features/agents/util/language_of_words.dart)
-counts the small words of 14 languages in them, answering null when no language
+counts the small words of 17 languages in them, answering null when no language
 clearly leads.
 
 - **Before the wake**, a `## Task Language` section in the volatile tail names
-  that language, or the app's while nothing was said. When the words leave it
-  open, it says only where to take the language from. It is left out when the
-  entries could not be read.
-- **On `set_task_language`**, a choice the words contradict is sent back once
-  with the right one. Repeated, it stands, since the user may have asked for that
-  language. While nothing was said, every choice is refused.
-
-The title has no such check: the section is what keeps it in the right language.
+  that language, or the one the app is shown in while nothing was said. When the
+  words leave it open, it says only where to take the language from. It is left
+  out when the entries could not be read.
+- **Before a turn's calls run**, `_objectionToTurn` checks its
+  `set_task_language`. A choice the words contradict is sent back with the right
+  one, and so is every text for the user written along with it (`_writtenForTheUser`):
+  the title is applied and the report ends the wake at once, so neither could be
+  corrected afterwards. A title from an earlier turn can be proposed anew. While
+  nothing was said, only the language is sent back.
+- **Repeated in a later turn, the choice stands**, since the user may have asked
+  for that language. Repeated within one turn it is a duplicate, made before the
+  model saw the answer.
 
 After a successful auto-apply or policy fallback, the strategy marks the tool
 name in `_usedDeferredTools`, so a repeat call in the same wake cannot re-apply

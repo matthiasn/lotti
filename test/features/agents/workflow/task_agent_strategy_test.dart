@@ -6,6 +6,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_report_section.dart';
 import 'package:lotti/classes/entry_link.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
 import 'package:lotti/features/agents/model/pull_request_link_source.dart';
@@ -26,11 +27,13 @@ import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:meta/meta.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 import '../../../mocks/mocks.dart';
 import '../test_utils.dart';
+import 'task_agent_workflow_test_helpers.dart';
 
 enum _GeneratedMigrationTargetShape { missing, hallucinated, explicit }
 
@@ -6456,41 +6459,53 @@ void main() {
       group("a first language against the user's words", () {
         const english =
             'I have to plan the launch of our app and then write to the team.';
-        late List<String> applied;
+        late List<Object?> applied;
         late List<String> answers;
 
-        Future<void> choose(
-          List<String> codes, {
+        ToolCall call(String name, Map<String, Object?> args) => ToolCall(
+          id: 'call-$name',
+          type: 'function',
+          function: FunctionCall(name: name, arguments: jsonEncode(args)),
+        );
+        ToolCall language(String code) =>
+            call(TaskAgentToolNames.setTaskLanguage, {'languageCode': code});
+        ToolCall title(String title) =>
+            call(TaskAgentToolNames.setTaskTitle, {'title': title});
+        ToolCall report(String text) => call(TaskAgentToolNames.updateReport, {
+          'oneLiner': text,
+          'tldr': text,
+          'content': text,
+        });
+
+        Future<TaskWords> said(String title) async => TaskWords(
+          task: _titled(title),
+          linkedEntries: const [],
+        );
+
+        Future<({TaskAgentStrategy strategy, ChangeSetBuilder builder})> run(
+          List<List<ToolCall>> turns, {
           Future<TaskWords> Function()? words,
         }) async {
-          final (:strategy, builder: _) = _createStrategy(
+          final created = _createStrategy(
             executor: mockExecutor,
             syncService: mockSyncService,
             resolveTaskMetadata: () async => (
-              title: 'Launch',
+              title: applied.whereType<_Title>().lastOrNull?.text ?? '',
               status: 'OPEN',
               priority: 'P1',
               estimateMinutes: null,
               dueDate: null,
-              languageCode: null,
+              languageCode: applied.whereType<String>().lastOrNull,
             ),
-            resolveTaskWords: words,
+            resolveTaskWords: words ?? () => said(english),
           );
-          for (final code in codes) {
-            await strategy.processToolCalls(
-              toolCalls: [
-                ToolCall(
-                  id: 'call-$code',
-                  type: 'function',
-                  function: FunctionCall(
-                    name: TaskAgentToolNames.setTaskLanguage,
-                    arguments: jsonEncode({'languageCode': code}),
-                  ),
-                ),
-              ],
+          for (final turn in turns) {
+            await created.strategy.processToolCalls(
+              toolCalls: turn,
               manager: mockManager,
             );
           }
+          return created;
         }
 
         setUp(() {
@@ -6507,7 +6522,9 @@ void main() {
             ),
           ).thenAnswer((call) async {
             final args = call.namedArguments[#args] as Map<String, dynamic>;
-            applied.add(args['languageCode'] as String);
+            applied.add(
+              args['languageCode'] ?? _Title(args['title'] as String),
+            );
             return const ToolExecutionResult(success: true, output: 'applied');
           });
           when(
@@ -6520,30 +6537,122 @@ void main() {
           );
         });
 
-        Future<TaskWords> said(String title) async =>
-            TaskWords(title: title, linkedEntries: const []);
-
         test('is sent back, and the right one is then applied', () async {
-          await choose(['de', 'en'], words: () => said(english));
+          await run([
+            [language('de')],
+            [language('en')],
+          ]);
           expect(applied, ['en']);
           expect(answers.first, contains('are in English (`en`), not German'));
           expect(answers.last, 'applied');
         });
 
+        for (final titleFirst in [true, false]) {
+          test('takes the title of its turn back with it, '
+              '${titleFirst ? "before" : "after"} it', () async {
+            final wrong = [title('Start planen'), language('de')];
+            await run([
+              if (titleFirst) wrong else wrong.reversed.toList(),
+              [title('Plan the launch'), language('en')],
+            ]);
+            expect(applied, [const _Title('Plan the launch'), 'en']);
+          });
+        }
+
+        test(
+          'takes the report of its turn back, so the wake goes on',
+          () async {
+            final (:strategy, builder: _) = await run([
+              [language('de'), report('Der Start wird geplant.')],
+            ]);
+            expect(strategy.getContinuationPrompt(mockManager), isNotNull);
+
+            await strategy.processToolCalls(
+              toolCalls: [language('en'), report('The launch is planned.')],
+              manager: mockManager,
+            );
+            expect(applied, ['en']);
+            expect(strategy.extractReportContent(), 'The launch is planned.');
+          },
+        );
+
+        test('lets calls without text for the user through', () async {
+          final (strategy: _, :builder) = await run([
+            [
+              language('de'),
+              call(TaskAgentToolNames.updateTaskPriority, {
+                'priority': 'P0',
+                'reason': 'urgent',
+              }),
+            ],
+          ]);
+          expect(
+            builder.items.single.toolName,
+            TaskAgentToolNames.updateTaskPriority,
+          );
+        });
+
+        test('lets a title from an earlier turn be proposed again', () async {
+          final (strategy: _, :builder) = await run([
+            [title('Start planen')],
+            [language('de')],
+            [title('Plan the launch'), language('en')],
+          ]);
+          expect(applied, [const _Title('Start planen'), 'en']);
+          expect(builder.items.single.args['title'], 'Plan the launch');
+        });
+
         test('stands when repeated: the user may have asked for it', () async {
-          await choose(['de', 'de'], words: () => said(english));
-          expect(applied, ['de']);
+          await run([
+            [language('de')],
+            [language(' DE ')],
+          ]);
+          expect(applied, [' DE ']);
         });
 
-        test('is refused every time while nothing was said', () async {
-          await choose(['de', 'de'], words: () => said(''));
+        test('does not stand when doubled within one turn', () async {
+          await run([
+            [language('de'), language('de')],
+          ]);
           expect(applied, isEmpty);
-          expect(answers, everyElement(contains('has not said or written')));
+          expect(answers, everyElement(contains('not German')));
         });
 
-        test('stands when the words cannot be read', () async {
-          await choose(['de'], words: () async => throw StateError('db'));
+        test('is sent back while nothing was said, without the text', () async {
+          await run(
+            [
+              [title('Neue Aufgabe'), language('de')],
+            ],
+            words: () => said(''),
+          );
+          expect(applied, [const _Title('Neue Aufgabe')]);
+          expect(answers.last, contains('has not said or written'));
+        });
+
+        test('stands when the words or the call cannot be read', () async {
+          await run(
+            [
+              [language('de')],
+            ],
+            words: () async => throw StateError('db'),
+          );
           expect(applied, ['de']);
+
+          applied.clear();
+          await run([
+            [
+              const ToolCall(
+                id: 'broken',
+                type: 'function',
+                function: FunctionCall(
+                  name: TaskAgentToolNames.setTaskLanguage,
+                  arguments: '{',
+                ),
+              ),
+              title('Plan the launch'),
+            ],
+          ]);
+          expect(applied, [const _Title('Plan the launch')]);
         });
       });
 
@@ -7803,4 +7912,26 @@ class _CapturedRetract {
   final String taskId;
   final List<RetractionRequest> requests;
   final Set<String> alreadyStagedKeys;
+}
+
+Task _titled(String title) {
+  final task = makeWorkflowTestTask('task-001');
+  return task.copyWith(data: task.data.copyWith(title: title));
+}
+
+/// A title the task was given, told apart from a language code.
+@immutable
+class _Title {
+  const new(this.text);
+
+  final String text;
+
+  @override
+  bool operator ==(Object other) => other is _Title && other.text == text;
+
+  @override
+  int get hashCode => text.hashCode;
+
+  @override
+  String toString() => 'title "$text"';
 }

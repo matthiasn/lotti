@@ -1734,85 +1734,103 @@ not describe task configuration or tool activity as progress.
       }
 
       // Regression: an English voice note got a German title and report.
-      test("sends back a first language the user's words contradict", () async {
-        when(() => mockJournalDb.journalEntityById(taskId)).thenAnswer(
-          (_) async => makeWorkflowTestTask(taskId),
-        );
-        when(() => mockJournalDb.getLinkedEntities(taskId)).thenAnswer(
-          (_) async => [
-            JournalEntry(
-              meta: Metadata(
-                id: 'note',
-                createdAt: testDate,
-                updatedAt: testDate,
-                dateFrom: testDate,
-                dateTo: testDate,
-              ),
-              entryText: const EntryText(
-                plainText: 'I have to plan the launch and write to the team.',
-              ),
-            ),
-          ],
-        );
-        String? asked;
-        mockConversationRepository
-          ..maxDelegateCalls = 1
-          ..sendMessageDelegate =
-              ({
-                required conversationId,
-                required message,
-                required model,
-                required provider,
-                required inferenceRepo,
-                tools,
-                toolChoice,
-                temperature = 0.7,
-                strategy,
-              }) async {
-                asked = message;
-                await (strategy! as TaskAgentStrategy).processToolCalls(
-                  toolCalls: const [
-                    ToolCall(
-                      id: 'wrong-language',
-                      type: 'function',
-                      function: FunctionCall(
-                        name: TaskAgentToolNames.setTaskLanguage,
-                        arguments: '{"languageCode":"de"}',
-                      ),
+      for (final inTheTask in [true, false]) {
+        test(
+          "sends back a first language and title the user's words in "
+          "${inTheTask ? 'the task' : 'a linked entry'} contradict",
+          () async {
+            const words = EntryText(
+              plainText: 'I have to plan the launch and write to the team.',
+            );
+            final task = makeWorkflowTestTask(taskId);
+            when(() => mockJournalDb.journalEntityById(taskId)).thenAnswer(
+              (_) async => inTheTask ? task.copyWith(entryText: words) : task,
+            );
+            when(() => mockJournalDb.getLinkedEntities(taskId)).thenAnswer(
+              (_) async => [
+                if (!inTheTask)
+                  JournalEntry(
+                    meta: Metadata(
+                      id: 'note',
+                      createdAt: testDate,
+                      updatedAt: testDate,
+                      dateFrom: testDate,
+                      dateTo: testDate,
                     ),
-                  ],
-                  manager: mockConversationManager,
-                );
-                return null;
-              };
+                    entryText: words,
+                  ),
+              ],
+            );
+            String? asked;
+            mockConversationRepository
+              ..maxDelegateCalls = 1
+              ..sendMessageDelegate =
+                  ({
+                    required conversationId,
+                    required message,
+                    required model,
+                    required provider,
+                    required inferenceRepo,
+                    tools,
+                    toolChoice,
+                    temperature = 0.7,
+                    strategy,
+                  }) async {
+                    asked = message;
+                    await (strategy! as TaskAgentStrategy).processToolCalls(
+                      toolCalls: const [
+                        ToolCall(
+                          id: 'wrong-language',
+                          type: 'function',
+                          function: FunctionCall(
+                            name: TaskAgentToolNames.setTaskLanguage,
+                            arguments: '{"languageCode":"de"}',
+                          ),
+                        ),
+                        ToolCall(
+                          id: 'wrong-title',
+                          type: 'function',
+                          function: FunctionCall(
+                            name: TaskAgentToolNames.setTaskTitle,
+                            arguments: '{"title":"Start planen"}',
+                          ),
+                        ),
+                      ],
+                      manager: mockConversationManager,
+                    );
+                    return null;
+                  };
 
-        await createTestWorkflow(
-          agentRepository: mockAgentRepository,
-          conversationRepository: mockConversationRepository,
-          aiInputRepository: mockAiInputRepository,
-          aiConfigRepository: mockAiConfigRepository,
-          journalDb: mockJournalDb,
-          cloudInferenceRepository: mockCloudInferenceRepository,
-          journalRepository: mockJournalRepository,
-          checklistRepository: mockChecklistRepository,
-          labelsRepository: mockLabelsRepository,
-          syncService: mockSyncService,
-          templateService: mockTemplateService,
-        ).execute(
-          agentIdentity: testAgentIdentity,
-          runKey: runKey,
-          triggerTokens: {'entity-a'},
-          threadId: threadId,
+            await createTestWorkflow(
+              agentRepository: mockAgentRepository,
+              conversationRepository: mockConversationRepository,
+              aiInputRepository: mockAiInputRepository,
+              aiConfigRepository: mockAiConfigRepository,
+              journalDb: mockJournalDb,
+              cloudInferenceRepository: mockCloudInferenceRepository,
+              journalRepository: mockJournalRepository,
+              checklistRepository: mockChecklistRepository,
+              labelsRepository: mockLabelsRepository,
+              syncService: mockSyncService,
+              templateService: mockTemplateService,
+            ).execute(
+              agentIdentity: testAgentIdentity,
+              runKey: runKey,
+              triggerTokens: {'entity-a'},
+              threadId: threadId,
+            );
+
+            expect(asked, contains('are in English (`en`)'));
+            verify(
+              () => mockConversationManager.addToolResponse(
+                toolCallId: 'wrong-language',
+                response: any(named: 'response', that: contains('not German')),
+              ),
+            ).called(1);
+            verifyNever(() => mockJournalRepository.updateJournalEntity(any()));
+          },
         );
-
-        expect(asked, contains('are in English (`en`)'));
-        verify(
-          () => mockConversationManager.addToolResponse(
-            toolCallId: 'wrong-language',
-            response: any(named: 'response', that: contains('not German')),
-          ),
-        ).called(1);
-      });
+      }
 
       group('facts the prior report states that are no longer true', () {
         final inProgress = TaskStatus.inProgress(

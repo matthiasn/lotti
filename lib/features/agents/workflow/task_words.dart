@@ -4,6 +4,12 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/supported_language.dart';
 import 'package:lotti/features/agents/util/language_of_words.dart';
 
+/// Reads the language the app is shown in.
+typedef AppLocaleReader = Future<Locale> Function();
+
+/// The device's language, which the app follows unless the user chose another.
+Future<Locale> platformLocale() async => PlatformDispatcher.instance.locale;
+
 /// What the user said and wrote for a task, and the language it is in.
 ///
 /// A model left to find the language on its own sometimes answers in another
@@ -12,13 +18,16 @@ import 'package:lotti/features/agents/util/language_of_words.dart';
 /// ([languageSection]) and the first choice is checked against them
 /// ([objectionTo]).
 class TaskWords {
-  /// The words of [linkedEntries], or the task's [title] where there are none:
-  /// next to a recording the title may be the agent's own.
+  /// The words of [task] and its [linkedEntries], or the task's title where
+  /// there are none: next to a recording the title may be the agent's own.
   factory({
-    required String? title,
+    required Task? task,
     required List<JournalEntity> linkedEntries,
   }) {
-    final said = [for (final entry in linkedEntries) ?_wordsOf(entry)];
+    final title = task?.data.title;
+    final said = [
+      for (final entry in [?task, ...linkedEntries]) ?_wordsOf(entry),
+    ];
     return TaskWords._(said.isEmpty ? (title ?? '').trim() : said.join('\n'));
   }
 
@@ -65,7 +74,8 @@ class TaskWords {
   String? objectionTo(String languageCode) {
     if (isEmpty) {
       return 'Not set: the user has not said or written anything yet, so there '
-          'is no language to detect.';
+          'is no language to detect. Only if they asked for this one, repeat '
+          'this call.';
     }
     final claimed = SupportedLanguage.fromCode(
       languageCode.trim().toLowerCase(),
@@ -85,7 +95,7 @@ class TaskWords {
     final words = switch (entry) {
       JournalAudio(:final data) =>
         written ?? data.transcripts?.lastOrNull?.transcript,
-      JournalEntry() || JournalImage() => written,
+      JournalEntry() || JournalImage() || Task() => written,
       _ => null,
     }?.trim();
     return words == null || words.isEmpty ? null : words;

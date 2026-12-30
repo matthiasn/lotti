@@ -61,7 +61,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get accountDeleteWarning =>
-      'Det här raderar ditt Lotti-konto och loggar ut dig på alla dina enheter. Det du har skrivit finns kvar på dina enheter. Det går inte att ångra.';
+      'Det här raderar ditt Lotti-konto och loggar ut dig på alla dina enheter. Det du har skrivit finns kvar på dina enheter. Hur mycket AI du har använt den här månaden sparas tills månaden är slut. Det går inte att ångra.';
 
   @override
   String get accountEmailLabel => 'E-postadress';
@@ -103,7 +103,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get accountPrivacyNote =>
-      'Ditt konto innehåller bara din e-postadress. Det du skriver i Lotti ingår inte.';
+      'Ditt konto innehåller bara din e-postadress och hur mycket AI du har använt den här månaden. Det du skriver i Lotti ingår inte.';
 
   @override
   String get accountResendButton => 'Skicka en ny kod';

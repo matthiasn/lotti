@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/account/api/account_api.dart';
 import 'package:lotti/features/account/state/account_ai_controller.dart';
 import 'package:lotti/features/account/ui/account_ai_usage_section.dart';
+import 'package:lotti/features/account/ui/account_sign_in_fields.dart';
 import 'package:lotti/features/design_system/components/progress_bars/design_system_progress_bar.dart';
 import 'package:lotti/l10n/app_localizations_en.dart';
 import 'package:mocktail/mocktail.dart';
@@ -63,6 +65,25 @@ void main() {
     await pump(tester);
     expect(find.text(messages.aiProviderLottiName), findsNothing);
     expect(find.byType(DesignSystemProgressBar), findsNothing);
+  });
+
+  testWidgets('says why it could not be set up, and tries again', (
+    tester,
+  ) async {
+    service.answers[FakeAccountService.usage] = () =>
+        accountError(500, 'internal');
+    await pump(tester);
+    expect(
+      find.text(accountFailureMessage(messages, AccountFailure.service)),
+      findsOneWidget,
+    );
+    expect(find.byType(DesignSystemProgressBar), findsNothing);
+
+    service.offerAi(usedPercent: 37);
+    await tester.tap(find.text(messages.aiInferenceErrorRetryButton));
+    await tester.pumpAndSettle();
+    expect(bar(tester), 0.37);
+    expect(find.text(messages.aiInferenceErrorRetryButton), findsNothing);
   });
 
   testWidgets('what is known stays while it is asked for again, and when that '

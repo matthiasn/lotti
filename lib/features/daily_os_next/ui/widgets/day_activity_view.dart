@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal_message.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/services/day_activity_repository.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
@@ -430,8 +432,13 @@ class _ActivityRow extends StatelessWidget {
                         DayProcessingFailureClass.setupRequired)
                       DesignSystemButton(
                         label: context.messages.dailyOsNextActivityOpenSetup,
-                        onPressed: () =>
-                            nav_service.beamToNamed('/settings/ai'),
+                        // The account's own AI is put right in the account.
+                        onPressed: () => nav_service.beamToNamed(
+                          LottiAiRefusal.of(entry.processingJob?.lastError) ==
+                                  null
+                              ? '/settings/ai'
+                              : '/settings/account',
+                        ),
                         variant: DesignSystemButtonVariant.secondary,
                         size: DesignSystemButtonSize.dense,
                         leadingIcon: LottiIcons.settings,
@@ -536,7 +543,11 @@ class _ActivityRow extends StatelessWidget {
       DayProcessingFailureClass.missingAsset =>
         context.messages.dailyOsNextActivityMissingAudio,
       DayProcessingFailureClass.setupRequired =>
-        context.messages.dailyOsNextActivitySetupRequired,
+        lottiAiRefusalMessage(
+              context.messages,
+              entry.processingJob?.lastError,
+            ) ??
+            context.messages.dailyOsNextActivitySetupRequired,
       _ => transcript ?? context.messages.dailyOsNextActivityTranscriptPending,
     };
   }

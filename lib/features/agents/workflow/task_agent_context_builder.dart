@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:ui';
 
 import 'package:clock/clock.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
@@ -74,6 +73,7 @@ class TaskAgentContextBuilder {
     required this.aiInputRepository,
     required this.journalDb,
     required this.logError,
+    this.readAppLocale = platformLocale,
   });
 
   final AgentRepository agentRepository;
@@ -81,6 +81,9 @@ class TaskAgentContextBuilder {
   final AiInputRepository aiInputRepository;
   final JournalDb journalDb;
   final LogErrorCallback logError;
+
+  /// The language the app is shown in.
+  final AppLocaleReader readAppLocale;
 
   Future<List<AttentionRequestEntity>> attentionClaimsForTask(
     String taskId,
@@ -782,16 +785,13 @@ class TaskAgentContextBuilder {
     buffer.write(labelAndCorrectionContext);
 
     // Unknown entries say nothing about what the user said, so no claim then.
-    if (resolvedTask
-        case Task(
-          data: TaskData(:final title, languageCode: null),
-        )
-        when linkedEntries != null) {
+    if (resolvedTask case final task?
+        when task.data.languageCode == null && linkedEntries != null) {
       buffer.write(
         TaskWords(
-          title: title,
+          task: task,
           linkedEntries: linkedEntries,
-        ).languageSection(appLocale: PlatformDispatcher.instance.locale),
+        ).languageSection(appLocale: await readAppLocale()),
       );
     }
 

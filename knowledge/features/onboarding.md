@@ -182,12 +182,13 @@ the panel instead, so the key field can be scrolled clear of it.
 
 # Signing in, where an account is on offer
 
-`accountAvailableProvider` ([account](account.md)) decides, together with
-nobody being signed in yet. Then the welcome's main button is *Continue with
+`accountAvailableProvider` ([account](account.md)) decides. Then the welcome's main button is *Continue with
 email*, *Use my own key* and the demo are the two links above it, and both her
 promise (`onboardingCompanionWelcomeLine`, `offersAccount`) and the first of the
 three things name both ways in. Everywhere else the welcome is as it always was, the key
-leading.
+leading. **Someone signed in already gets the last face of the step below in
+place of the welcome**, since asking them for a key could be asking for what the
+account already has.
 
 `OnboardingAccountPanel` is one step of the flow with three faces on the same
 stage: the address, the code, and that it worked. It shows no progress, since
@@ -212,8 +213,8 @@ from Settings, and a second one would greet them again once they are done.
 
 Going on with the AI counts as connecting a provider, of the type `lotti`.
 Leaving instead keeps the account but counts as closing the welcome: it is
-recorded as `welcomeSkipped` and the welcome may show again, now with the key
-leading. She says nothing aloud on this step.
+recorded as `welcomeSkipped` and the welcome may show again, now starting on this
+face. She says nothing aloud on this step.
 
 # The one key
 

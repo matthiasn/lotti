@@ -61,7 +61,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeleteWarning =>
-      'This deletes your Lotti account and signs you out on all your devices. What you wrote stays on your devices. You can\'t undo this.';
+      'This deletes your Lotti account and signs you out on all your devices. What you wrote stays on your devices. How much AI you used this month is kept until the month ends. You can\'t undo this.';
 
   @override
   String get accountEmailLabel => 'Email address';
@@ -103,7 +103,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountPrivacyNote =>
-      'Your account holds only your email address. What you write in Lotti isn\'t part of it.';
+      'Your account holds only your email address and how much AI you used this month. What you write in Lotti isn\'t part of it.';
 
   @override
   String get accountResendButton => 'Send a new code';

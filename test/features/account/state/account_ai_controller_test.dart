@@ -5,29 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/account/api/account_api.dart';
 import 'package:lotti/features/account/state/account_ai_controller.dart';
 import 'package:lotti/features/account/state/account_controller.dart';
-import 'package:lotti/features/ai/util/profile_seeding_service.dart';
-import 'package:mocktail/mocktail.dart';
 
-import '../../../mocks/mocks.dart';
 import '../test_utils.dart';
 
 void main() {
   late FakeAccountService service;
   late FakeLottiAiConnection ai;
-  late MockAiConfigRepository aiConfigs;
-
-  final lottiProfile = ProfileSeedingService.defaultProfiles.singleWhere(
-    (profile) => profile.id == profileLottiId,
-  );
 
   setUp(() {
     service = FakeAccountService()..offerAi(usedPercent: 12);
     ai = FakeLottiAiConnection();
-    aiConfigs = MockAiConfigRepository();
-    when(() => aiConfigs.setDefaultProfileId(any())).thenAnswer((_) async {});
-    when(
-      () => aiConfigs.getConfigById(profileLottiId),
-    ).thenAnswer((_) async => lottiProfile);
   });
 
   ProviderContainer start({FakeAccountKeystore? keystore}) {
@@ -36,7 +23,6 @@ void main() {
         service: service,
         keystore: keystore ?? FakeAccountKeystore.signedIn(),
         ai: ai,
-        aiConfigs: aiConfigs,
       ),
     );
     addTearDown(container.dispose);
@@ -55,25 +41,6 @@ void main() {
       );
       expect(ai.token, testSession.token);
       expect(ai.baseUrl, 'https://api.example.com/api/v1/ai');
-    });
-
-    test('is the default profile where none is chosen', () async {
-      await usage(start());
-      verify(() => aiConfigs.setDefaultProfileId(profileLottiId)).called(1);
-    });
-
-    test("leaves the user's default profile", () async {
-      when(aiConfigs.getDefaultProfileId).thenAnswer((_) async => 'mine');
-      await usage(start());
-      verifyNever(() => aiConfigs.setDefaultProfileId(any()));
-    });
-
-    test('does not choose a profile the user deleted', () async {
-      when(
-        () => aiConfigs.getConfigById(profileLottiId),
-      ).thenAnswer((_) async => null);
-      await usage(start());
-      verifyNever(() => aiConfigs.setDefaultProfileId(any()));
     });
 
     test('asks again on refresh, and keeps what it knows meanwhile', () async {
@@ -139,6 +106,5 @@ void main() {
     expect(await usage(container), isNull);
     await pumpEventQueue();
     expect(ai.token, isNull);
-    verifyNever(() => aiConfigs.setDefaultProfileId(any()));
   });
 }

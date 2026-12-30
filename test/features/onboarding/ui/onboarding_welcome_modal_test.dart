@@ -1723,10 +1723,10 @@ void main() {
       final state = await repo.funnelState();
       expect(state.reached(OnboardingEventName.providerModalShown), isTrue);
 
-      // Back on the welcome there is nothing left to sign in to.
+      // Back from it there is nothing left to sign in to.
       await tapVisible(tester, find.byIcon(LottiIcons.back));
       expect(find.text('Continue with email'), findsNothing);
-      expect(find.text('Get started with one key'), findsOneWidget);
+      expect(find.text("You're signed in"), findsOneWidget);
     });
 
     testWidgets('an account with AI goes straight on to the areas, as a '
@@ -1859,7 +1859,7 @@ void main() {
       answer.complete(keystore.value);
       await tester.pumpAndSettle();
       expect(find.text('Continue with email'), findsNothing);
-      expect(find.text('Get started with one key'), findsOneWidget);
+      expect(find.text("You're signed in"), findsOneWidget);
     });
 
     testWidgets('a keystore that never answers does not hold it up for long', (
@@ -1891,11 +1891,29 @@ void main() {
       expect(state.reached(OnboardingEventName.welcomeShown), isFalse);
     });
 
-    testWidgets('someone signed in is welcomed with the key', (tester) async {
+    // Regression: they were asked for a key the account makes needless.
+    testWidgets('someone signed in goes on with the AI they have', (
+      tester,
+    ) async {
+      keystore = FakeAccountKeystore.signedIn();
+      service.offerAi();
+      await open(tester);
+      expect(find.text('Get started with one key'), findsNothing);
+      await tapVisible(tester, find.text('Continue'));
+      expect(
+        find.text(AppLocalizationsEn().onboardingCategoryTitle),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('someone signed in without AI is led to the key', (
+      tester,
+    ) async {
       keystore = FakeAccountKeystore.signedIn();
       await open(tester);
       expect(find.text('Continue with email'), findsNothing);
-      expect(find.text('Get started with one key'), findsOneWidget);
+      await tapVisible(tester, find.text('Use my own key'));
+      expect(find.text('One key is all it takes'), findsOneWidget);
     });
   });
 }

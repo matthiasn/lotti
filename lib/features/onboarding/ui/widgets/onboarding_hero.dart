@@ -331,7 +331,7 @@ class OnboardingHeroPanel extends StatelessWidget {
   final VoidCallback? onExploreDemo;
 
   /// Starts signing in with an email address. Null where no account is on
-  /// offer, or the user is signed in; the key then leads. Only the welcome
+  /// offer; the key then leads. Only the welcome
   /// with the [companion] offers it.
   final VoidCallback? onEmail;
 

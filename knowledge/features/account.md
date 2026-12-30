@@ -17,7 +17,9 @@ sources:
     title: SecureStorage — the keystore the sign-in lives in
 ---
 
-An account is an id and an email address. It is optional: everything the app
+An account is an id and an email address. With AI the service also counts what
+was used this month, and keeps that until the month ends even when the account is
+deleted (`accountDeleteWarning`). It is optional: everything the app
 does without one it goes on doing. It can bring AI ([below](#the-ai-it-brings));
 it carries no sync and no payment yet, and never holds any content or
 encryption key.
@@ -103,7 +105,10 @@ while it is still the current one.
 A service may offer AI. `GET /api/v1/ai/usage` tells: a 404 means it has none,
 otherwise it answers how much of the month is used and when the next one
 starts. `AccountAiController` asks once someone is signed in, and sets the
-app's AI up to match before it has a value.
+app's AI up to match before it has a value. The app's root listens to it from the
+start, so it does not matter which screen the sign-in ended on, and a set-up that
+failed is tried again on the next start. Settings → Account says why it failed
+and offers to try again sooner.
 
 ![The AI it brings](diagrams/account-2.svg)
 
@@ -132,14 +137,16 @@ stateDiagram-v2
 - **The credential is the session token, and it never leaves the device.**
   `withoutDeviceCredential` takes it off every message that carries the
   provider, and `withKeptApiKey` ignores one that arrives.
-- **It becomes the default profile only when none is chosen.** An own key set up
-  before keeps doing what it does.
+- **It becomes the default profile only when none is chosen**, as it is turned
+  on, and stops being it when it is turned off, so that a key connected later
+  can take its place. An own key set up before keeps doing what it does: where a
+  recording names no model, one of the user's own hears it before the account's.
 - **No answer changes nothing**: offline, what was set up stays set up.
 
 The service gives each account a share per month. Settings → Account shows how
 much is used and when it starts again. A request past it is refused with
 `ai_limit_reached`, which reaches the user as a sentence of its own rather than
-as a provider's error (`LottiAiRefusal`).
+as a provider's error (`LottiAiRefusal`), while dictating too.
 
 **The screens say where requests go**: through Lotti's server to Mistral
 (`accountAiNote`), both when the AI is offered and where its use is shown.

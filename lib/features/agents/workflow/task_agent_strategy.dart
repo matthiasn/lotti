@@ -44,6 +44,7 @@ export 'package:lotti/features/agents/model/observation_record.dart'
 
 part 'task_agent_change_handlers.dart';
 part 'task_agent_document_handlers.dart';
+part 'task_agent_language_check.dart';
 part 'task_agent_tool_handlers.dart';
 
 /// Callback that resolves a journal entity's category ID from its entity ID.
@@ -190,7 +191,7 @@ class TaskAgentStrategy extends ConversationStrategy {
 
   /// Optional resolver for what the user said and wrote for this task. When
   /// provided, a first `set_task_language` that contradicts it is sent back
-  /// once ([TaskWords.objectionTo]).
+  /// once, with the text written along with it ([TaskWords.objectionTo]).
   final Future<TaskWords> Function()? resolveTaskWords;
 
   /// What `find_related_tasks`, `get_task_tldr` and `get_task_report` read,
@@ -283,8 +284,8 @@ class TaskAgentStrategy extends ConversationStrategy {
   final _successfulMutations = <TaskAgentMutationRecord>[];
   TaskMetadataSnapshot? _cachedTaskMetadata;
 
-  /// The language last sent back for contradicting the user's words.
-  String? _questionedLanguage;
+  /// The languages sent back for contradicting the user's words.
+  final _questionedLanguages = <String>{};
   bool _taskMetadataResolved = false;
 
   /// Tracks deferred tool names that have already been successfully queued
@@ -374,6 +375,8 @@ class TaskAgentStrategy extends ConversationStrategy {
     // screen — confirmable — for the rest of the wake.
     final stagedBeforeTurn = changeSetBuilder?.proposedFingerprints ?? const {};
 
+    final languageObjection = await _objectionToTurn(toolCalls);
+
     for (final call in toolCalls) {
       final rawToolName = call.function.name;
 
@@ -436,6 +439,17 @@ class TaskAgentStrategy extends ConversationStrategy {
         'Processing tool call: $toolName ($argsBytes bytes)',
         subDomain: 'TaskAgentStrategy',
       );
+
+      final sentBack = languageObjection?.answerTo(toolName, args);
+      if (sentBack != null) {
+        await _recordActionMessage(toolName: toolName, args: args);
+        manager.addToolResponse(toolCallId: call.id, response: sentBack);
+        await _recordToolResultMessage(
+          toolName: toolName,
+          errorMessage: sentBack,
+        );
+        continue;
+      }
 
       // Handle update_report and record_observations locally — they don't
       // modify journal entities so they don't need category enforcement,
@@ -522,17 +536,6 @@ class TaskAgentStrategy extends ConversationStrategy {
                   await _shouldAutoApplyInitialField((s) => s.languageCode)));
       if (autoApplyInitial) {
         await _recordActionMessage(toolName: toolName, args: args);
-        final objection = toolName == TaskAgentToolNames.setTaskLanguage
-            ? await _languageObjection(args)
-            : null;
-        if (objection != null) {
-          manager.addToolResponse(toolCallId: call.id, response: objection);
-          await _recordToolResultMessage(
-            toolName: toolName,
-            errorMessage: objection,
-          );
-          continue;
-        }
         final result = await executor.execute(
           toolName: toolName,
           args: args,

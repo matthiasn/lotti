@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -791,6 +792,31 @@ void main() {
       // The entries could not be read: that doesn't mean nothing was said.
       final unread = await build(task: task);
       expect(unread.text, isNot(contains('## Task Language')));
+    });
+
+    test('writes in the language the app is shown in until the user has said '
+        'something', () async {
+      final german = TaskAgentContextBuilder(
+        agentRepository: agentRepository,
+        syncService: syncService,
+        aiInputRepository: aiInputRepository,
+        journalDb: journalDb,
+        logError: (_, {error, stackTrace}) {},
+        readAppLocale: () async => const Locale('de'),
+      );
+      final result = await german.buildUserMessage(
+        agentId: 'agent-1',
+        hasReport: false,
+        journalObservations: const [],
+        taskDetails: '{}',
+        projectContextJson: '{}',
+        linkedTasksJson: '{}',
+        triggerTokens: const {},
+        taskId: 'task-001',
+        task: taskEntity(title: ''),
+        linkedEntries: const [],
+      );
+      expect(result.text, contains('Write in German (`de`)'));
     });
 
     test(

@@ -7,6 +7,8 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/supported_language.dart';
 import 'package:lotti/features/agents/workflow/task_words.dart';
 
+import 'task_agent_workflow_test_helpers.dart';
+
 final _day = DateTime(2024, 3, 15);
 final _meta = Metadata(
   id: 'entry',
@@ -42,8 +44,23 @@ JournalAudio _recording({List<String>? transcripts, String? edited}) =>
       ),
     );
 
-TaskWords _words({String? title, List<JournalEntity> entries = const []}) =>
-    TaskWords(title: title, linkedEntries: entries);
+Task _titled(String title) {
+  final task = makeWorkflowTestTask('task-001');
+  return task.copyWith(data: task.data.copyWith(title: title));
+}
+
+TaskWords _words({
+  String? title,
+  String? note,
+  List<JournalEntity> entries = const [],
+}) => TaskWords(
+  task: title == null
+      ? null
+      : _titled(title).copyWith(
+          entryText: note == null ? null : EntryText(plainText: note),
+        ),
+  linkedEntries: entries,
+);
 
 void main() {
   group('whose words count', () {
@@ -82,6 +99,13 @@ void main() {
         entryText: const EntryText(plainText: _german),
       );
       expect(_words(entries: [note]).language, SupportedLanguage.de);
+    });
+
+    test("the task's own text counts", () {
+      expect(
+        _words(title: _english, note: _german).language,
+        SupportedLanguage.de,
+      );
     });
 
     test('the title stands in while nothing else has words', () {

@@ -40,7 +40,8 @@ Amplitude. This is verifiable rather than asserted: the absence is in
 Matrix account is needed only for multi-device sync, and Matrix is decentralized
 — self-hosted or any public homeserver, no vendor lock-in. Builds that name an
 account service offer an optional [Lotti account](../features/account.md), which
-holds an email address and nothing the user writes.
+holds an email address, how much AI was used this month, and nothing the user
+writes.
 
 **Nothing leaves the device without a user action.** Journal content reaches a
 network only on two paths: end-to-end encrypted sync to the user's own devices,

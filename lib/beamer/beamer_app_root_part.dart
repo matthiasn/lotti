@@ -84,6 +84,11 @@ class _MyBeamerAppState extends ConsumerState<MyBeamerApp> {
       // route on, not from the first time the history page is opened.
       ..listen(historyRecorderProvider, (_, _) {})
       ..watch(dayProcessingRuntimeProvider);
+    // accountAiControllerProvider: set up the AI of a signed-in account
+    // whichever screen the sign-in ended on. Its failures are shown there.
+    if (ref.watch(accountAvailableProvider)) {
+      ref.listen(accountAiControllerProvider, (_, _) {});
+    }
 
     final themingState = ref.watch(themingControllerProvider);
     final enableTooltips = ref.watch(enableTooltipsProvider).value ?? true;

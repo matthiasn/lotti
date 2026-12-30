@@ -298,7 +298,7 @@ extension _TaskAgentExecuteSetup on TaskAgentWorkflow {
       resolveTaskWords: () async {
         final task = await journalDb.journalEntityById(taskId);
         return TaskWords(
-          title: task is Task ? task.data.title : null,
+          task: task is Task ? task : null,
           linkedEntries: await journalDb.getLinkedEntities(taskId),
         );
       },

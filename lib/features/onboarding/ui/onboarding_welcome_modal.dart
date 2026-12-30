@@ -477,12 +477,28 @@ class _OnboardingFlowState extends ConsumerState<_OnboardingFlow> {
     widget.recordEvent(OnboardingEventName.providerModalShown);
   }
 
+  /// Signing in, or what comes after it for someone signed in.
+  Widget _accountPanel() => OnboardingAccountPanel(
+    key: const ValueKey('onboarding-account'),
+    onBack: () => setState(() => _go(_FlowStep.welcome)),
+    onClose: widget.onSkip,
+    onUseKey: _toConnect,
+    onUseAccount: () {
+      _type = InferenceProviderType.lotti;
+      widget.onConnected(_type);
+      setState(() => _go(_FlowStep.category));
+    },
+  );
+
   Widget _buildStep() {
     switch (_step) {
       case _FlowStep.welcome:
-        final offersAccount =
-            ref.watch(accountAvailableProvider) &&
-            ref.watch(accountControllerProvider).value == null;
+        final offersAccount = ref.watch(accountAvailableProvider);
+        // Asking for a key could be asking for what the account already has.
+        if (offersAccount &&
+            ref.watch(accountControllerProvider).value != null) {
+          return _accountPanel();
+        }
         return OnboardingHeroPanel(
           key: const ValueKey('onboarding-welcome'),
           heroStyle: widget.heroStyle,
@@ -510,17 +526,7 @@ class _OnboardingFlowState extends ConsumerState<_OnboardingFlow> {
           onExploreDemo: widget.onExploreDemo,
         );
       case _FlowStep.account:
-        return OnboardingAccountPanel(
-          key: const ValueKey('onboarding-account'),
-          onBack: () => setState(() => _go(_FlowStep.welcome)),
-          onClose: widget.onSkip,
-          onUseKey: _toConnect,
-          onUseAccount: () {
-            _type = InferenceProviderType.lotti;
-            widget.onConnected(_type);
-            setState(() => _go(_FlowStep.category));
-          },
-        );
+        return _accountPanel();
       case _FlowStep.connect:
         return OnboardingConnectPanel(
           key: const ValueKey('onboarding-connect'),

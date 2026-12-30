@@ -18,6 +18,20 @@ void main() {
   });
   tearDown(() => controller.dispose());
 
+  test('accountAiFailureMessage says why, or that the service failed', () {
+    expect(
+      accountAiFailureMessage(
+        messages,
+        const AccountException(AccountFailure.offline),
+      ),
+      accountFailureMessage(messages, AccountFailure.offline),
+    );
+    expect(
+      accountAiFailureMessage(messages, StateError('keystore locked')),
+      accountFailureMessage(messages, AccountFailure.service),
+    );
+  });
+
   Future<TextField> pump(
     WidgetTester tester,
     AccountSignInStage stage, {

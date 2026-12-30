@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/ai/database/ai_api_key_storage.dart';
 import 'package:lotti/features/ai/database/ai_config_db.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
@@ -26,7 +27,9 @@ void main() {
       inMemoryDatabase: true,
       apiKeyStorage: AiApiKeyStorage.inMemory(),
     );
-    repository = AiConfigRepository(db);
+    final settings = SettingsDb(inMemoryDatabase: true);
+    addTearDown(settings.close);
+    repository = AiConfigRepository(db, settingsDb: settings);
     final container = ProviderContainer(
       overrides: [
         aiConfigRepositoryProvider.overrideWithValue(repository),
@@ -68,6 +71,19 @@ void main() {
 
   Future<AiConfigInferenceProfile?> profile(String id) async =>
       await repository.getConfigById(id) as AiConfigInferenceProfile?;
+
+  /// The user made a profile of their own and runs everything on it.
+  Future<void> chooseOwnProfile() async {
+    await repository.saveConfig(
+      AiConfig.inferenceProfile(
+        id: 'mine',
+        name: 'Mine',
+        thinkingModelId: 'own-model',
+        createdAt: createdAt,
+      ),
+    );
+    await repository.setDefaultProfileId('mine');
+  }
 
   group('connect', () {
     test('sets up the provider, its models and a profile that runs on '
@@ -176,6 +192,24 @@ void main() {
       expect(kept?.speechModelId, own.speechModelId);
     });
 
+    test('is the default profile where the user has none', () async {
+      await connect();
+      expect(await repository.getDefaultProfileId(), profileLottiId);
+    });
+
+    test("leaves the user's default profile", () async {
+      await chooseOwnProfile();
+      await connect();
+      expect(await repository.getDefaultProfileId(), 'mine');
+    });
+
+    test("while on, having no default is the user's word", () async {
+      await connect();
+      await repository.setDefaultProfileId(null);
+      await connect(token: 'token-2');
+      expect(await repository.getDefaultProfileId(), isNull);
+    });
+
     test('does nothing once the sign-in has changed', () async {
       await connect(stillWanted: () => false);
       expect(await provider(), isNull);
@@ -193,6 +227,21 @@ void main() {
       expect(await profile(profileLottiId), isNotNull);
     });
 
+    // Regression: the default stayed on a profile that could no longer answer,
+    // and a key connected afterwards did not take its place.
+    test('frees the default profile for the next provider', () async {
+      await connect();
+      await connection.disconnect();
+      expect(await repository.getDefaultProfileId(), isNull);
+    });
+
+    test("leaves a default of the user's own", () async {
+      await chooseOwnProfile();
+      await connect();
+      await connection.disconnect();
+      expect(await repository.getDefaultProfileId(), 'mine');
+    });
+
     test('without anything set up it does nothing', () async {
       await connection.disconnect();
       expect(await provider(), isNull);
@@ -205,6 +254,24 @@ void main() {
       await Future.wait([connecting, disconnecting]);
       expect((await provider())?.apiKey, isEmpty);
     });
+  });
+
+  test('what stopped halfway is finished by the next try', () async {
+    var refuses = true;
+    connection = LottiAiConnection(
+      repository: repository,
+      domainLogger: MockDomainLogger(),
+      selectDefaultProfile: (id) async {
+        if (refuses) throw StateError('disk full');
+        await repository.setDefaultProfileId(id);
+      },
+    );
+    await expectLater(connect(), throwsStateError);
+    expect((await provider())?.apiKey, 'token-1');
+
+    refuses = false;
+    await connect();
+    expect(await repository.getDefaultProfileId(), profileLottiId);
   });
 
   test('a turn that failed does not hold up the next', () async {

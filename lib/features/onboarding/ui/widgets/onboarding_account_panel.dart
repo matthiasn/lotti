@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lotti/features/account/api/account_api.dart';
 import 'package:lotti/features/account/state/account_ai_controller.dart';
 import 'package:lotti/features/account/state/account_sign_in_controller.dart';
 import 'package:lotti/features/account/ui/account_sign_in_builder.dart';
@@ -130,13 +129,9 @@ class _SignedIn extends ConsumerWidget {
       );
     }
     if (ai.hasError) {
-      final error = ai.error;
       return _stage(
         context,
-        text: accountFailureMessage(
-          messages,
-          error is AccountException ? error.failure : AccountFailure.service,
-        ),
+        text: accountAiFailureMessage(messages, ai.error),
         secondary: useKey,
         primary: OnboardingStageAction(
           label: messages.aiInferenceErrorRetryButton,

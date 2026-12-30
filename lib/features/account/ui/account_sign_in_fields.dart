@@ -20,6 +20,13 @@ String accountFailureMessage(
   AccountFailure.notStored => messages.accountErrorNotStored,
 };
 
+/// Why the account's AI could not be set up, for the [error] that stopped it.
+String accountAiFailureMessage(AppLocalizations messages, Object? error) =>
+    accountFailureMessage(
+      messages,
+      error is AccountException ? error.failure : AccountFailure.service,
+    );
+
 /// The field signing in asks for at [stage] — the address, then the code —
 /// with why the last try failed under it. Shared by the welcome and the
 /// Settings page, which each put their own words and buttons around it.

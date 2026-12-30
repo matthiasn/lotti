@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/database/fts5_db.dart';
@@ -19,6 +21,7 @@ import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
+import 'package:lotti/providers/manual_language_controller.dart';
 import 'package:lotti/providers/service_providers.dart'
     show domainLoggerProvider, journalDbProvider;
 import 'package:lotti/providers/update_notifications_providers.dart';
@@ -120,6 +123,29 @@ void main() {
       expect(workflow.agentRepository, same(repository));
       expect(workflow.syncService, same(syncService));
       expect(workflow.templateService, same(templateService));
+    });
+
+    test('the task agent writes in the language chosen for the app, or else '
+        "in the device's", () async {
+      for (final (chosen, expected) in [
+        (ManualLanguage.german, const Locale('de')),
+        (null, PlatformDispatcher.instance.locale),
+      ]) {
+        final app = ProviderContainer(
+          parent: container,
+          overrides: [
+            manualLanguageControllerProvider.overrideWithBuild(
+              (_, _) => chosen,
+            ),
+            taskAgentWorkflowProvider.overrideWith(taskAgentWorkflow),
+          ],
+        );
+        addTearDown(app.dispose);
+        final locale = await app
+            .read(taskAgentWorkflowProvider)
+            .readAppLocale();
+        expect(locale, expected);
+      }
     });
 
     test(

@@ -61,7 +61,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get accountDeleteWarning =>
-      'Dit verwijdert je Lotti-account en logt je uit op al je apparaten. Wat je hebt geschreven, blijft op je apparaten staan. Je kunt dit niet ongedaan maken.';
+      'Dit verwijdert je Lotti-account en logt je uit op al je apparaten. Wat je hebt geschreven, blijft op je apparaten staan. Hoeveel AI je deze maand hebt gebruikt, blijft bewaard tot het einde van de maand. Je kunt dit niet ongedaan maken.';
 
   @override
   String get accountEmailLabel => 'E-mailadres';
@@ -103,7 +103,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get accountPrivacyNote =>
-      'Je account bevat alleen je e-mailadres. Wat je in Lotti schrijft, hoort er niet bij.';
+      'Je account bevat alleen je e-mailadres en hoeveel AI je deze maand hebt gebruikt. Wat je in Lotti schrijft, hoort er niet bij.';
 
   @override
   String get accountResendButton => 'Nieuwe code sturen';

@@ -25,6 +25,8 @@ import 'package:lotti/beamer/locations/tasks_location.dart';
 import 'package:lotti/beamer/recent_search_opener.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/account/state/account_ai_controller.dart';
+import 'package:lotti/features/account/state/account_providers.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';

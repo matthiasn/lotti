@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_error_message.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_state.dart';
+import 'package:lotti/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
@@ -81,6 +82,21 @@ void main() {
       'No transcription model is set up yet. Your recording is saved in the '
       'logbook. Add an audio-capable model in AI settings.',
     );
+  });
+
+  testWidgets("the account's own reasons are named, after where the take "
+      'is', (tester) async {
+    final messages = AppLocalizationsEn();
+    for (final (kind, reason) in [
+      (ChatRecorderErrorKind.accountLimitReached, messages.lottiAiLimitReached),
+      (ChatRecorderErrorKind.accountSignedOut, messages.lottiAiSignedOut),
+    ]) {
+      expect(await resolve(tester, kind), reason);
+      expect(
+        await resolve(tester, kind, keptInJournal: true),
+        '${messages.chatInputTranscriptionFailedKept} $reason',
+      );
+    }
   });
 
   testWidgets('kept or not changes nothing about the other reasons', (
