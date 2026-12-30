@@ -2891,7 +2891,7 @@ void main() {
         measure: find.byKey(const ValueKey('person-form-banner-preview')),
         keyFor: (strip) => boundedFileImage(
           getFullImagePath(_pipBanner),
-          bounds: strip,
+          bounds: PersonCover.decodeBounds(dsTokensDark, width: strip.width),
           devicePixelRatio: _mediaQueryFor(device).devicePixelRatio,
         ),
       );

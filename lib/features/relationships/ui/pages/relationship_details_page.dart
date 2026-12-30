@@ -474,10 +474,14 @@ class _RelationshipDetailsPageState
     // built again on the reload that brought the check-in, folding a card
     // the reader had opened. The rule this keeps: `stay-while-reload` in
     // knowledge/conventions.
-    PersonStateRow stateRow({required bool alignEnd}) => PersonStateRow(
+    PersonStateRow stateRow({
+      required bool alignEnd,
+      double bottomGap = 0,
+    }) => PersonStateRow(
       key: const ValueKey('person-block-state'),
       item: item,
       alignEnd: alignEnd,
+      bottomGap: bottomGap,
       // Overdue, the line is the way to plan the conversation it asks for.
       // The sheet reports its own failures, as the note sheet does.
       onPlanMeeting: () =>
@@ -489,14 +493,13 @@ class _RelationshipDetailsPageState
       PersonContactRow(
         key: const ValueKey('person-block-contact'),
         relationship: relationship,
+        bottomGap: wide || !PersonStateRow.showsFor(item)
+            ? blockGap
+            : tokens.spacing.step3,
       ),
       // On a wide page this row stands across from the buttons, at the head
       // of the timeline's column.
-      if (!wide) ...[
-        SizedBox(height: tokens.spacing.step3),
-        stateRow(alignEnd: false),
-      ],
-      gap,
+      if (!wide) stateRow(alignEnd: false, bottomGap: blockGap),
       // Under the person's cover: the reminder the user just tapped says it
       // is paused, and until when.
       PausedReminderCallout(

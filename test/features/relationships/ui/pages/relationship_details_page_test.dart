@@ -1668,6 +1668,30 @@ void main() {
     });
   });
 
+  testWidgets('with no way to reach them and no reminders, what follows '
+      'stands one gap under the cover', (tester) async {
+    when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
+      (_) async => relationship(),
+    );
+    when(
+      () => mockRepository.getCheckInsForRelationship('rel-1'),
+    ).thenAnswer((_) async => []);
+    await pumpPage(tester);
+
+    final cover = find.byKey(const ValueKey('person-hero'));
+    expect(find.byKey(const ValueKey('person-contact-row')), findsNothing);
+    expect(find.byKey(const ValueKey('person-state-row')), findsNothing);
+    expect(
+      tester
+              .getTopLeft(
+                find.byKey(const ValueKey('person-block-briefing')),
+              )
+              .dy -
+          tester.getBottomLeft(cover).dy,
+      tester.element(cover).designTokens.spacing.step5,
+    );
+  });
+
   testWidgets('an overdue cadence is the way to plan the conversation '
       'it asks for', (tester) async {
     when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(

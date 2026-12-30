@@ -415,7 +415,7 @@ class _ShadedPicture extends StatelessWidget {
         alignment: Alignment(cropX * 2 - 1, 0),
       ),
     );
-    const clear = Color(0x00000000);
+    const clear = Colors.transparent;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -570,7 +570,7 @@ class _Identity extends StatelessWidget {
     final side = framed ? spacing.step6 : spacing.step5;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(side, 0, side, side),
+      padding: EdgeInsets.only(left: side, right: side, bottom: side),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [

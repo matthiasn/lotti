@@ -206,12 +206,22 @@ class PersonStateRow extends StatelessWidget {
     required this.item,
     this.onPlanMeeting,
     this.alignEnd = false,
+    this.bottomGap = 0,
     super.key,
   });
 
   final RelationshipListItem item;
   final VoidCallback? onPlanMeeting;
   final bool alignEnd;
+
+  /// The space under the row, which goes when it shows nothing.
+  final double bottomGap;
+
+  /// Whether there is anything to say. Not for someone without reminders:
+  /// the page's offer card says so and offers the fix, and a pill here said
+  /// *No reminders* a second time.
+  static bool showsFor(RelationshipListItem item) =>
+      peopleCadencePillOf(item).kind != PeopleCadencePillKind.notEnrolled;
 
   @override
   Widget build(BuildContext context) {
@@ -220,13 +230,10 @@ class PersonStateRow extends StatelessWidget {
     final pill = peopleCadencePillOf(item);
     final quiet = tokens.colors.text.mediumEmphasis;
     final due = peopleDueDateOf(item);
-    // Not enrolled: the page's offer card says so and offers the fix; a
-    // pill here said *No reminders* a second time. Overdue shows whether or
-    // not a meeting is booked — the list says it either way, and a page
-    // that stayed quiet left the reader to work out they were late.
-    if (pill.kind == PeopleCadencePillKind.notEnrolled) {
-      return const SizedBox.shrink();
-    }
+    if (!showsFor(item)) return const SizedBox.shrink();
+    // Overdue shows whether or not a meeting is booked — the list says it
+    // either way, and a page that stayed quiet left the reader to work out
+    // they were late.
     final facts = [
       relationshipCadencePill(context, item, onOverdueTap: onPlanMeeting),
       if (due != null &&
@@ -243,24 +250,27 @@ class PersonStateRow extends StatelessWidget {
           ),
         ),
     ];
-    return Wrap(
-      key: const ValueKey('person-state-row'),
-      alignment: alignEnd ? WrapAlignment.end : WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: tokens.spacing.step4,
-      runSpacing: tokens.spacing.step2,
-      children: [
-        Wrap(
-          spacing: tokens.spacing.step2,
-          runSpacing: tokens.spacing.step2,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: facts,
-        ),
-        // `isEnrolled`, not the raw flag: a dormant or archived person keeps
-        // `important` while the runtime clears their reminders.
-        if (isEnrolled(item.relationship))
-          PersonRemindersPill(relationship: item.relationship),
-      ],
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomGap),
+      child: Wrap(
+        key: const ValueKey('person-state-row'),
+        alignment: alignEnd ? WrapAlignment.end : WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: tokens.spacing.step4,
+        runSpacing: tokens.spacing.step2,
+        children: [
+          Wrap(
+            spacing: tokens.spacing.step2,
+            runSpacing: tokens.spacing.step2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: facts,
+          ),
+          // `isEnrolled`, not the raw flag: a dormant or archived person keeps
+          // `important` while the runtime clears their reminders.
+          if (isEnrolled(item.relationship))
+            PersonRemindersPill(relationship: item.relationship),
+        ],
+      ),
     );
   }
 }

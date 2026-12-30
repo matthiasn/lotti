@@ -112,21 +112,23 @@ void main() {
       await pumpSplit(tester);
       final moved = mine == 'details' ? details : timeline;
 
-      moved.jumpTo(100);
-      await tester.pump();
+      Future<void> scrollTo(double offset) async {
+        moved.jumpTo(offset);
+        await tester.pump();
+      }
+
+      await scrollTo(100);
       final part = coverBottom(tester);
       expect(topOf(tester, mine), part);
       expect(topOf(tester, other), part, reason: '$other rides along');
 
-      moved.jumpTo(1000);
-      await tester.pump();
+      await scrollTo(1000);
       expect(tester.getSize(find.byKey(cover)).height, kToolbarHeight);
       expect(extent.open, 0);
       expect(topOf(tester, mine), lessThan(0));
       expect(topOf(tester, other), coverBottom(tester));
 
-      moved.jumpTo(0);
-      await tester.pump();
+      await scrollTo(0);
       expect(extent.open, 1);
     }
   });

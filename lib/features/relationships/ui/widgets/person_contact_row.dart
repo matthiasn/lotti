@@ -35,10 +35,14 @@ import 'package:material_ui/material_ui.dart';
 class PersonContactRow extends ConsumerStatefulWidget {
   const new({
     required this.relationship,
+    this.bottomGap = 0,
     super.key,
   });
 
   final RelationshipEntry relationship;
+
+  /// The space under the buttons, which goes when there are none.
+  final double bottomGap;
 
   @override
   ConsumerState<PersonContactRow> createState() => _PersonContactRowState();
@@ -175,12 +179,16 @@ class _PersonContactRowState extends ConsumerState<PersonContactRow> {
     const key = ValueKey('person-contact-row');
     // Side by side in equal shares; with large text a third of a phone holds
     // no more than the start of a word, so they stack.
-    return MediaQuery.textScalerOf(context).scale(1) > TextScales.large
+    final row = MediaQuery.textScalerOf(context).scale(1) > TextScales.large
         ? Column(key: key, spacing: gap, children: buttons)
         : Row(
             key: key,
             spacing: gap,
             children: [for (final button in buttons) Expanded(child: button)],
           );
+    return Padding(
+      padding: EdgeInsets.only(bottom: widget.bottomGap),
+      child: row,
+    );
   }
 }
