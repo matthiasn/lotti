@@ -28,6 +28,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/onboarding_event.dart';
 import 'package:lotti/database/onboarding_metrics_db.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/account/state/account_sign_in_controller.dart';
 import 'package:lotti/features/account/ui/account_settings_page.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/ui/settings/services/connection_verifier_service.dart';
@@ -148,7 +149,8 @@ enum _OnboardingCase {
   accountSettings,
   accountAiReady,
   accountAiSettings,
-  accountAiUsedUp;
+  accountAiUsedUp,
+  accountAiFailed;
 
   /// Shown only by a build with an account service.
   bool get withAccount => index >= accountWelcome.index;
@@ -167,7 +169,8 @@ enum _OnboardingCase {
     accountSignIn ||
     accountSettings ||
     accountAiSettings ||
-    accountAiUsedUp => '/settings/account',
+    accountAiUsedUp ||
+    accountAiFailed => '/settings/account',
     _ => null,
   };
 }
@@ -188,6 +191,7 @@ extension on _OnboardingCase {
     _OnboardingCase.accountAiReady => 'account_ai_ready',
     _OnboardingCase.accountAiSettings => 'account_ai_settings',
     _OnboardingCase.accountAiUsedUp => 'account_ai_used_up',
+    _OnboardingCase.accountAiFailed => 'account_ai_failed',
   };
 }
 
@@ -269,6 +273,10 @@ void main() {
     if (scenario.aiUsedPercent case final used?) {
       service.offerAi(usedPercent: used);
     }
+    if (scenario == _OnboardingCase.accountAiFailed) {
+      service.answers[FakeAccountService.usage] = () =>
+          accountError(500, 'internal');
+    }
     return service;
   }
 
@@ -281,6 +289,7 @@ void main() {
               _OnboardingCase.accountSettings,
               _OnboardingCase.accountAiSettings,
               _OnboardingCase.accountAiUsedUp,
+              _OnboardingCase.accountAiFailed,
             }.contains(scenario)
             ? FakeAccountKeystore.signedIn()
             : FakeAccountKeystore(),
@@ -386,7 +395,9 @@ void main() {
     await driveToCode(tester);
     // The last digit sends it.
     await tester.enterText(find.byType(TextField), '48291375');
-    await settleFrames(tester, 4);
+    await tester.pump(AccountSignInController.checkingAtLeast);
+    // Out of the fade, and her thumb up.
+    await settleFrames(tester, 12);
     expect(
       find.text(_messages(tester).onboardingAccountReadyTitle),
       findsOneWidget,
@@ -464,7 +475,8 @@ void main() {
           );
         case _OnboardingCase.accountSettings ||
             _OnboardingCase.accountAiSettings ||
-            _OnboardingCase.accountAiUsedUp:
+            _OnboardingCase.accountAiUsedUp ||
+            _OnboardingCase.accountAiFailed:
           expect(find.text(testAccount.email), findsOneWidget);
       }
     },
