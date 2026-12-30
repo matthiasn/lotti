@@ -338,7 +338,7 @@ stateDiagram-v2
   moment comes later as `picked`, with the number of its `pick`, so a slow answer is not taken for a later one's. A picker that was closed ends the wait with the next `pick`.
 - **One draft at a time** (`momentControllerProvider`), kept until it is saved or replaced. Its photos and videos are copies
   among the temporary files, so whoever ends the draft deletes them, with the preview pictures of the videos.
-- **A video is a `MomentPhoto` with `isVideo`** ([ADR 0241](../../docs/adr/0241-a-video-of-a-picked-moment-comes-along.md)),
+- **A video is a `MomentPhoto` with `isVideo`** ([ADR 0244](../../docs/adr/0244-a-video-of-a-picked-moment-comes-along.md)),
   imported by [`VideoImporter`](journal/videos.md) under the path of its copy, so a deleted one can be picked again.
 - **What an event has no field for becomes its note** (`momentNotes`): steps, workouts, what was heard, the
   mood, contacts who are not people in Lotti, and at saving the name of the place.
