@@ -154,13 +154,14 @@ void main() {
         final call = tester.getRect(action(ContactAction.call));
         final mail = tester.getRect(action(ContactAction.email));
         expect(mail.top > call.top, stacked);
-        if (!stacked)
+        if (!stacked) {
           expect(
             mail.width,
             isNot(
               closeTo(tester.getSize(action(ContactAction.message)).width, 1),
             ),
           );
+        }
         expect(mail.right, closeTo(row.right, 0.01));
       }
     });
