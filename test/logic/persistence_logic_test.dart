@@ -99,6 +99,9 @@ class _GeneratedUpdateDbEntityScenario {
     // orchestrator can defer parent-fan-out matches to the next 06:00
     // instead of treating them as direct edits.
     for (final id in parentIds) propagatedNotification(id),
+    // A photo says so to each parent, so an agent can tell it from its news.
+    if (kind == _GeneratedPersistenceEntityKind.image)
+      for (final id in parentIds) linkedPhotoNotification(id),
     labelUsageNotification,
   };
 
@@ -3234,6 +3237,31 @@ void main() {
       expect(ids, isNot(contains('goal-row')));
       expect(ids, isNot(contains(propagatedNotification('goal-row'))));
     });
+
+    test(
+      'a photo names the parent it was written to, a note does not',
+      () async {
+        when(
+          () => journalDb.parentLinkedEntityIds(any()),
+        ).thenReturn(MockSelectable<String>(['goal-row']));
+        final marker = linkedPhotoNotification('goal-row');
+        Future<Set<String>> written(JournalEntity entity) async {
+          clearInteractions(updateNotifications);
+          stubUpdateResult(JournalUpdateResult.applied());
+          await logic.updateDbEntity(entity);
+          return verify(
+                () => updateNotifications.notify(captureAny<Set<String>>()),
+              ).captured.single
+              as Set<String>;
+        }
+
+        expect(
+          await written(testImageEntry),
+          containsAll(['goal-row', marker]),
+        );
+        expect(await written(buildEntry()), isNot(contains(marker)));
+      },
+    );
 
     test('createDbEntity skips addLabeled when update skipped', () async {
       stubUpdateResult(

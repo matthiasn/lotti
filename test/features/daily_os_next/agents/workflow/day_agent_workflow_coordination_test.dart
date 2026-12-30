@@ -618,6 +618,59 @@ void main() {
         );
       });
 
+      test(
+        "the coordinator plans no day: that is the day's own agent's",
+        () async {
+          when(
+            () => directiveService.directiveForDay(dayId),
+          ).thenAnswer((_) async => null);
+
+          final planService = MockDayAgentPlanService();
+          when(
+            () => planService.draftPlanForDay(
+              agentId: any(named: 'agentId'),
+              dayId: dayId,
+            ),
+          ).thenAnswer((_) async => null);
+
+          await executeAsCoordinator(
+            workflow(
+              directiveService: directiveService,
+              planService: planService,
+            ),
+          );
+
+          final offered = {
+            for (final tool in conversationRepository.lastTools)
+              tool.function.name,
+          };
+          expect(offered.intersection(DayAgentToolNames.planTools), isEmpty);
+          final system = conversationRepository.lastSystemMessage!;
+          expect(system, contains('Do not plan this day'));
+          expect(system, isNot(contains('Planning rules:')));
+
+          // The day's own agent still does.
+          await execute(
+            workflow(
+              directiveService: directiveService,
+              planService: planService,
+            ),
+            triggerTokens: {dayAgentPlanningDayToken(dayId)},
+          );
+          expect(
+            [
+              for (final tool in conversationRepository.lastTools)
+                tool.function.name,
+            ],
+            contains(DayAgentToolNames.draftDayPlan),
+          );
+          expect(
+            conversationRepository.lastSystemMessage,
+            contains('Planning rules:'),
+          );
+        },
+      );
+
       test('dispatches issue_day_directive to the service with the waking '
           'agent id', () async {
         when(

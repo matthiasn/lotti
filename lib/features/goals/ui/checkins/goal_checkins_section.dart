@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_timeline.dart';
+import 'package:lotti/features/journal/ui/widgets/photo_strip.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,8 +41,19 @@ class GoalCheckInsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
-    final total = ref.watch(goalTimelineItemsProvider(agentId)).length;
-    final hasMore = maxBeats != null && total > maxBeats!;
+    final items = ref.watch(goalTimelineItemsProvider(agentId));
+    // The heading counts check-ins; a day's photos are not one.
+    final total = items.where((item) => item is! GoalPhotosItem).length;
+    // More rows than the preview takes, or a day with more photos than its
+    // strip shows there.
+    final hasMore =
+        maxBeats != null &&
+        (items.length > maxBeats! ||
+            items.any(
+              (item) =>
+                  item is GoalPhotosItem &&
+                  item.photos.length > PhotoStrip.previewLimit,
+            ));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

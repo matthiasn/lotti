@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
+import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/goal_action_bar.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
@@ -371,6 +373,92 @@ void main() {
     testWidgets('no question, or a blank one, shows no bubble', (tester) async {
       await pumpBar(tester, question: '   ');
       expect(find.byKey(GoalActionBar.questionKey), findsNothing);
+    });
+  });
+
+  group('addGoalPhotos', () {
+    late FakeFileSelectorPlatform files;
+
+    setUp(() {
+      final original = FileSelectorPlatform.instance;
+      files = FakeFileSelectorPlatform();
+      FileSelectorPlatform.instance = files;
+      addTearDown(() => FileSelectorPlatform.instance = original);
+      when(
+        () => creation.pasteImage(
+          any(),
+          linkedId: any(named: 'linkedId'),
+          categoryId: any(named: 'categoryId'),
+          analysisTrigger: any(named: 'analysisTrigger'),
+        ),
+      ).thenAnswer((_) async {});
+    });
+
+    Future<void> add(
+      WidgetTester tester, {
+      required bool paste,
+      String? target = 'goal-row',
+    }) async {
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          Consumer(
+            builder: (context, ref, _) => TextButton(
+              onPressed: () =>
+                  addGoalPhotos(ref, agentId: _agentId, paste: paste),
+              child: const Text('add'),
+            ),
+          ),
+          overrides: [
+            entryCreationServiceProvider.overrideWithValue(creation),
+            goalCaptureTargetProvider(
+              _agentId,
+            ).overrideWith((ref) async => target),
+            goalCategoryIdProvider(
+              _agentId,
+            ).overrideWith((ref) async => 'cat-row'),
+          ],
+        ),
+      );
+      await tester.tap(find.text('add'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('pastes onto the goal row, in its category, and asks for no '
+        'analysis', (tester) async {
+      await add(tester, paste: true);
+
+      final triggers = verify(
+        () => creation.pasteImage(
+          any(),
+          linkedId: 'goal-row',
+          categoryId: 'cat-row',
+          analysisTrigger: captureAny(named: 'analysisTrigger'),
+        ),
+      ).captured;
+      // Nothing about a goal's photo goes to a model.
+      expect(triggers, [null]);
+      expect(files.lastAcceptedTypeGroups, isNull);
+    });
+
+    testWidgets('opens the photo picker', (tester) async {
+      await add(tester, paste: false);
+
+      expect(files.lastAcceptedTypeGroups, isNotEmpty);
+    });
+
+    testWidgets('a goal whose row cannot be read takes no photo and says '
+        'so', (tester) async {
+      await add(tester, paste: true, target: null);
+
+      verifyNever(
+        () => creation.pasteImage(
+          any(),
+          linkedId: any(named: 'linkedId'),
+          categoryId: any(named: 'categoryId'),
+          analysisTrigger: any(named: 'analysisTrigger'),
+        ),
+      );
+      expect(find.byType(DesignSystemToast), findsOneWidget);
     });
   });
 }

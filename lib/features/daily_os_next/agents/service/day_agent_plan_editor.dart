@@ -119,36 +119,47 @@ class DayAgentPlanEditor {
   /// and belong to the journal-side record of the day.
   ///
   /// Returns `true` when a plan was found and soft-deleted, `false`
-  /// otherwise (no plan, foreign owner, or already-deleted). Idempotent
+  /// otherwise (no plan, a foreign owner's, or already-deleted). A plan the
+  /// coordinator wrote is the day's own agent's to delete too. Idempotent
   /// so a double-fire from the UI is safe.
   Future<bool> deletePlanForDay({
     required String agentId,
     required String dayId,
   }) async {
-    final entity = await agentRepository.getEntity(dayAgentPlanEntityId(dayId));
-    if (entity is! DayPlanEntity) return false;
-    if (entity.agentId != agentId) return false;
-    if (entity.deletedAt != null) return false;
-
-    final now = clock.now();
-    final softDeleted = entity.copyWith(deletedAt: now, updatedAt: now);
-    final inboundLinks = await agentRepository.getLinksTo(
-      entity.id,
-      type: AgentLinkTypes.captureToPlan,
-    );
-
-    await syncService.runInTransaction(() async {
-      await syncService.upsertEntity(softDeleted);
+    final planId = dayAgentPlanEntityId(dayId);
+    // Read where it is written: a plan or link synced in meanwhile must be
+    // neither overwritten nor missed.
+    final removed = await syncService.runInTransaction(() async {
+      final entity = await agentRepository.getEntity(planId);
+      if (entity is! DayPlanEntity ||
+          entity.deletedAt != null ||
+          !canChangeDailyOsDayArtifact(
+            agentId: agentId,
+            ownerAgentId: entity.agentId,
+            dayId: dayId,
+          )) {
+        return false;
+      }
+      final now = clock.now();
+      final inboundLinks = await agentRepository.getLinksTo(
+        planId,
+        type: AgentLinkTypes.captureToPlan,
+      );
+      await syncService.upsertEntity(
+        entity.copyWith(deletedAt: now, updatedAt: now),
+      );
       for (final link in inboundLinks) {
         if (link.deletedAt != null) continue;
         await syncService.upsertLink(link.softDeleted(now));
       }
+      return true;
     });
+    if (!removed) return false;
 
     onPersistedStateChanged
       ?..call(agentId)
       ..call(dayId)
-      ..call(entity.id);
+      ..call(planId);
     return true;
   }
 

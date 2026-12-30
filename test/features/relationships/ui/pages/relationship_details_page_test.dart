@@ -24,6 +24,7 @@ import 'package:lotti/features/ai/services/transcript_correction_service.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/captions/ds_tiered_text.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
+import 'package:lotti/features/design_system/components/layout/detail_split_view.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
@@ -2088,10 +2089,10 @@ void main() {
       mediaQueryData: const MediaQueryData(size: Size(1280, 800)),
     );
 
-    // Half and half.
+    // Half and half, of the page's measure rather than the window.
     final timeline = find.byKey(const ValueKey('detail-split-timeline'));
     expect(tester.getTopLeft(timeline).dx, 1280 / 2);
-    expect(tester.getSize(timeline).width, 1280 / 2);
+    expect(tester.getSize(timeline).width, kEventsContentMaxWidth / 2);
     expect(
       find.descendant(
         of: timeline,
@@ -2109,6 +2110,33 @@ void main() {
     expect(
       tester.getTopRight(find.byKey(const ValueKey('person-action-add'))).dx,
       lessThan(1280 / 2),
+    );
+  });
+
+  testWidgets('on a wide pane the page keeps the width of an event page, '
+      'centred, and on a phone it fills the window', (tester) async {
+    when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
+      (_) async => relationship(),
+    );
+    when(
+      () => mockRepository.getCheckInsForRelationship('rel-1'),
+    ).thenAnswer((_) async => []);
+    const wide = Size(2000, 1000);
+    setTestSurfaceSize(tester, wide);
+    await pumpPage(tester, mediaQueryData: const MediaQueryData(size: wide));
+
+    final split = tester.getRect(find.byType(DetailSplitView));
+    expect(split.width, kEventsContentMaxWidth);
+    expect(split.center.dx, wide.width / 2);
+    expect(split.height, wide.height);
+
+    const phone = Size(390, 844);
+    setTestSurfaceSize(tester, phone);
+    await pumpPage(tester, mediaQueryData: const MediaQueryData(size: phone));
+    expect(find.byType(DetailSplitView), findsNothing);
+    expect(
+      tester.getSize(find.byType(CustomScrollView).first).width,
+      phone.width,
     );
   });
 

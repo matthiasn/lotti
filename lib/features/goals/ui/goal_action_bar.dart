@@ -11,12 +11,62 @@ import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/logic/image_import.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Resolves the journal row and filing category for voice capture from
 /// the goal bar or a question on Today. The shared recording strip owns
 /// transport controls when capture starts outside the goal page.
 Future<void> startGoalVoiceCheckIn(
+  WidgetRef ref, {
+  required String agentId,
+  String? categoryId,
+}) async {
+  final target = await _goalCaptureTarget(
+    ref,
+    agentId: agentId,
+    categoryId: categoryId,
+  );
+  if (target == null) return;
+  await ref
+      .read(entryCreationServiceProvider)
+      .startRecording(linkedId: target.goalId, categoryId: target.categoryId);
+}
+
+/// Adds photos to the goal [agentId] coaches, from the picker or, with
+/// [paste], from the clipboard. They land on its timeline under the day they
+/// were taken.
+///
+/// No analysis trigger is passed, on purpose: a goal's photos are evidence
+/// for the user, and nothing about them goes to a model.
+Future<void> addGoalPhotos(
+  WidgetRef ref, {
+  required String agentId,
+  bool paste = false,
+}) async {
+  final target = await _goalCaptureTarget(ref, agentId: agentId);
+  if (target == null || !ref.context.mounted) return;
+  if (paste) {
+    await ref
+        .read(entryCreationServiceProvider)
+        .pasteImage(
+          ref.context,
+          linkedId: target.goalId,
+          categoryId: target.categoryId,
+        );
+  } else {
+    await importImagesForPlatform(
+      ref.context,
+      linkedId: target.goalId,
+      categoryId: target.categoryId,
+    );
+  }
+}
+
+/// The goal row something new is linked to, and the category it is filed in.
+/// Null when the row could not be read, which the user is told, or when the
+/// page went away meanwhile.
+Future<({String goalId, String? categoryId})?> _goalCaptureTarget(
   WidgetRef ref, {
   required String agentId,
   String? categoryId,
@@ -31,13 +81,13 @@ Future<void> startGoalVoiceCheckIn(
     target = null;
   }
   // The page may have gone while the goal row was read.
-  if (!context.mounted) return;
+  if (!context.mounted) return null;
   if (target == null) {
     messenger?.showDesignSystemToast(
       tone: DesignSystemToastTone.error,
       title: failed,
     );
-    return;
+    return null;
   }
 
   var resolvedCategory = categoryId;
@@ -49,11 +99,9 @@ Future<void> startGoalVoiceCheckIn(
     } on Object {
       // Filed uncategorized rather than refusing the user's recording.
     }
-    if (!context.mounted) return;
+    if (!context.mounted) return null;
   }
-  await ref
-      .read(entryCreationServiceProvider)
-      .startRecording(linkedId: target, categoryId: resolvedCategory);
+  return (goalId: target, categoryId: resolvedCategory);
 }
 
 /// Sticky action bar pinned to the bottom of a goal's page and of its

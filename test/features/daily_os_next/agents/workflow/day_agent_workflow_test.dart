@@ -66,6 +66,7 @@ void main() {
 
       expect(result.success, isFalse);
       expect(result.error, 'No inference provider configured');
+      expect(result.cause, isA<DayAgentNoModelException>());
       expect(conversationRepository.createdConversationCount, 0);
       expect(conversationRepository.lastUserMessage, isNull);
       expect(upsertedEntities, isEmpty);

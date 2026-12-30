@@ -6165,6 +6165,22 @@ class AppLocalizationsPt extends AppLocalizations {
       'Diz-me o que este dia deve ter. Preparo o plano ao teu lado e mudo-o enquanto falamos.';
 
   @override
+  String get dailyOsPlannerChatFailedInactive =>
+      'O planejador deste dia não está ativo. Abre os detalhes dele em cima para o retomar ou remover.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoAnswer =>
+      'O planejador não terminou a resposta. Tenta outra vez, ou pede menos de cada vez.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoChat =>
+      'Este dia passado não tem um chat próprio, por isso não pode ser alterado aqui.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoModel =>
+      'Não há nenhum modelo de IA configurado para o planejador. Escolhe um nas Configurações.';
+
+  @override
   String get dailyOsPlannerChatHint => 'O que queres conseguir fazer?';
 
   @override

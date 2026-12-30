@@ -67,9 +67,10 @@ import 'package:material_ui/material_ui.dart';
 /// notes, photos, tasks and meetings, a card per section. The sticky bar
 /// captures — the mic, recording in place, and **+** for everything else.
 ///
-/// On the desktop split the same page fills the detail pane, on one centred
-/// reading column. Deleting cascades through the repository, the agent and
-/// the reminder (the same three legs as before).
+/// On the desktop split the same page sits centred in the detail pane, no
+/// wider than an event's page ([kEventsContentMaxWidth]). Deleting cascades
+/// through the repository, the agent and the reminder (the same three legs as
+/// before).
 class RelationshipDetailsPage extends ConsumerStatefulWidget {
   const new({required this.relationshipId, this.onBack, super.key});
 
@@ -695,7 +696,7 @@ class _RelationshipDetailsPageState
           );
 
           if (!wide) return page(constraints);
-          return DetailSplitView(
+          final split = DetailSplitView(
             details: LayoutBuilder(
               builder: (context, constraints) => page(constraints),
             ),
@@ -726,6 +727,16 @@ class _RelationshipDetailsPageState
                   ],
                 );
               },
+            ),
+          );
+          // The measure of an event's page, so a large window does not pull
+          // the two halves apart.
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: kEventsContentMaxWidth,
+              ),
+              child: split,
             ),
           );
         },

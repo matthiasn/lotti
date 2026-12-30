@@ -6188,6 +6188,22 @@ class AppLocalizationsRo extends AppLocalizations {
       'Spuneți-mi ce ar trebui să cuprindă această zi. Pregătesc planul alături de dumneavoastră și îl schimb pe măsură ce vorbim.';
 
   @override
+  String get dailyOsPlannerChatFailedInactive =>
+      'Planificatorul acestei zile nu este activ. Deschideți detaliile lui de sus pentru a-l relua sau elimina.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoAnswer =>
+      'Planificatorul nu a terminat răspunsul. Încercați din nou sau cereți mai puțin o dată.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoChat =>
+      'Această zi trecută nu are propriul chat, deci nu poate fi modificată aici.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoModel =>
+      'Nu este configurat niciun model AI pentru planificator. Alegeți unul în Setări.';
+
+  @override
   String get dailyOsPlannerChatHint => 'Ce doriți să realizați?';
 
   @override

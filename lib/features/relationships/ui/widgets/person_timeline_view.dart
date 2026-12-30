@@ -12,8 +12,7 @@ import 'package:lotti/features/design_system/components/empty_states/design_syst
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_card.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/design_system/theme/photo_chrome_tokens.dart';
-import 'package:lotti/features/journal/ui/widgets/list_cards/card_image_widget.dart';
+import 'package:lotti/features/journal/ui/widgets/photo_strip.dart';
 import 'package:lotti/features/journal/ui/widgets/recording_corrections.dart';
 import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/features/relationships/model/person_timeline.dart';
@@ -474,7 +473,7 @@ class PersonTimelineRow extends StatelessWidget {
         tail: const <String>[],
         text: null,
         awaiting: null,
-        footer: _PhotoStrip(photos: row.photos, onOpen: actions.openEntry),
+        footer: PhotoStrip(photos: row.photos, onOpen: actions.openEntry),
         onTap: () => actions.openEntry(row.photos.first),
       ),
       final TimelineVideo row => (
@@ -788,69 +787,6 @@ class _CheckInFooter extends StatelessWidget {
             style: style,
           ),
         ),
-      ],
-    );
-  }
-}
-
-/// A day's photos as a strip of thumbnails — each opens its own photo — at
-/// most four, the last saying how many more there are.
-class _PhotoStrip extends StatelessWidget {
-  const new({required this.photos, required this.onOpen});
-
-  final List<JournalImage> photos;
-  final void Function(JournalEntity photo) onOpen;
-
-  static const _shown = 4;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    const size = ControlSizes.mediaThumbnail;
-    final more = photos.length - _shown;
-    final shown = photos.take(_shown).toList();
-    return Wrap(
-      spacing: tokens.spacing.step2,
-      runSpacing: tokens.spacing.step2,
-      children: [
-        for (final (index, photo) in shown.indexed)
-          GestureDetector(
-            key: ValueKey('person-timeline-photo-${photo.meta.id}'),
-            // The whole square, picture or not: a thumbnail whose file has not
-            // arrived yet draws nothing, and a tap there fell through to the
-            // row and opened the day's first photo instead.
-            behavior: HitTestBehavior.opaque,
-            onTap: () => onOpen(photo),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(tokens.radii.s),
-              child: SizedBox.square(
-                dimension: size,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CardImageWidget(
-                      journalImage: photo,
-                      height: size.round(),
-                      fit: BoxFit.cover,
-                    ),
-                    if (more > 0 && index == shown.length - 1)
-                      // Chrome over a photograph: the photo-neutral glass,
-                      // legible on any picture in either theme.
-                      ColoredBox(
-                        color: PhotoNeutralGlass.fill,
-                        child: Center(
-                          child: Text(
-                            '+$more',
-                            style: tokens.typography.styles.others.caption
-                                .copyWith(color: PhotoNeutralGlass.glyph),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
       ],
     );
   }

@@ -92,13 +92,12 @@ class DayAgentService {
   /// Get or create the per-day agent that executes [date]'s capture parsing,
   /// drafting, and refinement (ADR 0032).
   ///
-  /// Day-forward cutover: when the coordinator already owns artifacts for the
-  /// day — a non-deleted plan it wrote, or any capture on the day — the
-  /// coordinator is returned and no per-day identity is created, so
-  /// pre-cutover days stay under the monolith's history permanently. Clean
-  /// days get a lazily created `day_agent:<dayId>` identity sharing the
-  /// coordinator's template (and therefore its soul/persona, ADR 0032 §7) and
-  /// `allowedCategoryIds`.
+  /// Today and the days ahead always get their own agent. A day gone by whose
+  /// artifacts the coordinator owns — a non-deleted plan it wrote, or any
+  /// capture on the day — returns the coordinator, so pre-cutover days stay
+  /// under the monolith's history. A per-day identity is created lazily and
+  /// shares the coordinator's template (and therefore its soul/persona,
+  /// ADR 0032 §7) and `allowedCategoryIds`.
   ///
   /// Config inheritance: per-day agents snapshot the day-agent template at
   /// creation time. Template-level default changes
@@ -124,7 +123,10 @@ class DayAgentService {
     // Ensures the coordinator (and its learning substrate) exists and gives
     // the cutover check + category inheritance a resolved identity.
     final planner = await getOrCreatePlannerAgent();
-    if (await _plannerOwnsDay(planner: planner, dayId: dayId)) {
+    // A plan or capture of the coordinator's must not take a day that can
+    // still be planned away from its own agent: the day would have no chat.
+    final past = localDay(date).isBefore(localDay(clock.now()));
+    if (past && await _plannerOwnsDay(planner: planner, dayId: dayId)) {
       return planner;
     }
 
@@ -137,7 +139,7 @@ class DayAgentService {
       // concurrent write that makes the coordinator start owning this day
       // between that read and this one, so only this check-and-write pair
       // being atomic actually prevents split ownership.
-      if (await _plannerOwnsDay(planner: planner, dayId: dayId)) {
+      if (past && await _plannerOwnsDay(planner: planner, dayId: dayId)) {
         return planner;
       }
 

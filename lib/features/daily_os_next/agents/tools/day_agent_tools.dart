@@ -123,9 +123,12 @@ final dayAgentTools = <AgentToolDefinition>[
           'type': 'integer',
           'description': 'Estimated minutes, when known.',
         },
-        'dueAnchor': {
+        'dueDate': {
           'type': 'string',
-          'description': '"today", "tomorrow" or an ISO-8601 date-time.',
+          'description':
+              'Leave out for work of the day being planned: the task is then '
+              'due on that day. Only when the user names another due date, '
+              'that date as YYYY-MM-DD — never "today" or "tomorrow".',
         },
         'reason': {
           'type': 'string',

@@ -305,6 +305,10 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
         );
       case GoalCreateChoice.earlierDay:
         await showGoalEarlierDaysSheet(context: context, agentId: agentId);
+      case GoalCreateChoice.photos:
+        await addGoalPhotos(ref, agentId: agentId);
+      case GoalCreateChoice.pastePhoto:
+        await addGoalPhotos(ref, agentId: agentId, paste: true);
       case GoalCreateChoice.nextStep:
         await addGoalNextStep(context: context, ref: ref, agentId: agentId);
       case GoalCreateChoice.promise:
@@ -625,6 +629,8 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
                   GoalCreateChoice.earlierDay,
                 },
                 if (canReflect) GoalCreateChoice.reflectToday,
+                GoalCreateChoice.photos,
+                GoalCreateChoice.pastePhoto,
                 GoalCreateChoice.nextStep,
                 // One promise a goal; a hidden private one is still one.
                 if (promise.hasValue && promise.value == null)

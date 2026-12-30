@@ -37,7 +37,10 @@ extension DayAgentPromptBuilder on DayAgentWorkflow {
     final isChatWake = wakeContext.isChatWake;
     final isDigestWake =
         wakeContext.isDigestWake && agentId == dailyOsPlannerAgentId;
-    final isPlanningWake = !isDigestWake;
+    // The coordinator reads across days and briefs them; each day's own agent
+    // plans it. Its earlier plans took the day over and locked its chat.
+    final isPlanningWake =
+        isChatWake || (!isDigestWake && agentId != dailyOsPlannerAgentId);
     final enabledToolNames = dayAgentTools
         .where(
           (tool) => _isToolEnabled(
@@ -72,6 +75,12 @@ this wake targets.
 Tool capabilities (this wake receives only the relevant subset):
 
 ${toolLines.isEmpty ? '- No tools are available for this wake.' : toolLines}
+${!isPlanningWake && !isDigestWake ? '''
+
+You are the coordinator, and each day has an agent of its own that plans it
+with the user. Do not plan this day or say that you did: brief its agent with
+`issue_day_directive` where that helps, and keep what you learned.
+''' : ''}
 ${isPlanningWake ? '''
 
 Planning rules:
@@ -349,7 +358,7 @@ Your memory (append-only — you add, never overwrite):
 Record private observations when warranted.
 ${enabledToolNames.contains(DayAgentToolNames.setNextWake) ? 'Schedule one useful future wake when warranted.' : ''}''' : ''}
 
-${isPlanningWake || isDigestWake ? '''
+${isPlanningWake || agentId == dailyOsPlannerAgentId ? '''
 Planning defaults:
 ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
             .replaceAll(RegExp(r'\n{3,}'), '\n\n');
@@ -436,7 +445,7 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
       return captureService != null;
     }
     if (DayAgentToolNames.isPlanTool(toolName)) {
-      return planService != null;
+      return planService != null && agentId != dailyOsPlannerAgentId;
     }
     if (DayAgentToolNames.isKnowledgeTool(toolName)) {
       return knowledgeService != null;

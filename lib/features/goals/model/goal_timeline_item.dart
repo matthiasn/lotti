@@ -141,3 +141,24 @@ class GoalReflectionItem extends GoalTimelineItem {
   @override
   String get id => record.id;
 }
+
+/// The photos linked to the goal that were taken on one day, as one row, the
+/// way the person timeline shows a day's photos.
+///
+/// Evidence the user keeps for themselves, not a check-in: photos count no
+/// minutes, answer no question and never reach the coach. [goalCheckInFrom]
+/// leaves them out, and everything the coach reads goes through that.
+@immutable
+class GoalPhotosItem extends GoalTimelineItem {
+  const new(this.photos);
+
+  /// Newest first; never empty.
+  final List<JournalImage> photos;
+
+  @override
+  DateTime get at => photos.first.meta.dateFrom;
+
+  /// The day's, not a photo's: one more photo must not remount the row.
+  @override
+  String get id => 'photos-${day.toIso8601String()}';
+}
