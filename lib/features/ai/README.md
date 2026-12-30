@@ -26,7 +26,8 @@ one.
   "New" mark in its model list, until you mark it as seen. Each device looks
   for itself: what it has seen, and what it shows as new, stays on it.
 - **Transcribes voice notes**, using a cloud service, a local server, or
-  downloaded sherpa-onnx speech models running directly on the device.
+  a downloaded speech model running directly on the device: sherpa-onnx in many
+  languages, or the small and fast TinyASR in English.
 - **Summarises a recording in three depths** — a one-line label, a short TLDR,
   and a full organised summary — written in the context of the task the
   recording belongs to, at the moment it was summarised.

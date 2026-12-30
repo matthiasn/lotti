@@ -1305,6 +1305,7 @@
   "aiProviderTaglineOllama": "Kører lokalt · Ingen skyopkald",
   "aiProviderTaglineOmlx": "Lokal MLX-inferens: · OpenAI-kompatibel",
   "aiProviderTaglineOpenAi": "GPT-familien · Vision + ræsonnement",
+  "aiProviderTinyAsrName": "TinyASR (på enheden)",
   "aiProviderUnknownName": "AI-udbyder",
   "aiProviderVoxtralName": "Voxtral (lokal)",
   "aiProviderWhisperName": "Whisper (lokal)",
@@ -2312,7 +2313,6 @@
   "dailyOsEveningPlanSettingsReminder": "Tilbyd det senest kl.",
   "dailyOsEveningPlanStartNow": "Planlæg i morgen",
   "dailyOsEveningPlanTitle": "Aftenplan",
-  "dailyOsGoalsToday": "Dine mål i dag",
   "dailyOsNextActivityActionFailed": "Handlingen blev ikke fuldført. Din optagelse er stadig i sikkerhed – prøv igen.",
   "dailyOsNextActivityDaySummary": "Dagsoversigt",
   "dailyOsNextActivityDeleteDialogBody": "Lyden og dens ventende transskription fjernes fra denne dag.",
@@ -2362,6 +2362,9 @@
     }
   },
   "dailyOsNextActivityWaitingForNetwork": "Venter på forbindelse",
+  "dailyOsNextAgendaBudgetLeft": "{duration} tilbage af budgettet",
+  "dailyOsNextAgendaBudgetOver": "{duration} over budget",
+  "dailyOsNextAgendaBudgetUsed": "budgettet er brugt",
   "dailyOsNextAgendaCapacityOf": "af {capacity}",
   "@dailyOsNextAgendaCapacityOf": {
     "placeholders": {
@@ -2383,41 +2386,41 @@
     }
   },
   "dailyOsNextAgendaDue": "Forfalder",
+  "dailyOsNextAgendaDueNotPlanned": "Forfalder og ikke planlagt",
   "dailyOsNextAgendaFocus": "Fokus",
   "dailyOsNextAgendaFocusClear": "Fjern fokus",
   "dailyOsNextAgendaFocusDone": "Færdig",
   "dailyOsNextAgendaFocusPick": "Vælg dagens fokus",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{{amount} tilbage i dag} week{{amount} tilbage i denne uge} month{{amount} tilbage i denne måned} other{{amount} tilbage · seneste {days} dage}}",
+  "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} i dag} week{{reading} i denne uge} month{{reading} i denne måned} other{{reading} på {days} dage}}",
   "dailyOsNextAgendaHideDone": "Skjul færdige punkter",
-  "dailyOsNextAgendaLeft": "{count} tilbage · {duration}",
-  "@dailyOsNextAgendaLeft": {
-    "description": "Summary beside the agenda's 'Plan' header: how many items are not done yet, followed by the time they are planned for.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      },
-      "duration": {
-        "type": "String",
-        "example": "2h 45m"
-      }
-    }
-  },
+  "dailyOsNextAgendaLeftOf": "{left} af {total} tilbage",
   "dailyOsNextAgendaNoPlanTitle": "Ingen plan for denne dag endnu.",
   "dailyOsNextAgendaNow": "Nu",
   "@dailyOsNextAgendaNow": {
     "description": "Marks the agenda row whose item is under way now, above its start time."
   },
+  "dailyOsNextAgendaPlanDone": "Planen er færdig",
+  "dailyOsNextAgendaShowAll": "Alt",
   "dailyOsNextAgendaShowDone": "Vis færdige punkter",
+  "dailyOsNextAgendaShowLeft": "Hvad der mangler",
+  "dailyOsNextAgendaSoFar": "{duration} indtil nu",
+  "dailyOsNextAgendaSpent": "{duration} brugt",
   "dailyOsNextAgendaStateDone": "Færdig",
   "dailyOsNextAgendaStateInProgress": "Under udvikling",
   "dailyOsNextAgendaStateOpen": "Åben",
   "dailyOsNextAgendaStateOverdue": "Forsinket",
   "dailyOsNextAgendaStateUntouched": "Ingen tid registreret",
-  "dailyOsNextAgendaTaskTotals": "Tid pr. opgave",
+  "dailyOsNextAgendaTimeInAll": "{duration} i alt",
+  "dailyOsNextAgendaTimeNoTask": "Uden opgave",
+  "dailyOsNextAgendaTimeSpent": "Brugt tid",
+  "dailyOsNextAgendaTimeSpentToday": "Brugt tid i dag",
+  "dailyOsNextBlockCreateEvent": "Opret en begivenhed",
   "dailyOsNextBlockCreateTask": "Opret en opgave",
   "dailyOsNextBlockEditCategoryLabel": "Kategori",
   "dailyOsNextBlockEditFailed": "Kunne ikke opdatere blokeringen — prøv igen.",
   "dailyOsNextBlockEditNameLabel": "Titel",
+  "dailyOsNextBlockEditOpenEvent": "Åbn begivenhed",
   "dailyOsNextBlockEditOpenTask": "Åben opgave",
   "dailyOsNextBlockEditSave": "Gemmeændringer",
   "dailyOsNextBlockEditSaved": "Tidsplan opdateret.",
@@ -2425,7 +2428,12 @@
   "dailyOsNextBlockEditTitle": "Rediger blok",
   "dailyOsNextBlockEditTooltip": "Rediger blok",
   "dailyOsNextBlockEditWhyLabel": "Hvorfor dette tidspunkt",
+  "dailyOsNextBlockEventCreated": "Begivenhed oprettet.",
+  "dailyOsNextBlockEventCreatedNotLinked": "Begivenheden er oprettet, men ikke knyttet til denne blok.",
+  "dailyOsNextBlockEventLinked": "Knyttet til begivenheden.",
+  "dailyOsNextBlockEventUnlinked": "Ikke længere knyttet til begivenheden.",
   "dailyOsNextBlockLinked": "Knyttet til opgaven.",
+  "dailyOsNextBlockLinkEvent": "Knyt til en begivenhed",
   "dailyOsNextBlockLinkTask": "Knyt til en opgave",
   "dailyOsNextBlockMoveTooltip": "Flytblok",
   "dailyOsNextBlockRemove": "Fjern fra planen",
@@ -2435,6 +2443,7 @@
   "dailyOsNextBlockTaskCreated": "Opgave oprettet.",
   "dailyOsNextBlockTaskCreatedNotLinked": "Opgaven er oprettet, men ikke knyttet til denne blok.",
   "dailyOsNextBlockUnlinked": "Ikke længere knyttet til opgaven.",
+  "dailyOsNextBlockUnlinkEvent": "Fjern begivenhedslink",
   "dailyOsNextBlockUnlinkTask": "Fjern opgavelink",
   "dailyOsNextBriefingBlockCount": "{count, plural, =0{Der er ikke planlagt noget endnu.} =1{Du har én blok planlagt.} other{Du har {count} blokke planlagt.}}",
   "@dailyOsNextBriefingBlockCount": {
@@ -6337,17 +6346,6 @@
       }
     }
   },
-  "relationshipDueSince": "Forfalden siden {day} · {count, plural, =1{1 dag forsinket} other{{count} dage forsinket}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "relationshipDueToday": "Skal kontaktes i dag",
   "relationshipDurationHours": "{hours} t",
   "@relationshipDurationHours": {
@@ -8359,6 +8357,8 @@
   "timeTunnelWith": "Med {name}",
   "timeTunnelYearsBack": "{count, plural, =1{Et år tilbage} other{{count} år tilbage}}",
   "timeTunnelYourDay": "Din dag",
+  "tinyAsrModelSize": "{size} MB · Engelsk",
+  "tinyAsrProviderDescription": "Transskriber talt engelsk på denne enhed uden en server. Download modellen, og vælg den derefter i din inferensprofil.",
   "transcriptCorrectionNotSaved": "Dit svar kunne ikke gemmes. Prøv igen.",
   "transcriptCorrectionSemantics": "{heard}, foreslået rettelse: {term}",
   "transcriptCorrectionsHint": "Dine ord bliver, som de er, indtil du accepterer en rettelse.",
@@ -8410,5 +8410,8 @@
   "whatsNewDoneButton": "Færdig",
   "whatsNewSkipButton": "Spring over",
   "yearInSpaceTitle": "Året i rummet",
-  "yearInSpaceUnavailable": "Året i rummet kræver 3D-grafik, som ikke startede på denne enhed."
+  "yearInSpaceUnavailable": "Året i rummet kræver 3D-grafik, som ikke startede på denne enhed.",
+  "onboardingConnectTinyAsrTagline": "På denne enhed · tale til tekst, engelsk",
+  "onboardingSpeechModelTitle": "Ingen nøgle, kun én download.",
+  "onboardingSpeechModelText": "Med TinyASR skriver jeg talt engelsk ned på denne enhed. Til alt det andet, jeg gør med AI, kan du senere tilføje en anden udbyder i Indstillinger."
 }

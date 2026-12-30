@@ -1305,6 +1305,7 @@
   "aiProviderTaglineOllama": "Körs lokalt · inga molnsamtal",
   "aiProviderTaglineOmlx": "Lokal MLX-inferens · OpenAI-kompatibel",
   "aiProviderTaglineOpenAi": "GPT-familjen · Vision + resonemang",
+  "aiProviderTinyAsrName": "TinyASR (på enheten)",
   "aiProviderUnknownName": "AI-leverantör",
   "aiProviderVoxtralName": "Voxtral (lokal)",
   "aiProviderWhisperName": "Whisper (lokal)",
@@ -2312,7 +2313,6 @@
   "dailyOsEveningPlanSettingsReminder": "Erbjud det senast kl.",
   "dailyOsEveningPlanStartNow": "Planera morgondagen",
   "dailyOsEveningPlanTitle": "Kvällsplan",
-  "dailyOsGoalsToday": "Dina mål idag",
   "dailyOsNextActivityActionFailed": "Åtgärden slutfördes inte. Din inspelning är fortfarande säker – försök igen.",
   "dailyOsNextActivityDaySummary": "Dagssammanfattning",
   "dailyOsNextActivityDeleteDialogBody": "Ljudet och dess väntande transkription tas bort från den här dagen.",
@@ -2362,6 +2362,9 @@
     }
   },
   "dailyOsNextActivityWaitingForNetwork": "Väntar på anslutning",
+  "dailyOsNextAgendaBudgetLeft": "{duration} kvar av budgeten",
+  "dailyOsNextAgendaBudgetOver": "{duration} över budget",
+  "dailyOsNextAgendaBudgetUsed": "budgeten slut",
   "dailyOsNextAgendaCapacityOf": "av {capacity}",
   "@dailyOsNextAgendaCapacityOf": {
     "placeholders": {
@@ -2383,41 +2386,41 @@
     }
   },
   "dailyOsNextAgendaDue": "Förfaller",
+  "dailyOsNextAgendaDueNotPlanned": "Förfaller och inte planerat",
   "dailyOsNextAgendaFocus": "Fokus",
   "dailyOsNextAgendaFocusClear": "Ta bort fokus",
   "dailyOsNextAgendaFocusDone": "Klar",
   "dailyOsNextAgendaFocusPick": "Välj dagens fokus",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{{amount} kvar i dag} week{{amount} kvar den här veckan} month{{amount} kvar den här månaden} other{{amount} kvar · senaste {days} dagarna}}",
+  "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} i dag} week{{reading} den här veckan} month{{reading} den här månaden} other{{reading} på {days} dagar}}",
   "dailyOsNextAgendaHideDone": "Dölj klara punkter",
-  "dailyOsNextAgendaLeft": "{count} kvar · {duration}",
-  "@dailyOsNextAgendaLeft": {
-    "description": "Summary beside the agenda's 'Plan' header: how many items are not done yet, followed by the time they are planned for.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      },
-      "duration": {
-        "type": "String",
-        "example": "2h 45m"
-      }
-    }
-  },
+  "dailyOsNextAgendaLeftOf": "{left} av {total} kvar",
   "dailyOsNextAgendaNoPlanTitle": "Ingen plan än för den här dagen.",
   "dailyOsNextAgendaNow": "Nu",
   "@dailyOsNextAgendaNow": {
     "description": "Marks the agenda row whose item is under way now, above its start time."
   },
+  "dailyOsNextAgendaPlanDone": "Planen klar",
+  "dailyOsNextAgendaShowAll": "Allt",
   "dailyOsNextAgendaShowDone": "Visa klara punkter",
+  "dailyOsNextAgendaShowLeft": "Kvar att göra",
+  "dailyOsNextAgendaSoFar": "{duration} hittills",
+  "dailyOsNextAgendaSpent": "{duration} använt",
   "dailyOsNextAgendaStateDone": "Klart",
   "dailyOsNextAgendaStateInProgress": "Pågående",
   "dailyOsNextAgendaStateOpen": "Öppet",
   "dailyOsNextAgendaStateOverdue": "Försenad",
   "dailyOsNextAgendaStateUntouched": "Ingen tid registrerad",
-  "dailyOsNextAgendaTaskTotals": "Tid per uppgift",
+  "dailyOsNextAgendaTimeInAll": "{duration} totalt",
+  "dailyOsNextAgendaTimeNoTask": "Utan uppgift",
+  "dailyOsNextAgendaTimeSpent": "Använd tid",
+  "dailyOsNextAgendaTimeSpentToday": "Använd tid i dag",
+  "dailyOsNextBlockCreateEvent": "Skapa ett evenemang",
   "dailyOsNextBlockCreateTask": "Skapa en uppgift",
   "dailyOsNextBlockEditCategoryLabel": "Kategori",
   "dailyOsNextBlockEditFailed": "Kunde inte uppdatera blocket — försök igen.",
   "dailyOsNextBlockEditNameLabel": "Titel",
+  "dailyOsNextBlockEditOpenEvent": "Öppna evenemanget",
   "dailyOsNextBlockEditOpenTask": "Öppen uppgift",
   "dailyOsNextBlockEditSave": "Sparändringar",
   "dailyOsNextBlockEditSaved": "Schemat uppdaterat.",
@@ -2425,7 +2428,12 @@
   "dailyOsNextBlockEditTitle": "Redigera block",
   "dailyOsNextBlockEditTooltip": "Redigera block",
   "dailyOsNextBlockEditWhyLabel": "Varför den här tiden",
+  "dailyOsNextBlockEventCreated": "Evenemang skapat.",
+  "dailyOsNextBlockEventCreatedNotLinked": "Evenemanget är skapat men inte kopplat till det här blocket.",
+  "dailyOsNextBlockEventLinked": "Kopplat till evenemanget.",
+  "dailyOsNextBlockEventUnlinked": "Bortkopplat från evenemanget.",
   "dailyOsNextBlockLinked": "Kopplat till uppgiften.",
+  "dailyOsNextBlockLinkEvent": "Koppla till ett evenemang",
   "dailyOsNextBlockLinkTask": "Koppla till en uppgift",
   "dailyOsNextBlockMoveTooltip": "Flyttblockering",
   "dailyOsNextBlockRemove": "Ta bort från planen",
@@ -2435,6 +2443,7 @@
   "dailyOsNextBlockTaskCreated": "Uppgift skapad.",
   "dailyOsNextBlockTaskCreatedNotLinked": "Uppgiften är skapad men inte kopplad till det här blocket.",
   "dailyOsNextBlockUnlinked": "Bortkopplat från uppgiften.",
+  "dailyOsNextBlockUnlinkEvent": "Koppla bort evenemanget",
   "dailyOsNextBlockUnlinkTask": "Koppla bort uppgiften",
   "dailyOsNextBriefingBlockCount": "{count, plural, =0{Inget är planerat än.} =1{Du har ett block planerat.} other{Du har {count} block planerade.}}",
   "@dailyOsNextBriefingBlockCount": {
@@ -6337,17 +6346,6 @@
       }
     }
   },
-  "relationshipDueSince": "Försenad sedan {day} · {count, plural, =1{1 dag försenad} other{{count} dagar försenad}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "relationshipDueToday": "Dags i dag",
   "relationshipDurationHours": "{hours} h",
   "@relationshipDurationHours": {
@@ -8359,6 +8357,8 @@
   "timeTunnelWith": "Med {name}",
   "timeTunnelYearsBack": "{count, plural, =1{Ett år tillbaka} other{{count} år tillbaka}}",
   "timeTunnelYourDay": "Din dag",
+  "tinyAsrModelSize": "{size} MB · Engelska",
+  "tinyAsrProviderDescription": "Transkribera talad engelska på den här enheten utan server. Ladda ner modellen och välj den sedan i din inferensprofil.",
   "transcriptCorrectionNotSaved": "Ditt svar kunde inte sparas. Försök igen.",
   "transcriptCorrectionSemantics": "{heard}, föreslagen rättelse: {term}",
   "transcriptCorrectionsHint": "Dina ord förblir som de är tills du godkänner en rättelse.",
@@ -8410,5 +8410,8 @@
   "whatsNewDoneButton": "Klart",
   "whatsNewSkipButton": "Hoppa över",
   "yearInSpaceTitle": "Året i rymden",
-  "yearInSpaceUnavailable": "Året i rymden behöver 3D-grafik, som inte startade på den här enheten."
+  "yearInSpaceUnavailable": "Året i rymden behöver 3D-grafik, som inte startade på den här enheten.",
+  "onboardingConnectTinyAsrTagline": "På den här enheten · tal till text, engelska",
+  "onboardingSpeechModelTitle": "Ingen nyckel behövs, bara en nedladdning.",
+  "onboardingSpeechModelText": "Med TinyASR skriver jag ner talad engelska på den här enheten. För allt annat jag gör med AI kan du lägga till en annan leverantör senare i Inställningar."
 }

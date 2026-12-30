@@ -581,9 +581,9 @@ class ProfileAutomationService {
       SkillType.transcription => profile.transcriptionProvider != null,
       SkillType.imageAnalysis => profile.imageRecognitionProvider != null,
       SkillType.imageGeneration => profile.imageGenerationProvider != null,
-      SkillType.promptGeneration => true, // uses thinking model
-      SkillType.imagePromptGeneration => true, // uses thinking model
-      SkillType.audioSummary => true, // uses thinking model
+      SkillType.promptGeneration ||
+      SkillType.imagePromptGeneration => profile.canThink,
+      SkillType.audioSummary => profile.canSummarize,
     };
   }
 }

@@ -9,6 +9,7 @@ import 'package:lotti/features/account/state/account_providers.dart';
 import 'package:lotti/features/agents/service/agent_template_service.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/state/ai_runtime_settings_controller.dart';
+import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/util/profile_seeding_service.dart';
 import 'package:lotti/features/categories/repository/categories_repository.dart';
 import 'package:lotti/features/demo/state/demo_mode_gateway.dart';
@@ -24,6 +25,7 @@ import 'package:lotti/features/onboarding/ui/widgets/onboarding_companion.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_connect_panel.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_first_words.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_hero.dart';
+import 'package:lotti/features/onboarding/ui/widgets/onboarding_speech_model_panel.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_stage.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_step_fade.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_task_guide.dart';
@@ -48,6 +50,7 @@ String? onboardingSeededProfileId(InferenceProviderType type) => switch (type) {
   InferenceProviderType.alibaba => profileAlibabaId,
   InferenceProviderType.openAi => profileOpenAiId,
   InferenceProviderType.ollama => profileLocalId,
+  InferenceProviderType.tinyAsr => profileTinyAsrId,
   _ => null,
 };
 
@@ -452,10 +455,17 @@ class _OnboardingFlowState extends ConsumerState<_OnboardingFlow> {
     onUseKey: _toConnect,
     onUseAccount: () {
       _type = InferenceProviderType.lotti;
-      widget.onConnected(_type);
-      setState(() => _go(_FlowStep.category));
+      _connected();
     },
   );
+
+  /// Provider + models are created — record the win and move on to the areas,
+  /// where she says so: no screen stands between the key and the next thing
+  /// to do just to be tapped away.
+  void _connected() {
+    widget.onConnected(_type);
+    setState(() => _go(_FlowStep.category));
+  }
 
   Widget _buildStep() {
     switch (_step) {
@@ -510,6 +520,17 @@ class _OnboardingFlowState extends ConsumerState<_OnboardingFlow> {
             _go(_FlowStep.apiKey);
           }),
         );
+      case _FlowStep.apiKey when _type.isEmbedded:
+        return OnboardingSpeechModelPanel(
+          key: const ValueKey('onboarding-speech-model'),
+          companion: (status) => OnboardingCompanion(
+            beat: OnboardingCompanionBeat.ofSpeechModel(status),
+          ),
+          progress: const OnboardingProgress(done: 0, current: 2 / 3),
+          onBack: () => setState(() => _go(_FlowStep.connect)),
+          onClose: widget.onSkip,
+          onConnected: _connected,
+        );
       case _FlowStep.apiKey:
         return OnboardingApiKeyPanel(
           key: ValueKey('onboarding-apikey-${_type.name}'),
@@ -522,13 +543,7 @@ class _OnboardingFlowState extends ConsumerState<_OnboardingFlow> {
           progress: const OnboardingProgress(done: 0, current: 2 / 3),
           onBack: () => setState(() => _go(_FlowStep.connect)),
           onClose: widget.onSkip,
-          onConnected: () {
-            // Provider + models are created — record the win and move on to
-            // the areas, where she says so: no screen stands between the key
-            // and the next thing to do just to be tapped away.
-            widget.onConnected(_type);
-            setState(() => _go(_FlowStep.category));
-          },
+          onConnected: _connected,
         );
       case _FlowStep.category:
         return _OnboardingCategoryStep(
@@ -686,6 +701,8 @@ class _OnboardingCategoryStepState
       // rather than a closure reading `widget` off a disposed state.
       final recordEvent = widget.recordEvent;
       final profileId = onboardingSeededProfileId(widget.type);
+      // A speech engine transcribes in the areas, but runs no agent there.
+      final runsAgents = profileId != null && !widget.type.isEmbedded;
       // Resolved before the await gap so no BuildContext is touched afterwards.
       final providerName = onboardingProviderName(
         context.messages,
@@ -729,8 +746,12 @@ class _OnboardingCategoryStepState
           // expose content the user chose to hide.
           var reusable = match.copyWith(deletedAt: null, active: true);
           if (profileId != null) {
-            reusable = reusable.copyWith(defaultProfileId: profileId);
-            if (reusable.defaultTemplateId == null) {
+            // A speech engine does not replace a profile the area already
+            // has: its agents would lose the model they think with.
+            if (runsAgents || reusable.defaultProfileId == null) {
+              reusable = reusable.copyWith(defaultProfileId: profileId);
+            }
+            if (runsAgents && reusable.defaultTemplateId == null) {
               reusable = reusable.copyWith(defaultTemplateId: lauraTemplateId);
             }
             // Turning automation on here is safe only for a category that
@@ -752,7 +773,7 @@ class _OnboardingCategoryStepState
           name: label,
           color: _palette[i % _palette.length],
           defaultProfileId: profileId,
-          defaultTemplateId: profileId != null ? lauraTemplateId : null,
+          defaultTemplateId: runsAgents ? lauraTemplateId : null,
           // Automatic transcription and image analysis are opt-in per
           // category, and default to off everywhere else. Onboarding is the
           // one place where the user has just connected a provider and picked
@@ -787,9 +808,10 @@ class _OnboardingCategoryStepState
       if (first != null) {
         // Her guide is on the page before it opens, so the page never
         // paints without her and then makes room. Not on a task whose
-        // agent could not be assigned: nothing would name it, and the
-        // page's own first-run block offers the agent there instead.
-        if (first.hasAgent) {
+        // agent could not be assigned, nor after connecting a speech engine
+        // alone: nothing would name it, and the page's own first-run block
+        // offers the agent there instead.
+        if (first.hasAgent && runsAgents) {
           showOnboardingTaskGuide(
             guides,
             taskId: first.task.meta.id,
@@ -831,10 +853,19 @@ class _OnboardingCategoryStepState
   Future<void> _defaultToConnectedProfile(String? profileId) async {
     if (profileId == null) return;
     final configs = ref.read(aiConfigRepositoryProvider);
+    final profiles = ref.read(profileResolverProvider);
     final chosen = ref.read(defaultInferenceProfileControllerProvider.notifier);
     final loggingService = ref.read(loggingServiceProvider);
     try {
-      if (await configs.getDefaultProfileId() != null) return;
+      // A default someone chose is kept, except that a provider that can
+      // think takes over from the TinyASR one onboarding set earlier, unless
+      // that was given a thinking model since.
+      final current = await configs.getDefaultProfileId();
+      if (current != null &&
+          (current != profileTinyAsrId ||
+              await profiles.resolveDefaultProfile() != null)) {
+        return;
+      }
       await chosen.selectProfile(profileId);
     } on Object catch (error, stackTrace) {
       loggingService.captureException(

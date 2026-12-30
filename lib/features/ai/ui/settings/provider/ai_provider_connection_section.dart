@@ -1,6 +1,7 @@
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/ui/settings/provider/ai_provider_detail_widgets.dart';
+import 'package:lotti/features/ai/ui/settings/util/ai_provider_visual.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/typography_helpers.dart';
@@ -73,7 +74,12 @@ class ConnectionSection extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (!ProviderConfig.usesBaseUrl(provider.inferenceProviderType))
-              Text(messages.sherpaProviderDescription),
+              Text(
+                embeddedProviderDescription(
+                  type: provider.inferenceProviderType,
+                  messages: messages,
+                ),
+              ),
             for (var i = 0; i < rows.length; i++) ...[
               if (i > 0) SizedBox(height: tokens.spacing.step3),
               rows[i],

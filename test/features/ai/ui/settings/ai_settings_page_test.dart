@@ -13,7 +13,7 @@ import 'package:lotti/features/ai/repository/ai_config_repository.dart'
     show CascadeDeletionResult, aiConfigRepositoryProvider;
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/skills/document_skills.dart';
-import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
+import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/state/ai_runtime_settings_controller.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/profile_usage_provider.dart';
@@ -289,7 +289,7 @@ void main() {
         profiles: [],
         initialTab: AiSettingsTab.providers,
         additionalOverrides: [
-          sherpaInstalledModelIdsProvider.overrideWith(
+          installedSpeechModelIdsProvider.overrideWith(
             (ref) async => installed,
           ),
         ],
@@ -303,13 +303,13 @@ void main() {
         tester.element(find.byType(AiSettingsPage)),
       );
       installed = {'tiny'};
-      container.invalidate(sherpaInstalledModelIdsProvider);
+      container.invalidate(installedSpeechModelIdsProvider);
       await tester.pump();
       await tester.pump();
       expect(card().status, AiProviderCardStatus.connected);
       expect(card().modelCount, 1);
       installed = {};
-      container.invalidate(sherpaInstalledModelIdsProvider);
+      container.invalidate(installedSpeechModelIdsProvider);
       await tester.pump();
       await tester.pump();
       expect(card().status, AiProviderCardStatus.offline);
@@ -457,7 +457,7 @@ void main() {
       profiles: [],
       initialTab: AiSettingsTab.models,
       additionalOverrides: [
-        sherpaInstalledModelIdsProvider.overrideWith((ref) async => installed),
+        installedSpeechModelIdsProvider.overrideWith((ref) async => installed),
       ],
     );
     await tester.pump();
@@ -466,7 +466,7 @@ void main() {
       tester.element(find.byType(AiSettingsPage)),
     );
     installed = {'medium'};
-    container.invalidate(sherpaInstalledModelIdsProvider);
+    container.invalidate(installedSpeechModelIdsProvider);
     await tester.pump();
     await tester.pump();
     expect(
@@ -474,7 +474,7 @@ void main() {
       'medium-model',
     );
     installed = {};
-    container.invalidate(sherpaInstalledModelIdsProvider);
+    container.invalidate(installedSpeechModelIdsProvider);
     await tester.pump();
     await tester.pump();
     expect(find.byType(AiModelCard), findsNothing);
@@ -1769,7 +1769,10 @@ void main() {
         final messages = AppLocalizations.of(
           tester.element(find.byType(AiPickProviderModal)),
         )!;
-        await tester.tap(find.text(messages.aiPickProviderContinueButton));
+        final continueButton = find.text(messages.aiPickProviderContinueButton);
+        await tester.ensureVisible(continueButton);
+        await tester.pump();
+        await tester.tap(continueButton);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
 

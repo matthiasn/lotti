@@ -497,7 +497,9 @@ mixin _$PlannedBlock {
  DateTime get startTime;/// When block ends
  DateTime get endTime;/// Optional note on the block
  String? get note;/// Optional task this block schedules.
- String? get taskId;/// Human-readable title used when no backing task row is available.
+ String? get taskId;/// Optional event this block holds time for. A block carries a task or an
+/// event, never both.
+ String? get eventId;/// Human-readable title used when no backing task row is available.
 /// Nullable at the model layer for backwards compatibility with legacy
 /// Daily OS blocks; the day-agent tool handler rejects null/blank titles
 /// when parsing model-emitted blocks.
@@ -526,20 +528,20 @@ $PlannedBlockCopyWith<PlannedBlock> get copyWith => _$PlannedBlockCopyWithImpl<P
 @override
 bool operator ==(Object other) {
   final _this = this as PlannedBlock;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlannedBlock&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.startTime, _this.startTime) || other.startTime == _this.startTime)&&(identical(other.endTime, _this.endTime) || other.endTime == _this.endTime)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.taskId, _this.taskId) || other.taskId == _this.taskId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.remainingMinutes, _this.remainingMinutes) || other.remainingMinutes == _this.remainingMinutes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlannedBlock&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.startTime, _this.startTime) || other.startTime == _this.startTime)&&(identical(other.endTime, _this.endTime) || other.endTime == _this.endTime)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.taskId, _this.taskId) || other.taskId == _this.taskId)&&(identical(other.eventId, _this.eventId) || other.eventId == _this.eventId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.remainingMinutes, _this.remainingMinutes) || other.remainingMinutes == _this.remainingMinutes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as PlannedBlock;
-  return Object.hash(runtimeType,_this.id,_this.categoryId,_this.startTime,_this.endTime,_this.note,_this.taskId,_this.title,_this.type,_this.state,_this.reason,_this.remainingMinutes);
+  return Object.hash(runtimeType,_this.id,_this.categoryId,_this.startTime,_this.endTime,_this.note,_this.taskId,_this.eventId,_this.title,_this.type,_this.state,_this.reason,_this.remainingMinutes);
 }
 
 @override
 String toString() {
   final _this = this as PlannedBlock;
-  return 'PlannedBlock(id: ${_this.id}, categoryId: ${_this.categoryId}, startTime: ${_this.startTime}, endTime: ${_this.endTime}, note: ${_this.note}, taskId: ${_this.taskId}, title: ${_this.title}, type: ${_this.type}, state: ${_this.state}, reason: ${_this.reason}, remainingMinutes: ${_this.remainingMinutes})';
+  return 'PlannedBlock(id: ${_this.id}, categoryId: ${_this.categoryId}, startTime: ${_this.startTime}, endTime: ${_this.endTime}, note: ${_this.note}, taskId: ${_this.taskId}, eventId: ${_this.eventId}, title: ${_this.title}, type: ${_this.type}, state: ${_this.state}, reason: ${_this.reason}, remainingMinutes: ${_this.remainingMinutes})';
 }
 
 
@@ -550,7 +552,7 @@ abstract mixin class $PlannedBlockCopyWith<$Res>  {
   factory $PlannedBlockCopyWith(PlannedBlock value, $Res Function(PlannedBlock) _then) = _$PlannedBlockCopyWithImpl;
 @useResult
 $Res call({
- String id, String categoryId, DateTime startTime, DateTime endTime, String? note, String? taskId, String? title, PlannedBlockType type, PlannedBlockState state, String? reason, int? remainingMinutes
+ String id, String categoryId, DateTime startTime, DateTime endTime, String? note, String? taskId, String? eventId, String? title, PlannedBlockType type, PlannedBlockState state, String? reason, int? remainingMinutes
 });
 
 
@@ -567,7 +569,7 @@ class _$PlannedBlockCopyWithImpl<$Res>
 
 /// Create a copy of PlannedBlock
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? categoryId = null,Object? startTime = null,Object? endTime = null,Object? note = freezed,Object? taskId = freezed,Object? title = freezed,Object? type = null,Object? state = null,Object? reason = freezed,Object? remainingMinutes = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? categoryId = null,Object? startTime = null,Object? endTime = null,Object? note = freezed,Object? taskId = freezed,Object? eventId = freezed,Object? title = freezed,Object? type = null,Object? state = null,Object? reason = freezed,Object? remainingMinutes = freezed,}) {
   return _then(PlannedBlock(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
@@ -575,6 +577,7 @@ as String,startTime: null == startTime ? _self.startTime : startTime // ignore: 
 as DateTime,endTime: null == endTime ? _self.endTime : endTime // ignore: cast_nullable_to_non_nullable
 as DateTime,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,taskId: freezed == taskId ? _self.taskId : taskId // ignore: cast_nullable_to_non_nullable
+as String?,eventId: freezed == eventId ? _self.eventId : eventId // ignore: cast_nullable_to_non_nullable
 as String?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as PlannedBlockType,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
@@ -665,10 +668,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String categoryId,  DateTime startTime,  DateTime endTime,  String? note,  String? taskId,  String? title,  PlannedBlockType type,  PlannedBlockState state,  String? reason,  int? remainingMinutes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String categoryId,  DateTime startTime,  DateTime endTime,  String? note,  String? taskId,  String? eventId,  String? title,  PlannedBlockType type,  PlannedBlockState state,  String? reason,  int? remainingMinutes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PlannedBlock() when $default != null:
-return $default(_that.id,_that.categoryId,_that.startTime,_that.endTime,_that.note,_that.taskId,_that.title,_that.type,_that.state,_that.reason,_that.remainingMinutes);case _:
+return $default(_that.id,_that.categoryId,_that.startTime,_that.endTime,_that.note,_that.taskId,_that.eventId,_that.title,_that.type,_that.state,_that.reason,_that.remainingMinutes);case _:
   return orElse();
 
 }
@@ -686,10 +689,10 @@ return $default(_that.id,_that.categoryId,_that.startTime,_that.endTime,_that.no
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String categoryId,  DateTime startTime,  DateTime endTime,  String? note,  String? taskId,  String? title,  PlannedBlockType type,  PlannedBlockState state,  String? reason,  int? remainingMinutes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String categoryId,  DateTime startTime,  DateTime endTime,  String? note,  String? taskId,  String? eventId,  String? title,  PlannedBlockType type,  PlannedBlockState state,  String? reason,  int? remainingMinutes)  $default,) {final _that = this;
 switch (_that) {
 case _PlannedBlock():
-return $default(_that.id,_that.categoryId,_that.startTime,_that.endTime,_that.note,_that.taskId,_that.title,_that.type,_that.state,_that.reason,_that.remainingMinutes);case _:
+return $default(_that.id,_that.categoryId,_that.startTime,_that.endTime,_that.note,_that.taskId,_that.eventId,_that.title,_that.type,_that.state,_that.reason,_that.remainingMinutes);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -706,10 +709,10 @@ return $default(_that.id,_that.categoryId,_that.startTime,_that.endTime,_that.no
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String categoryId,  DateTime startTime,  DateTime endTime,  String? note,  String? taskId,  String? title,  PlannedBlockType type,  PlannedBlockState state,  String? reason,  int? remainingMinutes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String categoryId,  DateTime startTime,  DateTime endTime,  String? note,  String? taskId,  String? eventId,  String? title,  PlannedBlockType type,  PlannedBlockState state,  String? reason,  int? remainingMinutes)?  $default,) {final _that = this;
 switch (_that) {
 case _PlannedBlock() when $default != null:
-return $default(_that.id,_that.categoryId,_that.startTime,_that.endTime,_that.note,_that.taskId,_that.title,_that.type,_that.state,_that.reason,_that.remainingMinutes);case _:
+return $default(_that.id,_that.categoryId,_that.startTime,_that.endTime,_that.note,_that.taskId,_that.eventId,_that.title,_that.type,_that.state,_that.reason,_that.remainingMinutes);case _:
   return null;
 
 }
@@ -721,7 +724,7 @@ return $default(_that.id,_that.categoryId,_that.startTime,_that.endTime,_that.no
 @JsonSerializable()
 
 class _PlannedBlock implements PlannedBlock {
-  const _PlannedBlock({required this.id, required this.categoryId, required this.startTime, required this.endTime, this.note, this.taskId, this.title, this.type = PlannedBlockType.ai, this.state = PlannedBlockState.drafted, this.reason, this.remainingMinutes});
+  const _PlannedBlock({required this.id, required this.categoryId, required this.startTime, required this.endTime, this.note, this.taskId, this.eventId, this.title, this.type = PlannedBlockType.ai, this.state = PlannedBlockState.drafted, this.reason, this.remainingMinutes});
   factory _PlannedBlock.fromJson(Map<String, dynamic> json) => _$PlannedBlockFromJson(json);
 
 /// UUID for internal reference within the plan
@@ -736,6 +739,9 @@ class _PlannedBlock implements PlannedBlock {
 @override final  String? note;
 /// Optional task this block schedules.
 @override final  String? taskId;
+/// Optional event this block holds time for. A block carries a task or an
+/// event, never both.
+@override final  String? eventId;
 /// Human-readable title used when no backing task row is available.
 /// Nullable at the model layer for backwards compatibility with legacy
 /// Daily OS blocks; the day-agent tool handler rejects null/blank titles
@@ -770,18 +776,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlannedBlock&&(identical(other.id, id) || other.id == id)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.startTime, startTime) || other.startTime == startTime)&&(identical(other.endTime, endTime) || other.endTime == endTime)&&(identical(other.note, note) || other.note == note)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.title, title) || other.title == title)&&(identical(other.type, type) || other.type == type)&&(identical(other.state, state) || other.state == state)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.remainingMinutes, remainingMinutes) || other.remainingMinutes == remainingMinutes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlannedBlock&&(identical(other.id, id) || other.id == id)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.startTime, startTime) || other.startTime == startTime)&&(identical(other.endTime, endTime) || other.endTime == endTime)&&(identical(other.note, note) || other.note == note)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.eventId, eventId) || other.eventId == eventId)&&(identical(other.title, title) || other.title == title)&&(identical(other.type, type) || other.type == type)&&(identical(other.state, state) || other.state == state)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.remainingMinutes, remainingMinutes) || other.remainingMinutes == remainingMinutes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,categoryId,startTime,endTime,note,taskId,title,type,state,reason,remainingMinutes);
+    return Object.hash(runtimeType,id,categoryId,startTime,endTime,note,taskId,eventId,title,type,state,reason,remainingMinutes);
 }
 
 @override
 String toString() {
-    return 'PlannedBlock(id: $id, categoryId: $categoryId, startTime: $startTime, endTime: $endTime, note: $note, taskId: $taskId, title: $title, type: $type, state: $state, reason: $reason, remainingMinutes: $remainingMinutes)';
+    return 'PlannedBlock(id: $id, categoryId: $categoryId, startTime: $startTime, endTime: $endTime, note: $note, taskId: $taskId, eventId: $eventId, title: $title, type: $type, state: $state, reason: $reason, remainingMinutes: $remainingMinutes)';
 }
 
 
@@ -792,7 +798,7 @@ abstract mixin class _$PlannedBlockCopyWith<$Res> implements $PlannedBlockCopyWi
   factory _$PlannedBlockCopyWith(_PlannedBlock value, $Res Function(_PlannedBlock) _then) = __$PlannedBlockCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String categoryId, DateTime startTime, DateTime endTime, String? note, String? taskId, String? title, PlannedBlockType type, PlannedBlockState state, String? reason, int? remainingMinutes
+ String id, String categoryId, DateTime startTime, DateTime endTime, String? note, String? taskId, String? eventId, String? title, PlannedBlockType type, PlannedBlockState state, String? reason, int? remainingMinutes
 });
 
 
@@ -809,7 +815,7 @@ class __$PlannedBlockCopyWithImpl<$Res>
 
 /// Create a copy of PlannedBlock
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? categoryId = null,Object? startTime = null,Object? endTime = null,Object? note = freezed,Object? taskId = freezed,Object? title = freezed,Object? type = null,Object? state = null,Object? reason = freezed,Object? remainingMinutes = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? categoryId = null,Object? startTime = null,Object? endTime = null,Object? note = freezed,Object? taskId = freezed,Object? eventId = freezed,Object? title = freezed,Object? type = null,Object? state = null,Object? reason = freezed,Object? remainingMinutes = freezed,}) {
   return _then(_PlannedBlock(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
@@ -817,6 +823,7 @@ as String,startTime: null == startTime ? _self.startTime : startTime // ignore: 
 as DateTime,endTime: null == endTime ? _self.endTime : endTime // ignore: cast_nullable_to_non_nullable
 as DateTime,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,taskId: freezed == taskId ? _self.taskId : taskId // ignore: cast_nullable_to_non_nullable
+as String?,eventId: freezed == eventId ? _self.eventId : eventId // ignore: cast_nullable_to_non_nullable
 as String?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as PlannedBlockType,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable

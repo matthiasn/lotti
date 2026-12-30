@@ -47,6 +47,15 @@ AiProviderVisual aiProviderVisual({
   );
 }
 
+/// What an embedded speech provider does and what to do next, shown where
+/// other providers have their connection fields.
+String embeddedProviderDescription({
+  required InferenceProviderType type,
+  required AppLocalizations messages,
+}) => type == InferenceProviderType.tinyAsr
+    ? messages.tinyAsrProviderDescription
+    : messages.sherpaProviderDescription;
+
 /// Provider accent color — the saturated hue used for the per-row
 /// chip, the quick-add tile, the master/detail rail-row indicator,
 /// and the detail page's header strip. Light + dark variants are
@@ -207,6 +216,7 @@ String aiProviderDisplayName({
     InferenceProviderType.genericOpenAi => messages.aiProviderGenericOpenAiName,
     InferenceProviderType.whisper => messages.aiProviderWhisperName,
     InferenceProviderType.sherpa => messages.aiProviderSherpaName,
+    InferenceProviderType.tinyAsr => messages.aiProviderTinyAsrName,
     InferenceProviderType.voxtral => messages.aiProviderVoxtralName,
     null => messages.aiProviderUnknownName,
   };

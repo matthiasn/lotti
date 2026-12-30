@@ -2719,6 +2719,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiProviderTaglineOpenAi => 'GPT family · vision + reasoning';
 
   @override
+  String get aiProviderTinyAsrName => 'TinyASR (on device)';
+
+  @override
   String get aiProviderUnknownName => 'AI provider';
 
   @override
@@ -5359,9 +5362,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsEveningPlanTitle => 'Evening plan';
 
   @override
-  String get dailyOsGoalsToday => 'Your goals today';
-
-  @override
   String get dailyOsNextActivityActionFailed =>
       'That action didn\'t finish. Your recording is still safe—try again.';
 
@@ -5456,6 +5456,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextActivityWaitingForNetwork => 'Waiting for connection';
 
   @override
+  String dailyOsNextAgendaBudgetLeft(String duration) {
+    return '$duration of budget left';
+  }
+
+  @override
+  String dailyOsNextAgendaBudgetOver(String duration) {
+    return '$duration over budget';
+  }
+
+  @override
+  String get dailyOsNextAgendaBudgetUsed => 'budget used up';
+
+  @override
   String dailyOsNextAgendaCapacityOf(String capacity) {
     return 'of $capacity';
   }
@@ -5480,6 +5493,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextAgendaDue => 'Due';
 
   @override
+  String get dailyOsNextAgendaDueNotPlanned => 'Due and not planned';
+
+  @override
   String get dailyOsNextAgendaFocus => 'Focus';
 
   @override
@@ -5492,11 +5508,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextAgendaFocusPick => 'Pick the day\'s focus';
 
   @override
+  String dailyOsNextAgendaGoalLeft(String amount, int days, String period) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$amount left today',
+        'week': '$amount left this week',
+        'month': '$amount left this month',
+        'other': '$amount left · last $days days',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsNextAgendaGoalReached(int days, String period, String reading) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$reading today',
+        'week': '$reading this week',
+        'month': '$reading this month',
+        'other': '$reading in $days days',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Hide finished items';
 
   @override
-  String dailyOsNextAgendaLeft(int count, String duration) {
-    return '$count left · $duration';
+  String dailyOsNextAgendaLeftOf(int left, int total) {
+    return '$left of $total left';
   }
 
   @override
@@ -5506,7 +5550,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextAgendaNow => 'Now';
 
   @override
+  String get dailyOsNextAgendaPlanDone => 'Plan done';
+
+  @override
+  String get dailyOsNextAgendaShowAll => 'All';
+
+  @override
   String get dailyOsNextAgendaShowDone => 'Show finished items';
+
+  @override
+  String get dailyOsNextAgendaShowLeft => 'What’s left';
+
+  @override
+  String dailyOsNextAgendaSoFar(String duration) {
+    return '$duration so far';
+  }
+
+  @override
+  String dailyOsNextAgendaSpent(String duration) {
+    return '$duration spent';
+  }
 
   @override
   String get dailyOsNextAgendaStateDone => 'Done';
@@ -5524,7 +5587,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextAgendaStateUntouched => 'No time recorded';
 
   @override
-  String get dailyOsNextAgendaTaskTotals => 'Time per task';
+  String dailyOsNextAgendaTimeInAll(String duration) {
+    return '$duration in all';
+  }
+
+  @override
+  String get dailyOsNextAgendaTimeNoTask => 'Not on a task';
+
+  @override
+  String get dailyOsNextAgendaTimeSpent => 'Time spent';
+
+  @override
+  String get dailyOsNextAgendaTimeSpentToday => 'Time spent today';
+
+  @override
+  String get dailyOsNextBlockCreateEvent => 'Create an event';
 
   @override
   String get dailyOsNextBlockCreateTask => 'Create a task';
@@ -5538,6 +5615,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockEditNameLabel => 'Title';
+
+  @override
+  String get dailyOsNextBlockEditOpenEvent => 'Open event';
 
   @override
   String get dailyOsNextBlockEditOpenTask => 'Open task';
@@ -5561,7 +5641,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextBlockEditWhyLabel => 'Why this time';
 
   @override
+  String get dailyOsNextBlockEventCreated => 'Event created.';
+
+  @override
+  String get dailyOsNextBlockEventCreatedNotLinked =>
+      'Event created, but not linked to this block.';
+
+  @override
+  String get dailyOsNextBlockEventLinked => 'Linked to the event.';
+
+  @override
+  String get dailyOsNextBlockEventUnlinked => 'Unlinked from the event.';
+
+  @override
   String get dailyOsNextBlockLinked => 'Linked to the task.';
+
+  @override
+  String get dailyOsNextBlockLinkEvent => 'Link to an event';
 
   @override
   String get dailyOsNextBlockLinkTask => 'Link to a task';
@@ -5590,6 +5686,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockUnlinked => 'Unlinked from the task.';
+
+  @override
+  String get dailyOsNextBlockUnlinkEvent => 'Unlink event';
 
   @override
   String get dailyOsNextBlockUnlinkTask => 'Unlink task';
@@ -16167,17 +16266,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String relationshipDueSince(String day, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days overdue',
-      one: '1 day overdue',
-    );
-    return 'Due since $day · $_temp0';
-  }
-
-  @override
   String get relationshipDueToday => 'Due today';
 
   @override
@@ -21675,6 +21763,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeTunnelYourDay => 'Your day';
 
   @override
+  String tinyAsrModelSize(String size) {
+    return '$size MB · English';
+  }
+
+  @override
+  String get tinyAsrProviderDescription =>
+      'Transcribe spoken English on this device without a server. Download the model, then select it in your inference profile.';
+
+  @override
   String get transcriptCorrectionNotSaved =>
       'Your answer could not be saved. Try again.';
 
@@ -21875,6 +21972,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'The year in space needs 3D graphics, which did not start on this device.';
+
+  @override
+  String get onboardingConnectTinyAsrTagline =>
+      'On this device · speech to text, English';
+
+  @override
+  String get onboardingSpeechModelTitle => 'No key needed, just one download.';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).

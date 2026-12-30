@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
     as agent_providers;
@@ -19,7 +20,9 @@ import 'package:lotti/features/daily_os_next/state/plan_view_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page_header.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_summary.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_block_edit_modal.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_block_event_picker.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_block_task_picker.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
@@ -42,6 +45,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart' as nav_service;
+import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:lotti/widgets/nav_bar/design_system_bottom_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
@@ -225,7 +229,7 @@ class _DayPageState extends ConsumerState<DayPage> {
     required DayBlockEditResult result,
   }) async {
     final agent = ref.read(dayAgentProvider);
-    final identityEditable = _identityEditable(block);
+    final identityEditable = block.namesItself;
     try {
       await agent.editBlock(
         plan: widget.draft,
@@ -279,7 +283,7 @@ class _DayPageState extends ConsumerState<DayPage> {
 
   Future<void> _undoBlockEdit(TimeBlock original) async {
     final agent = ref.read(dayAgentProvider);
-    final identityEditable = _identityEditable(original);
+    final identityEditable = original.namesItself;
     try {
       await agent.editBlock(
         plan: widget.draft,
@@ -302,10 +306,6 @@ class _DayPageState extends ConsumerState<DayPage> {
     ref.invalidate(currentDraftPlanProvider(widget.draft.dayDate));
   }
 
-  bool _identityEditable(TimeBlock block) =>
-      !(block.taskId?.trim().isNotEmpty ?? false) &&
-      block.type != TimeBlockType.buffer;
-
   void _showRenameFailedToast() {
     if (!mounted) return;
     context.showToast(
@@ -320,6 +320,8 @@ class _DayPageState extends ConsumerState<DayPage> {
     final bottomNavHeight = DesignSystemBottomNavigationBar.occupiedHeight(
       context,
     );
+    // Held so the block editor's actions can read it when a block is opened.
+    ref.watch(configFlagProvider(enableEventsFlag));
     final actualBlocks = ref
         .watch(dailyOsActualTimeBlocksProvider(widget.draft.dayDate))
         .value;
@@ -389,9 +391,11 @@ class _DayPageState extends ConsumerState<DayPage> {
                   // On a phone the summary scrolls away with every tab,
                   // giving the screen back to the day; over the timeline it
                   // is reduced to its sentence and line. On a wide pane it
-                  // stays above every tab.
+                  // stays above every tab but the Agenda, whose own slim
+                  // summary always scrolls with it.
                   final compact = !isDesktopLayout(context);
-                  final pinned = !compact;
+                  final agenda = _view == PlanView.agenda;
+                  final pinned = !compact && !agenda;
                   final summary = Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -404,12 +408,17 @@ class _DayPageState extends ConsumerState<DayPage> {
                           top: tokens.spacing.step4,
                           right: tokens.spacing.step5,
                         ),
-                        child: DayBriefingStrip(
-                          draft: widget.draft,
-                          hasPlan: widget.hasPlan,
-                          actualBlocks: actualBlocks ?? const [],
-                          dense: compact && _view == PlanView.day,
-                        ),
+                        child: agenda
+                            ? DayAgendaSummary(
+                                draft: widget.draft,
+                                actualBlocks: actualBlocks ?? const [],
+                              )
+                            : DayBriefingStrip(
+                                draft: widget.draft,
+                                hasPlan: widget.hasPlan,
+                                actualBlocks: actualBlocks ?? const [],
+                                dense: compact && _view == PlanView.day,
+                              ),
                       ),
                       if (setupStatus?.needsAttention ?? false)
                         _DailyOsSetupNudge(
@@ -482,7 +491,7 @@ class _DayPageState extends ConsumerState<DayPage> {
                                 draft: widget.draft,
                                 hasPlan: widget.hasPlan,
                                 onRenameItem: onRenameItem,
-                                header: pinned ? null : summary,
+                                header: summary,
                                 onStartCheckIn: _openChat,
                                 actualBlocks: actualBlocks ?? const [],
                               ),

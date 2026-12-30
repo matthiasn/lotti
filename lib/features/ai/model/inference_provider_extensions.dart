@@ -43,6 +43,8 @@ extension InferenceProviderTypeExtension on InferenceProviderType {
         return messages.aiProviderOllamaName;
       case InferenceProviderType.sherpa:
         return messages.aiProviderSherpaName;
+      case InferenceProviderType.tinyAsr:
+        return messages.aiProviderTinyAsrName;
       case InferenceProviderType.whisper:
         return messages.aiProviderWhisperName;
       case InferenceProviderType.voxtral:
@@ -81,6 +83,7 @@ extension InferenceProviderTypeExtension on InferenceProviderType {
       case InferenceProviderType.nebiusAiStudio:
         return LottiIcons.rocket;
       case InferenceProviderType.sherpa:
+      case InferenceProviderType.tinyAsr:
       case InferenceProviderType.whisper:
         return LottiIcons.mic;
       case InferenceProviderType.voxtral:

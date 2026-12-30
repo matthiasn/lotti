@@ -25,6 +25,7 @@ class PlanDiffChange {
     this.itemIndex,
     this.blockId,
     this.taskId,
+    this.eventId,
     this.buffer = false,
     this.removed = false,
     this.timeSuggested = false,
@@ -56,6 +57,9 @@ class PlanDiffChange {
   /// The task the block does, when it does one.
   final String? taskId;
 
+  /// The event the block a move or a drop changes holds, when it holds one.
+  final String? eventId;
+
   /// Whether the block is a buffer; one until the day ends is when the user
   /// leaves.
   final bool buffer;
@@ -86,6 +90,7 @@ class PlanDiffChange {
       state: TimeBlockState.drafted,
       category: category,
       taskId: taskId,
+      eventId: eventId,
       unsaved: true,
     );
   }

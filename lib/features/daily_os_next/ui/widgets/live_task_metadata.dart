@@ -1,17 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/category_color.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/day_agent_capture_helpers.dart';
 
-/// Live task fields needed by Daily OS plan surfaces.
+/// Live fields of the task or event a Daily OS plan block is linked to.
 class LiveTaskMetadata {
   /// Creates task metadata.
   const new({
@@ -23,6 +27,9 @@ class LiveTaskMetadata {
     this.categoryColorHex,
     this.missing = false,
     this.closed = false,
+    this.eventStatus,
+    this.isPrivateEvent = false,
+    this.hidden = false,
   });
 
   /// Live task title, if resolved and non-blank.
@@ -48,6 +55,24 @@ class LiveTaskMetadata {
 
   /// Whether the task is done or rejected.
   final bool closed;
+
+  /// Where the event stands; null for a task.
+  final EventStatus? eventStatus;
+
+  /// Whether nothing is left to do about it: the task is closed, or the event
+  /// was completed or did not take place.
+  bool get isOver => switch (eventStatus) {
+    null => closed,
+    final status => status == EventStatus.completed || !status.tookPlace,
+  };
+
+  /// Whether this is an event marked as private.
+  final bool isPrivateEvent;
+
+  /// Whether this stands for a private event while private entries are hidden:
+  /// [title] then says only that, and nothing stored with the block may be
+  /// shown in its place.
+  final bool hidden;
 
   /// Applies the live category fields over a persisted Daily OS snapshot.
   ///
@@ -95,12 +120,21 @@ final FutureProviderFamily<LiveTaskMetadata, String> liveTaskMetadataProvider =
       ref.onDispose(sub.cancel);
 
       final entity = await db.journalEntityById(taskId);
-      if (entity is! Task) {
+      final (title, coverArt, coverArtCropX) = switch (entity) {
+        Task(:final data) => (data.title, data.coverArtId, data.coverArtCropX),
+        JournalEvent(:final data) => (
+          data.title,
+          data.coverArtId,
+          data.coverArtCropX,
+        ),
+        _ => (null, null, 0.5),
+      };
+      if (entity == null || title == null) {
         return const LiveTaskMetadata(missing: true);
       }
 
-      final liveTitle = entity.data.title.trim();
-      final coverArtId = entity.data.coverArtId?.trim();
+      final liveTitle = title.trim();
+      final coverArtId = coverArt?.trim();
       final categoryId = entity.meta.categoryId?.trim();
       CategoryDefinition? category;
       if (categoryId != null && categoryId.isNotEmpty) {
@@ -111,28 +145,68 @@ final FutureProviderFamily<LiveTaskMetadata, String> liveTaskMetadataProvider =
         coverArtId: coverArtId == null || coverArtId.isEmpty
             ? null
             : coverArtId,
-        coverArtCropX: entity.data.coverArtCropX,
+        coverArtCropX: coverArtCropX,
         categoryId: categoryId,
         categoryName: category?.name,
         categoryColorHex: category?.color,
-        closed: isClosedTask(entity),
+        closed: entity is Task && isClosedTask(entity),
+        eventStatus: entity is JournalEvent ? entity.data.status : null,
+        isPrivateEvent: entity is JournalEvent && entity.meta.private == true,
       );
     });
 
 /// Watches live task metadata for [rawTaskId].
 ///
+/// With [isEvent] the id is an event's, which may be private: it stays unnamed
+/// until it is known that it may be shown, and when it is not found.
+///
 /// Widget tests often render Daily OS cards without a registered journal DB, so
 /// this helper preserves the existing no-op behavior when live task resolution
 /// is unavailable.
-LiveTaskMetadata watchLiveTaskMetadata(WidgetRef ref, String? rawTaskId) {
+LiveTaskMetadata watchLiveTaskMetadata(
+  WidgetRef ref,
+  String? rawTaskId, {
+  bool isEvent = false,
+}) {
   final taskId = rawTaskId?.trim();
   if (taskId == null || taskId.isEmpty || !canResolveLiveTaskMetadata()) {
     return const LiveTaskMetadata();
   }
 
-  final value = ref.watch(liveTaskMetadataProvider(taskId));
-  return value.value ?? const LiveTaskMetadata();
+  final lookup = ref.watch(liveTaskMetadataProvider(taskId));
+  final live = lookup.value;
+  final unknown = live == null || live.missing;
+  if (unknown ? !isEvent : !live.isPrivateEvent) {
+    return live ?? const LiveTaskMetadata();
+  }
+  // As in the Agenda's events: hidden at once when the flag flips.
+  final showsPrivate = ref.watch(configFlagProvider(privateFlag));
+  if (showsPrivate.value ?? false) return live ?? const LiveTaskMetadata();
+  final pending =
+      !showsPrivate.hasValue && showsPrivate.isLoading ||
+      live == null && lookup.isLoading;
+  return LiveTaskMetadata(
+    title: pending ? '' : ref.context.messages.conflictListPrivateEntry,
+    eventStatus: live?.eventStatus,
+    isPrivateEvent: !unknown,
+    hidden: true,
+  );
 }
+
+/// The items of [draft]'s agenda, those whose linked task or event is over by
+/// now marked done. The plan knows only its blocks, and a task finished on its
+/// own page leaves them as they were.
+List<AgendaItem> watchLiveAgendaItems(WidgetRef ref, DraftPlan draft) => [
+  for (final item in draft.agendaItems)
+    if (watchLiveTaskMetadata(
+      ref,
+      item.linkedId,
+      isEvent: item.eventId != null,
+    ).isOver)
+      item.copyWith(state: AgendaItemState.done)
+    else
+      item,
+];
 
 /// The live title of [rawTaskId], read once for a moment no build watches —
 /// a tap that acts on whatever is current then. Null when the id is blank,
@@ -140,19 +214,30 @@ LiveTaskMetadata watchLiveTaskMetadata(WidgetRef ref, String? rawTaskId) {
 /// title. The provider
 /// is held for the read, so an auto-disposing family does not drop it
 /// mid-flight.
-Future<String?> readLiveTaskTitle(WidgetRef ref, String? rawTaskId) async {
+Future<String?> readLiveTaskTitle(
+  WidgetRef ref,
+  String? rawTaskId, {
+  bool isEvent = false,
+}) async {
   final taskId = rawTaskId?.trim();
   if (taskId == null || taskId.isEmpty || !canResolveLiveTaskMetadata()) {
     return null;
   }
+  final hiddenTitle = ref.context.messages.conflictListPrivateEntry;
+  final db = ref.read(journalDbProvider);
   final provider = liveTaskMetadataProvider(taskId);
   final hold = ref.listenManual(provider, (_, _) {});
   try {
-    return (await ref.read(provider.future)).title;
+    final live = await ref.read(provider.future);
+    final mayBePrivate = live.isPrivateEvent || isEvent && live.missing;
+    return mayBePrivate && !await db.getConfigFlag(privateFlag)
+        ? hiddenTitle
+        : live.title;
   } on Object {
     // As [watchLiveTaskMetadata] does: a failed read is no live title, so
-    // the caller keeps the snapshot it has.
-    return null;
+    // the caller keeps the snapshot it has — but for an event, which may be
+    // private.
+    return isEvent ? hiddenTitle : null;
   } finally {
     hold.close();
   }

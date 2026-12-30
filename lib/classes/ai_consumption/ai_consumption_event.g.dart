@@ -138,6 +138,7 @@ const _$InferenceProviderTypeEnumMap = {
   InferenceProviderType.voxtral: 'voxtral',
   InferenceProviderType.whisper: 'whisper',
   InferenceProviderType.sherpa: 'sherpa',
+  InferenceProviderType.tinyAsr: 'tinyAsr',
 };
 
 const _$AiConsumptionResponseTypeEnumMap = {

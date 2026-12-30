@@ -8,7 +8,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/ui/widgets/journal_image_resolver.dart';
 import 'package:lotti/features/relationships/ui/shared/cover_crop_geometry.dart';
 import 'package:lotti/features/relationships/ui/shared/persona_avatar.dart';
-import 'package:lotti/features/relationships/ui/widgets/person_header.dart';
+import 'package:lotti/features/relationships/ui/widgets/person_cover.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_photo_actions.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -281,9 +281,9 @@ class _PersonPhotoCardState extends ConsumerState<PersonPhotoCard> {
   }
 }
 
-/// The banner as the hero will draw it — its strip height, the card's width,
+/// The banner as the cover will draw it — its height, the card's width,
 /// the same cover alignment — and draggable sideways. A drag moves the
-/// picture under the finger by [CoverCropGeometry], the arithmetic the hero
+/// picture under the finger by [CoverCropGeometry], the arithmetic the cover
 /// renders with, so what the user frames here is what the page shows.
 class _BannerPreview extends StatelessWidget {
   const new({
@@ -305,8 +305,7 @@ class _BannerPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    // The strip as the hero draws it, without a status inset.
-    final height = PersonHeroAppBar.bannerStripExtent(tokens, topPadding: 0);
+    final height = PersonCover.baseHeight(tokens, hasPicture: true);
     return ClipRRect(
       borderRadius: BorderRadius.circular(tokens.radii.m),
       child: SizedBox(
@@ -318,7 +317,7 @@ class _BannerPreview extends StatelessWidget {
               imageId: imageId,
               builder: (context, resolved) {
                 if (resolved == null || resolved.hasNothingToShow) {
-                  return ColoredBox(color: PersonHeroAppBar.washColor(tokens));
+                  return ColoredBox(color: tokens.colors.background.level02);
                 }
                 final picture = ThumbHashBackedImage(
                   key: ValueKey(resolved.path),
@@ -326,7 +325,10 @@ class _BannerPreview extends StatelessWidget {
                   image: resolved.fileExists
                       ? boundedFileImage(
                           resolved.path,
-                          bounds: viewport,
+                          bounds: PersonCover.decodeBounds(
+                            tokens,
+                            width: viewport.width,
+                          ),
                           devicePixelRatio: MediaQuery.devicePixelRatioOf(
                             context,
                           ),

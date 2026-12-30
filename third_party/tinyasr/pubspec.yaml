@@ -1,0 +1,12 @@
+name: tinyasr
+description: Dart bindings for tinyasr, an on-device speech recogniser, built from the vendored Rust source.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  code_assets: ^2.2.0
+  ffi: ^2.1.0
+  hooks: ^2.2.0

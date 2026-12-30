@@ -1021,23 +1021,16 @@ void main() {
       WidgetTester tester, {
       List<GoalHomeEntry>? entries,
       Future<String?> Function()? stored,
-      bool? primary,
     }) async {
       when(
         () => settings.itemByKey(goalTodaySessionDaySettingsKey),
       ).thenAnswer((_) => (stored ?? () async => null)());
       await tester.pumpWidget(
         makeTestableWidgetWithScaffold(
-          primary == null
-              ? GoalTodaySessionButton(
-                  door: GoalTodayDoor.goals,
-                  entries: entries ?? asks,
-                )
-              : GoalTodaySessionButton(
-                  door: GoalTodayDoor.goals,
-                  entries: entries ?? asks,
-                  primary: primary,
-                ),
+          GoalTodaySessionButton(
+            door: GoalTodayDoor.goals,
+            entries: entries ?? asks,
+          ),
           overrides: overrides(),
         ),
       );
@@ -1099,16 +1092,12 @@ void main() {
       expect(open, findsNothing);
     });
 
-    testWidgets("is quiet beside a page's own filled button, and filled "
-        'where it is the one thing to do', (tester) async {
-      DesignSystemButtonVariant variant() =>
-          tester.widget<DesignSystemButton>(open).variant;
-
+    testWidgets("is quiet beside a page's own filled button", (tester) async {
       await pumpButton(tester);
-      expect(variant(), DesignSystemButtonVariant.secondary);
-
-      await pumpButton(tester, primary: true);
-      expect(variant(), DesignSystemButtonVariant.primary);
+      expect(
+        tester.widget<DesignSystemButton>(open).variant,
+        DesignSystemButtonVariant.secondary,
+      );
     });
 
     testWidgets('takes no room when it is not offered', (tester) async {

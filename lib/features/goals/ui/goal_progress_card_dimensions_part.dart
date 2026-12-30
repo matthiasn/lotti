@@ -402,7 +402,7 @@ class _MetricDimensionCard extends StatelessWidget {
     final summary = _metricSummary(metric, today: today);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final number = NumberFormat.decimalPattern(locale);
-    final unit = _metricUnit(context, metric);
+    final unit = goalMetricUnit(context, metric);
     final displayValue = _metricDisplayValue(metric, summary);
     // A card that plots a 7-day average also draws the target as a keyed
     // legend entry ("Goal ≤ 88"), so the corner states the LATEST reading
@@ -818,7 +818,7 @@ class _DimensionHeader extends StatelessWidget {
 /// minutes and tracked time in hours, and the word is the reader's language —
 /// the state layer has no locale to write it in. Every other dimension
 /// carries its own unit.
-String? _metricUnit(BuildContext context, GoalMetricProgressView metric) =>
+String? goalMetricUnit(BuildContext context, GoalMetricProgressView metric) =>
     switch (metric.kind) {
       GoalDimensionKind.checkInTime => context.messages.goalUnitMinutes,
       GoalDimensionKind.categoryTime ||

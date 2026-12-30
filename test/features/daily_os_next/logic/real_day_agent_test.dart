@@ -6,6 +6,7 @@ import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_agent_plan_models.dart';
 import 'package:lotti/classes/day_plan.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_block_actions.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_diff.dart'
     show PlanItemArgs;
@@ -121,6 +122,9 @@ void main() {
     test('pending changes carry their stored item index, past decided and '
         'unprojectable items', () async {
       const agentId = 'day-agent-001';
+      when(
+        () => bench.journalDb.getCategoryById(any()),
+      ).thenAnswer((_) async => null);
       final dayId = dayAgentIdForDate(_asOf);
       when(() => bench.dayAgentService.getDayAgentForDate(any())).thenAnswer(
         (_) async => makeTestIdentity(
@@ -131,11 +135,33 @@ void main() {
       );
       when(
         () => bench.planService.draftPlanForDay(agentId: agentId, dayId: dayId),
-      ).thenAnswer((_) async => buildDayPlan(agentId: agentId, dayId: dayId));
+      ).thenAnswer(
+        (_) async => buildDayPlan(
+          agentId: agentId,
+          dayId: dayId,
+          blocks: [
+            PlannedBlock(
+              id: 'block-walk',
+              categoryId: 'ops',
+              startTime: _asOf,
+              endTime: _asOf.add(const Duration(hours: 1)),
+              title: 'Ice walk',
+              eventId: 'event-1',
+            ),
+          ],
+        ),
+      );
       ChangeItem drop(String title, ChangeItemStatus status) => ChangeItem(
         toolName: 'drop_block',
         humanSummary: title,
-        args: <String, dynamic>{'title': title, 'reason': 'r'},
+        args: <String, dynamic>{
+          'title': title,
+          'reason': 'r',
+          if (status == ChangeItemStatus.pending) ...{
+            'blockId': 'block-walk',
+            'taskId': 'task-1',
+          },
+        },
         status: status,
       );
       when(
@@ -165,6 +191,8 @@ void main() {
       final changes = diffs.single.changes;
       expect(changes.map((c) => c.title), ['Accepted', 'Still open']);
       expect(changes.map((c) => c.itemIndex), [0, 2]);
+      expect(changes.map((c) => c.eventId), [null, 'event-1']);
+      expect(changes.last.taskId, isNull);
       expect(changes.map((c) => c.decision), [
         PlanDiffChangeDecision.accepted,
         PlanDiffChangeDecision.pending,
@@ -911,7 +939,7 @@ void main() {
         ),
       ).thenAnswer((_) async => entity([linked]));
       when(
-        () => bench.planService.unlinkBlockFromTask(
+        () => bench.planService.unlinkBlock(
           agentId: agentId,
           dayId: dayId,
           blockId: 'block_1',
@@ -939,7 +967,7 @@ void main() {
       );
       expect(afterLink.blocks.single.taskId, 'task-1');
 
-      final afterUnlink = await bench.adapter.unlinkBlockFromTask(
+      final afterUnlink = await bench.adapter.unlinkBlock(
         plan: plan,
         blockId: 'block_1',
       );
@@ -953,6 +981,62 @@ void main() {
       expect(created.plan.blocks.single.taskId, 'task-1');
     });
 
+    test('linking and creating an event go through the plan service', () async {
+      final linked = removed.copyWith(eventId: 'event-1');
+      when(
+        () => bench.planService.linkBlockToEvent(
+          agentId: agentId,
+          dayId: dayId,
+          blockId: 'block_1',
+          eventId: 'event-1',
+        ),
+      ).thenAnswer((_) async => entity([linked]));
+      Future<({DayPlanEntity plan, JournalEvent event})> create() =>
+          bench.planService.createEventForBlock(
+            agentId: agentId,
+            dayId: dayId,
+            blockId: 'block_1',
+          );
+      when(create).thenAnswer(
+        (_) async => (plan: entity([linked]), event: testRehearsalEvent),
+      );
+
+      final afterLink = await bench.adapter.linkBlockToEvent(
+        plan: plan,
+        blockId: 'block_1',
+        eventId: 'event-1',
+      );
+      // The block and its row on the Agenda both carry the event.
+      expect(afterLink.blocks.single.eventId, 'event-1');
+      expect(afterLink.agendaItems.single.eventId, 'event-1');
+      expect(afterLink.agendaItems.single.taskId, isNull);
+
+      final created = await bench.adapter.createEventForBlock(
+        plan: plan,
+        blockId: 'block_1',
+      );
+      expect(created.eventId, testRehearsalEvent.meta.id);
+      expect(created.plan.blocks.single.eventId, 'event-1');
+
+      when(create).thenThrow(
+        const DayAgentCreatedNotLinkedException(
+          entryId: 'event-orphan',
+          blockId: 'block_1',
+          cause: 'disk full',
+        ),
+      );
+      await expectLater(
+        bench.adapter.createEventForBlock(plan: plan, blockId: 'block_1'),
+        throwsA(
+          isA<CreatedNotLinkedException>().having(
+            (e) => e.entryId,
+            'entryId',
+            'event-orphan',
+          ),
+        ),
+      );
+    });
+
     test('a task created but not linked surfaces with its id', () async {
       when(
         () => bench.planService.createTaskForBlock(
@@ -961,8 +1045,8 @@ void main() {
           blockId: 'block_1',
         ),
       ).thenThrow(
-        DayAgentTaskNotLinkedException(
-          taskId: 'task-orphan',
+        DayAgentCreatedNotLinkedException(
+          entryId: 'task-orphan',
           blockId: 'block_1',
           cause: StateError('disk full'),
         ),
@@ -971,8 +1055,8 @@ void main() {
       await expectLater(
         bench.adapter.createTaskForBlock(plan: plan, blockId: 'block_1'),
         throwsA(
-          isA<CreatedTaskNotLinkedException>()
-              .having((e) => e.taskId, 'taskId', 'task-orphan')
+          isA<CreatedNotLinkedException>()
+              .having((e) => e.entryId, 'entryId', 'task-orphan')
               .having((e) => e.toString(), 'toString', contains('orphan')),
         ),
       );
@@ -990,7 +1074,7 @@ void main() {
           blockId: 'block_1',
           taskId: 'task-1',
         ),
-        () => bench.adapter.unlinkBlockFromTask(plan: plan, blockId: 'block_1'),
+        () => bench.adapter.unlinkBlock(plan: plan, blockId: 'block_1'),
         () => bench.adapter.createTaskForBlock(plan: plan, blockId: 'block_1'),
       ]) {
         await expectLater(

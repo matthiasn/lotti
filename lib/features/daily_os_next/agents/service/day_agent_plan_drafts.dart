@@ -416,7 +416,9 @@ class DayAgentPlanDrafts {
           matched[block.id] ??
           take(
             (saved) => block.taskId == null
-                ? saved.taskId == null && _sameTitle(saved.title, block.title)
+                ? saved.taskId == null &&
+                      saved.eventId == block.eventId &&
+                      _sameTitle(saved.title, block.title)
                 : saved.taskId == block.taskId,
           );
       final to = PlanBlockSnapshot(

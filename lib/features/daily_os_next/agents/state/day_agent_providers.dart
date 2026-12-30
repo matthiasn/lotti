@@ -4,10 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/day_agent_trigger_tokens.dart';
+import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_block_actions.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_directive_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_knowledge_service.dart';
@@ -16,6 +21,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_service.da
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_week_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
 import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
+import 'package:lotti/features/journal/create/create_entry.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -129,9 +135,45 @@ DayAgentPlanService dayAgentPlanService(Ref ref) {
     journalDb: ref.watch(journalDbProvider),
     domainLogger: ref.watch(domainLoggerProvider),
     taskAgentService: ref.watch(taskAgentServiceProvider),
+    eventFactory: ref.watch(dayAgentEventFactoryProvider),
     onPersistedStateChanged: persistedStateChangedNotifier(notifications),
   );
 }
+
+/// Turns a planned block into an event at the block's time, with the category's
+/// default event agent started on it as on an event created anywhere else.
+final dayAgentEventFactoryProvider = Provider<DayAgentEventFactory>(
+  (ref) =>
+      ({
+        required title,
+        required categoryId,
+        required start,
+        required end,
+      }) async {
+        final event = await ref
+            .read(persistenceLogicProvider)
+            .createEventEntry(
+              data: EventData(
+                title: title,
+                stars: 0,
+                status: EventStatus.planned,
+              ),
+              entryText: const EntryText(plainText: ''),
+              categoryId: categoryId,
+              dateFrom: start,
+              dateTo: end,
+            );
+        if (event != null) {
+          await autoAssignCategoryEventAgentWith(
+            ref.read(eventAgentServiceProvider),
+            event,
+            domainLogger: ref.read(domainLoggerProvider),
+          );
+        }
+        return event;
+      },
+  name: 'dayAgentEventFactoryProvider',
+);
 
 /// Fetch the active Daily OS day agent for date, if one exists.
 final FutureProviderFamily<AgentDomainEntity?, DateTime> dayAgentProvider =

@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:24:15Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T16:00:00Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
@@ -1902,7 +1902,7 @@ handler would retract it; that wiring is a follow-up.
   even if a filter matches zero rows. The list uses the Habits page's visual language
   (Done-today card, consistency heatmap, completion-rate chart)
   under the goals themselves. The coach opens the page (`GoalCoachCard`,
-  drawn by `CoachCard`, which today's Agenda opens with too):
+  drawn by `CoachCard`):
   her one line about today and a control that says it aloud. Under her the
   goals are grouped by what they ask for today — *Today*, *Any day this
   week*, *Not today* (`GoalHomeGroup`) — each group one rows card
@@ -3791,8 +3791,8 @@ Both read the same thing through one catalog (ADR 0196).
 A short session in which the coach asks about each goal that still needs
 the user today, one at a time
 ([`goal_today_session_page.dart`](../../lib/features/goals/ui/pages/goal_today_session_page.dart)).
-It has two doors: the coach's card on the Goals page and the day's briefing
-on the Agenda. Both draw the same `GoalTodaySessionButton`.
+It has two doors: the coach's card on the Goals page and the summary the
+Agenda opens on. Both draw the same `GoalTodaySessionButton`.
 
 ![Go through today](diagrams/goals-21.svg)
 
@@ -3859,7 +3859,8 @@ stateDiagram-v2
   own buttons leave their day check to the page when it runs their writes,
   so the tap reaches the session.
 - **The end.** The last screen lists what was saved per goal. From the day
-  door her last line also counts the tasks still listed under Due
+  door her last line also counts the tasks due that day and not done, planned
+  or not, but for the ones that are a goal's step
   (`dayOpenDueCountProvider`, read when that screen is shown, so a task
   done during the session is not counted), and the button is named for its
   door. The count is null while the due tasks are being read, and she
@@ -3904,14 +3905,13 @@ write had gone through, else as soon as the write ends. In `UnifiedGoalRow` it s
 label, so the button can be reached with a screen reader; a step that is
 not due stays a line inside the label.
 
-On the Agenda, `dayGoalStepIdsProvider`
-(`daily_os_next/state/day_goal_steps_provider.dart`) names these tasks, and
-`DayDueTasksSection` leaves them out of "Due" and of its tally. The goals
-are those under Today in the reading the briefing draws that are still
-active (a goal paused since has no block); each one's step is read from
-`goalHomeRowProvider`, the row as it stands now, which is what the goal's
-block draws. A task is therefore left out only while a row offers it. On any other day, and for a goal that is not under Today, the
-task stays in the list.
+On the Agenda such a task is under Plan or Due like any other; the goal's row
+there only says how far the goal is. `dayGoalStepIdsProvider`
+(`daily_os_next/state/day_goal_steps_provider.dart`) names these tasks, so
+that the due tasks *Go through today* ends on do not count a step again that
+it already offered with its goal. The goals are those under Today that are
+still active; each one's step is read from `goalHomeRowProvider`, the row as
+it stands now.
 
 ## Gotchas
 

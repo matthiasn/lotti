@@ -1083,6 +1083,7 @@
   "aiProviderTaglineOllama": "Rulează local · fără apeluri în cloud",
   "aiProviderTaglineOmlx": "Inferență MLX locală · compatibilă OpenAI",
   "aiProviderTaglineOpenAi": "Familia GPT · vision + raționament",
+  "aiProviderTinyAsrName": "TinyASR (pe dispozitiv)",
   "aiProviderUnknownName": "Furnizor AI",
   "aiProviderVoxtralName": "Voxtral (local)",
   "aiProviderWhisperName": "Whisper (local)",
@@ -2082,7 +2083,6 @@
   "dailyOsEveningPlanSettingsReminder": "Propuneți cel târziu la",
   "dailyOsEveningPlanStartNow": "Planificați ziua de mâine",
   "dailyOsEveningPlanTitle": "Planul de seară",
-  "dailyOsGoalsToday": "Obiectivele dumneavoastră de azi",
   "dailyOsNextActivityActionFailed": "Acțiunea nu s-a finalizat. Înregistrarea dvs. este în continuare în siguranță — încercați din nou.",
   "dailyOsNextActivityDaySummary": "Rezumatul zilei",
   "dailyOsNextActivityDeleteDialogBody": "Audio și transcrierea în așteptare sunt eliminate din această zi.",
@@ -2132,6 +2132,9 @@
     }
   },
   "dailyOsNextActivityWaitingForNetwork": "Se așteaptă conexiunea",
+  "dailyOsNextAgendaBudgetLeft": "{duration} disponibil din buget",
+  "dailyOsNextAgendaBudgetOver": "{duration} peste buget",
+  "dailyOsNextAgendaBudgetUsed": "buget epuizat",
   "dailyOsNextAgendaCapacityOf": "din {capacity}",
   "@dailyOsNextAgendaCapacityOf": {
     "placeholders": {
@@ -2153,41 +2156,41 @@
     }
   },
   "dailyOsNextAgendaDue": "Scadente",
+  "dailyOsNextAgendaDueNotPlanned": "Scadente și neplanificate",
   "dailyOsNextAgendaFocus": "Prioritate",
   "dailyOsNextAgendaFocusClear": "Eliminați prioritatea",
   "dailyOsNextAgendaFocusDone": "Finalizat",
   "dailyOsNextAgendaFocusPick": "Alegeți prioritatea zilei",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{încă {amount} astăzi} week{încă {amount} săptămâna aceasta} month{încă {amount} luna aceasta} other{încă {amount} · {days, plural, few{ultimele {days} zile} other{ultimele {days} de zile}}}}",
+  "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} astăzi} week{{reading} săptămâna aceasta} month{{reading} luna aceasta} other{{reading} în {days, plural, few{{days} zile} other{{days} de zile}}}}",
   "dailyOsNextAgendaHideDone": "Ascundeți elementele finalizate",
-  "dailyOsNextAgendaLeft": "{count, plural, one{Rămâne {count} · {duration}} few{Rămân {count} · {duration}} other{Rămân {count} · {duration}}}",
-  "@dailyOsNextAgendaLeft": {
-    "description": "Summary beside the agenda's 'Plan' header: how many items are not done yet, followed by the time they are planned for.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      },
-      "duration": {
-        "type": "String",
-        "example": "2h 45m"
-      }
-    }
-  },
+  "dailyOsNextAgendaLeftOf": "{left} din {total} de făcut",
   "dailyOsNextAgendaNoPlanTitle": "Încă nu există un plan pentru această zi.",
   "dailyOsNextAgendaNow": "Acum",
   "@dailyOsNextAgendaNow": {
     "description": "Marks the agenda row whose item is under way now, above its start time."
   },
+  "dailyOsNextAgendaPlanDone": "Plan finalizat",
+  "dailyOsNextAgendaShowAll": "Toate",
   "dailyOsNextAgendaShowDone": "Afișați elementele finalizate",
+  "dailyOsNextAgendaShowLeft": "Ce a rămas",
+  "dailyOsNextAgendaSoFar": "{duration} până acum",
+  "dailyOsNextAgendaSpent": "{duration} petrecut",
   "dailyOsNextAgendaStateDone": "Finalizat",
   "dailyOsNextAgendaStateInProgress": "În progres",
   "dailyOsNextAgendaStateOpen": "Deschis",
   "dailyOsNextAgendaStateOverdue": "Întârziat",
   "dailyOsNextAgendaStateUntouched": "Niciun timp înregistrat",
-  "dailyOsNextAgendaTaskTotals": "Timp pe sarcină",
+  "dailyOsNextAgendaTimeInAll": "{duration} în total",
+  "dailyOsNextAgendaTimeNoTask": "Fără sarcină",
+  "dailyOsNextAgendaTimeSpent": "Timp petrecut",
+  "dailyOsNextAgendaTimeSpentToday": "Timp petrecut astăzi",
+  "dailyOsNextBlockCreateEvent": "Creați un eveniment",
   "dailyOsNextBlockCreateTask": "Creați o sarcină",
   "dailyOsNextBlockEditCategoryLabel": "Categorie",
   "dailyOsNextBlockEditFailed": "Blocul nu a putut fi actualizat — încercați din nou.",
   "dailyOsNextBlockEditNameLabel": "Titlu",
+  "dailyOsNextBlockEditOpenEvent": "Deschideți evenimentul",
   "dailyOsNextBlockEditOpenTask": "Deschideți sarcina",
   "dailyOsNextBlockEditSave": "Salvați modificările",
   "dailyOsNextBlockEditSaved": "Programul a fost actualizat.",
@@ -2195,7 +2198,12 @@
   "dailyOsNextBlockEditTitle": "Editați blocul",
   "dailyOsNextBlockEditTooltip": "Editați blocul",
   "dailyOsNextBlockEditWhyLabel": "De ce la această oră",
+  "dailyOsNextBlockEventCreated": "Eveniment creat.",
+  "dailyOsNextBlockEventCreatedNotLinked": "Evenimentul a fost creat, dar nu a fost asociat cu acest bloc.",
+  "dailyOsNextBlockEventLinked": "Asociat cu evenimentul.",
+  "dailyOsNextBlockEventUnlinked": "Dezasociat de eveniment.",
   "dailyOsNextBlockLinked": "Asociat cu sarcina.",
+  "dailyOsNextBlockLinkEvent": "Asociați cu un eveniment",
   "dailyOsNextBlockLinkTask": "Asociați cu o sarcină",
   "dailyOsNextBlockMoveTooltip": "Mutați blocul",
   "dailyOsNextBlockRemove": "Eliminați din plan",
@@ -2205,6 +2213,7 @@
   "dailyOsNextBlockTaskCreated": "Sarcină creată.",
   "dailyOsNextBlockTaskCreatedNotLinked": "Sarcina a fost creată, dar nu a fost asociată cu acest bloc.",
   "dailyOsNextBlockUnlinked": "Dezasociat de sarcină.",
+  "dailyOsNextBlockUnlinkEvent": "Dezasociați evenimentul",
   "dailyOsNextBlockUnlinkTask": "Dezasociați sarcina",
   "dailyOsNextBriefingBlockCount": "{count, plural, =0{Încă nu este nimic planificat.} one{Aveți un bloc planificat.} few{Aveți {count} blocuri planificate.} other{Aveți {count} de blocuri planificate.}}",
   "@dailyOsNextBriefingBlockCount": {
@@ -5786,17 +5795,6 @@
       }
     }
   },
-  "relationshipDueSince": "Scadent din {day} · {count, plural, =1{1 zi de întârziere} few{{count} zile de întârziere} other{{count} de zile de întârziere}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "relationshipDueToday": "Scadent astăzi",
   "relationshipDurationHours": "{hours} h",
   "@relationshipDurationHours": {
@@ -7692,6 +7690,8 @@
   "timeTunnelWith": "Cu {name}",
   "timeTunnelYearsBack": "{count, plural, =1{Acum un an} few{Acum {count} ani} other{Acum {count} de ani}}",
   "timeTunnelYourDay": "Ziua dumneavoastră",
+  "tinyAsrModelSize": "{size} MB · Engleză",
+  "tinyAsrProviderDescription": "Transcrieți engleza vorbită pe acest dispozitiv fără un server. Descărcați modelul, apoi selectați-l în profilul dumneavoastră de inferență.",
   "transcriptCorrectionNotSaved": "Răspunsul dumneavoastră nu a putut fi salvat. Încercați din nou.",
   "transcriptCorrectionSemantics": "{heard}, corectură propusă: {term}",
   "transcriptCorrectionsHint": "Cuvintele dumneavoastră rămân neschimbate până când acceptați o corectură.",
@@ -7740,5 +7740,8 @@
   "whatsNewDoneButton": "Gata",
   "whatsNewSkipButton": "Omiteți",
   "yearInSpaceTitle": "Anul în spațiu",
-  "yearInSpaceUnavailable": "Anul în spațiu are nevoie de grafică 3D, care nu a pornit pe acest dispozitiv."
+  "yearInSpaceUnavailable": "Anul în spațiu are nevoie de grafică 3D, care nu a pornit pe acest dispozitiv.",
+  "onboardingConnectTinyAsrTagline": "Pe acest dispozitiv · voce în text, engleză",
+  "onboardingSpeechModelTitle": "Fără cheie, doar o descărcare.",
+  "onboardingSpeechModelText": "Cu TinyASR transcriu engleza vorbită pe acest dispozitiv. Pentru tot ce mai fac cu AI, adăugați mai târziu un alt furnizor în Setări."
 }

@@ -1090,6 +1090,7 @@
   "aiProviderTaglineOllama": "Běží lokálně · bez cloudových volání",
   "aiProviderTaglineOmlx": "Lokální MLX inference · kompatibilní s OpenAI",
   "aiProviderTaglineOpenAi": "Rodina GPT · vize + uvažování",
+  "aiProviderTinyAsrName": "TinyASR (v zařízení)",
   "aiProviderUnknownName": "AI poskytovatel",
   "aiProviderVoxtralName": "Voxtral (lokální)",
   "aiProviderWhisperName": "Whisper (lokální)",
@@ -2089,7 +2090,6 @@
   "dailyOsEveningPlanSettingsReminder": "Nabídnout nejpozději v",
   "dailyOsEveningPlanStartNow": "Naplánovat zítřek",
   "dailyOsEveningPlanTitle": "Večerní plán",
-  "dailyOsGoalsToday": "Tvoje cíle dnes",
   "dailyOsNextActivityActionFailed": "Akci se nepodařilo dokončit. Nahrávka je pořád v bezpečí — zkus to znovu.",
   "dailyOsNextActivityDaySummary": "Shrnutí dne",
   "dailyOsNextActivityDeleteDialogBody": "Zvuk a jeho čekající přepis budou z tohoto dne odstraněny.",
@@ -2139,6 +2139,9 @@
     }
   },
   "dailyOsNextActivityWaitingForNetwork": "Čekám na připojení",
+  "dailyOsNextAgendaBudgetLeft": "z rozpočtu zbývá {duration}",
+  "dailyOsNextAgendaBudgetOver": "{duration} nad rozpočet",
+  "dailyOsNextAgendaBudgetUsed": "rozpočet vyčerpán",
   "dailyOsNextAgendaCapacityOf": "z {capacity}",
   "@dailyOsNextAgendaCapacityOf": {
     "placeholders": {
@@ -2160,41 +2163,41 @@
     }
   },
   "dailyOsNextAgendaDue": "Splatné",
+  "dailyOsNextAgendaDueNotPlanned": "Splatné a nenaplánované",
   "dailyOsNextAgendaFocus": "Priorita",
   "dailyOsNextAgendaFocusClear": "Odebrat prioritu",
   "dailyOsNextAgendaFocusDone": "Hotovo",
   "dailyOsNextAgendaFocusPick": "Vyber prioritu dne",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{dnes ještě {amount}} week{tento týden ještě {amount}} month{tento měsíc ještě {amount}} other{ještě {amount} · {days, plural, few{poslední {days} dny} other{posledních {days} dní}}}}",
+  "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} dnes} week{{reading} tento týden} month{{reading} tento měsíc} other{{reading} za {days, plural, few{{days} dny} other{{days} dní}}}}",
   "dailyOsNextAgendaHideDone": "Skrýt hotové položky",
-  "dailyOsNextAgendaLeft": "{count, plural, one{Zbývá {count} · {duration}} few{Zbývají {count} · {duration}} other{Zbývá {count} · {duration}}}",
-  "@dailyOsNextAgendaLeft": {
-    "description": "Summary beside the agenda's 'Plan' header: how many items are not done yet, followed by the time they are planned for.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      },
-      "duration": {
-        "type": "String",
-        "example": "2h 45m"
-      }
-    }
-  },
+  "dailyOsNextAgendaLeftOf": "ještě {left} z {total}",
   "dailyOsNextAgendaNoPlanTitle": "Pro tento den zatím žádný plán.",
   "dailyOsNextAgendaNow": "Teď",
   "@dailyOsNextAgendaNow": {
     "description": "Marks the agenda row whose item is under way now, above its start time."
   },
+  "dailyOsNextAgendaPlanDone": "Plán hotový",
+  "dailyOsNextAgendaShowAll": "Vše",
   "dailyOsNextAgendaShowDone": "Zobrazit hotové položky",
+  "dailyOsNextAgendaShowLeft": "Co zbývá",
+  "dailyOsNextAgendaSoFar": "zatím {duration}",
+  "dailyOsNextAgendaSpent": "stráveno {duration}",
   "dailyOsNextAgendaStateDone": "Hotovo",
   "dailyOsNextAgendaStateInProgress": "Probíhá",
   "dailyOsNextAgendaStateOpen": "Otevřené",
   "dailyOsNextAgendaStateOverdue": "Po termínu",
   "dailyOsNextAgendaStateUntouched": "Žádný zaznamenaný čas",
-  "dailyOsNextAgendaTaskTotals": "Čas podle úkolů",
+  "dailyOsNextAgendaTimeInAll": "celkem {duration}",
+  "dailyOsNextAgendaTimeNoTask": "Mimo úkoly",
+  "dailyOsNextAgendaTimeSpent": "Strávený čas",
+  "dailyOsNextAgendaTimeSpentToday": "Čas strávený dnes",
+  "dailyOsNextBlockCreateEvent": "Vytvořit událost",
   "dailyOsNextBlockCreateTask": "Vytvořit úkol",
   "dailyOsNextBlockEditCategoryLabel": "Kategorie",
   "dailyOsNextBlockEditFailed": "Blok se nepodařilo upravit — zkus to znovu.",
   "dailyOsNextBlockEditNameLabel": "Název",
+  "dailyOsNextBlockEditOpenEvent": "Otevřít událost",
   "dailyOsNextBlockEditOpenTask": "Otevřít úkol",
   "dailyOsNextBlockEditSave": "Uložit změny",
   "dailyOsNextBlockEditSaved": "Plán byl upraven.",
@@ -2202,7 +2205,12 @@
   "dailyOsNextBlockEditTitle": "Upravit blok",
   "dailyOsNextBlockEditTooltip": "Upravit blok",
   "dailyOsNextBlockEditWhyLabel": "Proč v tento čas",
+  "dailyOsNextBlockEventCreated": "Událost vytvořena.",
+  "dailyOsNextBlockEventCreatedNotLinked": "Událost je vytvořená, ale s tímto blokem se nepropojila.",
+  "dailyOsNextBlockEventLinked": "Propojeno s událostí.",
+  "dailyOsNextBlockEventUnlinked": "Propojení s událostí zrušeno.",
   "dailyOsNextBlockLinked": "Propojeno s úkolem.",
+  "dailyOsNextBlockLinkEvent": "Propojit s událostí",
   "dailyOsNextBlockLinkTask": "Propojit s úkolem",
   "dailyOsNextBlockMoveTooltip": "Přesunout blok",
   "dailyOsNextBlockRemove": "Odebrat z plánu",
@@ -2212,6 +2220,7 @@
   "dailyOsNextBlockTaskCreated": "Úkol vytvořen.",
   "dailyOsNextBlockTaskCreatedNotLinked": "Úkol je vytvořený, ale s tímto blokem se nepropojil.",
   "dailyOsNextBlockUnlinked": "Propojení s úkolem zrušeno.",
+  "dailyOsNextBlockUnlinkEvent": "Zrušit propojení",
   "dailyOsNextBlockUnlinkTask": "Zrušit propojení",
   "dailyOsNextBriefingBlockCount": "{count, plural, =0{Zatím nemáš nic naplánováno.} =1{Máš naplánovaný jeden blok.} few{Máš naplánované {count} bloky.} other{Máš naplánováno {count} bloků.}}",
   "@dailyOsNextBriefingBlockCount": {
@@ -5793,17 +5802,6 @@
       }
     }
   },
-  "relationshipDueSince": "Po termínu od {day} · {count, plural, =1{1 den po termínu} few{{count} dny po termínu} other{{count} dní po termínu}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "relationshipDueToday": "Dnes na řadě",
   "relationshipDurationHours": "{hours} h",
   "@relationshipDurationHours": {
@@ -7699,6 +7697,8 @@
   "timeTunnelWith": "S osobou {name}",
   "timeTunnelYearsBack": "{count, plural, =1{Před rokem} few{Před {count} lety} many{Před {count} roku} other{Před {count} lety}}",
   "timeTunnelYourDay": "Tvůj den",
+  "tinyAsrModelSize": "{size} MB · Angličtina",
+  "tinyAsrProviderDescription": "Přepisuj mluvenou angličtinu na tomto zařízení bez serveru. Stáhni model a pak ho vyber ve svém inferenčním profilu.",
   "transcriptCorrectionNotSaved": "Tvou odpověď se nepodařilo uložit. Zkus to znovu.",
   "transcriptCorrectionSemantics": "{heard}, navržená oprava: {term}",
   "transcriptCorrectionsHint": "Tvoje slova zůstanou, jak jsou, dokud opravu nepřijmeš.",
@@ -7747,5 +7747,8 @@
   "whatsNewDoneButton": "Hotovo",
   "whatsNewSkipButton": "Přeskočit",
   "yearInSpaceTitle": "Rok ve vesmíru",
-  "yearInSpaceUnavailable": "Rok ve vesmíru potřebuje 3D grafiku, která se na tomto zařízení nespustila."
+  "yearInSpaceUnavailable": "Rok ve vesmíru potřebuje 3D grafiku, která se na tomto zařízení nespustila.",
+  "onboardingConnectTinyAsrTagline": "V tomto zařízení · řeč na text, angličtina",
+  "onboardingSpeechModelTitle": "Klíč není potřeba, stačí jedno stažení.",
+  "onboardingSpeechModelText": "S TinyASR přepisuji mluvenou angličtinu přímo v tomto zařízení. Na všechno ostatní, co dělám s AI, přidej později v Nastavení dalšího poskytovatele."
 }

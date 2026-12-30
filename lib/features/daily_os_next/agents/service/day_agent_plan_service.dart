@@ -41,6 +41,7 @@ class DayAgentPlanService {
     required this.journalDb,
     required this.domainLogger,
     this.taskAgentService,
+    this.eventFactory,
     this.onPersistedStateChanged,
   }) : _reads = DayAgentPlanReads(agentRepository: agentRepository) {
     _writer = DayAgentPlanWriter(
@@ -71,6 +72,7 @@ class DayAgentPlanService {
       journalDb: journalDb,
       reads: _reads,
       taskAgentService: taskAgentService,
+      eventFactory: eventFactory,
       domainLogger: domainLogger,
       onPersistedStateChanged: onPersistedStateChanged,
     );
@@ -110,6 +112,9 @@ class DayAgentPlanService {
 
   /// Starts the category default agent of a task the day plan creates.
   final TaskAgentService? taskAgentService;
+
+  /// Creates the event a planned block is turned into.
+  final DayAgentEventFactory? eventFactory;
 
   final DayAgentPlanReads _reads;
   late final DayAgentPlanWriter _writer;
@@ -281,12 +286,25 @@ class DayAgentPlanService {
     taskId: taskId,
   );
 
-  /// Unties a task-linked planned block.
-  Future<DayPlanEntity> unlinkBlockFromTask({
+  /// Ties a planned block to an existing event.
+  Future<DayPlanEntity> linkBlockToEvent({
     required String agentId,
     required String dayId,
     required String blockId,
-  }) => _blockActions.unlinkTask(
+    required String eventId,
+  }) => _blockActions.linkEvent(
+    agentId: agentId,
+    dayId: dayId,
+    blockId: blockId,
+    eventId: eventId,
+  );
+
+  /// Unties a planned block from its task or event.
+  Future<DayPlanEntity> unlinkBlock({
+    required String agentId,
+    required String dayId,
+    required String blockId,
+  }) => _blockActions.unlinkBlock(
     agentId: agentId,
     dayId: dayId,
     blockId: blockId,
@@ -298,6 +316,17 @@ class DayAgentPlanService {
     required String dayId,
     required String blockId,
   }) => _blockActions.createTaskForBlock(
+    agentId: agentId,
+    dayId: dayId,
+    blockId: blockId,
+  );
+
+  /// Turns a standalone planned block into a new event and ties it to it.
+  Future<({DayPlanEntity plan, JournalEvent event})> createEventForBlock({
+    required String agentId,
+    required String dayId,
+    required String blockId,
+  }) => _blockActions.createEventForBlock(
     agentId: agentId,
     dayId: dayId,
     blockId: blockId,

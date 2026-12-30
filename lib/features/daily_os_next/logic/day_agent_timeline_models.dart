@@ -52,6 +52,7 @@ class TimeBlock {
     required this.state,
     required this.category,
     this.taskId,
+    this.eventId,
     this.relationshipId,
     this.reason,
     this.sessionIndex,
@@ -71,6 +72,17 @@ class TimeBlock {
   /// Null for buffers, real calendar events without a backing task,
   /// and unbound manual blocks.
   final String? taskId;
+
+  /// The event a planned block holds time for. A block carries a task or an
+  /// event, never both.
+  final String? eventId;
+
+  /// The task or event this block takes its title and category from, or null
+  /// for a block that names itself.
+  String? get linkedId => linkedEntryId(taskId, eventId);
+
+  /// Whether the block's title and category are its own to change.
+  bool get namesItself => linkedId == null && type != TimeBlockType.buffer;
 
   /// The person a tracked check-in belongs to, so a tap can open the
   /// check-in on their People page. Null for every other block.
@@ -115,6 +127,7 @@ class TimeBlock {
     TimeBlockState? state,
     DayAgentCategory? category,
     String? taskId,
+    String? eventId,
     String? relationshipId,
     String? reason,
     int? sessionIndex,
@@ -130,6 +143,7 @@ class TimeBlock {
       state: state ?? this.state,
       category: category ?? this.category,
       taskId: taskId ?? this.taskId,
+      eventId: eventId ?? this.eventId,
       relationshipId: relationshipId ?? this.relationshipId,
       reason: reason ?? this.reason,
       sessionIndex: sessionIndex ?? this.sessionIndex,

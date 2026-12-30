@@ -57,15 +57,11 @@ class GoalTodaySessionButton extends ConsumerWidget {
     required this.door,
     required this.entries,
     this.dueTasks,
-    this.primary = false,
     super.key,
   });
 
   final GoalTodayDoor door;
   final List<GoalHomeEntry> entries;
-
-  /// Whether this is the one filled button of its page.
-  final bool primary;
 
   /// How many tasks are still due today, which her last line names on the
   /// day page. Read when the last screen is shown, so tasks done during the
@@ -85,12 +81,11 @@ class GoalTodaySessionButton extends ConsumerWidget {
     }
     return Align(
       alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
       child: DesignSystemButton(
         key: const ValueKey('goal-today-session-open'),
         label: context.messages.goalTodaySessionOpen,
-        variant: primary
-            ? DesignSystemButtonVariant.primary
-            : DesignSystemButtonVariant.secondary,
+        variant: DesignSystemButtonVariant.secondary,
         onPressed: () => openGoalTodaySession(
           context,
           door: door,

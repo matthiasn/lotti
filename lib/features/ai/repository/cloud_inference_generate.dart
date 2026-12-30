@@ -59,8 +59,10 @@ class CloudInferenceGenerate {
     InferenceImpactCollector? impactCollector,
     bool preferStreaming = false,
   }) {
-    if (provider?.inferenceProviderType == InferenceProviderType.sherpa) {
-      throw UnsupportedError('sherpa-onnx supports audio transcription only');
+    if (provider?.inferenceProviderType.isEmbedded ?? false) {
+      throw UnsupportedError(
+        'On-device speech models support audio transcription only',
+      );
     }
     _domainLogger.log(
       LogDomain.ai,
@@ -202,8 +204,10 @@ class CloudInferenceGenerate {
     GeminiThinkingMode? geminiThinkingMode,
     InferenceImpactCollector? impactCollector,
   }) {
-    if (provider?.inferenceProviderType == InferenceProviderType.sherpa) {
-      throw UnsupportedError('sherpa-onnx supports audio transcription only');
+    if (provider?.inferenceProviderType.isEmbedded ?? false) {
+      throw UnsupportedError(
+        'On-device speech models support audio transcription only',
+      );
     }
     // For Ollama, use the dedicated repository.
     //

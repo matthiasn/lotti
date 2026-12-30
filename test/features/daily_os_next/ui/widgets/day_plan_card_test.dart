@@ -1,21 +1,26 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_proposal.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_plan_card.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/test_get_it.dart';
 import '../../../../mocks/mocks.dart';
 import '../../test_utils.dart';
 import '../pages/day_page_test_helpers.dart';
@@ -120,6 +125,7 @@ void main() {
     bool use24Hour = true,
     double textScale = 1,
     double width = 420,
+    List<Override> overrides = const [],
   }) async {
     diff = shown;
     await tester.pumpWidget(
@@ -141,6 +147,7 @@ void main() {
           pendingPlanDiffsProvider.overrideWith((ref, day) async => [diff]),
           currentDraftPlanProvider.overrideWith((ref, day) async => null),
           dayOpenDueTasksProvider.overrideWith((ref, day) async => dueTasks),
+          ...overrides,
         ],
       ),
     );
@@ -458,6 +465,71 @@ void main() {
     );
     expect(find.text(messages.dailyOsPlanCardReplaced), findsOneWidget);
     expect(find.text(messages.dailyOsPlanCardDiscarded), findsNothing);
+  });
+
+  testWidgets('a change to a hidden private event names neither it nor why', (
+    tester,
+  ) async {
+    await setUpTestGetIt();
+    addTearDown(tearDownTestGetIt);
+    await inTheMorning(() async {
+      await pump(
+        tester,
+        PlanDiff(
+          id: 'diff-1',
+          currentPlan: DraftPlan.emptyForDay(_day),
+          changes: [
+            PlanDiffChange(
+              id: 'c0',
+              itemIndex: 0,
+              kind: PlanDiffChangeKind.dropped,
+              title: 'Ice walk',
+              category: _category,
+              reason: 'The ice walk is off.',
+              eventId: 'event-1',
+              fromStart: _at(9),
+              fromEnd: _at(10),
+            ),
+            // Its block was taken off the day since.
+            PlanDiffChange(
+              id: 'c1',
+              itemIndex: 1,
+              kind: PlanDiffChangeKind.moved,
+              title: 'Second ice walk',
+              category: _category,
+              reason: 'The ice walk moves.',
+              blockId: 'gone',
+              toStart: _at(11),
+              toEnd: _at(12),
+            ),
+          ],
+        ),
+        overrides: [
+          liveTaskMetadataProvider.overrideWith(
+            (ref, id) async =>
+                const LiveTaskMetadata(title: 'Ice walk', isPrivateEvent: true),
+          ),
+          configFlagProvider(
+            privateFlag,
+          ).overrideWith((ref) => Stream.value(false)),
+        ],
+      );
+      await tester.pump();
+
+      expect(find.text('Private entry'), findsOneWidget);
+      expect(
+        find.text(messages.conflictDetailEntryNotFoundTitle),
+        findsOneWidget,
+      );
+      expect(
+        find.byTooltip(messages.dailyOsPlanCardDiscardChange('Private entry')),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(RegExp('ice walk', caseSensitive: false)),
+        findsNothing,
+      );
+    });
   });
 
   testWidgets('changes to a live plan show the old time over the new one, '

@@ -4560,6 +4560,12 @@ abstract class AppLocalizations {
   /// **'GPT family · vision + reasoning'**
   String get aiProviderTaglineOpenAi;
 
+  /// No description provided for @aiProviderTinyAsrName.
+  ///
+  /// In en, this message translates to:
+  /// **'TinyASR (on device)'**
+  String get aiProviderTinyAsrName;
+
   /// No description provided for @aiProviderUnknownName.
   ///
   /// In en, this message translates to:
@@ -8904,12 +8910,6 @@ abstract class AppLocalizations {
   /// **'Evening plan'**
   String get dailyOsEveningPlanTitle;
 
-  /// No description provided for @dailyOsGoalsToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Your goals today'**
-  String get dailyOsGoalsToday;
-
   /// No description provided for @dailyOsNextActivityActionFailed.
   ///
   /// In en, this message translates to:
@@ -9078,6 +9078,24 @@ abstract class AppLocalizations {
   /// **'Waiting for connection'**
   String get dailyOsNextActivityWaitingForNetwork;
 
+  /// Under a task in the agenda's time list, after its total time: what is left of the task's estimate. Follows a middle dot.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} of budget left'**
+  String dailyOsNextAgendaBudgetLeft(String duration);
+
+  /// Under a task in the agenda's time list, after its total time: how far its time is past its estimate. Follows a middle dot.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} over budget'**
+  String dailyOsNextAgendaBudgetOver(String duration);
+
+  /// Under a task in the agenda's time list, after its total time: its time is exactly its estimate. Follows a middle dot.
+  ///
+  /// In en, this message translates to:
+  /// **'budget used up'**
+  String get dailyOsNextAgendaBudgetUsed;
+
   /// No description provided for @dailyOsNextAgendaCapacityOf.
   ///
   /// In en, this message translates to:
@@ -9101,6 +9119,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Due'**
   String get dailyOsNextAgendaDue;
+
+  /// Agenda section header over the tasks due that day which the day's plan does not have.
+  ///
+  /// In en, this message translates to:
+  /// **'Due and not planned'**
+  String get dailyOsNextAgendaDueNotPlanned;
 
   /// Agenda section header over the day's focus: the one task that must happen that day.
   ///
@@ -9126,17 +9150,29 @@ abstract class AppLocalizations {
   /// **'Pick the day\'s focus'**
   String get dailyOsNextAgendaFocusPick;
 
+  /// Under a goal on the agenda: how much is still to do in its period. amount is like 2, or 4,900 steps. A rolling period is the days up to today, never days to come.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, day{{amount} left today} week{{amount} left this week} month{{amount} left this month} other{{amount} left · last {days} days}}'**
+  String dailyOsNextAgendaGoalLeft(String amount, int days, String period);
+
+  /// Under a goal on the agenda: how much of a measured target is reached in its period. reading is like 3,100 of 8,000 steps.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, day{{reading} today} week{{reading} this week} month{{reading} this month} other{{reading} in {days} days}}'**
+  String dailyOsNextAgendaGoalReached(int days, String period, String reading);
+
   /// No description provided for @dailyOsNextAgendaHideDone.
   ///
   /// In en, this message translates to:
   /// **'Hide finished items'**
   String get dailyOsNextAgendaHideDone;
 
-  /// Summary beside the agenda's 'Plan' header: how many items are not done yet, followed by the time they are planned for.
+  /// Summary beside an agenda section header, and of the whole plan, while only what is left is shown: how many of all items are still to do.
   ///
   /// In en, this message translates to:
-  /// **'{count} left · {duration}'**
-  String dailyOsNextAgendaLeft(int count, String duration);
+  /// **'{left} of {total} left'**
+  String dailyOsNextAgendaLeftOf(int left, int total);
 
   /// No description provided for @dailyOsNextAgendaNoPlanTitle.
   ///
@@ -9150,11 +9186,41 @@ abstract class AppLocalizations {
   /// **'Now'**
   String get dailyOsNextAgendaNow;
 
+  /// Agenda summary line under the What's left filter when every planned item is done.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan done'**
+  String get dailyOsNextAgendaPlanDone;
+
+  /// Agenda switch: show everything, done or not.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get dailyOsNextAgendaShowAll;
+
   /// No description provided for @dailyOsNextAgendaShowDone.
   ///
   /// In en, this message translates to:
   /// **'Show finished items'**
   String get dailyOsNextAgendaShowDone;
+
+  /// Agenda switch: show only what is still to do. Keep it short, it shares a small segmented control.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s left'**
+  String get dailyOsNextAgendaShowLeft;
+
+  /// Beside the header of the time spent today: the day's total up to now.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} so far'**
+  String dailyOsNextAgendaSoFar(String duration);
+
+  /// Agenda summary line: the time recorded on the day so far.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} spent'**
+  String dailyOsNextAgendaSpent(String duration);
 
   /// No description provided for @dailyOsNextAgendaStateDone.
   ///
@@ -9186,11 +9252,35 @@ abstract class AppLocalizations {
   /// **'No time recorded'**
   String get dailyOsNextAgendaStateUntouched;
 
-  /// Daily OS agenda: heading over the day's recorded time summed per task.
+  /// Under a task in the agenda's time list: all time ever recorded on the task.
   ///
   /// In en, this message translates to:
-  /// **'Time per task'**
-  String get dailyOsNextAgendaTaskTotals;
+  /// **'{duration} in all'**
+  String dailyOsNextAgendaTimeInAll(String duration);
+
+  /// Last row of the agenda's time list: time recorded on an event, a workout or an entry without a task.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on a task'**
+  String get dailyOsNextAgendaTimeNoTask;
+
+  /// Agenda section header over the time recorded per task on a day other than today.
+  ///
+  /// In en, this message translates to:
+  /// **'Time spent'**
+  String get dailyOsNextAgendaTimeSpent;
+
+  /// Agenda section header over the time recorded per task today.
+  ///
+  /// In en, this message translates to:
+  /// **'Time spent today'**
+  String get dailyOsNextAgendaTimeSpentToday;
+
+  /// No description provided for @dailyOsNextBlockCreateEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an event'**
+  String get dailyOsNextBlockCreateEvent;
 
   /// No description provided for @dailyOsNextBlockCreateTask.
   ///
@@ -9215,6 +9305,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Title'**
   String get dailyOsNextBlockEditNameLabel;
+
+  /// No description provided for @dailyOsNextBlockEditOpenEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Open event'**
+  String get dailyOsNextBlockEditOpenEvent;
 
   /// No description provided for @dailyOsNextBlockEditOpenTask.
   ///
@@ -9258,11 +9354,41 @@ abstract class AppLocalizations {
   /// **'Why this time'**
   String get dailyOsNextBlockEditWhyLabel;
 
+  /// No description provided for @dailyOsNextBlockEventCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Event created.'**
+  String get dailyOsNextBlockEventCreated;
+
+  /// No description provided for @dailyOsNextBlockEventCreatedNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Event created, but not linked to this block.'**
+  String get dailyOsNextBlockEventCreatedNotLinked;
+
+  /// No description provided for @dailyOsNextBlockEventLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to the event.'**
+  String get dailyOsNextBlockEventLinked;
+
+  /// No description provided for @dailyOsNextBlockEventUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlinked from the event.'**
+  String get dailyOsNextBlockEventUnlinked;
+
   /// No description provided for @dailyOsNextBlockLinked.
   ///
   /// In en, this message translates to:
   /// **'Linked to the task.'**
   String get dailyOsNextBlockLinked;
+
+  /// No description provided for @dailyOsNextBlockLinkEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to an event'**
+  String get dailyOsNextBlockLinkEvent;
 
   /// No description provided for @dailyOsNextBlockLinkTask.
   ///
@@ -9317,6 +9443,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlinked from the task.'**
   String get dailyOsNextBlockUnlinked;
+
+  /// No description provided for @dailyOsNextBlockUnlinkEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink event'**
+  String get dailyOsNextBlockUnlinkEvent;
 
   /// No description provided for @dailyOsNextBlockUnlinkTask.
   ///
@@ -26366,12 +26498,6 @@ abstract class AppLocalizations {
   /// **'Due {day}'**
   String relationshipDueDay(String day);
 
-  /// No description provided for @relationshipDueSince.
-  ///
-  /// In en, this message translates to:
-  /// **'Due since {day} · {count, plural, =1{1 day overdue} other{{count} days overdue}}'**
-  String relationshipDueSince(String day, int count);
-
   /// No description provided for @relationshipDueToday.
   ///
   /// In en, this message translates to:
@@ -35069,6 +35195,18 @@ abstract class AppLocalizations {
   /// **'Your day'**
   String get timeTunnelYourDay;
 
+  /// No description provided for @tinyAsrModelSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB · English'**
+  String tinyAsrModelSize(String size);
+
+  /// No description provided for @tinyAsrProviderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe spoken English on this device without a server. Download the model, then select it in your inference profile.'**
+  String get tinyAsrProviderDescription;
+
   /// Error toast when accepting or rejecting a transcript correction could not be stored.
   ///
   /// In en, this message translates to:
@@ -35362,6 +35500,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The year in space needs 3D graphics, which did not start on this device.'**
   String get yearInSpaceUnavailable;
+
+  /// No description provided for @onboardingConnectTinyAsrTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device · speech to text, English'**
+  String get onboardingConnectTinyAsrTagline;
+
+  /// No description provided for @onboardingSpeechModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No key needed, just one download.'**
+  String get onboardingSpeechModelTitle;
+
+  /// No description provided for @onboardingSpeechModelText.
+  ///
+  /// In en, this message translates to:
+  /// **'With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings.'**
+  String get onboardingSpeechModelText;
 }
 
 class _AppLocalizationsDelegate

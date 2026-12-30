@@ -59,13 +59,15 @@ class _FakeWaveformExtractor {
 }
 
 void main() {
+  // Before the groups below: one reads the binding as it is declared.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late Directory tempDir;
   late MockDomainLogger mockDomainLogger;
   late _FakeWaveformExtractor extractor;
   late AudioWaveformService service;
 
   setUpAll(() {
-    TestWidgetsFlutterBinding.ensureInitialized();
     registerFallbackValue(StateError('waveform missing'));
     registerFallbackValue(const FileSystemException('permission denied'));
     registerFallbackValue(StackTrace.fromString('fallback'));

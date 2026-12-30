@@ -1304,6 +1304,7 @@
   "aiProviderTaglineOllama": "Lokaal draait · geen cloudgesprekken",
   "aiProviderTaglineOmlx": "Lokale MLX-inferentie · OpenAI-compatibel",
   "aiProviderTaglineOpenAi": "GPT-familie · zicht + redenering",
+  "aiProviderTinyAsrName": "TinyASR (op dit apparaat)",
   "aiProviderUnknownName": "AI-aanbieder",
   "aiProviderVoxtralName": "Voxtral (lokaal)",
   "aiProviderWhisperName": "Whisper (lokaal)",
@@ -2311,7 +2312,6 @@
   "dailyOsEveningPlanSettingsReminder": "Uiterlijk aanbieden om",
   "dailyOsEveningPlanStartNow": "Morgen plannen",
   "dailyOsEveningPlanTitle": "Avondplanning",
-  "dailyOsGoalsToday": "Je doelen vandaag",
   "dailyOsNextActivityActionFailed": "Die actie is niet afgerond. Je opname is nog veilig – probeer het opnieuw.",
   "dailyOsNextActivityDaySummary": "Dagoverzicht",
   "dailyOsNextActivityDeleteDialogBody": "De audio en de transcriptie die nog in behandeling is, worden van deze dag verwijderd.",
@@ -2361,6 +2361,9 @@
     }
   },
   "dailyOsNextActivityWaitingForNetwork": "Wachten op verbinding",
+  "dailyOsNextAgendaBudgetLeft": "nog {duration} budget",
+  "dailyOsNextAgendaBudgetOver": "{duration} boven budget",
+  "dailyOsNextAgendaBudgetUsed": "budget op",
   "dailyOsNextAgendaCapacityOf": "van {capacity}",
   "@dailyOsNextAgendaCapacityOf": {
     "placeholders": {
@@ -2382,41 +2385,41 @@
     }
   },
   "dailyOsNextAgendaDue": "Vervalt",
+  "dailyOsNextAgendaDueNotPlanned": "Vervalt en niet gepland",
   "dailyOsNextAgendaFocus": "Focus",
   "dailyOsNextAgendaFocusClear": "Focus wissen",
   "dailyOsNextAgendaFocusDone": "Klaar",
   "dailyOsNextAgendaFocusPick": "Kies de focus van de dag",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{vandaag nog {amount}} week{deze week nog {amount}} month{deze maand nog {amount}} other{nog {amount} · laatste {days} dagen}}",
+  "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} vandaag} week{{reading} deze week} month{{reading} deze maand} other{{reading} in {days} dagen}}",
   "dailyOsNextAgendaHideDone": "Verberg afgeronde items",
-  "dailyOsNextAgendaLeft": "{count} te gaan · {duration}",
-  "@dailyOsNextAgendaLeft": {
-    "description": "Summary beside the agenda's 'Plan' header: how many items are not done yet, followed by the time they are planned for.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      },
-      "duration": {
-        "type": "String",
-        "example": "2h 45m"
-      }
-    }
-  },
+  "dailyOsNextAgendaLeftOf": "{left} van {total} te gaan",
   "dailyOsNextAgendaNoPlanTitle": "Nog geen plan voor deze dag.",
   "dailyOsNextAgendaNow": "Nu",
   "@dailyOsNextAgendaNow": {
     "description": "Marks the agenda row whose item is under way now, above its start time."
   },
+  "dailyOsNextAgendaPlanDone": "Plan klaar",
+  "dailyOsNextAgendaShowAll": "Alles",
   "dailyOsNextAgendaShowDone": "Toon afgeronde items",
+  "dailyOsNextAgendaShowLeft": "Wat er nog is",
+  "dailyOsNextAgendaSoFar": "{duration} tot nu toe",
+  "dailyOsNextAgendaSpent": "{duration} besteed",
   "dailyOsNextAgendaStateDone": "Klaar",
   "dailyOsNextAgendaStateInProgress": "In behandeling",
   "dailyOsNextAgendaStateOpen": "Openen",
   "dailyOsNextAgendaStateOverdue": "Te laat",
   "dailyOsNextAgendaStateUntouched": "Geen tijd vastgelegd",
-  "dailyOsNextAgendaTaskTotals": "Tijd per taak",
+  "dailyOsNextAgendaTimeInAll": "{duration} in totaal",
+  "dailyOsNextAgendaTimeNoTask": "Zonder taak",
+  "dailyOsNextAgendaTimeSpent": "Bestede tijd",
+  "dailyOsNextAgendaTimeSpentToday": "Vandaag bestede tijd",
+  "dailyOsNextBlockCreateEvent": "Gebeurtenis maken",
   "dailyOsNextBlockCreateTask": "Taak maken",
   "dailyOsNextBlockEditCategoryLabel": "Categorie",
   "dailyOsNextBlockEditFailed": "Kon het blok niet bijwerken . Probeer het opnieuw.",
   "dailyOsNextBlockEditNameLabel": "Titel",
+  "dailyOsNextBlockEditOpenEvent": "Gebeurtenis openen",
   "dailyOsNextBlockEditOpenTask": "Open taak",
   "dailyOsNextBlockEditSave": "Wijzigingen opslaan",
   "dailyOsNextBlockEditSaved": "Schema bijgewerkt.",
@@ -2424,7 +2427,12 @@
   "dailyOsNextBlockEditTitle": "Blok bewerken",
   "dailyOsNextBlockEditTooltip": "Blok bewerken",
   "dailyOsNextBlockEditWhyLabel": "Waarom dit tijdstip",
+  "dailyOsNextBlockEventCreated": "Gebeurtenis gemaakt.",
+  "dailyOsNextBlockEventCreatedNotLinked": "Gebeurtenis gemaakt, maar niet aan dit blok gekoppeld.",
+  "dailyOsNextBlockEventLinked": "Gekoppeld aan de gebeurtenis.",
+  "dailyOsNextBlockEventUnlinked": "Losgekoppeld van de gebeurtenis.",
   "dailyOsNextBlockLinked": "Gekoppeld aan de taak.",
+  "dailyOsNextBlockLinkEvent": "Koppelen aan een gebeurtenis",
   "dailyOsNextBlockLinkTask": "Koppelen aan een taak",
   "dailyOsNextBlockMoveTooltip": "Blok verplaatsen",
   "dailyOsNextBlockRemove": "Uit het plan halen",
@@ -2434,6 +2442,7 @@
   "dailyOsNextBlockTaskCreated": "Taak gemaakt.",
   "dailyOsNextBlockTaskCreatedNotLinked": "Taak gemaakt, maar niet aan dit blok gekoppeld.",
   "dailyOsNextBlockUnlinked": "Losgekoppeld van de taak.",
+  "dailyOsNextBlockUnlinkEvent": "Gebeurtenis ontkoppelen",
   "dailyOsNextBlockUnlinkTask": "Taak ontkoppelen",
   "dailyOsNextBriefingBlockCount": "{count, plural, =0{Er is nog niets gepland.} =1{Je hebt één blok gepland.} other{Je hebt {count} blokken gepland.}}",
   "@dailyOsNextBriefingBlockCount": {
@@ -6336,17 +6345,6 @@
       }
     }
   },
-  "relationshipDueSince": "Te laat sinds {day} · {count, plural, =1{1 dag te laat} other{{count} dagen te laat}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "relationshipDueToday": "Vandaag aan de beurt",
   "relationshipDurationHours": "{hours} u",
   "@relationshipDurationHours": {
@@ -8358,6 +8356,8 @@
   "timeTunnelWith": "Met {name}",
   "timeTunnelYearsBack": "{count, plural, =1{Eén jaar terug} other{{count} jaar terug}}",
   "timeTunnelYourDay": "Jouw dag",
+  "tinyAsrModelSize": "{size} MB · Engels",
+  "tinyAsrProviderDescription": "Transcribeer gesproken Engels op dit apparaat zonder server. Download het model en selecteer het vervolgens in je inferentieprofiel.",
   "transcriptCorrectionNotSaved": "Je antwoord kon niet worden opgeslagen. Probeer het opnieuw.",
   "transcriptCorrectionSemantics": "{heard}, voorgestelde correctie: {term}",
   "transcriptCorrectionsHint": "Je woorden blijven zoals ze zijn tot je een correctie accepteert.",
@@ -8409,5 +8409,8 @@
   "whatsNewDoneButton": "Klaar",
   "whatsNewSkipButton": "Overslaan",
   "yearInSpaceTitle": "Jaar in de ruimte",
-  "yearInSpaceUnavailable": "Het jaar in de ruimte heeft 3D-graphics nodig, die op dit apparaat niet zijn gestart."
+  "yearInSpaceUnavailable": "Het jaar in de ruimte heeft 3D-graphics nodig, die op dit apparaat niet zijn gestart.",
+  "onboardingConnectTinyAsrTagline": "Op dit apparaat · spraak naar tekst, Engels",
+  "onboardingSpeechModelTitle": "Geen sleutel nodig, alleen één download.",
+  "onboardingSpeechModelText": "Met TinyASR schrijf ik gesproken Engels uit op dit apparaat. Voor al het andere dat ik met AI doe, voeg je later in Instellingen een andere aanbieder toe."
 }

@@ -23,6 +23,7 @@ import 'package:lotti/features/ai/repository/openai_transcription_repository.dar
 import 'package:lotti/features/ai/repository/voxtral_inference_repository.dart';
 import 'package:lotti/features/ai/repository/whisper_inference_repository.dart';
 import 'package:lotti/features/ai/speech/sherpa_transcription_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_transcription_repository.dart';
 import 'package:lotti/features/ai/util/image_processing_utils.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart' hide GeneratedImage;
@@ -50,6 +51,7 @@ class CloudInferenceGenerateMore {
     required this._openAiTranscriptionRepository,
     required this._helpers,
     required this._sherpaRepository,
+    required this._tinyAsrRepository,
     required this._domainLogger,
   });
 
@@ -65,6 +67,7 @@ class CloudInferenceGenerateMore {
   final OpenAiTranscriptionRepository _openAiTranscriptionRepository;
   final CloudInferenceRequestHelpers _helpers;
   final SherpaTranscriptionRepository Function() _sherpaRepository;
+  final TinyAsrTranscriptionRepository Function() _tinyAsrRepository;
   final DomainLogger _domainLogger;
 
   static const _logTag = 'CloudInferenceRepository';
@@ -94,11 +97,13 @@ class CloudInferenceGenerateMore {
     InferenceImpactCollector? impactCollector,
     void Function(List<AudioTimedSegment>)? onSegments,
   }) {
-    if (provider.inferenceProviderType == InferenceProviderType.sherpa) {
-      return _sherpaRepository().transcribeAudio(
-        model: model,
-        audioBase64: audioBase64,
-      );
+    final embedded = switch (provider.inferenceProviderType) {
+      InferenceProviderType.sherpa => _sherpaRepository(),
+      InferenceProviderType.tinyAsr => _tinyAsrRepository(),
+      _ => null,
+    };
+    if (embedded != null) {
+      return embedded.transcribeAudio(model: model, audioBase64: audioBase64);
     }
     // For Whisper, use the dedicated repository
     if (provider.inferenceProviderType == InferenceProviderType.whisper) {
@@ -366,8 +371,10 @@ class CloudInferenceGenerateMore {
     InferenceImpactCollector? impactCollector,
     String? promptCacheKey,
   }) {
-    if (provider.inferenceProviderType == InferenceProviderType.sherpa) {
-      throw UnsupportedError('sherpa-onnx supports audio transcription only');
+    if (provider.inferenceProviderType.isEmbedded) {
+      throw UnsupportedError(
+        'On-device speech models support audio transcription only',
+      );
     }
 
     _domainLogger.log(
@@ -634,6 +641,7 @@ class CloudInferenceGenerateMore {
       case InferenceProviderType.voxtral:
       case InferenceProviderType.whisper:
       case InferenceProviderType.sherpa:
+      case InferenceProviderType.tinyAsr:
         throw UnsupportedError(
           'Image generation is not supported for '
           '${provider.inferenceProviderType} providers',

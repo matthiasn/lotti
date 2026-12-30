@@ -27,6 +27,7 @@ void main() {
           InferenceProviderType.omlx: LottiIcons.memory,
           InferenceProviderType.whisper: LottiIcons.mic,
           InferenceProviderType.sherpa: LottiIcons.mic,
+          InferenceProviderType.tinyAsr: LottiIcons.mic,
           InferenceProviderType.voxtral: LottiIcons.waveform,
         };
 
@@ -57,6 +58,7 @@ void main() {
           InferenceProviderType.omlx,
           InferenceProviderType.whisper,
           InferenceProviderType.sherpa,
+          InferenceProviderType.tinyAsr,
           InferenceProviderType.voxtral,
         };
         expect(pinned, InferenceProviderType.values.toSet());

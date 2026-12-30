@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/model_watch/model_watch_providers.dart';
-import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
+import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/state/ai_runtime_settings_controller.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/inference_profile_controller.dart';
@@ -498,12 +498,11 @@ class _AiSettingsPageState extends ConsumerState<AiSettingsPage>
     final availableModels = modelsAvailableOnDevice(
       models: models,
       providers: providers ?? const [],
-      installedSherpaModelIds:
+      installedSpeechModelIds:
           (providers ?? const <AiConfigInferenceProvider>[]).any(
-            (provider) =>
-                provider.inferenceProviderType == InferenceProviderType.sherpa,
+            (provider) => provider.inferenceProviderType.isEmbedded,
           )
-          ? ref.watch(sherpaInstalledModelIdsProvider).value ?? const {}
+          ? ref.watch(installedSpeechModelIdsProvider).value ?? const {}
           : const {},
     );
     final profiles =

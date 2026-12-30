@@ -1304,6 +1304,7 @@
   "aiProviderTaglineOllama": "Funciona localmente · sem chamadas na nuvem",
   "aiProviderTaglineOmlx": "Inferência MLX local · Compatível com OpenAI",
   "aiProviderTaglineOpenAi": "Família GPT · visão + raciocínio",
+  "aiProviderTinyAsrName": "TinyASR (no dispositivo)",
   "aiProviderUnknownName": "Provedor de IA",
   "aiProviderVoxtralName": "Voxtral (local)",
   "aiProviderWhisperName": "Whisper (local)",
@@ -2311,7 +2312,6 @@
   "dailyOsEveningPlanSettingsReminder": "Propor o mais tardar às",
   "dailyOsEveningPlanStartNow": "Planear amanhã",
   "dailyOsEveningPlanTitle": "Plano da noite",
-  "dailyOsGoalsToday": "Os teus objetivos de hoje",
   "dailyOsNextActivityActionFailed": "Essa ação não terminou. A tua gravação continua segura – tenta novamente.",
   "dailyOsNextActivityDaySummary": "Resumo do dia",
   "dailyOsNextActivityDeleteDialogBody": "O áudio e a respetiva transcrição pendente são removidos deste dia.",
@@ -2361,6 +2361,9 @@
     }
   },
   "dailyOsNextActivityWaitingForNetwork": "A aguardar ligação",
+  "dailyOsNextAgendaBudgetLeft": "{duration} disponível no orçamento",
+  "dailyOsNextAgendaBudgetOver": "{duration} acima do orçamento",
+  "dailyOsNextAgendaBudgetUsed": "orçamento esgotado",
   "dailyOsNextAgendaCapacityOf": "de {capacity}",
   "@dailyOsNextAgendaCapacityOf": {
     "placeholders": {
@@ -2382,41 +2385,41 @@
     }
   },
   "dailyOsNextAgendaDue": "Vence",
+  "dailyOsNextAgendaDueNotPlanned": "Vence e não planeado",
   "dailyOsNextAgendaFocus": "Prioridade",
   "dailyOsNextAgendaFocusClear": "Remover a prioridade",
   "dailyOsNextAgendaFocusDone": "Feito",
   "dailyOsNextAgendaFocusPick": "Escolhe a prioridade do dia",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{{amount} por fazer hoje} week{{amount} por fazer esta semana} month{{amount} por fazer este mês} other{{amount} por fazer · últimos {days} dias}}",
+  "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} hoje} week{{reading} esta semana} month{{reading} este mês} other{{reading} em {days} dias}}",
   "dailyOsNextAgendaHideDone": "Ocultar itens concluídos",
-  "dailyOsNextAgendaLeft": "{count, plural, =0{Faltam {count} · {duration}} one{Falta {count} · {duration}} other{Faltam {count} · {duration}}}",
-  "@dailyOsNextAgendaLeft": {
-    "description": "Summary beside the agenda's 'Plan' header: how many items are not done yet, followed by the time they are planned for.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      },
-      "duration": {
-        "type": "String",
-        "example": "2h 45m"
-      }
-    }
-  },
+  "dailyOsNextAgendaLeftOf": "{left} de {total} por fazer",
   "dailyOsNextAgendaNoPlanTitle": "Ainda não há plano para este dia.",
   "dailyOsNextAgendaNow": "Agora",
   "@dailyOsNextAgendaNow": {
     "description": "Marks the agenda row whose item is under way now, above its start time."
   },
+  "dailyOsNextAgendaPlanDone": "Plano concluído",
+  "dailyOsNextAgendaShowAll": "Tudo",
   "dailyOsNextAgendaShowDone": "Mostrar itens concluídos",
+  "dailyOsNextAgendaShowLeft": "O que falta",
+  "dailyOsNextAgendaSoFar": "{duration} até agora",
+  "dailyOsNextAgendaSpent": "{duration} gasto",
   "dailyOsNextAgendaStateDone": "Concluído",
   "dailyOsNextAgendaStateInProgress": "Em andamento",
   "dailyOsNextAgendaStateOpen": "Abrir",
   "dailyOsNextAgendaStateOverdue": "Atrasado",
   "dailyOsNextAgendaStateUntouched": "Nenhum tempo registado",
-  "dailyOsNextAgendaTaskTotals": "Tempo por tarefa",
+  "dailyOsNextAgendaTimeInAll": "{duration} no total",
+  "dailyOsNextAgendaTimeNoTask": "Sem tarefa",
+  "dailyOsNextAgendaTimeSpent": "Tempo gasto",
+  "dailyOsNextAgendaTimeSpentToday": "Tempo gasto hoje",
+  "dailyOsNextBlockCreateEvent": "Criar um evento",
   "dailyOsNextBlockCreateTask": "Criar uma tarefa",
   "dailyOsNextBlockEditCategoryLabel": "Categoria",
   "dailyOsNextBlockEditFailed": "Não foi possível atualizar o bloco. Tente novamente.",
   "dailyOsNextBlockEditNameLabel": "Título",
+  "dailyOsNextBlockEditOpenEvent": "Abrir evento",
   "dailyOsNextBlockEditOpenTask": "Abrir tarefa",
   "dailyOsNextBlockEditSave": "Salvar alterações",
   "dailyOsNextBlockEditSaved": "Cronograma atualizado.",
@@ -2424,7 +2427,12 @@
   "dailyOsNextBlockEditTitle": "Editar bloco",
   "dailyOsNextBlockEditTooltip": "Editar bloco",
   "dailyOsNextBlockEditWhyLabel": "Porquê a esta hora",
+  "dailyOsNextBlockEventCreated": "Evento criado.",
+  "dailyOsNextBlockEventCreatedNotLinked": "Evento criado, mas não associado a este bloco.",
+  "dailyOsNextBlockEventLinked": "Associado ao evento.",
+  "dailyOsNextBlockEventUnlinked": "Desassociado do evento.",
   "dailyOsNextBlockLinked": "Associado à tarefa.",
+  "dailyOsNextBlockLinkEvent": "Associar a um evento",
   "dailyOsNextBlockLinkTask": "Associar a uma tarefa",
   "dailyOsNextBlockMoveTooltip": "Mover bloco",
   "dailyOsNextBlockRemove": "Remover do plano",
@@ -2434,6 +2442,7 @@
   "dailyOsNextBlockTaskCreated": "Tarefa criada.",
   "dailyOsNextBlockTaskCreatedNotLinked": "Tarefa criada, mas não associada a este bloco.",
   "dailyOsNextBlockUnlinked": "Desassociado da tarefa.",
+  "dailyOsNextBlockUnlinkEvent": "Desassociar evento",
   "dailyOsNextBlockUnlinkTask": "Desassociar tarefa",
   "dailyOsNextBriefingBlockCount": "{count, plural, =0{Ainda não há nada planeado.} =1{Tens um bloco planeado.} other{Tens {count} blocos planeados.}}",
   "@dailyOsNextBriefingBlockCount": {
@@ -6336,17 +6345,6 @@
       }
     }
   },
-  "relationshipDueSince": "Pendente desde {day} · {count, plural, =1{1 dia de atraso} other{{count} dias de atraso}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "relationshipDueToday": "Pendente hoje",
   "relationshipDurationHours": "{hours} h",
   "@relationshipDurationHours": {
@@ -8358,6 +8356,8 @@
   "timeTunnelWith": "Com {name}",
   "timeTunnelYearsBack": "{count, plural, =1{Há um ano} other{Há {count} anos}}",
   "timeTunnelYourDay": "O teu dia",
+  "tinyAsrModelSize": "{size} MB · Inglês",
+  "tinyAsrProviderDescription": "Transcreva inglês falado neste dispositivo sem servidor. Baixe o modelo e selecione-o no seu perfil de inferência.",
   "transcriptCorrectionNotSaved": "Não foi possível guardar a tua resposta. Tenta novamente.",
   "transcriptCorrectionSemantics": "{heard}, correção sugerida: {term}",
   "transcriptCorrectionsHint": "As tuas palavras ficam como estão até aceitares uma correção.",
@@ -8409,5 +8409,8 @@
   "whatsNewDoneButton": "Concluído",
   "whatsNewSkipButton": "Saltar",
   "yearInSpaceTitle": "Ano no espaço",
-  "yearInSpaceUnavailable": "O ano no espaço precisa de gráficos 3D, que não arrancaram neste dispositivo."
+  "yearInSpaceUnavailable": "O ano no espaço precisa de gráficos 3D, que não arrancaram neste dispositivo.",
+  "onboardingConnectTinyAsrTagline": "Neste dispositivo · voz para texto, inglês",
+  "onboardingSpeechModelTitle": "Sem chave, só um download.",
+  "onboardingSpeechModelText": "Com o TinyASR escrevo o inglês falado neste dispositivo. Para tudo o resto que faço com IA, adiciona mais tarde outro fornecedor nas Definições."
 }

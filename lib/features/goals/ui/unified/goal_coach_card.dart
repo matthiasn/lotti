@@ -74,8 +74,8 @@ class GoalCoachCard extends ConsumerWidget {
   }
 }
 
-/// The coach's card as Goals and the day page both draw it: her figure, her
-/// one [line], what she offers under it ([action]) and a control that says
+/// The coach's card: her figure, her one [line], what she offers under it
+/// ([action]) and a control that says
 /// [spoken] aloud under [sourceId] in [voice].
 ///
 /// The card never speaks by itself: she talks when the control, or her
@@ -86,17 +86,12 @@ class CoachCard extends ConsumerWidget {
     required this.line,
     required this.spoken,
     required this.voice,
-    this.dressedFor,
     this.action,
     super.key,
   });
 
   /// The utterance her mouth and the play control follow.
   final String sourceId;
-
-  /// What her figure is dressed for, when another figure on the page shows
-  /// her too; [sourceId] otherwise.
-  final String? dressedFor;
 
   final String line;
   final String spoken;
@@ -133,7 +128,6 @@ class CoachCard extends ConsumerWidget {
                   sourceId: sourceId,
                   spokenText: spoken,
                   cloudRoute: voice,
-                  dressedFor: dressedFor,
                 ),
                 child: Container(
                   width: ControlSizes.avatar,
@@ -147,7 +141,6 @@ class CoachCard extends ConsumerWidget {
                   child: ExcludeSemantics(
                     child: CompanionSpeaker(
                       sourceId: sourceId,
-                      dressedFor: dressedFor,
                       framing: CompanionFraming.bust,
                     ),
                   ),

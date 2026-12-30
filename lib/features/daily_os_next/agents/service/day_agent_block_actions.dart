@@ -13,13 +13,14 @@ import 'package:lotti/services/domain_logging.dart';
 
 /// The user's own actions on one planned block, from the Day surface's block
 /// editor: take it off the plan (and put it back, for Undo), tie it to a
-/// task, untie it, or turn it into a new task.
+/// task or an event, untie it, or turn it into a new task or event.
 ///
 /// Each is one sync write of the day plan, like the editor's time, title and
 /// category edits (`DayAgentPlanEditor.editBlock`), and each keeps the same
 /// ownership rules: imported calendar blocks belong to their calendar and are
-/// never changed here, buffers are spacing and carry no task, and a
-/// task-linked block takes its title from the task.
+/// never changed here, buffers are spacing and carry nothing, and a linked
+/// block takes its title from its task or event. A block holds one or the
+/// other: linking one replaces what was there.
 ///
 /// Every refusal throws [DayAgentCaptureException].
 class DayAgentBlockActions {
@@ -28,6 +29,7 @@ class DayAgentBlockActions {
     required this.journalDb,
     required this.reads,
     DayAgentTaskFactory? taskFactory,
+    this.eventFactory,
     this.taskAgentService,
     this.domainLogger,
     this.onPersistedStateChanged,
@@ -37,6 +39,9 @@ class DayAgentBlockActions {
   final JournalDb journalDb;
   final DayAgentPlanReads reads;
   final DayAgentTaskFactory _taskFactory;
+
+  /// Creates the event of [createEventForBlock], which fails without it.
+  final DayAgentEventFactory? eventFactory;
 
   /// Starts a new task's category default agent ([createTask]); none is
   /// started without it.
@@ -115,7 +120,7 @@ class DayAgentBlockActions {
       dayId: dayId,
       blockId: blockId,
     );
-    _requireTaskable(block);
+    _requireLinkable(block);
     final entity = await journalDb.journalEntityById(taskId);
     if (entity is! Task || entity.meta.deletedAt != null) {
       throw DayAgentCaptureException('no task $taskId');
@@ -124,15 +129,35 @@ class DayAgentBlockActions {
       agentId: agentId,
       dayId: dayId,
       blockId: blockId,
-      task: entity,
+      entry: entity,
       requireUnlinked: requireUnlinked,
     );
   }
 
-  /// Unties a task-linked block. It keeps the task's title as its own, so
-  /// the timeline reads the same until it is renamed; the share of the task
+  /// Ties the block to the event [eventId], as [linkTask] does to a task.
+  /// The block keeps its own time, whenever the event is.
+  Future<DayPlanEntity> linkEvent({
+    required String agentId,
+    required String dayId,
+    required String blockId,
+    required String eventId,
+  }) async {
+    final entity = await journalDb.journalEntityById(eventId);
+    if (entity is! JournalEvent || entity.meta.deletedAt != null) {
+      throw DayAgentCaptureException('no event $eventId');
+    }
+    return _link(
+      agentId: agentId,
+      dayId: dayId,
+      blockId: blockId,
+      entry: entity,
+    );
+  }
+
+  /// Unties a block from its task or event. It keeps that title as its own,
+  /// so the timeline reads the same until it is renamed; the share of a task
   /// it left unscheduled (`remainingMinutes`) goes with the task.
-  Future<DayPlanEntity> unlinkTask({
+  Future<DayPlanEntity> unlinkBlock({
     required String agentId,
     required String dayId,
     required String blockId,
@@ -142,8 +167,8 @@ class DayAgentBlockActions {
       dayId: dayId,
       blockId: blockId,
     );
-    if (!_isLinked(block)) {
-      throw DayAgentCaptureException('block $blockId has no task');
+    if (block.linkedId == null) {
+      throw DayAgentCaptureException('block $blockId is not linked');
     }
     return _save(
       agentId: agentId,
@@ -151,7 +176,7 @@ class DayAgentBlockActions {
       plan: plan,
       blocks: _replace(
         plan,
-        block.copyWith(taskId: null, remainingMinutes: null),
+        block.copyWith(taskId: null, eventId: null, remainingMinutes: null),
       ),
     );
   });
@@ -161,7 +186,7 @@ class DayAgentBlockActions {
   ///
   /// The task is created first, outside the plan write; the block is then
   /// linked on the plan as it is by then. Should that link fail, the task
-  /// already exists, so this throws [DayAgentTaskNotLinkedException] with its
+  /// already exists, so this throws [DayAgentCreatedNotLinkedException] with its
   /// id rather than leaving it unaccounted for — the caller can point to it,
   /// and a retry links it instead of creating another.
   Future<({DayPlanEntity plan, Task task})> createTaskForBlock({
@@ -169,41 +194,104 @@ class DayAgentBlockActions {
     required String dayId,
     required String blockId,
   }) async {
+    final (:plan, :created) = await _createForBlock(
+      agentId: agentId,
+      dayId: dayId,
+      blockId: blockId,
+      create: (block, title) => createTask(
+        title: title,
+        categoryId: block.categoryId,
+        estimateMinutes: block.duration.inMinutes,
+      ),
+    );
+    return (plan: plan, task: created);
+  }
+
+  /// Turns a standalone block into a new event — named after the block, in
+  /// its category, at its time — and ties the block to it, with
+  /// [createTaskForBlock]'s promise about a link that fails.
+  Future<({DayPlanEntity plan, JournalEvent event})> createEventForBlock({
+    required String agentId,
+    required String dayId,
+    required String blockId,
+  }) async {
+    final (:plan, :created) = await _createForBlock(
+      agentId: agentId,
+      dayId: dayId,
+      blockId: blockId,
+      create: (block, title) async => eventFactory?.call(
+        title: title,
+        categoryId: block.categoryId,
+        start: block.startTime,
+        end: block.endTime,
+      ),
+    );
+    return (plan: plan, event: created);
+  }
+
+  Future<({DayPlanEntity plan, T created})>
+  _createForBlock<T extends JournalEntity>({
+    required String agentId,
+    required String dayId,
+    required String blockId,
+    required Future<T?> Function(PlannedBlock block, String title) create,
+  }) async {
     final (plan: _, :block, identity: _) = await _load(
       agentId: agentId,
       dayId: dayId,
       blockId: blockId,
     );
-    _requireTaskable(block);
-    if (_isLinked(block)) {
-      throw DayAgentCaptureException('block $blockId already has a task');
+    _requireLinkable(block);
+    if (block.linkedId != null) {
+      throw DayAgentCaptureException('block $blockId is already linked');
     }
     final title = block.title?.trim() ?? '';
     if (title.isEmpty) {
       throw DayAgentCaptureException(
-        'block $blockId has no title to name a task after',
+        'block $blockId has no title to name an entry after',
       );
     }
-    final task = await createTask(
-      title: title,
-      categoryId: block.categoryId,
-      estimateMinutes: block.duration.inMinutes,
-    );
-    if (task == null) {
-      throw DayAgentCaptureException('could not create a task for $blockId');
+    final created = await create(block, title);
+    if (created == null) {
+      throw DayAgentCaptureException('could not create an entry for $blockId');
     }
     try {
       final saved = await _link(
         agentId: agentId,
         dayId: dayId,
         blockId: blockId,
-        task: task,
+        entry: created,
         requireUnlinked: true,
       );
-      return (plan: saved, task: task);
-    } on Object catch (error) {
-      throw DayAgentTaskNotLinkedException(
-        taskId: task.meta.id,
+      return (plan: saved, created: created);
+    } on Object catch (error, stackTrace) {
+      // The write can fail to queue for sync after the link is saved.
+      // When that cannot be read back, the created entry is still named.
+      DayPlanEntity? saved;
+      try {
+        saved = await reads.draftPlanForDay(agentId: agentId, dayId: dayId);
+      } on Object catch (readError, readStackTrace) {
+        domainLogger?.error(
+          LogDomain.agentWorkflow,
+          readError,
+          stackTrace: readStackTrace,
+          message: 'Could not check whether a day plan block was linked',
+        );
+      }
+      if (saved != null &&
+          saved.data.plannedBlocks.any(
+            (b) => b.id == blockId && b.linkedId == created.meta.id,
+          )) {
+        domainLogger?.error(
+          LogDomain.agentWorkflow,
+          error,
+          stackTrace: stackTrace,
+          message: 'A linked day plan block was saved but not queued for sync',
+        );
+        return (plan: saved, created: created);
+      }
+      throw DayAgentCreatedNotLinkedException(
+        entryId: created.meta.id,
         blockId: blockId,
         cause: error,
       );
@@ -260,14 +348,15 @@ class DayAgentBlockActions {
     return task;
   }
 
-  /// Links [task] to the block on the plan as it is now, read and written in
-  /// one transaction so a concurrent change to the plan is not overwritten.
+  /// Links [entry], a task or an event, to the block on the plan as it is now,
+  /// read and written in one transaction so a concurrent change to the plan is
+  /// not overwritten.
   /// The unscheduled remainder survives only a re-link to the same task.
   Future<DayPlanEntity> _link({
     required String agentId,
     required String dayId,
     required String blockId,
-    required Task task,
+    required JournalEntity entry,
     bool requireUnlinked = false,
   }) => syncService.runInTransaction(() async {
     final (:plan, :block, :identity) = await _load(
@@ -275,18 +364,22 @@ class DayAgentBlockActions {
       dayId: dayId,
       blockId: blockId,
     );
-    _requireTaskable(block);
-    if (requireUnlinked && _isLinked(block)) {
-      throw DayAgentCaptureException('block $blockId already has a task');
+    _requireLinkable(block);
+    if (requireUnlinked && block.linkedId != null) {
+      throw DayAgentCaptureException('block $blockId is already linked');
     }
-    final taskCategoryId = task.meta.categoryId;
+    final entryCategoryId = entry.meta.categoryId;
     final categoryId =
-        taskCategoryId != null &&
-            await _categoryPlannable(taskCategoryId, identity)
-        ? taskCategoryId
+        entryCategoryId != null &&
+            await _categoryPlannable(entryCategoryId, identity)
+        ? entryCategoryId
         : block.categoryId;
-    final title = task.data.title.trim();
-    final sameTask = block.taskId == task.meta.id;
+    final id = entry.meta.id;
+    final title = switch (entry) {
+      Task(:final data) => data.title.trim(),
+      JournalEvent(:final data) => data.title.trim(),
+      _ => '',
+    };
     return _save(
       agentId: agentId,
       dayId: dayId,
@@ -294,10 +387,11 @@ class DayAgentBlockActions {
       blocks: _replace(
         plan,
         block.copyWith(
-          taskId: task.meta.id,
+          taskId: entry is Task ? id : null,
+          eventId: entry is JournalEvent ? id : null,
           title: title.isEmpty ? block.title : title,
           categoryId: categoryId,
-          remainingMinutes: sameTask ? block.remainingMinutes : null,
+          remainingMinutes: block.taskId == id ? block.remainingMinutes : null,
         ),
       ),
     );
@@ -317,24 +411,21 @@ class DayAgentBlockActions {
         (category.isAvailableForDayPlan ?? false);
   }
 
-  void _requireTaskable(PlannedBlock block) {
+  void _requireLinkable(PlannedBlock block) {
     switch (block.type) {
       case PlannedBlockType.cal:
         throw DayAgentCaptureException(
-          'block ${block.id} is calendar-owned — it cannot carry a task',
+          'block ${block.id} is calendar-owned — it cannot be linked',
         );
       case PlannedBlockType.buffer:
         throw DayAgentCaptureException(
-          'block ${block.id} is a buffer — it cannot carry a task',
+          'block ${block.id} is a buffer — it cannot be linked',
         );
       case PlannedBlockType.ai:
       case PlannedBlockType.manual:
         return;
     }
   }
-
-  static bool _isLinked(PlannedBlock block) =>
-      block.taskId?.trim().isNotEmpty ?? false;
 
   static List<PlannedBlock> _replace(DayPlanEntity plan, PlannedBlock block) =>
       [
@@ -401,17 +492,17 @@ class DayAgentBlockActions {
   }
 }
 
-/// A task was created for a planned block, but the block could not be linked
-/// to it. The task exists — [taskId] — so a caller can say so and point to it
-/// instead of creating another on retry.
-class DayAgentTaskNotLinkedException implements Exception {
+/// A task or event was created for a planned block, but the block could not be
+/// linked to it. The entry exists — [entryId] — so a caller can say so and
+/// point to it instead of creating another on retry.
+class DayAgentCreatedNotLinkedException implements Exception {
   const new({
-    required this.taskId,
+    required this.entryId,
     required this.blockId,
     required this.cause,
   });
 
-  final String taskId;
+  final String entryId;
   final String blockId;
 
   /// Why the link failed.
@@ -419,6 +510,15 @@ class DayAgentTaskNotLinkedException implements Exception {
 
   @override
   String toString() =>
-      'task $taskId was created but block $blockId could not be linked: '
+      'entry $entryId was created but block $blockId could not be linked: '
       '$cause';
 }
+
+/// Creates the event a planned block is turned into and starts its category's
+/// agent on it. Null when the event could not be created.
+typedef DayAgentEventFactory = Future<JournalEvent?> Function({
+  required String title,
+  required String categoryId,
+  required DateTime start,
+  required DateTime end,
+});

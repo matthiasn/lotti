@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -14,7 +12,7 @@ import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/account/state/account_store.dart';
 import 'package:lotti/features/agents/service/agent_template_service.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
-import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_model_repository.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/ui/settings/services/connection_verifier_service.dart';
 import 'package:lotti/features/ai/util/profile_seeding_service.dart';
@@ -38,6 +36,7 @@ import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_en.dart';
 import 'package:lotti/logic/repositories/onboarding_metrics_repository.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/logging_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/goal_routes.dart';
@@ -49,6 +48,7 @@ import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
 import '../../account/test_utils.dart';
 import '../../agents/test_data/ai_config_factories.dart';
+import '../../ai/test_utils.dart';
 import '../../categories/test_utils.dart';
 import '../../tts/test_utils.dart';
 
@@ -149,6 +149,10 @@ void main() {
     expect(
       onboardingSeededProfileId(InferenceProviderType.alibaba),
       profileAlibabaId,
+    );
+    expect(
+      onboardingSeededProfileId(InferenceProviderType.tinyAsr),
+      profileTinyAsrId,
     );
     expect(onboardingSeededProfileId(InferenceProviderType.whisper), isNull);
   });
@@ -653,6 +657,11 @@ void main() {
     },
   );
 
+  /// The guide standing on a task page, read from the app's own scope.
+  TaskPageGuide? shownGuide(WidgetTester tester) => ProviderScope.containerOf(
+    tester.element(find.text('open')),
+  ).read(taskPageGuideProvider);
+
   /// Drives the full flow welcome → connect → Ollama → verified → Connect →
   /// category → Continue, which makes the blank first task and closes the
   /// flow onto its page. Ollama needs no key and its FTUE setup only touches
@@ -676,8 +685,16 @@ void main() {
     bool resolution = false,
     String? chosenDefault,
     bool defaultWriteFails = false,
+    String provider = 'Ollama',
+    List<AiConfig> configs = const [],
   }) async {
     final aiRepo = MockAiConfigRepository();
+    // What [chosenDefault] resolves from.
+    when(() => aiRepo.getConfigById(any())).thenAnswer(
+      (invocation) async => configs
+          .where((c) => c.id == invocation.positionalArguments.single)
+          .firstOrNull,
+    );
     when(() => aiRepo.saveConfig(any())).thenAnswer((_) async {});
     // The Settings default: [chosenDefault], or none chosen yet.
     when(aiRepo.getDefaultProfileId).thenAnswer((_) async => chosenDefault);
@@ -687,6 +704,24 @@ void main() {
     // The key step un-deletes this provider's bundled profile before the
     // FTUE setup seeds.
     when(() => aiRepo.restoreConfig(any())).thenAnswer((_) async {});
+    when(
+      () => aiRepo.getConfigsByType(
+        any(),
+        includeDeleted: any(named: 'includeDeleted'),
+      ),
+    ).thenAnswer(
+      (invocation) async =>
+          invocation.positionalArguments.single == AiConfigType.model
+          ? configs.whereType<AiConfigModel>().toList()
+          : [],
+    );
+    final speechModels = MockTinyAsrModelRepository();
+    when(
+      () => speechModels.install(
+        'tinyasr',
+        onProgress: any(named: 'onProgress'),
+      ),
+    ).thenAnswer((_) async => '/models');
     final catRepo = MockCategoryRepository();
     // The duplicate check consults the unfiltered set (deleted/hidden rows
     // still trip the UNIQUE(name) constraint).
@@ -747,6 +782,8 @@ void main() {
         overrides: [
           aiConfigRepositoryProvider.overrideWithValue(aiRepo),
           categoryRepositoryProvider.overrideWithValue(catRepo),
+          tinyAsrModelRepositoryProvider.overrideWithValue(speechModels),
+          domainLoggerProvider.overrideWithValue(MockDomainLogger()),
           // Continue on the areas makes the blank first task; the service
           // is the seam, so no journal is written here.
           onboardingFirstTaskServiceProvider.overrideWithValue(firstTasks),
@@ -772,19 +809,24 @@ void main() {
     await toConnect(tester);
     await tester.tap(find.text('Other providers'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Ollama'));
+    await tester.ensureVisible(find.text(provider));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ollama'));
+    await tester.tap(find.text(provider));
     await tester.pumpAndSettle();
-    await tapVisible(tester, find.text('Continue with Ollama'));
+    await tapVisible(tester, find.text('Continue with $provider'));
 
-    // Ollama probes reachability on open; let the ≥1s checking dwell elapse.
-    await tester.pump(const Duration(milliseconds: 1100));
-    await tester.pumpAndSettle();
-    expect(find.text('Connection verified'), findsOneWidget);
+    if (provider == 'TinyASR') {
+      await tapVisible(tester, find.text('Download TinyASR'));
+    } else {
+      // Ollama probes reachability on open; let the ≥1s checking dwell
+      // elapse.
+      await tester.pump(const Duration(milliseconds: 1100));
+      await tester.pumpAndSettle();
+      expect(find.text('Connection verified'), findsOneWidget);
 
-    await tester.tap(find.textContaining('Continue with'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Continue with'));
+      await tester.pumpAndSettle();
+    }
 
     // Connect leads straight into the category step: no success screen
     // waits to be tapped away, and her bubble there says the key worked.
@@ -868,6 +910,110 @@ void main() {
       ).called(1);
       await tester.pumpWidget(const SizedBox.shrink());
     }
+  });
+
+  testWidgets('TinyASR sets up the areas and the default profile like any '
+      'other provider, but promises no agent', (tester) async {
+    final mocks = await driveThroughAreas(tester, provider: 'TinyASR');
+
+    for (final name in ['Work', 'Hobbies']) {
+      verify(
+        () => mocks.catRepo.createCategory(
+          name: name,
+          color: any(named: 'color'),
+          defaultProfileId: profileTinyAsrId,
+          automaticInferenceEnabled: true,
+        ),
+      ).called(1);
+    }
+    verify(() => mocks.aiRepo.setDefaultProfileId(profileTinyAsrId)).called(1);
+    expect(beamed, ['/tasks/task-1']);
+    // Nothing would name the task, so she does not say something will.
+    expect(shownGuide(tester), isNull);
+    final state = await repo.funnelState();
+    expect(state.reached(OnboardingEventName.providerConnected), isTrue);
+  });
+
+  testWidgets('TinyASR leaves an existing area the profile its agents think '
+      'with, and gives one without a profile its own', (tester) async {
+    for (final profile in ['mine', null]) {
+      final mocks = await driveThroughAreas(
+        tester,
+        provider: 'TinyASR',
+        existingCategories: [
+          CategoryTestUtils.createTestCategory(
+            id: 'existing-work',
+            name: 'Work',
+            defaultProfileId: profile,
+          ),
+        ],
+      );
+      final updated =
+          verify(
+                () => mocks.catRepo.updateCategory(captureAny()),
+              ).captured.single
+              as CategoryDefinition;
+      expect(updated.defaultProfileId, profile ?? profileTinyAsrId);
+      expect(updated.defaultTemplateId, isNull);
+      expect(updated.automaticInferenceEnabled, isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  for (final thinks in [false, true]) {
+    testWidgets(
+      thinks
+          ? 'a TinyASR default the user gave a thinking model stays'
+          : 'a provider that can think takes over a default set for TinyASR '
+                'alone',
+      (tester) async {
+        final mocks = await driveThroughAreas(
+          tester,
+          chosenDefault: profileTinyAsrId,
+          configs: [
+            AiTestDataFactory.createTestProfile(
+              id: profileTinyAsrId,
+              thinkingModelId: 'thinker',
+            ),
+            AiTestDataFactory.createTestModel(
+              id: 'thinker',
+              inferenceProviderId: 'provider',
+            ),
+            AiTestDataFactory.createTestProvider(
+              id: 'provider',
+              type: thinks
+                  ? InferenceProviderType.gemini
+                  : InferenceProviderType.tinyAsr,
+            ),
+          ],
+        );
+
+        if (thinks) {
+          verifyNever(() => mocks.aiRepo.setDefaultProfileId(any()));
+        } else {
+          verify(
+            () => mocks.aiRepo.setDefaultProfileId(profileLocalId),
+          ).called(1);
+        }
+        expect(beamed, ['/tasks/task-1']);
+      },
+    );
+  }
+
+  testWidgets('back from the TinyASR download returns to the providers', (
+    tester,
+  ) async {
+    await openWelcome(tester);
+    await toConnect(tester);
+    await tapVisible(tester, find.text('Other providers'));
+    await tapVisible(tester, find.text('TinyASR'));
+    await tapVisible(tester, find.text('Continue with TinyASR'));
+    expect(find.text('Download TinyASR'), findsOne);
+
+    await tester.tap(find.byIcon(LottiIcons.back));
+    await tester.pumpAndSettle();
+    expect(find.text('Download TinyASR'), findsNothing);
+    expect(find.text('Other providers'), findsOne);
   });
 
   testWidgets('a Settings default the user chose stays', (tester) async {
@@ -1066,11 +1212,6 @@ void main() {
       her.line,
     );
   });
-
-  /// The guide standing on a task page, read from the app's own scope.
-  TaskPageGuide? shownGuide(WidgetTester tester) => ProviderScope.containerOf(
-    tester.element(find.text('open')),
-  ).read(taskPageGuideProvider);
 
   testWidgets('Continue on the areas makes the blank first task in the first '
       'area, stands her guide on it and closes the flow onto its page', (

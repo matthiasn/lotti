@@ -2768,6 +2768,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get aiProviderTaglineOpenAi => 'Familia GPT · vision + raționament';
 
   @override
+  String get aiProviderTinyAsrName => 'TinyASR (pe dispozitiv)';
+
+  @override
   String get aiProviderUnknownName => 'Furnizor AI';
 
   @override
@@ -5453,9 +5456,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsEveningPlanTitle => 'Planul de seară';
 
   @override
-  String get dailyOsGoalsToday => 'Obiectivele dumneavoastră de azi';
-
-  @override
   String get dailyOsNextActivityActionFailed =>
       'Acțiunea nu s-a finalizat. Înregistrarea dvs. este în continuare în siguranță — încercați din nou.';
 
@@ -5561,6 +5561,19 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextActivityWaitingForNetwork => 'Se așteaptă conexiunea';
 
   @override
+  String dailyOsNextAgendaBudgetLeft(String duration) {
+    return '$duration disponibil din buget';
+  }
+
+  @override
+  String dailyOsNextAgendaBudgetOver(String duration) {
+    return '$duration peste buget';
+  }
+
+  @override
+  String get dailyOsNextAgendaBudgetUsed => 'buget epuizat';
+
+  @override
   String dailyOsNextAgendaCapacityOf(String capacity) {
     return 'din $capacity';
   }
@@ -5586,6 +5599,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextAgendaDue => 'Scadente';
 
   @override
+  String get dailyOsNextAgendaDueNotPlanned => 'Scadente și neplanificate';
+
+  @override
   String get dailyOsNextAgendaFocus => 'Prioritate';
 
   @override
@@ -5598,18 +5614,51 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextAgendaFocusPick => 'Alegeți prioritatea zilei';
 
   @override
+  String dailyOsNextAgendaGoalLeft(String amount, int days, String period) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'ultimele $days de zile',
+      few: 'ultimele $days zile',
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': 'încă $amount astăzi',
+        'week': 'încă $amount săptămâna aceasta',
+        'month': 'încă $amount luna aceasta',
+        'other': 'încă $amount · $_temp0',
+      },
+    );
+    return '$_temp1';
+  }
+
+  @override
+  String dailyOsNextAgendaGoalReached(int days, String period, String reading) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days de zile',
+      few: '$days zile',
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$reading astăzi',
+        'week': '$reading săptămâna aceasta',
+        'month': '$reading luna aceasta',
+        'other': '$reading în $_temp0',
+      },
+    );
+    return '$_temp1';
+  }
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Ascundeți elementele finalizate';
 
   @override
-  String dailyOsNextAgendaLeft(int count, String duration) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Rămân $count · $duration',
-      few: 'Rămân $count · $duration',
-      one: 'Rămâne $count · $duration',
-    );
-    return '$_temp0';
+  String dailyOsNextAgendaLeftOf(int left, int total) {
+    return '$left din $total de făcut';
   }
 
   @override
@@ -5620,7 +5669,26 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextAgendaNow => 'Acum';
 
   @override
+  String get dailyOsNextAgendaPlanDone => 'Plan finalizat';
+
+  @override
+  String get dailyOsNextAgendaShowAll => 'Toate';
+
+  @override
   String get dailyOsNextAgendaShowDone => 'Afișați elementele finalizate';
+
+  @override
+  String get dailyOsNextAgendaShowLeft => 'Ce a rămas';
+
+  @override
+  String dailyOsNextAgendaSoFar(String duration) {
+    return '$duration până acum';
+  }
+
+  @override
+  String dailyOsNextAgendaSpent(String duration) {
+    return '$duration petrecut';
+  }
 
   @override
   String get dailyOsNextAgendaStateDone => 'Finalizat';
@@ -5638,7 +5706,21 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextAgendaStateUntouched => 'Niciun timp înregistrat';
 
   @override
-  String get dailyOsNextAgendaTaskTotals => 'Timp pe sarcină';
+  String dailyOsNextAgendaTimeInAll(String duration) {
+    return '$duration în total';
+  }
+
+  @override
+  String get dailyOsNextAgendaTimeNoTask => 'Fără sarcină';
+
+  @override
+  String get dailyOsNextAgendaTimeSpent => 'Timp petrecut';
+
+  @override
+  String get dailyOsNextAgendaTimeSpentToday => 'Timp petrecut astăzi';
+
+  @override
+  String get dailyOsNextBlockCreateEvent => 'Creați un eveniment';
 
   @override
   String get dailyOsNextBlockCreateTask => 'Creați o sarcină';
@@ -5652,6 +5734,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockEditNameLabel => 'Titlu';
+
+  @override
+  String get dailyOsNextBlockEditOpenEvent => 'Deschideți evenimentul';
 
   @override
   String get dailyOsNextBlockEditOpenTask => 'Deschideți sarcina';
@@ -5675,7 +5760,23 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextBlockEditWhyLabel => 'De ce la această oră';
 
   @override
+  String get dailyOsNextBlockEventCreated => 'Eveniment creat.';
+
+  @override
+  String get dailyOsNextBlockEventCreatedNotLinked =>
+      'Evenimentul a fost creat, dar nu a fost asociat cu acest bloc.';
+
+  @override
+  String get dailyOsNextBlockEventLinked => 'Asociat cu evenimentul.';
+
+  @override
+  String get dailyOsNextBlockEventUnlinked => 'Dezasociat de eveniment.';
+
+  @override
   String get dailyOsNextBlockLinked => 'Asociat cu sarcina.';
+
+  @override
+  String get dailyOsNextBlockLinkEvent => 'Asociați cu un eveniment';
 
   @override
   String get dailyOsNextBlockLinkTask => 'Asociați cu o sarcină';
@@ -5704,6 +5805,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockUnlinked => 'Dezasociat de sarcină.';
+
+  @override
+  String get dailyOsNextBlockUnlinkEvent => 'Dezasociați evenimentul';
 
   @override
   String get dailyOsNextBlockUnlinkTask => 'Dezasociați sarcina';
@@ -16575,18 +16679,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String relationshipDueSince(String day, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count de zile de întârziere',
-      few: '$count zile de întârziere',
-      one: '1 zi de întârziere',
-    );
-    return 'Scadent din $day · $_temp0';
-  }
-
-  @override
   String get relationshipDueToday => 'Scadent astăzi';
 
   @override
@@ -22238,6 +22330,15 @@ class AppLocalizationsRo extends AppLocalizations {
   String get timeTunnelYourDay => 'Ziua dumneavoastră';
 
   @override
+  String tinyAsrModelSize(String size) {
+    return '$size MB · Engleză';
+  }
+
+  @override
+  String get tinyAsrProviderDescription =>
+      'Transcrieți engleza vorbită pe acest dispozitiv fără un server. Descărcați modelul, apoi selectați-l în profilul dumneavoastră de inferență.';
+
+  @override
   String get transcriptCorrectionNotSaved =>
       'Răspunsul dumneavoastră nu a putut fi salvat. Încercați din nou.';
 
@@ -22445,4 +22546,15 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Anul în spațiu are nevoie de grafică 3D, care nu a pornit pe acest dispozitiv.';
+
+  @override
+  String get onboardingConnectTinyAsrTagline =>
+      'Pe acest dispozitiv · voce în text, engleză';
+
+  @override
+  String get onboardingSpeechModelTitle => 'Fără cheie, doar o descărcare.';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Cu TinyASR transcriu engleza vorbită pe acest dispozitiv. Pentru tot ce mai fac cu AI, adăugați mai târziu un alt furnizor în Setări.';
 }

@@ -14,7 +14,9 @@ import 'package:lotti/features/ai/repository/gemini_inference_repository.dart'
     show GeneratedImage;
 import 'package:lotti/features/ai/repository/gemini_thinking_config.dart';
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
+import 'package:lotti/features/ai/speech/embedded_transcription_repository.dart';
 import 'package:lotti/features/ai/speech/sherpa_transcription_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_transcription_repository.dart';
 import 'package:lotti/features/ai/util/image_processing_utils.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart' hide GeneratedImage;
@@ -93,40 +95,50 @@ void main() {
     registerFallbackValue(<Tool>[]);
   });
 
-  test(
-    'sherpa provider resolves the embedded repository without HTTP',
-    () async {
-      final embedded = MockSherpaTranscriptionRepository();
-      final response = minimalStreamResponse('Local speech');
-      when(
-        () => embedded.transcribeAudio(model: 'tiny', audioBase64: 'audio'),
-      ).thenAnswer((_) => Stream.value(response));
-      final bench = _TestBench(
-        extraOverrides: [
-          sherpaTranscriptionRepositoryProvider.overrideWithValue(embedded),
-        ],
-      );
-      addTearDown(bench.dispose);
-      final provider = AiTestDataFactory.createTestProvider(
-        type: InferenceProviderType.sherpa,
-      );
-      final result = await bench.repository
-          .generateWithAudio(
-            '',
-            model: 'tiny',
-            audioBase64: 'audio',
-            baseUrl: '',
-            apiKey: '',
-            provider: provider,
-          )
-          .toList();
-      expect(result, [response]);
-      verify(
-        () => embedded.transcribeAudio(model: 'tiny', audioBase64: 'audio'),
-      ).called(1);
-      verifyZeroInteractions(bench.mockHttpClient);
-    },
-  );
+  for (final type in [
+    InferenceProviderType.sherpa,
+    InferenceProviderType.tinyAsr,
+  ]) {
+    test(
+      '${type.name} resolves its embedded repository without HTTP',
+      () async {
+        final sherpa = MockSherpaTranscriptionRepository();
+        final tinyAsr = MockTinyAsrTranscriptionRepository();
+        final embedded =
+            <InferenceProviderType, EmbeddedTranscriptionRepository>{
+              InferenceProviderType.sherpa: sherpa,
+              InferenceProviderType.tinyAsr: tinyAsr,
+            }[type]!;
+        final response = minimalStreamResponse('Local speech');
+        when(
+          () => embedded.transcribeAudio(model: 'tiny', audioBase64: 'audio'),
+        ).thenAnswer((_) => Stream.value(response));
+        final bench = _TestBench(
+          extraOverrides: [
+            sherpaTranscriptionRepositoryProvider.overrideWithValue(sherpa),
+            tinyAsrTranscriptionRepositoryProvider.overrideWithValue(tinyAsr),
+          ],
+        );
+        addTearDown(bench.dispose);
+        final provider = AiTestDataFactory.createTestProvider(type: type);
+        final result = await bench.repository
+            .generateWithAudio(
+              '',
+              model: 'tiny',
+              audioBase64: 'audio',
+              baseUrl: '',
+              apiKey: '',
+              provider: provider,
+            )
+            .toList();
+        expect(result, [response]);
+        verify(
+          () => embedded.transcribeAudio(model: 'tiny', audioBase64: 'audio'),
+        ).called(1);
+        verifyZeroInteractions(bench.mockHttpClient);
+      },
+    );
+  }
 
   group('CloudInferenceRepository', () {
     late MockOpenAIClient mockClient;
@@ -4072,6 +4084,7 @@ void main() {
       InferenceProviderType.voxtral,
       InferenceProviderType.whisper,
       InferenceProviderType.sherpa,
+      InferenceProviderType.tinyAsr,
       InferenceProviderType.mistral,
       InferenceProviderType.nebiusAiStudio,
       InferenceProviderType.openRouter,

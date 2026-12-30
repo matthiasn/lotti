@@ -477,6 +477,7 @@ Map<String, Object?> blockJson(PlannedBlock block) => {
   'id': block.id,
   'title': block.title,
   'taskId': block.taskId,
+  'eventId': ?block.eventId,
   'categoryId': block.categoryId,
   'start': block.startTime.toIso8601String(),
   'end': block.endTime.toIso8601String(),

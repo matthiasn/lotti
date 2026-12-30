@@ -85,7 +85,7 @@ streaming while keeping an impact collector for buffered fallback.
 |-----------|--------------------|----------|
 | `generate()` | Ollama, Gemini, Mistral, Melious | OpenAI-compatible chat streaming; reasoning effort forwarded where supported (Mistral: adjustable-reasoning models only, see below) |
 | `generateWithImages()` | Ollama, Melious, Mistral OCR (`/v1/ocr` for `mistral-ocr-*`), Mistral vision chat | OpenAI-compatible multimodal chat; Gemini receives `reasoning_effort` |
-| `generateWithAudio()` | embedded sherpa, Whisper, Voxtral, oMLX/OpenAI/Mistral/Melious transcription endpoints, temporary-MP3 Mistral and Melious Voxtral chat audio | OpenAI-compatible audio chat completions; Gemini receives `reasoning_effort` |
+| `generateWithAudio()` | embedded sherpa and TinyASR, Whisper, Voxtral, oMLX/OpenAI/Mistral/Melious transcription endpoints, temporary-MP3 Mistral and Melious Voxtral chat audio | OpenAI-compatible audio chat completions; Gemini receives `reasoning_effort` |
 | `generateWithMessages()` | Gemini, Ollama, Mistral, Melious | OpenAI-compatible full-history chat; reasoning effort as for `generate()` |
 | `generateImage()` | Gemini, Alibaba DashScope, Melious | Unsupported — throws for every other provider type |
 
@@ -674,7 +674,7 @@ dictionary terms through `PromptBuilderHelper.getSpeechDictionaryTerms()`.
 | Mistral transcription-only models | The dedicated `context_bias` parameter |
 | OpenAI `gpt-4o(-mini)-transcribe` | Appended as a dictionary block to the `prompt` field |
 | Melious `/audio/transcriptions` (Whisper) | The OpenAI-standard `prompt` field, comma-joined — **accepted and ignored** |
-| Local Whisper, sherpa | Not delivered |
+| Local Whisper, sherpa, TinyASR | Not delivered |
 
 Melious' Whisper endpoints take the `prompt` field and do nothing with it:
 probed live on 2026-09-18, `whisper-large-v3`, `whisper-large-v3-turbo` and
@@ -725,6 +725,6 @@ follow-up, pending a stable SDK surface.
 
 # Embedded recognition
 
-Sherpa branches before HTTP client construction in `generateWithAudio`. Model
+Sherpa and TinyASR branch before HTTP client construction in `generateWithAudio`. Model
 installation, background decoding, cancellation, and platform packaging are
 documented in [embedded speech recognition](embedded-speech.md).

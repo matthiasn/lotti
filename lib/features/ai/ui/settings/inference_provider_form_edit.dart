@@ -11,6 +11,7 @@ import 'package:lotti/features/ai/ui/settings/util/ai_provider_visual.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/ai_settings_search_bar.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/form_components/form_components.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/sherpa_models_section.dart';
+import 'package:lotti/features/ai/ui/settings/widgets/tiny_asr_model_section.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/design_system/components/badges/design_system_badge.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
@@ -161,6 +162,9 @@ class AvailableModelsSection extends ConsumerWidget {
 
     if (providerType == InferenceProviderType.sherpa) {
       return SherpaModelsSection(providerId: providerId);
+    }
+    if (providerType == InferenceProviderType.tinyAsr) {
+      return TinyAsrModelSection(providerId: providerId);
     }
 
     if (ProviderConfig.supportsDynamicCatalog(providerType)) {

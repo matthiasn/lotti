@@ -5,7 +5,7 @@ description: Speech for task summaries, generated coding prompts, goal reports a
 resource: ../../lib/features/tts
 tags: [tts, onnx, on-device, cloud, voxtral, elevenlabs, ios, macos]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T16:00:00Z }
 stale_after: 2027-04-26
 sources:
   - id: src
@@ -224,7 +224,7 @@ together with the text's language:
 | Generated coding prompt, expanded — a prompt an older build stored as an AI response, design and research prompts included (`TaskPromptReadAloudButton`, under the prompt's own id) | the owning task's agent, as for its summary; on-device without a task | the task's `languageCode`, else the app's |
 | Goal report | the goal agent's resolved setup | the app's |
 | Query answer | `queryProfileProvider` for the chat | the scope task's `languageCode`, else the app's |
-| Day briefing, and the coach's card on today's Agenda | the Daily OS planner's resolved setup | the app's |
+| Day briefing | the Daily OS planner's resolved setup | the app's |
 | Companion's spoken reply ([front agent](front_agent.md#her-voice)) | her own resolved setup: the profile chosen for her, else the Settings default; her built-in fallback model names no voice | the app's |
 | Onboarding companion | none: she speaks unasked, so only the on-device voice | — |
 

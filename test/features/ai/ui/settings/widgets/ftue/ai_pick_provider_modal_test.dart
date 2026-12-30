@@ -12,7 +12,7 @@ void main() {
   group('AiPickProviderModal.defaultTiles — static spec', () {
     test(
       'lineup leads with the Mistral default: '
-      'Mistral → Melious → Gemini → Alibaba → OpenAI → Anthropic → sherpa-onnx → oMLX → Ollama → Voxtral',
+      'Mistral → Melious → Gemini → Alibaba → OpenAI → Anthropic → sherpa-onnx → TinyASR → oMLX → Ollama → Voxtral',
       () {
         expect(
           AiPickProviderModal.defaultTiles.map((t) => t.providerType).toList(),
@@ -24,6 +24,7 @@ void main() {
             InferenceProviderType.openAi,
             InferenceProviderType.anthropic,
             InferenceProviderType.sherpa,
+            InferenceProviderType.tinyAsr,
             InferenceProviderType.omlx,
             InferenceProviderType.ollama,
             InferenceProviderType.voxtral,
@@ -275,6 +276,7 @@ void main() {
     for (final providerType in [
       InferenceProviderType.anthropic,
       InferenceProviderType.sherpa,
+      InferenceProviderType.tinyAsr,
     ]) {
       testWidgets(
         'Continue carries the LATEST radio selection — proves the modal '
@@ -312,9 +314,11 @@ void main() {
           // Pick the requested provider, including embedded ASR before FTUE dismissal.
           await tester.tap(
             find.text(
-              providerType == InferenceProviderType.sherpa
-                  ? messages.aiProviderSherpaName
-                  : messages.aiProviderAnthropicName,
+              switch (providerType) {
+                InferenceProviderType.sherpa => messages.aiProviderSherpaName,
+                InferenceProviderType.tinyAsr => messages.aiProviderTinyAsrName,
+                _ => messages.aiProviderAnthropicName,
+              },
             ),
           );
           await tester.pump();

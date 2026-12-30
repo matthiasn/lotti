@@ -9,7 +9,7 @@ import 'package:lotti/features/ai/helpers/sole_linked_task.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/gemini_thinking_config.dart';
-import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
+import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/state/consts.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/state/skill_trigger_providers.dart';
@@ -301,7 +301,8 @@ class UnifiedAiModal {
   ///
   /// Profile resolution mirrors [triggerSkillProvider]'s logic: linked
   /// task uses the task's profile, standalone entries fall back to
-  /// the entry category's `defaultProfileId`. The resolved profile's
+  /// the entry category's `defaultProfileId`, and a transcription neither
+  /// can run follows the transcription rule. The resolved profile's
   /// per-slot `AiConfigModel.id` is matched exactly against the loaded
   /// model list so the picker can highlight that row as the default;
   /// the wire-level `(providerModelId, providerId)` pair is only a
@@ -326,13 +327,24 @@ class UnifiedAiModal {
     required _SkillModelOverrideConfig config,
   }) async {
     final resolver = ref.read(profileAutomationResolverProvider);
-    final resolvedProfile = linkedTaskId != null
+    final categoryId = journalEntity.meta.categoryId;
+    var resolvedProfile = linkedTaskId != null
         ? await resolver.resolveForSubject(linkedTaskId)
-        : (journalEntity.meta.categoryId != null
-              ? await resolver.resolveForCategory(
-                  journalEntity.meta.categoryId!,
-                )
+        : (categoryId != null
+              ? await resolver.resolveForCategory(categoryId)
               : null);
+    var defaultIsFallback = false;
+    // As the trigger does: a transcription no agent profile can run goes
+    // through the one that transcribes, which may do nothing else.
+    if (skill.skillType == SkillType.transcription &&
+        resolvedProfile?.transcriptionModelId == null &&
+        (linkedTaskId != null || categoryId != null)) {
+      defaultIsFallback = true;
+      resolvedProfile = await resolver.resolveTranscriptionProfile(
+        subjectId: linkedTaskId,
+        categoryId: linkedTaskId == null ? categoryId : null,
+      );
+    }
 
     // Read models via the repository's one-shot `getConfigsByType`
     // rather than the auto-dispose stream-backed controller. The
@@ -364,12 +376,12 @@ class UnifiedAiModal {
     final modalityCapable = modelsAvailableOnDevice(
       models: candidates,
       providers: providersById.values,
-      installedSherpaModelIds:
-          needsSherpaAvailability(
+      installedSpeechModelIds:
+          needsSpeechModelAvailability(
             models: candidates,
             providers: providersById.values,
           )
-          ? await ref.read(sherpaInstalledModelIdsProvider.future)
+          ? await ref.read(installedSpeechModelIdsProvider.future)
           : const {},
     );
 
@@ -439,8 +451,13 @@ class UnifiedAiModal {
     }
 
     // Same id as default → no override semantic — the runner reads
-    // the profile slot. Different id → forward as override.
-    final overrideId = picked == defaultModelId ? null : picked;
+    // the profile slot. Different id → forward as override. A default found
+    // by the fallback is forwarded too: the trigger also asks the goal or
+    // person a recording is about, and must not run another model than the
+    // one tapped.
+    final overrideId = picked == defaultModelId && !defaultIsFallback
+        ? null
+        : picked;
 
     // Fire-and-forget via the captured container (not `ref`/`context`), so a
     // rebuilt or disposed entry card can't swallow the inference.

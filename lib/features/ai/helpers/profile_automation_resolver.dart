@@ -158,11 +158,16 @@ class ProfileAutomationResolver {
     for (final profileId in candidateProfileIds) {
       if (!asked.add(profileId)) continue;
       final profile = _transcribing(
-        await _profileResolver.resolveByProfileId(profileId),
+        await _profileResolver.resolveByProfileId(
+          profileId,
+          allowSpeechOnly: true,
+        ),
       );
       if (profile != null) return profile;
     }
-    return _transcribing(await resolveDefaultProfile());
+    return _transcribing(
+      await _profileResolver.resolveDefaultProfile(allowSpeechOnly: true),
+    );
   }
 
   /// One subject tier of [resolveTranscriptionProfile], read by [read]; null
@@ -243,6 +248,8 @@ class ProfileAutomationResolver {
   /// this subject still wins every capability it does own.
   ///
   /// Profiles that cannot be loaded are skipped rather than ending the walk.
+  /// One that can only transcribe is included
+  /// ([ResolvedProfile.canThink]): a caller must not ask it for more.
   Future<List<ResolvedProfile>> resolveAutomationFallbacks(
     String subjectId,
   ) async {
@@ -259,7 +266,10 @@ class ProfileAutomationResolver {
 
     final resolved = <ResolvedProfile>[];
     for (final profileId in candidateProfileIds) {
-      final profile = await _profileResolver.resolveByProfileId(profileId);
+      final profile = await _profileResolver.resolveByProfileId(
+        profileId,
+        allowSpeechOnly: true,
+      );
       if (profile == null) {
         _domainLogger.log(
           LogDomain.ai,

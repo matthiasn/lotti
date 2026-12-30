@@ -13,7 +13,7 @@ part 'sync_node_profile.g.dart';
 /// without requiring a `NodeCapability.ollama` rename across stored snapshots.
 /// `omlxLlm` follows the same pattern for the local OpenAI-compatible oMLX
 /// runtime.
-enum NodeCapability { omlxLlm, ollamaLlm, voxtral, whisper, sherpa }
+enum NodeCapability { omlxLlm, ollamaLlm, voxtral, whisper, sherpa, tinyAsr }
 
 /// Resolves the [NodeCapability] that advertises support for [providerType],
 /// or null when the provider is cloud-only (no node-capability token exists
@@ -30,6 +30,8 @@ NodeCapability? nodeCapabilityFromProviderType(
       return NodeCapability.voxtral;
     case InferenceProviderType.sherpa:
       return NodeCapability.sherpa;
+    case InferenceProviderType.tinyAsr:
+      return NodeCapability.tinyAsr;
     case InferenceProviderType.whisper:
       return NodeCapability.whisper;
     case InferenceProviderType.alibaba:

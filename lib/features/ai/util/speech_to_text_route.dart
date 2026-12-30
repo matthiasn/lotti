@@ -19,6 +19,7 @@ bool routesToSpeechToText(AiConfigInferenceProvider provider, String model) =>
     switch (provider.inferenceProviderType) {
       InferenceProviderType.whisper ||
       InferenceProviderType.sherpa ||
+      InferenceProviderType.tinyAsr ||
       InferenceProviderType.voxtral => true,
       InferenceProviderType.openAi =>
         OpenAiTranscriptionRepository.isOpenAiTranscriptionModel(model),

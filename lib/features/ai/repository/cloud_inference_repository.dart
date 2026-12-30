@@ -23,6 +23,7 @@ import 'package:lotti/features/ai/repository/openai_transcription_repository.dar
 import 'package:lotti/features/ai/repository/voxtral_inference_repository.dart';
 import 'package:lotti/features/ai/repository/whisper_inference_repository.dart';
 import 'package:lotti/features/ai/speech/sherpa_transcription_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_transcription_repository.dart';
 import 'package:lotti/features/ai/util/image_processing_utils.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:openai_dart/openai_dart.dart' hide GeneratedImage;
@@ -88,6 +89,7 @@ class CloudInferenceRepository {
 
     _generateMore = CloudInferenceGenerateMore(
       sherpaRepository: () => ref.read(sherpaTranscriptionRepositoryProvider),
+      tinyAsrRepository: () => ref.read(tinyAsrTranscriptionRepositoryProvider),
       ollamaRepository: ollamaRepository,
       geminiRepository: geminiRepository,
       dashScopeRepository: dashScopeRepository,

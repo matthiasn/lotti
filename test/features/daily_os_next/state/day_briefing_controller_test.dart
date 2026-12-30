@@ -17,11 +17,13 @@ import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/entity_factories.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_data/test_data.dart';
 import '../../agents/test_data/ai_config_factories.dart';
 import '../../goals/helpers/goal_home_fixtures.dart';
 
@@ -111,6 +113,9 @@ void main() {
 
   setUp(() {
     db = MockJournalDb();
+    when(
+      () => db.getConfigFlag(privateFlag),
+    ).thenAnswer((_) async => false);
     checklists = MockChecklistRepository();
     briefed = [];
     dueTasks = [due];
@@ -141,11 +146,65 @@ void main() {
     },
   );
 
+  test('an event in the plan is told unless it is private and hidden, or '
+      'gone', () async {
+    for (final (id, private) in [('walk', null), ('vet', true)]) {
+      when(() => db.journalEntityById(id)).thenAnswer(
+        (_) async => testRehearsalEvent.copyWith(
+          meta: testRehearsalEvent.meta.copyWith(id: id, private: private),
+        ),
+      );
+    }
+    when(() => db.journalEntityById('gone')).thenAnswer((_) async => null);
+    final withEvents = draft.copyWith(
+      agendaItems: [
+        for (final id in ['walk', 'vet', 'gone'])
+          AgendaItem(
+            id: id,
+            title: 'stored $id',
+            category: _ops,
+            linkedBlockIds: const [],
+            eventId: id,
+          ),
+        const AgendaItem(
+          id: 'plain',
+          title: 'Lunch',
+          category: _ops,
+          linkedBlockIds: [],
+        ),
+      ],
+    );
+
+    for (final (showsPrivate, told) in [
+      (false, ['stored walk', 'Lunch']),
+      (true, ['stored walk', 'stored vet', 'stored gone', 'Lunch']),
+    ]) {
+      when(
+        () => db.getConfigFlag(privateFlag),
+      ).thenAnswer((_) async => showsPrivate);
+      final c = container();
+      await c
+          .read(dayBriefingControllerProvider(_day).notifier)
+          .write(draft: withEvents, actual: actual, languageCode: 'en');
+      expect(
+        c.read(dayBriefingControllerProvider(_day)).mayNamePrivate,
+        showsPrivate,
+      );
+      expect(briefed.last.plan.map((item) => item.title), told);
+    }
+  });
+
   group('what the goals ask for', () {
     final swim = goalTestIdentity('swim', 'Swim to the far floe');
     final goals = (
       open: [
-        (agentId: 'swim', title: 'Swim', measured: null, verdict: null),
+        (
+          agentId: 'swim',
+          title: 'Swim',
+          measured: null,
+          verdict: null,
+          progress: null,
+        ),
       ],
       achieved: const <DayGoal>[],
     );

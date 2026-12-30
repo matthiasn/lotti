@@ -76,6 +76,7 @@ class ProviderChipConstants {
     InferenceProviderType.lotti: _neutralColors,
     InferenceProviderType.whisper: _whisperColors,
     InferenceProviderType.sherpa: _whisperColors,
+    InferenceProviderType.tinyAsr: _whisperColors,
     InferenceProviderType.voxtral: (
       dark: Color(0xFFFF6B6B),
       light: Color(0xFFE53935), // Red/Coral

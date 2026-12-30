@@ -102,8 +102,8 @@ ProfileAutomationResolver profileAutomationResolver(Ref ref) {
 /// has something to control when any of them could run:
 ///
 /// - that profile carries an `automate: true` skill assignment;
-/// - that profile resolves — its thinking model summarises pull requests,
-///   and its transcription slot, if any, transcribes recordings;
+/// - that profile resolves — its thinking model, if any, summarises pull
+///   requests, and its transcription slot, if any, transcribes recordings;
 /// - the device's Settings default resolves, which both fall back to.
 ///
 /// The form also shows the switch whenever it is on, so automation that was
@@ -123,9 +123,13 @@ Future<bool> categoryAutomationAvailable(Ref ref, String? profileId) async {
         config.skillAssignments.any((assignment) => assignment.automate)) {
       return true;
     }
-    if (await profiles.resolveByProfileId(profileId) != null) return true;
+    final profile = await profiles.resolveByProfileId(
+      profileId,
+      allowSpeechOnly: true,
+    );
+    if (profile != null) return true;
   }
-  return await profiles.resolveDefaultProfile() != null;
+  return await profiles.resolveDefaultProfile(allowSpeechOnly: true) != null;
 }
 
 /// Whether the category owning an entry has automatic inference switched

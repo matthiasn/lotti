@@ -1,13 +1,19 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_block_edit_modal.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/time_pickers/design_system_picker_wheels.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/settings/settings_picker_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -26,6 +32,7 @@ const _focus = DayAgentCategory(
 TimeBlock _block({
   String title = 'Rehearse emergency penguin briefing',
   String? taskId,
+  String? eventId,
   TimeBlockType type = TimeBlockType.ai,
   DateTime? start,
   DateTime? end,
@@ -39,6 +46,7 @@ TimeBlock _block({
   state: TimeBlockState.drafted,
   category: _focus,
   taskId: taskId,
+  eventId: eventId,
   reason: reason,
 );
 
@@ -47,14 +55,14 @@ class _Launcher extends StatelessWidget {
     required this.block,
     required this.onResult,
     required this.categories,
-    this.onOpenTask,
+    this.onOpen,
     this.actions,
   });
 
   final TimeBlock block;
   final ValueChanged<DayBlockEditResult?> onResult;
   final List<CategoryDefinition> categories;
-  final VoidCallback? onOpenTask;
+  final VoidCallback? onOpen;
   final DayBlockEditActions? actions;
 
   @override
@@ -65,7 +73,7 @@ class _Launcher extends StatelessWidget {
           context: context,
           block: block,
           categoryOptions: categories,
-          actions: actions ?? DayBlockEditActions(onOpenTask: onOpenTask),
+          actions: actions ?? DayBlockEditActions(onOpen: onOpen),
         ),
       ),
       child: const Text('Open'),
@@ -118,7 +126,7 @@ void main() {
     WidgetTester tester, {
     required TimeBlock block,
     required ValueChanged<DayBlockEditResult?> onResult,
-    VoidCallback? onOpenTask,
+    VoidCallback? onOpen,
     MediaQueryData? mediaQueryData,
   }) async {
     useWideView(tester);
@@ -134,7 +142,7 @@ void main() {
             longColorDefinition,
             shorthandColorDefinition,
           ],
-          onOpenTask: onOpenTask,
+          onOpen: onOpen,
         ),
         mediaQueryData: mediaQueryData,
       ),
@@ -280,7 +288,7 @@ void main() {
       tester,
       block: _block(taskId: 'task-1'),
       onResult: (_) {},
-      onOpenTask: () => openTaskCalls += 1,
+      onOpen: () => openTaskCalls += 1,
     );
 
     expect(find.byType(TextField), findsNothing);
@@ -642,6 +650,7 @@ void main() {
       WidgetTester tester, {
       required TimeBlock block,
       required DayBlockEditActions Function(List<String> calls) actions,
+      List<Override> overrides = const [],
     }) async {
       useWideView(tester);
       final calls = <String>[];
@@ -653,6 +662,7 @@ void main() {
             onResult: (_) {},
             actions: actions(calls),
           ),
+          overrides: overrides,
         ),
       );
       await tester.tap(find.text('Open'));
@@ -666,15 +676,22 @@ void main() {
         tester.element(find.byType(_Launcher)).messages;
 
     DayBlockEditActions all(List<String> calls) => DayBlockEditActions(
-      onOpenTask: () => calls.add('open'),
+      onOpen: () => calls.add('open'),
       onLinkTask: () => calls.add('link'),
-      onUnlinkTask: () => calls.add('unlink'),
+      onUnlink: () => calls.add('unlink'),
       onCreateTask: () => calls.add('create'),
+      onLinkEvent: () => calls.add('linkEvent'),
+      onCreateEvent: () => calls.add('createEvent'),
       onRemove: () => calls.add('remove'),
     );
 
     Future<void> tapText(WidgetTester tester, String text) async {
-      await tester.ensureVisible(find.text(text));
+      // Scrolled to the middle, clear of the sticky footer.
+      await Scrollable.ensureVisible(
+        tester.element(find.text(text)),
+        alignment: 0.5,
+      );
+      await tester.pump();
       await tester.tap(find.text(text));
       await tester.pumpAndSettle();
     }
@@ -705,6 +722,80 @@ void main() {
       await tapText(tester, messagesOf(tester).dailyOsNextBlockLinkTask);
 
       expect(calls, ['link']);
+    });
+
+    testWidgets('an event can be linked or created from the editor', (
+      tester,
+    ) async {
+      final calls = await openWith(tester, block: _block(), actions: all);
+      final messages = messagesOf(tester);
+
+      await tapText(tester, messages.dailyOsNextBlockLinkEvent);
+      expect(calls, ['linkEvent']);
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await tapText(tester, messages.dailyOsNextBlockCreateEvent);
+      expect(calls, ['linkEvent', 'createEvent']);
+    });
+
+    testWidgets("an event's block opens and unlinks it, and its title is "
+        'read-only', (tester) async {
+      final block = _block(eventId: 'event-1');
+      final calls = await openWith(tester, block: block, actions: all);
+      final messages = messagesOf(tester);
+
+      expect(find.text(block.title), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text(messages.dailyOsNextBlockLinkEvent), findsNothing);
+      expect(find.text(messages.dailyOsNextBlockCreateEvent), findsNothing);
+      expect(find.text(messages.dailyOsNextBlockEditOpenTask), findsNothing);
+
+      await tapText(tester, messages.dailyOsNextBlockUnlinkEvent);
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await tapText(tester, messages.dailyOsNextBlockEditOpenEvent);
+      expect(calls, ['unlink', 'open']);
+    });
+
+    testWidgets('a private event is neither named nor unlinked once hidden, '
+        'also while the editor is open', (tester) async {
+      await setUpTestGetIt();
+      addTearDown(tearDownTestGetIt);
+      final block = _block(
+        eventId: 'event-1',
+      ).copyWith(title: 'Private entry', reason: 'The ice is thick');
+      final showsPrivate = StreamController<bool>();
+      addTearDown(showsPrivate.close);
+      await openWith(
+        tester,
+        block: block,
+        actions: all,
+        overrides: [
+          liveTaskMetadataProvider.overrideWith(
+            (ref, id) async =>
+                const LiveTaskMetadata(title: 'Ice walk', isPrivateEvent: true),
+          ),
+          configFlagProvider(
+            privateFlag,
+          ).overrideWith((ref) => showsPrivate.stream),
+        ],
+      );
+      final messages = messagesOf(tester);
+
+      for (final (shown, title, unlink) in [
+        (true, 'Ice walk', findsOneWidget),
+        (false, 'Private entry', findsNothing),
+      ]) {
+        showsPrivate.add(shown);
+        await tester.pumpAndSettle();
+        expect(find.text(title), findsOneWidget);
+        for (final words in ['Ice walk', 'The ice is thick']) {
+          expect(find.text(words), shown ? findsOneWidget : findsNothing);
+        }
+        expect(find.text(messages.dailyOsNextBlockUnlinkEvent), unlink);
+        expect(find.text(messages.dailyOsNextBlockRemove), findsOneWidget);
+      }
     });
 
     testWidgets('a task-linked block offers open, unlink and remove', (

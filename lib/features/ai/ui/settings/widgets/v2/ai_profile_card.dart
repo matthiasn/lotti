@@ -75,7 +75,11 @@ class AiProfileCard extends StatelessWidget {
       _ProfileSlot(
         icon: LottiIcons.reasoning,
         label: messages.aiCapabilityChipThinking,
-        modelId: profile.thinkingModelId,
+        // An on-device speech model fills the required slot of a profile
+        // that can only transcribe; it does not think, so it is not listed.
+        modelId: providerType?.isEmbedded ?? false
+            ? null
+            : profile.thinkingModelId,
       ),
       _ProfileSlot(
         icon: LottiIcons.chat,

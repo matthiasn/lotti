@@ -279,6 +279,30 @@ void main() {
       },
     );
 
+    test('move_block moves a block with an event and leaves the rest', () {
+      final held = block().copyWith(eventId: 'event-walk');
+      final start = DateTime(2024, 3, 15, 14);
+      final end = DateTime(2024, 3, 15, 15);
+
+      final result = applyPlanDiffItem(
+        item('move_block', {
+          'blockId': 'block-1',
+          'toStart': start.toIso8601String(),
+          'toEnd': end.toIso8601String(),
+          'title': 'Ops work',
+          'categoryId': 'cat-ops',
+          'taskId': 'task-ops',
+          'type': 'buffer',
+          'remainingMinutes': 30,
+        }),
+        [held],
+        addedBlockState: PlannedBlockState.drafted,
+        taskCategoryIds: const {'task-ops': 'cat-ops'},
+      );
+
+      expect(result.single, held.copyWith(startTime: start, endTime: end));
+    });
+
     test('move_block re-derives the category even when only times move', () {
       // Applied at acceptance, not only at proposal: a change set written
       // before this rule — or by a peer on an older build — is filed

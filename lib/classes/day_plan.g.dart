@@ -74,6 +74,7 @@ _PlannedBlock _$PlannedBlockFromJson(Map<String, dynamic> json) =>
       endTime: DateTime.parse(json['endTime'] as String),
       note: json['note'] as String?,
       taskId: json['taskId'] as String?,
+      eventId: json['eventId'] as String?,
       title: json['title'] as String?,
       type:
           $enumDecodeNullable(_$PlannedBlockTypeEnumMap, json['type']) ??
@@ -93,6 +94,7 @@ Map<String, dynamic> _$PlannedBlockToJson(_PlannedBlock instance) =>
       'endTime': instance.endTime.toIso8601String(),
       'note': instance.note,
       'taskId': instance.taskId,
+      'eventId': instance.eventId,
       'title': instance.title,
       'type': _$PlannedBlockTypeEnumMap[instance.type]!,
       'state': _$PlannedBlockStateEnumMap[instance.state]!,

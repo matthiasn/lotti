@@ -137,7 +137,11 @@ class DayBriefingVoice {
       hasPlan: hasPlan,
       now: clock.now(),
     ).next;
-    final upcomingTitle = watchLiveTaskMetadata(ref, upcoming?.taskId).title;
+    final upcomingTitle = watchLiveTaskMetadata(
+      ref,
+      upcoming?.linkedId,
+      isEvent: upcoming?.eventId != null,
+    ).title;
     final tally = ref.watch(dayTallyProvider(draft.dayDate));
     final goals = watchDayBriefingGoals(context, ref, draft.dayDate);
     final active = ref.watch(
@@ -160,13 +164,27 @@ class DayBriefingVoice {
       final next = briefing.next;
       final nextTitle = next?.id == upcoming?.id
           ? upcomingTitle
-          : await readLiveTaskTitle(ref, next?.taskId);
+          : await readLiveTaskTitle(
+              ref,
+              next?.linkedId,
+              isEvent: next?.eventId != null,
+            );
+      if (!context.mounted) return;
+      final longest = briefing.longest;
+      final longestTitle = longest?.id == next?.id
+          ? nextTitle
+          : await readLiveTaskTitle(
+              ref,
+              longest?.linkedId,
+              isEvent: longest?.eventId != null,
+            );
       if (!context.mounted) return;
       final text = composeDayBriefing(
         context.messages,
         briefing,
         (moment) => formatClock(context, moment),
         nextTitle: nextTitle,
+        longestTitle: longestTitle,
         tally: tally,
         goals: goals?.spoken,
       );
@@ -259,13 +277,15 @@ String withoutDoubledStop(String sentence) => sentence.replaceFirstMapped(
 /// blocks are planned, what comes next (or that nothing is left today), the
 /// longest block, and the time still free. Without a plan, only the
 /// invitation to check in. [clockLabel] spells a time of day; [nextTitle]
-/// is as in [composeDayHeadline]. [goals] — what the goals ask for today,
+/// is as in [composeDayHeadline], and [longestTitle] names the longest block
+/// the same way. [goals] — what the goals ask for today,
 /// already worded — is said first: the day begins with them.
 String composeDayBriefing(
   AppLocalizations messages,
   DayBriefing briefing,
   String Function(DateTime moment) clockLabel, {
   String? nextTitle,
+  String? longestTitle,
   DayTally? tally,
   String? goals,
 }) {
@@ -283,7 +303,7 @@ String composeDayBriefing(
     if (briefing.hasPlan) ...[
       if (longest != null)
         messages.dailyOsNextBriefingLongest(
-          longest.title,
+          longestTitle ?? longest.title,
           _duration(messages, longest.duration.inMinutes),
         ),
       if (briefing.freeMinutes > 0)
