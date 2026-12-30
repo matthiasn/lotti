@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:08:05Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T17:30:00Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -56,6 +56,14 @@ sources:
     resource: ../../lib/features/events/ui/pages/event_report_page.dart
     title: EventReportPage — reading, checking, closing and editing the report
     last_modified: 2026-12-24
+  - id: share-pages
+    resource: ../../lib/features/events/logic/event_share_pages.dart
+    title: EventSummaryPaper — a shared event on as few A4 pages as it takes
+    last_modified: 2026-12-30
+  - id: share-files
+    resource: ../../lib/features/events/service/event_share_exporter.dart
+    title: What is ticked of an event as files, and how they are handed over
+    last_modified: 2026-12-30
   - id: plan
     resource: ../../docs/implementation_plans/2026-11-01_event_agent_record.md
     title: Event agent record plan — image analysis, on-device search, person links
@@ -988,6 +996,57 @@ window's bottom edge under it. And the mobile shell **unmounts the launcher on
 alike — so the bar docks flush with the home indicator
 ([navigation](../architecture/navigation.md#chrome-rules-are-pure-functions-of-router-state)).
 Go back to reach the overview and its launcher, as on a task or an entry.
+
+# Shown to somebody else
+
+*Share summary* in the header's menu makes a PDF of the event, or 9:16 pictures for a
+story ([ADR 0243](../../docs/adr/0243-only-what-was-ticked-leaves-an-event.md)). It is
+there once the event holds something. `showEventShareSheet` is the one sheet for both.
+
+![Shown to somebody else](diagrams/events-10.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Choosing: Share summary
+  Choosing --> Choosing: tick, name a stop, PDF or story
+  Choosing --> Making: Share or Save
+  Making --> [*]: closed, nothing handed over
+  Making --> HandingOver: files made
+  Making --> Choosing: failed, and says so
+  HandingOver --> Choosing: dialog dismissed
+  HandingOver --> [*]: shared or saved
+```
+
+</details>
+
+- **`eventShareStops` puts the linked entries into stops**: a new one begins more than
+  100 m on, on another day, or once the event is over; where a place is missing, after
+  an hour without an entry. A stop goes by the id of its first entry, and has no
+  name unless the user gives it one: Lotti does not know what places are called.
+- **`EventShareChoice` is what the user ticked, `EventSummary` what comes of it.** Both
+  formats are laid out from the summary, which holds nothing that was not ticked. The
+  choice is kept until the app ends (`eventShareChoiceProvider`, one per event).
+- **What starts unticked is a rule, not a taste**: private entries, words that were said
+  or imported, people, a report that is not closed, and what was recorded after the
+  event. *All* leaves private photos out.
+- **A dot needs something ticked that was recorded there**, by the rule of
+  [the places](#where-it-was) and without its fallback. A place with a `reach` gets none.
+- **A page is a list of marks** (`EventSummaryPage`), painted by `EventSummaryPainter` on the
+  screen and into the file. The page is 1.4 units to a point, so the app's own text styles
+  print at 8 to 25 pt.
+- **`EventSummaryPaper` tries one page first**, with ever smaller photos, and goes on to
+  more only when the smallest do not fit. `photosTooMany` says how many fewer would.
+- **The preview keeps its pages** while the photos of the next are read, four at a time.
+  Tiles that do not come within 15 seconds, or not at all, mean a page without a map, and
+  the *Map* switch says why.
+- **`drawEventPage` reads each photo again**, as large as its box needs at 300 dpi, and
+  only pixels go on: the camera's metadata does not. `picturesToPdf` wraps a JPEG per page.
+- **Phones share from a folder that is emptied before the next time**, not after: the
+  app that gets the files may still be reading. Computers save through a dialog, several
+  pictures into a folder in which nothing is replaced.
 
 # Related
 

@@ -26,6 +26,7 @@ import 'package:lotti/features/design_system/components/toasts/design_system_toa
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/events/state/event_report.dart';
+import 'package:lotti/features/events/state/event_share_controller.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
 import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
@@ -35,6 +36,7 @@ import 'package:lotti/features/events/ui/widgets/event_cover_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
 import 'package:lotti/features/events/ui/widgets/event_report_section.dart';
+import 'package:lotti/features/events/ui/widgets/event_share_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_star_rating.dart';
 import 'package:lotti/features/journal/model/entry_state.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
@@ -1322,6 +1324,57 @@ void main() {
         },
       );
     }
+
+    testWidgets('the overflow menu opens what can be shared of the event', (
+      tester,
+    ) async {
+      final version = eventReportVersion(markdown: 'It was **loud**.');
+      final report = eventReportDocument(version, closedNumber: 1);
+      await pumpResolved(
+        tester,
+        linked: [testImageEntry, testTextEntry],
+        extraOverrides: [
+          mapTilesOverride(),
+          eventPhotoReaderProvider.overrideWithValue((_, _) async => null),
+          eventReportProvider(_eventId).overrideWithValue(report),
+          taskDocumentCurrentVersionProvider((
+            taskId: _eventId,
+            documentId: report.id,
+          )).overrideWith((ref) async => version),
+          peopleOnEntryProvider(_eventId).overrideWith(
+            (ref) async => [makeTestPerson(id: 'p1', title: 'Pip')],
+          ),
+        ],
+      );
+      await tester.tap(find.byIcon(LottiIcons.more));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Share summary'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      final source = tester
+          .widget<EventShareSheet>(find.byType(EventShareSheet))
+          .source;
+      expect(source.title, 'Launch Party');
+      expect(source.when, 'Tue, 12 May 2026');
+      expect(source.report, 'It was loud.');
+      expect(source.isReportTicked, isTrue);
+      expect(source.people, 'Pip');
+      expect(
+        source.items.map((item) => item.id),
+        unorderedEquals([testImageEntry.meta.id, testTextEntry.meta.id]),
+      );
+    });
+
+    testWidgets('an event that holds nothing yet has nothing to share', (
+      tester,
+    ) async {
+      await pumpResolved(tester, linked: [testTask]);
+      await tester.tap(find.byIcon(LottiIcons.more));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete event'), findsOneWidget);
+      expect(find.text('Share summary'), findsNothing);
+    });
 
     testWidgets('the overflow menu opens the cover picker and sets the cover', (
       tester,

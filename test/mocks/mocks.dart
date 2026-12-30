@@ -2016,6 +2016,14 @@ class FakeFileSelectorPlatform extends Fake
   FileSaveLocation? saveLocationToReturn;
   String? lastSuggestedName;
 
+  /// The folder the user picks; `null` for a dismissed dialog.
+  String? directoryToReturn;
+
+  @override
+  Future<String?> getDirectoryPathWithOptions(
+    FileDialogOptions options,
+  ) async => directoryToReturn;
+
   @override
   Future<List<XFile>> openFiles({
     List<XTypeGroup>? acceptedTypeGroups,

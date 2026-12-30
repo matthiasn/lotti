@@ -1,0 +1,252 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
+import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:lotti/features/events/logic/event_share.dart';
+import 'package:lotti/features/events/logic/event_share_marks.dart';
+import 'package:lotti/features/events/logic/event_share_pages.dart';
+import 'package:lotti/features/events/logic/event_share_slides.dart';
+import 'package:lotti/features/events/service/event_share_exporter.dart';
+import 'package:lotti/features/events/service/event_share_painter.dart';
+import 'package:lotti/widgets/map/map_tiles.dart';
+
+/// Reads the photos of a shared event, makes the files, and hands them over.
+final eventPhotoReaderProvider = Provider<EventPhotoReader>(
+  (ref) => readEventPhoto,
+  name: 'eventPhotoReaderProvider',
+);
+final eventShareFilesProvider = Provider<EventShareFileMaker>(
+  (ref) => eventShareFiles,
+  name: 'eventShareFilesProvider',
+);
+final eventShareHandoverProvider = Provider<EventShareHandover>(
+  (ref) => handOverEventShare,
+  name: 'eventShareHandoverProvider',
+);
+
+/// What the user has picked to share of an event, null until the sheet was
+/// open. It stays while the app runs, so that a sheet closed by accident loses
+/// nothing.
+final NotifierProviderFamily<
+  EventShareChoiceController,
+  EventShareChoice?,
+  String
+>
+eventShareChoiceProvider =
+    NotifierProvider.family<
+      EventShareChoiceController,
+      EventShareChoice?,
+      String
+    >(
+      (_) => EventShareChoiceController(),
+      name: 'eventShareChoiceProvider',
+    );
+
+class EventShareChoiceController extends Notifier<EventShareChoice?> {
+  @override
+  EventShareChoice? build() => null;
+
+  void open(EventShareSource source) =>
+      state ??= EventShareChoice.opening(source);
+
+  void change(EventShareChoice Function(EventShareChoice choice) change) {
+    if (state case final choice?) state = change(choice);
+  }
+
+  void togglePhoto(String id) =>
+      change((it) => it.copyWith(photos: _flipped(it.photos, id)));
+
+  void toggleText(String id) =>
+      change((it) => it.copyWith(texts: _flipped(it.texts, id)));
+
+  /// Ticks all photos of a [stop], or none if all are. A private one is only
+  /// ever ticked by itself.
+  void toggleAll(EventShareStop stop) => change((it) {
+    final all = {for (final photo in stop.openPhotos) photo.id};
+    return it.copyWith(
+      photos: it.photos.containsAll(all)
+          ? it.photos.difference(all)
+          : it.photos.union(all),
+    );
+  });
+
+  void name(String stopId, String name) =>
+      change((it) => it.copyWith(names: {...it.names, stopId: name}));
+
+  static Set<String> _flipped(Set<String> ids, String id) =>
+      ids.contains(id) ? ids.difference({id}) : {...ids, id};
+}
+
+/// The pages as they will be shared, laid out again for every change of the
+/// choice. What was there stays until the photos of the next are read.
+class EventSharePreview extends ChangeNotifier {
+  new({
+    required this.source,
+    required this.labels,
+    required this.withPeople,
+    required this.tilesFor,
+    required this.read,
+  });
+
+  final EventShareSource source;
+  final EventSummaryLabels labels;
+  final String Function(String people) withPeople;
+  final MapTiles Function(EventShareFormat format) tilesFor;
+  final EventPhotoReader read;
+
+  /// Enough for the preview. The files are drawn from the photos themselves.
+  static const _longest = 640;
+
+  /// With more photos than this each is small on its page.
+  static const _many = 40;
+
+  /// A map that takes longer than this is left out.
+  static const Duration patience = Duration(seconds: 15);
+
+  /// Null until the first ones are laid out.
+  List<EventSummaryPage>? get pages => _pages;
+  List<EventSummaryPage>? _pages;
+  EventSummary? _summary;
+  bool get isEmpty => _summary?.isEmpty ?? true;
+
+  EventShareFormat get format => _format;
+  EventShareFormat _format = EventShareFormat.pdf;
+  int get photoCount =>
+      _summary?.stops.fold<int>(0, (sum, it) => sum + it.photos.length) ?? 0;
+
+  /// How many photos fewer would fit on one page.
+  int? get photosTooMany => _photosTooMany;
+  int? _photosTooMany;
+
+  /// Whether there is a map to be had: not without a connection, unless it was
+  /// looked at before.
+  bool get canMap => _canMap;
+  bool _canMap = true;
+
+  Map<String, ui.Image> get photos => _photos;
+  Map<String, ui.Image> _photos = const {};
+  final Set<String> _unreadable = {};
+
+  /// Ends when what was picked last is laid out, with its map.
+  Future<void> get settled => _settled;
+  Future<void> _settled = Future.value();
+  int _turn = 0;
+  bool _isDisposed = false;
+
+  Future<void> show(EventShareChoice choice) => _settled = _show(choice);
+
+  Future<void> _show(EventShareChoice choice) async {
+    final turn = ++_turn;
+    bool isStale() => _isDisposed || turn != _turn;
+    await _readPhotos(choice, isStale: isStale);
+    if (isStale()) return;
+    final withMap = _layOut(choice);
+    void use() => _use(
+      _canMap ? withMap : _layOut(choice, canMap: false),
+      choice.format,
+    );
+    use();
+
+    final tiles = tilesFor(choice.format);
+    final wanted = eventSummaryTiles(withMap.pages);
+    try {
+      await tiles.want(wanted, by: this).timeout(patience);
+    } on TimeoutException {
+      // What is there by now has to do.
+    }
+    if (isStale()) return;
+    final missing = wanted.where((tile) => tiles[tile] == null).length;
+    final couldMap = _canMap;
+    // One of many can be missing for good. Without a map in it there is no
+    // telling whether there would be one.
+    if (wanted.isNotEmpty) _canMap = missing * 2 < wanted.length;
+    if (_canMap != couldMap) use();
+  }
+
+  /// A few at a time: hundreds of files at once are more than a phone can hold.
+  Future<void> _readPhotos(
+    EventShareChoice choice, {
+    required bool Function() isStale,
+  }) async {
+    final longest = choice.photos.length > _many ? _longest ~/ 2 : _longest;
+    final missing = source.items.where(
+      (item) =>
+          item.photoPath != null &&
+          choice.photos.contains(item.id) &&
+          !_photos.containsKey(item.id) &&
+          !_unreadable.contains(item.id),
+    );
+    for (final some in missing.toList().slices(4)) {
+      if (isStale()) return;
+      final found = await Future.wait([
+        for (final item in some)
+          read(item.photoPath!, longest).then((photo) => (item.id, photo)),
+      ]);
+      for (final (id, photo) in found) {
+        if (photo == null) {
+          _unreadable.add(id);
+        } else if (_isDisposed || _photos.containsKey(id)) {
+          // Another change can have read the same one in the meantime.
+          photo.dispose();
+        } else {
+          _photos = {..._photos, id: photo};
+        }
+      }
+    }
+  }
+
+  _Laid _layOut(EventShareChoice choice, {bool canMap = true}) {
+    final summary = EventSummary.of(
+      source,
+      choice,
+      aspects: {
+        for (final MapEntry(:key, :value) in _photos.entries)
+          key: value.width / value.height,
+      },
+      withPeople: withPeople,
+      canMap: canMap,
+    );
+    if (choice.format == EventShareFormat.story) {
+      return (
+        summary: summary,
+        pages: eventSummarySlides(summary, credit: labels.credit),
+        photosTooMany: null,
+      );
+    }
+    final paper = EventSummaryPaper(summary, labels);
+    return (
+      summary: summary,
+      pages: paper.pages,
+      photosTooMany: paper.photosTooMany,
+    );
+  }
+
+  void _use(_Laid laid, EventShareFormat format) {
+    _pages = laid.pages;
+    _summary = laid.summary;
+    _photosTooMany = laid.photosTooMany;
+    _format = format;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    for (final format in EventShareFormat.values) {
+      tilesFor(format).leave(this);
+    }
+    for (final photo in _photos.values) {
+      photo.dispose();
+    }
+    super.dispose();
+  }
+}
+
+typedef _Laid = ({
+  EventSummary summary,
+  List<EventSummaryPage> pages,
+  int? photosTooMany,
+});

@@ -8223,6 +8223,99 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventsFromPostWeek => '± 1 uge';
 
   @override
+  String get eventShareAfterEvent => 'Optaget efter begivenheden';
+
+  @override
+  String get eventShareAll => 'Alle';
+
+  @override
+  String get eventShareCredit => 'Lavet med Lotti';
+
+  @override
+  String eventShareFewerPhotos(int count) {
+    return 'én side med $count færre';
+  }
+
+  @override
+  String get eventShareNameStop => 'Giv dette stop et navn';
+
+  @override
+  String eventShareNameStopAt(String time) {
+    return 'Navn på stoppet kl. $time';
+  }
+
+  @override
+  String get eventShareNoConnection => 'Kræver forbindelse';
+
+  @override
+  String get eventShareNone => 'Ingen';
+
+  @override
+  String eventSharePageNumber(int page, int pages) {
+    return 'Side $page af $pages';
+  }
+
+  @override
+  String eventSharePageOf(int page, int pages) {
+    return '$page af $pages';
+  }
+
+  @override
+  String eventSharePages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sider',
+      one: '1 side',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventSharePdf => 'PDF';
+
+  @override
+  String get eventShareReport => 'Din rapport';
+
+  @override
+  String get eventShareSave => 'Gem…';
+
+  @override
+  String eventShareSaved(String name) {
+    return 'Gemt: $name';
+  }
+
+  @override
+  String get eventShareShare => 'Del…';
+
+  @override
+  String eventShareSlideNumber(int page, int pages) {
+    return 'Billede $page af $pages';
+  }
+
+  @override
+  String eventShareSlides(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count billeder',
+      one: '1 billede',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventShareStory => 'Story';
+
+  @override
+  String get eventShareTitle => 'Del resumé';
+
+  @override
+  String eventShareWith(String people) {
+    return 'med $people';
+  }
+
+  @override
   String get eventsIntensityClear => 'Tydeligt';
 
   @override
@@ -14208,6 +14301,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get onboardingConnectRecommended => 'Anbefalet';
 
   @override
+  String get onboardingConnectTinyAsrTagline =>
+      'På denne enhed · tale til tekst, engelsk';
+
+  @override
   String get onboardingFirstTaskCreatedTitle => 'Din første opgave er klar';
 
   @override
@@ -14242,6 +14339,13 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get onboardingMetricsYes => 'Ja';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Med TinyASR skriver jeg talt engelsk ned på denne enhed. Til alt det andet, jeg gør med AI, kan du senere tilføje en anden udbyder i Indstillinger.';
+
+  @override
+  String get onboardingSpeechModelTitle => 'Ingen nøgle, kun én download.';
 
   @override
   String onboardingStageProgress(int current, int total) {
@@ -22058,15 +22162,4 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get yearInSpaceUnavailable =>
       'Året i rummet kræver 3D-grafik, som ikke startede på denne enhed.';
-
-  @override
-  String get onboardingConnectTinyAsrTagline =>
-      'På denne enhed · tale til tekst, engelsk';
-
-  @override
-  String get onboardingSpeechModelTitle => 'Ingen nøgle, kun én download.';
-
-  @override
-  String get onboardingSpeechModelText =>
-      'Med TinyASR skriver jeg talt engelsk ned på denne enhed. Til alt det andet, jeg gør med AI, kan du senere tilføje en anden udbyder i Indstillinger.';
 }
