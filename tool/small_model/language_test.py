@@ -9,6 +9,7 @@ from tool.small_model.language import (
     find_priorities,
     judge_wording,
     looks_like,
+    negated,
     ordinal_words,
     same_word,
     supported,
@@ -152,6 +153,21 @@ class WordingTest(unittest.TestCase):
             with self.subTest(said=said):
                 self.assertEqual(self.judge(accepted, said, language), "doubtful")
 
+    def test_a_negation_belongs_to_its_action(self):
+        phone, pads = "Cancel the old phone contract", "Bremsbeläge kaufen"
+        for wording, note, language, no in (
+            (pads, "das eilt nicht und Bremsbeläge kaufen muss ich", "de", False),
+            (pads, "das eilt nicht Bremsbeläge kaufen muss ich", "de", False),
+            (pads, "das eilt nicht und Bremsbeläge muss ich nicht kaufen", "de", True),
+            (phone, "I need to cancel the old phone contract, but do not cancel the gym membership", "en", False),
+            (phone, "do not cancel the gym membership, but I need to cancel the old phone contract", "en", False),
+            (phone, "I wanted to cancel the old phone contract, but now I must not cancel the phone contract", "en", True),
+            (phone, "the old phone contract, well, I must not cancel it", "en", True),
+            (phone, "it does not work and I need to cancel the old phone contract", "en", False),
+        ):
+            with self.subTest(note=note):
+                self.assertEqual(negated(wording, note, language), no)
+
     def test_a_quantity_belongs_to_its_object(self):
         note = "order forty sausages and twenty drinks"
         for said, verdict in (
@@ -160,6 +176,13 @@ class WordingTest(unittest.TestCase):
         ):
             with self.subTest(said=said):
                 self.assertEqual(judge_wording(["Order forty sausages and twenty drinks"], said, note, "en"), verdict)
+        chairs = "buy 2 red chairs and 3 red tables"
+        for said, verdict in (
+            ("Buy 2 red chairs and 3 red tables", "right"), ("Buy 3 red tables and 2 red chairs", "right"),
+            ("Buy 3 red chairs and 2 red tables", "doubtful"), ("Buy 2 chairs and 3 red tables", "doubtful"),
+        ):
+            with self.subTest(said=said):
+                self.assertEqual(judge_wording(["Buy 2 red chairs and 3 red tables"], said, chairs, "en"), verdict)
         self.assertEqual(judge_wording(["Order forty sausages"], "Order forty drinks and sausages", note, "en"), "doubtful")
 
     def test_words_from_elsewhere_in_the_note(self):

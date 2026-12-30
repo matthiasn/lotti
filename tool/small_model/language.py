@@ -453,27 +453,54 @@ _NOT_ABOUT_IT = {
 }
 
 
+# Not at commas: transcripts put them around every "um".
+_CLAUSE_ENDS = re.compile(r"[.!?;:]|\b(?:and|but|then|und|aber|sondern|dann)\b", re.IGNORECASE)
+
+
 def negated(wording, transcript, language):
     """Whether the transcript says not to do this.
 
     shortcut: looks up to three words back from the verb, so it misses "ich
     kündige den Vertrag nicht"; have a person read a sample of every batch.
     """
-    said, group = words(transcript, language), action_group(wording, language)
-    for n, word in enumerate(said):
-        if any(_same_verb(verb, word, language) for verb in group):
-            for before in range(max(0, n - 3), n):
-                if _NOT[language].fullmatch(said[before]) and said[before + 1] not in _NOT_ABOUT_IT[language]:
-                    return True
-    return False
+    group, about = action_group(wording, language), details(wording, language)
+    asked, refused = False, []
+    for clause in _CLAUSE_ENDS.split(transcript):
+        # "Das eilt nicht" is about the priority, whatever follows it.
+        said = words(_take(_PRIORITIES[language][0][1], " ".join(words(clause, language)), []), language)
+        for n, word in enumerate(said):
+            if not any(_same_verb(verb, word, language) for verb in group):
+                continue
+            if any(
+                _NOT[language].fullmatch(said[before]) and said[before + 1] not in _NOT_ABOUT_IT[language]
+                for before in range(max(0, n - 3), n)
+            ):
+                refused.append(any(_contains(w, said, language) for w in about))
+            else:
+                asked = True
+    # Asked for in one place and refused for another thing in the next is fine.
+    return any(refused) or bool(refused) and not asked
 
 
 def _quantities(spoken, language):
-    """Each number with the word it counts, "" when none follows."""
-    return [
-        (word, next(iter(_content(spoken[n + 1 :], language)), ""))
-        for n, word in enumerate(spoken) if word[0].isdigit() and not word.endswith("o")
-    ]
+    """Each number with the words up to the next one: what it counts comes first."""
+    at = [n for n, word in enumerate(spoken) if word[0].isdigit() and not word.endswith("o")]
+    return [(spoken[n], _content(spoken[n + 1 : end], language)) for n, end in zip(at, [*at[1:], None])]
+
+
+def _quantity_moved(wanted, given, language):
+    """Whether a number of the expected wording counts something else in the given one."""
+    expected, counted = _quantities(wanted, language), _quantities(given, language)
+
+    def kept(number, things):
+        foreign = [w for _, others in expected for w in others if not _contains(w, things, language)]
+        return any(
+            number == other and (not things or bool(what) and same_word(things[0], what[0], language))
+            and not any(_contains(w, what, language) for w in foreign)
+            for other, what in counted
+        )
+
+    return not all(kept(number, things) for number, things in expected)
 
 
 def _judge_one(expected, said, transcript, language, shelved, elsewhere):
@@ -508,11 +535,7 @@ def _judge_one(expected, said, transcript, language, shelved, elsewhere):
         return "doubtful"
     # A date or a word the note uses for something else may be fair or not.
     borrowed = any(_contains(w, others, language) for w in elsewhere)
-    counted = _quantities(given, language)
-    moved = any(
-        not any(number == other and same_word(thing, what, language) for other, what in counted)
-        for number, thing in _quantities(wanted, language)
-    )
+    moved = _quantity_moved(wanted, given, language)
     return "doubtful" if invented or dated or borrowed or moved else "right"
 
 
