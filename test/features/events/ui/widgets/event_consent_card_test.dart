@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
@@ -90,6 +93,7 @@ void main() {
     EventModelConsent consent = EventModelConsent.asked,
     String? templateId = 'tpl-event',
     int photoCount = 3,
+    ValueNotifier<bool>? isShown,
   }) async {
     when(() => cache.getCategoryById('trips')).thenReturn(
       CategoryTestUtils.createTestCategory(
@@ -101,11 +105,16 @@ void main() {
     when(() => db.journalEntityById(eventId)).thenAnswer((_) async => asked);
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
-        EventConsentCard(
-          event: asked.copyWith(
-            data: asked.data.copyWith(modelConsent: consent),
-          ),
-          photoCount: photoCount,
+        ValueListenableBuilder(
+          valueListenable: isShown ?? ValueNotifier(true),
+          builder: (_, shown, _) => shown
+              ? EventConsentCard(
+                  event: asked.copyWith(
+                    data: asked.data.copyWith(modelConsent: consent),
+                  ),
+                  photoCount: photoCount,
+                )
+              : const SizedBox(),
         ),
         overrides: [
           journalRepositoryProvider.overrideWithValue(journal),
@@ -230,7 +239,9 @@ void main() {
     });
   }
 
-  testWidgets('says when the agent could not be made', (tester) async {
+  testWidgets('says when the agent could not be made, also when the card is '
+      'gone by then', (tester) async {
+    final creation = Completer<AgentIdentityEntity>();
     when(
       () => agents.createEventAgent(
         eventId: any(named: 'eventId'),
@@ -238,9 +249,17 @@ void main() {
         profileId: any(named: 'profileId'),
         allowedCategoryIds: any(named: 'allowedCategoryIds'),
       ),
-    ).thenThrow(StateError('template is gone'));
-    await pump(tester);
+    ).thenAnswer((_) => creation.future);
+    final isShown = ValueNotifier(true);
+    addTearDown(isShown.dispose);
+    await pump(tester, isShown: isShown);
     await tester.tap(find.text('Yes, let it read'));
+    await tester.pump();
+    // As on the event page, once the yes is stored.
+    isShown.value = false;
+    await tester.pump();
+    expect(find.byType(EventConsentCard), findsNothing);
+    creation.completeError(StateError('template is gone'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.textContaining('template is gone'), findsOneWidget);

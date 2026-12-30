@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -478,6 +480,7 @@ void main() {
     testWidgets('a failed creation is said even when what offered it is gone', (
       tester,
     ) async {
+      final creation = Completer<AgentIdentityEntity>();
       final harness = _EventHarness.create(categoryId: 'cat-events');
       when(
         () => harness.eventAgentService.createEventAgent(
@@ -486,15 +489,7 @@ void main() {
           allowedCategoryIds: any(named: 'allowedCategoryIds'),
           profileId: any(named: 'profileId'),
         ),
-      ).thenAnswer((_) async {
-        // As when the yes was stored: the card that asked goes.
-        harness.attachAgent();
-        ProviderScope.containerOf(
-          tester.element(find.byType(Scaffold).first),
-        ).invalidate(eventAgentProvider('event-1'));
-        await pumpEventQueue();
-        throw StateError('template is gone');
-      });
+      ).thenAnswer((_) => creation.future);
 
       await tester.pumpWidget(harness.build());
       await tester.pumpAndSettle();
@@ -503,7 +498,15 @@ void main() {
       await tester.tap(find.text('Solo'));
       await tester.pumpAndSettle();
 
+      harness.attachAgent();
+      ProviderScope.containerOf(
+        tester.element(find.byType(Scaffold).first),
+      ).invalidate(eventAgentProvider('event-1'));
+      await tester.pumpAndSettle();
       expect(find.byType(AssignAgentCta), findsNothing);
+
+      creation.completeError(StateError('template is gone'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('template is gone'), findsOneWidget);
     });
 
