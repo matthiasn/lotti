@@ -5,6 +5,6 @@
   "description": "Hands html-minifier-terser's one used call to the maintained html-minifier. See docs-site/README.md.",
   "main": "index.js",
   "dependencies": {
-    "html-minifier": "5.6.1"
+    "html-minifier": "5.6.5"
   }
 }
