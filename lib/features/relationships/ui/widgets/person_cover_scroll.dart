@@ -107,10 +107,6 @@ class _PersonCoverSplitState extends State<PersonCoverSplit> {
   /// How much of the cover has been folded away.
   final _fold = ValueNotifier<double>(0);
 
-  /// Where each column was when it last moved.
-  double _detailsOffset = 0;
-  double _timelineOffset = 0;
-
   /// How far the cover can fold.
   double _range = 0;
   double _identityHeight = 0;
@@ -119,40 +115,40 @@ class _PersonCoverSplitState extends State<PersonCoverSplit> {
   bool _takingAlong = false;
 
   @override
-  void initState() {
-    super.initState();
-    widget.detailsController.addListener(_detailsMoved);
-    _timelineController.addListener(_timelineMoved);
-  }
-
-  @override
   void dispose() {
-    widget.detailsController.removeListener(_detailsMoved);
     _timelineController.dispose();
     _fold.dispose();
     super.dispose();
   }
 
-  void _detailsMoved() {
-    final was = _detailsOffset;
-    final now = _detailsOffset = widget.detailsController.offset;
-    _moved(was: was, now: now, other: _timelineController);
-  }
-
-  void _timelineMoved() {
-    final was = _timelineOffset;
-    final now = _timelineOffset = _timelineController.offset;
-    _moved(was: was, now: now, other: widget.detailsController);
-  }
+  /// Follows [column]'s own scrolling with the cover and [other].
+  ///
+  /// By the notification's delta, not by where the column was last seen: a
+  /// layout that grows out of sight above the reader corrects the offset
+  /// without a word, and is no movement of theirs.
+  Widget _follow(Widget column, {required ScrollController other}) =>
+      NotificationListener<ScrollUpdateNotification>(
+        onNotification: (update) {
+          if (update.depth == 0 && update.metrics.axis == Axis.vertical) {
+            _moved(
+              by: update.scrollDelta ?? 0,
+              now: update.metrics.pixels,
+              other: other,
+            );
+          }
+          return false;
+        },
+        child: column,
+      );
 
   void _moved({
-    required double was,
+    required double by,
     required double now,
     required ScrollController other,
   }) {
     if (_takingAlong) return;
     final fold = _fold.value;
-    final folded = (now > was ? fold + now - was : math.min(fold, now)).clamp(
+    final folded = (by > 0 ? fold + by : math.min(fold, now)).clamp(
       0.0,
       _range,
     );
@@ -166,6 +162,22 @@ class _PersonCoverSplitState extends State<PersonCoverSplit> {
     _takingAlong = false;
   }
 
+  /// Takes the cover's new range before the columns are laid out with it. A
+  /// folded cover stays folded, and both columns keep what they show under
+  /// it.
+  void _setRange(double range) {
+    if (range == _range) return;
+    final fold = _fold.value;
+    final wasFolded = _range > 0 && fold >= _range;
+    _range = range;
+    final folded = wasFolded ? range : math.min(fold, range);
+    if (folded == fold) return;
+    _fold.value = folded;
+    for (final controller in [widget.detailsController, _timelineController]) {
+      if (controller.hasClients) controller.position.correctBy(folded - fold);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final spacing = context.designTokens.spacing;
@@ -177,7 +189,7 @@ class _PersonCoverSplitState extends State<PersonCoverSplit> {
       identityHeight: _identityHeight,
       framed: true,
     );
-    _range = rest - folded;
+    _setRange(rest - folded);
     final headerSliver = _pinned(
       min: top + folded,
       max: top + rest,
@@ -200,17 +212,13 @@ class _PersonCoverSplitState extends State<PersonCoverSplit> {
       children: [
         Positioned.fill(
           child: DetailSplitView(
-            details: widget.details(
-              ViewportStableSliver(
-                controller: widget.detailsController,
-                child: headerSliver,
-              ),
-              fillerSliver,
+            details: _follow(
+              widget.details(headerSliver, fillerSliver),
+              other: _timelineController,
             ),
-            timeline: widget.timeline(
-              _timelineController,
-              headerSliver,
-              fillerSliver,
+            timeline: _follow(
+              widget.timeline(_timelineController, headerSliver, fillerSliver),
+              other: widget.detailsController,
             ),
           ),
         ),

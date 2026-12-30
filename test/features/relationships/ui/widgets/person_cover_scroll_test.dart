@@ -39,30 +39,17 @@ void main() {
     WidgetTester tester, {
     double detailsHeight = 3000,
     double timelineHeight = 3000,
-    double identityHeight = 0,
+    bool hasPicture = true,
   }) async {
     setTestSurfaceSize(tester, size);
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         PersonCoverSplit(
           detailsController: details,
-          hasPicture: true,
+          hasPicture: hasPicture,
           cover: (now) {
             extent = now;
-            return IgnorePointer(
-              child: Stack(
-                key: cover,
-                children: [
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: identityHeight,
-                    child: const SizedBox(),
-                  ),
-                ],
-              ),
-            );
+            return const IgnorePointer(child: SizedBox.expand(key: cover));
           },
           details: (header, filler) =>
               column(details, header, filler, 'details', detailsHeight),
@@ -174,6 +161,54 @@ void main() {
     expect(extent.open, greaterThan(0));
     expect(topOf(tester, 'timeline'), coverBottom(tester));
     expect(topOf(tester, 'details'), coverBottom(tester));
+  });
+
+  testWidgets('an offset the layout corrected is no scrolling: the next '
+      'pixel folds the cover by one', (tester) async {
+    await pumpSplit(tester);
+    // The person's column read down, then the cover opened again halfway
+    // from the timeline.
+    details.jumpTo(1500);
+    await tester.pump();
+    timeline.jumpTo(100);
+    await tester.pump();
+    final fold = extent.rest - extent.height;
+    expect(fold, 100);
+    final place = timeline.offset;
+
+    details.position.correctBy(200);
+    details.jumpTo(details.offset + 1);
+    await tester.pump();
+
+    expect(extent.rest - extent.height, fold + 1);
+    expect(timeline.offset, place + 1);
+  });
+
+  testWidgets('a cover whose height changes while it is folded stays folded, '
+      'and neither column loses its place', (tester) async {
+    for (final before in [true, false]) {
+      await tester.pumpWidget(const SizedBox());
+      await pumpSplit(tester, hasPicture: before);
+      details.jumpTo(700);
+      await tester.pump();
+      timeline.jumpTo(900);
+      await tester.pump();
+      final places = (topOf(tester, 'details'), topOf(tester, 'timeline'));
+      final rest = extent.rest;
+
+      await pumpSplit(tester, hasPicture: !before);
+      expect(extent.rest, isNot(rest));
+      expect(extent.open, 0);
+      expect(
+        (topOf(tester, 'details'), topOf(tester, 'timeline')),
+        places,
+      );
+
+      timeline.jumpTo(timeline.offset + 1);
+      await tester.pump();
+      expect(topOf(tester, 'details'), places.$1);
+      expect(topOf(tester, 'timeline'), places.$2 - 1);
+    }
   });
 
   testWidgets('a short column can still be taken along as far as the cover '

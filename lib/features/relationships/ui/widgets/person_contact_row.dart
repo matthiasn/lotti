@@ -163,32 +163,79 @@ class _PersonContactRowState extends ConsumerState<PersonContactRow> {
     if (reachable.isEmpty) return const SizedBox.shrink();
     final gap = context.designTokens.spacing.step3;
     // Declaration order, so the buttons never reshuffle between people.
-    final buttons = [
+    final actions = [
       for (final action in ContactAction.values)
-        if (reachable[action] case final channels?)
-          DesignSystemButton(
-            key: ValueKey('person-contact-${action.name}'),
-            label: contactActionLabel(context, action),
-            leadingIcon: contactActionIcon(action),
-            variant: DesignSystemButtonVariant.secondary,
-            size: DesignSystemButtonSize.medium,
-            fullWidth: true,
-            onPressed: () => _pressed(action, channels),
-          ),
+        if (reachable.containsKey(action)) action,
+    ];
+    final buttons = [
+      for (final action in actions)
+        DesignSystemButton(
+          key: ValueKey('person-contact-${action.name}'),
+          label: contactActionLabel(context, action),
+          leadingIcon: contactActionIcon(action),
+          variant: DesignSystemButtonVariant.secondary,
+          size: DesignSystemButtonSize.medium,
+          fullWidth: true,
+          onPressed: () => _pressed(action, reachable[action]!),
+        ),
     ];
     const key = ValueKey('person-contact-row');
-    // Side by side in equal shares; with large text a third of a phone holds
-    // no more than the start of a word, so they stack.
-    final row = MediaQuery.textScalerOf(context).scale(1) > TextScales.large
-        ? Column(key: key, spacing: gap, children: buttons)
-        : Row(
-            key: key,
-            spacing: gap,
-            children: [for (final button in buttons) Expanded(child: button)],
-          );
     return Padding(
       padding: EdgeInsets.only(bottom: widget.bottomGap),
-      child: row,
+      // Side by side in equal shares. Where a share is too narrow for the
+      // longest label, each button gets what its own needs and the rest is
+      // shared out; where that is not enough either, they stack. No label is
+      // cut off.
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final needs = [
+            for (final action in actions)
+              _buttonWidth(context, contactActionLabel(context, action)),
+          ];
+          final room = constraints.maxWidth - gap * (buttons.length - 1);
+          final spare = room - needs.reduce((a, b) => a + b);
+          if (spare < 0) {
+            return Column(key: key, spacing: gap, children: buttons);
+          }
+          final share = room / buttons.length;
+          final equal = needs.every((need) => need <= share);
+          return Row(
+            key: key,
+            spacing: gap,
+            children: [
+              for (final (index, button) in buttons.indexed)
+                SizedBox(
+                  width: equal ? share : needs[index] + spare / buttons.length,
+                  child: button,
+                ),
+            ],
+          );
+        },
+      ),
     );
+  }
+
+  /// What a medium [DesignSystemButton] with an icon needs to show [label]
+  /// whole.
+  double _buttonWidth(BuildContext context, String label) {
+    final tokens = context.designTokens;
+    final style = tokens.typography.styles.subtitle.subtitle2;
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: MediaQuery.boldTextOf(context)
+            ? style.copyWith(fontWeight: FontWeight.bold)
+            : style,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width.ceilToDouble();
+    painter.dispose();
+    return width +
+        2 * tokens.spacing.step4 +
+        tokens.typography.lineHeight.subtitle2 +
+        tokens.spacing.step3;
   }
 }

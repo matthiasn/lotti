@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/relationship_data.dart';
@@ -58,8 +59,16 @@ void main() {
     store = FakePendingInteractionStore();
   });
 
-  Widget build(List<ContactChannel> channels) => makeTestableWidgetWithScaffold(
-    PersonContactRow(relationship: person(channels)),
+  Widget build(
+    List<ContactChannel> channels, {
+    double? width,
+  }) => makeTestableWidgetWithScaffold(
+    Center(
+      child: SizedBox(
+        width: width,
+        child: PersonContactRow(relationship: person(channels)),
+      ),
+    ),
     overrides: [
       contactLauncherProvider.overrideWithValue(launcher),
       pendingInteractionStoreProvider.overrideWithValue(store),
@@ -99,7 +108,8 @@ void main() {
     ) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await pump(tester, const [email, mobile]);
+      await tester.pumpWidget(build(const [email, mobile], width: 440));
+      await tester.pumpAndSettle();
 
       final row = tester.getRect(
         find.byKey(const ValueKey('person-contact-row')),
@@ -110,6 +120,35 @@ void main() {
         tester.getTopLeft(action(ContactAction.message)).dy,
         greaterThan(call.bottom),
       );
+    });
+
+    testWidgets('no label is cut off on a narrow phone: the buttons share '
+        'the row unevenly, and stack where that is too tight', (tester) async {
+      // The test font is an em wide per letter, so these are a phone's
+      // widths scaled up.
+      for (final (width, stacked) in [(440.0, false), (343.0, true)]) {
+        await tester.pumpWidget(
+          build(const [email, mobile], width: width),
+        );
+        await tester.pumpAndSettle();
+        final row = tester.getRect(
+          find.byKey(const ValueKey('person-contact-row')),
+        );
+        expect(row.width, width);
+        for (final label in ['Call', 'Message', 'Email']) {
+          expect(
+            tester
+                .renderObject<RenderParagraph>(find.text(label))
+                .didExceedMaxLines,
+            isFalse,
+            reason: '$label at $width',
+          );
+        }
+        final call = tester.getRect(action(ContactAction.call));
+        final mail = tester.getRect(action(ContactAction.email));
+        expect(mail.top > call.top, stacked);
+        expect(mail.right, closeTo(row.right, 0.01));
+      }
     });
 
     testWidgets('a landline offers no message composer', (tester) async {
