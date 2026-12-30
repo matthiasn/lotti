@@ -269,9 +269,7 @@ class _BlockEditOverview extends ConsumerWidget {
     final holdsEvent = linked && block.taskId == null;
     // Untied, the block would show the title and reason stored for an event
     // that is private.
-    final hidden =
-        holdsEvent &&
-        watchLiveTaskMetadata(ref, block.eventId, isEvent: true).hidden;
+    final event = watchLiveTaskMetadata(ref, block.eventId, isEvent: true);
     final links = [
       if (block.namesItself) ...[
         if (actions.onLinkTask case final onPressed?)
@@ -326,7 +324,7 @@ class _BlockEditOverview extends ConsumerWidget {
                   children: [
                     _ReadOnlyValue(
                       label: context.messages.dailyOsNextBlockEditNameLabel,
-                      value: block.title,
+                      value: event.hidden ? event.title! : block.title,
                     ),
                     SizedBox(height: tokens.spacing.step5),
                     _ReadOnlyValue(
@@ -347,7 +345,8 @@ class _BlockEditOverview extends ConsumerWidget {
                         onPressed: onOpen,
                       ),
                     ],
-                    if (actions.onUnlink case final onUnlink? when !hidden) ...[
+                    if (actions.onUnlink case final onUnlink?
+                        when !event.hidden) ...[
                       SizedBox(height: tokens.spacing.step3),
                       DesignSystemButton(
                         label: holdsEvent

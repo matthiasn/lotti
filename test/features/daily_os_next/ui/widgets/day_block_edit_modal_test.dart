@@ -758,15 +758,16 @@ void main() {
       expect(calls, ['unlink', 'open']);
     });
 
-    testWidgets('a hidden private event is not unlinked, which would show '
-        'what the plan stored of it', (tester) async {
+    testWidgets('a private event is neither named nor unlinked once hidden, '
+        'also while the editor is open', (tester) async {
       await setUpTestGetIt();
       addTearDown(tearDownTestGetIt);
+      final block = _block(eventId: 'event-1');
       final showsPrivate = StreamController<bool>();
       addTearDown(showsPrivate.close);
       await openWith(
         tester,
-        block: _block(eventId: 'event-1'),
+        block: block,
         actions: all,
         overrides: [
           liveTaskMetadataProvider.overrideWith(
@@ -780,12 +781,17 @@ void main() {
       );
       final messages = messagesOf(tester);
 
-      for (final (shown, unlink) in [
-        (false, findsNothing),
-        (true, findsOneWidget),
+      for (final (shown, title, unlink) in [
+        (true, block.title, findsOneWidget),
+        (false, 'Private entry', findsNothing),
       ]) {
         showsPrivate.add(shown);
         await tester.pumpAndSettle();
+        expect(find.text(title), findsOneWidget);
+        expect(
+          find.text(block.title),
+          shown ? findsOneWidget : findsNothing,
+        );
         expect(find.text(messages.dailyOsNextBlockUnlinkEvent), unlink);
         expect(find.text(messages.dailyOsNextBlockRemove), findsOneWidget);
       }
