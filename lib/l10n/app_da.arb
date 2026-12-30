@@ -3313,7 +3313,7 @@
   "entryTypeLabelTask": "Opgave",
   "entryTypeLabelWorkoutEntry": "Træning",
   "eventAgentAssignHint": "Skriver et resumé ud fra begivenhedens billeder og noter med indbygget AI.",
-  "eventConsentBody": "{count, plural, =0{Den får navnet, dine noter, stedet og hvem der var med.} =1{Den får navnet, dine noter, stedet, hvem der var med, og 1 foto.} other{Den får navnet, dine noter, stedet, hvem der var med, og {count} fotos.}} Det gælder også det, du tilføjer senere, og dine andre agenter kan også læse det. Med en cloudmodel går det hele til udbyderen.",
+  "eventConsentBody": "{count, plural, =0{Den får navnet, dine noter, stedet og hvem der var med.} =1{Den får navnet, dine noter, stedet, hvem der var med, og 1 foto.} other{Den får navnet, dine noter, stedet, hvem der var med, og {count} fotos.}} Det gælder også talenoter, opgaver og alt andet, du tilføjer senere, og dine andre agenter kan også læse det. Med en cloudmodel går det hele til udbyderen.",
   "eventConsentLater": "Lad en agent læse den",
   "eventConsentNoBody": "Intet herfra går af sig selv til en model.",
   "eventConsentNoTitle": "Ingen agent på denne begivenhed",

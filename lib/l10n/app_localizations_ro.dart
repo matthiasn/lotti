@@ -7987,7 +7987,7 @@ class AppLocalizationsRo extends AppLocalizations {
       one: 'Primește numele, notițele dumneavoastră, locul, cine a fost acolo și 1 fotografie.',
       zero: 'Primește numele, notițele dumneavoastră, locul și cine a fost acolo.',
     );
-    return '$_temp0 Este inclus și ce adăugați mai târziu, iar ceilalți agenți ai dumneavoastră pot citi și ei. Cu un model în cloud, totul ajunge la furnizor.';
+    return '$_temp0 Sunt incluse și notele vocale, sarcinile și tot ce adăugați mai târziu, iar ceilalți agenți ai dumneavoastră pot citi și ei. Cu un model în cloud, totul ajunge la furnizor.';
   }
 
   @override

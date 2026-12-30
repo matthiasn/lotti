@@ -7847,7 +7847,7 @@ class AppLocalizationsDa extends AppLocalizations {
       one: 'Den får navnet, dine noter, stedet, hvem der var med, og 1 foto.',
       zero: 'Den får navnet, dine noter, stedet og hvem der var med.',
     );
-    return '$_temp0 Det gælder også det, du tilføjer senere, og dine andre agenter kan også læse det. Med en cloudmodel går det hele til udbyderen.';
+    return '$_temp0 Det gælder også talenoter, opgaver og alt andet, du tilføjer senere, og dine andre agenter kan også læse det. Med en cloudmodel går det hele til udbyderen.';
   }
 
   @override

@@ -7935,7 +7935,7 @@ class AppLocalizationsIt extends AppLocalizations {
       one: 'Riceve il nome, le tue note, il luogo, chi c’era e 1 foto.',
       zero: 'Riceve il nome, le tue note, il luogo e chi c’era.',
     );
-    return '$_temp0 Vale anche per ciò che aggiungi dopo, e anche gli altri tuoi agenti possono leggerlo. Con un modello nel cloud, tutto va al fornitore.';
+    return '$_temp0 Vale anche per note vocali, attività e tutto ciò che aggiungi dopo, e anche gli altri tuoi agenti possono leggerlo. Con un modello nel cloud, tutto va al fornitore.';
   }
 
   @override

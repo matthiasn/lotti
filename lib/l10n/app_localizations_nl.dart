@@ -7869,7 +7869,7 @@ class AppLocalizationsNl extends AppLocalizations {
       one: 'Die krijgt de naam, je notities, de plaats, wie erbij waren en 1 foto.',
       zero: 'Die krijgt de naam, je notities, de plaats en wie erbij waren.',
     );
-    return '$_temp0 Dat geldt ook voor wat je later toevoegt, en je andere agents kunnen het ook lezen. Met een cloudmodel gaat dat allemaal naar de aanbieder.';
+    return '$_temp0 Dat geldt ook voor spraaknotities, taken en al het andere dat je later toevoegt, en je andere agents kunnen het ook lezen. Met een cloudmodel gaat dat allemaal naar de aanbieder.';
   }
 
   @override

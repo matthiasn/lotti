@@ -7894,7 +7894,7 @@ class AppLocalizationsDe extends AppLocalizations {
       one: 'Er bekommt den Namen, deine Notizen, den Ort, wer dabei war und 1 Foto.',
       zero: 'Er bekommt den Namen, deine Notizen, den Ort und wer dabei war.',
     );
-    return '$_temp0 Dazu gehört auch, was du später ergänzt, und deine anderen Agenten können es ebenfalls lesen. Bei einem Cloud-Modell geht das alles an den Anbieter.';
+    return '$_temp0 Dazu gehören auch Sprachnotizen, Aufgaben und alles andere, was du später ergänzt, und deine anderen Agenten können es ebenfalls lesen. Bei einem Cloud-Modell geht das alles an den Anbieter.';
   }
 
   @override

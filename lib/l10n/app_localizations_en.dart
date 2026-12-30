@@ -7811,7 +7811,7 @@ class AppLocalizationsEn extends AppLocalizations {
           'It gets the name, your notes, the place, who was there and 1 photo.',
       zero: 'It gets the name, your notes, the place and who was there.',
     );
-    return '$_temp0 That includes what you add later, and your other agents can read it too. With a cloud model, all of it goes to the provider.';
+    return '$_temp0 That includes voice notes, tasks and whatever else you add later, and your other agents can read it too. With a cloud model, all of it goes to the provider.';
   }
 
   @override

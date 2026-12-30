@@ -3041,7 +3041,7 @@
   "entryTypeLabelTask": "Sarcină",
   "entryTypeLabelWorkoutEntry": "Antrenament",
   "eventAgentAssignHint": "Redactează un rezumat din fotografiile și notițele evenimentului cu IA încorporată.",
-  "eventConsentBody": "{count, plural, =0{Primește numele, notițele dumneavoastră, locul și cine a fost acolo.} =1{Primește numele, notițele dumneavoastră, locul, cine a fost acolo și 1 fotografie.} few{Primește numele, notițele dumneavoastră, locul, cine a fost acolo și {count} fotografii.} other{Primește numele, notițele dumneavoastră, locul, cine a fost acolo și {count} de fotografii.}} Este inclus și ce adăugați mai târziu, iar ceilalți agenți ai dumneavoastră pot citi și ei. Cu un model în cloud, totul ajunge la furnizor.",
+  "eventConsentBody": "{count, plural, =0{Primește numele, notițele dumneavoastră, locul și cine a fost acolo.} =1{Primește numele, notițele dumneavoastră, locul, cine a fost acolo și 1 fotografie.} few{Primește numele, notițele dumneavoastră, locul, cine a fost acolo și {count} fotografii.} other{Primește numele, notițele dumneavoastră, locul, cine a fost acolo și {count} de fotografii.}} Sunt incluse și notele vocale, sarcinile și tot ce adăugați mai târziu, iar ceilalți agenți ai dumneavoastră pot citi și ei. Cu un model în cloud, totul ajunge la furnizor.",
   "eventConsentLater": "Permiteți unui agent să îl citească",
   "eventConsentNoBody": "Nimic de aici nu ajunge de la sine la un model.",
   "eventConsentNoTitle": "Niciun agent la acest eveniment",

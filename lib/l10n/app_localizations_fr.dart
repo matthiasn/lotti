@@ -7973,7 +7973,7 @@ class AppLocalizationsFr extends AppLocalizations {
       one: 'Il reçoit le nom, tes notes, le lieu, qui était là et 1 photo.',
       zero: 'Il reçoit le nom, tes notes, le lieu et qui était là.',
     );
-    return '$_temp0 Cela comprend ce que tu ajoutes plus tard, et tes autres agents peuvent aussi le lire. Avec un modèle dans le cloud, tout part chez le fournisseur.';
+    return '$_temp0 Cela comprend les notes vocales, les tâches et tout ce que tu ajoutes plus tard, et tes autres agents peuvent aussi le lire. Avec un modèle dans le cloud, tout part chez le fournisseur.';
   }
 
   @override

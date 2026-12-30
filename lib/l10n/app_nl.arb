@@ -3312,7 +3312,7 @@
   "entryTypeLabelTask": "Taak",
   "entryTypeLabelWorkoutEntry": "Workout",
   "eventAgentAssignHint": "Schrijft met ingebouwde AI een samenvatting op basis van de foto's en notities van de gebeurtenis.",
-  "eventConsentBody": "{count, plural, =0{Die krijgt de naam, je notities, de plaats en wie erbij waren.} =1{Die krijgt de naam, je notities, de plaats, wie erbij waren en 1 foto.} other{Die krijgt de naam, je notities, de plaats, wie erbij waren en {count} foto’s.}} Dat geldt ook voor wat je later toevoegt, en je andere agents kunnen het ook lezen. Met een cloudmodel gaat dat allemaal naar de aanbieder.",
+  "eventConsentBody": "{count, plural, =0{Die krijgt de naam, je notities, de plaats en wie erbij waren.} =1{Die krijgt de naam, je notities, de plaats, wie erbij waren en 1 foto.} other{Die krijgt de naam, je notities, de plaats, wie erbij waren en {count} foto’s.}} Dat geldt ook voor spraaknotities, taken en al het andere dat je later toevoegt, en je andere agents kunnen het ook lezen. Met een cloudmodel gaat dat allemaal naar de aanbieder.",
   "eventConsentLater": "Door een agent laten lezen",
   "eventConsentNoBody": "Niets hiervan gaat vanzelf naar een model.",
   "eventConsentNoTitle": "Geen agent bij deze gebeurtenis",

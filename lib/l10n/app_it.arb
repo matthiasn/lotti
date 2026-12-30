@@ -3313,7 +3313,7 @@
   "entryTypeLabelTask": "Compiti",
   "entryTypeLabelWorkoutEntry": "Lavorazione",
   "eventAgentAssignHint": "Scrive un recap dalle foto e dalle note dell'evento con l'IA integrata.",
-  "eventConsentBody": "{count, plural, =0{Riceve il nome, le tue note, il luogo e chi c’era.} =1{Riceve il nome, le tue note, il luogo, chi c’era e 1 foto.} other{Riceve il nome, le tue note, il luogo, chi c’era e {count} foto.}} Vale anche per ciò che aggiungi dopo, e anche gli altri tuoi agenti possono leggerlo. Con un modello nel cloud, tutto va al fornitore.",
+  "eventConsentBody": "{count, plural, =0{Riceve il nome, le tue note, il luogo e chi c’era.} =1{Riceve il nome, le tue note, il luogo, chi c’era e 1 foto.} other{Riceve il nome, le tue note, il luogo, chi c’era e {count} foto.}} Vale anche per note vocali, attività e tutto ciò che aggiungi dopo, e anche gli altri tuoi agenti possono leggerlo. Con un modello nel cloud, tutto va al fornitore.",
   "eventConsentLater": "Fallo leggere a un agente",
   "eventConsentNoBody": "Nulla di tutto questo va da solo a un modello.",
   "eventConsentNoTitle": "Nessun agente per questo evento",

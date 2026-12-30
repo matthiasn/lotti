@@ -3048,7 +3048,7 @@
   "entryTypeLabelTask": "Úkol",
   "entryTypeLabelWorkoutEntry": "Cvičení",
   "eventAgentAssignHint": "Sepíše shrnutí z fotek a poznámek události pomocí vestavěné AI.",
-  "eventConsentBody": "{count, plural, =0{Dostane název, tvoje poznámky, místo a kdo tam byl.} =1{Dostane název, tvoje poznámky, místo, kdo tam byl, a 1 fotku.} few{Dostane název, tvoje poznámky, místo, kdo tam byl, a {count} fotky.} other{Dostane název, tvoje poznámky, místo, kdo tam byl, a {count} fotek.}} Patří k tomu i to, co přidáš později, a přečíst si to můžou i tvoji ostatní agenti. U cloudového modelu jde vše k poskytovateli.",
+  "eventConsentBody": "{count, plural, =0{Dostane název, tvoje poznámky, místo a kdo tam byl.} =1{Dostane název, tvoje poznámky, místo, kdo tam byl, a 1 fotku.} few{Dostane název, tvoje poznámky, místo, kdo tam byl, a {count} fotky.} other{Dostane název, tvoje poznámky, místo, kdo tam byl, a {count} fotek.}} Patří k tomu i hlasové poznámky, úkoly a všechno další, co přidáš později, a přečíst si to můžou i tvoji ostatní agenti. U cloudového modelu jde vše k poskytovateli.",
   "eventConsentLater": "Nechat ji přečíst agentem",
   "eventConsentNoBody": "Nic odsud nejde samo do žádného modelu.",
   "eventConsentNoTitle": "Tato událost nemá agenta",

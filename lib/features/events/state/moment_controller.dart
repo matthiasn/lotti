@@ -162,9 +162,10 @@ class MomentController extends Notifier<MomentDraft?> {
   }) async {
     final number = ++_start;
     final moments = ref.read(appleMomentsProvider);
-    // One that is just being saved still needs its photos.
-    await _save;
     final people = await _people(moment);
+    // One that is just being saved still needs its photos. Asked last: a save can
+    // start while the people are read.
+    await _save;
     if (number != _start) {
       await moments.discard(moment);
       return false;

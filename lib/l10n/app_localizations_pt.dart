@@ -7948,7 +7948,7 @@ class AppLocalizationsPt extends AppLocalizations {
       one: 'Recebe o nome, as tuas notas, o lugar, quem estava lá e 1 foto.',
       zero: 'Recebe o nome, as tuas notas, o lugar e quem estava lá.',
     );
-    return '$_temp0 Isso inclui o que acrescentares depois, e os teus outros agentes também podem ler. Com um modelo na nuvem, tudo vai para o fornecedor.';
+    return '$_temp0 Isso inclui notas de voz, tarefas e tudo o que acrescentares depois, e os teus outros agentes também podem ler. Com um modelo na nuvem, tudo vai para o fornecedor.';
   }
 
   @override

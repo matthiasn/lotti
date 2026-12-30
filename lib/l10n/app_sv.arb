@@ -3313,7 +3313,7 @@
   "entryTypeLabelTask": "Uppgift",
   "entryTypeLabelWorkoutEntry": "Träning",
   "eventAgentAssignHint": "Skriver en sammanfattning utifrån evenemangets foton och notiser med inbyggd AI.",
-  "eventConsentBody": "{count, plural, =0{Den får namnet, dina anteckningar, platsen och vilka som var där.} =1{Den får namnet, dina anteckningar, platsen, vilka som var där och 1 foto.} other{Den får namnet, dina anteckningar, platsen, vilka som var där och {count} foton.}} Det gäller även det du lägger till senare, och dina andra agenter kan också läsa det. Med en molnmodell går allt till leverantören.",
+  "eventConsentBody": "{count, plural, =0{Den får namnet, dina anteckningar, platsen och vilka som var där.} =1{Den får namnet, dina anteckningar, platsen, vilka som var där och 1 foto.} other{Den får namnet, dina anteckningar, platsen, vilka som var där och {count} foton.}} Det gäller även röstanteckningar, uppgifter och allt annat du lägger till senare, och dina andra agenter kan också läsa det. Med en molnmodell går allt till leverantören.",
   "eventConsentLater": "Låt en agent läsa det",
   "eventConsentNoBody": "Inget härifrån går till en modell av sig självt.",
   "eventConsentNoTitle": "Ingen agent för det här evenemanget",

@@ -3041,7 +3041,7 @@
   "entryTypeLabelTask": "Tarea",
   "entryTypeLabelWorkoutEntry": "Entrenamiento",
   "eventAgentAssignHint": "Escribe un resumen a partir de las fotos y notas del evento con la IA integrada.",
-  "eventConsentBody": "{count, plural, =0{Recibe el nombre, tus notas, el lugar y quién estuvo.} =1{Recibe el nombre, tus notas, el lugar, quién estuvo y 1 foto.} other{Recibe el nombre, tus notas, el lugar, quién estuvo y {count} fotos.}} Eso incluye lo que añadas después, y tus otros agentes también pueden leerlo. Con un modelo en la nube, todo va al proveedor.",
+  "eventConsentBody": "{count, plural, =0{Recibe el nombre, tus notas, el lugar y quién estuvo.} =1{Recibe el nombre, tus notas, el lugar, quién estuvo y 1 foto.} other{Recibe el nombre, tus notas, el lugar, quién estuvo y {count} fotos.}} Eso incluye notas de voz, tareas y todo lo demás que añadas después, y tus otros agentes también pueden leerlo. Con un modelo en la nube, todo va al proveedor.",
   "eventConsentLater": "Dejar que lo lea un agente",
   "eventConsentNoBody": "Nada de esto va a un modelo por sí solo.",
   "eventConsentNoTitle": "Este evento no tiene agente",

@@ -288,6 +288,29 @@ void main() {
     expect(draft()!.moment, questionMoment);
   });
 
+  test('waits for a save that starts while the people are read', () async {
+    final done = Completer<MomentMade?>();
+    stubMaker(() => done.future);
+    await controller().start(launchPadMoment, messages);
+    final people = Completer<List<RelationshipEntry>>();
+    when(journal.getRelationships).thenAnswer((_) => people.future);
+    const second = AppleMoment(title: 'Fish market', people: ['Pip']);
+    final started = controller().start(second, messages);
+    final saved = controller().save(messages);
+    people.complete([]);
+    await pumpEventQueue();
+    // The photos of the first are still needed.
+    verifyNever(() => moments.discard(launchPadMoment));
+    done.complete((
+      event: testRehearsalEvent,
+      missingPhotos: 0,
+      missingPeople: 0,
+    ));
+    await saved;
+    expect(await started, isTrue);
+    expect(draft()!.moment, second);
+  });
+
   test('when the people cannot be read, the contacts are in the '
       'note', () async {
     when(journal.getRelationships).thenThrow(StateError('closed'));

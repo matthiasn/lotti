@@ -7958,7 +7958,7 @@ class AppLocalizationsCs extends AppLocalizations {
       one: 'Dostane název, tvoje poznámky, místo, kdo tam byl, a 1 fotku.',
       zero: 'Dostane název, tvoje poznámky, místo a kdo tam byl.',
     );
-    return '$_temp0 Patří k tomu i to, co přidáš později, a přečíst si to můžou i tvoji ostatní agenti. U cloudového modelu jde vše k poskytovateli.';
+    return '$_temp0 Patří k tomu i hlasové poznámky, úkoly a všechno další, co přidáš později, a přečíst si to můžou i tvoji ostatní agenti. U cloudového modelu jde vše k poskytovateli.';
   }
 
   @override
