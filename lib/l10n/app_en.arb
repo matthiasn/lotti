@@ -3965,10 +3965,12 @@
   "@dailyOsNextAgendaTaskTotals": {
     "description": "Daily OS agenda: heading over the day's recorded time summed per task."
   },
+  "dailyOsNextBlockCreateEvent": "Create an event",
   "dailyOsNextBlockCreateTask": "Create a task",
   "dailyOsNextBlockEditCategoryLabel": "Category",
   "dailyOsNextBlockEditFailed": "Couldn't update the block — try again.",
   "dailyOsNextBlockEditNameLabel": "Title",
+  "dailyOsNextBlockEditOpenEvent": "Open event",
   "dailyOsNextBlockEditOpenTask": "Open task",
   "dailyOsNextBlockEditSave": "Save changes",
   "dailyOsNextBlockEditSaved": "Schedule updated.",
@@ -3976,7 +3978,12 @@
   "dailyOsNextBlockEditTitle": "Edit block",
   "dailyOsNextBlockEditTooltip": "Edit block",
   "dailyOsNextBlockEditWhyLabel": "Why this time",
+  "dailyOsNextBlockEventCreated": "Event created.",
+  "dailyOsNextBlockEventCreatedNotLinked": "Event created, but not linked to this block.",
+  "dailyOsNextBlockEventLinked": "Linked to the event.",
+  "dailyOsNextBlockEventUnlinked": "Unlinked from the event.",
   "dailyOsNextBlockLinked": "Linked to the task.",
+  "dailyOsNextBlockLinkEvent": "Link to an event",
   "dailyOsNextBlockLinkTask": "Link to a task",
   "dailyOsNextBlockMoveTooltip": "Move block",
   "dailyOsNextBlockRemove": "Remove from plan",
@@ -3986,6 +3993,7 @@
   "dailyOsNextBlockTaskCreated": "Task created.",
   "dailyOsNextBlockTaskCreatedNotLinked": "Task created, but not linked to this block.",
   "dailyOsNextBlockUnlinked": "Unlinked from the task.",
+  "dailyOsNextBlockUnlinkEvent": "Unlink event",
   "dailyOsNextBlockUnlinkTask": "Unlink task",
   "dailyOsNextBriefingBlockCount": "{count, plural, =0{Nothing is planned yet.} =1{You have one block planned.} other{You have {count} blocks planned.}}",
   "@dailyOsNextBriefingBlockCount": {
@@ -11917,17 +11925,6 @@
     "placeholders": {
       "day": {
         "type": "String"
-      }
-    }
-  },
-  "relationshipDueSince": "Due since {day} · {count, plural, =1{1 day overdue} other{{count} days overdue}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
       }
     }
   },

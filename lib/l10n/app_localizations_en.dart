@@ -5404,6 +5404,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextAgendaTaskTotals => 'Time per task';
 
   @override
+  String get dailyOsNextBlockCreateEvent => 'Create an event';
+
+  @override
   String get dailyOsNextBlockCreateTask => 'Create a task';
 
   @override
@@ -5415,6 +5418,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockEditNameLabel => 'Title';
+
+  @override
+  String get dailyOsNextBlockEditOpenEvent => 'Open event';
 
   @override
   String get dailyOsNextBlockEditOpenTask => 'Open task';
@@ -5438,7 +5444,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextBlockEditWhyLabel => 'Why this time';
 
   @override
+  String get dailyOsNextBlockEventCreated => 'Event created.';
+
+  @override
+  String get dailyOsNextBlockEventCreatedNotLinked =>
+      'Event created, but not linked to this block.';
+
+  @override
+  String get dailyOsNextBlockEventLinked => 'Linked to the event.';
+
+  @override
+  String get dailyOsNextBlockEventUnlinked => 'Unlinked from the event.';
+
+  @override
   String get dailyOsNextBlockLinked => 'Linked to the task.';
+
+  @override
+  String get dailyOsNextBlockLinkEvent => 'Link to an event';
 
   @override
   String get dailyOsNextBlockLinkTask => 'Link to a task';
@@ -5467,6 +5489,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockUnlinked => 'Unlinked from the task.';
+
+  @override
+  String get dailyOsNextBlockUnlinkEvent => 'Unlink event';
 
   @override
   String get dailyOsNextBlockUnlinkTask => 'Unlink task';
@@ -16014,17 +16039,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String relationshipDueDay(String day) {
     return 'Due $day';
-  }
-
-  @override
-  String relationshipDueSince(String day, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days overdue',
-      one: '1 day overdue',
-    );
-    return 'Due since $day · $_temp0';
   }
 
   @override

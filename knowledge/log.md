@@ -1,5 +1,11 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-30
+* **Update**: [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md),
+  [Capture and planning](features/daily_os_next/capture-and-planning.md) and
+  [Events](features/events.md) — a planned block can hold an event, which the planner
+  leaves on its block and the Agenda lists once (ADR 0239).
+
 ## 2026-12-29
 * **Update**: [Social import](features/social_import.md) — Spotify's listening history
   becomes entries, one per play, with a page of its own (ADR 0234).

@@ -32,6 +32,7 @@ class CategoryCrumb extends ConsumerStatefulWidget {
     required this.entryId,
     required this.categoryId,
     this.onMoved,
+    this.ink,
     super.key,
   });
 
@@ -43,6 +44,10 @@ class CategoryCrumb extends ConsumerStatefulWidget {
   /// follow the entry by itself, or that starts what the new category
   /// brings.
   final ValueChanged<String?>? onMoved;
+
+  /// The label's colour where the crumb stands on a picture. Null is the
+  /// theme's quiet ink.
+  final Color? ink;
 
   @override
   ConsumerState<CategoryCrumb> createState() => _CategoryCrumbState();
@@ -149,9 +154,11 @@ class _CategoryCrumbState extends ConsumerState<CategoryCrumb> {
         .watch(entitiesCacheServiceProvider)
         ?.getCategoryById(widget.categoryId)
         ?.name;
-    final ink = name == null
-        ? tokens.colors.text.lowEmphasis
-        : tokens.colors.text.mediumEmphasis;
+    final ink =
+        widget.ink ??
+        (name == null
+            ? tokens.colors.text.lowEmphasis
+            : tokens.colors.text.mediumEmphasis);
     final label = name ?? messages.taskSetCategoryLabel;
     final radius = BorderRadius.circular(tokens.radii.s);
     // The inset the hover wash needs, given back as a negative offset so the

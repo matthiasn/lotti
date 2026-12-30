@@ -2,15 +2,20 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/services/db_notification.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/service_overrides.dart';
+import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../categories/test_utils.dart';
 
@@ -178,6 +183,30 @@ void main() {
       expect((await read('task-2')).closed, isTrue);
     });
 
+    test('resolves an event with its title, category and status', () async {
+      when(() => mocks.journalDb.journalEntityById('event-1')).thenAnswer(
+        (_) async => testRehearsalEvent.copyWith(
+          meta: testRehearsalEvent.meta.copyWith(categoryId: 'cat-work'),
+        ),
+      );
+      when(() => mocks.journalDb.getCategoryById('cat-work')).thenAnswer(
+        (_) async => CategoryTestUtils.createTestCategory(
+          id: 'cat-work',
+          name: 'Aquarium Operations',
+        ),
+      );
+
+      final metadata = await container.read(
+        liveTaskMetadataProvider('event-1').future,
+      );
+
+      expect(metadata.title, testRehearsalEvent.data.title);
+      expect(metadata.categoryName, 'Aquarium Operations');
+      expect(metadata.eventStatus, EventStatus.tentative);
+      expect(metadata.missing, isFalse);
+      expect(metadata.closed, isFalse);
+    });
+
     test('reports a missing linked task without querying a category', () async {
       final metadata = await container.read(
         liveTaskMetadataProvider('missing-task').future,
@@ -296,6 +325,53 @@ void main() {
     expect(find.text('Count the penguins again'), findsOneWidget);
   });
 
+  // What the plan stored of an event may be private, so it stands in for the
+  // event only where private entries are shown.
+  for (final (showsPrivate, deleted, pending, resolved) in [
+    (true, false, 'stored', 'stored'),
+    (true, true, 'stored', 'stored'),
+    (false, false, '', 'Private entry'),
+    (false, true, '', 'Private entry'),
+  ]) {
+    testWidgets('an event not looked up yet, then '
+        '${deleted ? 'deleted' : 'unreadable'}, is named by what the plan '
+        'stored: $showsPrivate', (tester) async {
+      final mocks = await setUpTestGetIt();
+      addTearDown(tearDownTestGetIt);
+      final lookup = Completer<JournalEntity?>();
+      when(
+        () => mocks.journalDb.journalEntityById('event-1'),
+      ).thenAnswer((_) => lookup.future);
+      await tester.pumpWidget(
+        makeTestableWidget(
+          Consumer(
+            builder: (context, ref, _) => Text(
+              watchLiveTaskMetadata(ref, 'event-1', isEvent: true).title ??
+                  'stored',
+            ),
+          ),
+          overrides: [
+            ...getItServiceOverrides(),
+            configFlagProvider(
+              privateFlag,
+            ).overrideWith((ref) => Stream.value(showsPrivate)),
+          ],
+        ),
+      );
+      await tester.pump();
+      expect(find.text(pending), findsOneWidget);
+
+      if (deleted) {
+        lookup.complete(null);
+      } else {
+        lookup.completeError(ArgumentError('unreadable'));
+      }
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(resolved), findsOneWidget);
+    });
+  }
+
   group('readLiveTaskTitle', () {
     Future<WidgetRef> pumpRef(WidgetTester tester) async {
       late WidgetRef captured;
@@ -331,6 +407,39 @@ void main() {
       expect(title, 'Renamed since');
     });
 
+    testWidgets('names a private event only while private entries are shown', (
+      tester,
+    ) async {
+      final mocks = await setUpTestGetIt();
+      addTearDown(tearDownTestGetIt);
+      when(() => mocks.journalDb.journalEntityById('event-1')).thenAnswer(
+        (_) async => testRehearsalEvent.copyWith(
+          meta: testRehearsalEvent.meta.copyWith(private: true),
+        ),
+      );
+      final ref = await pumpRef(tester);
+
+      for (final (shown, title) in [
+        (true, testRehearsalEvent.data.title),
+        (false, 'Private entry'),
+      ]) {
+        when(
+          () => mocks.journalDb.getConfigFlag(privateFlag),
+        ).thenAnswer((_) async => shown);
+        expect(
+          await tester.runAsync(() => readLiveTaskTitle(ref, 'event-1')),
+          title,
+        );
+      }
+      // One that is gone is not named by its snapshot either.
+      expect(
+        await tester.runAsync(
+          () => readLiveTaskTitle(ref, 'gone', isEvent: true),
+        ),
+        'Private entry',
+      );
+    });
+
     testWidgets('a read that fails is no live title, so the caller keeps its '
         'snapshot', (tester) async {
       final mocks = await setUpTestGetIt();
@@ -345,6 +454,13 @@ void main() {
       );
 
       expect(title, isNull);
+      // An event's snapshot may be private, so it is not named by it.
+      expect(
+        await tester.runAsync(
+          () => readLiveTaskTitle(ref, 'task-broken', isEvent: true),
+        ),
+        'Private entry',
+      );
     });
 
     testWidgets('a blank id or a graph without the services reads nothing', (

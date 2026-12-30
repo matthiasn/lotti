@@ -62,6 +62,7 @@ import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/demo/media/demo_media_asset.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
+import 'package:lotti/features/design_system/components/layout/detail_split_view.dart';
 import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -97,7 +98,7 @@ import 'package:lotti/features/relationships/ui/widgets/check_in_detail_view.dar
 import 'package:lotti/features/relationships/ui/widgets/people_list_row.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_avatar_sheet.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_capture_sheet.dart';
-import 'package:lotti/features/relationships/ui/widgets/person_header.dart';
+import 'package:lotti/features/relationships/ui/widgets/person_cover.dart';
 import 'package:lotti/features/relationships/ui/widgets/post_interaction_prompt.dart';
 import 'package:lotti/features/relationships/ui/widgets/relationship_briefing_card.dart';
 import 'package:lotti/features/relationships/ui/widgets/relationship_chat_pane.dart';
@@ -1076,9 +1077,9 @@ void main() {
       await precacheImage(
         boundedFileImage(
           getFullImagePath(_pipBanner),
-          bounds: Size(
-            device.size.width,
-            PersonHeroAppBar.bannerStripExtent(dsTokensDark, topPadding: 0),
+          bounds: PersonCover.decodeBounds(
+            dsTokensDark,
+            width: device.size.width,
           ),
           devicePixelRatio: devicePixelRatio,
         ),
@@ -1216,9 +1217,12 @@ void main() {
       if (width != device.size.width) {
         final key = boundedFileImage(
           getFullImagePath(_pipBanner),
-          bounds: Size(
-            width,
-            PersonHeroAppBar.bannerStripExtent(dsTokensDark, topPadding: 0),
+          bounds: PersonCover.decodeBounds(
+            dsTokensDark,
+            width: width,
+            framed: DetailSplitView.fits(
+              tester.getSize(find.byType(RelationshipDetailsPage)).width,
+            ),
           ),
           devicePixelRatio: _mediaQueryFor(device).devicePixelRatio,
         );
@@ -2887,7 +2891,7 @@ void main() {
         measure: find.byKey(const ValueKey('person-form-banner-preview')),
         keyFor: (strip) => boundedFileImage(
           getFullImagePath(_pipBanner),
-          bounds: strip,
+          bounds: PersonCover.decodeBounds(dsTokensDark, width: strip.width),
           devicePixelRatio: _mediaQueryFor(device).devicePixelRatio,
         ),
       );

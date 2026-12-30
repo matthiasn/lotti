@@ -2150,10 +2150,12 @@
   "dailyOsNextAgendaStateOverdue": "Atrasado",
   "dailyOsNextAgendaStateUntouched": "Sin tiempo registrado",
   "dailyOsNextAgendaTaskTotals": "Tiempo por tarea",
+  "dailyOsNextBlockCreateEvent": "Crear un evento",
   "dailyOsNextBlockCreateTask": "Crear una tarea",
   "dailyOsNextBlockEditCategoryLabel": "Categoría",
   "dailyOsNextBlockEditFailed": "No se pudo actualizar el bloque — inténtalo de nuevo.",
   "dailyOsNextBlockEditNameLabel": "Título",
+  "dailyOsNextBlockEditOpenEvent": "Abrir evento",
   "dailyOsNextBlockEditOpenTask": "Abrir tarea",
   "dailyOsNextBlockEditSave": "Guardar cambios",
   "dailyOsNextBlockEditSaved": "Horario actualizado.",
@@ -2161,7 +2163,12 @@
   "dailyOsNextBlockEditTitle": "Editar bloque",
   "dailyOsNextBlockEditTooltip": "Editar bloque",
   "dailyOsNextBlockEditWhyLabel": "Por qué a esta hora",
+  "dailyOsNextBlockEventCreated": "Evento creado.",
+  "dailyOsNextBlockEventCreatedNotLinked": "Evento creado, pero no vinculado a este bloque.",
+  "dailyOsNextBlockEventLinked": "Vinculado al evento.",
+  "dailyOsNextBlockEventUnlinked": "Desvinculado del evento.",
   "dailyOsNextBlockLinked": "Vinculado a la tarea.",
+  "dailyOsNextBlockLinkEvent": "Vincular a un evento",
   "dailyOsNextBlockLinkTask": "Vincular a una tarea",
   "dailyOsNextBlockMoveTooltip": "Mover bloque",
   "dailyOsNextBlockRemove": "Quitar del plan",
@@ -2171,6 +2178,7 @@
   "dailyOsNextBlockTaskCreated": "Tarea creada.",
   "dailyOsNextBlockTaskCreatedNotLinked": "Tarea creada, pero no vinculada a este bloque.",
   "dailyOsNextBlockUnlinked": "Desvinculado de la tarea.",
+  "dailyOsNextBlockUnlinkEvent": "Desvincular evento",
   "dailyOsNextBlockUnlinkTask": "Desvincular tarea",
   "dailyOsNextBriefingBlockCount": "{count, plural, =0{Todavía no hay nada planificado.} =1{Tienes un bloque planificado.} other{Tienes {count} bloques planificados.}}",
   "@dailyOsNextBriefingBlockCount": {
@@ -5742,17 +5750,6 @@
     "placeholders": {
       "day": {
         "type": "String"
-      }
-    }
-  },
-  "relationshipDueSince": "Pendiente desde {day} · {count, plural, =1{1 día de retraso} other{{count} días de retraso}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
       }
     }
   },

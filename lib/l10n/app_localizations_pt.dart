@@ -5515,6 +5515,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dailyOsNextAgendaTaskTotals => 'Tempo por tarefa';
 
   @override
+  String get dailyOsNextBlockCreateEvent => 'Criar um evento';
+
+  @override
   String get dailyOsNextBlockCreateTask => 'Criar uma tarefa';
 
   @override
@@ -5526,6 +5529,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockEditNameLabel => 'Título';
+
+  @override
+  String get dailyOsNextBlockEditOpenEvent => 'Abrir evento';
 
   @override
   String get dailyOsNextBlockEditOpenTask => 'Abrir tarefa';
@@ -5549,7 +5555,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dailyOsNextBlockEditWhyLabel => 'Porquê a esta hora';
 
   @override
+  String get dailyOsNextBlockEventCreated => 'Evento criado.';
+
+  @override
+  String get dailyOsNextBlockEventCreatedNotLinked =>
+      'Evento criado, mas não associado a este bloco.';
+
+  @override
+  String get dailyOsNextBlockEventLinked => 'Associado ao evento.';
+
+  @override
+  String get dailyOsNextBlockEventUnlinked => 'Desassociado do evento.';
+
+  @override
   String get dailyOsNextBlockLinked => 'Associado à tarefa.';
+
+  @override
+  String get dailyOsNextBlockLinkEvent => 'Associar a um evento';
 
   @override
   String get dailyOsNextBlockLinkTask => 'Associar a uma tarefa';
@@ -5578,6 +5600,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockUnlinked => 'Desassociado da tarefa.';
+
+  @override
+  String get dailyOsNextBlockUnlinkEvent => 'Desassociar evento';
 
   @override
   String get dailyOsNextBlockUnlinkTask => 'Desassociar tarefa';
@@ -16263,17 +16288,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String relationshipDueDay(String day) {
     return 'Até $day';
-  }
-
-  @override
-  String relationshipDueSince(String day, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dias de atraso',
-      one: '1 dia de atraso',
-    );
-    return 'Pendente desde $day · $_temp0';
   }
 
   @override

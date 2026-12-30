@@ -2150,10 +2150,12 @@
   "dailyOsNextAgendaStateOverdue": "Întârziat",
   "dailyOsNextAgendaStateUntouched": "Niciun timp înregistrat",
   "dailyOsNextAgendaTaskTotals": "Timp pe sarcină",
+  "dailyOsNextBlockCreateEvent": "Creați un eveniment",
   "dailyOsNextBlockCreateTask": "Creați o sarcină",
   "dailyOsNextBlockEditCategoryLabel": "Categorie",
   "dailyOsNextBlockEditFailed": "Blocul nu a putut fi actualizat — încercați din nou.",
   "dailyOsNextBlockEditNameLabel": "Titlu",
+  "dailyOsNextBlockEditOpenEvent": "Deschideți evenimentul",
   "dailyOsNextBlockEditOpenTask": "Deschideți sarcina",
   "dailyOsNextBlockEditSave": "Salvați modificările",
   "dailyOsNextBlockEditSaved": "Programul a fost actualizat.",
@@ -2161,7 +2163,12 @@
   "dailyOsNextBlockEditTitle": "Editați blocul",
   "dailyOsNextBlockEditTooltip": "Editați blocul",
   "dailyOsNextBlockEditWhyLabel": "De ce la această oră",
+  "dailyOsNextBlockEventCreated": "Eveniment creat.",
+  "dailyOsNextBlockEventCreatedNotLinked": "Evenimentul a fost creat, dar nu a fost asociat cu acest bloc.",
+  "dailyOsNextBlockEventLinked": "Asociat cu evenimentul.",
+  "dailyOsNextBlockEventUnlinked": "Dezasociat de eveniment.",
   "dailyOsNextBlockLinked": "Asociat cu sarcina.",
+  "dailyOsNextBlockLinkEvent": "Asociați cu un eveniment",
   "dailyOsNextBlockLinkTask": "Asociați cu o sarcină",
   "dailyOsNextBlockMoveTooltip": "Mutați blocul",
   "dailyOsNextBlockRemove": "Eliminați din plan",
@@ -2171,6 +2178,7 @@
   "dailyOsNextBlockTaskCreated": "Sarcină creată.",
   "dailyOsNextBlockTaskCreatedNotLinked": "Sarcina a fost creată, dar nu a fost asociată cu acest bloc.",
   "dailyOsNextBlockUnlinked": "Dezasociat de sarcină.",
+  "dailyOsNextBlockUnlinkEvent": "Dezasociați evenimentul",
   "dailyOsNextBlockUnlinkTask": "Dezasociați sarcina",
   "dailyOsNextBriefingBlockCount": "{count, plural, =0{Încă nu este nimic planificat.} one{Aveți un bloc planificat.} few{Aveți {count} blocuri planificate.} other{Aveți {count} de blocuri planificate.}}",
   "@dailyOsNextBriefingBlockCount": {
@@ -5742,17 +5750,6 @@
     "placeholders": {
       "day": {
         "type": "String"
-      }
-    }
-  },
-  "relationshipDueSince": "Scadent din {day} · {count, plural, =1{1 zi de întârziere} few{{count} zile de întârziere} other{{count} de zile de întârziere}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
       }
     }
   },

@@ -5494,6 +5494,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dailyOsNextAgendaTaskTotals => 'Tempo per attività';
 
   @override
+  String get dailyOsNextBlockCreateEvent => 'Crea un evento';
+
+  @override
   String get dailyOsNextBlockCreateTask => 'Crea un\'attività';
 
   @override
@@ -5505,6 +5508,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockEditNameLabel => 'Titolo';
+
+  @override
+  String get dailyOsNextBlockEditOpenEvent => 'Apri evento';
 
   @override
   String get dailyOsNextBlockEditOpenTask => 'Attività aperte';
@@ -5528,7 +5534,23 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dailyOsNextBlockEditWhyLabel => 'Perché quest\'orario';
 
   @override
+  String get dailyOsNextBlockEventCreated => 'Evento creato.';
+
+  @override
+  String get dailyOsNextBlockEventCreatedNotLinked =>
+      'Evento creato, ma non collegato a questo blocco.';
+
+  @override
+  String get dailyOsNextBlockEventLinked => 'Collegato all’evento.';
+
+  @override
+  String get dailyOsNextBlockEventUnlinked => 'Scollegato dall’evento.';
+
+  @override
   String get dailyOsNextBlockLinked => 'Collegato all\'attività.';
+
+  @override
+  String get dailyOsNextBlockLinkEvent => 'Collega a un evento';
 
   @override
   String get dailyOsNextBlockLinkTask => 'Collega a un\'attività';
@@ -5557,6 +5579,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockUnlinked => 'Scollegato dall\'attività.';
+
+  @override
+  String get dailyOsNextBlockUnlinkEvent => 'Scollega evento';
 
   @override
   String get dailyOsNextBlockUnlinkTask => 'Scollega attività';
@@ -16279,17 +16304,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String relationshipDueDay(String day) {
     return 'Entro $day';
-  }
-
-  @override
-  String relationshipDueSince(String day, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count giorni di ritardo',
-      one: '1 giorno di ritardo',
-    );
-    return 'In ritardo da $day · $_temp0';
   }
 
   @override

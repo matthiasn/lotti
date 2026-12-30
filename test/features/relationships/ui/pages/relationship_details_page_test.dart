@@ -1668,7 +1668,31 @@ void main() {
     });
   });
 
-  testWidgets('an overdue cadence pill is the way to plan the conversation '
+  testWidgets('with no way to reach them and no reminders, what follows '
+      'stands one gap under the cover', (tester) async {
+    when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
+      (_) async => relationship(),
+    );
+    when(
+      () => mockRepository.getCheckInsForRelationship('rel-1'),
+    ).thenAnswer((_) async => []);
+    await pumpPage(tester);
+
+    final cover = find.byKey(const ValueKey('person-hero'));
+    expect(find.byKey(const ValueKey('person-contact-row')), findsNothing);
+    expect(find.byKey(const ValueKey('person-state-row')), findsNothing);
+    expect(
+      tester
+              .getTopLeft(
+                find.byKey(const ValueKey('person-block-briefing')),
+              )
+              .dy -
+          tester.getBottomLeft(cover).dy,
+      tester.element(cover).designTokens.spacing.step5,
+    );
+  });
+
+  testWidgets('an overdue cadence is the way to plan the conversation '
       'it asks for', (tester) async {
     when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
       (_) async => relationship(important: true, cadenceDays: 7),
@@ -1686,7 +1710,10 @@ void main() {
 
     await pumpPage(tester);
     final due = find.byKey(const ValueKey('person-pill-due'));
-    expect(pill(tester, 'person-pill-due').onTap, isNotNull);
+    expect(
+      find.descendant(of: due, matching: find.text('8 days overdue')),
+      findsOneWidget,
+    );
     expect(
       find.descendant(of: due, matching: find.byIcon(LottiIcons.chevronRight)),
       findsOneWidget,
@@ -2099,6 +2126,16 @@ void main() {
         matching: find.byKey(const ValueKey('person-timeline-heading')),
       ),
       findsOneWidget,
+    );
+    // One cover over both, and nothing of either column above its edge.
+    final cover = tester.getRect(find.byKey(const ValueKey('person-hero')));
+    expect(cover.center.dx, 1280 / 2);
+    expect(cover.width, greaterThan(kEventsContentMaxWidth / 2));
+    expect(
+      tester
+          .getTopLeft(find.byKey(const ValueKey('person-timeline-heading')))
+          .dy,
+      greaterThan(cover.bottom),
     );
     // What to know about the person stays in their own column.
     final briefing = find.byKey(const ValueKey('relationship-briefing-card'));

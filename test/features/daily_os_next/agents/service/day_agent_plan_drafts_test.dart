@@ -314,6 +314,29 @@ void main() {
       ]);
     });
 
+    test("an event's block is matched by its event, not by a title another "
+        'block shares', () async {
+      seedPlan([
+        _block('plain', 'Ice walk', 9),
+        _block('held', 'Ice walk', 10).copyWith(eventId: 'event-walk'),
+      ]);
+      final waiting = await draft([_raw('Ice walk', 15)]);
+      expect(
+        [for (final i in waiting.items) (i.toolName, i.args['blockId'])],
+        [('move_block', 'held'), ('drop_block', 'plain')],
+      );
+      await save(waiting.id);
+      final block = plan()!.data.plannedBlocks.single;
+      expect((block.eventId, block.startTime), ('event-walk', _at(15)));
+
+      // Undo brings back both, the event with its block.
+      await undo(waiting.id);
+      expect(
+        {for (final b in plan()!.data.plannedBlocks) b.id: b.eventId},
+        {'plain': null, 'held': 'event-walk'},
+      );
+    });
+
     test(
       'a draft equal to the plan is refused: there is nothing to save',
       () async {

@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/agents/ui/agent_chat_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/design_system/theme/photo_chrome_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../widget_test_utils.dart';
@@ -11,11 +12,18 @@ void main() {
     WidgetTester tester, {
     required VoidCallback onPressed,
     String? label,
+    Color? fill,
+    ThemeData? theme,
   }) => tester.pumpWidget(
     makeTestableWidgetWithScaffold(
       Center(
-        child: AgentChatButton(onPressed: onPressed, label: label),
+        child: AgentChatButton(
+          onPressed: onPressed,
+          label: label,
+          fill: fill,
+        ),
       ),
+      theme: theme,
     ),
   );
 
@@ -44,6 +52,31 @@ void main() {
         .whereType<ShapeDecoration>()
         .single;
     expect(fill.color, ai.accentSoft);
+  });
+
+  testWidgets('on a photograph the pill blurs what is behind it, and its '
+      'sparkle keeps the hue that reads on dark glass in either theme', (
+    tester,
+  ) async {
+    final blur = find.descendant(
+      of: find.byType(AgentChatButton),
+      matching: find.byType(BackdropFilter),
+    );
+    await pump(tester, onPressed: () {});
+    expect(blur, findsNothing);
+
+    await pump(
+      tester,
+      onPressed: () {},
+      fill: PhotoNeutralGlass.fill,
+      theme: ThemeData(brightness: Brightness.light),
+    );
+    await tester.pumpAndSettle();
+    expect(blur, findsOneWidget);
+    expect(
+      tester.widget<Icon>(find.byIcon(LottiIcons.aiSpark)).color,
+      dsTokensDark.colors.aiCard.accent,
+    );
   });
 
   testWidgets('a tap opens the conversation', (tester) async {

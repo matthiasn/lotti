@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:30:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:08:05Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -242,7 +242,9 @@ query, the flag gate and the status rule live with the lane, in
 [Daily OS UI surfaces](daily_os_next/ui-surfaces.md#tracked-time).
 
 The Agenda lists the events of the day with their status, and today also those of the
-two days before that took place and are not completed (`DayEventsSection`).
+two days before that took place and are not completed (`DayEventsSection`). A block of the
+day's plan can hold an event, linked or made in the block editor; it is then listed under
+Plan instead ([ADR 0239](../../docs/adr/0239-a-planned-block-can-hold-an-event.md)).
 
 # From a post
 

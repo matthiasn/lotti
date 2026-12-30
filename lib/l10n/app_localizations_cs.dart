@@ -5508,6 +5508,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextAgendaTaskTotals => 'Čas podle úkolů';
 
   @override
+  String get dailyOsNextBlockCreateEvent => 'Vytvořit událost';
+
+  @override
   String get dailyOsNextBlockCreateTask => 'Vytvořit úkol';
 
   @override
@@ -5519,6 +5522,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockEditNameLabel => 'Název';
+
+  @override
+  String get dailyOsNextBlockEditOpenEvent => 'Otevřít událost';
 
   @override
   String get dailyOsNextBlockEditOpenTask => 'Otevřít úkol';
@@ -5542,7 +5548,23 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextBlockEditWhyLabel => 'Proč v tento čas';
 
   @override
+  String get dailyOsNextBlockEventCreated => 'Událost vytvořena.';
+
+  @override
+  String get dailyOsNextBlockEventCreatedNotLinked =>
+      'Událost je vytvořená, ale s tímto blokem se nepropojila.';
+
+  @override
+  String get dailyOsNextBlockEventLinked => 'Propojeno s událostí.';
+
+  @override
+  String get dailyOsNextBlockEventUnlinked => 'Propojení s událostí zrušeno.';
+
+  @override
   String get dailyOsNextBlockLinked => 'Propojeno s úkolem.';
+
+  @override
+  String get dailyOsNextBlockLinkEvent => 'Propojit s událostí';
 
   @override
   String get dailyOsNextBlockLinkTask => 'Propojit s úkolem';
@@ -5571,6 +5593,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockUnlinked => 'Propojení s úkolem zrušeno.';
+
+  @override
+  String get dailyOsNextBlockUnlinkEvent => 'Zrušit propojení';
 
   @override
   String get dailyOsNextBlockUnlinkTask => 'Zrušit propojení';
@@ -16348,18 +16373,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String relationshipDueDay(String day) {
     return 'Do $day';
-  }
-
-  @override
-  String relationshipDueSince(String day, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dní po termínu',
-      few: '$count dny po termínu',
-      one: '1 den po termínu',
-    );
-    return 'Po termínu od $day · $_temp0';
   }
 
   @override

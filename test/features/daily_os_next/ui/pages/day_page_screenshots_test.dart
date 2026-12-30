@@ -881,6 +881,35 @@ DraftPlan _missedPlan() {
   );
 }
 
+/// The day with the walk along the ice shelf on the plan as well: a block of
+/// its own, or time held for the event [eventId].
+DraftPlan _walkPlan({String? eventId}) {
+  final plan = _plan();
+  final block = TimeBlock(
+    id: 'blk-walk',
+    title: _t('Walk along the ice shelf', 'Spaziergang am Schelfeis'),
+    start: _at(18),
+    end: _at(19),
+    type: TimeBlockType.manual,
+    state: TimeBlockState.drafted,
+    category: _health,
+    eventId: eventId,
+  );
+  return plan.copyWith(
+    blocks: [...plan.blocks, block],
+    agendaItems: [
+      ...plan.agendaItems,
+      AgendaItem(
+        id: 'ag-walk',
+        title: block.title,
+        category: block.category,
+        linkedBlockIds: [block.id],
+        eventId: eventId,
+      ),
+    ],
+  );
+}
+
 /// The day without the Legal question: an hour free, after the fish feeder.
 DraftPlan _roomyPlan() {
   final plan = _plan();
@@ -1060,8 +1089,12 @@ class _WrittenBriefing extends DayBriefingController {
   new() : super(_day);
 
   @override
-  DayBriefingState build() =>
-      (report: _writtenBriefing, writing: false, error: null);
+  DayBriefingState build() => (
+    report: _writtenBriefing,
+    writing: false,
+    error: null,
+    mayNamePrivate: false,
+  );
 }
 
 class _OpenPlannerChat extends DayPlannerChatOpen {
@@ -1636,6 +1669,44 @@ void main() {
           ..registerSingleton<NavService>(navService);
       },
     );
+    // The day's events, one of them completed, and one of the day before that
+    // still waits for its report.
+    final events = [
+      for (final (id, title, from, status) in [
+        (
+          'rehearsal',
+          _t('Launch-day rehearsal', 'Generalprobe für den Start'),
+          _day.subtract(const Duration(hours: 6)),
+          EventStatus.planned,
+        ),
+        (
+          'breakfast',
+          _t('Sardine breakfast', 'Sardinenfrühstück'),
+          _at(8),
+          EventStatus.completed,
+        ),
+        (
+          'walk',
+          _t('Walk along the ice shelf', 'Spaziergang am Schelfeis'),
+          _at(18),
+          EventStatus.planned,
+        ),
+      ])
+        JournalEvent(
+          meta: Metadata(
+            id: id,
+            createdAt: from,
+            updatedAt: from,
+            dateFrom: from,
+            dateTo: from.add(const Duration(hours: 1)),
+            categoryId: _health.id,
+          ),
+          data: EventData(title: title, stars: 0, status: status),
+        ),
+    ];
+    when(
+      () => mocks.journalDb.getEventsBetween(any(), any()),
+    ).thenAnswer((_) async => events);
     when(
       () => mocks.journalDb.journalEntityById(any()),
     ).thenAnswer((invocation) async {
@@ -1646,7 +1717,7 @@ void main() {
         final Task task when categoryId != null => task.copyWith(
           meta: task.meta.copyWith(categoryId: categoryId),
         ),
-        _ => entity,
+        _ => entity ?? events.where((e) => e.meta.id == id).firstOrNull,
       };
     });
     // What the planner's opener lists: the two due tasks still open.
@@ -1687,42 +1758,6 @@ void main() {
                       ),
               ),
             ),
-      ],
-    );
-    // The day's events, one of them completed, and one of the day before that
-    // still waits for its report.
-    when(() => mocks.journalDb.getEventsBetween(any(), any())).thenAnswer(
-      (_) async => [
-        for (final (id, title, from, status) in [
-          (
-            'rehearsal',
-            _t('Launch-day rehearsal', 'Generalprobe für den Start'),
-            _day.subtract(const Duration(hours: 6)),
-            EventStatus.planned,
-          ),
-          (
-            'breakfast',
-            _t('Sardine breakfast', 'Sardinenfrühstück'),
-            _at(8),
-            EventStatus.completed,
-          ),
-          (
-            'walk',
-            _t('Walk along the ice shelf', 'Spaziergang am Schelfeis'),
-            _at(18),
-            EventStatus.planned,
-          ),
-        ])
-          JournalEvent(
-            meta: Metadata(
-              id: id,
-              createdAt: from,
-              updatedAt: from,
-              dateFrom: from,
-              dateTo: from.add(const Duration(hours: 1)),
-            ),
-            data: EventData(title: title, stars: 0, status: status),
-          ),
       ],
     );
     final humanMaintenance = _manualWorld.category.copyWith(
@@ -2044,6 +2079,72 @@ void main() {
           tester,
           'day_${device.name}_09_agenda_events_${brightness.name}',
         );
+      });
+    }
+  }
+
+  // A block that names itself, and the evening's walk on the Agenda.
+  for (final device in [proDevice, desktopDevice]) {
+    for (final brightness in Brightness.values) {
+      final name = '${device.name}_${brightness.name}';
+      testWidgets('walk block editor — $name', (tester) async {
+        await _pumpDayPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          plan: _walkPlan(),
+          showPlannerReview: false,
+        );
+        await _switchToDayView(tester);
+        await _openBlockEditor(tester, blockId: 'blk-walk');
+        final messages = _messages(tester);
+        expect(find.text(messages.dailyOsNextBlockLinkEvent), findsOneWidget);
+        expect(find.text(messages.dailyOsNextBlockUnlinkEvent), findsNothing);
+        await captureScreenshot(tester, 'day_10_walk_block_editor_$name');
+      });
+
+      testWidgets('walk event block editor — $name', (tester) async {
+        await _pumpDayPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          plan: _walkPlan(eventId: 'walk'),
+          showPlannerReview: false,
+        );
+        await _switchToDayView(tester);
+        await _openBlockEditor(tester, blockId: 'blk-walk');
+        final messages = _messages(tester);
+        expect(find.text(messages.dailyOsNextBlockUnlinkEvent), findsOneWidget);
+        expect(
+          find.widgetWithText(
+            TextField,
+            _t('Walk along the ice shelf', 'Spaziergang am Schelfeis'),
+          ),
+          findsNothing,
+        );
+        await captureScreenshot(tester, 'day_12_walk_event_editor_$name');
+      });
+
+      testWidgets('walk agenda — $name', (tester) async {
+        await _pumpDayPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          plan: _walkPlan(eventId: 'walk'),
+          showPlannerReview: false,
+        );
+        await _switchToAgendaView(tester);
+        await Scrollable.ensureVisible(
+          tester.element(find.byKey(const ValueKey('daily_os_agenda_events'))),
+          alignment: 0.8,
+        );
+        await settleFrames(tester);
+        // Listed under Plan and not a second time under Events.
+        final walk = find.text(
+          _t('Walk along the ice shelf', 'Spaziergang am Schelfeis'),
+        );
+        expect(walk, findsOneWidget);
+        await captureScreenshot(tester, 'day_11_walk_agenda_$name');
       });
     }
   }

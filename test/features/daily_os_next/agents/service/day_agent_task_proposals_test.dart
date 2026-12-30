@@ -341,6 +341,10 @@ void main() {
           'Ask Legal whether a penguin is a passenger',
           taskId: 'task-old',
         ),
+        block(
+          'b-event',
+          'Ask Legal whether a penguin is a passenger',
+        ).copyWith(eventId: 'event-1'),
       ]);
       final proposal = await propose();
 
@@ -368,7 +372,18 @@ void main() {
         'b-match': 'task-new',
         'b-other': null,
         'b-tasked': 'task-old',
+        'b-event': null,
       });
+      // The event's block is passed over, not tried and refused.
+      verifyNever(
+        () => domainLogger.error(
+          any(),
+          any(),
+          stackTrace: any(named: 'stackTrace'),
+          message: any(named: 'message'),
+          subDomain: any(named: 'subDomain'),
+        ),
+      );
       final decided = entities[proposal.id]! as ChangeSetEntity;
       expect(decided.status, ChangeSetStatus.resolved);
       expect(decided.resolvedAt, _now);

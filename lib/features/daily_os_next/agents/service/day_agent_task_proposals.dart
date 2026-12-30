@@ -243,7 +243,7 @@ class DayAgentTaskProposals {
     return taskId;
   }
 
-  /// Ties every untasked block on the day's plan named [title] to the new
+  /// Ties every unlinked block on the day's plan named [title] to the new
   /// task, and every still-pending added block of that name, so it carries
   /// the task when it is accepted. A block that cannot be tied is logged and
   /// left as it is: the task exists either way.
@@ -259,7 +259,7 @@ class DayAgentTaskProposals {
     );
     final wanted = title.trim().toLowerCase();
     for (final block in plan?.data.plannedBlocks ?? const <PlannedBlock>[]) {
-      if ((block.taskId?.trim().isNotEmpty ?? false) ||
+      if (block.linkedId != null ||
           block.title?.trim().toLowerCase() != wanted) {
         continue;
       }

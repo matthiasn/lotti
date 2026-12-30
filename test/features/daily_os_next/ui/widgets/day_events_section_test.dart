@@ -38,10 +38,13 @@ Future<void> _pump(
   WidgetTester tester,
   _Load load, {
   Stream<bool>? showsPrivate,
+  Set<String> plannedEventIds = const {},
 }) async {
   await tester.pumpWidget(
     makeTestableWidgetNoScroll(
-      SingleChildScrollView(child: DayEventsSection(date: _day)),
+      SingleChildScrollView(
+        child: DayEventsSection(date: _day, plannedEventIds: plannedEventIds),
+      ),
       overrides: [
         dayEventsProvider.overrideWith((ref, date) => load()),
         configFlagProvider(
@@ -105,6 +108,24 @@ void main() {
     );
     expect(find.text('Ice walk'), findsOneWidget);
     expect(find.textContaining('done'), findsNothing);
+  });
+
+  testWidgets('leaves out the events the plan holds time for', (tester) async {
+    final events = [
+      _event('Fish market', DateTime(2026, 6, 8, 9), EventStatus.completed),
+      _event('Ice walk', DateTime(2026, 6, 8, 14), EventStatus.planned),
+    ];
+    await _pump(tester, () async => events, plannedEventIds: {'Ice walk'});
+    expect(find.text('Ice walk'), findsNothing);
+    expect(find.text('1 of 1 done'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pump(
+      tester,
+      () async => events,
+      plannedEventIds: {'Fish market', 'Ice walk'},
+    );
+    expect(find.text('Events'), findsNothing);
   });
 
   testWidgets('opens an event', (tester) async {

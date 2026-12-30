@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:lotti/classes/day_plan.dart' show linkedEntryId;
 import 'package:lotti/features/daily_os_next/logic/day_agent_capture_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_timeline_models.dart';
 
@@ -91,6 +92,7 @@ class AgendaItem {
     required this.category,
     required this.linkedBlockIds,
     this.taskId,
+    this.eventId,
     this.outcome,
     this.totalEstimateMinutes,
     this.progress,
@@ -105,6 +107,12 @@ class AgendaItem {
   /// Backing task; null when the AgendaItem only points at calendar /
   /// manual blocks that have no task association.
   final String? taskId;
+
+  /// The event the item's blocks hold time for; never set with [taskId].
+  final String? eventId;
+
+  /// The task or event the item takes its title and category from.
+  String? get linkedId => linkedEntryId(taskId, eventId);
 
   /// One-line "what done looks like" sentence — the prototype copy
   /// shows this in `--fg-med` underneath the title.
@@ -123,6 +131,7 @@ class AgendaItem {
     DayAgentCategory? category,
     List<String>? linkedBlockIds,
     String? taskId,
+    String? eventId,
     String? outcome,
     int? totalEstimateMinutes,
     double? progress,
@@ -134,6 +143,7 @@ class AgendaItem {
       category: category ?? this.category,
       linkedBlockIds: linkedBlockIds ?? this.linkedBlockIds,
       taskId: taskId ?? this.taskId,
+      eventId: eventId ?? this.eventId,
       outcome: outcome ?? this.outcome,
       totalEstimateMinutes: totalEstimateMinutes ?? this.totalEstimateMinutes,
       progress: progress ?? this.progress,
