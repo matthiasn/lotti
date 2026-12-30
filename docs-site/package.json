@@ -56,7 +56,7 @@
   "overrides": {
     "html-minifier-terser": "$html-minifier-terser",
     "serialize-javascript": "7.0.5",
-    "js-yaml": "^4.3.2",
+    "js-yaml": "^4.3.3",
     "nanoid": "^3.3.17",
     "parse5": "^8.1.1",
     "tinypool": "^2.1.2",
