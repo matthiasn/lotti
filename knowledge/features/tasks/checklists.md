@@ -5,13 +5,13 @@ description: The checklist subsystem, how its membership lists are written and r
 resource: ../../../lib/features/tasks/ui/checklists
 tags: [tasks, checklists, motion, accessibility, tla]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T23:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T12:00:00Z }
 stale_after: 2027-03-02
 sources:
   - id: ui
     resource: ../../../lib/features/tasks/ui/checklists
     title: Checklist widgets
-    last_modified: 2026-12-29
+    last_modified: 2026-12-30
   - id: task-details
     resource: ../../../lib/features/tasks/ui/pages/task_details_page.dart
     title: Task details toast scope
@@ -354,11 +354,12 @@ stateDiagram-v2
   *All 4 done*). The pill's count leaves archived items out, so they are counted
   apart here.
 
-Every line sits on `ChecklistRowFrame`'s columns. A row is a checkbox and its
-words, with no grip, pencil or divider: tapping the words turns them into the
-same `ChecklistInlineField`, holding the row (a mouse drags at once) moves it
-within the list or to another checklist, and swiping archives or deletes. While
-its words are being typed a row neither swipes nor drags.
+Every line sits on `ChecklistRowFrame`'s columns, which centre the checkbox or
+icon on the words beside it, however many lines they take. A row is a checkbox
+and its words, with no grip, pencil or divider: tapping the words turns them
+into the same `ChecklistInlineField`, holding the row (a mouse drags at once)
+moves it within the list or to another checklist, and swiping archives or
+deletes. While its words are being typed a row neither swipes nor drags.
 
 The field has no outline: the row's tint says where one is typing. The row's
 padding is the field's own (`contentPadding`), so it is a full tap target tall.
