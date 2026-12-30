@@ -758,6 +758,29 @@ void main() {
       );
     });
 
+    test(
+      'tells two events of one title apart by the id that was kept',
+      () async {
+        _seedPlan(
+          entities,
+          blocks: [
+            held.copyWith(id: 'first', eventId: 'event-a'),
+            moved.copyWith(id: 'second', eventId: 'event-b'),
+          ],
+        );
+
+        final blocks = await redraft([
+          _blockJson(moved.copyWith(id: 'second')),
+          _blockJson(held.copyWith(id: 'new-first')),
+        ]);
+
+        expect(
+          {for (final block in blocks) block.id: block.eventId},
+          {'second': 'event-b', 'new-first': 'event-a'},
+        );
+      },
+    );
+
     test('may still take it off the day', () async {
       _seedPlan(entities, blocks: [held]);
 

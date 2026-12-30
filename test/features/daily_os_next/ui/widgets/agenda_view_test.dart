@@ -192,6 +192,62 @@ void main() {
       });
     }
 
+    testWidgets(
+      'a private event is not named once private entries are hidden',
+      (
+        tester,
+      ) async {
+        final mocks = await setUpTestGetIt();
+        addTearDown(tearDownTestGetIt);
+        final id = testRehearsalEvent.meta.id;
+        when(() => mocks.journalDb.journalEntityById(id)).thenAnswer(
+          (_) async => testRehearsalEvent.copyWith(
+            meta: testRehearsalEvent.meta.copyWith(private: true),
+          ),
+        );
+        final showsPrivate = StreamController<bool>();
+        addTearDown(showsPrivate.close);
+        final block = TimeBlock(
+          id: 'block-1',
+          title: 'Complete client animation',
+          start: DateTime(2026, 5, 26, 9),
+          end: DateTime(2026, 5, 26, 10),
+          type: TimeBlockType.ai,
+          state: TimeBlockState.drafted,
+          category: _category,
+          eventId: id,
+          reason: 'The ice pad is free then',
+        );
+
+        await tester.pumpWidget(
+          _wrap(
+            AgendaView(
+              draft: _draft(eventId: id).copyWith(blocks: [block]),
+            ),
+            overrides: [
+              configFlagProvider(
+                privateFlag,
+              ).overrideWith((ref) => showsPrivate.stream),
+            ],
+          ),
+        );
+        showsPrivate.add(true);
+        await tester.pump();
+        await tester.pump();
+        expect(find.text(testRehearsalEvent.data.title), findsOneWidget);
+        expect(find.textContaining('ice pad is free'), findsOneWidget);
+
+        showsPrivate.add(false);
+        await tester.pump();
+        await tester.pump();
+        expect(find.text('Private entry'), findsOneWidget);
+        // Nor by what the plan stored of it.
+        for (final words in ['rehearsal', 'client animation', 'ice pad']) {
+          expect(find.textContaining(words), findsNothing);
+        }
+      },
+    );
+
     testWidgets('marks a task whose time went by with nothing recorded', (
       tester,
     ) async {

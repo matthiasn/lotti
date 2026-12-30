@@ -942,7 +942,9 @@ notifications, re-fetches the task plus its current category directly from
 `JournalDb`, and **overlays the live title, category name and colour on the stored
 day-plan snapshot**. A task rename, category reassignment, or category name/colour
 edit therefore reaches the visible Agenda and timeline on the next frame. A block
-that holds an event is resolved by the same provider, which adds the event's status. A
+that holds an event is resolved by the same provider, which adds the event's status.
+While private entries are hidden, a private event is shown and spoken as *Private entry*
+(`LiveTaskMetadata.hidden`), without the title and reason stored with its block. A
 missing task renders the localized missing-entry title while category metadata
 falls back to the persisted snapshot.
 

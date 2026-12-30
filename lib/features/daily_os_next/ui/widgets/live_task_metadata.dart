@@ -4,12 +4,15 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/category_color.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/day_agent_capture_helpers.dart';
 
 /// Live fields of the task or event a Daily OS plan block is linked to.
@@ -25,6 +28,8 @@ class LiveTaskMetadata {
     this.missing = false,
     this.closed = false,
     this.eventStatus,
+    this.isPrivateEvent = false,
+    this.hidden = false,
   });
 
   /// Live task title, if resolved and non-blank.
@@ -53,6 +58,14 @@ class LiveTaskMetadata {
 
   /// Where the event stands; null for a task.
   final EventStatus? eventStatus;
+
+  /// Whether this is an event marked as private.
+  final bool isPrivateEvent;
+
+  /// Whether this stands for a private event while private entries are hidden:
+  /// [title] then says only that, and nothing stored with the block may be
+  /// shown in its place.
+  final bool hidden;
 
   /// Applies the live category fields over a persisted Daily OS snapshot.
   ///
@@ -131,6 +144,7 @@ final FutureProviderFamily<LiveTaskMetadata, String> liveTaskMetadataProvider =
         categoryColorHex: category?.color,
         closed: entity is Task && isClosedTask(entity),
         eventStatus: entity is JournalEvent ? entity.data.status : null,
+        isPrivateEvent: entity is JournalEvent && entity.meta.private == true,
       );
     });
 
@@ -145,8 +159,20 @@ LiveTaskMetadata watchLiveTaskMetadata(WidgetRef ref, String? rawTaskId) {
     return const LiveTaskMetadata();
   }
 
-  final value = ref.watch(liveTaskMetadataProvider(taskId));
-  return value.value ?? const LiveTaskMetadata();
+  final live =
+      ref.watch(liveTaskMetadataProvider(taskId)).value ??
+      const LiveTaskMetadata();
+  // As in the Agenda's events: hidden at once when the flag flips.
+  if (live.isPrivateEvent &&
+      ref.watch(configFlagProvider(privateFlag)).value == false) {
+    return LiveTaskMetadata(
+      title: ref.context.messages.conflictListPrivateEntry,
+      eventStatus: live.eventStatus,
+      isPrivateEvent: true,
+      hidden: true,
+    );
+  }
+  return live;
 }
 
 /// The live title of [rawTaskId], read once for a moment no build watches —
@@ -160,10 +186,15 @@ Future<String?> readLiveTaskTitle(WidgetRef ref, String? rawTaskId) async {
   if (taskId == null || taskId.isEmpty || !canResolveLiveTaskMetadata()) {
     return null;
   }
+  final hiddenTitle = ref.context.messages.conflictListPrivateEntry;
+  final db = ref.read(journalDbProvider);
   final provider = liveTaskMetadataProvider(taskId);
   final hold = ref.listenManual(provider, (_, _) {});
   try {
-    return (await ref.read(provider.future)).title;
+    final live = await ref.read(provider.future);
+    return live.isPrivateEvent && !await db.getConfigFlag(privateFlag)
+        ? hiddenTitle
+        : live.title;
   } on Object {
     // As [watchLiveTaskMetadata] does: a failed read is no live title, so
     // the caller keeps the snapshot it has.

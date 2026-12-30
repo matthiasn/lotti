@@ -708,6 +708,11 @@ class DayAgentPlanWriter {
     List<PlannedBlock> baseline,
   ) {
     String? named(PlannedBlock block) => block.title?.trim().toLowerCase();
+    // A block that kept its id is not taken by another event of its title.
+    final heldIds = {
+      for (final held in baseline)
+        if (held.eventId != null) held.id,
+    };
     for (final held in baseline) {
       if (held.eventId == null) continue;
       var index = blocks.indexWhere((block) => block.id == held.id);
@@ -715,6 +720,7 @@ class DayAgentPlanWriter {
         index = blocks.indexWhere(
           (block) =>
               block.linkedId == null &&
+              !heldIds.contains(block.id) &&
               block.type != PlannedBlockType.buffer &&
               named(block) == named(held),
         );

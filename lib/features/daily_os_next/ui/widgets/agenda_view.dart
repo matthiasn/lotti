@@ -278,14 +278,17 @@ class _LiveAgendaRow extends ConsumerWidget {
         ? () => beamToNamed('/events/$eventId')
         : this.onTap;
     return DayAgendaRow(
-      item: item.copyWith(category: live.categoryOr(item.category)),
+      item: item.copyWith(
+        title: live.hidden ? live.title : null,
+        category: live.categoryOr(item.category),
+      ),
       start: start,
       plannedMinutes: plannedMinutes,
       displayTitle: live.missing
           ? context.messages.conflictDetailEntryNotFoundTitle
           : live.title,
       eventStatus: live.eventStatus,
-      whyReason: whyReason,
+      whyReason: live.hidden ? null : whyReason,
       onTap: onTap,
       onRename: onRename,
       focus:

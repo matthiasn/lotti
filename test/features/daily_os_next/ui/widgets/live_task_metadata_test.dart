@@ -7,6 +7,7 @@ import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/services/db_notification.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -355,6 +356,32 @@ void main() {
       );
 
       expect(title, 'Renamed since');
+    });
+
+    testWidgets('names a private event only while private entries are shown', (
+      tester,
+    ) async {
+      final mocks = await setUpTestGetIt();
+      addTearDown(tearDownTestGetIt);
+      when(() => mocks.journalDb.journalEntityById('event-1')).thenAnswer(
+        (_) async => testRehearsalEvent.copyWith(
+          meta: testRehearsalEvent.meta.copyWith(private: true),
+        ),
+      );
+      final ref = await pumpRef(tester);
+
+      for (final (shown, title) in [
+        (true, testRehearsalEvent.data.title),
+        (false, 'Private entry'),
+      ]) {
+        when(
+          () => mocks.journalDb.getConfigFlag(privateFlag),
+        ).thenAnswer((_) async => shown);
+        expect(
+          await tester.runAsync(() => readLiveTaskTitle(ref, 'event-1')),
+          title,
+        );
+      }
     });
 
     testWidgets('a read that fails is no live title, so the caller keeps its '

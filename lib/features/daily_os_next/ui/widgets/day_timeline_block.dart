@@ -453,6 +453,7 @@ class DayBlock extends ConsumerWidget {
     final effectiveBlock = block.copyWith(
       title: effectiveTitle ?? block.title,
       category: liveTask.categoryOr(block.category),
+      reason: liveTask.hidden ? '' : null,
     );
     final category = _categoryColor(effectiveBlock);
     final isBuffer = effectiveBlock.type == TimeBlockType.buffer;

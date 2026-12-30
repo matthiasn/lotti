@@ -26,7 +26,8 @@ as the block and under Events as the event.
    cannot name an event, so the event is carried over to the block with the same id, or to
    the unlinked one with the same title.
 4. **An event the plan holds time for is listed once**, under Plan, with its status. The
-   Events section lists the others.
+   Events section lists the others. While private entries are hidden, a private event
+   keeps its row and its time, as "Private entry".
 
 ## Consequences
 
