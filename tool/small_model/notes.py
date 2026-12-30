@@ -91,7 +91,7 @@ def parse_answer(text):
     if unknown:
         raise InvalidAnswer(f"unknown fields: {', '.join(unknown)}")
     # A field left out is an empty field; the app reads both the same way.
-    return {field: answer.get(field) for field in FIELDS} | {"items": answer.get("items") or []}
+    return {field: answer.get(field) for field in FIELDS} | {"items": [] if answer.get("items") is None else answer["items"]}
 
 
 def private_path(path):

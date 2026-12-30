@@ -2,6 +2,7 @@ import argparse
 import contextlib
 import io
 import json
+import shlex
 import tempfile
 import unittest
 from pathlib import Path
@@ -60,7 +61,7 @@ class TrainTest(unittest.TestCase):
     def train(self, notes, count, out="run", **mocked):
         path = self.folder / "notes.jsonl"
         path.write_text("".join(json.dumps(n) + "\n" for n in notes))
-        with mock.patch.object(mac, "run", **mocked) as run, contextlib.redirect_stdout(io.StringIO()):
+        with mock.patch.object(mac, "run", **mocked) as run, contextlib.redirect_stdout(io.StringIO()) as self.screen:
             mac.main(["train", "--model", str(self.folder), "--notes", str(path), "--count", str(count), "--out", str(self.folder / out),
                       "--costs", str(self.folder / "costs.jsonl"), "--step", "train"])
         return run
@@ -75,6 +76,12 @@ class TrainTest(unittest.TestCase):
         arguments = run.call_args[0][0]
         self.assertEqual(arguments[arguments.index("--iters") + 1], "150")
         self.assertEqual(read_lines(self.folder / "costs.jsonl")[0]["step"], "train")
+
+    def test_the_command_to_serve_the_result_survives_spaces(self):
+        self.train(self.notes, 200, out="my run")
+        shown = shlex.split(self.screen.getvalue().splitlines()[-1])
+        self.assertEqual(shown[shown.index("--adapter-path") + 1], str((self.folder / "my run/adapters").resolve()))
+        self.assertEqual(json.loads(shown[shown.index("--chat-template-args") + 1]), {"enable_thinking": False})
 
     def test_sealed_notes_cannot_be_trained_on(self):
         with self.assertRaisesRegex(ValueError, "Only training notes"):

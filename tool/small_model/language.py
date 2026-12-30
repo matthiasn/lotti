@@ -227,6 +227,8 @@ _DURATIONS = {
         (r"\bhalf an hour\b|\bhalf hour\b", lambda n: 30),
         (r"\b(\d+(?:[.,]\d+)?|an|one) hours?\b", lambda n: n * 60),
         (r"\b(\d+) (?:minutes?|mins?)\b", lambda n: n),
+        # Only as a length: "hang on a minute" is none.
+        (r"\b(?:takes?|taking|needs?) (?:me )?(?:just |only |about )?(?:one|a|1) minute\b", lambda _: 1),
     ),
     "de": (
         (r"\b(?:anderthalb|eineinhalb) stunden\b", lambda n: 90),
@@ -237,6 +239,7 @@ _DURATIONS = {
         (r"\bhalbe stunde\b|\bhalben stunde\b", lambda n: 30),
         (r"\b(\d+(?:[.,]\d+)?|eine|einer|1) stunden?\b", lambda n: n * 60),
         (r"\b(\d+) minuten?\b", lambda n: n),
+        (r"\b(?:dauert|dauern|brauche|braucht) (?:\w+ ){0,2}eine minute\b", lambda _: 1),
     ),
 }
 _VAGUE_DURATIONS = {
@@ -379,14 +382,14 @@ def _bases(word, language):
     return result
 
 
-def _same_verb(expected, said, language):
+def same_verb(expected, said, language):
     """Equal up to inflection only: "verkaufen" is no kind of "kaufen"."""
     return bool(_bases(expected, language) & _bases(said, language))
 
 
 def same_word(expected, said, language):
     """Equal up to inflection; a German compound also counts for its last part."""
-    if _same_verb(expected, said, language):
+    if same_verb(expected, said, language):
         return True
     left, right = _bases(expected, language), _bases(said, language)
     return language == "de" and any(
@@ -409,6 +412,10 @@ def _numbers(spoken):
     return {w for w in spoken if w[0].isdigit() and not w.endswith("o")}
 
 
+def _ordinals(spoken):
+    return {w for w in spoken if w[0].isdigit() and w.endswith("o")}
+
+
 def _content(spoken, language):
     return [w for w in spoken if w not in STOPWORDS[language] and not w[0].isdigit()]
 
@@ -424,7 +431,7 @@ def supported(wording, transcript, language):
     """Whether the transcript names this action, its details and its numbers."""
     said = words(transcript, language)
     return (
-        any(_same_verb(verb, word, language) for verb in action_group(wording, language) for word in said)
+        any(same_verb(verb, word, language) for verb in action_group(wording, language) for word in said)
         and all(_contains(word, said, language) for word in details(wording, language))
         and _numbers(words(wording, language)) <= _numbers(said)
     )
@@ -440,7 +447,7 @@ def unexplained_actions(transcript, known, language):
     return sorted(
         {
             word for word in _content(words(transcript, language), language)
-            if any(_same_verb(verb, word, language) for verb in verbs) and not any(same_word(e, word, language) for e in expected)
+            if any(same_verb(verb, word, language) for verb in verbs) and not any(same_word(e, word, language) for e in expected)
         }
     )
 
@@ -466,7 +473,7 @@ def negated(wording, transcript, language):
     return any(
         _NOT[language].fullmatch(said[before]) and said[before + 1] not in _NOT_ABOUT_IT[language]
         and "eilt" not in said[max(0, before - 2) : before]  # "das eilt nicht" is the priority
-        for n, word in enumerate(said) if any(_same_verb(verb, word, language) for verb in group)
+        for n, word in enumerate(said) if any(same_verb(verb, word, language) for verb in group)
         for before in range(max(0, n - 3), n)
     )
 
@@ -475,7 +482,7 @@ def _quantities(spoken, group, language):
     """Each number with the words up to the next one, without the verb: what it counts comes first."""
     at = [n for n, word in enumerate(spoken) if word[0].isdigit() and not word.endswith("o")]
     return [
-        (spoken[n], [w for w in _content(spoken[n + 1 : end], language) if not any(_same_verb(verb, w, language) for verb in group)])
+        (spoken[n], [w for w in _content(spoken[n + 1 : end], language) if not any(same_verb(verb, w, language) for verb in group)])
         for n, end in zip(at, [*at[1:], None])
     ]
 
@@ -500,15 +507,19 @@ def _judge_one(expected, said, transcript, language, shelved, elsewhere):
     negated = _NEGATIONS[language]
     if bool(negated & set(wanted)) != bool(negated & set(given)):
         return "wrong"
-    if not _numbers(wanted) <= _numbers(given) <= _numbers(wanted) | _numbers(heard):
+    days = {w[:-1] for w in _ordinals(wanted)}  # "June 23" for "the 23rd of June"
+    if not _numbers(wanted) <= _numbers(given) <= _numbers(wanted) | _numbers(heard) | days:
         return "wrong"
+    if not _ordinals(given) <= _ordinals(wanted) | _ordinals(heard) | {"1o"}:
+        return "wrong"
+    other_day = (_ordinals(wanted) ^ _ordinals(given)) - {"1o"}  # "first" often just opens a step
     group = action_group(expected, language)
     needed = details(expected, language)
     missing = [w for w in needed if not _contains(w, given, language)]
-    same_action = any(_same_verb(verb, word, language) for verb in group for word in given)
+    same_action = any(same_verb(verb, word, language) for verb in group for word in given)
     others = [
         w for w in _content(given, language)
-        if not any(_same_verb(verb, w, language) for verb in group) and not any(same_word(known, w, language) for known in needed)
+        if not any(same_verb(verb, w, language) for verb in group) and not any(same_word(known, w, language) for known in needed)
     ]
     invented = [w for w in others if not _contains(w, heard, language)]
     dated = [w for w in others if w in WEEKDAYS[language] or w in MONTHS[language]]
@@ -522,13 +533,13 @@ def _judge_one(expected, said, transcript, language, shelved, elsewhere):
         return "doubtful"
     if not same_action:
         known_actions = {verb for other in ACTIONS[language] for verb in other}
-        if any(_same_verb(verb, word, language) for verb in known_actions for word in others):
+        if any(same_verb(verb, word, language) for verb in known_actions for word in others):
             return "wrong"
         return "doubtful"
     # A date or a word the note uses for something else may be fair or not.
     borrowed = any(_contains(w, others, language) for w in elsewhere)
     moved = _quantity_moved(wanted, given, group, language)
-    return "doubtful" if invented or dated or borrowed or moved else "right"
+    return "doubtful" if invented or dated or borrowed or moved or other_day else "right"
 
 
 def judge_wording(accepted, said, transcript, language, shelved=(), elsewhere=()):

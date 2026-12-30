@@ -170,6 +170,23 @@ class WordingTest(unittest.TestCase):
             with self.subTest(note=note):
                 self.assertEqual(negated(wording, note, language), no)
 
+    def test_the_day_of_a_step_has_to_match(self):
+        note, wanted = "borrow the tent by the twenty third of June and pay by the fifth of June", "Borrow the tent by the twenty third of June"
+        for said, verdict in (
+            ("Borrow the tent by the 23rd of June", "right"), ("Borrow the tent by the twenty fourth of June", "wrong"),
+            ("Borrow the tent by the fifth of June", "doubtful"), ("Borrow the tent by June 23", "doubtful"), ("Borrow the tent", "doubtful"),
+        ):
+            with self.subTest(said=said):
+                self.assertEqual(judge_wording([wanted], said, note, "en"), verdict)
+
+    def test_a_single_minute(self):
+        for language, text, minutes in (
+            ("en", "it takes one minute", {1}), ("en", "it will take about a minute", {1}), ("en", "hang on a minute, it takes two hours", {120}),
+            ("de", "das dauert eine Minute", {1}), ("de", "das dauert ungefähr eine Minute", {1}), ("de", "Moment, eine Minute, das dauert zwei Stunden", {120}),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(find_minutes(text, language), (minutes, False))
+
     def test_a_quantity_belongs_to_its_object(self):
         note = "order forty sausages and twenty drinks"
         for said, verdict in (

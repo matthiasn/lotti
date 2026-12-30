@@ -31,8 +31,8 @@ Each command explains itself with `--help`.
   training note.
 - **Money:** a model that is not on this machine needs prices and a budget. The
   budget covers the whole cost log, and a request whose price is unknown is
-  booked at the most it could have cost. Keys are read only from
-  `SMALL_MODEL_<PROVIDER>_API_KEY`.
+  booked at the most it could have cost, as is one that was on its way when the
+  run was killed. Keys are read only from `SMALL_MODEL_<PROVIDER>_API_KEY`.
 - **Licence:** training notes are accepted only from a model whose licence
   allows training on its output. The terms of the provider that serves the model
   are not checked; read them first.
@@ -43,9 +43,10 @@ Each command explains itself with `--help`.
 A note passes when all five fields are right and nothing was added. Dates,
 priority and estimate must match exactly. A title or step passes with another
 common verb ("get" for "buy"), another inflection or extra words from the note.
-A changed number, a negation, another action, or a missing, added or shelved step
-is wrong. What code cannot decide is listed as doubtful and does not count
-as right until a person rules on it in a rulings file.
+A changed number or day, a negation, another action, or a missing, added or
+shelved step is wrong. What code cannot decide, such as steps in another order,
+is listed as doubtful and does not count as right until a person rules on it in
+a rulings file.
 
 A comparison uses the same notes for both models and gives the difference in
 points with a 95% range. The range covers chance in the notes, not in training;

@@ -22,7 +22,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from tool.lotti_gym import positive
-from tool.small_model.ask import add_model_arguments, ask_all, model_from
+from tool.small_model.ask import add_model_arguments, ask_all, model_from, owned
 from tool.small_model.check import TRAINING_LICENCES
 from tool.small_model.language import LANGUAGES, MONTHS, WEEKDAYS, find_dates, next_weekday, ordinal_words
 from tool.small_model.notes import append_lines, private_path, read_lines
@@ -213,28 +213,30 @@ def main(argv=None):
     if args.split == "train" and args.licence not in TRAINING_LICENCES:
         raise ValueError(f"The licence {args.licence} is not known to allow training on the output")
     out, model = private_path(args.out), model_from(args)
-    done = {note["id"] for note in read_lines(out)} if out.exists() else set()
-    notes, jobs = {}, []
-    for number in range(args.count):
-        note, prompt = make_facts(args.split, LANGUAGES[number % 2], args.seed, number)
-        if note["id"] not in done:
-            notes[note["id"]] = note
-            jobs.append((note["id"], prompt))
+    # From reading what is there to the last write: a second run would order the same again.
+    with owned(args.out):
+        done = {note["id"] for note in read_lines(out)} if out.exists() else set()
+        notes, jobs = {}, []
+        for number in range(args.count):
+            note, prompt = make_facts(args.split, LANGUAGES[number % 2], args.seed, number)
+            if note["id"] not in done:
+                notes[note["id"]] = note
+                jobs.append((note["id"], prompt))
 
-    def save(replies):
-        append_lines(out, [
-            notes[key] | {
-                "transcript": text.strip().strip('"„“”').strip(),
-                "source": {"model": model.name, "licence": args.licence, "seed": args.seed},
-            }
-            for key, text in replies if text
-        ])
+        def save(replies):
+            append_lines(out, [
+                notes[key] | {
+                    "transcript": text.strip().strip('"„“”').strip(),
+                    "source": {"model": model.name, "licence": args.licence, "seed": args.seed},
+                }
+                for key, text in replies if text
+            ])
 
-    cut_off = ask_all(model, jobs, save, max_tokens=args.max_tokens, temperature=1, costs=args.costs,
-                      step=args.step, budget_usd=args.budget_usd, workers=args.workers)
-    print(f"{len(read_lines(out)) if out.exists() else 0} notes in {out}")
-    if cut_off:
-        print(f"{cut_off} replies were empty or cut off; run the same command again to retry them")
+        cut_off = ask_all(model, jobs, save, max_tokens=args.max_tokens, temperature=1, costs=args.costs,
+                          step=args.step, budget_usd=args.budget_usd, workers=args.workers)
+        print(f"{len(read_lines(out)) if out.exists() else 0} notes in {out}")
+        if cut_off:
+            print(f"{cut_off} replies were empty or cut off; run the same command again to retry them")
     return 0
 
 

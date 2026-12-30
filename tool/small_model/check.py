@@ -22,11 +22,16 @@ if __package__ in (None, ""):
 from tool.lotti_gym import ROOT
 from tool.small_model.language import (
     LANGUAGES,
+    WEEKDAYS,
+    action_group,
+    details,
     find_dates,
     find_minutes,
     find_priorities,
     looks_like,
     negated,
+    same_verb,
+    same_word,
     supported,
     unexplained_actions,
     words,
@@ -41,6 +46,7 @@ from tool.small_model.notes import (
     append_lines,
     estimate_tokens,
     messages,
+    private_path,
     read_lines,
 )
 from tool.small_model.score import score_note
@@ -59,10 +65,77 @@ NEAR_COPY = 0.35  # share of four-word runs two notes may have in common
 GYM_COPY = 0.2  # the same for a whole file of exercises, which has far more text
 
 
-def _last_said(value, find, text):
-    """How late in the text a value is last named, as a word index."""
+# How speakers put an idea off, and how many words may lie between that and the idea.
+_PUT_OFF = {
+    "en": r"\b(?:not (?:now|yet|today|this time)|later|another (?:time|day)|some ?day|some other time|at some point|eventually|one day"
+          r"|for now|(?:leave|skip|drop|forget) (?:that|it|this|about)|can wait|(?:put|putting) (?:that|it|this) off|next time)\b",
+    "de": r"\b(?:nicht (?:jetzt|heute|diesmal)|jetzt (?:noch |aber )?nicht|(?:noch|erst ?mal) nicht|später|irgendwann|ein ?andermal|ein anderes mal"
+          r"|nächstes mal|lassen wir|lasse? ich|kann (?:noch )?warten|verschieb\w*)\b",
+}
+PUT_OFF_WORDS = 10
+
+
+def _corrected_in_order(wrong, right, find, text):
+    """Whether the text can be cut in two so that the wrong value comes first and the right one after it.
+
+    Cutting keeps "tomorrow" and "the day after tomorrow" apart, which share a word.
+    """
     spoken = text.split()
-    return next((n for n in range(len(spoken) - 1, -1, -1) if value in find(" ".join(spoken[n:]))[0]), -1)
+    for n in range(1, len(spoken)):
+        before, after = (find(" ".join(part))[0] for part in (spoken[:n], spoken[n:]))
+        if wrong in before and right not in before and right in after and wrong not in after:
+            return True
+    return False
+
+
+def _mentions(wording, others, said, language):
+    """Word positions that speak of this action and of none of the others."""
+    own = [w for w in details(wording, language) if not any(same_word(w, o, language) or same_word(o, w, language) for o in others)]
+    return [n for n, word in enumerate(said) if any(same_word(w, word, language) for w in own)]
+
+
+def _cues(pattern, said):
+    """Word positions where a cue starts; one that follows at once is the same cue."""
+    spoken = " ".join(said)
+    at = [spoken.count(" ", 0, m.start()) for m in re.finditer(pattern, spoken, re.IGNORECASE)]
+    return [n for i, n in enumerate(at) if not i or n - at[i - 1] > 2]
+
+
+def _check_steps(note):
+    """The order of the steps, which ones are done, and that ideas are put off. In doubt a note is refused."""
+    language, items = note["language"], note["expected"]["items"]
+    said = words(note["transcript"], language)
+    all_details = [details(i["title"][0], language) for i in items]
+    elsewhere = [*words(note["expected"]["title"][0], language), *WEEKDAYS[language]]
+    mentions = [
+        _mentions(i["title"][0], [w for o, step in enumerate(all_details) if o != n for w in step] + elsewhere, said, language)
+        for n, i in enumerate(items)
+    ]
+    first = [at[0] for at in mentions if at]
+    if first != sorted(first):
+        yield "items: not in the order they are said"
+
+    # "Licht hab ich schon repariert": beside the cue stands the verb.
+    groups = [action_group(i["title"][0], language) for i in items]
+    verbs = [
+        [at for at, word in enumerate(said) if [any(same_verb(v, word, language) for v in g) for g in groups] == [o == n for o in range(len(items))]]
+        for n in range(len(items))
+    ]
+
+    def about(cues):
+        """The step each cue is nearest to."""
+        near = [(n, at + verbs[n]) for n, at in enumerate(mentions) if at]
+        return {min(near, key=lambda step: min(abs(at - cue) for at in step[1]))[0] for cue in cues if near}
+
+    checked = {n for n, i in enumerate(items) if i["isChecked"]}
+    if checked and not (
+        about(_cues(_SURELY_DONE[language], said)) <= checked <= about(_cues(_DONE[language], said)) | {n for n in checked if not mentions[n]}
+    ):
+        yield "items: another step is said to be done"
+    for idea in note["leaveOut"]:
+        at = _mentions(idea, (), said, language)
+        if at and not any(abs(n - cue) <= PUT_OFF_WORDS for n in at for cue in _cues(_PUT_OFF[language], said)):
+            yield "leaveOut: not said to be put off"
 
 
 def _check_said(name, find, expected, corrected, others, text):
@@ -74,7 +147,7 @@ def _check_said(name, find, expected, corrected, others, text):
         yield f"{name}: the expected value is not said"
     if said - {expected, corrected, *others}:
         yield f"{name}: another value is said"
-    if corrected is not None and expected is not None and _last_said(corrected, find, text) > _last_said(expected, find, text):
+    if corrected in said and expected in said and not _corrected_in_order(corrected, expected, find, text):
         yield f"{name}: the correction comes before the mistake"
 
 
@@ -116,6 +189,7 @@ def problems(note):
         found.append("items: nothing is said to be done")
     if not finished and re.search(_SURELY_DONE[language], text, re.I):
         found.append("items: something is said to be done")
+    found += _check_steps(note)
     known = [*expected["title"], *(t for i in expected["items"] for t in i["title"]), *note["leaveOut"]]
     if unexplained_actions(text, known, language):
         found.append("items: another action is said")
@@ -214,6 +288,8 @@ def main(argv=None):
     parser.add_argument("--rejects", type=Path, required=True)
     parser.add_argument("--against", type=Path, action="append", default=[])
     args = parser.parse_args(argv)
+    if private_path(args.out) == private_path(args.rejects):
+        raise ValueError("--out and --rejects must be two files")
     for path in (args.out, args.rejects):
         if path.exists():
             raise ValueError(f"{path} exists; choose a new file")

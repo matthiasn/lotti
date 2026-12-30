@@ -32,7 +32,7 @@ def worst(verdicts):
 def _minutes(value):
     """The app takes 90, 90.0 and "90" alike."""
     if isinstance(value, bool):
-        return value
+        return str(value)  # for Python, True is 1
     try:
         number = float(value)
         return int(number) if number == int(number) else value
@@ -104,6 +104,11 @@ def _score_items(note, items):
         if merged is None:
             return "wrong", []
         doubtful.append((expected[e]["title"][0], merged["title"]))
+    owner = pairs | unsure
+    placed = [owner[e] for e in sorted(owner)]
+    if placed != sorted(placed):
+        # "First ... then" makes the order matter, a shopping list does not.
+        doubtful.append((" / ".join(i["title"][0] for i in expected), " / ".join(i["title"] for i in items)))
     return ("doubtful" if doubtful else "right"), doubtful
 
 

@@ -41,6 +41,18 @@ class CostsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "typo"):
             totals(read_lines(self.log), ["s", "typo"])
 
+    def test_claude_work_without_a_price_is_not_shown_as_free(self):
+        log_cost(self.log, "s", claude_tokens={"input": 1, "cacheRead": 2, "output": 3})
+        log_cost(self.log, "free")
+        lines = {line.split()[0]: line for line in self.run_main("show", self.log).splitlines()}
+        self.assertIn("not valued", lines["s"])
+        self.assertNotIn("not valued", lines["free"])
+        result = self.folder / "r.json"
+        fields = ("note", "title", "items", "dueDate", "priority", "minutes")
+        result.write_text(json.dumps({"model": "m", "notesHash": "x", "notes": {"1": dict.fromkeys(fields, "right") | {"language": "en"}}}))
+        screen = self.run_main("price", self.log, "--steps", "s", "--before", result, "--after", result)
+        self.assertIn("with Claude's work: not valued", screen)
+
     def test_a_loss_has_no_price(self):
         self.assertEqual(price_per_point(10, 4), 2.5)
         self.assertIsNone(price_per_point(10, 0))

@@ -74,7 +74,7 @@ def totals(rows, steps=None, usd_per_hour=0):
             continue
         step = result.setdefault(row["step"], {
             "paid": Decimal(0), "gpuHours": Decimal(0), "value": Decimal(0),
-            "claudeUsd": Decimal(0), "claudeTokens": dict.fromkeys(CLAUDE_KINDS, 0),
+            "claudeUsd": Decimal(0), "claudeOpen": False, "claudeTokens": dict.fromkeys(CLAUDE_KINDS, 0),
         })
         paid, hours = amount(row["paidUsd"]), amount(row["gpuHours"])
         step["paid"] += paid
@@ -82,6 +82,7 @@ def totals(rows, steps=None, usd_per_hour=0):
         # Rented hours are in the money paid already.
         step["value"] += paid + (0 if row["rented"] else hours * amount(usd_per_hour))
         step["claudeUsd"] += amount(row["claudeUsd"] or 0)
+        step["claudeOpen"] |= row["claudeUsd"] is None and any(row["claudeTokens"].values())
         for kind in CLAUDE_KINDS:
             step["claudeTokens"][kind] += row["claudeTokens"][kind]
     missing = set(steps or ()) - set(result)
@@ -130,15 +131,16 @@ def main(argv=None):
         return 0
     rows = read_lines(args.log)
     if args.command == "show":
-        print(f"{'step':24}{'paid':>10}{'GPU hours':>11}{'with hours':>11}{'Claude $':>10}  Claude tokens in / cached / out")
+        print(f"{'step':24}{'paid':>10}{'GPU hours':>11}{'with hours':>11}{'Claude $':>12}  Claude tokens in / cached / out")
         steps = totals(rows, usd_per_hour=args.usd_per_hour)
         for name, step in steps.items():
             tokens = " / ".join(f"{step['claudeTokens'][kind]:,}" for kind in CLAUDE_KINDS)
-            print(f"{name:24}{step['paid']:>10.2f}{step['gpuHours']:>11.2f}{step['value']:>11.2f}{step['claudeUsd']:>10.2f}  {tokens}")
+            claude = "not valued" if step["claudeOpen"] else f"{step['claudeUsd']:.2f}"
+            print(f"{name:24}{step['paid']:>10.2f}{step['gpuHours']:>11.2f}{step['value']:>11.2f}{claude:>12}  {tokens}")
         paid, value = (sum(s[key] for s in steps.values()) for key in ("paid", "value"))
         print(f"{'total':24}{paid:>10.2f}{'':11}{value:>11.2f}")
         return 0
-    steps = totals(rows, args.steps.split(","), args.usd_per_hour).values()
+    steps = list(totals(rows, args.steps.split(","), args.usd_per_hour).values())
     paid, value, claude = (sum(s[key] for s in steps) for key in ("paid", "value", "claudeUsd"))
     gain = compare(read_json(args.before), read_json(args.after))["all", "note"]
     print(f"gained {gain['points']:+.1f} points (95% range {gain['low']:+.1f} to {gain['high']:+.1f})")
@@ -146,7 +148,8 @@ def main(argv=None):
         print("The range includes zero: this gain may be luck.")
     print(f"per point, own hours included: {_usd(price_per_point(value, gain['points']))}")
     print(f"per point, money paid:         {_usd(price_per_point(paid, gain['points']))}")
-    print(f"per point, with Claude's work: {_usd(price_per_point(value + claude, gain['points']))}")
+    with_claude = "not valued" if any(s["claudeOpen"] for s in steps) else _usd(price_per_point(value + claude, gain["points"]))
+    print(f"per point, with Claude's work: {with_claude}")
     return 0
 
 

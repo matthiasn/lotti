@@ -8,7 +8,7 @@ from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
-from tool.small_model.ask import _OPENER, Model, ModelError, OverBudget, ask_all, main
+from tool.small_model.ask import _OPENER, Model, ModelError, OverBudget, ask_all, main, owned
 from tool.small_model.check import SAMPLES
 from tool.small_model.costs import log_cost
 from tool.small_model.fake_model import FakeModel, reply
@@ -61,7 +61,7 @@ class AskTest(unittest.TestCase):
         self.assertEqual(self.paid(), Decimal("0.0012"))
 
     def test_an_unknown_price_is_booked_at_its_worst(self):
-        worst = Decimal("0.0021")  # 100 tokens in at $1 and 1,000 out at $2 a million
+        worst = Model("m", "https://example.org/v1", usd_in=1, usd_out=2).worst_usd(PROMPT, 1000)
         with FakeModel(lambda _: reply("hello", usage=None)) as fake:
             self.ask(self.remote(fake))
         self.assertEqual(self.paid(), worst)
@@ -110,6 +110,36 @@ class AskTest(unittest.TestCase):
                 ask_all(self.remote(fake), jobs, saved.extend, max_tokens=1000, temperature=0, costs=self.costs, step="s", budget_usd=1)
         self.assertEqual(saved, [(0, "hello")])
         self.assertGreater(self.paid(), Decimal("0.003"))  # the answer, and the lost one at its worst
+
+    def test_the_most_a_request_can_cost_covers_every_byte(self):
+        model = Model("m", "https://example.org/v1", usd_in=1_000_000, usd_out=0)
+        for text in ("a b c d e f g h", "äöü ß", "🙂🙂"):
+            with self.subTest(text=text):
+                self.assertGreater(model.worst_usd([{"role": "user", "content": text}], 1), len(text.encode()))
+
+    def test_an_interrupted_batch_is_booked_by_the_next_run(self):
+        with FakeModel(lambda _: reply("hello")) as fake:
+            model = self.remote(fake)
+            with mock.patch.object(model, "chat", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+                self.ask(model)
+            self.assertFalse(self.costs.exists())
+            worst = model.worst_usd(PROMPT, 1000)
+            self.ask(model)
+            self.assertGreater(self.paid(), worst)
+            before = self.paid()
+            self.ask(model)
+            self.assertLess(self.paid() - before, worst)
+
+    def test_a_link_to_the_cost_log_is_the_same_cost_log(self):
+        elsewhere = self.costs.parent / "elsewhere"
+        elsewhere.mkdir()
+        self.costs.touch()
+        (elsewhere / "link.jsonl").symlink_to(self.costs)
+        with FakeModel(lambda _: reply("hello")) as fake:
+            def nested(_):
+                ask_all(self.remote(fake), [(0, PROMPT)], print, max_tokens=10, temperature=0, costs=elsewhere / "link.jsonl", step="s", budget_usd=1)
+            with self.assertRaisesRegex(ValueError, "Another process"):
+                ask_all(self.remote(fake), [(0, PROMPT)], nested, max_tokens=10, temperature=0, costs=self.costs, step="s", budget_usd=1)
 
     def test_a_paid_model_needs_prices_a_budget_and_https(self):
         with self.assertRaisesRegex(ValueError, "--usd-in"):
@@ -176,6 +206,13 @@ class CommandTest(unittest.TestCase):
         self.assertEqual(len(fake.requests), 21)
         self.assertIn("1 replies were empty or cut off", screen)
 
+    def test_a_second_run_cannot_answer_the_same_notes(self):
+        with FakeModel(lambda _: reply("{}")) as fake, owned(self.out), self.assertRaisesRegex(ValueError, "Another process"):
+            self.run_main("--base-url", fake.url)
+        self.assertEqual(fake.requests, [])
+
+    # A key for this test that is set on this machine would send it to the real provider.
+    @mock.patch.dict(os.environ, {k: v for k, v in os.environ.items() if not k.startswith("SMALL_MODEL_")}, clear=True)
     def test_the_everyday_key_is_never_used(self):
         self.env.write_text("MELIOUS_API_KEY=everyday\nUP_UPSTREAM_API_KEY=everyday\n")
         remote = ("--provider", "melious", "--env-file", str(self.env), "--usd-in", "1", "--usd-out", "1", "--budget-usd", "1")

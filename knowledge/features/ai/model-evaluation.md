@@ -5,7 +5,7 @@ description: One-call model assessment over Lotti's live harnesses, with explici
 resource: ../../../tool/lotti_gym.py
 tags: [ai, evaluation, benchmarking, model-selection, lotti-gym]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-19T23:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T23:24:29Z }
 stale_after: 2027-03-13
 sources:
   - id: day-requests

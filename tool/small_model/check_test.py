@@ -47,6 +47,11 @@ class ProblemsTest(unittest.TestCase):
             ("sample-en-01", {"language": "de"}, "not in the expected language"),
             ("sample-en-02", {"transcript": "note to self uh cancel the old phone contract and invite Bo"}, "another action is said"),
             ("sample-en-02", {"transcript": "note to self uh cancel the old phone contract by next Friday"}, "ambiguous wording"),
+            ("sample-en-01", {"items": [{"title": ["Wash the chairs"], "isChecked": False}, {"title": ["Sweep the floor"], "isChecked": False}, {"title": ["Buy new cushions"], "isChecked": False}]}, "items: not in the order they are said"),
+            ("sample-en-05", {"items": [{"title": ["Buy the pencils"], "isChecked": False}, {"title": ["Label the books"], "isChecked": True}, {"title": ["Find his sports shoes"], "isChecked": False}]}, "items: another step is said to be done"),
+            ("sample-de-05", {"items": [{"title": ["Licht reparieren"], "isChecked": False}, {"title": ["Kette ölen"], "isChecked": True}, {"title": ["Neue Handschuhe kaufen"], "isChecked": False}]}, "items: another step is said to be done"),
+            ("sample-en-02", {"transcript": "I have to cancel the old phone contract and I also need to buy a new backpack", "leaveOut": ["Buy a new backpack"]}, "leaveOut: not said to be put off"),
+            ("sample-de-02", {"transcript": "ich muss noch Blumen für Oma bestellen und ich muss einen neuen Rucksack kaufen", "leaveOut": ["Neuen Rucksack kaufen"]}, "leaveOut: not said to be put off"),
             ("sample-en-02", {"transcript": "note to self I must not cancel the old phone contract"}, "title: the note says not to"),
             ("sample-en-02", {"transcript": "well I don't need to cancel the old phone contract"}, "title: the note says not to"),
             ("sample-de-02", {"transcript": "ich muss für Oma keine Blumen bestellen"}, "title: the note says not to"),
@@ -64,6 +69,25 @@ class ProblemsTest(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertEqual(problems(changed(name, transcript=text)), [])
+
+    def test_a_word_of_the_title_or_a_weekday_is_not_a_step(self):
+        for text, title, steps, day in (
+            ("I have to plan the server migration, then remove the old banner and then compare hosting plans", "Plan the server migration", ["Remove the old banner", "Compare hosting plans"], None),
+            ("I have to tidy the pantry by Tuesday, first buy sponges and then buy masking tape by Tuesday", "Tidy the pantry", ["Buy sponges", "Buy masking tape by Tuesday"], "2026-04-07"),
+        ):
+            items = [{"title": [step], "isChecked": False} for step in steps]
+            with self.subTest(text=text):
+                self.assertEqual(problems(changed("sample-en-02", transcript=text, title=[title], items=items, dueDate=day, stepDates=[day] if day else [])), [])
+
+    def test_a_correction_may_share_words_with_the_mistake(self):
+        for said, due, wrong, fine in (
+            ("by tomorrow, no wait, by the day after tomorrow", "2026-04-04", "2026-04-03", True),
+            ("by the day after tomorrow, no wait, by tomorrow", "2026-04-03", "2026-04-04", True),
+            ("by the day after tomorrow, no wait, by tomorrow", "2026-04-04", "2026-04-03", False),
+        ):
+            note = changed("sample-en-02", transcript=f"I have to cancel the old phone contract {said}", dueDate=due, corrected={"dueDate": wrong})
+            with self.subTest(said=said, due=due):
+                self.assertEqual(problems(note), [] if fine else ["dueDate: the correction comes before the mistake"])
 
     def test_training_notes_need_a_licence_for_training(self):
         self.assertEqual(problems(training("sample-en-01")), [])
@@ -123,6 +147,8 @@ class OverlapTest(unittest.TestCase):
             self.assertEqual(read_lines(out), [])
             self.assertIn("accepted 0, rejected 1", screen.getvalue())
             self.assertNotIn("balcony", screen.getvalue())
+            with self.assertRaisesRegex(ValueError, "two files"):
+                main([str(notes), "--out", str(out) + "2", "--rejects", str(out.parent / "." / (out.name + "2"))])
             with self.assertRaisesRegex(ValueError, "exists"):
                 main([str(notes), "--out", str(out), "--rejects", str(rejects)])
 

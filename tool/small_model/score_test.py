@@ -42,10 +42,24 @@ class ScoreTest(unittest.TestCase):
                     self.assertEqual(self.fields(note, items=changed)["items"], "right", wording)
 
     def test_fair_answers_pass(self):
-        steps = [step("Wash chairs"), step("Sweep the balcony floor"), {"title": "Get new cushions"}]
+        steps = [step("Sweep the balcony floor"), step("Wash chairs"), {"title": "Get new cushions"}]
         self.assertEqual(set(self.fields(BALCONY, title="Get balcony ready", items=steps, minutes="180").values()) - {"doubtful"}, {"right"})
         self.assertEqual(self.fields(BALCONY, items=steps)["items"], "right")
         self.assertEqual(self.fields(BALCONY, minutes=180.0)["minutes"], "right")
+
+    def test_another_order_of_the_steps_is_for_a_person_to_judge(self):
+        steps = [step("Wash the chairs"), step("Sweep the floor"), step("Buy new cushions")]
+        result = score_note(BALCONY, json.dumps(json.loads(answer_text(BALCONY["expected"])) | {"items": steps}))
+        self.assertEqual(result["fields"]["items"], "doubtful")
+        self.assertEqual(result["doubtful"][0]["said"], "Wash the chairs / Sweep the floor / Buy new cushions")
+
+    def test_a_value_of_the_wrong_kind_is_not_read_as_empty_or_as_one(self):
+        for value in (False, 0, "", {}):
+            with self.subTest(items=value):
+                self.assertEqual(self.fields(NOTES["sample-en-02"], items=value)["items"], "wrong")
+        self.assertEqual(self.fields(NOTES["sample-en-02"], items=None)["items"], "right")
+        minute = BALCONY | {"expected": BALCONY["expected"] | {"minutes": 1}}
+        self.assertEqual(self.fields(minute, minutes=True)["minutes"], "wrong")
 
     def test_wrong_values_fail_their_field_only(self):
         for field, value in (

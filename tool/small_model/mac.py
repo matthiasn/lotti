@@ -11,6 +11,7 @@ not a folder is refused, because mlx-lm would fetch it without asking.
 import argparse
 import json
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -118,8 +119,9 @@ def train(args):
         # A failed run used the machine as well.
         hours = (time.monotonic() - clock) / 3600
         log_cost(args.costs, args.step, gpu_hours=f"{hours:.4f}", note=f"{args.model.name}, {args.count} notes, seed {args.seed}")
-    print(f"\n{hours:.1f} hours. To try the result:\n  {sys.executable} -m mlx_lm server --model {args.model} "
-          f"--adapter-path {out / 'adapters'} --chat-template-args {json.dumps(json.dumps({'enable_thinking': False}))}")
+    serve = [sys.executable, "-m", "mlx_lm", "server", "--model", str(args.model), "--adapter-path", str(out / "adapters"),
+             "--chat-template-args", json.dumps({"enable_thinking": False})]
+    print(f"\n{hours:.1f} hours. To try the result:\n  {shlex.join(serve)}")
 
 
 def main(argv=None):

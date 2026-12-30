@@ -28,12 +28,13 @@ from urllib.parse import urlsplit
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
-from tool.lotti_gym import DEFAULT_BASE_URLS, connection, positive, provider_variable, run_lock
+from tool.lotti_gym import DEFAULT_BASE_URLS, atomic_json, connection, positive, provider_variable, read_json, run_lock
 from tool.lotti_gym_billing import RETRYABLE_PROVIDER_STATUSES, retry_delay
 from tool.small_model.costs import amount, log_cost
-from tool.small_model.notes import append_lines, estimate_tokens, messages, private_path, read_lines
+from tool.small_model.notes import append_lines, messages, private_path, read_lines
 
 ATTEMPTS = 4
+TEMPLATE_TOKENS = 100  # what a chat template may add to a message, generously
 # The budget is reckoned from these, so --extra may not change them.
 RESERVED = frozenset({"model", "messages", "max_tokens", "max_completion_tokens", "n", "best_of", "stream"})
 
@@ -84,7 +85,8 @@ class Model:
         return (tokens_in * self.usd_in + tokens_out * self.usd_out) / 1_000_000
 
     def worst_usd(self, prompt, max_tokens):
-        return self.usd(sum(estimate_tokens(m["content"]) for m in prompt), max_tokens)
+        """Never too low: no tokenizer makes more tokens of a text than it has bytes."""
+        return self.usd(sum(len(m["content"].encode()) + TEMPLATE_TOKENS for m in prompt), max_tokens)
 
     def chat(self, prompt, max_tokens, temperature):
         """(reply or None, dollars). None means no complete reply came back."""
@@ -118,16 +120,25 @@ class Model:
         return text, usd
 
 
+def owned(path):
+    """Lock a private file at its real place, so that a link to it is the same file."""
+    path = private_path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return run_lock(path.parent, f".{path.name}.lock")
+
+
 def ask_all(model, jobs, save, *, max_tokens, temperature, costs, step, budget_usd=None, workers=4):
     """Send every (key, prompt), a batch at a time; returns how many replies were cut off.
 
     `save` receives each finished batch as (key, reply) pairs, so a crash loses
     at most one batch. A request without a usable reply may have been billed,
-    so it is booked at the most it could have cost.
+    so it is booked at the most it could have cost. So is a batch during which
+    the run was killed: a file beside the cost log says it was on its way.
     """
     if not model.local and budget_usd is None:
         raise ValueError("A model that is not on this machine needs --budget-usd")
-    private_path(costs).parent.mkdir(parents=True, exist_ok=True)
+    costs = private_path(costs)
+    pending = costs.with_name(costs.name + ".pending")
     cut_off, failed = 0, []
 
     def one(job):
@@ -137,18 +148,26 @@ def ask_all(model, jobs, save, *, max_tokens, temperature, costs, step, budget_u
             return error, model.worst_usd(job[1], max_tokens)
 
     # One run at a time per cost log: two would each count on the same budget.
-    with run_lock(costs.parent), ThreadPoolExecutor(workers) as pool:
+    with owned(costs), ThreadPoolExecutor(workers) as pool:
+        if pending.exists():
+            lost = read_json(pending)
+            log_cost(costs, lost["step"], usd=lost["usd"], note="interrupted; booked at the most it could have cost")
+            pending.unlink()
         spent = sum((amount(row["paidUsd"]) for row in read_lines(costs)), Decimal(0)) if costs.exists() else Decimal(0)
         for start in range(0, len(jobs), workers):
             batch = jobs[start : start + workers]
-            if budget_usd is not None and spent + sum(model.worst_usd(p, max_tokens) for _, p in batch) > amount(budget_usd):
+            most = sum(model.worst_usd(p, max_tokens) for _, p in batch)
+            if budget_usd is not None and spent + most > amount(budget_usd):
                 raise OverBudget(f"${spent:.2f} spent; the next requests could pass ${budget_usd}")
+            if most:
+                atomic_json(pending, {"step": step, "usd": str(most)})
             clock = time.monotonic()
             replies = list(pool.map(one, batch))
             usd = sum((usd for _, usd in replies), Decimal(0))
             spent += usd
             hours = (time.monotonic() - clock) / 3600 if model.local else 0
             log_cost(costs, step, usd=usd, gpu_hours=f"{hours:.6f}", note=f"{len(batch)} requests to {model.name}")
+            pending.unlink(missing_ok=True)
             usable = [(key, text) for (key, _), (text, _) in zip(batch, replies) if not isinstance(text, ModelError)]
             failed += [text for text, _ in replies if isinstance(text, ModelError)]
             cut_off += sum(text is None for _, text in usable)
@@ -200,18 +219,20 @@ def main(argv=None):
     add_model_arguments(parser, max_tokens=400)
     args = parser.parse_args(argv)
     out = private_path(args.out)
-    done = {row["id"] for row in read_lines(out)} if out.exists() else set()
-    jobs = [(note["id"], messages(note)) for note in read_lines(args.notes) if note["id"] not in done]
-    cut_off = ask_all(
-        model_from(args), jobs,
-        # A reply that was cut off is a wrong answer, not a missing one.
-        lambda replies: append_lines(out, [{"id": key, "answer": text or ""} for key, text in replies]),
-        max_tokens=args.max_tokens, temperature=0, costs=args.costs, step=args.step,
-        budget_usd=args.budget_usd, workers=args.workers,
-    )
-    print(f"{len(read_lines(out)) if out.exists() else 0} answers in {out}")
-    if cut_off:
-        print(f"{cut_off} replies were empty or cut off and will count as wrong; consider a higher --max-tokens")
+    # From reading what is there to the last write: a second run would order the same again.
+    with owned(args.out):
+        done = {row["id"] for row in read_lines(out)} if out.exists() else set()
+        jobs = [(note["id"], messages(note)) for note in read_lines(args.notes) if note["id"] not in done]
+        cut_off = ask_all(
+            model_from(args), jobs,
+            # A reply that was cut off is a wrong answer, not a missing one.
+            lambda replies: append_lines(out, [{"id": key, "answer": text or ""} for key, text in replies]),
+            max_tokens=args.max_tokens, temperature=0, costs=args.costs, step=args.step,
+            budget_usd=args.budget_usd, workers=args.workers,
+        )
+        print(f"{len(read_lines(out)) if out.exists() else 0} answers in {out}")
+        if cut_off:
+            print(f"{cut_off} replies were empty or cut off and will count as wrong; consider a higher --max-tokens")
     return 0
 
 
