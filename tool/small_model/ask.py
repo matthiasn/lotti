@@ -33,6 +33,8 @@ from tool.small_model.costs import amount, log_cost
 from tool.small_model.notes import append_lines, estimate_tokens, messages, private_path, read_lines
 
 ATTEMPTS = 4
+# The budget is reckoned from these, so --extra may not change them.
+RESERVED = frozenset({"model", "messages", "max_tokens", "max_completion_tokens", "n", "best_of", "stream"})
 
 
 class ModelError(Exception):
@@ -70,6 +72,8 @@ class Model:
             raise ValueError("The address must use https, or http on this machine")
         if not self.local and (usd_in is None or usd_out is None):
             raise ValueError("A model that is not on this machine needs --usd-in and --usd-out")
+        if RESERVED & set(extra or {}):
+            raise ValueError(f"--extra may not set {', '.join(sorted(RESERVED & set(extra)))}")
         self.name, self.request_name = name, request_name or name
         self.url = base_url.rstrip("/") + "/chat/completions"
         self.key, self.extra, self.sleep = key, extra or {}, sleep
@@ -123,7 +127,7 @@ def ask_all(model, jobs, save, *, max_tokens, temperature, costs, step, budget_u
     if not model.local and budget_usd is None:
         raise ValueError("A model that is not on this machine needs --budget-usd")
     private_path(costs).parent.mkdir(parents=True, exist_ok=True)
-    cut_off = 0
+    cut_off, failed = 0, []
 
     def one(job):
         try:
@@ -145,10 +149,13 @@ def ask_all(model, jobs, save, *, max_tokens, temperature, costs, step, budget_u
             hours = (time.monotonic() - clock) / 3600 if model.local else 0
             log_cost(costs, step, usd=usd, gpu_hours=f"{hours:.6f}", note=f"{len(batch)} requests to {model.name}")
             usable = [(key, text) for (key, _), (text, _) in zip(batch, replies) if not isinstance(text, ModelError)]
+            failed += [text for text, _ in replies if isinstance(text, ModelError)]
             cut_off += sum(text is None for _, text in usable)
             save(usable)
             if not usable:
                 raise replies[0][0]
+    if failed:
+        raise ModelError(f"{len(failed)} of {len(jobs)} requests failed, the last with {failed[-1]}; run the same command again to retry them")
     return cut_off
 
 

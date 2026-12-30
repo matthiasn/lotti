@@ -47,11 +47,23 @@ class ProblemsTest(unittest.TestCase):
             ("sample-en-01", {"language": "de"}, "not in the expected language"),
             ("sample-en-02", {"transcript": "note to self uh cancel the old phone contract and invite Bo"}, "another action is said"),
             ("sample-en-02", {"transcript": "note to self uh cancel the old phone contract by next Friday"}, "ambiguous wording"),
+            ("sample-en-02", {"transcript": "note to self I must not cancel the old phone contract"}, "title: the note says not to"),
+            ("sample-en-02", {"transcript": "well I don't need to cancel the old phone contract"}, "title: the note says not to"),
+            ("sample-de-02", {"transcript": "ich muss für Oma keine Blumen bestellen"}, "title: the note says not to"),
+            ("sample-de-08", {"transcript": "ähm mittlere Priorität ich muss das Protokoll vom Kleingartenverein nicht schreiben das ist so eine Dreiviertelstunde Arbeit"}, "title: the note says not to"),
             ("sample-en-02", {"transcript": "- cancel the old phone contract `now`"}, "written, not spoken"),
             ("sample-en-02", {"transcript": "I have to cancel the old phone contract " + "and so on and on " * 600}, "too long"),
         ):
             with self.subTest(reason=reason, name=name):
                 self.assertTrue(any(reason in p for p in problems(changed(name, **changes))), problems(changed(name, **changes)))
+
+    def test_a_negation_about_something_else_is_no_problem(self):
+        for name, text in (
+            ("sample-en-02", "don't forget to cancel the old phone contract, and not now but soon"),
+            ("sample-de-02", "nicht vergessen, Blumen für Oma bestellen, sonst ist das nicht nett von mir"),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(problems(changed(name, transcript=text)), [])
 
     def test_training_notes_need_a_licence_for_training(self):
         self.assertEqual(problems(training("sample-en-01")), [])

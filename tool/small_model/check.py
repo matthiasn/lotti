@@ -26,6 +26,7 @@ from tool.small_model.language import (
     find_minutes,
     find_priorities,
     looks_like,
+    negated,
     supported,
     unexplained_actions,
     words,
@@ -103,9 +104,13 @@ def problems(note):
 
     if not any(supported(t, text, language) for t in expected["title"]):
         found.append("title: not said")
+    if negated(expected["title"][0], text, language):
+        found.append("title: the note says not to")
     for item in expected["items"]:
         if not any(supported(t, text, language) for t in item["title"]):
             found.append("items: a step is not said")
+        if negated(item["title"][0], text, language):
+            found.append("items: the note says not to do a step")
     finished = any(i["isChecked"] for i in expected["items"])
     if finished and not re.search(_DONE[language], text, re.I):
         found.append("items: nothing is said to be done")

@@ -152,6 +152,16 @@ class WordingTest(unittest.TestCase):
             with self.subTest(said=said):
                 self.assertEqual(self.judge(accepted, said, language), "doubtful")
 
+    def test_a_quantity_belongs_to_its_object(self):
+        note = "order forty sausages and twenty drinks"
+        for said, verdict in (
+            ("Order 40 sausages and 20 drinks", "right"), ("Order twenty drinks and forty sausages", "right"),
+            ("Order twenty sausages and forty drinks", "doubtful"),
+        ):
+            with self.subTest(said=said):
+                self.assertEqual(judge_wording(["Order forty sausages and twenty drinks"], said, note, "en"), verdict)
+        self.assertEqual(judge_wording(["Order forty sausages"], "Order forty drinks and sausages", note, "en"), "doubtful")
+
     def test_words_from_elsewhere_in_the_note(self):
         self.assertEqual(self.judge("Buy 12 screws", "Buy 12 screws and a shed", "en", shelved=["shed"]), "wrong")
         self.assertEqual(self.judge("Buy 12 screws", "Buy 12 screws with Nadia", "en", elsewhere=["nadia"]), "doubtful")

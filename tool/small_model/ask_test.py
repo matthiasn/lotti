@@ -79,6 +79,21 @@ class AskTest(unittest.TestCase):
         self.assertEqual(len(fake.requests), 2)
         self.assertLess(self.paid(), 1)
 
+    def test_extra_settings_cannot_get_around_the_budget(self):
+        for extra in ({"max_tokens": 100000}, {"max_tokens": None}, {"n": 50}, {"model": "dearer"}, {"max_completion_tokens": 9}):
+            with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, "--extra"):
+                Model("m", "http://127.0.0.1:1/v1", extra=extra)
+
+    def test_a_partly_failed_batch_is_saved_and_then_reported(self):
+        def answer(body):
+            return (400, {}) if body["messages"][0]["content"] == "bad" else reply("hello")
+
+        saved = []
+        jobs = [(0, PROMPT), (1, [{"role": "user", "content": "bad"}]), (2, PROMPT)]
+        with FakeModel(answer) as fake, self.assertRaisesRegex(ModelError, "1 of 3 requests failed.*HTTP 400"):
+            ask_all(self.remote(fake), jobs, saved.extend, max_tokens=10, temperature=0, costs=self.costs, step="s", budget_usd=1, workers=2)
+        self.assertEqual(saved, [(0, "hello"), (2, "hello")])
+
     def test_a_paid_model_needs_prices_a_budget_and_https(self):
         with self.assertRaisesRegex(ValueError, "--usd-in"):
             Model("m", "https://api.example.com/v1")

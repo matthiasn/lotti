@@ -445,6 +445,37 @@ def unexplained_actions(transcript, known, language):
     )
 
 
+_NOT = {"en": re.compile(r"not|never|without|\w+n't|cannot|dont"), "de": re.compile(r"nicht|nie|ohne|kein\w*")}
+# "Don't forget to call", "not now", "nicht so dringend": the negation is about something else.
+_NOT_ABOUT_IT = {
+    "en": frozenset("forget now yet today only just urgent important that so sure a".split()),
+    "de": frozenset("vergessen jetzt heute nur so dringend eilig wichtig eile ahnung sofort".split()),
+}
+
+
+def negated(wording, transcript, language):
+    """Whether the transcript says not to do this.
+
+    shortcut: looks up to three words back from the verb, so it misses "ich
+    kündige den Vertrag nicht"; have a person read a sample of every batch.
+    """
+    said, group = words(transcript, language), action_group(wording, language)
+    for n, word in enumerate(said):
+        if any(_same_verb(verb, word, language) for verb in group):
+            for before in range(max(0, n - 3), n):
+                if _NOT[language].fullmatch(said[before]) and said[before + 1] not in _NOT_ABOUT_IT[language]:
+                    return True
+    return False
+
+
+def _quantities(spoken, language):
+    """Each number with the word it counts, "" when none follows."""
+    return [
+        (word, next(iter(_content(spoken[n + 1 :], language)), ""))
+        for n, word in enumerate(spoken) if word[0].isdigit() and not word.endswith("o")
+    ]
+
+
 def _judge_one(expected, said, transcript, language, shelved, elsewhere):
     wanted, given, heard = (words(t, language) for t in (expected, said, transcript))
     negated = _NEGATIONS[language]
@@ -477,7 +508,12 @@ def _judge_one(expected, said, transcript, language, shelved, elsewhere):
         return "doubtful"
     # A date or a word the note uses for something else may be fair or not.
     borrowed = any(_contains(w, others, language) for w in elsewhere)
-    return "doubtful" if invented or dated or borrowed else "right"
+    counted = _quantities(given, language)
+    moved = any(
+        not any(number == other and same_word(thing, what, language) for other, what in counted)
+        for number, thing in _quantities(wanted, language)
+    )
+    return "doubtful" if invented or dated or borrowed or moved else "right"
 
 
 def judge_wording(accepted, said, transcript, language, shelved=(), elsewhere=()):

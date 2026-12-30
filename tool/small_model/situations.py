@@ -64,7 +64,7 @@ Renew the insurance | Versicherung verlängern
 Order a spare key | Ersatzschlüssel bestellen
 Compare offers | Angebote vergleichen
 # trip
-Plan the hiking weekend | Wanderwochenende planen
+Plan the hiking holiday | Wanderurlaub planen
 Book the holiday flat | Ferienwohnung buchen
 Plan the cycling tour | Radtour planen
 Book the night train | Nachtzug buchen
