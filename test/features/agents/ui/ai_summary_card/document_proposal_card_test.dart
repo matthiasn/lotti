@@ -375,7 +375,7 @@ void main() {
       expect(chip(tester, DocumentSource.categoryKnowledge).selected, isTrue);
       expect(chip(tester, DocumentSource.project).selected, isTrue);
       expect(find.text('Its project'), findsOneWidget);
-      // Only a coding prompt reads pull requests.
+      // Only a spec reads pull requests.
       expect(
         find.byKey(
           DocumentProposalCardKeys.source(DocumentSource.pullRequests),
@@ -417,7 +417,7 @@ void main() {
 
   testWidgets(
     'without a skill Generate waits for one, and confirms with the one '
-    'chosen; a coding prompt names the pull requests among its sources',
+    'chosen; a spec names the pull requests among its sources',
     (tester) async {
       await pump(tester, proposal(skillId: null));
 
@@ -426,7 +426,7 @@ void main() {
 
       await tester.tap(find.text('Choose a skill'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Coding prompt').last);
+      await tester.tap(find.text('Spec').last);
       await tester.pumpAndSettle();
 
       expect(generate(tester).onPressed, isNotNull);

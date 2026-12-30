@@ -253,7 +253,7 @@ void main() {
 
       await chooseSkill(tester, skillPromptGenId);
       expect(sheets, findsOneWidget);
-      expect(find.text('Coding prompt'), findsOneWidget);
+      expect(find.text('Spec'), findsOneWidget);
       expect(find.text('Roll-call fix prompt'), findsOneWidget);
       expect(find.text('Fix the double count at the roll-call.'), findsOne);
     },

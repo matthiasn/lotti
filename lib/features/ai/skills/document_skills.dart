@@ -37,13 +37,13 @@ String? documentSkillDefaultIdOf(String customizationId) {
       : null;
 }
 
-/// Only coding prompts get pull-request context. Both the review card and
+/// Only specs get pull-request context. Both the review card and
 /// the inference runner must agree, including for a customized default.
 bool documentSkillUsesPullRequests(String? id) =>
     id != null && (documentSkillDefaultIdOf(id) ?? id) == skillPromptGenId;
 
 /// The writing skills that ship with the app, in the order the library lists
-/// them. The coding and image prompt skills are built-ins too, so a document
+/// them. The spec and image prompt skills are built-ins too, so a document
 /// they wrote names the same skill as a prompt an older build stored; the
 /// rest exist only here, which keeps them out of automation.
 final List<AiConfigSkill> documentSkillDefaults =

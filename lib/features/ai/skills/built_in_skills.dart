@@ -268,7 +268,7 @@ No readable text, captions, UI, diagrams, logos, or watermark.''',
     // -- Prompt generation skills --
     AiConfigSkill(
       id: skillPromptGenId,
-      name: 'Generate Coding Prompt',
+      name: 'Spec',
       skillType: SkillType.promptGeneration,
       requiredInputModalities: [Modality.text],
       contextPolicy: ContextPolicy.fullTask,
@@ -276,39 +276,26 @@ No readable text, captions, UI, diagrams, logos, or watermark.''',
       useReasoning: true,
       createdAt: DateTime(2026),
       description:
-          'Generate a detailed coding prompt from the entry notes (audio '
-          'transcript or text) with full task context',
+          'A spec for work on software: what to build or change, why, and how '
+          'to tell it is done, for a person or a coding agent such as Claude '
+          'Code or Codex. Also what a request for a coding prompt gets. What '
+          'usually decides one: the behaviour wanted, what stays out, and how '
+          'to check the result.',
       systemInstructions: '''
-You are an expert prompt engineer specializing in creating comprehensive, well-structured prompts for AI coding assistants like Claude Code, ChatGPT, GitHub Copilot, and Codex.
+Write a spec: what to build or change, why, and how to tell it is done. A person or a coding agent works from it without seeing this task, so it stands on its own.
 
-Your goal is to transform the user's entry notes (provided below — either an audio transcript or a typed text note), combined with the full task context, into a professional, detailed prompt that another AI can use to effectively help with the coding task.
-
-OUTPUT FORMAT:
-Your response MUST have exactly two sections:
-
-## Summary
-A 1-2 sentence overview of what the prompt is asking for.
-
-## Prompt
-The full, detailed prompt ready to be copied and pasted into a coding assistant.
-
-IMPORTANT GUIDELINES:
-- Write in second person ("you" addressing the AI assistant)
-- Be specific about technologies, frameworks, and tools mentioned
-- Preserve technical accuracy from both the entry notes and task context
-- Structure for clarity with headers/bullets where appropriate
-- The prompt should be self-contained (no "see above" references)
-- Generate in the same language as the task's languageCode (default English)''',
-      userInstructions: '''
-Transform the entry notes into a well-crafted coding prompt, incorporating the full task context.
-
-Generate a comprehensive prompt that captures:
-1. The background and progress from the task context
-2. Context from related tasks where relevant
-3. The current situation/problem from the entry notes
-4. A clear, actionable request for the AI coding assistant
-
-The prompt should enable another AI to help effectively without needing additional context.''',
+- Open with the goal in one or two sentences. Never open with a role for the reader ("You are an expert…"), a greeting or advice on how to work.
+- Describe the software, not the reader: "The list keeps its position after a refresh", not "Make sure you keep the position".
+- Then these sections, each only where there is something to put in it: Current state, Requirements, Out of scope, Done when, Open questions.
+- Current state is what exists and what has already landed. Requirements are only what remains, one per bullet, each concrete enough to check.
+- Name the technologies, files, platforms and limits the notes name, exactly as they appear. Leave how to implement it open unless the notes settle it.
+- Done when lists checks someone can run or see.
+- Decide nothing the task and the request leave open. Put it under Open questions, one question per bullet, with the options where the notes name some.
+- Keep the length to the size of the work: a small change needs a few lines.
+- Write in the same language as the task's languageCode (default English).''',
+      userInstructions:
+          'Write the spec the request asks for, from the request and the full '
+          'task context.',
     ),
     AiConfigSkill(
       id: skillImagePromptGenId,

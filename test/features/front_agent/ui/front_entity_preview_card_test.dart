@@ -708,7 +708,7 @@ void main() {
           textIn(
             tester,
             line('prompt-proposed'),
-            'Coding prompt ready to review on the task',
+            'Spec ready to review on the task',
           ).style!.color,
           tokensOf(tester).colors.aiCard.accent,
         );
@@ -728,7 +728,7 @@ void main() {
         expect(
           find.descendant(
             of: line('prompt'),
-            matching: find.text('AI Coding Prompt'),
+            matching: find.text('Spec'),
           ),
           findsOneWidget,
         );
@@ -779,7 +779,7 @@ void main() {
           textIn(
             tester,
             line('prompt-writing'),
-            'Writing the coding prompt…',
+            'Writing the spec…',
           ).style!.color,
           tokensOf(tester).colors.aiCard.accent,
         );
@@ -799,7 +799,7 @@ void main() {
           textIn(
             tester,
             line('prompt-failed'),
-            'The coding prompt could not be written',
+            'The spec could not be written',
           ).style!.color,
           tokensOf(tester).colors.alert.error.ink,
         );
@@ -842,14 +842,14 @@ void main() {
         final name = tester.widget<Text>(
           find.descendant(
             of: line('prompt'),
-            matching: find.text('AI Coding Prompt'),
+            matching: find.text('Spec'),
           ),
         );
         expect(name.maxLines, 1);
         expect(name.overflow, TextOverflow.ellipsis);
         expect(
           find.ancestor(
-            of: find.text('AI Coding Prompt'),
+            of: find.text('Spec'),
             matching: find.byType(Flexible),
           ),
           findsWidgets,

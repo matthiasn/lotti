@@ -7682,11 +7682,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentSkillCustomizedBadge => 'Personalizată';
 
   @override
-  String get documentSkillDefaultCodingName => 'Prompt de programare';
+  String get documentSkillDefaultCodingName => 'Specificație';
 
   @override
   String get documentSkillDefaultCodingWhen =>
-      'Instrucțiuni pentru un asistent de programare AI, precum Claude Code sau Codex.';
+      'Ce trebuie construit, de ce și cum se vede că este gata. Pentru o persoană sau un agent de programare precum Claude Code sau Codex.';
 
   @override
   String get documentSkillDefaultEmailName => 'E-mail de follow-up';
@@ -8761,11 +8761,11 @@ class AppLocalizationsRo extends AppLocalizations {
       'Un eveniment provizoriu, intitulat cu cuvintele dvs.';
 
   @override
-  String get frontDoorMakePrompt => 'Sarcină cu prompt de codare';
+  String get frontDoorMakePrompt => 'Sarcină cu specificație';
 
   @override
   String get frontDoorMakePromptHint =>
-      'O sarcină și un prompt din cuvintele dvs.';
+      'O sarcină și o specificație din cuvintele dvs.';
 
   @override
   String get frontDoorMakeTask => 'Transformați în sarcină';
@@ -8799,7 +8799,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get frontDoorProjectCreated => 'Transformat în proiect';
 
   @override
-  String get frontDoorPromptRequested => 'prompt de codare solicitat';
+  String get frontDoorPromptRequested => 'specificație solicitată';
 
   @override
   String frontDoorProposal(String owner) {
@@ -8876,15 +8876,14 @@ class AppLocalizationsRo extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Coperta nu a putut fi desenată';
 
   @override
-  String get frontPreviewPromptFailed =>
-      'Promptul de codare nu a putut fi scris';
+  String get frontPreviewPromptFailed => 'Specificația nu a putut fi scrisă';
 
   @override
   String get frontPreviewPromptToReview =>
-      'Promptul de codare vă așteaptă revizuirea în sarcină';
+      'Specificația vă așteaptă revizuirea în sarcină';
 
   @override
-  String get frontPreviewPromptWriting => 'Se scrie promptul de codare…';
+  String get frontPreviewPromptWriting => 'Se scrie specificația…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Linii adăugate';
@@ -20796,12 +20795,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskDocumentsWrittenByAgent => 'Scris de agent';
 
   @override
-  String get taskDocumentsWrittenByYou => 'Scris de dvs.';
+  String taskDocumentsWrittenByModel(String model) {
+    return 'Scris de $model';
+  }
 
   @override
-  String taskDocumentsWrittenWithSkill(String skill) {
-    return '$skill de la agent';
-  }
+  String get taskDocumentsWrittenByYou => 'Scris de dvs.';
 
   @override
   String get taskDueDateLabel => 'Data scadenței';

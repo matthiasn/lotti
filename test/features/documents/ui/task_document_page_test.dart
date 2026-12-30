@@ -963,6 +963,21 @@ void main() {
       expect(find.text('The agent wrote this version'), findsNothing);
     });
 
+    testWidgets('a first version is not a change: it is read, with nothing to '
+        'review, whoever wrote it', (tester) async {
+      await pump(
+        tester,
+        current: version.copyWith(
+          data: version.data.copyWith(number: 1, baseVersionId: null),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('All 37 penguins present.'), findsOneWidget);
+      expect(find.byKey(TaskDocumentPageKeys.notice), findsNothing);
+      expect(find.byKey(TaskDocumentPageKeys.review), findsNothing);
+    });
+
     testWidgets('a document with no text has nothing to announce', (
       tester,
     ) async {

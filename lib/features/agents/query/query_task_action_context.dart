@@ -8,6 +8,7 @@ import 'package:lotti/features/agents/query/query_source_access.dart';
 import 'package:lotti/features/agents/query/query_task_action_planner.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/workflow/change_proposal_filter.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 
 /// Loads bounded, live task state for explicit user-requested changes. No
 /// report, neighbour body or historical instruction is included. The task's
@@ -15,7 +16,12 @@ import 'package:lotti/features/agents/workflow/change_proposal_filter.dart';
 /// its recordings, so the agent asks only what they do not say (ADR 0237):
 /// text and all, and the planner decides how much of it fits.
 class QueryTaskActionContextLoader {
-  const new({required this.access, this.documents, this.readChats});
+  const new({
+    required this.access,
+    this.documents,
+    this.readChats,
+    this.readSkills,
+  });
 
   final QuerySourceAccess access;
 
@@ -25,6 +31,10 @@ class QueryTaskActionContextLoader {
 
   /// Reads what was said in the task's chats; null leaves it out.
   final TaskChatReader? readChats;
+
+  /// Reads the writing skills a proposed document may name; null leaves them
+  /// out, and the user picks one on the proposal.
+  final Future<List<DocumentSkill>> Function()? readSkills;
 
   /// The live documents of [taskId] by id, oldest first, each with its
   /// current text; null without a [documents] source.
@@ -245,6 +255,15 @@ class QueryTaskActionContextLoader {
         'labels': [
           for (final label in labels) {'id': label.id, 'name': label.name},
         ],
+        if (documents != null && readSkills != null)
+          'writingSkills': [
+            for (final skill in await readSkills!())
+              {
+                'id': skill.id,
+                'name': skill.skill.name,
+                'when': skill.skill.description,
+              },
+          ],
       },
     );
   }

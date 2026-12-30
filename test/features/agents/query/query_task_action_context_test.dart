@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/task_chat_line.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/checklist_data.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/entry_text.dart';
@@ -8,9 +9,12 @@ import 'package:lotti/features/agents/model/task_document_source.dart';
 import 'package:lotti/features/agents/query/query_journal_crawler.dart';
 import 'package:lotti/features/agents/query/query_task_action_context.dart';
 import 'package:lotti/features/agents/workflow/change_proposal_filter.dart';
+import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
+import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../fake_task_document_source.dart';
 import 'query_test_utils.dart';
@@ -254,6 +258,30 @@ void main() {
       documents: source,
     ).load('task');
     expect(context.documents, {'brief': briefText});
+  });
+
+  test('supplies the writing skills a document can be proposed with, and none '
+      'where there are no documents', () async {
+    final configs = MockAiConfigRepository();
+    when(
+      () => configs.getConfigsByType(AiConfigType.skill),
+    ).thenAnswer((_) async => []);
+    Future<Map<String, Object?>> inputWith(
+      TaskDocumentSource? documents,
+    ) async => (await QueryTaskActionContextLoader(
+      access: bench.crawler.access,
+      documents: documents,
+      readSkills: DocumentSkillLibrary(configs).list,
+    ).load('task')).input;
+
+    final skills =
+        (await inputWith(FakeTaskDocumentSource()))['writingSkills']! as List;
+    final spec = skills.singleWhere(
+      (skill) => (skill as Map)['id'] == skillPromptGenId,
+    ) as Map;
+    expect(spec['name'], 'Spec');
+    expect(spec['when'], contains('What usually decides one'));
+    expect(await inputWith(null), isNot(contains('writingSkills')));
   });
 
   test("reads the task's own notes, recordings and chat lines, newest first, "

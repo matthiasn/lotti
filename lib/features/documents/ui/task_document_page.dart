@@ -51,7 +51,7 @@ abstract final class TaskDocumentPageKeys {
 /// the task page stays beside the document.
 ///
 /// The agent writes its versions without asking, so while the version on
-/// show is one of its own the page says so, with the way to see what it
+/// show is one of its own over an earlier one the page says so, with the way to see what it
 /// changed ([DocumentReviewView], a mode of this page) and from there back
 /// to the version before it.
 ///
@@ -283,13 +283,15 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                               document: document,
                               version: version,
                             ),
-                            // Only for the agent's version: the user knows
-                            // what their own edit or restore changed. Of
+                            // Only for an agent's version over an earlier
+                            // one: a first version changes nothing, and the
+                            // user knows what their own edit changed. Of
                             // the version on screen, not the document's
                             // head: while a newer one loads, this one's
                             // text stays, and so does what is said of it.
                             review:
                                 version == null ||
+                                    version.data.baseVersionId == null ||
                                     version.data.author !=
                                         TaskDocumentAuthor.agent
                                 ? null
@@ -328,7 +330,8 @@ class _DocumentBody extends StatelessWidget {
   /// The version on show; null before the first one, or while it loads.
   final TaskDocumentVersionEntry? version;
 
-  /// The version on show as a review; null unless the agent wrote it.
+  /// The version on show as a review; null unless the agent wrote it over
+  /// an earlier one.
   final DocumentReviewKey? review;
 
   /// Opens what the version on show changed.

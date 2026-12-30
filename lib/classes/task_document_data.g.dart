@@ -119,6 +119,7 @@ _TaskDocumentVersionData _$TaskDocumentVersionDataFromJson(
   sources: (json['sources'] as List<dynamic>?)
       ?.map((e) => e as String)
       .toList(),
+  modelId: json['modelId'] as String?,
   title: json['title'] as String?,
   passages: (json['passages'] as List<dynamic>?)
       ?.map((e) => DocumentPassage.fromJson(e as Map<String, dynamic>))
@@ -144,6 +145,7 @@ Map<String, dynamic> _$TaskDocumentVersionDataToJson(
   'oneLiner': instance.oneLiner,
   'skillRevision': instance.skillRevision,
   'sources': instance.sources,
+  'modelId': ?instance.modelId,
   'title': ?instance.title,
   'passages': ?instance.passages,
   'sourceIds': ?instance.sourceIds,

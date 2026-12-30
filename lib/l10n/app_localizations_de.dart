@@ -7590,11 +7590,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get documentSkillCustomizedBadge => 'Angepasst';
 
   @override
-  String get documentSkillDefaultCodingName => 'Coding-Prompt';
+  String get documentSkillDefaultCodingName => 'Spezifikation';
 
   @override
   String get documentSkillDefaultCodingWhen =>
-      'Anweisungen für einen KI-Coding-Assistenten wie Claude Code oder Codex.';
+      'Was gebaut werden soll, warum, und woran man erkennt, dass es fertig ist. Für Menschen oder einen Coding-Agenten wie Claude Code oder Codex.';
 
   @override
   String get documentSkillDefaultEmailName => 'Follow-up-E-Mail';
@@ -8655,11 +8655,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein vorläufiges Ereignis mit deinen Worten als Titel';
 
   @override
-  String get frontDoorMakePrompt => 'Aufgabe mit Coding-Prompt';
+  String get frontDoorMakePrompt => 'Aufgabe mit Spezifikation';
 
   @override
   String get frontDoorMakePromptHint =>
-      'Eine Aufgabe und ein Prompt aus deinen Worten';
+      'Eine Aufgabe und eine Spezifikation aus deinen Worten';
 
   @override
   String get frontDoorMakeTask => 'Zur Aufgabe machen';
@@ -8693,7 +8693,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get frontDoorProjectCreated => 'Zum Projekt gemacht';
 
   @override
-  String get frontDoorPromptRequested => 'Coding-Prompt angefordert';
+  String get frontDoorPromptRequested => 'Spezifikation angefordert';
 
   @override
   String frontDoorProposal(String owner) {
@@ -8772,14 +8772,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get frontPreviewPromptFailed =>
-      'Der Coding-Prompt konnte nicht geschrieben werden';
+      'Die Spezifikation konnte nicht geschrieben werden';
 
   @override
   String get frontPreviewPromptToReview =>
-      'Coding-Prompt wartet in der Aufgabe auf deine Prüfung';
+      'Spezifikation wartet in der Aufgabe auf deine Prüfung';
 
   @override
-  String get frontPreviewPromptWriting => 'Coding-Prompt wird geschrieben…';
+  String get frontPreviewPromptWriting => 'Spezifikation wird geschrieben…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Hinzugefügte Zeilen';
@@ -20520,12 +20520,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskDocumentsWrittenByAgent => 'Vom Agenten geschrieben';
 
   @override
-  String get taskDocumentsWrittenByYou => 'Von dir geschrieben';
+  String taskDocumentsWrittenByModel(String model) {
+    return 'Von $model geschrieben';
+  }
 
   @override
-  String taskDocumentsWrittenWithSkill(String skill) {
-    return '$skill vom Agenten';
-  }
+  String get taskDocumentsWrittenByYou => 'Von dir geschrieben';
 
   @override
   String get taskDueDateLabel => 'Fälligkeitsdatum';

@@ -7655,11 +7655,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentSkillCustomizedBadge => 'Upraveno';
 
   @override
-  String get documentSkillDefaultCodingName => 'Prompt pro programování';
+  String get documentSkillDefaultCodingName => 'Specifikace';
 
   @override
   String get documentSkillDefaultCodingWhen =>
-      'Pokyny pro AI asistenta programování, jako je Claude Code nebo Codex.';
+      'Co vytvořit, proč a jak poznat, že je hotovo. Pro člověka nebo programovacího agenta, jako je Claude Code nebo Codex.';
 
   @override
   String get documentSkillDefaultEmailName => 'Navazující e-mail';
@@ -8725,10 +8725,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get frontDoorMakeEventHint => 'Předběžná událost nazvaná tvými slovy';
 
   @override
-  String get frontDoorMakePrompt => 'Úkol s kódovacím promptem';
+  String get frontDoorMakePrompt => 'Úkol se specifikací';
 
   @override
-  String get frontDoorMakePromptHint => 'Úkol a prompt z tvých slov';
+  String get frontDoorMakePromptHint => 'Úkol a specifikace z tvých slov';
 
   @override
   String get frontDoorMakeTask => 'Udělat z toho úkol';
@@ -8760,7 +8760,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get frontDoorProjectCreated => 'Vytvořen projekt';
 
   @override
-  String get frontDoorPromptRequested => 'kódovací prompt vyžádán';
+  String get frontDoorPromptRequested => 'specifikace vyžádána';
 
   @override
   String frontDoorProposal(String owner) {
@@ -8836,14 +8836,14 @@ class AppLocalizationsCs extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Obálku se nepodařilo nakreslit';
 
   @override
-  String get frontPreviewPromptFailed => 'Kódovací prompt se nepodařilo napsat';
+  String get frontPreviewPromptFailed => 'Specifikaci se nepodařilo napsat';
 
   @override
   String get frontPreviewPromptToReview =>
-      'Kódovací prompt čeká na kontrolu v úkolu';
+      'Specifikace čeká na kontrolu v úkolu';
 
   @override
-  String get frontPreviewPromptWriting => 'Píšu kódovací prompt…';
+  String get frontPreviewPromptWriting => 'Píšu specifikaci…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Přidané řádky';
@@ -20665,12 +20665,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get taskDocumentsWrittenByAgent => 'Napsáno agentem';
 
   @override
-  String get taskDocumentsWrittenByYou => 'Napsáno tebou';
+  String taskDocumentsWrittenByModel(String model) {
+    return 'Napsáno modelem $model';
+  }
 
   @override
-  String taskDocumentsWrittenWithSkill(String skill) {
-    return '$skill od agenta';
-  }
+  String get taskDocumentsWrittenByYou => 'Napsáno tebou';
 
   @override
   String get taskDueDateLabel => 'Datum splnění';

@@ -7560,11 +7560,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get documentSkillCustomizedBadge => 'Anpassad';
 
   @override
-  String get documentSkillDefaultCodingName => 'Kodprompt';
+  String get documentSkillDefaultCodingName => 'Specifikation';
 
   @override
   String get documentSkillDefaultCodingWhen =>
-      'Instruktioner till en AI-kodassistent som Claude Code eller Codex.';
+      'Vad som ska byggas, varför, och hur man ser att det är klart. För en människa eller en kodagent som Claude Code eller Codex.';
 
   @override
   String get documentSkillDefaultEmailName => 'Uppföljningsmejl';
@@ -8628,10 +8628,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Ett preliminärt evenemang med dina ord som titel';
 
   @override
-  String get frontDoorMakePrompt => 'Uppgift med kodningsprompt';
+  String get frontDoorMakePrompt => 'Uppgift med specifikation';
 
   @override
-  String get frontDoorMakePromptHint => 'En uppgift och en prompt av dina ord';
+  String get frontDoorMakePromptHint =>
+      'En uppgift och en specifikation av dina ord';
 
   @override
   String get frontDoorMakeTask => 'Gör till en uppgift';
@@ -8663,7 +8664,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get frontDoorProjectCreated => 'Gjort till ett projekt';
 
   @override
-  String get frontDoorPromptRequested => 'kodningsprompt begärd';
+  String get frontDoorPromptRequested => 'specifikation begärd';
 
   @override
   String frontDoorProposal(String owner) {
@@ -8740,14 +8741,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Omslaget kunde inte ritas';
 
   @override
-  String get frontPreviewPromptFailed => 'Kodningsprompten kunde inte skrivas';
+  String get frontPreviewPromptFailed => 'Specifikationen kunde inte skrivas';
 
   @override
   String get frontPreviewPromptToReview =>
-      'Kodningsprompten väntar på din granskning i uppgiften';
+      'Specifikationen väntar på din granskning i uppgiften';
 
   @override
-  String get frontPreviewPromptWriting => 'Skriver kodningsprompten…';
+  String get frontPreviewPromptWriting => 'Skriver specifikationen…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Tillagda rader';
@@ -20414,12 +20415,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get taskDocumentsWrittenByAgent => 'Skrivet av agenten';
 
   @override
-  String get taskDocumentsWrittenByYou => 'Skrivet av dig';
+  String taskDocumentsWrittenByModel(String model) {
+    return 'Skrivet av $model';
+  }
 
   @override
-  String taskDocumentsWrittenWithSkill(String skill) {
-    return '$skill från agenten';
-  }
+  String get taskDocumentsWrittenByYou => 'Skrivet av dig';
 
   @override
   String get taskDueDateLabel => 'Förfallodatum';

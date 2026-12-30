@@ -498,7 +498,7 @@ void main() {
             );
             expect(
               message,
-              contains('- id `$skillPromptGenId`, "Generate Coding Prompt"'),
+              contains('- id `$skillPromptGenId`, "Spec"'),
             );
           },
         );

@@ -151,7 +151,7 @@ flowchart LR
 
 `Transcribe Audio`, `Transcribe (Task Context)`, `Analyze Image`,
 `Analyze Image (Task Context)`, `Summarize Recording`, `Generate Cover Art`,
-`Generate Cover Art (Flux)`, `Generate Coding Prompt`, `Generate Image Prompt`.
+`Generate Cover Art (Flux)`, `Spec`, `Generate Image Prompt`.
 
 The two prompt skills are never run from an entry: they are writing skills of
 the task's Documents (ADR 0190). The design and research prompt skills no

@@ -1218,6 +1218,9 @@ void main() {
           contains('there is no number to reach'),
           contains('never ask what they already say'),
           contains('asks to have it written now'),
+          // The writer cannot ask: it is told what is still open.
+          contains('name as open what they left open'),
+          contains('the one that changes the document most first'),
         ),
       );
     });
@@ -1281,7 +1284,16 @@ void main() {
         );
     final withDocuments = QueryTaskActionContext(
       taskId: 'habitat',
-      input: const {'title': 'Inspect orbital penguin habitat'},
+      input: const {
+        'title': 'Inspect orbital penguin habitat',
+        'writingSkills': [
+          {
+            'id': 'document-skill-follow-up-email',
+            'name': 'Follow-up email',
+            'when': 'After a meeting.',
+          },
+        ],
+      },
       dependencies: const [],
       documents: {
         'brief': doc('brief', 'Habitat brief', 2, '# Brief\n\nFeed at noon.'),
@@ -1321,6 +1333,7 @@ void main() {
       final result =
           await QueryTaskActionPlanner(
             inference: QueryTextInference(
+              modelId: 'mistral-large-4',
               generate: (_, prompt) {
                 sent ??= jsonDecode(prompt) as Map<String, dynamic>;
                 return Stream.value(
@@ -1432,7 +1445,7 @@ void main() {
     });
 
     test('records a revision with the title and base version from the '
-        'context, never the model', () async {
+        'context, and the model that wrote it', () async {
       final result = await planWith([
         {
           'name': 'write_document_version',
@@ -1451,6 +1464,7 @@ void main() {
         'baseVersionId': 'brief-v2',
         'markdown': '# Brief',
         'changeSummary': 'Shorter.',
+        'modelId': 'mistral-large-4',
       });
       // What confirmation re-validates on fresh context passes the schema.
       await QueryTaskActionPlanner.validateItem(
@@ -1482,6 +1496,22 @@ void main() {
       expect(item.humanSummary, 'Write document "Follow-up email"');
     });
 
+    test('leaves out a skill it was not supplied: the user picks one on the '
+        'proposal', () async {
+      final result = await planWith([
+        {
+          'name': 'propose_document',
+          'arguments': {
+            'newTitle': 'Follow-up email',
+            'request': 'Thank the team.',
+            'skillId': 'made-up',
+          },
+          'summary': 'New email',
+        },
+      ]);
+      expect(result.items.single.args, isNot(contains('skillId')));
+    });
+
     test('proposes each of several documents asked for at once as its own '
         'item, in the order asked', () async {
       final result = await planWith([
@@ -1490,7 +1520,7 @@ void main() {
             'name': 'propose_document',
             'arguments': {
               'newTitle': title,
-              'request': 'A coding prompt for $title.',
+              'request': 'A spec for $title.',
             },
             'summary': 'New prompt',
           },

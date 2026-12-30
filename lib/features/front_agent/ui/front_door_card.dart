@@ -68,7 +68,7 @@ class FrontDoorActions {
   final void Function(String doorId, FrontTaskChoices choices) onMakeTask;
 
   /// Make a task of an inbox item, by its id, with the choices she read
-  /// from the words, and have a coding prompt proposed for it from them;
+  /// from the words, and have a spec proposed for it from them;
   /// null where documents are off, and the item offers no such way.
   final void Function(String doorId, FrontTaskChoices choices)? onMakePrompt;
 

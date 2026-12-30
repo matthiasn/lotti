@@ -613,6 +613,15 @@ what they do not answer, one thing at a time, and to propose when the user
 asks to have it written now. No number of questions is asked for and none is
 the limit; code does not count them.
 
+What is worth asking depends on the kind of document, so the planner is given
+the writing skills (`writingSkills`: id, name and when to use it, read by
+`QueryTaskActionContextLoader.readSkills`), whose descriptions say what usually
+decides one: for a spec the behaviour wanted, what stays out and how to check
+the result. It proposes with the skill that fits; an id it was not given is
+dropped, and the user picks one on the card. The writer cannot ask, so the
+proposal's request also names what the user left open, which a spec then lists
+under *Open questions* instead of deciding it.
+
 A question is an answer with a `QueryClarification`: up to four short replies
 and whether it is about a document. The planner tidies the replies (trimmed,
 distinct, at most 80 characters) and keeps none when fewer than two are left.

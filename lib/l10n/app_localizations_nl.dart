@@ -7565,11 +7565,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documentSkillCustomizedBadge => 'Aangepast';
 
   @override
-  String get documentSkillDefaultCodingName => 'Codeerprompt';
+  String get documentSkillDefaultCodingName => 'Specificatie';
 
   @override
   String get documentSkillDefaultCodingWhen =>
-      'Instructies voor een AI-codeerassistent zoals Claude Code of Codex.';
+      'Wat er gebouwd moet worden, waarom, en hoe je ziet dat het klaar is. Voor een mens of een codeeragent zoals Claude Code of Codex.';
 
   @override
   String get documentSkillDefaultEmailName => 'Follow-upmail';
@@ -8626,10 +8626,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Een voorlopige gebeurtenis met je woorden als titel';
 
   @override
-  String get frontDoorMakePrompt => 'Taak met een codeerprompt';
+  String get frontDoorMakePrompt => 'Taak met een specificatie';
 
   @override
-  String get frontDoorMakePromptHint => 'Een taak en een prompt uit je woorden';
+  String get frontDoorMakePromptHint =>
+      'Een taak en een specificatie uit je woorden';
 
   @override
   String get frontDoorMakeTask => 'Maak er een taak van';
@@ -8663,7 +8664,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get frontDoorProjectCreated => 'Omgezet in een project';
 
   @override
-  String get frontDoorPromptRequested => 'codeerprompt aangevraagd';
+  String get frontDoorPromptRequested => 'specificatie aangevraagd';
 
   @override
   String frontDoorProposal(String owner) {
@@ -8741,14 +8742,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get frontPreviewPromptFailed =>
-      'De codeerprompt kon niet worden geschreven';
+      'De specificatie kon niet worden geschreven';
 
   @override
   String get frontPreviewPromptToReview =>
-      'Codeerprompt wacht op je controle bij de taak';
+      'Specificatie wacht op je controle bij de taak';
 
   @override
-  String get frontPreviewPromptWriting => 'Codeerprompt wordt geschreven…';
+  String get frontPreviewPromptWriting => 'Specificatie wordt geschreven…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Toegevoegde regels';
@@ -20439,12 +20440,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get taskDocumentsWrittenByAgent => 'Door de agent geschreven';
 
   @override
-  String get taskDocumentsWrittenByYou => 'Door jou geschreven';
+  String taskDocumentsWrittenByModel(String model) {
+    return 'Geschreven door $model';
+  }
 
   @override
-  String taskDocumentsWrittenWithSkill(String skill) {
-    return '$skill van de agent';
-  }
+  String get taskDocumentsWrittenByYou => 'Door jou geschreven';
 
   @override
   String get taskDueDateLabel => 'Vervaldatum';

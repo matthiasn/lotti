@@ -5401,7 +5401,7 @@
   },
   "documentProposalSourcePullRequests": "Its pull requests",
   "@documentProposalSourcePullRequests": {
-    "description": "A proposed document's review card: switch for reading the task's pull requests (coding prompts)"
+    "description": "A proposed document's review card: switch for reading the task's pull requests (specs)"
   },
   "documentProposalSourcesAlways": "Always reads this task and its log.",
   "@documentProposalSourcesAlways": {
@@ -5510,13 +5510,13 @@
   "@documentSkillCustomizedBadge": {
     "description": "Badge on a default writing skill the user changed."
   },
-  "documentSkillDefaultCodingName": "Coding prompt",
+  "documentSkillDefaultCodingName": "Spec",
   "@documentSkillDefaultCodingName": {
-    "description": "Name of the default writing skill for prompts to an AI coding assistant."
+    "description": "Name of the default writing skill for software specs."
   },
-  "documentSkillDefaultCodingWhen": "Instructions for an AI coding assistant such as Claude Code or Codex.",
+  "documentSkillDefaultCodingWhen": "What to build, why, and how to tell it is done. For a person or a coding agent such as Claude Code or Codex.",
   "@documentSkillDefaultCodingWhen": {
-    "description": "When to use the coding prompt skill."
+    "description": "When to use the spec skill."
   },
   "documentSkillDefaultEmailName": "Follow-up email",
   "@documentSkillDefaultEmailName": {
@@ -6459,8 +6459,8 @@
   "frontDoorLeft": "Left here in the thread",
   "frontDoorMakeEvent": "Make it an event",
   "frontDoorMakeEventHint": "A tentative event titled with your words",
-  "frontDoorMakePrompt": "Task with a coding prompt",
-  "frontDoorMakePromptHint": "A task, and a prompt from your words",
+  "frontDoorMakePrompt": "Task with a spec",
+  "frontDoorMakePromptHint": "A task, and a spec from your words",
   "frontDoorMakeTask": "Make it a task",
   "frontDoorMakeTaskHint": "A task from your words, after a few choices",
   "frontDoorNewProject": "New project…",
@@ -6477,7 +6477,7 @@
   "frontDoorNotThis": "Somewhere else",
   "frontDoorOpen": "Open",
   "frontDoorProjectCreated": "Made into a project",
-  "frontDoorPromptRequested": "coding prompt requested",
+  "frontDoorPromptRequested": "spec requested",
   "frontDoorProposal": "File this under {owner}?",
   "@frontDoorProposal": {
     "placeholders": {
@@ -6540,12 +6540,12 @@
   "frontLoggedTimeExpand": "Expand chart",
   "frontPreviewCoverDrawing": "Drawing the cover…",
   "frontPreviewCoverFailed": "The cover could not be drawn",
-  "frontPreviewPromptFailed": "The coding prompt could not be written",
-  "frontPreviewPromptToReview": "Coding prompt ready to review on the task",
+  "frontPreviewPromptFailed": "The spec could not be written",
+  "frontPreviewPromptToReview": "Spec ready to review on the task",
   "@frontPreviewPromptToReview": {
-    "description": "Line on a task card in the companion chat while the coding prompt asked for waits on the task's card for the user to review and generate"
+    "description": "Line on a task card in the companion chat while the spec asked for waits on the task's card for the user to review and generate"
   },
-  "frontPreviewPromptWriting": "Writing the coding prompt…",
+  "frontPreviewPromptWriting": "Writing the spec…",
   "frontPullRequestsLinesAdded": "Lines added",
   "@frontPullRequestsLinesAdded": {
     "description": "Chart toggle and series name under the companion's answer about pull requests: lines the pull requests opened that day added."
@@ -14466,18 +14466,19 @@
   "@taskDocumentsWrittenByAgent": {
     "description": "Who wrote a document version: the task agent."
   },
+  "taskDocumentsWrittenByModel": "Written by {model}",
+  "@taskDocumentsWrittenByModel": {
+    "description": "Who wrote a document version: the named AI model.",
+    "placeholders": {
+      "model": {
+        "type": "String",
+        "example": "Mistral Large 4"
+      }
+    }
+  },
   "taskDocumentsWrittenByYou": "Written by you",
   "@taskDocumentsWrittenByYou": {
     "description": "Who wrote a document version: the user, by hand."
-  },
-  "taskDocumentsWrittenWithSkill": "{skill} by the agent",
-  "@taskDocumentsWrittenWithSkill": {
-    "description": "Who wrote a document version: the task agent, with the named writing skill.",
-    "placeholders": {
-      "skill": {
-        "type": "String"
-      }
-    }
   },
   "taskDueDateLabel": "Due date",
   "taskDueDateWithDate": "Due: {date}",

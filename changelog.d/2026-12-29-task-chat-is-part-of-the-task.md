@@ -9,7 +9,16 @@
   task's own transcription profile, suggests corrections from your speech
   dictionary, and can send as soon as you finish speaking.
 
+- **Every document says which model wrote it.** The task's Documents, the
+  document and its history name the model, for the documents you already have
+  too, as long as the record of the call is there.
+
 ### Changed
+- **The Coding Prompt skill is now Spec.** It writes what to build, why and how
+  to tell it is done, and lists what is still undecided as open questions. It
+  no longer opens by telling the reader who to be.
+- **The first version of a document is not shown as a change.** Review changes
+  starts with the second one.
 - **The task chat is on by default.** It was an experiment you had to switch
   on. The switch is still in Settings, under Config Flags.
 - **What you say in a task's chat counts as part of the task.** The task agent

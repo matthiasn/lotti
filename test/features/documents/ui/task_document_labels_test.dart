@@ -43,7 +43,7 @@ void main() {
   });
 
   test(
-    "an agent's coding prompt is named by its skill; a hand edit of it is "
+    "an agent's document names the skill that wrote it; a hand edit of it is "
     "still the user's",
     () {
       final prompt = taskDocumentVersionEntry(author: TaskDocumentAuthor.agent);
@@ -54,15 +54,18 @@ void main() {
             data: prompt.data.copyWith(skillId: 'skill-prompt-gen-001'),
           ),
         ),
-        'Coding prompt by the agent',
+        'Spec · Written by the agent',
       );
       // Every default skill is named; a skill of the user's own is not
       // looked up here, and reads as the agent's.
       for (final (skillId, expected) in [
-        ('skill-doc-meeting-summary-001', 'Meeting summary by the agent'),
+        (
+          'skill-doc-meeting-summary-001',
+          'Meeting summary · Written by the agent',
+        ),
         // Retired skills keep their names on the documents they wrote.
-        ('skill-design-prompt-001', 'Design prompt by the agent'),
-        ('skill-research-prompt-001', 'Research prompt by the agent'),
+        ('skill-design-prompt-001', 'Design prompt · Written by the agent'),
+        ('skill-research-prompt-001', 'Research prompt · Written by the agent'),
         ('document-skill-own', 'Written by the agent'),
       ]) {
         expect(
@@ -85,6 +88,34 @@ void main() {
       );
     },
   );
+
+  test('a version names the model that wrote it, never on what the user '
+      'wrote', () {
+    final byAgent = taskDocumentVersionEntry(author: TaskDocumentAuthor.agent);
+    const model = 'Mistral Large 4';
+    expect(
+      taskDocumentAuthorship(messages, byAgent, model: model),
+      'Written by Mistral Large 4',
+    );
+    expect(
+      taskDocumentAuthorship(
+        messages,
+        byAgent.copyWith(
+          data: byAgent.data.copyWith(skillId: 'skill-prompt-gen-001'),
+        ),
+        model: model,
+      ),
+      'Spec · Written by Mistral Large 4',
+    );
+    expect(
+      taskDocumentAuthorship(
+        messages,
+        taskDocumentVersionEntry(),
+        model: model,
+      ),
+      'Written by you',
+    );
+  });
 
   test('the author line is who wrote it and its age, without its number', () {
     expect(

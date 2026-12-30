@@ -199,7 +199,7 @@ start, while a value some device set — one its version row stamps — is kept
 (`_turnOnUnlessChosen` in [config flags](../../lib/database/journal_db/config_flags.dart),
 [ADR 0190](../../docs/adr/0190-documents-replace-the-prompt-menu.md)).
 `taskDocumentsEnabledProvider` reads it, false while it loads. Off, a task
-shows no Documents section and no "Write a document" row, the companion offers no coding prompt, and the composition
+shows no Documents section and no "Write a document" row, the companion offers no spec, and the composition
 root wires no `TaskDocumentSource`, so neither a task agent wake nor the
 task's chat is offered a document tool. Nothing stored is touched: documents
 written while it was on stay in the journal, keep syncing and merging, and
@@ -472,7 +472,7 @@ flowchart TD
   Documents section lists the library's skills — id, name, when to use it —
   and the agent calls `propose_document` with the skill that fits, the
   general writing skill when no other does, a title and the request, never
-  the text. A request for several documents — three coding prompts, say — is
+  the text. A request for several documents — three specs, say — is
   one `propose_document` per document, in one wake: the tool is in
   `AgentToolRegistry.repeatableDeferredTools`, the prompt and the tool's
   answer both say so, and a second proposal under a title already proposed
@@ -761,11 +761,17 @@ A device on an older build skips both variants as undeserializable.
   (`detailPageTitleStyle`), the version's one-liner where a skill left one, in
   full, `bodySmall` in `aiCard.accent`, then the version on show
   ([`TaskDocumentVersionLine`](../../lib/features/documents/ui/widgets/task_document_version_line.dart):
-  an outlined tag, "v2", then who wrote it and when, "Written by the agent
-  · 2 h ago", or "Meeting summary by the agent" for the agent's version a
-  default writing skill wrote (a skill of the user's own reads as the agent's)
-  — the one way a version is named on the page, in History and
-  in the review), in `caption`. The text stands under it on a
+  an outlined tag, "v2", then who wrote it and when, "Written by Mistral Large
+  4 · 2 h ago", led by what a default writing skill made it: "Spec · Written
+  by Mistral Large 4" — the one way a version is named on the page, in History
+  and in the review, and on the task's row), in `caption`. The model is
+  `taskDocumentModelProvider`'s: the id the version carries
+  (`TaskDocumentVersionData.modelId`, stored on a revision the agent wrote in
+  its wake or a chat), else the one on the usage record of the writing call
+  that produced it, which also covers documents written before the id was
+  stored and is read again when a record syncs in; shown by its name in the AI
+  settings, or by the id once it is gone from them. "Written by the agent"
+  stands where neither names one. A user's version never names a model. The text stands under it on a
   `DesignSystemSectionCard`, as an entry in the task's timeline does, rendered
   by `AgentMarkdownView` in that view's default style: the timeline's own
   `bodySmall` with its headings above it. An opened version in History is set
@@ -778,7 +784,8 @@ A device on an older build skips both variants as undeserializable.
   `taskDocumentCurrentVersionProvider`, which re-reads only when the
   document moves to another version (a rename reads nothing) and keeps the
   version on show while the next loads, so the text is replaced in place.
-  While the version on show is the agent's, one card in the agent cards' fill
+  While the version on show is the agent's over an earlier one — a first
+  version changes nothing, and has no card — one card in the agent cards' fill
   (`dsCardSurface`) and a violet outline, between the version line and the
   text, says what the version did:
   the agent's own change summary where it left one, else a writing skill's
@@ -1047,7 +1054,8 @@ is a mode of the document page. Which version is under review is
 `documentReviewOpenProvider` (per task, in memory): the page swaps its
 reading body for the review while it names a version of its document
 (a 200 ms cross-fade, none under reduced motion) and back. It is opened by
-the page's "Review changes" (the version on show, when the agent wrote it),
+the page's "Review changes" (the version on show, when the agent wrote it
+over an earlier one),
 by "Review changes" on a version in the history, and by the review route.
 
 - **Header.** The title in the page's own style and the version

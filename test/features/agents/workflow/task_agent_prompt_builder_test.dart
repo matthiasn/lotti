@@ -552,7 +552,7 @@ Use the task language and omit empty sections.
       expect(
         rules,
         contains(
-          'asks for several documents at once — three coding prompts, say — '
+          'asks for several documents at once — three specs, say — '
           'call\n`propose_document` once for each, in the same wake',
         ),
       );

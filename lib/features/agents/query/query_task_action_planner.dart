@@ -138,10 +138,10 @@ class QueryTaskActionPlanner {
       .toList(growable: false);
 
   /// What a document write records beyond the tool's schema — the
-  /// document's title for its row in the chat and the version it was
-  /// drafted against — filled in from the context, never taken from the
-  /// model.
-  static const _documentRecordKeys = ['title', 'baseVersionId'];
+  /// document's title for its row in the chat, the version it was drafted
+  /// against and the model that wrote it — filled in here, never taken from
+  /// the model.
+  static const _documentRecordKeys = ['title', 'baseVersionId', 'modelId'];
 
   /// The tools that need the task's documents: offered only with a context
   /// that lists them.
@@ -165,12 +165,15 @@ class QueryTaskActionPlanner {
       'For a new document, ask only when the answer would visibly change '
       'what gets written and is in neither; anything else is yours to '
       'decide. Most documents need no question, and there is no number to '
-      'reach. Ask one thing at a time, naming what you found when it '
+      'reach. writingSkills, when supplied, says what each kind of document '
+      'is for and what usually decides it. Ask one thing at a time, the one '
+      'that changes the document most first, naming what you found when it '
       'explains the question. As soon as nothing like that is open, or the '
-      'user asks to have it written now, propose the document. Its request '
-      'must carry everything the user decided in this conversation, in '
-      'their words where you can: the writer reads the task and the '
-      'request. '
+      'user asks to have it written now, propose the document with the '
+      'skillId that fits it. Its request must carry everything the user '
+      'decided in this conversation, in their words where you can, and name '
+      'as open what they left open: the writer reads the task and the '
+      'request, and cannot ask. '
       'discussedDocument, when supplied, is a document already proposed on '
       'the task that this chat was opened to talk through: ask what is '
       'open about it, or, when nothing is, say so in a sentence and ask '
@@ -556,10 +559,15 @@ class QueryTaskActionPlanner {
       var args = wrapFlatCreateTimeEntryCall(name, call.args);
       await validate(name, args, context, allowNewTask: newTaskId != null);
       if (name == TaskAgentToolNames.writeDocumentVersion) {
-        args = _documentWriteArgs(args, context, suppliedTexts);
+        args = _documentWriteArgs(
+          args,
+          context,
+          suppliedTexts,
+          inference.modelId,
+        );
       }
       if (name == TaskAgentToolNames.proposeDocument) {
-        args = _proposalArgs(args);
+        args = _proposalArgs(args, context);
       }
       final summary = switch (name) {
         TaskAgentToolNames.linkTask =>
@@ -623,6 +631,7 @@ class QueryTaskActionPlanner {
     Map<String, dynamic> args,
     QueryTaskActionContext context,
     Set<String> suppliedTexts,
+    String? modelId,
   ) {
     final id = (args['documentId'] as String).trim();
     if (!suppliedTexts.contains(id)) {
@@ -635,17 +644,24 @@ class QueryTaskActionPlanner {
       'baseVersionId': ?summary.versionId,
       'markdown': args['markdown'] as String,
       'changeSummary': (args['changeSummary'] as String).trim(),
+      'modelId': ?modelId,
     };
   }
 
   /// The arguments a proposed document is recorded with: the model's,
-  /// trimmed, the skill left out when it named none.
-  static Map<String, dynamic> _proposalArgs(Map<String, dynamic> args) {
+  /// trimmed, the skill left out — for the user to choose — when it named
+  /// none of those supplied.
+  static Map<String, dynamic> _proposalArgs(
+    Map<String, dynamic> args,
+    QueryTaskActionContext context,
+  ) {
     final skillId = (args['skillId'] as String?)?.trim() ?? '';
+    final isSupplied = (context.input['writingSkills'] as List? ?? const [])
+        .any((skill) => skill is Map && skill['id'] == skillId);
     return {
       'newTitle': (args['newTitle'] as String).trim(),
       'request': (args['request'] as String).trim(),
-      if (skillId.isNotEmpty) 'skillId': skillId,
+      if (isSupplied) 'skillId': skillId,
     };
   }
 

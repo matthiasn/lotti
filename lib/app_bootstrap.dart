@@ -541,7 +541,7 @@ List<Override> appFeatureWiringOverrides() => [
   relationshipCascadeFactoryProvider.overrideWithValue(
     buildRelationshipCascade,
   ),
-  // The coding prompt and the task agent read a task's pull requests from
+  // The spec and the task agent read a task's pull requests from
   // GitHub, which ranks above both.
   pullRequestContextSourceProvider.overrideWith(
     (ref) => ref.watch(pullRequestContextServiceProvider),

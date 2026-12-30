@@ -33,6 +33,7 @@ import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/vector_search_repository.dart';
 import 'package:lotti/features/ai/state/ai_runtime_settings_controller.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/ai_consumption/service/ai_interaction_capture.dart';
@@ -87,6 +88,7 @@ final queryActionContextReaderProvider = Provider<QueryActionContextReader>((
     access: ref.watch(querySourceAccessProvider),
     documents: ref.watch(taskDocumentSourceProvider),
     readChats: ref.watch(taskChatLogProvider).read,
+    readSkills: ref.watch(documentSkillLibraryProvider).list,
   );
   return (taskId, relatedIds) => loader.load(
     taskId,

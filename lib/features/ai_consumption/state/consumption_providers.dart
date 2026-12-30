@@ -37,6 +37,12 @@ class AiAttributionDetails {
 
   final AiWorkAttribution attribution;
   final List<AiConsumptionEvent> interactions;
+
+  /// The model that did the work, by its provider's id for it where recorded.
+  String? get modelId => interactions
+      .map((event) => event.providerModelId ?? event.modelId)
+      .nonNulls
+      .firstOrNull;
 }
 
 Future<AiAttributionDetails?> _fetchAttributionDetails(
@@ -70,6 +76,27 @@ final aiAttributionForArtifactProvider = FutureProvider.autoDispose
         await repository.getAttributionForArtifact(artifact),
       );
     }, name: 'aiAttributionForArtifactProvider');
+
+/// The model that wrote an artifact, by its provider's id for it; null until a
+/// record names one. Reads again as records arrive: another device's can come
+/// after the artifact itself.
+final aiArtifactModelIdProvider = StreamProvider.autoDispose
+    .family<String?, AiArtifactReference>((ref, artifact) {
+      final repository = ref.watch(consumptionRepositoryProvider);
+      Future<String?> fetch() async => (await _fetchAttributionDetails(
+        repository,
+        await repository.getAttributionForArtifact(artifact),
+      ))?.modelId;
+
+      final notifications = ref.watch(maybeUpdateNotificationsProvider);
+      if (notifications == null) return Stream.fromFuture(fetch());
+      return notificationDrivenItemStream<String>(
+        notifications: notifications,
+        notificationKeys: const {aiConsumptionNotification},
+        fetcher: fetch,
+        refetchThrottle: ref.watch(consumptionRefetchThrottleProvider),
+      );
+    }, name: 'aiArtifactModelIdProvider');
 
 /// The current title of the task an attribution belongs to, for the link to
 /// it in the attribution details; null when the task cannot be read.

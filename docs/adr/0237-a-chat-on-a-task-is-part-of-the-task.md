@@ -29,7 +29,8 @@ only way to make it count.
 4. **The chat reads the task's own notes before it asks.** It asks only what would
    visibly change the document and what no note answers, one thing at a time. There is
    no number of questions to reach and none that ends the conversation. Most
-   documents need none.
+   documents need none. It knows what each writing skill needs settled, and what the user
+   leaves open goes to the writer as open, never decided for them.
 5. **A question comes with replies to tap where it has clear ones**, and with
    *Write it now* when it is about a document. Anything else is typed or spoken. A
    tapped reply is sent as the user's words and leaves the draft alone.

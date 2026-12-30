@@ -263,8 +263,8 @@ Contents:
   recorded — and it asks for one when neither resolves), the provider and
   whether the task stays on this device. The task and its log are always
   included. Checkboxes for linked tasks, category knowledge, the task's
-  project and, for coding prompts, pull requests start on (ADR 0188). The card and runner use
-  `documentSkillUsesPullRequests` for customized coding prompts too.
+  project and, for specs, pull requests start on (ADR 0188). The card and runner use
+  `documentSkillUsesPullRequests` for customized specs too.
   Generate waits for both recovery reads. If either fails, Try again
   repeats only the local reads. A new generation also requires a skill
   and model. The card confirms the skill, the displayed model ID (even

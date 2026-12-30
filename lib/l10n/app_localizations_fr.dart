@@ -7670,11 +7670,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get documentSkillCustomizedBadge => 'Personnalisée';
 
   @override
-  String get documentSkillDefaultCodingName => 'Prompt de code';
+  String get documentSkillDefaultCodingName => 'Spécification';
 
   @override
   String get documentSkillDefaultCodingWhen =>
-      'Des instructions pour un assistant de code IA comme Claude Code ou Codex.';
+      'Ce qu\'il faut construire, pourquoi, et à quoi on voit que c\'est terminé. Pour une personne ou un agent de code comme Claude Code ou Codex.';
 
   @override
   String get documentSkillDefaultEmailName => 'E-mail de suivi';
@@ -8740,11 +8740,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un événement provisoire intitulé avec tes mots';
 
   @override
-  String get frontDoorMakePrompt => 'Tâche avec un prompt de code';
+  String get frontDoorMakePrompt => 'Tâche avec une spécification';
 
   @override
   String get frontDoorMakePromptHint =>
-      'Une tâche et un prompt tirés de tes mots';
+      'Une tâche et une spécification tirées de tes mots';
 
   @override
   String get frontDoorMakeTask => 'En faire une tâche';
@@ -8777,7 +8777,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get frontDoorProjectCreated => 'Transformé en projet';
 
   @override
-  String get frontDoorPromptRequested => 'prompt de code demandé';
+  String get frontDoorPromptRequested => 'spécification demandée';
 
   @override
   String frontDoorProposal(String owner) {
@@ -8856,14 +8856,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get frontPreviewPromptFailed =>
-      'Le prompt de code n\'a pas pu être rédigé';
+      'La spécification n\'a pas pu être rédigée';
 
   @override
   String get frontPreviewPromptToReview =>
-      'Le prompt de code attend ta vérification dans la tâche';
+      'La spécification attend ta vérification dans la tâche';
 
   @override
-  String get frontPreviewPromptWriting => 'Rédaction du prompt de code…';
+  String get frontPreviewPromptWriting => 'Rédaction de la spécification…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Lignes ajoutées';
@@ -20703,12 +20703,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taskDocumentsWrittenByAgent => 'Écrit par l\'agent';
 
   @override
-  String get taskDocumentsWrittenByYou => 'Écrit par toi';
+  String taskDocumentsWrittenByModel(String model) {
+    return 'Écrit par $model';
+  }
 
   @override
-  String taskDocumentsWrittenWithSkill(String skill) {
-    return '$skill par l\'agent';
-  }
+  String get taskDocumentsWrittenByYou => 'Écrit par toi';
 
   @override
   String get taskDueDateLabel => 'Date d\'échéance';

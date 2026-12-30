@@ -2,16 +2,18 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/model/task_document_generator.dart';
-import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
+import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/service/task_document_agent_source.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
@@ -31,6 +33,7 @@ import '../../../helpers/fake_linked_entries_controller.dart';
 import '../../../helpers/test_get_it.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
+import '../../ai/test_utils.dart';
 
 void main() {
   const taskId = 'task-1';
@@ -78,6 +81,49 @@ void main() {
       );
     },
   );
+
+  group('taskDocumentModelProvider', () {
+    /// The name shown for a version carrying [stored], its writing call's
+    /// record naming [recorded].
+    Future<String?> nameOf({String? stored, String? recorded}) async {
+      final configs = MockAiConfigRepository();
+      when(() => configs.watchConfigsByType(AiConfigType.model)).thenAnswer(
+        (_) => Stream.value([
+          AiTestDataFactory.createTestModel(
+            name: 'Mistral Large 4',
+            providerModelId: 'mistral-large-4',
+          ),
+        ]),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          aiConfigRepositoryProvider.overrideWithValue(configs),
+          aiArtifactModelIdProvider(
+            const AiArtifactReference(
+              type: AiArtifactType.journalEntry,
+              id: 'version-1',
+            ),
+          ).overrideWith((ref) => Stream.value(recorded)),
+        ],
+      );
+      addTearDown(container.dispose);
+      final key = (versionId: 'version-1', modelId: stored);
+      container.listen(taskDocumentModelProvider(key), (_, _) {});
+      return container.read(taskDocumentModelProvider(key).future);
+    }
+
+    test('is the model on the version, else on its writing call, by the name '
+        'it has in the settings', () async {
+      expect(await nameOf(stored: 'mistral-large-4'), 'Mistral Large 4');
+      expect(await nameOf(recorded: 'mistral-large-4'), 'Mistral Large 4');
+      expect(
+        await nameOf(stored: 'glm-5', recorded: 'mistral-large-4'),
+        'glm-5',
+        reason: 'not in the settings any more: the id says which it was',
+      );
+      expect(await nameOf(), isNull);
+    });
+  });
 
   group('taskDocumentsEnabledProvider', () {
     ProviderContainer flagContainer(Stream<bool> flag) {

@@ -11,6 +11,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
@@ -24,6 +25,7 @@ import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/vector_search_repository.dart';
 import 'package:lotti/features/ai/state/ai_runtime_settings_controller.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
 import 'package:lotti/get_it.dart';
@@ -383,6 +385,7 @@ void main() {
             queryChatStoreProvider.overrideWithValue(bench.store),
             agentRepositoryProvider.overrideWithValue(bench.repository),
             agentSyncServiceProvider.overrideWithValue(bench.store.sync),
+            documentSkillLibraryProvider.overrideWithValue(_noSkills()),
             taskAgentServiceProvider.overrideWithValue(MockTaskAgentService()),
             projectRepositoryProvider.overrideWithValue(
               MockProjectRepository(),
@@ -566,6 +569,7 @@ void main() {
               journalDbProvider.overrideWithValue(bench.db),
               vectorSearchRepositoryProvider.overrideWithValue(vectorSearch),
               agentSyncServiceProvider.overrideWithValue(bench.store.sync),
+              documentSkillLibraryProvider.overrideWithValue(_noSkills()),
               agentRepositoryProvider.overrideWithValue(bench.repository),
               cloudInferenceRepositoryProvider.overrideWithValue(cloud),
               profileResolverProvider.overrideWithValue(resolver),
@@ -878,4 +882,13 @@ void main() {
 class _NoDefaultProfile extends DefaultInferenceProfileController {
   @override
   Future<String?> build() async => null;
+}
+
+/// The writing skills of a user who has none of their own.
+DocumentSkillLibrary _noSkills() {
+  final configs = MockAiConfigRepository();
+  when(
+    () => configs.getConfigsByType(AiConfigType.skill),
+  ).thenAnswer((_) async => []);
+  return DocumentSkillLibrary(configs);
 }

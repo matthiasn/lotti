@@ -158,6 +158,7 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
       'baseVersionId': ?baseVersionId,
       'markdown': markdown,
       'changeSummary': changeSummary,
+      'modelId': ?profile?.thinkingModelId,
     };
 
     // The executor enforces the category policy and records the call and
@@ -176,7 +177,9 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
       _recordSuccessfulMutation(
         tool,
         // Not the text: the report's editor needs only what was written.
-        {...canonicalArgs}..remove('markdown'),
+        {...canonicalArgs}
+          ..remove('markdown')
+          ..remove('modelId'),
       );
     } else {
       // Whatever was read is no longer known to be what the document shows.

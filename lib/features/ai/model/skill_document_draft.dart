@@ -9,7 +9,7 @@ enum DocumentSource {
   /// The knowledge of the task's category.
   categoryKnowledge,
 
-  /// The task's pull requests, refreshed from GitHub — for a coding prompt.
+  /// The task's pull requests, refreshed from GitHub — for a spec.
   pullRequests,
 
   /// The task's project: its state and its project agent's latest summary,
