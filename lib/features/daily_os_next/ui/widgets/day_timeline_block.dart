@@ -446,7 +446,11 @@ class DayBlock extends ConsumerWidget {
       return _RedactedBlock(block: block, tracked: tracked, raised: raised);
     }
     final taskId = block.taskId?.trim();
-    final liveTask = watchLiveTaskMetadata(ref, block.linkedId);
+    final liveTask = watchLiveTaskMetadata(
+      ref,
+      block.linkedId,
+      isEvent: block.eventId != null,
+    );
     final effectiveTitle = liveTask.missing
         ? context.messages.conflictDetailEntryNotFoundTitle
         : liveTask.title;

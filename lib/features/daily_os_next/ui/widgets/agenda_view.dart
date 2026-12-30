@@ -269,7 +269,11 @@ class _LiveAgendaRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final live = watchLiveTaskMetadata(ref, item.linkedId);
+    final live = watchLiveTaskMetadata(
+      ref,
+      item.linkedId,
+      isEvent: item.eventId != null,
+    );
     final eventId = item.eventId;
     // With Events off no page opens an event.
     final onTap =

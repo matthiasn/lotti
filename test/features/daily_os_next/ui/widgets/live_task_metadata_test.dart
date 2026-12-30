@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/services/db_notification.dart';
@@ -323,6 +325,46 @@ void main() {
     expect(find.text('Count the penguins again'), findsOneWidget);
   });
 
+  // What the plan stored of an event may be private, so it stands in for the
+  // event only where private entries are shown.
+  for (final (showsPrivate, pending, failed) in [
+    (true, 'stored', 'stored'),
+    (false, '', 'Private entry'),
+  ]) {
+    testWidgets('an event not looked up yet, or not found out about, is '
+        'named by what the plan stored: $showsPrivate', (tester) async {
+      final mocks = await setUpTestGetIt();
+      addTearDown(tearDownTestGetIt);
+      final lookup = Completer<JournalEntity?>();
+      when(
+        () => mocks.journalDb.journalEntityById('event-1'),
+      ).thenAnswer((_) => lookup.future);
+      await tester.pumpWidget(
+        makeTestableWidget(
+          Consumer(
+            builder: (context, ref, _) => Text(
+              watchLiveTaskMetadata(ref, 'event-1', isEvent: true).title ??
+                  'stored',
+            ),
+          ),
+          overrides: [
+            ...getItServiceOverrides(),
+            configFlagProvider(
+              privateFlag,
+            ).overrideWith((ref) => Stream.value(showsPrivate)),
+          ],
+        ),
+      );
+      await tester.pump();
+      expect(find.text(pending), findsOneWidget);
+
+      lookup.completeError(ArgumentError('unreadable'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(failed), findsOneWidget);
+    });
+  }
+
   group('readLiveTaskTitle', () {
     Future<WidgetRef> pumpRef(WidgetTester tester) async {
       late WidgetRef captured;
@@ -398,6 +440,13 @@ void main() {
       );
 
       expect(title, isNull);
+      // An event's snapshot may be private, so it is not named by it.
+      expect(
+        await tester.runAsync(
+          () => readLiveTaskTitle(ref, 'task-broken', isEvent: true),
+        ),
+        'Private entry',
+      );
     });
 
     testWidgets('a blank id or a graph without the services reads nothing', (

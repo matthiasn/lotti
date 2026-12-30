@@ -137,7 +137,11 @@ class DayBriefingVoice {
       hasPlan: hasPlan,
       now: clock.now(),
     ).next;
-    final upcomingTitle = watchLiveTaskMetadata(ref, upcoming?.linkedId).title;
+    final upcomingTitle = watchLiveTaskMetadata(
+      ref,
+      upcoming?.linkedId,
+      isEvent: upcoming?.eventId != null,
+    ).title;
     final tally = ref.watch(dayTallyProvider(draft.dayDate));
     final goals = watchDayBriefingGoals(context, ref, draft.dayDate);
     final active = ref.watch(
@@ -160,7 +164,11 @@ class DayBriefingVoice {
       final next = briefing.next;
       final nextTitle = next?.id == upcoming?.id
           ? upcomingTitle
-          : await readLiveTaskTitle(ref, next?.linkedId);
+          : await readLiveTaskTitle(
+              ref,
+              next?.linkedId,
+              isEvent: next?.eventId != null,
+            );
       if (!context.mounted) return;
       final text = composeDayBriefing(
         context.messages,

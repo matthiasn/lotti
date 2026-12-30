@@ -944,7 +944,8 @@ day-plan snapshot**. A task rename, category reassignment, or category name/colo
 edit therefore reaches the visible Agenda and timeline on the next frame. A block
 that holds an event is resolved by the same provider, which adds the event's status.
 While private entries are hidden, a private event is shown and spoken as *Private entry*
-(`LiveTaskMetadata.hidden`), without the title and reason stored with its block. A
+(`LiveTaskMetadata.hidden`), without the title and reason stored with its block; until an event is looked up it has no
+name there. A
 missing task renders the localized missing-entry title while category metadata
 falls back to the persisted snapshot.
 

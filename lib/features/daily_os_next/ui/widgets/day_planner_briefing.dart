@@ -207,7 +207,12 @@ class _DayPlannerBriefingState extends ConsumerState<DayPlannerBriefing> {
     String at(DateTime time) =>
         formatClock(context, time).replaceAll(' ', '\u00A0');
     String titleOf(TimeBlock block) =>
-        watchLiveTaskMetadata(ref, block.linkedId).title ?? block.title;
+        watchLiveTaskMetadata(
+          ref,
+          block.linkedId,
+          isEvent: block.eventId != null,
+        ).title ??
+        block.title;
     return [
       if (current != null)
         messages.dailyOsPlannerBriefingNow(titleOf(current), at(current.end)),

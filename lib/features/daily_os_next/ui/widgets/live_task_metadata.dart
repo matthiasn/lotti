@@ -150,29 +150,39 @@ final FutureProviderFamily<LiveTaskMetadata, String> liveTaskMetadataProvider =
 
 /// Watches live task metadata for [rawTaskId].
 ///
+/// With [isEvent] the id is an event's, which may be private: it stays unnamed
+/// until it is known that it may be shown, and when its lookup fails.
+///
 /// Widget tests often render Daily OS cards without a registered journal DB, so
 /// this helper preserves the existing no-op behavior when live task resolution
 /// is unavailable.
-LiveTaskMetadata watchLiveTaskMetadata(WidgetRef ref, String? rawTaskId) {
+LiveTaskMetadata watchLiveTaskMetadata(
+  WidgetRef ref,
+  String? rawTaskId, {
+  bool isEvent = false,
+}) {
   final taskId = rawTaskId?.trim();
   if (taskId == null || taskId.isEmpty || !canResolveLiveTaskMetadata()) {
     return const LiveTaskMetadata();
   }
 
-  final live =
-      ref.watch(liveTaskMetadataProvider(taskId)).value ??
-      const LiveTaskMetadata();
-  // As in the Agenda's events: hidden at once when the flag flips.
-  if (live.isPrivateEvent &&
-      ref.watch(configFlagProvider(privateFlag)).value == false) {
-    return LiveTaskMetadata(
-      title: ref.context.messages.conflictListPrivateEntry,
-      eventStatus: live.eventStatus,
-      isPrivateEvent: true,
-      hidden: true,
-    );
+  final lookup = ref.watch(liveTaskMetadataProvider(taskId));
+  final live = lookup.value;
+  if (live == null ? !isEvent : !live.isPrivateEvent) {
+    return live ?? const LiveTaskMetadata();
   }
-  return live;
+  // As in the Agenda's events: hidden at once when the flag flips.
+  final showsPrivate = ref.watch(configFlagProvider(privateFlag));
+  if (showsPrivate.value ?? false) return live ?? const LiveTaskMetadata();
+  final pending =
+      !showsPrivate.hasValue && showsPrivate.isLoading ||
+      live == null && lookup.isLoading;
+  return LiveTaskMetadata(
+    title: pending ? '' : ref.context.messages.conflictListPrivateEntry,
+    eventStatus: live?.eventStatus,
+    isPrivateEvent: live != null,
+    hidden: true,
+  );
 }
 
 /// The live title of [rawTaskId], read once for a moment no build watches —
@@ -181,7 +191,11 @@ LiveTaskMetadata watchLiveTaskMetadata(WidgetRef ref, String? rawTaskId) {
 /// title. The provider
 /// is held for the read, so an auto-disposing family does not drop it
 /// mid-flight.
-Future<String?> readLiveTaskTitle(WidgetRef ref, String? rawTaskId) async {
+Future<String?> readLiveTaskTitle(
+  WidgetRef ref,
+  String? rawTaskId, {
+  bool isEvent = false,
+}) async {
   final taskId = rawTaskId?.trim();
   if (taskId == null || taskId.isEmpty || !canResolveLiveTaskMetadata()) {
     return null;
@@ -197,8 +211,9 @@ Future<String?> readLiveTaskTitle(WidgetRef ref, String? rawTaskId) async {
         : live.title;
   } on Object {
     // As [watchLiveTaskMetadata] does: a failed read is no live title, so
-    // the caller keeps the snapshot it has.
-    return null;
+    // the caller keeps the snapshot it has — but for an event, which may be
+    // private.
+    return isEvent ? hiddenTitle : null;
   } finally {
     hold.close();
   }

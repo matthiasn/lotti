@@ -96,7 +96,11 @@ class _DayBriefingStripState extends ConsumerState<DayBriefingStrip> {
     );
     _rewriteWhenStarted(widget.hasPlan ? briefing.next : null, now);
     // Name the next block as its agenda row does: by its task's live name.
-    final nextTitle = watchLiveTaskMetadata(ref, briefing.next?.linkedId).title;
+    final nextTitle = watchLiveTaskMetadata(
+      ref,
+      briefing.next?.linkedId,
+      isEvent: briefing.next?.eventId != null,
+    ).title;
     final voice = DayBriefingVoice.watch(
       context,
       ref,
