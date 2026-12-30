@@ -5,10 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/utils/platform.dart';
+import 'package:lotti/utils/video_utils.dart';
 
-/// A photo of a moment, copied into Lotti's temporary files. `at` is null when
-/// Apple does not say when it was taken.
-typedef MomentPhoto = ({String path, DateTime? at});
+/// A photo or video of a moment, copied into Lotti's temporary files. `at` is
+/// null when Apple does not say when it was taken.
+typedef MomentPhoto = ({String path, DateTime? at, bool isVideo});
 
 /// How a state of mind was logged in Apple Health.
 enum MomentMood {
@@ -58,7 +59,11 @@ class AppleMoment {
       photos: [
         for (final photo in photos)
           if (photo case {'path': final String path})
-            (path: path, at: _date(photo['at'])),
+            (
+              path: path,
+              at: _date(photo['at']),
+              isVideo: photo['video'] == true,
+            ),
       ],
       missingPhotos: photos.where((it) => it['path'] is! String).length,
       places: {
@@ -104,9 +109,10 @@ class AppleMoment {
   final DateTime? from;
   final DateTime? to;
 
+  /// The photos and videos.
   final List<MomentPhoto> photos;
 
-  /// How many photos the system named, but whose files could not be read.
+  /// How many of them the system named, but whose files could not be read.
   final int missingPhotos;
 
   /// What the places are called.
@@ -211,11 +217,17 @@ class AppleMoments {
     }
   }
 
-  /// Deletes the copies of the photos of [moment].
+  /// Deletes the copies of the photos and videos of [moment].
   Future<void> discard(AppleMoment moment) async {
-    for (final photo in moment.photos) {
+    for (final path in [
+      for (final photo in moment.photos) ...[
+        photo.path,
+        // The preview picture the draft made of it.
+        if (photo.isVideo) videoPosterPath(photo.path),
+      ],
+    ]) {
       try {
-        await File(photo.path).delete();
+        await File(path).delete();
       } on FileSystemException {
         // The system clears its temporary files as well.
       }

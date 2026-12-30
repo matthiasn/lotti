@@ -14129,6 +14129,18 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String momentMissingPictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotek nebo videí se nepodařilo přidat',
+      few: '$count fotky nebo videa se nepodařilo přidat',
+      one: '1 fotku nebo video se nepodařilo přidat',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String momentNoteMood(String mood) {
     String _temp0 = intl.Intl.selectLogic(
       mood,
@@ -14196,6 +14208,9 @@ class AppLocalizationsCs extends AppLocalizations {
       'Z návrhů deníku od Applu. Lotti vidí jen to, co vybereš.';
 
   @override
+  String get momentPicturesTitle => 'Fotky a videa';
+
+  @override
   String get momentPlaceOnMap => 'Místo na mapě';
 
   @override
@@ -14206,6 +14221,16 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get momentReopen => 'Znovu otevřít';
+
+  @override
+  String momentSaving(int number, int total) {
+    return 'Přidávání $number z $total';
+  }
+
+  @override
+  String momentVideoRemove(int number) {
+    return 'Vynechat video $number';
+  }
 
   @override
   String get momentWhoIsComing => 'Kdo přijde?';

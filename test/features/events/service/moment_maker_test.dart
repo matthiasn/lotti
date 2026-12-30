@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:clock/clock.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,7 +7,9 @@ import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/events/service/moment_maker.dart';
+import 'package:lotti/logic/video_import.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:lotti/utils/video_utils.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -52,6 +56,12 @@ void main() {
       }
       return [file.path];
     },
+    videos: VideoImporter(
+      db: bench.journalDb,
+      persistence: bench.persistenceLogic,
+      logger: logger,
+      readFacts: (_) async => const Duration(seconds: 8),
+    ),
     logger: logger,
   );
 
@@ -91,7 +101,10 @@ void main() {
         categoryId: 'trips',
         coordinates: (latitude: 64.18, longitude: -51.72),
         personIds: {'pip', 'skua'},
-        photos: [(path: 'a', at: at), (path: 'b', at: null)],
+        photos: [
+          (path: 'a', at: at, isVideo: false),
+          (path: 'b', at: null, isVideo: false),
+        ],
         onPhoto: numbers.add,
       ),
     );
@@ -154,11 +167,11 @@ void main() {
       span: (from: from, to: to),
       personIds: ['pip', 'pebble', 'skua'],
       photos: [
-        (path: 'broken', at: null),
-        (path: 'unreadable', at: null),
-        (path: 'unstored', at: null),
-        (path: 'unlinked', at: null),
-        (path: 'fine', at: null),
+        (path: 'broken', at: null, isVideo: false),
+        (path: 'unreadable', at: null, isVideo: false),
+        (path: 'unstored', at: null, isVideo: false),
+        (path: 'unlinked', at: null, isVideo: false),
+        (path: 'fine', at: null, isVideo: false),
       ],
     );
     verify(
@@ -177,6 +190,37 @@ void main() {
     expect(made.missingPeople, 2);
     verifyLogged('MomentMaker.addPerson');
     verifyLogged('MomentMaker.importPhoto');
+  });
+
+  test('a video comes along as an entry of its own, and one that is gone is '
+      'counted', () async {
+    final folder = Directory.systemTemp.createTempSync('moment');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final copy = File('${folder.path}/a.mov')..writeAsStringSync('video');
+    final at = DateTime(2026, 7, 16, 18, 35);
+    final numbers = <int>[];
+    final made = await maker().make(
+      title: 'Launch',
+      notes: '',
+      span: (from: from, to: to),
+      categoryId: 'trips',
+      photos: [
+        (path: copy.path, at: at, isVideo: true),
+        (path: '${folder.path}/gone.mov', at: null, isVideo: true),
+      ],
+      onPhoto: numbers.add,
+    );
+    final linked = await bench.journalRepository().getLinkedEntities(
+      linkedTo: made!.event.meta.id,
+    );
+    final video = linked.single as JournalVideo;
+    expect(video.data.capturedAt, at);
+    expect(video.data.duration, const Duration(seconds: 8));
+    expect(video.meta.categoryId, 'trips');
+    expect(File(getFullVideoPath(video)).readAsStringSync(), 'video');
+    expect(imported, isEmpty);
+    expect(numbers, [1, 2]);
+    expect(made.missingPhotos, 1);
   });
 
   test('adds nothing to an event that was not stored', () async {
@@ -198,13 +242,14 @@ void main() {
           people: people,
           importPhoto: (XFile _, {required linkedId, required categoryId}) =>
               fail('imports a photo'),
+          videos: MockVideoImporter(),
           logger: logger,
         ).make(
           title: 'Launch',
           notes: '',
           span: (from: from, to: to),
           personIds: ['pip'],
-          photos: [(path: 'a', at: null)],
+          photos: [(path: 'a', at: null, isVideo: false)],
         );
     expect(made, isNull);
     verifyZeroInteractions(people);

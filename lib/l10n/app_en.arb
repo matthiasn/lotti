@@ -10723,6 +10723,15 @@
       }
     }
   },
+  "momentMissingPictures": "{count, plural, =1{1 photo or video could not be added} other{{count} photos or videos could not be added}}",
+  "@momentMissingPictures": {
+    "description": "Warning in the draft and after an event was saved.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "momentNoteMood": "Mood: {mood, select, veryUnpleasant{very unpleasant} unpleasant{unpleasant} slightlyUnpleasant{slightly unpleasant} slightlyPleasant{slightly pleasant} pleasant{pleasant} veryPleasant{very pleasant} other{neutral}}",
   "@momentNoteMood": {
     "description": "Line in the note of an event: the state of mind logged in Apple Health.",
@@ -10781,6 +10790,7 @@
   },
   "momentPickFailed": "The suggestions could not be opened",
   "momentPickHint": "From Apple’s journaling suggestions. Lotti sees only what you pick.",
+  "momentPicturesTitle": "Photos and videos",
   "momentPlaceOnMap": "A place on the map",
   "@momentPlaceOnMap": {
     "description": "A place in a draft that has no name."
@@ -10791,6 +10801,27 @@
     "description": "Title of the sheet with a question Apple suggested to think about."
   },
   "momentReopen": "Reopen",
+  "momentSaving": "Adding {number} of {total}",
+  "@momentSaving": {
+    "description": "On the save button while photos and videos are added.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "momentVideoRemove": "Leave out video {number}",
+  "@momentVideoRemove": {
+    "description": "Spoken by screen readers.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "momentWhoIsComing": "Who is coming?",
   "multiSelectAddButton": "Add",
   "multiSelectAddButtonWithCount": "Add ({count})",

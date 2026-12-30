@@ -207,10 +207,15 @@ private enum MomentReader {
         for item in suggestion.items {
             // A live photo is offered as a photo as well.
             if let live = try? await item.content(forType: JournalingSuggestion.LivePhoto.self) {
-                photos.append(photo(live.image, at: live.date))
+                photos.append(copy(live.image, at: live.date))
+            } else if let video = try? await item.content(forType: JournalingSuggestion.Video.self) {
+                photos.append(
+                    copy(video.url, at: video.date).merging(["video": true]) { found, _ in found }
+                )
             } else if let still = try? await item.content(forType: JournalingSuggestion.Photo.self) {
-                photos.append(photo(still.photo, at: still.date))
+                photos.append(copy(still.photo, at: still.date))
             } else if item.hasContent(ofType: JournalingSuggestion.LivePhoto.self)
+                || item.hasContent(ofType: JournalingSuggestion.Video.self)
                 || item.hasContent(ofType: JournalingSuggestion.Photo.self)
             {
                 photos.append(["missing": true])
@@ -283,9 +288,9 @@ private enum MomentReader {
         return moment
     }
 
-    /// Copies the photo, because how long the file of the system stays is not
+    /// Copies the photo or video, because how long the file of the system stays is not
     /// documented. Lotti deletes the copy when the draft is saved or replaced.
-    private static func photo(_ source: URL, at date: Date?) -> [String: Any] {
+    private static func copy(_ source: URL, at date: Date?) -> [String: Any] {
         let scoped = source.startAccessingSecurityScopedResource()
         defer { if scoped { source.stopAccessingSecurityScopedResource() } }
         let folder = FileManager.default.temporaryDirectory
