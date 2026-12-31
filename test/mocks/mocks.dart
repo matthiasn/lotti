@@ -111,6 +111,7 @@ import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/services/transcript_correction_service.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
 import 'package:lotti/features/ai/speech/sherpa_transcription_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_follower.dart';
 import 'package:lotti/features/ai/speech/tiny_asr_model_repository.dart';
 import 'package:lotti/features/ai/speech/tiny_asr_transcription_repository.dart';
 import 'package:lotti/features/ai/speech/tiny_asr_worker.dart';
@@ -2089,6 +2090,12 @@ class MockTinyAsrModels extends Mock implements TinyAsrModels;
 class MockTinyAsrTranscription extends Mock implements TinyAsrTranscription;
 
 class MockTinyAsrRecognition extends Mock implements TinyAsrRecognition;
+
+class MockRandomAccessFile extends Mock implements io.RandomAccessFile;
+
+class MockTinyAsrSession extends Mock implements TinyAsrSession;
+
+class MockTinyAsrListener extends Mock implements TinyAsrListener;
 
 class MockSherpaRecognizer extends Mock implements sherpa.OfflineRecognizer;
 

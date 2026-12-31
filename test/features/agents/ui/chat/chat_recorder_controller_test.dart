@@ -1,6 +1,7 @@
 // ignore_for_file: avoid_slow_async_io, cascade_invocations, prefer_const_constructors
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,12 +19,15 @@ import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/services/audio_transcription_service.dart';
+import 'package:lotti/features/ai/speech/live_transcriber.dart';
+import 'package:lotti/features/ai/speech/wav_reader.dart';
 import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
 import 'package:lotti/features/tts/model/tts_playback_state.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/media/open_video.dart';
 import 'package:lotti/logic/repositories/speech_repository.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/platform.dart' as platform;
 import 'package:lotti/utils/recording_levels.dart';
@@ -3171,6 +3175,498 @@ void main() {
     });
   });
 
+  group('a take followed live', () {
+    late Directory directory;
+    late MockAudioRecorder recorder;
+    late MockAudioTranscriptionService service;
+    late MockDomainLogger logger;
+    late StreamController<Uint8List> microphone;
+    late StreamController<record.Amplitude> amplitude;
+    late StreamController<String> words;
+    late ResolvedInferenceProvider target;
+    late List<(InferenceProviderType, String)> lookups;
+    late List<String> encoded;
+    late LiveTranscriberLookup lookup;
+    late ProviderContainer container;
+    late ChatRecorderController controller;
+    Error? encodeError;
+    void Function()? whileEncoding;
+    var canFollow = true;
+    Object? keptWith;
+
+    ChatRecorderState state() => container.read(chatRecorderControllerProvider);
+
+    List<String> files() => [
+      for (final entity in directory.listSync(recursive: true))
+        if (entity is File) entity.uri.pathSegments.last,
+    ];
+
+    Future<void> settle() => pumpEventQueue();
+
+    setUp(() {
+      directory = Directory.systemTemp.createTempSync('chat_live_');
+      addTearDown(() => directory.deleteSync(recursive: true));
+      microphone = StreamController<Uint8List>();
+      amplitude = StreamController<record.Amplitude>.broadcast(sync: true);
+      words = StreamController<String>();
+      addTearDown(amplitude.close);
+      encodeError = null;
+      whileEncoding = null;
+      canFollow = true;
+      keptWith = null;
+      encoded = [];
+      lookups = [];
+      lookup = (type, modelId) async {
+        lookups.add((type, modelId));
+        return (pcm, {required sampleRate, required channels}) => words.stream;
+      };
+      recorder = MockAudioRecorder();
+      when(recorder.hasPermission).thenAnswer((_) async => true);
+      when(recorder.dispose).thenAnswer((_) async {});
+      when(recorder.stop).thenAnswer((_) async {
+        // The real recorder ends its stream as it stops.
+        if (!microphone.isClosed) unawaited(microphone.close());
+        return null;
+      });
+      when(() => recorder.setOnConfigChanged(any())).thenAnswer((_) async {});
+      when(
+        () => recorder.startStream(any()),
+      ).thenAnswer((_) async => microphone.stream);
+      when(
+        () => recorder.start(any(), path: any(named: 'path')),
+      ).thenAnswer((call) async {
+        File(call.namedArguments[#path] as String).writeAsStringSync('m4a');
+      });
+      when(
+        () => recorder.onAmplitudeChanged(any()),
+      ).thenAnswer((_) => amplitude.stream);
+      target = (model: testAiModel(), provider: testInferenceProvider());
+      service = MockAudioTranscriptionService();
+      when(service.discoverTarget).thenAnswer((_) async => target);
+      logger = MockDomainLogger();
+      container = ProviderContainer(
+        overrides: [
+          domainLoggerProvider.overrideWithValue(logger),
+          canTranscribeLiveProvider.overrideWithValue(() async => canFollow),
+          liveTranscriberProvider.overrideWithValue(
+            (type, modelId) => lookup(type, modelId),
+          ),
+          chatRecorderControllerProvider.overrideWith(
+            () => ChatRecorderController(
+              recorderFactory: () => recorder,
+              tempDirectoryProvider: () async => directory,
+              transcriptionService: service,
+              nowMillisProvider: () => 1234,
+              keepFailedTake: (path) async {
+                keptWith = (path.split('/').last, File(path).existsSync());
+                return true;
+              },
+              encodeM4a: ({required inputPath, required outputPath}) async {
+                encoded.add(inputPath.split('/').last);
+                whileEncoding?.call();
+                if (encodeError case final error?) throw error;
+                File(inputPath).copySync(outputPath);
+              },
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final subscription = container.listen(
+        chatRecorderControllerProvider,
+        (_, _) {},
+      );
+      addTearDown(subscription.close);
+      controller = container.read(chatRecorderControllerProvider.notifier);
+    });
+
+    void hearing(Stream<String> Function(String path) read) {
+      when(() => service.transcribeStream(any())).thenAnswer(
+        (call) => read(call.positionalArguments.single as String),
+      );
+      when(() => service.transcribeStream(any(), target: target)).thenAnswer(
+        (call) => read(call.positionalArguments.single as String),
+      );
+      when(
+        () => service.transcribeStream(
+          any(),
+          target: target,
+          onSegments: any(named: 'onSegments'),
+        ),
+      ).thenAnswer((call) => read(call.positionalArguments.single as String));
+    }
+
+    test('shows its words while recording, through every level sample, and '
+        'until the finished file is read', () async {
+      late ({List<double> samples, int rate}) heard;
+      final reading = StreamController<String>();
+      hearing((path) {
+        final wav = WavReader.open(path);
+        heard = (samples: wav.read(1000)!.toList(), rate: wav.sampleRate);
+        wav.close();
+        return reading.stream;
+      });
+      await controller.start();
+      expect(lookups, [
+        (target.provider.inferenceProviderType, target.model.providerModelId),
+      ]);
+      expect(state().partialTranscript, isNull);
+
+      microphone.add(Uint8List.fromList([0, 64, 0, 192]));
+      await settle();
+      words.add('Move the fish');
+      await settle();
+      expect(state().status, ChatRecorderStatus.recording);
+      expect(state().partialTranscript, 'Move the fish');
+
+      amplitude.add(record.Amplitude(current: -20, max: -10));
+      expect(state().amplitudeHistory, [-20]);
+      expect(state().partialTranscript, 'Move the fish');
+
+      final stopping = controller.stopAndTranscribe();
+      expect(state().status, ChatRecorderStatus.processing);
+      expect(state().partialTranscript, 'Move the fish');
+      await settle();
+      reading.add('Move');
+      await settle();
+      expect(state().partialTranscript, 'Move the fish');
+      reading.add(' the fish delivery.');
+      await reading.close();
+      await stopping;
+
+      expect(state().status, ChatRecorderStatus.idle);
+      expect(state().transcript, 'Move the fish delivery.');
+      expect(state().partialTranscript, isNull);
+      expect(heard.samples, [0.5, -0.5]);
+      expect(heard.rate, 48000);
+      expect(encoded, isEmpty);
+      expect(files(), isEmpty);
+      final config =
+          verify(() => recorder.startStream(captureAny())).captured.single
+              as record.RecordConfig;
+      expect(config.encoder, record.AudioEncoder.pcm16bits);
+      expect(config.numChannels, 1);
+      verifyNever(() => recorder.start(any(), path: any(named: 'path')));
+    });
+
+    test('words that arrive empty leave the field as it was', () async {
+      await controller.start();
+      microphone.add(Uint8List(2));
+      await settle();
+      words.add('');
+      await settle();
+      expect(state().partialTranscript, isNull);
+      await controller.cancel();
+    });
+
+    test('keeps the route it was followed by', () async {
+      hearing((_) => Stream.value('Heard'));
+      var calls = 0;
+      await controller.start(
+        resolveTranscriptionTarget: () async {
+          calls++;
+          return target;
+        },
+      );
+      await controller.stopAndTranscribe();
+      expect(calls, 1);
+      verify(() => service.transcribeStream(any(), target: target)).called(1);
+      verifyNever(service.discoverTarget);
+    });
+
+    test('keeps a discovered route too, when the models change '
+        'meanwhile', () async {
+      hearing((_) => Stream.value('Heard'));
+      var categories = 0;
+      await controller.start(
+        // Only for a route of the caller's own.
+        resolveDictionaryCategory: () async {
+          categories++;
+          return 'category';
+        },
+      );
+      when(service.discoverTarget).thenThrow(StateError('no models left'));
+      await controller.stopAndTranscribe();
+      expect(state().transcript, 'Heard');
+      verify(() => service.transcribeStream(any(), target: target)).called(1);
+      verify(service.discoverTarget).called(1);
+      expect(categories, 0);
+    });
+
+    test('cancelling ends the words and leaves no file, and the next take '
+        'starts without them', () async {
+      await controller.start();
+      microphone.add(Uint8List(2));
+      await settle();
+      words.add('Never mind');
+      await settle();
+      await controller.cancel();
+      expect(words.hasListener, isFalse);
+      expect(state().status, ChatRecorderStatus.idle);
+      expect(state().partialTranscript, isNull);
+      expect(files(), isEmpty);
+
+      microphone = StreamController<Uint8List>();
+      await controller.start();
+      expect(state().status, ChatRecorderStatus.recording);
+      expect(state().partialTranscript, isNull);
+      await controller.cancel();
+    });
+
+    test('disposing closes the file and ends the words', () async {
+      await controller.start();
+      microphone.add(Uint8List(2));
+      await settle();
+      expect(words.hasListener, isTrue);
+      await controller.dispose();
+      expect(words.hasListener, isFalse);
+      expect(files(), isEmpty);
+    });
+
+    test(
+      'a start cancelled while the microphone opens leaves nothing',
+      () async {
+        final opened = Completer<Stream<Uint8List>>();
+        final opening = Completer<void>();
+        when(() => recorder.startStream(any())).thenAnswer((_) {
+          opening.complete();
+          return opened.future;
+        });
+        final starting = controller.start();
+        await opening.future;
+        final cancelling = controller.cancel();
+        opened.complete(microphone.stream);
+        await (starting, cancelling).wait;
+        expect(state().status, ChatRecorderStatus.idle);
+        expect(files(), isEmpty);
+        verify(recorder.dispose).called(1);
+      },
+    );
+
+    test('a start cancelled while looking for live words opens no '
+        'microphone', () async {
+      final found = Completer<LiveTranscriber?>();
+      final looking = Completer<void>();
+      lookup = (_, _) {
+        looking.complete();
+        return found.future;
+      };
+      final starting = controller.start();
+      await looking.future;
+      final cancelling = controller.cancel();
+      found.complete(null);
+      await (starting, cancelling).wait;
+      verifyNever(() => recorder.startStream(any()));
+      verifyNever(() => recorder.start(any(), path: any(named: 'path')));
+    });
+
+    test('a microphone that cannot stream records the usual way', () async {
+      hearing((path) => Stream.value(path.split('.').last));
+      when(
+        () => recorder.startStream(any()),
+      ).thenThrow(StateError('no streaming'));
+      await controller.start();
+      expect(state().status, ChatRecorderStatus.recording);
+      expect(files(), ['chat_1234.m4a']);
+      await controller.stopAndTranscribe();
+      expect(state().transcript, 'm4a');
+      verify(
+        () => logger.error(
+          LogDomain.chat,
+          any(that: isStateError),
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
+          subDomain: 'streamedTake',
+        ),
+      ).called(1);
+    });
+
+    test('a lookup that hangs holds the microphone up for a second at '
+        'most', () {
+      fakeAsync((async) {
+        lookup = (_, _) => Completer<LiveTranscriber?>().future;
+        // Only the lookup is timed: the file work around it is real.
+        when(recorder.hasPermission).thenAnswer((_) async => true);
+        LiveTranscriber? found;
+        var answered = false;
+        unawaited(
+          controller.findLiveTranscriber(null).then((live) {
+            answered = true;
+            found = live?.transcribe;
+          }),
+        );
+        async.elapse(const Duration(milliseconds: 999));
+        expect(answered, isFalse);
+        async.elapse(const Duration(milliseconds: 1));
+        expect(answered, isTrue);
+        expect(found, isNull);
+      });
+    });
+
+    test('a failed take reaches the journal as M4A', () async {
+      hearing((_) => Stream.error(Exception('model gone')));
+      await controller.start();
+      microphone.add(Uint8List(2));
+      await controller.stopAndTranscribe();
+      expect(encoded, ['chat_1234.wav']);
+      expect(keptWith, ('chat_1234.m4a', true));
+      expect(state().keptInJournal, isTrue);
+      expect(files(), isEmpty);
+    });
+
+    test('a host that asks for the take gets an M4A', () async {
+      hearing((_) => Stream.value('Heard'));
+      final takes = <SpokenTake>[];
+      await controller.start(
+        resolveTranscriptionTarget: () async => target,
+        onTake: takes.add,
+      );
+      microphone.add(Uint8List(2));
+      await controller.stopAndTranscribe();
+      expect(takes.single.filePath, endsWith('chat_1234.m4a'));
+      expect(takes.single.heardBy, target);
+      expect(files(), ['chat_1234.m4a']);
+    });
+
+    test('without a model that can follow speech, nothing is looked up before '
+        'the microphone opens', () async {
+      canFollow = false;
+      var calls = 0;
+      await controller.start(
+        resolveTranscriptionTarget: () async {
+          calls++;
+          return target;
+        },
+      );
+      expect(calls, 0);
+      expect(lookups, isEmpty);
+      expect(files(), ['chat_1234.m4a']);
+      await controller.cancel();
+    });
+
+    test('a long take is read as 16 kHz, and nothing of it is left', () async {
+      late (int, Duration) read;
+      hearing((path) {
+        final wav = WavReader.open(path);
+        read = (wav.sampleRate, wav.remaining);
+        wav.close();
+        return Stream.value('Heard');
+      });
+      await controller.start();
+      const seconds = 630;
+      microphone.add(Uint8List(seconds * 48000 * 2));
+      await controller.stopAndTranscribe();
+      expect(state().transcript, 'Heard');
+      expect(read.$1, 16000);
+      expect(read.$2.inSeconds, seconds);
+      expect(files(), isEmpty);
+    });
+
+    test('a long take cancelled while it is made smaller leaves '
+        'nothing', () async {
+      hearing((_) => Stream.value('Heard'));
+      await controller.start();
+      microphone.add(Uint8List(630 * 48000 * 2));
+      final stopping = controller.stopAndTranscribe();
+      await untilCalled(recorder.stop);
+      await settle();
+      await controller.cancel();
+      await stopping;
+      expect(state().transcript, isNull);
+      expect(files(), isEmpty);
+      verifyNever(() => service.transcribeStream(any()));
+    });
+
+    test('a take that can no longer be written ends by itself, and what was '
+        'recorded is kept', () async {
+      final ended = Completer<void>();
+      final subscription = container.listen(
+        chatRecorderControllerProvider.select((s) => s.error),
+        (_, error) {
+          if (error != null) ended.complete();
+        },
+      );
+      addTearDown(subscription.close);
+      await IOOverrides.runWithIOOverrides(
+        controller.start,
+        _DiskFullAfterFirstSound(),
+      );
+      microphone
+        ..add(Uint8List(2))
+        ..add(Uint8List(2));
+      await ended.future;
+      expect(state().status, ChatRecorderStatus.idle);
+      expect(state().errorKind, ChatRecorderErrorKind.transcriptionFailed);
+      expect(state().keptInJournal, isTrue);
+      expect(keptWith, ('chat_1234.m4a', true));
+      verifyNever(() => service.transcribeStream(any()));
+    });
+
+    test('a take cancelled while it is encoded for its host is not handed '
+        'over', () async {
+      hearing((_) => Stream.value('Heard'));
+      final takes = <SpokenTake>[];
+      late Future<void> cancelling;
+      whileEncoding = () => cancelling = controller.cancel();
+      await controller.start(
+        resolveTranscriptionTarget: () async => target,
+        onTake: takes.add,
+      );
+      await controller.stopAndTranscribe();
+      await cancelling;
+      expect(takes, isEmpty);
+      expect(state().transcript, isNull);
+      expect(files(), isEmpty);
+    });
+
+    test('nor is it kept when that encoding fails', () async {
+      hearing((_) => Stream.value('Heard'));
+      encodeError = StateError('no encoder');
+      final takes = <SpokenTake>[];
+      late Future<void> cancelling;
+      whileEncoding = () => cancelling = controller.cancel();
+      await controller.start(
+        resolveTranscriptionTarget: () async => target,
+        onTake: takes.add,
+      );
+      await controller.stopAndTranscribe();
+      await cancelling;
+      expect(takes, isEmpty);
+      expect(files(), isEmpty);
+    });
+
+    test('a file that cannot be let go of is logged, and the recorder is '
+        'free again', () async {
+      final stuck = _ThrowOnCancelStream<Uint8List>(Uint8List(2));
+      when(() => recorder.startStream(any())).thenAnswer((_) async => stuck);
+      await controller.start();
+      await controller.cancel();
+      expect(state().status, ChatRecorderStatus.idle);
+      verify(
+        () => logger.error(
+          LogDomain.chat,
+          any(),
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
+          subDomain: 'cleanup.streamedTake',
+        ),
+      ).called(1);
+    });
+
+    test('a take that cannot be encoded for its host is set aside, and its '
+        'words still arrive', () async {
+      hearing((_) => Stream.value('Heard'));
+      encodeError = StateError('no encoder');
+      final takes = <SpokenTake>[];
+      await controller.start(
+        resolveTranscriptionTarget: () async => target,
+        onTake: takes.add,
+      );
+      await controller.stopAndTranscribe();
+      expect(takes, isEmpty);
+      expect(state().transcript, 'Heard');
+      expect(files(), ['lotti_unsaved_chat_1234.wav']);
+    });
+  });
+
   group('a take whose transcription failed is never thrown away', () {
     late Directory baseTemp;
     late MockAudioRecorder mockRecorder;
@@ -3528,5 +4024,42 @@ class _Voice extends TtsPlaybackController {
   Future<void> stop({String? sourceId}) async {
     stops++;
     state = const TtsPlaybackState();
+  }
+}
+
+/// Real files, but the take's third write fails: the header and the first
+/// sound fit.
+base class _DiskFullAfterFirstSound extends IOOverrides {
+  bool _used = false;
+
+  @override
+  File createFile(String path) {
+    final file = super.createFile(path);
+    // The first is the writer's; what looks after the take needs real ones.
+    if (_used || !path.endsWith('.wav')) return file;
+    _used = true;
+    return _FullFile(file);
+  }
+}
+
+class _FullFile extends Fake implements File {
+  new(this._file);
+
+  final File _file;
+
+  @override
+  RandomAccessFile openSync({FileMode mode = FileMode.read}) {
+    final real = _file.openSync(mode: mode);
+    final file = MockRandomAccessFile();
+    var writes = 0;
+    when(() => file.writeFromSync(any())).thenAnswer((call) {
+      if (++writes == 3) throw const FileSystemException('disk full');
+      real.writeFromSync(call.positionalArguments.first as List<int>);
+    });
+    when(() => file.setPositionSync(any())).thenAnswer(
+      (call) => real.setPositionSync(call.positionalArguments.first as int),
+    );
+    when(file.closeSync).thenAnswer((_) => real.closeSync());
+    return file;
   }
 }

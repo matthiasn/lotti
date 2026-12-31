@@ -1,9 +1,29 @@
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Words as they arrive, the newest always in view.
+class EvolutionTranscriptWords extends StatelessWidget {
+  const new(this.words, {super.key});
+
+  final String words;
+
+  @override
+  Widget build(BuildContext context) => EvolutionTranscriptContainer(
+    child: SingleChildScrollView(
+      reverse: true,
+      child: Text(
+        words,
+        style: context.designTokens.typography.styles.body.bodyMedium.copyWith(
+          color: Theme.of(context).colorScheme.onSurface,
+        ),
+      ),
+    ),
+  );
+}
+
 /// Styled container for transcript text in the evolution composer.
 ///
-/// Shared by the transcription progress widgets.
+/// Shared by the recording and transcription progress widgets.
 class EvolutionTranscriptContainer extends StatelessWidget {
   const new({
     required this.child,

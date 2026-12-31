@@ -40,29 +40,38 @@ abstract interface class TinyAsrRecognition {
   void close();
 }
 
+/// [TinyAsrModels.load], or a test's stand-in for it.
+typedef TinyAsrModelLoader = TinyAsrModels Function({
+  required Uint8List recognizer,
+  required Uint8List vad,
+  required Uint8List paragraphs,
+  int threads,
+});
+
+/// Loads the downloaded model files in [directory].
+TinyAsrModels openTinyAsrModels(
+  String directory, {
+  TinyAsrModelLoader load = TinyAsrModels.load,
+}) {
+  Uint8List unpack(String name) => Uint8List.fromList(
+    gzip.decode(File(p.join(directory, name)).readAsBytesSync()),
+  );
+  return load(
+    recognizer: unpack(TinyAsrModel.recognizerFile),
+    vad: unpack(TinyAsrModel.vadFile),
+    paragraphs: unpack(TinyAsrModel.paragraphsFile),
+    threads: 2,
+  );
+}
+
 /// [TinyAsrRecognition] by the engine, on downloaded model files. Tests pass
 /// a `load` of their own, as the engine needs real models to run.
 class NativeTinyAsrRecognition implements TinyAsrRecognition {
   factory(
     String directory, {
-    TinyAsrModels Function({
-          required Uint8List recognizer,
-          required Uint8List vad,
-          required Uint8List paragraphs,
-          int threads,
-        })
-        load =
-        TinyAsrModels.load,
+    TinyAsrModelLoader load = TinyAsrModels.load,
   }) {
-    Uint8List unpack(String name) => Uint8List.fromList(
-      gzip.decode(File(p.join(directory, name)).readAsBytesSync()),
-    );
-    final models = load(
-      recognizer: unpack(TinyAsrModel.recognizerFile),
-      vad: unpack(TinyAsrModel.vadFile),
-      paragraphs: unpack(TinyAsrModel.paragraphsFile),
-      threads: 2,
-    );
+    final models = openTinyAsrModels(directory, load: load);
     try {
       return NativeTinyAsrRecognition._(
         models,
@@ -130,7 +139,7 @@ const _stretch = Duration(seconds: 10);
 
 /// Silence put before the recording. Without it the engine can miss the first
 /// words of one that starts in the middle of speech.
-const _leadIn = Duration(milliseconds: 500);
+const tinyAsrLeadIn = Duration(milliseconds: 500);
 
 int _frames(Duration duration, int sampleRate) =>
     duration.inMilliseconds * sampleRate ~/ 1000;
@@ -154,7 +163,7 @@ Iterable<String> tinyAsrTexts(
     from: wav.sampleRate,
     to: tinyAsrSampleRate,
   );
-  recognition.push(Float32List(_frames(_leadIn, tinyAsrSampleRate)));
+  recognition.push(Float32List(_frames(tinyAsrLeadIn, tinyAsrSampleRate)));
   final frames = _frames(_stretch, wav.sampleRate);
   for (var block = wav.read(frames); block != null;) {
     recognition.push(resampler.add(block));

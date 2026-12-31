@@ -33,6 +33,10 @@ class RecordingCallbackController extends ChatRecorderController {
     state = state.copyWith(elapsed: elapsed);
   }
 
+  void updateWords(String words) {
+    state = state.copyWith(partialTranscript: words);
+  }
+
   @override
   ChatRecorderState build() {
     return ChatRecorderState(

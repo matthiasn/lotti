@@ -5,7 +5,7 @@ description: Device-local sherpa-onnx and TinyASR model installation, background
 resource: ../../../lib/features/ai/speech
 tags: [ai, speech, asr, sherpa, tinyasr, onnx, offline]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-30T15:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T19:21:00Z }
 stale_after: 2027-03-30
 sources:
   - id: models
@@ -55,6 +55,10 @@ sources:
   - id: tinyasr-worker
     resource: ../../../lib/features/ai/speech/tiny_asr_worker.dart
     title: TinyASR recognition of a recording
+    last_modified: 2026-12-30
+  - id: tinyasr-live
+    resource: ../../../lib/features/ai/speech/tiny_asr_follower.dart
+    title: TinyASR recognition while speaking
     last_modified: 2026-12-30
   - id: tinyasr-build
     resource: ../../../third_party/tinyasr/hook/build.dart
@@ -311,6 +315,22 @@ builds and tests go on and only a TinyASR transcription fails; release builds
 stop. The crate has no dependencies, so the build needs no network, except to
 add a missing target through rustup. 32-bit Android needs NEON switched on
 explicitly, which the hook does.
+
+## Live words
+
+The engine can also follow speech while it is being spoken. That is a second
+way in, for the [chat recorder](../agents/chat-input-and-reasoning.md#live-words)
+only; recordings are read as above. `liveTranscriberProvider` answers whether a
+provider's model can do it: TinyASR with its model on this device, and nothing
+else.
+
+`runTinyAsrLive` runs a worker isolate of its own for the length of a take. It
+takes raw 16-bit PCM and answers each piece with the whole text so far: settled
+words, which stay, and open ones after them, which the engine still changes.
+One piece is under way at a time, and everything recorded meanwhile goes as the
+next one. So a slow device updates less often instead of falling behind, and
+cancelling waits for one step at most. The worker frees its models before it
+ends and is never killed.
 
 # Native packaging
 

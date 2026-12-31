@@ -5,7 +5,7 @@ description: Shared voice-recorder state, waveform feedback, and reasoning discl
 resource: ../../../lib/features/agents/ui/chat
 tags: [agents, chat, recording, reasoning]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-11-23T18:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T19:21:00Z }
 stale_after: 2027-01-31
 sources:
   - id: reply-a2ui
@@ -15,11 +15,11 @@ sources:
   - id: chat
     resource: ../../../lib/features/agents/ui/chat
     title: Shared agent chat components
-    last_modified: 2026-11-13
+    last_modified: 2026-12-30
   - id: evolution
     resource: ../../../lib/features/agents/ui/evolution/widgets
     title: Agent improvement conversation widgets
-    last_modified: 2026-10-04
+    last_modified: 2026-12-30
 ---
 
 # Ownership and consumers
@@ -193,7 +193,7 @@ the same voice-input primitives under `agents/ui/chat/`:
   and sets `ChatRecorderState.keptInJournal`; `chatRecorderErrorMessage`
   then says where the recording is instead of asking the user to say it all
   again. If the journal cannot take it either, the file is renamed to
-  `lotti_unsaved_*.m4a` beside the recorder's temp directory, or — should
+  `lotti_unsaved_*` beside the recorder's temp directory, or — should
   the rename fail too — left inside it, and the message claims nothing about
   the recording. Two things make that hold: the file's path is dropped from
   the controller *before* the keep step is awaited, so neither the cleanup
@@ -245,7 +245,8 @@ stateDiagram-v2
 </details>
 
 Start checks microphone permission, records to an app-scoped temporary `.m4a`
-file, samples amplitude, and arms a maximum-duration stop. The injected clock
+file (or a followed `.wav`, see [Live words](#live-words)) and samples
+amplitude. The injected clock
 also supplies elapsed capture time on amplitude updates; a new recording resets
 it to zero; the input shows it in tabular figures, so the clock crossing a
 minute never moves the controls. Stop moves to
@@ -260,7 +261,8 @@ Partial text is never sent or copied into the draft before transcription
 finishes.
 
 Hosts can pass a lazy `resolveTranscriptionTarget` callback into `start`. It is
-captured for that recording and awaited immediately before transcription;
+captured for that recording and awaited immediately before transcription
+(a followed take keeps the route found at its start);
 cancellation or disposal during resolution prevents submission. Scoped queries
 supply the same route behind their [visibility checks](query-chat.md); goal and People chats,
 and the goal charter sheet, supply their subject's
@@ -268,13 +270,13 @@ and the goal charter sheet, supply their subject's
 through `subjectDictationProvider`. Callers that omit the callback retain the
 transcription service's automatic discovery behavior.
 
-An optional `correctTranscript` callback (`ChatTranscriptCorrector`) belongs
+An optional `proposeCorrections` callback (`ChatCorrectionProposer`) belongs
 to the same take and is used only with an explicit route: once the words are
-in, it receives them and the route that heard them, and its answer becomes the
-transcript. The subject dictation's corrector runs the speech-dictionary
-correction on the profile's post-processing model when a speech-to-text
-engine heard the words. A corrector that throws, and silence, keep the words
-as heard. A third, `resolveDictionaryCategory`
+in, it receives them and the route that heard them, and proposes corrections
+that are handed back beside the words as heard. The subject dictation's
+proposer runs the speech-dictionary correction on the profile's
+post-processing model when a speech-to-text engine heard the words. A proposer
+that throws, and silence, propose nothing. A third, `resolveDictionaryCategory`
 (`ChatDictionaryCategoryResolver`), names the category whose speech
 dictionary the explicit route's request carries, so a multimodal model reads
 the subject's terms in its prompt and a speech-to-text engine gets them as a
@@ -305,6 +307,43 @@ publishing an idle `startFailed` result, so the composer can record again.
 `ChatRecorderState.copyWith` clears transcript, partial transcript, and error
 fields when omitted. Status, amplitude history and elapsed time retain their previous values.
 Callers preserving a partial result must explicitly pass it again.
+
+# Live words
+
+Where the take's model can follow speech
+([TinyASR](../ai/embedded-speech.md#live-words)), its words appear in the input
+while the user is still talking. `start` first asks `canTranscribeLiveProvider`
+whether such a model is on this device at all; without one the microphone opens
+right away. With one it resolves the route, for a second at most, and asks
+`liveTranscriberProvider`; no route, a slow one or a failing one means an
+ordinary take, and a failure is reported at the end as always.
+
+A followed take is a `ChatStreamedTake`. One raw microphone stream is both
+written to a temp `.wav` and handed to the transcriber. It is one stream
+because a second recorder could take the microphone from the first: Android
+gives audio focus to one at a time. The words so far are
+`ChatRecorderState.partialTranscript`, during `recording` as well, and stay up
+through `processing` until the transcript replaces them.
+
+**The live words are a preview.** The transcript comes from the finished file
+through the same request as any take, on the route the take was followed by.
+So live words that fail cost nothing: they stop, are logged, and the recording
+goes on. A microphone that cannot stream is recorded to `.m4a` instead. When
+the file can no longer be written, as on a full disk, the take ends at once as
+a failed one, and what was recorded until then is kept.
+
+A `.wav` of more than about ten minutes is first resampled to 16 kHz in its
+place (`shrinkWav`), since transcription holds the file in memory more than
+once. The journal stores only M4A, so `ChatTakeKeeper` encodes the `.wav` when
+a take outlives its transcription, for a failed one and for a host's `onTake`.
+The `.wav` is deleted only once the M4A is as long as it
+(`convertWavToM4a`); if encoding fails, the `.wav` is set aside like any take
+that could not be kept, unless the take was cancelled. So is one above
+`maxAndroidEncodeBytes` on Android (about fifty minutes at 16 kHz), whose
+encoder holds all of the sound in memory.
+
+The goal charter sheet dictates into a plain text field and shows no live
+words.
 
 # Reasoning rendering
 
