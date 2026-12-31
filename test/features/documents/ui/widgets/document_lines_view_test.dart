@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/logic/document_lines.dart';
 import 'package:lotti/features/documents/ui/widgets/document_lines_view.dart';
+import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
@@ -74,6 +75,16 @@ void main() {
         matching: find.byKey(DocumentLinesKeys.line(1)),
       ),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('a numbered list counts on over its lines', (tester) async {
+    await show(tester, documentLines('1. Ice\n1. Fish\n1. Heater'));
+    expect(
+      tester
+          .widgetList<AgentMarkdownView>(find.byType(AgentMarkdownView))
+          .map((view) => view.text),
+      ['1. Ice', '2. Fish', '3. Heater'],
     );
   });
 

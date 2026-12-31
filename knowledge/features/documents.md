@@ -762,7 +762,8 @@ A device on an older build skips both variants as undeserializable.
   [`documentLines`](../../lib/features/documents/logic/document_lines.dart) cuts the
   Markdown into paragraphs, headings, list items, tables and code, drawn by
   [`DocumentLinesView`](../../lib/features/documents/ui/widgets/document_lines_view.dart).
-  A tap picks one. A point the text leaves open, written as the callout
+  Each is drawn on its own, so `drawnLines` gives a numbered item the number it has
+  in its list. A tap picks one. A point the text leaves open, written as the callout
   `> [!question]` (`documentSkillOutputFormat` and the planner's instructions ask for it),
   stands on a tint under *Open question*, with *Decide*, which sends that very point to the chat. Every
   place that shows the text elsewhere takes the marker out

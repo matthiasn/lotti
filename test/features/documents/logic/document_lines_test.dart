@@ -60,6 +60,28 @@ void main() {
     expect(lines.last.words, '');
   });
 
+  test('numbered items are drawn with the number they have in their list', () {
+    List<String> drawn(String markdown, {String? base}) =>
+        drawnLines(documentLines(markdown, base: base));
+
+    expect(drawn('1. Ice\n1. Fish\n1. Heater'), [
+      '1. Ice',
+      '2. Fish',
+      '3. Heater',
+    ]);
+    expect(drawn('4) Ice\n9) Fish'), ['4) Ice', '5) Fish']);
+    expect(drawn('1. Ice\n\nAnd then\n\n1. Fish'), [
+      '1. Ice',
+      'And then',
+      '1. Fish',
+    ]);
+    // One that went does not count.
+    expect(
+      drawn('1. Ice\n1. Heater', base: '1. Ice\n1. Fish\n1. Heater').last,
+      '2. Heater',
+    );
+  });
+
   test('changed code is marked as a whole, code that went leaves nothing', () {
     const after = '```\nnew\n```';
     final changed = documentLines(after, base: '```\nold\n```');

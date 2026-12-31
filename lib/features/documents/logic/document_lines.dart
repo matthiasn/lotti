@@ -11,6 +11,7 @@ final _openQuestion = RegExp(
   caseSensitive: false,
   multiLine: true,
 );
+final _numbered = RegExp(r'^( {0,3})(\d{1,9})([.)])(?=\s|$)');
 final _item = RegExp(r'^( {0,3})([-*+]|\d{1,9}[.)])(\s|$)');
 
 /// One line of a document as it is read and pointed at: a paragraph, a heading,
@@ -88,6 +89,30 @@ List<String> _linesOf(String block) {
     }
   }
   return [for (final line in lines) line.trimRight()];
+}
+
+/// What each of [lines] is drawn as on its own. A numbered item then has to say
+/// which one it is: Markdown lets every item of a list be written as `1.`.
+List<String> drawnLines(List<DocumentLine> lines) {
+  // The number after the last item, and what stands behind it.
+  (int, String)? next;
+  final drawn = <String>[];
+  for (final line in lines) {
+    final match = _numbered.firstMatch(line.text);
+    if (match == null) {
+      next = null;
+      drawn.add(line.text);
+      continue;
+    }
+    final sign = match.group(3)!;
+    final number = next?.$2 == sign ? next!.$1 : int.parse(match.group(2)!);
+    drawn.add(
+      line.text.replaceFirst(_numbered, '${match.group(1)}$number$sign'),
+    );
+    // One that a change took out does not count.
+    if (line.source != null) next = (number + 1, sign);
+  }
+  return drawn;
 }
 
 /// The lines of [markdown], with what makes it differ from [base] marked where

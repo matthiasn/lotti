@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
+import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/document_editing.dart';
 import 'package:lotti/features/documents/ui/task_document_chat_slots.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
 import 'document_flow_bench.dart';
@@ -87,6 +89,24 @@ void main() {
     expect(versions.last.data.markdown, versions.first.data.markdown);
     expect(find.byKey(TaskDocumentChatKeys.undo), findsNothing);
     expect(find.text('Taken back'), findsOneWidget);
+  });
+
+  testWidgets('an Undo that could not be stored says so', (tester) async {
+    await show(tester, changed());
+    when(
+      () => bench.repository.restore(
+        versionId: any(named: 'versionId'),
+        baseVersionId: any(named: 'baseVersionId'),
+      ),
+    ).thenAnswer(
+      (_) async => (status: TaskDocumentWriteStatus.failed, version: null),
+    );
+    await tester.tap(find.byKey(TaskDocumentChatKeys.undo));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text("That didn't save — please try again."), findsOneWidget);
+    expect(find.byKey(TaskDocumentChatKeys.undo), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 10));
   });
 
   testWidgets('a change with a newer version on top opens the document and '

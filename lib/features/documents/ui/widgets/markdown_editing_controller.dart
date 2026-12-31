@@ -311,10 +311,14 @@ int _lineEnd(String text, int offset) {
   return end < 0 ? text.length : end;
 }
 
+/// Whether the line at [start] stands in fenced code, where signs are just that.
+bool _isInCode(String text, int start) =>
+    text.substring(0, start).split('\n').where(_fence.hasMatch).length.isOdd;
+
 /// Keeps typing in step with what [MarkdownEditingController] shows: Enter goes
 /// on with a list and ends it on an empty item, Backspace at the start of a
 /// heading or an item takes away what made it one, and nothing lands among the
-/// signs that are out of sight.
+/// signs that are out of sight. Code is typed as it is.
 class MarkdownTypingFormatter extends TextInputFormatter {
   const new();
 
@@ -332,7 +336,7 @@ class MarkdownTypingFormatter extends TextInputFormatter {
         (_heading.firstMatch(line) ?? _question.firstMatch(line))?.end ?? 0;
     final item = _bullet.firstMatch(line) ?? _numbered.firstMatch(line);
     final prefix = math.max(hidden, item?.end ?? 0);
-    if (prefix == 0) return newValue;
+    if (prefix == 0 || _isInCode(old, start)) return newValue;
     final typed = newValue.text.length - old.length;
 
     // One character gone before the cursor.

@@ -644,8 +644,10 @@ is named after the first message, and one never used is opened again. The planne
 is then told that the message says what is needed. A document's id follows from
 the answer that proposed it (`ChangeEffect.entityId`), so
 `QueryChatHistory.createdDocumentIds` works out which documents a chat created
-and nothing stores the link. `aboutDocument` opens that chat, or one opened on the
-document since (`QueryChatCreated.documentId`), or starts one. In it the planner
+and nothing stores the link. `aboutDocument` opens the chat whose
+`aboutDocumentId` is that document, or starts one on it
+(`QueryChatCreated.documentId`). A chat that has since written another document is
+about that one, so it is not opened for the first. In the chat the planner
 is given `aboutDocumentId` and that document's text before the others', a request
 means that document, and a message about neither comes back as `subjectChanged`.
 A line over the field names the document; letting it go opens the last chat

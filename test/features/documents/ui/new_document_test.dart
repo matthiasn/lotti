@@ -51,6 +51,15 @@ void main() {
     expect(editing.isNew, isTrue);
   });
 
+  testWidgets('with an agent that cannot be read now, it is written by hand '
+      'too', (tester) async {
+    final bench = DocumentFlowBench(showsSection: true)
+      ..agentError = Exception('database is locked');
+    await start(tester, bench);
+    expect(bench.calls, isEmpty);
+    expect(bench.versions['new'], isEmpty);
+  });
+
   testWidgets('one that could not be made says so and opens nothing', (
     tester,
   ) async {

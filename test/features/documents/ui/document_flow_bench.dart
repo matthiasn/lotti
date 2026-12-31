@@ -144,6 +144,9 @@ class DocumentFlowBench extends ChangeNotifier {
   /// What was asked of the chat, in order.
   final calls = <String>[];
 
+  /// When set, reading who answers in the task's chat fails with it.
+  Exception? agentError;
+
   /// What the chat comes back with once something was sent.
   Future<QueryTurnStatus> Function() answer = () async => QueryTurnStatus.idle;
 
@@ -607,19 +610,22 @@ class DocumentFlowBench extends ChangeNotifier {
       }),
       queryChatEnabledProvider.overrideWithValue(true),
       queryChatTargetProvider(scope).overrideWith(
-        (ref) async => QueryChatTarget(
-          scope: scope,
-          label: task.data.title,
-          agent: hasAgent
-              ? makeTestIdentity(
-                  id: 'agent',
-                  agentId: 'agent',
-                  displayName: 'Task Laura',
-                )
-              : null,
-          categoryId: category.id,
-          categoryLabel: category.name,
-        ),
+        (ref) async => switch (agentError) {
+          final error? => throw error,
+          null => QueryChatTarget(
+            scope: scope,
+            label: task.data.title,
+            agent: hasAgent
+                ? makeTestIdentity(
+                    id: 'agent',
+                    agentId: 'agent',
+                    displayName: 'Task Laura',
+                  )
+                : null,
+            categoryId: category.id,
+            categoryLabel: category.name,
+          ),
+        },
       ),
       queryChatControllerProvider(
         chatKey,

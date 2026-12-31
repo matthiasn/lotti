@@ -6,13 +6,17 @@ import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
+import 'package:lotti/features/ai/ui/widgets/model_choice.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu_button.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/document_editing.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
@@ -25,6 +29,10 @@ import 'package:lotti/features/documents/ui/widgets/document_lines_view.dart';
 import 'package:lotti/features/documents/ui/widgets/document_review_view.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
 import 'package:lotti/features/journal/ui/widgets/editor/editor_styles.dart';
+import 'package:lotti/features/tts/state/tts_audio_player.dart';
+import 'package:lotti/features/tts/state/tts_engine_provider.dart';
+import 'package:lotti/features/tts/state/tts_model_repository.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/app_bar/title_app_bar.dart' show BackWidget;
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,8 +41,10 @@ import 'package:mocktail/mocktail.dart';
 import '../../../classes/task_document_fixtures.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_helper.dart';
 import '../../../test_utils/screenshot_harness.dart';
 import '../../../widget_test_utils.dart';
+import '../../tts/test_utils.dart';
 import 'document_flow_bench.dart';
 
 void main() {
@@ -1128,6 +1138,160 @@ void main() {
         endsWith('the water is at 2\u00a0°C.'),
       );
       expect(field.focusNode.hasFocus, isTrue);
+    });
+
+    testWidgets('shown another document in its place, the page keeps no words '
+        'meant for the last one', (tester) async {
+      final shown = ValueNotifier('letter');
+      addTearDown(shown.dispose);
+      bench = DocumentFlowBench();
+      await tester.pumpWidget(
+        RiverpodWidgetTestBench(
+          overrides: bench.overrides(),
+          child: ValueListenableBuilder(
+            valueListenable: shown,
+            builder: (_, id, _) => TaskDocumentPage(
+              taskId: DocumentFlowBench.taskId,
+              documentId: id,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      TextEditingController words() =>
+          tester.widget<DocumentAskBar>(find.byType(DocumentAskBar)).words;
+      await tester.tap(find.byKey(DocumentLinesKeys.line(0)));
+      words().text = 'Make it shorter';
+      await tester.pumpAndSettle();
+      expect(find.byKey(DocumentAskBarKeys.editLine), findsOneWidget);
+
+      shown.value = 'note';
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Four crates of herring'), findsOneWidget);
+      expect(words().text, isEmpty);
+      expect(find.byKey(DocumentAskBarKeys.editLine), findsNothing);
+    });
+
+    testWidgets('a system back with nothing typed returns to reading', (
+      tester,
+    ) async {
+      await show(tester, DocumentFlowBench());
+      await tester.tap(find.byKey(TaskDocumentPageKeys.edit));
+      await tester.pumpAndSettle();
+      expect(find.byType(DocumentEditView), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DocumentEditView), findsNothing);
+      expect(find.byType(DocumentLinesView), findsOneWidget);
+      expect(bench.versions['letter'], hasLength(1));
+    });
+
+    for (final (status, message) in [
+      (
+        TaskDocumentWriteStatus.stale,
+        'The document has changed since. Go back in Versions instead.',
+      ),
+      (
+        TaskDocumentWriteStatus.failed,
+        "That didn't save — please try again.",
+      ),
+    ]) {
+      testWidgets('an Undo that ends ${status.name} says so and leaves the '
+          'change', (tester) async {
+        await show(tester, DocumentFlowBench(isChanged: true));
+        when(
+          () => bench.repository.restore(
+            versionId: any(named: 'versionId'),
+            baseVersionId: any(named: 'baseVersionId'),
+          ),
+        ).thenAnswer((_) async => (status: status, version: null));
+        bench.showChange(tester);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(TaskDocumentPageKeys.undoChange));
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.text(message), findsOneWidget);
+        expect(marked(), findsOneWidget);
+        await tester.pumpAndSettle(const Duration(seconds: 10));
+      });
+    }
+
+    testWidgets('another model can be picked to answer, and the usual one '
+        'again', (tester) async {
+      await show(tester, DocumentFlowBench());
+      when(
+        () => bench.settings.saveSettingsItem(any(), any()),
+      ).thenAnswer((_) async => 1);
+      when(
+        () => bench.settings.removeSettingsItem(any()),
+      ).thenAnswer((_) async {});
+
+      Future<void> pick(String id) async {
+        await tester.tap(find.byKey(ModelChoiceKeys.line));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ModelChoiceKeys.model(id)));
+        await tester.pumpAndSettle();
+      }
+
+      await pick('qwen-local');
+      verify(
+        () => bench.settings.saveSettingsItem(any(), 'qwen-local'),
+      ).called(1);
+
+      await pick('mistral-large-4');
+      verify(() => bench.settings.removeSettingsItem(any())).called(1);
+    });
+
+    testWidgets('a version made in the chat is listed with what was asked for, '
+        'without the line it pointed at', (tester) async {
+      await show(
+        tester,
+        DocumentFlowBench(isChanged: true, chat: DocumentFlowBench.changed),
+      );
+      await tapInMenu(tester, TaskDocumentPageKeys.history);
+
+      expect(
+        find.textContaining('You asked: “Make that two, by Friday”'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('it is read aloud from the menu, without the signs of an open '
+        'question, and can be stopped on the bar', (tester) async {
+      final engine = FakeTtsEngine();
+      bench = DocumentFlowBench();
+      tester.view
+        ..physicalSize = const Size(402, 874)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        bench.build(
+          extra: [
+            configFlagProvider.overrideWith(
+              (ref, flag) => Stream.value(flag == enableAiSummaryTtsFlag),
+            ),
+            ttsEngineProvider.overrideWithValue(engine),
+            ttsAudioPlayerProvider.overrideWithValue(FakeTtsAudioPlayer()),
+            ttsModelRepositoryProvider.overrideWithValue(
+              FakeTtsModelRepository(),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(SummaryReadAloudButton), findsNothing);
+
+      await tapInMenu(tester, TaskDocumentPageKeys.readAloud);
+
+      final spoken = engine.calls.map((call) => call.text).join(' ');
+      expect(spoken, contains('Dear keeper'));
+      expect(spoken, contains('Who lets the electrician in'));
+      expect(spoken, isNot(contains('!question')));
+      expect(find.byType(SummaryReadAloudButton), findsOneWidget);
     });
   });
 }

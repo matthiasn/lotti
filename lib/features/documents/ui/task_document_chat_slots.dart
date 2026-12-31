@@ -41,10 +41,11 @@ class TaskDocumentChatSlots implements DocumentChatSlots {
   @override
   Widget about({
     required String taskId,
-    required String documentId,
+    required List<String> documentIds,
     required VoidCallback onLetGo,
   }) => _About(
-    document: (taskId: taskId, documentId: documentId),
+    taskId: taskId,
+    documentIds: documentIds,
     onLetGo: onLetGo,
   );
 
@@ -123,24 +124,33 @@ class _WriteByHand extends ConsumerWidget {
 }
 
 class _About extends ConsumerWidget {
-  const new({required this.document, required this.onLetGo});
+  const new({
+    required this.taskId,
+    required this.documentIds,
+    required this.onLetGo,
+  });
 
-  final TaskDocumentKey document;
+  final String taskId;
+  final List<String> documentIds;
   final VoidCallback onLetGo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final title = ref.watch(taskDocumentProvider(document))?.data.title;
-    if (title == null) return const SizedBox.shrink();
+    final about = documentIds
+        .map((id) => (taskId: taskId, documentId: id))
+        .map((key) => (key: key, entry: ref.watch(taskDocumentProvider(key))))
+        .where((it) => it.entry != null)
+        .firstOrNull;
+    if (about == null) return const SizedBox.shrink();
     return Row(
       children: [
         Flexible(
           child: InkWell(
             key: TaskDocumentChatKeys.about,
             borderRadius: BorderRadius.circular(tokens.radii.s),
-            onTap: () => _showDocument(context, document),
+            onTap: () => _showDocument(context, about.key),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: TapTargets.compact),
               child: Row(
@@ -154,7 +164,7 @@ class _About extends ConsumerWidget {
                   ),
                   Flexible(
                     child: Text(
-                      messages.documentChatAbout(title),
+                      messages.documentChatAbout(about.entry!.data.title),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: tokens.typography.styles.others.caption.copyWith(

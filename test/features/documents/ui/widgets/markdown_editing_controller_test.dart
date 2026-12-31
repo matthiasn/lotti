@@ -214,6 +214,24 @@ void main() {
       ('Backspace at the line above joins', 'a\n¦# B', '\b', 'a¦# B'),
       ('words land after signs out of sight', '¦## Head', 'x', '## x¦Head'),
       ('typing in an item is just that', '- on¦', 'e', '- one¦'),
+      (
+        'Enter in code goes on with no list',
+        '```yaml\n- one¦\n```',
+        '\n',
+        '```yaml\n- one\n¦\n```',
+      ),
+      (
+        'Backspace in code takes one character',
+        '```\n## ¦Head\n```',
+        '\b',
+        '```\n##¦Head\n```',
+      ),
+      (
+        'after code a list is one again',
+        '```\ncode\n```\n- one¦',
+        '\n',
+        '```\ncode\n```\n- one\n- ¦',
+      ),
     ]) {
       test(name, () => expect(type(before, typed), after));
     }

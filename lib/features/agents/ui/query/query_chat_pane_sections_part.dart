@@ -67,15 +67,17 @@ extension _QueryChatPaneSections on _QueryChatPaneState {
     QueryChatController controller,
     QueryChatHistory? chat,
   ) {
-    final documentId = chat?.documentId ?? chat?.createdDocumentIds.lastOrNull;
-    if (widget.scope.kind != QueryScopeKind.task || documentId == null) {
-      return null;
-    }
+    if (widget.scope.kind != QueryScopeKind.task || chat == null) return null;
+    final documentIds = [
+      ?chat.documentId,
+      if (chat.documentId == null) ...chat.createdDocumentIds.reversed,
+    ];
+    if (documentIds.isEmpty) return null;
     return ref
         .watch(documentChatSlotsProvider)
         ?.about(
           taskId: widget.scope.id,
-          documentId: documentId,
+          documentIds: documentIds,
           onLetGo: () => _runAction(
             () => controller.aboutTask(title: context.messages.queryNewChat),
           ),

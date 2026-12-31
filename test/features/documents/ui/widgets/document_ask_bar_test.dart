@@ -129,6 +129,28 @@ void main() {
     expect(isChatOpen(tester), isFalse);
   });
 
+  testWidgets('while something said in the chat is being answered, a request '
+      'waits: the chat opens and the words stay', (tester) async {
+    await show(tester);
+    final words = input(tester).controller;
+    final answer = Completer<QueryTurnStatus>();
+    bench.answer = () => answer.future;
+    final chat = bench
+        .container(tester)
+        .read(queryChatControllerProvider(DocumentFlowBench.chatKey).notifier);
+    unawaited(chat.send('chat', text: 'Why two heaters?'));
+    await tester.pump();
+
+    await ask(tester, 'Make it shorter');
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(bench.calls, ['send Why two heaters?', 'about letter']);
+    expect(isChatOpen(tester), isTrue);
+    expect(words.text, 'Make it shorter');
+    answer.complete(QueryTurnStatus.idle);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a request that failed says so and gives the words back', (
     tester,
   ) async {

@@ -29,8 +29,9 @@ same chat is there for every change after it.
    agent, or with the chat off, opens an empty document to write in.
 2. **The chat a document came from stays its chat.** A document's id follows from the
    answer that proposed it, so both sides find each other with nothing stored. A document
-   from elsewhere gets a chat of its own when it is first asked about. In that chat a
-   request means this document.
+   from elsewhere gets a chat of its own when it is first asked about, and so does one
+   whose chat has since written another document. In that chat a request means this
+   document.
 3. **A change is made at once and shown where it happened.** The page marks the words that
    went and the words that came, says in a sentence what is different, and offers *Undo*.
    Undoing writes the earlier text as the next version.

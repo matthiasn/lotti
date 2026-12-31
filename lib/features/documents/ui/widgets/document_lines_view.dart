@@ -46,6 +46,7 @@ class DocumentLinesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
+    final drawn = drawnLines(lines);
     final firstChanged = lines.indexWhere((line) => line.isChanged);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -61,14 +62,19 @@ class DocumentLinesView extends StatelessWidget {
             ),
           KeyedSubtree(
             key: index == firstChanged ? changedKey : null,
-            child: _line(context, line, index),
+            child: _line(context, line, drawn[index], index),
           ),
         ],
       ],
     );
   }
 
-  Widget _line(BuildContext context, DocumentLine line, int index) {
+  Widget _line(
+    BuildContext context,
+    DocumentLine line,
+    String text,
+    int index,
+  ) {
     final tokens = context.designTokens;
     final diff = tokens.colors.diff;
     final isOpen = line.openQuestion != null;
@@ -111,7 +117,7 @@ class DocumentLinesView extends StatelessWidget {
               ),
             ),
           AgentMarkdownView(
-            line.text,
+            text,
             style: tokens.typography.styles.body.bodySmall.copyWith(
               color: tokens.colors.text.highEmphasis,
             ),

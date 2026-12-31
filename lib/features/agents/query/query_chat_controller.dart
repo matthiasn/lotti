@@ -10,6 +10,7 @@ import 'package:lotti/features/agents/query/query_chat_projection.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/query/query_journal_crawler.dart';
 import 'package:lotti/features/agents/query/query_text_inference.dart';
+import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/ai/repository/inference_http_exception.dart';
 import 'package:lotti/features/lockdown/state/lockdown_controller.dart';
@@ -309,14 +310,20 @@ class QueryChatController extends Notifier<QueryChatSession> {
   /// Opens the chat of document [documentId] — the one it was written from, or
   /// one opened on it since — or starts one called after its [title]. Returns
   /// the chat's id; null when the user has left meanwhile.
+  ///
+  /// One that went on to write another document changes that one by now, so it
+  /// is not opened for this.
   Future<String?> aboutDocument(
     String documentId, {
     required String title,
   }) async {
+    final documents = await ref
+        .read(taskDocumentSourceProvider)
+        ?.documentsOf(key.scope.id);
+    if (!ref.mounted) return null;
+    final existing = {documentId, ...?documents?.map((it) => it.id)};
     final open = await _open(
-      (chat) =>
-          chat.documentId == documentId ||
-          chat.createdDocumentIds.contains(documentId),
+      (chat) => chat.aboutDocumentId(existing) == documentId,
     );
     if (!ref.mounted) return null;
     if (open == null) return create(title, documentId: documentId);

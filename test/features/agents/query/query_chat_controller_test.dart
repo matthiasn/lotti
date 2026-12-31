@@ -9,6 +9,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/agents/model/task_document_source.dart';
 import 'package:lotti/features/agents/query/query_answer_builder.dart';
 import 'package:lotti/features/agents/query/query_chat_controller.dart';
 import 'package:lotti/features/agents/query/query_chat_projection.dart';
@@ -16,6 +17,7 @@ import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/query/query_journal_crawler.dart';
 import 'package:lotti/features/agents/query/query_summary_reader.dart';
 import 'package:lotti/features/agents/query/query_text_inference.dart';
+import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/ai/repository/inference_http_exception.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -27,6 +29,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
+import '../fake_task_document_source.dart';
 import '../test_data/entity_factories.dart';
 import 'query_test_utils.dart';
 
@@ -46,6 +49,7 @@ void main() {
   late Future<void> Function(String chatId) compose;
   late MockDomainLogger logger;
   late MockUpdateNotifications notifications;
+  late FakeTaskDocumentSource documents;
   Exception? setupError;
   Stream<String>? synthesis;
   QuerySummaryReader? summaryReader;
@@ -69,6 +73,7 @@ void main() {
       querySourceAccessProvider.overrideWithValue(bench.crawler.access),
       updateNotificationsProvider.overrideWithValue(notifications),
       queryChatStoreProvider.overrideWithValue(bench.store),
+      taskDocumentSourceProvider.overrideWithValue(documents),
       if (actions case final service?)
         queryChatActionServiceProvider.overrideWithValue(service),
       queryChatDataProvider(chatKey).overrideWith((ref) => history.stream),
@@ -163,6 +168,7 @@ void main() {
   setUp(() {
     logger = MockDomainLogger();
     notifications = MockUpdateNotifications();
+    documents = FakeTaskDocumentSource();
     setupError = null;
     bench = QueryPersistenceBench()..add('task');
     inspect = (_) async {};
@@ -358,6 +364,49 @@ void main() {
 
       expect(await controller.aboutDocument(documentId, title: 'Letter'), id);
       expect((await bench.store.load('agent')).chats, hasLength(1));
+    });
+
+    test('is another one once its chat went on to write a second document, '
+        'which a request there would change', () async {
+      await controller.startDocument(title: 'New document');
+      final id = container.read(provider).selectedId!;
+      for (final text in ['A letter', 'And a note']) {
+        final question = await bench.store.ask('agent', id, text);
+        await bench.store.publish(
+          'agent',
+          id,
+          QueryBuiltAnswer(
+            answer: QueryChatAnswer(
+              questionId: question.id,
+              text: 'Written.',
+              coverage: const QueryCoverage(),
+              proposedActions: const [written],
+              dependencies: (question.data as QueryChatQuestion).dependencies,
+            ),
+          ),
+        );
+      }
+      final [letter, note] = (await bench.store.load(
+        'agent',
+      )).chats.single.createdDocumentIds;
+
+      // The note is only proposed: the chat is still about the letter.
+      documents.documents = [TaskDocumentSummary(id: letter, title: 'Letter')];
+      expect(await controller.aboutDocument(letter, title: 'Letter'), id);
+
+      documents.documents = [
+        TaskDocumentSummary(id: letter, title: 'Letter'),
+        TaskDocumentSummary(id: note, title: 'Note'),
+      ];
+      expect(await controller.aboutDocument(note, title: 'Note'), id);
+      final own = await controller.aboutDocument(letter, title: 'Letter');
+      expect(own, isNot(id));
+      expect(
+        (await bench.store.load('agent')).chats
+            .singleWhere((chat) => chat.id == own)
+            .documentId,
+        letter,
+      );
     });
 
     test('is left for the last one about the whole task', () async {

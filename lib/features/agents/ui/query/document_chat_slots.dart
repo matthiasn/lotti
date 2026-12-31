@@ -9,11 +9,11 @@ abstract interface class DocumentChatSlots {
   /// hand instead.
   Widget writeByHand({required String taskId});
 
-  /// Over the field of a chat about document [documentId]: which one, and
-  /// [onLetGo] to talk about the whole task instead.
+  /// Over the field of a chat about a document, the first of [documentIds] that
+  /// is there: which one, and [onLetGo] to talk about the whole task instead.
   Widget about({
     required String taskId,
-    required String documentId,
+    required List<String> documentIds,
     required VoidCallback onLetGo,
   });
 
