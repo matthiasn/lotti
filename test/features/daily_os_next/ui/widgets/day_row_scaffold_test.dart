@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
@@ -22,6 +24,7 @@ Future<void> _pump(
   double width = 600,
   double textScale = 1,
   bool isNarrow = false,
+  bool isPhone = false,
 }) async {
   await tester.pumpWidget(
     makeTestableWidgetNoScroll(
@@ -44,7 +47,7 @@ Future<void> _pump(
         ),
       ),
       mediaQueryData: MediaQueryData(
-        size: Size(width, 800),
+        size: Size(isPhone ? width : max(width, kDesktopBreakpoint), 800),
         textScaler: TextScaler.linear(textScale),
       ),
     ),
@@ -118,8 +121,8 @@ void main() {
         final tokens = _tokens(tester);
         final time = tester.getRect(find.byKey(const Key('day_row_time')));
 
-        // A phone: the step4 inset; the column as wide as the clock needs.
-        expect(time.left, tokens.spacing.step4);
+        // The column as wide as the clock needs.
+        expect(time.left, tokens.spacing.cardPadding);
         expect(
           time.width,
           DayRowScaffold.timeColumnWidth(
@@ -139,7 +142,7 @@ void main() {
         );
         // wordsInset names the same edge, from the row's inner edge.
         expect(
-          tokens.spacing.step4 +
+          tokens.spacing.cardPadding +
               DayRowScaffold.wordsInset(
                 tester.element(find.byType(DayRowScaffold)),
               ),
@@ -173,10 +176,10 @@ void main() {
         expect(width, greaterThanOrEqualTo(text));
         expect(width, lessThan(text + 2), reason: 'no width spent on a guess');
 
-        await _pump(tester, time: '10:55 PM', textScale: 1.3);
+        await _pump(tester, time: '10:55 PM', textScale: 1.5);
         expect(
           tester.getSize(find.byKey(const Key('day_row_time'))).width,
-          greaterThan(width * 1.25),
+          greaterThan(width * 1.4),
         );
       },
     );
@@ -215,7 +218,7 @@ void main() {
       },
     );
 
-    group('at a large text size on a phone', () {
+    group('on a phone', () {
       const long = Key('below');
       const below = SizedBox(key: long, height: 10, width: double.infinity);
 
@@ -229,7 +232,7 @@ void main() {
             trailing: const SizedBox.square(key: _trailing, dimension: 10),
             below: below,
             width: 390,
-            textScale: 2,
+            isPhone: true,
           );
           final tokens = _tokens(tester);
           final words = tester.getRect(find.byKey(_child));
@@ -266,7 +269,7 @@ void main() {
             timeMark: timeMark,
             trailing: trailing,
             width: 390,
-            textScale: 2,
+            isPhone: true,
           );
           return tester.getCenter(find.byType(DayRowTrailing)).dy <
               tester.getTopLeft(find.byKey(_child)).dy;
@@ -282,8 +285,32 @@ void main() {
         );
       });
 
+      testWidgets('the figure of a row without a time stands in its place, '
+          'before the bar; with a time it stays at the end', (tester) async {
+        Future<Rect> figure(String time) async {
+          await _pump(
+            tester,
+            time: time,
+            trailing: const DayRowTrailing(figure: '1h 50m', progress: 0.4),
+            width: 390,
+            isPhone: true,
+          );
+          expect(find.text('1h 50m'), findsOneWidget);
+          return tester.getRect(find.text('1h 50m'));
+        }
+
+        final alone = await figure('');
+        expect(alone.left, lessThan(100));
+        expect(
+          alone.right,
+          lessThan(tester.getTopLeft(find.byType(DayProgressBar)).dx),
+        );
+        expect((await figure('9:00 AM')).left, greaterThan(200));
+      });
+
       testWidgets(
-        'a wide pane keeps its columns, a narrow list in one does not',
+        'at a large text size a wide pane keeps its columns, a narrow list '
+        'in one does not',
         (
           tester,
         ) async {
@@ -397,7 +424,7 @@ void main() {
       );
       expect(
         tester.getTopRight(find.byKey(_trailing)).dx,
-        closeTo(600 - tokens.spacing.step4, 0.01),
+        closeTo(600 - tokens.spacing.cardPadding, 0.01),
       );
     });
 

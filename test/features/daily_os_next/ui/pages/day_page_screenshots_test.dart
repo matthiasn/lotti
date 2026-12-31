@@ -2584,14 +2584,21 @@ void main() {
     await captureScreenshot(tester, 'day_mini_07_agenda_dark_ts20');
   });
 
-  // Every list of the Agenda, and the day's log, at the same size.
-  for (final brightness in Brightness.values) {
-    testWidgets('pro lists — ${brightness.name}, 2.0x text', (tester) async {
+  // Every list of the page, at the usual size and at that one.
+  for (final (brightness, size, textScale) in [
+    for (final brightness in Brightness.values) ...[
+      (brightness, 'usual', 1.0),
+      (brightness, 'large', 2.0),
+    ],
+  ]) {
+    testWidgets('pro lists — ${brightness.name}, ${textScale}x text', (
+      tester,
+    ) async {
       await _pumpDayPage(
         tester,
         device: proDevice,
         brightness: brightness,
-        textScale: 2,
+        textScale: textScale,
         activityEntries: _activityEntries(),
         log: [
           DayLogEntry(
@@ -2630,7 +2637,7 @@ void main() {
         await settleFrames(tester);
         await captureScreenshot(
           tester,
-          'day_pro_large_${name}_${brightness.name}',
+          'day_pro_${size}_${name}_${brightness.name}',
         );
       }
       await _switchToActivityView(tester);
@@ -2652,7 +2659,7 @@ void main() {
       expect(words, findsOneWidget);
       await captureScreenshot(
         tester,
-        'day_pro_large_activity_${brightness.name}',
+        'day_pro_${size}_activity_${brightness.name}',
       );
 
       await _tapPlanViewSegment(
@@ -2676,7 +2683,7 @@ void main() {
       await Scrollable.ensureVisible(tester.element(inspected), alignment: 0.3);
       await settleFrames(tester);
       expect(inspected, findsOneWidget);
-      await captureScreenshot(tester, 'day_pro_large_log_${brightness.name}');
+      await captureScreenshot(tester, 'day_pro_${size}_log_${brightness.name}');
     });
   }
 

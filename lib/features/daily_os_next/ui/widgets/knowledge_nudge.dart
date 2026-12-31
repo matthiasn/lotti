@@ -69,7 +69,7 @@ class KnowledgeNudge extends ConsumerWidget {
                 child: Text(
                   context.messages.dailyOsNextKnowledgeNudge(proposedCount),
                   // One quiet line, unless large text would cut it.
-                  maxLines: DayRowScaffold.isStacked(context) ? 2 : 1,
+                  maxLines: DayRowScaffold.isCramped(context) ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                   style: tokens.typography.styles.others.caption.copyWith(
                     color: tokens.colors.text.mediumEmphasis,

@@ -44,7 +44,7 @@ class DaySectionHeader extends StatelessWidget {
         right: DayRowScaffold.inset(context) + DayRowTrailing.slotWidth(tokens),
         bottom: tokens.spacing.step2,
       ),
-      child: DayRowScaffold.isStacked(context)
+      child: DayRowScaffold.isCramped(context)
           // Read large, the summary goes under a label that needs its line.
           ? Wrap(
               alignment: WrapAlignment.spaceBetween,

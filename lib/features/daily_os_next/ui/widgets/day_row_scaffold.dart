@@ -32,9 +32,10 @@ const List<FontFeature> dayFigures = [FontFeature.tabularFigures()];
 /// runs under [trailing] too: only the first line gives up width to the
 /// figure.
 ///
-/// At a large text size on a phone ([isStacked]) the columns would leave the
-/// words a strip of the row: there the mark, the time, "Now" and the trailing
-/// share a first line, and the name and [below] get the full width under it.
+/// On a phone ([isStacked]) the columns would cost the words a third of the
+/// row: there the mark, the time, "Now" and the trailing share a first line, and
+/// the name and [below] get the full width under it. The figure of a row without
+/// a time takes the time's place there.
 ///
 /// Rows are at least [TapTargets.minimum] tall, inset by `cardPadding`
 /// (`step4` on a phone), and a one-line row centres in that height. The time
@@ -128,10 +129,17 @@ class DayRowScaffold extends StatelessWidget {
     ].reduce((a, b) => a > b ? a : b).ceilToDouble();
   }
 
-  /// Whether the time stands over the words and not beside them: where large
-  /// text leaves no room for both.
+  /// Whether the time stands over the words and not beside them: on a phone, and
+  /// in a narrow list on a wide window once the text is large.
   static bool isStacked(BuildContext context, {bool isNarrow = false}) =>
-      (isNarrow || !isDesktopLayout(context)) &&
+      !isDesktopLayout(context) || (isNarrow && _isLarge(context));
+
+  /// Whether text on a phone is so large that what shares a line elsewhere,
+  /// as a heading and its sum, needs one each.
+  static bool isCramped(BuildContext context) =>
+      !isDesktopLayout(context) && _isLarge(context);
+
+  static bool _isLarge(BuildContext context) =>
       MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
   /// Where a row's words start, from the row's inner edge: the time column,
@@ -303,16 +311,30 @@ class DayRowScaffold extends StatelessWidget {
     );
   }
 
-  /// The row read large: what sorts it first, then its words. A row with
-  /// nothing but its mark and a chevron keeps them on the name's line.
+  /// What sorts the row first, then its words. A row with nothing but its mark
+  /// and a chevron keeps them on the name's line.
   List<Widget> _stacked(DsTokens tokens, Widget timeText, Widget? overline) {
-    final trailing = this.trailing;
+    var trailing = this.trailing;
+    var lead = timeMark ?? (time.isEmpty ? null : timeText);
+    if (trailing
+        case DayRowTrailing(
+          :final figure?,
+          :final icon,
+          :final progress,
+          :final progressColor,
+        )
+        when lead == null) {
+      lead = Text(figure, style: DayRowTrailing.figureStyle(tokens));
+      trailing = DayRowTrailing(
+        icon: icon,
+        progress: progress,
+        progressColor: progressColor,
+      );
+    }
     final heads =
-        time.isNotEmpty ||
-        timeMark != null ||
+        lead != null ||
         overline != null ||
-        (trailing is DayRowTrailing &&
-            (trailing.figure != null || trailing.progress != null));
+        (trailing is DayRowTrailing && trailing.progress != null);
     final first = Row(
       spacing: tokens.spacing.step3,
       children: [
@@ -326,10 +348,11 @@ class DayRowScaffold extends StatelessWidget {
                   spacing: tokens.spacing.step3,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    KeyedSubtree(
-                      key: const Key('day_row_time'),
-                      child: timeMark ?? timeText,
-                    ),
+                    if (lead != null)
+                      KeyedSubtree(
+                        key: const Key('day_row_time'),
+                        child: lead,
+                      ),
                     ?overline,
                   ],
                 )
@@ -369,6 +392,13 @@ class DayRowTrailing extends StatelessWidget {
   /// The chevron (or fold arrow) in the slot, or null to keep it empty.
   final IconData? icon;
 
+  /// How a figure is written.
+  static TextStyle figureStyle(DsTokens tokens) =>
+      tokens.typography.styles.others.caption.copyWith(
+        color: tokens.colors.text.mediumEmphasis,
+        fontFeatures: dayFigures,
+      );
+
   /// The width the chevron slot and its gap take after a figure.
   static double slotWidth(DsTokens tokens) =>
       tokens.spacing.step2 + tokens.typography.size.subtitle2;
@@ -392,10 +422,7 @@ class DayRowTrailing extends StatelessWidget {
         if (figure != null)
           Text(
             figure,
-            style: tokens.typography.styles.others.caption.copyWith(
-              color: tokens.colors.text.mediumEmphasis,
-              fontFeatures: dayFigures,
-            ),
+            style: figureStyle(tokens),
           ),
         SizedBox(width: tokens.spacing.step2),
         SizedBox(

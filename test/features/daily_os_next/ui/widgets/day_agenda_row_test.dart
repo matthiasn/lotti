@@ -64,7 +64,7 @@ Future<void> _pump(
         ),
       ),
       mediaQueryData: MediaQueryData(
-        size: const Size(600, 800),
+        size: const Size(1200, 800),
         textScaler: TextScaler.linear(textScale),
       ),
     ),
@@ -106,10 +106,10 @@ void main() {
       expect(find.text('—'), findsOneWidget);
     });
 
-    testWidgets("is the grid's time column, then a gutter", (
+    testWidgets("is the grid's time column, then a gutter, at any text size", (
       tester,
     ) async {
-      await _pump(tester, _item(), start: _ten, textScale: 1.3);
+      await _pump(tester, _item(), start: _ten, textScale: 1.5);
       final tokens = _tokens(tester);
 
       final dot = tester.getTopLeft(
@@ -119,8 +119,7 @@ void main() {
       expect(
         dot.dx - row.dx,
         closeTo(
-          // A phone-width row: the tighter step4 inset.
-          tokens.spacing.step4 +
+          tokens.spacing.cardPadding +
               DayRowScaffold.timeColumnWidth(
                 tester.element(find.byType(DayRowScaffold)),
               ) +

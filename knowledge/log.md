@@ -6,7 +6,7 @@
   [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — back from a task
   returns to the tab it was opened from, as from an event, a task in the written
   briefing is one row that opens it, and the Agenda shows each task's own one-liner
-  (ADR 0247). With large text on a phone a row's time stands above its words.
+  (ADR 0247). On a phone a row's time stands above its words.
 
 ## 2026-12-30
 * **Update**: [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — the written
