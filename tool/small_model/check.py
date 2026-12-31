@@ -65,12 +65,12 @@ NEAR_COPY = 0.35  # share of four-word runs two notes may have in common
 GYM_COPY = 0.2  # the same for a whole file of exercises, which has far more text
 
 
-# How speakers put an idea off, and how many words may lie between that and the idea.
+# How speakers put an idea off or take a step back, and how many words may lie between that and the idea.
 _PUT_OFF = {
     "en": r"\b(?:not (?:now|yet|today|this time)|later|another (?:time|day)|some ?day|some other time|at some point|eventually|one day"
-          r"|for now|(?:leave|skip|drop|forget) (?:that|it|this|about)|(?:can|has to|must) wait|(?:put|putting) (?:that|it|this) off|next time)\b",
+          r"|for now|(?:leave|skip|drop|forget) (?:that|it|this|about)|(?:can|has to|must) wait|(?:put|putting) (?:that|it|this) off|next time|(?:not|won't)(?: \S+){1,9} after all|don't need to)\b",
     "de": r"\b(?:nicht (?:jetzt|heute|diesmal)|jetzt (?:noch |aber )?nicht|(?:noch|erst ?mal) nicht|später|irgendwann|ein ?andermal|ein anderes mal"
-          r"|nächstes mal|lassen wir|lasse? ich|(?:kann|muss) (?:noch )?warten|(?:ver)?schieb\w*)\b",
+          r"|nächstes mal|lassen wir|lasse? ich|(?:kann|muss) (?:doch )?(?:noch )?warten|doch nicht|(?:ver)?schieb\w*)\b",
 }
 PUT_OFF_WORDS = 15
 

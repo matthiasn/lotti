@@ -46,6 +46,16 @@ _PRIORITY = {
            "P2": ("mittlere Priorität", "normale Priorität"),
            "P3": ("niedrige Priorität", "keine Eile", "das ist nicht dringend", "das eilt nicht")},
 }
+# Nobody lists what they will not do: they name a step and take it back. Left to itself, a writing model
+# says that the same way nearly every time, and a model trained on it knows no other.
+_TAKEN_BACK = {
+    "en": ("ah wait, I'm not going to … after all", "oh, actually I don't need to …", "hang on, forget about …, not now", "no wait, … can wait",
+           "actually, I'll … later", "you know what, skip that, …, I don't need to", "hm, not … after all", "wait, I'd rather … another day",
+           "oh no, I won't … after all", "actually, … some other time"),
+    "de": ("ach nee, warte, … doch nicht", "Moment, … mache ich jetzt doch nicht", "ach nein, … brauche ich doch nicht", "warte, … lasse ich doch weg",
+           "ach, … verschiebe ich doch lieber", "hm, … kann doch noch warten", "nee, … lassen wir mal", "ach Quatsch, … muss ich doch nicht",
+           "Moment, … mache ich lieber später", "halt, … doch lieber ein andermal"),
+}
 _STYLES = (
     "calm and brief, with only a few filler words",
     "rambling, circles back to the topic, many filler words",
@@ -163,22 +173,23 @@ def make_facts(split, language, seed, number):
             step_dates.append(next_weekday(today, index).isoformat())
             step = f"{step} by {name}" if language == "en" else _before_verb(step, f"bis {name}")
         expected["items"].append({"title": [step], "isChecked": n == done})
-        lines.append(f"  {n + 1}. {step}" + (" (the speaker says this one is ALREADY DONE)" if n == done else ""))
+        lines.append(step + (" (the speaker says this one is ALREADY DONE)" if n == done else ""))
+    leave_out, taken_back = [], []
+    unused = [s[language] for s in _open(steps, sealed) if "{" not in s[language] and s[language] not in chosen]
+    if lines and unused and rng.random() < 0.25:
+        leave_out = [rng.choice(unused)]
+        lines.insert(rng.randint(0, len(lines)), leave_out[0])
+        phrase = rng.choice(_TAKEN_BACK[language])
+        taken_back = [f"Later, after the steps, the speaker takes one back: {leave_out[0]}. The sentence, with that step in place of the dots: {phrase!r}"]
     if lines:
-        brief.append("The steps, all of them, in this order:\n" + "\n".join(lines))
-    leave_out = []
-    if rng.random() < 0.25:
-        # From another domain, so that it cannot be mistaken for one of the steps.
-        other = rng.choice([d for d in sorted(DOMAINS) if d != domain])
-        leave_out = [rng.choice([s[language] for s in _open(DOMAINS[other][1], sealed) if "{" not in s[language]])]
-        brief.append(f"An idea the speaker mentions but explicitly puts off, not part of the task: {leave_out[0]}")
+        brief.append("The steps, all of them, in this order:\n" + "\n".join(f"  {n}. {line}" for n, line in enumerate(lines, 1)))
     head, rest = brief[:1], brief[1:]
     rng.shuffle(rest)
     note = {
         "id": note_id, "language": language, "split": split, "situation": f"{domain}/{'step' if small else 'job'}/{job}", "today": today.isoformat(),
         "expected": expected, "corrected": corrected, "stepDates": step_dates, "leaveOut": leave_out,
     }
-    return note, _prompt(rng, language, head + rest)
+    return note, _prompt(rng, language, head + rest + taken_back)
 
 
 def _prompt(rng, language, brief):
@@ -194,8 +205,8 @@ How they talk: {rng.choice(_STYLES)}. They are {rng.choice(_PLACES)}, but do not
 
 Rules:
 - Everything listed above is said once, in natural spoken {name}. It is listed in shorthand: use the same verb, nouns, names and numbers, but say it as a person would, in real sentences with every article and ending in place.
-- Say the steps in the order listed and do not change your mind about it.
-- Say the quoted phrases about dates, times and urgency with exactly those words.
+- Say the steps in the order listed and do not change your mind about the order.
+- Say every quoted phrase in the list of what they say with exactly those words. Where one has dots, fill them so that the sentence is good spoken {name}.
 - Add nothing else to do, and no other date, weekday, length of time or word about urgency or importance.
 - If no date, length of time or urgency is listed, do not mention any.
 - Plain running text: no list, no headings, no quotation marks, no explanation. Output only the transcript."""}]
