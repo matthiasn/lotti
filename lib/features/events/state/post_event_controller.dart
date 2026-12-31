@@ -15,6 +15,7 @@ import 'package:lotti/logic/photo_library.dart';
 import 'package:lotti/logic/repositories/entry_category_move.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/map/cities.dart';
+import 'package:lotti/map/place_files.dart';
 import 'package:lotti/providers/service_providers.dart';
 
 final postEventMakerProvider = Provider<PostEventMaker>((ref) {
@@ -52,12 +53,12 @@ final FutureProviderFamily<PhotosThen?, DateTime> photosAroundPostProvider =
 final FutureProviderFamily<String?, Geolocation> townOfPostProvider =
     FutureProvider.autoDispose.family<String?, Geolocation>((ref, place) async {
       if (!place.isPlottable) return null;
-      final source = await ref.watch(citiesSourceProvider)();
-      return compute(_townAt, (source, place.latitude, place.longitude));
+      final data = await ref.watch(placeFilesProvider).load();
+      return compute(_townAt, (data, place.latitude, place.longitude));
     }, name: 'townOfPostProvider');
 
-String? _townAt((String, double, double) it) =>
-    Cities.parse(it.$1).near(it.$2, it.$3)?.name;
+String? _townAt((PlaceData, double, double) it) =>
+    Cities.open(it.$1).placeAt(it.$2, it.$3)?.town?.name;
 
 /// How far from the post a photo still is from the same town, in metres.
 const _sameTown = 25000.0;

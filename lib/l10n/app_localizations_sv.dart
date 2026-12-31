@@ -19338,9 +19338,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get socialImportChooseOther => 'Välj en annan fil';
 
   @override
-  String get socialImportCityCredit => 'Ortnamn: GeoNames, CC BY 4.0';
-
-  @override
   String get socialImportDamagedBody =>
       'Nedladdningen kan vara ofullständig. Ladda ner exporten igen och välj sedan den nya filen.';
 

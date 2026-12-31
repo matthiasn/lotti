@@ -7379,7 +7379,6 @@
   "socialImportChartLabel": "Inlägg per år, {from} till {to}. Flest {year}: {count}.",
   "socialImportChooseFiles": "Välj ZIP-filer",
   "socialImportChooseOther": "Välj en annan fil",
-  "socialImportCityCredit": "Ortnamn: GeoNames, CC BY 4.0",
   "socialImportDamagedBody": "Nedladdningen kan vara ofullständig. Ladda ner exporten igen och välj sedan den nya filen.",
   "socialImportDamagedTitle": "Den här filen går inte att läsa",
   "socialImportDeletedCount": "{count, plural, =1{1 inlägg som du har raderat förblir raderat.} other{{count} inlägg som du har raderat förblir raderade.}}",

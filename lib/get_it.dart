@@ -218,7 +218,7 @@ Future<void> registerSingletons({
   getIt.registerSingleton<PlaceNameService>(
     PlaceNameService(
       journalDb: getIt<JournalDb>(),
-      placeFiles: PlaceFiles(),
+      placeFiles: placeFiles,
       updateNotifications: getIt<UpdateNotifications>(),
       domainLogger: domainLogger,
     ),

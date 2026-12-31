@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -17,7 +18,7 @@ void main() {
   final borders = utf8.encode('the borders');
 
   PlaceFile wanted(String name, List<int> bytes) =>
-      (name: name, bytes: bytes.length, sha256: '${sha256.convert(bytes)}');
+      (name: name, sha256: '${sha256.convert(bytes)}');
 
   PlaceFiles files() => PlaceFiles(
     client: MockClient((request) async {
@@ -59,9 +60,31 @@ void main() {
     expect(asked, hasLength(2));
   });
 
-  test('a file that is cut off on the disk is downloaded again', () async {
+  test('who asks during a download waits for the same one', () async {
+    final one = files();
+    final both = await Future.wait([one.load(), one.load()]);
+    expect(both.map((data) => data.towns), everyElement(towns));
+    expect(asked, hasLength(2));
+  });
+
+  test('everybody in the app is given the same one to ask', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(container.read(placeFilesProvider), same(placeFiles));
+  });
+
+  test('after a failure it can be asked again', () async {
+    final one = files();
+    server['towns.gz'] = http.Response('', 503);
+    await expectLater(one.load(), throwsA(isA<HttpException>()));
+    server['towns.gz'] = http.Response.bytes(towns, 200);
+    expect((await one.load()).towns, towns);
+  });
+
+  test('a file that got damaged on the disk is downloaded again', () async {
     await files().load();
-    stored('towns.gz').writeAsBytesSync(Uint8List(3));
+    // As long as before.
+    stored('towns.gz').writeAsBytesSync(Uint8List(towns.length));
     asked.clear();
 
     expect((await files().load()).towns, towns);

@@ -1,6 +1,6 @@
 # ADR 0249: The Place of an Entry Is Derived on Every Device
 
-- Status: Accepted
+- Status: Accepted. Since 2026-12-31 imported posts use the downloaded files too, and no list comes with the app.
 - Date: 2026-12-31
 - Concepts: [Device location](../../knowledge/architecture/device-location.md#the-name-of-the-place)
 

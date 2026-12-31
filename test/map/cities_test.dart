@@ -1,17 +1,14 @@
-import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/map/borders.dart';
 import 'package:lotti/map/cities.dart';
 
+import 'place_test_data.dart';
+
 void main() {
-  final cities = Cities.parse(File('assets/map/cities.tsv').readAsStringSync());
+  final cities = Cities.open(realPlaces());
 
   String? at(double latitude, double longitude) {
-    final city = cities.near(latitude, longitude);
-    return city == null ? null : '${city.name}, ${city.country}';
+    final place = cities.placeAt(latitude, longitude);
+    return place == null ? null : '${place.town?.name}, ${place.country}';
   }
 
   test('a spot is named by the town it is in', () {
@@ -29,12 +26,14 @@ void main() {
 
   test('a town reaches as far as its people need', () {
     double km(double latitude, double longitude) =>
-        cities.near(latitude, longitude)!.radius / 1000;
+        cities.placeAt(latitude, longitude)!.town!.radius / 1000;
 
     expect(km(53.55, 9.99), closeTo(14, 1));
     expect(km(64.175, -51.735), closeTo(1.4, 0.2));
-    final village = Cities.parse('=Fiji\nIceport\t-16.80\t179.95\t1\n');
-    expect(village.near(-16.8, 179.95)!.radius, 1000);
+    final village = Cities.open(
+      placesOf('=Fiji\n+\nIceport\t-16.80\t179.95\t1\n'),
+    );
+    expect(village.placeAt(-16.8, 179.95)!.town!.radius, 1000);
   });
 
   test('the open sea is near no town', () {
@@ -42,24 +41,17 @@ void main() {
   });
 
   test('at a pole, every direction is near', () {
-    final camp = Cities.parse('=Antarctica\nCamp\t-89.90\t100.00\t1\n');
-    expect(camp.near(-89.9, -80)?.name, 'Camp');
-    expect(camp.near(-89.5, 100)?.name, 'Camp');
-    expect(camp.near(-89, 100), isNull);
+    final camp = Cities.open(
+      placesOf('=Antarctica\n+\nCamp\t-89.90\t100.00\t1\n'),
+    );
+    expect(camp.placeAt(-89.9, -80)?.town?.name, 'Camp');
+    expect(camp.placeAt(-89.5, 100)?.town?.name, 'Camp');
+    expect(camp.placeAt(-89, 100), isNull);
   });
 
   group('placeAt', () {
-    // Cut from the files of PlaceFiles, around the spots below.
-    List<int> read(String name) =>
-        File('test/test_data/places/$name').readAsBytesSync();
-    final all = Cities.parse(
-      utf8.decode(gzip.decode(read('cities.tsv.gz'))),
-    );
-    final borders = Borders.decode(
-      Uint8List.fromList(read('borders.bin.gz')),
-    );
     String? placeAt(double latitude, double longitude) {
-      final place = all.placeAt(latitude, longitude, borders);
+      final place = cities.placeAt(latitude, longitude);
       return place == null
           ? null
           : '${place.town?.name}, ${place.region}, ${place.country}';
@@ -95,7 +87,9 @@ void main() {
   });
 
   test('a town across the date line is as near as any other', () {
-    final island = Cities.parse('=Fiji\nIceport\t-16.80\t-179.95\t20\n');
-    expect(island.near(-16.8, 179.95)?.name, 'Iceport');
+    final island = Cities.open(
+      placesOf('=Fiji\n+\nIceport\t-16.80\t-179.95\t20\n'),
+    );
+    expect(island.placeAt(-16.8, 179.95)?.town?.name, 'Iceport');
   });
 }

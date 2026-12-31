@@ -5,7 +5,7 @@ description: How a new entry gets its geolocation — platform routing, the nati
 resource: ../../lib/utils/location.dart
 tags: [location, geolocation, permissions, android, ios, macos, linux, fdroid, privacy]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-12-31T16:00:00Z }
+generated: { by: claude-code/opus-5, at: 2026-12-31T18:00:00Z }
 stale_after: 2027-01-11
 sources:
   - id: device-location
@@ -246,8 +246,9 @@ stateDiagram-v2
 - **The closest town does not decide the country.** `Cities.placeAt` starts at
   the closest one and `Borders.regionAt` follows the borders on the way from
   there: the last one says which region the entry is in. Then the town is
-  chosen among those of that region. `Cities.near`, for imported posts, reads
-  the small `assets/map/cities.tsv` of the app and knows no borders.
+  chosen among those of that region. Imported posts and an event made from a
+  post get their town the same way. A post imported without the files has none
+  in its text.
 - A line of the list without a name is a spot far from any town, so that the
   Sahara and Greenland have a country too. Such an entry has an empty `city`.
 - **The names are columns, not part of the entry**, so they are neither synced

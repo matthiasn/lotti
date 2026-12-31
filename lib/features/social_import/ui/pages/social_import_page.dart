@@ -110,7 +110,7 @@ class _Start extends ConsumerWidget {
         ),
       ),
       ImportNote(
-        '${messages.socialImportPrivacy}\n\n${messages.socialImportCityCredit}',
+        '${messages.socialImportPrivacy}\n\n${messages.entryPlaceCredit}',
       ),
     ]);
   }

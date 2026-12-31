@@ -5,7 +5,7 @@ description: How a social media export or a Spotify history becomes journal entr
 resource: ../../lib/features/social_import/
 tags: [social, import, media, privacy]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-29T18:00:00Z }
+generated: { by: claude-code/opus-5, at: 2026-12-31T17:00:00Z }
 stale_after: 2027-06-28
 sources:
   - id: controller
@@ -201,8 +201,10 @@ data*, the password, and a wait for X's email.
 **Likes can be typed in** (`SocialPostLikes`), as Facebook's export has none: one number for all
 reactions. An import never changes the likes of a post that is there already.
 `SocialPostData.mediaIds` says what came with the post, so the linked entries below
-list only what the user added. The town is the nearest in the
-[city list](../../lib/map/cities.dart), next to the place's own name where there is one.
+list only what the user added. The town is looked up on the
+device ([Device location](../architecture/device-location.md#the-name-of-the-place)), and
+stands next to the place's own name where there is one. Without those files a post is
+imported without its town.
 Instagram names no place, and its coordinates are only those of the town. Such a place gets
 the town's size as its `accuracy`, estimated from how many people live there (`City.radius`),
 so [maps draw a ring](../architecture/shared-widgets.md#the-trail) instead of claiming a spot. An

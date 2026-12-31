@@ -10,9 +10,11 @@ import 'package:lotti/features/social_import/service/social_import_service.dart'
 import 'package:lotti/features/social_import/service/spotify_import_service.dart';
 import 'package:lotti/features/social_import/service/zip_picker.dart';
 import 'package:lotti/features/social_import/state/social_import_controller.dart';
-import 'package:lotti/map/cities.dart';
+import 'package:lotti/map/place_files.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:mocktail/mocktail.dart';
 
+import '../../map/place_test_data.dart';
 import '../../mocks/mocks.dart';
 
 PickedZip zip(String name, {int bytes = 412300000}) =>
@@ -151,21 +153,31 @@ SocialExport penguinExport({
   missingVideos: 0,
 );
 
+/// Has the sample of the real files.
+MockPlaceFiles fakePlaceFiles() {
+  final files = MockPlaceFiles();
+  when(files.load).thenAnswer((_) async => realPlaces());
+  return files;
+}
+
 List<Override> socialImportOverrides({
   required FakeZipPicker picker,
   required FakeSocialImportService service,
   SocialExport? export,
   void Function(List<String> paths)? onRead,
+  void Function(PlaceData? places)? onPlaces,
+  PlaceFiles? placeFiles,
 }) => [
   zipPickerProvider.overrideWithValue(picker),
   socialImportServiceProvider.overrideWithValue(service),
-  citiesSourceProvider.overrideWithValue(() async => ''),
+  placeFilesProvider.overrideWithValue(placeFiles ?? fakePlaceFiles()),
   domainLoggerProvider.overrideWithValue(MockDomainLogger()),
   socialExportReaderProvider.overrideWithValue((
     paths, {
-    required citiesSource,
+    required places,
   }) async {
     onRead?.call(paths);
+    onPlaces?.call(places);
     if (paths.first.contains('html')) {
       throw const SocialExportException(SocialExportProblem.html);
     }

@@ -1,13 +1,10 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io' show gzip;
 
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:lotti/database/database.dart';
-import 'package:lotti/map/borders.dart';
 import 'package:lotti/map/cities.dart';
 import 'package:lotti/map/place_files.dart';
 import 'package:lotti/services/db_notification.dart';
@@ -118,8 +115,7 @@ class PlaceNameService {
 
 List<EntryPlace> _placesOf((PlaceData, List<EntrySpot>) it) {
   final (data, spots) = it;
-  final cities = Cities.parse(utf8.decode(gzip.decode(data.towns)));
-  final borders = Borders.decode(data.borders);
+  final cities = Cities.open(data);
   final places = <(double, double), CityPlace?>{};
   return [
     for (final spot in spots)
@@ -127,7 +123,7 @@ List<EntryPlace> _placesOf((PlaceData, List<EntrySpot>) it) {
         spot,
         places.putIfAbsent(
           (spot.latitude, spot.longitude),
-          () => cities.placeAt(spot.latitude, spot.longitude, borders),
+          () => cities.placeAt(spot.latitude, spot.longitude),
         ),
       ),
   ];

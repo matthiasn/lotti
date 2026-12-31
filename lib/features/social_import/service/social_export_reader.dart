@@ -8,6 +8,7 @@ import 'package:lotti/features/social_import/logic/x_export_parser.dart';
 import 'package:lotti/features/social_import/model/social_export.dart';
 import 'package:lotti/features/social_import/service/social_archive.dart';
 import 'package:lotti/map/cities.dart';
+import 'package:lotti/map/place_files.dart';
 
 const List<SocialExportParser> _parsers = [
   FacebookExportParser(),
@@ -46,15 +47,15 @@ typedef SocialExport = ({
 });
 
 /// Reads the export in the ZIPs at [paths] on an isolate of its own, whichever
-/// platforms they are from. [citiesSource] names the town a post is from.
+/// platforms they are from. [places] names the town a post is from.
 ///
 /// Throws a [SocialExportException] when they are no export.
 Future<SocialExport> readSocialExport(
   List<String> paths, {
-  required String citiesSource,
-}) => Isolate.run(() => _read(paths, citiesSource));
+  required PlaceData? places,
+}) => Isolate.run(() => _read(paths, places));
 
-SocialExport _read(List<String> paths, String citiesSource) {
+SocialExport _read(List<String> paths, PlaceData? places) {
   final SocialArchive archive;
   try {
     archive = SocialArchive.open(paths);
@@ -78,7 +79,7 @@ SocialExport _read(List<String> paths, String citiesSource) {
         for (final media in post.media)
           if (archive.sizeOf(media.path) == null) media,
     ];
-    final cities = Cities.parse(citiesSource);
+    final cities = places == null ? null : Cities.open(places);
     return (
       posts: [for (final post in posts) _withTown(post, cities)],
       undated: contents.map((it) => it.undated).sum,
@@ -94,16 +95,17 @@ SocialExport _read(List<String> paths, String citiesSource) {
 }
 
 /// The place's own name with its town, or the town with its country.
-SocialExportPost _withTown(SocialExportPost post, Cities cities) {
+SocialExportPost _withTown(SocialExportPost post, Cities? cities) {
   final at = post.place;
   if (at == null) return post;
-  final town = cities.near(at.latitude, at.longitude);
+  final place = cities?.placeAt(at.latitude, at.longitude);
+  final town = place?.town;
   final name = post.data.place;
   if (name == null) {
     // Without a name it is no more than the town that is known.
     return post.withData(
       post.data.copyWith(
-        place: town == null ? null : '${town.name}, ${town.country}',
+        place: town == null ? null : '${town.name}, ${place?.country}',
       ),
       place: at.copyWith(accuracy: town?.radius ?? smallestTown),
     );

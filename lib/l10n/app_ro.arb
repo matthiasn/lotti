@@ -6781,7 +6781,6 @@
   "socialImportChartLabel": "Postări pe an, de la {from} la {to}. Cele mai multe în {year}: {count}.",
   "socialImportChooseFiles": "Alegeți fișiere ZIP",
   "socialImportChooseOther": "Alegeți alt fișier",
-  "socialImportCityCredit": "Numele orașelor: GeoNames, CC BY 4.0",
   "socialImportDamagedBody": "Descărcarea poate fi incompletă. Descărcați din nou exportul, apoi alegeți fișierul nou.",
   "socialImportDamagedTitle": "Acest fișier nu poate fi citit",
   "socialImportDeletedCount": "{count, plural, =1{1 postare ștearsă rămâne ștearsă.} few{{count} postări șterse rămân șterse.} other{{count} de postări șterse rămân șterse.}}",

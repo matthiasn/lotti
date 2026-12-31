@@ -7379,7 +7379,6 @@
   "socialImportChartLabel": "Opslag pr. år, {from} til {to}. Flest i {year}: {count}.",
   "socialImportChooseFiles": "Vælg ZIP-filer",
   "socialImportChooseOther": "Vælg en anden fil",
-  "socialImportCityCredit": "Bynavne: GeoNames, CC BY 4.0",
   "socialImportDamagedBody": "Måske er downloadet ufuldstændigt. Download eksporten igen, og vælg så den nye fil.",
   "socialImportDamagedTitle": "Denne fil kan ikke læses",
   "socialImportDeletedCount": "{count, plural, =1{1 opslag, du har slettet, forbliver slettet.} other{{count} opslag, du har slettet, forbliver slettet.}}",

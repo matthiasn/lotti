@@ -31116,12 +31116,6 @@ abstract class AppLocalizations {
   /// **'Choose another file'**
   String get socialImportChooseOther;
 
-  /// No description provided for @socialImportCityCredit.
-  ///
-  /// In en, this message translates to:
-  /// **'City names: GeoNames, CC BY 4.0'**
-  String get socialImportCityCredit;
-
   /// No description provided for @socialImportDamagedBody.
   ///
   /// In en, this message translates to:

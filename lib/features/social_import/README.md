@@ -20,8 +20,9 @@ follow. Also what the user listened to, from Spotify's export of it.
   episode played for at least 30 seconds, from a year the user chooses. The Day
   page and the time tunnel show them, and the Logbook when Music is chosen in
   its filter.
-- **Everything is read on the device.** The import uses no network and no AI.
-  The entries sync to the user's other devices like all others.
+- **Everything is read on the device,** without any AI. Nothing of an export is
+  sent anywhere. Only the towns and borders of the world are downloaded, once,
+  if the device does not have them yet. The entries sync to the user's other devices like all others.
 
 ## What it owns
 
@@ -30,7 +31,7 @@ the entries, and the Android file picker (`ZipPickerPlugin.kt`).
 
 It does not own the entries themselves (`SocialPostData` and `ListenData` in
 `lib/classes`), nor how one looks on its page and in the Logbook, which the
-[journal](../journal/README.md) does. Town names come from the city list in
+[journal](../journal/README.md) does. Town names come from
 `lib/map`.
 
 ## How it runs
