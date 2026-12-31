@@ -189,9 +189,9 @@ class EventsOverviewPage extends ConsumerWidget {
       sections: sections,
       cancelled: data.cancelled,
       compact: ref.watch(eventsListDensityControllerProvider),
-      onToggleCompact: () => unawaited(
-        ref.read(eventsListDensityControllerProvider.notifier).toggle(),
-      ),
+      onToggleCompact: ref
+          .read(eventsListDensityControllerProvider.notifier)
+          .toggle,
       query: filter.query,
       activeFilters: activeFilters,
       onQueryChanged: (query) => unawaited(controller.setQuery(query)),

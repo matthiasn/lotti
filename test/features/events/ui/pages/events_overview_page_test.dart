@@ -10,6 +10,7 @@ import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chips/active_filter_chip.dart';
 import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
@@ -17,7 +18,10 @@ import 'package:lotti/features/design_system/components/selection/design_system_
 import 'package:lotti/features/design_system/components/task_filters/design_system_task_filter_sheet.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/state/events_controller.dart';
+import 'package:lotti/features/events/state/events_list_density_controller.dart';
 import 'package:lotti/features/events/ui/pages/events_overview_page.dart';
+import 'package:lotti/features/events/ui/widgets/event_card.dart';
+import 'package:lotti/features/events/ui/widgets/event_tile.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/services/db_notification.dart';
@@ -26,6 +30,7 @@ import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 
@@ -151,6 +156,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       ProviderScope(
+        overrides: getItServiceOverrides(),
         child: makeTestableWidget2(
           const EventsOverviewPage(),
           mediaQueryData: MediaQueryData(size: size),
@@ -189,6 +195,27 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('the switch shows photo tiles and remembers it', (tester) async {
+    final settings = MockSettingsDb();
+    when(() => settings.itemByKey(any())).thenAnswer((_) async => null);
+    when(
+      () => settings.saveSettingsItem(any(), any()),
+    ).thenAnswer((_) async => 1);
+    getIt.registerSingleton<SettingsDb>(settings);
+    stubPaged([_event('hike', DateTime(2024, 5, 3), title: 'Hike')]);
+    await pumpPage(tester);
+    expect(find.byType(EventCard), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Photo tiles'));
+    await tester.pump();
+
+    expect(find.byType(EventCard), findsNothing);
+    expect(find.byType(EventTile), findsOneWidget);
+    verify(
+      () => settings.saveSettingsItem(eventsListCompactSettingsKey, 'false'),
+    ).called(1);
+  });
 
   testWidgets('shows a loading indicator before events arrive', (tester) async {
     final completer = Completer<List<JournalEntity>>();
